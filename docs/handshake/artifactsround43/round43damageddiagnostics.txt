@@ -1,0 +1,77 @@
+=== Platterpus diagnostics ===
+
+Approved pair: Platterpus 0.7.129 + cyanrip 0.9.4-rc3+platterpus.35 (platterpus-fork-g1280aa4) — verified by handshake round 42. This app is Platterpus 0.7.130, which that round did NOT approve — it verified this ripper build with Platterpus 0.7.129 and never saw this app. The pair is what the record APPROVES, not what is installed — the ripper build that produced a given rip is named in that rip's own log and report.
+Installed ripper: cyanrip 0.9.4-rc3+platterpus.35 (commit 1280aa4, fork release 47), the Platterpus fork of cyanrip. ✓ Approved: both projects tested this exact build together and signed it off (handshake round 42, with Platterpus 0.7.129). Every rip records its ripper as approved.
+
+--- Environment ---
+install_channel: appimage
+platform: Linux-7.3.5-ogc3.1.fc45.x86_64-x86_64-with-glibc2.44
+pyside6: 6.11.3
+python: 3.14.9
+
+--- Dependencies ---
+measured 6 hours ago (02:13 UTC)
+cdparanoia: installed: yes, version: 10.2, minimum met: yes
+cyanrip: installed: yes, version: 0.9.4, build: 0.9.4-rc3+platterpus.35, minimum met: yes
+ffmpeg: installed: yes, version: 9.0.2, minimum met: yes
+flac: installed: yes, version: 1.5.0, minimum met: yes
+metaflac: installed: yes, version: 1.5.0, minimum met: yes
+musicbrainzngs: installed: yes, version: 0.7.1, minimum met: yes
+numpy: installed: yes, version: 2.5.4, minimum met: yes
+picard: installed: yes, version: 3.0.5, minimum met: yes
+
+--- Diagnostics ---
+errors: 0  warnings: 8  info: 0
+worst: warning
+scope: process session (not only this rip)
+
+[warning] musicbrainz.lookup_failed @ 2026-11-29T01:21:21+00:00
+  MB disc-id lookup failed: caused by: <urlopen error [Errno 101] Network is unreachable> — metadata for this disc could not be fetched from MusicBrainz. The rip itself is unaffected; the tags are.
+  tool: MusicBrainz (HTTP)
+  where: adapters.musicbrainz_client.MusicBrainzNgsImpl
+  detail:
+    zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T04:46:52+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 12
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T04:50:03+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 13
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T04:54:42+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 14
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T04:59:08+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 15
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T05:01:03+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 16
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-11-29T05:04:32+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 17
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ctdb_repair.refused @ 2026-11-29T08:18:20+00:00
+  CTDB repair refused: the CTDB check located no difference to repair
+  where: ui.main_window_ctdb_repair
+
+--- Where the rest lives ---
+app log: ~/.local/share/platterpus/log.txt
+per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.
