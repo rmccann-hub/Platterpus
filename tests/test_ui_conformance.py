@@ -119,6 +119,7 @@ RULES: tuple[str, ...] = (
     "window_fits_screen",
     "window_on_screen",
     "scrolls_only_when_capped",
+    "tabs_sized_to_page",
     "text_contrast",
     "button_floor",
     "cut_off_labels",
@@ -511,12 +512,17 @@ def _measure_one(window: object) -> dict[str, object]:
         QScrollArea,
         QStyle,
         QTableView,
+        QTabWidget,
         QTextEdit,
         QToolButton,
     )
 
     from platterpus.ui.dialogs.centering import CenteredDialog
-    from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX, FitScrollArea
+    from platterpus.ui.dialogs.fit_scroll_area import (
+        SIDE_MARGIN_PX,
+        WIDEN_LIMIT_PROPERTY,
+        FitScrollArea,
+    )
     from platterpus.ui.dialogs.message_box_fit import SCROLL_AREA_NAME
     from platterpus.ui.status_colours import contrast_ratio
     from platterpus.ui.track_table import TrackTableModel
@@ -535,15 +541,19 @@ def _measure_one(window: object) -> dict[str, object]:
         return bool(widget.isVisibleTo(w))  # type: ignore[attr-defined]  # a QWidget
 
     # clipped_text — a wrapped label shorter than its own text needs at its width.
-    for label in w.findChildren(QLabel):  # type: ignore[attr-defined]  # a QWidget
-        if not (label.wordWrap() and shown(label) and label.text()):
-            continue
-        examined["clipped_text"] += 1
-        need = label.heightForWidth(label.width())
-        if label.height() < need:
-            violations["clipped_text"].append(
-                f"{label.height()}px of {need}px: {label.text()[:60]!r}"
-            )
+    # A function, because it runs again on every tab page (`on_every_tab` below).
+    def check_clipped(where: str) -> None:
+        for label in w.findChildren(QLabel):  # type: ignore[attr-defined]  # a QWidget
+            if not (label.wordWrap() and shown(label) and label.text()):
+                continue
+            examined["clipped_text"] += 1
+            need = label.heightForWidth(label.width())
+            if label.height() < need:
+                violations["clipped_text"].append(
+                    f"{label.height()}px of {need}px{where}: {label.text()[:60]!r}"
+                )
+
+    check_clipped("")
 
     # window_fits_screen — a window larger than the screen hides its buttons.
     examined["window_fits_screen"] += 1
@@ -588,17 +598,55 @@ def _measure_one(window: object) -> dict[str, object]:
     # The message-box text area (`message_box_fit`) is held to the same rule: it
     # exists only when no width could fit the text, so it must sit in a box that
     # is already as tall as the screen allows.
+    #
+    # **And at the WIDTH the fit may widen to** (the owner, 2026-11-30: *"the tools
+    # setup and advanced start short and i need to resize again"*). Until then a
+    # window at the height cap was allowed to scroll, at whatever width it had
+    # chosen, so Run tests at 150% text hid 274 px of its page on a 1080p screen
+    # with 1,100 px of the screen empty beside it, and this rule passed it. Now a
+    # scrolling body in a capped window is tried at the widest the fit would have
+    # gone (`WIDEN_LIMIT_PROPERTY`); if it would show everything there, the fit
+    # should have widened it, and that is a violation. The message-box area stays
+    # height-only: `message_box_fit` has already tried every width.
     cap = avail.height() - CenteredDialog.SCREEN_MARGIN_PX
-    capped = w.height() >= cap - 1  # type: ignore[attr-defined]  # a QWidget
-    message_areas = w.findChildren(QScrollArea, SCROLL_AREA_NAME)  # type: ignore[attr-defined]  # a QWidget
-    for area in [*w.findChildren(FitScrollArea), *message_areas]:  # type: ignore[attr-defined]  # a QWidget
-        examined["scrolls_only_when_capped"] += 1
-        bar = area.verticalScrollBar()
-        if bar.maximum() > bar.minimum() and not capped:
-            violations["scrolls_only_when_capped"].append(
-                f"{area.accessibleName()!r} scrolls {bar.maximum() - bar.minimum()}px "
-                f"in a {w.height()}px window that could grow to {cap}px"  # type: ignore[attr-defined]  # a QWidget
-            )
+
+    def hidden_at(width: int) -> int:
+        """How much a fitted body hides with the window ``width`` px wide."""
+        height = w.height()  # type: ignore[attr-defined]  # a QWidget
+        w.resize(width, height)  # type: ignore[attr-defined]  # a QWidget
+        w.layout().activate()  # type: ignore[attr-defined]  # a QWidget
+        return max((a.unmet_height() for a in w.findChildren(FitScrollArea)), default=0)  # type: ignore[attr-defined]  # a QWidget
+
+    def check_scrolling(where: str) -> None:
+        capped = w.height() >= cap - 1  # type: ignore[attr-defined]  # a QWidget
+        message_areas = w.findChildren(QScrollArea, SCROLL_AREA_NAME)  # type: ignore[attr-defined]  # a QWidget
+        for area in [*w.findChildren(FitScrollArea), *message_areas]:  # type: ignore[attr-defined]  # a QWidget
+            if not shown(area):
+                continue
+            examined["scrolls_only_when_capped"] += 1
+            bar = area.verticalScrollBar()
+            scrolls = bar.maximum() - bar.minimum()  # read before any probe resizes
+            if scrolls <= 0:
+                continue
+            if not capped:
+                violations["scrolls_only_when_capped"].append(
+                    f"{area.accessibleName()!r} scrolls {scrolls}px{where} "
+                    f"in a {w.height()}px window that could grow to {cap}px"  # type: ignore[attr-defined]  # a QWidget
+                )
+                continue
+            limit = w.property(WIDEN_LIMIT_PROPERTY)  # type: ignore[attr-defined]  # a QWidget
+            width = w.width()  # type: ignore[attr-defined]  # a QWidget
+            if not isinstance(area, FitScrollArea) or not limit or width >= limit:
+                continue
+            fits_wider = hidden_at(int(limit)) == 0
+            hidden_at(width)  # put the window back as it was measured
+            if fits_wider:
+                violations["scrolls_only_when_capped"].append(
+                    f"{area.accessibleName()!r} scrolls {scrolls}px{where} "
+                    f"in a {width}px-wide window that shows all of it at {limit}px"
+                )
+
+    check_scrolling("")
 
     # text_contrast — measured from the colours actually applied, not the source.
     for widget in [*w.findChildren(QLabel), *w.findChildren(QAbstractButton)]:  # type: ignore[attr-defined]  # a QWidget
@@ -804,6 +852,60 @@ def _measure_one(window: object) -> dict[str, object]:
                     f"{type(field).__name__} {field.objectName()!r} has no accessible "
                     "name and no labelling buddy"
                 )
+
+    # tabs_sized_to_page — a tab widget that asks for room for a page NOT in view.
+    # Qt's `QTabWidget` asks for its TALLEST page, shown or not; Run tests opened
+    # on its first page 1,045 px tall because its Combination page needed that
+    # much, over a 1,100 px screen's cap, and scrolled (the owner, 2026-11-30;
+    # `ui/dialogs/current_page_tabs.py`). The tabs' own answer is compared with
+    # what the page in view needs, plus the bar and frame around it as rendered.
+    def check_tabs(where: str) -> None:
+        for tabs in w.findChildren(QTabWidget):  # type: ignore[attr-defined]  # a QWidget
+            page = tabs.currentWidget()
+            if page is None or not shown(tabs):
+                continue
+            examined["tabs_sized_to_page"] += 1
+            chrome = tabs.height() - page.height()
+            if tabs.hasHeightForWidth() and page.hasHeightForWidth():
+                asks = tabs.heightForWidth(tabs.width())
+                needs = page.heightForWidth(page.width())
+            else:
+                asks = tabs.sizeHint().height()
+                needs = page.sizeHint().height()
+            # 8 px of slack: a document-mode tab bar (the rip pane's) renders 4 px
+            # off its own hint. The defect this rule exists for is 50 px and up
+            # (the rip pane's Details tab, 229 px for 179; Run tests, 1,045 for 845).
+            if asks > needs + chrome + 8:
+                violations["tabs_sized_to_page"].append(
+                    f"tab {tabs.currentIndex()} {tabs.tabText(tabs.currentIndex())!r}"
+                    f"{where} asks {asks}px for a page that needs {needs + chrome}px"
+                )
+
+    check_tabs("")
+
+    # EVERY TAB, not only the one a window opens on. The matrix used to measure
+    # each window as it first showed, so a page behind a tab was never looked at:
+    # a page that clipped, scrolled for nothing, or was squeezed below its text
+    # passed for as long as it was not the first tab. Each tab is chosen as a user
+    # would choose it, the window given its event-loop turns, and the rules that
+    # depend on the page in view applied again.
+    for tabs in w.findChildren(QTabWidget):  # type: ignore[attr-defined]  # a QWidget
+        if not shown(tabs):
+            continue
+        opened_on = tabs.currentIndex()
+        for index in range(tabs.count()):
+            if index == opened_on or not tabs.isTabEnabled(index):
+                continue
+            tabs.setCurrentIndex(index)
+            for _ in range(3):
+                app.processEvents()
+            where = f" (on tab {tabs.tabText(index)!r})"
+            check_clipped(where)
+            check_scrolling(where)
+            check_tabs(where)
+        tabs.setCurrentIndex(opened_on)
+        for _ in range(3):
+            app.processEvents()
 
     report: dict[str, object] = {
         "size": [w.width(), w.height()],  # type: ignore[attr-defined]  # a QWidget
@@ -1406,6 +1508,9 @@ FLOORS: dict[str, int] = {
     # when a population stops being measured, not when one box is removed.
     "window_on_screen": 2000,
     "scrolls_only_when_capped": 40,
+    # Run tests' three pages and the rip pane's two, in every condition, opened-on
+    # and switched-to: well over 200 when this rule was added (2026-11-30).
+    "tabs_sized_to_page": 100,
     "text_contrast": 1000,
     "button_floor": 500,
     "cut_off_labels": 1000,
