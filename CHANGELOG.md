@@ -12,6 +12,11 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **Round 43's damaged-disc run filed as evidence** (contributor-facing). Your Full run of 2026-11-29T02:13:25Z on 0.7.130 with `.35`, with *Roots Music* disc 1 in the drive: the album pass read all 18 tracks in 2 h 29 min (11 accurately ripped, 7 matched on one frame only, 2,748 skips), and the securing pass was still re-reading track 17 when the script's 6-hour wait ran out, so the run stopped there (TASKS R49). Filed at `30282a66` (15 files, screenshots left out), a fast-forward from `c4a0487b`. 15 manifest rows.
+- **The fork's round 43 lap 3 filed, and our lap 4 released** (contributor-facing). Their lap 3 confirms every `.36` wording our lap 2 accepted, sends the next shared protocol and seam rules, and corrects our two new seam rules' numbers to S-19 and S-20. Our lap 4 accepts both, reports 0.7.131 as round 43's G3, and reads the damaged-disc run.
+
 ## [0.7.131] — 2026-11-30
 
 ### Added
