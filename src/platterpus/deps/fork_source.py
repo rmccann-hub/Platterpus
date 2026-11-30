@@ -2912,19 +2912,19 @@ PRODUCTION_TARGET: Final[ForkTarget] = ForkTarget(
     pin=FORK_PIN,
     version=FORK_EXPECTED_VERSION,
     why=(
-        "the build round 42 approved, GO on both sides: the round's pin from the "
-        "fork's lap 1, held fixed by rule R4 for the whole round "
+        "the build round 43 approved, GO on both sides, after round 42 approved "
+        "it first: the pin both rounds' lap 1 named, held fixed by rule R4 "
         f"(cyanrip {FORK_EXPECTED_VERSION}, release_seq 47, read from their "
         "release-manifest.json, and the version cross-checked against meson.build "
         "at the pin itself rather than taken from the lap). Over +platterpus.34 it "
         "always says why a disc has no catalogue number, refuses a disc whose "
         "pregap cannot be right, notes a session gap where it cannot measure it, "
         "and uses the disc's own ISRCs by default; what a rip of a good disc "
-        "delivers is unchanged. Round 42's evidence on it is two Full acceptance "
-        "runs on a drive, installed through Platterpus 0.7.129, with all 14 "
-        "tracks AccurateRip-verified in each whole-disc rip, one of them from its "
-        "own reads with no repair, and a C2 probe at the disc's hard seconds. "
-        "See docs/handshake/inbound/round-42-lap-05.md"
+        "delivers is unchanged. Round 43's evidence on it is two more Full "
+        "acceptance runs on a drive, installed through Platterpus 0.7.130, every "
+        "whole-disc rip verifying 13 of 14 tracks from its own reads and the last "
+        "secured, and a run on a damaged disc that showed nothing unsafe. "
+        "See docs/handshake/inbound/round-43-lap-07.md"
     ),
     # Built the way the fork publishes it, so its log says `released build`.
     meson_options=FORK_PIN_MESON_OPTIONS,
