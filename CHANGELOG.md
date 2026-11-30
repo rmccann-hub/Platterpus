@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- **Every dependency moved to its newest stable release** (contributor-facing, and user-facing through the AppImage's bundled packages; the owner, 2026-11-30). Every hashed lock regenerated with uv 0.13.10 and PyPI's releases before 2026-11-23, so patch releases flow in (numpy 2.5.5, ruff 0.17.6 and others). Four ranges moved, each checked first: `sigstore` 4.6 (the in-app update verifier: our attestation tests pass on it, and it verified 0.7.131's real attestation online), `zizmor` 1.33 (no findings on our workflows), `cyclonedx-bom` 9.0 (our SBOM command produces a valid SBOM with it), and the `setup-uv` action v10.4.0 (Dependabot's #529, carried); CI's gitleaks secret scanner moves to 8.30.1. `pip-audit` finds no known vulnerabilities in any lock. PySide6 stays on 6.11.3 until a 6.12 move is made deliberately with a hardware run (TASKS R101).
+
 ### Added
 
 - **Round 43's damaged-disc run filed as evidence** (contributor-facing). Your Full run of 2026-11-29T02:13:25Z on 0.7.130 with `.35`, with *Roots Music* disc 1 in the drive: the album pass read all 18 tracks in 2 h 29 min (11 accurately ripped, 7 matched on one frame only, 2,748 skips), and the securing pass was still re-reading track 17 when the script's 6-hour wait ran out, so the run stopped there (TASKS R49). Filed at `30282a66` (15 files, screenshots left out), a fast-forward from `c4a0487b`. 15 manifest rows.
