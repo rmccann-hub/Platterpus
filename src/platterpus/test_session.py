@@ -1079,13 +1079,15 @@ RIP_POLL_MS: Final[int] = 1000
 def rip_wait_s() -> float:
     """How long a finished session waits for a rip still reading to stop.
 
-    The app's own wait for a cancelled rip's log, plus half a minute for the
-    finish handler and the post-rip work it starts; asked of the rip worker so
-    the two cannot drift apart.
+    The app's own wait for a cancelled rip's log, then its wait for the reader
+    to let go of the drive before the securing pass's folder is cleared (TASKS
+    R251), plus half a minute for the finish handler and the post-rip work it
+    starts; asked of the rip worker so the three cannot drift apart.
     """
+    from platterpus.reader_release import READER_RELEASE_WAIT_S
     from platterpus.workers.rip_worker import cancelled_log_wait_s
 
-    return cancelled_log_wait_s() + 30.0
+    return cancelled_log_wait_s() + READER_RELEASE_WAIT_S + 30.0
 
 
 def post_rip_wait_s() -> float:

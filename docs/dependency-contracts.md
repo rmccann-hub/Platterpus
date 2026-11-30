@@ -942,6 +942,17 @@ refusing a native cyanrip the close's own cancel reached), then up to
 SIGKILL only if the drive is still held or fuser cannot say — see
 `ui/main_window_rip.py::_stop_rip_on_shutdown`.
 
+**After a cancel, the securing pass's files wait for the drive** (TASKS R251,
+2026-11-30; the fork's round 43 lap 5 S13). cyanrip finishes its log and writes
+its `--diagnostics` record as it exits, and behind the wrapper the reader can
+outlive the process our cancel reaped. So the securing pass's `finally` asks
+`reader_release.await_reader_released` (up to `READER_RELEASE_WAIT_S`, 20 s,
+polling the same **`fuser -s <device>`**, tri-state) before it collects the log
+and record and clears the pass's temporary folder. Released: collect and clear.
+Still held, or fuser cannot say: collect what is there, KEEP the folder, and
+name it in the record's fate, so a record written late is not lost. A test
+session adds those 20 s to its own wait (`test_session.rip_wait_s`).
+
 ---
 
 *Last updated for Platterpus v0.7.131.*

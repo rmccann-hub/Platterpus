@@ -504,6 +504,43 @@ def drive_frees(
     exit_work._FREEING.clear()
 
 
+class ReaderRelease:
+    """What the stand-in for `reader_release.await_reader_released` answers.
+
+    ``answer`` is returned for every ask (``True`` released, ``False`` still
+    held, ``None`` not determined); ``asked`` lists the devices asked about.
+    """
+
+    def __init__(self) -> None:
+        self.answer: bool | None = True
+        self.asked: list[str] = []
+
+
+@pytest.fixture(autouse=True)
+def reader_release_answers(monkeypatch: pytest.MonkeyPatch) -> ReaderRelease:
+    """Answer, never ask, whether a cancelled rip's reader let go of the drive.
+
+    TASKS R251: after a cancel, the rip worker waits up to 20 s for nothing to
+    hold the drive (`fuser -s <device>`) before clearing the securing pass's
+    folder. Autouse for the reason `drive_frees` is: the real ask reads the
+    drive of the machine the suite runs on, and a machine without `fuser` would
+    make every cancelled-pass test wait the whole 20 s. The stand-in differs from
+    the real wait in one way, pinned here: it answers at once, "released" unless
+    a test sets ``answer``. `tests/test_reader_release.py` imports the real
+    function directly, before this patch, and tests it with a fake clock.
+    """
+    from platterpus import reader_release
+
+    state = ReaderRelease()
+
+    def _answer(device: str, **_kwargs: object) -> bool | None:
+        state.asked.append(device)
+        return state.answer
+
+    monkeypatch.setattr(reader_release, "await_reader_released", _answer)
+    return state
+
+
 @pytest.fixture(autouse=True)
 def accuraterip_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Record, never send, every AccurateRip request a client without a fetcher makes.
