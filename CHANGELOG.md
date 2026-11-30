@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- **Our status block records 0.7.132 as released** (contributor-facing): `STATUS-RELEASED` names 0.7.132 at `1c81b44`, published 2026-11-30T22:58:14Z on the owner's word, its build attestation verified against the release commit.
+
 ## [0.7.132] — 2026-11-30
 
 ### Fixed

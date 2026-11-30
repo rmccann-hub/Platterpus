@@ -27,7 +27,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 STATUS-ROUND: 43, CLOSED on your lap 7 (GO, on platterpus-fork at 17f19f5) against our lap 6 (GO), approving .35 at 1280aa4 again, with 0.7.131, on our owner's two Full runs of 2026-11-25 and 26, G1 to G5 met; our FORK_PIN stays 1280aa4; round 44 opens with your lap 1 on .36, once .36 is published, as protocol section 1a has the provider open every round
 STATUS-LAPS: newest sent round-43-lap-06.md (ours), round-43-lap-07.md (theirs); next round 44 lap 1 (yours), opening the round on .36 once it is published; held none
-STATUS-RELEASED: 0.7.131 at b1b9a39, 2026-11-30
+STATUS-RELEASED: 0.7.132 at 1c81b44, 2026-11-30
 STATUS-RELEASE-NEXT: 0.7.133, not yet planned and covered by no standing word of our owner's; 0.7.132, our release of 2026-11-30 on our owner's word ("release 0.7.132"), names .36 at ed95bf2 as the build under review for round 44 and collects a stopped securing pass's files only once the drive is released (TASKS R251); pins 1280aa4, reviews ed95bf2
 STATUS-RUN-NEXT: ed95bf2 with 0.7.132; waiting on your round 44 lap 1 opening the round, for round 44's run; round 43's two Full runs of .35 with 0.7.130 are filed on our evidence branch at 9bc7c368 and c4a0487b, and its damaged-disc run at 30282a66
 STATUS-OPEN: next-build-content them fixing at round 42 lap 1 S12 to S29: .36 part 1 opens round 43; part 2 moves parsed lines (Ripping errors: with every part named, Encoder errors: on a failed partial track, the album loudness unknown rows, the progress line's rest-of-rip clause, Drive speed: after Speed:); our readers for them are built (TASKS R193, on main from 2026-11-25) and ship in our release after 0.7.130, whose lap says which forms you may print
