@@ -21,6 +21,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from conftest import ReaderRelease
 from evidence_paths import evidence
 from PySide6.QtWidgets import QApplication
 
@@ -1542,6 +1543,83 @@ def test_a_cancelled_securing_pass_names_its_missing_record_as_a_cancel(
     fate = worker.securing_pass_record
     assert fate.state == record_fate.STATE_MISSING, fate
     assert "the rip was cancelled" in fate.detail, fate.detail
+
+
+def _cancelled_securing_pass(
+    tmp_path: Path, answer: bool | None, reader: ReaderRelease
+) -> tuple[RipWorker, list[Path]]:
+    """Run a rip whose securing pass is cancelled, the drive answering ``answer``."""
+    reader.answer = answer
+    handle = _ArgvHandle(lines=["ripping"], exit_code=0)
+    backend = _FakeBackend(handle=handle)
+    worker = RipWorker(
+        backend,
+        _params(tmp_path, read_speed_mode="auto_ladder", secure_rerip_matches=2),
+    )
+    write_logs = _fake_rip_writer(
+        _PASS1_TWO_UNSTABLE, _REFIX_STOPPED_DURING_TRACK_3, True
+    )
+    folders: list[Path] = []
+
+    def rip_side_effect(call: dict) -> None:
+        write_logs(call)
+        handle.argv = ("cyanrip", "-N", "--diagnostics", "rec.json")
+        if call["only_tracks"]:
+            folders.append(call["output_dir"])
+            worker.cancel()
+            worker.abandon_log_wait()
+
+    backend.rip_side_effect = rip_side_effect
+    worker.start_rip()
+    assert len(backend.rip_calls) == 2, "floor: the securing pass never ran"
+    assert len(folders) == 1, "floor: the securing pass had no folder"
+    return worker, folders
+
+
+def test_a_cancelled_pass_whose_reader_still_holds_the_drive_keeps_its_folder(
+    qapp: QApplication, tmp_path: Path, reader_release_answers: ReaderRelease
+) -> None:
+    """TASKS R251 (the fork's round 43 lap 5 S13): collect only after the reader stops.
+
+    On 2026-11-29 the folder was cleared while the in-container reader may still
+    have been running, so a record it wrote as it exited was lost. Now the worker
+    asks whether the drive is released; still held, the folder stays, and the
+    record's fate says where it is.
+    """
+    import shutil
+
+    worker, folders = _cancelled_securing_pass(tmp_path, False, reader_release_answers)
+    try:
+        assert reader_release_answers.asked, "the worker never asked about the drive"
+        assert folders[0].is_dir(), "the folder was cleared while the drive was held"
+        fate = worker.securing_pass_record
+        assert fate.state == record_fate.STATE_MISSING, fate
+        assert str(folders[0]) in fate.detail, fate.detail
+        assert "had not been seen to let go of the drive" in fate.detail
+    finally:
+        shutil.rmtree(folders[0], ignore_errors=True)
+
+
+def test_no_answer_about_the_drive_keeps_the_folder_too(
+    qapp: QApplication, tmp_path: Path, reader_release_answers: ReaderRelease
+) -> None:
+    """Not knowing is not "released": `fuser` that cannot answer keeps the folder."""
+    import shutil
+
+    _worker, folders = _cancelled_securing_pass(tmp_path, None, reader_release_answers)
+    try:
+        assert folders[0].is_dir()
+    finally:
+        shutil.rmtree(folders[0], ignore_errors=True)
+
+
+def test_a_cancelled_pass_whose_reader_let_go_clears_its_folder(
+    qapp: QApplication, tmp_path: Path, reader_release_answers: ReaderRelease
+) -> None:
+    """Released: the reader has exited, its files are final, the folder goes."""
+    worker, folders = _cancelled_securing_pass(tmp_path, True, reader_release_answers)
+    assert not folders[0].exists()
+    assert "the temporary folder was cleared" in worker.securing_pass_record.detail
 
 
 def test_a_rip_with_no_securing_pass_has_no_record_due(

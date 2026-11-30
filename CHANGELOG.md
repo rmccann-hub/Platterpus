@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A stopped rip's securing pass no longer loses cyanrip's record** (user-facing through the bundle and report; TASKS R251, the fork's round 43 lap 5 S13). After a cancel, the reader inside the container can still be finishing a read when its host-side wrapper has already exited, and cyanrip writes its record, and finishes its log, as it exits. On 2026-11-29 we collected the securing pass's files and deleted its folder while the reader may still have been running. Now the app waits up to 20 s for the drive to be released first; if it is still held, or the check cannot answer, the folder is kept and the report says where, so a record written late is not lost. A test session waits those 20 s too before packing its bundle.
+
 ### Changed
 
 - **The next shared protocol (v11), seam rules (v10) and seam-commands table landed from the fork, byte for byte** (contributor-facing; the fork's round 43 lap 5 S3). Taken from `cyanrip@ed95bf2d`, where the fork landed them with `.36`'s build, and checked against that lap's hashes. Our gate stays at protocol 10 until round 44, as v11 §19 says, with the reason recorded where the tests require it. Our hash checks know the `protocol(v11)` name both sides' laps declare it by. Two of `.36`'s forms no lap had written out, a partial track's encoder failure and a drive that declares one speed or none, are now held by tests of our readers.

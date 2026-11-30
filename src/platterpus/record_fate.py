@@ -107,14 +107,20 @@ def securing_record_destination(
 
 
 def securing_record_missing_reason(
-    told: Path | None, *, cancelled: bool, copy_error: str = ""
+    told: Path | None,
+    *,
+    cancelled: bool,
+    copy_error: str = "",
+    kept_folder: Path | None = None,
 ) -> str:
     """Why a securing pass that ran left no record in the rips root. Pure.
 
     ``told`` is where its argv told cyanrip to write it (``None`` when the argv
     named no record); ``cancelled`` whether the rip was cancelled, which is the
     one ordinary way a record never arrives; ``copy_error`` a failed copy of a
-    record that WAS there.
+    record that WAS there; ``kept_folder`` the pass's temporary folder when it
+    was KEPT because the reader had not been seen to let go of the drive (TASKS
+    R251), so a record written late lands there instead of nowhere.
     """
     if told is None:
         return (
@@ -125,6 +131,13 @@ def securing_record_missing_reason(
         return (
             f"cyanrip wrote {told.name}, and it could not be copied out of the "
             f"securing pass's temporary folder before that was deleted: {copy_error}"
+        )
+    if cancelled and kept_folder is not None:
+        return (
+            f"cyanrip was told to write {told.name} and it was not there when we "
+            "looked: the rip was cancelled and the reader had not been seen to let "
+            "go of the drive, so the securing pass's temporary folder is kept at "
+            f"{kept_folder}, where cyanrip writes the record if it exits cleanly"
         )
     if cancelled:
         return (
@@ -184,7 +197,12 @@ def missing_issue(block: object) -> str:
 
 
 def keep_securing_record(
-    told: Path | None, rips_root: Path, *, started: bool, cancelled: bool
+    told: Path | None,
+    rips_root: Path,
+    *,
+    started: bool,
+    cancelled: bool,
+    kept_folder: Path | None = None,
 ) -> RecordFate:
     """Copy the securing pass's record into ``rips_root``, or say why not.
 
@@ -192,7 +210,8 @@ def keep_securing_record(
     pass's temporary folder (``None``: the argv named none); ``started`` whether
     that pass's ripper was spawned at all (if not, no record was due and the
     answer is ``not_run``); ``cancelled`` whether the rip was cancelled, which
-    changes the reason. Thread-safe and Qt-free, and never raises. Never
+    changes the reason; ``kept_folder`` the pass's folder when it is kept rather
+    than cleared (TASKS R251). Thread-safe and Qt-free, and never raises. Never
     overwrites: a taken name gets a number (:func:`securing_record_destination`).
     """
     if not started:
@@ -202,7 +221,9 @@ def keep_securing_record(
             fate = RecordFate(
                 STATE_MISSING,
                 told,
-                securing_record_missing_reason(told, cancelled=cancelled),
+                securing_record_missing_reason(
+                    told, cancelled=cancelled, kept_folder=kept_folder
+                ),
             )
         else:
             attempt = 1

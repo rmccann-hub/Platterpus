@@ -277,3 +277,24 @@ def test_the_filed_round_32_reports_name_exactly_two_undetermined_securing_passe
     assert line.startswith(f"none named by {len(reports)} rip report(s)"), line
     assert "had no readable outcome block" not in line, line
     assert "2 securing pass(es) ran under a report older than schema v34" in line, line
+
+
+def test_a_kept_folder_is_named_where_a_late_record_would_land(tmp_path: Path) -> None:
+    """TASKS R251: a cancelled pass whose reader had not let go keeps its folder.
+
+    The reason names the folder and says the record lands there if cyanrip exits
+    cleanly; it never says the folder was cleared, which would send a reader
+    looking for nothing. Without ``kept_folder`` the old reason stands.
+    """
+    told = tmp_path / "refix" / "cyanrip-diagnostics-X.json"
+    kept = record_fate.keep_securing_record(
+        told, tmp_path, started=True, cancelled=True, kept_folder=told.parent
+    )
+    assert kept.state == record_fate.STATE_MISSING
+    assert str(told.parent) in kept.detail
+    assert "was cleared" not in kept.detail
+    cleared = record_fate.keep_securing_record(
+        told, tmp_path, started=True, cancelled=True
+    )
+    assert "the temporary folder was cleared" in cleared.detail
+    assert str(told.parent) not in cleared.detail

@@ -41,6 +41,7 @@ from platterpus import (
     inbound_text,
     kept_read,
     output_writable,
+    reader_release,
     record_fate,
     rip_estimate,
     ripper_exit,
@@ -3381,11 +3382,27 @@ class RipWorker(QObject):
             log.exception("auto-fix re-rip failed; originals kept")
         finally:
             if tmp_root is not None:
+                # After a cancel the in-container reader may still be stopping, and
+                # it finishes its log and writes its record as it exits: collect
+                # only once the drive is released, else keep the folder (R251).
+                released: bool | None = True
+                if self._cancelled:
+                    released = reader_release.await_reader_released(self._params.drive)
+                    self.log_line.emit(
+                        "[auto-fix] after the cancel, the drive is "
+                        f"{reader_release.describe(released)}"
+                    )
+                kept = None if released is True else tmp_root
                 self._keep_securing_pass_log(tmp_root, album_log_path)
                 # Before the folder goes, on every path out of here: swapped,
                 # nothing swapped, stopped, or failed (TASKS R9).
-                self._keep_securing_pass_record()
-                shutil.rmtree(tmp_root, ignore_errors=True)
+                self._keep_securing_pass_record(kept_folder=kept)
+                if kept is None:
+                    shutil.rmtree(tmp_root, ignore_errors=True)
+                else:
+                    self.log_line.emit(
+                        f"[auto-fix] securing-pass folder kept at {kept}"
+                    )
 
     def _chase_verified_reads(
         self,
@@ -3512,7 +3529,7 @@ class RipWorker(QObject):
         success, log_path = outcome
         return SingleRead(success, log_path, self._chase_exit_code, self._ripper_argv)
 
-    def _keep_securing_pass_record(self) -> None:
+    def _keep_securing_pass_record(self, kept_folder: Path | None = None) -> None:
         """Keep the securing pass's ``--diagnostics`` record, or say why not.
 
         Called from :meth:`_auto_fix_tracks`'s ``finally``, before the pass's
@@ -3530,6 +3547,7 @@ class RipWorker(QObject):
                 Path(self._params.output_dir),
                 started=self._securing_pass_started,
                 cancelled=self._cancelled,
+                kept_folder=kept_folder,
             )
         except Exception:  # noqa: BLE001 — runs in a `finally`; must not abort the rip
             log.exception("could not keep the securing pass's -j record")

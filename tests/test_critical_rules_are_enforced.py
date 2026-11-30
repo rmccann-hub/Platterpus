@@ -1147,7 +1147,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # answer back out of the reports. Split, the states and the sentences a
     # reader sees would live in one file and the code that writes them in another.
     # **352 -> 356** (2026-11-03, TASKS R64): `RecordFate.ending`, the kept securing-pass record read back, so its exit status can sit beside the one we reaped; the pair itself is `securing_exit.py`.
-    "record_fate.py": 356,
+    # **356 -> 377** (2026-11-30, TASKS R251, the fork's round 43 lap 5 S13): a missing securing-pass record whose folder was KEPT, because the reader had not let go of the drive, names the folder; the reason belongs with the other reasons it is chosen among.
+    "record_fate.py": 377,
     # 380 lines on arrival (2026-11-23, UX review of 0.7.127 V2/A3, TASKS R181). **One job, kept as one
     # module**: the one line that says which of AccurateRip and CTDB decides a rip, and why. Every case
     # (a rejected track CTDB matches, a confirmed or unconfirmed repair, the CTDB note, a disc only CTDB
@@ -2582,7 +2583,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1088 -> 1116** (2026-11-03, review B8): `_stage` names a rotation older than the session and records each staged member's line, so `SOURCES.txt` is rendered from the bundle's verdicts through `late_text`; the record itself moved to `session_sources_record.py`.
     # **1116 -> 1123** (2026-11-11, round 39 lap 1 S10): the record scan's cap 80 -> 400, with why: every chase read now keeps a record, and section R's five rips each chase.
     # **1123 -> 1124** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): the session's bundle is a run's.
-    "test_session.py": 1124,
+    # **1124 -> 1126** (2026-11-30, TASKS R251): the session's wait for a cancelled rip adds the worker's wait for the drive to be released, so the two cannot drift.
+    "test_session.py": 1126,
     # **419 -> 422** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the per-row status label, which shows the installer's own error, states PlainText, with the comment saying why.
     "ui/dialogs/pending_installs.py": 422,
     # **new at 372** (2026-10-05, KDD-41, the side margin): crossed ~300 with the
@@ -3486,7 +3488,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4484 -> 4485** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     # **4485 -> 4491** (2026-11-25): R193: the progress line's `rest of rip read once` clause, read into the same `eta` group.
     # **4491 -> 4498** (2026-11-25, TASKS R226, the fork's PP-14: the addendum carries a time): the swap row takes the re-rip log's `Kept read began:` when the parser read it as an instant.
-    "workers/rip_worker.py": 4498,
+    # **4498 -> 4516** (2026-11-30, TASKS R251, the fork's round 43 lap 5 S13): the securing pass's `finally` asks whether the drive is released before collecting the log and record and clearing the folder, and keeps the folder when it is not; the wait itself is `reader_release.py`.
+    "workers/rip_worker.py": 4516,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 
