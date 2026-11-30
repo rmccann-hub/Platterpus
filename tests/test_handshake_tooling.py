@@ -1443,8 +1443,17 @@ def test_the_grandfather_sets_are_pinned_and_may_only_shrink(hs: ModuleType) -> 
 #: non-empty reason whenever the two numbers differ — so this cannot become
 #: permanent by nobody noticing. Clear it in the same commit the gate reaches the
 #: spec's version.
-_BOOTSTRAP_REASON: str = ""
-#: History of this constant, newest first. **Empty again from 2026-11-23**: the gate
+_BOOTSTRAP_REASON: str = (
+    "v11 landed 2026-11-30 in both trees, byte-identical: the fork first, at "
+    "cyanrip@93422c96 (their round 43 lap 5 S3, merged at ed95bf2d), then ours, "
+    "copied from there. v11 §19: neither gate implements 11 until this file is "
+    "byte-identical in both trees, round 43's laps declare 10 and the round closes "
+    "under v10, and v11 governs from round 44. v11 adds no field and no row, so "
+    "teaching the gate 11 is the version step alone. Clear this in the commit that "
+    "teaches the gate 11, before our first lap of round 44."
+)
+#: History of this constant, newest first. **2026-11-30: non-empty**, the v11
+#: bootstrap (v11 §19). **Empty again from 2026-11-23**: the gate
 #: implements 10 (v10 adds no field and no row, so the step is `PROTOCOL_VERSION`),
 #: cleared in that commit, before our round 42 lap 2, as the reason required. It
 #: had read: *"v10 landed 2026-11-17 in both trees, byte-identical: the fork first,

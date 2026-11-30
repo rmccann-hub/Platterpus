@@ -2109,8 +2109,11 @@ def test_the_gate_implements_10_and_still_reads_the_laps_that_declare_9(
             None
         ), version
     assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "11"})) is not None
+    # The shared file is v11 from 2026-11-30 (`31057b3c…`, landed from the fork's
+    # `ed95bf2d`, their round 43 lap 5 S3), and the gate stays at 10 until round 44
+    # by v11 §19: round 43 closes under v10. It was v10, `a8496960…`, until then.
     shared = hs.PROTOCOL_SPEC.read_bytes()
-    assert hashlib.sha256(shared).hexdigest().startswith("a8496960")
+    assert hashlib.sha256(shared).hexdigest().startswith("31057b3c")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and
     # our lap 4 does (our lap 2 S6), DECLARED_PROTOCOL is 10.
