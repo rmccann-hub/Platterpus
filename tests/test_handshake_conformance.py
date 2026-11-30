@@ -2093,7 +2093,7 @@ def test_no_narrow_row_id_pattern_survives_anywhere_in_this_file() -> None:
 # --- v10 (§18): the gate implements 10 and still reads 9 -----------------------------
 
 
-def test_the_gate_implements_10_and_still_reads_the_laps_that_declare_9(
+def test_the_gate_implements_11_and_still_reads_the_laps_that_declare_10_and_9(
     hs: ModuleType,
 ) -> None:
     """v10 §18: neither gate implements 10 until the shared file is byte-identical
@@ -2103,12 +2103,15 @@ def test_the_gate_implements_10_and_still_reads_the_laps_that_declare_9(
     pass with the gate one behind until a lap declares 10; this fails with the gate
     at 9. Round 41's laps and the fork's round 42 lap 1 declare 9 and stay readable;
     11, which no shared file defines, is refused."""
-    assert hs.PROTOCOL_VERSION == 10
-    for version in (9, 10):
+    # v11 §19 (2026-11-30): the shared file is byte-identical in both trees and v11
+    # governs from round 44, so the gate implements 11; 10 and 9 stay readable, and
+    # 12, which no shared file defines, is refused.
+    assert hs.PROTOCOL_VERSION == 11
+    for version in (9, 10, 11):
         assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": str(version)})) is (
             None
         ), version
-    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "11"})) is not None
+    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "12"})) is not None
     # The shared file is v11 from 2026-11-30 (`31057b3c…`, landed from the fork's
     # `ed95bf2d`, their round 43 lap 5 S3), and the gate stays at 10 until round 44
     # by v11 §19: round 43 closes under v10. It was v10, `a8496960…`, until then.
