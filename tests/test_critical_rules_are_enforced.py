@@ -3659,7 +3659,8 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **4586 -> 4587** (2026-10-27): encoding="utf-8" beside text=True (follow-up review item 5).
     # **4587 -> 4602** (2026-11-16, TASKS R171): `check_outbound_paths` calls `next_round_opener_problems`, a 13-line bridge that hands every declaration to `scripts/next_round_opener.py`, where the §1a rule and its narrowing live, rather than this number taking the whole check.
     # **4602 -> 4623** (2026-11-23, protocol v10 §18): the gate implements 10 (`PROTOCOL_VERSION`) while our laps still declare 9 (`DECLARED_PROTOCOL`), each with the condition that moved it or holds it; the step is the constant, v10 adding no field and no row.
-    "scripts/handshake.py": 4623,
+    # **4623 -> 4632** (2026-11-30): the gate implements protocol 11, with the record beside the constant of why it may (v11 byte-identical in both trees, §19), as each version step has carried.
+    "scripts/handshake.py": 4632,
     # 428 lines when TASKS recorded the gap, 433 by the time the ratchet reached it.
     # **433 -> 455** (2026-10-14, HR-2 §6d): B1 places the evidence a statement
     # cites at its own path in the re-run tree, before running the command.
