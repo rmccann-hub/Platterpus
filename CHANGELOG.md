@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- **A CTDB repair record says which part of the disc CTDB cannot see in sectors** (user-facing; the owner's checked lessons of 2026-11-30). It said "the disc's first and last 5,880 frames", which a reader who counts CD frames as sectors would take for 588 times too much; it now says the first 10 sectors and the last 10 to 20, as CTDB's own trims are. `docs/ctdb-crc-algorithm.md` no longer says CUETools under Mono reads FLAC (Mono supports WAV only), and records what CTDB can repair at all.
 - **Every dependency moved to its newest stable release** (contributor-facing, and user-facing through the AppImage's bundled packages; the owner, 2026-11-30). Every hashed lock regenerated with uv 0.13.10 and PyPI's releases before 2026-11-23, so patch releases flow in (numpy 2.5.5, ruff 0.17.6 and others). Four ranges moved, each checked first: `sigstore` 4.6 (the in-app update verifier: our attestation tests pass on it, and it verified 0.7.131's real attestation online), `zizmor` 1.33 (no findings on our workflows), `cyclonedx-bom` 9.0 (our SBOM command produces a valid SBOM with it), and the `setup-uv` action v10.4.0 (Dependabot's #529, carried); CI's gitleaks secret scanner moves to 8.30.1. `pip-audit` finds no known vulnerabilities in any lock. PySide6 stays on 6.11.3 until a 6.12 move is made deliberately with a hardware run (TASKS R101).
 
 ### Added
