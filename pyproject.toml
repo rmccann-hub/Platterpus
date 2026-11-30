@@ -81,7 +81,7 @@ dependencies = [
     # releases (2.x, 3.x and 4.x each reshaped it). Bump deliberately, with
     # tests/test_update_attestation.py run against the real release bundle.
     # `build/python-appimage/requirements.txt` states the same range.
-    "sigstore>=4.5.0,<4.6",
+    "sigstore>=4.6.0,<4.7",
     # Locates the samples a rip differs from a CTDB entry in ("Differs in 16
     # samples @04:04:68,...", TASKS R43): Reed-Solomon syndromes over GF(2^16),
     # computed across the 11,760 interleaved columns at once. Pure Python would
@@ -172,12 +172,12 @@ appimage = [
 # amendment A5; TASKS R91, 2026-11-03), so it is ignored by name in
 # dependabot.yml and kept out of its weekly group, as every CI tool is.
 sbom = [
-    "cyclonedx-bom>=7.5,<7.6",
+    "cyclonedx-bom>=9.0,<9.1",
 ]
 
 ci-lint = [
     "actionlint-py>=1.7.12,<1.8",    # actionlint: workflow syntax and expressions
-    "zizmor>=1.31.1,<1.32",          # zizmor: workflow security (offline audit)
+    "zizmor>=1.33.1,<1.34",          # zizmor: workflow security (offline audit)
     "shellcheck-py>=0.11.0.1,<0.12",  # ShellCheck 0.11 for the shell scripts
 ]
 

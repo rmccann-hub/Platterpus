@@ -422,7 +422,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=4.5.0,<4.6"
+          "value": ">=4.6.0,<4.7"
         },
         {
           "name": "platterpus:imported-by",
@@ -430,7 +430,7 @@
         },
         {
           "name": "platterpus:appimage-constraint",
-          "value": "~=4.5.0"
+          "value": "~=4.6.0"
         }
       ]
     },
@@ -2290,7 +2290,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=7.5,<7.6"
+          "value": ">=9.0,<9.1"
         }
       ]
     },
@@ -2446,7 +2446,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=1.31.1,<1.32"
+          "value": ">=1.33.1,<1.34"
         }
       ]
     },
@@ -2620,12 +2620,12 @@
     },
     {
       "type": "application",
-      "bom-ref": "gha:astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+      "bom-ref": "gha:astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
       "group": "astral-sh",
       "name": "setup-uv",
-      "version": "v10.3.3",
+      "version": "v10.4.0",
       "scope": "excluded",
-      "purl": "pkg:github/astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+      "purl": "pkg:github/astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2647,7 +2647,7 @@
         },
         {
           "name": "platterpus:pinned-ref",
-          "value": "68559e99cc807c1eb7e9238fd43a15bba460eec2"
+          "value": "1db35dd8eee11c5894872e0b383ae6c406cf738d"
         },
         {
           "name": "platterpus:pinned-to-commit-sha",
@@ -2655,7 +2655,7 @@
         },
         {
           "name": "platterpus:version-comment",
-          "value": "v10.3.3"
+          "value": "v10.4.0"
         }
       ]
     },
@@ -2811,10 +2811,10 @@
       "type": "application",
       "bom-ref": "ci:gitleaks",
       "name": "gitleaks",
-      "version": "8.24.3",
+      "version": "8.30.1",
       "description": "The secret scanner the gitleaks job runs.",
       "scope": "excluded",
-      "purl": "pkg:github/gitleaks/gitleaks@v8.24.3",
+      "purl": "pkg:github/gitleaks/gitleaks@v8.30.1",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2840,7 +2840,7 @@
         },
         {
           "name": "platterpus:tarball-sha256",
-          "value": "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c"
+          "value": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         }
       ]
     },

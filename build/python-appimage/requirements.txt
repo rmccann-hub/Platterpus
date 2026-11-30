@@ -64,7 +64,7 @@ cryptography~=50.0
 # update this check cannot pass, so an API change here would strand every user on
 # their current version. Bump both together; tests/test_gating_tools_are_pinned.py
 # fails if they disagree.
-sigstore~=4.5.0
+sigstore~=4.6.0
 # CTDB localisation (ctdb/syndromes.py). MINOR-PINNED: `~=2.5.4` is
 # `>=2.5.4,<2.6`, the range pyproject states, because a change in numpy's
 # integer rules would name the wrong samples rather than fail. Its wheels are
