@@ -1,0 +1,1016 @@
+================================================================
+Platterpus UI script run — 2026-11-30T23:16:46+00:00
+app: 0.7.132
+run size: full
+test: full; blocks: fullstart, identity, settingsdialogs, disc, wholedisc, overwrite, cancelrecovery, permutations, outputformats, presetsnaming, secureread, offsetfinder, cacheprobe, nooffsetrefusal, deemphasis, buildcomparison, repeatrips, pregaps, installation, defaults
+Run estimate (full): about 2h 5m, up to 7h 55m if reads disagree and tracks need re-reading at the retry ceiling: 29 rip(s) about 1h 50m at 6.0x (this drive's own speed over 85 rip(s)), and the other steps 13m (measured on the 2026-10-05 Full run, plus this script's waits); NOT counted, so add them to it: section(s) D2, E2, H2, J2, O, P5, P6, R, P4, S, never measured on a filed run.
+saved to: ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run
+  (transcript.txt, report.json, and any screenshots)
+================================================================
+[  ok  ] L215  log =============================================================
+           =============================================================
+[  ok  ] L216  log FULL ACCEPTANCE RUN - end to end, one pass
+           FULL ACCEPTANCE RUN - end to end, one pass
+[  ok  ] L217  log order: cheapest and least likely to fail first
+           order: cheapest and least likely to fail first
+[  ok  ] L218  log the first rip is section F; the long one is section N
+           the first rip is section F; the long one is section N
+[  ok  ] L219  log =============================================================
+           =============================================================
+[  ok  ] L228  set rip_goal fast_verified
+           rip_goal = 'fast_verified'
+[  ok  ] L229  set track_template %A/%d/%t - %n
+           track_template = '%A/%d/%t - %n'
+[  ok  ] L230  set disc_template %A/%d/%d
+           disc_template = '%A/%d/%d'
+[  ok  ] L231  set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
+           track_template_unknown = 'Unknown Artist/Unknown Album/%t - Track %t'
+[  ok  ] L232  set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
+           disc_template_unknown = 'Unknown Artist/Unknown Album/Unknown Album'
+[  ok  ] L233  set auto_launch_picard off
+           auto_launch_picard = False
+[  ok  ] L234  set auto_eject_after_rip off
+           auto_eject_after_rip = False
+[  ok  ] L235  set notify_on_completion on
+           notify_on_completion = True
+[  ok  ] L236  set cover_art embed
+           cover_art = 'embed'
+[  ok  ] L237  set save_additional_art on
+           save_additional_art = True
+[  ok  ] L238  set max_retries 5
+           max_retries = 5
+[  ok  ] L239  set force_overread off
+           force_overread = False
+[  ok  ] L240  set prefer_disc_isrc on
+           prefer_disc_isrc = True
+[  ok  ] L241  set secure_rerip_matches 2
+           secure_rerip_matches = 2
+[  ok  ] L242  set secure_rerip_dynamic on
+           secure_rerip_dynamic = True
+[  ok  ] L243  set rerip_offset_variant on
+           rerip_offset_variant = True
+[  ok  ] L244  set second_read_without_accuraterip on
+           second_read_without_accuraterip = True
+[  ok  ] L245  set read_speed_mode auto_ladder
+           read_speed_mode = 'auto_ladder'
+[  ok  ] L246  set read_speed 0
+           read_speed = 0
+[  ok  ] L247  set ctdb_verify_after_rip on
+           ctdb_verify_after_rip = True
+[  ok  ] L251  set ctdb_repair_after_rip on
+           ctdb_repair_after_rip = True
+[  ok  ] L252  set verify_flac_after_rip on
+           verify_flac_after_rip = True
+[  ok  ] L253  set write_eac_log_after_rip on
+           write_eac_log_after_rip = True
+[  ok  ] L254  set output_format flac
+           output_format = 'flac'
+[  ok  ] L255  set mp3_vbr_quality 0
+           mp3_vbr_quality = 0
+[  ok  ] L256  set update_channel stable
+           update_channel = 'stable'
+[  ok  ] L257  set ripper_channel stable
+           ripper_channel = 'stable'
+[  ok  ] L259  keep output_dir
+           kept: output_dir = '~/platterpus-rig/platterpustestsession20261130t231646z/rips'
+[  ok  ] L261  keep library_dir
+           kept: library_dir = ''
+[  ok  ] L263  keep read_offset
+           kept: read_offset = 667
+[  ok  ] L264  keep override_read_offset
+           kept: override_read_offset = True
+[  ok  ] L266  keep metaflac_path
+           kept: metaflac_path = 'metaflac'
+[  ok  ] L268  keep test_script_path
+           kept: test_script_path = ''
+[  ok  ] L269  keep test_script_autorun
+           kept: test_script_autorun = False
+[  ok  ] L275  set debug_logging on
+           debug_logging = True
+[  ok  ] L276  expect debug_logging on
+           debug_logging is True
+[  ok  ] L277  snapshot atstart
+           snapshot 'atstart':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L311  log --- A. identity: which ripper is installed ---
+           --- A. identity: which ripper is installed ---
+[  ok  ] L312  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L313  cyanrip --version   (0.4s)
+           argv: ~/.local/bin/cyanrip --version
+           cwd: ~/platterpus-rig/platterpustestsession20261130t231646z/rips
+           exit: 0
+           cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-ged95bf2)
+[  ok  ] L314  expect-exit 0
+           exit was 0
+[  ok  ] L315  expect-cyanrip platterpus-fork
+           found 'platterpus-fork'
+[  ok  ] L316  expect-ripper-under-review
+           installed build is platterpus-fork-ged95bf2 — the build under review (a handshake round is reviewing it)
+[  ok  ] L317  expect-newest-pair   (0.5s)
+           the newest pair: 0.9.4-rc3+platterpus.36 at ed95bf2 (release 51, beta) with Platterpus 0.7.132
+[  ok  ] L318  snapshot identity
+           snapshot 'identity':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L326  log A4 (TASKS "Cold-container start"): did a probe at launch wait for the first container command, and did one run anyway after the wait?
+           A4 (TASKS Cold-container start ): did a probe at launch wait for the first container command, and did one run anyway after the wait?
+[ info ] L327  app-log for the first container command
+           lines containing 'for the first container command' (211 line(s) logged since launch, every other line kept):
+           2026-11-30 18:10:11,470-0500 INFO platterpus.container_gate: ripper info probe waits for the first container command of this session to finish, so the container is not started twice at once
+[ info ] L340  probe-ripper-wrapper   (1.1s)
+           exits: The host export exited in 0.29s. The 2026-08-27 hang does not reproduce here.
+           Ripper wrapper exit probe
+             verdict: exits
+             decided by: host export, stdin open
+             summary: The host export exited in 0.29s. The 2026-08-27 hang does not reproduce here.
+             blames the wrapper: False
+           
+             [host export, stdin open] exits
+               argv: ['~/.local/bin/cyanrip', '--version']
+               exit: 0   elapsed: 0.291s
+               output: cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-ged95bf2)
+           
+             [host export, stdin closed] exits
+               argv: ['~/.local/bin/cyanrip', '--version']
+               exit: 0   elapsed: 0.296s
+               output: cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-ged95bf2)
+           
+             [wrapper alone] exits
+               argv: ['distrobox-enter', '-n', 'ripping', '--', 'true']
+               exit: 0   elapsed: 0.226s
+               output: (nothing)
+           
+             [in-container binary] exits
+               argv: ['distrobox-enter', '-n', 'ripping', '--', '/usr/local/bin/cyanrip', '--version']
+               exit: 0   elapsed: 0.290s
+               output: cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-ged95bf2)
+[  ok  ] L353  abort-if-failed the installed ripper is not the build the handshake record names, or the pair is not the newest — fix that first, the failing step above says which
+           no failures in the 11 step(s) of 'A. identity: which ripper is installed' — continuing
+[  ok  ] L395  log --- B. settings: validated round-trips ---
+           --- B. settings: validated round-trips ---
+[  ok  ] L396  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L403  set-drive-offset
+           read offset +667, from the offset saved for this drive
+[  ok  ] L404  expect-drive-offset
+           read offset +667, applied
+[  ok  ] L405  expect override_read_offset on
+           override_read_offset is True
+[  ok  ] L406  abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+           no failures in the 5 step(s) of 'B. settings: validated round-trips' — continuing
+[  ok  ] L407  set max_retries 3
+           max_retries = 3
+[  ok  ] L408  expect max_retries 3
+           max_retries is 3
+[  ok  ] L419  set max_retries 5
+           max_retries = 5
+[  ok  ] L420  expect max_retries 5
+           max_retries is 5
+[  ok  ] L421  set output_format flac
+           output_format = 'flac'
+[  ok  ] L422  expect output_format flac
+           output_format is 'flac'
+[  ok  ] L423  set force_overread off
+           force_overread = False
+[  ok  ] L424  expect force_overread off
+           force_overread is False
+[  ok  ] L425  set prefer_disc_isrc on
+           prefer_disc_isrc = True
+[  ok  ] L426  expect prefer_disc_isrc on
+           prefer_disc_isrc is True
+[  ok  ] L435  set auto_eject_after_rip on
+           auto_eject_after_rip = True
+[  ok  ] L436  expect auto_eject_after_rip on
+           auto_eject_after_rip is True
+[  ok  ] L437  set auto_eject_after_rip off
+           auto_eject_after_rip = False
+[  ok  ] L438  expect auto_eject_after_rip off
+           auto_eject_after_rip is False
+[  ok  ] L439  set auto_launch_picard on
+           auto_launch_picard = True
+[  ok  ] L440  expect auto_launch_picard on
+           auto_launch_picard is True
+[  ok  ] L441  set auto_launch_picard off
+           auto_launch_picard = False
+[  ok  ] L442  expect auto_launch_picard off
+           auto_launch_picard is False
+[  ok  ] L443  set update_channel beta
+           update_channel = 'beta'
+[  ok  ] L444  expect update_channel beta
+           update_channel is 'beta'
+[  ok  ] L445  set update_channel stable
+           update_channel = 'stable'
+[  ok  ] L446  expect update_channel stable
+           update_channel is 'stable'
+[  ok  ] L447  set ripper_channel beta
+           ripper_channel = 'beta'
+[  ok  ] L448  expect ripper_channel beta
+           ripper_channel is 'beta'
+[  ok  ] L449  snapshot settingsafter
+           snapshot 'settingsafter':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L462  log --- C. validation: every guard must refuse and not write ---
+           --- C. validation: every guard must refuse and not write ---
+[  ok  ] L463  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L464  expect-refused read_offset 99999
+           refused, and read_offset is still 667 — Read offset must be between -5000 and 5000.
+[  ok  ] L465  expect-refused read_offset -99999
+           refused, and read_offset is still 667 — Read offset must be between -5000 and 5000.
+[  ok  ] L466  expect-refused max_retries 101
+           refused, and max_retries is still 5 — Max retries must be between 0 and 100.
+[  ok  ] L467  expect-refused secure_rerip_matches 11
+           refused, and secure_rerip_matches is still 2 — Extra matching reads to trust a track must be between 0 and 10.
+[  ok  ] L468  expect-refused mp3_vbr_quality 10
+           refused, and mp3_vbr_quality is still 0 — MP3 VBR quality must be between 0 and 9.
+[  ok  ] L473  expect-refused max_retries 2
+           refused, and max_retries is still 5 — Max retries (2) must be more than Extra matching reads to trust a track (2). A track is trusted once 3 of its reads are identical, and Max retries lets cyanrip read it only 2 times, so no track could ever be verified. Raise Max retries to at least 3, or lower Extra matching reads to trust a track.
+[  ok  ] L476  expect-drive-offset
+           read offset +667, applied
+[  ok  ] L477  expect max_retries 5
+           max_retries is 5
+[  ok  ] L478  snapshot validationdone
+           snapshot 'validationdone':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L489  log --- D. dialogs: open, close, and prove none is left up ---
+           --- D. dialogs: open, close, and prove none is left up ---
+[  ok  ] L490  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L491  open drive
+           opening drive
+[  ok  ] L492  screenshot dialogdrive
+           examined 14 window(s); 3 on screen, wrote 3 PNG(s); 11 not on screen, named below without a picture
+             MainWindow 'Platterpus 0.7.132' visible=True platform_window=yes exposed=True modal=False geom=1920,0 1000x860 on_a_screen=True -> dialogdrive.png
+             DriveSetupDialog 'Set up drive' visible=True platform_window=yes exposed=True modal=True geom=1920,0 661x424 on_a_screen=True -> dialogdrive-1-Set-up-drive.png
+             ScriptConsoleDialog 'Run test script' visible=True platform_window=yes exposed=True modal=False geom=1920,0 760x640 on_a_screen=True -> dialogdrive-2-Run-test-script.png
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2041,23 179x132 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1995,23 250x106 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x746 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x701 on_a_screen=True -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2245,75 149x52 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+           -> ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run/dialogdrive.png
+[  ok  ] L493  cancel
+           cancelled 'Set up drive'
+[  ok  ] L494  open settings
+           opening settings
+[  ok  ] L495  screenshot dialogsettings
+           examined 19 window(s); 3 on screen, wrote 3 PNG(s); 16 not on screen, named below without a picture
+             MainWindow 'Platterpus 0.7.132' visible=True platform_window=yes exposed=True modal=False geom=1920,0 1000x860 on_a_screen=True -> dialogsettings.png
+             SettingsDialog 'Settings' visible=True platform_window=yes exposed=True modal=True geom=1920,0 750x1008 on_a_screen=True -> dialogsettings-1-Settings.png
+             ScriptConsoleDialog 'Run test script' visible=True platform_window=yes exposed=True modal=False geom=1920,0 760x640 on_a_screen=True -> dialogsettings-2-Run-test-script.png
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2041,23 179x132 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1995,23 250x106 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x746 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x701 on_a_screen=True -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2245,75 149x52 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+           -> ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run/dialogsettings.png
+[  ok  ] L496  cancel
+           cancelled 'Settings'
+[  ok  ] L497  open dependencies   (1.2s)
+           the dependency check finished; 'Dependency check complete' is up
+[  ok  ] L498  screenshot dialogdependencies
+           examined 14 window(s); 3 on screen, wrote 3 PNG(s); 11 not on screen, named below without a picture
+             MainWindow 'Platterpus 0.7.132' visible=True platform_window=yes exposed=True modal=False geom=1920,0 1000x860 on_a_screen=True -> dialogdependencies.png
+             QMessageBox 'Dependency check complete' visible=True platform_window=yes exposed=True modal=True geom=1920,0 500x204 on_a_screen=True -> dialogdependencies-1-Dependency-check-complete.png
+             ScriptConsoleDialog 'Run test script' visible=True platform_window=yes exposed=True modal=False geom=1920,0 760x640 on_a_screen=True -> dialogdependencies-2-Run-test-script.png
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2041,23 179x132 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1995,23 250x106 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x746 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x701 on_a_screen=True -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2245,75 149x52 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+           -> ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run/dialogdependencies.png
+[  ok  ] L499  cancel
+           cancelled 'Dependency check complete'
+[  ok  ] L500  open about
+           opening about
+[  ok  ] L501  cancel
+           cancelled 'About Platterpus'
+[  ok  ] L502  open diagnostics
+           opening diagnostics
+[  ok  ] L503  screenshot dialogdiagnostics
+           examined 14 window(s); 3 on screen, wrote 3 PNG(s); 11 not on screen, named below without a picture
+             MainWindow 'Platterpus 0.7.132' visible=True platform_window=yes exposed=True modal=False geom=1920,0 1000x860 on_a_screen=True -> dialogdiagnostics.png
+             DiagnosticsDialog 'Diagnostics' visible=True platform_window=yes exposed=True modal=True geom=1920,0 760x560 on_a_screen=True -> dialogdiagnostics-1-Diagnostics.png
+             ScriptConsoleDialog 'Run test script' visible=True platform_window=yes exposed=True modal=False geom=1920,0 760x640 on_a_screen=True -> dialogdiagnostics-2-Run-test-script.png
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2041,23 179x132 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1995,23 250x106 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x746 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x701 on_a_screen=True -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2245,75 149x52 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+           -> ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run/dialogdiagnostics.png
+[  ok  ] L504  cancel
+           cancelled 'Diagnostics'
+[  ok  ] L505  open guide
+           opening guide
+[  ok  ] L506  cancel
+           cancelled 'Platterpus — User Guide'
+[  ok  ] L507  open setup
+           opening setup
+[  ok  ] L508  cancel
+           cancelled 'Set up Platterpus'
+[  ok  ] L509  snapshot dialogsdone
+           snapshot 'dialogsdone':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L539  log --- D2. settings: OK saves the settings as they stand ---
+           --- D2. settings: OK saves the settings as they stand ---
+[  ok  ] L540  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L541  set notify_on_completion on
+           notify_on_completion = True
+[  ok  ] L542  wait 3   (3.1s)
+[  ok  ] L543  open settings
+           opening settings
+[  ok  ] L544  screenshot dialogsettingsok
+           examined 19 window(s); 4 on screen, wrote 4 PNG(s); 15 not on screen, named below without a picture
+             MainWindow 'Platterpus 0.7.132' visible=True platform_window=yes exposed=True modal=False geom=1920,0 1000x860 on_a_screen=True -> dialogsettingsok.png
+             SettingsDialog 'Settings' visible=True platform_window=yes exposed=True modal=True geom=1920,0 750x1016 on_a_screen=True -> dialogsettingsok-1-Settings.png
+             QFrame '' visible=True platform_window=yes exposed=True modal=False geom=1978,46 658x106 on_a_screen=True -> dialogsettingsok-2-QFrame.png
+             ScriptConsoleDialog 'Run test script' visible=True platform_window=yes exposed=True modal=False geom=1920,0 760x640 on_a_screen=True -> dialogsettingsok-3-Run-test-script.png
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2041,23 179x132 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1995,23 250x106 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x746 on_a_screen=True -> no picture: not on screen
+             SetupCenterDialog 'Setup & Updates' visible=False platform_window=yes exposed=False modal=False geom=1920,0 560x701 on_a_screen=True -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QMenu '' visible=False platform_window=yes exposed=False modal=False geom=2245,75 149x52 on_a_screen=True -> no picture: not on screen
+             QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             ScriptConsoleDialog 'Run test script' visible=False platform_window=yes exposed=False modal=False geom=1920,0 760x640 on_a_screen=True -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+             QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
+           -> ~/platterpus-rig/platterpustestsession20261130t231646z/evidence/run/dialogsettingsok.png
+[  ok  ] L545  ok
+           accepted 'Settings'
+[  ok  ] L546  wait 1   (1.1s)
+[  ok  ] L547  expect-config-saved 2
+           the settings file ~/.config/platterpus/config.toml holds every running setting (written 1.4 s ago)
+[  ok  ] L548  expect notify_on_completion on
+           notify_on_completion is True
+[  ok  ] L549  expect max_retries 5
+           max_retries is 5
+[  ok  ] L550  expect output_format flac
+           output_format is 'flac'
+[  ok  ] L551  expect-drive-offset
+           read offset +667, applied
+[  ok  ] L552  expect override_read_offset on
+           override_read_offset is True
+[  ok  ] L558  log --- E. disc: scan and identify ---
+           --- E. disc: scan and identify ---
+[  ok  ] L559  run-size quick
+           run size: quick (and every larger run)
+[  ok  ] L560  rescan   (45.8s)
+           rescanned /dev/sr0: release 53d0f596-95a3-4e60-b4aa-09f5f7532b1e, 18 track(s) loaded
+[  ok  ] L564  pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600   (0.1s)
+           no picker appeared and 18 track(s) are loaded for release 53d0f596-95a3-4e60-b4aa-09f5f7532b1e — the disc identified unambiguously, so there was nothing to pick
+[  ok  ] L565  expect-dialog none
+           no dialog, as expected
+[  ok  ] L566  expect-tracks 2+
+           18 track rows (at least 2)
+[  ok  ] L574  expect-identified
+           identified as release 53d0f596-95a3-4e60-b4aa-09f5f7532b1e; 18 track row(s)
+[  ok  ] L575  snapshot discidentified
+           snapshot 'discidentified':
+             dialog on top: (none)
+             window title : Platterpus 0.7.132
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: Various Artists — Roots Music: An American Journey
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L593  abort-if-failed the disc was never identified — the picker did not resolve or no tracks loaded, so every rip after this would be about an unknown release
+           no failures in the 8 step(s) of 'E. disc: scan and identify' — continuing
+[ info ] L601  run-estimate
+           for the rest of this run: Run estimate (full): about 2h 5m, up to 7h 55m if reads disagree and tracks need re-reading at the retry ceiling: 29 rip(s) about 1h 50m at 6.0x (this drive's own speed over 85 rip(s)), and the other steps 13m (measured on the 2026-10-05 Full run, plus this script's waits); NOT counted, so add them to it: section(s) E2, H2, J2, O, P5, P6, R, P4, S, never measured on a filed run.
+[  ok  ] L623  log --- E2. offset override off: a drive the AccurateRip list does not carry is refused ---
+           --- E2. offset override off: a drive the AccurateRip list does not carry is refused ---
+[  ok  ] L624  run-size quick
+           run size: quick (and every larger run)
+[N/A   ] L625  expect-offset-refusal
+           not run on this equipment: PIONEER BD-RW   BDR-209D is in the AccurateRip drive list (+667). With the override off the app applies that offset and rips instead of refusing, which would also rewrite the offset set-drive-offset set for every later section. The refusal can only be reached on a drive the list does not carry. Nothing was changed. This is not a pass (TASKS: Permutations the acceptance test still does not run, (a)).
+[  ok  ] L626  expect-drive-offset
+           read offset +667, applied
+[  ok  ] L627  expect override_read_offset on
+           override_read_offset is True
+[  ok  ] L697  log --- F. the main event: full-disc rip, all tracks, every post-rip check on ---
+           --- F. the main event: full-disc rip, all tracks, every post-rip check on ---
+[  ok  ] L698  run-size standard
+           run size: standard (and every larger run)
+[  ok  ] L699  set rip_goal fast_verified
+           rip_goal = 'fast_verified'
+[  ok  ] L700  expect rip_goal fast_verified
+           rip_goal is 'fast_verified'
+[  ok  ] L701  expect secure_rerip_dynamic on
+           secure_rerip_dynamic is True
+[  ok  ] L702  set cover_art embed
+           cover_art = 'embed'
+[  ok  ] L703  expect cover_art embed
+           cover_art is 'embed'
+[  ok  ] L704  set save_additional_art on
+           save_additional_art = True
+[  ok  ] L705  set ctdb_verify_after_rip on
+           ctdb_verify_after_rip = True
+[  ok  ] L706  set verify_flac_after_rip on
+           verify_flac_after_rip = True
+[  ok  ] L707  set write_eac_log_after_rip on
+           write_eac_log_after_rip = True
+[  ok  ] L708  expect write_eac_log_after_rip on
+           write_eac_log_after_rip is True
+[  ok  ] L713  expect output_format flac
+           output_format is 'flac'
+[  ok  ] L714  select-tracks all
+           all 18 tracks selected
+[  ok  ] L715  album full acceptance: angle<bracket (run) (ripper)
+           album title set to 'full acceptance: angle<bracket 20261130t231646 platterpus-fork-ged95bf2'
+[  ok  ] L716  album-artist Platterpus Acceptance
+           album artist set to 'Platterpus Acceptance'
+[  ok  ] L717  rip
+           start requested
+[ FAIL ] L718  wait-for-rip 21600   (21600.1s)
+           still not finished after 21600s
+[ info ] L717  rip
+           the run ended while the rip this step started was still reading (`wait-for-rip 21600` (L718) ran out with the rip still reading, so no later step could be graded against a finished rip; the run ends here); it was cancelled, so it does not outlive the run
+[BLOCK ] L719  snapshot afterfullrip
+[BLOCK ] L720  log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+[BLOCK ] L721  screenshot afterfullrip
+[BLOCK ] L744  expect-rip-complete
+[BLOCK ] L754  expect-verification
+[BLOCK ] L759  expect-rip-argv with --prefer-disc-isrc
+[BLOCK ] L784  expect-album-audit
+[BLOCK ] L785  expect-accuraterip
+[BLOCK ] L786  expect-ctdb whole
+[BLOCK ] L789  expect-track-records
+[BLOCK ] L790  expect-read-offset
+[BLOCK ] L791  expect-tags
+[BLOCK ] L792  expect-cover-art
+[BLOCK ] L810  log --- G. post-rip: the seam check, and the rip's own log ---
+[BLOCK ] L811  run-size standard
+[BLOCK ] L812  rig-check
+[BLOCK ] L813  snapshot afterrigcheck
+[BLOCK ] L842  log --- H. re-rip the same title: the overwrite prompt must fire ---
+[BLOCK ] L843  run-size standard
+[BLOCK ] L844  select-tracks 1-2
+[BLOCK ] L845  album full acceptance: angle<bracket (run) (ripper)
+[BLOCK ] L853  track-title 1 E=MC2: Rock 'n' Roll \ Part 2
+[BLOCK ] L854  rip
+[BLOCK ] L855  answer-dialog click=new 120 Album already ripped
+[BLOCK ] L856  wait-for-rip 3600
+[BLOCK ] L857  snapshot afteroverwrite
+[BLOCK ] L858  log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+[BLOCK ] L859  screenshot afteroverwrite
+[BLOCK ] L860  expect-rip-complete
+[BLOCK ] L864  expect-verification
+[BLOCK ] L865  expect-album-audit
+[BLOCK ] L866  expect-ctdb partial
+[BLOCK ] L867  expect-tags
+[BLOCK ] L890  log --- H2. the overwrite prompt: Cancel starts nothing, Replace rips in place ---
+[BLOCK ] L891  run-size standard
+[BLOCK ] L892  select-tracks 1
+[BLOCK ] L893  album overwrite answers (run) (ripper)
+[BLOCK ] L894  rip
+[BLOCK ] L895  wait-for-rip 3600
+[BLOCK ] L896  expect-rip-complete
+[BLOCK ] L897  expect-verification
+[BLOCK ] L898  log the same title again: Cancel must start nothing
+[BLOCK ] L899  rip
+[BLOCK ] L900  answer-dialog click=cancel 120 Album already ripped
+[BLOCK ] L901  expect-no-rip
+[BLOCK ] L902  log and again: Replace must rip into the same folder
+[BLOCK ] L903  rip
+[BLOCK ] L904  answer-dialog click=replace 120 Album already ripped
+[BLOCK ] L905  wait-for-rip 3600
+[BLOCK ] L906  expect-rip-complete
+[BLOCK ] L907  expect-verification
+[BLOCK ] L908  expect-album-audit
+[BLOCK ] L909  expect-tags
+[BLOCK ] L927  log --- I. cancel a rip in flight ---
+[BLOCK ] L928  run-size standard
+[BLOCK ] L929  select-tracks 1-3
+[BLOCK ] L930  album cancel me (run) (ripper)
+[BLOCK ] L931  rip
+[BLOCK ] L932  log reading for 90s so the cancel lands mid-track
+[BLOCK ] L933  wait 90
+[BLOCK ] L934  snapshot beforecancel
+[BLOCK ] L935  cancel-rip
+[BLOCK ] L936  log cancel issued; giving the escalation its full window
+[BLOCK ] L943  wait 135
+[BLOCK ] L945  expect-status cancelled
+[BLOCK ] L963  log A4 (TASKS "S25 on hardware"): the next two steps grade the footer and cyanrip -Y on a cancelled rip's log; the window-close trigger itself is not scriptable
+[BLOCK ] L964  expect-log-well-formed
+[BLOCK ] L968  expect-album-audit ripper_log_integrity argv_agreement
+[BLOCK ] L976  log A4 (TASKS "If a podman ever forwards the wrapper's SIGTERM"): which SIGTERM world this rig is in
+[BLOCK ] L977  sigterm-world
+[BLOCK ] L978  snapshot aftercancel
+[BLOCK ] L979  screenshot aftercancel
+[BLOCK ] L980  rig-check
+[BLOCK ] L981  snapshot aftercancelrigcheck
+[BLOCK ] L994  log --- J. drive-open proof: identify and rip again after the cancel ---
+[BLOCK ] L995  run-size standard
+[BLOCK ] L996  rescan
+[BLOCK ] L997  pick-release 1 120
+[BLOCK ] L998  expect-tracks 2+
+[BLOCK ] L999  select-tracks 1-2
+[BLOCK ] L1000 album after cancel (run) (ripper)
+[BLOCK ] L1001 rip
+[BLOCK ] L1002 wait-for-rip 3600
+[BLOCK ] L1003 snapshot afterrecovery
+[BLOCK ] L1004 log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+[BLOCK ] L1005 screenshot afterrecovery
+[BLOCK ] L1006 expect-rip-complete
+[BLOCK ] L1009 expect-verification
+[BLOCK ] L1010 expect-album-audit
+[BLOCK ] L1011 expect-accuraterip
+[BLOCK ] L1012 expect-ctdb partial
+[BLOCK ] L1013 expect-tags
+[BLOCK ] L1014 expect-cover-art
+[BLOCK ] L1015 rig-check
+[BLOCK ] L1052 log --- J2. permutations: no -r, no -Z, a fixed speed, filed into a library ---
+[BLOCK ] L1053 run-size standard
+[BLOCK ] L1054 set secure_rerip_dynamic off
+[BLOCK ] L1055 expect secure_rerip_dynamic off
+[BLOCK ] L1056 set secure_rerip_matches 0
+[BLOCK ] L1057 expect secure_rerip_matches 0
+[BLOCK ] L1058 set max_retries 0
+[BLOCK ] L1059 expect max_retries 0
+[BLOCK ] L1060 set read_speed_mode fixed
+[BLOCK ] L1061 expect read_speed_mode fixed
+[BLOCK ] L1062 expect read_speed 0
+[BLOCK ] L1063 set prefer_disc_isrc off
+[BLOCK ] L1064 expect prefer_disc_isrc off
+[BLOCK ] L1065 set-library-scratch
+[BLOCK ] L1066 expect-contains library_dir libraryscratch
+[BLOCK ] L1067 select-tracks 1
+[BLOCK ] L1068 album permutations (run) (ripper)
+[BLOCK ] L1069 rip
+[BLOCK ] L1070 wait-for-rip 3600
+[BLOCK ] L1071 expect-library-move
+[BLOCK ] L1072 expect-rip-complete
+[BLOCK ] L1073 expect-verification
+[BLOCK ] L1074 expect-rip-argv without -r
+[BLOCK ] L1075 expect-rip-argv without -Z
+[BLOCK ] L1076 expect-rip-argv without -S
+[BLOCK ] L1077 expect-rip-argv without --prefer-disc-isrc
+[BLOCK ] L1078 expect-album-audit argv_agreement
+[BLOCK ] L1080 set library_dir ""
+[BLOCK ] L1081 expect library_dir ""
+[BLOCK ] L1082 set read_speed_mode auto_ladder
+[BLOCK ] L1083 expect read_speed_mode auto_ladder
+[BLOCK ] L1084 set max_retries 5
+[BLOCK ] L1085 expect max_retries 5
+[BLOCK ] L1086 set secure_rerip_matches 2
+[BLOCK ] L1087 expect secure_rerip_matches 2
+[BLOCK ] L1088 set secure_rerip_dynamic on
+[BLOCK ] L1089 expect secure_rerip_dynamic on
+[BLOCK ] L1090 set prefer_disc_isrc on
+[BLOCK ] L1091 expect prefer_disc_isrc on
+[BLOCK ] L1147 log --- K1. MP3: the lossy derived output, with a real VBR quality ---
+[BLOCK ] L1148 run-size quick
+[BLOCK ] L1149 set output_format mp3
+[BLOCK ] L1150 expect output_format mp3
+[BLOCK ] L1151 set mp3_vbr_quality 2
+[BLOCK ] L1152 expect mp3_vbr_quality 2
+[BLOCK ] L1153 select-tracks 1-2
+[BLOCK ] L1154 album derived mp3 (run) (ripper)
+[BLOCK ] L1155 rip
+[BLOCK ] L1156 wait-for-rip 3600
+[BLOCK ] L1157 snapshot aftermp3
+[BLOCK ] L1158 screenshot aftermp3
+[BLOCK ] L1159 expect-rip-complete
+[BLOCK ] L1160 expect-derived-output mp3
+[BLOCK ] L1161 expect-derived-files mp3 2
+[BLOCK ] L1165 expect-verification
+[BLOCK ] L1166 expect-album-audit
+[BLOCK ] L1167 expect-accuraterip
+[BLOCK ] L1168 expect-ctdb partial
+[BLOCK ] L1169 expect-tags
+[BLOCK ] L1170 expect-cover-art
+[BLOCK ] L1171 rig-check
+[BLOCK ] L1173 log --- K2. WavPack: the second lossless format ---
+[BLOCK ] L1174 run-size full
+[BLOCK ] L1175 set output_format wavpack
+[BLOCK ] L1176 expect output_format wavpack
+[BLOCK ] L1180 set cover_art file
+[BLOCK ] L1181 expect cover_art file
+[BLOCK ] L1182 select-tracks 1-2
+[BLOCK ] L1183 album derived wavpack (run) (ripper)
+[BLOCK ] L1184 rip
+[BLOCK ] L1185 wait-for-rip 3600
+[BLOCK ] L1186 snapshot afterwavpack
+[BLOCK ] L1187 expect-rip-complete
+[BLOCK ] L1188 expect-derived-output wavpack
+[BLOCK ] L1189 expect-derived-files wavpack
+[BLOCK ] L1193 expect-verification
+[BLOCK ] L1194 expect-album-audit
+[BLOCK ] L1195 expect-accuraterip
+[BLOCK ] L1196 expect-ctdb partial
+[BLOCK ] L1197 expect-tags
+[BLOCK ] L1198 expect-cover-art
+[BLOCK ] L1199 rig-check
+[BLOCK ] L1201 log --- K3. WAV: raw PCM, its master's length, no embedded art ---
+[BLOCK ] L1202 run-size full
+[BLOCK ] L1203 set output_format wav
+[BLOCK ] L1204 expect output_format wav
+[BLOCK ] L1206 set cover_art complete
+[BLOCK ] L1207 expect cover_art complete
+[BLOCK ] L1208 select-tracks 1-2
+[BLOCK ] L1209 album derived wav (run) (ripper)
+[BLOCK ] L1210 rip
+[BLOCK ] L1211 wait-for-rip 3600
+[BLOCK ] L1212 snapshot afterwav
+[BLOCK ] L1213 log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+[BLOCK ] L1214 screenshot afterwav
+[BLOCK ] L1215 expect-rip-complete
+[BLOCK ] L1216 expect-derived-output wav
+[BLOCK ] L1217 expect-derived-files wav
+[BLOCK ] L1221 expect-verification
+[BLOCK ] L1222 expect-album-audit
+[BLOCK ] L1223 expect-accuraterip
+[BLOCK ] L1224 expect-ctdb partial
+[BLOCK ] L1225 expect-tags
+[BLOCK ] L1226 expect-cover-art
+[BLOCK ] L1227 rig-check
+[BLOCK ] L1246 log --- K4. restore the output format K1-K3 changed ---
+[BLOCK ] L1247 run-size quick
+[BLOCK ] L1248 set output_format flac
+[BLOCK ] L1249 expect output_format flac
+[BLOCK ] L1252 set cover_art embed
+[BLOCK ] L1253 expect cover_art embed
+[BLOCK ] L1265 log --- L. goal presets: selecting a goal applies all of it ---
+[BLOCK ] L1266 run-size quick
+[BLOCK ] L1267 set rip_goal archival
+[BLOCK ] L1268 expect rip_goal archival
+[BLOCK ] L1269 expect secure_rerip_dynamic off
+[BLOCK ] L1270 expect rerip_offset_variant on
+[BLOCK ] L1273 expect output_format flac
+[BLOCK ] L1274 set rip_goal portable
+[BLOCK ] L1275 expect rip_goal portable
+[BLOCK ] L1276 expect output_format mp3
+[BLOCK ] L1279 expect rerip_offset_variant on
+[BLOCK ] L1280 set rip_goal fast_verified
+[BLOCK ] L1281 expect rip_goal fast_verified
+[BLOCK ] L1282 expect secure_rerip_dynamic on
+[BLOCK ] L1283 expect rerip_offset_variant on
+[BLOCK ] L1284 expect output_format flac
+[BLOCK ] L1285 snapshot goalsdone
+[BLOCK ] L1292 log --- M. naming templates round-trip through the validator ---
+[BLOCK ] L1293 run-size quick
+[BLOCK ] L1294 set track_template %A/%d/%t - %n
+[BLOCK ] L1295 expect track_template %A/%d/%t - %n
+[BLOCK ] L1296 set disc_template %A/%d/%d
+[BLOCK ] L1297 expect disc_template %A/%d/%d
+[BLOCK ] L1298 snapshot templatesdone
+[BLOCK ] L1337 log --- N. T1: uniform secure re-read, WHOLE DISC, so the counters actually move ---
+[BLOCK ] L1338 run-size full
+[BLOCK ] L1339 set rip_goal archival
+[BLOCK ] L1340 expect secure_rerip_dynamic off
+[BLOCK ] L1341 expect rerip_offset_variant on
+[BLOCK ] L1351 expect output_format flac
+[BLOCK ] L1352 set secure_rerip_matches 2
+[BLOCK ] L1353 expect secure_rerip_matches 2
+[BLOCK ] L1354 rescan
+[BLOCK ] L1355 pick-release 1 120
+[BLOCK ] L1356 expect-tracks 2+
+[BLOCK ] L1357 select-tracks all
+[BLOCK ] L1358 album secure reread (run) (ripper)
+[BLOCK ] L1359 rip
+[BLOCK ] L1360 wait-for-rip 21600
+[BLOCK ] L1361 snapshot aftersecurereread
+[BLOCK ] L1362 log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+[BLOCK ] L1363 screenshot aftersecurereread
+[BLOCK ] L1372 expect-rip-complete
+[BLOCK ] L1381 expect-secure-rerip
+[BLOCK ] L1386 expect-verification
+[BLOCK ] L1387 expect-album-audit
+[BLOCK ] L1388 expect-accuraterip
+[BLOCK ] L1389 expect-ctdb whole
+[BLOCK ] L1392 expect-track-records
+[BLOCK ] L1393 expect-read-offset
+[BLOCK ] L1394 expect-tags
+[BLOCK ] L1395 expect-cover-art
+[BLOCK ] L1396 rig-check
+[BLOCK ] L1421 log --- O. S24: cyanrip -f, its own offset finder, against the known offset ---
+[BLOCK ] L1422 run-size standard
+[BLOCK ] L1423 cyanrip -N -d (device) -f
+[BLOCK ] L1424 expect-exit 0
+[BLOCK ] L1425 expect-found-offset
+[BLOCK ] L1479 log --- P. T3: the fork's cache probe, probe-only ---
+[BLOCK ] L1480 run-size standard
+[BLOCK ] L1481 cyanrip -N -d (device) --cache-probe -I
+[BLOCK ] L1482 expect-exit 0
+[BLOCK ] L1483 expect-cyanrip Cache probe
+[BLOCK ] L1484 cache-probe
+[BLOCK ] L1485 snapshot aftercacheprobe
+[BLOCK ] L1535 log --- P2. C1: does a no-offset refusal hang the drive? ---
+[BLOCK ] L1536 run-size standard
+[BLOCK ] L1537 cyanrip -N -d (device) -l 1
+[BLOCK ] L1538 expect-exit refused
+[BLOCK ] L1539 expect-cyanrip Offset is unset
+[BLOCK ] L1540 snapshot afterc1
+[BLOCK ] L1627 log --- P3. R16 CC2: -H -E (forced de-emphasis) ---
+[BLOCK ] L1628 run-size full
+[BLOCK ] L1629 cyanrip -N -d (device) -s (offset) -l 1 -H -E -D r16deemphon (consumer) (diagnostics)
+[BLOCK ] L1630 expect-exit 0
+[BLOCK ] L1631 snapshot afterdeemphon
+[BLOCK ] L1633 log --- P3. R16 CC2: -H -W (de-emphasis disabled), the control ---
+[BLOCK ] L1634 run-size full
+[BLOCK ] L1635 cyanrip -N -d (device) -s (offset) -l 1 -H -W -D r16deemphoff (consumer) (diagnostics)
+[BLOCK ] L1636 expect-exit 0
+[BLOCK ] L1637 snapshot afterdeemphoff
+[BLOCK ] L1638 expect-deemphasis-pair r16deemphon r16deemphoff
+[BLOCK ] L1676 log --- P5. S15: timed rip, the approved build against the one under review ---
+[BLOCK ] L1677 run-size full
+[BLOCK ] L1678 skip-if-same-build (fork-pin) (under-review)
+[BLOCK ] L1679 log P5 rips tracks 1-3, offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries: it measures plain read speed
+[BLOCK ] L1680 set secure_rerip_dynamic off
+[BLOCK ] L1681 expect secure_rerip_dynamic off
+[BLOCK ] L1682 set secure_rerip_matches 0
+[BLOCK ] L1683 expect secure_rerip_matches 0
+[BLOCK ] L1684 set second_read_without_accuraterip off
+[BLOCK ] L1685 expect second_read_without_accuraterip off
+[BLOCK ] L1686 set read_speed_mode fixed
+[BLOCK ] L1687 expect read_speed_mode fixed
+[BLOCK ] L1688 expect read_speed 0
+[BLOCK ] L1689 expect max_retries 5
+[BLOCK ] L1690 expect output_format flac
+[BLOCK ] L1691 select-tracks 1-3
+[BLOCK ] L1692 install-ripper (fork-pin)
+[BLOCK ] L1693 album timing A1 (run) (ripper)
+[BLOCK ] L1694 rip
+[BLOCK ] L1695 wait-for-rip 1800
+[BLOCK ] L1696 expect-rip-complete
+[BLOCK ] L1697 expect-verification
+[BLOCK ] L1698 record-timing A1
+[BLOCK ] L1699 install-ripper (under-review)
+[BLOCK ] L1700 album timing B1 (run) (ripper)
+[BLOCK ] L1701 rip
+[BLOCK ] L1702 wait-for-rip 1800
+[BLOCK ] L1703 expect-rip-complete
+[BLOCK ] L1704 expect-verification
+[BLOCK ] L1705 record-timing B1
+[BLOCK ] L1706 install-ripper (fork-pin)
+[BLOCK ] L1707 album timing A2 (run) (ripper)
+[BLOCK ] L1708 rip
+[BLOCK ] L1709 wait-for-rip 1800
+[BLOCK ] L1710 expect-rip-complete
+[BLOCK ] L1711 expect-verification
+[BLOCK ] L1712 record-timing A2
+[BLOCK ] L1713 install-ripper (under-review)
+[BLOCK ] L1714 album timing B2 (run) (ripper)
+[BLOCK ] L1715 rip
+[BLOCK ] L1716 wait-for-rip 1800
+[BLOCK ] L1717 expect-rip-complete
+[BLOCK ] L1718 expect-verification
+[BLOCK ] L1719 record-timing B2
+[BLOCK ] L1720 compare-timings A1 B1 A2 B2
+[BLOCK ] L1721 install-ripper (pin)
+[BLOCK ] L1722 set read_speed_mode auto_ladder
+[BLOCK ] L1723 expect read_speed_mode auto_ladder
+[BLOCK ] L1724 set second_read_without_accuraterip on
+[BLOCK ] L1725 expect second_read_without_accuraterip on
+[BLOCK ] L1726 set secure_rerip_matches 2
+[BLOCK ] L1727 expect secure_rerip_matches 2
+[BLOCK ] L1728 set secure_rerip_dynamic on
+[BLOCK ] L1729 expect secure_rerip_dynamic on
+[BLOCK ] L1782 log --- P6. paired rips of track 3: does the build decide its accuracy? ---
+[BLOCK ] L1783 run-size full
+[BLOCK ] L1784 skip-if-same-build (fork-pin) (under-review)
+[BLOCK ] L1785 log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under review), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
+[BLOCK ] L1786 set secure_rerip_dynamic off
+[BLOCK ] L1787 expect secure_rerip_dynamic off
+[BLOCK ] L1788 set secure_rerip_matches 0
+[BLOCK ] L1789 expect secure_rerip_matches 0
+[BLOCK ] L1790 set second_read_without_accuraterip off
+[BLOCK ] L1791 expect second_read_without_accuraterip off
+[BLOCK ] L1792 set read_speed_mode fixed
+[BLOCK ] L1793 expect read_speed_mode fixed
+[BLOCK ] L1794 expect read_speed 0
+[BLOCK ] L1795 expect max_retries 5
+[BLOCK ] L1796 expect output_format flac
+[BLOCK ] L1797 select-tracks 3
+[BLOCK ] L1798 install-ripper (fork-pin)
+[BLOCK ] L1799 album accuracy A1 (run) (ripper)
+[BLOCK ] L1800 rip
+[BLOCK ] L1801 wait-for-rip 1800
+[BLOCK ] L1802 expect-rip-complete
+[BLOCK ] L1803 expect-verification
+[BLOCK ] L1804 record-accuracy A1
+[BLOCK ] L1805 install-ripper (under-review)
+[BLOCK ] L1806 album accuracy B1 (run) (ripper)
+[BLOCK ] L1807 rip
+[BLOCK ] L1808 wait-for-rip 1800
+[BLOCK ] L1809 expect-rip-complete
+[BLOCK ] L1810 expect-verification
+[BLOCK ] L1811 record-accuracy B1
+[BLOCK ] L1812 album accuracy B2 (run) (ripper)
+[BLOCK ] L1813 rip
+[BLOCK ] L1814 wait-for-rip 1800
+[BLOCK ] L1815 expect-rip-complete
+[BLOCK ] L1816 expect-verification
+[BLOCK ] L1817 record-accuracy B2
+[BLOCK ] L1818 install-ripper (fork-pin)
+[BLOCK ] L1819 album accuracy A2 (run) (ripper)
+[BLOCK ] L1820 rip
+[BLOCK ] L1821 wait-for-rip 1800
+[BLOCK ] L1822 expect-rip-complete
+[BLOCK ] L1823 expect-verification
+[BLOCK ] L1824 record-accuracy A2
+[BLOCK ] L1825 album accuracy A3 (run) (ripper)
+[BLOCK ] L1826 rip
+[BLOCK ] L1827 wait-for-rip 1800
+[BLOCK ] L1828 expect-rip-complete
+[BLOCK ] L1829 expect-verification
+[BLOCK ] L1830 record-accuracy A3
+[BLOCK ] L1831 install-ripper (under-review)
+[BLOCK ] L1832 album accuracy B3 (run) (ripper)
+[BLOCK ] L1833 rip
+[BLOCK ] L1834 wait-for-rip 1800
+[BLOCK ] L1835 expect-rip-complete
+[BLOCK ] L1836 expect-verification
+[BLOCK ] L1837 record-accuracy B3
+[BLOCK ] L1838 album accuracy B4 (run) (ripper)
+[BLOCK ] L1839 rip
+[BLOCK ] L1840 wait-for-rip 1800
+[BLOCK ] L1841 expect-rip-complete
+[BLOCK ] L1842 expect-verification
+[BLOCK ] L1843 record-accuracy B4
+[BLOCK ] L1844 install-ripper (fork-pin)
+[BLOCK ] L1845 album accuracy A4 (run) (ripper)
+[BLOCK ] L1846 rip
+[BLOCK ] L1847 wait-for-rip 1800
+[BLOCK ] L1848 expect-rip-complete
+[BLOCK ] L1849 expect-verification
+[BLOCK ] L1850 record-accuracy A4
+[BLOCK ] L1851 compare-accuracy A1 B1 B2 A2 A3 B3 B4 A4
+[BLOCK ] L1852 install-ripper (pin)
+[BLOCK ] L1853 set read_speed_mode auto_ladder
+[BLOCK ] L1854 expect read_speed_mode auto_ladder
+[BLOCK ] L1855 set second_read_without_accuraterip on
+[BLOCK ] L1856 expect second_read_without_accuraterip on
+[BLOCK ] L1857 set secure_rerip_matches 2
+[BLOCK ] L1858 expect secure_rerip_matches 2
+[BLOCK ] L1859 set secure_rerip_dynamic on
+[BLOCK ] L1860 expect secure_rerip_dynamic on
+[BLOCK ] L1891 log --- R. five default whole-disc rips in a row ---
+[BLOCK ] L1892 run-size full
+[BLOCK ] L1893 set rip_goal fast_verified
+[BLOCK ] L1894 set max_retries 5
+[BLOCK ] L1895 set force_overread off
+[BLOCK ] L1896 set ctdb_verify_after_rip on
+[BLOCK ] L1897 set ctdb_repair_after_rip on
+[BLOCK ] L1898 set verify_flac_after_rip on
+[BLOCK ] L1902 set write_eac_log_after_rip on
+[BLOCK ] L1903 set output_format flac
+[BLOCK ] L1904 expect output_format flac
+[BLOCK ] L1906 select-tracks all
+[BLOCK ] L1907 album repeat rip 1 (run) (ripper)
+[BLOCK ] L1908 rip
+[BLOCK ] L1909 wait-for-rip 21600
+[BLOCK ] L1910 snapshot repeatrip1
+[BLOCK ] L1911 expect-rip-complete
+[BLOCK ] L1912 expect-verification
+[BLOCK ] L1913 expect-accuraterip
+[BLOCK ] L1914 expect-track-records
+[BLOCK ] L1916 select-tracks all
+[BLOCK ] L1917 album repeat rip 2 (run) (ripper)
+[BLOCK ] L1918 rip
+[BLOCK ] L1919 wait-for-rip 21600
+[BLOCK ] L1920 snapshot repeatrip2
+[BLOCK ] L1921 expect-rip-complete
+[BLOCK ] L1922 expect-verification
+[BLOCK ] L1923 expect-accuraterip
+[BLOCK ] L1924 expect-track-records
+[BLOCK ] L1926 select-tracks all
+[BLOCK ] L1927 album repeat rip 3 (run) (ripper)
+[BLOCK ] L1928 rip
+[BLOCK ] L1929 wait-for-rip 21600
+[BLOCK ] L1930 snapshot repeatrip3
+[BLOCK ] L1931 expect-rip-complete
+[BLOCK ] L1932 expect-verification
+[BLOCK ] L1933 expect-accuraterip
+[BLOCK ] L1934 expect-track-records
+[BLOCK ] L1936 select-tracks all
+[BLOCK ] L1937 album repeat rip 4 (run) (ripper)
+[BLOCK ] L1938 rip
+[BLOCK ] L1939 wait-for-rip 21600
+[BLOCK ] L1940 snapshot repeatrip4
+[BLOCK ] L1941 expect-rip-complete
+[BLOCK ] L1942 expect-verification
+[BLOCK ] L1943 expect-accuraterip
+[BLOCK ] L1944 expect-track-records
+[BLOCK ] L1946 select-tracks all
+[BLOCK ] L1947 album repeat rip 5 (run) (ripper)
+[BLOCK ] L1948 rip
+[BLOCK ] L1949 wait-for-rip 21600
+[BLOCK ] L1950 snapshot repeatrip5
+[BLOCK ] L1951 expect-rip-complete
+[BLOCK ] L1952 expect-verification
+[BLOCK ] L1953 expect-accuraterip
+[BLOCK ] L1954 expect-track-records
+[BLOCK ] L1982 log --- P4. every rip of this disc: do their pregap lists agree? ---
+[BLOCK ] L1983 run-size standard
+[BLOCK ] L1984 expect-pregaps-agree
+[BLOCK ] L2001 log --- S. the installation and the app's own health ---
+[BLOCK ] L2002 run-size quick
+[BLOCK ] L2003 expect-installed shortcuts
+[BLOCK ] L2004 expect-installed tools
+[BLOCK ] L2005 expect-installed drive
+[BLOCK ] L2006 expect-installed log
+[BLOCK ] L2007 expect-installed diagnostics
+[BLOCK ] L2049 log --- Q. leaving the rig on the shipped defaults ---
+[BLOCK ] L2050 run-size quick
+[BLOCK ] L2051 set rip_goal fast_verified
+[BLOCK ] L2052 expect rip_goal fast_verified
+[BLOCK ] L2053 expect secure_rerip_dynamic on
+[BLOCK ] L2054 set output_format flac
+[BLOCK ] L2055 expect output_format flac
+[BLOCK ] L2056 set mp3_vbr_quality 0
+[BLOCK ] L2057 set write_eac_log_after_rip on
+[BLOCK ] L2061 set max_retries 5
+[BLOCK ] L2062 expect max_retries 5
+[BLOCK ] L2063 set ripper_channel stable
+[BLOCK ] L2064 expect ripper_channel stable
+[BLOCK ] L2065 set debug_logging off
+[BLOCK ] L2066 expect debug_logging off
+[BLOCK ] L2067 expect force_overread off
+[BLOCK ] L2068 expect-drive-offset
+[BLOCK ] L2072 expect override_read_offset on
+[BLOCK ] L2073 expect-dialog none
+[BLOCK ] L2074 snapshot atend
+[BLOCK ] L2076 log =============================================================
+[BLOCK ] L2077 log DONE. There is nothing left for you to run.
+[BLOCK ] L2078 log Everything this run made is in ONE session folder under
+[BLOCK ] L2079 log ~/platterpus-rig/ - the rips, the transcript, the screenshots
+[BLOCK ] L2080 log and ONE .tar.gz, which a dialog names when the window comes
+[BLOCK ] L2081 log back, with a button that opens the folder. Send that file. It
+[BLOCK ] L2082 log carries the transcript, the app
+[BLOCK ] L2083 log log, the settings, the screenshots and every rip folder's text
+[BLOCK ] L2084 log artifacts (logs, cue sheets, reports, checksums). No audio.
+[BLOCK ] L2085 log If the dialog is gone, the same path is on the SEND THIS ONE FILE
+[BLOCK ] L2086 log line in the app log.
+[BLOCK ] L2087 log =============================================================
+================================================================
+pass=159  fail=1  error=0  skipped=0  blocked=518  unreachable=1  info=4
+ENDED EARLY: `wait-for-rip 21600` (L718) ran out with the rip still reading, so no later step could be graded against a finished rip; the run ends here
+RESULT: see failures above
+================================================================

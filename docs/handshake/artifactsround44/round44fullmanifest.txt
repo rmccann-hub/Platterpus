@@ -1,0 +1,194 @@
+PLATTERPUS EVIDENCE BUNDLE
+==========================
+
+created            20261130T231646Z
+platterpus         0.7.132
+build              1c81b44
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-ged95bf2 ONLY — the build under review
+album folder       ~/platterpus-rig/platterpustestsession20261130t231646z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      /tmp/.mount_plattemBMnfn/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt
+  album folders          1
+  album folders dropped  0
+  album folders examined 1
+  overread after the run off
+  post-rip checks at packing the session waited 81s for the post-rip checks to finish before packing
+  rip at the end of the run a rip was still reading when the run ended; the session waited 4s for it to stop before packing
+  ripper -j records      2 found in the rips folders
+  ripper -j records missing none named by 1 rip report(s)
+  ripper processes when packed none
+  run ended              `wait-for-rip 21600` (L718) ran out with the rip still reading, so no later step could be graded against a finished rip; the run ends here
+  run outcome            ⚠ The run DID NOT COMPLETE — `wait-for-rip 21600` (L718) ran out with the rip still reading, so no later step could be graded against a finished rip; the run ends here. 159 of 679 step(s) passed, 519 failed, 0 never ran. The steps after the stop measured nothing.
+  run size               full
+  run verdict            pass 159, fail 1, error 0, skipped 0, blocked 518, unreachable 1, info 4
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/platterpus-rig/platterpustestsession20261130t231646z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         1
+  sources collected      4
+  sources failed         0
+  sources older than the session 0
+  test                   full
+  your settings          restored after the run; it had changed output_dir: the run had '~/platterpus-rig/platterpustestsession20261130t231646z/rips', yours is '~/Music/rips'; auto_launch_picard: the run had False, yours is True; secure_rerip_dynamic: the run had True, yours is False; rip_goal: the run had 'fast_verified', yours is 'archival'; update_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (32 file(s))
+----------------------------------------
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1 (EAC-compatible).log      18571 B
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.cue       3541 B
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.log      62695 B
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus-addendum.txt       1789 B
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus-securing-pass.txt      39317 B
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus.json    2599811 B
+  ripperdiagnostics/cyanrip-diagnostics-20261130T231800Z.json     225214 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T011929Z-securingpass.json     322390 B
+  session/artifacts/03platterpus/config.toml                 1184 B
+  session/run/dialogdependencies-1-Dependency-check-complete.png      42197 B
+  session/run/dialogdependencies-2-Run-test-script.png     139491 B
+  session/run/dialogdependencies.png                       145017 B
+  session/run/dialogdiagnostics-1-Diagnostics.png          103288 B
+  session/run/dialogdiagnostics-2-Run-test-script.png      121675 B
+  session/run/dialogdiagnostics.png                        145017 B
+  session/run/dialogdrive-1-Set-up-drive.png                88125 B
+  session/run/dialogdrive-2-Run-test-script.png            133436 B
+  session/run/dialogdrive.png                              144899 B
+  session/run/dialogsettings-1-Settings.png                185922 B
+  session/run/dialogsettings-2-Run-test-script.png         138417 B
+  session/run/dialogsettings.png                           144899 B
+  session/run/dialogsettingsok-1-Settings.png              188605 B
+  session/run/dialogsettingsok-2-QFrame.png                 18261 B
+  session/run/dialogsettingsok-3-Run-test-script.png       125480 B
+  session/run/dialogsettingsok.png                         145017 B
+  session/run/report.json                                  344426 B
+  session/run/transcript.txt                                58425 B
+  session/transcript.txt                                    58425 B
+  COMPONENTS.json                                            1671 B
+  DIAGNOSTICS.txt                                            4302 B
+  SETTINGS.json                                              2667 B
+  SOURCES.txt                                                1402 B
+
+NOT INCLUDED (43 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  album/01 - Tennessee Mountain Fox Chase.flac         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/02 - Banjo Picking Girl.flac                   excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/03 - Old Corn Liquor.flac                      excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/04 - Rain and Snow.flac                        excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/05 - The Orphan Child.flac                     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/06 - Working on a Building.flac                excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/07 - You Better Mind.flac                      excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/08 - Dry Bones.flac                            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/09 - Did You Hear John Hurt？.flac              excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/10 - One‐Dime Blues.flac                       excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/11 - All the Way From East St. Louis.flac      excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/12 - Juke Medley.flac                          excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/13 - Black’s Ball.flac                         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/14 - Just a Little While to Stay Here.flac     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/15 - Iko, Iko.flac                             excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/16 - Mai Kai No Kauai.flac                     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/17 - Texas Cowboy.flac                         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/18 - Streets of Laredo.flac                    excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-01.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-02.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-03.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-04.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-05.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-06.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-07.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-08.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-09.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-10.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-11.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-12.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-13.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-14.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-15.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-16.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-17.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-18.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-19.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-20.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-21.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-22.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-23.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-24.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/booklet-25.png                                 excluded: '.png' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+
+SHA-256 OF EVERY INCLUDED MEMBER (32), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+3cd76db2ace6347c06c8727d8bec05f8466cb559d951767df9a0877534bdcc54  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1 (EAC-compatible).log
+9b86913ea9e16d338cb9c8c0263dc5ad3c08f1338a595a8aaffc3b3fbae98212  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.cue
+bd24cfac8dc5a31ddc5845b7941e19655682cf1195fed0a03e188c539132c953  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.log
+1f425b5c6faace50cceba0a9e1b1cf1fa05aa786e1f6b87bb9050b7b144527db  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus-addendum.txt
+67e2d0e6f1edb7a84855e9ce7a6c116588c2a0ad33261c986ac52be0c17cc865  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus-securing-pass.txt
+bafe27a0fd281826e87e2f7beb95f353a1d7dd497167de12a1eb8c3b7fc4935b  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus.json
+84ea51912743868cfffc551021e916dc244ebc21e1213963be1115da73df4a2b  ripperdiagnostics/cyanrip-diagnostics-20261130T231800Z.json
+36c2fcefdd3b48c1a3a7a211f7a1bb8aed9f0a9a9e87e3939a1b615f111dfa05  ripperdiagnostics/cyanrip-diagnostics-20261201T011929Z-securingpass.json
+8031a3bf727268aecca9b73574084f9e599572701f71d7291e56e7e0f8ef8a10  session/artifacts/03platterpus/config.toml
+796735fc734a5fee6d5925f9b931e1f3f602e7cd06aeb836ee60f20d0f751887  session/run/dialogdependencies-1-Dependency-check-complete.png
+44522572c17b3cf973bc5132d265671126ed1b72f18c5c9dff628b3b96d504a8  session/run/dialogdependencies-2-Run-test-script.png
+4ab3dd39809a49115978af2e72cc15b9b4b853e84d78634b8d84f9295f929f50  session/run/dialogdependencies.png
+b4481402edd7635494f7e343b13d51ad0dcacb4ad3a45224447aaa6dbaa14f80  session/run/dialogdiagnostics-1-Diagnostics.png
+8d9919780658fcb90b640f625464f69a35dc4238565bde1fb6eebd30e0743453  session/run/dialogdiagnostics-2-Run-test-script.png
+4ab3dd39809a49115978af2e72cc15b9b4b853e84d78634b8d84f9295f929f50  session/run/dialogdiagnostics.png
+d5f11d2b2a6d25da6159cdd21d639b189f9a8bb7d50f700df638aa6d9201281b  session/run/dialogdrive-1-Set-up-drive.png
+95f206b7df9cfa3ff56983beb7e06b02863492983f7f03e16752f0d51a7abf34  session/run/dialogdrive-2-Run-test-script.png
+093a4e7d5dc3ba1e79814e3d65cc4dfb7cc8356ee4d1c2794389e30b9a22ab27  session/run/dialogdrive.png
+4cc27885cc432cfe2db3332b03a46cb7a425a100b6f54d237cdba7bbdb1a45b1  session/run/dialogsettings-1-Settings.png
+4f87e03fa656fb36d6099d654aec4c5616f74745ecffe34dbfacac3b300c7adb  session/run/dialogsettings-2-Run-test-script.png
+093a4e7d5dc3ba1e79814e3d65cc4dfb7cc8356ee4d1c2794389e30b9a22ab27  session/run/dialogsettings.png
+9657267bfa7959d0087b39f4d029ddb59cfce3da75fa02b8f635a5927c016084  session/run/dialogsettingsok-1-Settings.png
+987fd4e51d056d95112c0ba8f35f3dd634620eff91aee28ac46518a41be6089d  session/run/dialogsettingsok-2-QFrame.png
+cbccd8e27878679ce35f73ea45b3fe90d66e402761d13603e4c5c96fa5f8ea25  session/run/dialogsettingsok-3-Run-test-script.png
+4ab3dd39809a49115978af2e72cc15b9b4b853e84d78634b8d84f9295f929f50  session/run/dialogsettingsok.png
+ea4c7089bcce581de50f8b0d86c18be0d2f6d5e34a132973bf2f30889c9dfd9d  session/run/report.json
+b53b73fcfe29a0bf7a5b87ec089582a80f443c58f16f1b5053e6c450df174a21  session/run/transcript.txt
+b53b73fcfe29a0bf7a5b87ec089582a80f443c58f16f1b5053e6c450df174a21  session/transcript.txt
+d313266d65f841f1bec861b8e4bda819b60e7d885179a37c2b9e8d91690b9daa  COMPONENTS.json
+f20d43971131588305846bd7220c17f9f846dccfb7a7acd368dec7e330116c14  DIAGNOSTICS.txt
+cdfa4fd49f071292dfcf2c4da9fc3ade61d9578d7d2d7ac216eadfe43faee240  SETTINGS.json
+3480b160bcad7d942e0c015139ba95009500faabafcb506d4cbd9b85b7662d73  SOURCES.txt
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 185 home path(s), 0 hostname(s), names not checked (no list) in 9 member(s), and 4 in this manifest's own text
+  album/full acceptance∶ angle‹bracket 20261130t231646 platterpus-fork-ged95bf2 CD1.platterpus.json 132 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 9c03ed1c7784e2529b39a8235179998ad1df1b2bd98ecd1f28cc4a81fd63000b
+  session/artifacts/03platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 6efccd6451e5bf55102bb9bebfbb51cd0bf66d11a3bd8aa68bf704cc4e40c345
+  session/run/report.json                              12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement fe8c4da339c21177a042a59d1d5a3ad03e58ad994b180561c6af325eb0a4bdd8
+  session/run/transcript.txt                           12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement cbe64f917c6c88e5d78b444ef8a387e478ee20117dd6ee36a605edea640a46f4
+  session/transcript.txt                               12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement cbe64f917c6c88e5d78b444ef8a387e478ee20117dd6ee36a605edea640a46f4
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement fb6b12564c3980f85cb159d4f047bf1a5ce32be6c046771f64921f5dc465927b
+  DIAGNOSTICS.txt                                      3 replaced, 0 hostname(s), 0 name(s); sha256 before replacement b3f4c6d7008f27cba8d0365afcd4abf865a9d3075414fe118ad68544e1e0cceb
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e4ce71c8a847624b96c142530603ce8319f531fc1a9a2ba66a27b3a833f39727
+  SOURCES.txt                                          7 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 7f05180b88072c3c2dfe0c8928d218bab978c1690c0b04024b3b6375add226f8
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 67108864 B across the whole payload, and the
+newest 20 bundles are kept in the bundles folder.
