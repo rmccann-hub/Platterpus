@@ -236,8 +236,28 @@ class CenteredDialog(QDialog):
         return screen.availableGeometry().size()
 
     def _fit_content_to_screen(self) -> None:
-        """Size to the content and the screen — see :func:`fit_dialog_to_screen`."""
+        """Size to the content and the screen — see :func:`fit_dialog_to_screen`.
+
+        A window already placed that a refit made bigger (a status line that
+        grew, a taller tab, the fit widening it) is slid back onto the screen,
+        never moved further: Setup & Updates, widened on a 1280 x 800 screen
+        after it opened, ran 19 px off the right edge (CI, 2026-11-30).
+        """
+        before = self.size()
         fit_dialog_to_screen(self, self.available_screen_size(), self.SCREEN_MARGIN_PX)
+        if not (self._centered_once and self.isVisible() and self.size() != before):
+            return
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is not None:
+            # The frame from the window's own size and its decoration's margins:
+            # `frameGeometry()` can still hold the size from before the resize.
+            handle = self.windowHandle()
+            m = handle.frameMargins() if handle is not None else None
+            grow = QSize(m.left() + m.right(), m.top() + m.bottom()) if m else QSize()
+            frame = QRect(self.frameGeometry().topLeft(), self.size() + grow)
+            placed = _clamp_to(frame, screen.availableGeometry(), SIDE_MARGIN_PX)
+            if placed.topLeft() != self.frameGeometry().topLeft():
+                self.move(placed.topLeft())
 
     def done(self, result: int) -> None:
         """Log how the dialog closed, then close it.

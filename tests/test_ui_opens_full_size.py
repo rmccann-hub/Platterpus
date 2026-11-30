@@ -322,3 +322,38 @@ def test_a_page_held_up_only_by_its_minimum_height_counts_as_tall(
     assert tabs.minimumSizeHint().height() < 300
     tabs.setCurrentIndex(1)
     assert tabs.minimumSizeHint().height() >= 900
+
+
+def test_a_window_a_refit_widened_is_slid_back_onto_the_screen(
+    qapp: QApplication, shown: list[QWidget]
+) -> None:
+    """Found by CI on this change: Setup & Updates, placed when it opened, then
+    widened by a refit when a status line grew, ran 19 px off the right edge of
+    a 1280 x 800 screen. A refit that grows a placed window keeps it on screen."""
+    from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX
+
+    label = QLabel("short")
+    label.setWordWrap(True)
+    probe = _prose()
+    screen = QApplication.primaryScreen()
+    assert screen is not None
+    avail = screen.availableGeometry()
+    # A screen just short enough that the long text needs widening at the cap.
+    tall = min(probe.heightForWidth(700) + 40, avail.height())
+    dialog = _dialog_with_body(
+        QSize(avail.width(), tall + CenteredDialog.SCREEN_MARGIN_PX), label
+    )
+    _show(shown, dialog)
+    dialog.move(
+        avail.right() - dialog.frameGeometry().width() - SIDE_MARGIN_PX, avail.top()
+    )
+    QApplication.processEvents()
+    before = dialog.width()
+    label.setText(_PROSE)
+    dialog._fit_content_to_screen()
+    QApplication.processEvents()
+    assert dialog.width() > before, "the premise: the refit widened it"
+    frame = dialog.frameGeometry()
+    assert frame.left() >= avail.left() and frame.right() <= avail.right(), (
+        f"frame {frame.left()}..{frame.right()} on a screen {avail.left()}..{avail.right()}"
+    )
