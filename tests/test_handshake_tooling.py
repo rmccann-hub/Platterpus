@@ -1890,6 +1890,10 @@ _SHARED_FILE_PATHS: dict[str, str] = {
     # v10, landed 2026-11-17 in both trees (the fork's round 41 lap 5 S6, ours in
     # our lap 6 S7): declared as `protocol(v10)` from their lap 5 on.
     "protocol(v10)": "docs/handshake-protocol.md",
+    # v11, landed 2026-11-30 in both trees (the fork's round 43 lap 5 S3 at
+    # `cyanrip@93422c96`, merged at `ed95bf2d`; ours in our lap 6 S3): declared as
+    # `protocol(v11)` from their lap 5 on, while both gates stay at 10 (v11 §19).
+    "protocol(v11)": "docs/handshake-protocol.md",
     "seam-rules": "docs/seam-rules.md",
     "seam-commands": "docs/seam-commands.md",
     # Adopted round 14 lap 17. Same mechanism as the three above: a file NEITHER
