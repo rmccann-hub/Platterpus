@@ -160,8 +160,8 @@ Details for `cyanrip`:
 - `banner`: cyanrip 0.9.4-rc3+platterpus.35 (platterpus-fork-g1280aa4)
 - `branch`: platterpus-fork
 - `release-seq`: 47
-- `approved-by-round`: 42
-- `approved-for-platterpus`: 0.7.129
+- `approved-by-round`: 43
+- `approved-for-platterpus`: 0.7.131
 - `checked-minimum`: 0.9.0
 - `installed-at`: /usr/local/bin/cyanrip inside the ripping container
 - `host-export`: ~/.local/bin/cyanrip

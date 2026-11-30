@@ -197,22 +197,10 @@ from platterpus.deps import fork_source
 #: 0.9.4-rc3+platterpus.25`, the pair round 35 reviewed and its Full run tested
 #: (2026-10-20, 434 pass, one failure of the script's own). A new pin (`891c79e` ->
 #: `5f1d036`, `+platterpus.25`).
-#: **Round 36 moves it to 0.7.114**, read from the peer's closing lap: round 36 lap
-#: 18 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.114` (sha256 `5ee8bdff…`,
-#: 17,502 bytes, `cyanrip@6f401cb`) beside `cyanrip 0.9.4-rc3+platterpus.27`, the
-#: pair round 36 reviewed and its Full run tested (2026-10-28, 553 pass, none
-#: failed). A new pin (`5f1d036` -> `5aeefc4`, `+platterpus.27`).
-#: **Round 37 moves it to 0.7.117**, read from the peer's closing lap: round 37 lap
-#: 7 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.117` (sha256 `bfd6411e…`,
-#: 17,243 bytes, `cyanrip@1b22ed96`) beside `cyanrip 0.9.4-rc3+platterpus.28`, the
-#: pair round 37 reviewed and its Full run tested (2026-11-03, 553 pass, none
-#: failed). A new pin (`5aeefc4` -> `3f288fb`, `+platterpus.28`).
-#: **Round 38 moves it to 0.7.121**, read from the peer's closing lap: round 38 lap
-#: 18 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.121` (sha256 `93a8cd8a…`,
-#: 11,781 bytes, `cyanrip@62c760be`) beside `cyanrip 0.9.4-rc3+platterpus.30`, the
-#: pair round 38 reviewed and its drive test and Full run tested (2026-11-09 and
-#: 2026-11-10, 592 pass, 2 failed on track 5's read of this disc on this drive).
-#: A new pin (`3f288fb` -> `5cc1c6b`, `+platterpus.30`).
+#: **Rounds 36 to 38 moved it to 0.7.114, 0.7.117 and 0.7.121**, each read from the
+#: peer's closing lap (round 36 lap 18, round 37 lap 7, round 38 lap 18) beside
+#: `.27`, `.28` and `.30`, the pairs those rounds' Full runs tested; new pins
+#: `5aeefc4`, `3f288fb` and `5cc1c6b`. The laps carry each one's sha256 and size.
 #: **Round 39 moves it to 0.7.123**, read from the peer's closing lap: round 39 lap
 #: 7 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.123` (17,684 bytes,
 #: `cyanrip@2a49776a`) beside `cyanrip 0.9.4-rc3+platterpus.31`, the pair round
@@ -233,7 +221,12 @@ from platterpus.deps import fork_source
 #: `cyanrip@a06c8de`) beside `cyanrip 0.9.4-rc3+platterpus.35`, the pair round 42
 #: reviewed and the owner's two Full runs of 2026-11-23 and 24 tested. A new pin
 #: (`fb28088` -> `1280aa4`, `+platterpus.35`).
-APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.129"
+#: **Round 43 moves it to 0.7.131**, read from both closing laps: round 43 lap 7
+#: declares `HANDSHAKE-PEER-VERSION: platterpus 0.7.131` (12,931 bytes,
+#: `cyanrip@17f19f5`). The owner's runs ran through 0.7.130, as round 39's did
+#: through the release before; 0.7.131 is the version both closing laps name. No
+#: new pin: round 43 reviewed `.35` (`1280aa4`) again.
+APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.131"
 
 #: The handshake round whose **bilateral** GO approved the current pin.
 #:
@@ -405,7 +398,10 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.129"
 #: our lap 6 `GO`. It approves `.35` (`1280aa4`) with 0.7.129 on the owner's two
 #: Full runs of 2026-11-23 and 24 and the C2 probe of 2026-11-24, G1 to G4 met
 #: and read by both sides.
-APPROVED_BY_ROUND: Final[int] = 42
+#: **43 on 2026-11-30**, closed on both gates at seven laps: our lap 6 `GO` and
+#: their lap 7 `GO`. It approves `.35` (`1280aa4`) again, with 0.7.131, on the
+#: owner's two Full runs of 2026-11-25 and 26, G1 to G5 met and read by both sides.
+APPROVED_BY_ROUND: Final[int] = 43
 
 #: Verdict values. Strings rather than an enum so they cross the JSON boundary
 #: unchanged and read the same in the log, the report and a bug report.
