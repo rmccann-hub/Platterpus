@@ -1588,7 +1588,16 @@ def _fenced_lines(lines: list[str]) -> list[bool]:
 #: its own. The fork's gate implements 10 from ``cyanrip@05b24623``, which their
 #: round 42 lap 1 S9 says. Implementing is not *declaring*: see
 #: :data:`DECLARED_PROTOCOL`.
-PROTOCOL_VERSION: int = 10
+#:
+#: **11 since 2026-11-30** (v11: the change history moved under an appendix, the
+#: README rule, R1 amended, R11, the released-build qualifiers). v11 §19's
+#: condition for implementing it holds: the shared file is byte-identical in both
+#: trees (sha256 ``31057b3c…``, the ``protocol(v11)`` hash of the fork's round 43
+#: lap 7, recomputed here), and v11 governs from round 44. v11 adds no field and no
+#: conformance row, so the step is this constant; every lap declaring 10 or 9 stays
+#: readable. Declaring 11 waits, as 10 did, on both sides' laps saying their gates
+#: implement it: see :data:`DECLARED_PROTOCOL`.
+PROTOCOL_VERSION: int = 11
 
 #: The protocol version OUR laps declare, which may trail :data:`PROTOCOL_VERSION`.
 #:

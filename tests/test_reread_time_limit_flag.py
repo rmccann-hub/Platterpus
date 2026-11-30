@@ -37,6 +37,7 @@ _TAG_32 = "platterpus-fork-gedb73dd"
 _TAG_33 = "platterpus-fork-g13bec0a"
 _TAG_34 = "platterpus-fork-gfb28088"
 _TAG_35 = "platterpus-fork-g1280aa4"
+_TAG_36 = "platterpus-fork-ged95bf2"
 
 
 def _argv(tag: str, **options: object) -> list[str]:
@@ -54,9 +55,19 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_28_to_35_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_28_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT == frozenset(
-        {_TAG_28, _TAG_29, _TAG_30, _TAG_31, _TAG_32, _TAG_33, _TAG_34, _TAG_35}
+        {
+            _TAG_28,
+            _TAG_29,
+            _TAG_30,
+            _TAG_31,
+            _TAG_32,
+            _TAG_33,
+            _TAG_34,
+            _TAG_35,
+            _TAG_36,
+        }
     )
     root = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
     row = f"| none | `{REREAD_TIME_LIMIT_FLAG}` |"
@@ -69,6 +80,7 @@ def test_only_28_to_35_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-41-lap-01-provider-contract-g965ca8b.md",  # .33
         "round-41-lap-03-provider-contract-g3069c11.md",  # .34
         "round-42-lap-01-provider-contract-g11c2d91.md",  # .35
+        "round-43-lap-05-provider-contract-g93422c9.md",  # .36
     ):
         assert row in (root / name).read_text(encoding="utf-8"), name
     # `.27`'s contract does not list it, which is why `.27` is not in the set.
@@ -88,6 +100,7 @@ def test_only_28_to_35_are_listed_each_on_its_own_contracts_p1() -> None:
         _TAG_33,
         _TAG_34,
         _TAG_35,
+        _TAG_36,
         _TAG_30 + "-dirty",
     ],
 )
