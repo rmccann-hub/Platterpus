@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.132] — 2026-11-30
+
 ### Fixed
 
 - **A stopped rip's securing pass no longer loses cyanrip's record** (user-facing through the bundle and report; TASKS R251, the fork's round 43 lap 5 S13). After a cancel, the reader inside the container can still be finishing a read when its host-side wrapper has already exited, and cyanrip writes its record, and finishes its log, as it exits. On 2026-11-29 we collected the securing pass's files and deleted its folder while the reader may still have been running. Now the app waits up to 20 s for the drive to be released first; if it is still held, or the check cannot answer, the folder is kept and the report says where, so a record written late is not lost. A test session waits those 20 s too before packing its bundle.
@@ -20162,7 +20164,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...HEAD
+[0.7.132]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...v0.7.132
 [0.7.131]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.130...v0.7.131
 [0.7.130]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.129...v0.7.130
 [0.7.129]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.128...v0.7.129
@@ -20264,4 +20267,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.132.*
