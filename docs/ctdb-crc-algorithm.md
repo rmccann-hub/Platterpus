@@ -188,9 +188,23 @@ mathematically, without re-reading the disc. It operates on the **whole disc**
   `--xml` for parseable output, and repair writes its result as
   **`<cue>_repaired.wav`** *(all unverified — we have never built or run it)*.
 - **Route B — CUETools under Mono, GUI.** The CUETools GUI (`CUETools.exe`)
-  runs on Linux via Mono, reads/writes FLAC via its C# codec, and repair is a
-  GUI action there *(unverified on our rigs; see the
-  [cue.tools wiki](http://cue.tools/wiki/Command-line_Tools))*.
+  runs on Linux via Mono, and repair is a GUI action there *(unverified on our
+  rigs)*. **Under Mono "only WAV audio is supported"**, so FLAC must be decoded
+  to WAV first; this line said Mono read and wrote FLAC until 2026-11-30, when
+  the owner's checked lessons corrected it from the
+  [cue.tools wiki](http://cue.tools/wiki/Command-line_Tools). The same page
+  says `CUETools.exe [/<profile>] <filename>` "will not close when complete so
+  you can't run in a loop", documents no exit codes, and that the console
+  AccurateRip verifier, `CUETools.ARCUE.exe [-O offset] [-v] <file>`, "has far
+  too many dependencies" to run outside the suite: none of it batches a library.
+- **What CTDB can repair at all** ([CUETools Database](http://cue.tools/wiki/CUETools_Database),
+  read 2026-11-30): a disc's entry is a CRC32 of the whole disc plus a 180 KB
+  recovery record, shared by every pressing; it repairs at best one continuous
+  damaged area of about 30 to 40 sectors (about 75 on popular discs with CTDB
+  2.0) and at worst only 4 scattered sectors, needs the whole rip, and does not
+  cover HTOA or the disc's guard bands (`ctdb_trims`: the first 10 sectors and
+  the last 10 to 20). Our repair (`ctdb/repair.py`) is bound by the same
+  parity, so a damaged disc beyond that is refused, not half-repaired.
 
 ### The workflow
 
@@ -236,4 +250,4 @@ mathematically, without re-reading the disc. It operates on the **whole disc**
 
 ---
 
-*Last updated for Platterpus v0.7.126.*
+*Last updated for Platterpus v0.7.131.*

@@ -166,3 +166,47 @@ def test_app_log_times_carry_their_utc_offset() -> None:
     assert re.match(
         r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3}[+-]\d{4} INFO x: hello$", text
     ), text
+
+
+# --- `.36`'s forms no lap wrote out (the fork's round 43 lap 5 S6) -------------
+
+
+@pytest.mark.parametrize(
+    ("value", "failed"),
+    [
+        ("1 track failed (2), read not completed; 1 track encoded", "1"),
+        (
+            "2 tracks failed (1, 3), read not completed for track 3; 2 tracks encoded",
+            "2",
+        ),
+    ],
+)
+def test_a_partial_tracks_encoder_failure_still_counts_as_failed(
+    value: str, failed: str
+) -> None:
+    """S6 (a): `.36` adds `read not completed` to the failure arm; the count holds."""
+    from platterpus.parsers import cyanrip_log
+
+    assert cyanrip_log._ENCODER_ERRORS.match(f"Encoder errors: {value}")
+    found = cyanrip_log._ENCODER_FAILED_COUNT.search(value)
+    assert found is not None and found.group("failed") == failed
+
+
+@pytest.mark.parametrize(
+    ("value", "low"),
+    [
+        ("not declared (GET PERFORMANCE answered with no descriptor)", None),
+        ("8.0x declared by drive (GET PERFORMANCE), not measured", "8.0"),
+    ],
+)
+def test_drive_speed_reads_no_descriptor_and_a_single_value(
+    value: str, low: str | None
+) -> None:
+    """S6 (b): no descriptor reads as no declared range; one value as a range of one."""
+    from platterpus.parsers import cyanrip_log
+
+    assert cyanrip_log._DRIVE_SPEED.match(f"Drive speed:    {value}")
+    found = cyanrip_log._DRIVE_SPEED_RANGE.search(value)
+    assert (found.group("lo") if found else None) == low
+    if found is not None:
+        assert found.group("hi") is None

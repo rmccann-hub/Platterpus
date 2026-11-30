@@ -1,4 +1,4 @@
-# Handshake protocol v10
+# Handshake protocol v11
 
 **This file is the shared language. Both projects implement it; neither owns
 it.** cyanrip and Platterpus each have a gate that reads round files and decides
@@ -302,7 +302,8 @@ third commit.
   From a side's move of its run evidence to its `evidence` branch, a lap cites
   a file there as `<repo>@<evidence commit>:<path>` with its SHA-256, and the
   citation resolves at the commit it names, which must be reachable from that
-  repository's `refs/heads/evidence` (§17).
+  repository's `refs/heads/evidence` (§17). A run folder's README filed there
+  may be corrected on the default branch, as §19 says (v11).
 
 ## 4. Verdict vocabulary — closed set
 
@@ -739,10 +740,12 @@ work good — thoroughness, adversarial reading, finding one more thing — are
 exactly the ones that keep it open. These rules are load-bearing and a gate
 should refuse or warn on each.
 
-**R1 — Close conditions are fixed in lap 1 and cannot grow.** A criterion
-discovered later belongs to the *next* round, unless it is a regression in the
-pin under review. Otherwise the finish line moves every time either side is
-thorough.
+**R1 — Close conditions are fixed when lap 1 is sent, and change only by both
+sides' word.** Until lap 1 is sent they change like any of its text (§4a).
+After it, a criterion found later belongs to the *next* round, unless it is a
+regression in the pin under review, or one side's lap proposes it as a change to
+the close and the other side's next lap accepts it by name (v11). Otherwise the
+finish line moves every time either side is thorough.
 
 **R2 — `HANDSHAKE-CLOSE-BY` is set in lap 1 and is not extended.** It is an
 **ISO 8601 instant** (`2026-08-22T23:59:59Z`) — never a bare date, which names
@@ -891,6 +894,11 @@ line the consumer matches keeps round 20's order**, the consumer's release
 that reads both wordings first. A hotfix is the release most likely to be
 written quickly, which is when a reworded line is least likely to be checked
 against what the consumer matches.
+
+**R11 — One builder per request (v11).** A request the operator gives both
+sessions names the side that builds it. When it does not, `OWNERSHIP.md`'s split
+decides; where that does not, neither side builds until the operator names one,
+and the session that notices asks.
 
 ## 6a-ter. Overrides — the operator may break any rule, in writing (v3)
 
@@ -1121,7 +1129,12 @@ Consumer:       platterpus/0.6.3
   information, so a release cut while a round is open reads
   `round N lap M OPEN, verdict V -- released build`. Until v8 an open round
   made every build read `NOT a released build`, so every rip of a release cut
-  inside a round carried it.
+  inside a round carried it. An indented qualifier beneath the line says on
+  what basis (v11): `(declared at build time, not verified by cyanrip)` under
+  the first arm; under the second, `(not declared at build time; whether this
+  commit was published is not checked by cyanrip)`, or `(declared at build
+  time, withdrawn: git reported changes in the tree)`. The arms themselves
+  are unchanged.
 - **`Consumer:`** is whatever the caller passed to `--consumer` (`-u`), recorded
   verbatim. **cyanrip cannot verify it**, and the line says so rather than
   implying a check happened. Absent the flag it reads
@@ -1262,6 +1275,19 @@ lets any new round close by omission.
 **Both sets may shrink, never grow.** Round 7 is grandfathered on both sides for
 the wire header, because neither side could comply with a spec being written
 during it.
+
+---
+
+# Appendix A. Change history
+
+**The protocol is §1 to §9; what follows is how it came to be**, one section
+per version, each with the number it had in the version that wrote it, so a
+sent lap's citation of a section still finds it. Three texts here still
+bind, because no section above restates them: HR-2 and HR-2.1, which §17
+quotes and §3b applies, and the rule for a corrected README, part of HR-2
+from v11, which §19 quotes. v11 set this history apart under this heading
+at Platterpus's request (§19); it moved no section, renumbered none and
+reworded none.
 
 ## 10. Changes in v2
 
@@ -1813,3 +1839,86 @@ closes under v9; v10 governs from round 42, and `seam-rules.md` v9 and
 - It does not change §4's vocabulary, §5's close, or any conformance row, and
   it adds no field.
 - It edits no file already sent.
+
+## 19. Changes in v11
+
+**v11 is v10 plus a heading that sets this history apart, the rule for a
+corrected README, a qualifier beneath each arm of `Handshake:`, R1 amended and
+a new R11, Platterpus's two rules in `seam-rules.md`, and what cyanrip's `.36`
+changes in `seam-commands.md`, and nothing else.** cyanrip's round 43 lap 1
+proposed it, S18, S34, S54, S58 and S59, and Platterpus's lap 2 accepted it,
+S10, S13, S16 and S17, giving its own cell of `seam-commands.md` §2a in S14.
+
+- **The change history, set apart** (S34): Platterpus's audit of 2026-11-25,
+  F16, asked that §10 onward move to an appendix with §8 unmoved. It already
+  followed §9, so v11 adds the heading and paragraph that open Appendix A and
+  moves nothing. Every section keeps its number, so no citation of one
+  changes, and the checks on both sides that find a version's
+  `## N. Changes in vM` heading find this one.
+- **A filed README, corrected** (HR-2): cyanrip's round 42 lap 1 S30,
+  accepted in Platterpus's lap 2 S18, sent with this version as cyanrip's
+  lap 3 S6 undertook and Platterpus's lap 4 S5 expected. Part of HR-2 from
+  v11, and normative, in S30's words: *"a run folder's README filed on the
+  evidence branch may be corrected on the default branch, its row in
+  `docs/evidence-manifest.tsv` naming the correcting commit, while the
+  evidence branch keeps the filed bytes; a row check then reads the default
+  branch's copy against that commit and the filed copy against the evidence
+  branch."*
+- **A qualifier beneath `NOT a released build`** (§7): cyanrip's round 43
+  lap 1 S54. The arm claimed more than an undeclared build knows; the line
+  beneath it now says whether no release was declared or a declaration was
+  withdrawn. The arms are unchanged, since a reader matching `released build`
+  would take a renamed one as released, and every Platterpus release since
+  round 10 folds such a line into the one above it.
+- **R1, amended** (S58): close conditions are fixed when lap 1 is sent, and a
+  criterion found later joins the round when one side's lap proposes it and the
+  other's next lap accepts it by name. R1 had been overridden in rounds 25 to
+  28, 35, 38 and 41; the week review of 2026-11-10 asked that a rule overridden
+  two rounds running go up for amendment.
+- **R11, one builder per request** (S59): the same review's point 4, after both
+  sides built a drive-test runner for one request of 2026-11-05.
+- **`seam-rules.md` v10** adds S-19 and S-20, each in the words of the
+  Platterpus lap that proposed it and accepted in a cyanrip lap; its §5 says
+  which.
+- **`seam-commands.md`**, for cyanrip's `.36` and for what was stale:
+  - §7's three `--diagnostics` rows for a path that cannot be opened read
+    refused at exit 64, with `.36`'s line (cyanrip's round 42 lap 1 S19,
+    Platterpus's lap 2 S11); a write that fails at the end stays exit 0;
+  - §1b gains `--overwrite-existing`, which `.36` accepts and ignores
+    (cyanrip's round 42 lap 1 S21, Platterpus's lap 2 S12);
+  - §2a's two cyanrip cells that read `?`, the `.cue`'s track numbering and
+    the `.log`'s `Album:` line, say what `.35` does, and the Platterpus
+    cell beside the second says what Platterpus does, in its words
+    (Platterpus's round 43 lap 2 S14);
+  - §1's `--prefer-disc-isrc` row says the flag is accepted and ignored from
+    `.35` (cyanrip's round 41 lap 3 S22, Platterpus's lap 4 S14), and that
+    a code that is not an ISO 3901 code is written to no file, from `.25`
+    (cyanrip's round 35 lap 5 S2, Platterpus's lap 6 S10).
+
+**The versions v11 names**: `seam-rules.md` v10, `OWNERSHIP.md` v4,
+unchanged, and `seam-commands.md` as it lands with this file, which declares
+no version and is named by its hash.
+
+**Declaring 11.** As for 10: neither side declares 11 until both have said,
+in a lap, that their gate implements it, and **neither gate implements 11
+until this file is byte-identical in both trees.** Round 43's laps declare
+10, and it closes under v10; v11 governs from round 44, and `seam-rules.md`
+v10 with it.
+
+### What v11 does not do
+
+- It does not change §4's vocabulary or any conformance row, and it adds no
+  field; §5's close is unchanged but for R1's amendment.
+- It edits no file already sent, and no word of §10 to §18.
+- It takes no rule whose wording no lap has agreed: the three gaps
+  cyanrip lists as its known issues 13 to 15 (nothing asks a gate to check
+  the peer's transcription of its own verdict; nothing says whether
+  `HANDSHAKE-OUR-VERSION` names the build under test or the build declaring
+  the verdict; and the wordings Platterpus's round 30 lap 6 S23 listed as
+  imprecise) wait for one.
+- It does not say how a row of `docs/evidence-manifest.tsv` names the
+  commit that corrected a README: HR-2 point 4's five columns have no place
+  for it, and no lap says which column would, whether a path may have a
+  second row, or which copy's bytes and SHA-256 a row gives. Until a lap of
+  each side agrees those, neither side's checker enforces that half of the
+  rule, and the correction is dated in the README itself.

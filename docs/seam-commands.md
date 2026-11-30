@@ -109,7 +109,7 @@ Twenty-one flags reach the argv builder's rip path (`adapters/cyanrip_backend.py
 | `-F` | track_scheme | `str`, a naming scheme | conditional | **"Track naming scheme"** (`src/cyanrip_main.c` option table), continuing `-D`'s scheme per track | HAVE |  HAVE — track naming scheme, §7 |
 | `-I` | — | flag | **never with `-J`** | Only print CD and track info | HAVE — sent only by our disc-info probe, as `-I -N` (`adapters/cyanrip_backend.py:170`), never with `-J`, which you refuse |  HAVE — refuses with `-J`, §7 |
 | `--consumer` | tag | `str`, `<name>/<version>` | no whitespace, contains `/` | who we tell them we are. Validated because it is written verbatim into an archival log as the identity of the producing program | HAVE |  HAVE |
-| `--prefer-disc-isrc` | — | flag | sent only to a build whose provider contract lists it in P1, and only with the `Disc ISRC` setting on | a code the disc returned is what the files and the `Metadata:` block's `ISRC:` carry, over the one `-t` gave, track by track; a track whose disc gave none keeps ours, and the one we gave stays in `Invoked as:` | HAVE |  HAVE — .24, 93afa15 |
+| `--prefer-disc-isrc` | — | flag | sent only to a build whose provider contract lists it in P1, and only with the `Disc ISRC` setting on | none from `.35`, which accepts it and ignores it: there a code the disc returned is what the files and the `Metadata:` block's `ISRC:` carry by default, over the one `-t` or CD-TEXT gave, track by track, as this flag asked for through `.34`; a track whose disc gave none keeps ours, a code that is not an ISO 3901 code is written to no file, from `.25`, and the one we gave stays in `Invoked as:` | HAVE |  HAVE — .24, 93afa15; accepted and ignored from `.35` (`cyanrip@1280aa4:src/cyanrip_main.c:1356-1373`) |
 | `-T` | mode | `str` enum | always `unicode` | how cyanrip replaces characters a file name cannot hold; pinned to cyanrip's default so a moved default cannot rename files | HAVE |  HAVE |
 | `-U` | — | flag | always present | turns off the Cover Art DB query, which cannot succeed under `-N`; the log loses only that query's line (your round 30 lap 5 S15) | HAVE |  HAVE |
 | `-W` | — | flag | always present | keeps a pre-emphasised disc's own samples, and the cue says `FLAGS PRE`, instead of de-emphasising | HAVE |  HAVE |
@@ -137,6 +137,7 @@ has no row in §1, §1b or §2.
 | `--keep-every-read` | Save every distinct -Z read of a track, the kept one too, as WAV in this folder | NO: not sent yet; our rebuild of a disputed second from several reads (TASKS R134) is what will send it; your `.30` and later carry it | HAVE |
 | `--read-vendor-settings` | Ask the drive for its settings with its vendor's read-only query, where cyanrip has one for its vendor (Pioneer's settings block), into the --diagnostics record (default: false) | YES: our round 38 drive-test scripts send it on their first rip (`drivemode.txt`, `drivespeed.txt`); no app rip sends it yet (TASKS R137) | HAVE |
 | `--encoder-option` | Pass key=value to every output's encoder, as FFmpeg names its options (repeatable) | NO: our rips write FLAC at your encoder's defaults; other formats are derived from the FLAC master by our own transcoder | HAVE |
+| `--overwrite-existing` | Overwrite files this rip would write that already exist, which every rip does now; accepted so a caller can ask for it (default: false) | ? | HAVE from `.36` |
 | `-p`, `--pregap` | Track pregap handling: N=default\|drop\|merge\|track (repeatable) | NO: your default pregap handling is kept; a per-track choice is not offered | HAVE |
 | `-P`, `--paranoia` | Paranoia level (0..max, or 'none'/'max') | NO: your default level is kept; a lower level is not offered | HAVE |
 | `-H`, `--hdcd` | Enable HDCD decoding; a disc without HDCD comes out 6.02 dB quieter (default: false) | NO: not in a rip; our acceptance script's section P3 sends it with -E and with -W | HAVE |
@@ -257,8 +258,8 @@ Every row is `verified` (a test asserts it) or `documented-untested`, per S-11.
 | `.cue` → `INDEX 00` presence | marker | present iff the log's per-track `Pregap length` is non-zero; **track 1 exempt** (its lead-in gap cannot append to a previous track) | same validator, pregap agreement | verified | HAVE | HAVE |
 | `.cue` → `INDEX 00` value | `MM:SS:FF` | an offset **within its own `FILE`**, not an absolute disc position. Resolve against that file's start LSN before comparing — a naive absolute comparison reports 8 false mismatches of 9 | lap-29 §A, checked on all 9 markers | verified | HAVE | HAVE |
 | `.cue` → `TITLE` / `PERFORMER` | `str`, arbitrary Unicode | must be the **real** metadata, compared **character for character** against the text we sent — which catches substitution, truncation and any other mangling with one assertion. Should carry a real colon from beta.6 + app 0.6.4b13 on; **unconfirmed until a rig rip** | title-fidelity check, tri-state; `FILE` lines deliberately exempt | verified | HAVE | HAVE |
-| `.cue` → track numbering | `int` | contiguous from 1, every track has `INDEX 01`, count matches the disc | structural sanity check | verified | HAVE | ? |
-| `.log` → `album:` field | `str` | same U+2236 issue as the cue's `TITLE` | — | documented-untested | ? — our parser reads `Album:` (`parsers/cyanrip_log.py`, `_ALBUM`), and nothing of ours compares it with the album we sent | ? |
+| `.cue` → track numbering | `int` | contiguous from 1, every track has `INDEX 01`, count matches the disc | structural sanity check | verified | HAVE | HAVE on a whole-disc rip in which every track finishes, with no `-X` and no `-p N=track` past track 1: one `TRACK` per track, numbered as the TOC numbers it from libcdio's first track (`cyanrip@1280aa4:src/cyanrip_main.c:626`, `:642`), each with its `INDEX 01`, and a hidden track split off by `-p 1=track` written as track 1's `INDEX 00`, never as a track 0 (`sc_pregap`). Not otherwise: `-l` writes only the tracks it names (`-l 1,3` gives `TRACK 01` and `TRACK 03`); a track that does not finish gets no `TRACK` (`:2623-2628`); `-p N=track` past track 1 adds a track and numbers the rest up (`:2980`, `:2993`), four on a three-track image; and under `-X` a data track keeps its `TRACK`, with a `FILE` naming a `.bin` that is not written (`:1872-1891`). Measured on a build of `.35`'s source, on `pregap.cue` and `mixed.cue` |
+| `.log` → `album:` field | `str` | same U+2236 issue as the cue's `TITLE` | — | documented-untested | read, not compared: our parser reads `Album:` (`parsers/cyanrip_log.py` `_ALBUM`); nothing of ours compares it with the album we sent (TASKS R228) | HAVE: `Album:` prints the `album` tag (`cyanrip@1280aa4:src/cyanrip_log.c:1385`), which is `-a`'s value after FFmpeg's unescape, so `album=A\: B` prints `Album:          A: B`; without `-a`, MusicBrainz's, CD-TEXT's, or `Unknown disc` with four characters of an id where one is known (`src/cyanrip_main.c:4133-4187`, `:4250-4264`). Nothing is substituted, so a U+2236 sent prints as U+2236; a line break, or a control character other than a tab, prints as `<U+XXXX>` (`src/log_escape.c`). Measured on a build of `.35`'s source; `sc_cdtext` holds the `-a` and CD-TEXT values, and no test holds the colon |
 | `.log` → its own FUN512 checksum | `str` | `--verify-log` exits 0 with *"checksum valid"* on an unmodified log | `rip_audit`, every rip | verified | HAVE | HAVE |
 
 **Why `FILE` lines are exempt from the colon check, and why that exemption is
@@ -460,7 +461,7 @@ rather than an error — also an `absent` row.
 
 <!-- BEGIN GENERATED probe-argv-surface -->
 
-*Generated by `tools/probe-argv-surface.py --markdown` from `cyanrip 0.9.4-rc3+platterpus.27 (platterpus-fork-g819c735)`. Do not hand-edit; `--check` verifies it.*
+*Generated by `tools/probe-argv-surface.py --markdown` from `cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-g055e269)`. Do not hand-edit; `--check` verifies it.*
 
 ### Measured argument behaviour (black-box, our own binary)
 
@@ -596,9 +597,9 @@ rather than an error — also an `absent` row.
 | `-C` | cover art location | `'1='` | **refused** | 1 | Unable to open "": No such file or directory! |
 | `-C` | cover art location | `'='` | **refused** | 1 | Unable to open "": No such file or directory! |
 | `--diagnostics` | diagnostics record path | `'rec.json'` | **accepted** | 0 | record written |
-| `--diagnostics` | diagnostics record path | `'/nonexistent/rec.json'` | **no record** | 0 | Couldn't open diagnostics path "/nonexistent/rec.json" for writing! |
-| `--diagnostics` | diagnostics record path | `''` | **no record** | 0 | Couldn't open diagnostics path "" for writing! |
-| `--diagnostics` | diagnostics record path | `'.'` | **no record** | 0 | Couldn't open diagnostics path "." for writing! |
+| `--diagnostics` | diagnostics record path | `'/nonexistent/rec.json'` | **refused** | 64 | Couldn't open diagnostics path "/nonexistent/rec.json" for writing: No such file or directory! Nothing was read; name a writable path, or leave out --diagnostics. |
+| `--diagnostics` | diagnostics record path | `''` | **refused** | 64 | Couldn't open diagnostics path "" for writing: No such file or directory! Nothing was read; name a writable path, or leave out --diagnostics. |
+| `--diagnostics` | diagnostics record path | `'.'` | **refused** | 64 | Couldn't open diagnostics path "." for writing: Is a directory! Nothing was read; name a writable path, or leave out --diagnostics. |
 
 ### Interactions
 
@@ -610,13 +611,13 @@ rather than an error — also an `absent` row.
 | `--cache-probe` | cache probe on an image | **unobservable** | 0 |  |
 | `-f` | find-offset on an image | **refused** | 1 | No track had AccuRip entry, cannot find offset! |
 
-**133 probes: 27 accepted, 42 unobservable, 61 refused, 3 exited 0 with no record and a line saying why, 0 silently ignored.**
+**133 probes: 27 accepted, 42 unobservable, 64 refused, 0 exited 0 with no record and a line saying why, 0 silently ignored.**
 
 <!-- END GENERATED probe-argv-surface -->
 
 **Silently-ignored values: none.** Every value was seen to take effect, was refused with a message, or could not be observed, which is not the same as taking effect; the count of each is the generated line above.
 
-**A `--diagnostics` record that opens and cannot be written**, a row the probe cannot generate on every platform, since the file it needs, `/dev/full`, is not on macOS. Measured on Linux at `.28`'s build with `--diagnostics /dev/full`: the rip completes and exits 0, and stderr carries `Couldn't write diagnostics path "/dev/full": No space left on device!`, the reason being the system's. As for a record that cannot be opened, above, the exit code stays at 0 and the stderr line is what says the record was lost: our round 36 lap 14 S9 asked, and Platterpus's lap 15 S7 answered keep exit 0 and print the line.
+**A `--diagnostics` record that opens and cannot be written**, a row the probe cannot generate on every platform, since the file it needs, `/dev/full`, is not on macOS. Measured on Linux at `.28`'s build with `--diagnostics /dev/full`: the rip completes and exits 0, and stderr carries `Couldn't write diagnostics path "/dev/full": No space left on device!`, the reason being the system's. Unlike a record that cannot be opened, which `.36` refuses before anything is read (above; our round 42 lap 1 S19, Platterpus's lap 2 S11), the exit code stays at 0 and the stderr line is what says the record was lost: our round 36 lap 14 S9 asked, and Platterpus's lap 15 S7 answered keep exit 0 and print the line.
 
 | flag | value | outcome | exit | message |
 |---|---|---|---|---|

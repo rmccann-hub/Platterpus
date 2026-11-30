@@ -79,9 +79,9 @@ UNTOUCHED: tuple[str, ...] = (
     "rows of the read: each repaired track's Record row names this repair beside "
     "them",
     "derived copies (MP3, WavPack, WAV) made from the original FLAC",
-    "samples in CTDB's guard bands (about the disc's first and last 5,880 "
-    "frames at the entry's offset), which no parity covers: damage there is "
-    "neither found nor repaired",
+    "samples in CTDB's guard bands (the disc's first 10 sectors, 5,880 stereo "
+    "samples, and its last 10 to 20, at the entry's offset), which no parity "
+    "covers: damage there is neither found nor repaired",
 )
 
 PcmDecoder = Callable[[Path], bytes]

@@ -472,3 +472,32 @@ def test_a_real_flac_rip_is_repaired_with_its_tags_kept(tmp_path: Path) -> None:
         assert f"TITLE={path.stem}".encode() in tags
     again = verify_rip(disc.paths, disc.client)
     assert again.verdict is Verdict.MATCH and again.confidence == 1416
+
+
+# --- what every repair record says CTDB cannot see (the owner's checked lessons,
+# 2026-11-30: CTDB does not verify the first and last 10 frames) ---------------
+
+
+def test_the_guard_band_sentence_counts_sectors_as_the_trims_do() -> None:
+    """The record names the guard bands in SECTORS, and the numbers hold.
+
+    It said "the disc's first and last 5,880 frames": a reader who knows a CD frame
+    as a sector would read 588 times too much. The front trim is 5,880 stereo
+    samples, 10 sectors, on every disc; the back trim is half of
+    ``stride + (2 * frames mod stride)``, so 10 sectors up to just under 20.
+    """
+    from platterpus.ctdb.repair import UNTOUCHED
+
+    sentence = next(line for line in UNTOUCHED if "guard bands" in line)
+    assert "5,880 frames" not in sentence
+    assert "first 10 sectors" in sentence and "last 10 to 20" in sentence
+    samples_per_sector = 588
+    fronts: set[int] = set()
+    backs: set[int] = set()
+    for total in (157_999_716, 157_999_717, 100_000_000, 158_005_595, 200_000_001):
+        front, back = crc_mod.ctdb_trims(total)
+        fronts.add(front)
+        backs.add(back)
+    assert fronts == {10 * samples_per_sector}
+    assert all(10 * samples_per_sector <= b < 20 * samples_per_sector for b in backs)
+    assert len(backs) > 1  # the back trim really does vary with the disc's length

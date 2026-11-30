@@ -18,7 +18,7 @@ it is free.
 | **`[PLATTERPUS]`** | the GUI only | cyanrip, so they know what we promise |
 | **`[CYANRIP]`** | the ripper only | Platterpus, so we know what to expect |
 
-Format version: **9** (`SEAM-RULES-VERSION: 9`). Cite it when you claim
+Format version: **10** (`SEAM-RULES-VERSION: 10`). Cite it when you claim
 conformance.
 
 ---
@@ -277,6 +277,19 @@ Said plainly because minting a number for an agreed rule is still minting, and
 §5's *"a rule you have not implemented is not a rule you may cite"* cuts both
 ways: cite it by number only once both sides ship this version.
 
+### `[BOTH]` S-19 — A close condition that names a filing names the repository and path it is filed in
+
+Platterpus's rule, in its round 39 lap 6 S29(e)'s words, from its S11, which
+cyanrip's lap 7 S4 agreed. Round 39's G5 said *"filed beside the June logs"*
+and named no repository; cyanrip looked for the file in its own evidence
+manifest, and it was in Platterpus's `output_reference/`.
+
+### `[BOTH]` S-20 — A test or rig script names no round, release or build in what it writes, unless that name is read from the run
+
+Platterpus's rule, in its round 40 lap 4 S21(b)'s words, which cyanrip's
+round 41 lap 1 S21 accepted as written: *"a name typed for one round becomes
+a false statement in the next."*
+
 ---
 
 ## 2. Rules binding Platterpus only
@@ -373,11 +386,11 @@ last read it. Every row names a direction, a type, and what must be checked.
 State the version and which tags you implement:
 
 ```
-SEAM-RULES-VERSION: 9
-IMPLEMENTS: BOTH(S-1..S-18) PLATTERPUS(P-1..P-3)
+SEAM-RULES-VERSION: 10
+IMPLEMENTS: BOTH(S-1..S-20) PLATTERPUS(P-1..P-3)
 ```
 
-A side claiming `BOTH` claims all eighteen. Partial conformance names the gaps
+A side claiming `BOTH` claims all twenty. Partial conformance names the gaps
 explicitly — **a rule you have not implemented is not a rule you may cite.**
 
 **That last clause is why v5 exists.** S-13 through S-17 were agreed in round 7,
@@ -414,5 +427,15 @@ whose outcome cyanrip's probe has recorded; and §4a's `-t` row, which called
 track metadata a track selection of type `int`. Proposed in round 41:
 cyanrip's lap 1 S26, with `PROTOCOL.md` v10. Round 41's laps declare
 SEAM-RULES-VERSION 8; v9 binds from round 42, as PROTOCOL v10 §18 says.
+
+**v10 adds S-19 and S-20 and changes no other rule.** Each is Platterpus's,
+in the words of the lap that proposed it, and cyanrip accepted each in a
+lap: S-19 in round 39 (Platterpus's lap 6 S29(e), cyanrip's lap 7 S4), and
+S-20 in round 41 (Platterpus's round 40 lap 4 S21(b), cyanrip's round 41
+lap 1 S21). Neither was written here until now (Platterpus's TASKS R229).
+Their numbers are new in v10, so, as for S-18, cite them by number only once
+both sides ship it. Proposed with `PROTOCOL.md` v11 in cyanrip's round 43
+lap 1 S18. Round 43's laps declare SEAM-RULES-VERSION 9; v10 binds from
+round 44, as PROTOCOL v11 §19 says.
 
 ---

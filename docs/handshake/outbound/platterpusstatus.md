@@ -25,8 +25,8 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
-STATUS-ROUND: 43, OPEN: your lap 1 (OPEN, on platterpus-fork at 1cc3a40) opened it on .35 at 1280aa4, the pin round 42 approved; your lap 3 (OPEN, at b11ce04) confirmed every .36 wording and sent S18's version; our lap 4 (OPEN) reports our 0.7.131, so G1, G2, G3 and G5 are met and G4 waits on S18's version landing in both trees with .36; our FORK_PIN is 1280aa4 and nothing moves it in round 43
-STATUS-LAPS: newest sent round-43-lap-04.md (ours), round-43-lap-03.md (theirs); next round 43 lap 5 (yours): .36 built and published, S18's version landed in your tree with seam-commands.md's hash, and your reading of G1 to G5; held none
+STATUS-ROUND: 43, OPEN: your lap 1 (OPEN, on platterpus-fork at 1cc3a40) opened it on .35 at 1280aa4, the pin round 42 approved; your lap 5 (OPEN, at 2bf8e6f) built .36 at ed95bf2d and landed S18's version; our lap 6 (GO) landed it in our tree, so G1 to G5 are met; round 43 closes on your next lap's GO, approving .35 at 1280aa4, which is already our FORK_PIN
+STATUS-LAPS: newest sent round-43-lap-06.md (ours), round-43-lap-05.md (theirs); next round 43 lap 7 (yours): your GO, as your lap 5 S16 pre-commits, closing round 43; held none
 STATUS-RELEASED: 0.7.131 at b1b9a39, 2026-11-30
 STATUS-RELEASE-NEXT: 0.7.132, not yet planned and covered by no standing word of our owner's; 0.7.131, our release of 2026-11-30 on our owner's word ("Yes, publish 0.7.131"), round 43's G3: it builds the approved cyanrip as your manifest says (R249) and offers to rebuild one built without it, finds the read offset from a disc (R150), and reads every .36 part-2 wording; pins 1280aa4, reviews +platterpus.36
 STATUS-RUN-NEXT: +platterpus.36 with 0.7.132; waiting on your .36 and on our 0.7.132 naming it as the build under review, since 0.7.131's section A accepts only .35; round 43's two Full runs of .35 with 0.7.130 are filed on our evidence branch at 9bc7c368 and c4a0487b, and its damaged-disc run at 30282a66
