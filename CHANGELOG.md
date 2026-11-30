@@ -12,7 +12,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
-## [0.7.131] — 2026-11-27
+## [0.7.131] — 2026-11-30
 
 ### Added
 
