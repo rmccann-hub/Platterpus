@@ -1684,7 +1684,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3778 -> 3861** (2026-11-23, round 42 names `.35`, the fork's lap 1): `PIN_UNDER_REVIEW` `1280aa4` and its round, its release sequence 47 (and its second number, 49, after `.34` went to stable), its full commit and version, its consumer-flag, `--prefer-disc-isrc` (now a no-op in `.35`), `--prefer-accuraterip-match`, `--reread-time-limit`, `--reread-until-accuraterip`, bounded-overread, AccurateRip-guided and complete-other-reads rows, and `.34` named in the `--verify-log` set, each with the source it was read from.
     # **3861 -> 3872** (2026-11-25): round 42 closes; FORK_PIN rolls to 1280aa4 with its record.
     # **3872 -> 3908** (2026-11-25, TASKS R249, PLANNING KDD-49: the owner's Full run showed one commit built two ways): `FORK_PIN_MESON_OPTIONS` and `PIN_UNDER_REVIEW_MESON_OPTIONS` with their reasons, passed by both targets and by `target_for_commit` on either pin.
-    "deps/fork_source.py": 3908,
+    # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
+    "deps/fork_source.py": 3938,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -2521,7 +2522,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1649 -> 1699** (2026-11-11): regenerated from `.31`'s contract (`round-39-lap-01-provider-contract-g6eacb8b.md`), 167 P5 and 19 P5a, generated: the `--reread-until-accuraterip needs -Z` refusal added; its five new P5a rows (the AccurateRip-matched end and four limit lines with the overrule clause) decided in `P5A_NOT_RETAINED` as -Z verdicts, each with its source line, and the two time-limit rows' reason corrected now that the securing pass sends the limit.
     # **1699 -> 1705** (2026-11-16): regenerated from `.34`'s contract (`round-41-lap-03-provider-contract-g3069c11.md`), 168 P5 and 19 P5a, generated: the one new row, `Invalid TOC: track %i starts at LSN %i, not after track %i at LSN %i!` (exit 74), six lines.
     # **1705 -> 1717** (2026-11-23): regenerated from `.35`'s contract (`round-42-lap-01-provider-contract-g11c2d91.md`), 170 P5 and 19 P5a, generated: the two new `Invalid pregap:` rows (exit 74, the fork's round 42 lap 1 S6), six lines each.
-    "ripper_message_inventory.py": 1717,
+    # **1717 -> 1735** (2026-11-30, round 44 groundwork): two rows `.36`'s P5 dropped and `.35`, FORK_PIN, still prints, retained with their reasons (`RETAINED_BEYOND_P5`), so a user on `.35` never gets a bare Rip failed.
+    "ripper_message_inventory.py": 1735,
     # 879 -> 886 (2026-09-06): delegating its absolute/traversal decision to
     # naming.path_escape_reasons while keeping its own user-facing wording.
     # **886 -> 896 on 2026-09-18**: the new field validated on its own

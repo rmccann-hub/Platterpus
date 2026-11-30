@@ -217,6 +217,17 @@ first filed manifest whose channels SPLIT: `beta` names `5704062` (`.20`,
 fork's round 30 lap 13 names the same commit and keeps `174a134` as the round's pin.
 Read by the same two files as the manifest above. Not edited.
 
+## fork_release_manifest_767ebc0.json (added 2026-11-30)
+
+The cyanrip fork's `release-manifest.json` exactly as their tree held it at
+`cyanrip@767ebc0`, the commit that published `.36` ("Publish
+0.9.4-rc3+platterpus.36 at ed95bf2, beta", 2026-11-30, after round 43 closed):
+sha256 `26c43a64…`, 1,134 bytes, pinned by
+`tests/test_handshake_pin_under_review.py`. Beta names `ed95bf2` (`.36`,
+`release_seq` 51, `handshake_round` 43, `round_closed: true`); stable names
+`1280aa4` (`.35`) at `release_seq` 50. Round 44's subject, read as such because
+it was published on a closed round's authority. Not edited.
+
 ## fork_release_manifest_d7dfec93.json (added 2026-11-23)
 
 The cyanrip fork's `release-manifest.json` exactly as their tree held it at
