@@ -1559,6 +1559,14 @@ with the runs.
 
 ### F2. The Full runs, scored
 
+**The run of 2026-11-30,** Platterpus 0.7.132 with `.36` (`ed95bf2`) under review, on
+the BDR-209D, filed on `evidence` at `da636453` (`round44fullwholedisc*`; read for this
+row from its `.platterpus.json` report and EAC-layout log):
+
+| Run (UTC) | Disc | Right | Wrong | What happened |
+|---|---|---|---|---|
+| 2026-11-30 23:16 | *Roots Music* disc 1 (damaged) | 11 | 7 | Tracks 12 to 18 wrong, and **every one reported wrong** in the log a user reads (`Proof: none — WRONG`, no `Copy OK`). Track 11's securing re-read verified (AccurateRip confidence 29) and was kept, where on 2026-10-21 the cancel threw the same read away (E4). The run again hit its 6-hour limit in the securing pass, on track 18, 12,632 s into that track's 13,379 s limit (TASKS R253) |
+
 **The four of 2026-10-21 and 22,** Platterpus 0.7.112 with `.26` (`ca0f097`) under
 review, on the BDR-209D, filed on `evidence` at `ab3b1395`, `08de9851`, `fc48882f` and
 `6b31795c` (TASKS R47):
@@ -2196,4 +2204,4 @@ user, an open log, and drive facts EAC never logs.
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.132.*
