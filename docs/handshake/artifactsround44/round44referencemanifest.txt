@@ -1,0 +1,907 @@
+PLATTERPUS EVIDENCE BUNDLE
+==========================
+
+created            20261201T092752Z
+platterpus         0.7.132
+build              1c81b44
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-ged95bf2 ONLY — the build under review
+album folders      29, each archived under album/ unless marked otherwise:
+  repeat rip 5 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2
+  repeat rip 4 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2
+  repeat rip 3 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2
+  repeat rip 2 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2
+  repeat rip 1 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2
+  accuracy A4 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy A4 20261201t092752 platterpus-fork-g1280aa4
+  accuracy B4 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy B4 20261201t092752 platterpus-fork-ged95bf2
+  accuracy B3 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy B3 20261201t092752 platterpus-fork-ged95bf2
+  accuracy A3 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy A3 20261201t092752 platterpus-fork-g1280aa4
+  accuracy A2 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy A2 20261201t092752 platterpus-fork-g1280aa4
+  accuracy B2 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy B2 20261201t092752 platterpus-fork-ged95bf2
+  accuracy B1 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy B1 20261201t092752 platterpus-fork-ged95bf2
+  accuracy A1 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/accuracy A1 20261201t092752 platterpus-fork-g1280aa4
+  timing B2 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/timing B2 20261201t092752 platterpus-fork-ged95bf2
+  timing A2 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/timing A2 20261201t092752 platterpus-fork-g1280aa4
+  timing B1 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/timing B1 20261201t092752 platterpus-fork-ged95bf2
+  timing A1 20261201t092752 platterpus-fork-g1280aa4 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/timing A1 20261201t092752 platterpus-fork-g1280aa4
+  secure reread 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/secure reread 20261201t092752 platterpus-fork-ged95bf2
+  r16deemphoff         ~/platterpus-rig/platterpustestsession20261201t092752z/rips/r16deemphoff
+  r16deemphon          ~/platterpus-rig/platterpustestsession20261201t092752z/rips/r16deemphon
+  derived wav 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/derived wav 20261201t092752 platterpus-fork-ged95bf2
+  derived wavpack 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/derived wavpack 20261201t092752 platterpus-fork-ged95bf2
+  derived mp3 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/derived mp3 20261201t092752 platterpus-fork-ged95bf2
+  permutations 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/libraryscratch/permutations 20261201t092752 platterpus-fork-ged95bf2
+  after cancel 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/The Police/after cancel 20261201t092752 platterpus-fork-ged95bf2
+  cancel me 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/Platterpus Acceptance/cancel me 20261201t092752 platterpus-fork-ged95bf2
+  overwrite answers 20261201t092752 platterpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/Platterpus Acceptance/overwrite answers 20261201t092752 platterpus-fork-ged95bf2
+  full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_ ~/platterpus-rig/platterpustestsession20261201t092752z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2 (2)
+  full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2 ~/platterpus-rig/platterpustestsession20261201t092752z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      /tmp/.mount_plattemBMnfn/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt
+  album folders          29
+  album folders dropped  0
+  album folders examined 29
+  overread after the run off
+  post-rip checks at packing every post-rip check had finished
+  rip at the end of the run no rip was reading when the run ended
+  ripper -j records      111 found in the rips folders
+  ripper -j records missing none named by 27 rip report(s); 2 folder(s) have no rip report (a script's cyanrip verb), so their invocations are not covered here
+  ripper processes when packed none
+  run ended              reached the last step
+  run outcome            ⚠ The run finished with 2 FAILURE(S) — 656 of 659 step(s) passed. Send the file anyway: the failures are the point.
+  run size               full
+  run verdict            pass 656, fail 2, error 0, skipped 0, blocked 0, unreachable 1, info 23
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/platterpus-rig/platterpustestsession20261201t092752z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         1
+  sources collected      4
+  sources failed         0
+  sources older than the session 0
+  test                   full
+  your settings          restored after the run; it had changed output_dir: the run had '~/platterpus-rig/platterpustestsession20261201t092752z/rips', yours is '~/Music/rips'; auto_launch_picard: the run had False, yours is True; debug_logging: the run had False, yours is True; secure_rerip_dynamic: the run had True, yours is False; rip_goal: the run had 'fast_verified', yours is 'archival'; update_channel: the run had 'stable', yours is 'beta'; ripper_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (299 file(s))
+----------------------------------------
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12282 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.cue       2998 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.log      45162 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt       1690 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      13834 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt     172611 B
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    1923076 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12371 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.cue       2998 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.log      45160 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt       1690 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      13957 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt     172501 B
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    1908502 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12410 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.cue       2998 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.log      45204 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt       1690 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      13938 B
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    1239687 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12215 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.cue       2998 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.log      44987 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      10776 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt     172446 B
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    1811324 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12794 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.cue       2998 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.log      45162 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      14477 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt     333668 B
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    2505462 B
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       3440 B
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.cue        514 B
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.log       9905 B
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     636380 B
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3440 B
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.cue        514 B
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.log       9989 B
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     607030 B
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3440 B
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.cue        514 B
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.log       9988 B
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     577151 B
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       3440 B
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.cue        514 B
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.log       9905 B
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     570052 B
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       3440 B
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.cue        514 B
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.log       9905 B
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     541300 B
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3440 B
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.cue        514 B
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.log       9987 B
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     536286 B
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3440 B
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.cue        514 B
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.log       9989 B
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     507109 B
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       3440 B
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.cue        514 B
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.log       9864 B
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     499162 B
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       4665 B
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.cue        844 B
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.log      15126 B
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     529785 B
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       4665 B
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.cue        844 B
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.log      15046 B
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     495302 B
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       4308 B
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.cue        844 B
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.log      14957 B
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     464767 B
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log       4308 B
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.cue        844 B
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.log      14833 B
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json     433958 B
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      13608 B
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.cue       2999 B
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.log      49727 B
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      10687 B
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.platterpus.json    1163640 B
+  album/r16deemphoff/Unknown disc (PNTI).cue                  284 B
+  album/r16deemphoff/Unknown disc (PNTI).log                 7892 B
+  album/r16deemphon/Unknown disc (PNTI).cue                   284 B
+  album/r16deemphon/Unknown disc (PNTI).log                  7923 B
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3784 B
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.cue        684 B
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.log      12280 B
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     337432 B
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3796 B
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.cue        688 B
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.log      12263 B
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     327544 B
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3784 B
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.cue        684 B
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.log      12238 B
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     320944 B
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3136 B
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.cue        491 B
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.log       9515 B
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     280180 B
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3747 B
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.cue        685 B
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.log      12245 B
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     304259 B
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3603 B
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.cue        632 B
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.log      10131 B
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     272180 B
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3194 B
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.cue        640 B
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.log       9995 B
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     267488 B
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log       3876 B
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.cue        858 B
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.log      12986 B
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     286145 B
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log      12706 B
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.cue       3255 B
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.log      47751 B
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt      11122 B
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json     767191 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T092839Z.json     109304 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T094548Z-securingpass.json      33087 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T095316Z.json      33760 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T095558Z.json      28271 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T095731Z.json      28272 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T095904Z.json      28770 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T100317Z.json      32690 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T100601Z.json      27494 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T100735Z.json      32682 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T101023Z.json      32711 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T101305Z.json      32739 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T101607Z.json     157365 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T110816Z-securingpass.json      32402 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T111924Z.json      24471 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T112051Z.json      24442 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T112230Z.json      38867 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T112657Z.json      39069 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T113128Z.json      39108 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T113557Z.json      39250 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T114028Z.json      28938 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T114229Z.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T114425Z.json      29102 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T114627Z.json      28994 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T114821Z.json      28993 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T115022Z.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T115219Z.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T115421Z.json      28994 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T115627Z.json     106280 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T121332Z-securingpass.json      56378 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T122802Z-chase-t03.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T122950Z-chase-t03.json      29106 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T123138Z-chase-t03.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T123325Z-chase-t03.json      29110 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T123513Z-chase-t03.json      29105 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T123703Z-chase-t03.json      29055 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T123851Z-chase-t03.json      29109 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124041Z-chase-t03.json      29109 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124231Z-chase-t03.json      29053 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124419Z-chase-t03.json      29107 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124607Z-chase-t03.json      29107 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124758Z-chase-t03.json      29108 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T124945Z-chase-t03.json      29110 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125134Z-chase-t03.json      29106 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125322Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125445Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125608Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125732Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T125855Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130018Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130139Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130302Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130424Z-chase-t05.json      28513 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130544Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130705Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130828Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T130951Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T131114Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T131235Z-chase-t05.json      28572 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T131514Z.json     106083 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T133220Z-securingpass.json      35284 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T133836Z-chase-t05.json      28483 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T133958Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134119Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134240Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134401Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134523Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134644Z-chase-t05.json      28538 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134809Z-chase-t05.json      28536 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T134932Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135056Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135218Z-chase-t05.json      28567 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135340Z-chase-t05.json      28567 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135502Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135624Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T135745Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T140021Z.json     106338 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T141730Z-securingpass.json      46323 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T143313Z.json     106276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T145014Z-securingpass.json      49059 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150304Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150426Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150549Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150713Z-chase-t05.json      28513 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150833Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T150954Z-chase-t05.json      28513 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151115Z-chase-t05.json      28572 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151238Z-chase-t05.json      28567 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151401Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151522Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151644Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151805Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T151926Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T152049Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T152211Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T152444Z.json     106280 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T154149Z-securingpass.json      45516 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155305Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155425Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155547Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155709Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155832Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T155956Z-chase-t05.json      28571 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160118Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160242Z-chase-t05.json      28515 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160403Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160524Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160647Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160808Z-chase-t05.json      28569 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T160932Z-chase-t05.json      28568 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T161055Z-chase-t05.json      28514 B
+  ripperdiagnostics/cyanrip-diagnostics-20261201T161216Z-chase-t05.json      28569 B
+  session/artifacts/03platterpus/config.toml                 1184 B
+  session/run/aftercancel-1-Run-test-script.png            137733 B
+  session/run/aftercancel.png                              177609 B
+  session/run/afterfullrip-1-Run-test-script.png           152255 B
+  session/run/afterfullrip.png                             204068 B
+  session/run/aftermp3-1-Run-test-script.png               137882 B
+  session/run/aftermp3.png                                 158416 B
+  session/run/afteroverwrite-1-Run-test-script.png         149753 B
+  session/run/afteroverwrite.png                           178681 B
+  session/run/afterrecovery-1-Run-test-script.png          149949 B
+  session/run/afterrecovery.png                            164276 B
+  session/run/aftersecurereread-1-Run-test-script.png      152535 B
+  session/run/aftersecurereread.png                        205118 B
+  session/run/afterwav-1-Run-test-script.png               149818 B
+  session/run/afterwav.png                                 163983 B
+  session/run/cacheprobe1484.txt                            18528 B
+  session/run/cacheprobe1484log.txt                         30849 B
+  session/run/dialogdependencies-1-Dependency-check-complete.png      42197 B
+  session/run/dialogdependencies-2-Run-test-script.png     141120 B
+  session/run/dialogdependencies.png                       209021 B
+  session/run/dialogdiagnostics-1-Diagnostics.png          103539 B
+  session/run/dialogdiagnostics-2-Run-test-script.png      121675 B
+  session/run/dialogdiagnostics.png                        209021 B
+  session/run/dialogdrive-1-Set-up-drive.png                88125 B
+  session/run/dialogdrive-2-Run-test-script.png            133436 B
+  session/run/dialogdrive.png                              208674 B
+  session/run/dialogsettings-1-Settings.png                189200 B
+  session/run/dialogsettings-2-Run-test-script.png         137834 B
+  session/run/dialogsettings.png                           208674 B
+  session/run/dialogsettingsok-1-Settings.png              189200 B
+  session/run/dialogsettingsok-2-Run-test-script.png       125480 B
+  session/run/dialogsettingsok.png                         209021 B
+  session/run/installripper1692.txt                         18049 B
+  session/run/installripper1699.txt                         18035 B
+  session/run/installripper1706.txt                         18035 B
+  session/run/installripper1713.txt                         18035 B
+  session/run/installripper1721.txt                           939 B
+  session/run/installripper1798.txt                         18035 B
+  session/run/installripper1805.txt                         18035 B
+  session/run/installripper1818.txt                         18035 B
+  session/run/installripper1831.txt                         18035 B
+  session/run/installripper1844.txt                         18035 B
+  session/run/installripper1852.txt                         18035 B
+  session/run/report.json                                  489875 B
+  session/run/rig-check/MANIFEST.txt                        16673 B
+  session/run/rig-check/argv-probe-output.txt                 506 B
+  session/run/rig-check/argv-probe.json                      1732 B
+  session/run/rig-check/ripper-version.txt                     58 B
+  session/run/tags0791.txt                                    898 B
+  session/run/tags0867.txt                                    946 B
+  session/run/tags0909.txt                                    933 B
+  session/run/tags1013.txt                                    805 B
+  session/run/tags1169.txt                                    804 B
+  session/run/tags1197.txt                                    765 B
+  session/run/tags1225.txt                                    804 B
+  session/run/tags1394.txt                                    806 B
+  session/run/transcript.txt                               221121 B
+  session/transcript.txt                                   221121 B
+  COMPONENTS.json                                            1671 B
+  DIAGNOSTICS.txt                                           11786 B
+  SETTINGS.json                                              2713 B
+  SOURCES.txt                                                1402 B
+
+NOT INCLUDED (153 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/r16deemphoff/01 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/r16deemphon/01 - Unknown track.flac            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.wav excluded: '.wav' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.wav excluded: '.wav' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/cover.jpg excluded: '.jpg' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.wv excluded: '.wv' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.wv excluded: '.wv' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/cover.jpg excluded: '.jpg' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.mp3 excluded: '.mp3' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.mp3 excluded: '.mp3' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/01 - E=MC2∶ Rock 'n' Roll ⧹ Part 2.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/01 - E=MC2∶ Rock 'n' Roll ⧹ Part 2.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/back.jpg excluded: '.jpg' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/01 - E=MC2∶ Rock 'n' Roll ⧹ Part 2.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/back.jpg excluded: '.jpg' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/back.jpg excluded: '.jpg' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+
+SHA-256 OF EVERY INCLUDED MEMBER (299), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+e31a6ec50d3524d46988e83747e6caa6804f445ebc94e05347aac589a40b767e  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+0680919eb2ed00010759a742b95b5a67f54fd9a268ea02b8d8b496cd04c0974e  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.cue
+db070a1c0b98193696bf5343169d3466040f3058ad48aed01a6ca6ce7e5c8a75  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.log
+3a9605a468ac418a9a593ca76ed0cfc931dfafa99d2f541558b7e6215388b884  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt
+5e21269334e9409b0ccb2db69191bd1a38c0e9664b953dde51b1c32e9fb4c88e  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+55638ef4ac5456505be558666df44599d535e0c8b1e1f1eb18c498928473ef38  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt
+c5cf57b670785f9d70d2ecd3bbeaf5cac94a45906dc074a0603769614a335549  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+c0cc5608a3e987b86d882edd6894e0ad89788aa49462e9d976ad4e4f91c73121  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+83ffbbca5cba8dc9b16509083e512d79a83b7883a6a27b3b8dc93c80b4841b70  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.cue
+08c44155a80db0a269475d6643bb5b631f6257ee2f840417b7a67f42398c03bc  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.log
+90d2654d4cf528222a0cc0766da4375cc1bce90acc241801fc8d8cc7cea0028b  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt
+705ed4334ada9f131db2f9ec989d87bd5904d4daefb87e30ab7967e0a7c430a6  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+4b7b8ff4b0e5b1a266a91f941c7aeea753fa8ab0831cc352747315658478aa0b  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt
+e035ce3230c704a5c0b72591f7dd086bd2e895dc5c93cab121042d6070ad0b59  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+d1bc511385cb02a6c70f9f5fe8fa067c57638dc2e99118020ec2ffb2c47701be  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+7e8bdf47183345876f22c4482584fe3acb9be1e134db4cf57250175ad6091a5d  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.cue
+29e16c180d3870ff43ea6c2cfe6b069576642b34cd5149c1a338713fba16176c  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.log
+b229eeca5573c075cbcd56abc92cb7750919d916adb9c4cd939b267ca072558e  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus-addendum.txt
+58f908e1f85cdbad49695f60fed81019b09e50ebf7056829cd7f795dc3abe81c  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+85f9c21850d632bea756db151de8d30398b328fe91b554405e8170a45e53d8b8  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+352baf63f338339e838400ee6fb1b22c9f1f73dc19e5feaf13989fd33a40cb73  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+fcb486b9b32bb44e7e2e62f874fd747e8329d80be187ae5e7a45bd67a25a2017  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.cue
+0988614dba9277695cb7b4827a1d2591c416170727e003e45076af943ec19d42  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.log
+52e73672d38aa2cd051c31ee77d462623f4d807afa48d03010a66c37ee7c567a  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+5848407f265ae4e3cba1b9a523799f3610cc136fda8f4cbdf0b4041eae729f65  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt
+d0afc5137b3522cbaf3c040783d717678dc657fa36dd50b3255880c6b5a66f27  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+733364611779561a6259fefb5593fc9d9b57c09eb88f46c0deafed833ec76980  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+5b4abbc1d078c53785b1106ba4f0abfdb7cd6b60df523f21ed44a8031325e027  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.cue
+8ba4e58cf950e9ab05acab6c5330731d194d54857b6c58bfd0d75b5946d573d0  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.log
+a97bed7a79dab410a44cc25a60be41baec6034a036b359a053878ae6318d79e2  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+d475b18ca902d5a7363f526c3fa7b57e3a95889ea3d563f44d87c92804fb7020  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus-verified-read.txt
+ef70bf6b1e26492f270495b13c841743a507373e6643fb4dca2f38c3f4ddecbb  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+271d64892453434c5471c16fdeb53356bf39f1bf3ad34b2ff6fcfc5cb229c5e6  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+24056b7c4c264f2d512999a17e98d5e7159a9dfdf0155327c2fef866022f2158  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.cue
+e9237e281c8e7761a9b350e93c12346956aa0a8c8152dd1af1f0236943757d52  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.log
+966a0e3d28c3a2ec662e6b7cedd9a9e3c98f60fcd02fd71a67d272016af2548f  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+b11c7c4d35764643b6b31ed72238cd7742d00769eb6813ed7192729f27f7d965  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+6ab44d2fe5e6988e279e9937934e6d383df8b59323b9320f45b72c4481224a6f  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.cue
+be5c9cd33574d337749e05bb515cb7be1796080890e03242d2dd38021ddb6366  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.log
+db41b2711993134b5a80d6b84f5f3536d0811f5945c8eca5644f565fd957ef70  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+4ad38f21dbc637919da6a004711246008d2f6230abd8e64337e2501e187a25e7  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+2d3484628201884cc57129c3af2f7281b563d4c43ec98b43e234915625bd1a36  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.cue
+a943b8f67dc1bd248bd7b9bd7c7c6a5d8c798dcebc221a324af02ad30e42d81e  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.log
+02faf6434e41c88a0311fda57c1e54dfe525486823e2b50c80e003e43fa6518d  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+2c7f8ae5b9547f3a6d68635806886f517d91804a390371704f10f6bb571cfb46  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+d8bf6a97faa65db4840e1edb034695ed20bbd86654a7c43905bafb100554d8ff  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.cue
+ae6c59787dde807ca8c536654e020f84bd350c4c99f63b99673751257fb105a5  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.log
+bfd94de9764b4433ca6018b0ae25420b83ba82e78e734c63b7e3411d63da545d  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+bb199db9588eaee0635be66065526e3c22a9f868c0d14f5156ff9230f27c6705  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+258e385ad19982f949701f3d79f2d475593a148feb9f3f5c3e5e1fbcb4d73a04  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.cue
+de388c75bc07427bf996723a791d6da93a28f5b6ef6ae396326e8bd66b8b708c  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.log
+c337ea914bc5693d8cba94c245ba233dc440945d6a242e0007b3957d3f602636  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+94ca6d5f4731bdf64ac4ff155521d84737a8967e8dbd4da5ea1a27f92a7f0ade  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+1981419d13180861829996710f2fcefac1003ea573a38c3a60fa31f61b3159d9  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.cue
+5daecdd729289c82c683214ae726dfc22d7237f6f9d586c9ade124636941af48  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.log
+4c1cbcf801c182dd69bbb9a8d3729ae31ba86c6b91c12a46d159c65ace782755  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+d686125ff85fb5d2507ef10cabb30d9d5c19b86872c631b95cfa1332175a666e  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+08baf61717f0be0a24b1038dc9b51d05dcc5850fc00f5835df71af4fc940c854  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.cue
+cec9f4e2707a8720917cb7f68c8cc880287fd7944021df41ea4b5f6354c9716a  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.log
+cef717c54761bc9e10de13ee709e86e4dbd5b6a7061e57116ab297c584edf200  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+1eccedc9c5a63ce95e63ed34830b0dc8f4dfb30c3fe8468d9e08896714040aae  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+1eb228d3a2a3ff8cc0fc5a0e94d498fe778137ae587a772958d86aca03f7e9e9  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.cue
+24aa9cb19cd6017b73450e644dd33545cc5432697cb55d1c822862d5fcfdebf0  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.log
+56c335e8dcf5ebe54cb86d9d112fe79b9e150e2afd9f15b2b4c207f04974f57d  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+d5b46bc4dd522e04812f90aec8f680c8be8fdb54d06e5edbe52011492f8907c5  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+eece59f9f7f2cbe3c92aa5ffb6e982d6a37bb4059dfecc06cae72bdf7ab8f311  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.cue
+230ec8084172e928f272b03f029f90ddee39455831e5adb99fe973c4a524fbb9  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.log
+17b1d61329fe22a84d5659dbe5716779ca00b43e51b2fa73e43d6bce8fdab583  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+88344f0f5aa207e5c93013a18131d6ef07ae489a0b3cd27c14755767bbb10b2c  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+cc86ea77d8b677a7156b1d3360b206acef4251f0c540a31c73962902343310e6  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.cue
+a8dbc1ddf87f077ae49f86575a7ddd6285686b4760ddd15bf8b32a17c2b89b33  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.log
+c259e441df081830af78b5f04c9d072e3cb3c602ab4a38df3e17e5c689318eae  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+99652428dd094e103b04715c7ec0ca4f51632ec8a42f60f425968e5762cc1ed0  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+ab5f38354cf0d079f00e6cebf0aa6d60a92debadf06c58f4c6553d6cbda5348a  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.cue
+1727c4315769c9ea32ec4c7cdf48022e751e1673ffbc0cff2eef91076f4357e4  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.log
+06b3c7111ab5311278ed2e0971fd0c8cfa938c6831dbfe528428002b4b395011  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+f2bffb172e082052dea91f15b3bed5d6eb2b3928c460fe55f16745720d89f048  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4 (EAC-compatible).log
+769764811e5b2de533734907c3a78b0c29c7d0cbf33f81283a10cb66a36eb9ac  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.cue
+c59fdb699c4703d4bb4e0f74da10b7b379c7d7552440beaf36c4d439e1651ee6  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.log
+f360cb1bdab07de6ea36c58ad7f5a8dc5b8ffd7dc8b6572e266300e334c9ec02  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json
+b94acdfd6f4dcc7a0dd68bb391eb134001ecd9f5ba911a610865c09795ffee77  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+e2636c337e373789ebe4981d1324873e50f473b7291ac325b4d51be305f40b5c  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.cue
+4946a4a09c61829defc59ea183dcbd0840ed8cc272ad9cd19662184b36d01907  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.log
+7b26824a32bee6d284a7b72f03b2f87c6a2907fdb5b22f1397add6553da793fb  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+14773d5f8879cccea3da5e3c7a55884025c41ff7d90b45866919e3d623068334  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+ca958b52dbc50e09c41d1532de8372f51797dc2411ef11954be853403b07858e  album/r16deemphoff/Unknown disc (PNTI).cue
+245bd038b1d49b20a5de5f58a3c8a75e2529a3a34ebb5a7439729b9f2b3c4b98  album/r16deemphoff/Unknown disc (PNTI).log
+ca958b52dbc50e09c41d1532de8372f51797dc2411ef11954be853403b07858e  album/r16deemphon/Unknown disc (PNTI).cue
+3fa67be0687ca4b3cc9b8978b17867bcb2c3e1dbfecff4aa1a4eebd5ddf39c97  album/r16deemphon/Unknown disc (PNTI).log
+06dc2dfc0ee84d880686c5f49f9b1bf0cb01bea2dbcb55569b8345dfa698fb71  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+dc82e84ebd18af270d83767b1b7f897a9c5a6e1fec6719612018ee03a494cee4  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.cue
+08d0ba4f7b54ea6ce670c6ea3c889ae337d9bbb5db8ae735b4249e42d76b0280  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.log
+6f36eb6ff4b2b306de97ff0778db02deae4a552db93c24799c1a758c69474a3e  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+6cff5d014a5b146effc6c661515c418023340344bb2ba002a0156487dbc6760d  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+6fbf95c134143aec7444184ac20a1b2f27c05c51528f69aebc5e7e4158189664  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.cue
+8e7ee551966d71f083a48c9017972f9c3aef2a97c0e52149e758ff230dd59954  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.log
+5f40a9e132ff108e3ab071f8c1e736b3027395c1d9b187beb1ada2f99a0de3c4  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+c6959d768a9272d96fa8e70845627a0dde4775cc0931de382e710bba1d1baf33  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+516525e25fd9333cf12ec1832d663f520bcec5298c4fabf433111ca831421567  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.cue
+03d0eba8ac30c1d8dd0637d7e3e71dfc64977890d33aacce87c2c5f726e7225f  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.log
+583c242c5b00e527a84fbeec8c486aadea39c139b86252b19a5733b6c3de81ca  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+fc2b2cc4196d0d1b1c8e7ab530492bcd2a665a80304bcd5e30c72265de37bd94  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+14bce4f3d1a7fbaa7cd2d7ca93a3aaf82d1af8768c029538dd24c66b21a4db6e  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.cue
+48171c8521ed5dbadc01b2246dbaab3c9c76aa1256b765894a6fa49bdc4f5cdf  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.log
+1adf8042f432e4d39227daf3acf23b6d7226c8151606b12f41d8ae5d4453248a  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+45e22199ab46d3d8cbb4f7853c2ab9dc34c900a7eea1d7978adc0ad794cf92f1  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+61e99cf8e574e30664b9efc8e35076022fc07b199b52e09d113c3fb69faa33e1  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.cue
+6f499c1a9783600fdd8c60f5024d84ff80adfb95a3c3d3a83a3bf05fecb6d6a5  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.log
+16e4b44e6835024f32f4257b05b952408073af033a747b3ad31c309055f60a25  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+7d7bdd28209c9d0271b6ebb68e0054d620768c81c20fd8e95c29231755829dd0  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+1446a95fe4a4305134cef9a126e7d5b2ef7f6ff8db4c033c645c9b6b84020295  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.cue
+b485de464c2ee18f3095c3833a788cfffc2e14f4ceca602166997ffc4f41c02e  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.log
+3eb7e42fa0b8e4258be5094f18f8e59c972346bd55fcab5d170f0386607b9386  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+e2bf1b686447c0741112c53fa4350c609b354ca386d0db1dd601d1028184e879  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+01ba4b6334ca23d9529195f760a3d48153a8e2bcc2d8a266eb5b7cdac32ce2f1  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.cue
+47a349a688b3018c332e226be0df727f89aee09d050655b30c32573d17f22733  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.log
+3987613a99537d7e8c0edbfe57275083707fb1be1a19732ab7266db36754fd7c  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+cbf3a424fbe038202eb3290b256c0e3499976cc6f56fb2330792c547dad16797  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+e1f06e1be4b9b60a472b6c5020778c738ac69d4a4c6b8685701665dfd4993ead  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.cue
+7b46e9a4d30062119ac92f3899e5d6cfbc8f5d9fc07e40e358515a10480686de  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.log
+85401a4f66deafe308ff9c0298832dd9af52ea3da27fcb83aa81c4c3b7676125  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+c72dcd850961e3c2185972d3c332601b0b51b6fa764663a91901745f17bb2169  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2 (EAC-compatible).log
+f411b5ea5eb972b97ce8142f54322f5fb0bb8e964b734c014979924f344cd1a3  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.cue
+726d9a9ce25f1abe545bc0af7daf28e8e209f819ba91f9fbf2e95ab9c8f90f7c  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.log
+0bde4d60770539a5994116292011f82543b7ae8f1303c359818b9cc30d43e356  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus-securing-pass.txt
+0d2c0850b2025bc1253467f4fc150973c9c401a510710cbbad76ddc6a78cb5de  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json
+5695e3479c3e472ae4434e9ff9da22076a21f4bcd84f236b99d3639831ef7270  ripperdiagnostics/cyanrip-diagnostics-20261201T092839Z.json
+bbd66a54a67f91094847f77324818e540ebba37297767885f55c3df1c02190b7  ripperdiagnostics/cyanrip-diagnostics-20261201T094548Z-securingpass.json
+a6644179459c37257f84afdc4d43ee62595013e8757f80b9f83132d6081955e2  ripperdiagnostics/cyanrip-diagnostics-20261201T095316Z.json
+15f43e089b7a8269eac6161189baee5e573db20d32a7d21e672daf38cab0c02f  ripperdiagnostics/cyanrip-diagnostics-20261201T095558Z.json
+ee0cd1113045266b0f57a7876319c61da055715b97afc15114638f314058ac44  ripperdiagnostics/cyanrip-diagnostics-20261201T095731Z.json
+19de903ea72c2be7b2e156929b1d4e0c825f219bada47456c635b616daa2345c  ripperdiagnostics/cyanrip-diagnostics-20261201T095904Z.json
+07976b9abc44e49539cc3572ee321082e7207be14b053f27c6d5d1667737f673  ripperdiagnostics/cyanrip-diagnostics-20261201T100317Z.json
+3954f010b850521c2c7310336f7b3882be129dd95220363850d330b9acffacd7  ripperdiagnostics/cyanrip-diagnostics-20261201T100601Z.json
+fdcdaa718b86411b38bcc94e98bb34790f372ab4886ec77b82dd68e5cd03c2c3  ripperdiagnostics/cyanrip-diagnostics-20261201T100735Z.json
+8b7835b954c1d2ef2c8eb550b431fce745157472a713af2a29d04de2183761fa  ripperdiagnostics/cyanrip-diagnostics-20261201T101023Z.json
+6d0b5b0bd4906744e5bd95c2585969debec036c84a8d97321abfcce9cf7b1dbc  ripperdiagnostics/cyanrip-diagnostics-20261201T101305Z.json
+13032325aa24d755456abf2cd76b215e94b444226bb8d87625110bdde0b696f8  ripperdiagnostics/cyanrip-diagnostics-20261201T101607Z.json
+23f411af05905d9423b2b08b5844d6fd1a3df6c976a45a7a08b6435f52253a42  ripperdiagnostics/cyanrip-diagnostics-20261201T110816Z-securingpass.json
+6c1e34132cf12f4c591b6cc1469aec2daa7973b19728a6e9c406a261dc5818f1  ripperdiagnostics/cyanrip-diagnostics-20261201T111924Z.json
+c2c17f3d33d2c654d5cc9df11a84c76d4642b2b0ffd5c1c8e79882e2f359064f  ripperdiagnostics/cyanrip-diagnostics-20261201T112051Z.json
+1f523c981b6e407e8404404e2cbd0c072d78e97564919e641876da07ea990803  ripperdiagnostics/cyanrip-diagnostics-20261201T112230Z.json
+260dd4ca8d8d6e5afbc14ddcf1583c24f3fe64b9ab5d0ada0312def22ecb346a  ripperdiagnostics/cyanrip-diagnostics-20261201T112657Z.json
+e963228d643b76443a62cb2533945c54e0c5cd70082dddc847e05d7406951e3a  ripperdiagnostics/cyanrip-diagnostics-20261201T113128Z.json
+a239ef6bf12178eb6c21f77fac9124669125f4fa550cef4f672bb0f06d1a13fe  ripperdiagnostics/cyanrip-diagnostics-20261201T113557Z.json
+e651b11231a43e4026a4d142dd01483e06ca6b205eb38abf466962bda030c74d  ripperdiagnostics/cyanrip-diagnostics-20261201T114028Z.json
+bb05d3f53de42710be9a7950ae811c48ec6bf36cdd07076d6656b90843e16175  ripperdiagnostics/cyanrip-diagnostics-20261201T114229Z.json
+22ac89df7f3c681cc6e6dc44fef6f06a7d953f8185c7f169fe316be597a777ea  ripperdiagnostics/cyanrip-diagnostics-20261201T114425Z.json
+d35f14a57f0ab3a0cbfd9d03842189f00d9aa44f7dde445262537fff19f8b5e5  ripperdiagnostics/cyanrip-diagnostics-20261201T114627Z.json
+246cf560fcb7fc5db29f842c5293b88c7440282c055a74bc4d5dc5d8192fa5c6  ripperdiagnostics/cyanrip-diagnostics-20261201T114821Z.json
+289ab2c6ee59c2dcdbcc85f091b5b3ac25ec68e0063c202bda3133422d67bef7  ripperdiagnostics/cyanrip-diagnostics-20261201T115022Z.json
+440b1531a0d2d8de12e2d01cc6528af42cdfee744944aee418e7bf7cb8f69dc4  ripperdiagnostics/cyanrip-diagnostics-20261201T115219Z.json
+76b1a938acadf9625fade0f110f6460cbf2837a4c7573ffa8ba3941daded1f42  ripperdiagnostics/cyanrip-diagnostics-20261201T115421Z.json
+6aa8e65241f55a7fb054266a354f5c8a82a01c1fc47e6274b36346a91554806b  ripperdiagnostics/cyanrip-diagnostics-20261201T115627Z.json
+59fdcb99d5a6b1890dfa00713010b67886ffac5d8d3ef2620a7f11315590467e  ripperdiagnostics/cyanrip-diagnostics-20261201T121332Z-securingpass.json
+3c02723738143176baf653fb4f386a4c822cad067ad141fff17d6e8fd81973bb  ripperdiagnostics/cyanrip-diagnostics-20261201T122802Z-chase-t03.json
+5958c5323348e5a95f4d735729ed838f5329720fca6ba382067f62995cfb45bf  ripperdiagnostics/cyanrip-diagnostics-20261201T122950Z-chase-t03.json
+a26a0d68b2962681ccc854dd97e6422c99ed68929883e5c5ea6c4c8d129a3b8a  ripperdiagnostics/cyanrip-diagnostics-20261201T123138Z-chase-t03.json
+31136a73f1e21545436ba25c041161d9d45ddb2b7174843c9665a31199244e0b  ripperdiagnostics/cyanrip-diagnostics-20261201T123325Z-chase-t03.json
+a75b4a24ebdc684b6abe245493bc9e322cd4bb51bb289790a2302ba50e6b3ee3  ripperdiagnostics/cyanrip-diagnostics-20261201T123513Z-chase-t03.json
+6cd0c3fda3fd3c92197aaa32ba9fee3fb2089e61e9ab01866a0769f33862fe5c  ripperdiagnostics/cyanrip-diagnostics-20261201T123703Z-chase-t03.json
+d21ff1763ad50b36172e72a8ece66d454eee365d9e6de881a4e1fa89745af702  ripperdiagnostics/cyanrip-diagnostics-20261201T123851Z-chase-t03.json
+db0d68209ab1c70ad3c59eeff6fe9d58a6af035547816bdce469186f6afc4802  ripperdiagnostics/cyanrip-diagnostics-20261201T124041Z-chase-t03.json
+0c005364c0f35090f242de01127e8c36363be31a30a3ae1b133eba67f5c25ed4  ripperdiagnostics/cyanrip-diagnostics-20261201T124231Z-chase-t03.json
+11db24c09a6f7d4b4c71921462683f0dcf47e14d38840d3a6fac91492d3b3007  ripperdiagnostics/cyanrip-diagnostics-20261201T124419Z-chase-t03.json
+51fef3b0054775b5fea1a1b9038888d77fd31a02971487ee757030f747838eeb  ripperdiagnostics/cyanrip-diagnostics-20261201T124607Z-chase-t03.json
+c801008b2b813fa10c93651f6e3c4131bea18c90b15bec50552aa59810158ddf  ripperdiagnostics/cyanrip-diagnostics-20261201T124758Z-chase-t03.json
+9144b64bfcd4d55cca4e205334c69e27a021191c0648c8f94bbd0b41701ca4bb  ripperdiagnostics/cyanrip-diagnostics-20261201T124945Z-chase-t03.json
+7df0b2e386d17ea1ae147999d7461b5a01c5718ed360d438d5c9d6ce7e3f9ccc  ripperdiagnostics/cyanrip-diagnostics-20261201T125134Z-chase-t03.json
+a16ede29000233749d467686530a9afe888fe8af90cf9432172145d5180ec7cf  ripperdiagnostics/cyanrip-diagnostics-20261201T125322Z-chase-t05.json
+aa878ea8ac1d480becc89a84240b8051684e778e6035213390f798273876d155  ripperdiagnostics/cyanrip-diagnostics-20261201T125445Z-chase-t05.json
+7f0979ffcdf5374a6fb0016f3f2eae163baacb3c906f3fe1a7293c49867be0a4  ripperdiagnostics/cyanrip-diagnostics-20261201T125608Z-chase-t05.json
+b8441542e246389eb3c5e1fa643640e011b56d5c7e39007021f806c6a826ba82  ripperdiagnostics/cyanrip-diagnostics-20261201T125732Z-chase-t05.json
+f2b36da976f723ab0d49c71443c64a80d3e7f7ee38f2683710aee320689edfdc  ripperdiagnostics/cyanrip-diagnostics-20261201T125855Z-chase-t05.json
+e0e1196dde014eef0ebb17cb462689e9fc398ce174d4f2ab6655d229950a2d3e  ripperdiagnostics/cyanrip-diagnostics-20261201T130018Z-chase-t05.json
+062eaa5a239a9c15558c15dcd48236954d221b09fea0fc0552cb43a6cae3028f  ripperdiagnostics/cyanrip-diagnostics-20261201T130139Z-chase-t05.json
+5e86a08af5421a5c32878127c008d36428565bf22db6872c50bff48d6093138a  ripperdiagnostics/cyanrip-diagnostics-20261201T130302Z-chase-t05.json
+f18b077c1c3c298d00db028e794057f27465677fb4cbf56a209a9ec55646e8fb  ripperdiagnostics/cyanrip-diagnostics-20261201T130424Z-chase-t05.json
+a857ab2eb57e42e6ff1ff7b2a96b0f93bbe20ddd282581354a4fd74b5ce189da  ripperdiagnostics/cyanrip-diagnostics-20261201T130544Z-chase-t05.json
+31f97ba58d9976dec2adecc962151c72270009630a404e95f6b5642388e73d43  ripperdiagnostics/cyanrip-diagnostics-20261201T130705Z-chase-t05.json
+46921ead6b2137cb544b5c9db4326340164ef2461ba261eceda19699b7dd86af  ripperdiagnostics/cyanrip-diagnostics-20261201T130828Z-chase-t05.json
+ba420214470068b996fda5337d0d81163070b341beb64672dffa378ece5036bb  ripperdiagnostics/cyanrip-diagnostics-20261201T130951Z-chase-t05.json
+42cce8a614e578bd9bfa5b635ff9d6a55871233ba0a506f4d061affb7e2b2737  ripperdiagnostics/cyanrip-diagnostics-20261201T131114Z-chase-t05.json
+f95b1394298c1e9cf1f553cb2df0c1ce35018dfc460ac63347844b3210bd16b1  ripperdiagnostics/cyanrip-diagnostics-20261201T131235Z-chase-t05.json
+95f55e630f99aefbee49a62ea76e9a45dfc76bc1150723ea89f61528bdfe85d0  ripperdiagnostics/cyanrip-diagnostics-20261201T131514Z.json
+d16ac63d05f52a8526ca2df031ac8d2992f16f0432a9d77506e5b5937bb4311a  ripperdiagnostics/cyanrip-diagnostics-20261201T133220Z-securingpass.json
+7b1c9d847fe217387028ccfc3437bea3fe9306629b323d28ffe3f6d20da1ad6c  ripperdiagnostics/cyanrip-diagnostics-20261201T133836Z-chase-t05.json
+6121fa5757196f0e04931c891b4c24b72faf7c376cdc56926f0255ff03bcec48  ripperdiagnostics/cyanrip-diagnostics-20261201T133958Z-chase-t05.json
+3412a3bee990c207c10fd559c2758873f6bb9a9c7d7409d0e97befcb3a30f40a  ripperdiagnostics/cyanrip-diagnostics-20261201T134119Z-chase-t05.json
+e72352cb8706e4880e8e15e293f3fee69ce1e2662d405bd6275df9d0e289e408  ripperdiagnostics/cyanrip-diagnostics-20261201T134240Z-chase-t05.json
+af4a4b98562e86e0877f9b8dbc05fab659a85d3cb20169e2d7ea1b1c21df1181  ripperdiagnostics/cyanrip-diagnostics-20261201T134401Z-chase-t05.json
+e01232110b5293aeae0a8d13db1f94ea1184a4f2fba9943a3af77112f4602cb1  ripperdiagnostics/cyanrip-diagnostics-20261201T134523Z-chase-t05.json
+2c3adf762e18ca869ba6c5235e3d4b0eb3c0d0a1dc49d6e72d637e0b5997b351  ripperdiagnostics/cyanrip-diagnostics-20261201T134644Z-chase-t05.json
+25706de870e1ccd682d793ecd53afb20a6115c48bb0b99d10b946aa659096daa  ripperdiagnostics/cyanrip-diagnostics-20261201T134809Z-chase-t05.json
+4872e20b89b3a60c13a39fd9d58e385d2cefca873cd7f8f2381b1e938d3c631c  ripperdiagnostics/cyanrip-diagnostics-20261201T134932Z-chase-t05.json
+53e7d3c3b0dd2b3da5f829aad6c5d481deafd4a0d8e86ea8d32eeaad3cf313d5  ripperdiagnostics/cyanrip-diagnostics-20261201T135056Z-chase-t05.json
+afd024f1be024c0141fc2a4f8e4c395eece949d19c9611b493e3368774df2825  ripperdiagnostics/cyanrip-diagnostics-20261201T135218Z-chase-t05.json
+91171fc54700f7f51b8b8ed75ad564c866da6b5764e4232f3a1835bf15222202  ripperdiagnostics/cyanrip-diagnostics-20261201T135340Z-chase-t05.json
+8e868712e8531935e9776f72efc37493a4cbc11be40e0833203bc4bfa007689d  ripperdiagnostics/cyanrip-diagnostics-20261201T135502Z-chase-t05.json
+a02f79eb5d1f12ce1e9f0ac56360c08b2a58327ae9a65d887f6d44abf0caa3ba  ripperdiagnostics/cyanrip-diagnostics-20261201T135624Z-chase-t05.json
+5c5f46fc733b677c7665e44692e10efb00b603a56f73e4aac6ace10257c0a197  ripperdiagnostics/cyanrip-diagnostics-20261201T135745Z-chase-t05.json
+c7e560952d345893894bd13febd69d2b3f4921d0d6fe64bdd3e5420f0c5b268c  ripperdiagnostics/cyanrip-diagnostics-20261201T140021Z.json
+3d710e2c44e81bcd43333c74905e4d11d594388ba8f8e9740d835318e0576c8f  ripperdiagnostics/cyanrip-diagnostics-20261201T141730Z-securingpass.json
+1dbd37bddb30ec6f79c3c36285599ce6773c862d59ac8a852d0a3e14d4c772c2  ripperdiagnostics/cyanrip-diagnostics-20261201T143313Z.json
+4bc38250962929a375da02e993f5515d5fdbdf6440e3d5e285809f0895d0a48a  ripperdiagnostics/cyanrip-diagnostics-20261201T145014Z-securingpass.json
+3afb89b4b68313a2bd67407a0c6781d288be85f25d45f1a0321d6a6aa9cf52cb  ripperdiagnostics/cyanrip-diagnostics-20261201T150304Z-chase-t05.json
+c4f0e19cccba4e1deed4d0ffc8f2a858b52ad2b267bbd103f2ef25af39d7d5a0  ripperdiagnostics/cyanrip-diagnostics-20261201T150426Z-chase-t05.json
+005ba7bd10980740192d86247db405b77aff5139fc8438556a82f9f20c07d33a  ripperdiagnostics/cyanrip-diagnostics-20261201T150549Z-chase-t05.json
+03978416f88f0d35b713681e5c31013b5800b717b33200cdb63c7a5ca53c1c03  ripperdiagnostics/cyanrip-diagnostics-20261201T150713Z-chase-t05.json
+119f6cbca2c4465e7b0e1d2eddec8eb75d12c4cc4a114fdbc638f8b370a1fbf3  ripperdiagnostics/cyanrip-diagnostics-20261201T150833Z-chase-t05.json
+80f14e0100395c6d7de379f4fcf6dc35eaa14831af7735a83d14697085b4e978  ripperdiagnostics/cyanrip-diagnostics-20261201T150954Z-chase-t05.json
+9569f105f6e137ee30059315e5b01a93e996e782ccb720056e4d2c8197be2e1c  ripperdiagnostics/cyanrip-diagnostics-20261201T151115Z-chase-t05.json
+1db79158a3b2522ae1f19b751d20e74d898beff6417b0580e7129b844e7729ea  ripperdiagnostics/cyanrip-diagnostics-20261201T151238Z-chase-t05.json
+872645a729918185102573757ce02e98bf9f278f30be6bf0cffb35df2e04355f  ripperdiagnostics/cyanrip-diagnostics-20261201T151401Z-chase-t05.json
+8f0ea5a3e23ea873c3bdee3b62063a35cddbb90c48400c5cd87b7560d8f9f499  ripperdiagnostics/cyanrip-diagnostics-20261201T151522Z-chase-t05.json
+c44dfa0724e34ce6e7c6c31771d491e727c14e79ae4869aade80c80c4225231d  ripperdiagnostics/cyanrip-diagnostics-20261201T151644Z-chase-t05.json
+846d3f278620471e9a3914d6f89a96b9835c74126bc5b782b9e78e22f9ead2e5  ripperdiagnostics/cyanrip-diagnostics-20261201T151805Z-chase-t05.json
+e668990e631467449244fd39fd5740fb51c9de52f369da20e7ca0953a48d788b  ripperdiagnostics/cyanrip-diagnostics-20261201T151926Z-chase-t05.json
+7091b829db1c28c28cd0450b6cde8acfa871211b468ca65c8577416ab5be6bf7  ripperdiagnostics/cyanrip-diagnostics-20261201T152049Z-chase-t05.json
+bee51e8b1d23e416b422de9babf7be5feb8a9cb4ca3fe7e45d271d72d0b228e5  ripperdiagnostics/cyanrip-diagnostics-20261201T152211Z-chase-t05.json
+43ce21b6b23ba89f94a30ec74f25702b2610ce167cd205ac4c3735e5b189245f  ripperdiagnostics/cyanrip-diagnostics-20261201T152444Z.json
+203928ad00c016d764753ad30d02cd069564f8567d5bd0d94279181ee2009811  ripperdiagnostics/cyanrip-diagnostics-20261201T154149Z-securingpass.json
+0effb3192c55d992b742e15c9d5535bbd38bdb7b82af08bfddc53e1f9cd8a847  ripperdiagnostics/cyanrip-diagnostics-20261201T155305Z-chase-t05.json
+5157573e9361d59673464db54cc8ff4bba8f7e1366a765261b055f2185f127d4  ripperdiagnostics/cyanrip-diagnostics-20261201T155425Z-chase-t05.json
+1e179934f958baad708232903d2ced283a96497dd43f268449d2475394561298  ripperdiagnostics/cyanrip-diagnostics-20261201T155547Z-chase-t05.json
+4b7c4d9730149546629ec28e52696297d27d8675e09cb85d85290c06b048b4f6  ripperdiagnostics/cyanrip-diagnostics-20261201T155709Z-chase-t05.json
+d39ff3e33fbf157a0a4e5a906961c2efc63f8400a6c65e5714d03432dad3c5b8  ripperdiagnostics/cyanrip-diagnostics-20261201T155832Z-chase-t05.json
+91e22d0646f774e2bb4b7ff6bca1e76b2bf6b70557e3fdc9fe30efd58e172d8b  ripperdiagnostics/cyanrip-diagnostics-20261201T155956Z-chase-t05.json
+e66ca2d1772f4d975afb4f4c59d290b1634c21157dac5c1ba07fce4104a20684  ripperdiagnostics/cyanrip-diagnostics-20261201T160118Z-chase-t05.json
+ab7a21a7ba906b9fd90a624f324e071c6d357060bf4f43c81a2b32511c5b715e  ripperdiagnostics/cyanrip-diagnostics-20261201T160242Z-chase-t05.json
+03478a8f511648079e2a803250e440b1d7527c40b1c57371ff3f2a993b06bc97  ripperdiagnostics/cyanrip-diagnostics-20261201T160403Z-chase-t05.json
+6bd802fd5a291daa75bed967a8c949364cfaa38bc50c34a6ad81d644e2a43243  ripperdiagnostics/cyanrip-diagnostics-20261201T160524Z-chase-t05.json
+55460177a6713f44916c7de92508de58d0e8cc41b107ebeaec2ba287cda71f02  ripperdiagnostics/cyanrip-diagnostics-20261201T160647Z-chase-t05.json
+ed447ffd5ed4b6b0df247315a89026ecbfe732010ff7ca6b564cb16f6c360913  ripperdiagnostics/cyanrip-diagnostics-20261201T160808Z-chase-t05.json
+0a5565073bcd45fe95d4d8c8a454bd8fc76575a070cf353f9e0ed77e15be2013  ripperdiagnostics/cyanrip-diagnostics-20261201T160932Z-chase-t05.json
+207e2dd385e31fd0c2b9364f3147f58ed48e15d605b3b0c537bb27ffff01ed83  ripperdiagnostics/cyanrip-diagnostics-20261201T161055Z-chase-t05.json
+719d35ed7c4d3a2f47016fdde63c3b43c62e514483d451475ce00f7be5d30586  ripperdiagnostics/cyanrip-diagnostics-20261201T161216Z-chase-t05.json
+8031a3bf727268aecca9b73574084f9e599572701f71d7291e56e7e0f8ef8a10  session/artifacts/03platterpus/config.toml
+09bcd76b2bb71c68af2d61a7a3d59de9b30b85d619a405376469ba907b36318d  session/run/aftercancel-1-Run-test-script.png
+0cb7c3620f08b76d1aa4ab52ca4ce705cbadb657943e20a452a815acfeca0c72  session/run/aftercancel.png
+c45696b884acac965c5d58fd32ee7a53369fad445ed4846f120be329a571373f  session/run/afterfullrip-1-Run-test-script.png
+e484fd1c04620acac254c3e948247315d7bf90730043663e8f71391c387e1033  session/run/afterfullrip.png
+df45ed330fad17bef3fd58c9c12a387c78561e794c83e51503f1088d6e3c7839  session/run/aftermp3-1-Run-test-script.png
+255486e0dad196c1e7727daaf3cd00d648fd5dff30fed7795df162524ad6b0e2  session/run/aftermp3.png
+955d7a2f7c4d5c5ec17267ba7ed72bc44704c0d50ba0a8281e09650a6637da90  session/run/afteroverwrite-1-Run-test-script.png
+867e4a5509a45113801e7b3103f04ce89f5751b5416aa2e1fd409f612e29a224  session/run/afteroverwrite.png
+c6c5333633f58e420846acbe90a809960f16fb241b52b6c4929c8c257ce306e7  session/run/afterrecovery-1-Run-test-script.png
+ce30d3ecae9d8b3f1103cec3d2fb662c20bc6f8fac3f8224e5bf6c72c87f0f9e  session/run/afterrecovery.png
+b6d904dc5db246510d67efd74cc4f02156a77e11063194285af046e7f007ef21  session/run/aftersecurereread-1-Run-test-script.png
+ae4fd596b78666a148f463c13cc91a200b66d16933e93200e0705594e3a25fb7  session/run/aftersecurereread.png
+24d19880eb2a24c166b8b454f8c771fa852c574ab008ee9677d8e7c5ff6f14c0  session/run/afterwav-1-Run-test-script.png
+fda9b5e5efe30295582071965291365c7478701726212a8fe5af14a997b18e2f  session/run/afterwav.png
+2ee8dd1642219f036aab76967deb4449820906d06db45992d24c48cb254c37fa  session/run/cacheprobe1484.txt
+faf0792d8e593e0cd758b21127ca98ef352ec6f8e1d3a747e35c9919e323e047  session/run/cacheprobe1484log.txt
+796735fc734a5fee6d5925f9b931e1f3f602e7cd06aeb836ee60f20d0f751887  session/run/dialogdependencies-1-Dependency-check-complete.png
+a22dc146f82952fcf006a88ca05b72e376d8b40200d76c4013911f414f66ce8e  session/run/dialogdependencies-2-Run-test-script.png
+1f242b9b8be07a926ef24a1f2790813a3f20cd4777ea9503ede281834f42b33d  session/run/dialogdependencies.png
+57b96815b9e740c0a77d979847b22dd078b5d832e6016524d9ffc873f9edfd96  session/run/dialogdiagnostics-1-Diagnostics.png
+8d9919780658fcb90b640f625464f69a35dc4238565bde1fb6eebd30e0743453  session/run/dialogdiagnostics-2-Run-test-script.png
+1f242b9b8be07a926ef24a1f2790813a3f20cd4777ea9503ede281834f42b33d  session/run/dialogdiagnostics.png
+d5f11d2b2a6d25da6159cdd21d639b189f9a8bb7d50f700df638aa6d9201281b  session/run/dialogdrive-1-Set-up-drive.png
+95f206b7df9cfa3ff56983beb7e06b02863492983f7f03e16752f0d51a7abf34  session/run/dialogdrive-2-Run-test-script.png
+f4afd9f6bdce4e37a25374235640eae3de83a56eb8ab523d0c8089199bd7c50a  session/run/dialogdrive.png
+2aa95815d3743acdd4ba9436360a1bd101a59dbb962fd2ce0b02433018947634  session/run/dialogsettings-1-Settings.png
+6922f8b036d64e7ab19973669cfd7a8c84c7052bc90e819f4c272efe1f95694c  session/run/dialogsettings-2-Run-test-script.png
+f4afd9f6bdce4e37a25374235640eae3de83a56eb8ab523d0c8089199bd7c50a  session/run/dialogsettings.png
+2aa95815d3743acdd4ba9436360a1bd101a59dbb962fd2ce0b02433018947634  session/run/dialogsettingsok-1-Settings.png
+cbccd8e27878679ce35f73ea45b3fe90d66e402761d13603e4c5c96fa5f8ea25  session/run/dialogsettingsok-2-Run-test-script.png
+1f242b9b8be07a926ef24a1f2790813a3f20cd4777ea9503ede281834f42b33d  session/run/dialogsettingsok.png
+12291c508a5ea2e1e2dad9394bbfd86122bf27b77c5d742bee2b5659ee5cef0e  session/run/installripper1692.txt
+fa412a225316dd165a341871c7ba29ee9cf19386eb867fe9edbe77496cf41776  session/run/installripper1699.txt
+6821ac6ffb7a5c2821b99d1c54e0ee2ccad522c174ef7d5a9bfda28ea24f39d1  session/run/installripper1706.txt
+8d619c11df8b526bd118271b6c9860261a41ccf81a1a927dc56b1b6017c4c69b  session/run/installripper1713.txt
+d0f416e6872aabd0d9e867a706d0963116004e7d466f8ed57596d946043055d1  session/run/installripper1721.txt
+9159f5089ed5879d1af1def841b1670f9e23c52cac8b91804659090644063316  session/run/installripper1798.txt
+9fb60306f35627f5a7f1495628099c62886d3698686d5640f044c7ecc69b04a0  session/run/installripper1805.txt
+a98b129b59b59e73e8b1e0034ef5c1d9ceacfd12b831b570281142c4c0c638f1  session/run/installripper1818.txt
+829f8857b894669d0e9155026fa45c541d6b9601b1492cb5608dc861e2306d8d  session/run/installripper1831.txt
+6e33bc1b6026ddcbc1958aa82251d2c887a91cd0ee1ee659f47ff10808337650  session/run/installripper1844.txt
+c8f59d06b2be01a59e41a2031bc142bc608090c4693c8e452bfea6f94426fddd  session/run/installripper1852.txt
+7fec6d9507a3a0198da9ad1f0c45fa235a37762471b2079f97c0ef9e2f47d5b1  session/run/report.json
+e66f4531b10ca812b53ae24b97933117447c7c251e21444b5ee060fe18a3c800  session/run/rig-check/MANIFEST.txt
+1fb18cf9923d6a98de56d2520246a03ff5ea2710512632c91f19833fbce6b164  session/run/rig-check/argv-probe-output.txt
+933ae3a2514a37b9253aa647ad546818aed67f7d060513400bd26ba431b9c324  session/run/rig-check/argv-probe.json
+2682fdcd5e8f416937d67c78cd29a79a803d1ef8d2b9af7041fef337ae5d71b2  session/run/rig-check/ripper-version.txt
+b9789fdb7c434ce1ceae4a1577c2ac4b857082d6a539ef32661002c2153ae5de  session/run/tags0791.txt
+993f30b11285ae173fda3b70b72961d0cbba4e5486ac021bc7a8d1629c6a8317  session/run/tags0867.txt
+0ad0e753e95221e75df11dcd053e4f5d85f72ad885c662d191686b772b506d7a  session/run/tags0909.txt
+f199c2ad4a3ce0a74abc1d5781963cf4bb269f22b6ab8db9d9c0003edaf4c332  session/run/tags1013.txt
+3e1f1eff869ffda7f3e5678f1da9518886f14a3cee494b2cd30f965d7d1cb245  session/run/tags1169.txt
+df05b3db8aa9684b541878a7f692f33fd6d840f96b2cc13df6c5db935ec058a3  session/run/tags1197.txt
+5da901391e86967e1a887322a5afd106386e67416c2afa7e441df076ba7256aa  session/run/tags1225.txt
+2a44a8735038d9135076f81e4651ff1fc8cd7b82ed56468e6c05a27b98777ec1  session/run/tags1394.txt
+cc1cfbf33a8f58bbe81d8f7f4e59aa0733c07d0c5fd39c5e1c82b02a763be7f3  session/run/transcript.txt
+cc1cfbf33a8f58bbe81d8f7f4e59aa0733c07d0c5fd39c5e1c82b02a763be7f3  session/transcript.txt
+634bf4344ec9875a5ca161e4e47d77d10bd35ba91b4a92c7639b5c3517bb56c4  COMPONENTS.json
+fba6b15c7f7b00ec43edf04f50d3091221289e035fc3941a713ebd5e5cebd17b  DIAGNOSTICS.txt
+c2ce304a7d3ce1727b5861d67812c34ef238ec9f23c1d3afb55d17d911998885  SETTINGS.json
+27ed00feed64b9decd382ee75a27a71c95b3742cd4746aaff9b50cdf4ecd90e2  SOURCES.txt
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 15751 home path(s), 0 hostname(s), names not checked (no list) in 49 member(s), and 32 in this manifest's own text
+  album/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2/repeat rip 5 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 949 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 7d4d80e5d67a63ee31638c0d5dbd132b306231a2a829e4522e74aa6a91cd8835
+  album/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2/repeat rip 4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 922 replaced, 0 hostname(s), 0 name(s); sha256 before replacement f0f6a0f36c76861c40c665ece618919d3b6fe488dcf1c9e2fe8bf7f1c319c155
+  album/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2/repeat rip 3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 869 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 84eabacfddd71b973221fd4edf56c7aad780683c27566d0ffc176386bc89ad0a
+  album/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2/repeat rip 2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 873 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 5c84288f4fd85f64ff6e454dd88bb7a41f13be3e11d4dd286fbccc1f7ea9853b
+  album/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2/repeat rip 1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 876 replaced, 0 hostname(s), 0 name(s); sha256 before replacement cec267dd16d256a267854320b67ae9d942600e3697ccfd30f256c838b400dafe
+  album/accuracy A4 20261201t092752 platterpus-fork-g1280aa4/accuracy A4 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 784 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 200aca7e6e55cd99684e777efa9f501fd1115380128bce7f6b2f86b452f038c0
+  album/accuracy B4 20261201t092752 platterpus-fork-ged95bf2/accuracy B4 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 745 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 5effaecba08dc2aa183b1674671287959f8a7988bdbd2a5fb717d416e834d5e1
+  album/accuracy B3 20261201t092752 platterpus-fork-ged95bf2/accuracy B3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 714 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 39a8c46b5242391cb816a3e8e5630de79071f6cbfdc3255263f92c176a55638c
+  album/accuracy A3 20261201t092752 platterpus-fork-g1280aa4/accuracy A3 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 701 replaced, 0 hostname(s), 0 name(s); sha256 before replacement c9fe73e316b2a34adbf76a6e92a20d1d3b9cb907462c5fb18adfc8d786c84fb5
+  album/accuracy A2 20261201t092752 platterpus-fork-g1280aa4/accuracy A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 672 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 292f51572b0df9d48eab62dbea94ff2112592f3986837c83623b529ac9424350
+  album/accuracy B2 20261201t092752 platterpus-fork-ged95bf2/accuracy B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 658 replaced, 0 hostname(s), 0 name(s); sha256 before replacement aef3e08165f4ae3a07d6f30277f193ed6496661368e7695e7ed6c5a238e3ab2c
+  album/accuracy B1 20261201t092752 platterpus-fork-ged95bf2/accuracy B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 630 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 1a037242ac55a260446025fe9043461bfccb3c55c63a67470be6d78de853ccfc
+  album/accuracy A1 20261201t092752 platterpus-fork-g1280aa4/accuracy A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 615 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 9f3966c4b5dac48163021fcb6c8ea39c08b6126726e5f5eac9dc34b6768d7821
+  album/timing B2 20261201t092752 platterpus-fork-ged95bf2/timing B2 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 587 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 3bf91264109b901436d99425b6edf3a30672d553fa4840ffaf283da7ffc3e76f
+  album/timing A2 20261201t092752 platterpus-fork-g1280aa4/timing A2 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 544 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e03e1770b9e33647f02db63d8d551671c27682fc0df50e15468437acc8f7a6ce
+  album/timing B1 20261201t092752 platterpus-fork-ged95bf2/timing B1 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 514 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 8dd6de4eff70433b9035e2cdf40f53138b0aa04e7853783979a9400faed0bafa
+  album/timing A1 20261201t092752 platterpus-fork-g1280aa4/timing A1 20261201t092752 platterpus-fork-g1280aa4.platterpus.json 484 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d1c222cca57e61ba914c26fd2d285b0b3a966db09fdbcaeb1bde2d06f56e8229
+  album/secure reread 20261201t092752 platterpus-fork-ged95bf2/secure reread 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 462 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 46abe9ec163ead3e399b89bcb18bc34333c83aa758be44b03bed6dfd01a72176
+  album/derived wav 20261201t092752 platterpus-fork-ged95bf2/derived wav 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 403 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 46852d75cb503fb6a6da65261d5c632478f2c6f0fac22d6979163f8cc284d90c
+  album/derived wavpack 20261201t092752 platterpus-fork-ged95bf2/derived wavpack 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 372 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 58a1315b1f327cf9f537747323ef8d12a540e44ed1aaf6f5b69cf149fd901236
+  album/derived mp3 20261201t092752 platterpus-fork-ged95bf2/derived mp3 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 350 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 37a71cd4ec7b7623a885830df4c784feccc6156ca076f3015afb87f16d0fb803
+  album/permutations 20261201t092752 platterpus-fork-ged95bf2/permutations 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 327 replaced, 0 hostname(s), 0 name(s); sha256 before replacement ecfa91219185b88f57f4f10698b81a2b6947890ac9cbf908b049d49a6f6c4ab2
+  album/after cancel 20261201t092752 platterpus-fork-ged95bf2/after cancel 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 298 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 48d7fb52ec1576c709e8009a8c38c4cc38144a2ac7385e162cfdc283f1915d0a
+  album/cancel me 20261201t092752 platterpus-fork-ged95bf2/cancel me 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 277 replaced, 0 hostname(s), 0 name(s); sha256 before replacement f5d51ccd30928eaa4480688bebbf39ea87aab660453df7c09b27e435fdb6fbac
+  album/overwrite answers 20261201t092752 platterpus-fork-ged95bf2/overwrite answers 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 271 replaced, 0 hostname(s), 0 name(s); sha256 before replacement a242118435208b94fa81767cf029b4617dc8c048efc7e61c66d0dc3e5f4f5542
+  album/full acceptance_ angle_bracket 20261201t09__us-fork-ged95bf2 _2_/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 237 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e259b677dce9c0a3d3bf14d6a6961337a69402885c2a828830352c5012e91bdc
+  album/full acceptance_ angle_bracket 20261201t09__terpus-fork-ged95bf2/full acceptance∶ angle‹bracket 20261201t092752 platterpus-fork-ged95bf2.platterpus.json 227 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 45411a5061db31c728a5acbc0cbfe615ca2f874f0908ac0659432d93135ed871
+  session/artifacts/03platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 6efccd6451e5bf55102bb9bebfbb51cd0bf66d11a3bd8aa68bf704cc4e40c345
+  session/run/installripper1692.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 46c33c37e68fe84f966ea3a2810c076aa52a1e53363fa36f3b603a245c1e3200
+  session/run/installripper1699.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 7dcdfff440b02c93b3b33ce24a5627a0212702ae29a73d8ad6def084f3dc3ff8
+  session/run/installripper1706.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 925beb9a20611f7e18a8141f960c1d29f31105b1a94d2c5bb3d523d023dbb4f1
+  session/run/installripper1713.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 4f77d6d38add91a3007e1dd98e4f897a2fcd1a2a68e714c71b5494f3c9ad7cda
+  session/run/installripper1721.txt                    3 replaced, 0 hostname(s), 0 name(s); sha256 before replacement a91d06a3987f77d197b0fdcef452e3a88bb39463d4d2dec91b2266ee101dc56e
+  session/run/installripper1798.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement be2ce5eb3d94eba1a9bd074619fa59258756419d7939f7d913f2702d181c108f
+  session/run/installripper1805.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 8255b58a94b84b561145db5d9f59283de9b72a8e031ae84252c2b236c922e040
+  session/run/installripper1818.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement a05b191e22bff1384b34e0aeea2b199875870be4bd2b6492735957d47b19bcc7
+  session/run/installripper1831.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 2f0a45fd4f0aa0e198b0d704b02d0cd90e59c7a8acc9c8ed7f4deb10e5bc0987
+  session/run/installripper1844.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e93a8412fd27e9a08d29345e80071d28ceae6fee41194932c0badc9a37124baf
+  session/run/installripper1852.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 21321969f58a00d1591b7cb2e99fb583e2fb2c2e35c051f3726f5d23a7a589c7
+  session/run/report.json                              83 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d2faa21ca0d47ec414b807f9562cab9f5f93807bfe1dc9a839b27c6dfa87fc91
+  session/run/rig-check/MANIFEST.txt                   7 replaced, 0 hostname(s), 0 name(s); sha256 before replacement cd9e3fdb12645f60ebd2f7423e2e83cfffafa305499b2768b19ebd8c393f9b5b
+  session/run/rig-check/argv-probe-output.txt          2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 0fdf7806500be82e4f1debb699abac2dbddd3ab31c8c9df2be1c4e8292283959
+  session/run/rig-check/argv-probe.json                1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 514c12aaa14cbbde8f5caf73d24f9517d69eb97201c5fa05c6e751dc8976a146
+  session/run/transcript.txt                           83 replaced, 0 hostname(s), 0 name(s); sha256 before replacement c533f479826dafeb85cc96cd7a8267dc7865d5fe6f58bc376ab901541cc59af7
+  session/transcript.txt                               83 replaced, 0 hostname(s), 0 name(s); sha256 before replacement c533f479826dafeb85cc96cd7a8267dc7865d5fe6f58bc376ab901541cc59af7
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 977dc2a52fdd80b5a0702cd908a0eb6e2df0ffaf92c5b5fd17963103f4f825a8
+  DIAGNOSTICS.txt                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 5445c6c4058df1c700510244d5a670941b53895489bc4a755f411fd6966e7e40
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 64897606d08ac05a16c992b2bb2f430a4ab04baa82cf9d4ece8fe3eadd425c47
+  SOURCES.txt                                          7 replaced, 0 hostname(s), 0 name(s); sha256 before replacement bee27a2261c30fe6d77de416d8a9f9cdd69cd5c78d41421a52db79cbda3144a4
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 67108864 B across the whole payload, and the
+newest 20 bundles are kept in the bundles folder.
