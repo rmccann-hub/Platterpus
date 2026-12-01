@@ -1747,7 +1747,7 @@ is the decision log failing at the one thing it is for. All three were live in
   0.8.1 up and nothing is easier to reach. `tests/test_no_stale_version_claims.py`
   gates at 0.8.1.
 
-**Status, 2026-11-17:** the ledger carries thirty-four rows, and eight are `full-green`:
+**Status, 2026-11-30:** the ledger carries thirty-five rows, and eight are `full-green`:
 the 2026-10-07 Full run on app 0.6.66 and the 2026-10-12 Full run on app 0.7.103, both
 against `ca3f3ea` (`.21`), the 2026-10-13 Full run on app 0.7.104 against `200530e`
 (`.22`), round 32's test, and the 2026-10-16 Full run on app 0.7.106 against `891c79e`
