@@ -1,0 +1,296 @@
+=== Platterpus diagnostics ===
+
+Approved pair: Platterpus 0.7.131 + cyanrip 0.9.4-rc3+platterpus.35 (platterpus-fork-g1280aa4) — verified by handshake round 43. This app is Platterpus 0.7.132, which that round did NOT approve — it verified this ripper build with Platterpus 0.7.131 and never saw this app. The pair is what the record APPROVES, not what is installed — the ripper build that produced a given rip is named in that rip's own log and report.
+Installed ripper: cyanrip 0.9.4-rc3+platterpus.36 (commit ed95bf2, fork release 51), the Platterpus fork of cyanrip. ⓘ Being tested, not approved yet: handshake round 44 is testing this build now, and the acceptance test needs it. Until a handshake round approves it, every rip records its ripper as unapproved in its rip report. The audio is unaffected: a rip whose own checks pass is still bit-perfect. Keep it until the round closes.
+
+--- Environment ---
+install_channel: appimage
+platform: Linux-7.3.5-ogc3.1.fc45.x86_64-x86_64-with-glibc2.44
+pyside6: 6.11.3
+python: 3.14.9
+
+--- Dependencies ---
+measured 6 hours ago (09:28 UTC)
+cdparanoia: installed: yes, version: 10.2, minimum met: yes
+cyanrip: installed: yes, version: 0.9.4, build: 0.9.4-rc3+platterpus.36, minimum met: yes
+ffmpeg: installed: yes, version: 9.0.2, minimum met: yes
+flac: installed: yes, version: 1.5.0, minimum met: yes
+metaflac: installed: yes, version: 1.5.0, minimum met: yes
+musicbrainzngs: installed: yes, version: 0.7.1, minimum met: yes
+numpy: installed: yes, version: 2.5.5, minimum met: yes
+picard: installed: yes, version: 3.0.5, minimum met: yes
+
+--- Diagnostics ---
+errors: 0  warnings: 18  info: 25
+worst: warning
+scope: process session (not only this rip)
+
+[info] deps.command_cancelled @ 2026-11-30T23:13:13+00:00
+  cyanrip was stopped by Platterpus before it answered; this is not a failure of cyanrip
+  tool: cyanrip
+  exit code: -9
+  argv: ~/.local/bin/cyanrip -I -N -d /dev/sr0
+  where: adapters.rip_backend.run_capture
+
+[info] deps.command_cancelled @ 2026-11-30T23:13:18+00:00
+  cyanrip was stopped by Platterpus before it answered; this is not a failure of cyanrip
+  tool: cyanrip
+  exit code: -9
+  argv: ~/.local/bin/cyanrip -I -N -d /dev/sr0
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:21:51+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed; kept 10248071, read 1 time, which AccurateRip matches at confidence 29; last read BABEF65F, not kept)
+  tool: cyanrip
+  track: 11
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:24:23+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 12
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:27:39+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 13
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:32:33+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 14
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:37:27+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 15
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:39:23+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 16
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T01:47:31+00:00
+  Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+  tool: cyanrip
+  track: 17
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ctdb_repair.refused @ 2026-12-01T05:19:23+00:00
+  CTDB repair refused: the CTDB check located no difference to repair
+  where: ui.main_window_ctdb_repair
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T09:51:57+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T09:53:04+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,437 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:20:04+00:00
+  Done; (2 out of 2 matches for current checksum B0D122E7)
+  tool: cyanrip
+  track: 1
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:23:22+00:00
+  Done; (2 out of 2 matches for current checksum 985AAE32)
+  tool: cyanrip
+  track: 2
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:28:13+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:32:55+00:00
+  Done; (2 out of 2 matches for current checksum 60D796AE)
+  tool: cyanrip
+  track: 4
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T10:38:59+00:00
+  Done; (repeat limit of 5 reads reached; at most 3 reads agreed; agreement on E0036697 overruled by AccurateRip; last read 6902BCF0, not kept)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:42:27+00:00
+  Done; (2 out of 2 matches for current checksum B32769D6)
+  tool: cyanrip
+  track: 6
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:45:59+00:00
+  Done; (2 out of 2 matches for current checksum CCBFF669)
+  tool: cyanrip
+  track: 7
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:48:58+00:00
+  Done; (2 out of 2 matches for current checksum D723C1B0)
+  tool: cyanrip
+  track: 8
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:51:17+00:00
+  Done; (2 out of 2 matches for current checksum 6F6E4A5F)
+  tool: cyanrip
+  track: 9
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:54:24+00:00
+  Done; (2 out of 2 matches for current checksum 3A33519F)
+  tool: cyanrip
+  track: 10
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T10:57:59+00:00
+  Done; (2 out of 2 matches for current checksum 56BFC63D)
+  tool: cyanrip
+  track: 11
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T11:01:35+00:00
+  Done; (2 out of 2 matches for current checksum D78CEAEF)
+  tool: cyanrip
+  track: 12
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T11:04:57+00:00
+  Done; (2 out of 2 matches for current checksum DA6A4DAF)
+  tool: cyanrip
+  track: 13
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T11:08:14+00:00
+  Done; (2 out of 2 matches for current checksum 787BA2D6)
+  tool: cyanrip
+  track: 14
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T11:14:32+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T11:15:35+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,437 submissions)
+  where: ui.main_window_ctdb_repair
+
+[warning] deps.command_failed @ 2026-12-01T11:19:24+00:00
+  cyanrip exited 64: Offset is unset! To continue with an offset of 0, run with -s 0!
+  tool: cyanrip
+  exit code: 64
+  argv: ~/.local/bin/cyanrip -N -d /dev/sr0 -l 1
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    Offset is unset! To continue with an offset of 0, run with -s 0!
+    Paranoia status counts:
+      none
+    
+    Ripping errors: 0
+    Encoder errors: not applicable; no track was encoded
+    Read stalls:    none (no read exceeded 10s)
+    Rip completed:  no (aborted, 0 of 14 tracks)
+    Ripping finished at 2026-12-01T06:19:24-05:00
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T12:21:47+00:00
+  Done; (repeat limit of 5 reads reached; at most 2 reads agreed; last read 3D8FCF0C, not kept)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T12:28:00+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip; last read 6902BCF0, not kept)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T13:15:05+00:00
+  CTDB repair repaired: track(s) 3, 5 rewritten toward entry 32115 (1,437 submissions)
+  where: ui.main_window_ctdb_repair
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T13:38:34+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T14:00:11+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,437 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T14:25:51+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T14:32:01+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T14:33:04+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,437 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T14:56:52+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T15:03:02+00:00
+  Done; (repeat limit of 5 reads reached; at most 3 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T15:24:35+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,438 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-01T15:46:52+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-01T15:53:03+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-01T16:14:42+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,438 submissions)
+  where: ui.main_window_ctdb_repair
+
+--- Where the rest lives ---
+app log: ~/.local/share/platterpus/log.txt
+per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.
