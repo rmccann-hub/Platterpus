@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Final
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QDialog, QFrame, QScrollArea, QWidget
+from PySide6.QtWidgets import QDialog, QFrame, QLayout, QScrollArea, QWidget
 
 #: How many times :func:`fit_dialog_to_screen` re-measures a scrolling body after
 #: growing the window. More than one because a scrollbar appearing or going changes
@@ -42,6 +42,25 @@ _UNMET_PASSES: Final[int] = 3
 #: larger `CenteredDialog.SCREEN_MARGIN_PX` already covers the title bar and the
 #: panel.
 SIDE_MARGIN_PX: Final[int] = 16
+
+#: How far a window may be WIDENED, as a multiple of the width it chose, before
+#: the fit settles for a scrolling body (the owner, 2026-11-30: *"the tools setup
+#: and advanced start short and i need to resize again"*). Measured on 0.7.132 at
+#: 150% text: Run tests opened 760 px wide on a 1920 px screen with 274 px of its
+#: page behind a scrollbar, because the fit only ever grew a window downward and
+#: stopped at the screen's height. Twice the chosen width keeps a 560 px dialog
+#: under 1,120 px: wide enough to unwrap a status column, not a window the width of
+#: the screen. Never past the screen less :data:`SIDE_MARGIN_PX` each side.
+WIDEN_FACTOR: Final[float] = 2.0
+
+#: The step the widening takes, in px. Each step is one layout pass; the widest
+#: window measured (a 560 px dialog widened to 1,120) takes at most 14.
+WIDEN_STEP_PX: Final[int] = 40
+
+#: The dynamic property the fit leaves on a dialog: the widest it would have
+#: widened it to. `tests/test_ui_conformance.py` reads it, so a body may scroll
+#: only in a window already at both the height cap and this width.
+WIDEN_LIMIT_PROPERTY: Final[str] = "_platterpus_fit_widen_limit"
 
 
 class FitScrollArea(QScrollArea):
@@ -203,26 +222,78 @@ def fit_dialog_to_screen(dialog: QDialog, avail: QSize, margin: int) -> None:
     height = min(max(dialog.height(), need), max_h)
     if (width, height) != (dialog.width(), dialog.height()):
         dialog.resize(width, height)
-    if layout is None or height >= max_h:
+    if dialog.property(WIDEN_LIMIT_PROPERTY) is None:
+        # Set once, from the width the window chose on its FIRST fit, so a refit
+        # (a status line that changed, a tab switched) never compounds it.
+        dialog.setProperty(WIDEN_LIMIT_PROPERTY, min(max_w, int(width * WIDEN_FACTOR)))
+    if layout is None:
         return
-    # Second pass, at the real width: a scrolling body whose size hint was
-    # measured at another width may still be short of its content.
-    #
-    # **Repeated, because growing the window can change the width the text gets.**
-    # Found by the conformance matrix on 2026-09-28, when round 28's close left the
-    # build picker with one row instead of two: at 150% text on a 1024x768 screen
-    # the body was measured 42 px short with no scrollbar showing, the window grew
-    # by 42, and the scrollbar that had appeared in the meantime took 14 px of
-    # width, so the text wrapped onto another line and came up 21 px short again.
-    # Measuring once assumed the width stays put; it does not while a scrollbar can
-    # come or go. Bounded: each pass only ever grows the window, the cap stops it
-    # at the screen, and three passes settle every case the matrix measures.
+    if height < max_h:
+        _grow_by_unmet(dialog, layout, width, max_h)
+    _widen_until_it_fits(dialog, layout, max_w, max_h)
+
+
+def _unmet(dialog: QDialog, layout: QLayout) -> int:
+    """How much of the tallest scrolling body is still hidden, after a layout pass."""
+    layout.activate()
+    return max(
+        (a.unmet_height() for a in dialog.findChildren(FitScrollArea)), default=0
+    )
+
+
+def _grow_by_unmet(dialog: QDialog, layout: QLayout, width: int, max_h: int) -> None:
+    """Grow the window down by whatever a scrolling body still hides, to the cap.
+
+    The second pass, at the real width: a scrolling body whose size hint was
+    measured at another width may still be short of its content.
+
+    **Repeated, because growing the window can change the width the text gets.**
+    Found by the conformance matrix on 2026-09-28, when round 28's close left the
+    build picker with one row instead of two: at 150% text on a 1024x768 screen
+    the body was measured 42 px short with no scrollbar showing, the window grew
+    by 42, and the scrollbar that had appeared in the meantime took 14 px of
+    width, so the text wrapped onto another line and came up 21 px short again.
+    Measuring once assumed the width stays put; it does not while a scrollbar can
+    come or go. Bounded: each pass only ever grows the window, the cap stops it
+    at the screen, and three passes settle every case the matrix measures.
+    """
     for _ in range(_UNMET_PASSES):
-        layout.activate()
-        unmet = max(
-            (a.unmet_height() for a in dialog.findChildren(FitScrollArea)), default=0
-        )
+        unmet = _unmet(dialog, layout)
         grown = min(dialog.height() + unmet, max_h)
         if not unmet or grown <= dialog.height():
             break
         dialog.resize(width, grown)
+
+
+def _widen_until_it_fits(
+    dialog: QDialog, layout: QLayout, max_w: int, max_h: int
+) -> None:
+    """At the height cap and still scrolling: widen, to the narrowest width that fits.
+
+    **Why the fit widens now** (the owner, 2026-11-30). Growing downward was the
+    whole fit, so a window whose content outgrew the screen's height scrolled at
+    the width it chose, with the rest of the screen empty beside it: Run tests at
+    150% text hid 274 px of its page on a 1080p screen, and Setup & Updates' status
+    column, 560 px wide, wraps every new line it gains (TASKS R248 added two). The
+    user had to widen it by hand, every time. Text that wraps less needs less
+    height, so widening is what can stop the scroll; growing down cannot.
+
+    Only ever WIDER, in :data:`WIDEN_STEP_PX` steps, up to the dialog's
+    :data:`WIDEN_LIMIT_PROPERTY` (:data:`WIDEN_FACTOR` times its chosen width,
+    never past the screen). It stops at the first width where nothing is hidden;
+    if none within the limit is enough, the content is too tall for the screen
+    however it wraps, and the window goes back to the width it chose: a wider
+    window that still scrolls is only a bigger window. A window the user made
+    wider is never narrowed.
+    """
+    if dialog.height() < max_h - 1 or _unmet(dialog, layout) == 0:
+        return
+    limit = min(int(dialog.property(WIDEN_LIMIT_PROPERTY) or max_w), max_w)
+    chosen = width = dialog.width()
+    while width < limit:
+        width = min(width + WIDEN_STEP_PX, limit)
+        dialog.resize(width, dialog.height())
+        if _unmet(dialog, layout) == 0:
+            return
+    dialog.resize(chosen, dialog.height())  # no width within the limit was enough
+    _unmet(dialog, layout)

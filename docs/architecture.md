@@ -278,6 +278,17 @@ Worker mechanics, all demonstrated in `workers/`:
   `FitScrollArea` still cannot show at the real width. Sideways every fit, and
   the placement after it, keeps `fit_scroll_area.SIDE_MARGIN_PX` clear on each
   side, so the window manager's frame stays on the screen (KDD-41, 2026-10-05).
+  **At the height cap it widens** (the owner, 2026-11-30: Setup & Updates and Run
+  tests "start short and I need to resize again"): if a body still scrolls, the
+  fit tries wider widths, up to twice the chosen width and never past the screen,
+  stops at the first that shows everything, and goes back to the chosen width if
+  none does. **Tabs are built with `CurrentPageTabWidget`**
+  (`ui/dialogs/current_page_tabs.py`), never a plain `QTabWidget`: Qt's asks for
+  its tallest page, shown or not, so Run tests opened at the cap on 0.7.132 with
+  its first page squeezed for its Combination page's sake. The conformance matrix
+  measures every tab, not only the first (`tabs_sized_to_page`), and lets a body
+  scroll only at both the height cap and the widen limit; a test sweeps the
+  source for a plain `QTabWidget(` (`tests/test_ui_opens_full_size.py`).
 - **A dialog Qt sizes for us is still ours to fit** (audit, 2026-10-05). Qt
   sizes a `QMessageBox` itself: no wider than half the screen, as tall as its
   text, no ceiling, then fixed. Nothing checked it, and the long ones (the

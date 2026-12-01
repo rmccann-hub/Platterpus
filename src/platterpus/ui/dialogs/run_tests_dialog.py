@@ -58,6 +58,7 @@ from PySide6.QtWidgets import (
 
 from platterpus.config import Config
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.dialogs.script_settings_box import ScriptSettingsBox
 from platterpus.ui.plain_text import plain_tooltip
@@ -127,7 +128,7 @@ class RunTestsDialog(CenteredDialog):
         intro.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(intro)
 
-        self._tabs: QTabWidget = QTabWidget(body)
+        self._tabs: QTabWidget = CurrentPageTabWidget(body)
         self._tabs.addTab(self._build_prebuilt_tab(), "&Pre-built and yours")
         self._tabs.addTab(self._build_combination_tab(), "Com&bination")
         self._tabs.addTab(self._build_file_tab(), "Script &file")
@@ -227,8 +228,7 @@ class RunTestsDialog(CenteredDialog):
         where.setWordWrap(True)
         where.setTextFormat(Qt.TextFormat.PlainText)
         box.addWidget(where)
-        # The tabs share the tallest page's height; this keeps the list at the
-        # top of a shorter page instead of spreading it.
+        # Keeps the list at the top of a page taller than its rows.
         box.addStretch(1)
         return page
 

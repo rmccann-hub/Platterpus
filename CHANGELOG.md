@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Setup & Updates and Run tests open big enough again, so you no longer have to resize them** (the owner's report of 2026-11-30). There were two causes. First, Run tests' tabs asked for the height of their tallest page, shown or not: Qt's tab widget does this. Since 0.7.130 the Combination page made the screen need 1,045 px, over the 1,036 px a 1,100 px screen allows, so it opened at the screen's height with its first page squeezed. Tabs now ask only for the page in view, grow the window when a taller page is chosen, and never shrink it. This applies to Run tests and to the rip pane, whose Details tab had been sized for Live log. Second, the fit only ever grew a window downward. At the screen's height it let the body scroll at the width it had chosen, and every line Setup & Updates gained (two in 0.7.131) wrapped in its narrow status column. Now it widens a window that is still scrolling at the cap, up to twice its width and never past the screen, to the narrowest width that shows everything. A window that a later refit makes bigger is slid back onto the screen if it would run off it. The UI conformance matrix used to measure only the tab a window opens on and allowed scrolling at the height cap, which is why this was not caught. It now measures every tab, refuses tabs sized for a hidden page (`tabs_sized_to_page`), and allows a body to scroll only at both the height cap and the widen limit. `tests/test_ui_opens_full_size.py` pins each mechanism and the owner's 1920 × 1100 screen, and every one was checked to fail with its fix reverted.
+
 ### Changed
 
 - **Our status block records 0.7.132 as released** (contributor-facing): `STATUS-RELEASED` names 0.7.132 at `1c81b44`, published 2026-11-30T22:58:14Z on the owner's word, its build attestation verified against the release commit.

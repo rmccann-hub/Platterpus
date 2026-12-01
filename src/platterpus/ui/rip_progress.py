@@ -76,6 +76,7 @@ from platterpus.parsers.rip_log import RipLog, tracks_needing_heavy_reread
 from platterpus.reconciled_verdict import reconcile_verdict, repaired_tracks
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
+from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.external_open import open_path_externally
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.status_colours import (
@@ -512,9 +513,8 @@ class RipProgress(QWidget):
         # console ("Ripping and encoding track 4, progress - 100.00%") was what a
         # rip opened on, while the track list above already follows the rip row
         # by row. The console stays one click away.
-        self._tabs: QTabWidget = QTabWidget(self)
-        # Document mode: this is an interior grouping, not a top-level notebook,
-        # so the heavier framed-tab look would read as a separate window.
+        self._tabs: QTabWidget = CurrentPageTabWidget(self)
+        # Document mode: an interior grouping, not a notebook in its own frame.
         self._tabs.setDocumentMode(True)
         root.addWidget(self._tabs, stretch=1)
 
