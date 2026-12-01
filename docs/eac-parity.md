@@ -1559,6 +1559,15 @@ with the runs.
 
 ### F2. The Full runs, scored
 
+**The reference run of 2026-12-01,** Platterpus 0.7.132 with `.36` (`ed95bf2`) under
+review and `.35` (`1280aa4`) beside it in P5 and P6, on the BDR-209D, filed on `evidence`
+at `5c660eb2` (`round44reference*`; read for this row from each rip's `.platterpus.json`
+report and EAC-layout log):
+
+| Run (UTC) | Disc | Right | Wrong | What happened |
+|---|---|---|---|---|
+| 2026-12-01 09:27 | The Police (reference) | 120 | 11 | **Track 5 is right in the file of every whole-disc rip, for the first time** (F, N and R's five): the drive reads it `E0036697` every time, 3 samples off and the same in 3 of 5 secure re-reads, so it matches only a 2-submission CTDB entry; the CTDB repair corrects it to `C96464AB`, which AccurateRip verifies at confidence 200, and the record says *repaired from CTDB*, never *Accurately ripped*. As read, track 5 was wrong in all 7, so `expect-ctdb whole` failed twice, as it is built to. Track 3 wrong in 11 rips (P6's eight, P5's two second rips, R's first) and right in the other whole-disc rips, **reported wrong every time** (`Proof: none — WRONG`). `.35` and `.36` alike: track 3 right in 0 of 4 each in P6; reading time B/A 1.014 and 0.993 in P5 |
+
 **The run of 2026-11-30,** Platterpus 0.7.132 with `.36` (`ed95bf2`) under review, on
 the BDR-209D, filed on `evidence` at `da636453` (`round44fullwholedisc*`; read for this
 row from its `.platterpus.json` report and EAC-layout log):

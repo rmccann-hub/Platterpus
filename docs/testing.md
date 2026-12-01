@@ -4273,6 +4273,7 @@ that is what the section costs, not what its title implies.
 | 2026-11-14 | 0.7.125 | maintainer | bdr209d | bazzite | partial |
 | 2026-11-17 | 0.7.127 | maintainer | bdr209d | bazzite | partial |
 | 2026-11-30 | 0.7.132 | maintainer | bdr209d | bazzite | partial |
+| 2026-12-01 | 0.7.132 | maintainer | bdr209d | bazzite | partial |
 
 <!-- END-FIELD-EVIDENCE-TABLE -->
 
