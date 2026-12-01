@@ -586,10 +586,14 @@ def test_a_wait_for_rip_that_runs_out_ends_the_run_and_cancels_its_rip(
     nothing after F was evidence. A wait that runs out with the rip still
     reading now ends the run, every later step is recorded as never reached,
     and the run's own rip is cancelled rather than left to outlive it.
+
+    Since R253 (2026-12-01) it is the CEILING that runs out, not the step's own
+    number, so the ceiling is made one second long here.
     """
     monkeypatch.setattr(
         "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
     )
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 1.0)
     win = _window()
     runner = ScriptRunner(win)
     emitted: list[Any] = []
@@ -616,6 +620,51 @@ def test_a_wait_for_rip_that_runs_out_ends_the_run_and_cancels_its_rip(
 
     assert win.cancelled.by == BY_TIME_LIMIT, win.cancelled
     assert "wait-for-rip 1" in win.cancelled.detail
+
+
+def test_a_rip_past_what_the_script_expected_is_waited_for_not_cancelled(
+    qapp, process_until, tmp_path, monkeypatch
+) -> None:
+    """TASKS R253, the owner's option A of 2026-12-01.
+
+    On 2026-11-30 `wait-for-rip 21600` cancelled the damaged disc's securing pass
+    on track 18, 12,632 s into the 13,379 s its own limit allowed, and 518 steps
+    never ran. The step's number is now what the script EXPECTS: a rip still
+    reading past it is waited for, up to the ceiling, the step passes when it
+    finishes and says it ran over, and the run goes on.
+    """
+    monkeypatch.setattr(
+        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
+    )
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 60.0)
+    win = _window()
+    runner = ScriptRunner(win)
+    emitted: list[Any] = []
+    runner.finished.connect(emitted.append)
+    runner.start(parse("rip\nwait-for-rip 1\nlog after the wait"))
+    assert process_until(lambda: win._rip_controls.started), "floor: Start pressed"
+    win._rip_worker = object()  # the rip Start created, still reading
+    started = time.monotonic()
+    # Past the step's own second, the run is still waiting, not ended.
+    assert not process_until(lambda: bool(emitted), timeout=2.5), (
+        "the run ended at the step's expected time with the rip still reading"
+    )
+    assert not win.cancelled, "a rip within its own limits was cancelled"
+    win._rip_worker = None  # the rip finishes by itself
+    assert process_until(lambda: bool(emitted), timeout=10), "the run never ended"
+    assert time.monotonic() - started >= 2.5
+    by_source = {r.source: r for r in emitted[0].steps}
+    wait = by_source["wait-for-rip 1"]
+    assert wait.outcome is Outcome.PASS, wait.detail
+    assert "past the 1s this step expected" in wait.detail, wait.detail
+    assert by_source["log after the wait"].outcome is Outcome.PASS
+
+
+def test_the_rip_wait_ceiling_is_the_owners_ten_hours() -> None:
+    """The owner's number (2026-12-01, R253): changing it is the owner's call."""
+    from platterpus.uiscript.runner import MAX_RIP_WAIT_S
+
+    assert MAX_RIP_WAIT_S == 10 * 60 * 60
 
 
 def test_stopping_a_run_cancels_only_its_own_rip(qapp, process_until) -> None:

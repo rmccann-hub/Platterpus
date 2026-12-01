@@ -299,9 +299,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "wait-for-rip",
         1,
         1,
-        "wait-for-rip <seconds> — wait for the rip to finish, up to a timeout. If "
-        "the timeout runs out with the rip still reading, the run ends there and "
-        "that rip is cancelled: no later step could be graded against it",
+        "wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what "
+        "the script expects, and past it the wait goes on (the step says so) up "
+        "to a 10-hour ceiling, which ends the run and cancels that rip",
     ),
     Verb(
         "cancel-rip",
@@ -1085,7 +1085,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         1,
         1,
         "cyanrip-timeout <seconds> — how long each later `cyanrip` step in this run "
-        "may take before it is killed (default 300; over the rip cap of 21600 is "
+        "may take before it is killed (default 300; over the rip cap of 36000 is "
         "clamped to it and said); for a scripted rip, not a probe",
     ),
     Verb(
