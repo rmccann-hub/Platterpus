@@ -3319,7 +3319,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5045 -> 5047** (2026-11-25): the runner mixes in `HealthVerbsMixin` (`expect-installed`, the owner's word of 2026-11-25).
     # **5047 -> 5048** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): the script run's bundle is a run's.
     # **5048 -> 5065** (2026-11-26, TASKS R197: a `--run-script` bundle carries its app rips' album folders): the roots and start read off the window, the scan handed to `scripted_rip_dirs.run_albums_and_records` on the bundle thread, and the two new keywords.
-    "uiscript/runner.py": 5065,
+    # **5065 -> 5117** (2026-12-01, TASKS R253, the owner's option A with a 10-hour ceiling): `wait-for-rip` arms the ceiling and keeps the step's number as what it expects; the per-arming `_deadline_expected_s` and its one-time log line, the ran-over note on the success path, and the ceiling's history beside `MAX_RIP_WAIT_S`. All in the deadline's own code, which has one home.
+    "uiscript/runner.py": 5117,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).

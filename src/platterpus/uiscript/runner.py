@@ -170,7 +170,17 @@ MAX_WAIT_S: float = 600.0
 #: `tests/test_rig_scripts.py` now enforces by deriving both sides. A cap chosen
 #: from a remembered duration is a number nobody re-checks when the suite grows a
 #: slower step; a cap checked against the scripts fails in CI the day it does.
-MAX_RIP_WAIT_S: float = 6 * 60 * 60
+#:
+#: **TEN HOURS, AND NOW A CEILING RATHER THAN THE WAIT ITSELF** (the owner,
+#: 2026-12-01, TASKS R253 option A: *"A, with a 10 hour ceiling"*). A script's
+#: `wait-for-rip <seconds>` used to be the wait: past it, the run cancelled a rip
+#: that was still within its own limits. On 2026-11-30 that cut the damaged
+#: disc's securing pass off on track 18, 12,632 s into the 13,379 s its own
+#: budget allowed, and blocked 518 steps; it was the third such run on that
+#: disc. Now the script's number is the time it EXPECTS, the wait follows the
+#: rip past it (the rip's own limits end a rip: retries, the per-track re-read
+#: time limit, the chase budget), and only this ceiling cancels one.
+MAX_RIP_WAIT_S: float = 10 * 60 * 60
 
 #: Sentinel for "no `rip` step has run yet in this batch".
 #:
@@ -530,6 +540,11 @@ class ScriptRunner(
         # Set by `wait-for-rip`: a wait that times out with the rip still reading
         # ends the run (`_service_deadline`).
         self._deadline_ends_run_on_timeout: bool = False
+        # `wait-for-rip`'s own number: the time the script expected the rip to
+        # take, past which the wait goes on to the ceiling (R253). None for every
+        # other wait.
+        self._deadline_expected_s: float | None = None
+        self._deadline_overran_logged: bool = False
         self._last_cyanrip_exit: int | None = None
         self._last_cyanrip_output: str = ""
         self._last_cyanrip_argv: list[str] = []
@@ -892,9 +907,35 @@ class ScriptRunner(
                 elapsed=elapsed,
             )
             return
+        expected = self._deadline_expected_s
+        if (
+            not satisfied
+            and expected is not None
+            and not self._deadline_overran_logged
+            and now - self._deadline_started > expected
+        ):
+            # Said once, as it happens, so a person reading the live log at 5 am
+            # sees why the run has not moved on: the rip is past what the script
+            # expected and is still within what it is allowed (R253).
+            self._deadline_overran_logged = True
+            log.info(
+                "ui script L%s: the rip is still reading past the %.0fs this step "
+                "expected; waiting on, as its own limits allow, up to the %.0fs "
+                "ceiling",
+                step.line_no,
+                expected,
+                self._deadline - self._deadline_started,
+            )
         if satisfied or now >= self._deadline:
             elapsed = now - self._deadline_started
             timed_out = not satisfied and self._deadline_predicate is not None
+            if satisfied and expected is not None and elapsed > expected:
+                self._deadline_detail = (
+                    f"{self._deadline_detail} [the rip took {elapsed:.0f}s, past the "
+                    f"{expected:.0f}s this step expected; the wait followed it, as "
+                    "its own limits allowed, within the "
+                    f"{self._deadline - self._deadline_started:.0f}s ceiling]"
+                ).strip()
             ends_run = timed_out and self._deadline_ends_run_on_timeout
             self._deadline = None
             self._deadline_predicate = None
@@ -957,6 +998,8 @@ class ScriptRunner(
         self._deadline_timeout_detail = ""
         self._deadline_cancel = None
         self._deadline_ends_run_on_timeout = False
+        self._deadline_expected_s = None
+        self._deadline_overran_logged = False
         self._picked_release = None
 
     def _record(
@@ -3796,10 +3839,19 @@ class ScriptRunner(
             # same bug from the reader's side.
             self._record(step, Outcome.FAIL, (detail + clamp_note).strip())
             return
+        # THE SCRIPT'S NUMBER IS WHAT IT EXPECTS; THE CEILING IS WHAT CANCELS
+        # (R253, the owner's option A of 2026-12-01). Armed for the ceiling, so a
+        # rip still within its own limits is never cut off at the script's guess;
+        # `_service_deadline` says so when a rip runs past what was expected.
         self._arm_deadline(
-            step, capped, lambda: getattr(window, "_rip_worker", None) is None
+            step, MAX_RIP_WAIT_S, lambda: getattr(window, "_rip_worker", None) is None
         )
+        self._deadline_expected_s = capped
         self._deadline_ends_run_on_timeout = True
+        self._deadline_timeout_detail = (
+            f"the rip was still running at the {MAX_RIP_WAIT_S:.0f}s ceiling, "
+            f"{MAX_RIP_WAIT_S - capped:.0f}s past the {capped:.0f}s this step expected"
+        )
         # AFTER arming, which resets both detail fields. Carried into whichever
         # outcome the wait produces, so the clamp is visible in the transcript on
         # the success path too — a script that asked for six hours and got three

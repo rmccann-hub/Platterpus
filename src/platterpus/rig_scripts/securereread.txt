@@ -125,9 +125,11 @@ snapshot discidentified
 # selection. Ripping everything is the only way to give the disc a chance to
 # produce one, and if it does we report which track.
 #
-# 21600 is the runner's cap (`MAX_RIP_WAIT_S`), and asking for it is honoured
-# rather than refused: an over-cap request used to fail instantly and wait ZERO
-# seconds, which is what destroyed this section once already.
+# 21600 is the time this step EXPECTS. Since 2026-12-01 (TASKS R253) the wait
+# goes on past it while the rip is still reading, up to the runner's ten-hour
+# ceiling (`MAX_RIP_WAIT_S`); an over-ceiling request is honoured at the
+# ceiling, never refused: an over-cap request used to fail instantly and wait
+# ZERO seconds, which is what destroyed this section once already.
 #
 # THIS NUMBER WAS 10800 AND IT WAS WRONG, twice over. The comment here claimed
 # "10800 is the runner's cap" -- it is not, and has not been since the cap became

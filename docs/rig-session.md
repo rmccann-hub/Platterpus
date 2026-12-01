@@ -94,7 +94,10 @@ Advanced → Run tests…**, **Full acceptance**. Only a Full run counts as evid
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows
 on at least two machines and two distros (`docs/testing.md` §5B). `-Z` is on in dynamic
 mode, and the `[plan]` block at the top of each rip's live log names every flag it uses.
+A rip's wait follows the rip (TASKS R253, 2026-12-01): each `wait-for-rip` number is
+what the script expects, and a rip still reading past it is waited for, up to ten
+hours, so a damaged disc's re-reads end by their own limits rather than by the run's.
 
 ---
 
-*Last updated for Platterpus v0.7.129.*
+*Last updated for Platterpus v0.7.132.*

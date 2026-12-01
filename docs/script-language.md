@@ -73,7 +73,7 @@ text is taken verbatim as one value.
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
 | `select-tracks` | 1 | ready | select-tracks <all|none|1,3,5-7> — choose which tracks the rip covers (this is cyanrip's -l) |
 | `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
-| `wait-for-rip` | 1 | ready | wait-for-rip <seconds> — wait for the rip to finish, up to a timeout. If the timeout runs out with the rip still reading, the run ends there and that rip is cancelled: no later step could be graded against it |
+| `wait-for-rip` | 1 | ready | wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
 | `expect-status` | 1+ (rest of line) | ready | expect-status <text> — assert the rip status line (the one under the Overall progress bar) contains text, case-insensitively |
 | `wait-for-status` | 2+ (rest of line) | ready | wait-for-status <seconds> <text> — wait (up to 3 hours) until the rip status line contains text, case-insensitively, to act at a phase of a rip; fails if the rip it watched ends first |
@@ -129,7 +129,7 @@ text is taken verbatim as one value.
 | `run-block` | 4 | ready | run-block <name> ×<N> as <label> — run the built-in block <name> N times (1 to 20), the runs labelled <label>1 to <label>N; expanded when the run starts, so the estimate counts every step (xN is accepted for ×N) |
 | `expect-repeats` | 2–5 | ready | expect-repeats <label> same-crc|verified|at-least K of N — across the runs of <label>: every track's CRC32 the same, every track verified in every run, or verified in at least K of the N; a fail names the run and the track, and a run with no record is not determined |
 | `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends |
-| `cyanrip-timeout` | 1 | ready | cyanrip-timeout <seconds> — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 21600 is clamped to it and said); for a scripted rip, not a probe |
+| `cyanrip-timeout` | 1 | ready | cyanrip-timeout <seconds> — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
 | `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter |
@@ -154,7 +154,7 @@ paste accident cannot strand an unattended run.
 | `max_script_lines` | 4000 |
 | `max_line_characters` | 4000 |
 | `max_wait_seconds` | 600.0 |
-| `max_wait_for_rip_seconds` | 21600 |
+| `max_wait_for_rip_seconds` | 36000 |
 | `cyanrip_timeout_seconds` | 300.0 |
 | `cyanrip_unreapable_grace_seconds` | 20.0 |
 | `max_captured_output_characters` | 8000 |
@@ -614,7 +614,7 @@ found nothing wrong*.
       "max_args": 1,
       "takes_paths": false,
       "implemented": true,
-      "help": "wait-for-rip <seconds> \u2014 wait for the rip to finish, up to a timeout. If the timeout runs out with the rip still reading, the run ends there and that rip is cancelled: no later step could be graded against it"
+      "help": "wait-for-rip <seconds> \u2014 wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip"
     },
     {
       "name": "cancel-rip",
@@ -1062,7 +1062,7 @@ found nothing wrong*.
       "max_args": 1,
       "takes_paths": false,
       "implemented": true,
-      "help": "cyanrip-timeout <seconds> \u2014 how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 21600 is clamped to it and said); for a scripted rip, not a probe"
+      "help": "cyanrip-timeout <seconds> \u2014 how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe"
     },
     {
       "name": "expect-cyanrip",
@@ -1118,7 +1118,7 @@ found nothing wrong*.
     "max_script_lines": 4000,
     "max_line_characters": 4000,
     "max_wait_seconds": 600.0,
-    "max_wait_for_rip_seconds": 21600,
+    "max_wait_for_rip_seconds": 36000,
     "cyanrip_timeout_seconds": 300.0,
     "cyanrip_unreapable_grace_seconds": 20.0,
     "max_captured_output_characters": 8000,
