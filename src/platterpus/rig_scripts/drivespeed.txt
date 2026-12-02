@@ -198,6 +198,7 @@ record-accuracy fivemanyreads1 dsfivemanyreads1
 # --- G. THE COMPARISONS ----------------------------------------------------
 
 log --- G. per speed, per track, and the drive's own cap ---
+record-kernel-log drivespeed
 compare-drive-speed
 compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 nospeedafter1
 compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fivespeedfour3 fivespeedtwentyfour1 fivemanyreads1

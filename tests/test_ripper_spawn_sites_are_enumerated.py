@@ -111,6 +111,16 @@ SPAWN_SITES: dict[str, tuple[str, str]] = {
         "other",
         "the install step engine (wizard + --install-ripper)",
     ),
+    "drive_tray.py": (
+        "other",
+        "`eject` and `eject -t` on the selected drive for the drive-cap test's tray "
+        "cycle (TASKS R255); the host tool, never the ripper",
+    ),
+    "kernel_log.py": (
+        "other",
+        "`journalctl -k`, read-only, for this boot's kernel messages about the "
+        "drive (TASKS R254, R255); never the ripper",
+    ),
     "drive_control.py": (
         "other",
         "the Rule #3 scoped exception: pkill/fuser/distrobox to free a wedged "

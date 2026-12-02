@@ -3322,7 +3322,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5065 -> 5117** (2026-12-01, TASKS R253, the owner's option A with a 10-hour ceiling): `wait-for-rip` arms the ceiling and keeps the step's number as what it expects; the per-arming `_deadline_expected_s` and its one-time log line, the ran-over note on the success path, and the ceiling's history beside `MAX_RIP_WAIT_S`. All in the deadline's own code, which has one home.
     # **5117 -> 5120** (2026-12-01, TASKS R255): the import and base class of `DriveSpeedVerbsMixin` (its handlers live in `drive_speed_verbs.py`) and the run's `_drive_speed_probes`, reset with the run's other per-run state.
     # **5120 -> 5122** (2026-12-01, the owner's word that round 44 tests everything open a run can settle): the import and base class of `DriveFreeVerbsMixin` (`expect-drive-free`, in `drive_free_verbs.py`).
-    "uiscript/runner.py": 5122,
+    # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
+    "uiscript/runner.py": 5124,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
@@ -3389,7 +3390,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1226 -> 1239** (2026-11-25): the `expect-installed` entry: the vocabulary is the security boundary, so every verb is one entry here.
     # **1239 -> 1256** (2026-12-01, TASKS R255): `record-drive-speed` and `compare-drive-speed`, two entries of the one verb table, which is their home.
     # **1256 -> 1264** (2026-12-01, the same word): `expect-drive-free`, one entry of the verb table.
-    "uiscript/verbs.py": 1264,
+    # **1264 -> 1278** (2026-12-02, the same answers): `record-kernel-log` and `cycle-tray`, two entries of the verb table.
+    "uiscript/verbs.py": 1278,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our
@@ -3582,7 +3584,8 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     "scripts/bommap/reading.py": 326,
     "scripts/bommap/render.py": 359,
     "scripts/bommap/ripper_entries.py": 340,
-    "scripts/bommap/tool_entries.py": 381,
+    # **381 -> 387** (2026-12-02): `journalctl`, an optional read-only host tool on the owner's word that day, and `eject`'s second use, the drive-cap test's tray cycle; each tool's note lives in this one table.
+    "scripts/bommap/tool_entries.py": 387,
     # **472** (2026-10-07, KDD-42 W4): joined at birth, recorded with its reason
     # rather than split to hit the number. One job, a walkthrough run folder in and
     # the guide's images folder out, whose parts have no second caller: the burst

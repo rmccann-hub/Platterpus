@@ -213,6 +213,13 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         duration="40 to 60 minutes",
     ),
     PrebuiltTest(
+        "drivecap",
+        "Drive cap",
+        "What moves the drive's own read cap: idle, cache probe, hard tracks, tray.",
+        script_file="drivecap.txt",
+        duration="40 to 60 minutes",
+    ),
+    PrebuiltTest(
         "disccensus",
         "Disc census",
         "What one disc declares, and the drive's read cap with it. Nothing ripped.",

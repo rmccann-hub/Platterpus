@@ -107,7 +107,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 
 <!-- BEGIN GENERATED: emit_bom.py — do not hand-edit; regenerate with python3 scripts/emit_bom.py -->
 
-**95 components and 14 services**, the same entries as `bom.cdx.json` (CycloneDX 1.7), from the same run of `scripts/emit_bom.py`.
+**96 components and 14 services**, the same entries as `bom.cdx.json` (CycloneDX 1.7), from the same run of `scripts/emit_bom.py`.
 
 | Category | Entries |
 |---|---|
@@ -116,7 +116,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 | The ripper (cyanrip) and its related projects | 3 |
 | The ripping container | 2 |
 | What the cyanrip fork is built from, inside the container | 13 |
-| External programs Platterpus runs or offers | 28 |
+| External programs Platterpus runs or offers | 29 |
 | Desktop interfaces | 1 |
 | Bundled data | 1 |
 | Python packages for development and tests (the dev extra) | 8 |
@@ -202,7 +202,7 @@ Details for `cyanrip (build under review)`:
 | `meson` | unconstrained | excluded | Toolchain for building the cyanrip fork; not needed to run it. | building the cyanrip fork, inside the container | src/platterpus/deps/fork_source.py (FORK_BUILD_PACKAGES) |
 | `ninja-build` | unconstrained | excluded | Toolchain for building the cyanrip fork; not needed to run it. | building the cyanrip fork, inside the container | src/platterpus/deps/fork_source.py (FORK_BUILD_PACKAGES) |
 
-### External programs Platterpus runs or offers (28)
+### External programs Platterpus runs or offers (29)
 
 | Name | Version / constraint | Scope | What it is for | Used in | Pin enforced in |
 |---|---|---|---|---|---|
@@ -214,12 +214,13 @@ Details for `cyanrip (build under review)`:
 | `distrobox-export` | unconstrained | required | Exports cyanrip, flac, metaflac and cd-paranoia from the container to ~/.local/bin. | src/platterpus/deps/fork_source.py, src/platterpus/deps/host_setup.py | — |
 | `dnf` | unconstrained | required | Installs flac, cyanrip, cd-paranoia and the fork's build inputs inside the container; also the host installer on Fedora-family systems. | src/platterpus/deps/host_setup.py | — |
 | `docker` | unconstrained | optional | Accepted in place of podman as Distrobox's engine when present. | src/platterpus/deps/host_setup.py | — |
-| `eject` | unconstrained | optional | Opens the drive tray after a force-stop. | src/platterpus/drive_control.py | — |
+| `eject` | unconstrained | optional | Opens the drive tray after a force-stop, and opens and closes it for the drive-cap test (TASKS R255). | src/platterpus/drive_control.py, src/platterpus/drive_tray.py | — |
 | `ffmpeg` | `>=4.0` | optional | Optional. The encoder for the Output-format feature (KDD-22): transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC output is selected, AND verifies those derived files afterward (decode-to-PCM bit-compare for lossless, decode-clean for MP3). Absent only disables non-FLAC output (FLAC ripping is unaffected, and the FLAC master is always kept). It must be on the host's PATH: the setup wizard neither installs nor exports it, and the FFmpeg libraries inside the ripping container are not a command the app can run. Install it with your distribution's package manager. | src/platterpus/adapters/derived_verify.py, src/platterpus/adapters/transcode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
 | `flac` | `>=1.3.0` | optional | Optional. Only needed for the 'Verify with CTDB after a rip' setting: the CTDB audio check decodes the FLACs back to PCM on the host. The setup wizard installs it into the container alongside cyanrip and metaflac; re-run the wizard if it's missing. | src/platterpus/adapters/flac_rewrite.py, src/platterpus/adapters/flac_verify.py, src/platterpus/ctdb/decode.py, src/platterpus/deps/checks.py, src/platterpus/deps/host_setup.py, src/platterpus/deps/install_footprint.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
 | `flatpak` | unconstrained | optional | Installs MusicBrainz Picard from Flathub and launches it for an unknown disc. | src/platterpus/deps/registry.py, src/platterpus/ui/unknown_album.py | — |
 | `fuser` | unconstrained | optional | Device-scoped force-stop of whatever holds the drive on cancel (host copy only). | src/platterpus/drive_control.py | — |
 | `gio` | unconstrained | optional | Marks the desktop shortcut trusted after AppImage integration. | src/platterpus/appimage_integration.py | — |
+| `journalctl` | unconstrained | optional | Reads this boot's kernel messages about the drive for a test run's window (read-only; the drive-cap and SATA-link checks, TASKS R254 and R255). | src/platterpus/kernel_log.py | — |
 | `kbuildsycoca5` | unconstrained | optional | The same refresh for KDE Plasma 5 (fire-and-forget). | src/platterpus/appimage_integration.py | — |
 | `kbuildsycoca6` | unconstrained | optional | Refreshes KDE Plasma 6's menu cache after AppImage integration (fire-and-forget). | src/platterpus/appimage_integration.py | — |
 | `metaflac` | `>=1.3.0` | required | Part of the FLAC reference encoder package. Used to apply tags after a rip and to add placeholders for unknown discs. Installed + exported by the one-time setup wizard. | src/platterpus/adapters/flac_rewrite.py, src/platterpus/adapters/metaflac.py, src/platterpus/ctdb/decode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
@@ -336,7 +337,7 @@ absent from the left column has dependencies Platterpus does not record.
 - `container:fedora-toolbox` → `svc:fedora-registry`
 - `container:ripping` → `container:fedora-toolbox`, `svc:fedora-repositories`, `tool-host:distrobox-export`, `tool-host:sudo`
 - `data:accuraterip-drive-offsets` → `svc:accuraterip`
-- `platterpus` → `data:accuraterip-drive-offsets`, `desktop:org.freedesktop.ScreenSaver`, `pypi:cryptography`, `pypi:musicbrainzngs`, `pypi:numpy`, `pypi:pyside6`, `pypi:sigstore`, `pypi:tomli-w`, `ripper:cyanrip-fork`, `ripper:cyanrip-fork-under-review`, `ripper:cyanrip-upstream`, `runtime:linux`, `runtime:python`, `runtime:python-appimage-bundled`, `svc:cover-art-archive`, `svc:ctdb`, `svc:fork-release-manifest`, `svc:github-release-downloads`, `svc:github-releases-api`, `tool-host:apt-get`, `tool-host:bash`, `tool-host:distrobox`, `tool-host:distrobox-enter`, `tool-host:dnf`, `tool-host:eject`, `tool-host:flatpak`, `tool-host:fuser`, `tool-host:gio`, `tool-host:kbuildsycoca5`, `tool-host:kbuildsycoca6`, `tool-host:pacman`, `tool-host:pgrep`, `tool-host:pkexec`, `tool-host:pkill`, `tool-host:sh`, `tool-host:systemd-inhibit`, `tool-host:update-desktop-database`, `tool-host:zypper`, `tool:cdparanoia`, `tool:ffmpeg`, `tool:flac`, `tool:metaflac`, `tool:picard`
+- `platterpus` → `data:accuraterip-drive-offsets`, `desktop:org.freedesktop.ScreenSaver`, `pypi:cryptography`, `pypi:musicbrainzngs`, `pypi:numpy`, `pypi:pyside6`, `pypi:sigstore`, `pypi:tomli-w`, `ripper:cyanrip-fork`, `ripper:cyanrip-fork-under-review`, `ripper:cyanrip-upstream`, `runtime:linux`, `runtime:python`, `runtime:python-appimage-bundled`, `svc:cover-art-archive`, `svc:ctdb`, `svc:fork-release-manifest`, `svc:github-release-downloads`, `svc:github-releases-api`, `tool-host:apt-get`, `tool-host:bash`, `tool-host:distrobox`, `tool-host:distrobox-enter`, `tool-host:dnf`, `tool-host:eject`, `tool-host:flatpak`, `tool-host:fuser`, `tool-host:gio`, `tool-host:journalctl`, `tool-host:kbuildsycoca5`, `tool-host:kbuildsycoca6`, `tool-host:pacman`, `tool-host:pgrep`, `tool-host:pkexec`, `tool-host:pkill`, `tool-host:sh`, `tool-host:systemd-inhibit`, `tool-host:update-desktop-database`, `tool-host:zypper`, `tool:cdparanoia`, `tool:ffmpeg`, `tool:flac`, `tool:metaflac`, `tool:picard`
 - `pypi:musicbrainzngs` → `svc:musicbrainz`
 - `pypi:pyside6` → `runtime:qt`
 - `pypi:sigstore` → `svc:sigstore`

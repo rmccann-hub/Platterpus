@@ -911,6 +911,20 @@ _VERB_LIST: tuple[Verb, ...] = (
         "not determined",
     ),
     Verb(
+        "record-kernel-log",
+        1,
+        1,
+        "record-kernel-log <label> — this boot's kernel messages about the "
+        "drive since the run began (journalctl), into the run folder (info)",
+    ),
+    Verb(
+        "cycle-tray",
+        0,
+        1,
+        "cycle-tray [times] — open and close the tray with the disc in and wait "
+        "for the disc, 1 to 5 times (default 1); fails if the tray will not move",
+    ),
+    Verb(
         "record-drive-speed",
         1,
         1,

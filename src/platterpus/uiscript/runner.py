@@ -61,6 +61,7 @@ from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
+from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
 from platterpus.uiscript.estimate_verbs import EstimateVerbsMixin, estimate_for_window
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
@@ -421,6 +422,7 @@ class ScriptRunner(
     HealthVerbsMixin,
     DriveSpeedVerbsMixin,
     DriveFreeVerbsMixin,
+    DriveStateVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
     BurstVerbsMixin,

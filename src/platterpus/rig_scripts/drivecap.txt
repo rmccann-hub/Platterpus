@@ -1,0 +1,155 @@
+# =============================================================================
+# DRIVE CAP — what moves the drive's own read cap between 14x and 40x?
+# =============================================================================
+#
+#   Run it:   Tools -> Advanced -> Run tests..., then Drive cap on the
+#             pre-built tab, with the reference disc in.
+#   Costs:    about 40 to 60 minutes. Three rips of one track each; the rest
+#             are probes that rip nothing, and three tray cycles.
+#
+# -----------------------------------------------------------------------------
+# WHY THIS EXISTS (round 44: the fork's lap 1 S17, the owner's answer of
+# 2026-12-02, "All three kinds (Recommended)"; TASKS R255)
+# -----------------------------------------------------------------------------
+# The BDR-209D declares a read cap of its own (MODE SENSE page 2Ah, GET
+# PERFORMANCE): 14x or 40x, never changing within a run, and the reference
+# disc's hard tracks read right far more often at 40x. Placed on the owner's
+# Bazzite journal (2026-12-02): it rose to 40x across the two deep sleeps of
+# 2026-11-25; it fell to 14x after `drivespeed.txt`'s -S rips of 2026-11-09 and
+# again on 2026-12-01 after the damaged disc's 3.5-hour error-heavy read, with no
+# sleep or boot in between. Each phase below tests one candidate and is followed
+# by a probe that rips nothing (`cyanrip -I`), read by `record-drive-speed`:
+#
+#   C  nothing running, twice, five minutes apart: does it drift?
+#   D  cd-paranoia -A (the cache probe every Full run and drive setup sends)
+#   E  track 3, then track 5, ripped alone: does reading hard tracks lower it?
+#   F  a rip of track 5 SIGKILLed 30 s in, as drive setup's free_drive did on
+#      2026-11-25 (the cyanrip verb's timeout kills its process group)
+#   G  the tray opened and closed three times with the disc in: does reloading
+#      the disc reset it?
+#   H  this boot's kernel messages about the drive (a SATA reset between two
+#      probes), then `compare-drive-speed` over every probe and rip record
+#
+# BY HAND, AFTER THIS RUN (the owner's part of S17): a suspend and resume
+# (`systemctl suspend`, wake it after a minute), a reboot, and a cold power-off,
+# each followed by one Disc census run (Run tests, pre-built tab). Each census
+# probes the cap and compares it with the last probe in the history, which says
+# whether the event in between changed it.
+#
+# NO SPEED IS SET HERE (`-S` is `drivespeed.txt`'s question). Pioneer's settings
+# reply is a read (READ BUFFER; the owner's word of 2026-11-05, TASKS R137).
+#
+# A MEASUREMENT, NOT A VERDICT. Steps record; what can go red is a tray that
+# will not move, or a comparison that read the cap fewer than twice.
+# -----------------------------------------------------------------------------
+
+log =============================================================
+log DRIVE CAP - what moves the drive's own read cap
+log about 40-60 minutes
+log =============================================================
+
+set debug_logging on
+expect debug_logging on
+snapshot atstart
+
+# --- A. IDENTITY -----------------------------------------------------------
+
+log --- A. identity ---
+cyanrip --version
+expect-exit 0
+expect-cyanrip platterpus-fork
+
+# --- B. THE DRIVE AND THE DISC ---------------------------------------------
+
+log --- B. drive offset and disc ---
+set-drive-offset
+expect-drive-offset
+abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+expect-tracks 5+
+abort-if-failed no disc with five tracks is loaded — put the reference disc in, then run again
+cyanrip-timeout 900
+snapshot discready
+
+# --- C. THE CAP AS FOUND, THEN WITH NOTHING RUNNING ------------------------
+
+log --- C. the cap as found, then twice more with nothing running ---
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed start
+wait 300
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed idle1
+wait 300
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed idle2
+
+# --- D. THE CACHE PROBE -----------------------------------------------------
+
+log --- D. cd-paranoia -A, then the cap ---
+cache-probe
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftercacheprobe
+
+# --- E. THE HARD TRACKS, ALONE ----------------------------------------------
+
+log --- E. track 3 alone, then track 5 alone, each followed by the cap ---
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics)
+record-accuracy capthree dcthree
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterthree
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dcfive (consumer) (diagnostics)
+record-accuracy capfive dcfive
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterfive
+
+# --- F. A RIP KILLED MID-READ ----------------------------------------------
+
+log --- F. a rip of track 5 killed 30 s in, then the cap ---
+cyanrip-timeout 30
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics)
+cyanrip-timeout 900
+wait 30
+expect-drive-free 60
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterkill
+
+# --- G. THE TRAY, THREE TIMES ----------------------------------------------
+
+log --- G. the tray opened and closed with the disc in, three times ---
+cycle-tray 1
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray1
+cycle-tray 1
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray2
+cycle-tray 1
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray3
+
+# --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
+
+log --- H. the kernel's messages about the drive, and where the cap changed ---
+record-kernel-log drivecap
+compare-drive-speed
+
+# --- I. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
+
+log --- I. restoring ---
+set debug_logging off
+expect-drive-offset
+expect-dialog none
+snapshot atend
+
+log =============================================================
+log DONE. Send the ONE .tar.gz named on the "SEND THIS ONE FILE"
+log line in the app log - it is under
+log ~/.local/share/platterpus/bundles/
+log Then, by hand: suspend and wake the PC, run Disc census; reboot,
+log run Disc census; power it off fully, run Disc census. Send each.
+log =============================================================
