@@ -156,7 +156,7 @@ Guidance, not law; the full text of each bullet as it stood on 2026-11-16 is `PL
 - **Test the drive once, up front; test the disc per disc** (the owner, 2026-11-12): drive properties run at drive setup and are saved to its profile; only disc-dependent work runs per disc.
 - **Every shipped bug gets a regression test in the same change.** Institutional, non-negotiable.
 - **A version number is a claim about the field, not about CI** (KDD-35; `docs/testing.md` §5B). **0.8.1** needs a complete hardware pass, every test green in ONE run, twice, on two machines and two distros; `0.7.100` is the maintainer's numbering, not a typo. The classification of a failure is a property of the TEST, declared in advance (`docs/testing.md` → *Acceptance severity*).
-- **Never hand back an instruction file. Hand back three steps and a file to run** (2026-08-11): short prose — *do the ordinary thing; run this; upload the result here* — and automation absorbs the rest. If a step resists automation, say which and why.
+- **Never hand back an instruction file: three steps and a file to run** (2026-08-11). **Anything needed from the owner comes as options, the recommended one first and marked, with why** (the owner, 2026-12-02, for every repository).
 - **Times: every record in UTC; to the maintainer in New York time on a 12-hour clock, labelled, with UTC beside it** (e.g. *6:33 PM EDT (22:33 UTC)*). **Read the time from `date -u`; never estimate it.**
 - **Momentum with safety.** Act on reversible, in-scope work without asking, commit in small test-green units, report at milestones; stop for destructive or scope-changing decisions.
 - **Releases are HELD from 2026-10-12 until the owner says otherwise; only the owner's word releases, and each word covers the one release it names.** Until the owner lifts the hold, prepare a release (version bump, CHANGELOG, generators) only when asked, and never dispatch `release.yml` on your own judgement. Each word and the release it covered: `docs/architecture.md` §6.3 → *The release hold, and each word that released through it*.
@@ -307,4 +307,4 @@ The full text of every *Project operations* subsection trimmed here: `docs/archi
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.132.*
