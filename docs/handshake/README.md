@@ -58,12 +58,11 @@ then our acceptance of a lap travels in the next `outbound/` lap's
 `inbound/` (`VERIFIED_DIR` in `scripts/handshake.py`), and its 50 files are the
 record of rounds 2 to 21. Nothing new is written to it.
 
-**`PROPOSAL-operator-seam-automation.md`**, beside this README, is not a round
-either. It is byte-identical in both repositories, and its open part became the
-standing statuses and `scripts/lap_turn.py`. Our audit of 2026-11-25 asked the fork
-whether both sides archive it unchanged in the same round (`F15` in
-[`../cyanrip-fork.md`](../cyanrip-fork.md)); until both move it, it stays here
-unchanged, since a one-sided edit would break the byte-identity.
+**[`PROPOSAL-operator-seam-automation.md`](../archive/PROPOSAL-operator-seam-automation.md)**, which sat beside this
+README, is not a round either. It is byte-identical in both repositories, and its open part became the
+standing statuses and `scripts/lap_turn.py`. Both sides archived it unchanged in round 44 (`F15` in
+[`../cyanrip-fork.md`](../cyanrip-fork.md)): the fork at `d380d4da` (their round 44 lap 3 S41), we in the
+commit that files that lap, both at sha256 `ee5134f7…`.
 
 ## File naming — `round-NN-lap-LL.md`
 

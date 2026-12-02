@@ -1939,7 +1939,7 @@ your side; our cost is none unless it says so. Read at `cyanrip@a06c8de`.
 | F12 | **Move `cyanrip@a06c8de:docs/upstream-cachemodel-report.md` into your upstream folder** | Every other upstream filing is there, and it was filed as upstream issue 167 |
 | F13 | **Move `docs/research/` (three files) into `docs/history/`** | It fixes three broken links in `cyanrip@a06c8de:docs/history/2026-11-04-misreads-and-pregaps.md:11-14`, which point at siblings that are not there, without editing a history file |
 | F14 | **Consider grouping the 61 `docs/rig-*/` folders under one parent** | 61 of about 89 entries in your `docs/`. The cost is real on both sides (your tools, `SOURCES.tsv`, the evidence manifest keyed by path, and 94 of our files with unpinned citations), so we accept "no"; half the runs moved and half not would be worse than either |
-| F15 | **`PROPOSAL-operator-seam-automation.md`, byte-identical in both trees: archive it unchanged on both sides in one round, or confirm it stays** | Its open part became your `upstream/carried-patches.md`; our half is R243 |
+| F15 | **`PROPOSAL-operator-seam-automation.md`, byte-identical in both trees: archive it unchanged on both sides in one round, or confirm it stays** (**closed 2026-12-02**: both archived it unchanged in round 44, the fork at `d380d4da`, we in `docs/archive/`) | Its open part became your `upstream/carried-patches.md`; our half is R243 |
 | F16 | **At the next protocol version, move `PROTOCOL.md`'s change history (§10 to §18, about 550 of 1,815 lines) to an appendix**, the §8 conformance table unmoved | Readers of the binding text page through history; shared file, so it rides a version both sides ship |
 | F17 | **EAC parity: one authority per row.** Your file keeps the facts the fork owns (what `-r` bounds, accurate stream, CD-R detection, extraction speed) and for rows 6 and 21 cites `OPEN-ITEMS.md` HW-6 and the rig READMEs; we cite your rows by `cyanrip@<sha>` instead of restating them | The two files have drifted on row 6; this goes with F9 |
 
@@ -3358,4 +3358,4 @@ The one thing worth asking of you, and it is §4 and §5 rather than a new item:
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.132.*
