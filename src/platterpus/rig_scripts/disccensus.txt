@@ -46,6 +46,7 @@ log --- B. the disc and the drive's declarations ---
 cyanrip-timeout 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed census
+record-kernel-log census
 compare-drive-speed
 snapshot census
 

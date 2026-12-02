@@ -101,6 +101,10 @@ _TOOL_NOTES: Final[dict[str, _ToolNote]] = {
     "systemd-inhibit": _ToolNote(
         "Holds idle sleep, suspend and the lid switch off during a long unattended run.",
     ),
+    "journalctl": _ToolNote(
+        "Reads this boot's kernel messages about the drive for a test run's window "
+        "(read-only; the drive-cap and SATA-link checks, TASKS R254 and R255).",
+    ),
     "fuser": _ToolNote(
         "Device-scoped force-stop of whatever holds the drive on cancel (host copy only).",
     ),
@@ -113,7 +117,9 @@ _TOOL_NOTES: Final[dict[str, _ToolNote]] = {
         "acceptance bundle's record of whether a ripper was still running as it "
         "was packed (host copy only; never signals anything).",
     ),
-    "eject": _ToolNote("Opens the drive tray after a force-stop."),
+    "eject": _ToolNote(
+        "Opens the drive tray after a force-stop, and opens and closes it for the drive-cap test (TASKS R255)."
+    ),
     "gio": _ToolNote(
         "Marks the desktop shortcut trusted after AppImage integration.",
         witnesses=(("src/platterpus/appimage_integration.py", "gio", False),),

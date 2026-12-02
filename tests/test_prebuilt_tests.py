@@ -34,11 +34,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: U2, the drive's read cap at the start and the end (TASKS R255, the owner's
 #: word that day; 682 steps to 691), then for V, cyanrip's own refusals, and J's
 #: `expect-drive-free` (the owner's word that round 44 tests everything open a
-#: run can settle; 691 to 696).
+#: run can settle; 691 to 696), then U2's kernel log (the owner's word of
+#: 2026-12-02 for journalctl; 696 to 697).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "a6d362a9122962e6bd0d297a9c1eaf9700360587ed3fbb8a648261738b2bd2c0",
-        696,
+        "7c858538009af0b4c971181e79e1ed7644dfefef4e629a0d72f90768ef1d0597",
+        697,
     ),
     "quickcheck.txt": (
         "8869d1b3a6003948d995b832e50e3159b24d2db33c52690eb45e94b72069c65b",
@@ -188,7 +189,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 696), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 697), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

@@ -1022,6 +1022,12 @@ def test_the_lead_in_shapes_catch_what_runs_of_one_character_cannot() -> None:
 #: never grow**: a new computed pattern must be entered here with its reason, so
 #: the sweep's blind spot is a number a reviewer sees rather than a silence.
 _UNTIMED_CALLS: dict[str, tuple[int, str]] = {
+    "src/platterpus/kernel_log.py": (
+        1,
+        "the pattern is built from the drive's ATA port (checked against "
+        "`ata\\d+` first) and its device name (checked against `[A-Za-z]+\\d*`), "
+        "each escaped, joined by `|`: no repeat or nested group is ever added",
+    ),
     "src/platterpus/adapters/cache_probe.py": (
         1,
         "the pattern is a parameter; its callers pass module-level patterns "

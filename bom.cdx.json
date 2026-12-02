@@ -73,7 +73,7 @@
       },
       {
         "name": "platterpus:count:host-tool",
-        "value": "28"
+        "value": "29"
       },
       {
         "name": "platterpus:count:desktop",
@@ -1355,7 +1355,7 @@
       "bom-ref": "tool-host:eject",
       "name": "eject",
       "isExternal": true,
-      "description": "Opens the drive tray after a force-stop.",
+      "description": "Opens the drive tray after a force-stop, and opens and closes it for the drive-cap test (TASKS R255).",
       "scope": "optional",
       "properties": [
         {
@@ -1364,7 +1364,7 @@
         },
         {
           "name": "platterpus:used-in",
-          "value": "src/platterpus/drive_control.py"
+          "value": "src/platterpus/drive_control.py, src/platterpus/drive_tray.py"
         },
         {
           "name": "platterpus:runs-in",
@@ -1533,6 +1533,32 @@
         {
           "name": "platterpus:used-in",
           "value": "src/platterpus/appimage_integration.py"
+        },
+        {
+          "name": "platterpus:runs-in",
+          "value": "host"
+        },
+        {
+          "name": "platterpus:version-basis",
+          "value": "not checked; whatever the system provides"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "tool-host:journalctl",
+      "name": "journalctl",
+      "isExternal": true,
+      "description": "Reads this boot's kernel messages about the drive for a test run's window (read-only; the drive-cap and SATA-link checks, TASKS R254 and R255).",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "platterpus:category",
+          "value": "host-tool"
+        },
+        {
+          "name": "platterpus:used-in",
+          "value": "src/platterpus/kernel_log.py"
         },
         {
           "name": "platterpus:runs-in",
@@ -3662,6 +3688,7 @@
         "tool-host:flatpak",
         "tool-host:fuser",
         "tool-host:gio",
+        "tool-host:journalctl",
         "tool-host:kbuildsycoca5",
         "tool-host:kbuildsycoca6",
         "tool-host:pacman",
