@@ -1638,7 +1638,10 @@ PROTOCOL_VERSION: int = 11
 #: moves to 10 in that commit, or
 #: ``test_we_declare_no_protocol_we_have_not_told_the_fork_our_gate_implements``
 #: refuses our lap.
-DECLARED_PROTOCOL: int = 10
+#:
+#: **11 from 2026-12-02.** v11 §19: our round 44 lap 2 S3 said our gate implements
+#: 11, the fork's lap 3 S7 accepted it and declares 11, so our lap 4 declares 11.
+DECLARED_PROTOCOL: int = 11
 
 #: Sentinel for a field declared more than once with conflicting values. A real
 #: value can never equal it, and every consumer treats it as "not closed".

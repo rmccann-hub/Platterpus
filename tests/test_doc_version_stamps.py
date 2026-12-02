@@ -108,6 +108,18 @@ _EXEMPT_MOVED_CORRESPONDENCE: frozenset[str] = frozenset(
     {"tests/fixtures/round14lap16platterpus.md"}
 )
 
+# Correspondence ARCHIVED unchanged from `docs/handshake/` (round 44, 2026-12-02):
+# `PROPOSAL-operator-seam-automation.md` was byte-identical in both repositories,
+# and both sides archived it without a change (the fork's round 44 lap 3 S41, our
+# lap 2 S26). A footer would make it differ from the fork's copy. Exempt by exact
+# path AND pinned by its sha256 in `test_archived_correspondence_is_unchanged`, so
+# the exemption holds only while the file is the bytes both sides archived.
+_EXEMPT_ARCHIVED_CORRESPONDENCE: dict[str, str] = {
+    "docs/archive/PROPOSAL-operator-seam-automation.md": (
+        "ee5134f7c60058287204d4214ecb429d5165c79df3568b1c4c4a8236e3fd8a70"
+    ),
+}
+
 # Run-evidence fixtures (HR-2, 2026-10-14): `scripts/evidence_fixtures.py` keeps a
 # filed file at `tests/fixtures/evidence/<its original path>`, byte for byte, and
 # `evidence_fixtures.py check` refuses a copy whose bytes differ from the source. So
@@ -190,6 +202,8 @@ def _is_exempt(rel_path: str) -> bool:
         return True
     if rel_path in _EXEMPT_MOVED_CORRESPONDENCE:
         return True
+    if rel_path in _EXEMPT_ARCHIVED_CORRESPONDENCE:
+        return True
     if not rel_path.startswith(_EXEMPT_DIR):
         return False
     basename = rel_path.rsplit("/", 1)[-1]
@@ -226,6 +240,27 @@ def test_moved_correspondence_is_still_correspondence() -> None:
         lines = path.read_text(encoding="utf-8").splitlines()
         assert "HANDSHAKE-ROUND: not-a-lap (transport envelope)" in lines, (
             f"{rel} is exempt as moved correspondence but is not a transport envelope"
+        )
+
+
+def test_archived_correspondence_is_unchanged() -> None:
+    """Each archived shared file exists and is still the bytes both sides archived.
+
+    The exemption is for a file whose whole point is byte-identity with the fork's
+    copy; an edit would make it an ordinary doc, which must then carry a footer.
+    """
+    import hashlib
+
+    assert _EXEMPT_ARCHIVED_CORRESPONDENCE, (
+        "the exemption is empty, so it checks nothing"
+    )
+    for rel, expected in sorted(_EXEMPT_ARCHIVED_CORRESPONDENCE.items()):
+        path = _REPO_ROOT / rel
+        assert path.is_file(), f"{rel} is exempt but does not exist"
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert actual == expected, (
+            f"{rel} is exempt as archived correspondence but its sha256 is {actual}, "
+            f"not the {expected} both sides archived"
         )
 
 
