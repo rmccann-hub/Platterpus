@@ -900,6 +900,23 @@ _VERB_LIST: tuple[Verb, ...] = (
     # The owner, 2026-11-25: the Full run reports on the installation too
     # (shortcuts, exported tools, the drive's saved facts, tracebacks, the
     # diagnostics). `uiscript/health_verbs.py`.
+    # The drive's own read cap, and where it changes (TASKS R255, the owner's
+    # word of 2026-12-01). `uiscript/drive_speed_verbs.py`.
+    Verb(
+        "record-drive-speed",
+        1,
+        1,
+        "record-drive-speed <label> — the drive's read cap from the -j record "
+        "the cyanrip step before wrote, with this boot, the disc and the SATA "
+        "link (info)",
+    ),
+    Verb(
+        "compare-drive-speed",
+        0,
+        0,
+        "compare-drive-speed — where the drive's read cap changed: in this run "
+        "after a named step, or since the last run (fails if read under twice)",
+    ),
     Verb(
         "expect-installed",
         1,

@@ -626,6 +626,29 @@ expect-offset-refusal
 expect-drive-offset
 expect override_read_offset on
 
+# --- U. THE DRIVE'S OWN READ CAP, BEFORE THE FIRST RIP (TASKS R255) ----------
+# The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
+# it is either hardware or your software related. can you make a test to
+# determine how this happens?" The drive declares a read cap of its own (MODE
+# SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
+# on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
+# at about 3.5x and 7x to match. It never changed within a run.
+#
+# THIS PROBE RIPS NOTHING. `-I` reads the disc's table and prints; the -j record
+# carries what the drive declared, and `--read-vendor-settings` adds Pioneer's
+# own settings reply (a read, READ BUFFER; nothing is written to the drive; the
+# owner's word of 2026-11-05, TASKS R137), which may name the speed policy.
+# `record-drive-speed` adds this boot's ID, the disc and the SATA link. Every
+# rip after it writes its own record, so the run is watched rip by rip; U2 at
+# the end compares them all and the previous run's end.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
+# not a claim about a disc. It runs before the first rip, so it sees the drive as
+# the run found it.
+log --- U. the drive's own read cap at the start ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed start
 # --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
 # ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
 # whose artifacts matter most.
@@ -1953,6 +1976,27 @@ expect-verification
 expect-accuraterip
 expect-track-records
 
+# --- U2. THE DRIVE'S READ CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
+# The same probe as U, after the last rip, then the comparison: every rip's -j
+# record this run wrote, in start order, with both probes, and the previous
+# run's last probe from the history kept in the app's data folder. It says where
+# the cap changed: within the run after a named step (ours, or the drive
+# reacting to it), or between runs: across a restart, with another disc, a SATA
+# link that stepped down, or with nothing in between that we can see (the drive
+# itself, or another program). This run's probes then go into the history, so
+# the next run compares its start with this end.
+#
+# WHY HERE, AFTER THE LAST RIP AND BEFORE P4: its probe opens the drive, so it
+# comes after every rip, and P4's pregap comparison must stay after every step
+# that reads the disc.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
+# floor: a run that read the cap fewer than twice compared nothing, and fails.
+log --- U2. the drive's read cap at the end, and where it changed ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed end
+compare-drive-speed
 # --- P4. EVERY RIP OF THIS DISC: DO THEIR PREGAP LISTS AGREE? (TASKS R10) ---
 # Every section above reads ONE rip. This one reads every cyanrip log the run
 # wrote - each album's, each securing pass's, P3's, P5's and P6's - and compares

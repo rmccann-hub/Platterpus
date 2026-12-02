@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **Every Full run now records what moves the drive's read speed** (TASKS R255, the owner's question of 2026-12-01). The drive declares a speed cap of its own. Read from 555 filed rip records, it was 14x in some runs and 40x in others, and the reference disc read at about 3.5x and 7x to match. It never changed within a run, and neither Platterpus nor cyanrip sent a speed command. Two new sections bracket the run. U and U2 run a probe that rips nothing at the start and the end, recording the cap, the drive's own settings reply, the boot, the disc and the SATA link. `compare-drive-speed` then reads every rip's record and the previous run's end, and says where the cap changed: within the run after a named step, or between runs, across a restart, with another disc, after a SATA link step-down, or with nothing in between that we can see.
+
 ### Fixed
 
 - **A Full run no longer cancels a rip that is still within its own limits** (TASKS R253, the owner's choice of 2026-12-01). The run's `wait-for-rip` used to stop at its own number, a fixed 6 hours in a Full run. On 2026-11-30 that cancelled the damaged disc's re-reads on track 18 about 12 minutes before that track's own limit, and 518 steps never ran. This was the third such run on that disc. The step's number is now the time the script expects: past it, the wait goes on while the rip is still reading, and the step says it ran over. The rip's own limits still end it: its retries, the per-track re-read time limit and the chase budget. Only a 10-hour ceiling cancels a rip, and the run then ends as before.
