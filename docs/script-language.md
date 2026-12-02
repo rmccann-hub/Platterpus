@@ -112,6 +112,7 @@ text is taken verbatim as one value.
 | `expect-ripper-bounds-overread` | 0 | ready | expect-ripper-bounds-overread — assert the installed cyanrip bounds -O (reads each frame outside the disc once and says so in a `Beyond disc:` line): fails on a build known not to, and is not determined (an error) on one Platterpus cannot place (run a `cyanrip --version` first) |
 | `probe-ripper-wrapper` | 0 | ready | probe-ripper-wrapper — time the host-exported ripper wrapper, the container entry and the in-container binary to find which one fails to exit. Records the verdict; never fails the run |
 | `expect-tracks` | 1 | ready | expect-tracks <count|count+> — assert how many track rows are loaded; a trailing '+' means 'at least this many', which is what a script that must work on any disc actually wants |
+| `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read cap changed: in this run after a named step, or since the last run (fails if read under twice) |
 | `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
@@ -921,6 +922,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "expect-tracks <count|count+> \u2014 assert how many track rows are loaded; a trailing '+' means 'at least this many', which is what a script that must work on any disc actually wants"
+    },
+    {
+      "name": "expect-drive-free",
+      "min_args": 0,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "expect-drive-free [seconds] \u2014 nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined"
     },
     {
       "name": "record-drive-speed",

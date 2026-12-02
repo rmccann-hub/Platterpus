@@ -96,7 +96,7 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("identity", "Identity: which ripper build", KIND_FULL, combinable=True),
     Block("settingsdialogs", "Settings and dialogs", KIND_FULL, combinable=True),
     Block("disc", "Disc identification", KIND_FULL, _OFFSET, combinable=True),
-    Block("drivespeedstart", "The drive's read cap at the start", KIND_FULL, _RD, True),
+    Block("drivespeedstart", "The drive's read cap at the start", KIND_FULL, _RD),
     Block("wholedisc", "Whole-disc rip and its checks", KIND_FULL, _ALL, True),
     Block("overwrite", "Overwrite prompt", KIND_FULL, _ALL, combinable=True),
     Block("cancelrecovery", "Cancel and recovery", KIND_FULL, _ALL, True),
@@ -107,10 +107,14 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("offsetfinder", "Offset finder (cyanrip -f)", KIND_FULL, _ALL, True),
     Block("cacheprobe", "Cache probe", KIND_FULL, _RD, combinable=True),
     Block("nooffsetrefusal", "No-offset refusal", KIND_FULL, _RD, combinable=True),
+    # Not on the Combination tab, nor U and U2: measurements that belong to the
+    # whole run, and the tab is at the screen's height on a 1,100 px screen
+    # (`tests/test_ui_opens_full_size.py`; the Disc census covers one probe).
+    Block("forcederrors", "cyanrip's own refusals", KIND_FULL, _RD),
     Block("deemphasis", "De-emphasis pair", KIND_FULL, _RO, combinable=True),
     Block("buildcomparison", "Build comparison", KIND_FULL, _ALL, True),
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
-    Block("drivespeedend", "The drive's read cap at the end", KIND_FULL, _RD, True),
+    Block("drivespeedend", "The drive's read cap at the end", KIND_FULL, _RD),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
     Block(
         "installation",

@@ -903,6 +903,14 @@ _VERB_LIST: tuple[Verb, ...] = (
     # The drive's own read cap, and where it changes (TASKS R255, the owner's
     # word of 2026-12-01). `uiscript/drive_speed_verbs.py`.
     Verb(
+        "expect-drive-free",
+        0,
+        1,
+        "expect-drive-free [seconds] — nothing holds the drive (fuser), waiting "
+        "up to seconds (default 20) for a reader finishing its read; info if "
+        "not determined",
+    ),
+    Verb(
         "record-drive-speed",
         1,
         1,

@@ -12,8 +12,8 @@ These two verbs make every Full run say where it changed:
   sysfs. INFO always: it is a measurement, and a probe that read no record says
   why. It runs at the run's start, before the first rip, and again at its end.
 * ``compare-drive-speed`` reads every rip's ``-j`` record this run wrote, in
-  start order, with the probes, and the previous run's last probe from the
-  history (``drive-speed-history.jsonl`` in the app's data folder), and says
+  start order, with the probes, and the most recent earlier probe from the
+  history, whatever script wrote it (``drive-speed-history.jsonl`` in the app's data folder), and says
   where the cap changed: within the run after a named step, or between runs,
   across a restart, with another disc, or with nothing in between that we can
   see. Then it adds this run's probes to the history, so the next run can
@@ -156,9 +156,9 @@ class DriveSpeedVerbsMixin:
                     records.append(record)
         history = history_path()
         earlier = dsc.load_history(history)
-        previous = next((p for p in reversed(earlier) if p.label == "end"), None)
-        if previous is None and earlier:
-            previous = earlier[-1]
+        # The most recent probe of ANY run, Full or not: a drive-speed script
+        # run in between may be what moved the cap, so it must not be skipped.
+        previous = earlier[-1] if earlier else None
         findings = dsc.classify(probes, records, previous)
         caps = [p.cap.cap_x() for p in probes] + [r.cap.cap_x() for r in records]
         read = sum(1 for cap in caps if cap is not None)

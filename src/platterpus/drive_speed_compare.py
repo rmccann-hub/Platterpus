@@ -112,8 +112,8 @@ def classify(
         found.append("the previous run's last probe or this run's first read no cap")
     elif _same(before, now):
         found.append(
-            f"the cap at the start ({now:.1f}x) is the cap the previous run ended "
-            f"with ({previous.at}): no change between runs"
+            f"the cap at the start ({now:.1f}x) is the cap the drive had when last "
+            f"probed ({previous.at}, {previous.label}): no change between runs"
         )
     else:
         restarted = (
@@ -142,8 +142,8 @@ def classify(
             "another program set it"
         )
         found.append(
-            f"CHANGED BETWEEN RUNS: {before:.1f}x when the previous run ended "
-            f"({previous.at}) to {now:.1f}x at this run's start ({first.at}); "
+            f"CHANGED BETWEEN RUNS: {before:.1f}x when last probed "
+            f"({previous.at}, {previous.label}) to {now:.1f}x at this run's start ({first.at}); "
             f"between them: {cause}"
         )
     return found

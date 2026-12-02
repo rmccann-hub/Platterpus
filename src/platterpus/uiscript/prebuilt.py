@@ -208,9 +208,16 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "drivespeed",
         "Drive speed",
-        "Does track 3 read right when Platterpus chooses the speed? 17 rips.",
+        "Does a set speed change track 3, or the drive's own cap? 17 rips.",
         script_file="drivespeed.txt",
         duration="40 to 60 minutes",
+    ),
+    PrebuiltTest(
+        "disccensus",
+        "Disc census",
+        "What one disc declares, and the drive's read cap with it. Nothing ripped.",
+        script_file="disccensus.txt",
+        duration="about 2 minutes a disc",
     ),
     PrebuiltTest(
         "securereread",

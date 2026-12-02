@@ -83,6 +83,11 @@ snapshot aftercancelrigcheck
 
 log --- J. drive-open proof: identify and rip again after the cancel ---
 run-size standard
+# ASKED DIRECTLY FIRST (TASKS R165, R251): does anything still hold the drive?
+# The rip below proves the drive reopens, but a rescan that waits out a reader
+# still finishing its read passes that too. `fuser -s`, as the cancel path asks;
+# PASS free, FAIL still held after 30 s, INFO when fuser cannot answer.
+expect-drive-free 30
 rescan
 pick-release 1 120
 expect-tracks 2+

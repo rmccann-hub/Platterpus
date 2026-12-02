@@ -1016,6 +1016,11 @@ snapshot aftercancelrigcheck
 
 log --- J. drive-open proof: identify and rip again after the cancel ---
 run-size standard
+# ASKED DIRECTLY FIRST (TASKS R165, R251): does anything still hold the drive?
+# The rip below proves the drive reopens, but a rescan that waits out a reader
+# still finishing its read passes that too. `fuser -s`, as the cancel path asks;
+# PASS free, FAIL still held after 30 s, INFO when fuser cannot answer.
+expect-drive-free 30
 rescan
 pick-release 1 120
 expect-tracks 2+
@@ -1562,6 +1567,29 @@ expect-exit refused
 expect-cyanrip Offset is unset
 snapshot afterc1
 
+# --- V. CYANRIP'S OWN REFUSALS, RECORDED (test-plan F3, G10) -----------------
+# The owner, 2026-12-01: round 44 tests everything open that a run can settle.
+# The forced-error corpus (docs/test-plan.md F3) was never captured on the rig:
+# what cyanrip prints, and exits with, when it refuses. Two cases are safe in an
+# unattended run, and each writes its -j record (the one record a refused run
+# leaves, provider contract P4):
+#
+# * a device that does not exist (`/dev/sr99`): nothing is opened;
+# * a track number the disc does not have (`-t 99=…`): the drive opens and
+#   reads the disc's table only (`-I`), as the cache probe does.
+#
+# LEFT OUT ON PURPOSE: `-t 99=` with no value, which our own sanitiser refuses
+# before cyanrip sees it (that refusal is ours, and tested in CI); a run with no
+# offset, which is P2 and is known to hold the drive; an empty tray, which needs
+# the owner to take the disc out; and any `-S`, which sends the drive a speed
+# command and could move the very cap U and U2 measure (TASKS R255).
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, V): each step
+# records the invocation, the exit code and what cyanrip said; nothing is graded.
+log --- V. cyanrip's own refusals: a missing device, a track the disc lacks ---
+run-size standard
+cyanrip -N -d /dev/sr99 -I (consumer) (diagnostics)
+cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)
 # --- P3. ROUND 16 CLOSE CONDITION, CLAUSE 2: -H WITH DE-EMPHASIS -----------
 # Round 16's close condition is fixed at their lap 1 under S-13 and cannot grow.
 # Clause 2 is *"`-H` together with de-emphasis produces correct de-emphasised
