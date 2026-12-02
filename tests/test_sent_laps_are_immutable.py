@@ -298,6 +298,7 @@ SENT_LAPS: dict[str, str] = {
     "outbound/round-43-lap-02.md": "63ca00bc8c06aaf272c61a488f1f0bf1014184e51ec11357dac879b2c783c02d",
     "outbound/round-43-lap-04.md": "ce1d6e8a96c8ede6531420654f9f17204d109a05aa43d13570893c9b478259f9",
     "outbound/round-43-lap-06.md": "2c07107281c88a7c9977a78bdedb15445a80d9e8abc6970e98903ebc0823568b",
+    "outbound/round-44-lap-02.md": "4f18c34d9b921cdf5d40c9a8e6b9d33bc23c8d586c0c7af6d432144042a3b330",
     # **Eighteen rows graduated from `PEER_CONFIRMED_UNPINNED` on 2026-09-27**
     # (TASKS row C8). Each value is the sha256 of our copy, and each was MEASURED
     # equal to the fork's own filed copy in their committed tree, at
