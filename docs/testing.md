@@ -4058,7 +4058,9 @@ rip left. Each of F, H, J, K1–K3 and N now also grades the artifacts:
 the ripper's, the argv, the audio files), `expect-accuraterip` requires an
 AccurateRip answer for every track (any answer; the plumbing is what is graded),
 `expect-ctdb whole|partial` requires the lookup on a whole disc and its refusal
-on a subset (a match CTDB's own database outvotes fails, from 2026-11-03), and
+on a subset (a match CTDB's own database outvotes fails, from 2026-11-03; graded
+on the files the rip kept, from 2026-12-02: after a CTDB repair, the repaired files'
+own check, with the raw read named beside it as info, the owner's word that day), and
 `expect-tags` / `expect-cover-art` read the FLACs. After the whole-disc rips of
 F and N, `expect-read-offset` grades the report's `rip.read_offset_check`
 (2026-11-03, review C3): the drive list agrees or AccurateRip confirmed the

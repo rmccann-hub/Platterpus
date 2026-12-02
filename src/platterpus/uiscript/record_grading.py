@@ -61,46 +61,40 @@ def _ctdb_outvoted(block: Mapping[str, Any]) -> bool | None:
     return None
 
 
-def _ctdb_repair_note(block: Mapping[str, Any]) -> str:
-    """The automatic CTDB repair, as INFORMATION beside the grade of the read.
-
-    **The grade is of the READ, and never of the repair** (TASKS R133, 2026-11-05).
-    ``ctdb.verdict``, ``outvoted`` and ``trustworthy`` stay what the rip's own
-    audio measured; the repair and the verify after it sit beside them, in
-    ``ctdb.repair`` and ``ctdb.after_repair``. A step whose severity is archival
-    asks whether the drive read the disc right, and a repair that made the files
-    right afterwards does not answer that: grading it would let a repair satisfy
-    an archival grade the read failed. So it is named here, after the verdict,
-    and changes nothing. "" when the report holds no repair. Never raises.
-    """
-    repair = block.get("repair")
-    if not isinstance(repair, dict):
-        return ""
-    status = str(repair.get("status") or "unrecorded")
-    reason = str(repair.get("reason") or "").strip()
-    after = block.get("after_repair")
-    after_verdict = after.get("verdict") if isinstance(after, dict) else None
-    detail = f": {reason}" if reason else ""
-    then = f"; CTDB after it: {after_verdict}" if after_verdict else ""
-    what = {"repaired": "repaired the files"}.get(status, f"ended as {status}")
-    return (
-        f" ⓘ After the read, the app's CTDB repair {what}{detail}{then}. "
-        "This step grades the read, not the repair."
-    )
-
-
 def grade_ctdb(report: Mapping[str, Any], scope: str) -> Grade:
-    """The CTDB check reached the verdict this rip's SCOPE calls for (the READ's).
+    """CTDB corroborates the files the rip KEPT, as this rip's scope calls for.
 
-    Graded on ``ctdb``'s own fields, which are the read's verdict; an automatic
-    repair after it is reported as information only (:func:`_ctdb_repair_note`).
+    **The kept files, not the raw read** (the owner, 2026-12-02, reversing TASKS
+    R133's rule of 2026-11-05 that graded the read). The drive misreads three
+    samples of the reference disc's track 5 every time, so the read matches only
+    a minority entry and failed this step on every run, while the app's CTDB
+    repair corrects those samples and AccurateRip verifies the result. When the
+    report holds a repair that ran (``ctdb.repair.status`` ``repaired``), the
+    fresh CTDB check of the repaired files (``ctdb.after_repair``, the same shape
+    as the read's) is graded by the same rules: not outvoted, trustworthy, its
+    weight known. The read's own verdict is kept beside it as information, so a
+    misread stays visible. With no repair, the kept files are the read's.
     """
-    graded = _grade_ctdb_read(report, scope)
+    read = _grade_ctdb_read(report, scope)
     block = report.get("ctdb")
-    note = _ctdb_repair_note(block) if isinstance(block, dict) else ""
-    if not note:
-        return graded
-    return Grade(graded.passed, graded.detail + note, blocked=graded.blocked)
+    repair = block.get("repair") if isinstance(block, dict) else None
+    after = block.get("after_repair") if isinstance(block, dict) else None
+    if not (isinstance(repair, dict) and repair.get("status") == "repaired"):
+        return read
+    if not isinstance(after, dict):
+        return Grade(
+            False,
+            "the CTDB repair ran but the report holds no check of the repaired "
+            f"files, so what was kept is not corroborated. The read: {read.detail}",
+            blocked=True,
+        )
+    kept = _grade_ctdb_read({"ctdb": after}, scope)
+    return Grade(
+        kept.passed,
+        f"the kept files, after the app's CTDB repair: {kept.detail}. "
+        f"ⓘ The read itself, before the repair: {read.detail}",
+        blocked=kept.blocked,
+    )
 
 
 def _grade_ctdb_read(report: Mapping[str, Any], scope: str) -> Grade:

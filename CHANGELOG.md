@@ -24,6 +24,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- **The Full run's CTDB check now grades the files a rip keeps** (the owner's choice, 2026-12-02). The drive misreads three samples of the reference disc's track 5 every time, so `expect-ctdb whole` failed on every reference run, even though the CTDB repair corrects those samples and AccurateRip verifies the result. When a repair ran, the check now grades the repaired files' own CTDB check by the same rules, and still names what the raw read showed. Before, it graded only the raw read, so no reference-disc run could ever be full-green.
 - **Our status block records 0.7.132 as released** (contributor-facing): `STATUS-RELEASED` names 0.7.132 at `1c81b44`, published 2026-11-30T22:58:14Z on the owner's word, its build attestation verified against the release commit.
 
 ## [0.7.132] — 2026-11-30

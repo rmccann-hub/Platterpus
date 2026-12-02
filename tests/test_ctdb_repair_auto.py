@@ -445,10 +445,15 @@ def test_the_switch_off_is_said_plainly(tmp_path: Path) -> None:
 # --- the read is graded, the repair is information ---------------------------------
 
 
-def test_expect_ctdb_grades_the_read_not_the_repair(
+def test_expect_ctdb_grades_the_kept_files_and_names_the_read(
     tmp_path: Path, qapp: object
 ) -> None:
-    """An archival grade the read failed cannot be satisfied by a repair."""
+    """The owner, 2026-12-02: the check grades the files the rip KEPT.
+
+    Reverses R133's rule of 2026-11-05 (grade the read, never the repair). A
+    repaired disc whose repaired files CTDB corroborates passes; the read's own
+    outvoted match stays in the detail, so a misread is still visible.
+    """
     disc = _Disc(tmp_path, 14, _errors())
     worker, seen = _worker(
         disc, _plain_log(), repair=_test_repair, reverify=_reverify_with(disc)
@@ -462,11 +467,18 @@ def test_expect_ctdb_grades_the_read_not_the_repair(
     assert after is not None and after["verdict"] == "match"
     assert after["outvoted"] is False
     grade = record_grading.grade_ctdb({"ctdb": block}, "whole")
-    assert not grade.passed and not grade.blocked
-    assert "outvotes" in grade.detail
-    assert "CTDB repair repaired the files; CTDB after it: match." in grade.detail
-    assert "repair was repaired" not in grade.detail  # the 2026-11-10 wording
-    assert "This step grades the read, not the repair." in grade.detail
+    assert grade.passed and not grade.blocked, grade.detail
+    assert grade.detail.startswith("the kept files, after the app's CTDB repair:")
+    assert "The read itself, before the repair:" in grade.detail
+    assert "outvotes" in grade.detail, "the read's misread is no longer said"
+    # The kept files are held to the read's own rules: a repair whose result
+    # CTDB still outvotes fails, and one with no check after it is not determined.
+    outvoted = dict(block, after_repair=dict(after, outvoted=True))
+    assert not record_grading.grade_ctdb({"ctdb": outvoted}, "whole").passed
+    unchecked = record_grading.grade_ctdb(
+        {"ctdb": dict(block, after_repair=None)}, "whole"
+    )
+    assert not unchecked.passed and unchecked.blocked
     # And a passing read keeps passing, with no note when there was no repair.
     (tmp_path / "clean").mkdir()
     clean = _ctdb(_Disc(tmp_path / "clean", 15, {}).result)
