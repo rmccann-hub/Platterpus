@@ -1,0 +1,23 @@
+# --- U. THE DRIVE'S OWN READ CAP, BEFORE THE FIRST RIP (TASKS R255) ----------
+# The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
+# it is either hardware or your software related. can you make a test to
+# determine how this happens?" The drive declares a read cap of its own (MODE
+# SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
+# on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
+# at about 3.5x and 7x to match. It never changed within a run.
+#
+# THIS PROBE RIPS NOTHING. `-I` reads the disc's table and prints; the -j record
+# carries what the drive declared, and `--read-vendor-settings` adds Pioneer's
+# own settings reply (a read, READ BUFFER; nothing is written to the drive; the
+# owner's word of 2026-11-05, TASKS R137), which may name the speed policy.
+# `record-drive-speed` adds this boot's ID, the disc and the SATA link. Every
+# rip after it writes its own record, so the run is watched rip by rip; U2 at
+# the end compares them all and the previous run's end.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
+# not a claim about a disc. It runs before the first rip, so it sees the drive as
+# the run found it.
+log --- U. the drive's own read cap at the start ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed start

@@ -1,0 +1,23 @@
+# --- V. CYANRIP'S OWN REFUSALS, RECORDED (test-plan F3, G10) -----------------
+# The owner, 2026-12-01: round 44 tests everything open that a run can settle.
+# The forced-error corpus (docs/test-plan.md F3) was never captured on the rig:
+# what cyanrip prints, and exits with, when it refuses. Two cases are safe in an
+# unattended run, and each writes its -j record (the one record a refused run
+# leaves, provider contract P4):
+#
+# * a device that does not exist (`/dev/sr99`): nothing is opened;
+# * a track number the disc does not have (`-t 99=…`): the drive opens and
+#   reads the disc's table only (`-I`), as the cache probe does.
+#
+# LEFT OUT ON PURPOSE: `-t 99=` with no value, which our own sanitiser refuses
+# before cyanrip sees it (that refusal is ours, and tested in CI); a run with no
+# offset, which is P2 and is known to hold the drive; an empty tray, which needs
+# the owner to take the disc out; and any `-S`, which sends the drive a speed
+# command and could move the very cap U and U2 measure (TASKS R255).
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, V): each step
+# records the invocation, the exit code and what cyanrip said; nothing is graded.
+log --- V. cyanrip's own refusals: a missing device, a track the disc lacks ---
+run-size standard
+cyanrip -N -d /dev/sr99 -I (consumer) (diagnostics)
+cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)

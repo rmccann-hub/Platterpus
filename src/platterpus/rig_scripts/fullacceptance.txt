@@ -626,6 +626,29 @@ expect-offset-refusal
 expect-drive-offset
 expect override_read_offset on
 
+# --- U. THE DRIVE'S OWN READ CAP, BEFORE THE FIRST RIP (TASKS R255) ----------
+# The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
+# it is either hardware or your software related. can you make a test to
+# determine how this happens?" The drive declares a read cap of its own (MODE
+# SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
+# on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
+# at about 3.5x and 7x to match. It never changed within a run.
+#
+# THIS PROBE RIPS NOTHING. `-I` reads the disc's table and prints; the -j record
+# carries what the drive declared, and `--read-vendor-settings` adds Pioneer's
+# own settings reply (a read, READ BUFFER; nothing is written to the drive; the
+# owner's word of 2026-11-05, TASKS R137), which may name the speed policy.
+# `record-drive-speed` adds this boot's ID, the disc and the SATA link. Every
+# rip after it writes its own record, so the run is watched rip by rip; U2 at
+# the end compares them all and the previous run's end.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
+# not a claim about a disc. It runs before the first rip, so it sees the drive as
+# the run found it.
+log --- U. the drive's own read cap at the start ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed start
 # --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
 # ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
 # whose artifacts matter most.
@@ -993,6 +1016,11 @@ snapshot aftercancelrigcheck
 
 log --- J. drive-open proof: identify and rip again after the cancel ---
 run-size standard
+# ASKED DIRECTLY FIRST (TASKS R165, R251): does anything still hold the drive?
+# The rip below proves the drive reopens, but a rescan that waits out a reader
+# still finishing its read passes that too. `fuser -s`, as the cancel path asks;
+# PASS free, FAIL still held after 30 s, INFO when fuser cannot answer.
+expect-drive-free 30
 rescan
 pick-release 1 120
 expect-tracks 2+
@@ -1539,6 +1567,29 @@ expect-exit refused
 expect-cyanrip Offset is unset
 snapshot afterc1
 
+# --- V. CYANRIP'S OWN REFUSALS, RECORDED (test-plan F3, G10) -----------------
+# The owner, 2026-12-01: round 44 tests everything open that a run can settle.
+# The forced-error corpus (docs/test-plan.md F3) was never captured on the rig:
+# what cyanrip prints, and exits with, when it refuses. Two cases are safe in an
+# unattended run, and each writes its -j record (the one record a refused run
+# leaves, provider contract P4):
+#
+# * a device that does not exist (`/dev/sr99`): nothing is opened;
+# * a track number the disc does not have (`-t 99=…`): the drive opens and
+#   reads the disc's table only (`-I`), as the cache probe does.
+#
+# LEFT OUT ON PURPOSE: `-t 99=` with no value, which our own sanitiser refuses
+# before cyanrip sees it (that refusal is ours, and tested in CI); a run with no
+# offset, which is P2 and is known to hold the drive; an empty tray, which needs
+# the owner to take the disc out; and any `-S`, which sends the drive a speed
+# command and could move the very cap U and U2 measure (TASKS R255).
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, V): each step
+# records the invocation, the exit code and what cyanrip said; nothing is graded.
+log --- V. cyanrip's own refusals: a missing device, a track the disc lacks ---
+run-size standard
+cyanrip -N -d /dev/sr99 -I (consumer) (diagnostics)
+cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)
 # --- P3. ROUND 16 CLOSE CONDITION, CLAUSE 2: -H WITH DE-EMPHASIS -----------
 # Round 16's close condition is fixed at their lap 1 under S-13 and cannot grow.
 # Clause 2 is *"`-H` together with de-emphasis produces correct de-emphasised
@@ -1953,6 +2004,27 @@ expect-verification
 expect-accuraterip
 expect-track-records
 
+# --- U2. THE DRIVE'S READ CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
+# The same probe as U, after the last rip, then the comparison: every rip's -j
+# record this run wrote, in start order, with both probes, and the previous
+# run's last probe from the history kept in the app's data folder. It says where
+# the cap changed: within the run after a named step (ours, or the drive
+# reacting to it), or between runs: across a restart, with another disc, a SATA
+# link that stepped down, or with nothing in between that we can see (the drive
+# itself, or another program). This run's probes then go into the history, so
+# the next run compares its start with this end.
+#
+# WHY HERE, AFTER THE LAST RIP AND BEFORE P4: its probe opens the drive, so it
+# comes after every rip, and P4's pregap comparison must stay after every step
+# that reads the disc.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
+# floor: a run that read the cap fewer than twice compared nothing, and fails.
+log --- U2. the drive's read cap at the end, and where it changed ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed end
+compare-drive-speed
 # --- P4. EVERY RIP OF THIS DISC: DO THEIR PREGAP LISTS AGREE? (TASKS R10) ---
 # Every section above reads ONE rip. This one reads every cyanrip log the run
 # wrote - each album's, each securing pass's, P3's, P5's and P6's - and compares

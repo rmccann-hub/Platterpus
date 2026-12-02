@@ -150,6 +150,10 @@ def test_the_preflight_view_expands_the_device_so_the_line_is_judged() -> None:
     assert seen == ["-N", "-d", "/dev/sr0", "-f"]
 
 
+#: The one device a Full-run line may name literally: section V's missing device.
+FORCED_MISSING_DEVICE: str = "/dev/sr99"
+
+
 def test_sections_o_p_p2_and_p3_pass_the_selected_drive() -> None:
     """Every direct cyanrip call that opens the drive names it (C7).
 
@@ -163,7 +167,13 @@ def test_sections_o_p_p2_and_p3_pass_the_selected_drive() -> None:
         if line.startswith("cyanrip ")
         and "--version" not in line
         and "--verify-log" not in line
+        # Section V's forced error (2026-12-01, test-plan F3 case 2): a device
+        # that does not exist, named so cyanrip refuses it. It opens no drive.
+        and f"-d {FORCED_MISSING_DEVICE} " not in line
     ]
     assert len(drive_lines) >= 5, drive_lines  # O, P, P2 and P3's two arms
+    assert any(FORCED_MISSING_DEVICE in line for line in text.splitlines()), (
+        "section V's forced error is gone; drop the exemption above with it"
+    )
     for line in drive_lines:
         assert f"-d {DEVICE_PLACEHOLDER}" in line, line

@@ -33,6 +33,20 @@
 # changing speeds!", each fixed-speed rip fails in seconds with that sentence
 # in the transcript, and the run carries on (a finding never stops a run).
 #
+# RUN AGAIN FOR ROUND 44 (TASKS R255, the owner's word of 2026-12-01). It ran in
+# round 38 (2026-11-09 and 10): every rip read at about 3x whatever `-S` asked,
+# and no set speed took effect (our round 38 lap 17 S5). What it could not see
+# then: the drive's OWN declared read cap (MODE SENSE page 2Ah, GET PERFORMANCE),
+# which every rip's -j record now carries, was 14x then and 40x from 2026-11-25
+# to 2026-11-30. So each phase below is followed by `record-drive-speed`, which
+# reads the cap the drive declared during that phase's first rip, and the run
+# ends with `compare-drive-speed`: did `-S 4` or `-S 24` move the cap, did it
+# stay moved once unset (F), and is the cap at the start the one the drive had
+# when last probed (the history the Full run's U and U2 keep). If a set speed
+# moves the cap and it stays, our own command can set the drive's state; if not,
+# the change comes from outside anything we send. It needs a build whose -j
+# record carries GET PERFORMANCE (`.33` or later; `.36` is under review).
+#
 # THE ORDER IS DELIBERATE. Unset speed first, because a speed once set may stay
 # set: the last rip is unset again, to show whether it did.
 #
@@ -56,7 +70,7 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log DRIVE SPEED - track 3 (and 5) at the drive's speed, 4x, 24x
+log DRIVE SPEED - track 3 (and 5) at the drive's speed, 4x, 24x, and its own cap
 log typically about 40-60 minutes
 log =============================================================
 
@@ -107,6 +121,7 @@ log --- C. no speed set ---
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed1 --read-vendor-settings (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeed1 dsnospeed1
+record-drive-speed nospeed
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed2 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeed2 dsnospeed2
@@ -127,6 +142,7 @@ log --- D. speed 4 ---
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy speedfour1 dsspeedfour1
+record-drive-speed speedfour
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour2 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy speedfour2 dsspeedfour2
@@ -150,6 +166,7 @@ log --- E. speed 24 ---
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy speedtwentyfour1 dsspeedtwentyfour1
+record-drive-speed speedtwentyfour
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour2 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy speedtwentyfour2 dsspeedtwentyfour2
@@ -167,6 +184,7 @@ log --- F. no speed set, after ---
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeedafter1 dsnospeedafter1
+record-drive-speed nospeedafter
 
 # --- F2. TRACK 5, UP TO TWELVE READS IN ONE RIP (the fork's round 38 lap 8 S11) ---
 # The drive has given the AccurateRip-verified read of track 5 (C96464AB) in three
@@ -179,7 +197,8 @@ record-accuracy fivemanyreads1 dsfivemanyreads1
 
 # --- G. THE COMPARISONS ----------------------------------------------------
 
-log --- G. per speed, per track ---
+log --- G. per speed, per track, and the drive's own cap ---
+compare-drive-speed
 compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 nospeedafter1
 compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fivespeedfour3 fivespeedtwentyfour1 fivemanyreads1
 

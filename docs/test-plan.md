@@ -2070,7 +2070,9 @@ line is written against the fork's published format string and nothing else. A d
 *refuses* is a documented outcome and equally useful — but a drive that *hangs* costs a
 session and tells us nothing we do not already know.
 
-#### F3 — [ ] ⭐⭐⭐ H12/G2/A7: the forced-error corpus — the highest-value artifact we owe
+#### F3 — [~] ⭐⭐⭐ H12/G2/A7: the forced-error corpus — the highest-value artifact we owe
+
+**In the Full run from round 44 (2026-12-01, section V):** case 2 (`-d /dev/sr99`) and case 4 with a value (`-t 99=title=forced`; the bare `-t 99=` is refused by our own sanitiser before cyanrip sees it), each with its `-j` record. Case 3 is section P2. **Still by hand:** case 1 (the owner takes the disc out) and case 5 (`-S` sends the drive a speed command, which would disturb TASKS R255's measurement of the drive's own cap).
 
 **Why it is owed, and why I will not fabricate it.** Their fatal-message inventory is 128
 strings at round 12, of which 84 are proven from control flow; the rest rest on the wording
@@ -2195,4 +2197,4 @@ issue per distinct failure.
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.132.*
