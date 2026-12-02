@@ -2,9 +2,10 @@
 # DISC CENSUS — what each disc declares, and the drive's read cap with it
 # =============================================================================
 #
-#   Run it:   Tools -> Advanced -> Run tests... -> Pre-built -> Disc census,
-#             once for each disc you want counted. Put the next disc in BETWEEN
-#             runs, never during one (the owner's rule, 2026-11-04).
+#   Run it:   Tools -> Advanced -> Run tests..., then Disc census on the
+#             pre-built tab, once for each disc you want counted. Put the next
+#             disc in BETWEEN runs, never during one (the owner's rule,
+#             2026-11-04).
 #   Costs:    about two minutes a disc. NOTHING IS RIPPED.
 #
 # -----------------------------------------------------------------------------
