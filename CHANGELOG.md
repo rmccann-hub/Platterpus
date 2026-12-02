@@ -32,6 +32,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- **Round 44 is on record** (contributor-facing; the fork's round 44 lap 1, filed byte for byte, and our lap 2). The gate's current round is 44 and the handshake map has round 44's row. Our lap 2 reads `.36`'s two runs as meeting the round's first goal, keeps our pinned cyanrip at `.35` until the round closes, and, on the owner's word of 2026-12-02, places our next release after the fork's `.37` has been rehearsed on 0.7.132, so the drive-cap tests ship with the release that reads `.37`.
 - **The Full run's CTDB check now grades the files a rip keeps** (the owner's choice, 2026-12-02). The drive misreads three samples of the reference disc's track 5 every time, so `expect-ctdb whole` failed on every reference run, even though the CTDB repair corrects those samples and AccurateRip verifies the result. When a repair ran, the check now grades the repaired files' own CTDB check by the same rules, and still names what the raw read showed. Before, it graded only the raw read, so no reference-disc run could ever be full-green.
 - **Our status block records 0.7.132 as released** (contributor-facing): `STATUS-RELEASED` names 0.7.132 at `1c81b44`, published 2026-11-30T22:58:14Z on the owner's word, its build attestation verified against the release commit.
 
