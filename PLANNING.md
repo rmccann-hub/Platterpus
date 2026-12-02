@@ -2776,4 +2776,4 @@ This project is as much about building durable standards as shipping the app —
 - **Anything needed from the owner comes as options, with a recommendation.** (The owner, 2026-12-02: *"for things you need me on, give me options and a recommendation, and this should be standard moving forward for all repos."*) Every decision, approval or answer asked of the owner, in chat, in a handoff's `ASK:` line or in a lap's handoff, is put as two to four options, the recommended one first and marked *(Recommended)*, each with what it means and what it costs, and one line on why the recommendation. Where the question tool is available it is used, recommendation first, and a free-text answer stays open. A question with a conventional default is not asked: the default is taken and said. It travels: the fork's next lap carries it, and each of the owner's other repositories takes it into its own instructions file.
 ---
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.133.*

@@ -396,7 +396,7 @@ found nothing wrong*.
 {
   "language": "platterpus-uiscript",
   "grammar_version": 1,
-  "platterpus_version": "0.7.132",
+  "platterpus_version": "0.7.133",
   "syntax": {
     "one_statement_per_line": true,
     "comment_prefix": "#",
@@ -1352,4 +1352,4 @@ found nothing wrong*.
 }
 ```
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.133.*

@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.133] — 2026-12-02
+
 ### Added
 
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
@@ -20187,7 +20189,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...HEAD
+[0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
 [0.7.132]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...v0.7.132
 [0.7.131]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.130...v0.7.131
 [0.7.130]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.129...v0.7.130
@@ -20290,4 +20293,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.133.*
