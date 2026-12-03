@@ -71,6 +71,7 @@ if TYPE_CHECKING:
     # Type-only import — the runtime call stays duck-typed (the backend must not
     # hard-depend on the metaflac adapter), but this gives the checker the shape.
     from platterpus.adapters.metaflac import MetaflacAdapter
+    from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
 
@@ -729,6 +730,18 @@ class CyanripImpl(RipBackend):
             raise RipError(decision.reason)
         return decision.offset
 
+    def read_drive_declarations(self, device: str) -> DeclarationsReading:
+        """The drive's declarations, read by ``adapters/drive_declarations_probe`` (R152)."""
+        from platterpus.adapters import drive_declarations_probe
+
+        return drive_declarations_probe.probe(
+            self._binary, device, self._observed_build_tag()
+        )
+
+    def cache_analysis_probe(self) -> str:
+        # Setup keeps `cd-paranoia -A`'s verdict as the cache-defeat source (R151).
+        return "cd-paranoia -A"
+
     def offset_search_detail(self) -> str:
         """How many tracks agreed in the last :meth:`find_offset` that succeeded."""
         return getattr(self, "_offset_detail", "")
@@ -776,10 +789,14 @@ class CyanripImpl(RipBackend):
         own slot, and its child is killed with its process group.
         """
         from platterpus.adapters import cache_probe
-        from platterpus.adapters.rip_backend import OFFSET_SEARCH_PROBE
+        from platterpus.adapters.rip_backend import (
+            DECLARATIONS_PROBE,
+            OFFSET_SEARCH_PROBE,
+        )
 
         cache_probe.cancel_active_probe()
         OFFSET_SEARCH_PROBE.cancel()
+        DECLARATIONS_PROBE.cancel()
 
     def _run(
         self,

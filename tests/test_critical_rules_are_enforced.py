@@ -1075,7 +1075,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 2026-11-12/13 each added a field it reads and writes (the cache verdict's
     # firmware, `cache_defeat_release`; the one-time hand-over of the old global
     # read offset), and together they took it from under 300 to 301.
-    "drive_profile_store.py": 301,
+    "drive_profile_store.py": 313,  # +12 2026-12-03: reads and writes the profile's new fields: declarations, the cache probe and its time, the offset's discs (R152, R163, R250)
     # Joined 2026-11-05 (TASKS R133, the automatic CTDB repair). One job each, so
     # recorded rather than split: the repair's window half (when it starts, the
     # worker it owns, what the user is told, the re-runs after it, the close), and
@@ -1286,7 +1286,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1999 -> 2026** (2026-11-05, the rig's overlapping `cyanrip -I`): `version()` runs in the version probe's own killable slot (`slot="version"` through `_run`), and stops on `ProbeCancelled` rather than trying the next flag in a child the cancel did not cover.
     # **2026 -> 2037** (2026-11-11, round 39, `.31`): `reread_until_accuraterip` threaded through `rip` and `_build_rip_argv` to its own module's range, `-Z` rule and gate, as `reread_time_limit_s` is; the words live in `reread_until_accuraterip_args.py`.
     # **2037 -> 2087** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): `find_offset` and `offset_search_detail`, which run the search in its own slot and say how many tracks agreed, and the cancel that stops it; the old "deliberately not implemented" note is gone.
-    "adapters/cyanrip_backend.py": 2087,
+    "adapters/cyanrip_backend.py": 2104,  # +17 2026-12-03: read_drive_declarations and cache_analysis_probe delegate to their own modules, and cancel_setup stops the declarations probe (R152, R151)
     # **524 -> 534** (2026-10-19, TASKS D2, `disallow_any_generics` retired): the module's two raw-JSON aliases, `_MbObject` / `_MbArray`, and the comment saying why their values are `Any`; naming them took the module off the opt-out list.
     # **534 -> 618** (2026-10-26, peer review 2.8): `_text`/`_as_dict`/`_as_list` coerce every value taken from the answer and bound it at `MAX_TEXT_CHARS`, and `_MALFORMED`/`_parsed`/`_release_detail` turn a payload of the wrong shape into the documented `MusicBrainzQueryError`; the adapter is the one place that reads the answer.
     # **618 -> 624** (2026-11-03, TASKS R89): `MB_HOST` and the constructor's `set_hostname(MB_HOST, use_https=True)`, the premise of accepting musicbrainzngs' uncapped read; it must sit where the library is configured, and the reasoning lives in `docs/dependency-contracts.md`.
@@ -1315,7 +1315,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **777 -> 782** (2026-11-11, round 39): the ABC's `reread_time_limit_s`, documented where every backend reads its contract.
     # **782 -> 786** (2026-11-11, round 39, `.31`): the ABC's `rip` takes `reread_until_accuraterip`, with one sentence of its contract.
     # **786 -> 798** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the offset search's killable slot and the base `offset_search_detail`.
-    "adapters/rip_backend.py": 798,
+    "adapters/rip_backend.py": 823,  # +25 2026-12-03: the declarations probe's killable slot and the two optional ABC methods it and the cache probe's name need (R152, R151)
     # **414 -> 467 on 2026-09-10** (log-verification race, above): the
     # branch that turns an absent footer into `not_determined` when the
     # writer has not been seen to finish. Most of the growth is the comment
@@ -1780,7 +1780,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **452 -> 458** (2026-11-12, TASKS R53, the cache check once per drive): `cache_defeat_release`, the firmware a verdict was measured under, beside the verdict it qualifies; `release` is rewritten on every sighting, so it cannot say the firmware changed since.
     # **452 -> 464** (2026-11-13, each drive rips at its own read offset, the owner's rule of 2026-11-12): the new `GLOBAL_CONFIG` offset source (the one global offset of older versions, handed once to its drive) with its confidence and label, and the module docstring now says the selected drive's record IS the offset a rip applies.
     # Both changes merged 2026-11-13: measured 470 lines after the merge.
-    "drive_profiles.py": 470,
+    "drive_profiles.py": 507,  # +37 2026-12-03: the offset record names its discs and a second disc confirms; the profile keeps declarations and the cache probe and time (R250, R152, R163)
     # Raised 1450 -> 1490 on 2026-09-04, deliberately. The addition is the
     # tri-state `_status_line` honesty fix: an EAC-format log must not print
     # "Copy OK" under a track whose own re-reads disagreed. The renderer is the
@@ -2211,7 +2211,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1322 -> 1327** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): `TrackResult.pregap_peak` and its comment.
     # **1327 -> 1329** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): `TrackResult.appended_silence_samples`.
     # **1329 -> 1333** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the two prepended fields and the samples field's meaning.
-    "parsers/rip_log.py": 1333,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
+    "parsers/rip_log.py": 1336,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163)
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -2669,7 +2669,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **725 -> 739** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `drive_released` and `check_holds_drive`, which the window asks before it reads a disc.
     # **739 -> 821** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the intro for a backend that measures both, the offset button and its label, what each button runs, and the result text for a found offset and an offset-only run.
     # **821 -> 832** (2026-11-26, the fork's round 43 lap 1 S39: the owner's log showed the probe's end and not its start): each run logs its start and what it measures.
-    "ui/drive_setup_dialog.py": 832,
+    "ui/drive_setup_dialog.py": 867,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
     # **353 -> 384** (2026-10-05, the setup wizard's intro shows its list as a list): the intro's line breaks are `<br>` (markup reads a `\n` as a space, so its list showed as one paragraph), and `ripper_update_copy`, the update's words moved here from `main_window_update.py` so they are built beside the `SetupCopy` contract and can be tested without a main window.
@@ -2798,7 +2798,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1059,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`
+    "ui/main_window_drive.py": 1107,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250)
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -2996,7 +2996,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5464 -> 5474** (2026-11-23, UX review of 0.7.127 M2, TASKS R179): the rip's track numbers go to `begin_rip` and the worker's `current_track` to `set_current_track`, for the one bar's "Track 5 of 14".
     # **5474 -> 5486** (2026-11-23, R181 follow-up): the finish handler keeps the status line's inputs (`FinishedLine`).
     # **5486 -> 5488** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the rip-finish path asks for the offer.
-    "ui/main_window_rip.py": 5488,
+    "ui/main_window_rip.py": 5494,  # +6 2026-12-03: the EAC-layout cache row gets the probe and time from the profile (R163)
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3040,7 +3040,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **583 -> 585** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): the seam declares `_selected_drive_setup_facts`.
     # **585 -> 587** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the seam declares the two cache-check methods.
     # **587 -> 588** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the seam declares `_offer_ripper_rebuild`.
-    "ui/main_window_shared.py": 588,
+    "ui/main_window_shared.py": 592,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3607,7 +3607,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # 606 -> 609 (2026-11-11, round 39): the maximal argv asks for `--reread-time-limit`, which the securing pass now sends to a build that lists it, so §3 says so.
     # **609 -> 614** (2026-11-11, round 39, `.31`): `secure_rerip_accuraterip_matched` declared fork-only, with its source line and P2 row.
     # **614 -> 616** (2026-11-11, round 39, `.31`): the maximal argv asks for `--reread-until-accuraterip 2`, so the consumer contract publishes the flag for the build that lists it.
-    "scripts/emit_dependency_contract.py": 616,
+    "scripts/emit_dependency_contract.py": 620,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152)
     # **849 -> 908** (2026-10-06): the emitter stops writing into the repository.
     # `OUT`, a path into `docs/handshake/outbound/`, became `OUT_NAME` plus a
     # required `--out DIR` that `refusal_for_destination` refuses inside the

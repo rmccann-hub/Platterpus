@@ -243,6 +243,9 @@ Platterpus/
         ├── drive_profiles.py            # per-drive trust ledger: fingerprint + provenance/confidence (KDD-23)
         ├── cache_check_plan.py          # when the cache check runs by itself, once per drive (pure; TASKS R53)
         ├── drive_profile_store.py       # JSON persistence for the drive-profile ledger (KDD-23)
+        ├── drive_declarations.py        # what the drive declares, read once at setup and saved per drive (pure; R152)
+        ├── drive_report.py              # the drive report: --doctor, every bundle, Report this drive (pure; R137)
+        ├── offset_search_outcome.py     # what Set up drive says after an offset search is saved or loses (pure; R250)
         ├── help_content.py              # in-code User Guide markdown (avoids AppImage package-data)
         ├── getting_started.py           # the getting-started guide's shot list, text loader and README rendering (KDD-42)
         ├── guide/                       # the getting-started guide's text and, once shot, its pictures (package data)
@@ -413,6 +416,7 @@ Platterpus/
         ├── adapters/                    # ALL calls into external tools/services go through here
         │   ├── cache_probe.py           # measured drive cache-defeat probe via cd-paranoia -A (KDD-25/29)
         │   ├── cache_probe_folder.py    # a folder of its own for cd-paranoia -A's cdparanoia.log (TASKS R97)
+        │   ├── drive_declarations_probe.py # Set up drive's cyanrip -N -I --read-vendor-settings probe (R152)
         │   ├── accuraterip_offsets_data.py  # GENERATED: the bundled AccurateRip drive-offset table
         │   ├── __init__.py
         │   ├── rip_backend.py           # RipBackend ABC (+ RipMetadata); the previous backend's impl removed 2026-06-30 (KDD-18)
@@ -800,6 +804,10 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`log_buffer.py`** — in-memory capture of this session's log lines (minus lines belonging to a different album's rip) for embedding in the per-album JSON report; the on-disk rolling `log.txt` still records everything.
 - **`drive_profiles.py`** — per-drive profiles keyed by a stable hardware fingerprint (WWN → serial → vendor/model), with provenance + confidence per learned fact; since 2026-11-13 the selected drive's record IS the offset a rip applies, decided by `offset_config.offset_for_drive` (KDD-23, amended).
 - **`cache_check_plan.py`** — pure: whether a drive's saved cache verdict still applies (`verdict_state`; a firmware change since the measurement, kept in `cache_defeat_release`, re-opens it), whether Set up drive starts the check by itself, waits for a disc, or waits for the drive (`decide_auto_check`), and the note a rip shows on a drive with no verdict (`rip_start_note`). TASKS R53, the owner's rule of 2026-11-12 that drive properties are tested once, up front.
+- **`drive_declarations.py`** — pure, Qt-free: what a drive declares about itself, read once at drive setup and saved in its profile (TASKS R152, the owner's rule of 2026-11-12). The `Accurate stream:` and `C2 errors:` lines through the rip log's own parsers, the read-speed cap through `drive_speed_state.cap_from_record`, and page 2Ah byte 6's *Lock* and *Lock State* bits from the `-j` record; tri-state, declarations not measurements. Also reads the disc's `AccurateRip ID:` for the offset record (R250). Never raises.
+- **`drive_report.py`** — pure: the drive report (TASKS R137 parts 2 and 3) from the saved profiles: each drive's offset and the discs behind it, its cache verdict with the probe and when, and its declarations. No serials, WWNs, host names or home folders, and no clock read. `--doctor` prints it (`check_drive_report`), every report bundle carries it (`drive-report.txt`), and Help → *Report this drive…* copies it. Also `cache_defeat_provenance`, the EAC-layout row's "which probe and when" (R163).
+- **`offset_search_outcome.py`** — pure: the sentence Set up drive adds after an offset search goes through the ledger (TASKS R250): a found value that lost to a saved one, with both values; a second disc confirming; the same disc again, which does not confirm.
+- **`adapters/drive_declarations_probe.py`** — Set up drive's declarations probe (TASKS R152): builds `cyanrip -N -I -d <dev>` plus, on a fork build, `--read-vendor-settings --consumer --diagnostics <record>`, checks `-N` at the chokepoint, runs the host-exported ripper in its own killable slot in a temporary folder, reads the record and hands both to `drive_declarations`.
 - **`drive_profile_store.py`** — the only writer of `~/.config/platterpus/drive_profiles.json`: a never-raising, atomic JSON store for the drive-profile ledger, mirroring `config.py`'s load/save discipline.
 - **`sibling_names.py`** — every file name Platterpus builds by adding an ending to a name cyanrip chose (the refix and transcode temporaries, the EAC-compatible log, the JSON report, the addendum, the securing-pass and verified-read logs), as constants and helpers every writer calls, and the margins derived from them that `adapters/cyanrip_name_lengths.py` subtracts from 255 so no sibling can fail with `ENAMETOOLONG` (TASKS R88). Pure.
 - **`atomic_write.py`** — durable atomic file writes (temp → fsync → replace → fsync-dir), the one shared implementation behind every small state file (`config.py`, `drive_profile_store.py`, `rip_report.py`) so "crash-safe" also means "power-loss-safe".

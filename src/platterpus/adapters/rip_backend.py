@@ -24,7 +24,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 # Re-exported deliberately (`as DiscInfo`): the UI imports DiscInfo from this
 # module because the backend ABC is the seam it depends on, not the parser.
@@ -34,6 +34,9 @@ from platterpus.adapters.ripper_log_verify import LogVerification
 from platterpus.killable import KillableCommand, was_cancelled
 from platterpus.parsers.cd_info import DiscInfo as DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
+
+if TYPE_CHECKING:  # only the return type of an optional method
+    from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
 
@@ -116,19 +119,24 @@ RIPPER_VERSION_PROBE: KillableCommand = KillableCommand("ripper version probe")
 #: Set up drive's offset search (``cyanrip -f``, TASKS R150): its own slot, so
 #: *Skip check* stops it without touching a disc read or a version probe.
 OFFSET_SEARCH_PROBE: KillableCommand = KillableCommand("ripper offset search")
+#: Set up drive's read of the drive's declarations (``cyanrip -I
+#: --read-vendor-settings``, TASKS R152): its own slot, stopped with the others.
+DECLARATIONS_PROBE: KillableCommand = KillableCommand("ripper drive declarations")
 
 #: Which slot a :func:`run_capture` call runs in. A name rather than the slot
 #: object so the slot is looked up when the call is made: a test that swaps a
 #: module-level slot for its own (``monkeypatch.setattr(rip_backend,
 #: "INFO_PROBE", ...)``) is then honoured, where a default argument would have
 #: bound the original at import.
-ProbeSlot = Literal["info", "version", "offset"]
+ProbeSlot = Literal["info", "version", "offset", "declarations"]
 
 
 def _slot(which: ProbeSlot) -> KillableCommand:
     """The module-level slot named ``which``, read at call time (see :data:`ProbeSlot`)."""
     if which == "offset":
         return OFFSET_SEARCH_PROBE
+    if which == "declarations":
+        return DECLARATIONS_PROBE
     return RIPPER_VERSION_PROBE if which == "version" else INFO_PROBE
 
 
@@ -713,6 +721,23 @@ class RipBackend(ABC):
         ``CyanripBackend.analyze_drive`` / ``adapters/cache_probe.py`` (KDD-29).
         """
         raise NotImplementedError
+
+    def read_drive_declarations(self, device: str) -> DeclarationsReading:
+        """Read what ``device`` declares about itself, once at drive setup (R152).
+
+        OPTIONAL, like the rest of this section: :class:`NotImplementedError`
+        means this backend has no such probe, and setup goes on without it.
+        Blocks for as long as the probe reads, so only the setup worker calls it.
+        """
+        raise NotImplementedError
+
+    def cache_analysis_probe(self) -> str:
+        """The words naming the probe :meth:`analyze_drive` runs, for the profile.
+
+        ``""`` when unnamed. Kept beside the verdict so the drive profile and the
+        EAC-layout log say which probe measured the cache, and when (R151, R163).
+        """
+        return ""
 
     def offset_search_detail(self) -> str:
         """How the last :meth:`find_offset` that succeeded was agreed, for the user.

@@ -92,6 +92,13 @@ SPAWN_SITES: dict[str, tuple[str, str]] = {
         "hanging on a prompt with no terminal. `-I` is deliberately NOT in that "
         "carve-out — info-only mode still queries MusicBrainz without -N.",
     ),
+    "adapters/drive_declarations_probe.py": (
+        "ripper",
+        "Set up drive's declarations probe (TASKS R152): `cyanrip -N -I -d <dev>` "
+        "plus, on a fork build, the vendor read and the record, through "
+        "run_capture. It calls assert_metadata_lookup_disabled on its argv before "
+        "spawning, so a probe without -N fails the guard instead of hanging.",
+    ),
     # --- cannot reach the ripper ---------------------------------------------
     "adapters/derived_verify.py": ("other", "flac/wavpack decode for verification"),
     "adapters/metaflac.py": ("other", "metaflac tag read/write"),

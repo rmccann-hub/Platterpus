@@ -183,6 +183,9 @@ class RippingInfo:
     drive: str = ""
     extraction_engine: str = ""
     defeat_audio_cache: bool | None = None
+    # Which probe measured it and when, from the drive profile (R163), e.g.
+    # "cd-paranoia -A on 2026-12-03 02:24 UTC"; "" when not recorded.
+    defeat_audio_cache_source: str = ""
     read_offset_correction: int | None = None
     overread_lead_out: bool | None = None
     gap_detection: str = ""

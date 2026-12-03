@@ -20,7 +20,7 @@ import json
 import logging
 from pathlib import Path
 
-from platterpus import paths
+from platterpus import drive_declarations, paths
 from platterpus.atomic_write import atomic_write_text
 from platterpus.drive_profiles import (
     Confidence,
@@ -63,6 +63,8 @@ def _offset_to_dict(record: OffsetRecord) -> dict[str, object]:
         "source": record.source.value,
         "confidence": record.confidence.value,
         "detected_at": record.detected_at,
+        "disc_id": record.disc_id,
+        "confirmed_by_disc": record.confirmed_by_disc,
     }
 
 
@@ -83,6 +85,8 @@ def _offset_from_dict(raw: object) -> OffsetRecord | None:
         source=OffsetSource(raw.get("source", "unknown")),
         confidence=Confidence(raw.get("confidence", "low")),
         detected_at=str(raw.get("detected_at", "")),
+        disc_id=str(raw.get("disc_id", "") or "")[:40],
+        confirmed_by_disc=str(raw.get("confirmed_by_disc", "") or "")[:40],
     )
 
 
@@ -99,6 +103,11 @@ def _profile_to_dict(profile: DriveProfile) -> dict[str, object]:
         "cache_defeat": profile.cache_defeat,
         "cache_defeat_source": cache_source.value if cache_source else None,
         "cache_defeat_release": profile.cache_defeat_release,
+        "cache_defeat_probe": profile.cache_defeat_probe,
+        "cache_defeat_at": profile.cache_defeat_at,
+        "declared": drive_declarations.to_dict(profile.declared)
+        if profile.declared
+        else None,
         "last_seen_device": profile.last_seen_device,
         "last_seen_at": profile.last_seen_at,
         "read_rate": _rate_to_dict(profile.read_rate),
@@ -153,6 +162,9 @@ def _profile_from_dict(fingerprint: str, raw: object) -> DriveProfile | None:
         ),
         # Absent from a file written before the field existed: "" (unknown).
         cache_defeat_release=str(raw.get("cache_defeat_release", "") or ""),
+        cache_defeat_probe=str(raw.get("cache_defeat_probe", "") or "")[:80],
+        cache_defeat_at=str(raw.get("cache_defeat_at", "") or "")[:40],
+        declared=drive_declarations.from_dict(raw.get("declared")),
         last_seen_device=str(raw.get("last_seen_device", "")),
         last_seen_at=str(raw.get("last_seen_at", "")),
         read_rate=_rate_from_dict(raw.get("read_rate")),

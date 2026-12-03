@@ -1051,7 +1051,7 @@ cyanrip's default already merges pregaps into the previous track.
 | Requirement | Platterpus equivalent | Status |
 |---|---|---|
 | Secure read | libcdio-paranoia always; `paranoia_level` allow-listed | **met** |
-| Defeat audio cache | *measured* via `cd-paranoia -A` (KDD-29), not asserted | **met when probed** |
+| Defeat audio cache | *measured* via `cd-paranoia -A` (KDD-29), not asserted; the row names the probe and when it ran (R151, R163) | **met when probed** |
 | Delete silent blocks: No | asserted for cyanrip (it writes what it reads) | **met** |
 | Null samples in CRC: Yes | asserted for cyanrip (CRCs matched a real EAC log, 14/14 tracks on the fork, 2026-08-04) | **met** |
 | Gap handling | wording **actually** fixed 2026-07-30 (see below) — says "Not detected, thus appended to previous track" when the ripper signals none, and "Appended to previous track" when gaps are signalled (`eac_log_export.py`) | **met on the fork** (it detects pre-gaps); **wording met, detection is not** on stock cyanrip 0.9.3 |
@@ -2025,7 +2025,7 @@ The owner's rule of 2026-11-04 decides: a gap where EAC succeeds and we do not i
 | HTOA | Out of scope (Part A, `TASKS.md`); Worse (E4); Behind (row 25) | **Parity, out of scope on the owner's word.** EAC rips it; we choose not to. It reopens only on the owner's word |
 | CTDB submission | Behind (row 13); a win (`TASKS.md`); out of scope (R43) | **Parity**, since EAC's plugin submits. Low user impact, so it is ordered after the parity items that change a rip (R43) |
 | Accurate stream | Open (Part D §3); Equal on what can be known (E4, row 16) | **Equal on what can be known**: the fork answered that paranoia does not depend on it |
-| Read offset | Partial (Part D §3); Better (row 19) | **Better** for a listed drive (checked every rip); **parity** for an unlisted one (R150) |
+| Read offset | Partial (Part D §3); Better (row 19) | **Better** for a listed drive (checked every rip); **parity** for an unlisted one (R150), and since R250 a second disc in AccurateRip that agrees confirms the found offset, as EAC's key discs do, each disc named by its AccurateRip ID in the offset record |
 | Test & Copy | Five grades in five Parts | **Equal**: *Archival Exact* reads every track twice; the default's proof per track is stronger where AccurateRip knows the disc |
 | A wrong track called fine | Equal (E5 *Verdict wording*); Better (E5 row 8, row 8) | **Better**: `Proof: none — WRONG` and `Copy finished`, never `Copy OK` |
 
@@ -2034,7 +2034,7 @@ The owner's rule of 2026-11-04 decides: a gap where EAC succeeds and we do not i
 | EAC feature | Us | Label and decision |
 |---|---|---|
 | Gap detection methods A, B and C, and a retry with another method | One method, the fork's sub-channel search, with no second try when it is undecided, which is track 9's case | **Parity.** Asked of the fork (asks file); our half is R219 |
-| Detect Read Features, per drive | Cache measured at setup (R53, rig pending); accurate stream and C2 declarations read only during a rip | **Parity, partial.** R152 and R137 measure the rest at drive setup, under *test the drive once, up front* |
+| Detect Read Features, per drive | Cache measured at setup (R53, rig pending); since R152, the drive's declarations (accurate stream, C2, its read-speed cap and the tray lock, page 2Ah byte 6) read once at drive setup by `cyanrip -I --read-vendor-settings` and saved per drive | **Parity, partial, rig pending.** Built and tested on synthetic replies; a real drive has not yet answered the setup probe. EAC *tests* accurate stream and C2; ours are the drive's declarations, said as such, beside the cache verdict we do measure |
 | CD-TEXT as a metadata source | The fork prints `CD-TEXT:`; we leave it unparsed | **Parity.** R206. Writing CD-TEXT is writing a disc: out of scope |
 | Metadata providers besides MusicBrainz | MusicBrainz, then Picard for an unknown disc | **Parity, partial.** R206, R207 and R209; GD3 skipped (paid), gnudb skipped (low value) |
 | `Track quality` and `Range quality` | `(not reported by the ripper)`; EAC's 99.8 % flagged its own wrong track 3 on 2026-11-12 | **Parity, small.** R221 decides a substitute from paranoia's counts or keeps the honest absence |

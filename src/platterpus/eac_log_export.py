@@ -548,8 +548,8 @@ def _render(
     # suffix is what keeps us from silently making the stronger one.
     _cache = _yes_no(info.defeat_audio_cache)
     if info.defeat_audio_cache is not None:
-        _cache += "  (measured for this drive with cd-paranoia -A, not asserted "
-        _cache += "from the ripper's log)"
+        _how = info.defeat_audio_cache_source or "cd-paranoia -A"  # R163: and when
+        _cache += f"  (measured for this drive with {_how}, not asserted from the ripper's log)"
     lines.append(f"Defeat audio cache      : {_cache}")
     # Not `_yes_no`: its "(unknown)" means "we haven't measured this yet" (as for
     # the cache verdict, which a probe can still fill in). C2 is different — the
