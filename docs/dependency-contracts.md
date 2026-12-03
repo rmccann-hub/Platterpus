@@ -474,6 +474,27 @@ config file, a previous disc — it needs a range check against the disc before
 it becomes argv. Being right *usually* is what makes this class of bug rare
 enough to ship.
 
+### Set up drive's probes: the declarations and the offset search
+
+Both run on the setup worker's thread (`workers/drive_setup_worker.py`), each in
+its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setup`).
+
+- **The drive's declarations** (TASKS R152, `adapters/drive_declarations_probe.py`):
+  **`cyanrip -N -I -d <dev> --read-vendor-settings --consumer <tag> --diagnostics
+  <record>`** on a fork build (gated by `diagnostics_args_for_build`, as a rip is);
+  **`cyanrip -N -I -d <dev>`** alone on a stock build. `-N` is checked by
+  `assert_metadata_lookup_disabled`. The child runs in a fresh temporary folder,
+  where `--diagnostics` writes its record; the folder is removed after the read.
+  Read from the output: `Accurate stream:` and `C2 errors:` (the rip log's own
+  parsers) and `AccurateRip ID:` (the disc's, for the offset record, R250); from
+  the record: page 2Ah's read speeds (`drive_speed_state.cap_from_record`) and
+  byte 6 bits 0 and 1, *Lock* and *Lock State* (`drive_declarations.lock_bits`).
+  A run that declares nothing is reported with cyanrip's own sentence. Timeout
+  300 s, the disc probe's. These flags are in the generated consumer contract §3.
+- **The offset search** (TASKS R150, `CyanripImpl.find_offset`): **`cyanrip -N
+  -d <dev> -f`**, read by `parsers/cyanrip_offset_search.py`. This supersedes the
+  "deliberately unused" note on `-f` above, which predates 2026-11-25 (KDD-50).
+
 ### `cd-paranoia` — drive cache-defeat probe (optional; KDD-29)
 
 Adapter: `adapters/cache_probe.py`. Routed like cyanrip — the host-exported

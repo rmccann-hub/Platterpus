@@ -43,6 +43,7 @@ if str(_REPO_ROOT / "src") not in sys.path:
 
 from platterpus import __version__ as _APP_VERSION  # noqa: E402
 from platterpus.adapters.cyanrip_backend import CyanripImpl  # noqa: E402
+from platterpus.adapters.drive_declarations_probe import probe_args  # noqa: E402
 from platterpus.adapters.rip_backend import RipMetadata, TrackTag  # noqa: E402
 from platterpus.cyanrip_cli import (  # noqa: E402
     VERIFY_LOG_FLAG,
@@ -376,6 +377,9 @@ def _with_probe_flags(tokens: set[str]) -> list[str]:
     # record's schema — a claim that was itself possible partly because neither
     # side's published contract described this surface at all.
     tokens.add(DIAGNOSTICS_FLAG)
+    # FIFTH: Set up drive's declarations probe (TASKS R152), `-I` with the vendor
+    # read, from the function that builds its argv, for the build our app installs.
+    tokens.update(probe_args("/dev/sr0", _APPROVED_BUILD_TAG))
     return sorted(
         {
             token

@@ -384,6 +384,7 @@ def test_an_absurd_read_offset_is_refused_at_the_single_write_path() -> None:
         offset_value: int | None = None,
         source: OffsetSource | None = None,
         cache_defeat: bool | None = None,
+        disc_id: str = "",
     ) -> None:
         if offset_value is not None:
             held["value"] = offset_value

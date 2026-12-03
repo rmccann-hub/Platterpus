@@ -55,6 +55,7 @@ class AutoCacheCheckMixin(_DialogBase):
     _can_analyze: bool
     _can_detect: bool
     _offset_saved: bool | None
+    _declarations_due: bool
     _run_cache: bool
     _run_offset: bool | None
     _cache_verdict: str | None
@@ -148,6 +149,7 @@ class AutoCacheCheckMixin(_DialogBase):
             drive_busy=self._drive_busy,
             already_attempted=self._auto_check_attempted,
             offset_due=self._offset_due(),
+            declarations_due=self._declarations_due,
         )
 
     def _offset_due(self) -> bool:

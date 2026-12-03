@@ -4208,6 +4208,8 @@ class RipMixin(MainWindowShared):
         try:
             from dataclasses import replace
 
+            from platterpus.drive_report import cache_defeat_provenance
+
             info = getattr(rip_log, "ripping_info", None)
             if info is None or info.defeat_audio_cache is not None:
                 return rip_log  # nothing to fill, or the log already had it
@@ -4220,7 +4222,11 @@ class RipMixin(MainWindowShared):
                 return rip_log
             return replace(
                 rip_log,
-                ripping_info=replace(info, defeat_audio_cache=profile.cache_defeat),
+                ripping_info=replace(
+                    info,
+                    defeat_audio_cache=profile.cache_defeat,
+                    defeat_audio_cache_source=cache_defeat_provenance(profile),  # R163
+                ),
             )
         except Exception:  # noqa: BLE001 — enrichment must never break finish
             log.warning("could not inject measured cache-defeat verdict", exc_info=True)

@@ -58,6 +58,7 @@ from platterpus.drive_access import (
     DriveAccessDiagnosis,
     diagnose_drive_access,
 )
+from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_profiles import (
     SEVERITY_WARN,
     DriveProfile,
@@ -79,6 +80,7 @@ from platterpus.offset_config import (
     move_global_offset,
     offset_for_drive,
 )
+from platterpus.offset_search_outcome import outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
@@ -126,10 +128,11 @@ class DriveMixin(MainWindowShared):
         # `cache_check_plan.decide_auto_check`; a descriptor-less selection says
         # nothing (None), so nothing starts by itself.
         cache_verdict: str | None = None
+        profile = None
         if drive is not None:
+            profile = self._drive_profiles.get(self._fingerprint_for(drive)[0])
             cache_verdict = cache_check_plan.verdict_state(
-                self._drive_profiles.get(self._fingerprint_for(drive)[0]),
-                getattr(drive, "release", ""),
+                profile, getattr(drive, "release", "")
             )
         # This drive's own saved offset prefills the form (else 0); another
         # drive's value must never appear here as if it were this one's.
@@ -151,6 +154,12 @@ class DriveMixin(MainWindowShared):
             # R150, PLANNING KDD-50). None with no drive: nothing starts.
             offset_saved=(
                 None if drive is None else saved is not None or known_offset is not None
+            ),
+            # Read once per drive, then saved (R152); None with no drive selected.
+            declarations_saved=(
+                None
+                if drive is None
+                else profile is not None and profile.declared is not None
             ),
         )
         dialog.manual_offset_saved.connect(self._on_manual_offset_saved)
@@ -233,19 +242,39 @@ class DriveMixin(MainWindowShared):
             return
         offset = getattr(result, "offset", None)
         cache = getattr(result, "can_defeat_cache", None)
+        declared = getattr(result, "declarations", None)
+        disc = str(getattr(result, "disc_accuraterip_id", "") or "")
+        if isinstance(declared, DriveDeclarations):
+            self._record_drive_fact(drive, declarations=declared)  # R152
         if isinstance(offset, int):
-            # Save it for this drive (cyanrip's -s for its rips).
-            self._set_read_offset_override(offset, OffsetSource.OFFSET_FIND)
+            # Save it for this drive (cyanrip's -s for its rips), with the disc it
+            # was measured on, and say in the window what the drive now keeps (R250).
+            before = self._selected_drive_offset().record
+            self._set_read_offset_override(
+                offset, OffsetSource.OFFSET_FIND, disc_id=disc
+            )
+            line = outcome_line(
+                offset, disc, self._selected_drive_offset().record, before
+            )
+            if line and self._drive_setup_dialog is not None:
+                self._drive_setup_dialog.show_offset_outcome(line)
         if isinstance(cache, bool):
             # The note "the check has not run" is no longer true.
             self._show_cache_check_note(None)
             self._record_drive_fact(
-                drive, source=OffsetSource.OFFSET_FIND, cache_defeat=cache
+                drive,
+                source=OffsetSource.OFFSET_FIND,
+                cache_defeat=cache,
+                cache_probe=str(getattr(result, "cache_probe", "") or ""),
             )
         self._refresh_drive_profile_display()
 
     def _set_read_offset_override(
-        self, value: int, source: OffsetSource = OffsetSource.MANUAL
+        self,
+        value: int,
+        source: OffsetSource = OffsetSource.MANUAL,
+        *,
+        disc_id: str = "",
     ) -> bool:
         """Save `value` as the SELECTED drive's read offset and switch offsets on.
 
@@ -293,7 +322,9 @@ class DriveMixin(MainWindowShared):
                 "save it again.",
             )
             return False
-        self._record_drive_fact(drive, offset_value=value, source=source)
+        self._record_drive_fact(
+            drive, offset_value=value, source=source, disc_id=disc_id
+        )
         # What the drive now holds. The ledger's agreement rule
         # (`reconcile_offset`) keeps a deliberate or confirmed record over a
         # disagreeing AUTOMATIC source, so this can differ from `value`; MANUAL
@@ -565,8 +596,15 @@ class DriveMixin(MainWindowShared):
         offset_value: int | None = None,
         source: OffsetSource | None = None,
         cache_defeat: bool | None = None,
+        disc_id: str = "",
+        cache_probe: str = "",
+        declarations: DriveDeclarations | None = None,
     ) -> None:
         """The single writer of the drive-profile ledger.
+
+        ``disc_id`` is the AccurateRip ID of the disc an offset was measured on
+        (R250); ``cache_probe`` names the probe behind ``cache_defeat`` (R151);
+        ``declarations`` is what the drive declared at setup (R152).
 
         Updates (or creates) the profile for `drive`'s fingerprint, merging any
         new offset fact via the agreement-based model (`reconcile_offset`): two
@@ -592,15 +630,22 @@ class DriveMixin(MainWindowShared):
                 source=source,
                 confidence=confidence_for(source),
                 detected_at=now,
+                disc_id=disc_id,
             )
             new_offset = reconcile_offset(new_offset, candidate)
 
         new_cache = existing.cache_defeat if existing else None
         new_cache_source = existing.cache_defeat_source if existing else None
         new_cache_release = existing.cache_defeat_release if existing else ""
+        cache_how = (
+            (existing.cache_defeat_probe, existing.cache_defeat_at)
+            if existing
+            else ("", "")
+        )
         if cache_defeat is not None:
             new_cache = cache_defeat
             new_cache_source = source
+            cache_how = (cache_probe, now)  # which probe, and when (R163)
             # The firmware it was measured under, kept beside the verdict: a
             # firmware update later is the one thing that re-runs the automatic
             # check (`cache_check_plan.verdict_state`), and `release` below is
@@ -627,6 +672,9 @@ class DriveMixin(MainWindowShared):
                 cache_defeat=new_cache,
                 cache_defeat_source=new_cache_source,
                 cache_defeat_release=new_cache_release,
+                cache_defeat_probe=cache_how[0],
+                cache_defeat_at=cache_how[1],
+                declared=declarations or base.declared,
                 last_seen_device=getattr(drive, "device", ""),
                 last_seen_at=now,
             )

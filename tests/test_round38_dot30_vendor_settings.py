@@ -322,7 +322,8 @@ def test_the_first_rip_of_each_drive_script_asks_the_drive_once(name: str) -> No
 
 
 def test_no_app_rip_sends_the_flag() -> None:
-    """The app's opt-in setting is later (TASKS R137); until then no app rip asks."""
+    """Only Set up drive's declarations probe asks the drive (TASKS R152), once per
+    drive; no app RIP does. The contract lists the flag because the probe sends it."""
     # A string literal is what an argv is built from; prose names it in backticks.
     literal = re.compile(r"[\"']" + re.escape(_FLAG) + r"[\"']")
     src = Path(__file__).resolve().parents[1] / "src/platterpus"
@@ -333,6 +334,6 @@ def test_no_app_rip_sends_the_flag() -> None:
         for p in scanned
         if literal.search(p.read_text(encoding="utf-8"))
     ]
-    assert senders == [], senders
+    assert senders == ["adapters/drive_declarations_probe.py"], senders
     contract = Path(__file__).resolve().parents[1] / "docs/cyanrip-consumer-contract.md"
-    assert _FLAG not in contract.read_text(encoding="utf-8")
+    assert _FLAG in contract.read_text(encoding="utf-8")

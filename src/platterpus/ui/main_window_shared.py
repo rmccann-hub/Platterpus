@@ -107,6 +107,7 @@ if TYPE_CHECKING:
     from platterpus.ctdb.verify import CtdbVerifyResult
     from platterpus.deps.manager import DependencyManager, DependencyReport
     from platterpus.disc_probe_retry import DiscReadRetries
+    from platterpus.drive_declarations import DriveDeclarations
     from platterpus.drive_media import MediaWatcher
     from platterpus.drive_profile_store import DriveProfileStore
     from platterpus.drive_profiles import OffsetSource
@@ -563,6 +564,9 @@ class MainWindowShared(_SeamBase):
             offset_value: int | None = ...,
             source: OffsetSource | None = ...,
             cache_defeat: bool | None = ...,
+            disc_id: str = ...,
+            cache_probe: str = ...,
+            declarations: DriveDeclarations | None = ...,
         ) -> None: ...
         def _on_drive_setup(self) -> None: ...
         def _show_drive_access_diagnosis(self) -> None: ...
