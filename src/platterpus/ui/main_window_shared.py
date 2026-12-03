@@ -424,6 +424,7 @@ class MainWindowShared(_SeamBase):
     ctdb_verify_done: Signal
     flac_verify_done: Signal
     transcode_done: Signal
+    derived_extras_done: Signal
     derived_verify_done: Signal
     evidence_bundle_done: Signal  # (evidence_bundle.BundleResult)
     checksums_done: Signal

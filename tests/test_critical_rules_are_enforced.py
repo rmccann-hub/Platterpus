@@ -1069,7 +1069,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # belongs in the table. `ui/dialogs/diagnostics_dialog.py` (299 -> 306): the
     # dependency rows read "installed: yes, version: …, minimum met: no" instead
     # of field names, through the tri-state `_yes_no` (W2).
-    "deps/registry.py": 310,
+    # **310 -> 313** (2026-12-03, TASKS R201-R203): ffmpeg's description names the image, the de-emphasised copy, the excerpts and the HDCD check it now serves.
+    "deps/registry.py": 313,
     "ui/dialogs/diagnostics_dialog.py": 306,
     # 2026-11-13: the drive profiles' load and save, one job. Two changes of
     # 2026-11-12/13 each added a field it reads and writes (the cache verdict's
@@ -1084,8 +1085,11 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **436 -> 438** (2026-11-11, round 39's G2, TASKS R138): the worker is handed the AccurateRip client, and its import; the lookup runs on the worker (`ctdb/repair_accuraterip.py`).
     # **438 -> 441** (2026-11-23, TASKS R181): the repair's result goes to `set_ctdb_repair`, so the reconciled line and the Verified column name the repaired track.
     # **441 -> 475** (2026-11-23, R181 follow-up): `_refresh_finished_line`, which rebuilds the finished status line once a repair is confirmed, only while that line is still on screen.
-    "ui/main_window_ctdb_repair.py": 475,
+    # **475 -> 519** (2026-12-03, TASKS R201-R203): `_start_reextras`: a repair rewrites the FLACs, so the image and the de-emphasised copy are made again from them, beside the re-made format copy.
+    "ui/main_window_ctdb_repair.py": 519,
     "adapters/flac_rewrite.py": 329,
+    # 318 (2026-12-03, TASKS R201-R203): born over 300 by `pcm_digest_of_files` (TASKS R201), the whole-disc image's proof: the tracks' PCM hashed end to end as one stream through the same decoder `_default_hasher` already is, so it lives beside it.
+    "adapters/derived_verify.py": 318,
     # 383 (2026-10-26, TASKS R88, the owner's interim): born over 300. **Kept as one module deliberately**: one job,
     # predicting every name a rip needs and refusing one over 255 bytes. Most of
     # its length is the citation for each thing cyanrip adds that the renderer
@@ -1329,7 +1333,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **324 -> 333** (2026-11-03, review C4 of the 0.7.117 Full run): `TranscodeResult.encoder_argv`, the argv the first file that encoded ran with, so the MP3 quality that reached ffmpeg is on the record. Where the argv is built and run, so it lives here.
     # **333 -> 337** (2026-11-03, the WAV warning): the WAV docstring and argv comment say what ffmpeg copies into the RIFF INFO chunk, where they said nothing is copied.
     # **337 -> 338** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
-    "adapters/transcode.py": 338,
+    # **338 -> 527** (2026-12-03, TASKS R201-R203): `derive_disc_image`, `derive_deemphasised` and `derive_excerpt`, with their argv: Critical rule #4 sends every file derived from the master through this one adapter, so the encodes live here; when to make each is `derived_extras.py`'s, the image's cue and proof `disc_image.py`'s.
+    "adapters/transcode.py": 527,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     "adapters/mp3_replaygain.py": 346,
@@ -1399,7 +1404,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **871 -> 883** (2026-11-05, TASKS R133, the automatic CTDB repair): `ctdb_repair_after_rip`, the automatic CTDB repair's switch, with its comment.
     # **883 -> 891** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined`, the saved No, with its comment.
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
-    "config.py": 888,
+    # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
+    "config.py": 903,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2059,7 +2065,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **682 -> 699** (2026-11-23, UX review of 0.7.127, TASKS R179/R181): the User Guide describes the one track list and its Verified column, the hidden AccurateRip and CRC columns, the reconciled verdict line, the one progress bar and Disc details, in place of the Tracks tab it described.
     # **711** on the merge of R180 and R179/R181 (2026-11-23): both paragraphs, as above.
     # **711 -> 724** (2026-11-23, TASKS R188, merged onto the above): the acceptance section describes the Run tests screen's three tabs and the box under the choice, and the start-up settings' new home; the unknown-disc run is a pre-built test now, not a menu item.
-    "help_content.py": 724,
+    # **724 -> 730** (2026-12-03, TASKS R201-R203): the User Guide names the three new Settings rows (Disc image, Pre-emphasis, HDCD), which every Config field must be (`test_user_guide_currency.py`).
+    "help_content.py": 730,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2308,7 +2315,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1359 -> 1363** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): the track block's `pregap_peak` key, typed.
     # **1363 -> 1365** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the report's `appended_silence_samples`, typed.
     # **1365 -> 1368** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys, typed.
-    "report_types.py": 1368,
+    # **1368 -> 1371** (2026-12-03, TASKS R201-R203): `RipReport.derived_extras`; the block's own types are in `derived_extras_blocks.py`.
+    "report_types.py": 1371,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2476,7 +2484,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4040 -> 4052** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): schema 48's history entry and the track key.
     # **4052 -> 4056** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the key and its line in v48's history.
     # **4056 -> 4059** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys.
-    "rip_report.py": 4059,
+    # **4059 -> 4099** (2026-12-03, TASKS R201-R203): `derived_extras` (schema 49): its history entry, the parameter through `build_report`, `_build` and `write_report`, and `_derived_extras`.
+    "rip_report.py": 4099,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2545,7 +2554,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1209 -> 1223** (2026-10-26, peer review 2.7): the album YEAR is refused when it is `.` or `..`, because `%y` (cyanrip's `{date}`) puts it in the path verbatim; `path_reference_issue` is the directory-reference half of `path_segment_issue`, called by the argv chokepoint and the track table.
     # **1223 -> 1224** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair switch in `_BOOL_FIELDS`.
     # **1224 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined` in `_BOOL_FIELDS`.
-    "settings_validation.py": 1225,
+    # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
+    "settings_validation.py": 1233,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -2743,7 +2753,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1945 -> 1937** (2026-11-23, TASKS R188, merged onto the above): lowered: Tools → Advanced holds one Run tests… item where it held two acceptance items; the mixin it opens is `main_window_run_tests.py`.
     # **1937 -> 1939** (2026-11-25, the owner's reinstall log): a disc read that failed for want of the ripper is remembered.
     # **1939 -> 1942** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `_start_disc_info` asks first.
-    "ui/main_window.py": 1942,
+    # **1942 -> 1945** (2026-12-03, TASKS R201-R203): the `derived_extras_done` signal and its connection.
+    "ui/main_window.py": 1945,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2996,7 +3007,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5464 -> 5474** (2026-11-23, UX review of 0.7.127 M2, TASKS R179): the rip's track numbers go to `begin_rip` and the worker's `current_track` to `set_current_track`, for the one bar's "Track 5 of 14".
     # **5474 -> 5486** (2026-11-23, R181 follow-up): the finish handler keeps the status line's inputs (`FinishedLine`).
     # **5486 -> 5488** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the rip-finish path asks for the offer.
-    "ui/main_window_rip.py": 5488,
+    # **5488 -> 5540** (2026-12-03, TASKS R201-R203): the post-rip step after the format copy (step 4 of the daemon), its plan frozen at the finish, `_rip_emphasis_handling` and `_on_derived_extras_done`; the step itself is `derived_extras.py`.
+    "ui/main_window_rip.py": 5540,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3040,7 +3052,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **583 -> 585** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): the seam declares `_selected_drive_setup_facts`.
     # **585 -> 587** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the seam declares the two cache-check methods.
     # **587 -> 588** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the seam declares `_offer_ripper_rebuild`.
-    "ui/main_window_shared.py": 588,
+    # **588 -> 589** (2026-12-03, TASKS R201-R203): declares `derived_extras_done`.
+    "ui/main_window_shared.py": 589,
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3067,7 +3080,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # One record type and the per-album store it lives in, cohesive. **-> 304** (2026-11-03, TASKS R51 and R62 meeting): `EacLogRender` keeps what the EAC-layout log was rendered from, who cancelled included, so CTDB's later answer renders it the same way.
     # **304 -> 307** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's step label.
     # **307 -> 315** (2026-11-11, round 39's G3, the record): `EacLogRender.retried_tracks`, so a render after CTDB or the repair numbers the chase attempt as the first did.
-    "ui/post_rip_record.py": 315,
+    # **315 -> 317** (2026-12-03, TASKS R201-R203): `PostRipRecord.derived_extras`.
+    "ui/post_rip_record.py": 317,
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.
@@ -3137,7 +3151,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Both changes merged 2026-11-13: measured 1468 lines after the merge.
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
-    "ui/settings_dialog.py": 1649,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why
+    # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
+    "ui/settings_dialog.py": 1701,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

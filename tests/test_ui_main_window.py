@@ -7143,6 +7143,118 @@ def test_on_transcoded_logs_outcome(teardown_threads) -> None:
     assert window._rip_progress._status_label.text().endswith("Done.")
 
 
+# --- The step after the format copy: HDCD, de-emphasised copy, image ----------
+
+
+def test_the_extras_step_runs_after_the_transcode_and_reaches_the_record(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, qapp
+) -> None:
+    """TASKS R201-R203: the step reads the FINAL FLACs, so it runs after the
+    format copy on the same thread, over this rip's files only, with the plan
+    frozen at the finish; its result lands on the album's own record."""
+    from platterpus import derived_extras
+    from platterpus.adapters.transcode import TranscodeResult
+    from platterpus.ui import main_window_rip as mwr
+
+    album, log_file = _album_with_leftovers(tmp_path)
+    order: list[str] = []
+    seen: dict[str, object] = {}
+    result = derived_extras.ExtrasResult(failed="")
+
+    def fake_transcode(files, **_kw):
+        order.append("transcode")
+        return TranscodeResult(transcoded=2)
+
+    def fake_extras(plan, masters, rip_log, log_path, **_kw):
+        order.append("extras")
+        seen.update(plan=plan, masters=[p.name for p in masters], log=log_path)
+        return result
+
+    monkeypatch.setattr(mwr, "transcode_files", fake_transcode)
+    monkeypatch.setattr(derived_extras, "run_extras_guarded", fake_extras)
+    window = teardown_threads()
+    plan = derived_extras.ExtrasPlan(disc_image="separate")
+
+    window._start_post_rip_processing(
+        album,
+        tag=False,
+        launch_picard=False,
+        release_id="",
+        embed=False,
+        save_file=False,
+        rip_log=_parsed_log(log_file),
+        transcode_fmt="mp3",
+        extras_plan=plan,
+        log_file=log_file,
+    )
+    assert window._post_rip_thread is not None
+    window._post_rip_thread.join(timeout=10)
+    qapp.processEvents()
+
+    assert order == ["transcode", "extras"]
+    assert seen == {"plan": plan, "masters": list(_THIS_RIP), "log": log_file}
+    assert window._post_rip_record().derived_extras is result
+
+
+def test_no_plan_means_no_extras_step(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from platterpus import derived_extras
+
+    album, log_file = _album_with_leftovers(tmp_path)
+    calls: list[object] = []
+    monkeypatch.setattr(
+        derived_extras, "run_extras_guarded", lambda *a, **k: calls.append(a)
+    )
+    window = teardown_threads()
+    _run_post_rip(
+        window,
+        album,
+        log_file,
+        extras_plan=derived_extras.ExtrasPlan(hdcd=False, deemphasised_copy=False),
+    )
+    assert calls == []
+
+
+def test_on_derived_extras_done_logs_each_line_for_the_album_on_screen(
+    teardown_threads,
+) -> None:
+    from platterpus import derived_extras
+    from platterpus.adapters.hdcd_detect import HdcdReport
+
+    window = teardown_threads()
+    lines: list[str] = []
+    window._rip_progress.append_log_line = lines.append  # type: ignore[method-assign]
+    result = derived_extras.ExtrasResult(hdcd=HdcdReport(error="ffmpeg: not found"))
+
+    window._on_derived_extras_done(window._rip_generation, result)
+    assert lines == ["⚠ HDCD: not determined (ffmpeg: not found)."]
+    assert window._post_rip_record().derived_extras is result
+
+    lines.clear()
+    window._on_derived_extras_done(window._rip_generation - 1, result)
+    assert lines == []  # another album's: recorded there, not shown here
+
+
+def test_the_rip_s_emphasis_handling_is_read_off_its_argv(teardown_threads) -> None:
+    """The de-emphasised copy is made only when the rip KEPT the emphasis."""
+    from types import SimpleNamespace
+
+    from platterpus import cue_emphasis
+
+    window = teardown_threads()
+    window._rip_worker = SimpleNamespace(
+        ripper_argv=["cyanrip", "-W", "-N"], ripper_argv_first_pass=()
+    )
+    assert window._rip_emphasis_handling() == cue_emphasis.KEPT
+    window._rip_worker = SimpleNamespace(
+        ripper_argv=["cyanrip", "-W", "-E"], ripper_argv_first_pass=()
+    )
+    assert window._rip_emphasis_handling() == cue_emphasis.REMOVED
+    window._rip_worker = None
+    assert window._rip_emphasis_handling() == cue_emphasis.NOT_DETERMINED
+
+
 def test_nonflac_rip_starts_derived_verify(
     teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

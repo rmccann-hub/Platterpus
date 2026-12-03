@@ -311,6 +311,8 @@ class MainWindow(
     # thread) with the TranscodeResult, so the FLAC→MP3/WavPack/WAV transcode
     # outcome renders on the GUI thread.
     transcode_done = Signal(int, object)  # (rip generation, result)
+    # The step after it (HDCD, de-emphasised copy, disc image; TASKS R201-R203).
+    derived_extras_done = Signal(int, object)  # (generation, ExtrasResult)
     # Emitted (from the evidence-bundle daemon thread; queued to the GUI thread)
     # with the BundleResult, so the "Report bundle" button is enabled on the GUI
     # thread. Fires for EVERY rip outcome — success, partial, cancelled, failed.
@@ -797,6 +799,7 @@ class MainWindow(
         # Transcode outcome (when a non-FLAC output format is selected) lands in
         # the rip log view.
         self.transcode_done.connect(self._on_transcoded)
+        self.derived_extras_done.connect(self._on_derived_extras_done)
         # Derived-file verify outcome (MP3/WavPack/WAV) lands in the rip log view.
         self.derived_verify_done.connect(self._on_derived_verified)
         # The one-file report bundle — enables the "Report bundle" button.

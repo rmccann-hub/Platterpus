@@ -817,7 +817,23 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also `tracks[].appended_silence_samples` (the silence in samples, which
 #      only `.36`'s line states; today's counts frames reached) and
 #      `prepended_silence_frames`/`_samples`, the same before LSN 0.
-REPORT_SCHEMA_VERSION: int = 48
+# v49: `derived_extras` (TASKS R201, R202, R203). v48 shipped in 0.7.131, so
+#      this is a new number. Additions only. The post-rip step after the format
+#      copy, each part null when not asked: `hdcd` (`state` `detected`,
+#      `not_detected` or `not_determined`; `decoded` always false, the master is
+#      never HDCD-decoded; `detected_tracks`; per track `state`, `peak_extend`,
+#      `max_gain_adjustment_db`, `transient_filter`, `detectable_errors`, the
+#      filter's `line`, `reason` and, without an answer, the ffmpeg `run`;
+#      `adapters/hdcd_detect.py`); `deemphasis` (`outcome` `made`,
+#      `no_preemphasis`, `master_already_deemphasised`, `not_determined` or
+#      `failed`; `folder`, `flagged`, `copied_unchanged`,
+#      `preemphasis_not_stated`, the ffmpeg `filter`, `reason`, failed `files`;
+#      `derived_extras.py`); `disc_image` (`style`, `outcome` `built`,
+#      `refused`, `failed` or `mismatch`, `reason`, `image`, `cue`, `folder`,
+#      `tracks`, `total_frames`, `log_disagrees`, `pcm_matches_tracks`,
+#      `verdicts_carry_over`, `encode`, `notes`; `disc_image.py`); and `failed`,
+#      a defect in the step itself.
+REPORT_SCHEMA_VERSION: int = 49
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -972,6 +988,9 @@ def build_report(
     #: waiting and ended the process (`app._arm_unattended_quit`). Empty or None
     #: on every other write. See `verification_gates`.
     verification_cut_short: Sequence[str] | None = None,
+    #: v49: HDCD, the de-emphasised copy and the disc image (TASKS R201-R203), a
+    #: `derived_extras.ExtrasResult`; `object` because this builder stays pure.
+    derived_extras_result: object | None = None,
 ) -> dict:
     """Return a structured, versioned summary of a rip as a plain dict.
 
@@ -1023,6 +1042,7 @@ def build_report(
             ripper_log_verification=ripper_log_verification,
             offset_lookup=offset_lookup,
             verification_cut_short=verification_cut_short,
+            derived_extras_result=derived_extras_result,
         )
     except Exception:  # noqa: BLE001 — a report builder must never crash a rip
         log.exception("rip-report build failed; emitting minimal envelope")
@@ -1810,6 +1830,19 @@ def _eta_trace_block(eta_trace: list | None, timing: TimingBlock | None) -> dict
     }
 
 
+def _derived_extras(result: object | None) -> dict | None:
+    """``derived_extras`` (v49): the result's own JSON, or None when not run.
+
+    Duck-typed on ``to_json`` because this pure builder must not import the
+    module that runs ffmpeg; anything else is recorded as not run.
+    """
+    to_json = getattr(result, "to_json", None)
+    if result is None or not callable(to_json):
+        return None
+    block = to_json()
+    return block if isinstance(block, dict) else None
+
+
 def _ripper_log_verify_block(verification: object | None) -> dict | None:
     """Serialize the ripper's verdict on its own log. ``None`` when never attempted.
 
@@ -1899,6 +1932,7 @@ def _build(
     ripper_log_verification: object | None = None,
     offset_lookup: OffsetLookup | None = None,  # v39; see `build_report`
     verification_cut_short: Sequence[str] | None = None,
+    derived_extras_result: object | None = None,  # v49; see `build_report`
 ) -> dict:
     # The JSON's verdict must be the SAME claim the window makes, so it is given
     # the same two extra facts: the disc's own track count (the only denominator a
@@ -2255,6 +2289,10 @@ def _build(
         # not / how many files it was embedded in. None on a FLAC-only rip with no
         # art requested (see _cover_art).
         "cover_art": cover_art,
+        # v49 (TASKS R201-R203): HDCD asked of the finished FLACs (never decoded),
+        # the de-emphasised playback copy and the whole-disc image, each with what
+        # became of it. None when the step was not run (nothing asked, an old rip).
+        "derived_extras": _derived_extras(derived_extras_result),
         # One consolidated, severity-tagged "what went wrong" list, derived from
         # the blocks above — the first thing a triager opens. Empty on a clean rip.
         "issues": issues,
@@ -3940,6 +3978,7 @@ def write_report(
     ripper_log_verification: object | None = None,
     offset_lookup: OffsetLookup | None = None,  # v39; see `build_report`
     verification_cut_short: Sequence[str] | None = None,
+    derived_extras_result: object | None = None,  # v49; see `build_report`
 ) -> Path | None:
     """Build and write the JSON report beside ``log_file``. Best-effort.
 
@@ -3967,6 +4006,7 @@ def write_report(
             flac_verify_result=flac_verify_result,
             transcode_result=transcode_result,
             derived_verify_result=derived_verify_result,
+            derived_extras_result=derived_extras_result,
             cover_art_result=cover_art_result,
             tagging_result=tagging_result,
             read_speed=read_speed,

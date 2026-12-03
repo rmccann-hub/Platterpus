@@ -249,6 +249,12 @@ nearest goal, for example "Output format differs from Fast verified".
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
+- **Disc image** — off by default. Also joins the finished tracks into one FLAC
+  of the whole disc, with its cue sheet beside it, inside it, or both, in a
+  *Disc image* folder; checked sample for sample against the tracks, which stay.
+- **Pre-emphasis** — on by default: a disc mastered with pre-emphasis also gets a
+  *De-emphasised* copy to play; the FLACs keep the disc's audio. **HDCD** — on
+  by default: each rip says whether the disc carries HDCD, never decoding it.
 - **Max retries** — the ripper's retry ceiling (cyanrip's `-r`). It limits two
   things: how often a sector that won't read is retried, and how many times a
   whole track may be read while the secure re-read (below) looks for identical
