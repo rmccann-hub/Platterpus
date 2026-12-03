@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Iterator
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -20,7 +22,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QLabel
 from test_cyanrip_cd_text import INFO_WITH_CD_TEXT
 from test_hold_for_user import _activate
-from test_ui_main_window import _FakeBackend, _FakeMb, _make_window
+from test_ui_main_window import _FakeBackend, _FakeMb, _FakeThread, _make_window
 
 from platterpus.cd_text_offer import offer_from_cd_text
 from platterpus.parsers.cyanrip_cd_text import parse_cd_text
@@ -216,3 +218,88 @@ def test_the_dialog_shows_markup_in_the_discs_text_as_written(
     summary = dialog.findChild(QLabel, "cdTextSummary")
     assert summary is not None and "<b>Bold</b>" in summary.text()
     assert summary.textFormat() == Qt.TextFormat.PlainText
+
+
+# --- the report says the tags came from CD-TEXT (R206, round 44) --------------------
+
+
+def test_a_ticked_offer_marks_an_unknown_rip_of_this_disc_as_cd_text_tagged(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _answering(monkeypatch, accept=True, tick=None)
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+    assert window._track_table.album_metadata().title == "Probe Disc Title"  # floor
+
+    assert window._tags_came_from_cd_text(True) is True
+    assert window._tags_came_from_cd_text(False) is False  # a known rip never
+    window._begin_disc_request()  # a Rescan or another disc: not this list
+    assert window._tags_came_from_cd_text(True) is False
+
+
+def test_an_unticked_offer_marks_nothing(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _answering(monkeypatch, accept=True, tick=False)
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+    assert window._tags_came_from_cd_text(True) is False
+
+
+def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Read at Start onto the rip's own record, and written into `disc` at the
+    finish from that record, not re-asked of the window an hour later."""
+    from platterpus.workers.rip_worker import RipParameters
+
+    _answering(monkeypatch, accept=True, tick=None)
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+
+    class _Sig:
+        def connect(self, *_a: object, **_k: object) -> None:
+            pass
+
+    class _NoopWorker:
+        log_line = progress = status = current_track = track_completed = _Sig()
+        error = finished = _Sig()
+
+        def __init__(self, backend: object, params: object) -> None:
+            pass
+
+        def moveToThread(self, thread: object) -> None:
+            pass
+
+        def start_rip(self) -> None:
+            pass
+
+    monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.QThread", lambda parent=None: _FakeThread()
+    )
+    params = RipParameters(
+        drive="/dev/sr0",
+        release_id="",
+        output_dir=tmp_path,
+        track_template="t",
+        disc_template="d",
+        unknown=True,
+    )
+    window._open_post_rip_record()
+    window._start_rip_worker(params)
+    record = window._post_rip_record()
+    assert record is not None and record.tags_from_cd_text is True
+
+    window._begin_disc_request()  # the window moves on; the record does not
+    window._rip_worker = SimpleNamespace(failure_hint="")
+    window._active_rip_params = params
+    window._finish_rip(success=False, log_path="")
+    assert window._last_disc["tags_from_cd_text"] is True

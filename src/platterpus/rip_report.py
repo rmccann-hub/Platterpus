@@ -899,7 +899,9 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `not_held`, `unrecognised`, `not_present`), `reason` (cyanrip's words),
 #      `sense_key`/`asc`/`ascq` where SPC's form gives them, and `sentence`. A
 #      lock not held raises the info issue `tray_lock_not_held`: a measurement
-#      of the drive, never a failure.
+#      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
+#      when an unknown rip's track list was filled from the disc's CD-TEXT at the
+#      user's choice (cells stay editable); false otherwise; null when unknown.
 REPORT_SCHEMA_VERSION: int = 49
 
 

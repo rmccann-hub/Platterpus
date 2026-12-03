@@ -1146,6 +1146,7 @@ class RipMixin(MainWindowShared):
         started = self._post_rip_record()
         if started is not None:  # the tags it was handed, kept with its record
             started.metadata = params.metadata
+            started.tags_from_cd_text = self._tags_came_from_cd_text(params.unknown)
         self._rip_controls.set_rip_active(True)
         self._set_rip_lock(True)  # grey out everything that would conflict mid-rip
         # Keep the window repainting during the rip (Plasma 6 Wayland black-window
@@ -2060,6 +2061,10 @@ class RipMixin(MainWindowShared):
         _summary = _detail.summary if _detail is not None else None
         self._last_disc = {
             "unknown": bool(params.unknown) if params is not None else None,
+            # v49 (R206): the unknown rip's tags came from the disc's CD-TEXT.
+            "tags_from_cd_text": getattr(
+                self._post_rip_record(), "tags_from_cd_text", None
+            ),
             "musicbrainz_release_id": (self._current_release_id or None),
             # The disc ID the tags were looked up for (v34); the report compares
             # it with the log's own (`disc.identity_check`).

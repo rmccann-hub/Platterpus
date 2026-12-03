@@ -56,6 +56,10 @@ class DiscFactsMixin(MainWindowShared):
     #: The scan for which MusicBrainz was asked and found no release (or which
     #: had no disc ID to ask with); None until a no-match result arrives.
     _mb_found_no_release_for: int | None = None
+    #: The scan whose track list was filled from the disc's CD-TEXT at the user's
+    #: choice (:meth:`_apply_cd_text_offer`); None until then. Read by
+    #: :meth:`_tags_came_from_cd_text` for the report (`disc.tags_from_cd_text`).
+    _cd_text_applied_for: int | None = None
 
     def _remember_disc_facts(self, info: DiscInfo) -> None:
         """Keep ``info`` for this scan, so the offers can read it (R206)."""
@@ -99,6 +103,7 @@ class DiscFactsMixin(MainWindowShared):
             year=table.album_metadata().year,
         )
         table.restore_edits(album, offer.tracks, table.selected_track_numbers())
+        self._cd_text_applied_for = self._disc_retries.request
         log.info(
             "filled the track list from the disc's CD-TEXT at the user's choice: "
             "album %r by %r, %d of %d track titles from the disc",
@@ -106,6 +111,22 @@ class DiscFactsMixin(MainWindowShared):
             offer.album_artist,
             offer.titled,
             len(offer.tracks),
+        )
+
+    def _tags_came_from_cd_text(self, unknown: bool) -> bool:
+        """Whether an unknown rip started now has tags the disc's CD-TEXT filled (R206).
+
+        True only for an unknown-album rip, with no MusicBrainz release loaded,
+        of the disc whose scan the user filled the track list for. The cells stay
+        editable after, so the report says where the list came FROM, not that no
+        cell was typed over. Read at Start (``_start_rip_worker``), when it is true.
+        """
+        return (
+            unknown is True
+            and not self._current_release_id
+            and self._cd_text_applied_for is not None
+            and self._cd_text_applied_for == self._disc_retries.request
+            and self._disc_facts_now() is not None
         )
 
     def _disc_mcn_for(self, context: str) -> DiscMcn:

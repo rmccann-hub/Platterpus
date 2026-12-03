@@ -482,6 +482,7 @@ class MainWindowShared(_SeamBase):
         def _album_folder_settled(self) -> bool: ...
         def _post_rip_still_running(self) -> str: ...
         def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
+        def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin
 
         # Also RipMixin: the post-rip chain the CTDB repair records into and runs
         # again after a repair (CtdbRepairMixin, main_window_ctdb_repair.py).

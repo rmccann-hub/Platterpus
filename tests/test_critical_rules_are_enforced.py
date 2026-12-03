@@ -2349,7 +2349,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 1392** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **1392 -> 1396** (2026-12-03, R223): `RipBlock.tray_lock`, typed by `tray_lock_report.TrayLockBlock`.
     # **-> 1399** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
-    "report_types.py": 1399,
+    # **1399 -> 1401** (2026-12-03, R206, round 44): `DiscBlock.tags_from_cd_text` (v49): an unknown rip's tags from the disc's CD-TEXT, said in the report.
+    "report_types.py": 1401,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2526,7 +2527,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 4200** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
-    "rip_report.py": 4257,
+    # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
+    "rip_report.py": 4259,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -3067,7 +3069,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5499** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
-    "ui/main_window_rip.py": 5556,
+    # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
+    "ui/main_window_rip.py": 5561,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3113,7 +3116,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **587 -> 588** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the seam declares `_offer_ripper_rebuild`.
     # **588 -> 589** (2026-12-03, TASKS R201-R203): declares `derived_extras_done`.
     # **-> 593** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window_shared.py": 593,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
+    # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
+    "ui/main_window_shared.py": 594,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3144,7 +3148,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **315 -> 319** (2026-12-03, TASKS R44): `EacLogRender.error_positions`, so a render when CTDB answers keeps the positions.
     # **315 -> 317** (2026-12-03, TASKS R201-R203): `PostRipRecord.derived_extras`.
     # **-> 324** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/post_rip_record.py": 324,
+    # **324 -> 327** (2026-12-03, R206, round 44): `PostRipRecord.tags_from_cd_text`, frozen at Start: an unknown rip's tags from the disc's CD-TEXT, said in the report.
+    "ui/post_rip_record.py": 327,
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.
