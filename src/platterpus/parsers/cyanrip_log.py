@@ -1010,9 +1010,13 @@ _DISC_ISRC = re.compile(
 # Absolute disc geometry, from each track's "Properties:" block. EAC's TOC table
 # is derived from exactly these (its Start and Length columns reproduce
 # bit-for-bit — verified against a real EAC log of the same disc). The
-# "(with offset: N)" suffix is deliberately IGNORED: EAC's TOC reports the disc's
-# own geometry, not the offset-shifted read window.
-_START_LSN = re.compile(r"^\s+Start LSN:\s+(?P<value>\d+)")
+# "(with offset: N)" suffix is IGNORED for the TOC: EAC's TOC reports the disc's
+# own geometry, not the offset-shifted read window. It is kept beside it as
+# `read_start_sector` (TASKS R44): the read's own first sector, which an error
+# position is counted from (the fork's round 36 lap 5 S7).
+_START_LSN = re.compile(
+    r"^\s+Start LSN:\s+(?P<value>\d+)(?:\s+\(with offset:\s+(?P<read>-?\d{1,9})\))?"
+)
 _END_LSN = re.compile(r"^\s+End LSN:\s+(?P<value>\d+)")
 # Anchored like its two siblings — NOT to end-of-line. cyanrip prints a
 # "(with offset: N)" suffix on some geometry rows, and a `$` here would drop a
@@ -2273,6 +2277,7 @@ class _TrackAcc:
     paranoia_scope: str = ""
     rip_count: int | None = None
     start_sector: int | None = None
+    read_start_sector: int | None = None
     end_sector: int | None = None
     pregap_sectors: int | None = None
     # The RAW value off cyanrip's "Pregap LSN:" row — an ABSOLUTE disc position,
@@ -4125,6 +4130,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 secure_rerip_limit_stop=current.secure_rerip_limit_stop,
                 secure_rerip_ar_overrule=current.secure_rerip_ar_overrule,
                 start_sector=current.start_sector,
+                read_start_sector=current.read_start_sector,
                 end_sector=current.end_sector,
                 pregap_sectors=current.pregap_sectors,
                 pregap_start_lsn=current.pregap_start_lsn,
@@ -4464,6 +4470,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
             if match:
                 current.start_sector = int_or_none(
                     match.group("value"), field="cyanrip Start LSN"
+                )
+                read = match.group("read")
+                current.read_start_sector = (
+                    None
+                    if read is None
+                    else int_or_none(read, field="cyanrip read start")
                 )
                 continue
 

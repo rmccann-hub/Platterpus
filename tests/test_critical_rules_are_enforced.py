@@ -1863,7 +1863,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2248 -> 2263** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the padded-edge lines state the ripper's own units, for both edges.
     # **2263 -> 2075** (2026-12-03, TASKS R219): down: the Gap handling row and its decision table moved to `eac_header_rows.py`, which names an undecided track instead of reading undetermined for the whole disc.
     # **2075 -> 2082** (2026-12-03, TASKS R220): the header takes its encoder line from `eac_header_rows.encoder_lines` (cyanrip, and host flac only for a repaired track) in place of the host flac/metaflac versions, with the comments at both ends corrected.
-    "eac_log_export.py": 2082,
+    # **2082 -> 2100** (2026-12-03, TASKS R44): the `error_positions` block runs through the three render entry points to each track block, which places EAC's `Suspicious position` lines after the pre-gap; the lines themselves are `eac_error_positions.py`.
+    "eac_log_export.py": 2100,
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2170,7 +2171,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5003 -> 5034** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the reason, `_PREPENDED_SILENCE`, `_edge_silence` and the two prepended fields.
     # **5034 -> 5037** (2026-11-26, the fork's round 43 lap 1 S4: the `Drive speed:` row's echo latch in the release before `.36`): the latch and its reason.
     # **5037 -> 5054** (2026-12-03, TASKS R220: the EAC-layout header names the encoder that ran): the `Encoder:` disc rule, held by the ONCE echo guard like `Paranoia level:` beside it, with its handler, clearer, `_Disc.encoder` and hand-over; it leaves the skimmed list, whose entry said it waited for a rendered home. The line it renders is `eac_header_rows.encoder_lines`.
-    "parsers/cyanrip_log.py": 5054,
+    # **5054 -> 5066** (2026-12-03, TASKS R44): `_START_LSN` keeps its `(with offset: N)` as `read_start_sector`, the read's own first sector an error position is counted from (the fork's round 36 lap 5 S7), with the builder field and its hand-over.
+    "parsers/cyanrip_log.py": 5066,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2216,7 +2218,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1327 -> 1329** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): `TrackResult.appended_silence_samples`.
     # **1329 -> 1333** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the two prepended fields and the samples field's meaning.
     # 1333 -> 1337 (2026-12-03, TASKS R220): `RippingInfo.encoder`, cyanrip's `Encoder:` row, with the comment saying what it names.
-    "parsers/rip_log.py": 1337,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
+    # 1337 -> 1342 (2026-12-03, TASKS R44): `TrackResult.read_start_sector`, with the comment saying what it is counted from.
+    "parsers/rip_log.py": 1342,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -3004,7 +3007,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5474 -> 5486** (2026-11-23, R181 follow-up): the finish handler keeps the status line's inputs (`FinishedLine`).
     # **5486 -> 5488** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the rip-finish path asks for the offer.
     # **5488 -> 5489** (2026-12-03, TASKS R131): the error-positions block is handed the worker's `retried_tracks`.
-    "ui/main_window_rip.py": 5489,
+    # **5489 -> 5497** (2026-12-03, TASKS R44): the EAC-layout log is handed the report's `disc.error_positions` block, read with an isinstance guard.
+    "ui/main_window_rip.py": 5497,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3075,7 +3079,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # One record type and the per-album store it lives in, cohesive. **-> 304** (2026-11-03, TASKS R51 and R62 meeting): `EacLogRender` keeps what the EAC-layout log was rendered from, who cancelled included, so CTDB's later answer renders it the same way.
     # **304 -> 307** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's step label.
     # **307 -> 315** (2026-11-11, round 39's G3, the record): `EacLogRender.retried_tracks`, so a render after CTDB or the repair numbers the chase attempt as the first did.
-    "ui/post_rip_record.py": 315,
+    # **315 -> 319** (2026-12-03, TASKS R44): `EacLogRender.error_positions`, so a render when CTDB answers keeps the positions.
+    "ui/post_rip_record.py": 319,
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.

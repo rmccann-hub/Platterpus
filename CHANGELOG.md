@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **The EAC-compatible log shows where a read was unsure, as EAC does** (TASKS R44, agreed with the cyanrip fork in round 43). Under each track, one `Suspicious position 0:01:14` line, or a range such as `0:02:20 - 0:02:21`, for each run of sectors where cdparanoia reported a read error or a skip, timed from the start of the track's read. Positions cyanrip's record did not keep, or that fall outside the track, are counted on a `Suspicious positions not all listed: N more` line. When the securing pass or a verified-read chase replaced a track's read, the album pass's positions are listed under a heading that says so, never as EAC's lines, because they describe a read the file does not hold. A clean track shows nothing, as in EAC.
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;

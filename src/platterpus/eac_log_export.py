@@ -51,6 +51,8 @@ from datetime import datetime
 
 from platterpus import inbound_text, one_frame_match
 from platterpus.data_tracks import audio_track_totals, is_data_track
+from platterpus.eac_error_positions import rows_by_track as positions_by_track
+from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
 from platterpus.eac_header_rows import encoder_lines
 from platterpus.eac_header_rows import gap_handling as _gap_handling
@@ -343,6 +345,7 @@ def render_eac_style_log(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> str:
     """The rendered log text; see :func:`render_eac_style_log_and_defused`."""
     text, _defused = render_eac_style_log_and_defused(
@@ -357,6 +360,7 @@ def render_eac_style_log(
         replaced_reads=replaced_reads,
         ctdb_result=ctdb_result,
         retried_tracks=retried_tracks,
+        error_positions=error_positions,
     )
     return text
 
@@ -374,6 +378,7 @@ def render_eac_style_log_and_defused(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> tuple[str, list[str]]:
     """Return an EAC-layout, clearly-attributed text rendering of ``rip_log``,
     and the lines rewritten so metadata could not forge a signature (D16).
@@ -405,6 +410,9 @@ def render_eac_style_log_and_defused(
     * ``retried_tracks`` — the report's ``read_speed.retried_tracks``, for which
       chase attempt a verified-read chase kept (TASKS R7); ``None`` leaves the
       attempt unnumbered.
+    * ``error_positions`` — the report's ``disc.error_positions`` block, for each
+      track's ``Suspicious position`` lines (TASKS R44,
+      :mod:`platterpus.eac_error_positions`); ``None`` prints none.
 
     The honesty gate still holds: any value not supplied is **omitted, never
     invented**, the cyanrip source line is left exactly as parsed, and EAC's own
@@ -430,6 +438,7 @@ def render_eac_style_log_and_defused(
             replaced_reads=replaced_reads,
             ctdb_result=ctdb_result,
             retried_tracks=retried_tracks,
+            error_positions=error_positions,
         )
     except Exception:  # noqa: BLE001 — a formatter must never crash a caller
         log.exception("EAC-style log render failed; emitting minimal stub")
@@ -453,6 +462,7 @@ def _render(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> tuple[str, list[str]]:
     """Build the log body in **EAC's own section order and row layout**.
 
@@ -633,10 +643,13 @@ def _render(
     # and the CTDB repair are facts the parsed log does not hold.
     chase_attempts = chase_attempts_by_track(retried_tracks)
     repairs = repaired_tracks_by_number(ctdb_result)
+    # Where each read was unsure, from the record's positions (R44, R131).
+    positions = positions_by_track(error_positions)
     for track in rip_log.tracks:
         lines.extend(
             _track_block(
                 track,
+                positions=suspicious_lines(positions.get(track.number), track),
                 verified_reread=track.number in chased,
                 ctdb_track=ctdb_rows.get(track.number),
                 record=track_record_among(
@@ -1688,6 +1701,7 @@ def _provenance_lines(
 def _track_block(
     track: TrackResult,
     *,
+    positions: list[str] | None = None,
     verified_reread: bool = False,
     ctdb_track: object | None = None,
     record: TrackRecord | None = None,
@@ -1718,6 +1732,10 @@ def _track_block(
         out.append(f"     Filename {track.filename}")
         out.append("")
     out.extend(_pregap_line(track))
+    # EAC's `Suspicious position` lines sit here, after the pre-gap and before
+    # `Peak level` (`eac_error_positions`, TASKS R44); none for a data track.
+    if positions and not is_data_track(track):
+        out.extend(positions)
     # EAC prints these three for every track. Dropping them when unfillable
     # contradicted this module's own rule — "a row is never silently omitted and
     # never invented" — 56 times in one 14-track log (review finding,

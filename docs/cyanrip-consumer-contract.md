@@ -116,7 +116,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `loudness_true_peak` | indented | `^\\s+Peak:\\s+(?P<v>-?\\d{1,6}(?:\\.\\d{1,6})?)\\s+dBFS` |
 | `track_files_header` | indented | `^\\s+File\\(s\\):\\s*$` |
 | `track_replaygain` | indented | `^\\s+(?P<key>REPLAYGAIN_[A-Z_]+\|R128_TRACK_GAIN):\\s+(?P<val>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)` |
+| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)(?:\\s+\\(with offset:\\s+(?P<read>-?\\d{1,9})\\))?` |
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |

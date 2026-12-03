@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Where a track's read was unsure, in EAC's ``Suspicious position`` layout (TASKS R44).
+
+**Why this exists.** EAC's log says *where* it was unsure of a track, one
+``Suspicious position`` line per spot, timed from the track's start. cyanrip's
+``-j`` record lists, from ``.25``, every sector paranoia reported a hard read
+error or a skip at (``error_positions.py`` reads it into the report's
+``disc.error_positions``). Until this module the EAC-layout log printed none of
+it, so a rip with read errors said how many in the report and never where in the
+log a reader diffs against EAC's.
+
+**The wording is agreed, not ours alone** (our round 43 lap 2 S29; the fork
+accepted the build in its round 44 lap 3 S42, and checked the line's shape
+against OPS's logchecker in its round 36 lap 5 S6): one line per run of adjacent
+unsure sectors, under its track, the time from the track's start to the second,
+
+    ``     Suspicious position 0:02:20``
+    ``     Suspicious position 0:02:20 - 0:02:21``
+
+and, where positions were not listed, a line EAC does not have:
+
+    ``     Suspicious positions not all listed: N more``
+
+**The subtraction** is the fork's answer to our round 36 question (their lap 5
+S7): a position is the sector paranoia passed, and every read of a track seeks to
+the read's start, which the track block prints as ``Start LSN:`` and, when the
+read offset moves it, ``(with offset: N)``. So a position's place in the track
+is ``lsn - N`` where the line carries ``N``, else ``lsn - Start LSN``
+(:attr:`TrackResult.read_start_sector`, ``start_sector``).
+
+**What each count means, so nothing is listed twice or lost:**
+
+* The record holds one entry per report, so a sector reported twice is listed
+  twice (the fork's round 43 lap 3 S11: track 17's 28 entries on 16 sectors). A
+  position is a place, so sectors are de-duplicated before runs are made.
+* Two runs that fall in the same second would print the same line twice; a run
+  that starts in a second the previous line already covers is merged into it.
+* ``N more`` counts every position this log does not time: the fork's dropped
+  entries (it keeps the first 500 and the last 500, ``error_positions_dropped``),
+  entries we could not read (``error_positions_not_kept``), and distinct
+  sectors outside the track's read (a skip at sector 0 means paranoia had
+  verified nothing, ``error_positions.py``), which have no time in this track.
+* An empty list prints nothing, as EAC prints nothing for a clean track; the
+  report's note says what an empty list does not mean.
+
+**A track a later pass re-read (TASKS R131).** The record is the ALBUM pass's.
+When a securing pass or a verified-read chase replaced the track's read, the
+positions describe a read the file does not hold, so they are not printed as
+EAC's ``Suspicious position`` lines, which a reader and a logchecker take to be
+about this copy. They are printed under a heading of ours that says whose read
+they were; the replacing read's own positions are not in the record this log
+reads (R44 keeps that item).
+
+Pure; no Qt, no I/O; never raises.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Final
+
+from platterpus.error_positions import LSN_MAX, LSN_MIN
+from platterpus.parsers.rip_log import TrackResult
+from platterpus.verified_read_chase import KEPT_SECURING_PASS, KEPT_VERIFIED_REREAD
+
+#: Sectors per second on an audio CD (Red Book).
+SECTORS_PER_SECOND: Final[int] = 75
+
+#: EAC's own prefix, five spaces and all (the fork read it in OPS's checker,
+#: ``src/Parser/EAC/languages/en.json:14``, their round 36 lap 5 S6).
+EAC_PREFIX: Final[str] = "     Suspicious position "
+#: Ours, for positions this log does not time: EAC has no such line.
+NOT_ALL_LISTED: Final[str] = "     Suspicious positions not all listed: {count} more"
+
+#: Who replaced the album pass's read, by ``kept_read`` value.
+_REPLACED_BY: Final[dict[str, str]] = {
+    KEPT_SECURING_PASS: "the securing pass",
+    KEPT_VERIFIED_REREAD: "a verified-read chase",
+}
+
+
+def rows_by_track(block: object) -> dict[int, Mapping[str, object]]:
+    """The ``disc.error_positions`` rows by track number; ``{}`` when not read."""
+    if not isinstance(block, Mapping) or block.get("state") != "read":
+        return {}
+    rows = block.get("tracks")
+    found: dict[int, Mapping[str, object]] = {}
+    for row in rows if isinstance(rows, list) else ():
+        if isinstance(row, Mapping):
+            number = row.get("number")
+            if isinstance(number, int) and not isinstance(number, bool):
+                found.setdefault(number, row)
+    return found
+
+
+def track_lines(row: Mapping[str, object] | None, track: TrackResult) -> list[str]:
+    """The lines for one track block, ending in a blank line, or ``[]``.
+
+    ``row`` is the track's ``disc.error_positions`` row (:func:`rows_by_track`);
+    ``None`` is a log rendered with no record, which prints nothing.
+    """
+    if row is None or row.get("state") != "read":
+        return []
+    sectors = _distinct_sectors(row.get("positions"))
+    unlisted = _count(row.get("error_positions_dropped")) + _count(
+        row.get("error_positions_not_kept")
+    )
+    if not sectors and not unlisted:
+        return []
+    placed, outside = _place(sectors, track)
+    times = [_span(first, last) for first, last in _runs(placed)]
+    unlisted += outside
+    replaced_by = _REPLACED_BY.get(str(row.get("kept_read") or ""))
+    if replaced_by is None:
+        out = [f"{EAC_PREFIX}{time}" for time in times]
+        if unlisted:
+            out.append(NOT_ALL_LISTED.format(count=unlisted))
+        return [*out, ""]
+    out = [
+        f"     Album pass's unsure positions (not this file's read: {replaced_by} "
+        "replaced it):"
+    ]
+    out.extend(f"       {time}" for time in times)
+    if unlisted:
+        out.append(f"       not all listed: {unlisted} more")
+    return [*out, ""]
+
+
+def _count(value: object) -> int:
+    """A non-negative count from the row, or 0."""
+    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+        return value
+    return 0
+
+
+def _distinct_sectors(positions: object) -> list[int]:
+    """Every distinct, in-range sector the row lists, ascending."""
+    found: set[int] = set()
+    for entry in positions if isinstance(positions, list) else ():
+        if not isinstance(entry, Mapping):
+            continue
+        lsn = entry.get("lsn")
+        if (
+            isinstance(lsn, int)
+            and not isinstance(lsn, bool)
+            and LSN_MIN <= lsn <= LSN_MAX
+        ):
+            found.add(lsn)
+    return sorted(found)
+
+
+def _place(sectors: Sequence[int], track: TrackResult) -> tuple[list[int], int]:
+    """Each sector's offset into the track's read, and how many fell outside it.
+
+    The read starts at ``(with offset: N)`` when the log printed it, else at
+    ``Start LSN:``; it is as long as the track (``End LSN - Start LSN``). With no
+    start at all, no sector can be placed, and every one is counted outside.
+    """
+    start = track.read_start_sector
+    if start is None:
+        start = track.start_sector
+    if not isinstance(start, int):
+        return [], len(sectors)
+    length: int | None = None
+    if isinstance(track.start_sector, int) and isinstance(track.end_sector, int):
+        length = track.end_sector - track.start_sector
+    placed = [
+        lsn - start
+        for lsn in sectors
+        if lsn >= start and (length is None or lsn - start <= length)
+    ]
+    return placed, len(sectors) - len(placed)
+
+
+def _runs(offsets: Sequence[int]) -> list[tuple[int, int]]:
+    """Runs of adjacent sectors as ``(first, last)`` offsets, merged by the second.
+
+    A run beginning in a second the previous run already reaches joins it, so
+    no two lines name the same second.
+    """
+    runs: list[tuple[int, int]] = []
+    for offset in offsets:
+        if runs and (
+            offset == runs[-1][1] + 1
+            or offset // SECTORS_PER_SECOND <= runs[-1][1] // SECTORS_PER_SECOND
+        ):
+            runs[-1] = (runs[-1][0], offset)
+        else:
+            runs.append((offset, offset))
+    return runs
+
+
+def _clock(offset: int) -> str:
+    """A sector offset as EAC's ``h:mm:ss``, to the second, rounded down."""
+    seconds = offset // SECTORS_PER_SECOND
+    return f"{seconds // 3600}:{seconds // 60 % 60:02d}:{seconds % 60:02d}"
+
+
+def _span(first: int, last: int) -> str:
+    """One run as EAC writes it: a single time, or ``first - last``."""
+    start, end = _clock(first), _clock(last)
+    return start if start == end else f"{start} - {end}"
