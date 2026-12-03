@@ -40,11 +40,12 @@ own about AccurateRip. Pure; no Qt, no I/O; reads with ``getattr``; never raises
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final
 
 from platterpus.data_tracks import is_data_track
 from platterpus.report_types import TrackRecordBlock
+from platterpus.session_gap import end_sentence
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
     PROOF_CTDB,
@@ -139,7 +140,36 @@ def track_record(
     when the report says; ``repair`` is :func:`repaired_tracks_by_number`'s entry;
     ``ctdb_track`` this track's CTDB row (the read's), as ``track_proof`` takes it;
     ``ripper_version`` the log's ``log_creator``, for the ``.31`` seam.
+
+    **And what the copy covers, when its end was assumed** (TASKS R192): a track
+    whose ``Session gap:`` line says the session layout was not determined ends
+    its line with :func:`session_gap.end_sentence`, so the record of the copy says
+    that so many frames came off its end by assumption.
     """
+    record = _verified_record(
+        track,
+        chased=chased,
+        chase_attempt=chase_attempt,
+        repair=repair,
+        ctdb_track=ctdb_track,
+        ripper_version=ripper_version,
+    )
+    gap = end_sentence(getattr(track, "session_gap", None))
+    if not gap:
+        return record
+    return replace(record, line=f"{record.line}; {gap}")
+
+
+def _verified_record(
+    track: object,
+    *,
+    chased: bool,
+    chase_attempt: int | None,
+    repair: RepairFacts | None,
+    ctdb_track: object | None,
+    ripper_version: str,
+) -> TrackRecord:
+    """:func:`track_record` before the session-gap clause. Never raises."""
     try:
         disagree = reads_disagree(track, chased=chased)
         if is_data_track(track):

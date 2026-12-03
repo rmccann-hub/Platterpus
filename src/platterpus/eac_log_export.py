@@ -85,6 +85,7 @@ from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
 from platterpus.ripper_track_notes import filter_sentence, undecided_text
 from platterpus.safe_int import int_or_none
+from platterpus.session_gap import end_sentence as session_gap_sentence
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
     PROOF_VERIFIED_REREAD,
@@ -1199,6 +1200,13 @@ def _toc_block(rip_log: RipLog, disc_track_total: int | None = None) -> list[str
             f"    {number}  | {_msf(start):>8} | "
             f"{_msf(end - start + 1):>8} | {start:>9}    | {end:>8}   "
         )
+    # A row of our own under EAC's table (TASKS R192): an End sector above that
+    # `.35` says it cut by assumption (`Session gap:`), so the table does not read
+    # as a measured session layout. Only when the log printed the line.
+    for track in tracks:
+        note = session_gap_sentence(getattr(track, "session_gap", None))
+        if note and isinstance(track.number, int):
+            out.append(f"    Track {track.number:>2}'s end sector: {note}.")
     out.append("")
     out.append("")
     return out

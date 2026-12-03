@@ -19,8 +19,11 @@ their ``docs/OPEN-ITEMS.md`` HW-18).
 **Why we keep it.** It says the track's ``End LSN:`` is an assumption, not a
 measured session layout. :func:`read_session_gap` keeps the state, the ripper's
 reason as printed and the frames it names, on the track
-(``parsers.rip_log.TrackResult.session_gap``). Nothing renders it yet (TASKS
-R192); keeping it is the first half.
+(``parsers.rip_log.TrackResult.session_gap``). Since report schema 49 (TASKS
+R192) every place a track's end is shown says so, in :func:`end_sentence`'s
+words: the report's track row (:func:`report_block`) with an info issue, the
+track's record (``track_record``, and so the EAC-layout log's ``Record:`` row),
+and a note under the EAC-layout log's TOC, whose End sector column it qualifies.
 
 **Tri-state, and never raises.** ``not_determined`` is the one shape ``.35``
 prints. Any other value, a non-string among them, is ``unrecognised``, with the
@@ -36,7 +39,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, TypedDict
 
 from platterpus import diagnostics, inbound_text
 from platterpus.safe_int import int_or_none
@@ -115,3 +118,71 @@ def read_session_gap(value: object) -> SessionGap:
             else None
         ),
     )
+
+
+class SessionGapBlock(TypedDict):
+    """A track's ``session_gap`` in the report (schema v49, TASKS R192)."""
+
+    #: :data:`SESSION_GAP_NOT_DETERMINED` or :data:`SESSION_GAP_UNRECOGNISED`.
+    state: str
+    #: The frames the ripper says it cut by assumption; None where it names none.
+    frames_cut: int | None
+    #: The ripper's parenthetical, screened; None when unrecognised.
+    reason: str | None
+    #: The line's value as printed, bounded and screened.
+    text: str
+    #: Tri-state: True when the track's `End LSN:` is an assumption (the cut was
+    #: made with no answer from the drive); None for a wording we do not read.
+    end_assumed: bool | None
+    #: :func:`end_sentence`, the words every surface prints.
+    sentence: str
+
+
+def _reason_without_count(reason: str) -> str:
+    """The ripper's reason less its ``N frames cut by assumption`` clause, which
+    the sentence states itself (``the last-session query failed``)."""
+    return _FRAMES_CUT.sub("", reason).strip().rstrip(";").strip()
+
+
+def end_sentence(gap: object) -> str:
+    """The sentence shown where a track's end is shown, or ``""``. Never raises.
+
+    Said in the same words by the report's track row, the track's record (and so
+    the EAC-layout log's ``Record:`` row) and the EAC-layout log's TOC note: the
+    session layout was not determined, so many frames were cut by assumption,
+    and the track's end is therefore cyanrip's assumption, not a measurement. A
+    wording we do not read never states a count.
+    """
+    if not isinstance(gap, SessionGap):
+        return ""
+    if gap.state != SESSION_GAP_NOT_DETERMINED:
+        return (
+            "cyanrip printed a Session gap line this release does not read "
+            f"({gap.text}); whether this track's end was measured is not determined"
+        )
+    why = _reason_without_count(gap.reason)
+    layout = "the session layout was not determined" + (f" ({why})" if why else "")
+    if gap.frames_cut is not None:
+        were = "s were" if gap.frames_cut != 1 else " was"
+        cut = f"{gap.frames_cut:,} frame{were} cut from this track's end by assumption"
+    else:
+        cut = (
+            "frames were cut from this track's end by assumption (how many, the "
+            "ripper did not say)"
+        )
+    return f"{layout}: {cut}, so its end is cyanrip's assumption, not a measurement"
+
+
+def report_block(gap: object) -> SessionGapBlock | None:
+    """The report's per-track ``session_gap``, or None with no line. Pure."""
+    if not isinstance(gap, SessionGap):
+        return None
+    determined = gap.state == SESSION_GAP_NOT_DETERMINED
+    return {
+        "state": gap.state,
+        "frames_cut": gap.frames_cut if determined else None,
+        "reason": gap.reason or None,
+        "text": gap.text,
+        "end_assumed": True if determined else None,
+        "sentence": end_sentence(gap),
+    }

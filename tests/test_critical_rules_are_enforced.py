@@ -1860,7 +1860,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2300 -> 2245** (2026-11-11, round 39's G3): down: the per-track verdict and its constants moved to `eac_track_verdict.py`, while the `Record:` row and the record's plumbing came in.
     # **2245 -> 2248** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the padded-track line names a part-frame span in samples.
     # **2248 -> 2263** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the padded-edge lines state the ripper's own units, for both edges.
-    "eac_log_export.py": 2263,
+    # **2263 -> 2271** (2026-12-03, TASKS R192): a note under the TOC for an end sector `.35` says it cut by assumption (`Session gap:`), in `session_gap.end_sentence`'s words; the TOC is drawn here.
+    "eac_log_export.py": 2271,
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2309,7 +2310,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1363 -> 1365** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the report's `appended_silence_samples`, typed.
     # **1365 -> 1368** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys, typed.
     # **1368 -> 1379** (2026-12-03, TASKS R160, the whole `-j` record in the report): `RipBlock.encode_failures`, the track block's `encode_failures` and `RipReport.ripper_diagnostics` (schema 49), typed; the block types live in `record_embed.py` and `record_encode_failures.py`.
-    "report_types.py": 1379,
+    # **1379 -> 1383** (2026-12-03, TASKS R192): the track block's `session_gap` (schema 49), typed; its block type lives in `session_gap.py`.
+    "report_types.py": 1383,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2478,7 +2480,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4052 -> 4056** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the key and its line in v48's history.
     # **4056 -> 4059** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys.
     # **4059 -> 4144** (2026-12-03, TASKS R160, the whole `-j` record in the report): schema 49's history note, the `ripper_diagnostics` argument through `build_report`, `_build` and `write_report`, the top-level key among the bulk blocks, `rip.encode_failures` and the per-track key (dict literals here, `tests/test_report_types_completeness.py`), and the two issues in the one list of issues; reading and wording are `record_embed.py` and `record_encode_failures.py`.
-    "rip_report.py": 4144,
+    # **4144 -> 4169** (2026-12-03, TASKS R192): the per-track `session_gap` key beside `end_sector` (a dict literal here, `tests/test_report_types_completeness.py`), the `track_end_assumed` issue in the one list of issues, and v49's note; the wording is `session_gap.py`.
+    "rip_report.py": 4169,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two

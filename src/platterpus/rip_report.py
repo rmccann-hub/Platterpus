@@ -95,6 +95,7 @@ from platterpus.ripper_ending import RipperEnding, report_block
 from platterpus.ripper_exit_class import classify_exit
 from platterpus.ripper_identity import RipperIdentity, identify_ripper
 from platterpus.securing_exit import exits_block
+from platterpus.session_gap import report_block as session_gap_block
 from platterpus.track_proof import (
     TrackProof,
     ctdb_tracks_by_number,
@@ -843,6 +844,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `agrees_with_log` and `sentence`; per track `encode_failures`, null
 #      unless read. Issues `encode_failures_disagree` (the record and the log
 #      disagree) and `encode_failures_in_record` (only the record names them).
+#      Also v49, still unreleased, additions only (TASKS R192): per track
+#      `session_gap`, `.35`'s `Session gap: not determined (...)` line under
+#      `End LSN:` (`session_gap.py`): `state` (`not_determined`, or
+#      `unrecognised` with the line kept in `text`), `frames_cut`, `reason`,
+#      `text`, `end_assumed` (true: `end_sector` is cyanrip's assumption, not a
+#      measurement) and `sentence`; null when no line was printed. The
+#      `track_end_assumed` info issue, and `record.line` ends with the sentence.
 REPORT_SCHEMA_VERSION: int = 49
 
 
@@ -2674,6 +2682,11 @@ def _track(
         # reconstruct a table the .log already shows.
         "start_sector": getattr(track, "start_sector", None),
         "end_sector": getattr(track, "end_sector", None),
+        # v49 (TASKS R192): `.35`'s `Session gap:` line, which says `end_sector`
+        # is cyanrip's assumption (the CD-Extra gap cut with no answer from the
+        # drive), with the frames cut and the sentence every surface prints; null
+        # when the log printed no such line (`session_gap.py`).
+        "session_gap": session_gap_block(getattr(track, "session_gap", None)),
         # The pre-gap's LENGTH (0 = the ripper measured none; None = it reported
         # nothing usable) and, separately, the absolute position its INDEX 00
         # begins at. Both, because they are different quantities and v10 shipped
@@ -3891,6 +3904,18 @@ def _issues(
     lost = missing_issue(outcome.get("securing_pass_record") if outcome else None)
     if lost:
         add("info", "securing_pass_record_missing", lost)
+
+    # A TRACK'S END IS CYANRIP'S ASSUMPTION (v49, TASKS R192). Info: the cut is
+    # cyanrip's normal CD-Extra handling and AccurateRip still checks the track,
+    # but its end sector was not measured, which a reader of `issues` should see.
+    for row in tracks or ():
+        gap = row.get("session_gap") if isinstance(row, dict) else None
+        if isinstance(gap, dict) and gap.get("sentence"):
+            add(
+                "info",
+                "track_end_assumed",
+                f"track {row.get('number')}: {gap['sentence']}",
+            )
 
     # CYANRIP'S RECORD SAYS AN ENCODER FAILED (v49, TASKS R160). A warning when
     # the record and the log's `Encoder errors:` line disagree (both said, neither

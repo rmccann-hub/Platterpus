@@ -23,6 +23,7 @@ from platterpus.ripper_exit_class import ExitClass
 from platterpus.ripper_track_notes import RipperCoverArtBlock, TrackFilterBlock
 from platterpus.secure_rereads_footer import SecureRereadsBlock
 from platterpus.securing_exit import SecuringExitsBlock
+from platterpus.session_gap import SessionGapBlock
 
 
 class GeneratorBlock(TypedDict):
@@ -852,6 +853,9 @@ class TrackBlock(TypedDict):
     beyond_disc_frames: int | None
     start_sector: int | None
     end_sector: int | None
+    #: v49: `.35`'s `Session gap:` line, saying `end_sector` is cyanrip's
+    #: assumption (`session_gap.py`, TASKS R192); None when not printed.
+    session_gap: SessionGapBlock | None
     pregap_sectors: int | None
     pregap_start_lsn: int | None
     #: The pre-gap's *provenance and state*, not just its number. Tri-state by
