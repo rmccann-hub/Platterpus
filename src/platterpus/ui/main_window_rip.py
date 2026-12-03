@@ -60,6 +60,8 @@ if TYPE_CHECKING:
 # needs no file system on the way out.
 from platterpus import (
     cancel_cause,
+    cue_emphasis,
+    derived_extras,
     drive_control,
     exit_work,
     report_writer,
@@ -2480,6 +2482,11 @@ class RipMixin(MainWindowShared):
             local_cover = getattr(self, "_manual_cover_path", None)
             if local_cover and not (embed or save_file):
                 embed = True
+            # HDCD, the de-emphasised copy and the image (TASKS R201-R203), frozen
+            # now with what this rip told cyanrip about emphasis (`-W`/`-E`).
+            extras_plan = derived_extras.plan_from_config(
+                self._config, self._rip_emphasis_handling()
+            )
             if (
                 tag
                 or embed
@@ -2487,6 +2494,7 @@ class RipMixin(MainWindowShared):
                 or transcode_fmt
                 or restore_colons
                 or local_cover
+                or extras_plan.any
             ):
                 self._start_post_rip_processing(
                     rip_dir,
@@ -2508,6 +2516,8 @@ class RipMixin(MainWindowShared):
                     # could not be parsed, in which case rip_files falls back to a
                     # folder scan and says so at WARNING.
                     rip_log=self._last_rip_log,
+                    extras_plan=extras_plan,
+                    log_file=Path(log_path),
                 )
                 post_rip_thread = self._post_rip_thread
             else:
@@ -2533,6 +2543,8 @@ class RipMixin(MainWindowShared):
                         ),
                         transcode_fmt=transcode_fmt,
                         mp3_vbr_quality=self._config.mp3_vbr_quality,
+                        extras_plan=extras_plan,
+                        log_file=Path(log_path),
                         flac_verify=bool(
                             self._config.verify_flac_after_rip
                             and not self._backend.self_verifies_encode()
@@ -2722,9 +2734,11 @@ class RipMixin(MainWindowShared):
         track_rows: Sequence[TrackSummary] | None = None,
         local_cover_path: object | None = None,
         rip_log: object | None = None,
+        extras_plan: derived_extras.ExtrasPlan | None = None,
+        log_file: Path | None = None,
     ) -> None:
         """Run unknown-mode tagging, then cover art, then an optional transcode,
-        on ONE daemon thread.
+        on ONE daemon thread; then the step after it (``derived_extras``).
 
         ``local_cover_path`` (when set) is a user-chosen image file used as the
         front cover *instead of* fetching from the Cover Art Archive — the "load
@@ -2933,6 +2947,18 @@ class RipMixin(MainWindowShared):
                     log.exception("transcode failed unexpectedly")
                     tresult = TranscodeResult(error="failed unexpectedly")
                 emit_if_current(self.transcode_done, tresult)
+            # 4) HDCD, the de-emphasised copy and the image, last of all, so they
+            #    read the final FLACs (TASKS R201-R203). Never writes a master.
+            if extras_plan is not None and extras_plan.any:
+                emit_if_current(
+                    self.derived_extras_done,
+                    derived_extras.run_extras_guarded(
+                        extras_plan,
+                        _rip_master_paths(rip_dir, rip_log),
+                        rip_log,
+                        log_file,
+                    ),
+                )
 
         log.info(
             "post-rip processing in %s "
@@ -2966,6 +2992,31 @@ class RipMixin(MainWindowShared):
             return
         log.info("%s", message)
         self._rip_progress.append_log_line(message)
+
+    def _rip_emphasis_handling(self) -> str:
+        """What the finished rip's argv(s) did to emphasis (``cue_emphasis``)."""
+        worker = self._rip_worker
+        return cue_emphasis.handling_of_passes(
+            [
+                list(getattr(worker, "ripper_argv_first_pass", ()) or ()),
+                list(getattr(worker, "ripper_argv", ()) or ()),
+            ]
+        )
+
+    def _on_derived_extras_done(self, generation: int, result: object) -> None:
+        """HDCD, the de-emphasised copy and the image landed (GUI thread).
+
+        Recorded against its own album (``derived_extras`` in its report); the
+        lines go to the log view only while that album is on screen.
+        """
+        if not isinstance(result, derived_extras.ExtrasResult):
+            return
+        self._record_post_rip_result(generation, "derived_extras", result)
+        if generation != self._rip_generation:
+            return
+        for line in result.lines():
+            log.info("%s", line)
+            self._rip_progress.append_log_line(line)
 
     def _on_tagging_done(self, generation: int, result: object) -> None:
         """Post-rip tagging finished — surface + record it (runs on the GUI thread).
@@ -4772,6 +4823,7 @@ class RipMixin(MainWindowShared):
             ctdb_result=record.ctdb,
             flac_verify_result=record.flac_verify,
             transcode_result=record.transcode,
+            derived_extras_result=record.derived_extras,
             derived_verify_result=record.derived_verify,
             cover_art_result=record.cover_art,
             # The post-rip tagging outcome. Recorded as an `issues` entry rather

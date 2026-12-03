@@ -409,6 +409,21 @@ class Config:
     # says `false`. See eac_log_export.py and goal_presets.turns_on_eac_log.
     write_eac_log_after_rip: bool = True
 
+    # --- Files made from, or questions asked of, the kept FLACs after the rip ---
+    # (`derived_extras.py`; none of them writes the master, Critical rule #4.)
+    # A whole-disc image with its single-file cue (TASKS R201), as one of
+    # `disc_image_cue.CUE_STYLES`: "off" for none (the default), "separate" for
+    # a .cue beside the image, "embedded" for the cue inside it, "both". Off by
+    # default: an image doubles the album's size on disk.
+    disc_image: str = "off"
+    # A de-emphasised playback copy of a pre-emphasised disc (TASKS R203), in
+    # `De-emphasised/`. On by default; does nothing on a disc with no
+    # pre-emphasised track, which is nearly every disc.
+    deemphasised_copy: bool = True
+    # Ask the finished FLACs whether the disc carries HDCD (TASKS R202), never
+    # decoding it. On by default: about a second per track.
+    hdcd_check_after_rip: bool = True
+
     # --- Output format (Settings → Output format) ---
     # Which audio format the rip delivers. "flac" (default, the lossless
     # archival master) | "wavpack" (.wv, lossless, with tags) | "mp3" (lossy,

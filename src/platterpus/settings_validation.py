@@ -51,6 +51,7 @@ from platterpus.cyanrip_cli import (
     whole_track_reads_allowed,
 )
 from platterpus.deps.ripper_manifest import CHANNELS as RIPPER_CHANNELS
+from platterpus.disc_image_cue import CUE_STYLES
 from platterpus.update_check import CHANNELS
 
 log = logging.getLogger(__name__)
@@ -109,6 +110,9 @@ _WINDOWS_RESERVED_NAMES: frozenset[str] = frozenset(
 # the consumers downstream). Kept here so the validator rejects a bad hand-edit.
 _ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset({"flac", "wavpack", "mp3", "wav"})
 _ALLOWED_COVER_ART: frozenset[str] = frozenset({"", "embed", "file", "complete"})
+#: The whole-disc image's cue styles (TASKS R201); "off" makes no image. The one
+#: list is `disc_image_cue.CUE_STYLES`, so the two cannot drift.
+_ALLOWED_DISC_IMAGE: frozenset[str] = frozenset(CUE_STYLES)
 _ALLOWED_READ_SPEED_MODES: frozenset[str] = frozenset({"auto_ladder", "fixed"})
 # Derived from update_check.CHANNELS rather than restated, so adding a channel
 # there cannot leave a value the validator rejects (or worse, silently allows).
@@ -250,6 +254,7 @@ def validate_config(config: Config) -> list[ValidationIssue]:
     for field_name, allowed, label in (
         ("output_format", _ALLOWED_OUTPUT_FORMATS, "Output format"),
         ("cover_art", _ALLOWED_COVER_ART, "Cover art"),
+        ("disc_image", _ALLOWED_DISC_IMAGE, "Disc image"),
         ("read_speed_mode", _ALLOWED_READ_SPEED_MODES, "Read speed mode"),
         ("rip_goal", _allowed_goals(), "Goal"),
         ("update_channel", _ALLOWED_UPDATE_CHANNELS, "Update channel"),
@@ -385,6 +390,8 @@ _BOOL_FIELDS: tuple[str, ...] = (
     "verify_flac_after_rip",
     "write_eac_log_after_rip",
     "save_additional_art",
+    "deemphasised_copy",
+    "hdcd_check_after_rip",
     "test_script_autorun",
 )
 
@@ -411,6 +418,7 @@ def validated_field_names() -> frozenset[str]:
             "mp3_vbr_quality",
             "output_format",
             "cover_art",
+            "disc_image",
             "read_speed_mode",
             "rip_goal",
             "update_channel",

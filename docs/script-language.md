@@ -236,6 +236,9 @@ than the UI it stands in for.
 | `ctdb_repair_after_rip` | boolean (on/off) |
 | `verify_flac_after_rip` | boolean (on/off) |
 | `write_eac_log_after_rip` | boolean (on/off) |
+| `disc_image` | text |
+| `deemphasised_copy` | boolean (on/off) |
+| `hdcd_check_after_rip` | boolean (on/off) |
 | `output_format` | text |
 | `mp3_vbr_quality` | integer |
 | `rip_goal` | text |
@@ -1307,6 +1310,18 @@ found nothing wrong*.
     },
     {
       "field": "write_eac_log_after_rip",
+      "type": "boolean (on/off)"
+    },
+    {
+      "field": "disc_image",
+      "type": "text"
+    },
+    {
+      "field": "deemphasised_copy",
+      "type": "boolean (on/off)"
+    },
+    {
+      "field": "hdcd_check_after_rip",
       "type": "boolean (on/off)"
     },
     {

@@ -193,6 +193,7 @@ MEASURED: frozenset[str] = frozenset(
         "SetupCenterDialog",
         "UninstallDialog",
         "UnknownAlbumDialog",
+        "UnsurePositionsDialog",
     }
 )
 
@@ -229,6 +230,7 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.settings_dialog import SettingsDialog
     from platterpus.ui.uninstall_dialog import UninstallDialog
     from platterpus.ui.unknown_album import UnknownAlbumDialog
+    from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
     from platterpus.user_settings import SettingWrite
 
     text_file = Path(tempfile.mkdtemp()) / "viewed.txt"
@@ -277,6 +279,8 @@ def _factories() -> dict[str, object]:
             scan_on_open=False,
         ),
         "UnknownAlbumDialog": lambda: UnknownAlbumDialog(),
+        # No report: the empty list, as Tools opens it with no rip this session.
+        "UnsurePositionsDialog": lambda: UnsurePositionsDialog(None),
     }
 
 
