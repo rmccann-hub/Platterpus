@@ -1000,6 +1000,9 @@ def test_the_C23_exemptions_are_exact_and_may_only_shrink(hs: ModuleType) -> Non
     assert len(hs.INBOUND_HELD_EXEMPT_SHA256) <= 1, "this set may only shrink"
 
 
+from test_every_inbound_lap_passes_check import _is_answered_miss  # noqa: E402
+
+
 def test_every_committed_lap_from_round_9_passes_C23(hs: ModuleType) -> None:
     """The sweep over the whole record, both sides, with a floor. It found exactly
     one miss on its first run — our own round-13 verification — which is pinned
@@ -1015,9 +1018,14 @@ def test_every_committed_lap_from_round_9_passes_C23(hs: ModuleType) -> None:
                 continue
             checked += 1
             text = path.read_text(encoding="utf-8")
-            missing += [
-                f"{sub}/{path.name}: {p}" for p in hs.inbound_field_problems(text, num)
-            ]
+            problems = hs.inbound_field_problems(text, num)
+            # A released peer lap refused for ONE named rule alone, pinned by its
+            # bytes and answered in our next lap, is recorded, not repaired (a sent
+            # lap is never edited, §4a): the same pin, by the same test, as
+            # `tests/test_every_inbound_lap_passes_check.py::_MISSES_ANSWERED`.
+            if sub == "inbound" and _is_answered_miss(path.name, problems):
+                continue
+            missing += [f"{sub}/{path.name}: {p}" for p in problems]
     assert checked >= 100, (
         f"only {checked} lap(s) from round 9 on — the sweep is not reading the record"
     )
