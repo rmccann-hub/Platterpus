@@ -140,6 +140,15 @@ def test_a_combination_gets_each_setup_once_in_the_fixed_order() -> None:
         "pregaps",
     )
     assert blocks.combination(["presetsnaming"]) == ("presetsnaming",)
+    # Round 44's drive-cap probes and cyanrip's own refusals, back on the
+    # Combination tab (TASKS R256), need the ripper and the disc, not the offset.
+    assert blocks.combination(["drivespeedend", "forcederrors", "drivespeedstart"]) == (
+        "needripper",
+        "needdisc",
+        "drivespeedstart",
+        "forcederrors",
+        "drivespeedend",
+    )
     # Not combinable: the Full run's header, a setup block on its own, a quick block.
     assert blocks.combination(["fullstart", "needdisc", "quickrip"]) == ()
 

@@ -83,7 +83,8 @@ def test_the_combination_tab_names_what_each_block_needs_and_the_c2_probe(
     qapp: QApplication, tmp_path: Path
 ) -> None:
     screen = _screen(tmp_path)
-    assert len(screen._block_checks) == len(blocks.combinable_blocks()) >= 19
+    # 22: round 44's three blocks (U, V, U2) are back on the tab (TASKS R256).
+    assert len(screen._block_checks) == len(blocks.combinable_blocks()) >= 22
     whole = screen._block_checks["wholedisc"].text()
     assert whole == "Whole-disc rip and its checks (needs ripper, offset, disc)"
     assert C2_NOTE in _labels(screen)

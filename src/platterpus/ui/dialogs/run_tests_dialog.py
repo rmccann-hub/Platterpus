@@ -51,7 +51,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -61,6 +60,7 @@ from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.dialogs.script_settings_box import ScriptSettingsBox
+from platterpus.ui.dialogs.tick_box_columns import ColumnFlowLayout
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.uiscript import blocks, chosen_test, prebuilt, script_files
 from platterpus.uiscript.chosen_test import ChosenTest
@@ -118,8 +118,8 @@ class RunTestsDialog(CenteredDialog):
         # content's whole height) and scrolling on a small one (a Steam Deck at
         # 150% text), so Run and Close stay reachable. It is the ONLY scroll
         # surface: the test list shows every row and the Combination tab's boxes
-        # are a plain column, because an inner surface with nothing left to
-        # scroll swallows the wheel (`fit_scroll_area`'s docstring).
+        # flow into columns (R256), because an inner surface with nothing left
+        # to scroll swallows the wheel (`fit_scroll_area`'s docstring).
         body = QWidget(self)
         layout = QVBoxLayout(body)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -128,11 +128,13 @@ class RunTestsDialog(CenteredDialog):
         intro.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(intro)
 
-        self._tabs: QTabWidget = CurrentPageTabWidget(body)
+        self._tabs: CurrentPageTabWidget = CurrentPageTabWidget(body)
         self._tabs.addTab(self._build_prebuilt_tab(), "&Pre-built and yours")
         self._tabs.addTab(self._build_combination_tab(), "Com&bination")
         self._tabs.addTab(self._build_file_tab(), "Script &file")
         self._tabs.currentChanged.connect(lambda _index: self._refresh())
+        # Refit once more with the new tab's summary in the box (`refit_window`).
+        self._tabs.currentChanged.connect(self._tabs.refit_window)
         layout.addWidget(self._tabs)
 
         what = QGroupBox("What will run", self)
@@ -247,12 +249,16 @@ class RunTestsDialog(CenteredDialog):
         outer.addWidget(note)
         #: Each combinable block's tick-box, by block name.
         self._block_checks: dict[str, QCheckBox] = {}
+        # As many columns as the width holds, filled down each column in the
+        # order Tab visits them (TASKS R256; the why is `tick_box_columns.py`).
+        self._block_columns: ColumnFlowLayout = ColumnFlowLayout()
         for block in blocks.combinable_blocks():
             text = f"{block.title} {block.needs_text()}".strip()
             check = QCheckBox(text, page)
             check.toggled.connect(lambda _on: self._refresh())
-            outer.addWidget(check)
+            self._block_columns.addWidget(check)
             self._block_checks[block.name] = check
+        outer.addLayout(self._block_columns)
         outer.addStretch(1)
         c2 = QLabel(C2_NOTE, page)
         c2.setWordWrap(True)

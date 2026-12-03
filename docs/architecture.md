@@ -288,7 +288,11 @@ Worker mechanics, all demonstrated in `workers/`:
   its first page squeezed for its Combination page's sake. The conformance matrix
   measures every tab, not only the first (`tabs_sized_to_page`), and lets a body
   scroll only at both the height cap and the widen limit; a test sweeps the
-  source for a plain `QTabWidget(` (`tests/test_ui_opens_full_size.py`).
+  source for a plain `QTabWidget(` (`tests/test_ui_opens_full_size.py`). **A long list of
+  short tick-boxes grows sideways, never into a scroll area of its own**:
+  `ColumnFlowLayout` (`ui/dialogs/tick_box_columns.py`, TASKS R256) lays them in
+  as many columns as the width holds, down each column first so reading order is
+  Tab order, and answers height-for-width so the fit's widening shortens the page.
 - **A dialog Qt sizes for us is still ours to fit** (audit, 2026-10-05). Qt
   sizes a `QMessageBox` itself: no wider than half the screen, as tall as its
   text, no ceiling, then fixed. Nothing checked it, and the long ones (the

@@ -34,10 +34,17 @@ class CurrentPageTabWidget(QTabWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.currentChanged.connect(self._refit_window)
+        self.currentChanged.connect(self.refit_window)
 
-    def _refit_window(self, _index: int) -> None:
+    def refit_window(self, _index: int) -> None:
         """A new page is in view: give the window the height that page needs.
+
+        Public because it runs FIRST among ``currentChanged``'s slots (it is
+        connected here, before the window's own), so a window whose slots change
+        text outside the tabs when the page changes connects it once more after
+        them: Run tests' summary box still held the old tab's text when this ran,
+        and the Combination tab was measured 29 px too tall to fit when widened,
+        on an xga screen (TASKS R256, the conformance matrix).
 
         The hints follow the page in view, so a taller page than the one the
         window opened on needs room when it is chosen. Every layout between here
