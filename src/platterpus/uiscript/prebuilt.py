@@ -217,7 +217,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Drive cap",
         "What moves the drive's own read cap: idle, cache probe, hard tracks, tray.",
         script_file="drivecap.txt",
-        duration="40 to 60 minutes",
+        duration="45 to 65 minutes",
     ),
     # The damaged-disc part of Drive cap (our round 44 lap 2 S24; the fork's
     # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of

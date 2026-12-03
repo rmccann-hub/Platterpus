@@ -6,7 +6,8 @@
 #             (the AppImage where the installer parks it, and the file you
 #             downloaded; 0.7.120 already has every verb it uses)
 #   Costs:    typically about 40 to 60 minutes on the reference rig (an
-#             estimate, not yet measured): seventeen rips of one track each.
+#             estimate, not yet measured): eighteen rips of one track each
+#             and one probe that rips nothing.
 #             Much shorter if the drive refuses a set speed: each fixed-speed
 #             rip then fails in seconds, and that refusal is the answer.
 #
@@ -40,7 +41,7 @@
 # which every rip's -j record now carries, was 14x then and 40x from 2026-11-25
 # to 2026-11-30. So each phase below is followed by `record-drive-speed`, which
 # reads the cap the drive declared during that phase's first rip, and the run
-# ends with `compare-drive-speed`: did `-S 4` or `-S 24` move the cap, did it
+# ends with `compare-drive-speed`: did `-S 4`, `-S 24` or `-S 48` move the cap, did it
 # stay moved once unset (F), and is the cap at the start the one the drive had
 # when last probed (the history the Full run's U and U2 keep). If a set speed
 # moves the cap and it stays, our own command can set the drive's state; if not,
@@ -70,7 +71,7 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log DRIVE SPEED - track 3 (and 5) at the drive's speed, 4x, 24x, and its own cap
+log DRIVE SPEED - track 3 (and 5) at the drive's speed, 4x, 24x, 48x, and its own cap
 log typically about 40-60 minutes
 log =============================================================
 
@@ -178,6 +179,37 @@ expect-exit 0
 record-accuracy fivespeedtwentyfour1 dsfivespeedtwentyfour1
 snapshot afterspeedtwentyfour
 
+# --- E2. ASKED FOR MORE THAN THE DRIVE CAN DO: 48x (the fork's HW-9) ---------
+# Does the drive refuse a speed it cannot do? `-S 4` and `-S 24` are both within
+# what this drive declares (a maximum read speed of 40x when its cap is high, on
+# MODE SENSE page 2Ah), and it accepted both in round 38. 48 is inside cyanrip's
+# own range for -S (0 to INT32_MAX, cyanrip@ce0be45:src/cyanrip_main.c:4152) and
+# our own read-speed limit (72x, settings_validation.READ_SPEED_MAX), and above
+# the drive's 40x. A MEASUREMENT: no `expect-exit`, so no answer turns the run
+# red. One rip of track 3, then a probe that rips nothing, then F unsets it.
+# What each answer means, read from this rip's log header (`Speed:`) and -j
+# record, and from the probe after it:
+#   REFUSES  the header's `Speed:` says the setting failed (the fork reads at
+#            the drive's own speed rather than stopping the rip), and the cap
+#            after it is the cap before it: the drive turns down what it
+#            cannot do, which is what HW-9 hopes to see.
+#   CLAMPS   the setting is reported as made, and the record's current read
+#            speed is the drive's maximum (40x or the cap in force), not 48x:
+#            the drive took the request and gave what it could.
+#   IGNORES  the setting is reported as made, and the record and the read
+#            speed are those of the no-speed rips: the drive accepts a speed
+#            command and acts on none, as round 38 found for 4x and 24x.
+# And if the cap itself moves here and stays in F, a speed command can set the
+# drive's state (R255's question), which compare-drive-speed says.
+
+log --- E2. speed 48, above the drive's declared 40x (HW-9) ---
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics)
+record-accuracy speedfortyeight1 dsspeedfortyeight1
+record-drive-speed speedfortyeight
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterspeedfortyeight
+snapshot afterspeedfortyeight
+
 # --- F. UNSET AGAIN: did a set speed stay set? ------------------------------
 
 log --- F. no speed set, after ---
@@ -200,7 +232,7 @@ record-accuracy fivemanyreads1 dsfivemanyreads1
 log --- G. per speed, per track, and the drive's own cap ---
 record-kernel-log drivespeed
 compare-drive-speed
-compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 nospeedafter1
+compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 speedfortyeight1 nospeedafter1
 compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fivespeedfour3 fivespeedtwentyfour1 fivemanyreads1
 
 # --- H. LEAVE THE RIG AS WE FOUND IT ---------------------------------------

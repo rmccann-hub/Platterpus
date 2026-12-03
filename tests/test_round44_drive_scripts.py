@@ -1,14 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The damaged-disc part of the Drive cap test (`drivecapdamaged.txt`).
+"""Round 44's drive scripts: the damaged-disc part of the Drive cap test, and more.
 
 Promised in our round 44 lap 2 S24 and accepted in the fork's lap 3 S42: with
 the damaged disc in, track 17 ripped under ``-P 0`` (the fork's HW-8), and one
 SIGTERM 60 s into a rip of track 18 with our app log in the bundle (HW-22, and
 HW-3's last case, a ``File(s):`` line naming a file not written whole).
 
-Only the drive can say what happens; these tests hold the SCRIPT to what the lap
-promised, so a later edit cannot quietly turn the stop into a SIGKILL, move it
-off track 18, or probe a drive the stopped reader still holds.
+Then two more of round 44's drive steps (our self-review of 2026-12-03): the
+fork's PP-13, the script console closed mid-rip, as ``drivecap.txt``'s last
+section; and the fork's HW-9, ``drivespeed.txt`` asking for a speed above the
+drive's declared maximum.
+
+Only the drive can say what happens; these tests hold the SCRIPTS to what the
+laps promised, so a later edit cannot quietly turn the stop into a SIGKILL, move
+it off track 18, probe a drive the stopped reader still holds, put a step after
+the console's close, or grade the over-speed request on its exit code.
 """
 
 from __future__ import annotations
@@ -125,3 +131,84 @@ def test_the_cap_is_probed_around_each_phase_and_compared(steps: list[Step]) -> 
     last = max(i for i, s in enumerate(steps) if s.verb == "record-drive-speed")
     assert _index(steps, "compare-drive-speed", start=last) > last
     assert any(s.verb == "record-kernel-log" for s in steps)
+
+
+# --- drivecap.txt's last section: PP-13, the console closed mid-rip -----------
+
+
+def _script(name: str) -> list[Step]:
+    parsed = parse((packaged_scripts_dir() / name).read_text(encoding="utf-8"))
+    assert [s.error for s in parsed if not s.ok] == []
+    assert len(parsed) > 30, f"the floor: {name} parsed to almost nothing"
+    return parsed
+
+
+def test_pp13_is_the_last_section_of_drivecap_and_uses_an_app_rip() -> None:
+    """Closing the console ends the script, so nothing may follow the rip but
+    the line saying it did not happen; and it must be an APP rip, the one the
+    session waits for before it packs (a `cyanrip` step's reader is not
+    waited for, so the bundle could hold its log before the footer)."""
+    steps = _script("drivecap.txt")
+    rip = _index(steps, "rip")
+    assert [s.verb for s in steps].count("rip") == 1
+    # After every measurement: the comparison, the kernel log and the tray.
+    for verb in ("compare-drive-speed", "record-kernel-log", "cycle-tray"):
+        assert max(i for i, s in enumerate(steps) if s.verb == verb) < rip, verb
+    assert steps[rip - 2].verb == "select-tracks" and steps[rip - 2].args == ("all",)
+    tail = steps[rip + 1 :]
+    assert {s.verb for s in tail} == {
+        "wait",
+        "log",
+        "wait-for-rip",
+        "expect-rip-complete",
+    }
+    told = " ".join(s.joined() for s in tail if s.verb == "log")
+    assert "CLOSE THIS SCRIPT CONSOLE" in told and "not Esc" in told
+    assert tail[-1].verb == "log" and "PP-13 NOT RUN" in tail[-1].joined()
+    assert _index(steps, "wait-for-rip", start=rip) == len(steps) - 3
+
+
+def test_the_pp13_instruction_matches_what_closing_the_console_does() -> None:
+    """The script tells the owner the X stops the run and Esc does not, and the
+    fork reads the close's time from the app log by this line's words."""
+    console = (_SRC / "ui" / "dialogs" / "script_console.py").read_text(
+        encoding="utf-8"
+    )
+    assert '"script console closing with a run in flight (%s; %s)"' in console
+    assert "self._runner.stop(reason)" in console
+    assert "Esc ignored while a run is in flight" in console
+    runner = (_SRC / "uiscript" / "runner.py").read_text(encoding="utf-8")
+    assert "self._cancel_own_rip(reason, cancel_by)" in runner
+
+
+# --- drivespeed.txt: a speed above the drive's declared maximum (HW-9) ---------
+
+
+def test_drivespeed_asks_once_for_more_than_the_drive_declares() -> None:
+    from platterpus.settings_validation import READ_SPEED_MAX
+
+    steps = _script("drivespeed.txt")
+    over = [
+        (i, s)
+        for i, s in enumerate(steps)
+        if s.verb == "cyanrip"
+        and "-S" in s.args
+        and int(s.args[s.args.index("-S") + 1]) > 40  # the drive's declared 40x
+    ]
+    assert len(over) == 1
+    at, rip = over[0]
+    speed = int(rip.args[rip.args.index("-S") + 1])
+    assert speed <= READ_SPEED_MAX, "inside our own validated range"
+    # A measurement: nothing between it and the next ripper call can fail on
+    # its exit code, and that next call is a probe whose cap is recorded.
+    probe = _index(steps, "cyanrip", start=at + 1)
+    assert "expect-exit" not in {s.verb for s in steps[at + 1 : probe]}
+    assert "-I" in steps[probe].args and "-S" not in steps[probe].args
+    assert steps[probe + 1].verb == "record-drive-speed"
+    # Before section F's unset rip, which shows whether the speed stayed set.
+    unset_after = [
+        i
+        for i, s in enumerate(steps)
+        if s.verb == "cyanrip" and "dsnospeedafter1" in s.args
+    ]
+    assert unset_after and unset_after[0] > probe

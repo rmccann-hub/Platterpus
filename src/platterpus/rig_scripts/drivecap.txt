@@ -4,8 +4,9 @@
 #
 #   Run it:   Tools -> Advanced -> Run tests..., then Drive cap on the
 #             pre-built tab, with the reference disc in.
-#   Costs:    about 40 to 60 minutes. Three rips of one track each; the rest
-#             are probes that rip nothing, and three tray cycles.
+#   Costs:    about 45 to 65 minutes. Three rips of one track each, and a
+#             whole-disc rip you stop by closing the console (section J);
+#             the rest are probes that rip nothing, and three tray cycles.
 #
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS (round 44: the fork's lap 1 S17, the owner's answer of
@@ -29,6 +30,8 @@
 #      the disc reset it?
 #   H  this boot's kernel messages about the drive (a SATA reset between two
 #      probes), then `compare-drive-speed` over every probe and rip record
+#   J  BY HAND, LAST: you close this console while a whole-disc rip reads,
+#      and the bundle shows how soon after it the rip's log was signed (PP-13)
 #
 # BY HAND, AFTER THIS RUN (the owner's part of S17): a suspend and resume
 # (`systemctl suspend`, wake it after a minute), a reboot, and a cold power-off,
@@ -147,9 +150,52 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log DONE. Send the ONE .tar.gz named on the "SEND THIS ONE FILE"
+log ONE STEP LEFT, AND IT IS YOURS: section J below asks you to
+log close this console while a rip reads. Once it has stopped,
+log send the ONE .tar.gz named on the "SEND THIS ONE FILE"
 log line in the app log - it is under
 log ~/.local/share/platterpus/bundles/
 log Then, by hand: suspend and wake the PC, run Disc census; reboot,
 log run Disc census; power it off fully, run Disc census. Send each.
 log =============================================================
+
+# --- J. BY HAND: CLOSE THIS CONSOLE WHILE A RIP READS (the fork's PP-13) ----
+# The fork's footer is to be written within 8 s of the script console closing
+# mid-rip (our round 44 lap 2 S26): we read the time the console closed from the
+# app log ("script console closing with a run in flight") and the footer from the
+# rip's own log in the bundle. Closing the console ends the script, so this is
+# the LAST section: nothing after it could run.
+#
+# WHAT CLOSING THE CONSOLE DOES (read from the code, 2026-12-03). The window's
+# close button stops the run (`ScriptConsoleDialog.closeEvent` ->
+# `ScriptRunner.stop`); Esc does not (`reject` ignores it while a run is in
+# flight). Every step not reached is recorded as skipped. A rip the `rip` step
+# started is cancelled through the window's own Cancel
+# (`ScriptRunner._cancel_own_rip`), so it gets what every Cancel gets: the
+# wrapper's SIGTERM, the device-scoped rescue 5 s later, and the wait for the
+# rip's log; and the session waits for that rip to stop before it puts the
+# settings back and packs the bundle (`_acceptance_rip_at_end`).
+#
+# WHY AN APP RIP, AND NOT ONE OF SECTION E'S `cyanrip` STEPS (lap 2 S26 said
+# "the track-3 rip"). Closing the console during a `cyanrip` step SIGKILLs the
+# step's host process group and SIGTERMs the reader in the container as exit
+# work (`_free_the_jobs_drive`), but the session does not wait for that reader:
+# it packs at once, so the bundle could hold the log before its footer, and the
+# check would read our packing, not the fork's footer. The app rip is the path
+# the session waits for. A whole-disc rip gives you minutes to close it in.
+#
+# IF YOU DO NOT CLOSE IT, the rip finishes, the line after it says PP-13 did not
+# run, and the run ends as any other: nothing is lost but this one check.
+
+log --- J. BY HAND: close this console while the rip reads (PP-13) ---
+select-tracks all
+album drivecap console close (run) (ripper)
+rip
+wait 30
+log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
+log >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
+wait-for-rip 3600
+# Reached only if the console stayed open: the rip then ran to its end, and
+# like every rip a script waits for, it must have finished whole.
+expect-rip-complete
+log PP-13 NOT RUN: the rip finished with the console still open. Nothing else is lost; send the bundle as above.
