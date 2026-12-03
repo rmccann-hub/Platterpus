@@ -2019,10 +2019,7 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # text); the fork's lap 5 (S10) sends `.37`'s text by its hash, 5c4978dc…,
     # 74,504 bytes, at `cyanrip@a815ed3d`, and our copy of it, landed byte for
     # byte in the commit that files their lap 5, hashes the same. Our lap 6
-    # declares it, which retires this entry.
-    ("round-44-lap-04.md", "seam-commands"): (
-        "5c4978dc1aad85adc65315d56def6ac9a824fff6792bb0896973b87e7aa3024f"
-    ),
+    # declares it, which retired this entry on 2026-12-03 (seam-commands=5c4978dc…).
 }
 
 
