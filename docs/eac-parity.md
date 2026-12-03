@@ -2005,7 +2005,7 @@ text, so this table is where their corrections live.
 | C9 | E5 and E1: cue ISRCs worse; Part A: the ISRCs are MusicBrainz's | `--prefer-disc-isrc` is on by default (`config.py:305`); all 14 round 42 cue ISRCs equal EAC's. Row 22's Equal stands |
 | C10 | Row 33: confirm a removal before acting on it | Fixed 2026-10-26 (`9d2db6fd`); corrected |
 | C11 | Row 2 and E4: keeping a right read is behind | R7 done and seen on hardware in round 42; corrected to Equal or better |
-| C12 | A comment in `eac_log_export.py:1049-1054` says the encoder that ran is named in the header | The header names host `flac 1.5.0`, but cyanrip's libavcodec encoded every track that was not repaired; host `flac` encodes only a repaired track (R220) |
+| C12 | A comment in `eac_log_export.py:1049-1054` says the encoder that ran is named in the header | The header names host `flac 1.5.0`, but cyanrip's libavcodec encoded every track that was not repaired; host `flac` encodes only a repaired track (R220). **Fixed 2026-12-03:** the header names cyanrip and the libavcodec its own `Encoder:` row states, and host `flac` only for a repaired track (`eac_header_rows.encoder_lines`) |
 
 **Stale, not wrong.** Error positions are in the report since `.25` (R44 keeps the log
 half). The fork answered row 16. cyanrip's `-f` offset finder exists and is ours to wire

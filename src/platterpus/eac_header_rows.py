@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Header rows of the EAC-layout log that need a decision table: ``Gap handling``.
+"""Header rows of the EAC-layout log that need a decision table.
 
-Split from :mod:`platterpus.eac_log_export` on 2026-12-03 (TASKS R219) because
-the row changed and the renderer was already far past the module-size
+Split from :mod:`platterpus.eac_log_export` on 2026-12-03 (TASKS R219 and R220)
+because both rows changed and the renderer was already far past the module-size
 heuristic. A row here states a *policy or a provenance*, not a measurement the
 ripper prints as-is, so it needs a decision table and the reason for it; the
 renderer only places the row. ``eac_log_export`` imports them under their old
@@ -15,6 +15,13 @@ unchanged.
   parentheses, e.g. ``Appended to previous track (track 9's pregap undecided: 94
   or 95 frames)``. Round 42 printed "undetermined" in 50 of 54 logs because of
   that one track (``docs/eac-parity.md`` Part H, C1).
+* :func:`encoder_lines` names the program that encoded the files (R220): cyanrip
+  itself, in-process through libavcodec, with the versions its own ``Encoder:``
+  row states. Until 2026-12-03 the header said ``FLAC encoder: flac 1.5.0,
+  metaflac 1.5.0``, the host tools the launch-time probe found, which encoded
+  nothing on most rips. Host ``flac`` encodes only a track a CTDB repair
+  rewrote (``adapters/flac_rewrite.py``), so it is named for those tracks only,
+  and ``metaflac`` writes tags and pictures, which is not encoding.
 
 Pure; no Qt, no I/O; never raises.
 """
@@ -23,6 +30,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Iterable, Mapping
 from typing import Final
 
 from platterpus import diagnostics, inbound_text
@@ -72,27 +80,13 @@ _GAP_PER_TRACK: Final[re.Pattern[str]] = re.compile(
     r"\s*,\s*(?P<mode>[^;]+)"
 )
 # The fork's pregap ACTIONS, verbatim from its published provider contract
-# (`docs/handshake/inbound/round-6.md`, `cyanrip_main.c:1090`–`1111`) — five of them:
-#
-#     unmerged  |  merging into track %i  |  dropping  |  merging
-#     splitting off into a new track, number %i
-#
-# Only the two `merging` forms fold the gap's audio into the preceding track, which
-# is what EAC's "Appended to previous track" asserts.
-#
-# WHY THIS LIST IS COPIED FROM THEIR CONTRACT RATHER THAN GUESSED. The previous
-# version read `("merged", "append", "into previous", "previous")` — **four tokens the
-# fork emits none of.** It says `merging`, not `merged`; one word ending, and it cost
-# this row on every disc with a real pregap: the whole-disc log said "160 frame pregap
-# in track 2, merging into track 1" and the EAC row said
-# "(not reported by the ripper)". Found on the rig, 2026-08-04, by the WARNING this
-# function already logged — and the fork had published `merging into track %i` in
-# **round 5**, so the evidence sat in a committed file in this repo for two rounds.
-# Exactly the shape of the `-V` blocker.
-#
-# `tests/test_eac_log_export.py` now reads their published Gaps block out of that
-# committed file instead of a string we invented, which is the only reason a future
-# rename cannot repeat this.
+# (`docs/handshake/inbound/round-6.md`, `cyanrip_main.c:1090`-`1111`): `unmerged`,
+# `merging into track %i`, `dropping`, `merging`, `splitting off into a new track,
+# number %i`. Only the two `merging` forms fold the gap's audio into the previous
+# track, which is what EAC's "Appended to previous track" asserts. COPIED, never
+# guessed: a list of four tokens the fork emits none of (`merged`, not `merging`)
+# cost this row on every disc with a real pregap until the rig showed it
+# (2026-08-04), and `tests/test_eac_log_export.py` reads their published block.
 _GAP_MODE_APPENDED: Final[tuple[str, ...]] = ("merging",)
 #: Actions with **no EAC equivalent**: they discard or relocate the gap's audio rather
 #: than appending it. Claiming either EAC phrase for these would be false, so the row
@@ -144,16 +138,8 @@ def gap_handling(info: RippingInfo, cyanrip: bool) -> str:
 
     The distinction that cost a release: cyanrip's `Gaps:` block reports what the
     disc **signalled** ("None signalled"), while EAC's row states what the ripper
-    **did with** the gaps. Echoing cyanrip's text into this row put a detection
-    result in a policy field — two different facts — and the row then never said
-    anything an EAC log says, which is the whole point of the file.
-
-    Worse, the previous version only reached EAC's wording when
-    `info.gap_detection` was *empty*, and cyanrip always prints the block. So the
-    v0.5.18 fix was unreachable on real output and the row still read "None
-    signalled" on hardware (found on the rig, 2026-07-30). Its test could not
-    catch it because the fixture handed the function EAC's phrase as *input* — a
-    string cyanrip does not emit.
+    **did with** the gaps; echoing the one into the other put a detection result
+    in a policy field (found on the rig, 2026-07-30).
 
     Both EAC values are used, and both halves of each are evidenced:
 
@@ -181,24 +167,13 @@ def gap_handling(info: RippingInfo, cyanrip: bool) -> str:
     from a parsed engine name, and every sibling row in this block already says so
     rather than guess.
 
-    **On stock cyanrip this row DISAGREES with a real EAC log of the same disc, and
-    that is the point.** On the Police reference disc, in the same drive, EAC says
-    "Appended to previous track" and lists a `Pre-gap length` for **ten of its
-    fourteen** tracks, while cyanrip **0.9.3** says "None signalled" and finds none —
-    so a 0.9.3 log renders "Not detected, thus appended". The old row hid that behind
-    cyanrip's own phrasing, and a row that reported EAC's string regardless would have
-    concealed a measurable archival shortfall. Honesty first, parity second.
-
-    **The fork has since CLOSED that shortfall, measured on hardware (2026-08-04).**
-    `platterpus-fork-g9003e6f` reads the pregaps from the sub-channel and finds
-    **exactly the ten EAC finds, to the hundredth of a second, in the same order** —
-    verified value-by-value against `output_reference/EAC_flac/` rather than asserted:
-    `0:00:02.00, 02.13, 02.10, 01.53, 01.40, 01.13, 01.25, 01.96, 01.20, 01.56`. So on
-    the fork this row now reads EAC's own phrase because the evidence earns it, not
-    because we matched a string. The KDD-32 / `INDEX 00` capability gap is closed for
-    the fork; it remains open for stock 0.9.3, which is why both branches stay here.
-    See `tests/test_eac_log_export.py` for the assertions, both pinned on the real
-    baseline.
+    **On stock cyanrip 0.9.3 this row disagrees with a real EAC log of the same
+    disc, and that is the point**: 0.9.3 finds no pregap where EAC lists ten, so
+    it renders "Not detected, thus appended". The fork reads the pregaps from the
+    sub-channel and finds exactly EAC's ten, to the hundredth (measured
+    2026-08-04 against `output_reference/EAC_flac/`), so on the fork the row reads
+    EAC's phrase because the evidence earns it. Both are pinned in
+    `tests/test_eac_log_export.py` on the real baseline.
     """
     if not cyanrip:
         return UNREPORTED
@@ -280,3 +255,46 @@ def _gap_policy(text: str) -> str:
         diagnostics.bounded_chars(text, head=100, tail=100),
     )
     return UNREPORTED
+
+
+def encoder_lines(
+    cyanrip: bool,
+    info: RippingInfo,
+    encoder_versions: Mapping[str, str],
+    repaired_tracks: Iterable[int],
+) -> list[str]:
+    """The header's encoder provenance: what wrote the files, and what rewrote any.
+
+    * cyanrip encodes every track itself, in-process through libavcodec, so the
+      line names cyanrip and the libraries its own ``Encoder:`` row states. A
+      log without that row (a build before it was printed) still names cyanrip,
+      and says the version was not stated rather than borrowing the host's.
+    * A log another ripper wrote gets no encoder line: what encoded it is not
+      knowable from the log, and a host tool's version would be a guess.
+    * A track a CTDB repair rewrote was re-encoded by host ``flac``
+      (``adapters/flac_rewrite.py``), so that line names ``flac`` with the
+      version the launch-time probe measured, and the tracks. The log is
+      rendered again when a repair lands (G3), which is when this line appears.
+
+    ``encoder_versions`` is ``build_info.encoder_versions``'s answer; only its
+    ``flac`` entry is read here (``ffmpeg`` is the derived-format line's).
+    """
+    out: list[str] = []
+    if cyanrip:
+        fmt = (info.output_formats or "").strip()
+        label = "FLAC" if not fmt or "flac" in fmt.casefold() else fmt.upper()
+        stated = (info.encoder or "").strip()
+        libraries = (
+            f"with {stated}"
+            if stated
+            else "through libavcodec (its log does not state the version)"
+        )
+        out.append(f"  {label} encoder: cyanrip, in-process, {libraries}.")
+    repaired = sorted({n for n in repaired_tracks if isinstance(n, int)})
+    if repaired:
+        flac = encoder_versions.get("flac")
+        tool = f"flac {flac}" if flac else "flac (version not measured)"
+        listed = ", ".join(str(n) for n in repaired)
+        noun = "track" if len(repaired) == 1 else "tracks"
+        out.append(f"  Re-encoded after a CTDB repair, by {tool}: {noun} {listed}.")
+    return out

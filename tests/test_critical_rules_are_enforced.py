@@ -1861,7 +1861,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2245 -> 2248** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the padded-track line names a part-frame span in samples.
     # **2248 -> 2263** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the padded-edge lines state the ripper's own units, for both edges.
     # **2263 -> 2075** (2026-12-03, TASKS R219): down: the Gap handling row and its decision table moved to `eac_header_rows.py`, which names an undecided track instead of reading undetermined for the whole disc.
-    "eac_log_export.py": 2075,
+    # **2075 -> 2082** (2026-12-03, TASKS R220): the header takes its encoder line from `eac_header_rows.encoder_lines` (cyanrip, and host flac only for a repaired track) in place of the host flac/metaflac versions, with the comments at both ends corrected.
+    "eac_log_export.py": 2082,
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2167,7 +2168,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4987 -> 5003** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the reason, the unit group, the samples field and its hand-over.
     # **5003 -> 5034** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the reason, `_PREPENDED_SILENCE`, `_edge_silence` and the two prepended fields.
     # **5034 -> 5037** (2026-11-26, the fork's round 43 lap 1 S4: the `Drive speed:` row's echo latch in the release before `.36`): the latch and its reason.
-    "parsers/cyanrip_log.py": 5037,
+    # **5037 -> 5054** (2026-12-03, TASKS R220: the EAC-layout header names the encoder that ran): the `Encoder:` disc rule, held by the ONCE echo guard like `Paranoia level:` beside it, with its handler, clearer, `_Disc.encoder` and hand-over; it leaves the skimmed list, whose entry said it waited for a rendered home. The line it renders is `eac_header_rows.encoder_lines`.
+    "parsers/cyanrip_log.py": 5054,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2212,7 +2214,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1322 -> 1327** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): `TrackResult.pregap_peak` and its comment.
     # **1327 -> 1329** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): `TrackResult.appended_silence_samples`.
     # **1329 -> 1333** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the two prepended fields and the samples field's meaning.
-    "parsers/rip_log.py": 1333,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
+    # 1333 -> 1337 (2026-12-03, TASKS R220): `RippingInfo.encoder`, cyanrip's `Encoder:` row, with the comment saying what it names.
+    "parsers/rip_log.py": 1337,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -3608,7 +3611,8 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # 606 -> 609 (2026-11-11, round 39): the maximal argv asks for `--reread-time-limit`, which the securing pass now sends to a build that lists it, so §3 says so.
     # **609 -> 614** (2026-11-11, round 39, `.31`): `secure_rerip_accuraterip_matched` declared fork-only, with its source line and P2 row.
     # **614 -> 616** (2026-11-11, round 39, `.31`): the maximal argv asks for `--reread-until-accuraterip 2`, so the consumer contract publishes the flag for the build that lists it.
-    "scripts/emit_dependency_contract.py": 616,
+    # **616 -> 620** (2026-12-03, TASKS R220): `encoder` declared fork-only, with its source line; upstream's `master` prints no `Encoder:` row.
+    "scripts/emit_dependency_contract.py": 620,
     # **849 -> 908** (2026-10-06): the emitter stops writing into the repository.
     # `OUT`, a path into `docs/handshake/outbound/`, became `OUT_NAME` plus a
     # required `--out DIR` that `refusal_for_destination` refuses inside the

@@ -235,6 +235,10 @@ class RippingInfo:
     # checksum-attested document for a WavPack/MP3/WAV rip — Platterpus supports
     # all four (review finding, 2026-07-28).
     output_formats: str = ""
+    #: cyanrip's `Encoder:` header row as printed, e.g. `libavformat 62.12.102,
+    #: libavcodec 62.28.102 (8.1.2)`: what encoded every track, in-process (R220).
+    #: "" when the log has no such row (a legacy-format log, an older build).
+    encoder: str = ""
     # The fork's `.26` disc-header lines `Accurate stream:` and `Recordable:`
     # (see the constants at the top of this module for every state and why
     # `not_present` and `unrecognised` exist). The reason is the ripper's own
