@@ -82,7 +82,7 @@ def test_an_unknown_wording_is_not_determined_and_said() -> None:
     assert (TRAY_LOCK_NOT_HELD_ISSUE, "info") in _codes(report)
 
 
-@pytest.mark.parametrize("value", [None, 3, "held", object()])
+@pytest.mark.parametrize("value", [None, 3, "held", 2.5])
 def test_a_missing_or_odd_reading_is_not_present(value: object) -> None:
     assert report_block(value)["state"] == notes.TRAY_LOCK_NOT_PRESENT
     assert findings(report_block(value)) == []

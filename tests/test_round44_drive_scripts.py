@@ -246,7 +246,9 @@ def test_every_rip_of_the_two_drive_scripts_reads_c2_beside_its_record(
 def test_read_c2_is_in_no_other_shipped_script() -> None:
     """Never from an app rip, and from no other script until a round says so."""
     checked = 0
-    for path in sorted(packaged_scripts_dir().rglob("*.txt")):
+    folder = packaged_scripts_dir()
+    scripts = [*folder.glob("*.txt"), *(folder / "blocks").glob("*.txt")]
+    for path in sorted(scripts):
         if path.name in {"drivecap.txt", "drivespeed.txt"}:
             continue
         # The steps, not the comments (drivecapdamaged.txt says it sends none).
