@@ -10314,6 +10314,43 @@ def test_a_report_rewrite_does_not_empty_the_rippers_captured_output(
     )
 
 
+def test_cyanrips_records_reach_every_report_write_and_the_failure_report(
+    teardown_threads, tmp_path: Path
+) -> None:
+    """R160: the records the worker read whole are snapshotted at finish, so a
+    re-write with the worker gone still embeds them, and so does the report for a
+    rip that left no log, the case where the record is the only evidence."""
+    from platterpus.record_embed import DESCRIBES_ALBUM, parse_embedded
+
+    window = teardown_threads()
+    out = tmp_path / "Artist" / "Album"
+    out.mkdir(parents=True)
+    log_file = out / "rip.log"
+    log_file.write_text("cyanrip 0.9.4-rc1" + chr(10), encoding="utf-8")
+    data = b'{"schema": "cyanrip-diagnostics/14", "exit_code": 64, "rip": null}'
+    record = parse_embedded(data, describes=DESCRIBES_ALBUM, file="r.json")
+    # The snapshot `_finish_rip` takes off the worker, exactly as it reads it.
+    window._rip_worker = SimpleNamespace(ripper_diagnostics=(record,))
+    window._last_ripper_diagnostics = window._rip_worker.ripper_diagnostics
+    window._rip_worker = None
+
+    window._write_rip_report(
+        window._capture_post_rip_record(
+            RipLog(log_creator="cyanrip 0.9.4-rc1"), log_file
+        )
+    )
+    assert report_writer.writer().flush(), "report write timed out"
+    report = json.loads((out / "rip.platterpus.json").read_text(encoding="utf-8"))
+    embedded = report["ripper_diagnostics"]["records"][0]["record"]
+    assert embedded == json.loads(data)
+
+    window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+    failure = json.loads(
+        (out / "platterpus-rip-failure.platterpus.json").read_text(encoding="utf-8")
+    )
+    assert failure["ripper_diagnostics"]["records"][0]["record"]["exit_code"] == 64
+
+
 def test_the_failure_report_embeds_the_rippers_output_and_the_debug_log(
     teardown_threads, tmp_path: Path
 ) -> None:

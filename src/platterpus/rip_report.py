@@ -64,6 +64,13 @@ from platterpus.pregap_search import read_search as read_pregap_search
 from platterpus.pregap_search import report_block as pregap_search_block
 from platterpus.read_offset_check import OffsetLookup, check_read_offset
 from platterpus.read_offset_check import issue_for as read_offset_issue
+from platterpus.record_embed import EmbeddedRecord, album_record
+from platterpus.record_embed import report_block as ripper_diagnostics_block
+from platterpus.record_encode_failures import (
+    count_for,
+    encode_failures,
+    encode_failures_block,
+)
 from platterpus.record_fate import RecordFate, missing_issue, outcome_block
 from platterpus.replaced_read_errors import errors_in_replaced_reads_of
 from platterpus.report_types import (
@@ -88,6 +95,7 @@ from platterpus.ripper_ending import RipperEnding, report_block
 from platterpus.ripper_exit_class import classify_exit
 from platterpus.ripper_identity import RipperIdentity, identify_ripper
 from platterpus.securing_exit import exits_block
+from platterpus.session_gap import report_block as session_gap_block
 from platterpus.track_proof import (
     TrackProof,
     ctdb_tracks_by_number,
@@ -817,7 +825,33 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also `tracks[].appended_silence_samples` (the silence in samples, which
 #      only `.36`'s line states; today's counts frames reached) and
 #      `prepended_silence_frames`/`_samples`, the same before LSN 0.
-REPORT_SCHEMA_VERSION: int = 48
+# v49: `ripper_diagnostics` (TASKS R160; our status line `j-record-embedded`).
+#      v48 shipped in 0.7.132, so this is a new number. Additions only.
+#      cyanrip's own --diagnostics records of the rip, each whole: `note`, the
+#      sentence saying what a reader may rely on, and `records`, one per pass
+#      (`describes`: `album pass`, the last one, and `securing pass`, its kept
+#      copy, when one ran), each with `state` (`embedded`, `not_requested`,
+#      `absent`, `unreadable`, `unrecognised` or `too_large`), `detail`, the
+#      file's name, `bytes` and `sha256` as written, `utf8_valid`, `schema`, and
+#      `record`, the parsed record kept whole (every key, value and order; only
+#      the whitespace is ours), null unless embedded (`record_embed.py`; at most
+#      4 MiB each; chase reads' records stay in the bundle only). Serialised
+#      near the end with the other bulk blocks. And `rip.encode_failures`, read
+#      from the album pass's record (`record_encode_failures.py`): `state`
+#      (`read`, `not_present` before `/8`, `not_determined` with no record),
+#      `tracks` (`track`, `encode_failures`), `tracks_failed`, `failures_total`,
+#      `log_encoder_failed_tracks` (the footer's `Encoder errors:` count),
+#      `agrees_with_log` and `sentence`; per track `encode_failures`, null
+#      unless read. Issues `encode_failures_disagree` (the record and the log
+#      disagree) and `encode_failures_in_record` (only the record names them).
+#      Also v49, still unreleased, additions only (TASKS R192): per track
+#      `session_gap`, `.35`'s `Session gap: not determined (...)` line under
+#      `End LSN:` (`session_gap.py`): `state` (`not_determined`, or
+#      `unrecognised` with the line kept in `text`), `frames_cut`, `reason`,
+#      `text`, `end_assumed` (true: `end_sector` is cyanrip's assumption, not a
+#      measurement) and `sentence`; null when no line was printed. The
+#      `track_end_assumed` info issue, and `record.line` ends with the sentence.
+REPORT_SCHEMA_VERSION: int = 49
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -972,6 +1006,10 @@ def build_report(
     #: waiting and ended the process (`app._arm_unattended_quit`). Empty or None
     #: on every other write. See `verification_gates`.
     verification_cut_short: Sequence[str] | None = None,
+    #: v49 (TASKS R160): cyanrip's own --diagnostics records of this rip, read
+    #: whole on the rip worker's thread (`record_embed.read_embedded`). None when
+    #: no reading was handed over (the `--compare` CLI, a test).
+    ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,
 ) -> dict:
     """Return a structured, versioned summary of a rip as a plain dict.
 
@@ -1023,6 +1061,7 @@ def build_report(
             ripper_log_verification=ripper_log_verification,
             offset_lookup=offset_lookup,
             verification_cut_short=verification_cut_short,
+            ripper_diagnostics=ripper_diagnostics,
         )
     except Exception:  # noqa: BLE001 — a report builder must never crash a rip
         log.exception("rip-report build failed; emitting minimal envelope")
@@ -1899,6 +1938,7 @@ def _build(
     ripper_log_verification: object | None = None,
     offset_lookup: OffsetLookup | None = None,  # v39; see `build_report`
     verification_cut_short: Sequence[str] | None = None,
+    ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,  # v49; `build_report`
 ) -> dict:
     # The JSON's verdict must be the SAME claim the window makes, so it is given
     # the same two extra facts: the disc's own track count (the only denominator a
@@ -2005,7 +2045,7 @@ def _build(
     # and the block it claims to summarise disagree. They are serialised into the
     # returned dict below by name, never rebuilt.
     log_parse_block = _log_parse(rip_log, log_parse)
-    rip_block = _rip_block(rip_log, info, offset_lookup)
+    rip_block = _rip_block(rip_log, info, offset_lookup, ripper_diagnostics)
     # WAS THE DISC RIPPED THE DISC THE TAGS WERE LOOKED UP FOR (v34)? Written into
     # the `disc` block, which `issues` then reads, so the list and the block it
     # summarises cannot disagree. Only when a disc block was supplied: a report
@@ -2035,6 +2075,10 @@ def _build(
     )
     repairs = repaired_tracks_by_number(ctdb_result)
     ripper_version = str(getattr(rip_log, "log_creator", "") or "")
+    # v49 (TASKS R160): each track's failed encoders, from cyanrip's own record;
+    # empty unless the record was embedded and carries them, so every track then
+    # reads null ("not determined"), never 0.
+    _encode_state, encode_counts = encode_failures(album_record(ripper_diagnostics))
     track_blocks = [
         _track(
             t,
@@ -2049,6 +2093,8 @@ def _build(
                     ripper_version=ripper_version,
                 )
             ),
+            # Empty unless the state is `read`, so None otherwise.
+            encode_failures=count_for(encode_counts, getattr(t, "number", None)),
         )
         for t in (getattr(rip_log, "tracks", ()) or ())
     ]
@@ -2206,6 +2252,10 @@ def _build(
         # predicted-vs-actual is directly visible. None on a rip too short to
         # sample. NOT the estimate shown live.
         "eta_trace": _eta_trace_block(eta_trace, timing),
+        # v49 (TASKS R160): cyanrip's own --diagnostics records of this rip, each
+        # whole, with the sentence saying what a reader may rely on. Bulky, so it
+        # is serialised near the end (`_BULK_KEYS_LAST`).
+        "ripper_diagnostics": ripper_diagnostics_block(ripper_diagnostics),
         # Whole-disc loudness (integrated LUFS / LRA / true peak) from cyanrip's
         # "Album Loudness Summary"; per-track loudness lives in each track's
         # `replaygain`. None when absent (e.g. legacy-format logs).
@@ -2279,7 +2329,12 @@ def _build(
 # The three blocks that dwarf everything else, biggest LAST. Measured on a real
 # 14-track rip: `debug` 1.23 MB, `artifacts` 100 KB, `eta_trace` 103 KB — together
 # 95% of a 1.5 MB report.
-_BULK_KEYS_LAST: Final[tuple[str, ...]] = ("eta_trace", "artifacts", "debug")
+_BULK_KEYS_LAST: Final[tuple[str, ...]] = (
+    "eta_trace",
+    "ripper_diagnostics",  # v49: cyanrip's records, whole (tens of KB each)
+    "artifacts",
+    "debug",
+)
 
 # What a reader wants FIRST: is this report trustworthy, what happened, what went
 # wrong. Anything not named here keeps its existing relative position in the middle.
@@ -2328,7 +2383,10 @@ def _ordered_for_reading(report: dict) -> dict:
 
 
 def _rip_block(
-    rip_log: object, info: object, offset_lookup: OffsetLookup | None = None
+    rip_log: object,
+    info: object,
+    offset_lookup: OffsetLookup | None = None,
+    ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,
 ) -> dict:
     """The ``rip`` block: what the drive and the ripper binary actually did.
 
@@ -2469,6 +2527,13 @@ def _rip_block(
         "cddb_id": getattr(rip_log, "cddb_id", "") or None,
         # v47: the `Disc MCN:` row as a state (`disc_mcn.py`), always present.
         "disc_mcn": disc_mcn.report_block(getattr(rip_log, "disc_mcn", None)),
+        # v49 (TASKS R160): which tracks' encoders failed, from cyanrip's own
+        # record (`encode_failures`, per track since `/8`), beside the footer's
+        # `Encoder errors:` count, compared (`record_encode_failures.py`).
+        "encode_failures": encode_failures_block(
+            ripper_diagnostics,
+            log_failed_tracks=getattr(rip_log, "encoder_failed_tracks", None),
+        ),
         # The release id the RIPPER resolved and used, off its own header — the
         # witness that its parse of our single colon-delimited `-a` blob put our
         # release id where we meant it to. `outcome.ripper_argv` shows what it
@@ -2505,6 +2570,8 @@ def _track(
     track: object,
     proof: TrackProof | None = None,
     record: TrackRecordBlock | None = None,
+    *,
+    encode_failures: int | None = None,
 ) -> dict:
     """One track's block. ``proof`` is from :func:`track_proof.track_proof`, with
     the chase and CTDB facts only the report holds; without it (a caller that has
@@ -2615,6 +2682,11 @@ def _track(
         # reconstruct a table the .log already shows.
         "start_sector": getattr(track, "start_sector", None),
         "end_sector": getattr(track, "end_sector", None),
+        # v49 (TASKS R192): `.35`'s `Session gap:` line, which says `end_sector`
+        # is cyanrip's assumption (the CD-Extra gap cut with no answer from the
+        # drive), with the frames cut and the sentence every surface prints; null
+        # when the log printed no such line (`session_gap.py`).
+        "session_gap": session_gap_block(getattr(track, "session_gap", None)),
         # The pre-gap's LENGTH (0 = the ripper measured none; None = it reported
         # nothing usable) and, separately, the absolute position its INDEX 00
         # begins at. Both, because they are different quantities and v10 shipped
@@ -2671,6 +2743,10 @@ def _track(
         # row prints, with whether its reads disagreed and whether a repair
         # rewrote it (`track_record.py`).
         "record": record,
+        # v49 (TASKS R160): how many of this track's encoders failed, from
+        # cyanrip's own record; null when the record was not embedded, is older
+        # than `/8`, or its row carries no count. Never 0 for "not known".
+        "encode_failures": encode_failures,
         # cyanrip's per-track "Accurip:" status text — the only thing that says
         # whether a lookup happened. Without it a consumer cannot tell "compared
         # and disagreed" from "never asked", which is the distinction the on-screen
@@ -3829,6 +3905,38 @@ def _issues(
     if lost:
         add("info", "securing_pass_record_missing", lost)
 
+    # A TRACK'S END IS CYANRIP'S ASSUMPTION (v49, TASKS R192). Info: the cut is
+    # cyanrip's normal CD-Extra handling and AccurateRip still checks the track,
+    # but its end sector was not measured, which a reader of `issues` should see.
+    for row in tracks or ():
+        gap = row.get("session_gap") if isinstance(row, dict) else None
+        if isinstance(gap, dict) and gap.get("sentence"):
+            add(
+                "info",
+                "track_end_assumed",
+                f"track {row.get('number')}: {gap['sentence']}",
+            )
+
+    # CYANRIP'S RECORD SAYS AN ENCODER FAILED (v49, TASKS R160). A warning when
+    # the record and the log's `Encoder errors:` line disagree (both said, neither
+    # preferred), and when the record names failed encoders the log cannot: a log
+    # cut off before its footer says nothing, and the record is then the only
+    # witness that a file may be incomplete.
+    encoded = (rip or {}).get("encode_failures") or {}
+    if encoded.get("agrees_with_log") is False:
+        add("warning", "encode_failures_disagree", str(encoded.get("sentence")))
+    elif (
+        encoded.get("log_encoder_failed_tracks") is None
+        and isinstance(encoded.get("tracks_failed"), int)
+        and encoded["tracks_failed"] > 0
+    ):
+        add(
+            "warning",
+            "encode_failures_in_record",
+            f"{encoded.get('sentence')} The log states no `Encoder errors:` count, "
+            "so only cyanrip's record says so; rip those tracks again.",
+        )
+
     # AN ARTIFACT WE COULD NOT EMBED. The report's own attachments failing is
     # exactly the case where a reader most needs to be told.
     #
@@ -3940,6 +4048,7 @@ def write_report(
     ripper_log_verification: object | None = None,
     offset_lookup: OffsetLookup | None = None,  # v39; see `build_report`
     verification_cut_short: Sequence[str] | None = None,
+    ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,  # v49; `build_report`
 ) -> Path | None:
     """Build and write the JSON report beside ``log_file``. Best-effort.
 
@@ -4006,6 +4115,7 @@ def write_report(
             ripper_log_verification=ripper_log_verification,
             offset_lookup=offset_lookup,
             verification_cut_short=verification_cut_short,
+            ripper_diagnostics=ripper_diagnostics,
         )
         # Run the audit over the report we just built and embed the result, so
         # EVERY rip carries its own verdict and nobody has to remember to run

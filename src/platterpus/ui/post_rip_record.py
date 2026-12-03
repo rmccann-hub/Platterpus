@@ -54,6 +54,7 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
     from platterpus.adapters.rip_backend import RipMetadata
     from platterpus.parsers.rip_log import RipLog
     from platterpus.read_speed_ladder import SpeedAttempt
+    from platterpus.record_embed import EmbeddedRecord
     from platterpus.replaced_read_errors import ErrorsInReplacedReads
     from platterpus.report_types import (
         EtaSampleBlock,
@@ -166,6 +167,8 @@ class PostRipRecord:
     eta_trace: list[EtaSampleBlock] | None = None
     ripper_stdout: str = ""
     ripper_log_verification: object | None = None
+    #: cyanrip's own records of the rip, read whole by the worker (TASKS R160).
+    ripper_diagnostics: tuple[EmbeddedRecord, ...] | None = None
     disc_track_total: int | None = None
     speed_attempts: list[SpeedAttempt] = field(default_factory=list)
     unstable_tracks: list[int] = field(default_factory=list)

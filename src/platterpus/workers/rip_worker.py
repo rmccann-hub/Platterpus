@@ -72,6 +72,12 @@ from platterpus.read_speed_ladder import (
     recovery_secure_rerip_ceiling,
     unstable_tracks,
 )
+from platterpus.record_embed import (
+    DESCRIBES_ALBUM,
+    DESCRIBES_SECURING,
+    EmbeddedRecord,
+    read_embedded,
+)
 from platterpus.redraw_run import LoggedRun, RedrawRun
 from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, SecureReripBlock
 from platterpus.rip_addendum import (
@@ -965,6 +971,10 @@ class RipWorker(QObject):
         # What the same record says about each track's ISRC: the one the files
         # carry and the disc's own (`isrc_provenance`, TASKS R20).
         self._isrc_reading: IsrcReading | None = None
+        # The same record read whole for the report (TASKS R160), and the securing
+        # pass's kept copy beside it once that pass is over; None until read.
+        self._album_record_embedded: EmbeddedRecord | None = None
+        self._securing_record_embedded: EmbeddedRecord | None = None
         # Set true if the ripper aborts for lack of online metadata, so the GUI
         # can heal by retrying as an unknown-album rip. An inert pre-cyanrip seam:
         # cyanrip runs with -N and is fed the GUI's tags, so it never hits this.
@@ -1913,6 +1923,9 @@ class RipWorker(QObject):
                 # A hard start/stream error already emitted `error`; stop here.
                 self._ripper_ending = read_ending(self._album_record)
                 self._isrc_reading = read_isrcs(self._album_record)
+                self._album_record_embedded = read_embedded(
+                    self._album_record, describes=DESCRIBES_ALBUM
+                )
                 self.finished.emit(False, "")
                 return
             success, log_path_str = outcome
@@ -2099,6 +2112,9 @@ class RipWorker(QObject):
         # reads "absent", which is "not determined", never "not interrupted".
         self._ripper_ending = read_ending(self._album_record)
         self._isrc_reading = read_isrcs(self._album_record)
+        self._album_record_embedded = read_embedded(
+            self._album_record, describes=DESCRIBES_ALBUM
+        )
 
         if success:
             # Peg both bars at 100% so a finished rip never leaves the
@@ -3558,6 +3574,10 @@ class RipWorker(QObject):
             )
         self._securing_record = fate
         if fate.state == record_fate.STATE_KEPT and fate.path is not None:
+            # Read whole for the report, here on the worker thread (TASKS R160).
+            self._securing_record_embedded = read_embedded(
+                fate.path, describes=DESCRIBES_SECURING
+            )
             if fate.path not in self._diagnostics_records:
                 self._diagnostics_records.append(fate.path)
             self.log_line.emit(
@@ -3987,6 +4007,21 @@ class RipWorker(QObject):
         Read beside :attr:`ripper_ending`, from the same file, on this thread.
         """
         return self._isrc_reading
+
+    @property
+    def ripper_diagnostics(self) -> tuple[EmbeddedRecord, ...] | None:
+        """This rip's cyanrip records read whole for the report, or None if unread.
+
+        The album pass's, then the securing pass's kept copy when one was kept
+        (TASKS R160). Read on this thread, at the moments :attr:`ripper_ending`
+        and :attr:`securing_pass_record` are, so the window never reads a file.
+        """
+        if self._album_record_embedded is None:
+            return None
+        found = [self._album_record_embedded]
+        if self._securing_record_embedded is not None:
+            found.append(self._securing_record_embedded)
+        return tuple(found)
 
     @property
     def securing_pass_started(self) -> bool:
