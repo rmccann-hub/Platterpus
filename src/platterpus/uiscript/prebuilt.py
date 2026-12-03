@@ -219,6 +219,17 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         script_file="drivecap.txt",
         duration="40 to 60 minutes",
     ),
+    # The damaged-disc part of Drive cap (our round 44 lap 2 S24; the fork's
+    # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of
+    # drivecap.txt: a script cannot swap the disc, and each disc's run packs its
+    # own bundle. The script's header says why its stop is the app's Cancel.
+    PrebuiltTest(
+        "drivecapdamaged",
+        "Drive cap, damaged disc",
+        "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
+        script_file="drivecapdamaged.txt",
+        duration="30 minutes to 2 hours",
+    ),
     PrebuiltTest(
         "disccensus",
         "Disc census",

@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **A Drive cap test for the damaged disc** (our round 44 lap 2 S24, accepted by the cyanrip fork). Run the new pre-built *Drive cap, damaged disc* after *Drive cap*, with the damaged 18-track disc in; it takes 30 minutes to 2 hours. It rips track 17 with paranoia off (`-P 0`, the fork's sector-by-sector salvage), then starts the app's own rip of track 18 and cancels it 60 seconds in. The cancel sends the reader one SIGTERM, and the run records how long the reader took to let go of the drive, the cancel's and the SIGTERM's times from the app log, and whether the log it left is signed. The bundle carries the app log and that rip's log, whose `File(s):` line names a file not written whole. The drive's read cap is probed before, between and after, and compared. It is its own test, not a second part of *Drive cap*, because a script cannot swap the disc.
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;
