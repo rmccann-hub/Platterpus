@@ -2015,6 +2015,14 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # Round 39, 2026-11-12: the fork's lap 5 (S6) wrote our lap 4's two cells into
     # the file at `cyanrip@d884f005` (3c0972c5…); our lap 6 declares it, which
     # retired that entry.
+    # Round 44, 2026-12-03: our lap 4 declares seam-commands=4ffe9d77… (v11's
+    # text); the fork's lap 5 (S10) sends `.37`'s text by its hash, 5c4978dc…,
+    # 74,504 bytes, at `cyanrip@a815ed3d`, and our copy of it, landed byte for
+    # byte in the commit that files their lap 5, hashes the same. Our lap 6
+    # declares it, which retires this entry.
+    ("round-44-lap-04.md", "seam-commands"): (
+        "5c4978dc1aad85adc65315d56def6ac9a824fff6792bb0896973b87e7aa3024f"
+    ),
 }
 
 

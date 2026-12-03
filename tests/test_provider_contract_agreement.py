@@ -543,6 +543,16 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
     # `.30`'s own contract was filed the same day
     # (`round-38-lap-12-provider-contract-g0c276fc.md`, P2 line 376); the stale
     # check below then required its removal.
+    "track_accurip_status": (
+        "`.37` (`a815ed3`, round 44's closing pin, filed 2026-12-03) renames the "
+        "per-track `  Accurip:       %s` row to `  AccurateRip:   %s` (the fork's "
+        "round 44 lap 3 S25; P2 line 415 of "
+        "`round-44-lap-05-provider-contract-g01fbb78.md`), so its contract has no "
+        "row for the literal our rule reads. The declaration stays right for `.35` "
+        "(FORK_PIN) and `.36`; the reader for the new form, in both forms, is owed "
+        "by our round 44 lap 4 S9 in our release for `.37`, and when it lands the "
+        "stale check below requires this row's removal"
+    ),
 }
 
 

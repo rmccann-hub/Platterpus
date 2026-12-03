@@ -1,0 +1,589 @@
+{
+  "contract": 1,
+  "generated_from": {
+    "version": "0.9.4-rc3+platterpus.37",
+    "commit": "01fbb78"
+  },
+  "options": [
+    {
+      "long": "--help",
+      "short": "h",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Print this text"
+    },
+    {
+      "long": "--version",
+      "short": "v",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "probe",
+      "help": "Print the version number (-V accepted as an alias)"
+    },
+    {
+      "long": "--device",
+      "short": "d",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Set device path (can be a TOC file)"
+    },
+    {
+      "long": "--offset",
+      "short": "s",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        -1048576,
+        1048576
+      ],
+      "default": null,
+      "path": "rip",
+      "help": "Drive read offset in samples (find it with -f; images need none)"
+    },
+    {
+      "long": "--retries",
+      "short": "r",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        0,
+        2147483647
+      ],
+      "default": "10",
+      "path": "rip",
+      "help": "Maximum number of retries for frames and repeated rips"
+    },
+    {
+      "long": "--repeat-rips",
+      "short": "Z",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        0,
+        2147483647
+      ],
+      "default": "0",
+      "path": "rip",
+      "help": "Rip tracks until checksums match N times (for damaged CDs)"
+    },
+    {
+      "long": "--speed",
+      "short": "S",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        0,
+        2147483647
+      ],
+      "default": null,
+      "path": "rip",
+      "help": "Set drive speed"
+    },
+    {
+      "long": "--stall-secs",
+      "short": null,
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        0,
+        2147483647
+      ],
+      "default": "10",
+      "path": "other",
+      "help": "Report a frame read stalled this many seconds (0 disables)"
+    },
+    {
+      "long": "--cache-probe",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Measure the drive's cache first (-I to measure without ripping)"
+    },
+    {
+      "long": "--consumer",
+      "short": null,
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Name the calling program in the log, verbatim and unverified"
+    },
+    {
+      "long": "--diagnostics",
+      "short": null,
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Write a machine-readable diagnostics record to this path (JSON)"
+    },
+    {
+      "long": "--prefer-disc-isrc",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Ignored since .35: the disc's ISRC is used where it is valid ISO 3901"
+    },
+    {
+      "long": "--prefer-accuraterip-match",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "At -Z's limit, keep the read AccurateRip matches with most confidence"
+    },
+    {
+      "long": "--reread-time-limit",
+      "short": null,
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        1,
+        2147483647
+      ],
+      "default": null,
+      "path": "other",
+      "help": "Seconds a -Z track's reads may take before none starts"
+    },
+    {
+      "long": "--reread-until-accuraterip",
+      "short": null,
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        1,
+        2147483647
+      ],
+      "default": null,
+      "path": "rip",
+      "help": "Under -Z, read on until AccurateRip matches at this confidence"
+    },
+    {
+      "long": "--read-vendor-settings",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Read a Pioneer drive's settings into the --diagnostics record"
+    },
+    {
+      "long": "--no-progress",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Print no progress line while reading; every other line as before"
+    },
+    {
+      "long": "--read-c2",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Read each sector with its C2 error pointers, into --diagnostics"
+    },
+    {
+      "long": "--lock-tray",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Hold the drive's tray shut from its open to cyanrip's exit"
+    },
+    {
+      "long": "--keep-every-read",
+      "short": null,
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Save each distinct -Z read, the kept one too, as WAV here"
+    },
+    {
+      "long": "--encoder-option",
+      "short": null,
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Pass key=value to every encoder, in FFmpeg's names (repeatable)"
+    },
+    {
+      "long": "--pregap",
+      "short": "p",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Track pregap handling: N=default|drop|merge|track (repeatable)"
+    },
+    {
+      "long": "--paranoia",
+      "short": "P",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Paranoia level (0..max, or 'none'/'max')"
+    },
+    {
+      "long": "--overread",
+      "short": "O",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Enable overreading into lead-in and lead-out"
+    },
+    {
+      "long": "--hdcd",
+      "short": "H",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Enable HDCD decoding; a disc without HDCD comes out 6.02 dB quieter"
+    },
+    {
+      "long": "--force-deemphasis",
+      "short": "E",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Force CD deemphasis"
+    },
+    {
+      "long": "--no-deemphasis",
+      "short": "W",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Disable automatic CD deemphasis"
+    },
+    {
+      "long": "--no-replaygain",
+      "short": "K",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Disable ReplayGain tagging"
+    },
+    {
+      "long": "--no-data-tracks",
+      "short": "X",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Skip data tracks instead of ripping them to raw binaries"
+    },
+    {
+      "long": "--outputs",
+      "short": "o",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Comma separated list of output formats ('help' lists all)"
+    },
+    {
+      "long": "--bitrate",
+      "short": "b",
+      "takes_value": true,
+      "type": "float",
+      "range": [
+        0.0,
+        10000.0
+      ],
+      "default": "256",
+      "path": "other",
+      "help": "Bitrate of lossy files in kbps"
+    },
+    {
+      "long": "--folder-scheme",
+      "short": "D",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": "{album}{if #releasecomment# > #0# (|releasecomment|)} [{format}]",
+      "path": "rip",
+      "help": "Directory naming scheme"
+    },
+    {
+      "long": "--track-scheme",
+      "short": "F",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": "{if #totaldiscs# > #1#|disc|.}{track} - {title}",
+      "path": "rip",
+      "help": "Track naming scheme"
+    },
+    {
+      "long": "--log-scheme",
+      "short": "L",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": "{album}{if #totaldiscs# > #1# CD|disc|}",
+      "path": "other",
+      "help": "Log file name scheme"
+    },
+    {
+      "long": "--cue-scheme",
+      "short": "M",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": "{album}{if #totaldiscs# > #1# CD|disc|}",
+      "path": "other",
+      "help": "CUE file name scheme"
+    },
+    {
+      "long": "--tracks",
+      "short": "l",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        0,
+        198
+      ],
+      "default": "all",
+      "path": "rip",
+      "help": "Comma separated list of tracks to rip"
+    },
+    {
+      "long": "--sanitize",
+      "short": "T",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Filename sanitation: simple, os_simple, unicode, os_unicode"
+    },
+    {
+      "long": "--overwrite-existing",
+      "short": null,
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Overwrite files this rip would write that already exist"
+    },
+    {
+      "long": "--info",
+      "short": "I",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Only print CD and track info"
+    },
+    {
+      "long": "--cue-only",
+      "short": "J",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Write only the CUE sheet, to the output folder; rip nothing"
+    },
+    {
+      "long": "--album-meta",
+      "short": "a",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Album metadata, key=value:key=value"
+    },
+    {
+      "long": "--track-meta",
+      "short": "t",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Track metadata as N=key=value:key=value (repeatable)"
+    },
+    {
+      "long": "--release",
+      "short": "R",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "MusicBrainz release: 1-based index or ID string"
+    },
+    {
+      "long": "--disc",
+      "short": "c",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Multi-disc tag: disc/totaldiscs"
+    },
+    {
+      "long": "--cover",
+      "short": "C",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Cover art: title=path (or N=path per-track, repeatable)"
+    },
+    {
+      "long": "--no-musicbrainz",
+      "short": "N",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Disable MusicBrainz lookup"
+    },
+    {
+      "long": "--no-accurip",
+      "short": "A",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Disable AccurateRip database query and validation"
+    },
+    {
+      "long": "--no-acoustid",
+      "short": "B",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Disable AcoustID fingerprinting"
+    },
+    {
+      "long": "--acoustid-key",
+      "short": null,
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "AcoustID user API key, to submit fingerprints of verified rips; or set CYANRIP_ACOUSTID_KEY, which keeps the key out of the process list"
+    },
+    {
+      "long": "--no-coverart-db",
+      "short": "U",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Disable Cover art DB query and retrieval"
+    },
+    {
+      "long": "--cover-size",
+      "short": "m",
+      "takes_value": true,
+      "type": "int",
+      "range": [
+        -1,
+        1200
+      ],
+      "default": "-1",
+      "path": "other",
+      "help": "Cover art max size: 250, 500, 1200, or -1 for original"
+    },
+    {
+      "long": "--no-coverart-embed",
+      "short": "G",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "rip",
+      "help": "Disable embedding of cover art images"
+    },
+    {
+      "long": "--eject",
+      "short": "Q",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Eject tray once successfully done"
+    },
+    {
+      "long": "--find-offset",
+      "short": "f",
+      "takes_value": false,
+      "type": "bool",
+      "range": null,
+      "default": null,
+      "path": "other",
+      "help": "Find drive offset (requires a disc with an AccurateRip entry)"
+    },
+    {
+      "long": "--verify-log",
+      "short": "Y",
+      "takes_value": true,
+      "type": "string",
+      "range": null,
+      "default": null,
+      "path": "probe",
+      "help": "Verify a rip log's FUN512 checksum"
+    }
+  ]
+}

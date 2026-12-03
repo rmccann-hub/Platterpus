@@ -1685,7 +1685,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3861 -> 3872** (2026-11-25): round 42 closes; FORK_PIN rolls to 1280aa4 with its record.
     # **3872 -> 3908** (2026-11-25, TASKS R249, PLANNING KDD-49: the owner's Full run showed one commit built two ways): `FORK_PIN_MESON_OPTIONS` and `PIN_UNDER_REVIEW_MESON_OPTIONS` with their reasons, passed by both targets and by `target_for_commit` on either pin.
     # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
-    "deps/fork_source.py": 3938,
+    # **3938 -> 3986** (2026-12-03, round 44's closing pin): `.37` (`a815ed3`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `a815ed3`; and `.36` (`ed95bf2`) named in the `--verify-log` set, since it leaves `PIN_UNDER_REVIEW` while rigs on the beta run it.
+    "deps/fork_source.py": 3986,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -2543,7 +2544,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1699 -> 1705** (2026-11-16): regenerated from `.34`'s contract (`round-41-lap-03-provider-contract-g3069c11.md`), 168 P5 and 19 P5a, generated: the one new row, `Invalid TOC: track %i starts at LSN %i, not after track %i at LSN %i!` (exit 74), six lines.
     # **1705 -> 1717** (2026-11-23): regenerated from `.35`'s contract (`round-42-lap-01-provider-contract-g11c2d91.md`), 170 P5 and 19 P5a, generated: the two new `Invalid pregap:` rows (exit 74, the fork's round 42 lap 1 S6), six lines each.
     # **1717 -> 1735** (2026-11-30, round 44 groundwork): two rows `.36`'s P5 dropped and `.35`, FORK_PIN, still prints, retained with their reasons (`RETAINED_BEYOND_P5`), so a user on `.35` never gets a bare Rip failed.
-    "ripper_message_inventory.py": 1735,
+    # **1735 -> 1974** (2026-12-03, round 44's closing pin): regenerated from `.37`'s contract (`round-44-lap-05-provider-contract-g01fbb78.md`), 180 P5 and 20 P5a; eighteen `.35`/`.36` rows `.37` reworded retained with their reasons (`RETAINED_BEYOND_P5`), since `.35` is FORK_PIN, and its two new P5a rows decided in `P5A_NOT_RETAINED`.
+    "ripper_message_inventory.py": 1974,
     # 879 -> 886 (2026-09-06): delegating its absolute/traversal decision to
     # naming.path_escape_reasons while keeping its own user-facing wording.
     # **886 -> 896 on 2026-09-18**: the new field validated on its own

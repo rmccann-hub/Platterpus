@@ -585,7 +585,7 @@
         },
         {
           "name": "platterpus:pin-under-review",
-          "value": "ed95bf2 (0.9.4-rc3+platterpus.36, round 44, published: yes)"
+          "value": "a815ed3 (0.9.4-rc3+platterpus.37, round 44, published: yes)"
         },
         {
           "name": "platterpus:test-pin",
@@ -602,11 +602,11 @@
       "bom-ref": "ripper:cyanrip-fork-under-review",
       "group": "rmccann-hub/platterpus-fork",
       "name": "cyanrip (build under review)",
-      "version": "0.9.4-rc3+platterpus.36",
+      "version": "0.9.4-rc3+platterpus.37",
       "isExternal": true,
       "description": "The build handshake round 44 is reviewing; installable on request, never the default.",
       "scope": "optional",
-      "purl": "pkg:github/rmccann-hub/cyanrip@ed95bf2",
+      "purl": "pkg:github/rmccann-hub/cyanrip@a815ed3",
       "pedigree": {
         "ancestors": [
           {
@@ -639,7 +639,7 @@
         },
         {
           "name": "platterpus:pin",
-          "value": "ed95bf2"
+          "value": "a815ed3"
         },
         {
           "name": "platterpus:round",
