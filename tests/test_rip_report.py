@@ -1426,6 +1426,8 @@ def test_schema_version_is_27() -> None:
     # `kept_read` (TASKS R131; `tests/test_eac_error_positions.py`).
     # v49 also added per `disc.error_positions` track `.37`'s `/15` `failed_reads` and
     # C2 keys (`tests/test_round44_dot37_lines.py`).
+    # v49 also added `derived_extras`, HDCD, the de-emphasised copy and the disc image
+    # (TASKS R201-R203; `tests/test_derived_extras.py`).
     assert REPORT_SCHEMA_VERSION == 49
 
 

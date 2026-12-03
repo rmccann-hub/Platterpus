@@ -1631,6 +1631,24 @@ daemon thread (after tag → cover), writing sibling files so it can't
 race the metaflac steps. Route any new encoder binary through the dependency
 subsystem (no bespoke install code, Critical Rule #6 + #4).
 
+### Add something made from, or asked of, the kept FLACs after the rip
+The whole-disc image (R201), the de-emphasised playback copy (R203) and the HDCD
+check (R202) are one post-rip step, `derived_extras.py`, which runs as step 4 of
+the post-rip daemon, after the format copy, so it reads the final FLACs. To add
+another: put its ffmpeg encode in `adapters/transcode.py` (every derived file goes
+through that one adapter, Critical rule #4) or, for a question rather than a file,
+in an adapter of its own (`adapters/hdcd_detect.py` is the pattern); add its flag
+to `ExtrasPlan` and `plan_from_config` (with a `Config` field, its validation in
+`settings_validation.py` and its row in `ui/settings_dialog.py`); give its
+result a `sentence()` and a `to_json()` typed by a block in
+`derived_extras_blocks.py`, and add it to `ExtrasResult`. The report carries it
+under `derived_extras` with no further wiring, and the log view shows its line. Two
+rules: write into a **subfolder** of the album (`Disc image/`, `De-emphasised/`),
+never beside the tracks, because the steps that fall back to a folder scan read the
+album folder's own `*.flac` and would take a copy for a track; and if it is made
+from the audio, add it to `main_window_ctdb_repair._start_reextras` too, since a
+CTDB repair rewrites the FLACs it was made from.
+
 ### Add a dependency
 Register it in `deps/registry.py` with its probe and install tiers. Mark it
 `optional=True` if its absence shouldn't nag. Nothing else changes.

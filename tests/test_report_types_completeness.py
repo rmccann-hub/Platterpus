@@ -347,7 +347,30 @@ def _real_report_kwargs() -> dict:
             "eac_log_signature_lines_defused": ["---- Log checksum AB ----"],
         },
         "disc_track_total": 1,
+        # v49: every part of the post-rip extras step populated (TASKS R201-R203).
+        "derived_extras_result": _extras_result(),
     }
+
+
+def _extras_result() -> object:
+    from platterpus import derived_extras, disc_image
+    from platterpus.adapters import hdcd_detect
+
+    return derived_extras.ExtrasResult(
+        hdcd=hdcd_detect.HdcdReport(
+            tracks=(
+                hdcd_detect.TrackHdcd(
+                    Path("01.flac"), hdcd_detect.parse_hdcd_output("HDCD detected: no")
+                ),
+            )
+        ),
+        deemphasis=derived_extras.DeemphasisResult(
+            derived_extras.DEEMPH_MADE, flagged=("01.flac",)
+        ),
+        disc_image=disc_image.DiscImageResult(
+            "separate", disc_image.BUILT, image=Path("A.flac"), pcm_matches_tracks=True
+        ),
+    )
 
 
 def _real_report() -> dict:

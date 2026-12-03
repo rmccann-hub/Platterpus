@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import NotRequired, TypedDict
 
 from platterpus.cancel_cause import CancelledByBlock
+from platterpus.derived_extras_blocks import DerivedExtrasBlock
 from platterpus.disc_identity import DiscIdentityBlock
 from platterpus.disc_mcn import DiscMcnBlock
 from platterpus.failed_reads_report import TrackDriveReadsFields
@@ -1246,6 +1247,8 @@ class RipReport(TypedDict):
     ctdb: CtdbBlock | None
     verification: VerificationBlock
     cover_art: CoverArtBlock | None
+    #: v49: HDCD, the de-emphasised copy and the disc image (TASKS R201-R203).
+    derived_extras: DerivedExtrasBlock | None
     issues: list[IssueBlock]
     checksums: dict[str, str] | None
     #: relpath -> MD5 of the DECODED audio, read from each FLAC's own

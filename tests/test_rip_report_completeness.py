@@ -56,6 +56,7 @@ _EXPECTED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         "ctdb",
         "verification",
         "cover_art",
+        "derived_extras",
         "issues",
         "checksums",
         "audio_md5",  # v24 — decoded-audio MD5; survives a retag, unlike checksums

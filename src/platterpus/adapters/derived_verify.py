@@ -40,6 +40,7 @@ import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from platterpus.tool_paths import resolve_tool
 
@@ -57,6 +58,15 @@ _PCM_CHUNK: int = 1 << 20  # 1 MiB
 # to the FLAC master. MP3 is deliberately absent (lossy; can't and shouldn't
 # match). WAV isn't tagged/arted but its PCM payload is still lossless.
 _LOSSLESS_FORMATS: frozenset[str] = frozenset({"wav", "wavpack"})
+
+
+class _Digest(Protocol):
+    """The part of a ``hashlib`` hash object the decoder feeds."""
+
+    def update(self, data: bytes, /) -> None: ...
+
+    def hexdigest(self) -> str: ...
+
 
 # Decode a file to a PCM digest, or None if it couldn't be decoded. Injectable
 # so tests never invoke a real ffmpeg.
@@ -127,12 +137,17 @@ def _kill_and_reap(proc: subprocess.Popen[bytes]) -> None:
         pass
 
 
-def _default_hasher(path: Path, *, binary: str = _FFMPEG_BINARY) -> str | None:
+def _default_hasher(
+    path: Path, *, binary: str = _FFMPEG_BINARY, digest: _Digest | None = None
+) -> str | None:
     """Decode ``path`` to canonical 16-bit LE PCM via ffmpeg and SHA-256 it.
 
     Returns the hex digest, or None if the file could not be decoded (missing
     binary, non-zero exit, timeout, or read error). Streams the PCM in chunks so
     a full album is hashed with bounded memory. Never raises.
+
+    ``digest`` (a ``hashlib.sha256()`` object) is fed instead of a fresh one, so
+    several files hash as ONE stream: :func:`pcm_digest_of_files`.
     """
     argv = [
         binary,
@@ -147,7 +162,7 @@ def _default_hasher(path: Path, *, binary: str = _FFMPEG_BINARY) -> str | None:
         "s16le",  # canonical CD PCM: 16-bit little-endian
         "-",  # write the raw PCM to stdout
     ]
-    digest = hashlib.sha256()
+    digest = digest if digest is not None else hashlib.sha256()
     try:
         proc = subprocess.Popen(  # noqa: S603 — a list argv built here: the decoder and our own file path, no shell
             argv,
@@ -210,6 +225,25 @@ def _default_hasher(path: Path, *, binary: str = _FFMPEG_BINARY) -> str | None:
         # which is enough to diagnose a bad decode from the log.)
         log.warning("derived-verify: ffmpeg decode failed (rc=%s) on %s", rc, path)
         return None
+    return digest.hexdigest()
+
+
+def pcm_digest_of_files(
+    paths: Sequence[Path], *, binary: str = _FFMPEG_BINARY
+) -> str | None:
+    """SHA-256 of the decoded PCM of ``paths`` played end to end, or None.
+
+    The audio a whole-disc image of these files must hold (TASKS R201,
+    ``disc_image.py``): hashed as one stream, so it equals the image's own
+    digest exactly when the image is the files joined sample for sample. None
+    when any file does not decode, since part of a stream proves nothing.
+    """
+    if not paths:
+        return None
+    digest = hashlib.sha256()
+    for path in paths:
+        if _default_hasher(path, binary=binary, digest=digest) is None:
+            return None
     return digest.hexdigest()
 
 

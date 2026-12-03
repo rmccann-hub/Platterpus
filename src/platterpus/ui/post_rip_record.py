@@ -187,6 +187,8 @@ class PostRipRecord:
     ctdb: object | None = None
     flac_verify: object | None = None
     transcode: object | None = None
+    #: HDCD, the de-emphasised copy and the disc image (``derived_extras``).
+    derived_extras: object | None = None
     derived_verify: object | None = None
     cover_art: object | None = None
     tagging: object | None = None
