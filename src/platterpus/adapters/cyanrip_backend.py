@@ -716,9 +716,7 @@ class CyanripImpl(RipBackend):
         """
         from platterpus.parsers import cyanrip_offset_search
 
-        args = ["-N", "-f"]
-        if device:
-            args = ["-N", "-d", device, "-f"]
+        args = offset_search_args(device)
         # The rip chokepoint's metadata rule holds for this route too (Critical
         # rule #12): `-N` is in the argv, checked rather than assumed.
         assert_metadata_lookup_disabled(["cyanrip", *args])
@@ -1811,6 +1809,15 @@ def consumer_args_for_build(build_tag: str) -> list[str]:
     """
     tag = consumer_tag_for_build(build_tag)
     return ["--consumer", tag] if tag else []
+
+
+def offset_search_args(device: str) -> list[str]:
+    """The offset search's argv after the binary: ``-N [-d <device>] -f`` (R150).
+
+    One home, read by :meth:`CyanripImpl.find_offset` and by the consumer
+    contract's emitter, so the flags we publish are the ones drive setup sends.
+    """
+    return ["-N", "-d", device, "-f"] if device else ["-N", "-f"]
 
 
 def diagnostics_args(moment: datetime | None = None) -> list[str]:

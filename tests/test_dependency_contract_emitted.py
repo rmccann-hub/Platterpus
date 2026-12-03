@@ -142,6 +142,26 @@ _INVOCATION_SHAPES: dict[str, tuple[str, str]] = {
         "2026-08-21; spelled `-j` until 2026-10-13, when the fork's `.23` "
         "retired the letter",
     ),
+    "drive setup's offset search": (
+        "-f",
+        "cyanrip_backend.offset_search_args, run by CyanripImpl.find_offset (TASKS "
+        "R150); MISSING from §3 until 2026-12-03",
+    ),
+    "the rip's consent to replace (.37)": (
+        "--overwrite-existing",
+        "drive_flags_args.overwrite_existing_args, on a Replace or our own re-read "
+        "(round 44 lap 4 S10)",
+    ),
+    "the rip's tray lock (.37)": (
+        "--lock-tray",
+        "drive_flags_args.lock_tray_args, on every app rip pass (R223, round 44 "
+        "lap 4 S10)",
+    ),
+    "the drive scripts' C2 read (.37)": (
+        "--read-c2",
+        "uiscript/gated_flags.py's (read-c2) in drivecap.txt and drivespeed.txt, "
+        "never an app rip",
+    ),
 }
 
 
@@ -197,6 +217,10 @@ def test_the_invocation_shape_registry_is_not_empty_and_names_real_constants() -
     )
     assert _INVOCATION_SHAPES["the log verifier"][0] == VERIFY_LOG_FLAG
     assert _INVOCATION_SHAPES["the rig-check argv probe"][0] == DIAGNOSTICS_FLAG
+    from platterpus.adapters.cyanrip_backend import offset_search_args
+
+    assert offset_search_args("/dev/sr0")[-1] == "-f"
+    assert offset_search_args("") == ["-N", "-f"]
     for shape, (flag, why) in _INVOCATION_SHAPES.items():
         assert flag.startswith("-"), f"{shape}: {flag!r} is not a flag"
         assert len(why) >= 40, (

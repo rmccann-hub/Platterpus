@@ -1291,7 +1291,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2026 -> 2037** (2026-11-11, round 39, `.31`): `reread_until_accuraterip` threaded through `rip` and `_build_rip_argv` to its own module's range, `-Z` rule and gate, as `reread_time_limit_s` is; the words live in `reread_until_accuraterip_args.py`.
     # **2037 -> 2087** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): `find_offset` and `offset_search_detail`, which run the search in its own slot and say how many tracks agreed, and the cancel that stops it; the old "deliberately not implemented" note is gone.
     # **2104 -> 2123** (2026-12-03, our round 44 lap 4 S10): `overwrite_existing` and `lock_tray` threaded through `rip` and `_build_rip_argv` to their own module's gates, and the chokepoint's refusal of `--read-c2`; the words live in `drive_flags_args.py`.
-    "adapters/cyanrip_backend.py": 2123,  # +17 2026-12-03: read_drive_declarations and cache_analysis_probe delegate to their own modules, and cancel_setup stops the declarations probe (R152, R151)
+    # **2123 -> 2130** (2026-12-03, round 44 lap 4 fix (a)): `offset_search_args`, the offset search's argv in one home, read by `find_offset` and by the consumer contract's emitter, which omitted `-f`.
+    "adapters/cyanrip_backend.py": 2130,  # +17 2026-12-03: read_drive_declarations and cache_analysis_probe delegate to their own modules, and cancel_setup stops the declarations probe (R152, R151)
     # **524 -> 534** (2026-10-19, TASKS D2, `disallow_any_generics` retired): the module's two raw-JSON aliases, `_MbObject` / `_MbArray`, and the comment saying why their values are `Any`; naming them took the module off the opt-out list.
     # **534 -> 618** (2026-10-26, peer review 2.8): `_text`/`_as_dict`/`_as_list` coerce every value taken from the answer and bound it at `MAX_TEXT_CHARS`, and `_MALFORMED`/`_parsed`/`_release_detail` turn a payload of the wrong shape into the documented `MusicBrainzQueryError`; the adapter is the one place that reads the answer.
     # **618 -> 624** (2026-11-03, TASKS R89): `MB_HOST` and the constructor's `set_hostname(MB_HOST, use_https=True)`, the premise of accepting musicbrainzngs' uncapped read; it must sit where the library is configured, and the reasoning lives in `docs/dependency-contracts.md`.
@@ -3693,7 +3694,8 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **614 -> 616** (2026-11-11, round 39, `.31`): the maximal argv asks for `--reread-until-accuraterip 2`, so the consumer contract publishes the flag for the build that lists it.
     # **616 -> 620** (2026-12-03, TASKS R220): `encoder` declared fork-only, with its source line; upstream's `master` prints no `Encoder:` row.
     # **-> 624** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "scripts/emit_dependency_contract.py": 624,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152)
+    # **624 -> 640** (2026-12-03, round 44): section 3 gains the offset search (`-f`, from `offset_search_args`; it was missing), `.37`'s two app-rip sends in the maximal argv, and the drive scripts' `--read-c2`, each from its own gate.
+    "scripts/emit_dependency_contract.py": 640,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152)
     # **849 -> 908** (2026-10-06): the emitter stops writing into the repository.
     # `OUT`, a path into `docs/handshake/outbound/`, became `OUT_NAME` plus a
     # required `--out DIR` that `refusal_for_destination` refuses inside the

@@ -42,8 +42,12 @@ if str(_REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT / "src"))
 
 from platterpus import __version__ as _APP_VERSION  # noqa: E402
-from platterpus.adapters.cyanrip_backend import CyanripImpl  # noqa: E402
+from platterpus.adapters.cyanrip_backend import (  # noqa: E402
+    CyanripImpl,
+    offset_search_args,
+)
 from platterpus.adapters.drive_declarations_probe import probe_args  # noqa: E402
+from platterpus.adapters.drive_flags_args import read_c2_args_for_build  # noqa: E402
 from platterpus.adapters.rip_backend import RipMetadata, TrackTag  # noqa: E402
 from platterpus.cyanrip_cli import (  # noqa: E402
     VERIFY_LOG_FLAG,
@@ -340,6 +344,10 @@ def _maximal_argv(backend: CyanripImpl, build_tag: str) -> list[str]:
         reread_time_limit_s=600,
         # `.31`'s rule on every -Z pass (round 39), to a build that lists it.
         reread_until_accuraterip=2,
+        # `.37`'s two app-rip sends (round 44 lap 4 S10), each to a build that
+        # lists it: the Replace's consent and the tray lock.
+        overwrite_existing=True,
+        lock_tray=True,
     )
 
 
@@ -384,6 +392,14 @@ def _with_probe_flags(tokens: set[str]) -> list[str]:
     # FIFTH: Set up drive's declarations probe (TASKS R152), `-I` with the vendor
     # read, from the function that builds its argv, for the build our app installs.
     tokens.update(probe_args("/dev/sr0", _APPROVED_BUILD_TAG))
+    # SIXTH: Set up drive's offset search (TASKS R150, KDD-50), `-N -d <dev> -f`,
+    # from the function `find_offset` builds its argv with. It was missing, so §3
+    # omitted `-f`, which every drive setup with a disc in sends.
+    tokens.update(offset_search_args("/dev/sr0"))
+    # SEVENTH: the drive scripts' `(read-c2)` (round 44 lap 4 S10), sent only by
+    # `drivecap.txt` and `drivespeed.txt`, never by an app rip, from the gate the
+    # placeholder expands through, for the build under review.
+    tokens.update(read_c2_args_for_build(_UNDER_REVIEW_BUILD_TAG))
     return sorted(
         {
             token
