@@ -297,25 +297,32 @@ def test_a_track_1_only_pregap_is_not_treated_as_a_deviation() -> None:
 def test_an_unknown_pregap_is_never_rendered_as_a_detection_result() -> None:
     """Round 31 lap 1 S27: the fork will print `pregap of track N unknown (reason)`
     for a pregap its sub-channel search could not determine. Both EAC phrases assert
-    a detection result, so an unknown on a track after the first says so instead.
+    a detection result, so an unknown on a track after the first is named instead.
     Before this, the line matched nothing: beside measured pregaps the row said
     "Appended to previous track", and as the only appendable gap it said
-    "Not detected", turning an unknown into a negative.
+    "Not detected", turning an unknown into a negative. From TASKS R219 the row
+    names the track beside the policy rather than reading undetermined for the
+    whole disc (``tests/test_eac_header_rows.py`` holds the real logs).
     """
-    from platterpus.eac_log_export import _GAP_UNDETERMINED, _gap_handling
+    from platterpus.eac_log_export import _gap_handling
 
     def row(detection: str) -> str:
         return _gap_handling(RippingInfo(gap_detection=detection), True)
 
-    assert row("pregap of track 9 unknown (sub-channel read failed)") == (
-        _GAP_UNDETERMINED
+    named = (
+        "Appended to previous track (track 9's pregap unknown: sub-channel read failed)"
     )
+    assert row("pregap of track 9 unknown (sub-channel read failed)") == named
     assert (
         row(
             "75 frame pregap in track 2, merging into track 1; "
             "pregap of track 9 unknown (sub-channel read failed)"
         )
-        == _GAP_UNDETERMINED
+        == named
+    )
+    # Never "Not detected" beside an unknown, even when no measured gap remains.
+    assert "Not detected" not in row(
+        "0 frame pregap in track 2, unmerged; pregap of track 9 unknown"
     )
     # Track 1's pregap cannot be appended anywhere, so an unknown there leaves the
     # row to the tracks that can.

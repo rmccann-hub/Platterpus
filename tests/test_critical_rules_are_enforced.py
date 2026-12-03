@@ -1860,7 +1860,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2300 -> 2245** (2026-11-11, round 39's G3): down: the per-track verdict and its constants moved to `eac_track_verdict.py`, while the `Record:` row and the record's plumbing came in.
     # **2245 -> 2248** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the padded-track line names a part-frame span in samples.
     # **2248 -> 2263** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the padded-edge lines state the ripper's own units, for both edges.
-    "eac_log_export.py": 2263,
+    # **2263 -> 2075** (2026-12-03, TASKS R219): down: the Gap handling row and its decision table moved to `eac_header_rows.py`, which names an undecided track instead of reading undetermined for the whole disc.
+    "eac_log_export.py": 2075,
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
