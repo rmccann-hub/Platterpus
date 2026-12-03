@@ -2749,7 +2749,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1945 -> 1937** (2026-11-23, TASKS R188, merged onto the above): lowered: Tools → Advanced holds one Run tests… item where it held two acceptance items; the mixin it opens is `main_window_run_tests.py`.
     # **1937 -> 1939** (2026-11-25, the owner's reinstall log): a disc read that failed for want of the ripper is remembered.
     # **1939 -> 1942** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `_start_disc_info` asks first.
-    "ui/main_window.py": 1948,  # +6 2026-12-03: the DriveReportMixin base and Help's Report this drive action (R137)
+    # **1942 -> 1943** (2026-12-03, TASKS R206): `_on_disc_info_ready` hands the probe's `DiscInfo` to `_remember_disc_facts`, so the no-match offer can propose the disc's CD-TEXT; the logic is in `ui/main_window_disc_facts.py`.
+    # +6 2026-12-03: the DriveReportMixin base and Help's Report this drive action (R137)
+    # **-> 1949** (2026-12-03): R137's +6 and R206's +1 together, merged.
+    "ui/main_window.py": 1949,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3004,7 +3007,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5486 -> 5488** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): the rip-finish path asks for the offer.
     # **5488 -> 5501** (2026-12-03, TASKS R160): the finish handler snapshots the worker's whole records for every report write and the failure report, as it does the ripper's own log verdict.
     # **5501 -> 5507** (2026-12-03, TASKS R163): the EAC-layout cache row gets the probe and time from the profile.
-    "ui/main_window_rip.py": 5507,
+    # **5488 -> 5471** (2026-12-03, TASKS R206): lowered: `open_unknown_album_dialog` moved to `ui/main_window_picker.py`, beside the no-match offer, now that it carries the disc's CD-TEXT.
+    # **-> 5490** (2026-12-03): R160's +13 and R163's +6 against R206's -17, merged.
+    "ui/main_window_rip.py": 5490,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made

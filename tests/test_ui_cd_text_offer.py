@@ -1,0 +1,218 @@
+"""The disc's CD-TEXT offered when MusicBrainz has no release (TASKS R206).
+
+Drives the real window: a disc probe whose report carries CD-TEXT, a MusicBrainz
+lookup that finds nothing, and the unknown-album offer that follows. What is
+asserted is what lands in the track table (the tags an unknown rip is written
+with), not that an offer was requested, and both orders Critical rule 5 keeps:
+nothing is offered before MusicBrainz says "no release", and nothing replaces a
+release it has.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Iterator
+from typing import Any
+
+import pytest
+from conftest import stop_window_threads
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtWidgets import QApplication, QDialog, QLabel
+from test_cyanrip_cd_text import INFO_WITH_CD_TEXT
+from test_hold_for_user import _activate
+from test_ui_main_window import _FakeBackend, _FakeMb, _make_window
+
+from platterpus.cd_text_offer import offer_from_cd_text
+from platterpus.parsers.cyanrip_cd_text import parse_cd_text
+from platterpus.parsers.cyanrip_info import parse_cyanrip_info
+from platterpus.ui.unknown_album import UnknownAlbumDialog
+
+_INFO = parse_cyanrip_info(INFO_WITH_CD_TEXT)
+
+
+@pytest.fixture()
+def make_window(qapp: QApplication) -> Iterator[Callable[..., Any]]:
+    """A real MainWindow, its threads stopped and its dialogs closed afterwards."""
+    created: list[Any] = []
+
+    def factory(**kwargs: Any) -> Any:
+        window = _make_window(qapp, **kwargs)
+        created.append(window)
+        return window
+
+    yield factory
+    for window in created:
+        for child in window.findChildren(QDialog):
+            child.close()
+        window.hide()
+        stop_window_threads(window)
+        window.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def _answering(
+    monkeypatch: pytest.MonkeyPatch, *, accept: bool, tick: bool | None
+) -> list[UnknownAlbumDialog]:
+    """Every unknown-album offer that opened, answered as the user would."""
+    opened: list[UnknownAlbumDialog] = []
+
+    def _exec(self: UnknownAlbumDialog) -> int:
+        opened.append(self)
+        if tick is not None and self._cd_text_check is not None:
+            self._cd_text_check.setChecked(tick)
+        return int(
+            QDialog.DialogCode.Accepted if accept else QDialog.DialogCode.Rejected
+        )
+
+    monkeypatch.setattr(UnknownAlbumDialog, "exec", _exec)
+    return opened
+
+
+def _scan_with_no_match(qapp: QApplication, window: Any, mb: _FakeMb) -> None:
+    """Run the real probe and lookup, and wait for the no-match path to settle."""
+    window._on_drive_changed("/dev/sr0")
+    deadline = time.monotonic() + 8.0
+    while (
+        window._disc_info_thread is not None or not mb.disc_id_calls
+    ) and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.005)
+    for _ in range(50):
+        qapp.processEvents()
+        time.sleep(0.002)
+
+
+def _window_with_cd_text(make_window: Callable[..., Any]) -> tuple[Any, _FakeMb]:
+    backend = _FakeBackend()
+    backend.disc_info_return = _INFO
+    mb = _FakeMb()  # finds no release
+    window = make_window(backend=backend, mb_client=mb)
+    _activate(window)
+    return window, mb
+
+
+def test_a_disc_musicbrainz_does_not_know_offers_its_cd_text(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The whole path: probe, no release, offer, accepted with the box ticked."""
+    opened = _answering(monkeypatch, accept=True, tick=None)  # the default
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+
+    assert mb.disc_id_calls == [_INFO.musicbrainz_disc_id]  # asked first
+    assert len(opened) == 1
+    summary = opened[0].findChild(QLabel, "cdTextSummary")
+    assert summary is not None
+    assert summary.textFormat() == Qt.TextFormat.PlainText
+    assert "Probe Disc Title" in summary.text()
+    assert opened[0].use_cd_text() is True  # ticked by default, shown above it
+
+    album = window._track_table.album_metadata()
+    assert (album.artist, album.title) == ("Probe Disc Performer", "Probe Disc Title")
+    assert [(t.title, t.artist_credit) for t in window._track_table.tracks()] == [
+        ("Probe Track One", "Probe Artist One"),
+        ("Probe Track Two", "Probe Artist Two"),
+    ]
+    assert window._rip_controls.is_unknown_mode()
+
+
+def test_unticking_the_box_keeps_the_placeholders(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Offered, not applied: the user's untick wins."""
+    _answering(monkeypatch, accept=True, tick=False)
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+
+    assert window._track_table.album_metadata().title == "Unknown Album"
+    assert [t.title for t in window._track_table.tracks()] == ["Track 01", "Track 02"]
+
+
+def test_a_cancelled_offer_changes_no_tag(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _answering(monkeypatch, accept=False, tick=True)
+    window, mb = _window_with_cd_text(make_window)
+    _scan_with_no_match(qapp, window, mb)
+
+    assert [t.title for t in window._track_table.tracks()] == ["Track 01", "Track 02"]
+    assert not window._rip_controls.is_unknown_mode()
+
+
+def test_no_offer_before_musicbrainz_has_said_no_release(
+    make_window: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """File → Rip as Unknown Album while the lookup is out (or after it failed):
+    the facts are there, but MusicBrainz has not said it has no release."""
+    opened = _answering(monkeypatch, accept=True, tick=True)
+    window = make_window()
+    window._remember_disc_facts(_INFO)
+    window._current_num_tracks = 2
+    window._track_table.set_placeholder_tracks(2)
+
+    assert window.open_unknown_album_dialog() is True
+    assert opened[0]._cd_text_check is None  # nothing offered
+    assert window._track_table.album_metadata().title == "Unknown Album"
+
+
+def test_no_offer_over_a_release_musicbrainz_gave(
+    make_window: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened = _answering(monkeypatch, accept=True, tick=True)
+    window = make_window()
+    window._remember_disc_facts(_INFO)
+    window._current_num_tracks = 2
+    window._mb_found_no_release_for = window._disc_retries.request
+    window._current_release_id = "a-release-musicbrainz-gave"
+
+    window.open_unknown_album_dialog()
+    assert opened[0]._cd_text_check is None
+
+
+def test_an_older_scans_text_is_not_offered(
+    make_window: Callable[..., Any],
+) -> None:
+    """A Rescan or a new disc asks again: the last probe's text is not this one's."""
+    window = make_window()
+    window._remember_disc_facts(_INFO)
+    window._current_num_tracks = 2
+    window._mb_found_no_release_for = window._disc_retries.request
+    assert window._cd_text_offer() is not None  # the control
+
+    window._begin_disc_request()
+    window._mb_found_no_release_for = window._disc_retries.request
+    assert window._cd_text_offer() is None
+
+
+def test_a_removed_discs_text_is_not_offered(make_window: Callable[..., Any]) -> None:
+    window = make_window()
+    window._remember_disc_facts(_INFO)
+    window._mb_found_no_release_for = window._disc_retries.request
+    window._current_num_tracks = 0  # what a removal or a drive change sets
+    assert window._cd_text_offer() is None
+
+
+# --- The dialog on its own -----------------------------------------------------
+
+
+def test_the_dialog_without_an_offer_has_no_box(qapp: QApplication) -> None:
+    dialog = UnknownAlbumDialog()
+    assert dialog.use_cd_text() is False
+    assert dialog.findChild(QLabel, "cdTextSummary") is None
+
+
+def test_the_dialog_shows_markup_in_the_discs_text_as_written(
+    qapp: QApplication,
+) -> None:
+    report = INFO_WITH_CD_TEXT.replace("Probe Disc Title", "<b>Bold</b>")
+    offer = offer_from_cd_text(parse_cd_text(report), 2)
+    dialog = UnknownAlbumDialog(cd_text_offer=offer)
+    summary = dialog.findChild(QLabel, "cdTextSummary")
+    assert summary is not None and "<b>Bold</b>" in summary.text()
+    assert summary.textFormat() == Qt.TextFormat.PlainText

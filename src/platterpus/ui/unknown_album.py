@@ -6,7 +6,9 @@ mode — cyanrip has no `--unknown` flag, so the GUI implements this
 itself). This module provides:
 
 - `UnknownAlbumDialog` — modal confirmation. Lets the user toggle
-  "auto-launch Picard" before committing.
+  "auto-launch Picard" before committing, and, when the disc carries CD-TEXT,
+  shows what it says and offers to fill the track list from it (TASKS R206;
+  the proposal is `cd_text_offer.py`'s, the decision the user's).
 - `apply_track_tags(metaflac, flac_files, album, tracks)` — writes the
   (possibly user-edited) album + per-track fields from the track table
   to the FLACs, falling back to the "Track NN" / "Unknown Album" /
@@ -31,6 +33,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialogButtonBox,
@@ -44,6 +47,7 @@ from platterpus.ui.dialogs.centering import CenteredDialog
 
 if TYPE_CHECKING:  # avoid importing Qt-heavy track_table at runtime
     from platterpus.adapters.musicbrainz_client import TrackSummary
+    from platterpus.cd_text_offer import CdTextOffer
     from platterpus.ui.track_table import AlbumMetadata
 
 log = logging.getLogger(__name__)
@@ -55,12 +59,21 @@ _PICARD_FLATPAK_ID: str = "org.musicbrainz.Picard"
 
 
 class UnknownAlbumDialog(CenteredDialog):
-    """Modal confirmation before running an unknown-album rip."""
+    """Modal confirmation before running an unknown-album rip.
+
+    With a ``cd_text_offer`` (the disc's CD-TEXT, ``cd_text_offer.py``), it also
+    says what the disc's own text is and offers, in a box ticked by default, to
+    fill the track list from it. The box is the user's: unticked, or the dialog
+    cancelled, and the placeholders stay. Ticked by default because the text is
+    shown right above it and every cell stays editable before the rip, so taking
+    it is one look, not a leap.
+    """
 
     def __init__(
         self,
         auto_launch_picard_default: bool = False,
         parent: QWidget | None = None,
+        cd_text_offer: CdTextOffer | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Rip as unknown album")
@@ -73,8 +86,27 @@ class UnknownAlbumDialog(CenteredDialog):
             "it now with placeholder tags (Track 01, Track 02, …). "
             "You can edit the tags later in MusicBrainz Picard."
         )
+        intro.setTextFormat(Qt.TextFormat.PlainText)
         intro.setWordWrap(True)
         root.addWidget(intro)
+
+        # The disc's CD-TEXT, when it has some. The summary quotes the disc's own
+        # text, which is external input: PlainText, so a title holding markup is
+        # shown as written (Critical rule 12).
+        self._cd_text_check: QCheckBox | None = None
+        if cd_text_offer is not None:
+            disc_text = QLabel(cd_text_offer.summary(), self)
+            disc_text.setTextFormat(Qt.TextFormat.PlainText)
+            disc_text.setWordWrap(True)
+            disc_text.setObjectName("cdTextSummary")
+            root.addWidget(disc_text)
+            self._cd_text_check = QCheckBox(
+                "Fill the track list from the disc's CD-TEXT instead of placeholders "
+                "(you can still edit every tag before ripping)",
+                self,
+            )
+            self._cd_text_check.setChecked(True)
+            root.addWidget(self._cd_text_check)
 
         self._picard_check: QCheckBox = QCheckBox(
             "Launch MusicBrainz Picard when the rip finishes", self
@@ -96,6 +128,10 @@ class UnknownAlbumDialog(CenteredDialog):
     def auto_launch_picard(self) -> bool:
         """Whether the user wants Picard to open after the rip."""
         return self._picard_check.isChecked()
+
+    def use_cd_text(self) -> bool:
+        """Whether the user chose the disc's CD-TEXT; False when none was offered."""
+        return self._cd_text_check is not None and self._cd_text_check.isChecked()
 
 
 # --- Helper functions -------------------------------------------------------

@@ -43,7 +43,7 @@ from time import monotonic as _monotonic
 from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import Qt, QThread, QTimer
-from PySide6.QtWidgets import QDialog, QMessageBox
+from PySide6.QtWidgets import QMessageBox
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QPushButton, QSystemTrayIcon
@@ -129,7 +129,6 @@ from platterpus.ui.main_window_helpers import (
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
 from platterpus.ui.unknown_album import (
-    UnknownAlbumDialog,
     apply_track_tags,
     launch_picard_for,
 )
@@ -2597,24 +2596,8 @@ class RipMixin(MainWindowShared):
             return
         self.open_unknown_album_dialog()
 
-    def open_unknown_album_dialog(self) -> bool:
-        """Show the Unknown Album confirmation. Returns True if accepted.
-
-        Exposed publicly so a future "Rip as unknown" button or menu
-        action can drive it. After the dialog accepts, this method sets
-        unknown mode on the rip controls and stashes the user's Picard
-        preference for use after the rip finishes.
-        """
-        dialog = UnknownAlbumDialog(
-            auto_launch_picard_default=self._config.auto_launch_picard,
-            parent=self,
-        )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return False
-        self._rip_controls.set_unknown_mode(True)
-        # Stash the user's Picard preference until after the rip finishes.
-        self._pending_picard_launch: bool = dialog.auto_launch_picard()
-        return True
+    # `open_unknown_album_dialog` lives in `ui/main_window_picker.py` beside the
+    # no-match offer that opens it, since it now carries the disc's CD-TEXT (R206).
 
     # --- Hook used by tests + the unknown flow -----------------------------
 

@@ -10865,7 +10865,7 @@ def test_accepting_the_unknown_album_dialog_arms_unknown_mode(
     release, and it stashes the Picard preference for after the rip."""
     from PySide6.QtWidgets import QDialog
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
         def __init__(self, **kwargs) -> None:
@@ -10890,7 +10890,7 @@ def test_declining_the_unknown_album_dialog_changes_nothing(
     """The floor: a cancelled dialog must not leave unknown mode armed."""
     from PySide6.QtWidgets import QDialog
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
         def __init__(self, **kwargs) -> None:
@@ -15332,7 +15332,7 @@ def test_a_new_scan_closes_a_release_picker_an_older_scan_left_open(
     it, so it lands in this test every time and is asserted, never left behind."""
     from PySide6.QtCore import QCoreApplication
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     offered: list[str] = []
 

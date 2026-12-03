@@ -2037,7 +2037,7 @@ The owner's rule of 2026-11-04 decides: a gap where EAC succeeds and we do not i
 |---|---|---|
 | Gap detection methods A, B and C, and a retry with another method | One method, the fork's sub-channel search, with no second try when it is undecided, which is track 9's case | **Parity.** Asked of the fork (asks file); our half is R219 |
 | Detect Read Features, per drive | Cache measured at setup (R53, rig pending); since R152, the drive's declarations (accurate stream, C2, its read-speed cap and the tray lock, page 2Ah byte 6) read once at drive setup by `cyanrip -I --read-vendor-settings` and saved per drive; since R137, a drive report from them in `--doctor`, every report bundle and Help → *Report this drive…* | **Parity, partial, rig pending.** Built and tested on synthetic replies; a real drive has not yet answered the setup probe. EAC *tests* accurate stream and C2; ours are the drive's declarations, said as such, beside the cache verdict we do measure |
-| CD-TEXT as a metadata source | The fork prints `CD-TEXT:`; we leave it unparsed | **Parity.** R206. Writing CD-TEXT is writing a disc: out of scope |
+| CD-TEXT as a metadata source | The fork prints `CD-TEXT:`; `parsers/cyanrip_cd_text.py` reads it from the `-I` run, and the unknown-album offer proposes it as tags, ticked, editable, only once MusicBrainz has no release (R206, 2026-12-03) | **Equal in the code**, unproven on a pressed disc (the fork's HW-4). Writing CD-TEXT is writing a disc: out of scope |
 | Metadata providers besides MusicBrainz | MusicBrainz, then Picard for an unknown disc | **Parity, partial.** R206, R207 and R209; GD3 skipped (paid), gnudb skipped (low value) |
 | `Track quality` and `Range quality` | `(not reported by the ripper)`; EAC's 99.8 % flagged its own wrong track 3 on 2026-11-12 | **Parity, small.** R221 decides a substitute from paranoia's counts or keeps the honest absence |
 | Encoder choice, any command line | FLAC, MP3, WavPack, WAV | **Parity, partial.** More formats approved by the owner 2026-11-25 (R217, KDD-48); a user-supplied command line is skipped (it bypasses the one transcode adapter) |
@@ -2131,9 +2131,9 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 12 | Data tracks and Enhanced CDs | cyanrip ([README][h-cy]), EAC ([features][h-eacorg-feat]) | Parity | **Done** | Decided 2026-11-25: a data track is copied to its `.bin` and handled on our side | R12, R13 |
 | 13 | Check and fix an old rip: AccurateRip and CTDB on files on disk, a wrong offset corrected | CUETools ([CUETools][h-cuet]), XLD ([notes][h-xld-rn]), whipper `image verify` ([HA][h-whip-ha]) | Win | **Plan** | `--ctdb-calibrate` already sweeps offsets; apply the found offset through the FLAC rewrite path | R204 |
 | 14 | Show the positions a rip was unsure of, and play them | EAC ([features][h-eacorg-feat]), dBpoweramp ([help][h-dbp-help]), EZ CD, Rubyripper | Parity (EAC lists and plays them) | **Plan**, after R44 | Positions are in the report; the log wording first | R44, R205 |
-| 15 | CD-TEXT as fallback tags | abcde ([wiki][h-abcde]), dBpoweramp, EAC, EZ CD, fre:ac, foobar2000, K3b ([UserBase][h-k3b-ub]) | Parity | **Next** | The fork already prints it on the `-I` run we make | R206 |
+| 15 | CD-TEXT as fallback tags | abcde ([wiki][h-abcde]), dBpoweramp, EAC, EZ CD, fre:ac, foobar2000, K3b ([UserBase][h-k3b-ub]) | Parity | **Done** in the code, 2026-12-03 | Read from the `-I` run we make, offered in the unknown-album dialog after MusicBrainz finds no release; a pressed disc's CD-TEXT is unproven | R206 |
 | 16 | Find the release by hand: text search, a pasted URL, a barcode | dBpoweramp ([advanced][h-dbp-adv]), XLD ([site][h-xld]), Sound Juicer ([NEWS][h-sj-news]) | Parity, partial | **Next** for MusicBrainz; Discogs **Owner** | Through the `MusicBrainzClient` adapter; Discogs is a new dependency (deviation policy) | R207 |
-| 17 | The disc's MCN ranks the candidates | Sound Juicer ([NEWS][h-sj-news]) | Win | **Next** | We read the MCN already (`disc_mcn.py`) | R208 |
+| 17 | The disc's MCN ranks the candidates | Sound Juicer ([NEWS][h-sj-news]) | Win | **Done** in the code, 2026-12-03 | `release_ranking.py`: a release whose barcode is the disc's MCN is listed first, marked ✓ with words, and the picker says why; the user still picks. Unproven on a disc with an MCN (the reference disc has none) | R208 |
 | 18 | More metadata sources | dBpoweramp ([product][h-dbp-main]), CUERipper through CTDB, EZ CD | Parity, partial | **Plan** through CTDB; GD3 and gnudb **Skip** | CTDB's answer is a call we already make; GD3 is paid; CDDB is obsolete ([LWN][h-lwn]) | R209 |
 | 19 | Cover art from several sources, with a size limit | dBpoweramp ([help][h-dbp-help]), EZ CD ([ripper][h-ez-rip]), CUERipper | Convenience | **Plan** | The size limit is easy; more sources follow R209 | R210 |
 | 20 | "Submit this disc ID to MusicBrainz" for an unknown disc | Sound Juicer ([NEWS][h-sj-news]), Picard ([attach][h-picard-attach]) | Convenience | **Next** | `cd_info.musicbrainz_submit_url` is parsed and nothing calls it | R211 |
@@ -2173,6 +2173,11 @@ user, an open log, and drive facts EAC never logs.
 - Rounds 40 and 41's rips were not staged; they are cited through the fork's own parity file.
 - Whether round 42's single-track `accuracy` and `timing` steps turn off the securing pass.
 - A `CATALOG` line on a real disc with an MCN; the code writes one, the reference disc has none.
+- The release picker ranked by a real disc's MCN (R208): the reference disc has no MCN, so
+  only synthetic `Disc MCN:` values have driven it.
+- CD-TEXT read from a pressed disc's lead-in (R206): the reader is held on the fork's
+  `.toc` fixture's wording only; which fields a pressed disc carries, and the bytes
+  libcdio returns for text beyond ASCII, no drive here has shown (the fork's HW-4).
 - How OPS's logchecker scores `Gap handling : (undetermined …)`.
 - `--reread-time-limit` and keeping verified reads through a cancel, on a damaged disc.
 - EAC's pages were read from exactaudiocopy.org, a mirror, because the .de pages could not
