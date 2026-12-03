@@ -817,7 +817,14 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also `tracks[].appended_silence_samples` (the silence in samples, which
 #      only `.36`'s line states; today's counts frames reached) and
 #      `prepended_silence_frames`/`_samples`, the same before LSN 0.
-REPORT_SCHEMA_VERSION: int = 48
+# v49: each `disc.error_positions.tracks[]` row gains `reread_by_later_pass`
+#      and `kept_read` (TASKS R131). v48 shipped in 0.7.131, so this is a new
+#      number. Additions only. The row is the album pass's record, so when a
+#      securing pass or a verified-read chase replaced the track's read
+#      (`kept_read` `securing_pass` or `verified_reread`), its positions and
+#      block CRCs describe a read the file does not hold; `first_read` is the
+#      album pass's read in the file. Both null without the worker's record.
+REPORT_SCHEMA_VERSION: int = 49
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:

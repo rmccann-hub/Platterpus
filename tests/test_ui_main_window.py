@@ -1790,8 +1790,11 @@ def test_a_replaced_reads_errors_are_placed_on_every_surface_the_finish_writes(
         speed_attempts=[SpeedAttempt(1, 0, 0, clean=False)],
     )
     # The worker's `-j` reading, as `disc.error_positions` records it.
+    # Two arguments since TASKS R131: the reading and the worker's retried tracks.
     monkeypatch.setattr(
-        main_window_rip, "error_positions_block", lambda _reading: _error_positions()
+        main_window_rip,
+        "error_positions_block",
+        lambda _reading, _retried=None: _error_positions(),
     )
     rip_log = _rip_log()
     monkeypatch.setattr(window, "parse_rip_log_from_disk", lambda _path: rip_log)
