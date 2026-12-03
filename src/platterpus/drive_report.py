@@ -44,6 +44,7 @@ from platterpus.parsers.rip_log import (
 
 if TYPE_CHECKING:
     from platterpus.drive_declarations import DriveDeclarations
+    from platterpus.preflight import CheckResult
 
 log = logging.getLogger(__name__)
 
@@ -242,3 +243,42 @@ def saved_report(app_version: str) -> str:
     except Exception:  # noqa: BLE001 — a report must never break what carries it
         log.exception("could not build the drive report")
         return f"Platterpus {app_version} drive report\n\nThe saved drives could not be read.\n"
+
+
+def check_drive_report(
+    *, app_version: str, profiles: Sequence[DriveProfile] | None = None
+) -> CheckResult:
+    """``--doctor``'s *Drive report* row, its detail always shown. Never raises.
+
+    WARN when no saved drive has its declarations read, since setup has not run
+    for any drive with a disc in; OK otherwise. Never a blocker.
+    """
+    from platterpus.drive_profile_store import DriveProfileStore
+    from platterpus.preflight import CheckResult, Status
+
+    try:
+        saved = (
+            list(profiles) if profiles is not None else DriveProfileStore.load().all()
+        )
+    except Exception as exc:  # noqa: BLE001 — never crash the diagnostic
+        return CheckResult(
+            "Drive report", Status.WARN, "could not read the saved drives", str(exc)
+        )
+    text = render(saved, app_version=app_version)
+    read = sum(1 for p in saved if p.declared is not None)
+    if read == 0:
+        return CheckResult(
+            "Drive report",
+            Status.WARN,
+            "no drive's declarations have been read yet",
+            detail=text,
+            hint="Run Set up drive with an audio CD in; it reads them once and saves them.",
+            always_show_detail=True,
+        )
+    return CheckResult(
+        "Drive report",
+        Status.OK,
+        f"{read} of {len(saved)} saved drive(s) with declarations read",
+        detail=text,
+        always_show_detail=True,
+    )

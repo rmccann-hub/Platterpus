@@ -62,6 +62,7 @@ from platterpus.ui.main_window_ctdb_repair import CtdbRepairMixin
 from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
+from platterpus.ui.main_window_drive_report import DriveReportMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
 # fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
@@ -272,6 +273,7 @@ class MainWindow(
     RunTestsMixin,
     DriveMixin,
     CacheCheckMixin,
+    DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
     DependencyMixin,
@@ -1361,6 +1363,10 @@ class MainWindow(
         # call in the whole tree copied a package search string.
         diagnostics_action = help_menu.addAction("Copy &diagnostics…")
         diagnostics_action.triggered.connect(self._on_show_diagnostics)
+        # The drive report, copied for the user to send if they choose (R137).
+        help_menu.addAction("&Report this drive…").triggered.connect(
+            self._on_report_this_drive
+        )
         help_menu.addSeparator()
         about_action = help_menu.addAction("&About Platterpus…")
         about_action.triggered.connect(self._on_show_about)

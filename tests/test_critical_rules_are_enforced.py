@@ -1900,7 +1900,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1161 -> 1189** (2026-10-16, TASKS R16): the bundle passes this machine's hostname and the owner's names (from the list outside the repository) to the export's redaction, records the hostname and name counts per member, and redacts its own manifest for all three. Finding and replacing them is `export_identity.py`; this is where the bundle's members are written.
     # **1189 -> 1194** (2026-11-03, review B8): `late_text`, text rendered from the entries after every file is judged, so the session's SOURCES.txt and MANIFEST.txt are one account.
     # **1194 -> 1225** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): `RUN_BUNDLE_MARKER`, `mark_run_bundle`, `run_bundle_named` and `build_bundle`'s `run_bundle`.
-    "evidence_bundle.py": 1225,
+    "evidence_bundle.py": 1236,  # +11 2026-12-03: every bundle carries the drive report (R137)
     # **334 lines on 2026-11-05**, crossing the ~300 heuristic with
     # `free_drive_after_cancel` (the rig's in-container cyanrip left reading after
     # a cancel). Kept as one module: it is one job, the work and the check the
@@ -2222,7 +2222,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **928 -> 957 (2026-09-28)**: `check_dependencies` passes the GUI's own deadline and names the tools a stopped check did not reach; it is the CheckResult mapping, which lives with the other checks.
     # **957 -> 961** (2026-10-06, round 30's closing run: a head-only cut of a tool's output, swept): the wrapper-answer snippet a user is shown keeps head and tail, counted.
     # **961 -> 1000** (2026-11-13, each drive rips at its own read offset, the owner's rule of 2026-11-12): `--doctor`'s read-offset check lists every saved drive's offset through `offset_config.offset_for_drive` instead of echoing one global value.
-    "preflight.py": 1000,
+    "preflight.py": 1004,  # +4 2026-12-03: --doctor emits the drive report and shows its detail when OK (R137)
     # **367 -> 370** (2026-09-24): Accurip 450 is ONE frame, not a pressing. Two docstrings stated the old mechanism as fact.
     # **370 -> 373** (2026-09-28, the Full run's track 3): the retried-track copy carries `replaced_because`.
     # **370 -> 410** (2026-09-28, `-Z` that `-r` cannot satisfy): `recovery_secure_rerip_ceiling`, which caps the ladder's own fallback `-Z` (`MAX_SECURE_REREP`, defined here) at what the user's `-r` lets converge. Beside the bound it caps, and shared by the ladder and the auto-fix so they cannot disagree.
@@ -2743,7 +2743,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1945 -> 1937** (2026-11-23, TASKS R188, merged onto the above): lowered: Tools → Advanced holds one Run tests… item where it held two acceptance items; the mixin it opens is `main_window_run_tests.py`.
     # **1937 -> 1939** (2026-11-25, the owner's reinstall log): a disc read that failed for want of the ripper is remembered.
     # **1939 -> 1942** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `_start_disc_info` asks first.
-    "ui/main_window.py": 1942,
+    "ui/main_window.py": 1948,  # +6 2026-12-03: the DriveReportMixin base and Help's Report this drive action (R137)
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most

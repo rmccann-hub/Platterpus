@@ -539,7 +539,9 @@ def test_a_normal_bundle_is_not_touched_by_the_total_budget(tmp_path: Path) -> N
     )
 
     assert result.path is not None
-    assert len(result.included) == 6, (
+    # The six logs; the drive report every bundle carries (R137) is not one.
+    logs = [e for e in result.included if e.name.startswith("applog/")]
+    assert len(logs) == 6, (
         f"an ordinary log directory lost files: {[e.reason for e in result.skipped]}"
     )
     assert not [e for e in result.skipped if "budget" in e.reason]
