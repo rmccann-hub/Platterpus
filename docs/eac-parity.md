@@ -2044,7 +2044,7 @@ The owner's rule of 2026-11-04 decides: a gap where EAC succeeds and we do not i
 | Encoder choice, any command line | FLAC, MP3, WavPack, WAV | **Parity, partial.** More formats approved by the owner 2026-11-25 (R217, KDD-48); a user-supplied command line is skipped (it bypasses the one transcode adapter) |
 | Detect TOC manipulation | Absent | **Parity, low.** R222 |
 | M3U playlist | Absent | **Parity, trivial.** R218 |
-| Lock the tray during a rip | Absent | **Parity, low.** R223; asked of the fork as the cheaper side |
+| Lock the tray during a rip | Since 2026-12-03 (our round 44 lap 4 S10): every app rip asks the fork's `.37` for `--lock-tray`, and the report's `rip.tray_lock` says whether the drive held it (a refusal is information, never a failure) | **Parity, rig pending.** R223; built by the fork (`.37`, their round 44 lap 3 S18) and sent by us; a real drive has not yet held it (their HW-26) |
 | `CATALOG` cue line from the disc's MCN | cyanrip writes `CATALOG` from the disc's MCN when there is one (`cyanrip@e665c9b4:src/cue_writer.c:149`); the reference disc has none, so no rip of ours has shown it | **Equal in the code**, unproven on a disc with an MCN |
 | Burst mode | Never; always paranoia | **Skip**: deliberate, it trades accuracy for speed |
 | Copy range | Absent | **Skip**: logcheckers deduct for it, and it is an archival anti-pattern |

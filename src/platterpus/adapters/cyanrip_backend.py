@@ -41,6 +41,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from platterpus.adapters.drive_flags_args import (
+    assert_no_read_c2,
+    lock_tray_args,
+    overwrite_existing_args,
+)
 from platterpus.adapters.reread_time_limit_args import reread_time_limit_args
 from platterpus.adapters.reread_until_accuraterip_args import (
     reread_until_accuraterip_args,
@@ -205,6 +210,10 @@ class CyanripImpl(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        # `.37`'s two sends (round 44 lap 4 S10; `drive_flags_args.py` says which
+        # routes ask for each): consent to replace files, and the tray lock.
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
         # The build tag of the ripper we are about to run, when known. Empty means
         # "unknown", and an unknown build gets NO capability-gated flags — see
         # `consumer_tag_for_build`. Defaulting to empty is what makes the safe
@@ -360,6 +369,11 @@ class CyanripImpl(RipBackend):
         argv += reread_until_accuraterip_args(
             ripper_build_tag, reread_until_accuraterip, secure_rerip_matches
         )
+        # `.37` (round 44): `--overwrite-existing` only with our guard's consent or
+        # on our own re-read, and `--lock-tray` on every app rip; each only to a
+        # build that lists it. The routes and gates: `drive_flags_args.py`.
+        argv += overwrite_existing_args(ripper_build_tag, overwrite_existing)
+        argv += lock_tray_args(ripper_build_tag, lock_tray)
         # Checked once: `-c` and the %N/%M template tokens below read the same
         # position, so a folder name cannot disagree with the disc tags.
         position = _disc_position(metadata)
@@ -489,6 +503,7 @@ class CyanripImpl(RipBackend):
         # stated everywhere and enforced nowhere. Cheap, and it fails at the
         # argv chokepoint rather than as a hung GUI on a user's machine.
         assert_metadata_lookup_disabled(argv)
+        assert_no_read_c2(argv)  # the drive scripts' alone (round 44 lap 2 S19)
         return argv
 
     def rip(
@@ -511,6 +526,8 @@ class CyanripImpl(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         # disc_template is unused: cyanrip puts the log/cue in the -D folder
         # already (derived from track_template, which carries the same
@@ -537,6 +554,8 @@ class CyanripImpl(RipBackend):
             prefer_disc_isrc=prefer_disc_isrc,
             reread_time_limit_s=reread_time_limit_s,
             reread_until_accuraterip=reread_until_accuraterip,
+            overwrite_existing=overwrite_existing,
+            lock_tray=lock_tray,
             # WITHOUT THIS, `--consumer` IS NEVER SENT — ON ANY BUILD.
             #
             # `_build_rip_argv` gates the flag on `consumer_tag_for_build(ripper_build_tag)`

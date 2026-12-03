@@ -25,6 +25,7 @@ from platterpus.ripper_track_notes import RipperCoverArtBlock, TrackFilterBlock
 from platterpus.secure_rereads_footer import SecureRereadsBlock
 from platterpus.securing_exit import SecuringExitsBlock
 from platterpus.session_gap import SessionGapBlock
+from platterpus.tray_lock_report import TrayLockBlock
 
 
 class GeneratorBlock(TypedDict):
@@ -113,6 +114,9 @@ class RipBlock(TypedDict):
     #: v49: which tracks' encoders failed, from cyanrip's record, beside the log's
     #: `Encoder errors:` count (`record_encode_failures.py`, TASKS R160).
     encode_failures: EncodeFailuresBlock
+    #: v49 (R223): `.37`'s `Tray lock:` row under `--lock-tray`
+    #: (`tray_lock_report.py`); `not_present` when no row was printed.
+    tray_lock: TrayLockBlock
     # The release id the ripper resolved and used, off its own header — a
     # different claim from the argv it received. `issues` compares it against
     # `disc.musicbrainz_release_id`.

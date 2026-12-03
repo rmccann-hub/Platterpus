@@ -2349,6 +2349,80 @@ def accepts_reread_until_accuraterip(build_tag: str) -> bool:
     return tag in {t.casefold() for t in BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP}
 
 
+# --- Round 44's three sends (our lap 4 S10) ------------------------------------
+#
+# Three options our release for `.37` sends, each only to a build whose provider
+# contract lists it in P1, for `--consumer`'s reason: cyanrip refuses an option it
+# does not know, and a refused rip reads as a missing ripper. Enumerated, never
+# inferred from a version. The words, and which route sends each, live in
+# `adapters/drive_flags_args.py`.
+
+#: Builds whose provider contract lists ``--overwrite-existing`` in P1. ``.36``
+#: (``ed95bf2``) is the first, as a no-op (P1 line 88 of
+#: ``round-43-lap-05-provider-contract-g93422c9.md``, "which every rip does
+#: now; accepted so a caller can ask for it"; ``GEN_OPT_ONE`` at
+#: ``cyanrip@ed95bf2:src/cyanrip_main.c:3744``); ``.37`` (``a815ed3``, P1 line 91
+#: of ``round-44-lap-05-provider-contract-g01fbb78.md``, ``GEN_OPT_ONE`` at
+#: ``cyanrip@a815ed3:src/cyanrip_main.c:4244``) refuses, at 64, a rip that would
+#: overwrite a file without it (the fork's round 44 lap 3 S33, lap 5 S6). ``.35``'s
+#: contract does not list it, so ``.35`` (``FORK_PIN``) never gets it.
+BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING: Final[frozenset[str]] = frozenset(
+    {
+        "platterpus-fork-ged95bf2",
+        "platterpus-fork-ga815ed3",
+    }
+)
+
+#: Builds whose provider contract lists ``--lock-tray`` in P1: ``.37`` only
+#: (``a815ed3``, P1 line 67 of ``round-44-lap-05-provider-contract-g01fbb78.md``;
+#: ``GEN_OPT_ONE`` at ``cyanrip@a815ed3:src/cyanrip_main.c:4194``). It sends
+#: PREVENT ALLOW MEDIUM REMOVAL after the drive opens and releases it on every exit
+#: it runs, not on SIGKILL (the fork's round 44 lap 3 S18, our R223).
+BUILD_TAGS_ACCEPTING_LOCK_TRAY: Final[frozenset[str]] = frozenset(
+    {
+        "platterpus-fork-ga815ed3",
+    }
+)
+
+#: Builds whose provider contract lists ``--read-c2`` in P1: ``.37`` only
+#: (``a815ed3``, P1 line 66 of ``round-44-lap-05-provider-contract-g01fbb78.md``;
+#: ``GEN_OPT_ONE`` at ``cyanrip@a815ed3:src/cyanrip_main.c:4192``, refused without
+#: ``--diagnostics`` at ``:4432``, exit 64, the fork's round 44 lap 5 S8).
+BUILD_TAGS_ACCEPTING_READ_C2: Final[frozenset[str]] = frozenset(
+    {
+        "platterpus-fork-ga815ed3",
+    }
+)
+
+
+def _listed(tags: frozenset[str], build_tag: str) -> bool:
+    """Whether ``build_tag`` is in ``tags``: ``-dirty`` tolerated, case folded."""
+    tag = (build_tag or "").strip().casefold()
+    if tag.endswith("-dirty"):
+        tag = tag[: -len("-dirty")]
+    return bool(tag) and tag in {t.casefold() for t in tags}
+
+
+def accepts_overwrite_existing(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--overwrite-existing``.
+
+    Tolerant of a ``-dirty`` suffix, and False for anything unrecognised, exactly
+    as :func:`accepts_reread_until_accuraterip`. True for ``.36`` (``ed95bf2``) and
+    ``.37`` (``a815ed3``) today.
+    """
+    return _listed(BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING, build_tag)
+
+
+def accepts_lock_tray(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--lock-tray``. ``.37`` today."""
+    return _listed(BUILD_TAGS_ACCEPTING_LOCK_TRAY, build_tag)
+
+
+def accepts_read_c2(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--read-c2``. ``.37`` today."""
+    return _listed(BUILD_TAGS_ACCEPTING_READ_C2, build_tag)
+
+
 #: Builds whose ``-O`` (over-read into the lead-in and lead-out) is BOUNDED: each
 #: frame outside the disc is read once, through the cdda layer and not through
 #: paranoia, a refused one is written as silence, and the track says so in a

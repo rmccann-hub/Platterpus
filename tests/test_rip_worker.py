@@ -185,6 +185,8 @@ class _FakeBackend(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         self.rip_calls.append(
             {
@@ -203,6 +205,8 @@ class _FakeBackend(RipBackend):
                 "prefer_disc_isrc": prefer_disc_isrc,
                 "reread_time_limit_s": reread_time_limit_s,
                 "reread_until_accuraterip": reread_until_accuraterip,
+                "overwrite_existing": overwrite_existing,
+                "lock_tray": lock_tray,
             }
         )
         if self._raise_on_rip:

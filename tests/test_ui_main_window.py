@@ -3421,6 +3421,9 @@ def test_known_overwrite_no_existing_audio_proceeds_silently(
     monkeypatch.setattr(QMessageBox, "exec", _boom)
     params = _known_params(tmp_path)
     assert window._confirm_known_overwrite(params) is params
+    # Nothing to replace, so no consent: `.37`'s refusal stays the backstop for a
+    # file the guard did not know was there (round 44 lap 4 S10).
+    assert params.overwrite_existing is False
 
 
 def test_known_overwrite_replace_keeps_the_same_folder(
@@ -3434,6 +3437,9 @@ def test_known_overwrite_replace_keeps_the_same_folder(
     assert result is not None
     assert result.disc_template == "%A/%d/%d"  # unchanged → replaces in place
     assert result.track_template == "%A/%d/%t - %n"
+    # The person's Replace is the consent cyanrip `.37` needs to overwrite
+    # (`--overwrite-existing`, round 44 lap 4 S10); no other answer gives it.
+    assert result.overwrite_existing is True
 
 
 def test_known_overwrite_new_folder_suffixes_both_templates(
@@ -3447,6 +3453,7 @@ def test_known_overwrite_new_folder_suffixes_both_templates(
     assert result is not None
     assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
+    assert result.overwrite_existing is False  # a free folder: no consent given
 
 
 def test_known_overwrite_cancel_aborts(teardown_threads, monkeypatch, tmp_path) -> None:
@@ -3455,6 +3462,19 @@ def test_known_overwrite_cancel_aborts(teardown_threads, monkeypatch, tmp_path) 
     _occupy_album_folder(tmp_path, "Air", "Moon Safari")
     _pick_dialog_button(monkeypatch, "Cancel")
     assert window._confirm_known_overwrite(_known_params(tmp_path)) is None
+
+
+def test_an_unknown_album_rip_never_carries_a_replace(
+    teardown_threads, tmp_path
+) -> None:
+    """The auto-heal retry rewrites a known rip as unknown, into another folder:
+    a Replace given for the first folder is not consent for that one."""
+    from dataclasses import replace
+
+    window = teardown_threads()
+    _set_album(window, "Air", "Moon Safari")
+    consented = replace(_known_params(tmp_path), overwrite_existing=True)
+    assert window._as_unknown_params(consented).overwrite_existing is False
 
 
 # --- Two look-alike folders: ask, name both, withhold Replace (2026-09-27) ---
@@ -3600,6 +3620,7 @@ def test_known_overwrite_ambiguous_new_folder_is_suffixed(
     assert result is not None
     assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
+    assert result.overwrite_existing is False
 
 
 def test_known_overwrite_ambiguous_with_no_audio_still_asks_and_claims_no_rip(
@@ -3796,6 +3817,8 @@ def test_known_overwrite_ignores_a_look_alike_branch_that_holds_no_album(
     into `-` (`AC-DC`), cyanrip into `∕` (`AC∕DC`). The resolver returns a path
     under each, and one does not exist. That phantom was counted as a tie: a first
     rip was asked "which folder?" with no Replace, and a re-rip lost Replace."""
+    from dataclasses import replace
+
     window = teardown_threads()
     _set_album(window, "AC/DC", "Highway to Hell")
     (tmp_path / "AC-DC" / "Live Bootleg").mkdir(parents=True)
@@ -3813,7 +3836,10 @@ def test_known_overwrite_ignores_a_look_alike_branch_that_holds_no_album(
     # A re-rip: the one real folder, with Replace, and a definite overwrite.
     _set_album(window, "AC/DC", "Back in Black")
     seen = _record_dialog(monkeypatch, "Replace")
-    assert window._confirm_known_overwrite(params) is params
+    # The same folder and templates, now with the Replace's consent (round 44).
+    assert window._confirm_known_overwrite(params) == replace(
+        params, overwrite_existing=True
+    )
     assert len(seen) == 1, seen
     assert seen[0]["title"] == "Album already ripped", seen[0]
     assert "Replace" in seen[0]["buttons"], seen[0]["buttons"]

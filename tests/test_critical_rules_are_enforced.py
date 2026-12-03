@@ -1286,7 +1286,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1999 -> 2026** (2026-11-05, the rig's overlapping `cyanrip -I`): `version()` runs in the version probe's own killable slot (`slot="version"` through `_run`), and stops on `ProbeCancelled` rather than trying the next flag in a child the cancel did not cover.
     # **2026 -> 2037** (2026-11-11, round 39, `.31`): `reread_until_accuraterip` threaded through `rip` and `_build_rip_argv` to its own module's range, `-Z` rule and gate, as `reread_time_limit_s` is; the words live in `reread_until_accuraterip_args.py`.
     # **2037 -> 2087** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): `find_offset` and `offset_search_detail`, which run the search in its own slot and say how many tracks agreed, and the cancel that stops it; the old "deliberately not implemented" note is gone.
-    "adapters/cyanrip_backend.py": 2104,  # +17 2026-12-03: read_drive_declarations and cache_analysis_probe delegate to their own modules, and cancel_setup stops the declarations probe (R152, R151)
+    # **2104 -> 2123** (2026-12-03, our round 44 lap 4 S10): `overwrite_existing` and `lock_tray` threaded through `rip` and `_build_rip_argv` to their own module's gates, and the chokepoint's refusal of `--read-c2`; the words live in `drive_flags_args.py`.
+    "adapters/cyanrip_backend.py": 2123,  # +17 2026-12-03: read_drive_declarations and cache_analysis_probe delegate to their own modules, and cancel_setup stops the declarations probe (R152, R151)
     # **524 -> 534** (2026-10-19, TASKS D2, `disallow_any_generics` retired): the module's two raw-JSON aliases, `_MbObject` / `_MbArray`, and the comment saying why their values are `Any`; naming them took the module off the opt-out list.
     # **534 -> 618** (2026-10-26, peer review 2.8): `_text`/`_as_dict`/`_as_list` coerce every value taken from the answer and bound it at `MAX_TEXT_CHARS`, and `_MALFORMED`/`_parsed`/`_release_detail` turn a payload of the wrong shape into the documented `MusicBrainzQueryError`; the adapter is the one place that reads the answer.
     # **618 -> 624** (2026-11-03, TASKS R89): `MB_HOST` and the constructor's `set_hostname(MB_HOST, use_https=True)`, the premise of accepting musicbrainzngs' uncapped read; it must sit where the library is configured, and the reasoning lives in `docs/dependency-contracts.md`.
@@ -1315,7 +1316,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **777 -> 782** (2026-11-11, round 39): the ABC's `reread_time_limit_s`, documented where every backend reads its contract.
     # **782 -> 786** (2026-11-11, round 39, `.31`): the ABC's `rip` takes `reread_until_accuraterip`, with one sentence of its contract.
     # **786 -> 798** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the offset search's killable slot and the base `offset_search_detail`.
-    "adapters/rip_backend.py": 823,  # +25 2026-12-03: the declarations probe's killable slot and the two optional ABC methods it and the cache probe's name need (R152, R151)
+    # **823 -> 829** (2026-12-03, our round 44 lap 4 S10): the ABC's `rip` takes `overwrite_existing` and `lock_tray`, with one sentence of their contract.
+    "adapters/rip_backend.py": 829,  # +25 2026-12-03: the declarations probe's killable slot and the two optional ABC methods it and the cache probe's name need (R152, R151)
     # **414 -> 467 on 2026-09-10** (log-verification race, above): the
     # branch that turns an absent footer into `not_determined` when the
     # writer has not been seen to finish. Most of the growth is the comment
@@ -1686,7 +1688,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3872 -> 3908** (2026-11-25, TASKS R249, PLANNING KDD-49: the owner's Full run showed one commit built two ways): `FORK_PIN_MESON_OPTIONS` and `PIN_UNDER_REVIEW_MESON_OPTIONS` with their reasons, passed by both targets and by `target_for_commit` on either pin.
     # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
     # **3938 -> 3986** (2026-12-03, round 44's closing pin): `.37` (`a815ed3`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `a815ed3`; and `.36` (`ed95bf2`) named in the `--verify-log` set, since it leaves `PIN_UNDER_REVIEW` while rigs on the beta run it.
-    "deps/fork_source.py": 3986,
+    # **3986 -> 4060** (2026-12-03, our round 44 lap 4 S10): `BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING` (`.36`, `.37`), `_LOCK_TRAY` and `_READ_C2` (`.37`), each with the P1 line and `GEN_OPT_ONE` it was read from, and their three accessors beside the other gated options' sets.
+    "deps/fork_source.py": 4060,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -2333,7 +2336,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1368 -> 1374** (2026-12-03, TASKS R131): the error-positions row's v49 `reread_by_later_pass` and `kept_read`, with their meaning.
     # **1368 -> 1371** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the error-positions row inherits `failed_reads_report.TrackDriveReadsFields`, which defines the v49 keys.
     # **-> 1392** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "report_types.py": 1392,
+    # **1392 -> 1396** (2026-12-03, R223): `RipBlock.tray_lock`, typed by `tray_lock_report.TrayLockBlock`.
+    "report_types.py": 1396,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2506,7 +2510,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4059 -> 4066** (2026-12-03, TASKS R131): v49's history note and the version.
     # **4059 -> 4083** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): schema v49's documentation and the `drive_failed_reads_reported` issue beside paranoia's positions; the wording is `failed_reads_report.py`'s.
     # **-> 4200** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "rip_report.py": 4200,
+    # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
+    "rip_report.py": 4217,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -3039,7 +3044,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5488 -> 5489** (2026-12-03, TASKS R131): the error-positions block is handed the worker's `retried_tracks`.
     # **5489 -> 5497** (2026-12-03, TASKS R44): the EAC-layout log is handed the report's `disc.error_positions` block, read with an isinstance guard.
     # **-> 5499** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window_rip.py": 5499,
+    # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
+    "ui/main_window_rip.py": 5504,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3548,7 +3554,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4516 -> 4551** (2026-12-03, TASKS R160): the album and securing passes' records read whole on this thread, at the moments their endings are, and the `ripper_diagnostics` property; the reader is `record_embed.py`.
     # **4516 -> 4545** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the stop notice read in both forms and quoted as printed, S20's open-failure cause appended to the hint, the new warnings recorded, and the overwrite refusal handed to `explain_failed_exit`; the classing is `ripper_line_wordings.py`'s, and only the worker holds the stream.
     # **-> 4580** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "workers/rip_worker.py": 4580,
+    # **4580 -> 4606** (2026-12-03, our round 44 lap 4 S10): `RipParameters.overwrite_existing`, the person's Replace; `_rip_once` hands it, and the tray lock on every pass, to the backend; the album pass asks `overwrite_on_album_pass`, the securing pass and the chase reads say they are our own re-reads.
+    "workers/rip_worker.py": 4606,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

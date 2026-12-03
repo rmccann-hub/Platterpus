@@ -1001,7 +1001,9 @@ class RipMixin(MainWindowShared):
         # with Replace withheld `None is replace_btn` would be True — a closed prompt
         # read as consent to overwrite.
         if replace_btn is not None and clicked is replace_btn:
-            return params
+            # The consent cyanrip `.37` needs to replace those files
+            # (`--overwrite-existing`); no other answer gives it.
+            return replace(params, overwrite_existing=True)
         if clicked is new_folder_btn:
             disc_template, track_template = free_album_folder_templates(
                 Path(params.output_dir),
@@ -1013,6 +1015,7 @@ class RipMixin(MainWindowShared):
                 params,
                 disc_template=disc_template,
                 track_template=track_template,
+                overwrite_existing=False,  # a free folder: nothing to replace
             )
         return None  # Cancel (or the dialog was dismissed)
 
@@ -1030,6 +1033,8 @@ class RipMixin(MainWindowShared):
         return replace(
             params,
             unknown=True,
+            # A different folder from the one a Replace consented to.
+            overwrite_existing=False,
             release_id="",
             track_template=f"{artist}/{title}/%t - Track %t",
             disc_template=f"{artist}/{title}/{title}",

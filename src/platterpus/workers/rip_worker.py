@@ -49,6 +49,7 @@ from platterpus import (
     ripper_line_wordings,
 )
 from platterpus.accuraterip_standing import unvouched_sentence
+from platterpus.adapters.drive_flags_args import overwrite_on_album_pass
 from platterpus.adapters.reread_until_accuraterip_args import confidence_for_pass
 from platterpus.adapters.rip_backend import (
     RipBackend,
@@ -210,6 +211,12 @@ class RipParameters:
     lookup_disc_id: str = ""
     # Settings' output format, for the free-space floor before the rip (C10).
     output_format: str = "flac"
+    # The person's consent to replace the rip already in this album's folder: True
+    # only when they (or a script's `answer-dialog`) pressed Replace in the
+    # overwrite guard (`_confirm_known_overwrite`). Sent as cyanrip `.37`'s
+    # `--overwrite-existing` on the album pass; without it `.37` refuses to
+    # overwrite, which is the backstop (`adapters/drive_flags_args.py`).
+    overwrite_existing: bool = False
 
 
 # Human-readable phase descriptions for the status line. Without these
@@ -1919,6 +1926,12 @@ class RipWorker(QObject):
                 secure_rerip_matches=secure_rerip,
                 only_tracks=self._params.only_tracks,
                 pass_kind=_PASS_ALBUM,
+                # The person's Replace on the first pass; a ladder retry reads
+                # into the folder the pass before it wrote (a step needs that
+                # pass's own finished log), so it is our own re-read.
+                overwrite_existing=overwrite_on_album_pass(
+                    consented=self._params.overwrite_existing, attempt=attempt
+                ),
             )
             if outcome is None:
                 # A hard start/stream error already emitted `error`; stop here.
@@ -2266,6 +2279,7 @@ class RipWorker(QObject):
         pass_kind: str = _PASS_ALBUM,
         verified_reread: bool = False,
         reread_time_limit_s: int | None = None,
+        overwrite_existing: bool = False,
     ) -> tuple[bool, str] | None:
         """Run ONE rip pass at the given speed/``-Z``; stream its output.
 
@@ -2301,6 +2315,12 @@ class RipWorker(QObject):
         ``reread_time_limit_s`` is the securing pass's time budget (round 39,
         `securing_time_limit.securing_pass_time_limit`), handed to the backend, which
         range-checks it and sends it only to a build that lists the option.
+
+        ``overwrite_existing`` is the caller's consent to replace files already in
+        the folder this pass writes: the person's Replace on the first album pass,
+        and our own re-read after it (round 44 lap 4 S10). Every pass asks for the
+        tray lock (``--lock-tray``, R223); the backend sends each only to a build
+        that lists it.
         """
         self._reset_pass_progress(kind=pass_kind, tracks=tuple(only_tracks))
         # An error the securing pass hits says so: the window keeps the last error
@@ -2336,6 +2356,9 @@ class RipWorker(QObject):
                 # `.31`'s rule on EVERY -Z pass, album or securing, never without
                 # -Z (`reread_until_accuraterip_args.py` says why, and why 2).
                 reread_until_accuraterip=confidence_for_pass(secure_rerip_matches),
+                overwrite_existing=overwrite_existing,
+                # EAC's tray lock on every pass of an app rip (R223, `.37`).
+                lock_tray=True,
             )
             # Snapshot the command line as soon as we have a handle, BEFORE the
             # read loop — so a rip that dies in its first second still carries
@@ -3265,6 +3288,8 @@ class RipWorker(QObject):
                 # album progress model — bar, label and ETA — from being applied
                 # to a one-track re-read. See `_PASS_REFIX`.
                 pass_kind=_PASS_REFIX,
+                # Our own re-read, into our own fresh temporary folder.
+                overwrite_existing=True,
             )
             if outcome is None:
                 return  # re-rip failed to start/stream — originals untouched
@@ -3559,6 +3584,7 @@ class RipWorker(QObject):
             only_tracks=(number,),
             pass_kind=_PASS_REFIX,
             verified_reread=True,
+            overwrite_existing=True,  # our own re-read, into our own folder
         )
         if outcome is None:
             return None

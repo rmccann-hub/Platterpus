@@ -210,6 +210,8 @@ class _TwoPassBackend(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         self.calls.append(
             {

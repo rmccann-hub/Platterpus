@@ -109,6 +109,8 @@ from platterpus.track_record_sources import (
     chase_attempts_by_track,
     repaired_tracks_by_number,
 )
+from platterpus.tray_lock_report import findings as tray_lock_findings
+from platterpus.tray_lock_report import report_block as tray_lock_block
 from platterpus.user_settings import user_settings
 from platterpus.verdict import (
     VERDICT_BASIS_READS_AGREE,
@@ -875,6 +877,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      not read with C2. A track whose drive failed a read raises the info issue
 #      `drive_failed_reads_reported`. Also `rip.c2_declared` gains the state
 #      `read_with_each_sector`, `.37`'s `C2 errors:` line under `--read-c2`.
+#      Also v49, still unreleased, additions only (R223, our round 44 lap 4
+#      S10): `rip.tray_lock`, `.37`'s `Tray lock:` row under `--lock-tray`,
+#      which every app rip now sends (`tray_lock_report.py`): `state` (`held`,
+#      `not_held`, `unrecognised`, `not_present`), `reason` (cyanrip's words),
+#      `sense_key`/`asc`/`ascq` where SPC's form gives them, and `sentence`. A
+#      lock not held raises the info issue `tray_lock_not_held`: a measurement
+#      of the drive, never a failure.
 REPORT_SCHEMA_VERSION: int = 49
 
 
@@ -2558,6 +2567,9 @@ def _rip_block(
             ripper_diagnostics,
             log_failed_tracks=getattr(rip_log, "encoder_failed_tracks", None),
         ),
+        # v49 (R223): `.37`'s `Tray lock:` row, whether the drive held the tray
+        # for the rip we asked to lock it; a refusal is a measurement.
+        "tray_lock": tray_lock_block(getattr(rip_log, "tray_lock", None)),
         # The release id the RIPPER resolved and used, off its own header — the
         # witness that its parse of our single colon-delimited `-a` blob put our
         # release id where we meant it to. `outcome.ripper_argv` shows what it
@@ -3472,6 +3484,11 @@ def _issues(
     for found_code, sentence in failed_read_findings(
         ((disc or {}).get("error_positions") or {}).get("tracks")
     ):
+        add("info", found_code, sentence)
+    # THE TRAY LOCK THE DRIVE DID NOT HOLD (v49, R223): every app rip asks `.37`
+    # for `--lock-tray`; a drive that refuses is information about the drive,
+    # never a failure of the rip, whose reads the lock does not change.
+    for found_code, sentence in tray_lock_findings((rip or {}).get("tray_lock")):
         add("info", found_code, sentence)
 
     # FRAMES OUTSIDE THE DISC THE DRIVE REFUSED (v37, TASKS R26). Under `-O`,

@@ -599,6 +599,8 @@ class RipBackend(ABC):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         """Begin a rip. `release_id` is an MBID, never an interactive prompt.
 
@@ -625,8 +627,12 @@ class RipBackend(ABC):
         count alone bounds the pass. `reread_until_accuraterip`, when set, is the
         AccurateRip confidence past whose disagreement a `-Z` agreement does not
         end a track (cyanrip's `--reread-until-accuraterip`, `.31`), under the same
-        `-Z` rule and build gate. The returned handle streams the backend's
-        stdout and supports cancel.
+        `-Z` rule and build gate. `overwrite_existing` says the caller may
+        replace files already in the rip's folder (the person's Replace, or our
+        own re-read; cyanrip's `--overwrite-existing`), and `lock_tray` asks the
+        drive to hold its tray shut while the rip runs (`--lock-tray`); a backend
+        or build that cannot honour either sends nothing. The returned handle
+        streams the backend's stdout and supports cancel.
         """
 
     @abstractmethod
