@@ -105,6 +105,22 @@ drive, so `drive_declared` is null here as in the `/13` copies above.
 recognise a record by its schema prefix. Its `invocation` line is the fork's build
 path, not anyone's home folder. Do not edit it.
 
+## cyanrip_fork_diagnostics15_golden_dot37.json and cyanrip_fork_golden_reference_r44_dot37.log (added 2026-12-03)
+
+**The fork's golden reference for `.37`**, the `-j` record and the log, byte for byte
+from `cyanrip@a815ed3:docs/golden-reference.diagnostics.json` (sha256
+`5f5199490a68327ea0ea000d4b40e55d625abfeefa421eefdc90056afc2d0887`, 16,412 bytes) and
+`docs/golden-reference.log` (sha256
+`3bd06ccbed80c76219a7a32acba54a521338742ed549fc35c441632c471711a4`, 10,075 bytes),
+regenerated for `.37` at `071ff5e` ("Regenerate the golden reference and sample for
+.37") and unchanged at the merge `a815ed3`; built at `g9c5590a`. The record is
+`cyanrip-diagnostics/15`, each track carrying `failed_reads: []` and the three C2
+keys `null`; the log prints `.37`'s `AccurateRip:` track rows, `Cover art not looked
+up:` and `Output folder:  o`. `tests/test_round44_dot37_lines.py` reads both beside
+`.35`'s pair below, each reworded line in both forms (our round 44 lap 4 S9). Their
+`invocation` line is the fork's build path, not anyone's home folder. Do not edit
+them.
+
 ## cyanrip_fork_diagnostics14_golden_dot35.json and cyanrip_fork_golden_reference_r42.log (added 2026-11-23)
 
 **The fork's golden reference for `.35`**, the `-j` record and the log, byte for byte

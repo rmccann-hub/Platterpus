@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""The lines cyanrip's ``.37`` rewords, each read in its new form AND its old one.
+
+**Why both forms.** ``.37`` (``cyanrip@a815ed3``) rewords about a dozen lines a
+person reads (the fork's round 44 lap 3, S20 to S35; lap 5, S5 to S9). Our pinned
+ripper stays at ``.35`` until round 44 closes, and the app and the ripper update
+apart, so every reader takes both forms with one meaning (our lap 4 S9).
+
+**What this module answers: what KIND of line is this?** Asked of each line by
+the rip worker and the log parser, both through
+:func:`platterpus.parsers.cyanrip_log.is_ripper_error_line`, BEFORE the
+published-inventory matcher (:mod:`platterpus.ripper_error_lines`), which knows
+what cyanrip CAN print but not what means failure. ``.37`` says some old
+"errors" plainly as expected conditions, and opens its stop notice with
+``Stopping``, a forward-tolerance fatal prefix. The kinds:
+
+* :data:`KIND_EXPECTED`, never a failure: AccurateRip has no entry, cover art not
+  looked up under ``-N``, no audio tracks to look up (S24, S25);
+* :data:`KIND_DIAGNOSTIC`, part of a failure's diagnosis: a failed lookup, the
+  offset search giving up, the open failure's cause (S20), the overwrite refusal
+  (S33), the second Ctrl-C's immediate quit (S30);
+* :data:`KIND_WARNING`, the rip went on: a naming-scheme tag with no value (S29),
+  a tray lock not released (lap 5 S5);
+* :data:`KIND_STOP_NOTICE`: the first stop signal's notice (S30), never a failure.
+
+**One deliberate change to the old form's reading.** ``.35``'s ``Unable to get
+AccuRIP DB data: missing entry!`` matched the ``Unable to`` prefix, so a clean rip
+of a disc AccurateRip lacks read "the ripper printed 1 error line although its
+summary reads Ripping errors: 0" (``rip_health``). Read alike with ``.37``'s
+``AccurateRip has no entry for this disc.``, it is an expected condition; the
+disc-level ``AccurateRip:`` row, which the verdict reads, already says so.
+
+Patterns are anchored at column 0 and bounded; sources are cited where each line
+is defined. Pure, Qt-free, never raises.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Final
+
+#: An expected condition: not a failure, and not shown as one.
+KIND_EXPECTED: Final[str] = "expected"
+#: Part of a failure's diagnosis: shown as the ripper's own sentence.
+KIND_DIAGNOSTIC: Final[str] = "diagnostic"
+#: The rip went on; shown with the rip's messages as a warning.
+KIND_WARNING: Final[str] = "warning"
+#: The first stop signal's notice: the ripper was asked to stop.
+KIND_STOP_NOTICE: Final[str] = "stop_notice"
+
+#: What one ``%s`` may stand for (a path, a libcurl or ffmpeg error, a group).
+_VALUE: Final[str] = r"[^\n]{1,400}"
+
+#: The first stop signal's notice in each form, exactly as the reader is given it
+#: (the leading ``\r\n`` of the single ``write(2)`` ends the redraw line before it).
+#: ``.35``/``.36``: ``cyanrip@52bde2d:src/cyanrip_main.c:2712``.
+QUIT_NOTICE_OLD: Final[str] = "Trying to quit"
+#: ``.37`` (S30): ``cyanrip@a815ed3:src/cyanrip_main.c:3410-3411``.
+QUIT_NOTICE_NEW: Final[str] = (
+    "Stopping after this read; press Ctrl-C again to quit at once, which leaves "
+    "the log unfinished."
+)
+#: Both, old first. A reader of the stop notice compares a stripped line with these.
+QUIT_NOTICES: Final[tuple[str, ...]] = (QUIT_NOTICE_OLD, QUIT_NOTICE_NEW)
+
+#: The second signal's notice, before ``_exit(1)``: ``.35``'s
+#: ``cyanrip@52bde2d:src/cyanrip_main.c:2709`` and ``.37``'s
+#: ``cyanrip@a815ed3:src/cyanrip_main.c:3406``.
+FORCE_QUIT_NOTICES: Final[tuple[str, ...]] = (
+    "Force quitting",
+    "Quitting at once; the log is not finished.",
+)
+
+
+@dataclass(frozen=True)
+class Wording:
+    """One reworded line in one form: its name, its kind and its pattern."""
+
+    #: What the line is, the same for both forms of it (``accuraterip_no_entry``).
+    name: str
+    kind: str
+    #: ``old`` (``.35``/``.36``) or ``new`` (``.37``).
+    form: str
+    pattern: re.Pattern[str]
+
+
+def _line(text: str) -> re.Pattern[str]:
+    """A whole line, exactly ``text``, trailing blanks allowed."""
+    return re.compile(rf"^{re.escape(text)}\s*$")
+
+
+def _prefixed(text: str) -> re.Pattern[str]:
+    """A line that opens with ``text`` and carries a bounded value after it."""
+    return re.compile(rf"^{re.escape(text)}{_VALUE}$")
+
+
+#: The overwrite refusal (S33, lap 5 S6), in each of its four stages: the path,
+#: then what was read when the run stopped, then the shared advice. Exit 64.
+#: ``cyanrip@a815ed3:src/cyanrip_main.c:387`` (``nothing was read``, the log and
+#: cue sheet; ``no track was read``, every track and cover art), ``:2268`` and
+#: ``src/cyanrip_encode.c:1618`` (``the rip stops at this track``) and
+#: ``src/coverart.c:88`` (``the rip stops here``).
+_OVERWRITE_REFUSAL: Final[re.Pattern[str]] = re.compile(
+    r"^(?P<path>[^\n]{1,4096}?) already exists and this rip would overwrite it; "
+    r"(?P<stage>nothing was read|no track was read|the rip stops at this track"
+    r"|the rip stops here)\. Pass --overwrite-existing to replace it, or choose "
+    r"another folder with -D\.\s*$"
+)
+#: The naming-scheme warning (S29): ``cyanrip@a815ed3:src/naming.c:347-348``.
+_NAMING_SCHEME: Final[re.Pattern[str]] = re.compile(
+    r"^Naming scheme: \{(?P<tag>[^{}\n]{1,200})\} has no value in this rip\'s "
+    r'tags, so it is written as "(?P=tag)"\.\s*$'
+)
+
+#: Every line this module knows, old and new forms side by side.
+_WORDINGS: Final[tuple[Wording, ...]] = (
+    # --- S24: AccurateRip holds no entry for the disc (an expected condition)
+    # `cyanrip@52bde2d:src/accurip.c:362,396,410` / `cyanrip@a815ed3:src/accurip.c:377,421,435`
+    Wording(
+        "accuraterip_no_entry",
+        KIND_EXPECTED,
+        "old",
+        _line("Unable to get AccuRIP DB data: missing entry!"),
+    ),
+    Wording(
+        "accuraterip_no_entry",
+        KIND_EXPECTED,
+        "new",
+        _line("AccurateRip has no entry for this disc."),
+    ),
+    # --- S24: cover art not looked up (every rip under -N; we fetch our own)
+    # `cyanrip@52bde2d:src/coverart.c:484` / `cyanrip@a815ed3:src/coverart.c:540`
+    Wording(
+        "cover_art_not_looked_up",
+        KIND_EXPECTED,
+        "old",
+        re.compile(r"^[^\n]{0,200}cannot search Cover Art DB!\s*$"),
+    ),
+    Wording(
+        "cover_art_not_looked_up",
+        KIND_EXPECTED,
+        "new",
+        _line("Cover art not looked up: no MusicBrainz release ID."),
+    ),
+    # --- S25: a disc with no audio tracks is not looked up
+    # `cyanrip@52bde2d:src/accurip.c:299` / `cyanrip@a815ed3:src/accurip.c:303`
+    Wording(
+        "accuraterip_no_audio_tracks",
+        KIND_EXPECTED,
+        "old",
+        _line("Disc has no audio tracks, skipping AccuRIP DB!"),
+    ),
+    Wording(
+        "accuraterip_no_audio_tracks",
+        KIND_EXPECTED,
+        "new",
+        _line("AccurateRip not looked up: the disc has no audio tracks."),
+    ),
+    # --- S25: the lookup failed (a diagnosis; the old forms matched `Unable to`)
+    # `cyanrip@52bde2d:src/accurip.c:354-424` / `cyanrip@a815ed3:src/accurip.c:312-449`
+    Wording(
+        "accuraterip_lookup_failed",
+        KIND_DIAGNOSTIC,
+        "old",
+        re.compile(
+            rf"^(?:Unable to (?:get|read) AccuRIP DB data: {_VALUE}"
+            r"|AccuRIP DB data error, got unexpected number of bytes!\s*)$"
+        ),
+    ),
+    Wording(
+        "accuraterip_lookup_failed",
+        KIND_DIAGNOSTIC,
+        "new",
+        _prefixed("AccurateRip lookup failed: "),
+    ),
+    # --- S25: the offset search found no track AccurateRip holds
+    # `cyanrip@52bde2d:src/cyanrip_main.c:1215` / `cyanrip@a815ed3:src/cyanrip_main.c:1686`
+    Wording(
+        "offset_search_no_entry",
+        KIND_DIAGNOSTIC,
+        "old",
+        _line("No track had AccuRip entry, cannot find offset!"),
+    ),
+    Wording(
+        "offset_search_no_entry",
+        KIND_DIAGNOSTIC,
+        "new",
+        _line("No track has an AccurateRip entry, so the offset cannot be found."),
+    ),
+    # --- S20: the cause and next step after a failed open (new lines; the line
+    # before each, `No device specified ...` / `Unable to open device: <path>`,
+    # is unchanged and already a diagnostic). `cyanrip@a815ed3:src/cyanrip_main.c:
+    # 723` (no drive), `:328-332` (open(2)'s answer), `:352-355` (the group).
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        _line(
+            "libcdio found no CD drive; connect one, or name it with -d, for "
+            "example -d /dev/sr0."
+        ),
+    ),
+    Wording("open_failure_cause", KIND_DIAGNOSTIC, "new", _prefixed("open(2) of ")),
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        re.compile(
+            r"^[^\n]{1,1024}? belongs to group [^\n]{1,200}, and this user is not "
+            r"in it\.\s*$"
+        ),
+    ),
+    # --- S33 / lap 5 S6: the overwrite refusal, a refusal at exit 64
+    Wording("overwrite_refusal", KIND_DIAGNOSTIC, "new", _OVERWRITE_REFUSAL),
+    # --- S30: the second Ctrl-C quits at once (parity with `Force quitting`,
+    # which the published inventory carries and so has always read as a fatal)
+    Wording("force_quit", KIND_DIAGNOSTIC, "old", _line(FORCE_QUIT_NOTICES[0])),
+    Wording("force_quit", KIND_DIAGNOSTIC, "new", _line(FORCE_QUIT_NOTICES[1])),
+    # --- S30: the first stop signal's notice, never a failure
+    Wording("quit_notice", KIND_STOP_NOTICE, "old", _line(QUIT_NOTICE_OLD)),
+    Wording("quit_notice", KIND_STOP_NOTICE, "new", _line(QUIT_NOTICE_NEW)),
+    # --- S29: a naming-scheme tag with no value; the rip goes on
+    Wording("naming_scheme_tag_missing", KIND_WARNING, "new", _NAMING_SCHEME),
+    # --- lap 5 S5: the tray lock not released at exit; the rip has ended
+    # `cyanrip@a815ed3:src/cyanrip_main.c:260-262`
+    Wording(
+        "tray_lock_not_released",
+        KIND_WARNING,
+        "new",
+        re.compile(
+            rf'^Unable to release the tray lock: libcdio returned "{_VALUE}"; the '
+            r"tray may stay shut until the drive is closed or reset\s*$"
+        ),
+    ),
+)
+
+
+def classify(line: object) -> Wording | None:
+    """The reworded line ``line`` is, in either form, or ``None``. Never raises.
+
+    Matched as the reader holds it, trailing newline allowed, leading blanks
+    kept: every line here prints at column 0, so an indented (echoed) copy is not.
+    """
+    if not isinstance(line, str) or not line or len(line) > 8192:
+        return None
+    text = line.rstrip("\r\n")
+    for wording in _WORDINGS:
+        if wording.pattern.match(text):
+            return wording
+    return None
+
+
+def kind_of(line: object) -> str:
+    """The kind of ``line`` (a ``KIND_*`` value), or ``""``. Never raises."""
+    wording = classify(line)
+    return wording.kind if wording is not None else ""
+
+
+def is_quit_notice(line: object) -> bool:
+    """True for the first stop signal's notice in either form. Never raises."""
+    return isinstance(line, str) and line.strip() in QUIT_NOTICES
+
+
+def is_open_failure_cause(line: object) -> bool:
+    """True for one of S20's lines after a failed open. Never raises."""
+    wording = classify(line)
+    return wording is not None and wording.name == "open_failure_cause"
+
+
+@dataclass(frozen=True)
+class OverwriteRefusal:
+    """cyanrip's refusal to overwrite a file already there (S33, lap 5 S6)."""
+
+    #: The file it would have overwritten, as cyanrip printed it (escaped).
+    path: str
+    #: What was read when it stopped: ``nothing was read``, ``no track was read``,
+    #: ``the rip stops at this track`` or ``the rip stops here``.
+    stage: str
+    #: The ripper's whole sentence, for the person to read.
+    sentence: str
+
+
+def overwrite_refusal(line: object) -> OverwriteRefusal | None:
+    """The overwrite refusal ``line`` states, or ``None``. Never raises."""
+    if not isinstance(line, str) or len(line) > 8192:
+        return None
+    text = line.rstrip("\r\n")
+    match = _OVERWRITE_REFUSAL.match(text)
+    if match is None:
+        return None
+    return OverwriteRefusal(match.group("path"), match.group("stage"), text.strip())
+
+
+def naming_scheme_tag(line: object) -> str | None:
+    """The tag S29's warning names, or ``None`` for any other line. Never raises."""
+    if not isinstance(line, str) or len(line) > 8192:
+        return None
+    match = _NAMING_SCHEME.match(line.rstrip("\r\n"))
+    return match.group("tag") if match is not None else None

@@ -42,6 +42,7 @@ from platterpus.diagnostics_scope import scoped_to_rip
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.error_positions import ISSUE_REPORTED as ERROR_POSITIONS_REPORTED
 from platterpus.error_positions import findings as error_position_findings
+from platterpus.failed_reads_report import findings as failed_read_findings
 from platterpus.first_pass_reread import FirstPassReread
 from platterpus.first_pass_reread import sentences as first_pass_sentences
 from platterpus.handshake_approval import (
@@ -858,6 +859,22 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      (`kept_read` `securing_pass` or `verified_reread`), its positions and
 #      block CRCs describe a read the file does not hold; `first_read` is the
 #      album pass's read in the file. Both null without the worker's record.
+#      Also v49, still unreleased, additions only: each
+#      `disc.error_positions.tracks[]` row gains `.37`'s
+#      `cyanrip-diagnostics/15` keys (the fork's round 44 lap 3 S16 as lap 5 S9
+#      amends it, and S17; `record_failed_reads.py`). `failed_reads_state` (`read`,
+#      `not_stated` for a track never read, `not_present` for a `/14` or older
+#      record, `unrecognised`), `failed_reads` (each read the drive failed: `lsn`,
+#      `sectors`, `sense` in hex or null, `sense_key`/`asc`/`ascq` where SPC's
+#      form gives them, `sense_reason` where no sense came back, `complete`; null
+#      unless read), `failed_reads_dropped` (the fork's count of reads past its
+#      64), `failed_reads_not_kept` and `_not_read` (ours); and, under
+#      `--read-c2`, `c2_reads_state`, `c2_reads` (`lsn`, `sectors`,
+#      `flagged_listed`, `flagged_total`, `complete`; the offsets are counted,
+#      not copied), `c2_reads_dropped` and `c2_refused_reads`, null for a track
+#      not read with C2. A track whose drive failed a read raises the info issue
+#      `drive_failed_reads_reported`. Also `rip.c2_declared` gains the state
+#      `read_with_each_sector`, `.37`'s `C2 errors:` line under `--read-c2`.
 REPORT_SCHEMA_VERSION: int = 49
 
 
@@ -3449,6 +3466,13 @@ def _issues(
             found_code,
             sentence,
         )
+    # THE READS THE DRIVE FAILED (v49, `.37`'s `cyanrip-diagnostics/15`), beside
+    # paranoia's positions above: information, since each is one failed read after
+    # the cdda layer's retries and the verdict is AccurateRip's and CTDB's.
+    for found_code, sentence in failed_read_findings(
+        ((disc or {}).get("error_positions") or {}).get("tracks")
+    ):
+        add("info", found_code, sentence)
 
     # FRAMES OUTSIDE THE DISC THE DRIVE REFUSED (v37, TASKS R26). Under `-O`,
     # `.24` reads each frame past the disc's edge once and writes a refused one

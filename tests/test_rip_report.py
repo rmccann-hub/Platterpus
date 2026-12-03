@@ -1424,6 +1424,8 @@ def test_schema_version_is_27() -> None:
     # `tests/test_record_embed.py`). v48 had shipped in 0.7.132.
     # v49 also added per `disc.error_positions` row `reread_by_later_pass` and
     # `kept_read` (TASKS R131; `tests/test_eac_error_positions.py`).
+    # v49 also added per `disc.error_positions` track `.37`'s `/15` `failed_reads` and
+    # C2 keys (`tests/test_round44_dot37_lines.py`).
     assert REPORT_SCHEMA_VERSION == 49
 
 

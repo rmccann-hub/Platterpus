@@ -36,6 +36,7 @@ from typing import Final, Literal
 
 from platterpus.ripper_exit import (
     CONTAINER_TOOL_ERROR,
+    QUIT_NOTICE,
     REFUSED_EXIT_BEFORE_CLASSES,
     REFUSED_EXIT_WITH_CLASSES,
     describe_unrequested_exit,
@@ -172,12 +173,26 @@ def describe_exit_class(exit_class: ExitClass, exit_code: int | None) -> str:
     return ""
 
 
+#: The ``refused`` sentence when what cyanrip refused was to overwrite a file
+#: already in the output folder (``.37``, the fork's round 44 lap 3 S33 and lap 5
+#: S6): not an argument, so :func:`describe_exit_class`'s words would misname it.
+#: The ripper's own sentence, which names the file, leads the hint.
+OVERWRITE_REFUSED_SENTENCE: Final[str] = (
+    "cyanrip stopped rather than overwrite a file that is already in the output "
+    "folder (exit 64, its code for a refusal), so the disc and the drive are not "
+    "the cause and no file there was changed. Move or rename the earlier rip, or "
+    "choose another output folder, then start the rip again."
+)
+
+
 def explain_failed_exit(
     exit_code: int | None,
     build_tag: str,
     *,
     we_stopped_it: bool,
     said_quit_notice: bool = False,
+    quit_notice: str = QUIT_NOTICE,
+    overwrite_refused: bool = False,
 ) -> str:
     """The sentence the rip worker appends to a failed pass's hint, or ``""``.
 
@@ -186,9 +201,16 @@ def explain_failed_exit(
     wording of :func:`~platterpus.ripper_exit.describe_unrequested_exit` is kept
     and asked first (it knows whether Platterpus stopped the ripper itself, which
     the class cannot); the class sentence answers only when it has nothing to say.
+    ``overwrite_refused`` is whether the ripper printed ``.37``'s overwrite
+    refusal (``ripper_line_wordings.overwrite_refusal``); a ``refused`` exit then
+    gets :data:`OVERWRITE_REFUSED_SENTENCE`. ``quit_notice`` is the stop notice in
+    the form the ripper printed it.
     """
     unrequested = describe_unrequested_exit(
-        exit_code, we_stopped_it=we_stopped_it, said_quit_notice=said_quit_notice
+        exit_code,
+        we_stopped_it=we_stopped_it,
+        said_quit_notice=said_quit_notice,
+        quit_notice=quit_notice,
     )
     if unrequested:
         return unrequested
@@ -196,7 +218,10 @@ def explain_failed_exit(
         # A rip we cancelled or signalled is described by the cancel, not by the
         # exit status it ended on.
         return ""
-    return describe_exit_class(classify_exit(exit_code, build_tag), exit_code)
+    exit_class = classify_exit(exit_code, build_tag)
+    if exit_class == "refused" and overwrite_refused:
+        return OVERWRITE_REFUSED_SENTENCE
+    return describe_exit_class(exit_class, exit_code)
 
 
 def classed_exit_words(exit_code: int | None) -> str:

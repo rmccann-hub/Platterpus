@@ -96,6 +96,9 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         "ripper.nonzero_exit",
         "ripper.unreapable_child",
         "ripper.fatal_message",
+        # `.37`'s warnings the rip goes on through (`ripper_line_wordings`): a
+        # naming-scheme tag with no value, a tray lock not released at exit.
+        "ripper.warning",
         # NOT a fatal. cyanrip publishes the secure re-read verdict in the same
         # message inventory our fatal matcher is built from, so it used to be
         # graded `error`; a track that did not converge is a fact about the disc.
