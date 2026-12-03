@@ -1546,7 +1546,7 @@ class MainWindow(
         self._disc_info_worker = None
         self._disc_info_thread = None
         self._rip_controls.set_scan_active(False)
-        self._remember_disc_facts(info)  # its CD-TEXT, for the no-match offer (R206)
+        self._remember_disc_facts(info)  # its CD-TEXT and MCN (R206, R208)
         # The read proves a disc is in. Without this, a retry that succeeded
         # after the poll read "not ready" made the next poll report a phantom
         # insertion and read the disc again (drive_media.note_disc_present).

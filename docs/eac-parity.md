@@ -2131,7 +2131,7 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 14 | Show the positions a rip was unsure of, and play them | EAC ([features][h-eacorg-feat]), dBpoweramp ([help][h-dbp-help]), EZ CD, Rubyripper | Parity (EAC lists and plays them) | **Plan**, after R44 | Positions are in the report; the log wording first | R44, R205 |
 | 15 | CD-TEXT as fallback tags | abcde ([wiki][h-abcde]), dBpoweramp, EAC, EZ CD, fre:ac, foobar2000, K3b ([UserBase][h-k3b-ub]) | Parity | **Done** in the code, 2026-12-03 | Read from the `-I` run we make, offered in the unknown-album dialog after MusicBrainz finds no release; a pressed disc's CD-TEXT is unproven | R206 |
 | 16 | Find the release by hand: text search, a pasted URL, a barcode | dBpoweramp ([advanced][h-dbp-adv]), XLD ([site][h-xld]), Sound Juicer ([NEWS][h-sj-news]) | Parity, partial | **Next** for MusicBrainz; Discogs **Owner** | Through the `MusicBrainzClient` adapter; Discogs is a new dependency (deviation policy) | R207 |
-| 17 | The disc's MCN ranks the candidates | Sound Juicer ([NEWS][h-sj-news]) | Win | **Next** | We read the MCN already (`disc_mcn.py`) | R208 |
+| 17 | The disc's MCN ranks the candidates | Sound Juicer ([NEWS][h-sj-news]) | Win | **Done** in the code, 2026-12-03 | `release_ranking.py`: a release whose barcode is the disc's MCN is listed first, marked ✓ with words, and the picker says why; the user still picks. Unproven on a disc with an MCN (the reference disc has none) | R208 |
 | 18 | More metadata sources | dBpoweramp ([product][h-dbp-main]), CUERipper through CTDB, EZ CD | Parity, partial | **Plan** through CTDB; GD3 and gnudb **Skip** | CTDB's answer is a call we already make; GD3 is paid; CDDB is obsolete ([LWN][h-lwn]) | R209 |
 | 19 | Cover art from several sources, with a size limit | dBpoweramp ([help][h-dbp-help]), EZ CD ([ripper][h-ez-rip]), CUERipper | Convenience | **Plan** | The size limit is easy; more sources follow R209 | R210 |
 | 20 | "Submit this disc ID to MusicBrainz" for an unknown disc | Sound Juicer ([NEWS][h-sj-news]), Picard ([attach][h-picard-attach]) | Convenience | **Next** | `cd_info.musicbrainz_submit_url` is parsed and nothing calls it | R211 |
@@ -2171,6 +2171,8 @@ user, an open log, and drive facts EAC never logs.
 - Rounds 40 and 41's rips were not staged; they are cited through the fork's own parity file.
 - Whether round 42's single-track `accuracy` and `timing` steps turn off the securing pass.
 - A `CATALOG` line on a real disc with an MCN; the code writes one, the reference disc has none.
+- The release picker ranked by a real disc's MCN (R208): the reference disc has no MCN, so
+  only synthetic `Disc MCN:` values have driven it.
 - CD-TEXT read from a pressed disc's lead-in (R206): the reader is held on the fork's
   `.toc` fixture's wording only; which fields a pressed disc carries, and the bytes
   libcdio returns for text beyond ASCII, no drive here has shown (the fork's HW-4).

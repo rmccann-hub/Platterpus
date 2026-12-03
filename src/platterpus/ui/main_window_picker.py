@@ -23,7 +23,9 @@ newer scan drops it.
 **The disc's CD-TEXT rides along (TASKS R206).** The no-match offer proposes
 the disc's own text as tags, when `DiscFactsMixin._cd_text_offer`
 (`ui/main_window_disc_facts.py`) says it may: MusicBrainz asked and found no
-release for this scan, and none is loaded (Critical rule 5).
+release for this scan, and none is loaded (Critical rule 5). The picker is handed
+the disc's MCN (`_disc_mcn_for`) and lists first a release whose barcode is it
+(`release_ranking.py`, TASKS R208); the user still picks.
 
 **One held picker per disc.** `_mb_picker_held_for` names the disc a picker is
 waiting for, so a second lookup's candidates for that disc are declined while it
@@ -195,7 +197,11 @@ class ReleasePickerMixin(DiscFactsMixin):
             len(releases),
             context,
         )
-        dialog = ReleasePickerDialog(releases, self)
+        # Ranked by the disc's MCN against each barcode where it was read (R208);
+        # the user still picks.
+        dialog = ReleasePickerDialog(
+            releases, self, disc_mcn=self._disc_mcn_for(context)
+        )
         dialog.scan_request = self._disc_retries.request
         waited_from = time.monotonic()
         # Restored, not cleared, when the picker closes: pickers for two

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The last disc probe's facts, kept for the offers that read them (TASKS R206).
+"""The last disc probe's facts, kept for the offers that read them (TASKS R206, R208).
 
 A mixin ``ReleasePickerMixin`` builds on (``docs/architecture.md`` §3.6), so its
 methods stay reachable as ``window._x`` and ``MainWindow``'s class list, at its
@@ -24,6 +24,11 @@ only when all of these hold:
 * no MusicBrainz release is loaded: CD-TEXT never replaces one;
 * the facts are this scan's (above).
 
+**The MCN for the release picker (TASKS R208).** :meth:`DiscFactsMixin._disc_mcn_for`
+answers the disc's MCN only for the disc a picker is about: the facts' MusicBrainz
+disc ID must be the picker's. Otherwise it is "not read", and the list stays in
+MusicBrainz's order.
+
 The offer is shown, never applied unasked: the unknown-album dialog carries it,
 and :meth:`DiscFactsMixin._apply_cd_text_offer` runs only for an accepted dialog
 with its box ticked.
@@ -34,6 +39,7 @@ from __future__ import annotations
 import logging
 
 from platterpus.cd_text_offer import CdTextOffer, offer_from_cd_text
+from platterpus.disc_mcn import DiscMcn
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.track_table import AlbumMetadata
@@ -101,3 +107,10 @@ class DiscFactsMixin(MainWindowShared):
             offer.titled,
             len(offer.tracks),
         )
+
+    def _disc_mcn_for(self, context: str) -> DiscMcn:
+        """The disc's MCN when the facts are for disc ``context``; else not read (R208)."""
+        facts = self._disc_facts
+        if facts is None or not context or facts[1].musicbrainz_disc_id != context:
+            return DiscMcn()
+        return facts[1].disc_mcn

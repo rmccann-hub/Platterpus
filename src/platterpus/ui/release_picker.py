@@ -9,6 +9,13 @@ The dialog is a pure picker: it doesn't do MB lookups itself. The
 caller passes in a list[ReleaseSummary] (typically from the
 MusicBrainzWorker) and reads back the chosen MBID via
 `selected_mbid()` after the dialog accepts.
+
+**The disc's MCN orders the list, and never picks (TASKS R208).** Given the
+disc's MCN (`disc_mcn.py`), the candidates whose barcode is that number come
+first (`release_ranking.py`), their Barcode cell says so with a ✓ and words, and
+a line under the intro says why. The first row is selected as it always was, but
+nothing is chosen until the user presses *Pick this release*: a barcode can be
+shared by reissues, so it is a reason to look first, not proof.
 """
 
 from __future__ import annotations
@@ -29,6 +36,8 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
+from platterpus.disc_mcn import DiscMcn
+from platterpus.release_ranking import rank_by_mcn
 from platterpus.ui.dialogs.centering import CenteredDialog
 
 # Column layout for the candidates table. Defined once so the test can
@@ -41,6 +50,7 @@ _COLUMNS: list[tuple[str, str]] = [
     ("Country", "country"),
     ("Label", "label"),
     ("Catalog #", "catalog_number"),
+    ("Barcode", "barcode"),
     ("Tracks", "track_count"),
     ("Format", "medium_format"),
     ("Notes", "disambiguation"),
@@ -52,6 +62,9 @@ _COLUMNS: list[tuple[str, str]] = [
 _PROSE_ATTRIBUTES: frozenset[str] = frozenset(
     {"title", "artist_credit", "label", "disambiguation"}
 )
+
+#: What a matching Barcode cell adds: a mark and words, never colour alone.
+MCN_MATCH_NOTE: str = "\u2713 matches the disc's MCN"
 
 #: The widest the picker opens, whatever its text would like: about the width of
 #: Settings on a large screen. Wider, a row is harder to follow across.
@@ -65,9 +78,14 @@ class ReleasePickerDialog(CenteredDialog):
         self,
         releases: Sequence[ReleaseSummary],
         parent: QWidget | None = None,
+        disc_mcn: DiscMcn | None = None,
     ) -> None:
         super().__init__(parent)
-        self._releases: list[ReleaseSummary] = list(releases)
+        # Matches to the disc's MCN first, MusicBrainz's order otherwise (R208).
+        # `_releases` is the order shown: `selected_mbid` and the script's
+        # `pick-release N` read rows by it.
+        self._ranking = rank_by_mcn(releases, disc_mcn)
+        self._releases: list[ReleaseSummary] = list(self._ranking.releases)
         # Which disc scan asked this question (the window's read-request count),
         # and whether a newer scan closed it unanswered. Read by the window and
         # by the script's `pick-release`, which refuses a superseded picker.
@@ -93,6 +111,14 @@ class ReleasePickerDialog(CenteredDialog):
         intro.setTextFormat(Qt.TextFormat.PlainText)
         intro.setWordWrap(True)
         root.addWidget(intro)
+        # Why the list is in this order, when the disc's MCN was read. It quotes
+        # only the disc's 13 digits, but stays PlainText like every label here.
+        if self._ranking.reason:
+            ranking = QLabel(self._ranking.reason, self)
+            ranking.setObjectName("mcnRanking")
+            ranking.setTextFormat(Qt.TextFormat.PlainText)
+            ranking.setWordWrap(True)
+            root.addWidget(ranking)
 
         self._table: QTableWidget = QTableWidget(
             len(self._releases), len(_COLUMNS), self
@@ -258,6 +284,8 @@ class ReleasePickerDialog(CenteredDialog):
                     text = ""
                 else:
                     text = str(value)
+                if attr == "barcode" and self._ranking.is_match(row):
+                    text = f"{text} {MCN_MATCH_NOTE}"
                 item = QTableWidgetItem(text)
                 # Cells aren't editable but should support copy via
                 # selection (per the disc_info_panel precedent).
