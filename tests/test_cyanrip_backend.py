@@ -29,7 +29,11 @@ from platterpus.adapters.cyanrip_backend import (
     scheme_from_template,
 )
 from platterpus.adapters.rip_backend import RipError, RipMetadata, TrackTag
-from platterpus.settings_validation import _KNOWN_TEMPLATE_TOKENS, _unknown_tokens
+from platterpus.settings_validation import (
+    _KNOWN_TEMPLATE_TOKENS,
+    _unknown_tokens,
+    is_control_char,
+)
 
 #: Repo root, for loading `scripts/` helpers that are part of the contract
 #: surface these tests assert on.
@@ -2078,14 +2082,31 @@ def test_our_escaped_value_is_a_FIXED_POINT_of_their_scanner(value: str) -> None
 #: and `subprocess` raises on it mid-rip), so feeding them here would test the
 #: refusal, not the escaping. `test_the_blob_strategy_excludes_only_what_the_
 #: builder_REFUSES` pins that this exclusion is the guard's and not the test's.
+#:
+#: **Excluded by the builder's own predicate, ``is_control_char``, not by Unicode
+#: category.** The strategy excluded categories Cc and Cs, which is C0, DEL and C1;
+#: but ``is_control_char`` was widened on 2026-09-25 to the line and paragraph
+#: separators too (U+2028, U+2029: categories Zl and Zp, every viewer breaks a line
+#: at them), and the builder refuses them as control characters. So hypothesis now
+#: and then drew a title holding U+2028 and the property "failed" on a refusal it
+#: was never meant to test (the pre-existing failure found on main, 2026-12-03).
+#: The builder is right (decision of 2026-09-25); the strategy was narrower than
+#: its own comment, so it now asks the one definition.
 _TAG_TEXT = st.text(
-    alphabet=st.characters(blacklist_categories=("Cc", "Cs")),
+    alphabet=st.characters(blacklist_categories=("Cs",)).filter(
+        lambda ch: not is_control_char(ch)
+    ),
     max_size=24,
 ).filter(lambda v: v.strip() not in {".", ".."})
 
 
 @settings(max_examples=200, suppress_health_check=[HealthCheck.too_slow])
 @given(album=_TAG_TEXT, artist=_TAG_TEXT, title=_TAG_TEXT)
+# The example hypothesis found on 2026-12-03: a title holding U+2028. Kept as a
+# regression: the property's refusal branch below says what the builder does with
+# it, so the example runs against the real builder rather than being filtered out.
+@example(album="A", artist="B", title="\u2028")
+@example(album="x\u2029y", artist="B", title="T")
 def test_the_whole_ASSEMBLED_blob_is_a_fixed_point_too(
     album: str, artist: str, title: str
 ) -> None:
@@ -2104,16 +2125,26 @@ def test_the_whole_ASSEMBLED_blob_is_a_fixed_point_too(
         genre="",
         tracks=(TrackTag(1, title, artist),),
     )
-    argv = _impl()._build_rip_argv(
-        "/dev/sr0",
-        unknown=False,
-        cover_art="",
-        max_retries=5,
-        read_offset_override=None,
-        release_id="",
-        track_template="",
-        metadata=meta,
-    )
+
+    def _build() -> list[str]:
+        return _impl()._build_rip_argv(
+            "/dev/sr0",
+            unknown=False,
+            cover_art="",
+            max_retries=5,
+            read_offset_override=None,
+            release_id="",
+            track_template="",
+            metadata=meta,
+        )
+
+    # Every value either reaches argv as a fixed point of their scanner, or is
+    # refused, as a control character, exactly when the one definition names one.
+    if any(is_control_char(ch) for ch in album + artist + title):
+        with pytest.raises(RipError, match="control character"):
+            _build()
+        return
+    argv = _build()
     blobs = [argv[i + 1] for i, token in enumerate(argv) if token in ("-a", "-t")]
     for blob in blobs:
         assert _crip_escape_bare_quotes(blob) == blob, (
@@ -2243,6 +2274,11 @@ def test_the_blob_strategy_excludes_only_what_the_builder_REFUSES() -> None:
         _build("Green\x00Day")
     with pytest.raises(RipError, match="control character"):
         _build("Green\x1fDay")
+    # The line and paragraph separators and NEL: Zl, Zp and C1, refused as control
+    # characters since 2026-09-25, so the strategy excludes them too.
+    for separator in ("\u2028", "\u2029", "\x85"):
+        with pytest.raises(RipError, match="control character"):
+            _build(f"Green{separator}Day")
     with pytest.raises(RipError):
         _build("..")
 
