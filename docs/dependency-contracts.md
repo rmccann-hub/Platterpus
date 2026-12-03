@@ -974,6 +974,15 @@ Still held, or fuser cannot say: collect what is there, KEEP the folder, and
 name it in the record's fate, so a record written late is not lost. A test
 session adds those 20 s to its own wait (`test_session.rip_wait_s`).
 
+**A bundle waits for a stopped `cyanrip` step's reader too** (TASKS R258,
+2026-12-03). A script's `cyanrip` step stopped mid-read has its host group
+killed and its reader stopped in the background (SIGTERM, grace, SIGKILL). The
+script run's bundle and the acceptance session's are packed only after
+`reader_release.await_readers_before_packing` has joined that stop and asked the
+same **`fuser -s <device>`**, under one bound for every drive (`PACK_WAIT_S`,
+118 s); past it they are packed anyway and the bundle's facts name the drive as
+STILL HELD or NOT DETERMINED.
+
 ---
 
 *Last updated for Platterpus v0.7.132.*

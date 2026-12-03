@@ -507,6 +507,10 @@ class ScriptRunner(
         #: thread, not a QThread, so retaining it carries none of the `~QThread()`
         #: hazard and abandoning it at exit is safe.
         self._bundle_thread: threading.Thread | None = None
+        #: The drive of each `cyanrip` call this run stopped while it read ("" for
+        #: one that named none), whose in-container reader is stopped in the
+        #: background: the bundle waits for each to let go before packing (R258).
+        self._readers_to_release: list[str] = []
         #: Set while a `wait`-family step is pending; the tick returns early
         #: until the deadline passes. This is what keeps waiting non-blocking.
         self._deadline: float | None = None
@@ -629,6 +633,7 @@ class ScriptRunner(
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
         self._scripted_rip_dirs = []
+        self._readers_to_release = []
         # A new run starts with no tier, no dependency and an empty ledger. Reset
         # explicitly: a ledger surviving into the next run would prune steps on the
         # strength of a failure in a different script, and report it as a
@@ -699,10 +704,8 @@ class ScriptRunner(
 
             log.info("ui script stopping with a cyanrip call in flight; killing it")
             cancel_info_probe()
-            _free_the_jobs_drive(
-                self._pending_cyanrip,
-                selected_device(self._window) or "",
-                "ui script stopped with a cyanrip call in flight",
+            self._free_reader(
+                self._pending_cyanrip, "ui script stopped with a cyanrip call in flight"
             )
             self._report.steps.append(
                 StepRecord(
@@ -782,6 +785,17 @@ class ScriptRunner(
         self._end_quiet_run()
         self._persist()
         self.finished.emit(self._report)
+
+    def _free_reader(self, job: _CyanripJob, why: str) -> None:
+        """Free a killed call's drive, and keep it so the bundle waits (R258)."""
+        device = _free_the_jobs_drive(job, selected_device(self._window) or "", why)
+        if device is not None and device not in self._readers_to_release:
+            self._readers_to_release.append(device)
+
+    def readers_to_release(self) -> tuple[str, ...]:
+        """The drives of the `cyanrip` calls this run stopped mid-read, for
+        whoever packs its bundle (this runner, or the acceptance session)."""
+        return tuple(self._readers_to_release)
 
     def _own_rip_running(self) -> bool:
         """Whether a rip is running that this script's last `rip` step started.
@@ -2075,11 +2089,7 @@ class ScriptRunner(
             from platterpus.adapters.rip_backend import cancel_info_probe
 
             cancel_info_probe()
-            _free_the_jobs_drive(
-                job,
-                selected_device(self._window) or "",
-                "a cyanrip verb did not return after its kill",
-            )
+            self._free_reader(job, "a cyanrip verb did not return after its kill")
             self._pending_cyanrip = None
             self._last_cyanrip_exit = None
             self._last_cyanrip_output = ""
@@ -2097,9 +2107,7 @@ class ScriptRunner(
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
             # the container reads on unless its drive is freed.
-            _free_the_jobs_drive(
-                job, selected_device(self._window) or "", "a cyanrip verb timed out"
-            )
+            self._free_reader(job, "a cyanrip verb timed out")
         if job.result is None:
             # Tri-state, always: nothing was reaped, so the exit code is None and
             # must never be written as 0.
@@ -4494,6 +4502,9 @@ class ScriptRunner(
         with its rotations, plus every screenshot the run took. Best-effort — the
         run is already saved to `directory`, so a failure here costs a
         convenience and never the evidence.
+
+        A `cyanrip` step stopped mid-read is waited for first, on the same
+        thread and bounded (`reader_release.await_readers_before_packing`, R258).
         """
         import threading
 
@@ -4536,10 +4547,14 @@ class ScriptRunner(
         )
         since = started_posix(stamp)
         scripted = set(self._scripted_rip_dirs)
+        readers = self.readers_to_release()
 
         def work() -> None:
-            from platterpus import diagnostics_record
+            from platterpus import diagnostics_record, reader_release
 
+            # A stopped `cyanrip` step's reader may still be finishing its log:
+            # pack only once it has let go, or the bound has run out (R258).
+            waits = reader_release.await_readers_before_packing(readers)
             albums, records = run_albums_and_records(roots, since, scripted)
             result = evidence_bundle.build_bundle(
                 dest_dir=log_dir / "bundles",
@@ -4551,6 +4566,7 @@ class ScriptRunner(
                     "steps": steps,
                     "results": results,
                     "run folder": str(directory),
+                    reader_release.PACK_FACT_KEY: reader_release.pack_fact(waits),
                 },
                 log_dir=log_dir,
                 extra_dirs=extra_dirs,
@@ -4668,7 +4684,9 @@ def _ripper_workdir(window: object) -> tuple[Path | None, str]:
     return Path(raw), ""
 
 
-def _free_the_jobs_drive(job: _CyanripJob, fallback_device: str, why: str) -> None:
+def _free_the_jobs_drive(
+    job: _CyanripJob, fallback_device: str, why: str
+) -> str | None:
     """Stop the in-container reader a killed ``cyanrip`` verb left on its drive.
 
     Killing the verb's child kills our host process group (the wrapper and the
@@ -4682,6 +4700,9 @@ def _free_the_jobs_drive(job: _CyanripJob, fallback_device: str, why: str) -> No
     could only hit a drive it never touched: a probe (``-N --version``,
     ``--help``; ``-N`` only switches the lookup off) or a log check
     (``--verify-log <file>``).
+
+    Returns the drive freed ("" when there was none to name, which the bundle
+    then reports as not determined), or None for a call that opens no device.
     """
     from platterpus import exit_work
     from platterpus.uiscript.verbs import FILE_ONLY_FLAGS, PROBE_FLAGS
@@ -4689,11 +4710,12 @@ def _free_the_jobs_drive(job: _CyanripJob, fallback_device: str, why: str) -> No
     args = job.argv[1:]
     words = [arg for arg in args if arg != "-N"]
     if words and all(arg in PROBE_FLAGS for arg in words):
-        return
+        return None
     if len(words) == 2 and words[0] in FILE_ONLY_FLAGS:
-        return
+        return None
     device = _argv_device(args) or fallback_device
     exit_work.free_drive_after_cancel(device, writes_log=True, why=why)
+    return device
 
 
 def _argv_device(args: list[str]) -> str:

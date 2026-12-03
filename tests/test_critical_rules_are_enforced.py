@@ -1913,7 +1913,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # process owes on its way out, and a drive free started mid-session is exit
     # work precisely so the process cannot exit before it and the exit check
     # reports what is left after it.
-    "exit_work.py": 334,
+    # **334 -> 350** (2026-12-03, TASKS R258): `join_free`, so a bundle thread can wait for the background stop of a drive this module started, beside `_FREEING`, which it reads.
+    "exit_work.py": 350,
     # +22 on 2026-09-04: the measurement behind the relabelled pair line. The
     # line is one f-string; the rest is the docstring recording that the
     # 2026-09-03 diagnostics header named the approved build for a session that
@@ -2895,7 +2896,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2008 -> 2020** (2026-11-23, TASKS R188): `run_acceptance_session` takes the chosen test (its file or its text, its name and blocks) and hands the name to the console; the two old menu slots went. The screen's opener is `main_window_run_tests.py`, not here.
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
-    "ui/main_window_provision.py": 2039,
+    # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
+    "ui/main_window_provision.py": 2053,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3356,7 +3358,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5117 -> 5120** (2026-12-01, TASKS R255): the import and base class of `DriveSpeedVerbsMixin` (its handlers live in `drive_speed_verbs.py`) and the run's `_drive_speed_probes`, reset with the run's other per-run state.
     # **5120 -> 5122** (2026-12-01, the owner's word that round 44 tests everything open a run can settle): the import and base class of `DriveFreeVerbsMixin` (`expect-drive-free`, in `drive_free_verbs.py`).
     # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
-    "uiscript/runner.py": 5124,
+    # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
+    "uiscript/runner.py": 5146,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
