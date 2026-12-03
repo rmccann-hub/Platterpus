@@ -86,6 +86,7 @@ from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
+from platterpus.parsers.cyanrip_run_notes import TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
 from platterpus.pregap_search import PregapSearch
 from platterpus.reread_ar_overrule import AccurateRipOverrule
@@ -749,6 +750,13 @@ class RipLog:
     # `unrecognised`, or `not_present` (`disc_mcn.py`). Not a TOC fact: a disc
     # identity the pressing carries, printed by both a rip and `-I`.
     disc_mcn: DiscMcn = field(default_factory=DiscMcn)
+    # `.37`'s rows (`parsers/cyanrip_run_notes.py`): `Output folder:`, the folder
+    # each output format wrote, in `-o`'s order (empty on every older build);
+    # `Tray lock:`, under `--lock-tray` only (`not_present` without it); and the
+    # tags a naming-scheme warning named, a warning the rip went on through.
+    output_folders: tuple[str, ...] = ()
+    tray_lock: TrayLock = field(default_factory=TrayLock)
+    naming_scheme_warnings: tuple[str, ...] = ()
     # The disc's AccurateRip ID, verbatim from cyanrip's `AccurateRip ID:` row:
     # three 8-digit hex words, `id1-id2-cddb`
     # (`cyanrip@aa45b975:src/cyanrip_log.c:1007`, format `%08x-%08x-%08x`). The

@@ -46,6 +46,7 @@ from platterpus import (
     rip_estimate,
     ripper_exit,
     ripper_exit_class,
+    ripper_line_wordings,
 )
 from platterpus.accuraterip_standing import unvouched_sentence
 from platterpus.adapters.reread_until_accuraterip_args import confidence_for_pass
@@ -2552,6 +2553,10 @@ class RipWorker(QObject):
                 elif cyanrip_log.is_ripper_error_line(line):
                     if not self._failure_hint:
                         self._failure_hint = line.strip()
+                    elif ripper_line_wordings.is_open_failure_cause(line):
+                        # `.37`'s cause and next step after a failed open (S20),
+                        # in its own words after the line it explains.
+                        self._failure_hint = f"{self._failure_hint} — {line.strip()}"
                     # EVERY matched fatal is recorded, not only the first. The hint is
                     # deliberately "first error wins" because a status label holds one
                     # sentence — but the *report* should carry all of them: a rip that
@@ -2559,6 +2564,18 @@ class RipWorker(QObject):
                     # the later ones are often the consequence that explains the first.
                     diagnostics.error(
                         "ripper.fatal_message",
+                        line.strip(),
+                        tool="cyanrip",
+                        where="workers.rip_worker.RipWorker._run_rip",
+                    )
+                elif (
+                    ripper_line_wordings.kind_of(line)
+                    == ripper_line_wordings.KIND_WARNING
+                ):
+                    # `.37`'s warnings, the rip going on (S29's naming tag, the tray
+                    # lock not released): shown with the rip's messages, never fatal.
+                    diagnostics.warning(
+                        "ripper.warning",
                         line.strip(),
                         tool="cyanrip",
                         where="workers.rip_worker.RipWorker._run_rip",
@@ -2684,7 +2701,9 @@ class RipWorker(QObject):
                 exit_code,
                 build_tag,
                 we_stopped_it=self._we_stopped_ripper(),
-                said_quit_notice=self._said_quit_notice(),
+                said_quit_notice=bool(notice := self._said_quit_notice()),
+                quit_notice=notice or ripper_exit.QUIT_NOTICE,
+                overwrite_refused=self._said_overwrite_refusal(),
             )
             if explained:
                 self._failure_hint = (
@@ -2716,7 +2735,8 @@ class RipWorker(QObject):
         """Pull the ripper's cancel message off the pipe, if it is already there.
 
         **Why this is not just "read one more line".** cyanrip's signal handler
-        emits ``"\\r\\nTrying to quit\\n"`` in a *single* ``write(2)``. The leading
+        emits ``"\\r\\nTrying to quit\\n"`` in a *single* ``write(2)`` (``.37``'s
+        ``Stopping after this read; ...``, 97 bytes, the same way). The leading
         ``\\r\\n`` terminates whatever progress redraw was mid-line, so the first
         line we read after our signal is that **terminator — blank** — and the
         message we actually want is the one after it. Retaining "one more line"
@@ -2724,8 +2744,8 @@ class RipWorker(QObject):
 
         **Why it cannot block.** We read on only while the line we just took is
         blank. A blank line is itself proof the ripper just completed a write, and
-        that write was atomic — 17 bytes, far below ``PIPE_BUF`` (4096), so a pipe
-        write of that size is indivisible — which means the remainder of it is
+        that write was atomic — 17 bytes (97 on ``.37``), far below ``PIPE_BUF``
+        (4096), so a pipe write of that size is indivisible — which means the remainder of it is
         **already sitting in the pipe buffer** and the next read is satisfied
         without waiting on the ripper. A silent ripper produces no blank line and
         so gets no extra read at all: the cancel stays fast, which is the property
@@ -2760,14 +2780,23 @@ class RipWorker(QObject):
             self._sigterm_sent_for is handle or self._escalated_for is handle
         )
 
-    def _said_quit_notice(self) -> bool:
-        """Whether the ripper's retained output carries its stop notice.
+    def _said_quit_notice(self) -> str:
+        """The ripper's stop notice as its retained output carries it, or "".
 
         Read from the head AND the tail: the notice is the last thing a signalled
         ripper prints, so on a long rip it is in the tail, past the head's cap.
+        Either form (``.35``'s ``Trying to quit``, ``.37``'s ``Stopping after this
+        read; ...``), returned as printed so the hint quotes what the person saw.
         """
+        for line in (*self._stdout_lines, *self._stdout_tail):
+            if ripper_line_wordings.is_quit_notice(line):
+                return line.strip()
+        return ""
+
+    def _said_overwrite_refusal(self) -> bool:
+        """Whether the retained output carries ``.37``'s overwrite refusal (S33)."""
         return any(
-            line.strip() == ripper_exit.QUIT_NOTICE
+            ripper_line_wordings.overwrite_refusal(line) is not None
             for line in (*self._stdout_lines, *self._stdout_tail)
         )
 

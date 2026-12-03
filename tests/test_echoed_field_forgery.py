@@ -337,6 +337,8 @@ _HEADER_ROWS: Final[dict[str, tuple[str, object, object]]] = {
         "ri.drive_speed_declared",
         None,
     ),
+    # `.37`, under `--lock-tray` only (the fork's round 44 lap 3 S18, lap 5 S5).
+    "tray_lock": ("Tray lock:      held by cyanrip (--lock-tray)", "tray_lock", None),
 }
 
 #: Guarded rows the base log does not print, with the line cyanrip prints in their
@@ -354,6 +356,9 @@ _INSERTED_INTO_THE_BASE: Final[dict[str, tuple[str, str]]] = {
         "Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not "
         "measured",
     ),
+    # `.37`'s row under `--lock-tray`, after `Recordable:`
+    # (`cyanrip@a815ed3:src/cyanrip_log.c:1503-1511`), in its image form.
+    "tray_lock": ("Recordable:", "Tray lock:      not held: a disc image has no tray"),
 }
 
 
@@ -549,6 +554,12 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
         "header after `Speed:` at column 0, read from the fork's round 43 lap 1 "
         "S12, which also asks for this latch in our release before `.36` (S4). "
         "The first committed `.36` rip retires this"
+    ),
+    "tray_lock": (
+        "`.37`'s row, printed only under `--lock-tray`, which no committed rip "
+        "sent; its place, in the header after `Recordable:` at column 0, read "
+        "from `cyanrip@a815ed3:src/cyanrip_log.c:1503-1511` (our round 44 lap 4 "
+        "S9). The first committed `.37` rip with `--lock-tray` retires this"
     ),
 }
 

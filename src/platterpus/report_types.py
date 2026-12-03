@@ -11,6 +11,7 @@ from typing import NotRequired, TypedDict
 from platterpus.cancel_cause import CancelledByBlock
 from platterpus.disc_identity import DiscIdentityBlock
 from platterpus.disc_mcn import DiscMcnBlock
+from platterpus.failed_reads_report import TrackDriveReadsFields
 from platterpus.other_reads import OtherReadsBlock
 from platterpus.parsers.pregap_peak import PregapPeakBlock
 from platterpus.pregap_search import PregapSearchBlock
@@ -329,7 +330,7 @@ class DistinctReadEntry(TypedDict):
     differs_from_kept_in_seconds: list[int] | None
 
 
-class TrackErrorPositionsBlock(TypedDict):
+class TrackErrorPositionsBlock(TrackDriveReadsFields):
     """One track's row of ``disc.error_positions`` (v39, ``error_positions``)."""
 
     number: int
@@ -370,6 +371,8 @@ class TrackErrorPositionsBlock(TypedDict):
     distinct_reads_state: str
     distinct_reads_not_kept: int
     distinct_reads_not_read: int
+    #: v49 (`cyanrip-diagnostics/15`): the `failed_reads` and C2 keys, inherited
+    #: from `failed_reads_report.TrackDriveReadsFields`, which defines them.
 
 
 class ErrorPositionsBlock(TypedDict):

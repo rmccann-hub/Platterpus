@@ -1757,7 +1757,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **695 -> 717** (2026-10-06, round 30's closing run: a head-only cut of a tool's output, swept): `bounded_chars`, the one-line form of `bounded_output`, so the fourteen head-only cuts fixed with the sweep share one helper instead of fourteen slices.
     # **717 -> 716** (2026-10-07, the inert Re-compress FLACs setting removed on the maintainer's ruling): lowered: the `flac.recompress_failed` code.
     # **716 -> 725** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's codes in `KNOWN_CODES`, two of them in use since 2026-11-04 and unlisted.
-    "diagnostics.py": 725,
+    # **725 -> 728** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `ripper.warning` in `KNOWN_CODES`, the code `.37`'s warnings are recorded under; the warnings themselves are classed in `ripper_line_wordings.py`.
+    "diagnostics.py": 728,
     # **411 -> 423 on 2026-09-10** (log-verification race, above):
     # `FORCE_STOP_COUNTDOWN_S` moved here from the UI module that arms the
     # timer, because the rip worker's log wait must outlast it. Two
@@ -1838,7 +1839,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **400 -> 404** (2026-10-26, TASKS R48, `/11`): each row carries the record's `kept_read_began` and its state beside the reads, from `TrackIsrc.record`.
     # **404 -> 415** (2026-11-04, the fork's round 38 lap 1, `.29` proposed): the `/12` record's `block_crcs` in each per-track row beside `kept_read_began`; the reading is `record_block_crcs.py`.
     # **415 -> 422** (2026-11-05, the fork's `.30`, round 38 lap 8 S16 and S17, our lap 9 S10): the row's four `/13` `distinct_reads` keys, built by `record_reads.report_entries`.
-    "error_positions.py": 422,
+    # **422 -> 425** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the row's `/15` `failed_reads` and C2 keys, built by `failed_reads_report.report_fields`.
+    "error_positions.py": 425,
     # **1924 -> 1957** the 2026-10-21 known-fixes item 3: the `Read stability` line names skipped tracks AccurateRip did not confirm (`_listed_tracks` shared by both lines), and the comment on why the disc-level health sentence stays verbatim until the round 36 handshake.
     # **-> 1972** (2026-10-21): the entries above landed together on one branch.
     # **1924 -> 1952** (2026-10-21, TASKS R7, the verified-read chase): `_verified_reread_line`, the status-report line naming each track whose file is a single re-read AccurateRip verifies, beside the interrupted-pass line it mirrors. The decision and the reads live in `verified_read_chase.py` and `workers/verified_read_run.py`.
@@ -2045,7 +2047,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **359 -> 366** (2026-10-26, the fork's round 36 lap 10 S12, TASKS R82): the row's `disc_read_meaning`, so `disc image` reads as the image's own file; the words and meanings live in `record_track_v11.py`.
     # **366 -> 371** (2026-11-04, the fork's round 38 lap 1, `.29` proposed): each row's `/12` `block_crcs`, read with the rest of the row by the one reader of `track_state`.
     # **371 -> 385** (2026-11-05, the fork's `.30`, round 38 lap 8 S16 and S17, our lap 9 S10): the one reader of the record hands each row to `record_reads` and the record to `record_drive_declared`, so it is still opened and parsed once.
-    "isrc_provenance.py": 385,
+    # **385 -> 389** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the one reader of the record hands each row to `record_failed_reads` too, so it is still opened and parsed once.
+    "isrc_provenance.py": 389,
     # **646 -> 651** (2026-10-16, TASKS R20 part 2, round 35): the User Guide's `Disc ISRC` entry.
     # **651 -> 661** (2026-10-20, the owner's word "yes, read twice by default"): the User Guide entry for the second-read setting, saying what 'reads agree' does and does not prove.
     # **661 -> 664** the 2026-10-21 known-fixes item 12: the amber banner's help says a disc with some matches is in AccurateRip and names the tracks that differ.
@@ -2166,7 +2169,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4987 -> 5003** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the reason, the unit group, the samples field and its hand-over.
     # **5003 -> 5034** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the reason, `_PREPENDED_SILENCE`, `_edge_silence` and the two prepended fields.
     # **5034 -> 5037** (2026-11-26, the fork's round 43 lap 1 S4: the `Drive speed:` row's echo latch in the release before `.36`): the latch and its reason.
-    "parsers/cyanrip_log.py": 5037,
+    # **5037 -> 5113** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): both spellings of the per-track AccurateRip rows, `is_ripper_error_line` asking `ripper_line_wordings` first (the new stop notice opens with a fatal prefix), the documented-list rows for the reworded lookup, cover-art and overwrite-refusal lines, and the rules, `_Disc` slots, handlers and hand-over for `Tray lock:`, `Output folder:` and the naming warning. Every reading lives in `ripper_line_wordings.py` and `parsers/cyanrip_run_notes.py`; the rules must sit in this file's tables.
+    "parsers/cyanrip_log.py": 5113,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2211,7 +2215,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1322 -> 1327** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): `TrackResult.pregap_peak` and its comment.
     # **1327 -> 1329** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): `TrackResult.appended_silence_samples`.
     # **1329 -> 1333** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the two prepended fields and the samples field's meaning.
-    "parsers/rip_log.py": 1333,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
+    # **1333 -> 1341** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `RipLog.output_folders`, `tray_lock` and `naming_scheme_warnings`, read by `parsers/cyanrip_run_notes.py`.
+    "parsers/rip_log.py": 1341,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -2308,7 +2313,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1359 -> 1363** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): the track block's `pregap_peak` key, typed.
     # **1363 -> 1365** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the report's `appended_silence_samples`, typed.
     # **1365 -> 1368** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys, typed.
-    "report_types.py": 1368,
+    # **1368 -> 1371** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the error-positions row inherits `failed_reads_report.TrackDriveReadsFields`, which defines the v49 keys.
+    "report_types.py": 1371,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2476,7 +2482,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4040 -> 4052** (2026-11-25, TASKS R227: the fork's proposed `Pregap sample peak:` row, read before any build prints it; the reader is `parsers/pregap_peak.py`): schema 48's history entry and the track key.
     # **4052 -> 4056** (2026-11-26, the owner's relay: 0.7.131 must read `.36`'s `Appended:` in samples): the key and its line in v48's history.
     # **4056 -> 4059** (2026-11-26, the fork's round 43 lap 1 S60: today's `Appended:` counts frames reached, not silence; `Prepended:` was never read): the prepended keys.
-    "rip_report.py": 4059,
+    # **4059 -> 4083** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): schema v49's documentation and the `drive_failed_reads_reported` issue beside paranoia's positions; the wording is `failed_reads_report.py`'s.
+    "rip_report.py": 4083,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -3498,7 +3505,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4485 -> 4491** (2026-11-25): R193: the progress line's `rest of rip read once` clause, read into the same `eta` group.
     # **4491 -> 4498** (2026-11-25, TASKS R226, the fork's PP-14: the addendum carries a time): the swap row takes the re-rip log's `Kept read began:` when the parser read it as an instant.
     # **4498 -> 4516** (2026-11-30, TASKS R251, the fork's round 43 lap 5 S13): the securing pass's `finally` asks whether the drive is released before collecting the log and record and clearing the folder, and keeps the folder when it is not; the wait itself is `reader_release.py`.
-    "workers/rip_worker.py": 4516,
+    # **4516 -> 4545** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the stop notice read in both forms and quoted as printed, S20's open-failure cause appended to the hint, the new warnings recorded, and the overwrite refusal handed to `explain_failed_exit`; the classing is `ripper_line_wordings.py`'s, and only the worker holds the stream.
+    "workers/rip_worker.py": 4545,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

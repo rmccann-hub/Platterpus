@@ -56,6 +56,7 @@ from platterpus import inbound_text
 from platterpus.error_positions import TrackReads, parse_reads
 from platterpus.record_block_crcs import BlockCrcs, parse_block_crcs
 from platterpus.record_drive_declared import DriveDeclared, parse_drive_declared
+from platterpus.record_failed_reads import TrackDriveReads, parse_track_drive_reads
 from platterpus.record_reads import DistinctReads, parse_distinct_reads
 from platterpus.record_track_v11 import (
     TrackRecordV11,
@@ -126,6 +127,8 @@ class TrackIsrc:
     #: The row's ``/13`` ``reads``, every distinct ``-Z`` read (``record_reads``);
     #: a row from an earlier build reads as ``not_present``.
     distinct_reads: DistinctReads = DistinctReads()
+    #: The row's ``/15`` ``failed_reads`` and C2 keys (``record_failed_reads``).
+    drive_reads: TrackDriveReads = TrackDriveReads()
 
 
 @dataclass(frozen=True)
@@ -369,6 +372,7 @@ def _track(row: object) -> TrackIsrc | None:
         record=parse_row(row),
         block_crcs=parse_block_crcs(row),
         distinct_reads=parse_distinct_reads(row),
+        drive_reads=parse_track_drive_reads(row),
     )
 
 

@@ -67,6 +67,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from platterpus import inbound_text
+from platterpus.failed_reads_report import report_fields as drive_read_fields
 from platterpus.record_block_crcs import READ as BLOCK_CRCS_READ
 from platterpus.record_reads import report_entries
 from platterpus.report_types import (
@@ -272,6 +273,8 @@ def report_block(reading: IsrcReading | None) -> ErrorPositionsBlock:
                 "distinct_reads_state": track.distinct_reads.state,
                 "distinct_reads_not_kept": track.distinct_reads.not_kept,
                 "distinct_reads_not_read": track.distinct_reads.not_read,
+                # v49 (`/15`): the reads the drive failed, and the C2 reads.
+                **drive_read_fields(track.drive_reads),
             }
         )
     return {

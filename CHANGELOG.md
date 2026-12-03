@@ -14,6 +14,13 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **Platterpus reads what cyanrip's next build (`.37`) says, and what today's build says, the same way** (our round 44 lap 4 S9; the fork's round 44 lap 3 S16 to S35 and lap 5 S5 to S9). Your pinned ripper stays at `.35` until round 44 closes, so each reworded line is read in both forms with one meaning:
+  - the per-track AccurateRip rows, now spelled `AccurateRip`, and their verdicts;
+  - the lookup's own lines. A disc AccurateRip has no entry for is no longer counted as a ripper error line in either wording, so a clean rip of such a disc no longer reads "the ripper printed 1 error line";
+  - the cover-art and offset-search lines;
+  - both Ctrl-C notices. The new first one starts with "Stopping", and it is never mistaken for a failure; it is quoted as printed when something outside Platterpus stops a rip.
+
+  When a drive cannot be opened, the window now shows cyanrip's own cause and next step after its first line (for example, that the device belongs to a group you are not in). When cyanrip refuses to overwrite a file already in the output folder (exit 64), the window shows its sentence naming the file, followed by what to do, instead of "refused an argument". The log parser also reads `.37`'s `Output folder:` lines (the folder each format wrote), its `Tray lock:` line (held, or not held with the drive's reason), its naming-scheme warning, and its `C2 errors:` line under `--read-c2`. Warnings the rip goes on through are recorded as `ripper.warning`. The rip report (schema 49) carries `.37`'s `cyanrip-diagnostics/15` per track: each read the drive failed, with its sector and sense, and the C2 reads. A track whose drive failed a read raises an info issue, and records from `/14` and older read as before. New readers: `ripper_line_wordings.py`, `parsers/cyanrip_run_notes.py`, `record_failed_reads.py` and `failed_reads_report.py`, each with a never-raises property test. The tests in `tests/test_round44_dot37_lines.py` use the fork's own `.37` golden reference beside `.35`'s.
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;

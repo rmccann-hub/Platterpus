@@ -54,13 +54,22 @@ _CANDIDATE: Final[re.Pattern[str]] = re.compile(
 #: ``Stopping, offset finding incomplete!`` is a stop signal cutting the search
 #: short, and cyanrip still prints a summary after it if it had a candidate, so
 #: a summary beside it is an incomplete search, never a finished one.
+#: ``.37`` rewords the first (S25, ``cyanrip@a815ed3:src/cyanrip_main.c:1686``):
+#: ``No track has an AccurateRip entry, so the offset cannot be found.``; both
+#: forms are read, and :data:`NO_ENTRY_ENDINGS` gives them one meaning.
 _GAVE_UP: Final[re.Pattern[str]] = re.compile(
     r"^(?P<why>No track had AccuRip entry, cannot find offset!"
+    r"|No track has an AccurateRip entry, so the offset cannot be found\."
     r"|No track was long enough, unable to find drive offset!"
     r"|Stopping, offset finding incomplete!)",
     re.M,
 )
 STOPPED: Final[str] = "Stopping, offset finding incomplete!"
+#: The "no track AccurateRip holds" ending, ``.35``'s wording then ``.37``'s.
+NO_ENTRY_ENDINGS: Final[tuple[str, ...]] = (
+    "No track had AccuRip entry, cannot find offset!",
+    "No track has an AccurateRip entry, so the offset cannot be found.",
+)
 
 
 @dataclass(frozen=True)
@@ -123,7 +132,7 @@ def accept(found: FoundOffset) -> OffsetDecision:
             None, 0, "the search was stopped before it finished, so nothing is saved"
         )
     if not found.summarised:
-        if found.gave_up.startswith("No track had AccuRip entry"):
+        if found.gave_up in NO_ENTRY_ENDINGS:
             return OffsetDecision(
                 None,
                 0,
