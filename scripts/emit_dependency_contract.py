@@ -208,6 +208,10 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # their P2 at `round-39-lap-01-provider-contract-g6eacb8b.md:504`.
         # Fork-only: `--reread-until-accuraterip` is theirs.
         "secure_rerip_accuraterip_matched",
+        # `Encoder:`, read from 2026-12-03 for the EAC-layout header's encoder
+        # line (TASKS R220): `cyanrip@ce0be45:src/cyanrip_log.c:1519`. Fork-only:
+        # upstream's `master` has no `Encoder:` format string in `src/`.
+        "encoder",
     }
 )
 

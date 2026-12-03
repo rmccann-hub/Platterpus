@@ -1422,6 +1422,8 @@ def test_schema_version_is_27() -> None:
     # v49 added `ripper_diagnostics`, cyanrip's own records whole, and
     # `rip.encode_failures` read from them (TASKS R160;
     # `tests/test_record_embed.py`). v48 had shipped in 0.7.132.
+    # v49 also added per `disc.error_positions` row `reread_by_later_pass` and
+    # `kept_read` (TASKS R131; `tests/test_eac_error_positions.py`).
     assert REPORT_SCHEMA_VERSION == 49
 
 

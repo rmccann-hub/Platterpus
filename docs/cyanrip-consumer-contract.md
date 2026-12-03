@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (94)
+## 1. Log lines we parse (95)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -63,6 +63,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `accurate_stream` **(fork-only)** | disc | `^Accurate stream:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `recordable` **(fork-only)** | disc | `^Recordable:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `paranoia_level` | disc | `^Paranoia level:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `encoder` **(fork-only)** | disc | `^Encoder:\\s+(?P<value>\\S.{0,198}?)\\s*$` |
 | `reread_time_limit` **(fork-only)** | disc | `^Re-read limit:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `outputs` | disc | `^Outputs:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `tracks_to_rip` | disc | `^Tracks to rip:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
@@ -115,7 +116,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `loudness_true_peak` | indented | `^\\s+Peak:\\s+(?P<v>-?\\d{1,6}(?:\\.\\d{1,6})?)\\s+dBFS` |
 | `track_files_header` | indented | `^\\s+File\\(s\\):\\s*$` |
 | `track_replaygain` | indented | `^\\s+(?P<key>REPLAYGAIN_[A-Z_]+\|R128_TRACK_GAIN):\\s+(?P<val>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)` |
+| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)(?:\\s+\\(with offset:\\s+(?P<read>-?\\d{1,9})\\))?` |
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |
@@ -147,12 +148,13 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+Accurip:\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **33 exist only in the fork** and match nothing in
+Of these, **34 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
 - `accurate_stream`
 - `recordable`
+- `encoder`
 - `reread_time_limit`
 - `handshake_note`
 - `consumer`
@@ -203,7 +205,7 @@ the log **and** its addendum (`rip_addendum.with_addendum`), because the
 addendum is the only statement in the folder about which bytes actually
 shipped after an auto-fix re-rip.
 
-## 2. Log lines we knowingly ignore (24)
+## 2. Log lines we knowingly ignore (23)
 
 An allow-list, not a shrug — each entry is a recorded decision, and the
 parser's own test treats an unrecognised, unlisted line as a failure. So a
@@ -221,7 +223,6 @@ dropped.
 | `^.*cannot search Cover Art DB!$` | cyanrip's cover-art path is unused under -N; we fetch art ourselves |
 | `^Cache model:\\s` | paranoia's MODELLED cache size; our cache-defeat verdict is measured (cd-paranoia -A, KDD-29) and must not be filled from a model |
 | `^Cache probe:\\s` | the -x probe's own result; surfaced verbatim by rig-check rather than parsed, because it has no rendered home and its value shape is a range, a bound, or an explicit unknown (round 14 T3) |
-| `^Encoder:\\s` | candidate: encoder provenance, needs a report field before parsing |
 | `^CD-TEXT:\\s` | candidate: tri-state CD-TEXT presence, needs a report field |
 | `^HDCD decoding:\\s` | candidate: alters samples when enabled |
 | `^Album Art:\\s` | candidate: cover-art presence |

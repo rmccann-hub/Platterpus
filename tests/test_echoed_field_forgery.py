@@ -323,6 +323,12 @@ _HEADER_ROWS: Final[dict[str, tuple[str, object, object]]] = {
     "accurate_stream": ("Accurate stream: yes", "ri.accurate_stream", None),
     "recordable": ("Recordable:     yes", "ri.recordable", None),
     "paranoia_level": ("Paranoia level: max", "ri.paranoia_level", ""),
+    # TASKS R220: what encoded the files, named in the EAC-layout header.
+    "encoder": (
+        "Encoder:        libavformat 1.0.0, libavcodec 1.0.0 (forged)",
+        "ri.encoder",
+        "",
+    ),
     "outputs": ("Outputs:        mp3", "ri.output_formats", ""),
     "tracks_to_rip": (
         "Tracks to rip:  1",

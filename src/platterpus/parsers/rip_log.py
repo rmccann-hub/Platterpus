@@ -238,6 +238,10 @@ class RippingInfo:
     # checksum-attested document for a WavPack/MP3/WAV rip — Platterpus supports
     # all four (review finding, 2026-07-28).
     output_formats: str = ""
+    #: cyanrip's `Encoder:` header row as printed, e.g. `libavformat 62.12.102,
+    #: libavcodec 62.28.102 (8.1.2)`: what encoded every track, in-process (R220).
+    #: "" when the log has no such row (a legacy-format log, an older build).
+    encoder: str = ""
     # The fork's `.26` disc-header lines `Accurate stream:` and `Recordable:`
     # (see the constants at the top of this module for every state and why
     # `not_present` and `unrecognised` exist). The reason is the ripper's own
@@ -436,6 +440,11 @@ class TrackResult:
     # None when the log didn't report them (a legacy-format or partial log).
     start_sector: int | None = None
     end_sector: int | None = None
+    # The `(with offset: N)` beside `Start LSN:`: the sector this track's read
+    # began at once the read offset moved it, which an error position is counted
+    # from (TASKS R44, `eac_error_positions`). None where the line has no suffix:
+    # the read then began at `start_sector`.
+    read_start_sector: int | None = None
     # The pre-gap's LENGTH in sectors, for EAC's "Pre-gap length" row. This is a
     # DERIVED value, not a number cyanrip prints: see `pregap_start_lsn` below.
     # 0 means the ripper measured "none"; None means it reported nothing usable.

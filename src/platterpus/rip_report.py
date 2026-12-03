@@ -851,6 +851,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `text`, `end_assumed` (true: `end_sector` is cyanrip's assumption, not a
 #      measurement) and `sentence`; null when no line was printed. The
 #      `track_end_assumed` info issue, and `record.line` ends with the sentence.
+#      Also v49, still unreleased, additions only (TASKS R131): each
+#      `disc.error_positions.tracks[]` row gains `reread_by_later_pass`
+#      and `kept_read`. The row is the album pass's record, so when a
+#      securing pass or a verified-read chase replaced the track's read
+#      (`kept_read` `securing_pass` or `verified_reread`), its positions and
+#      block CRCs describe a read the file does not hold; `first_read` is the
+#      album pass's read in the file. Both null without the worker's record.
 REPORT_SCHEMA_VERSION: int = 49
 
 

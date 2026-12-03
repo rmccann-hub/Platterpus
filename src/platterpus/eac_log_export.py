@@ -49,8 +49,13 @@ import logging
 import re
 from datetime import datetime
 
-from platterpus import diagnostics, inbound_text, one_frame_match
+from platterpus import inbound_text, one_frame_match
 from platterpus.data_tracks import audio_track_totals, is_data_track
+from platterpus.eac_error_positions import rows_by_track as positions_by_track
+from platterpus.eac_error_positions import track_lines as suspicious_lines
+from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
+from platterpus.eac_header_rows import encoder_lines
+from platterpus.eac_header_rows import gap_handling as _gap_handling
 from platterpus.eac_track_verdict import (
     CONTRADICTED_VERDICT as CONTRADICTED_VERDICT,
 )
@@ -84,7 +89,6 @@ from platterpus.rip_health import CLEAN_HEALTH
 from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
 from platterpus.ripper_track_notes import filter_sentence, undecided_text
-from platterpus.safe_int import int_or_none
 from platterpus.session_gap import end_sentence as session_gap_sentence
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
@@ -342,6 +346,7 @@ def render_eac_style_log(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> str:
     """The rendered log text; see :func:`render_eac_style_log_and_defused`."""
     text, _defused = render_eac_style_log_and_defused(
@@ -356,6 +361,7 @@ def render_eac_style_log(
         replaced_reads=replaced_reads,
         ctdb_result=ctdb_result,
         retried_tracks=retried_tracks,
+        error_positions=error_positions,
     )
     return text
 
@@ -373,6 +379,7 @@ def render_eac_style_log_and_defused(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> tuple[str, list[str]]:
     """Return an EAC-layout, clearly-attributed text rendering of ``rip_log``,
     and the lines rewritten so metadata could not forge a signature (D16).
@@ -383,9 +390,10 @@ def render_eac_style_log_and_defused(
 
     * ``platterpus_version`` / ``build_fingerprint`` — this app's own version
       and build (the log previously named "Platterpus" with no version).
-    * ``encoder_versions`` — ``{dep_id: version}`` for the FLAC encoder
-      (``flac``/``metaflac``) and, when a derived format was produced,
-      ``ffmpeg``; from :func:`platterpus.build_info.encoder_versions`.
+    * ``encoder_versions`` — ``{dep_id: version}`` from
+      :func:`platterpus.build_info.encoder_versions`: ``flac`` for a track a
+      CTDB repair re-encoded, and ``ffmpeg`` when a derived format was produced.
+      cyanrip encoded everything else, named from its own log (TASKS R220).
     * ``secure_rerip`` — :attr:`RipWorker.secure_rerip_report`. Its
       ``verified_rereads`` names the tracks the verified-read chase kept a read
       for (TASKS R7); otherwise only its ``interrupted`` flag is read: an auto-fix securing pass cut short (the app
@@ -403,6 +411,9 @@ def render_eac_style_log_and_defused(
     * ``retried_tracks`` — the report's ``read_speed.retried_tracks``, for which
       chase attempt a verified-read chase kept (TASKS R7); ``None`` leaves the
       attempt unnumbered.
+    * ``error_positions`` — the report's ``disc.error_positions`` block, for each
+      track's ``Suspicious position`` lines (TASKS R44,
+      :mod:`platterpus.eac_error_positions`); ``None`` prints none.
 
     The honesty gate still holds: any value not supplied is **omitted, never
     invented**, the cyanrip source line is left exactly as parsed, and EAC's own
@@ -428,6 +439,7 @@ def render_eac_style_log_and_defused(
             replaced_reads=replaced_reads,
             ctdb_result=ctdb_result,
             retried_tracks=retried_tracks,
+            error_positions=error_positions,
         )
     except Exception:  # noqa: BLE001 — a formatter must never crash a caller
         log.exception("EAC-style log render failed; emitting minimal stub")
@@ -451,6 +463,7 @@ def _render(
     replaced_reads: ErrorsInReplacedReads | None = None,
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
+    error_positions: object | None = None,
 ) -> tuple[str, list[str]]:
     """Build the log body in **EAC's own section order and row layout**.
 
@@ -487,8 +500,18 @@ def _render(
     # identified, because an absent row would read as "nothing unusual" and this
     # log is signed.
     lines.append(f"  Ripper build: {_ripper_identity_row(rip_log)}")
+    # What encoded the files: cyanrip itself, and host flac only for a track a
+    # CTDB repair rewrote (TASKS R220; `eac_header_rows.encoder_lines`).
+    encoders = encoder_lines(
+        _is_cyanrip(rip_log),
+        info,
+        encoder_versions,
+        repaired_tracks_by_number(ctdb_result),
+    )
     lines.extend(
-        _provenance_lines(platterpus_version, build_fingerprint, encoder_versions)
+        _provenance_lines(
+            platterpus_version, build_fingerprint, encoder_versions, encoders
+        )
     )
     lines.extend(
         [
@@ -621,10 +644,13 @@ def _render(
     # and the CTDB repair are facts the parsed log does not hold.
     chase_attempts = chase_attempts_by_track(retried_tracks)
     repairs = repaired_tracks_by_number(ctdb_result)
+    # Where each read was unsure, from the record's positions (R44, R131).
+    positions = positions_by_track(error_positions)
     for track in rip_log.tracks:
         lines.extend(
             _track_block(
                 track,
+                positions=suspicious_lines(positions.get(track.number), track),
                 verified_reread=track.number in chased,
                 ctdb_track=ctdb_rows.get(track.number),
                 record=track_record_among(
@@ -669,10 +695,8 @@ def _render(
     return _finalize(body), defused
 
 
-# The one wording for "EAC prints a value here and cyanrip doesn't report it".
-# A single constant so no row invents its own phrasing, and so a reader can grep
-# the log for everything we couldn't fill.
-_UNREPORTED = "(not reported by the ripper)"
+# The one wording for "EAC prints a value here and cyanrip doesn't report it"
+# (`eac_header_rows.UNREPORTED`, imported above as `_UNREPORTED`).
 
 #: EAC's own disc-level sentence for a rip with errors (string 1224, which OPS's
 #: checker marks as bad, `src/Logchecker.php:896`), agreed for this log in round
@@ -780,193 +804,6 @@ def _is_cyanrip(rip_log: RipLog) -> bool:
     return (rip_log.log_creator or "").casefold().startswith("cyanrip")
 
 
-# cyanrip's `Gaps:` line reporting that the disc's TOC declared no pregaps. It is
-# free text, so match the sense rather than the exact phrasing: 0.9.3 prints
-# "None signalled" and a future wording change must not silently flip the row.
-_GAP_NONE_SIGNALLED = re.compile(r"\bnone\b", re.IGNORECASE)
-# The fork enumerates the block per track instead of summarising it:
-#   "0 frame pregap in track 1, unmerged"
-# Read the FRAME COUNT and the mode, because the literal word "none" is absent
-# from that wording — so a `\bnone\b`-only test fell through to the STRONGER
-# claim ("Appended to previous track") for a disc where cyanrip had reported
-# zero frames and "unmerged". Same category error that cost v0.5.18,
-# reintroduced by a ripper wording change rather than by a code change
-# (audit, 2026-07-31).
-# The fork's proposed line for a pregap its sub-channel search could not determine
-# (round 31 lap 1 S27): `pregap of track N unknown (reason)`. "None signalled" is
-# then printed only when every search succeeded.
-# `.29` (the fork's round 38 lap 3 S4, `cyanrip@f932d6c2:src/cyanrip_log.c:617-641`)
-# prints a search narrowed to one sector as `pregap of track 9: 94 or 95 frames
-# (undecided)`: no more decided than `unknown`, so it decides the row the same way.
-_GAP_UNKNOWN = re.compile(
-    r"\bpregap\s+of\s+track\s+(?P<track>\d{1,4})"
-    r"(?:\s+unknown\b|:\s+\d{1,9}\s+or\s+\d{1,9}\s+frames\s+\(undecided\))",
-    re.I,
-)
-_GAP_UNDETERMINED = "(undetermined: the ripper could not measure a pregap)"
-_GAP_PER_TRACK = re.compile(
-    r"(?P<frames>\d{1,9})\s+frames?\s+pregap\s+in\s+track\s+(?P<track>\d{1,4})"
-    r"\s*,\s*(?P<mode>[^;]+)"
-)
-# The fork's pregap ACTIONS, verbatim from its published provider contract
-# (`docs/handshake/inbound/round-6.md`, `cyanrip_main.c:1090`–`1111`) — five of them:
-#
-#     unmerged  |  merging into track %i  |  dropping  |  merging
-#     splitting off into a new track, number %i
-#
-# Only the two `merging` forms fold the gap's audio into the preceding track, which
-# is what EAC's "Appended to previous track" asserts.
-#
-# WHY THIS LIST IS COPIED FROM THEIR CONTRACT RATHER THAN GUESSED. The previous
-# version read `("merged", "append", "into previous", "previous")` — **four tokens the
-# fork emits none of.** It says `merging`, not `merged`; one word ending, and it cost
-# this row on every disc with a real pregap: the whole-disc log said "160 frame pregap
-# in track 2, merging into track 1" and the EAC row said
-# "(not reported by the ripper)". Found on the rig, 2026-08-04, by the WARNING this
-# function already logged — and the fork had published `merging into track %i` in
-# **round 5**, so the evidence sat in a committed file in this repo for two rounds.
-# Exactly the shape of the `-V` blocker.
-#
-# `tests/test_eac_log_export.py` now reads their published Gaps block out of that
-# committed file instead of a string we invented, which is the only reason a future
-# rename cannot repeat this.
-_GAP_MODE_APPENDED: tuple[str, ...] = ("merging",)
-#: Actions with **no EAC equivalent**: they discard or relocate the gap's audio rather
-#: than appending it. Claiming either EAC phrase for these would be false, so the row
-#: goes unreported and the mode is named in the log.
-_GAP_MODE_NO_EAC_EQUIVALENT: tuple[str, ...] = ("dropping", "splitting off")
-
-
-def _safe_track_number(raw: str) -> int | None:
-    """A track number off the fork's Gaps block, or ``None``. Never raises.
-
-    The regex already bounds it to 1–4 digits, so this is belt rather than braces —
-    but this module renders an archival artifact and the parse-never-raises rule
-    applies to every value that came from a dependency's text.
-    """
-    return int_or_none(raw)
-
-
-def _gap_handling(info: RippingInfo, cyanrip: bool) -> str:
-    """EAC's Gap handling row — a *policy*, stated in EAC's own vocabulary.
-
-    The distinction that cost a release: cyanrip's `Gaps:` block reports what the
-    disc **signalled** ("None signalled"), while EAC's row states what the ripper
-    **did with** the gaps. Echoing cyanrip's text into this row put a detection
-    result in a policy field — two different facts — and the row then never said
-    anything an EAC log says, which is the whole point of the file.
-
-    Worse, the previous version only reached EAC's wording when
-    `info.gap_detection` was *empty*, and cyanrip always prints the block. So the
-    v0.5.18 fix was unreachable on real output and the row still read "None
-    signalled" on hardware (found on the rig, 2026-07-30). Its test could not
-    catch it because the fixture handed the function EAC's phrase as *input* — a
-    string cyanrip does not emit.
-
-    Both EAC values are used, and both halves of each are evidenced:
-
-    * "Not detected, thus appended to previous track" — when cyanrip signals none.
-      "Not detected" is cyanrip's own report; "appended to previous track" is its
-      documented default, which Platterpus never overrides (it passes no `-p` —
-      see docs/dependency-contracts.md).
-    * "Appended to previous track" — when gaps *were* signalled. Same policy, no
-      detection caveat to add.
-
-    A log from some other ripper gets `_UNREPORTED`: its gap policy is not knowable
-    from a parsed engine name, and every sibling row in this block already says so
-    rather than guess.
-
-    **On stock cyanrip this row DISAGREES with a real EAC log of the same disc, and
-    that is the point.** On the Police reference disc, in the same drive, EAC says
-    "Appended to previous track" and lists a `Pre-gap length` for **ten of its
-    fourteen** tracks, while cyanrip **0.9.3** says "None signalled" and finds none —
-    so a 0.9.3 log renders "Not detected, thus appended". The old row hid that behind
-    cyanrip's own phrasing, and a row that reported EAC's string regardless would have
-    concealed a measurable archival shortfall. Honesty first, parity second.
-
-    **The fork has since CLOSED that shortfall, measured on hardware (2026-08-04).**
-    `platterpus-fork-g9003e6f` reads the pregaps from the sub-channel and finds
-    **exactly the ten EAC finds, to the hundredth of a second, in the same order** —
-    verified value-by-value against `output_reference/EAC_flac/` rather than asserted:
-    `0:00:02.00, 02.13, 02.10, 01.53, 01.40, 01.13, 01.25, 01.96, 01.20, 01.56`. So on
-    the fork this row now reads EAC's own phrase because the evidence earns it, not
-    because we matched a string. The KDD-32 / `INDEX 00` capability gap is closed for
-    the fork; it remains open for stock 0.9.3, which is why both branches stay here.
-    See `tests/test_eac_log_export.py` for the assertions, both pinned on the real
-    baseline.
-    """
-    if not cyanrip:
-        return _UNREPORTED
-    text = info.gap_detection or ""
-    if not text:
-        return _UNREPORTED
-    # An UNKNOWN pregap on a track that has a previous one decides the row before
-    # anything else: both EAC phrases assert a detection result, and a search that
-    # failed has none. "Not detected" would turn an unknown into a negative. Track
-    # 1's pregap cannot be appended anywhere, so an unknown there changes nothing.
-    unknown = [
-        n for n in (_safe_track_number(t) for t in _GAP_UNKNOWN.findall(text)) if n != 1
-    ]
-    if unknown:
-        log.warning(
-            "cyanrip could not measure the pregap of track(s) %s, so EAC's Gap "
-            "handling row says so rather than claiming either EAC phrase",
-            ", ".join(str(n) for n in unknown),
-        )
-        return _GAP_UNDETERMINED
-    if _GAP_NONE_SIGNALLED.search(text):
-        return "Not detected, thus appended to previous track"
-    # The fork's per-track enumeration. Decide from the MEASURED frame counts:
-    # all-zero means the ripper found no gap audio at all, which is the same fact
-    # "None signalled" states, so it must render the same way.
-    per_track = _GAP_PER_TRACK.findall(text)
-    if per_track:
-        # DECIDE FROM THE APPENDABLE GAPS ONLY — non-zero, and on a track that HAS a
-        # previous track. Track 1's pregap cannot be appended anywhere, so its mode
-        # (typically `unmerged`) is not a deviation from EAC, which likewise reports
-        # its track-1 pre-gap without appending it to anything.
-        appendable = [
-            m for m in per_track if int(m[0]) > 0 and _safe_track_number(m[1]) != 1
-        ]
-        if not appendable:
-            # No gap this rip could have appended. That is the same fact
-            # "None signalled" states, so it must render the same way.
-            return "Not detected, thus appended to previous track"
-        modes = " ".join(m[2].casefold() for m in appendable)
-        blocked = [t for t in _GAP_MODE_NO_EAC_EQUIVALENT if t in modes]
-        if blocked:
-            # These change what audio exists, which EAC never does. Naming the mode
-            # is the point: the old message quoted 120 chars of the whole block and
-            # left the reader to spot which word was the problem.
-            log.warning(
-                "cyanrip gap action(s) %s have no EAC equivalent (they discard or "
-                "relocate the gap's audio), so EAC's Gap handling row is left "
-                "unreported rather than claiming a policy EAC does not have",
-                ", ".join(blocked),
-            )
-            return _UNREPORTED
-        if any(token in modes for token in _GAP_MODE_APPENDED):
-            return "Appended to previous track"
-        if "unmerged" in modes:
-            # Detected and deliberately NOT appended. EAC has no string for this —
-            # its own row only ever asserts appending — so say nothing rather than
-            # pick whichever phrase is closer.
-            log.warning(
-                "cyanrip left pregap(s) unmerged on track(s) after the first, which "
-                "EAC's Gap handling row has no wording for — leaving it unreported"
-            )
-            return _UNREPORTED
-        # A mode outside their published set: a fork change we have not consumed.
-        log.warning(
-            "unrecognised cyanrip gap action in %r — not one of the five in the "
-            "fork's published contract (docs/handshake/inbound/); leaving EAC's Gap "
-            "handling row unreported rather than guessing the policy",
-            diagnostics.bounded_chars(text, head=100, tail=100),
-        )
-        return _UNREPORTED
-    return "Appended to previous track"
-
-
 def _read_mode(info: RippingInfo) -> str:
     """EAC's Read mode row. "Secure" is earned, not assumed.
 
@@ -1049,10 +886,9 @@ def _output_format_block(cyanrip: bool, info: RippingInfo) -> list[str]:
         "Add ID3 tag                     : No",
         # NOT the `flac` binary's version: that comes from the launch-time
         # dependency probe and describes a tool on the host, while the audio was
-        # encoded in-process by cyanrip's libavcodec. Naming it here would credit
-        # the wrong encoder — and contradict the very next row (review finding,
-        # 2026-07-28). The FLAC encoder that DID run is named in the attribution
-        # header instead.
+        # encoded in-process by cyanrip's libavcodec (review finding, 2026-07-28).
+        # The header's encoder line names cyanrip and the libavcodec its log
+        # states, and host flac only for a CTDB-repaired track (TASKS R220).
         "Command line compressor         : (none — cyanrip encodes in-process "
         "via libavcodec)",
         "Additional command line options : (none — no external compressor is invoked)",
@@ -1848,26 +1684,22 @@ def _provenance_lines(
     platterpus_version: str,
     build_fingerprint: str,
     encoder_versions: dict[str, str],
+    encoders: list[str],
 ) -> list[str]:
     """Software-provenance header lines — only for values actually supplied.
 
     Records *which softwares produced this rip* (beyond the cyanrip source line,
     which the caller renders separately from the parsed log): Platterpus's own
-    version+build and the FLAC / derived-format encoder versions. An absent
+    version+build and the derived-format encoder's version. An absent
     value produces no line — we never invent a version we didn't measure.
     """
     out: list[str] = []
     if platterpus_version:
         build = f" (build {build_fingerprint})" if build_fingerprint else ""
         out.append(f"  Generated by Platterpus {platterpus_version}{build}.")
-    # The lossless master's encoder (flac + metaflac tag pass).
-    flac_parts = [
-        f"{name} {encoder_versions[name]}"
-        for name in ("flac", "metaflac")
-        if encoder_versions.get(name)
-    ]
-    if flac_parts:
-        out.append(f"  FLAC encoder: {', '.join(flac_parts)}.")
+    # The master's encoder, from `eac_header_rows.encoder_lines` (R220): cyanrip
+    # encodes in-process, so the host's flac/metaflac are not named for it.
+    out.extend(encoders)
     # ffmpeg only appears when a derived (mp3/wavpack/wav) format was produced.
     if encoder_versions.get("ffmpeg"):
         out.append(f"  Derived-format encoder: ffmpeg {encoder_versions['ffmpeg']}.")
@@ -1877,6 +1709,7 @@ def _provenance_lines(
 def _track_block(
     track: TrackResult,
     *,
+    positions: list[str] | None = None,
     verified_reread: bool = False,
     ctdb_track: object | None = None,
     record: TrackRecord | None = None,
@@ -1907,6 +1740,10 @@ def _track_block(
         out.append(f"     Filename {track.filename}")
         out.append("")
     out.extend(_pregap_line(track))
+    # EAC's `Suspicious position` lines sit here, after the pre-gap and before
+    # `Peak level` (`eac_error_positions`, TASKS R44); none for a data track.
+    if positions and not is_data_track(track):
+        out.extend(positions)
     # EAC prints these three for every track. Dropping them when unfillable
     # contradicted this module's own rule — "a row is never silently omitted and
     # never invented" — 56 times in one 14-track log (review finding,

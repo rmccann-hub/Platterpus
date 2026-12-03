@@ -2106,7 +2106,8 @@ class RipMixin(MainWindowShared):
             # Where paranoia reported read errors and skips, per track, from the
             # same reading of the same record (v39, TASKS R44).
             "error_positions": error_positions_block(
-                getattr(self._rip_worker, "isrc_reading", None)
+                getattr(self._rip_worker, "isrc_reading", None),
+                getattr(self._rip_worker, "retried_tracks", None),  # R131
             ),
             # What the drive declares, asked in full, from the same reading
             # (v44, the record's `/13` `drive_declared`).
@@ -4416,6 +4417,7 @@ class RipMixin(MainWindowShared):
             outcome_status = (
                 str(outcome.get("status") or "") if isinstance(outcome, dict) else ""
             )
+            disc_block = getattr(self, "_last_disc", None)
             render = EacLogRender(
                 rip_log,
                 platterpus_version=__version__,
@@ -4435,6 +4437,13 @@ class RipMixin(MainWindowShared):
                 # Which chase attempt each verified-read chase kept, for the
                 # Record: rows (G3), as the report's `read_speed` says.
                 retried_tracks=list(getattr(self, "_last_retried_tracks", None) or []),
+                # Where each read was unsure, for EAC's Suspicious position lines
+                # (R44), from the report's own block.
+                error_positions=(
+                    disc_block.get("error_positions")
+                    if isinstance(disc_block, dict)
+                    else None
+                ),
             )
             text, defused = render.render()
             target = log_file.with_name(eac_log_name(log_file.name))

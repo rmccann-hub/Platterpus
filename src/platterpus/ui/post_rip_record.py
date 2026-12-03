@@ -99,6 +99,9 @@ class EacLogRender:
     #: The worker's ``retried_tracks`` at finish, for which chase attempt each
     #: verified-read chase kept, in the ``Record:`` rows (G3, 2026-11-11).
     retried_tracks: list[RetriedTrackBlock] | None = None
+    #: The report's ``disc.error_positions`` block at finish, for each track's
+    #: ``Suspicious position`` lines (TASKS R44).
+    error_positions: object | None = None
 
     def render(self, ctdb_result: object | None = None) -> tuple[str, list[str]]:
         """The log text and its defused lines, naming CTDB per track if it answered.
@@ -120,6 +123,7 @@ class EacLogRender:
             cancelled_by=self.cancelled_by,
             ctdb_result=ctdb_result,
             retried_tracks=self.retried_tracks,
+            error_positions=self.error_positions,
         )
 
 

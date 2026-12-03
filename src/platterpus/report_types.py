@@ -376,6 +376,12 @@ class TrackErrorPositionsBlock(TypedDict):
     distinct_reads_state: str
     distinct_reads_not_kept: int
     distinct_reads_not_read: int
+    #: v49 (TASKS R131): whether a later pass re-read the track, and which read
+    #: its files hold (`retried_tracks[].kept_read`'s spelling). Anything but
+    #: `first_read` means this row (positions, block CRCs) is the album pass's
+    #: read and not the file's. Both null when the report had no such record.
+    reread_by_later_pass: bool | None
+    kept_read: str | None
 
 
 class ErrorPositionsBlock(TypedDict):

@@ -295,6 +295,11 @@ _ADDENDUM_CRC = re.compile(
     r"^\s+Track (?P<number>\d+) \(.*\): CRC (?P<crc>[0-9A-Fa-f]{8})\s*$"
 )
 _OUTPUTS = re.compile(r"^Outputs:\s+(?P<value>\S(?:.*\S)?|[^\S\n])\s*$")
+# `Encoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)`: the
+# libraries cyanrip encoded every track with, in-process. Read from TASKS R220,
+# when it got a rendered home (the EAC-layout header's encoder line); the value is
+# kept as printed, bounded, because the versions are cyanrip's to state.
+_ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$")
 _DISC_ID = re.compile(r"^DiscID:\s+(?P<value>\S+)")
 _CDDB_ID = re.compile(r"^CDDB ID:\s+(?P<value>\S+)")
 # "Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0" — the MusicBrainz RELEASE
@@ -1005,9 +1010,13 @@ _DISC_ISRC = re.compile(
 # Absolute disc geometry, from each track's "Properties:" block. EAC's TOC table
 # is derived from exactly these (its Start and Length columns reproduce
 # bit-for-bit — verified against a real EAC log of the same disc). The
-# "(with offset: N)" suffix is deliberately IGNORED: EAC's TOC reports the disc's
-# own geometry, not the offset-shifted read window.
-_START_LSN = re.compile(r"^\s+Start LSN:\s+(?P<value>\d+)")
+# "(with offset: N)" suffix is IGNORED for the TOC: EAC's TOC reports the disc's
+# own geometry, not the offset-shifted read window. It is kept beside it as
+# `read_start_sector` (TASKS R44): the read's own first sector, which an error
+# position is counted from (the fork's round 36 lap 5 S7).
+_START_LSN = re.compile(
+    r"^\s+Start LSN:\s+(?P<value>\d+)(?:\s+\(with offset:\s+(?P<read>-?\d{1,9})\))?"
+)
 _END_LSN = re.compile(r"^\s+End LSN:\s+(?P<value>\d+)")
 # Anchored like its two siblings — NOT to end-of-line. cyanrip prints a
 # "(with offset: N)" suffix on some geometry rows, and a `$` here would drop a
@@ -2046,6 +2055,7 @@ class _Disc:
     paranoia_level: str = ""
     gap_detection: str = ""
     output_formats: str = ""
+    encoder: str = ""
     disc_id: str = ""
     cddb_id: str = ""
     # `Disc MCN:` (`disc_mcn.py`): the code, or the ripper's reason, or not printed.
@@ -2267,6 +2277,7 @@ class _TrackAcc:
     paranoia_scope: str = ""
     rip_count: int | None = None
     start_sector: int | None = None
+    read_start_sector: int | None = None
     end_sector: int | None = None
     pregap_sectors: int | None = None
     # The RAW value off cyanrip's "Pregap LSN:" row — an ABSOLUTE disc position,
@@ -2385,6 +2396,10 @@ class _LineRule:
 
 def _clear_paranoia_level(disc: _Disc) -> None:
     disc.paranoia_level = ""
+
+
+def _clear_encoder(disc: _Disc) -> None:
+    disc.encoder = ""
 
 
 def _clear_outputs(disc: _Disc) -> None:
@@ -2615,6 +2630,11 @@ def _take_addendum_crc(disc: _Disc, match: re.Match[str]) -> bool:
     )
     if number is not None:
         disc.shipped_crcs[number] = match.group("crc").upper()
+    return True
+
+
+def _take_encoder(disc: _Disc, match: re.Match[str]) -> bool:
+    disc.encoder = match.group("value").strip()
     return True
 
 
@@ -3261,6 +3281,15 @@ _RULES_BEFORE_GAPS: tuple[_LineRule, ...] = (
         echo_latch=_ONCE,
         clear=_clear_paranoia_level,
     ),
+    # Printed once, below the disc CD-TEXT row (R220); disc-level only.
+    _LineRule(
+        "encoder",
+        _ENCODER,
+        _take_encoder,
+        disc_level_only=True,
+        echo_latch=_ONCE,
+        clear=_clear_encoder,
+    ),
     # PROPOSED by the fork (round 36 lap 10 S11), below `Retry limit:`, printed
     # only when `--reread-time-limit` was given. Disc-level only: a header row.
     _LineRule(
@@ -3667,16 +3696,8 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
         "parsed, because it has no rendered home and its value shape is a range, "
         "a bound, or an explicit unknown (round 14 T3)",
     ),
-    # `Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)`
-    # Real archival provenance — which ffmpeg built the files — and a candidate
-    # for the report's environment block. Listed rather than parsed because a
-    # field with no rendered home is dead code that reads as coverage; the fork
-    # asserts it against `ffprobe` output rather than against itself, which is the
-    # method to copy when we do wire it. TASKS carries the item.
-    (
-        re.compile(r"^Encoder:\s"),
-        "candidate: encoder provenance, needs a report field before parsing",
-    ),
+    # `Encoder:` left this list on 2026-12-03 and is parsed now (`_ENCODER`): the
+    # EAC-layout header names the encoder that ran from it (TASKS R220).
     # `CD-TEXT:        none reported by libcdio (absent, or unreadable by this
     # driver)` — a tri-state disc fact (present / absent / unreadable), and the
     # wording is careful about the third case for the same reason our pre-gap
@@ -4109,6 +4130,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 secure_rerip_limit_stop=current.secure_rerip_limit_stop,
                 secure_rerip_ar_overrule=current.secure_rerip_ar_overrule,
                 start_sector=current.start_sector,
+                read_start_sector=current.read_start_sector,
                 end_sector=current.end_sector,
                 pregap_sectors=current.pregap_sectors,
                 pregap_start_lsn=current.pregap_start_lsn,
@@ -4448,6 +4470,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
             if match:
                 current.start_sector = int_or_none(
                     match.group("value"), field="cyanrip Start LSN"
+                )
+                read = match.group("read")
+                current.read_start_sector = (
+                    None
+                    if read is None
+                    else int_or_none(read, field="cyanrip read start")
                 )
                 continue
 
@@ -4981,6 +5009,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             overread_mode=disc.overread_mode,
             gap_detection=disc.gap_detection,
             output_formats=disc.output_formats,
+            encoder=disc.encoder,
             accurate_stream=disc.accurate_stream,
             accurate_stream_reason=disc.accurate_stream_reason,
             recordable=disc.recordable,

@@ -459,10 +459,20 @@ def test_lap3_s4_the_built_gaps_row_reads_as_unknown_in_the_pregap_comparison() 
 
 
 def test_lap3_s4_the_built_gaps_row_never_lets_the_eac_log_claim_appending() -> None:
+    """The row never claims a bare EAC phrase over a pregap cyanrip did not decide.
+
+    From TASKS R219 (2026-12-03) it states the policy the measured pregaps show
+    and names the undecided track beside it, where it used to read undetermined
+    for the whole disc; a bare "Appended to previous track" or a "Not detected"
+    would still hide the undecided track, so neither may appear alone.
+    """
     eac = render_eac_style_log(parse_cyanrip_log(_as_built()), disc_track_total=3)
     row = next(line for line in eac.splitlines() if line.startswith("Gap handling"))
-    assert "undetermined" in row
-    assert "Appended to previous track" not in row
+    value = row.split(":", 1)[1].strip()
+    assert value == (
+        "Appended to previous track (track 3's pregap undecided: 94 or 95 frames)"
+    )
+    assert "Not detected" not in row
 
 
 def test_lap3_s4_the_built_lsn_row_is_a_range_and_never_a_known_lsn() -> None:
