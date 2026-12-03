@@ -191,6 +191,22 @@ def freeing(device: str) -> bool:
     return thread is not None and thread.is_alive()
 
 
+def join_free(device: str, timeout_s: float) -> bool:
+    """Wait up to ``timeout_s`` for a free of ``device`` started here to finish.
+
+    True when no free of ``device`` is running afterwards (none was started, or
+    it has finished); False when one still runs at the bound. Blocking: for a
+    thread already off the GUI thread, such as a bundle that must not be packed
+    while a stopped reader is still writing its log (TASKS R258). Never raises.
+    """
+    with _LOCK:
+        thread = _FREEING.get(device)
+    if thread is None:
+        return True
+    thread.join(timeout=max(0.0, timeout_s))
+    return not thread.is_alive()
+
+
 def free_probe_drive_now(device: str, *, why: str) -> None:
     """SIGKILL whatever holds ``device`` now, on the CALLER's thread. Blocking.
 

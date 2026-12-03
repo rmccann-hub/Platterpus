@@ -28,18 +28,29 @@ The bound (:data:`READER_RELEASE_WAIT_S`) is added to the test session's own
 wait for a cancelled rip (:func:`platterpus.test_session.rip_wait_s`), so a
 session never packs its bundle while this wait is still running.
 
-Thread-safe and Qt-free: it runs on the rip worker's thread, never the GUI's
-(it shells out to ``fuser`` and sleeps). Never raises.
+**Before a bundle is packed** (:func:`await_readers_before_packing`, TASKS
+R258, found 2026-12-03). A ``cyanrip`` script step stopped mid-read (the console
+closed, or the step timed out) has its host process group killed and its
+in-container reader stopped in the background (``exit_work.free_drive_after_cancel``:
+SIGTERM, a grace for the log's footer, then SIGKILL). The run's bundle used to
+be packed at once, beside a reader still writing its log, the 2026-10-04 shape
+again. Now the bundle thread first waits, under one bound for every drive, for
+that stop to finish and for the drive to be let go, and the bundle's facts say
+what was waited for and what was not (:func:`pack_fact`).
+
+Thread-safe and Qt-free: it runs on the rip worker's or a bundle's thread, never
+the GUI's (it shells out to ``fuser`` and sleeps). Never raises.
 """
 
 from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Final
 
-from platterpus import drive_control
+from platterpus import drive_control, exit_work
 
 log = logging.getLogger(__name__)
 
@@ -102,3 +113,119 @@ def describe(released: bool | None) -> str:
     if released is False:
         return STILL_HELD
     return NOT_DETERMINED
+
+
+# --- Before a bundle is packed (TASKS R258) -----------------------------------
+
+#: The longest a bundle waits, in all, for the readers of stopped ripper calls
+#: before it is packed. The background stop's own budget (SIGTERM, the 108 s
+#: grace cyanrip may need to finish a read in hand and write its footer, then
+#: SIGKILL) plus the exit-work join margin: past that the stop has done all it
+#: will, so waiting longer would only hide a hang. One bound for every drive,
+#: as one ``ShutdownDeadline`` bounds a whole close (Critical rule #9).
+PACK_WAIT_S: Final[float] = exit_work.RIP_FREE_BUDGET_S + exit_work.JOIN_MARGIN_S
+
+#: The bundle fact's name, the same in a script run's bundle and a session's.
+PACK_FACT_KEY: Final[str] = "stopped cyanrip calls' readers at packing"
+
+
+@dataclass(frozen=True)
+class PackWait:
+    """What one drive's wait before packing found.
+
+    ``device`` is "" when the stopped call named no drive and none was selected,
+    so nothing could be asked. ``released`` is tri-state, as
+    :func:`await_reader_released` answers. ``waited_s`` is how long this drive's
+    wait took.
+    """
+
+    device: str
+    released: bool | None
+    waited_s: float
+
+
+def await_readers_before_packing(
+    devices: Sequence[str],
+    *,
+    wait_s: float = PACK_WAIT_S,
+    join_free: Callable[[str, float], bool] | None = None,
+    ask: Callable[..., bool | None] | None = None,
+    clock: Callable[[], float] = time.monotonic,
+) -> tuple[PackWait, ...]:
+    """Wait, under ONE bound for all of ``devices``, for each to be let go.
+
+    For each drive: first the background stop started for it
+    (``exit_work.join_free``), since that stop is what makes the reader exit
+    and write its footer; then the drive itself is asked, through
+    :func:`await_reader_released`, the same tri-state ask R251's securing pass
+    uses, for whatever of the bound is left (at most
+    :data:`READER_RELEASE_WAIT_S`; one ask when nothing is left). ``join_free``,
+    ``ask`` and ``clock`` are injected so a test needs no drive and no real
+    clock; ``ask`` defaults to this module's :func:`await_reader_released`,
+    looked up when called. Blocks: call off the GUI thread. Never raises.
+    """
+    join = join_free if join_free is not None else exit_work.join_free
+    deadline = clock() + max(0.0, wait_s)
+    waits: list[PackWait] = []
+    for device in devices:
+        started = clock()
+        if not device:
+            log.warning("a stopped cyanrip call named no drive; packing without a wait")
+            waits.append(PackWait("", None, 0.0))
+            continue
+        log.info(
+            "before packing: waiting up to %.0fs for the stopped reader on %s to "
+            "let go of the drive",
+            max(0.0, deadline - clock()),
+            device,
+        )
+        try:
+            join(device, max(0.0, deadline - clock()))
+        except Exception:  # noqa: BLE001 — never raises: a failed join still asks the drive
+            log.exception("could not wait for the stop of %s's reader", device)
+        left = min(max(0.0, deadline - clock()), READER_RELEASE_WAIT_S)
+        asker = ask if ask is not None else await_reader_released
+        try:
+            released = asker(device, wait_s=left)
+        except Exception:  # noqa: BLE001 — never raises: an ask that fails is no answer
+            log.exception("could not ask whether %s was let go", device)
+            released = None
+        log.info("before packing: %s is %s", device, describe(released))
+        waits.append(PackWait(device, released, clock() - started))
+    return tuple(waits)
+
+
+def pack_fact(waits: Sequence[PackWait], *, wait_s: float = PACK_WAIT_S) -> str:
+    """The bundle fact: what was waited for before packing, and what was not. Pure.
+
+    Says plainly when the bundle was packed with a reader still on the drive or
+    its state unknown, because a log packed then may lack its footer, and that
+    must not be read as a log cyanrip finished.
+    """
+    if not waits:
+        return "no cyanrip call was stopped with a drive open, so none was waited for"
+    parts: list[str] = []
+    for wait in waits:
+        if not wait.device:
+            parts.append(
+                "a stopped cyanrip call named no drive, so its reader was NOT "
+                "waited for (not determined); its log may lack its footer"
+            )
+        elif wait.released is True:
+            parts.append(
+                f"{wait.device}: let go after {wait.waited_s:.0f}s; packed after "
+                "that, so its log is as cyanrip left it"
+            )
+        elif wait.released is False:
+            parts.append(
+                f"{wait.device}: STILL HELD when the {wait_s:.0f}s wait ran out; "
+                "packed anyway, so its log may lack its footer and a reader may "
+                "still be on the drive"
+            )
+        else:
+            parts.append(
+                f"{wait.device}: whether its reader let go is NOT DETERMINED (the "
+                "drive check gave no answer); packed anyway, so its log may lack "
+                "its footer"
+            )
+    return "; ".join(parts)
