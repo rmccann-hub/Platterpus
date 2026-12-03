@@ -307,4 +307,4 @@ The full text of every *Project operations* subsection trimmed here: `docs/archi
 
 ---
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.133.*

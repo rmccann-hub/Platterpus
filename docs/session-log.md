@@ -11,6 +11,24 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-03 — round 44's build for `.37` (#568) and 0.7.133
+
+- **Built.** On the owner's *"Build all of it (Recommended)"*, everything our round 44 laps 2 and 4 promised, in nine branches built by helpers in parallel worktrees and merged here:
+  - `.37` (`a815ed3`) named the build under review, its readers in both forms, and its flags gated per build (`--lock-tray` on app rips, `--overwrite-existing` only on our guard's consent, `--read-c2` only in the drive scripts);
+  - the EAC log (R44 [~], R131, R219, R220);
+  - drive setup (R152, R151 with R163, R250, R137);
+  - metadata (R206, R208);
+  - outputs (R201 [~], R202, R203, R205);
+  - rig (R256, the damaged-disc drive cap test, PP-13, HW-9);
+  - and what the owner-asked self-review found: R160, R192, R258, `-f` in the consumer contract, the CD-TEXT provenance in the report, and the failing property test on `main`.
+  Report schema 49. Merged as #568 (`0b3320f2`), 14 required checks green; the local suite 11,995 passed, the 11 container-only `test_install_script.py` failures apart.
+- **Decided.** The owner's release order of 2026-12-02 (every open row settled, the fork's `.37` first, then ours, then the Full run closes the round); *"Release 0.7.133, then lap 6 (Recommended)"* (2026-12-03), recorded in `docs/architecture.md` §6.3.
+- **Learned.**
+  1. Parallel helpers each raising the same size-ratchet entries and the same unreleased schema number conflict on every merge. Resolve the ratchet to the merged file's real line count, and the schema to one number whose note lists every addition.
+  2. A local union merge driver (`merge=union` in `.git/info/attributes`) keeps CHANGELOG bullets from both sides, but in TASKS.md it kept the old and the new copy of two rows. `tests/test_tasks_rows_are_unique.py` caught it, so union only where duplicates are harmless or tested.
+  3. Eight helpers at once used up the 5-hour usage limit; each resumed from its saved worktree after the reset.
+  4. A local collected-tests count is not CI's: 21 tests collect only in this container, so the floor is read from CI's own log.
+
 ## 2026-12-02 — round 44 opened; its tests built; 0.7.133 withdrawn before release; round 44 lap 2
 
 - **Built.** Round 44's tests (#561 to #563): sections U and U2 probe the drive's read cap at a Full run's start and end with the boot, the disc and the SATA link (R255); `expect-drive-free` after a cancel; section V's forced refusals; the Disc census and `drivecap.txt`, with `record-kernel-log` (read-only `journalctl -k`, R254) and `cycle-tray`; `expect-ctdb whole` grades the repaired files after a CTDB repair (R257). `CLAUDE.md` and `PLANNING.md` §9.2: anything needed from the owner comes as options, the recommended one first.
@@ -452,4 +470,4 @@ Entries dated before 2026-10-16 are in [`archive/session-log-to-2026-10-15.md`](
 
 ---
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.133.*
