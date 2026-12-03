@@ -447,6 +447,13 @@ If you are running a mid-round test build rather than a release, the check
 says so and reports "not determined" instead of guessing — an unnumbered
 build cannot be ordered against numbered ones.
 
+## Unsure positions (Tools → Unsure positions…)
+
+Lists every place cdparanoia reported a read error or a skip in the last rip, as
+the track and the time into it; **Play** plays five seconds around one in your
+audio player. **Choose report…** opens another rip's. An empty list means
+cdparanoia reported nothing, not that the audio was verified.
+
 ## Uninstalling (Tools → Uninstall Platterpus)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac

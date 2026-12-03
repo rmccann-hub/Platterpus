@@ -7236,6 +7236,29 @@ def test_on_derived_extras_done_logs_each_line_for_the_album_on_screen(
     assert lines == []  # another album's: recorded there, not shown here
 
 
+def test_tools_unsure_positions_opens_on_the_last_rip_s_report(
+    teardown_threads, qapp, tmp_path: Path
+) -> None:
+    """TASKS R205: the Tools entry exists and opens the list on the album just
+    ripped (read off the GUI thread), with no report to pick by hand."""
+    from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
+
+    window = teardown_threads()
+    tools = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Tools")
+    assert "Unsure &positions…" in [a.text() for a in tools.actions()]
+    window._open_post_rip_record().log_file = tmp_path / "Album.log"
+
+    dialog = window.open_unsure_positions()
+    assert isinstance(dialog, UnsurePositionsDialog)
+    for thread in dialog._threads:
+        thread.join(timeout=10)
+    qapp.processEvents()
+    # The file does not exist here, so the list says it could not be read: the
+    # point is that it was the last rip's report it tried.
+    assert "Album.platterpus.json" in dialog._summary.text()
+    dialog.close()
+
+
 def test_the_rip_s_emphasis_handling_is_read_off_its_argv(teardown_threads) -> None:
     """The de-emphasised copy is made only when the rip KEPT the emphasis."""
     from types import SimpleNamespace
