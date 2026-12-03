@@ -70,6 +70,9 @@ _EXPECTED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         # the process-wide collector that also wrote each one to the text log. The
         # section a triager opens first — see rip_report's schema history.
         "diagnostics",
+        # v49: cyanrip's own --diagnostics records of the rip, each whole, with
+        # the sentence saying what a reader may rely on (TASKS R160).
+        "ripper_diagnostics",
     }
 )
 

@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **The rip report now holds cyanrip's own record of the rip, whole** (user-facing through the `.platterpus.json` you send; TASKS R160). cyanrip writes a machine-readable record of every pass beside the rips, and the report used to carry only the parts we had written readers for. It now embeds the album pass's record and the securing pass's, each parsed and kept whole, every field and its order, with the file's size and SHA-256 and a sentence saying what a reader may rely on. A record that would have to be changed to be written (a `NaN`), is not cyanrip's, or is over 4 MiB is not embedded, and the report says why. The files stay in the rips root and still travel in the evidence bundle. The report also reads which tracks' encoders failed from the record, per track, and warns when the record and the log's `Encoder errors:` line disagree, or when only the record says an encoder failed. Report schema 49.
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;

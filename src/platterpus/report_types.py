@@ -16,6 +16,8 @@ from platterpus.parsers.pregap_peak import PregapPeakBlock
 from platterpus.pregap_search import PregapSearchBlock
 from platterpus.read_offset_check import ReadOffsetCheckBlock
 from platterpus.record_drive_declared import DriveDeclaredBlock
+from platterpus.record_embed import RipperDiagnosticsBlock
+from platterpus.record_encode_failures import EncodeFailuresBlock
 from platterpus.record_fate import SecuringRecordBlock
 from platterpus.ripper_exit_class import ExitClass
 from platterpus.ripper_track_notes import RipperCoverArtBlock, TrackFilterBlock
@@ -106,6 +108,9 @@ class RipBlock(TypedDict):
     #: v47: cyanrip's `Disc MCN:` row (`disc_mcn.py`): the 13-digit code, the
     #: ripper's `none`/`unknown` with its reason, or `not_present`.
     disc_mcn: DiscMcnBlock
+    #: v49: which tracks' encoders failed, from cyanrip's record, beside the log's
+    #: `Encoder errors:` count (`record_encode_failures.py`, TASKS R160).
+    encode_failures: EncodeFailuresBlock
     # The release id the ripper resolved and used, off its own header — a
     # different claim from the argv it received. `issues` compares it against
     # `disc.musicbrainz_release_id`.
@@ -895,6 +900,9 @@ class TrackBlock(TypedDict):
     proof: TrackProofBlock
     #: v45: how this copy was verified (`track_record.track_record`).
     record: TrackRecordBlock
+    #: v49: how many of the track's encoders failed, from cyanrip's record; None
+    #: unless the record was embedded and its row carries a count (TASKS R160).
+    encode_failures: int | None
     accuraterip: TrackAccurateRipBlock
 
 
@@ -1247,6 +1255,9 @@ class RipReport(TypedDict):
     #: from a build before it existed) — a distinct state from its `not_determined`
     #: verdict, which means it ran and could not answer.
     ripper_log_verification: RipperLogVerificationBlock | None
+    #: v49: cyanrip's own --diagnostics records of the rip, each whole
+    #: (`record_embed.py`, TASKS R160); None when no reading was handed over.
+    ripper_diagnostics: RipperDiagnosticsBlock | None
     #: Added by `write_report` after `_build`, so it is absent from an in-memory
     #: report and present in every written one. See :class:`SelfCheckBlock`.
     self_check: NotRequired[SelfCheckBlock]

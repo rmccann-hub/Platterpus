@@ -104,6 +104,7 @@ from platterpus.parsers.rip_log import (
 )
 from platterpus.paths import LOG_PATH
 from platterpus.record_drive_declared import report_block as drive_declared_block
+from platterpus.record_embed import EmbeddedRecord
 from platterpus.replaced_read_errors import (
     ErrorsInReplacedReads,
     errors_in_replaced_reads_of,
@@ -608,6 +609,8 @@ class RipMixin(MainWindowShared):
     #: rather than the adapter's dataclass so this UI mixin does not import an
     #: adapter for a type it only forwards.
     _last_ripper_log_verification: object | None
+    #: cyanrip's own records of the rip, read whole by the worker (TASKS R160).
+    _last_ripper_diagnostics: tuple[EmbeddedRecord, ...] | None
 
     # --- Slots: rip flow ----------------------------------------------------
 
@@ -842,6 +845,7 @@ class RipMixin(MainWindowShared):
         #: re-writes still carry it after the worker is torn down. See `_finish_rip`.
         self._last_ripper_stdout = ""
         self._last_ripper_log_verification = None
+        self._last_ripper_diagnostics = None
         self._last_rip_error = None
         # Post-rip daemons that died instead of returning a result. Cleared per
         # Start for the same reason as the results above: a crash recorded against
@@ -2149,6 +2153,10 @@ class RipMixin(MainWindowShared):
         # rip. Same trap, so the same answer: keep the value.
         self._last_ripper_log_verification = getattr(
             self._rip_worker, "ripper_log_verification", None
+        )
+        # cyanrip's own records, whole (v49, TASKS R160), kept for the same reason.
+        self._last_ripper_diagnostics = getattr(
+            self._rip_worker, "ripper_diagnostics", None
         )
 
         # (The rip lock + repaint belt are released in _on_rip_finished's finally,
@@ -4529,6 +4537,7 @@ class RipMixin(MainWindowShared):
             ripper_log_verification=getattr(
                 self, "_last_ripper_log_verification", None
             ),
+            ripper_diagnostics=getattr(self, "_last_ripper_diagnostics", None),
             disc_track_total=(
                 getattr(self, "_last_expected_track_total", None)
                 or expected_track_total(
@@ -4816,6 +4825,8 @@ class RipMixin(MainWindowShared):
             ),
             # The one verdict in the report that is not ours (round 7 lap 10, J3).
             ripper_log_verification=record.ripper_log_verification,
+            # cyanrip's own records, whole (v49, TASKS R160), read by the worker.
+            ripper_diagnostics=record.ripper_diagnostics,
             # The AccurateRip drive list, read-only, so the report can check the
             # applied offset against it (v39, `read_offset_check`).
             offset_lookup=getattr(self, "_offset_db", None),
@@ -5008,6 +5019,8 @@ class RipMixin(MainWindowShared):
                 debug_log=self._build_rip_debug_log(),
                 generated_at=datetime.now().astimezone().isoformat(timespec="seconds"),
                 offset_lookup=getattr(self, "_offset_db", None),
+                # A run refused before it opened a log leaves only its record.
+                ripper_diagnostics=getattr(self, "_last_ripper_diagnostics", None),
             )
             if written is not None:
                 # WARNING, not INFO. `log.txt` is INFO-only by default so this did
