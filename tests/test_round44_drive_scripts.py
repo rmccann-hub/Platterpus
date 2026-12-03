@@ -212,3 +212,70 @@ def test_drivespeed_asks_once_for_more_than_the_drive_declares() -> None:
         if s.verb == "cyanrip" and "dsnospeedafter1" in s.args
     ]
     assert unset_after and unset_after[0] > probe
+
+
+# --- our round 44 lap 4 S10: `--read-c2` and `--lock-tray` from the drive scripts ---
+
+
+def _rips(steps: list[Step]) -> list[Step]:
+    """The `cyanrip` steps that READ the disc: not `-I`, not `--version`."""
+    return [
+        s
+        for s in steps
+        if s.verb == "cyanrip" and "-I" not in s.args and "--version" not in s.args
+    ]
+
+
+@pytest.mark.parametrize(
+    ("name", "floor"), [("drivecap.txt", 3), ("drivespeed.txt", 18)]
+)
+def test_every_rip_of_the_two_drive_scripts_reads_c2_beside_its_record(
+    name: str, floor: int
+) -> None:
+    """Our lap 2 S19: `--read-c2` from drivecap.txt and drivespeed.txt only, by
+    the placeholder (so a build that lacks it is sent nothing), always beside
+    `(diagnostics)`, without which `.37` refuses it at 64 (their lap 5 S8)."""
+    rips = _rips(_script(name))
+    assert len(rips) >= floor, "floor: the rips were found"
+    for rip in rips:
+        assert "(read-c2)" in rip.args, rip.source
+        assert "(diagnostics)" in rip.args, rip.source
+        assert "--read-c2" not in rip.args, "typed, it would refuse every .35 rip"
+
+
+def test_read_c2_is_in_no_other_shipped_script() -> None:
+    """Never from an app rip, and from no other script until a round says so."""
+    checked = 0
+    for path in sorted(packaged_scripts_dir().rglob("*.txt")):
+        if path.name in {"drivecap.txt", "drivespeed.txt"}:
+            continue
+        # The steps, not the comments (drivecapdamaged.txt says it sends none).
+        steps = [
+            line
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if not line.lstrip().startswith("#")
+        ]
+        for line in steps:
+            assert "(read-c2)" not in line and "--read-c2" not in line, path.name
+        checked += 1
+    assert checked > 10, "floor: the other scripts were read"
+
+
+def test_drivecaps_killed_rip_locks_the_tray_and_g_measures_what_is_left() -> None:
+    """HW-26: F's SIGKILLed rip holds the tray; SIGKILL sends no release, so G's
+    tray cycles record a tray that will not open as a measurement."""
+    steps = _script("drivecap.txt")
+    killed = [s for s in _rips(steps) if "dckilled" in s.args]
+    assert len(killed) == 1
+    assert "(lock-tray)" in killed[0].args
+    at = steps.index(killed[0])
+    limits = [s for s in steps[:at] if s.verb == "cyanrip-timeout"]
+    assert limits[-1].args == ("30",), "the step's limit is what SIGKILLs it"
+    cycles = [s for s in steps if s.verb == "cycle-tray"]
+    assert len(cycles) == 3
+    for cycle in cycles:
+        assert steps.index(cycle) > at
+        assert cycle.args == ("1", "held-is-measured"), cycle.source
+    # Only F's rip locks the tray among the `cyanrip` steps; the app rip of
+    # section J sends it as every app rip does.
+    assert [s for s in _rips(steps) if "(lock-tray)" in s.args] == killed

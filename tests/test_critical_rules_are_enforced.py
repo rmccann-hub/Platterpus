@@ -3413,7 +3413,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **387 -> 401** (2026-10-16, round 35, `overreadprobe`): `LAST_TRACK_PLACEHOLDER` and its expander, beside the offset's.
     # **401 -> 408** (2026-10-19, TASKS R30): `(diagnostics)` goes through the same gate as the rip argv and notes the omission, as `(consumer)` does.
     # **408 -> 434** (2026-11-03, review C7): `DEVICE_PLACEHOLDER`, its expander and `device_problem`, beside the offset's, and the preflight view expanding it.
-    "uiscript/script.py": 437,  # 434 -> 437 (2026-11-11): MAX_LINES rose to 4000 with its reason beside it, when the Full run passed 2000 lines
+    # **437 -> 443** (2026-12-03, our round 44 lap 4 S10): `expand_identity` hands its result to `gated_flags.expand_gated_flags` (`(lock-tray)`, `(read-c2)`), and the sanitiser refuses `--read-c2` without `--diagnostics` (`drive_flags_args.read_c2_problem`); both live in their own modules.
+    "uiscript/script.py": 443,  # 434 -> 437 (2026-11-11): MAX_LINES rose to 4000 with its reason beside it, when the Full run passed 2000 lines
     # +38 on 2026-09-04: the `expect-rip-complete` entry. This module IS the
     # closed vocabulary and its own docstring calls it the security boundary,
     # so a verb declared anywhere else would defeat the file. The comment is
@@ -3469,7 +3470,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1239 -> 1256** (2026-12-01, TASKS R255): `record-drive-speed` and `compare-drive-speed`, two entries of the one verb table, which is their home.
     # **1256 -> 1264** (2026-12-01, the same word): `expect-drive-free`, one entry of the verb table.
     # **1264 -> 1278** (2026-12-02, the same answers): `record-kernel-log` and `cycle-tray`, two entries of the verb table.
-    "uiscript/verbs.py": 1278,
+    # **1278 -> 1282** (2026-12-03, our round 44 lap 4 S10): the `cyanrip` verb names `(lock-tray)` and `(read-c2)`, and `cycle-tray` takes `held-is-measured`.
+    "uiscript/verbs.py": 1282,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

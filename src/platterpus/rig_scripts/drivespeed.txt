@@ -59,6 +59,17 @@
 # with `-S 4` or `-S 24` added for the fixed-speed rips, each into its own
 # folder named for its label.
 #
+# EVERY RIP ALSO READS EACH SECTOR'S C2 POINTERS, where the build has them
+# (round 44: the fork's `.37` `--read-c2`, their lap 3 S17; our lap 2 S19 and
+# lap 4 S10 send it from this file and drivecap.txt only, never from an app
+# rip). `(read-c2)` expands to `--read-c2` only for a build whose contract lists
+# it, and only beside `(diagnostics)`, since the pointers are kept only in the -j
+# record; on `.35` and `.36` it expands to nothing and the step says so. A
+# measurement, never a verdict. Reading C2 is a different READ CD form, so it
+# may change how fast the drive reads: every rip in this file reads the same
+# way, so the speeds compare with each other, but a `.37` run's speeds are not
+# like for like with round 38's, which read without it.
+#
 # THE FIRST RIP ALSO ASKS THE DRIVE FOR ITS SETTINGS, READ-ONLY. It adds
 # `--read-vendor-settings` (the fork's `.30`, cyanrip@5cc1c6b3): cyanrip sends
 # Pioneer's own settings query (READ BUFFER, buffer F4h, a read; nothing is
@@ -119,20 +130,20 @@ snapshot discready
 log --- C. no speed set ---
 # The first rip also asks the drive for its own settings (read-only; see the
 # header): its -j record then carries the drive's PureRead answer.
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed1 --read-vendor-settings (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed1 --read-vendor-settings (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeed1 dsnospeed1
 record-drive-speed nospeed
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed2 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeed2 dsnospeed2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed3 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed3 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeed3 dsnospeed3
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivenospeed1 dsfivenospeed1
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed2 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivenospeed2 dsfivenospeed2
 snapshot afternospeed
@@ -140,23 +151,23 @@ snapshot afternospeed
 # --- D. FIXED AT 4x. The first rip also asks: does the drive take -S? ---
 
 log --- D. speed 4 ---
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour1 dsspeedfour1
 record-drive-speed speedfour
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour2 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour2 dsspeedfour2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour3 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour3 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour3 dsspeedfour3
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivespeedfour1 dsfivespeedfour1
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour2 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivespeedfour2 dsfivespeedfour2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour3 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour3 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivespeedfour3 dsfivespeedfour3
 snapshot afterspeedfour
@@ -164,17 +175,17 @@ snapshot afterspeedfour
 # --- E. FIXED AT 24x ------------------------------------------------------
 
 log --- E. speed 24 ---
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour1 dsspeedtwentyfour1
 record-drive-speed speedtwentyfour
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour2 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour2 dsspeedtwentyfour2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour3 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour3 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour3 dsspeedtwentyfour3
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 5 -D dsfivespeedtwentyfour1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 5 -D dsfivespeedtwentyfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivespeedtwentyfour1 dsfivespeedtwentyfour1
 snapshot afterspeedtwentyfour
@@ -203,7 +214,7 @@ snapshot afterspeedtwentyfour
 # drive's state (R255's question), which compare-drive-speed says.
 
 log --- E2. speed 48, above the drive's declared 40x (HW-9) ---
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedfortyeight1 dsspeedfortyeight1
 record-drive-speed speedfortyeight
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -213,7 +224,7 @@ snapshot afterspeedfortyeight
 # --- F. UNSET AGAIN: did a set speed stay set? ------------------------------
 
 log --- F. no speed set, after ---
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeedafter1 dsnospeedafter1
 record-drive-speed nospeedafter
@@ -223,7 +234,7 @@ record-drive-speed nospeedafter
 # earlier sessions; one rip with -Z 4 and twelve retries logs every read it makes.
 
 log --- F2. track 5, -Z 4 -r 12 ---
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 12 -Z 4 --cache-probe -l 5 -D dsfivemanyreads1 (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 12 -Z 4 --cache-probe -l 5 -D dsfivemanyreads1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivemanyreads1 dsfivemanyreads1
 
