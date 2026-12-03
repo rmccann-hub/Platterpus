@@ -1487,6 +1487,60 @@ def test_the_session_bundle_carries_the_diagnostics_blob(
     )
 
 
+def test_the_session_packs_only_after_a_stopped_cyanrip_steps_reader_lets_go(
+    window, session, process_until, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R258, at the session: the same wait as the script run's own bundle.
+
+    A `rip` step's rip is waited for by `_acceptance_rip_at_end`; a `cyanrip`
+    step stopped mid-read was not, and the session packed beside its reader.
+    The runner names the step's drive; the stand-in ask holds the drive until
+    the test lets it go, and the packing must come after.
+    """
+    from platterpus import reader_release
+
+    events: list[str] = []
+    let_go = threading.Event()
+    captured: dict[str, object] = {}
+
+    def held_ask(device: str, **_kwargs: object) -> bool | None:
+        events.append(f"asked {device}")
+        let_go.wait(timeout=10.0)
+        events.append("let go")
+        return True
+
+    def fake_finish(layout: object, **kwargs: object) -> BundleResult:
+        events.append("packed")
+        captured.update(kwargs)
+        return BundleResult(path=Path("/dev/null"))
+
+    monkeypatch.setattr(reader_release, "await_reader_released", held_ask)
+    monkeypatch.setattr("platterpus.test_session.finish_session", fake_finish)
+    win = _start(window, session, process_until)
+    console = win._acceptance_console
+    assert console is not None
+    # What the runner holds after `stop()` killed a `cyanrip -d /dev/sr9` step.
+    console._runner = SimpleNamespace(  # type: ignore[assignment]  # the one method the session reads
+        readers_to_release=lambda: ("/dev/sr9",), running=False
+    )
+    console.run_finished.emit(_a_run_that_ripped())
+    thread = win._acceptance_bundle_thread
+    assert thread is not None, "no bundle daemon was started"
+    try:
+        assert process_until(lambda: bool(events)), "the drive was never asked about"
+        process_until(lambda: False, timeout=0.2)  # time in which it could pack
+        held = list(events)
+    finally:
+        let_go.set()
+        assert process_until(lambda: not thread.is_alive()), "the bundle daemon wedged"
+    assert held == ["asked /dev/sr9"], f"packed while the reader held the drive: {held}"
+    assert events == ["asked /dev/sr9", "let go", "packed"], events
+    facts = captured.get("facts")
+    assert isinstance(facts, dict), captured.keys()
+    fact = str(facts.get(reader_release.PACK_FACT_KEY, ""))
+    assert "/dev/sr9: let go" in fact, fact
+
+
 # --- a run with nothing in it must not pack an archive ------------------------
 
 

@@ -185,6 +185,8 @@ class _FakeBackend(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         self.rip_calls.append(
             {
@@ -203,6 +205,8 @@ class _FakeBackend(RipBackend):
                 "prefer_disc_isrc": prefer_disc_isrc,
                 "reread_time_limit_s": reread_time_limit_s,
                 "reread_until_accuraterip": reread_until_accuraterip,
+                "overwrite_existing": overwrite_existing,
+                "lock_tray": lock_tray,
             }
         )
         if self._raise_on_rip:
@@ -1748,6 +1752,23 @@ def test_the_worker_reads_each_tracks_isrcs_from_the_album_pass_record(
 
     assert agreement(reading.tracks[0]) == WRITTEN_ONLY
 
+    # R160: both passes' records are read WHOLE for the report, each labelled
+    # with its pass, and each holds its own pass's code, so swapped or doubled
+    # files cannot pass.
+    embedded = worker.ripper_diagnostics
+    assert embedded is not None
+    assert [(r.describes, r.state) for r in embedded] == [
+        ("album pass", "embedded"),
+        ("securing pass", "embedded"),
+    ]
+
+    def _code(value: object) -> object:
+        assert isinstance(value, dict)
+        return value["rip"]["track_state"][0]["isrc_written"]
+
+    assert _code(embedded[0].value) == "GBAAM0201086"
+    assert _code(embedded[1].value) == "USABC1234567"
+
 
 def test_a_rip_that_named_no_record_has_no_isrc_reading_to_claim(
     qapp: QApplication, tmp_path: Path
@@ -1763,6 +1784,9 @@ def test_a_rip_that_named_no_record_has_no_isrc_reading_to_claim(
 
     assert worker.isrc_reading is not None
     assert worker.isrc_reading.state == STATE_NOT_REQUESTED
+    # R160: and the record read for the report says the same, never "empty".
+    assert worker.ripper_diagnostics is not None
+    assert [r.state for r in worker.ripper_diagnostics] == ["not_requested"]
 
 
 def _rerip_ok_log(*, ar_v1: str = "AAAA0001", ar_v2: str = "BBBB0002") -> str:

@@ -35,11 +35,11 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: word that day; 682 steps to 691), then for V, cyanrip's own refusals, and J's
 #: `expect-drive-free` (the owner's word that round 44 tests everything open a
 #: run can settle; 691 to 696), then U2's kernel log (the owner's word of
-#: 2026-12-02 for journalctl; 696 to 697).
+#: 2026-12-02 for journalctl; 696 to 697), then the baseline's three post-rip extras settings (TASKS R201-R203: the image off, the de-emphasised copy and the HDCD check on; 697 to 700).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "7c858538009af0b4c971181e79e1ed7644dfefef4e629a0d72f90768ef1d0597",
-        697,
+        "ab2f760433e22291b61ea510034163850ea77f166ecc6c8449457419ec93249f",
+        700,
     ),
     "quickcheck.txt": (
         "8869d1b3a6003948d995b832e50e3159b24d2db33c52690eb45e94b72069c65b",
@@ -140,6 +140,15 @@ def test_a_combination_gets_each_setup_once_in_the_fixed_order() -> None:
         "pregaps",
     )
     assert blocks.combination(["presetsnaming"]) == ("presetsnaming",)
+    # Round 44's drive-cap probes and cyanrip's own refusals, back on the
+    # Combination tab (TASKS R256), need the ripper and the disc, not the offset.
+    assert blocks.combination(["drivespeedend", "forcederrors", "drivespeedstart"]) == (
+        "needripper",
+        "needdisc",
+        "drivespeedstart",
+        "forcederrors",
+        "drivespeedend",
+    )
     # Not combinable: the Full run's header, a setup block on its own, a quick block.
     assert blocks.combination(["fullstart", "needdisc", "quickrip"]) == ()
 
@@ -189,7 +198,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 697), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 700), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

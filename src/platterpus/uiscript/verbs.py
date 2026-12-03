@@ -920,9 +920,11 @@ _VERB_LIST: tuple[Verb, ...] = (
     Verb(
         "cycle-tray",
         0,
-        1,
-        "cycle-tray [times] — open and close the tray with the disc in and wait "
-        "for the disc, 1 to 5 times (default 1); fails if the tray will not move",
+        2,
+        "cycle-tray [times] [held-is-measured] — open and close the tray with the "
+        "disc in and wait for the disc, 1 to 5 times (default 1); fails if the "
+        "tray will not move, except that with held-is-measured a tray that will "
+        "not open is recorded as a measurement (after a SIGKILLed --lock-tray rip)",
     ),
     Verb(
         "record-drive-speed",
@@ -1114,7 +1116,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "drive's read offset, (device) to the selected drive (as -d, refused when "
         "none is selected), (lasttrack) to the loaded disc's last track number; "
         "(consumer) and (diagnostics) to the --consumer and "
-        "--diagnostics words an app rip sends",
+        "--diagnostics words an app rip sends; (lock-tray) and (read-c2) to "
+        "--lock-tray and --read-c2 for a build whose contract lists each "
+        "(read-c2 only beside a --diagnostics record), else to nothing",
         takes_paths=True,
     ),
     # TASKS R123: a scripted rip of two tracks can outlast the 300 s bound a

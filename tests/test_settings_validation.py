@@ -528,6 +528,7 @@ _BAD_VALUES: dict[str, object] = {
     "mp3_vbr_quality": 42,  # out of range
     "output_format": "ogg",  # bad enum
     "cover_art": "sometimes",  # bad enum
+    "disc_image": "cuesheet",  # bad enum
     "read_speed_mode": "turbo",  # bad enum
     "rip_goal": "nonsense",  # bad enum
     "update_channel": "nightly",  # bad enum — only stable/beta exist
@@ -554,6 +555,8 @@ _BAD_VALUES: dict[str, object] = {
     "verify_flac_after_rip": "yes",
     "write_eac_log_after_rip": "yes",
     "save_additional_art": "yes",
+    "deemphasised_copy": "yes",
+    "hdcd_check_after_rip": "yes",
     # A path that does not exist. The field is OPTIONAL (empty = the feature is
     # off), so the bad value has to be a *set* path — an empty one is valid and
     # would make this row test nothing.

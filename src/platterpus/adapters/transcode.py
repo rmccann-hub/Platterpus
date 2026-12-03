@@ -51,6 +51,7 @@ from pathlib import Path
 
 from platterpus.adapters import mp3_replaygain
 from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
+from platterpus.derived_extras_blocks import DerivedFileBlock
 from platterpus.sibling_names import transcode_temp_name
 from platterpus.tool_paths import resolve_tool
 
@@ -336,3 +337,191 @@ def transcode_files(
         replaygain=replaygain,
         encoder_argv=encoder_argv,
     )
+
+
+# --- The other files derived from the master (TASKS R201, R203, R205) --------
+#
+# Each is a NEW file made from the kept FLACs, through the same encoder and the
+# same temp-then-rename as the format copies above, so the master is never
+# written and a failure leaves nothing half-made. What decides WHEN each is made
+# lives in `derived_extras.py`; only the encode is here (Critical rule #4).
+
+#: A whole album encodes in well under a minute; the bound only stops a wedge.
+_IMAGE_TIMEOUT_S: float = 1800.0
+_image_runner: ToolRunner = make_runner(
+    timeout_s=_IMAGE_TIMEOUT_S,
+    tool="ffmpeg",
+    code="transcode.image_failed",
+    where="adapters.transcode.derive_disc_image",
+)
+#: Track-level tags an image of the whole disc must not carry from track 1:
+#: they would name one track for all of them. Album tags stay. (ffmpeg's own
+#: names for TITLE and TRACKNUMBER; an empty value deletes, case-insensitively.)
+_IMAGE_TRACK_TAGS: tuple[str, ...] = (
+    "title",
+    "track",
+    "ISRC",
+    "MUSICBRAINZ_TRACKID",
+    "MUSICBRAINZ_RELEASETRACKID",
+    "REPLAYGAIN_TRACK_GAIN",
+    "REPLAYGAIN_TRACK_PEAK",
+    "REPLAYGAIN_TRACK_RANGE",
+    "R128_TRACK_GAIN",
+)
+#: ffmpeg's CD de-emphasis (the Red Book 50/15 µs shelf), undoing the treble
+#: boost; dithered to 16 bits, since the filter's output is no longer whole
+#: 16-bit samples and a playback copy is for players that expect CD format.
+DEEMPHASIS_FILTER: str = (
+    "aemphasis=mode=reproduction:type=cd,aresample=osf=s16:dither_method=triangular"
+)
+#: The tag each de-emphasised copy carries, so it can never pass for the master.
+DEEMPHASIS_TAG: str = (
+    "PLATTERPUS_DERIVED=de-emphasised playback copy (ffmpeg aemphasis, CD); "
+    "the master FLAC keeps the disc's pre-emphasised audio"
+)
+#: The longest excerpt `derive_excerpt` makes, and the latest start it accepts
+#: (a CD is under 80 minutes; an image under 100).
+EXCERPT_MAX_SECONDS: float = 60.0
+_EXCERPT_MAX_START_S: float = 100 * 60.0
+
+
+@dataclass(frozen=True)
+class DerivedFile:
+    """One derived file written, or why not (with ffmpeg's own words)."""
+
+    path: Path
+    run: ToolRun | None = None
+    error: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return not self.error
+
+    def to_json(self) -> DerivedFileBlock:
+        return {
+            "path": str(self.path),
+            "error": self.error or None,
+            "run": self.run.to_json() if self.run is not None else None,
+        }
+
+
+def _write_derived(
+    argv: list[str], tmp: Path, dest: Path, runner: ToolRunner
+) -> DerivedFile:
+    """Run one encode into ``tmp`` and move it onto ``dest``; never raises."""
+    run = runner(argv)
+    if not run.ok or not tmp.exists():
+        _safe_unlink(tmp)
+        error = run.summary if not run.ok else "ffmpeg reported success, wrote nothing"
+        log.error("could not write %s: %s", dest.name, error)
+        return DerivedFile(path=dest, run=run, error=error)
+    try:
+        os.replace(tmp, dest)
+    except OSError as exc:
+        _safe_unlink(tmp)
+        log.error("could not move %s into place: %s", dest, exc)
+        return DerivedFile(path=dest, run=run, error=f"the move into place: {exc}")
+    return DerivedFile(path=dest, run=run)
+
+
+def disc_image_argv(
+    sources: Sequence[Path],
+    tmp: Path,
+    *,
+    cue_sheet: str = "",
+    binary: str = _FFMPEG_BINARY,
+) -> list[str]:
+    """The ffmpeg argv joining ``sources`` sample for sample into one FLAC.
+
+    The ``concat`` filter decodes each file and passes its samples on unchanged
+    (every input is CD audio, so nothing is resampled; the image's PCM is checked
+    against the sources afterwards, ``disc_image.py``). Album tags and the cover
+    come from the first file; the track tags in :data:`_IMAGE_TRACK_TAGS` are
+    deleted. ``cue_sheet`` non-empty embeds it as the ``CUESHEET`` tag.
+    """
+    argv = [binary, "-nostdin", "-y"]
+    for src in sources:
+        argv += ["-i", str(src)]
+    pads = "".join(f"[{n}:a]" for n in range(len(sources)))
+    argv += ["-filter_complex", f"{pads}concat=n={len(sources)}:v=0:a=1[image]"]
+    # The joined audio, the cover when track 1 has one, and track 1's tags.
+    argv += ["-map", "[image]", "-map", "0:v?", "-map_metadata", "0"]
+    for tag in _IMAGE_TRACK_TAGS:
+        argv += ["-metadata", f"{tag}="]
+    if cue_sheet:
+        argv += ["-metadata", f"CUESHEET={cue_sheet}"]
+    return argv + [
+        "-c:a", "flac", "-compression_level", "8", "-sample_fmt", "s16",
+        "-c:v", "copy", "-f", "flac", str(tmp),
+    ]  # fmt: skip
+
+
+def derive_disc_image(
+    sources: Sequence[Path],
+    dest: Path,
+    *,
+    cue_sheet: str = "",
+    binary: str = _FFMPEG_BINARY,
+    runner: Runner | None = None,
+) -> DerivedFile:
+    """Write the whole-disc image of ``sources`` to ``dest`` (TASKS R201)."""
+    if not sources:
+        return DerivedFile(path=dest, error="no track files to join")
+    tmp = dest.with_name(transcode_temp_name(dest.name))
+    argv = disc_image_argv(sources, tmp, cue_sheet=cue_sheet, binary=binary)
+    return _write_derived(argv, tmp, dest, runner or _image_runner)
+
+
+def derive_deemphasised(
+    pairs: Sequence[tuple[Path, Path]],
+    *,
+    binary: str = _FFMPEG_BINARY,
+    runner: Runner | None = None,
+) -> tuple[DerivedFile, ...]:
+    """De-emphasise each ``(master, copy)`` into ``copy`` (TASKS R203).
+
+    The master is only read. The copy drops the master's loudness tags, which
+    describe the pre-emphasised audio, and carries :data:`DEEMPHASIS_TAG`.
+    """
+    run_cmd = runner or _default_runner
+    written: list[DerivedFile] = []
+    for src, dest in pairs:
+        tmp = dest.with_name(transcode_temp_name(dest.name))
+        argv = [
+            binary, "-nostdin", "-y", "-i", str(src),
+            "-map", "0:a", "-map", "0:v?", "-map_metadata", "0",
+            *mp3_replaygain.drop_args(),
+            "-metadata", DEEMPHASIS_TAG,
+            "-af", DEEMPHASIS_FILTER,
+            "-c:a", "flac", "-compression_level", "8",
+            "-c:v", "copy", "-f", "flac", str(tmp),
+        ]  # fmt: skip
+        written.append(_write_derived(argv, tmp, dest, run_cmd))
+    return tuple(written)
+
+
+def derive_excerpt(
+    src: Path,
+    dest: Path,
+    *,
+    start_seconds: float,
+    seconds: float,
+    binary: str = _FFMPEG_BINARY,
+    runner: Runner | None = None,
+) -> DerivedFile:
+    """A short WAV of ``src`` from ``start_seconds``, to play (TASKS R205).
+
+    The range is checked here, at the argv: a start before 0 or past any disc,
+    or a length outside (0, :data:`EXCERPT_MAX_SECONDS`], is refused.
+    """
+    if not 0.0 <= start_seconds <= _EXCERPT_MAX_START_S:
+        return DerivedFile(path=dest, error=f"start {start_seconds!r} s out of range")
+    if not 0.0 < seconds <= EXCERPT_MAX_SECONDS:
+        return DerivedFile(path=dest, error=f"length {seconds!r} s out of range")
+    tmp = dest.with_name(transcode_temp_name(dest.name))
+    argv = [
+        binary, "-nostdin", "-y",
+        "-ss", f"{start_seconds:.3f}", "-t", f"{seconds:.3f}", "-i", str(src),
+        "-map", "0:a", "-c:a", "pcm_s16le", "-f", "wav", str(tmp),
+    ]  # fmt: skip
+    return _write_derived(argv, tmp, dest, runner or _default_runner)

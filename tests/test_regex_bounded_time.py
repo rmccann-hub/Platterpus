@@ -1022,6 +1022,13 @@ def test_the_lead_in_shapes_catch_what_runs_of_one_character_cannot() -> None:
 #: never grow**: a new computed pattern must be entered here with its reason, so
 #: the sweep's blind spot is a number a reviewer sees rather than a silence.
 _UNTIMED_CALLS: dict[str, tuple[int, str]] = {
+    "src/platterpus/ripper_line_wordings.py": (
+        4,
+        "each is one of cyanrip's fixed sentences, `re.escape`d, anchored at both "
+        "ends, with at most one `[^\\n]{1,400}` value between literals (`_line`, "
+        "`_prefixed` and two f-strings joining `_VALUE`): no nested or unbounded "
+        "repeat is ever added (our round 44 lap 4 S9)",
+    ),
     "src/platterpus/kernel_log.py": (
         1,
         "the pattern is built from the drive's ATA port (checked against "

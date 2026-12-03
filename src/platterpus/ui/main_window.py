@@ -53,6 +53,7 @@ from platterpus.drive_profile_store import DriveProfileStore
 from platterpus.parsers.rip_log import RereadAgreement
 from platterpus.read_speed_ladder import SpeedAttempt
 from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
+from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.disc_info_panel import DiscInfoPanel
 from platterpus.ui.drive_picker import DrivePicker
@@ -62,6 +63,7 @@ from platterpus.ui.main_window_ctdb_repair import CtdbRepairMixin
 from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
+from platterpus.ui.main_window_drive_report import DriveReportMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
 # fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
@@ -272,6 +274,7 @@ class MainWindow(
     RunTestsMixin,
     DriveMixin,
     CacheCheckMixin,
+    DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
     DependencyMixin,
@@ -311,6 +314,8 @@ class MainWindow(
     # thread) with the TranscodeResult, so the FLAC→MP3/WavPack/WAV transcode
     # outcome renders on the GUI thread.
     transcode_done = Signal(int, object)  # (rip generation, result)
+    # The step after it (HDCD, de-emphasised copy, disc image; TASKS R201-R203).
+    derived_extras_done = Signal(int, object)  # (generation, ExtrasResult)
     # Emitted (from the evidence-bundle daemon thread; queued to the GUI thread)
     # with the BundleResult, so the "Report bundle" button is enabled on the GUI
     # thread. Fires for EVERY rip outcome — success, partial, cancelled, failed.
@@ -797,6 +802,7 @@ class MainWindow(
         # Transcode outcome (when a non-FLAC output format is selected) lands in
         # the rip log view.
         self.transcode_done.connect(self._on_transcoded)
+        self.derived_extras_done.connect(self._on_derived_extras_done)
         # Derived-file verify outcome (MP3/WavPack/WAV) lands in the rip log view.
         self.derived_verify_done.connect(self._on_derived_verified)
         # The one-file report bundle — enables the "Report bundle" button.
@@ -1259,6 +1265,10 @@ class MainWindow(
         # person following it, and a stale one is a dead end.
         setup_center_action = tools_menu.addAction("Setup && &Updates…")
         setup_center_action.triggered.connect(self.open_setup_center)
+        # Where the last rip was unsure, listed and playable (TASKS R205). A
+        # no-argument lambda: `triggered` hands its slot a `checked` bool.
+        unsure_action = tools_menu.addAction("Unsure &positions…")
+        unsure_action.triggered.connect(lambda: self.open_unsure_positions())
 
         # SET COVER ART FROM FILE… ACTS ON THE ALBUM ON SCREEN, so its home is the
         # album's right-click menu on the disc panel (maintainer, 2026-09-27;
@@ -1361,6 +1371,10 @@ class MainWindow(
         # call in the whole tree copied a package search string.
         diagnostics_action = help_menu.addAction("Copy &diagnostics…")
         diagnostics_action.triggered.connect(self._on_show_diagnostics)
+        # The drive report, copied for the user to send if they choose (R137).
+        help_menu.addAction("&Report this drive…").triggered.connect(
+            self._on_report_this_drive
+        )
         help_menu.addSeparator()
         about_action = help_menu.addAction("&About Platterpus…")
         about_action.triggered.connect(self._on_show_about)
@@ -1546,6 +1560,7 @@ class MainWindow(
         self._disc_info_worker = None
         self._disc_info_thread = None
         self._rip_controls.set_scan_active(False)
+        self._remember_disc_facts(info)  # its CD-TEXT and MCN (R206, R208)
         # The read proves a disc is in. Without this, a retry that succeeded
         # after the poll read "not ready" made the next poll report a phantom
         # insertion and read the disc again (drive_media.note_disc_present).
@@ -1897,6 +1912,23 @@ class MainWindow(
             self._getting_started = GettingStartedDialog(self)
         self._getting_started.show()
         bring_to_front(self._getting_started)
+
+    def open_unsure_positions(self) -> CenteredDialog:
+        """Tools → Unsure positions… (TASKS R205), opened on the last rip's report.
+
+        Non-modal and deleted on close; it reads the report off the GUI thread.
+        With no rip this session it opens empty, with Choose report… to pick one.
+        """
+        from platterpus.rip_report import report_path_for
+        from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
+
+        record = self._post_rip_records.get(self._rip_generation)
+        log_file = record.log_file if record is not None else None
+        report = report_path_for(log_file) if log_file is not None else None
+        dialog = UnsurePositionsDialog(report, self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        return dialog
 
     def _on_show_about(self) -> None:
         """Help → About: version number and support-relevant info."""

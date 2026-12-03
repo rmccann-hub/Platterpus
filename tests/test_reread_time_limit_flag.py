@@ -16,6 +16,7 @@ import math
 from pathlib import Path
 
 import pytest
+from test_argv_surface_agreement import contract_flags, contract_json_of
 
 from platterpus.adapters.cyanrip_backend import CyanripImpl
 from platterpus.adapters.reread_time_limit_args import (
@@ -38,6 +39,7 @@ _TAG_33 = "platterpus-fork-g13bec0a"
 _TAG_34 = "platterpus-fork-gfb28088"
 _TAG_35 = "platterpus-fork-g1280aa4"
 _TAG_36 = "platterpus-fork-ged95bf2"
+_TAG_37 = "platterpus-fork-ga815ed3"
 
 
 def _argv(tag: str, **options: object) -> list[str]:
@@ -55,7 +57,7 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_28_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_28_to_37_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT == frozenset(
         {
             _TAG_28,
@@ -67,6 +69,7 @@ def test_only_28_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
             _TAG_34,
             _TAG_35,
             _TAG_36,
+            _TAG_37,
         }
     )
     root = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
@@ -81,8 +84,15 @@ def test_only_28_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-41-lap-03-provider-contract-g3069c11.md",  # .34
         "round-42-lap-01-provider-contract-g11c2d91.md",  # .35
         "round-43-lap-05-provider-contract-g93422c9.md",  # .36
+        "round-44-lap-05-provider-contract-g01fbb78.md",  # .37
     ):
-        assert row in (root / name).read_text(encoding="utf-8"), name
+        path = root / name
+        if contract_json_of(path) is not None:
+            # `.37` on: read from its PROVIDER-CONTRACT.json, as our round 44 lap 2
+            # S15 promised, not from the Markdown table beside it.
+            assert REREAD_TIME_LIMIT_FLAG in contract_flags(path), name
+        else:
+            assert row in path.read_text(encoding="utf-8"), name
     # `.27`'s contract does not list it, which is why `.27` is not in the set.
     assert row not in (
         root / "round-36-lap-10-provider-contract-g580c46c.md"
@@ -101,6 +111,7 @@ def test_only_28_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
         _TAG_34,
         _TAG_35,
         _TAG_36,
+        _TAG_37,
         _TAG_30 + "-dirty",
     ],
 )

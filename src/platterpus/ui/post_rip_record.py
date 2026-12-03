@@ -54,6 +54,7 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
     from platterpus.adapters.rip_backend import RipMetadata
     from platterpus.parsers.rip_log import RipLog
     from platterpus.read_speed_ladder import SpeedAttempt
+    from platterpus.record_embed import EmbeddedRecord
     from platterpus.replaced_read_errors import ErrorsInReplacedReads
     from platterpus.report_types import (
         EtaSampleBlock,
@@ -98,6 +99,9 @@ class EacLogRender:
     #: The worker's ``retried_tracks`` at finish, for which chase attempt each
     #: verified-read chase kept, in the ``Record:`` rows (G3, 2026-11-11).
     retried_tracks: list[RetriedTrackBlock] | None = None
+    #: The report's ``disc.error_positions`` block at finish, for each track's
+    #: ``Suspicious position`` lines (TASKS R44).
+    error_positions: object | None = None
 
     def render(self, ctdb_result: object | None = None) -> tuple[str, list[str]]:
         """The log text and its defused lines, naming CTDB per track if it answered.
@@ -119,6 +123,7 @@ class EacLogRender:
             cancelled_by=self.cancelled_by,
             ctdb_result=ctdb_result,
             retried_tracks=self.retried_tracks,
+            error_positions=self.error_positions,
         )
 
 
@@ -157,6 +162,9 @@ class PostRipRecord:
     #: the files with THIS, not with the window: run A on 0.7.112 cleared the
     #: table 41 s after its rip and graded correct files as wrong.
     metadata: RipMetadata | None = None
+    #: Whether this unknown rip's track list was filled from the disc's CD-TEXT
+    #: at the user's choice (R206), read at Start; None when never set.
+    tags_from_cd_text: bool | None = None
 
     # --- captured at finish: what the rip DID -------------------------------
     outcome: dict[str, object] | None = None
@@ -166,6 +174,8 @@ class PostRipRecord:
     eta_trace: list[EtaSampleBlock] | None = None
     ripper_stdout: str = ""
     ripper_log_verification: object | None = None
+    #: cyanrip's own records of the rip, read whole by the worker (TASKS R160).
+    ripper_diagnostics: tuple[EmbeddedRecord, ...] | None = None
     disc_track_total: int | None = None
     speed_attempts: list[SpeedAttempt] = field(default_factory=list)
     unstable_tracks: list[int] = field(default_factory=list)
@@ -180,6 +190,8 @@ class PostRipRecord:
     ctdb: object | None = None
     flac_verify: object | None = None
     transcode: object | None = None
+    #: HDCD, the de-emphasised copy and the disc image (``derived_extras``).
+    derived_extras: object | None = None
     derived_verify: object | None = None
     cover_art: object | None = None
     tagging: object | None = None

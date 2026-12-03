@@ -53,7 +53,7 @@ from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import QThread
 
-from platterpus import diagnostics, rip_files
+from platterpus import derived_extras, diagnostics, rip_files
 from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
 from platterpus.adapters.transcode import TranscodeResult, transcode_files
 from platterpus.ctdb.repair_run import differs_from_strongest
@@ -75,6 +75,7 @@ from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairW
 
 if TYPE_CHECKING:
     from platterpus.ctdb.verify import CtdbVerifyResult
+    from platterpus.ui.post_rip_record import PostRipRecord
 
 log = logging.getLogger(__name__)
 
@@ -106,6 +107,10 @@ class CtdbRepairContext:
     transcode_fmt: str
     mp3_vbr_quality: int
     flac_verify: bool
+    #: The image and the de-emphasised copy are made from the FLACs too, so a
+    #: repair makes them again (TASKS R201, R203); None when none was asked.
+    extras_plan: derived_extras.ExtrasPlan | None = None
+    log_file: Path | None = None
 
 
 class CtdbRepairMixin(MainWindowShared):
@@ -414,6 +419,7 @@ class CtdbRepairMixin(MainWindowShared):
             self._start_derived_verify(
                 context.rip_dir, context.transcode_fmt, wait_for=rederive
             )
+        rederive = self._start_reextras(context, record) or rederive
         self._start_checksums(context.rip_dir, wait_for=rederive)
         if context.flac_verify:
             self._start_flac_verify(context.rip_dir, wait_for=None)
@@ -447,6 +453,44 @@ class CtdbRepairMixin(MainWindowShared):
         return self._launch_post_rip_daemon(
             compute=compute,
             signal=self.transcode_done,
+            thread_attr="_post_rip_thread",
+        )
+
+    def _start_reextras(
+        self, context: CtdbRepairContext, record: PostRipRecord
+    ) -> threading.Thread | None:
+        """Make the image and the de-emphasised copy again from the repaired FLAC.
+
+        Both hold the audio the repair replaced, so they are made again the way
+        they were first made (`derived_extras.run_extras`); the HDCD answer is
+        asked again too, of the files now on disk. None when neither was asked.
+        Runs on the post-rip thread's slot, after the format copy if there is one
+        (the launcher waits on the thread it replaces).
+        """
+        plan = context.extras_plan
+        if plan is None or not (plan.disc_image or plan.deemphasised_copy):
+            return None
+        record.derived_extras = None
+        self._rip_progress.append_log_line(
+            "ⓘ Making the disc image and copies again from the repaired FLAC…"
+        )
+        before = self._post_rip_thread
+
+        def compute(_still_current: Callable[[], bool]) -> object:
+            if before is not None:
+                before.join()  # the re-made format copy reads the same files
+            paths = list(
+                rip_files.rip_master_files(
+                    context.rip_dir, rip_log=context.rip_log
+                ).files
+            )
+            return derived_extras.run_extras_guarded(
+                plan, paths, context.rip_log, context.log_file
+            )
+
+        return self._launch_post_rip_daemon(
+            compute=compute,
+            signal=self.derived_extras_done,
             thread_attr="_post_rip_thread",
         )
 

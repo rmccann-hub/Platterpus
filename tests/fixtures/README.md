@@ -105,6 +105,22 @@ drive, so `drive_declared` is null here as in the `/13` copies above.
 recognise a record by its schema prefix. Its `invocation` line is the fork's build
 path, not anyone's home folder. Do not edit it.
 
+## cyanrip_fork_diagnostics15_golden_dot37.json and cyanrip_fork_golden_reference_r44_dot37.log (added 2026-12-03)
+
+**The fork's golden reference for `.37`**, the `-j` record and the log, byte for byte
+from `cyanrip@a815ed3:docs/golden-reference.diagnostics.json` (sha256
+`5f5199490a68327ea0ea000d4b40e55d625abfeefa421eefdc90056afc2d0887`, 16,412 bytes) and
+`docs/golden-reference.log` (sha256
+`3bd06ccbed80c76219a7a32acba54a521338742ed549fc35c441632c471711a4`, 10,075 bytes),
+regenerated for `.37` at `071ff5e` ("Regenerate the golden reference and sample for
+.37") and unchanged at the merge `a815ed3`; built at `g9c5590a`. The record is
+`cyanrip-diagnostics/15`, each track carrying `failed_reads: []` and the three C2
+keys `null`; the log prints `.37`'s `AccurateRip:` track rows, `Cover art not looked
+up:` and `Output folder:  o`. `tests/test_round44_dot37_lines.py` reads both beside
+`.35`'s pair below, each reworded line in both forms (our round 44 lap 4 S9). Their
+`invocation` line is the fork's build path, not anyone's home folder. Do not edit
+them.
+
 ## cyanrip_fork_diagnostics14_golden_dot35.json and cyanrip_fork_golden_reference_r42.log (added 2026-11-23)
 
 **The fork's golden reference for `.35`**, the `-j` record and the log, byte for byte
@@ -216,6 +232,17 @@ first filed manifest whose channels SPLIT: `beta` names `5704062` (`.20`,
 `174a134` (`.19`). It names `.20` as the build round 30's closing run reviews; the
 fork's round 30 lap 13 names the same commit and keeps `174a134` as the round's pin.
 Read by the same two files as the manifest above. Not edited.
+
+## fork_release_manifest_9b99446.json (added 2026-12-03)
+
+The cyanrip fork's `release-manifest.json` exactly as their tree held it at
+`cyanrip@9b99446`, the merge of their #162, which published `.37` ("Publish
+0.9.4-rc3+platterpus.37 at a815ed3, beta", 2026-12-02, while round 44 was open):
+sha256 `dd3fb847…`, 1,135 bytes, pinned by
+`tests/test_handshake_pin_under_review.py`. Beta names `a815ed3` (`.37`,
+`release_seq` 52, `handshake_round` 44, `round_closed: false`); stable names
+`1280aa4` (`.35`) at `release_seq` 50. Round 44's closing pin, named so by the
+fork's round 44 lap 5 under their owner's override. Not edited.
 
 ## fork_release_manifest_767ebc0.json (added 2026-11-30)
 

@@ -67,6 +67,9 @@ rule #3). Argv is built in `adapters/cyanrip_backend.py::_build_rip_argv`.
 | `--prefer-accuraterip-match` | at the `-Z` repeat limit, keep the read AccurateRip matches (v1 or v2, confidence ≥ 1, the higher confidence winning) over the read most reads agreed on; nothing changes when none matches | on every rip whose build is known to accept it (`prefer_accuraterip_match_args_for_build` → `fork_source.accepts_prefer_accuraterip_match`, keyed on the build tag, the same gate as `--consumer`). **No build is listed yet**: the fork's `.27` adds it (`cyanrip@709337a:src/cyanrip_main.c:1809-1834`, P1 at `cyanrip@302dba8:PROVIDER-CONTRACT.md:61`) and is not released; its tag joins the set on its release, after its contract's P1 is checked. Until then the verified-read chase (TASKS R7) keeps such a read |
 | `--reread-time-limit <seconds>` | after each whole-track `-Z` read of a track that has not converged, once its reads have taken that long, no further read starts (checked between reads, so the first always runs) | **on the securing pass only, from round 39** (2026-11-11), to a build whose contract lists it (`adapters/reread_time_limit_args.py` → `fork_source.accepts_reread_time_limit`: `.28` `3f288fb`, `.29` `8d2ca72`, `.30` `5cc1c6b`, each its contract's P1 line 62). The seconds are the largest of the pass's tracks' budgets, each max(5 × length, 2 × album-pass read time) (`securing_time_limit.securing_pass_time_limit`); none is sent when a track's length is not stated. Range-checked at the chokepoint, 1 to INT32_MAX as the option's own table bounds it (`cyanrip@5cc1c6b:src/cyanrip_main.c:3214`), and refused without `-Z`, which cyanrip refuses too (exit 64, `:3414-3417`). Never on a verified-read chase read, which has no `-Z`: the chase checks the same budget itself |
 | `--reread-until-accuraterip <conf>` | under `-Z`, an agreement on a read AccurateRip does not match, on a track it holds at confidence `conf` or more, does not end the track: it reads on until a read AccurateRip matches at `conf` or more, or a limit (`.31`, their round 39 lap 1 S4) | **`2`, on every pass that reads with `-Z`, from round 39**: the securing pass from 2026-11-11, and the album pass when it reads with `-Z` (Archival Exact's uniform secure re-read, the rig sheet's section N, or a read-speed ladder pass that escalated `-Z`) from 2026-11-12, after the fork's round 39 lap 3 S15 found that pass sending `-Z 2` alone (`reread_until_accuraterip_args.confidence_for_pass`, the one decision; never on a pass without `-Z`, so never on a verified-read chase read). Sent to a build whose contract lists it (`adapters/reread_until_accuraterip_args.py` → `fork_source.accepts_reread_until_accuraterip`: `.31`, `round-39-lap-01-provider-contract-g6eacb8b.md` P1 line 63). Range 1 to INT32_MAX (`cyanrip@e531a33:src/cyanrip_main.c:3345`), refused without `-Z` by us as by cyanrip (exit 64, `:3553-3556`). Its lines (the early end, the clause in the limit lines, the `Secure re-read:` row) are read by `reread_ar_overrule.py` |
+| `--overwrite-existing` | replace files this rip would write that already exist; without it `.37` refuses such a rip at exit 64 with a sentence naming the file (the fork's round 44 lap 3 S33, lap 5 S6); `.36` takes it as a no-op | **only** on a rip our overwrite guard cleared (the person's or a script's Replace in `_confirm_known_overwrite`, carried as `RipParameters.overwrite_existing`) and on our own re-read of a rip we started (a read-speed ladder retry, the securing pass, a verified-read chase read), from round 44 (`adapters/drive_flags_args.py`). Every other route sends nothing, so `.37`'s refusal is the backstop. Sent to a build whose contract lists it (`fork_source.accepts_overwrite_existing`: `.36`, P1 line 88 of `round-43-lap-05-provider-contract-g93422c9.md`; `.37`, P1 line 91 of `round-44-lap-05-provider-contract-g01fbb78.md`) |
+| `--lock-tray` | hold the drive's tray shut from its open to cyanrip's exit (PREVENT ALLOW MEDIUM REMOVAL), released on every exit cyanrip runs, not on SIGKILL; the header's `Tray lock:` row says whether the drive held it (the fork's round 44 lap 3 S18, lap 5 S5) | **every pass of every app rip**, from round 44 (our R223, EAC's tray lock), to a build whose contract lists it (`fork_source.accepts_lock_tray`: `.37`, P1 line 67). A drive that refuses it is said in the report (`rip.tray_lock`) as a measurement, never a failure |
+| `--read-c2` | read each sector with its C2 error pointers, into the `--diagnostics` record; refused without `--diagnostics` (exit 64, `cyanrip@a815ed3:src/cyanrip_main.c:4432`) | **never from an app rip** (the argv chokepoint refuses it, `drive_flags_args.assert_no_read_c2`). Only the drive scripts `drivecap.txt` and `drivespeed.txt` send it, as the `(read-c2)` placeholder, which expands only for a build whose contract lists it (`.37`, P1 line 66) and only beside `(diagnostics)` (our round 44 lap 2 S19) |
 | `--prefer-disc-isrc` | use the disc's own ISRC, where it has one, over the MusicBrainz code passed in `-t` | only when the setting (`Config.prefer_disc_isrc`, on by default) asks for it **and** the build is known to accept it (`prefer_disc_isrc_args_for_build` → `fork_source.accepts_prefer_disc_isrc`, keyed on the build tag, the same gate as `--consumer`). Fork-only, from `.24` (`93afa15`, round 35's build under review; `cyanrip@93afa15:src/cyanrip_main.c:2415`); the pinned `.23` does not list it, so it is withheld there |
 | `-T <mode>` | filename-sanitation scheme applied to tag values before they become path segments | **always, pinned to `unicode`** (`SANITISE_MODE`). Never defaulted: we passed nothing here until 2026-08-23, so every rip inherited whatever default the build shipped while the naming preview and the overwrite guard predicted a two-glyph table — an unpredicted `<` → `‹` silently overwrote a finished 14-track rip. `unicode` is the fork's own default, so the pin is a no-op today and a fence tomorrow; the `os_*` modes substitute *fewer* characters (only those the build's OS forbids), so they are not a way to ask for the look-alikes |
 | `-c <n>/<m>` | disc number / total discs | whenever the release carries a usable disc position, including `-c 1/1` on a single disc. Range-checked in `_disc_position` before it becomes argv — cyanrip refuses the whole rip on a bad value |
@@ -473,6 +476,27 @@ not range-checked at the chokepoint or in the builder.
 config file, a previous disc — it needs a range check against the disc before
 it becomes argv. Being right *usually* is what makes this class of bug rare
 enough to ship.
+
+### Set up drive's probes: the declarations and the offset search
+
+Both run on the setup worker's thread (`workers/drive_setup_worker.py`), each in
+its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setup`).
+
+- **The drive's declarations** (TASKS R152, `adapters/drive_declarations_probe.py`):
+  **`cyanrip -N -I -d <dev> --read-vendor-settings --consumer <tag> --diagnostics
+  <record>`** on a fork build (gated by `diagnostics_args_for_build`, as a rip is);
+  **`cyanrip -N -I -d <dev>`** alone on a stock build. `-N` is checked by
+  `assert_metadata_lookup_disabled`. The child runs in a fresh temporary folder,
+  where `--diagnostics` writes its record; the folder is removed after the read.
+  Read from the output: `Accurate stream:` and `C2 errors:` (the rip log's own
+  parsers) and `AccurateRip ID:` (the disc's, for the offset record, R250); from
+  the record: page 2Ah's read speeds (`drive_speed_state.cap_from_record`) and
+  byte 6 bits 0 and 1, *Lock* and *Lock State* (`drive_declarations.lock_bits`).
+  A run that declares nothing is reported with cyanrip's own sentence. Timeout
+  300 s, the disc probe's. These flags are in the generated consumer contract §3.
+- **The offset search** (TASKS R150, `CyanripImpl.find_offset`): **`cyanrip -N
+  -d <dev> -f`**, read by `parsers/cyanrip_offset_search.py`. This supersedes the
+  "deliberately unused" note on `-f` above, which predates 2026-11-25 (KDD-50).
 
 ### `cd-paranoia` — drive cache-defeat probe (optional; KDD-29)
 
@@ -952,6 +976,15 @@ and record and clears the pass's temporary folder. Released: collect and clear.
 Still held, or fuser cannot say: collect what is there, KEEP the folder, and
 name it in the record's fate, so a record written late is not lost. A test
 session adds those 20 s to its own wait (`test_session.rip_wait_s`).
+
+**A bundle waits for a stopped `cyanrip` step's reader too** (TASKS R258,
+2026-12-03). A script's `cyanrip` step stopped mid-read has its host group
+killed and its reader stopped in the background (SIGTERM, grace, SIGKILL). The
+script run's bundle and the acceptance session's are packed only after
+`reader_release.await_readers_before_packing` has joined that stop and asked the
+same **`fuser -s <device>`**, under one bound for every drive (`PACK_WAIT_S`,
+118 s); past it they are packed anyway and the bundle's facts name the drive as
+STILL HELD or NOT DETERMINED.
 
 ---
 

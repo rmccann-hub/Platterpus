@@ -36,6 +36,8 @@ state, worded as a statement about the page:
 * ``not_declared``: the page does not declare C2. **Never "the drive cannot"**: a
   drive whose page is silent may still return C2 pointers, as this one does;
 * ``unknown``: the capabilities query failed, so nothing was declared either way;
+* ``read_with_each_sector``: under ``.37``'s ``--read-c2`` the line says the rip
+  read C2 pointers with every sector, and says nothing of the page (below);
 * ``unrecognised``: the line is there in a wording this build does not know, the
   value kept (bounded) as the reason and a warning logged;
 * ``not_present``: no ``C2 errors:`` line at all (another ripper's log).
@@ -53,6 +55,14 @@ READ CD the fork builds itself asks for no C2 (``c2_error_information = 0``,
 ``cyanrip@54d66666:src/pregap.c:206``). So a not-declared line is a truthful
 "No", for the reason that the ripper did not ask for C2 — never because the drive
 could not give it.
+
+**``.37``'s ``--read-c2`` form** (the fork's round 44 lap 3 S17 and lap 5 S8,
+``cyanrip@a815ed3:src/drive_caps.c:117-120``): under the flag, and only under it,
+the line reads ``read with each sector (--read-c2); positions in the
+--diagnostics record`` and decides before every other branch, so it states no
+declaration. It is a measurement and never a verdict (their S17: the audio
+paranoia gets is unchanged), so :func:`c2_used` does not read it as EAC's "Yes"
+either. Without the flag, every form above is printed as before.
 
 Pure, Qt-free, never raises. Imports nothing from the parser, so the parser can
 take it without a cycle (``tests/test_c2_declaration.py`` holds every wording and
@@ -76,6 +86,9 @@ C2_DECLARED_SUPPORTED: Final[str] = "declared_supported"
 C2_NOT_DECLARED: Final[str] = "not_declared"
 #: The capabilities query failed, so the page said nothing either way.
 C2_UNKNOWN: Final[str] = "unknown"
+#: ``.37``'s ``--read-c2``: the rip read C2 pointers with each sector, the
+#: positions in the ``-j`` record; the page's declaration is not printed.
+C2_READ_WITH_EACH_SECTOR: Final[str] = "read_with_each_sector"
 #: The line is there, in a wording this build does not recognise. Spelled as
 #: ``parsers.rip_log.DRIVE_FACT_UNRECOGNISED`` so one word means one thing in the
 #: report's ``rip`` block (the test module holds the two equal).
@@ -88,6 +101,7 @@ C2_DECLARED_STATES: Final[frozenset[str]] = frozenset(
         C2_DECLARED_SUPPORTED,
         C2_NOT_DECLARED,
         C2_UNKNOWN,
+        C2_READ_WITH_EACH_SECTOR,
         C2_UNRECOGNISED,
         C2_NOT_PRESENT,
     }
@@ -113,6 +127,11 @@ _FIXED_WORDINGS: Final[dict[str, tuple[str, str]]] = {
     "declared supported by drive (capabilities page), not used": (
         C2_DECLARED_SUPPORTED,
         "capabilities page",
+    ),
+    # `.37`, under --read-c2 only (`cyanrip@a815ed3:src/drive_caps.c:120`)
+    "read with each sector (--read-c2); positions in the --diagnostics record": (
+        C2_READ_WITH_EACH_SECTOR,
+        "--read-c2",
     ),
 }
 
@@ -194,6 +213,8 @@ def c2_used(value: str) -> bool | None:
         state = fixed[0]
         if state == C2_NOT_DECLARED or text.endswith(", not used"):
             return False
+        # `--read-c2` reads the pointers and uses them for nothing the audio
+        # gets (`.37`, S17), so neither EAC answer is earned: not stated.
         return None
     if _UNKNOWN_VALUE.match(text) is not None:
         return None

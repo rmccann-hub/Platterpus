@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (94)
+## 1. Log lines we parse (98)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -62,7 +62,10 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `c2_errors` | disc | `^C2 errors:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `accurate_stream` **(fork-only)** | disc | `^Accurate stream:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `recordable` **(fork-only)** | disc | `^Recordable:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `tray_lock` | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
+| `naming_warning` | disc | `^Naming scheme: \\{` |
 | `paranoia_level` | disc | `^Paranoia level:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `encoder` **(fork-only)** | disc | `^Encoder:\\s+(?P<value>\\S.{0,198}?)\\s*$` |
 | `reread_time_limit` **(fork-only)** | disc | `^Re-read limit:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `outputs` | disc | `^Outputs:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `tracks_to_rip` | disc | `^Tracks to rip:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
@@ -92,6 +95,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `rip_completed` **(fork-only)** | disc | `^Rip completed:\\s+(?P<verdict>yes\|no)(?:\\s+\\((?:(?P<reason>[^,)]{1,64}),\\s*)?(?P<done>\\d{1,4})\\s+of\\s+(?P<total>\\d{1,4})\\s+tracks?\\))?` |
 | `read_stalls` **(fork-only)** | disc | `^Read stalls:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `finished_at` | disc | `^Ripping finished at\\s+(?P<when>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `output_folder` | disc | `^Output folder:[ \\t]+(?P<path>\\S[^\\n]{0,4095})$` |
 | `gaps_section` | section header | `^Gaps:\\s*$` |
 | `pregap_searches_section` | section header | `^Pregap searches:\\s*$` |
 | `names_shortened_section` | section header | `^Names shortened:\\s*$` |
@@ -115,7 +119,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `loudness_true_peak` | indented | `^\\s+Peak:\\s+(?P<v>-?\\d{1,6}(?:\\.\\d{1,6})?)\\s+dBFS` |
 | `track_files_header` | indented | `^\\s+File\\(s\\):\\s*$` |
 | `track_replaygain` | indented | `^\\s+(?P<key>REPLAYGAIN_[A-Z_]+\|R128_TRACK_GAIN):\\s+(?P<val>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)` |
+| `track_start_lsn` | indented | `^\\s+Start LSN:\\s+(?P<value>\\d+)(?:\\s+\\(with offset:\\s+(?P<read>-?\\d{1,9})\\))?` |
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |
@@ -130,8 +134,8 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_eac_crc` | indented | `^\\s+EAC CRC32:\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\(after\\s+(?P<rips>\\d+)\\s+rips?\\))?` |
 | `track_data_crc32` | indented | `^\\s+CRC32:\\s+(?P<crc>[0-9A-Fa-f]{8})\\s*$` |
 | `track_data_sector_edc` | indented | `^\\s+Sector EDC:\\s+(?P<value>\\S(?:.{0,198}\\S)?)\\s*$` |
-| `track_accurip` | indented | `^\\s+Accurip v(?P<version>[12]):\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\((?P<result>[^)]*)\\))?` |
-| `track_accurip_offset` | indented | `^\\s+Accurip 450:\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\((?P<result>[^)]*)\\))?` |
+| `track_accurip` | indented | `^\\s+(?:Accurip\|AccurateRip) v(?P<version>[12]):\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\((?P<result>[^)]*)\\))?` |
+| `track_accurip_offset` | indented | `^\\s+(?:Accurip\|AccurateRip) 450:\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\((?P<result>[^)]*)\\))?` |
 | `track_appended_silence` | indented | `^\\s+Appended:\\s+(?P<count>\\d{1,9})\\s+(?P<unit>frames?\|samples?) of silence(?:\\s+\\((?P<reached>\\d{1,9}) frames? past[^()\\n]{0,120}\\))?` |
 | `track_prepended_silence` | indented | `^\\s+Prepended:\\s+(?P<count>\\d{1,9})\\s+(?P<unit>frames?\|samples?) of silence(?:\\s+\\((?P<reached>\\d{1,9}) frames? before[^()\\n]{0,120}\\))?` |
 | `track_beyond_disc` | indented | `^\\s+Beyond disc:\\s+(?P<refused>\\d{1,9})\\s+of\\s+(?P<frames>\\d{1,9})\\s+frames?\\s+refused\\b` |
@@ -144,15 +148,16 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_pregap_sample_peak` | indented | `^[ \\t]{1,16}Pregap sample peak:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `track_other_read` **(fork-only)** | indented | `^\\s{1,8}Other read:\\s+(?P<value>\\S.*)$` |
 | `track_secure_verdict` **(fork-only)** | indented | `^\\s+Secure re-?read(?:s)?:\\s+(?P<text>\\S(?:.*\\S)?)\\s*$` |
-| `track_accurip_status` **(fork-only)** | indented | `^\\s+Accurip:\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
+| `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **33 exist only in the fork** and match nothing in
+Of these, **34 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
 - `accurate_stream`
 - `recordable`
+- `encoder`
 - `reread_time_limit`
 - `handshake_note`
 - `consumer`
@@ -203,7 +208,7 @@ the log **and** its addendum (`rip_addendum.with_addendum`), because the
 addendum is the only statement in the folder about which bytes actually
 shipped after an auto-fix re-rip.
 
-## 2. Log lines we knowingly ignore (24)
+## 2. Log lines we knowingly ignore (26)
 
 An allow-list, not a shrug — each entry is a recorded decision, and the
 parser's own test treats an unrecognised, unlisted line as a failure. So a
@@ -219,9 +224,9 @@ dropped.
 | `^Disc number:\\s` | our own -a tag echoed back; we hold it |
 | `^Total discs:\\s` | our own -a tag echoed back; we hold it |
 | `^.*cannot search Cover Art DB!$` | cyanrip's cover-art path is unused under -N; we fetch art ourselves |
+| `^Cover art not looked up: no MusicBrainz release ID\\.$` | cyanrip's cover-art path is unused under -N; we fetch art ourselves |
 | `^Cache model:\\s` | paranoia's MODELLED cache size; our cache-defeat verdict is measured (cd-paranoia -A, KDD-29) and must not be filled from a model |
 | `^Cache probe:\\s` | the -x probe's own result; surfaced verbatim by rig-check rather than parsed, because it has no rendered home and its value shape is a range, a bound, or an explicit unknown (round 14 T3) |
-| `^Encoder:\\s` | candidate: encoder provenance, needs a report field before parsing |
 | `^CD-TEXT:\\s` | candidate: tri-state CD-TEXT presence, needs a report field |
 | `^HDCD decoding:\\s` | candidate: alters samples when enabled |
 | `^Album Art:\\s` | candidate: cover-art presence |
@@ -229,6 +234,8 @@ dropped.
 | `^AcoustID:\\s` | fingerprinting state; under -N with no --acoustid-key nothing is ever submitted, and a build with libchromaprint writes an ACOUSTID_FINGERPRINT tag the file itself records |
 | `^Disc (?:has no audio tracks\|TOC is invalid), skipping DiscID` | disc-ID guard; the DiscID:/CDDB ID: lines are then absent, which reads as not reported |
 | `^Disc has no audio tracks, skipping AccuRIP DB!` | AccurateRip guard; the AccurateRip ID: line is then absent and every per-track Accurip: row says what was looked up |
+| `^(?:AccurateRip not looked up: \|AccurateRip has no entry for this disc\\.$\|AccurateRip lookup failed: \|Unable to (?:get\|read) AccuRIP DB data: \|AccuRIP DB data error, )` | the AccurateRip lookup's own line in either wording; the disc-level AccurateRip: row carries its answer |
+| `^.{1,4096}? already exists and this rip would overwrite it; ` | overwrite refusal; ripper_line_wordings reads it and the exit is 64 |
 | `^Tracks:\\s*$` | section marker, no payload |
 | `^Summary:\\s*$` | section marker, no payload |
 | `^--- output before this log was opened ---\\s*$` | delimiter of the replayed pre-logfile buffer; no payload |
@@ -237,7 +244,7 @@ dropped.
 | `^Checking .{1,200} for cdrom\\.\\.\\.\\s*$` | libcdio image-probe chatter; the path is ours and Invoked as: records it |
 | `^Stopping, ripping incomplete!\\s*$` | abort marker; Rip completed: carries the verdict and ripper_messages surfaces this sentence |
 
-## 3. Flags we pass you (27)
+## 3. Flags we pass you (33)
 
 Obtained by calling the real argv builder with a maximal parameter set, so
 this is what the adapter emits today rather than what it was documented to
@@ -245,7 +252,7 @@ emit. Per-flag semantics and the exact contract for each are in
 `docs/dependency-contracts.md`.
 
 ```
---consumer --diagnostics --prefer-accuraterip-match --prefer-disc-isrc --reread-time-limit --reread-until-accuraterip --verify-log --version -D -F -G -N -O -S -T -U -V -W -Z -a -c -d -l -o -r -s -t
+--consumer --diagnostics --lock-tray --overwrite-existing --prefer-accuraterip-match --prefer-disc-isrc --read-c2 --read-vendor-settings --reread-time-limit --reread-until-accuraterip --verify-log --version -D -F -G -I -N -O -S -T -U -V -W -Z -a -c -d -f -l -o -r -s -t
 ```
 
 Two of these are load-bearing beyond their own behaviour:

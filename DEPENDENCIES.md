@@ -151,7 +151,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 | Name | Version / constraint | Scope | What it is for | Used in | Pin enforced in |
 |---|---|---|---|---|---|
 | `cyanrip` | `0.9.4-rc3+platterpus.35` | required | The ripping backend (KDD-18): the Platterpus fork of cyanrip, built from source at the handshake-approved pin by the setup wizard and by --install-ripper, then exported to the host. | src/platterpus/adapters/cyanrip_backend.py, src/platterpus/deps/fork_source.py, src/platterpus/deps/host_setup.py, src/platterpus/deps/registry.py | src/platterpus/deps/fork_source.py (FORK_PIN, FORK_EXPECTED_VERSION), src/platterpus/handshake_approval.py (APPROVED_BY_ROUND), src/platterpus/deps/registry.py (min_version) |
-| `cyanrip (build under review)` | `0.9.4-rc3+platterpus.36` | optional | The build handshake round 44 is reviewing; installable on request, never the default. | src/platterpus/deps/fork_source.py (UNDER_REVIEW_TARGET) | src/platterpus/deps/fork_source.py (PIN_UNDER_REVIEW) |
+| `cyanrip (build under review)` | `0.9.4-rc3+platterpus.37` | optional | The build handshake round 44 is reviewing; installable on request, never the default. | src/platterpus/deps/fork_source.py (UNDER_REVIEW_TARGET) | src/platterpus/deps/fork_source.py (PIN_UNDER_REVIEW) |
 | `cyanrip (upstream)` | `>=0.9.0` | optional | Stock cyanrip. The wizard installs it first from the COPR so a failed fork build still leaves a working ripper; the fork is then exported over it. Also the project the fork tracks. | src/platterpus/deps/host_setup.py (the cyanrip step) | src/platterpus/deps/registry.py (min_version) |
 
 Details for `cyanrip`:
@@ -167,13 +167,13 @@ Details for `cyanrip`:
 - `installed-at`: /usr/local/bin/cyanrip inside the ripping container
 - `host-export`: ~/.local/bin/cyanrip
 - `exported-from`: /usr/bin/cyanrip, /usr/local/bin/cyanrip (the last export wins)
-- `pin-under-review`: ed95bf2 (0.9.4-rc3+platterpus.36, round 44, published: yes)
+- `pin-under-review`: a815ed3 (0.9.4-rc3+platterpus.37, round 44, published: yes)
 - `test-pin`: 3952c03 (0.9.4-rc2+platterpus.12, nominated by round 21)
 - `handshake`: bidirectional release handshake: docs/cyanrip-handshake.md
 
 Details for `cyanrip (build under review)`:
 
-- `pin`: ed95bf2
+- `pin`: a815ed3
 - `round`: 44
 - `published`: yes
 
@@ -215,7 +215,7 @@ Details for `cyanrip (build under review)`:
 | `dnf` | unconstrained | required | Installs flac, cyanrip, cd-paranoia and the fork's build inputs inside the container; also the host installer on Fedora-family systems. | src/platterpus/deps/host_setup.py | — |
 | `docker` | unconstrained | optional | Accepted in place of podman as Distrobox's engine when present. | src/platterpus/deps/host_setup.py | — |
 | `eject` | unconstrained | optional | Opens the drive tray after a force-stop, and opens and closes it for the drive-cap test (TASKS R255). | src/platterpus/drive_control.py, src/platterpus/drive_tray.py | — |
-| `ffmpeg` | `>=4.0` | optional | Optional. The encoder for the Output-format feature (KDD-22): transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC output is selected, AND verifies those derived files afterward (decode-to-PCM bit-compare for lossless, decode-clean for MP3). Absent only disables non-FLAC output (FLAC ripping is unaffected, and the FLAC master is always kept). It must be on the host's PATH: the setup wizard neither installs nor exports it, and the FFmpeg libraries inside the ripping container are not a command the app can run. Install it with your distribution's package manager. | src/platterpus/adapters/derived_verify.py, src/platterpus/adapters/transcode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
+| `ffmpeg` | `>=4.0` | optional | Optional. The encoder for the Output-format feature (KDD-22): transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC output is selected, AND verifies those derived files afterward (decode-to-PCM bit-compare for lossless, decode-clean for MP3). It also makes the whole-disc image, the de-emphasised copy of a pre-emphasised disc and the excerpts of unsure positions, and asks the tracks whether the disc carries HDCD. Absent only disables those (FLAC ripping is unaffected, and the FLAC master is always kept). It must be on the host's PATH: the setup wizard neither installs nor exports it, and the FFmpeg libraries inside the ripping container are not a command the app can run. Install it with your distribution's package manager. | src/platterpus/adapters/derived_verify.py, src/platterpus/adapters/hdcd_detect.py, src/platterpus/adapters/transcode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
 | `flac` | `>=1.3.0` | optional | Optional. Only needed for the 'Verify with CTDB after a rip' setting: the CTDB audio check decodes the FLACs back to PCM on the host. The setup wizard installs it into the container alongside cyanrip and metaflac; re-run the wizard if it's missing. | src/platterpus/adapters/flac_rewrite.py, src/platterpus/adapters/flac_verify.py, src/platterpus/ctdb/decode.py, src/platterpus/deps/checks.py, src/platterpus/deps/host_setup.py, src/platterpus/deps/install_footprint.py, src/platterpus/deps/registry.py | src/platterpus/deps/registry.py (min_version, probed at launch) |
 | `flatpak` | unconstrained | optional | Installs MusicBrainz Picard from Flathub and launches it for an unknown disc. | src/platterpus/deps/registry.py, src/platterpus/ui/unknown_album.py | — |
 | `fuser` | unconstrained | optional | Device-scoped force-stop of whatever holds the drive on cancel (host copy only). | src/platterpus/drive_control.py | — |

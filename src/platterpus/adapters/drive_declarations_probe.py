@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Run drive setup's declarations probe: ``cyanrip -N -I --read-vendor-settings``.
+
+**Why this exists (TASKS R152, the owner's rule of 2026-11-12).** What a drive
+declares about itself (accurate stream, C2 pointers, its read-speed cap, the tray
+lock) belongs in its profile, read once at drive setup, not only inside each rip.
+This module is the one route that reads it: it builds the argv, sends it through
+the same chokepoints every route to the ripper uses, runs the host-exported
+``~/.local/bin/cyanrip`` (Critical rule #3) through
+:func:`platterpus.adapters.rip_backend.run_capture` in its own killable slot,
+reads the ``-j`` record it wrote, and hands :mod:`platterpus.drive_declarations`
+the output and the record.
+
+**The argv, and why each word.** ``-N`` keeps cyanrip's own MusicBrainz lookup
+off (Critical rule #5, checked by ``assert_metadata_lookup_disabled`` rather
+than assumed); ``-I`` prints the disc header and rips nothing; ``-d`` names the
+drive. On a build that takes ``--diagnostics`` (the fork, gated by
+``diagnostics_args_for_build`` exactly as a rip is) it also sends
+``--read-vendor-settings`` (the fork's ``.30``: one read-only vendor query, and
+only to a drive whose INQUIRY names the vendor, ``cyanrip@ce0be45:src/cyanrip_main.c:677-686``),
+``--consumer`` and ``--diagnostics <name>``; the fork refuses the vendor read
+without the record (``:4436-4439``). A stock build gets ``-N -I -d`` alone and
+the two printed lines are all that come back.
+
+**Where the record goes.** cyanrip writes ``--diagnostics``'s record relative to
+its working directory, so the child runs in a fresh temporary folder, the record
+is read from there, and the folder is removed. The facts are what the profile
+keeps; the record itself is not.
+
+BLOCKING (a cold container takes tens of seconds): only the setup worker's
+thread calls :func:`probe`, and Set up drive's cancel kills its child through
+:data:`platterpus.adapters.rip_backend.DECLARATIONS_PROBE`.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Final
+
+from platterpus import drive_declarations
+from platterpus.adapters.cyanrip_backend import (
+    assert_metadata_lookup_disabled,
+    consumer_args_for_build,
+    diagnostics_args_for_build,
+)
+from platterpus.adapters.rip_backend import RipError, ripper_sentence, run_capture
+from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
+
+log = logging.getLogger(__name__)
+
+#: The vendor read's flag, spelled once (the fork's ``.30``).
+READ_VENDOR_SETTINGS_FLAG: Final[str] = "--read-vendor-settings"
+#: As long as a disc probe may take on a cold container (the disc probe's bound).
+PROBE_TIMEOUT_S: Final[float] = 300.0
+#: A record bigger than this is not one cyanrip wrote (replies are capped at 8 KiB).
+_MAX_RECORD_BYTES: Final[int] = 4 * 1024 * 1024
+
+
+def probe_args(device: str, build_tag: str) -> list[str]:
+    """The probe's argv after the binary, for ``build_tag``'s build. Pure.
+
+    Public so the generated consumer contract lists every flag this route sends
+    (``scripts/emit_dependency_contract.py``).
+    """
+    args = ["-N", "-I"]
+    if device:
+        args += ["-d", device]
+    diagnostics = diagnostics_args_for_build(build_tag)
+    if diagnostics:
+        args += [READ_VENDOR_SETTINGS_FLAG, *consumer_args_for_build(build_tag)]
+        args += diagnostics
+    return args
+
+
+def _record_name(args: list[str]) -> str:
+    """The record name after ``--diagnostics`` in ``args``, or ``""``."""
+    for index, word in enumerate(args[:-1]):
+        if word == DIAGNOSTICS_FLAG:
+            return args[index + 1]
+    return ""
+
+
+def _read_record(path: Path) -> tuple[object, str]:
+    """The parsed record, or ``(None, why not)``. Never raises."""
+    try:
+        if path.stat().st_size > _MAX_RECORD_BYTES:
+            return None, f"the record {path.name} is too large to be one cyanrip wrote"
+        return json.loads(path.read_text(encoding="utf-8", errors="replace")), ""
+    except FileNotFoundError:
+        return None, "cyanrip wrote no diagnostics record"
+    except (OSError, ValueError) as exc:
+        return None, f"the diagnostics record could not be read ({exc})"
+
+
+def probe(
+    binary: str, device: str, build_tag: str
+) -> drive_declarations.DeclarationsReading:
+    """Run the probe once and read what came back. Never raises for a bad answer.
+
+    A probe Platterpus cancelled re-raises its :class:`ProbeCancelled` (a
+    ``RipError``) so the worker stops; a missing binary or a timeout comes back
+    as ``error`` with no declarations.
+    """
+    from platterpus.adapters.rip_backend import ProbeCancelled
+
+    args = probe_args(device, build_tag)
+    # The chokepoint rule holds for this route too (Critical rule #12): `-N` is
+    # in the argv, checked rather than assumed.
+    assert_metadata_lookup_disabled(["cyanrip", *args])
+    name = _record_name(args)
+    words = (
+        drive_declarations.PROBE_WORDS if name else drive_declarations.PROBE_WORDS_PLAIN
+    )
+    read_at = datetime.now(tz=UTC).isoformat(timespec="seconds")
+    with tempfile.TemporaryDirectory(prefix="platterpus-declarations-") as folder:
+        try:
+            rc, output = run_capture(
+                "cyanrip",
+                binary,
+                args,
+                timeout=PROBE_TIMEOUT_S,
+                stdin_devnull=True,
+                cwd=Path(folder),
+                slot="declarations",
+            )
+        except ProbeCancelled:
+            raise
+        except RipError as exc:
+            return drive_declarations.DeclarationsReading(error=str(exc))
+        record, why = (None, "") if not name else _read_record(Path(folder) / name)
+    declared = drive_declarations.from_probe(
+        output, record, read_at=read_at, probe=words, note=why
+    )
+    disc = drive_declarations.accuraterip_disc_id(output)
+    log.info(
+        "drive declarations of %s: exit %d, accurate stream %s, C2 %s, cap %s, "
+        "lock %s, record %s",
+        device or "(default drive)",
+        rc,
+        declared.accurate_stream,
+        declared.c2,
+        declared.cap_x(),
+        declared.lock_state,
+        "read" if record is not None else (why or "not asked for"),
+    )
+    if not drive_declarations.read_anything(declared):
+        said = ripper_sentence(output) or (output.strip().splitlines() or [""])[0]
+        return drive_declarations.DeclarationsReading(
+            disc_accuraterip_id=disc,
+            error=(
+                f"cyanrip -I exited {rc} and declared nothing"
+                + (f": {said[:200]}" if said else "")
+            ),
+        )
+    return drive_declarations.DeclarationsReading(declared, disc)

@@ -1790,8 +1790,11 @@ def test_a_replaced_reads_errors_are_placed_on_every_surface_the_finish_writes(
         speed_attempts=[SpeedAttempt(1, 0, 0, clean=False)],
     )
     # The worker's `-j` reading, as `disc.error_positions` records it.
+    # Two arguments since TASKS R131: the reading and the worker's retried tracks.
     monkeypatch.setattr(
-        main_window_rip, "error_positions_block", lambda _reading: _error_positions()
+        main_window_rip,
+        "error_positions_block",
+        lambda _reading, _retried=None: _error_positions(),
     )
     rip_log = _rip_log()
     monkeypatch.setattr(window, "parse_rip_log_from_disk", lambda _path: rip_log)
@@ -3418,6 +3421,9 @@ def test_known_overwrite_no_existing_audio_proceeds_silently(
     monkeypatch.setattr(QMessageBox, "exec", _boom)
     params = _known_params(tmp_path)
     assert window._confirm_known_overwrite(params) is params
+    # Nothing to replace, so no consent: `.37`'s refusal stays the backstop for a
+    # file the guard did not know was there (round 44 lap 4 S10).
+    assert params.overwrite_existing is False
 
 
 def test_known_overwrite_replace_keeps_the_same_folder(
@@ -3431,6 +3437,9 @@ def test_known_overwrite_replace_keeps_the_same_folder(
     assert result is not None
     assert result.disc_template == "%A/%d/%d"  # unchanged → replaces in place
     assert result.track_template == "%A/%d/%t - %n"
+    # The person's Replace is the consent cyanrip `.37` needs to overwrite
+    # (`--overwrite-existing`, round 44 lap 4 S10); no other answer gives it.
+    assert result.overwrite_existing is True
 
 
 def test_known_overwrite_new_folder_suffixes_both_templates(
@@ -3444,6 +3453,7 @@ def test_known_overwrite_new_folder_suffixes_both_templates(
     assert result is not None
     assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
+    assert result.overwrite_existing is False  # a free folder: no consent given
 
 
 def test_known_overwrite_cancel_aborts(teardown_threads, monkeypatch, tmp_path) -> None:
@@ -3452,6 +3462,19 @@ def test_known_overwrite_cancel_aborts(teardown_threads, monkeypatch, tmp_path) 
     _occupy_album_folder(tmp_path, "Air", "Moon Safari")
     _pick_dialog_button(monkeypatch, "Cancel")
     assert window._confirm_known_overwrite(_known_params(tmp_path)) is None
+
+
+def test_an_unknown_album_rip_never_carries_a_replace(
+    teardown_threads, tmp_path
+) -> None:
+    """The auto-heal retry rewrites a known rip as unknown, into another folder:
+    a Replace given for the first folder is not consent for that one."""
+    from dataclasses import replace
+
+    window = teardown_threads()
+    _set_album(window, "Air", "Moon Safari")
+    consented = replace(_known_params(tmp_path), overwrite_existing=True)
+    assert window._as_unknown_params(consented).overwrite_existing is False
 
 
 # --- Two look-alike folders: ask, name both, withhold Replace (2026-09-27) ---
@@ -3597,6 +3620,7 @@ def test_known_overwrite_ambiguous_new_folder_is_suffixed(
     assert result is not None
     assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
+    assert result.overwrite_existing is False
 
 
 def test_known_overwrite_ambiguous_with_no_audio_still_asks_and_claims_no_rip(
@@ -3793,6 +3817,8 @@ def test_known_overwrite_ignores_a_look_alike_branch_that_holds_no_album(
     into `-` (`AC-DC`), cyanrip into `∕` (`AC∕DC`). The resolver returns a path
     under each, and one does not exist. That phantom was counted as a tie: a first
     rip was asked "which folder?" with no Replace, and a re-rip lost Replace."""
+    from dataclasses import replace
+
     window = teardown_threads()
     _set_album(window, "AC/DC", "Highway to Hell")
     (tmp_path / "AC-DC" / "Live Bootleg").mkdir(parents=True)
@@ -3810,7 +3836,10 @@ def test_known_overwrite_ignores_a_look_alike_branch_that_holds_no_album(
     # A re-rip: the one real folder, with Replace, and a definite overwrite.
     _set_album(window, "AC/DC", "Back in Black")
     seen = _record_dialog(monkeypatch, "Replace")
-    assert window._confirm_known_overwrite(params) is params
+    # The same folder and templates, now with the Replace's consent (round 44).
+    assert window._confirm_known_overwrite(params) == replace(
+        params, overwrite_existing=True
+    )
     assert len(seen) == 1, seen
     assert seen[0]["title"] == "Album already ripped", seen[0]
     assert "Replace" in seen[0]["buttons"], seen[0]["buttons"]
@@ -6884,6 +6913,9 @@ def test_report_records_v7_process_blocks(teardown_threads, tmp_path: Path) -> N
     assert identity["status"] == "not_determined", identity
     assert report["disc"] == {
         "unknown": False,
+        # v49 (R206): read at Start by `_start_rip_worker`, which this fixture
+        # does not run, so the record holds no answer: null, not false.
+        "tags_from_cd_text": None,
         "musicbrainz_release_id": "release-xyz",
         "lookup_disc_id": None,
         "catalog_number": None,
@@ -7141,6 +7173,141 @@ def test_on_transcoded_logs_outcome(teardown_threads) -> None:
     assert any("skipped" in line and "FLAC master kept" in line for line in lines)
 
     assert window._rip_progress._status_label.text().endswith("Done.")
+
+
+# --- The step after the format copy: HDCD, de-emphasised copy, image ----------
+
+
+def test_the_extras_step_runs_after_the_transcode_and_reaches_the_record(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, qapp
+) -> None:
+    """TASKS R201-R203: the step reads the FINAL FLACs, so it runs after the
+    format copy on the same thread, over this rip's files only, with the plan
+    frozen at the finish; its result lands on the album's own record."""
+    from platterpus import derived_extras
+    from platterpus.adapters.transcode import TranscodeResult
+    from platterpus.ui import main_window_rip as mwr
+
+    album, log_file = _album_with_leftovers(tmp_path)
+    order: list[str] = []
+    seen: dict[str, object] = {}
+    result = derived_extras.ExtrasResult(failed="")
+
+    def fake_transcode(files, **_kw):
+        order.append("transcode")
+        return TranscodeResult(transcoded=2)
+
+    def fake_extras(plan, masters, rip_log, log_path, **_kw):
+        order.append("extras")
+        seen.update(plan=plan, masters=[p.name for p in masters], log=log_path)
+        return result
+
+    monkeypatch.setattr(mwr, "transcode_files", fake_transcode)
+    monkeypatch.setattr(derived_extras, "run_extras_guarded", fake_extras)
+    window = teardown_threads()
+    plan = derived_extras.ExtrasPlan(disc_image="separate")
+
+    window._start_post_rip_processing(
+        album,
+        tag=False,
+        launch_picard=False,
+        release_id="",
+        embed=False,
+        save_file=False,
+        rip_log=_parsed_log(log_file),
+        transcode_fmt="mp3",
+        extras_plan=plan,
+        log_file=log_file,
+    )
+    assert window._post_rip_thread is not None
+    window._post_rip_thread.join(timeout=10)
+    qapp.processEvents()
+
+    assert order == ["transcode", "extras"]
+    assert seen == {"plan": plan, "masters": list(_THIS_RIP), "log": log_file}
+    assert window._post_rip_record().derived_extras is result
+
+
+def test_no_plan_means_no_extras_step(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from platterpus import derived_extras
+
+    album, log_file = _album_with_leftovers(tmp_path)
+    calls: list[object] = []
+    monkeypatch.setattr(
+        derived_extras, "run_extras_guarded", lambda *a, **k: calls.append(a)
+    )
+    window = teardown_threads()
+    _run_post_rip(
+        window,
+        album,
+        log_file,
+        extras_plan=derived_extras.ExtrasPlan(hdcd=False, deemphasised_copy=False),
+    )
+    assert calls == []
+
+
+def test_on_derived_extras_done_logs_each_line_for_the_album_on_screen(
+    teardown_threads,
+) -> None:
+    from platterpus import derived_extras
+    from platterpus.adapters.hdcd_detect import HdcdReport
+
+    window = teardown_threads()
+    lines: list[str] = []
+    window._rip_progress.append_log_line = lines.append  # type: ignore[method-assign]
+    result = derived_extras.ExtrasResult(hdcd=HdcdReport(error="ffmpeg: not found"))
+
+    window._on_derived_extras_done(window._rip_generation, result)
+    assert lines == ["⚠ HDCD: not determined (ffmpeg: not found)."]
+    assert window._post_rip_record().derived_extras is result
+
+    lines.clear()
+    window._on_derived_extras_done(window._rip_generation - 1, result)
+    assert lines == []  # another album's: recorded there, not shown here
+
+
+def test_tools_unsure_positions_opens_on_the_last_rip_s_report(
+    teardown_threads, qapp, tmp_path: Path
+) -> None:
+    """TASKS R205: the Tools entry exists and opens the list on the album just
+    ripped (read off the GUI thread), with no report to pick by hand."""
+    from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
+
+    window = teardown_threads()
+    tools = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Tools")
+    assert "Unsure &positions…" in [a.text() for a in tools.actions()]
+    window._open_post_rip_record().log_file = tmp_path / "Album.log"
+
+    dialog = window.open_unsure_positions()
+    assert isinstance(dialog, UnsurePositionsDialog)
+    for thread in dialog._threads:
+        thread.join(timeout=10)
+    qapp.processEvents()
+    # The file does not exist here, so the list says it could not be read: the
+    # point is that it was the last rip's report it tried.
+    assert "Album.platterpus.json" in dialog._summary.text()
+    dialog.close()
+
+
+def test_the_rip_s_emphasis_handling_is_read_off_its_argv(teardown_threads) -> None:
+    """The de-emphasised copy is made only when the rip KEPT the emphasis."""
+    from types import SimpleNamespace
+
+    from platterpus import cue_emphasis
+
+    window = teardown_threads()
+    window._rip_worker = SimpleNamespace(
+        ripper_argv=["cyanrip", "-W", "-N"], ripper_argv_first_pass=()
+    )
+    assert window._rip_emphasis_handling() == cue_emphasis.KEPT
+    window._rip_worker = SimpleNamespace(
+        ripper_argv=["cyanrip", "-W", "-E"], ripper_argv_first_pass=()
+    )
+    assert window._rip_emphasis_handling() == cue_emphasis.REMOVED
+    window._rip_worker = None
+    assert window._rip_emphasis_handling() == cue_emphasis.NOT_DETERMINED
 
 
 def test_nonflac_rip_starts_derived_verify(
@@ -10314,6 +10481,43 @@ def test_a_report_rewrite_does_not_empty_the_rippers_captured_output(
     )
 
 
+def test_cyanrips_records_reach_every_report_write_and_the_failure_report(
+    teardown_threads, tmp_path: Path
+) -> None:
+    """R160: the records the worker read whole are snapshotted at finish, so a
+    re-write with the worker gone still embeds them, and so does the report for a
+    rip that left no log, the case where the record is the only evidence."""
+    from platterpus.record_embed import DESCRIBES_ALBUM, parse_embedded
+
+    window = teardown_threads()
+    out = tmp_path / "Artist" / "Album"
+    out.mkdir(parents=True)
+    log_file = out / "rip.log"
+    log_file.write_text("cyanrip 0.9.4-rc1" + chr(10), encoding="utf-8")
+    data = b'{"schema": "cyanrip-diagnostics/14", "exit_code": 64, "rip": null}'
+    record = parse_embedded(data, describes=DESCRIBES_ALBUM, file="r.json")
+    # The snapshot `_finish_rip` takes off the worker, exactly as it reads it.
+    window._rip_worker = SimpleNamespace(ripper_diagnostics=(record,))
+    window._last_ripper_diagnostics = window._rip_worker.ripper_diagnostics
+    window._rip_worker = None
+
+    window._write_rip_report(
+        window._capture_post_rip_record(
+            RipLog(log_creator="cyanrip 0.9.4-rc1"), log_file
+        )
+    )
+    assert report_writer.writer().flush(), "report write timed out"
+    report = json.loads((out / "rip.platterpus.json").read_text(encoding="utf-8"))
+    embedded = report["ripper_diagnostics"]["records"][0]["record"]
+    assert embedded == json.loads(data)
+
+    window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+    failure = json.loads(
+        (out / "platterpus-rip-failure.platterpus.json").read_text(encoding="utf-8")
+    )
+    assert failure["ripper_diagnostics"]["records"][0]["record"]["exit_code"] == 64
+
+
 def test_the_failure_report_embeds_the_rippers_output_and_the_debug_log(
     teardown_threads, tmp_path: Path
 ) -> None:
@@ -10828,7 +11032,7 @@ def test_accepting_the_unknown_album_dialog_arms_unknown_mode(
     release, and it stashes the Picard preference for after the rip."""
     from PySide6.QtWidgets import QDialog
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
         def __init__(self, **kwargs) -> None:
@@ -10853,7 +11057,7 @@ def test_declining_the_unknown_album_dialog_changes_nothing(
     """The floor: a cancelled dialog must not leave unknown mode armed."""
     from PySide6.QtWidgets import QDialog
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
         def __init__(self, **kwargs) -> None:
@@ -15295,7 +15499,7 @@ def test_a_new_scan_closes_a_release_picker_an_older_scan_left_open(
     it, so it lands in this test every time and is asserted, never left behind."""
     from PySide6.QtCore import QCoreApplication
 
-    from platterpus.ui import main_window_rip as mwr
+    from platterpus.ui import main_window_picker as mwr
 
     offered: list[str] = []
 

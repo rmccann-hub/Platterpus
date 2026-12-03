@@ -106,13 +106,16 @@ def decide_auto_check(
     drive_busy: bool,
     already_attempted: bool,
     offset_due: bool = False,
+    declarations_due: bool = False,
 ) -> AutoCheckDecision:
     """Decide whether the setup dialog starts the drive check by itself.
 
     ``offset_due`` (TASKS R150, PLANNING KDD-50): the drive has no read offset
     saved and the backend can measure one, so the check also searches for it,
     from the same CD. The default, False, keeps a caller that does not say to
-    the cache check alone.
+    the cache check alone. ``declarations_due`` (R152): the drive's declarations
+    have not been read, so the check reads them, in seconds, even when nothing
+    else is due.
 
     ``verdict`` is a :func:`verdict_state` value, or ``None`` when the caller did
     not say — the dialog's default, so a caller that does not opt in (a test, a
@@ -126,9 +129,14 @@ def decide_auto_check(
     cache_due, offset_due = auto_parts(
         can_analyze=can_analyze, verdict=verdict, offset_due=offset_due
     )
-    if not (cache_due or offset_due) or already_attempted:
+    if not (cache_due or offset_due or declarations_due) or already_attempted:
         return AutoCheckDecision(NOTHING, "")
     reasons: list[str] = []
+    if declarations_due:
+        reasons.append(
+            "What this drive declares about itself (accurate stream, C2, its "
+            "read-speed cap and tray lock) has not been read yet."
+        )
     if cache_due:
         reasons.append(
             "This drive's firmware changed since its audio-cache check, so the "
@@ -154,9 +162,10 @@ def decide_auto_check(
             f"ⓘ {why} It starts by itself as soon as the drive has finished "
             "reading the disc.",
         )
+    how_long = "a few minutes" if cache_due or offset_due else "a few seconds"
     return AutoCheckDecision(
         START,
-        f"ⓘ {why} It is running now: it reads the CD for a few minutes, and the "
+        f"ⓘ {why} It is running now: it reads the CD for {how_long}, and the "
         "result is saved for this drive. Press Skip check to stop it.",
     )
 

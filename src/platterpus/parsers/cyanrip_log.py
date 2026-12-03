@@ -80,6 +80,7 @@ from platterpus import (
     pregap_search,
     reread_limit,
     ripper_error_lines,
+    ripper_line_wordings,
     ripping_error_parts,
     secure_rereads_footer,
 )
@@ -91,6 +92,7 @@ from platterpus.data_tracks import DATA_TRACK_MARKER
 from platterpus.one_frame_match import count_sentence
 from platterpus.parsers import cyanrip_disc_blocks as _blocks
 from platterpus.parsers import cyanrip_echo_guard as _echo
+from platterpus.parsers import cyanrip_run_notes as _run_notes
 from platterpus.parsers import pregap_peak as _pregap_peak
 from platterpus.parsers.cyanrip_preemphasis import PREEMPHASIS_LABEL, preemphasis_text
 from platterpus.parsers.rip_log import (
@@ -295,6 +297,11 @@ _ADDENDUM_CRC = re.compile(
     r"^\s+Track (?P<number>\d+) \(.*\): CRC (?P<crc>[0-9A-Fa-f]{8})\s*$"
 )
 _OUTPUTS = re.compile(r"^Outputs:\s+(?P<value>\S(?:.*\S)?|[^\S\n])\s*$")
+# `Encoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)`: the
+# libraries cyanrip encoded every track with, in-process. Read from TASKS R220,
+# when it got a rendered home (the EAC-layout header's encoder line); the value is
+# kept as printed, bounded, because the versions are cyanrip's to state.
+_ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$")
 _DISC_ID = re.compile(r"^DiscID:\s+(?P<value>\S+)")
 _CDDB_ID = re.compile(r"^CDDB ID:\s+(?P<value>\S+)")
 # "Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0" — the MusicBrainz RELEASE
@@ -677,6 +684,11 @@ def is_ripper_error_line(line: str) -> bool:
     # module's namespace would join the "every pattern here is a parse rule" sweep
     # (`test_rule_tables_are_a_complete_enumeration_of_this_module`), and this one
     # is not a parse rule of ours, it is the shared diagnostic matcher.
+    # `.37`'s rewordings decide first, in both forms (`ripper_line_wordings`): its
+    # stop notice opens with `Stopping`, and its plain "no entry" is not a failure.
+    kind = ripper_line_wordings.kind_of(line)
+    if kind:
+        return kind == ripper_line_wordings.KIND_DIAGNOSTIC
     matcher = ripper_error_lines.RIPPER_ERROR_RE
     return bool(matcher.match(line)) and not is_secure_rerip_verdict(line)
 
@@ -1005,9 +1017,13 @@ _DISC_ISRC = re.compile(
 # Absolute disc geometry, from each track's "Properties:" block. EAC's TOC table
 # is derived from exactly these (its Start and Length columns reproduce
 # bit-for-bit — verified against a real EAC log of the same disc). The
-# "(with offset: N)" suffix is deliberately IGNORED: EAC's TOC reports the disc's
-# own geometry, not the offset-shifted read window.
-_START_LSN = re.compile(r"^\s+Start LSN:\s+(?P<value>\d+)")
+# "(with offset: N)" suffix is IGNORED for the TOC: EAC's TOC reports the disc's
+# own geometry, not the offset-shifted read window. It is kept beside it as
+# `read_start_sector` (TASKS R44): the read's own first sector, which an error
+# position is counted from (the fork's round 36 lap 5 S7).
+_START_LSN = re.compile(
+    r"^\s+Start LSN:\s+(?P<value>\d+)(?:\s+\(with offset:\s+(?P<read>-?\d{1,9})\))?"
+)
 _END_LSN = re.compile(r"^\s+End LSN:\s+(?P<value>\d+)")
 # Anchored like its two siblings — NOT to end-of-line. cyanrip prints a
 # "(with offset: N)" suffix on some geometry rows, and a `$` here would drop a
@@ -1098,16 +1114,18 @@ _EAC_CRC = re.compile(
 _DATA_CRC32 = re.compile(r"^\s+CRC32:\s+(?P<crc>[0-9A-Fa-f]{8})\s*$")
 _DATA_SECTOR_EDC = re.compile(r"^\s+Sector EDC:\s+(?P<value>\S(?:.{0,198}\S)?)\s*$")
 # "    Accurip v1:  12345678 (accurately ripped, confidence 3)" — the
-# parenthetical varies ("not found, either a new pressing, or bad rip").
+# parenthetical varies ("not found, either a new pressing, or bad rip"). `.37`
+# spells the label `AccurateRip` (S25, `cyanrip@a815ed3:src/cyanrip_log.c:1119`,
+# its columns shifted); both labels read alike, as here and in the two below.
 _ACCURIP_TRACK = re.compile(
-    r"^\s+Accurip v(?P<version>[12]):\s+(?P<crc>[0-9A-Fa-f]{8})"
+    r"^\s+(?:Accurip|AccurateRip) v(?P<version>[12]):\s+(?P<crc>[0-9A-Fa-f]{8})"
     r"(?:\s+\((?P<result>[^)]*)\))?"
 )
 # "    Accurip 450: BF62B1DA (matches Accurip DB, confidence 200, track is
 # partially accurately ripped)" — ONE frame's checksum (see `one_frame_match`).
 # `.17` rewords the tail (round 27 lap 4); only `confidence N` is read, so both parse.
 _ACCURIP_OFFSET = re.compile(
-    r"^\s+Accurip 450:\s+(?P<crc>[0-9A-Fa-f]{8})"
+    r"^\s+(?:Accurip|AccurateRip) 450:\s+(?P<crc>[0-9A-Fa-f]{8})"
     r"(?:\s+\((?P<result>[^)]*)\))?"
 )
 _ACCURIP_CONFIDENCE = re.compile(r"confidence\s+(?P<value>\d+)")
@@ -1122,7 +1140,10 @@ _ACCURIP_CONFIDENCE = re.compile(r"confidence\s+(?P<value>\d+)")
 # that a disc nobody ever looked up rendered as "in DB, no match", which asserts
 # both that the disc is in the database and that our read disagreed with it
 # (audit, 2026-07-31).
-_TRACK_ACCURIP_STATUS = re.compile(r"^\s+Accurip:\s+(?P<status>\S(?:.*\S)?)\s*$")
+# Indented, so never the disc-level `AccurateRip:` row (`_ACCURATERIP_DISC_STATUS`).
+_TRACK_ACCURIP_STATUS = re.compile(
+    r"^\s+(?:Accurip|AccurateRip):\s+(?P<status>\S(?:.*\S)?)\s*$"
+)
 # Finish report.
 _ACCURATE_TOTAL = re.compile(
     r"^Tracks ripped accurately:\s+(?P<hit>\d+)/(?P<total>\d+)"
@@ -2046,10 +2067,15 @@ class _Disc:
     paranoia_level: str = ""
     gap_detection: str = ""
     output_formats: str = ""
+    encoder: str = ""
     disc_id: str = ""
     cddb_id: str = ""
     # `Disc MCN:` (`disc_mcn.py`): the code, or the ripper's reason, or not printed.
     disc_mcn: disc_mcn.DiscMcn = field(default_factory=disc_mcn.DiscMcn)
+    # `.37`'s three rows (`parsers/cyanrip_run_notes.py`), not printed before.
+    output_folders: list[str] = field(default_factory=list)
+    tray_lock: _run_notes.TrayLock = field(default_factory=_run_notes.TrayLock)
+    naming_scheme_warnings: list[str] = field(default_factory=list)
     # `AccurateRip ID:` verbatim (see `_ACCURATERIP_DISC_ID`). "" = not printed.
     accuraterip_disc_id: str = ""
     # `AccurateRip:` verbatim (see `_ACCURATERIP_DISC_STATUS`). "" = not printed.
@@ -2267,6 +2293,7 @@ class _TrackAcc:
     paranoia_scope: str = ""
     rip_count: int | None = None
     start_sector: int | None = None
+    read_start_sector: int | None = None
     end_sector: int | None = None
     pregap_sectors: int | None = None
     # The RAW value off cyanrip's "Pregap LSN:" row — an ABSOLUTE disc position,
@@ -2385,6 +2412,10 @@ class _LineRule:
 
 def _clear_paranoia_level(disc: _Disc) -> None:
     disc.paranoia_level = ""
+
+
+def _clear_encoder(disc: _Disc) -> None:
+    disc.encoder = ""
 
 
 def _clear_outputs(disc: _Disc) -> None:
@@ -2618,6 +2649,11 @@ def _take_addendum_crc(disc: _Disc, match: re.Match[str]) -> bool:
     return True
 
 
+def _take_encoder(disc: _Disc, match: re.Match[str]) -> bool:
+    disc.encoder = match.group("value").strip()
+    return True
+
+
 def _take_outputs(disc: _Disc, match: re.Match[str]) -> bool:
     disc.output_formats = match.group("value").strip()
     return True
@@ -2643,6 +2679,27 @@ def _take_disc_mcn(disc: _Disc, match: re.Match[str]) -> bool:
     ripper's `none`/`unknown` with its reason (the fork's round 38 lap 3 S17), or
     anything else kept as `unrecognised`. The `-I` parser reads it the same way."""
     disc.disc_mcn = disc_mcn.read_value(match.group("value"))
+    return True
+
+
+def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.37`'s `Tray lock:` header row, read in `cyanrip_run_notes`."""
+    disc.tray_lock = _run_notes.read_tray_lock(match.group("value"))
+    return True
+
+
+def _take_output_folder(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.37`'s `Output folder:` rows after `Rip completed:`, each kept in order."""
+    disc.output_folders.append(match.group("path").rstrip())
+    return True
+
+
+def _take_naming_warning(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.37`'s naming-scheme warning; a line that only opens like one is not ours."""
+    tag = _run_notes.read_naming_warning(match.string)
+    if tag is None:
+        return False
+    disc.naming_scheme_warnings.append(tag)
     return True
 
 
@@ -3254,12 +3311,31 @@ _RULES_BEFORE_GAPS: tuple[_LineRule, ...] = (
         disc_level_only=True,
         echo_latch=_BEFORE_CDTEXT,
     ),
+    # `.37`, under `--lock-tray` only, below `Recordable:` (S18, lap 5 S5).
+    _LineRule(
+        "tray_lock",
+        _run_notes.TRAY_LOCK_LINE,
+        _take_tray_lock,
+        disc_level_only=True,
+        echo_latch=_BEFORE_CDTEXT,
+    ),
+    # `.37` (S29), at column 0 wherever a name is built: a warning, never a fact.
+    _LineRule("naming_warning", _run_notes.NAMING_SCHEME_LINE, _take_naming_warning),
     _LineRule(
         "paranoia_level",
         _PARANOIA_LEVEL,
         _take_paranoia_level,
         echo_latch=_ONCE,
         clear=_clear_paranoia_level,
+    ),
+    # Printed once, below the disc CD-TEXT row (R220); disc-level only.
+    _LineRule(
+        "encoder",
+        _ENCODER,
+        _take_encoder,
+        disc_level_only=True,
+        echo_latch=_ONCE,
+        clear=_clear_encoder,
     ),
     # PROPOSED by the fork (round 36 lap 10 S11), below `Retry limit:`, printed
     # only when `--reread-time-limit` was given. Disc-level only: a header row.
@@ -3378,6 +3454,8 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
     _LineRule("rip_completed", _RIP_COMPLETED, _take_rip_completed),
     _LineRule("read_stalls", _READ_STALLS, _take_read_stalls),
     _LineRule("finished_at", _FINISHED_AT, _take_finished_at),
+    # `.37` (S23), after `Rip completed:`: each format's folder, in `-o`'s order.
+    _LineRule("output_folder", _run_notes.OUTPUT_FOLDER_LINE, _take_output_folder),
 )
 
 # The complete set of disc-level rows we understand, in dispatch order. This is
@@ -3628,6 +3706,11 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"^.*cannot search Cover Art DB!$"),
         "cyanrip's cover-art path is unused under -N; we fetch art ourselves",
     ),
+    # `.37`'s wording of the same line (S24, `cyanrip@a815ed3:src/coverart.c:540`).
+    (
+        re.compile(r"^Cover art not looked up: no MusicBrainz release ID\.$"),
+        "cyanrip's cover-art path is unused under -N; we fetch art ourselves",
+    ),
     # `Cache model:    1200 sectors (drive cache size not probed)` — added by the
     # fork in round 5 as `Cache defeat:` and RENAMED in round 6 because the old
     # label asserted an outcome the value disclaims.
@@ -3667,16 +3750,8 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
         "parsed, because it has no rendered home and its value shape is a range, "
         "a bound, or an explicit unknown (round 14 T3)",
     ),
-    # `Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)`
-    # Real archival provenance — which ffmpeg built the files — and a candidate
-    # for the report's environment block. Listed rather than parsed because a
-    # field with no rendered home is dead code that reads as coverage; the fork
-    # asserts it against `ffprobe` output rather than against itself, which is the
-    # method to copy when we do wire it. TASKS carries the item.
-    (
-        re.compile(r"^Encoder:\s"),
-        "candidate: encoder provenance, needs a report field before parsing",
-    ),
+    # `Encoder:` left this list on 2026-12-03 and is parsed now (`_ENCODER`): the
+    # EAC-layout header names the encoder that ran from it (TASKS R220).
     # `CD-TEXT:        none reported by libcdio (absent, or unreadable by this
     # driver)` — a tri-state disc fact (present / absent / unreadable), and the
     # wording is careful about the third case for the same reason our pre-gap
@@ -3740,6 +3815,25 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"^Disc has no audio tracks, skipping AccuRIP DB!"),
         "AccurateRip guard; the AccurateRip ID: line is then absent and every "
         "per-track Accurip: row says what was looked up",
+    ),
+    # `.37` (S24, S25) words the guard and the lookup's other answers plainly,
+    # `cyanrip@a815ed3:src/accurip.c:303-449`; the old lookup lines are listed
+    # with them. The disc-level `AccurateRip:` row (parsed) is the answer each
+    # states; `ripper_line_wordings` says which are failures, in both forms.
+    (
+        re.compile(
+            r"^(?:AccurateRip not looked up: |AccurateRip has no entry for this "
+            r"disc\.$|AccurateRip lookup failed: |Unable to (?:get|read) AccuRIP DB "
+            r"data: |AccuRIP DB data error, )"
+        ),
+        "the AccurateRip lookup's own line in either wording; the disc-level "
+        "AccurateRip: row carries its answer",
+    ),
+    # `.37`'s overwrite refusal (S33, lap 5 S6), exit 64: read as a refusal by
+    # `ripper_line_wordings.overwrite_refusal`, surfaced as the ripper's sentence.
+    (
+        re.compile(r"^.{1,4096}? already exists and this rip would overwrite it; "),
+        "overwrite refusal; ripper_line_wordings reads it and the exit is 64",
     ),
     # Pure structure: a section marker with no value of its own.
     (re.compile(r"^Tracks:\s*$"), "section marker, no payload"),
@@ -4109,6 +4203,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 secure_rerip_limit_stop=current.secure_rerip_limit_stop,
                 secure_rerip_ar_overrule=current.secure_rerip_ar_overrule,
                 start_sector=current.start_sector,
+                read_start_sector=current.read_start_sector,
                 end_sector=current.end_sector,
                 pregap_sectors=current.pregap_sectors,
                 pregap_start_lsn=current.pregap_start_lsn,
@@ -4448,6 +4543,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
             if match:
                 current.start_sector = int_or_none(
                     match.group("value"), field="cyanrip Start LSN"
+                )
+                read = match.group("read")
+                current.read_start_sector = (
+                    None
+                    if read is None
+                    else int_or_none(read, field="cyanrip read start")
                 )
                 continue
 
@@ -4981,6 +5082,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             overread_mode=disc.overread_mode,
             gap_detection=disc.gap_detection,
             output_formats=disc.output_formats,
+            encoder=disc.encoder,
             accurate_stream=disc.accurate_stream,
             accurate_stream_reason=disc.accurate_stream_reason,
             recordable=disc.recordable,
@@ -5024,6 +5126,9 @@ def parse_cyanrip_log(text: str) -> RipLog:
         disc_id=disc.disc_id,
         cddb_id=disc.cddb_id,
         disc_mcn=disc.disc_mcn,
+        output_folders=tuple(disc.output_folders),
+        tray_lock=disc.tray_lock,
+        naming_scheme_warnings=tuple(disc.naming_scheme_warnings),
         accuraterip_disc_id=disc.accuraterip_disc_id,
         accuraterip_disc_status=disc.accuraterip_disc_status,
         release_id=disc.release_id,

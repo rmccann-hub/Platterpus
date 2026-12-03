@@ -46,8 +46,10 @@ from platterpus import (
     rip_estimate,
     ripper_exit,
     ripper_exit_class,
+    ripper_line_wordings,
 )
 from platterpus.accuraterip_standing import unvouched_sentence
+from platterpus.adapters.drive_flags_args import overwrite_on_album_pass
 from platterpus.adapters.reread_until_accuraterip_args import confidence_for_pass
 from platterpus.adapters.rip_backend import (
     RipBackend,
@@ -71,6 +73,12 @@ from platterpus.read_speed_ladder import (
     read_errors_present,
     recovery_secure_rerip_ceiling,
     unstable_tracks,
+)
+from platterpus.record_embed import (
+    DESCRIBES_ALBUM,
+    DESCRIBES_SECURING,
+    EmbeddedRecord,
+    read_embedded,
 )
 from platterpus.redraw_run import LoggedRun, RedrawRun
 from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, SecureReripBlock
@@ -203,6 +211,12 @@ class RipParameters:
     lookup_disc_id: str = ""
     # Settings' output format, for the free-space floor before the rip (C10).
     output_format: str = "flac"
+    # The person's consent to replace the rip already in this album's folder: True
+    # only when they (or a script's `answer-dialog`) pressed Replace in the
+    # overwrite guard (`_confirm_known_overwrite`). Sent as cyanrip `.37`'s
+    # `--overwrite-existing` on the album pass; without it `.37` refuses to
+    # overwrite, which is the backstop (`adapters/drive_flags_args.py`).
+    overwrite_existing: bool = False
 
 
 # Human-readable phase descriptions for the status line. Without these
@@ -965,6 +979,10 @@ class RipWorker(QObject):
         # What the same record says about each track's ISRC: the one the files
         # carry and the disc's own (`isrc_provenance`, TASKS R20).
         self._isrc_reading: IsrcReading | None = None
+        # The same record read whole for the report (TASKS R160), and the securing
+        # pass's kept copy beside it once that pass is over; None until read.
+        self._album_record_embedded: EmbeddedRecord | None = None
+        self._securing_record_embedded: EmbeddedRecord | None = None
         # Set true if the ripper aborts for lack of online metadata, so the GUI
         # can heal by retrying as an unknown-album rip. An inert pre-cyanrip seam:
         # cyanrip runs with -N and is fed the GUI's tags, so it never hits this.
@@ -1908,11 +1926,20 @@ class RipWorker(QObject):
                 secure_rerip_matches=secure_rerip,
                 only_tracks=self._params.only_tracks,
                 pass_kind=_PASS_ALBUM,
+                # The person's Replace on the first pass; a ladder retry reads
+                # into the folder the pass before it wrote (a step needs that
+                # pass's own finished log), so it is our own re-read.
+                overwrite_existing=overwrite_on_album_pass(
+                    consented=self._params.overwrite_existing, attempt=attempt
+                ),
             )
             if outcome is None:
                 # A hard start/stream error already emitted `error`; stop here.
                 self._ripper_ending = read_ending(self._album_record)
                 self._isrc_reading = read_isrcs(self._album_record)
+                self._album_record_embedded = read_embedded(
+                    self._album_record, describes=DESCRIBES_ALBUM
+                )
                 self.finished.emit(False, "")
                 return
             success, log_path_str = outcome
@@ -2099,6 +2126,9 @@ class RipWorker(QObject):
         # reads "absent", which is "not determined", never "not interrupted".
         self._ripper_ending = read_ending(self._album_record)
         self._isrc_reading = read_isrcs(self._album_record)
+        self._album_record_embedded = read_embedded(
+            self._album_record, describes=DESCRIBES_ALBUM
+        )
 
         if success:
             # Peg both bars at 100% so a finished rip never leaves the
@@ -2249,6 +2279,7 @@ class RipWorker(QObject):
         pass_kind: str = _PASS_ALBUM,
         verified_reread: bool = False,
         reread_time_limit_s: int | None = None,
+        overwrite_existing: bool = False,
     ) -> tuple[bool, str] | None:
         """Run ONE rip pass at the given speed/``-Z``; stream its output.
 
@@ -2284,6 +2315,12 @@ class RipWorker(QObject):
         ``reread_time_limit_s`` is the securing pass's time budget (round 39,
         `securing_time_limit.securing_pass_time_limit`), handed to the backend, which
         range-checks it and sends it only to a build that lists the option.
+
+        ``overwrite_existing`` is the caller's consent to replace files already in
+        the folder this pass writes: the person's Replace on the first album pass,
+        and our own re-read after it (round 44 lap 4 S10). Every pass asks for the
+        tray lock (``--lock-tray``, R223); the backend sends each only to a build
+        that lists it.
         """
         self._reset_pass_progress(kind=pass_kind, tracks=tuple(only_tracks))
         # An error the securing pass hits says so: the window keeps the last error
@@ -2319,6 +2356,9 @@ class RipWorker(QObject):
                 # `.31`'s rule on EVERY -Z pass, album or securing, never without
                 # -Z (`reread_until_accuraterip_args.py` says why, and why 2).
                 reread_until_accuraterip=confidence_for_pass(secure_rerip_matches),
+                overwrite_existing=overwrite_existing,
+                # EAC's tray lock on every pass of an app rip (R223, `.37`).
+                lock_tray=True,
             )
             # Snapshot the command line as soon as we have a handle, BEFORE the
             # read loop — so a rip that dies in its first second still carries
@@ -2552,6 +2592,10 @@ class RipWorker(QObject):
                 elif cyanrip_log.is_ripper_error_line(line):
                     if not self._failure_hint:
                         self._failure_hint = line.strip()
+                    elif ripper_line_wordings.is_open_failure_cause(line):
+                        # `.37`'s cause and next step after a failed open (S20),
+                        # in its own words after the line it explains.
+                        self._failure_hint = f"{self._failure_hint} — {line.strip()}"
                     # EVERY matched fatal is recorded, not only the first. The hint is
                     # deliberately "first error wins" because a status label holds one
                     # sentence — but the *report* should carry all of them: a rip that
@@ -2559,6 +2603,18 @@ class RipWorker(QObject):
                     # the later ones are often the consequence that explains the first.
                     diagnostics.error(
                         "ripper.fatal_message",
+                        line.strip(),
+                        tool="cyanrip",
+                        where="workers.rip_worker.RipWorker._run_rip",
+                    )
+                elif (
+                    ripper_line_wordings.kind_of(line)
+                    == ripper_line_wordings.KIND_WARNING
+                ):
+                    # `.37`'s warnings, the rip going on (S29's naming tag, the tray
+                    # lock not released): shown with the rip's messages, never fatal.
+                    diagnostics.warning(
+                        "ripper.warning",
                         line.strip(),
                         tool="cyanrip",
                         where="workers.rip_worker.RipWorker._run_rip",
@@ -2684,7 +2740,9 @@ class RipWorker(QObject):
                 exit_code,
                 build_tag,
                 we_stopped_it=self._we_stopped_ripper(),
-                said_quit_notice=self._said_quit_notice(),
+                said_quit_notice=bool(notice := self._said_quit_notice()),
+                quit_notice=notice or ripper_exit.QUIT_NOTICE,
+                overwrite_refused=self._said_overwrite_refusal(),
             )
             if explained:
                 self._failure_hint = (
@@ -2716,7 +2774,8 @@ class RipWorker(QObject):
         """Pull the ripper's cancel message off the pipe, if it is already there.
 
         **Why this is not just "read one more line".** cyanrip's signal handler
-        emits ``"\\r\\nTrying to quit\\n"`` in a *single* ``write(2)``. The leading
+        emits ``"\\r\\nTrying to quit\\n"`` in a *single* ``write(2)`` (``.37``'s
+        ``Stopping after this read; ...``, 97 bytes, the same way). The leading
         ``\\r\\n`` terminates whatever progress redraw was mid-line, so the first
         line we read after our signal is that **terminator — blank** — and the
         message we actually want is the one after it. Retaining "one more line"
@@ -2724,8 +2783,8 @@ class RipWorker(QObject):
 
         **Why it cannot block.** We read on only while the line we just took is
         blank. A blank line is itself proof the ripper just completed a write, and
-        that write was atomic — 17 bytes, far below ``PIPE_BUF`` (4096), so a pipe
-        write of that size is indivisible — which means the remainder of it is
+        that write was atomic — 17 bytes (97 on ``.37``), far below ``PIPE_BUF``
+        (4096), so a pipe write of that size is indivisible — which means the remainder of it is
         **already sitting in the pipe buffer** and the next read is satisfied
         without waiting on the ripper. A silent ripper produces no blank line and
         so gets no extra read at all: the cancel stays fast, which is the property
@@ -2760,14 +2819,23 @@ class RipWorker(QObject):
             self._sigterm_sent_for is handle or self._escalated_for is handle
         )
 
-    def _said_quit_notice(self) -> bool:
-        """Whether the ripper's retained output carries its stop notice.
+    def _said_quit_notice(self) -> str:
+        """The ripper's stop notice as its retained output carries it, or "".
 
         Read from the head AND the tail: the notice is the last thing a signalled
         ripper prints, so on a long rip it is in the tail, past the head's cap.
+        Either form (``.35``'s ``Trying to quit``, ``.37``'s ``Stopping after this
+        read; ...``), returned as printed so the hint quotes what the person saw.
         """
+        for line in (*self._stdout_lines, *self._stdout_tail):
+            if ripper_line_wordings.is_quit_notice(line):
+                return line.strip()
+        return ""
+
+    def _said_overwrite_refusal(self) -> bool:
+        """Whether the retained output carries ``.37``'s overwrite refusal (S33)."""
         return any(
-            line.strip() == ripper_exit.QUIT_NOTICE
+            ripper_line_wordings.overwrite_refusal(line) is not None
             for line in (*self._stdout_lines, *self._stdout_tail)
         )
 
@@ -3220,6 +3288,8 @@ class RipWorker(QObject):
                 # album progress model — bar, label and ETA — from being applied
                 # to a one-track re-read. See `_PASS_REFIX`.
                 pass_kind=_PASS_REFIX,
+                # Our own re-read, into our own fresh temporary folder.
+                overwrite_existing=True,
             )
             if outcome is None:
                 return  # re-rip failed to start/stream — originals untouched
@@ -3514,6 +3584,7 @@ class RipWorker(QObject):
             only_tracks=(number,),
             pass_kind=_PASS_REFIX,
             verified_reread=True,
+            overwrite_existing=True,  # our own re-read, into our own folder
         )
         if outcome is None:
             return None
@@ -3558,6 +3629,10 @@ class RipWorker(QObject):
             )
         self._securing_record = fate
         if fate.state == record_fate.STATE_KEPT and fate.path is not None:
+            # Read whole for the report, here on the worker thread (TASKS R160).
+            self._securing_record_embedded = read_embedded(
+                fate.path, describes=DESCRIBES_SECURING
+            )
             if fate.path not in self._diagnostics_records:
                 self._diagnostics_records.append(fate.path)
             self.log_line.emit(
@@ -3987,6 +4062,21 @@ class RipWorker(QObject):
         Read beside :attr:`ripper_ending`, from the same file, on this thread.
         """
         return self._isrc_reading
+
+    @property
+    def ripper_diagnostics(self) -> tuple[EmbeddedRecord, ...] | None:
+        """This rip's cyanrip records read whole for the report, or None if unread.
+
+        The album pass's, then the securing pass's kept copy when one was kept
+        (TASKS R160). Read on this thread, at the moments :attr:`ripper_ending`
+        and :attr:`securing_pass_record` are, so the window never reads a file.
+        """
+        if self._album_record_embedded is None:
+            return None
+        found = [self._album_record_embedded]
+        if self._securing_record_embedded is not None:
+            found.append(self._securing_record_embedded)
+        return tuple(found)
 
     @property
     def securing_pass_started(self) -> bool:

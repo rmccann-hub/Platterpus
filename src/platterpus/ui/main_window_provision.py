@@ -1191,6 +1191,7 @@ class ProvisioningMixin(MainWindowShared):
         artifact_dir: Path | None = None
         settings_record = ""
         album_roots: list[Path] = []
+        readers: tuple[str, ...] = ()
         facts["rip at the end of the run"] = rip_note
         facts["post-rip checks at packing"] = post_rip_note
         try:
@@ -1203,6 +1204,9 @@ class ProvisioningMixin(MainWindowShared):
             facts["acceptance script"] = str(script) if script else "(not recorded)"
             console = self._acceptance_console
             if console is not None:
+                # A stopped `cyanrip` step's drive: the bundle waits for it (R258).
+                runner = getattr(console, "runner", None)
+                readers = runner.readers_to_release() if runner is not None else ()
                 try:
                     transcript = console.transcript_text()
                 except RuntimeError:
@@ -1282,6 +1286,7 @@ class ProvisioningMixin(MainWindowShared):
             artifact_dir=artifact_dir,
             settings_record=settings_record,
             album_roots=album_roots,
+            readers=readers,
         )
 
     def _acceptance_rip_at_end(self) -> str | None:
@@ -1615,6 +1620,7 @@ class ProvisioningMixin(MainWindowShared):
         artifact_dir: Path | None,
         settings_record: str = "",
         album_roots: list[Path] | None = None,
+        readers: tuple[str, ...] = (),
     ) -> None:
         """Pack the session into ONE file, on a daemon thread.
 
@@ -1628,7 +1634,9 @@ class ProvisioningMixin(MainWindowShared):
         The closure holds plain values only. `finish_session` never raises by
         contract; the `try` around it is for everything else in here, so that a
         failure still arrives as a `BundleResult.error` the user is shown rather
-        than as a traceback nobody sees.
+        than as a traceback nobody sees. ``readers`` are the drives of `cyanrip`
+        steps the run stopped mid-read: the daemon waits, bounded, for each to be
+        let go before it packs, and the facts say what it found (TASKS R258).
         """
 
         from platterpus.evidence_bundle import BundleResult
@@ -1685,8 +1693,14 @@ class ProvisioningMixin(MainWindowShared):
         )
 
         def work() -> None:
+            from platterpus import reader_release
+
             result = BundleResult()
             try:
+                waits = reader_release.await_readers_before_packing(readers)
+                packed_after = {
+                    reader_release.PACK_FACT_KEY: reader_release.pack_fact(waits)
+                }
                 try:
                     layout.transcript.write_text(transcript, encoding="utf-8")
                 except OSError as exc:
@@ -1706,7 +1720,7 @@ class ProvisioningMixin(MainWindowShared):
                     layout,
                     sources=session_sources(layout, log_path=LOG_PATH, extra=extra),
                     outcome="acceptance test session",
-                    facts={**facts, **ripper_processes_fact()},
+                    facts={**facts, **packed_after, **ripper_processes_fact()},
                     album_dirs=albums,
                     record_files=records,
                     records_dropped=records_dropped,

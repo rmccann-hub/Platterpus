@@ -543,6 +543,10 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
     # `.30`'s own contract was filed the same day
     # (`round-38-lap-12-provider-contract-g0c276fc.md`, P2 line 376); the stale
     # check below then required its removal.
+    # `track_accurip_status` sat here from 2026-12-03, when `.37` (`a815ed3`) renamed the
+    # per-track `Accurip:` row to `AccurateRip:` (their round 44 lap 3 S25) before our
+    # reader took the new form; our round 44 lap 4 S9 readers landed the same day,
+    # reading both forms, and the stale check below then required its removal.
 }
 
 

@@ -60,7 +60,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from platterpus import cache_check_plan
+from platterpus import cache_check_plan, drive_report
 from platterpus.adapters.rip_backend import RipBackend
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui.accessibility import announce
@@ -133,6 +133,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         drive_busy: bool = False,
         drive_busy_now: Callable[[], bool] | None = None,
         offset_saved: bool | None = None,
+        declarations_saved: bool | None = None,
     ) -> None:
         """`known_offset`, when provided, is the AccurateRip read offset
         looked up by drive model (the primary, disc-free path). We prefill
@@ -152,6 +153,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         R150, PLANNING KDD-50). ``False`` lets the automatic check search for
         one from the CD; ``None``, the default, means the caller did not say,
         and no search starts by itself.
+
+        ``declarations_saved`` is whether the drive's declarations are saved
+        (R152): ``False`` reads them once, by itself, with an audio CD in.
         """
         super().__init__(parent)
         self._backend: RipBackend = backend
@@ -168,6 +172,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._device: str = device
         self._known_offset: int | None = known_offset
         self._offset_saved: bool | None = offset_saved
+        # The drive's declarations are read once, then saved (R152).
+        self._declarations_due: bool = declarations_saved is False
         # What the next run measures (`_start_calibration`): set by the button
         # pressed, or by the automatic check from `cache_check_plan.auto_parts`.
         self._run_cache: bool = True
@@ -621,6 +627,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             self._device,
             cache=self._run_cache,
             offset=self._run_offset,
+            declarations=self._declarations_due,
         )
         self._thread = QThread(self)
         self._worker.status.connect(self._status_label.setText)
@@ -663,6 +670,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         if result.can_defeat_cache is not None:
             # A verdict now exists for this drive; nothing more is due.
             self._cache_verdict = cache_check_plan.MEASURED
+        if result.declarations is not None:
+            self._declarations_due = False  # read and saved (R152)
         if result.offset is not None:
             # An offset is now saved, or a saved one checked (R150).
             self._offset_saved = True
@@ -683,9 +692,24 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         # drive profile. Fire when EITHER a read offset OR a cache verdict came
         # back — a cache-only run (cyanrip) still has a fact worth recording; only
         # a run that produced neither has nothing to persist.
-        if result.offset is not None or result.can_defeat_cache is not None:
+        if (
+            result.offset is not None
+            or result.can_defeat_cache is not None
+            or result.declarations is not None
+        ):
             self.detection_recorded.emit(result)
         self.drive_released.emit(self._device)
+
+    def show_offset_outcome(self, line: str) -> None:
+        """Add what the drive now keeps after an offset search (R250), and say it.
+
+        Called by the main window once the found offset has been through the
+        ledger, so a value that lost to a saved one is shown here, not only in
+        the log.
+        """
+        current = self._results_label.toPlainText()
+        self._show_results(f"{current}\n{line}" if current else line)
+        announce(self._status_label, line)
 
     def check_holds_drive(self) -> str:
         """The device this window's check is reading now, or "" when none runs.
@@ -802,6 +826,7 @@ def _format_result(result: DriveSetupResult) -> str:
     # greeted False ("the cache can't be defeated") with the reassuring "doesn't
     # need to read around a cache", presenting the one genuinely worrying result
     # as fine. Keep each branch saying what was actually measured.
+    lines.extend(_declarations_lines(result))
     if not result.cache_attempted:
         return "\n".join(lines)
     if result.can_defeat_cache is True:
@@ -823,6 +848,16 @@ def _format_result(result: DriveSetupResult) -> str:
         )
 
     return "\n".join(lines)
+
+
+def _declarations_lines(result: DriveSetupResult) -> list[str]:
+    """What the drive declared (R152), or why it was not read; [] if not asked."""
+    if result.declarations is not None:
+        facts = "; ".join(drive_report.declaration_lines(result.declarations)[:4])
+        return [f"✓ Drive declarations read and saved for this drive: {facts}."]
+    if result.declarations_error:
+        return [f"• Drive declarations: {result.declarations_error}"]
+    return []
 
 
 def _offset_button_label(saved: bool) -> str:

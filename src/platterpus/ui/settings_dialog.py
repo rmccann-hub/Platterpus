@@ -333,6 +333,55 @@ class SettingsDialog(CenteredDialog):
         self._format_combo.currentIndexChanged.connect(self._update_mp3_quality_enabled)
         self._update_mp3_quality_enabled()
 
+        # --- Made from the kept FLACs after a rip (TASKS R201-R203) ---
+        # What each does is `derived_extras.py`'s; none writes a master.
+        self._disc_image_combo: QComboBox = QComboBox(self)
+        for label, value in (
+            ("Off — keep the track files only", "off"),
+            ("Separate cue — the image with a .cue file beside it", "separate"),
+            ("Cue inside — the image with its cue sheet as a tag", "embedded"),
+            ("Both — the cue beside the image and inside it", "both"),
+        ):
+            self._disc_image_combo.addItem(label, value)
+        image_index = self._disc_image_combo.findData(config.disc_image)
+        self._disc_image_combo.setCurrentIndex(max(image_index, 0))
+        self._disc_image_combo.setToolTip(
+            "Also join the finished tracks into one FLAC of the whole disc, with a "
+            "cue sheet saying where each track starts, in a 'Disc image' folder "
+            "inside the album folder. Made from the track files sample for sample "
+            "(no second read of the disc) and checked against them; the track "
+            "files stay. 'Separate cue': a .cue file beside the image. 'Cue "
+            "inside': the cue sheet as the image's CUESHEET tag, which foobar2000 "
+            "and most players read. 'Both': both. 'Off' (default): no image. Not "
+            "made for a rip of only some tracks, or a disc with a data track."
+        )
+        form.addRow("Disc image:", self._disc_image_combo)
+        self._deemphasised_copy_check: QCheckBox = QCheckBox(
+            "Make a de-emphasised copy of a pre-emphasised disc", self
+        )
+        self._deemphasised_copy_check.setChecked(config.deemphasised_copy)
+        self._deemphasised_copy_check.setToolTip(
+            "A few CDs were mastered with pre-emphasis, a treble boost the player "
+            "is meant to undo; most players never do. The FLAC files always keep "
+            "the disc's audio as it is, so AccurateRip can check it. ON (default): "
+            "when a disc has pre-emphasised tracks, the album is also copied into "
+            "a 'De-emphasised' folder with those tracks de-emphasised, to play. "
+            "OFF: no copy. Nothing is made for a disc without pre-emphasis."
+        )
+        form.addRow("Pre-emphasis:", self._deemphasised_copy_check)
+        self._hdcd_check: QCheckBox = QCheckBox(
+            "Check the finished tracks for HDCD", self
+        )
+        self._hdcd_check.setChecked(config.hdcd_check_after_rip)
+        self._hdcd_check.setToolTip(
+            "HDCD hides extra range in a disc's audio for players that can decode "
+            "it. ON (default): after the rip each track is checked for it (about a "
+            "second a track) and the result goes in the rip log and report. OFF: "
+            "not checked. The tracks are never decoded either way, so they still "
+            "verify against AccurateRip and CTDB."
+        )
+        form.addRow("HDCD:", self._hdcd_check)
+
         # --- EAC bit-perfect parity gaps (KDD-13) ---
         # Cover art: "" = don't fetch. With cyanrip the GUI fetches the front
         # cover from the Cover Art Archive after the rip and embeds it.
@@ -1211,6 +1260,9 @@ class SettingsDialog(CenteredDialog):
             "verify_flac_after_rip": self._verify_flac_check.isChecked(),
             "write_eac_log_after_rip": self._eac_log_check.isChecked(),
             "save_additional_art": self._additional_art_check.isChecked(),
+            "disc_image": self._disc_image_combo.currentData(),
+            "deemphasised_copy": self._deemphasised_copy_check.isChecked(),
+            "hdcd_check_after_rip": self._hdcd_check.isChecked(),
             "output_format": self._format_combo.currentData(),
             "rip_goal": self._goal_combo.currentData(),
             "mp3_vbr_quality": self._mp3_quality_spin.value(),

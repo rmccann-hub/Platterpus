@@ -42,6 +42,7 @@ from platterpus.adapters.accuraterip_offsets import (
     canonical_token,
     normalize_drive_name,
 )
+from platterpus.drive_declarations import DriveDeclarations
 from platterpus.rip_estimate import ReadRate
 
 log = logging.getLogger(__name__)
@@ -193,6 +194,11 @@ class OffsetRecord:
     confidence: Confidence
     # ISO-8601 UTC; provenance/staleness display only, never a rip input
     detected_at: str = ""
+    # The AccurateRip ID of the disc an offset search measured this on, and of
+    # a second disc that agreed (R250): the record says which discs, so two
+    # searches of one disc can never pass for two discs agreeing.
+    disc_id: str = ""
+    confirmed_by_disc: str = ""
 
 
 def reconcile_offset(
@@ -230,6 +236,17 @@ def reconcile_offset(
         # agreement-confirmed value that still matches.
         if existing.confidence is Confidence.HIGH and candidate.value == existing.value:
             return existing
+        if _second_disc_agrees(existing, candidate):
+            # Two DIFFERENT discs measured the same offset (R250): independent
+            # readings, so this is agreement, not a refresh.
+            return OffsetRecord(
+                value=candidate.value,
+                source=OffsetSource.CONFIRMED,
+                confidence=Confidence.HIGH,
+                detected_at=candidate.detected_at,
+                disc_id=existing.disc_id,
+                confirmed_by_disc=candidate.disc_id,
+            )
         return candidate
     if candidate.value == existing.value:
         # Independent corroboration → CONFIRMED / HIGH.
@@ -238,6 +255,8 @@ def reconcile_offset(
             source=OffsetSource.CONFIRMED,
             confidence=Confidence.HIGH,
             detected_at=candidate.detected_at,
+            disc_id=existing.disc_id or candidate.disc_id,
+            confirmed_by_disc=existing.confirmed_by_disc,
         )
     # Disagreement on the value.
     if candidate.source is OffsetSource.MANUAL:
@@ -247,6 +266,16 @@ def reconcile_offset(
     if confidence_rank(candidate.confidence) > confidence_rank(existing.confidence):
         return candidate
     return existing
+
+
+def _second_disc_agrees(existing: OffsetRecord, candidate: OffsetRecord) -> bool:
+    """Two offset searches on two discs, each named, found the same value."""
+    return (
+        candidate.source is OffsetSource.OFFSET_FIND
+        and candidate.value == existing.value
+        and bool(candidate.disc_id and existing.disc_id)
+        and candidate.disc_id != existing.disc_id
+    )
 
 
 @dataclass(frozen=True)
@@ -270,6 +299,11 @@ class DriveProfile:
     # the one case where a saved verdict is re-measured (`cache_check_plan`).
     # "" for a verdict recorded before this field existed.
     cache_defeat_release: str = ""
+    # Which probe measured `cache_defeat`, and when (ISO-8601 UTC): setup keeps
+    # `cd-paranoia -A`'s verdict (R151), and the EAC-layout log names both (R163).
+    # "" for a verdict recorded before these fields existed.
+    cache_defeat_probe: str = ""
+    cache_defeat_at: str = ""
     # e.g. "/dev/sr0" — advisory display only, NEVER part of the key
     last_seen_device: str = ""
     last_seen_at: str = ""  # ISO-8601 UTC
@@ -277,6 +311,9 @@ class DriveProfile:
     # (`rip_estimate.fold`); the up-front time estimate rests on it. None until
     # the drive finishes a rip in Platterpus.
     read_rate: ReadRate | None = None
+    # What the drive declared about itself at drive setup (TASKS R152): accurate
+    # stream, C2, its read-speed cap and the tray lock. None until read.
+    declared: DriveDeclarations | None = None
 
 
 # --- Stable fingerprint -----------------------------------------------------

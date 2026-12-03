@@ -131,31 +131,34 @@ has no row in §1, §1b or §2.
 | flag | meaning (cyanrip's `--help`) | **PP** | **CR** |
 |---|---|---|---|
 | `-h`, `--help` | Print this text | NO: we never print help; our probes read --version (§2) | HAVE |
-| `--stall-secs` | Seconds a frame read must stall before reporting liveness (0 disables) (default: 10) | NO: your default is kept | HAVE |
-| `--cache-probe` | Measure the drive's readback cache before ripping (costs seconds; with -I to measure without ripping) (default: false) | NO: not in a rip; our acceptance script's section P and --rig-check send it with -I, probe-only | HAVE |
-| `--reread-time-limit` | Seconds a -Z track's reads may take, checked between whole-track reads; then no further read starts (default: 0) | YES: on the securing pass only, to `.28` and later: the largest of the re-read tracks' budgets, each the greater of 5 × the track's length and 2 × its album-pass read time, in seconds; not sent when any track's budget cannot be computed. | HAVE |
-| `--keep-every-read` | Save every distinct -Z read of a track, the kept one too, as WAV in this folder | NO: not sent yet; our rebuild of a disputed second from several reads (TASKS R134) is what will send it; your `.30` and later carry it | HAVE |
-| `--read-vendor-settings` | Ask the drive for its settings with its vendor's read-only query, where cyanrip has one for its vendor (Pioneer's settings block), into the --diagnostics record (default: false) | YES: our round 38 drive-test scripts send it on their first rip (`drivemode.txt`, `drivespeed.txt`); no app rip sends it yet (TASKS R137) | HAVE |
-| `--encoder-option` | Pass key=value to every output's encoder, as FFmpeg names its options (repeatable) | NO: our rips write FLAC at your encoder's defaults; other formats are derived from the FLAC master by our own transcoder | HAVE |
-| `--overwrite-existing` | Overwrite files this rip would write that already exist, which every rip does now; accepted so a caller can ask for it (default: false) | ? | HAVE from `.36` |
+| `--stall-secs` | Report a frame read stalled this many seconds (0 disables) (default: 10) | NO: your default is kept | HAVE |
+| `--cache-probe` | Measure the drive's cache first (-I to measure without ripping) | NO: not in a rip; our acceptance script's section P and --rig-check send it with -I, probe-only | HAVE |
+| `--reread-time-limit` | Seconds a -Z track's reads may take before none starts | YES: on the securing pass only, to `.28` and later: the largest of the re-read tracks' budgets, each the greater of 5 × the track's length and 2 × its album-pass read time, in seconds; not sent when any track's budget cannot be computed. | HAVE |
+| `--keep-every-read` | Save each distinct -Z read, the kept one too, as WAV here | NO: not sent yet; our rebuild of a disputed second from several reads (TASKS R134) is what will send it; your `.30` and later carry it | HAVE |
+| `--read-vendor-settings` | Read a Pioneer drive's settings into the --diagnostics record | YES: our round 38 drive-test scripts send it on their first rip (`drivemode.txt`, `drivespeed.txt`); no app rip sends it yet (TASKS R137) | HAVE |
+| `--encoder-option` | Pass key=value to every encoder, in FFmpeg's names (repeatable) | NO: our rips write FLAC at your encoder's defaults; other formats are derived from the FLAC master by our own transcoder | HAVE |
+| `--overwrite-existing` | Overwrite files this rip would write that already exist | ? | HAVE from `.36` |
+| `--read-c2` | Read each sector with its C2 error pointers, into --diagnostics | ? | HAVE from `.37` |
+| `--lock-tray` | Hold the drive's tray shut from its open to cyanrip's exit | ? | HAVE from `.37` |
+| `--no-progress` | Print no progress line while reading; every other line as before | ? | HAVE from `.37` |
 | `-p`, `--pregap` | Track pregap handling: N=default\|drop\|merge\|track (repeatable) | NO: your default pregap handling is kept; a per-track choice is not offered | HAVE |
 | `-P`, `--paranoia` | Paranoia level (0..max, or 'none'/'max') | NO: your default level is kept; a lower level is not offered | HAVE |
-| `-H`, `--hdcd` | Enable HDCD decoding; a disc without HDCD comes out 6.02 dB quieter (default: false) | NO: not in a rip; our acceptance script's section P3 sends it with -E and with -W | HAVE |
-| `-E`, `--force-deemphasis` | Force CD deemphasis (default: false) | NO: a rip keeps the disc's own samples with -W (§1); section P3 sends -E once, to test the other side | HAVE |
-| `-K`, `--no-replaygain` | Disable ReplayGain tagging (default: false) | NO: we keep and read your ReplayGain tags | HAVE |
-| `-X`, `--no-data-tracks` | Skip data tracks instead of ripping them to raw binaries (default: false) | NO: your default is kept; a data track is copied to its `.bin`, and our report records its CRC32 and sector-EDC verdict as fields of its own (`rip_report.py`, the data-track fields) | HAVE |
-| `-b`, `--bitrate` | Bitrate of lossy files in kbps (default: 256.000000) | NO: lossy files are derived from the FLAC master by our own transcoder | HAVE |
+| `-H`, `--hdcd` | Enable HDCD decoding; a disc without HDCD comes out 6.02 dB quieter | NO: not in a rip; our acceptance script's section P3 sends it with -E and with -W | HAVE |
+| `-E`, `--force-deemphasis` | Force CD deemphasis | NO: a rip keeps the disc's own samples with -W (§1); section P3 sends -E once, to test the other side | HAVE |
+| `-K`, `--no-replaygain` | Disable ReplayGain tagging | NO: we keep and read your ReplayGain tags | HAVE |
+| `-X`, `--no-data-tracks` | Skip data tracks instead of ripping them to raw binaries | NO: your default is kept; a data track is copied to its `.bin`, and our report records its CRC32 and sector-EDC verdict as fields of its own (`rip_report.py`, the data-track fields) | HAVE |
+| `-b`, `--bitrate` | Bitrate of lossy files in kbps (default: 256) | NO: lossy files are derived from the FLAC master by our own transcoder | HAVE |
 | `-L`, `--log-scheme` | Log file name scheme (default: {album}{if #totaldiscs# > #1# CD\|disc\|}) | NO: your default names are kept; the album folder comes from -D (§1) | HAVE |
 | `-M`, `--cue-scheme` | CUE file name scheme (default: {album}{if #totaldiscs# > #1# CD\|disc\|}) | NO: your default names are kept; the album folder comes from -D (§1) | HAVE |
-| `-J`, `--cue-only` | Only generate and print a CUE sheet, don't rip (default: false) | NO: we never ask for a cue without a rip | HAVE |
+| `-J`, `--cue-only` | Write only the CUE sheet, to the output folder; rip nothing | NO: we never ask for a cue without a rip | HAVE |
 | `-R`, `--release` | MusicBrainz release: 1-based index or ID string | NO: our MusicBrainz lookup chooses the release, and its tags reach you with -a and -t under -N | HAVE |
 | `-C`, `--cover` | Cover art: title=path (or N=path per-track, repeatable) | NO: we fetch the cover from the Cover Art Archive and embed it ourselves after the rip, and send `-G` so you embed none (`adapters/cyanrip_backend.py`, the `-G` comment) | HAVE |
-| `-A`, `--no-accurip` | Disable AccurateRip database query and validation (default: false) | NO: AccurateRip is the verification we read | HAVE |
-| `-B`, `--no-acoustid` | Disable AcoustID fingerprinting (default: false) | NO: fingerprinting stays on the machine, and a submission needs `--acoustid-key`, which we never send (`cyanrip@fb28088:src/acoustid.c:168-169`) | HAVE |
-| `--acoustid-key` | AcoustID user API key, to submit fingerprints of verified rips | NO: we submit nothing to AcoustID | HAVE |
+| `-A`, `--no-accurip` | Disable AccurateRip database query and validation | NO: AccurateRip is the verification we read | HAVE |
+| `-B`, `--no-acoustid` | Disable AcoustID fingerprinting | NO: fingerprinting stays on the machine, and a submission needs `--acoustid-key`, which we never send (`cyanrip@fb28088:src/acoustid.c:168-169`) | HAVE |
+| `--acoustid-key` | AcoustID user API key, to submit fingerprints of verified rips; or set CYANRIP_ACOUSTID_KEY, which keeps the key out of the process list | NO: we submit nothing to AcoustID | HAVE |
 | `-m`, `--cover-size` | Cover art max size: 250, 500, 1200, or -1 for original (default: -1) | NO: under -N and -U you fetch no cover art | HAVE |
-| `-Q`, `--eject` | Eject tray once successfully done (default: false) | NO: the app ejects after it has read the results | HAVE |
-| `-f`, `--find-offset` | Find drive offset (requires a disc with an AccuRip entry) (default: false) | NO: not in a rip; our acceptance script's section O runs cyanrip -N -f against the reference drive's +667 | HAVE |
+| `-Q`, `--eject` | Eject tray once successfully done | NO: the app ejects after it has read the results | HAVE |
+| `-f`, `--find-offset` | Find drive offset (requires a disc with an AccurateRip entry) | NO: not in a rip; our acceptance script's section O runs cyanrip -N -f against the reference drive's +667 | HAVE |
 
 ## 2. Probe-path flags, which is a separate call and a separate risk
 
@@ -461,60 +464,60 @@ rather than an error — also an `absent` row.
 
 <!-- BEGIN GENERATED probe-argv-surface -->
 
-*Generated by `tools/probe-argv-surface.py --markdown` from `cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-g055e269)`. Do not hand-edit; `--check` verifies it.*
+*Generated by `tools/probe-argv-surface.py --markdown` from `cyanrip 0.9.4-rc3+platterpus.36 (platterpus-fork-g14d07aa)`. Do not hand-edit; `--check` verifies it.*
 
 ### Measured argument behaviour (black-box, our own binary)
 
 | flag | meaning | value | outcome | exit | message / observed |
 |---|---|---|---|---|---|
-| `-s` | read offset, samples | `-2147483648` | **refused** | 64 | Error parsing -2147483648 for argument "offset": not in [-1048576:1048576] range! |
+| `-s` | read offset, samples | `-2147483648` | **refused** | 64 | -s: -2147483648 is outside -1048576 to 1048576. See cyanrip --help. |
 | `-s` | read offset, samples | `-5000` | **accepted** | 0 | -5000 |
 | `-s` | read offset, samples | `-667` | **accepted** | 0 | -667 |
 | `-s` | read offset, samples | `0` | **accepted** | 0 | +0 |
 | `-s` | read offset, samples | `667` | **accepted** | 0 | +667 |
 | `-s` | read offset, samples | `5000` | **accepted** | 0 | +5000 |
-| `-s` | read offset, samples | `2147483647` | **refused** | 64 | Error parsing 2147483647 for argument "offset": not in [-1048576:1048576] range! |
-| `-r` | frame/rip retries | `-1` | **refused** | 64 | Error parsing -1 for argument "retries": not in [0:2147483647] range! |
+| `-s` | read offset, samples | `2147483647` | **refused** | 64 | -s: 2147483647 is outside -1048576 to 1048576. See cyanrip --help. |
+| `-r` | frame/rip retries | `-1` | **refused** | 64 | -r: -1 is outside 0 to 2147483647. See cyanrip --help. |
 | `-r` | frame/rip retries | `0` | **accepted** | 0 | 0 |
 | `-r` | frame/rip retries | `1` | **accepted** | 0 | 1 |
 | `-r` | frame/rip retries | `10` | **accepted** | 0 | 10 |
 | `-r` | frame/rip retries | `2147483647` | **accepted** | 0 | 2147483647 |
-| `-r` | frame/rip retries | `2147483648` | **refused** | 64 | Error parsing 2147483648 for argument "retries": not in [0:2147483647] range! |
-| `-Z` | repeat rips until N matches | `-1` | **refused** | 64 | Error parsing -1 for argument "repeat_rips": not in [0:2147483647] range! |
+| `-r` | frame/rip retries | `2147483648` | **refused** | 64 | -r: 2147483648 is outside 0 to 2147483647. See cyanrip --help. |
+| `-Z` | repeat rips until N matches | `-1` | **refused** | 64 | -Z: -1 is outside 0 to 2147483647. See cyanrip --help. |
 | `-Z` | repeat rips until N matches | `0` | **unobservable** | 0 | (no header field exposes this) |
 | `-Z` | repeat rips until N matches | `1` | **unobservable** | 0 | (no header field exposes this) |
 | `-Z` | repeat rips until N matches | `2` | **unobservable** | 0 | (no header field exposes this) |
 | `-Z` | repeat rips until N matches | `10` | **refused** | 64 | -Z 10 can never converge with -r 10: it needs 11 reads to agree, and -r 10 never allows that many. Use -r 11 or more! |
 | `-Z` | repeat rips until N matches | `2147483647` | **refused** | 64 | -Z 2147483647 can never converge with -r 10: it needs 2147483648 reads to agree, more than any -r allows. Use a smaller -Z! |
-| `-S` | drive speed multiplier | `-1` | **refused** | 64 | Error parsing -1 for argument "speed": not in [0:2147483647] range! |
+| `-S` | drive speed multiplier | `-1` | **refused** | 64 | -S: -1 is outside 0 to 2147483647. See cyanrip --help. |
 | `-S` | drive speed multiplier | `0` | **accepted** | 0 | default (drive not asked whether it can change speed) |
 | `-S` | drive speed multiplier | `1` | **accepted** | 0 | default (disc image, 1x not applied) |
 | `-S` | drive speed multiplier | `48` | **accepted** | 0 | default (disc image, 48x not applied) |
 | `-S` | drive speed multiplier | `2147483647` | **accepted** | 0 | default (disc image, 2147483647x not applied) |
-| `--stall-secs` | stall threshold, seconds | `-1` | **refused** | 64 | Error parsing -1 for argument "stall_secs": not in [0:2147483647] range! |
+| `--stall-secs` | stall threshold, seconds | `-1` | **refused** | 64 | --stall-secs: -1 is outside 0 to 2147483647. See cyanrip --help. |
 | `--stall-secs` | stall threshold, seconds | `0` | **unobservable** | 0 | (no header field exposes this) |
 | `--stall-secs` | stall threshold, seconds | `1` | **unobservable** | 0 | (no header field exposes this) |
 | `--stall-secs` | stall threshold, seconds | `10` | **unobservable** | 0 | (no header field exposes this) |
 | `--stall-secs` | stall threshold, seconds | `2147483647` | **unobservable** | 0 | (no header field exposes this) |
-| `-P` | paranoia level | `-1` | **refused** | 64 | Invalid paranoia level -1 must be between 0 and 3! |
+| `-P` | paranoia level | `-1` | **refused** | 64 | -P: -1 is outside 0 to 3. See cyanrip --help. |
 | `-P` | paranoia level | `0` | **accepted** | 0 | none |
 | `-P` | paranoia level | `1` | **accepted** | 0 | 1 |
 | `-P` | paranoia level | `3` | **accepted** | 0 | max |
-| `-P` | paranoia level | `4` | **refused** | 64 | Invalid paranoia level 4 must be between 0 and 3! |
-| `-P` | paranoia level | `999` | **refused** | 64 | Invalid paranoia level 999 must be between 0 and 3! |
-| `-P` | paranoia level | `4294967296` | **refused** | 64 | Invalid paranoia level 4294967296 must be between 0 and 3! |
-| `-P` | paranoia level | `4294967297` | **refused** | 64 | Invalid paranoia level 4294967297 must be between 0 and 3! |
-| `-m` | cover art max size | `-2` | **refused** | 64 | Error parsing -2 for argument "cover_size": not in [-1:1200] range! |
+| `-P` | paranoia level | `4` | **refused** | 64 | -P: 4 is outside 0 to 3. See cyanrip --help. |
+| `-P` | paranoia level | `999` | **refused** | 64 | -P: 999 is outside 0 to 3. See cyanrip --help. |
+| `-P` | paranoia level | `4294967296` | **refused** | 64 | -P: 4294967296 is outside 0 to 3. See cyanrip --help. |
+| `-P` | paranoia level | `4294967297` | **refused** | 64 | -P: 4294967297 is outside 0 to 3. See cyanrip --help. |
+| `-m` | cover art max size | `-2` | **refused** | 64 | -m: -2 is outside -1 to 1200. See cyanrip --help. |
 | `-m` | cover art max size | `-1` | **unobservable** | 0 | (no header field exposes this) |
 | `-m` | cover art max size | `250` | **unobservable** | 0 | (no header field exposes this) |
 | `-m` | cover art max size | `500` | **unobservable** | 0 | (no header field exposes this) |
 | `-m` | cover art max size | `1200` | **unobservable** | 0 | (no header field exposes this) |
 | `-m` | cover art max size | `999` | **refused** | 64 | Invalid max coverart size 999 (must be 250, 500, 1200 or -1) |
-| `-b` | lossy bitrate, kbps | `-1` | **refused** | 64 | Error parsing -1.000000 for argument "bitrate": not in [0.000000:10000.000000] range! |
+| `-b` | lossy bitrate, kbps | `-1` | **refused** | 64 | -b: -1 is outside 0 to 10000. See cyanrip --help. |
 | `-b` | lossy bitrate, kbps | `0` | **unobservable** | 0 | (no header field exposes this) |
 | `-b` | lossy bitrate, kbps | `1` | **unobservable** | 0 | (no header field exposes this) |
 | `-b` | lossy bitrate, kbps | `256` | **unobservable** | 0 | (no header field exposes this) |
-| `-b` | lossy bitrate, kbps | `100000` | **refused** | 64 | Error parsing 100000.000000 for argument "bitrate": not in [0.000000:10000.000000] range! |
+| `-b` | lossy bitrate, kbps | `100000` | **refused** | 64 | -b: 100000 is outside 0 to 10000. See cyanrip --help. |
 | `-l` | track list | `0` | **refused** | 64 | Invalid rip index 0, list has 2 tracks! |
 | `-l` | track list | `1` | **unobservable** | 0 | (no header field exposes this) |
 | `-l` | track list | `2` | **unobservable** | 0 | (no header field exposes this) |
@@ -537,9 +540,9 @@ rather than an error — also an `absent` row.
 | `-c` | disc/totaldiscs | `'//'` | **refused** | 64 | Missing discnumber |
 | `-d` | disc image or drive | `'basic.cue'` | **unobservable** | 0 | (no header field exposes this) |
 | `-d` | disc image or drive | `'basic.bin'` | **unobservable** | 0 | (no header field exposes this) |
-| `-d` | disc image or drive | `'/nonexistent'` | **refused** | 74 | Unable to open device: /nonexistent |
-| `-d` | disc image or drive | `'/nonexistent.toc'` | **refused** | 74 | Unable to open device: /nonexistent.toc |
-| `-d` | disc image or drive | `'/nonexistent.nrg'` | **refused** | 74 | Unable to open device: /nonexistent.nrg |
+| `-d` | disc image or drive | `'/nonexistent'` | **refused** | 74 | open(2) of /nonexistent: No such file or directory |
+| `-d` | disc image or drive | `'/nonexistent.toc'` | **refused** | 74 | open(2) of /nonexistent.toc: No such file or directory |
+| `-d` | disc image or drive | `'/nonexistent.nrg'` | **refused** | 74 | open(2) of /nonexistent.nrg: No such file or directory |
 | `--consumer` | consumer tag | `''` | **accepted** | 0 | (reported |
 | `--consumer` | consumer tag | `'x'` | **accepted** | 0 | x |
 | `--consumer` | consumer tag | `'platterpus/0.6.4b12'` | **accepted** | 0 | platterpus/0.6.4b12 |
@@ -566,8 +569,8 @@ rather than an error — also an `absent` row.
 | `-t` | track metadata | `'99'` | **refused** | 64 | Invalid track number 99, list has 2 tracks! |
 | `-t` | track metadata | `'1='` | **unobservable** | 0 | (no header field exposes this) |
 | `-o` | output formats | `'flac'` | **unobservable** | 0 | (no header field exposes this) |
-| `-o` | output formats | `''` | **refused** | 64 | Invalid format "" |
-| `-o` | output formats | `'nosuchformat'` | **refused** | 64 | Invalid format "nosuchformat" |
+| `-o` | output formats | `''` | **refused** | 64 | -o: "" is not a format cyanrip writes; -o help lists them. See cyanrip --help. |
+| `-o` | output formats | `'nosuchformat'` | **refused** | 64 | -o: "nosuchformat" is not a format cyanrip writes; -o help lists them. See cyanrip --help. |
 | `-o` | output formats | `'flac,flac'` | **refused** | 64 | Duplicated format "flac" |
 | `-T` | filename sanitation | `'simple'` | **unobservable** | 0 | (no header field exposes this) |
 | `-T` | filename sanitation | `'os_simple'` | **unobservable** | 0 | (no header field exposes this) |
@@ -609,7 +612,7 @@ rather than an error — also an `absent` row.
 | `-J` | cue-only alone | **unobservable** | 0 |  |
 | `-E -W` | force deemphasis with no-deemphasis | **unobservable** | 0 |  |
 | `--cache-probe` | cache probe on an image | **unobservable** | 0 |  |
-| `-f` | find-offset on an image | **refused** | 1 | No track had AccuRip entry, cannot find offset! |
+| `-f` | find-offset on an image | **refused** | 1 | No track has an AccurateRip entry, so the offset cannot be found. |
 
 **133 probes: 27 accepted, 42 unobservable, 64 refused, 0 exited 0 with no record and a line saying why, 0 silently ignored.**
 

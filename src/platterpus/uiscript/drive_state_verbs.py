@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
     from PySide6.QtWidgets import QWidget
 
+    from platterpus.drive_tray import TrayCycle
     from platterpus.uiscript.report import RunReport
     from platterpus.uiscript.script import Step
 
@@ -42,6 +43,29 @@ log = logging.getLogger(__name__)
 
 #: The most tray cycles one step may ask for.
 MAX_TRAY_CYCLES: int = 5
+#: ``cycle-tray``'s last argument, when a tray that will not open is a measurement.
+HELD_IS_MEASURED: str = "held-is-measured"
+
+
+def tray_held_outcome(cycles: list[TrayCycle], said: str) -> tuple[Outcome, str]:
+    """``cycle-tray … held-is-measured``'s grade. Pure; never raises.
+
+    After a rip that held the tray with ``--lock-tray`` was SIGKILLed, cyanrip
+    sent no release (the fork's round 44 lap 3 S18: SIGKILL sends nothing), and
+    what the drive and kernel do then is theirs (HW-26). So a tray that will not
+    OPEN is recorded as INFO, a measurement of that. A tray that opened and will
+    not CLOSE is still a FAIL: the disc is out and nothing after it measures the
+    drive the script set up.
+    """
+    if any(c.opened and not c.closed for c in cycles):
+        return Outcome.FAIL, said
+    if any(not c.opened for c in cycles):
+        return Outcome.INFO, (
+            f"{said}. The tray stayed shut: recorded as a measurement, not a "
+            "failure (a --lock-tray rip was SIGKILLed before this, and SIGKILL "
+            "sends no release; the fork's HW-26)"
+        )
+    return Outcome.INFO, said
 
 
 class DriveStateVerbsMixin:
@@ -153,10 +177,16 @@ class DriveStateVerbsMixin:
         from platterpus import drive_tray
         from platterpus.uiscript.offset_grading import selected_device
 
+        args = list(step.args)
+        # `held-is-measured` (round 44, drivecap.txt section G): a tray that will
+        # not OPEN is a measurement, not a failure; see `tray_held_outcome`.
+        measured = bool(args) and args[-1] == HELD_IS_MEASURED
+        if measured:
+            args.pop()
         try:
-            times = int(step.args[0]) if step.args else 1
+            times = int(args[0]) if args else 1
         except ValueError:
-            self._record(step, Outcome.ERROR, f"{step.args[0]!r} is not a whole number")
+            self._record(step, Outcome.ERROR, f"{args[0]!r} is not a whole number")
             return
         if not 1 <= times <= MAX_TRAY_CYCLES:
             self._record(
@@ -189,6 +219,8 @@ class DriveStateVerbsMixin:
                 for n, c in enumerate(cycles, 1)
             ]
             failed = any(not (c.opened and c.closed) for c in cycles)
+            if measured:
+                return tray_held_outcome(cycles, "; ".join(said))
             return (Outcome.FAIL if failed else Outcome.INFO), "; ".join(said)
 
         bound = times * (

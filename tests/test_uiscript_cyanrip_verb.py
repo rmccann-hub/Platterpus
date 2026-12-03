@@ -415,6 +415,164 @@ class TestStopWhileInFlight:
         assert [s.outcome for s in run._report.steps] == [Outcome.PASS]
 
 
+class _PackOrder:
+    """Records, in order, the drive ask and the packing, from any thread.
+
+    The ask stands in for `reader_release.await_reader_released`: it blocks
+    until the test lets the reader go, as the real one polls `fuser` until the
+    drive is free, then gives ``answer``. The packing stands in for
+    `evidence_bundle.build_bundle` and keeps the facts it was handed.
+    """
+
+    def __init__(self, answer: bool | None = True) -> None:
+        self.answer: bool | None = answer
+        self.events: list[str] = []
+        self.let_go: threading.Event = threading.Event()
+        self.facts: dict[str, str] = {}
+        self._lock: threading.Lock = threading.Lock()
+
+    def _note(self, event: str) -> None:
+        with self._lock:
+            self.events.append(event)
+
+    def ask(self, device: str, **_kwargs: object) -> bool | None:
+        self._note(f"asked {device}")
+        self.let_go.wait(timeout=10.0)
+        self._note("let go")
+        return self.answer
+
+    def pack(self, **kwargs: Any) -> Any:
+        from platterpus.evidence_bundle import BundleResult
+
+        self._note("packed")
+        self.facts = dict(kwargs.get("facts") or {})
+        return BundleResult(error="test: not written")
+
+
+class TestTheBundleWaitsForAStoppedStepsReader:
+    """TASKS R258 (found 2026-12-03, reviewing the Run tests console).
+
+    Closing the console mid-`cyanrip` kills the step's host process group and
+    stops the in-container reader in the background, and the run's bundle used
+    to be packed at once, so it could carry cyanrip's log before its footer
+    (the 2026-10-04 shape). The stand-in ask holds the reader on the drive until
+    the test lets it go; the assertion is on the ORDER the two things happened
+    in, not on a wait having been asked for.
+
+    What the stand-ins do that the real thing does not: no reader exists, so
+    nothing proves cyanrip writes its footer inside the bound; the background
+    stop is the suite's recorder (`drive_frees`). Only a drive shows that.
+    """
+
+    @staticmethod
+    def _stop_mid_step(
+        window: QWidget,
+        fake_capture: _FakeCapture,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        order: _PackOrder,
+        line: str,
+    ) -> threading.Thread:
+        from platterpus import evidence_bundle, reader_release
+
+        monkeypatch.setattr("platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt")
+        monkeypatch.setattr(
+            "platterpus.adapters.rip_backend.cancel_info_probe", lambda: None
+        )
+        monkeypatch.setattr(reader_release, "await_reader_released", order.ask)
+        monkeypatch.setattr(evidence_bundle, "build_bundle", order.pack)
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps(line))
+        while not fake_capture.entered.is_set():
+            run._tick()
+            time.sleep(0.005)
+        run.stop("the console was closed")
+        fake_capture.released.set()
+        thread = run._bundle_thread
+        assert thread is not None, "the stopped run started no bundle"
+        return thread
+
+    def test_the_bundle_is_packed_only_after_the_reader_lets_go(
+        self,
+        window: QWidget,
+        fake_capture: _FakeCapture,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        drive_frees: list[tuple[str, str]],
+    ) -> None:
+        from platterpus.reader_release import PACK_FACT_KEY
+
+        order = _PackOrder()
+        thread = self._stop_mid_step(
+            window,
+            fake_capture,
+            monkeypatch,
+            tmp_path,
+            order,
+            "cyanrip -N -I -d /dev/sr9",
+        )
+        try:
+            deadline = time.monotonic() + 10.0
+            while "asked /dev/sr9" not in order.events and time.monotonic() < deadline:
+                time.sleep(0.01)
+            # The reader still holds the drive: give the bundle thread time in
+            # which it could pack, and it must not.
+            time.sleep(0.2)
+            held_events = list(order.events)
+        finally:
+            order.let_go.set()
+            thread.join(timeout=10.0)
+        assert drive_frees == [("rip", "/dev/sr9")], "the precondition: a stop ran"
+        assert held_events == ["asked /dev/sr9"], (
+            "the bundle was packed while the stopped step's reader still held the "
+            f"drive, or the drive was never asked about: {held_events}"
+        )
+        assert order.events == ["asked /dev/sr9", "let go", "packed"], order.events
+        fact = order.facts.get(PACK_FACT_KEY, "")
+        assert "/dev/sr9: let go" in fact and "packed after that" in fact, fact
+
+    def test_past_the_bound_it_packs_anyway_and_says_so(
+        self,
+        window: QWidget,
+        fake_capture: _FakeCapture,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        from platterpus.reader_release import PACK_FACT_KEY
+
+        order = _PackOrder(answer=False)
+        order.let_go.set()
+        thread = self._stop_mid_step(
+            window,
+            fake_capture,
+            monkeypatch,
+            tmp_path,
+            order,
+            "cyanrip -N -I -d /dev/sr9",
+        )
+        thread.join(timeout=10.0)
+        assert order.events == ["asked /dev/sr9", "let go", "packed"], order.events
+        fact = order.facts.get(PACK_FACT_KEY, "")
+        assert "STILL HELD" in fact and "packed anyway" in fact, fact
+
+    def test_a_version_call_opens_no_drive_and_nothing_is_waited_for(
+        self,
+        window: QWidget,
+        fake_capture: _FakeCapture,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        from platterpus.reader_release import PACK_FACT_KEY
+
+        order = _PackOrder()
+        thread = self._stop_mid_step(
+            window, fake_capture, monkeypatch, tmp_path, order, "cyanrip -N --version"
+        )
+        thread.join(timeout=10.0)
+        assert order.events == ["packed"], order.events
+        assert "none was waited for" in order.facts.get(PACK_FACT_KEY, "")
+
+
 class TestTheUnderReviewFailureNamesTheRightBuild:
     """**A real rig run aborted here and was told to install the wrong build.**
 

@@ -86,6 +86,7 @@ from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
+from platterpus.parsers.cyanrip_run_notes import TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
 from platterpus.pregap_search import PregapSearch
 from platterpus.reread_ar_overrule import AccurateRipOverrule
@@ -183,6 +184,9 @@ class RippingInfo:
     drive: str = ""
     extraction_engine: str = ""
     defeat_audio_cache: bool | None = None
+    # Which probe measured it and when, from the drive profile (R163), e.g.
+    # "cd-paranoia -A on 2026-12-03 02:24 UTC"; "" when not recorded.
+    defeat_audio_cache_source: str = ""
     read_offset_correction: int | None = None
     overread_lead_out: bool | None = None
     gap_detection: str = ""
@@ -235,6 +239,10 @@ class RippingInfo:
     # checksum-attested document for a WavPack/MP3/WAV rip — Platterpus supports
     # all four (review finding, 2026-07-28).
     output_formats: str = ""
+    #: cyanrip's `Encoder:` header row as printed, e.g. `libavformat 62.12.102,
+    #: libavcodec 62.28.102 (8.1.2)`: what encoded every track, in-process (R220).
+    #: "" when the log has no such row (a legacy-format log, an older build).
+    encoder: str = ""
     # The fork's `.26` disc-header lines `Accurate stream:` and `Recordable:`
     # (see the constants at the top of this module for every state and why
     # `not_present` and `unrecognised` exist). The reason is the ripper's own
@@ -433,6 +441,11 @@ class TrackResult:
     # None when the log didn't report them (a legacy-format or partial log).
     start_sector: int | None = None
     end_sector: int | None = None
+    # The `(with offset: N)` beside `Start LSN:`: the sector this track's read
+    # began at once the read offset moved it, which an error position is counted
+    # from (TASKS R44, `eac_error_positions`). None where the line has no suffix:
+    # the read then began at `start_sector`.
+    read_start_sector: int | None = None
     # The pre-gap's LENGTH in sectors, for EAC's "Pre-gap length" row. This is a
     # DERIVED value, not a number cyanrip prints: see `pregap_start_lsn` below.
     # 0 means the ripper measured "none"; None means it reported nothing usable.
@@ -749,6 +762,13 @@ class RipLog:
     # `unrecognised`, or `not_present` (`disc_mcn.py`). Not a TOC fact: a disc
     # identity the pressing carries, printed by both a rip and `-I`.
     disc_mcn: DiscMcn = field(default_factory=DiscMcn)
+    # `.37`'s rows (`parsers/cyanrip_run_notes.py`): `Output folder:`, the folder
+    # each output format wrote, in `-o`'s order (empty on every older build);
+    # `Tray lock:`, under `--lock-tray` only (`not_present` without it); and the
+    # tags a naming-scheme warning named, a warning the rip went on through.
+    output_folders: tuple[str, ...] = ()
+    tray_lock: TrayLock = field(default_factory=TrayLock)
+    naming_scheme_warnings: tuple[str, ...] = ()
     # The disc's AccurateRip ID, verbatim from cyanrip's `AccurateRip ID:` row:
     # three 8-digit hex words, `id1-id2-cddb`
     # (`cyanrip@aa45b975:src/cyanrip_log.c:1007`, format `%08x-%08x-%08x`). The

@@ -41,6 +41,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from platterpus.adapters.drive_flags_args import (
+    assert_no_read_c2,
+    lock_tray_args,
+    overwrite_existing_args,
+)
 from platterpus.adapters.reread_time_limit_args import reread_time_limit_args
 from platterpus.adapters.reread_until_accuraterip_args import (
     reread_until_accuraterip_args,
@@ -71,6 +76,7 @@ if TYPE_CHECKING:
     # Type-only import — the runtime call stays duck-typed (the backend must not
     # hard-depend on the metaflac adapter), but this gives the checker the shape.
     from platterpus.adapters.metaflac import MetaflacAdapter
+    from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
 
@@ -204,6 +210,10 @@ class CyanripImpl(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        # `.37`'s two sends (round 44 lap 4 S10; `drive_flags_args.py` says which
+        # routes ask for each): consent to replace files, and the tray lock.
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
         # The build tag of the ripper we are about to run, when known. Empty means
         # "unknown", and an unknown build gets NO capability-gated flags — see
         # `consumer_tag_for_build`. Defaulting to empty is what makes the safe
@@ -359,6 +369,11 @@ class CyanripImpl(RipBackend):
         argv += reread_until_accuraterip_args(
             ripper_build_tag, reread_until_accuraterip, secure_rerip_matches
         )
+        # `.37` (round 44): `--overwrite-existing` only with our guard's consent or
+        # on our own re-read, and `--lock-tray` on every app rip; each only to a
+        # build that lists it. The routes and gates: `drive_flags_args.py`.
+        argv += overwrite_existing_args(ripper_build_tag, overwrite_existing)
+        argv += lock_tray_args(ripper_build_tag, lock_tray)
         # Checked once: `-c` and the %N/%M template tokens below read the same
         # position, so a folder name cannot disagree with the disc tags.
         position = _disc_position(metadata)
@@ -488,6 +503,7 @@ class CyanripImpl(RipBackend):
         # stated everywhere and enforced nowhere. Cheap, and it fails at the
         # argv chokepoint rather than as a hung GUI on a user's machine.
         assert_metadata_lookup_disabled(argv)
+        assert_no_read_c2(argv)  # the drive scripts' alone (round 44 lap 2 S19)
         return argv
 
     def rip(
@@ -510,6 +526,8 @@ class CyanripImpl(RipBackend):
         prefer_disc_isrc: bool = False,
         reread_time_limit_s: int | None = None,
         reread_until_accuraterip: int | None = None,
+        overwrite_existing: bool = False,
+        lock_tray: bool = False,
     ) -> RipHandle:
         # disc_template is unused: cyanrip puts the log/cue in the -D folder
         # already (derived from track_template, which carries the same
@@ -536,6 +554,8 @@ class CyanripImpl(RipBackend):
             prefer_disc_isrc=prefer_disc_isrc,
             reread_time_limit_s=reread_time_limit_s,
             reread_until_accuraterip=reread_until_accuraterip,
+            overwrite_existing=overwrite_existing,
+            lock_tray=lock_tray,
             # WITHOUT THIS, `--consumer` IS NEVER SENT — ON ANY BUILD.
             #
             # `_build_rip_argv` gates the flag on `consumer_tag_for_build(ripper_build_tag)`
@@ -696,9 +716,7 @@ class CyanripImpl(RipBackend):
         """
         from platterpus.parsers import cyanrip_offset_search
 
-        args = ["-N", "-f"]
-        if device:
-            args = ["-N", "-d", device, "-f"]
+        args = offset_search_args(device)
         # The rip chokepoint's metadata rule holds for this route too (Critical
         # rule #12): `-N` is in the argv, checked rather than assumed.
         assert_metadata_lookup_disabled(["cyanrip", *args])
@@ -728,6 +746,18 @@ class CyanripImpl(RipBackend):
         if decision.offset is None:
             raise RipError(decision.reason)
         return decision.offset
+
+    def read_drive_declarations(self, device: str) -> DeclarationsReading:
+        """The drive's declarations, read by ``adapters/drive_declarations_probe`` (R152)."""
+        from platterpus.adapters import drive_declarations_probe
+
+        return drive_declarations_probe.probe(
+            self._binary, device, self._observed_build_tag()
+        )
+
+    def cache_analysis_probe(self) -> str:
+        # Setup keeps `cd-paranoia -A`'s verdict as the cache-defeat source (R151).
+        return "cd-paranoia -A"
 
     def offset_search_detail(self) -> str:
         """How many tracks agreed in the last :meth:`find_offset` that succeeded."""
@@ -776,10 +806,14 @@ class CyanripImpl(RipBackend):
         own slot, and its child is killed with its process group.
         """
         from platterpus.adapters import cache_probe
-        from platterpus.adapters.rip_backend import OFFSET_SEARCH_PROBE
+        from platterpus.adapters.rip_backend import (
+            DECLARATIONS_PROBE,
+            OFFSET_SEARCH_PROBE,
+        )
 
         cache_probe.cancel_active_probe()
         OFFSET_SEARCH_PROBE.cancel()
+        DECLARATIONS_PROBE.cancel()
 
     def _run(
         self,
@@ -1775,6 +1809,15 @@ def consumer_args_for_build(build_tag: str) -> list[str]:
     """
     tag = consumer_tag_for_build(build_tag)
     return ["--consumer", tag] if tag else []
+
+
+def offset_search_args(device: str) -> list[str]:
+    """The offset search's argv after the binary: ``-N [-d <device>] -f`` (R150).
+
+    One home, read by :meth:`CyanripImpl.find_offset` and by the consumer
+    contract's emitter, so the flags we publish are the ones drive setup sends.
+    """
+    return ["-N", "-d", device, "-f"] if device else ["-N", "-f"]
 
 
 def diagnostics_args(moment: datetime | None = None) -> list[str]:

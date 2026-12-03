@@ -585,7 +585,7 @@
         },
         {
           "name": "platterpus:pin-under-review",
-          "value": "ed95bf2 (0.9.4-rc3+platterpus.36, round 44, published: yes)"
+          "value": "a815ed3 (0.9.4-rc3+platterpus.37, round 44, published: yes)"
         },
         {
           "name": "platterpus:test-pin",
@@ -602,11 +602,11 @@
       "bom-ref": "ripper:cyanrip-fork-under-review",
       "group": "rmccann-hub/platterpus-fork",
       "name": "cyanrip (build under review)",
-      "version": "0.9.4-rc3+platterpus.36",
+      "version": "0.9.4-rc3+platterpus.37",
       "isExternal": true,
       "description": "The build handshake round 44 is reviewing; installable on request, never the default.",
       "scope": "optional",
-      "purl": "pkg:github/rmccann-hub/cyanrip@ed95bf2",
+      "purl": "pkg:github/rmccann-hub/cyanrip@a815ed3",
       "pedigree": {
         "ancestors": [
           {
@@ -639,7 +639,7 @@
         },
         {
           "name": "platterpus:pin",
-          "value": "ed95bf2"
+          "value": "a815ed3"
         },
         {
           "name": "platterpus:round",
@@ -1382,7 +1382,7 @@
       "name": "ffmpeg",
       "versionRange": "vers:generic/>=4.0",
       "isExternal": true,
-      "description": "Optional. The encoder for the Output-format feature (KDD-22): transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC output is selected, AND verifies those derived files afterward (decode-to-PCM bit-compare for lossless, decode-clean for MP3). Absent only disables non-FLAC output (FLAC ripping is unaffected, and the FLAC master is always kept). It must be on the host's PATH: the setup wizard neither installs nor exports it, and the FFmpeg libraries inside the ripping container are not a command the app can run. Install it with your distribution's package manager.",
+      "description": "Optional. The encoder for the Output-format feature (KDD-22): transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC output is selected, AND verifies those derived files afterward (decode-to-PCM bit-compare for lossless, decode-clean for MP3). It also makes the whole-disc image, the de-emphasised copy of a pre-emphasised disc and the excerpts of unsure positions, and asks the tracks whether the disc carries HDCD. Absent only disables those (FLAC ripping is unaffected, and the FLAC master is always kept). It must be on the host's PATH: the setup wizard neither installs nor exports it, and the FFmpeg libraries inside the ripping container are not a command the app can run. Install it with your distribution's package manager.",
       "scope": "optional",
       "properties": [
         {
@@ -1391,7 +1391,7 @@
         },
         {
           "name": "platterpus:used-in",
-          "value": "src/platterpus/adapters/derived_verify.py, src/platterpus/adapters/transcode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py"
+          "value": "src/platterpus/adapters/derived_verify.py, src/platterpus/adapters/hdcd_detect.py, src/platterpus/adapters/transcode.py, src/platterpus/deps/checks.py, src/platterpus/deps/registry.py"
         },
         {
           "name": "platterpus:pin-enforced-in",
@@ -1419,7 +1419,7 @@
         },
         {
           "name": "platterpus:encoders-used",
-          "value": "libmp3lame, pcm_s16le, wavpack"
+          "value": "flac, libmp3lame, pcm_s16le, wavpack"
         }
       ]
     },

@@ -27,9 +27,11 @@ ITS filed contract listing the option
 (`1280aa4`, their round 42 lap 1), P1 of ITS filed contract listing the option
 (`round-42-lap-01-provider-contract-g11c2d91.md:61`). **`.36` joined on 2026-11-30**
 (`ed95bf2`, round 44's subject), P1 of ITS filed contract listing the option
-(`round-43-lap-05-provider-contract-g93422c9.md:61`). cyanrip refuses an option it
+(`round-43-lap-05-provider-contract-g93422c9.md:61`). **`.37` joined on 2026-12-03**
+(`a815ed3`, round 44's closing pin), P1 of ITS filed contract listing the option
+(`round-44-lap-05-provider-contract-g01fbb78.md:61`). cyanrip refuses an option it
 does not know, and every availability probe reads a refused run as a missing ripper,
-so the gate is the whole safety of the flag: these tests hold that `.27` to `.36`
+so the gate is the whole safety of the flag: these tests hold that `.27` to `.37`
 get it on every rip and that no other build does, including `.26`,
 `.25` and the fork's unreleased lap-7 build of the same option.
 """
@@ -92,6 +94,9 @@ _TAG_35 = "platterpus-fork-g1280aa4"
 #: `.36`'s build tag: `meson.build` line 21 at `ed95bf2` declares
 #: `0.9.4-rc3+platterpus.36`, published on beta at `release_seq` 51.
 _TAG_36 = "platterpus-fork-ged95bf2"
+#: `.37`'s build tag: `meson.build` line 21 at `a815ed3` declares
+#: `0.9.4-rc3+platterpus.37`, published on beta at `release_seq` 52.
+_TAG_37 = "platterpus-fork-ga815ed3"
 
 #: The fork's lap-7 build (`platterpus-fork-g709337a`), which carries the option and
 #: was never released. Unlisted: a build joins on its own filed contract, not on
@@ -123,8 +128,9 @@ def _argv(tag: str, **options: object) -> list[str]:
         _TAG_34,
         _TAG_35,
         _TAG_36,
+        _TAG_37,
     ],
-    ids=[".27", ".28", ".29", ".30", ".31", ".32", ".33", ".34", ".35", ".36"],
+    ids=[".27", ".28", ".29", ".30", ".31", ".32", ".33", ".34", ".35", ".36", ".37"],
 )
 def listed(request: pytest.FixtureRequest) -> str:
     """Each listed tag, asserted to be in the real set, not patched in."""
@@ -133,10 +139,10 @@ def listed(request: pytest.FixtureRequest) -> str:
     return tag
 
 
-# --- today: `.27` to `.36` accept it --------------------------------------------------
+# --- today: `.27` to `.37` accept it --------------------------------------------------
 
 
-def test_only_27_to_36_are_listed() -> None:
+def test_only_27_to_37_are_listed() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH == frozenset(
         {
             _TAG_27,
@@ -149,17 +155,20 @@ def test_only_27_to_36_are_listed() -> None:
             _TAG_34,
             _TAG_35,
             _TAG_36,
+            _TAG_37,
         }
     )
     # Non-triviality: the production pin IS `.35` from round 42's close
-    # (2026-11-25), approved again by round 43, and `.36` is under review for
-    # round 44 from 2026-11-30, so a rig on either sends
+    # (2026-11-25), approved again by round 43, `.36` was under review for
+    # round 44 from 2026-11-30 and `.37`, its closing pin, from 2026-12-03, so a
+    # rig on any of them sends
     # the flag; `.34`, the pin before it, `.33`, under review before `.34`,
     # `.27`, `.28`, `.30`, `.31` and `.32`, the pins before those, and `.29`,
     # under review before `.30`, still run on rigs that installed them and still
     # take the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_35
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_36
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_37
+    assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_34)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_33)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_32)
@@ -195,11 +204,13 @@ def test_a_filed_contract_listing_the_option_forces_the_question() -> None:
     lists the option, that build is released, and the set must have been asked about
     it. The newest filed contract is `.27`'s, which lists it, so the branch below is
     taken (asserted, so the tripwire cannot pass by finding nothing)."""
-    from test_argv_surface_agreement import newest_provider_contract
+    from test_argv_surface_agreement import contract_flags, newest_provider_contract
 
-    contract = newest_provider_contract().read_text(encoding="utf-8")
-    assert "| none | `--prefer-disc-isrc` |" in contract  # floor: P1 was read
-    assert f"| none | `{PREFER_ACCURATERIP_MATCH_FLAG}` |" in contract
+    # Through `contract_flags`, so `.37`'s contract, the newest, is read from its
+    # PROVIDER-CONTRACT.json (our round 44 lap 2 S15), an older one from its table.
+    published = contract_flags(newest_provider_contract())
+    assert "--prefer-disc-isrc" in published  # floor: P1 was read
+    assert PREFER_ACCURATERIP_MATCH_FLAG in published
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH, (
         "the newest filed provider contract lists --prefer-accuraterip-match in "
         "P1 and no build tag is in BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH; "

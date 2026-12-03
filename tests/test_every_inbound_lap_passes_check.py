@@ -78,6 +78,11 @@ _PRE_FORMAT_INBOUND: Final[frozenset[str]] = frozenset(
 #:   ``6 (yours), declaring protocol 8 (S8): …``, so the colon does not follow
 #:   ``(yours)``. Their own gate refuses it too. Found by this sweep on filing;
 #:   raised in our round 32 lap 6 with the one-character fix.
+#: * ``round-44-lap-05.md`` (C47) — the fork's round 44 lap 5
+#:   (``cyanrip@7f649f7``, merged at ``ce0be45``), released 2026-12-03: its header
+#:   line 27 reads ``HANDSHAKE-INBOUND-none beyond lap 4. …: none beyond lap 4. …``,
+#:   so the field name ``HANDSHAKE-INBOUND-OBSERVED`` is lost and the field is
+#:   absent. Found on filing (2026-12-03); raised in our round 44 lap 6.
 _MISSES_ANSWERED: Final[dict[str, tuple[str, str]]] = {
     "round-30-lap-09.md": (
         "be2f763b63ef77b6989bedcaebd2e70b0d08c9754af2f2408ebe0418293cce03",
@@ -91,6 +96,10 @@ _MISSES_ANSWERED: Final[dict[str, tuple[str, str]]] = {
         "7952b240830441dd9dc925238533fbae980b0cb808e048d3faa1f5f00ab889e7",
         "C46",
     ),
+    "round-44-lap-05.md": (
+        "37151937f26a22ddd0a5bb2acbd59aec3d80f0f98f332d9db579515861dad0b6",
+        "C47",
+    ),
 }
 
 #: The text ``--check`` writes in a refusal for each rule a miss may be pinned
@@ -100,6 +109,7 @@ _RULE_TEXT: Final[dict[str, str]] = {
     "R6": " R6: ",
     "C44": "row C44",
     "C46": "row C46",
+    "C47": "row C47",
 }
 
 

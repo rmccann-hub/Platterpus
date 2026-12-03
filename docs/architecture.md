@@ -288,7 +288,11 @@ Worker mechanics, all demonstrated in `workers/`:
   its first page squeezed for its Combination page's sake. The conformance matrix
   measures every tab, not only the first (`tabs_sized_to_page`), and lets a body
   scroll only at both the height cap and the widen limit; a test sweeps the
-  source for a plain `QTabWidget(` (`tests/test_ui_opens_full_size.py`).
+  source for a plain `QTabWidget(` (`tests/test_ui_opens_full_size.py`). **A long list of
+  short tick-boxes grows sideways, never into a scroll area of its own**:
+  `ColumnFlowLayout` (`ui/dialogs/tick_box_columns.py`, TASKS R256) lays them in
+  as many columns as the width holds, down each column first so reading order is
+  Tab order, and answers height-for-width so the fit's widening shortens the page.
 - **A dialog Qt sizes for us is still ours to fit** (audit, 2026-10-05). Qt
   sizes a `QMessageBox` itself: no wider than half the screen, as tall as its
   text, no ceiling, then fixed. Nothing checked it, and the long ones (the
@@ -546,8 +550,10 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; reading the disc without a click (media poll, bounded retry of a failed read — policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | The automatic cache check's window half: wake an open Set up drive when a disc is read, and the dismissible rip-start note on a drive with no verdict (decisions in `cache_check_plan.py`; TASKS R53) | `main_window_cache_check.py` (`CacheCheckMixin`) |
+| Help → *Report this drive…*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137) | `main_window_drive_report.py` (`DriveReportMixin`) |
 | A disc that leaves the drive and comes back: park its chosen release and edits, re-read a flicker to check the disc ID, restore the same disc without a lookup (the removal bound is `drive_media.REMOVAL_CONFIRM_S`) | `main_window_disc_return.py` (`DiscReturnMixin`) |
-| The release picker: hold it until the main window is in use (`hold_for_user.py`), open it, act on the answer, close one a newer scan supersedes | `main_window_picker.py` (`ReleasePickerMixin`) |
+| The release picker: hold it until the main window is in use (`hold_for_user.py`), open it, act on the answer, close one a newer scan supersedes; the no-match offer and its dialog | `main_window_picker.py` (`ReleasePickerMixin`) |
+| The last disc probe's facts, kept per scan: when the disc's CD-TEXT may be offered as tags (MusicBrainz asked first, Critical rule 5; TASKS R206), and the MCN the release picker ranks by (R208). `ReleasePickerMixin` builds on it, so the class list has no line for it | `main_window_disc_facts.py` (`DiscFactsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
@@ -1624,6 +1630,24 @@ the `Config.output_format` choices + the Settings combo, and round-trip it in
 daemon thread (after tag → cover), writing sibling files so it can't
 race the metaflac steps. Route any new encoder binary through the dependency
 subsystem (no bespoke install code, Critical Rule #6 + #4).
+
+### Add something made from, or asked of, the kept FLACs after the rip
+The whole-disc image (R201), the de-emphasised playback copy (R203) and the HDCD
+check (R202) are one post-rip step, `derived_extras.py`, which runs as step 4 of
+the post-rip daemon, after the format copy, so it reads the final FLACs. To add
+another: put its ffmpeg encode in `adapters/transcode.py` (every derived file goes
+through that one adapter, Critical rule #4) or, for a question rather than a file,
+in an adapter of its own (`adapters/hdcd_detect.py` is the pattern); add its flag
+to `ExtrasPlan` and `plan_from_config` (with a `Config` field, its validation in
+`settings_validation.py` and its row in `ui/settings_dialog.py`); give its
+result a `sentence()` and a `to_json()` typed by a block in
+`derived_extras_blocks.py`, and add it to `ExtrasResult`. The report carries it
+under `derived_extras` with no further wiring, and the log view shows its line. Two
+rules: write into a **subfolder** of the album (`Disc image/`, `De-emphasised/`),
+never beside the tracks, because the steps that fall back to a folder scan read the
+album folder's own `*.flac` and would take a copy for a track; and if it is made
+from the audio, add it to `main_window_ctdb_repair._start_reextras` too, since a
+CTDB repair rewrites the FLACs it was made from.
 
 ### Add a dependency
 Register it in `deps/registry.py` with its probe and install tiers. Mark it

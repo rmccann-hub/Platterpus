@@ -52,6 +52,8 @@ from __future__ import annotations
 import signal
 from typing import Final
 
+from platterpus.ripper_line_wordings import QUIT_NOTICE_OLD
+
 #: The shell's convention for "killed by signal N": exit status 128 + N.
 _SIGNAL_EXIT_BASE: Final[int] = 128
 
@@ -68,8 +70,11 @@ CONTAINER_TOOL_ERROR: Final[int] = 125
 
 #: The line cyanrip's signal handler writes when it is asked to stop. Named so the
 #: worker and this module mean the same text; its origin and the single-`write(2)`
-#: shape are measured in ``docs/testing.md`` §5.ay.
-QUIT_NOTICE: Final[str] = "Trying to quit"
+#: shape are measured in ``docs/testing.md`` §5.ay. ``.35``'s wording; ``.37``
+#: words it ``Stopping after this read; ...`` (the fork's round 44 lap 3 S30), and
+#: a reader asks ``ripper_line_wordings.is_quit_notice``, both forms, never this
+#: one alone.
+QUIT_NOTICE: Final[str] = QUIT_NOTICE_OLD
 
 
 def signal_of(exit_code: int | None) -> int | None:
@@ -102,6 +107,7 @@ def describe_unrequested_exit(
     *,
     we_stopped_it: bool,
     said_quit_notice: bool = False,
+    quit_notice: str = QUIT_NOTICE,
 ) -> str:
     """One sentence a user can act on, or ``""`` when the exit needs no special words.
 
@@ -109,7 +115,8 @@ def describe_unrequested_exit(
     the stop signal — then a signal death is the expected ending, and saying it came
     "from outside" would be false. ``said_quit_notice`` is whether the ripper's own
     output carried :data:`QUIT_NOTICE`, which is evidence it was ASKED to stop
-    before it was killed; it is reported as that, not as a cause.
+    before it was killed; it is reported as that, not as a cause. ``quit_notice``
+    is the notice as the ripper printed it, either form, quoted in the sentence.
 
     Returns ``""`` for a clean exit, for the ripper's own failure codes (its output
     carries the diagnosis for those, and other code surfaces it), and for anything
@@ -120,7 +127,7 @@ def describe_unrequested_exit(
     number = signal_of(exit_code)
     if number is not None:
         asked = (
-            f" It had printed '{QUIT_NOTICE}' first, so it was asked to stop "
+            f" It had printed '{quit_notice}' first, so it was asked to stop "
             f"before it was killed."
             if said_quit_notice
             else ""

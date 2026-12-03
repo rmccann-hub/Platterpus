@@ -29,12 +29,16 @@ log-line half.
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from platterpus.cyanrip_cli import VERSION_FLAGS
 
@@ -74,8 +78,15 @@ CONSUMER_CONTRACT = REPO_ROOT / "docs" / "cyanrip-consumer-contract.md"
 #: ``--diagnostics``, two flags we send on every rip, as absent from a table that
 #: lists them. Measured against that file: 44 rows and 83 spellings with the
 #: ``none`` arm, and those two flags missing without it.
+#:
+#: **And a long name may carry a digit, from `.37` on** (2026-12-03): ``--read-c2``
+#: (``round-44-lap-05-provider-contract-g01fbb78.md:66``). The long arm was
+#: ``--[a-z-]+``, so that row yielded no long flag, silently; it was found when
+#: the JSON beside that table, read for the first time, named one flag more than
+#: the table did (``test_the_json_and_the_table_beside_it_name_the_same_flags``).
 _P1_ROW = re.compile(
-    r"^\|\s*(?:`(?P<short>-[A-Za-z])`|none)\s*\|(?:\s*`(?P<long>--[a-z-]+)`\s*\|)?",
+    r"^\|\s*(?:`(?P<short>-[A-Za-z])`|none)\s*\|"
+    r"(?:\s*`(?P<long>--[a-z][a-z0-9-]*)`\s*\|)?",
     re.M,
 )
 
@@ -533,6 +544,219 @@ def _their_flags(text: str) -> set[str]:
     return flags
 
 
+# --- `PROVIDER-CONTRACT.json`: the machine-readable P1, from `.37` on -------------
+#
+# Our round 44 lap 2 S15 and lap 4 S11 promised the fork (their round 44 lap 1 S22,
+# lap 3 S15, their US-10) that this check reads `PROVIDER-CONTRACT.json` in place of
+# parsing the Markdown table, for every build that ships one. `.37` is the first
+# (`cyanrip@a815ed3:PROVIDER-CONTRACT.json`, filed beside its `.md` as
+# `round-44-lap-05-provider-contract-g01fbb78.json`). An older build's contract has
+# no `.json`, so its Markdown is still read by :data:`_P1_ROW`: a rig on `.35`
+# exists, and its table is the only description of what it accepts.
+#
+# Why read the JSON at all, when the regex works: P1's Markdown is rendered from
+# `--help`, and `.37` reworded every help line (their lap 3 S26), dropping
+# `(default: false)` from each switch. Nothing broke this time because the regex
+# reads only the first two cells, but a table is a layout and a layout moves. The
+# JSON carries the same facts as named fields, from the same source.
+#
+# **The document is external input**, so it is validated at the boundary by a pure
+# function that never raises (:func:`provider_contract_json_problems`), and a
+# problem fails the check with the fork's own field named, rather than letting a
+# malformed entry silently contribute no flag.
+
+#: The one format version this reader understands (their lap 3 S15: ``"contract"``,
+#: ``1``). A later format is a problem, not a best effort: its fields may mean
+#: something else.
+_CONTRACT_JSON_FORMAT: int = 1
+
+#: The fields every option entry carries (their lap 3 S15).
+_JSON_OPTION_KEYS: frozenset[str] = frozenset(
+    {"long", "short", "takes_value", "type", "range", "default", "path", "help"}
+)
+
+#: ``"type"``'s values (their lap 3 S15). ``uint`` is listed there although `.37`
+#: declares none, so a later build using it is not a problem.
+_JSON_OPTION_TYPES: frozenset[str] = frozenset(
+    {"bool", "int", "uint", "float", "string"}
+)
+
+#: ``"path"``'s values, from `seam-commands.md` §1, §2 and §1b (their lap 3 S15).
+_JSON_OPTION_PATHS: frozenset[str] = frozenset({"rip", "probe", "other"})
+
+#: The types a ``"range"`` may bound.
+_JSON_RANGED_TYPES: frozenset[str] = frozenset({"int", "uint", "float"})
+
+#: A long option as the JSON spells it, dashes included (``"--consumer"``).
+_JSON_LONG = re.compile(r"--[a-z][a-z0-9-]*")
+
+#: A short option as the JSON spells it: the letter alone (``"d"``), no dash.
+_JSON_SHORT = re.compile(r"[A-Za-z]")
+
+
+def _is_number(value: object) -> bool:
+    """True for a JSON number. ``bool`` is an ``int`` in Python, and not a number here."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _option_problems(where: str, option: object) -> list[str]:
+    """Every way one ``options[]`` entry breaks format 1. Never raises."""
+    if not isinstance(option, dict):
+        return [f"{where} is a {type(option).__name__}, not an object"]
+    problems: list[str] = []
+    missing = sorted(k for k in _JSON_OPTION_KEYS if k not in option)
+    if missing:
+        problems.append(f"{where} lacks {', '.join(missing)}")
+    long_name = option.get("long")
+    short = option.get("short")
+    if long_name is not None and not (
+        isinstance(long_name, str) and _JSON_LONG.fullmatch(long_name)
+    ):
+        problems.append(f"{where}.long is {long_name!r}, not --name or null")
+    if short is not None and not (
+        isinstance(short, str) and _JSON_SHORT.fullmatch(short)
+    ):
+        problems.append(f"{where}.short is {short!r}, not one letter or null")
+    if long_name is None and short is None:
+        problems.append(f"{where} names no option: long and short are both null")
+    takes_value = option.get("takes_value")
+    if not isinstance(takes_value, bool):
+        problems.append(f"{where}.takes_value is {takes_value!r}, not true or false")
+    kind = option.get("type")
+    if not (isinstance(kind, str) and kind in _JSON_OPTION_TYPES):
+        problems.append(
+            f"{where}.type is {kind!r}, not one of {sorted(_JSON_OPTION_TYPES)}"
+        )
+    elif isinstance(takes_value, bool) and (kind == "bool") == takes_value:
+        # A switch takes no value and everything else takes one: `.37`'s 55
+        # entries all hold to it, so an entry that does not is a misread type.
+        problems.append(
+            f"{where} is type {kind} but takes_value is {str(takes_value).lower()}"
+        )
+    bounds = option.get("range")
+    if bounds is not None:
+        if not (
+            isinstance(bounds, list)
+            and len(bounds) == 2
+            and all(_is_number(b) for b in bounds)
+        ):
+            problems.append(f"{where}.range is {bounds!r}, not [low, high] or null")
+        elif not bounds[0] <= bounds[1]:
+            # Written as `not <=` so a NaN bound, which `json` accepts, fails too.
+            problems.append(f"{where}.range {bounds!r} has low above high")
+        elif not (isinstance(kind, str) and kind in _JSON_RANGED_TYPES):
+            problems.append(f"{where} has a range but is type {kind!r}")
+    default = option.get("default")
+    if default is not None and not isinstance(default, str):
+        problems.append(f"{where}.default is {default!r}, not a string or null")
+    path = option.get("path")
+    if not (isinstance(path, str) and path in _JSON_OPTION_PATHS):
+        problems.append(
+            f"{where}.path is {path!r}, not one of {sorted(_JSON_OPTION_PATHS)}"
+        )
+    if not isinstance(option.get("help"), str):
+        problems.append(f"{where}.help is not a string")
+    return problems
+
+
+def provider_contract_json_problems(data: object) -> list[str]:
+    """Every way a parsed ``PROVIDER-CONTRACT.json`` breaks format 1; ``[]`` if none.
+
+    **Pure and never raises**, whatever ``data`` is (held by
+    :func:`test_the_json_validator_never_raises`): it is the fork's document, and a
+    validator that throws on a bad one reports a crash where it should report the
+    field. A spelling two entries both claim is a problem too, since the flag set
+    built from it would hide which one the build means.
+    """
+    if not isinstance(data, dict):
+        return [f"the document is a {type(data).__name__}, not an object"]
+    problems: list[str] = []
+    fmt = data.get("contract")
+    if not (_is_number(fmt) and fmt == _CONTRACT_JSON_FORMAT):
+        problems.append(
+            f"contract is {fmt!r}; this reader understands format {_CONTRACT_JSON_FORMAT}"
+        )
+    origin = data.get("generated_from")
+    if not (
+        isinstance(origin, dict)
+        and isinstance(origin.get("version"), str)
+        and isinstance(origin.get("commit"), str)
+    ):
+        problems.append("generated_from is not an object with a version and a commit")
+    options = data.get("options")
+    if not isinstance(options, list) or not options:
+        problems.append("options is not a non-empty list")
+        return problems
+    seen: set[str] = set()
+    for index, option in enumerate(options):
+        where = f"options[{index}]"
+        problems += _option_problems(where, option)
+        for spelling in _json_option_spellings(option):
+            if spelling in seen:
+                problems.append(
+                    f"{where} repeats {spelling}, which an earlier entry names"
+                )
+            seen.add(spelling)
+    return problems
+
+
+def _json_option_spellings(option: object) -> list[str]:
+    """The flag spellings one entry names, as typed on a command line. Never raises:
+    a malformed field contributes nothing, and the validator reports it."""
+    if not isinstance(option, dict):
+        return []
+    spellings: list[str] = []
+    short = option.get("short")
+    if isinstance(short, str) and _JSON_SHORT.fullmatch(short):
+        spellings.append(f"-{short}")
+    long_name = option.get("long")
+    if isinstance(long_name, str) and _JSON_LONG.fullmatch(long_name):
+        spellings.append(long_name)
+    return spellings
+
+
+def parse_provider_contract_json(text: str) -> tuple[object, list[str]]:
+    """``(document, problems)`` from a ``PROVIDER-CONTRACT.json``'s text. Never raises.
+
+    Text that is not JSON is ``(None, [why])``; deep nesting that exhausts the
+    decoder's recursion is reported the same way.
+    """
+    try:
+        data: object = json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        return None, [f"not JSON: {exc}"]
+    return data, provider_contract_json_problems(data)
+
+
+def contract_json_of(path: Path) -> Path | None:
+    """The ``.json`` filed beside a provider contract's ``.md``, if the build shipped one."""
+    if "provider-contract" not in path.name:
+        return None
+    sibling = path.with_suffix(".json")
+    return sibling if sibling.is_file() else None
+
+
+def contract_flags(path: Path) -> set[str]:
+    """Every flag spelling the file at ``path`` publishes.
+
+    For a provider contract filed with its ``.json`` (`.37` on), read from the JSON,
+    validated first: a problem fails here, naming the file and the field. For
+    anything else, the Markdown P1 table, as every older build's contract is read.
+    """
+    sibling = contract_json_of(path)
+    if sibling is None:
+        return _their_flags(path.read_text(encoding="utf-8"))
+    data, problems = parse_provider_contract_json(sibling.read_text(encoding="utf-8"))
+    assert not problems, f"{sibling.name} breaks contract format 1: {problems}"
+    assert isinstance(data, dict)
+    return {s for option in data["options"] for s in _json_option_spellings(option)}
+
+
+def _newest_inbound_flags() -> set[str]:
+    """Every flag the newest round's files publish: the JSON where one is filed."""
+    return set().union(*(contract_flags(p) for p in _newest_round_files()))
+
+
 #: Flags whose absence from the published table is EXPECTED, not a finding.
 #:
 #: ``VERSION_FLAGS`` is a *fallback tuple*, tried in order until one exits 0, and
@@ -579,7 +803,7 @@ def _our_rip_flags() -> set[str]:
 
 def test_every_rip_flag_we_send_is_in_the_providers_published_contract() -> None:
     """The rip argv, mechanically diffed against P1."""
-    their = _their_flags(_newest_inbound_text())
+    their = _newest_inbound_flags()
     ours = _our_rip_flags()
 
     # Floors. Either side coming back empty would make this pass vacuously, which
@@ -612,7 +836,7 @@ def test_every_version_flag_we_probe_with_is_in_the_published_contract() -> None
     newer contract. What is not acceptable is *none* of them being listed, which
     would mean we cannot ask this binary its version at all.
     """
-    their = _their_flags(_newest_inbound_text())
+    their = _newest_inbound_flags()
     assert len(their) >= _MIN_PUBLISHED_FLAGS, (
         f"only parsed {len(their)} flags from P1 — regex is wrong"
     )
@@ -724,13 +948,19 @@ def test_a_long_only_row_is_read_as_its_long_flag() -> None:
         "-X",
         "--no-data-tracks",
     }
+    # `.37`'s row (`round-44-lap-05-provider-contract-g01fbb78.md:66`): a digit in
+    # the long name, which the long arm once could not read.
+    assert _their_flags(
+        "| none | `--read-c2` | Read each sector with its C2 error pointers, into "
+        "--diagnostics |\n"
+    ) == {"--read-c2"}
 
 
 @pytest.mark.parametrize("flag", sorted(_our_rip_flags()))
 def test_each_rip_flag_individually(flag: str) -> None:
     """Same assertion, one test per flag, so a failure names the flag in its own
     test id rather than burying it in a list."""
-    their = _their_flags(_newest_inbound_text())
+    their = _newest_inbound_flags()
     assert flag in their, f"{flag} is not in {_newest_inbound_label()}'s flag table"
 
 
@@ -884,7 +1114,7 @@ def test_the_table_we_check_against_is_the_current_rounds_own() -> None:
         f"prose in the lap files: {[p.name for p in files]}"
     )
     # FLOOR: it must be a real table, not a handful of flags mentioned in passing.
-    their = _their_flags(_newest_inbound_text())
+    their = _newest_inbound_flags()
     assert len(their) >= 60, (
         f"only {len(their)} flag spellings parsed — a 42-row table publishes both a "
         "short and a long form for nearly every row, so this is not the whole table"
@@ -930,3 +1160,287 @@ def test_the_provider_contract_resolver_is_lap_aware() -> None:
     # FLOOR: more than one contract on disk, or "the newest" compares nothing.
     contracts = list(_ARTIFACTS.glob("round-*-provider-contract-*.md"))
     assert len(contracts) >= 2, f"only {len(contracts)} provider contract(s) committed"
+
+
+# --- the JSON reader, held -------------------------------------------------------
+
+#: `.37`'s contract, the first filed with its `.json` (our round 44 lap 2 S15).
+_DOT37_CONTRACT: Path = _ARTIFACTS / "round-44-lap-05-provider-contract-g01fbb78.md"
+
+
+def _dot37_json() -> dict[str, object]:
+    """`.37`'s JSON, parsed afresh for each caller to change."""
+    data = json.loads(_DOT37_CONTRACT.with_suffix(".json").read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
+def _options(data: dict[str, object]) -> list[object]:
+    """The document's ``options`` list, asserted to be one."""
+    options = data["options"]
+    assert isinstance(options, list)
+    return options
+
+
+def _step(cursor: object, key: str | int) -> object:
+    """One step into a parsed JSON document, by key or index."""
+    if isinstance(cursor, dict):
+        return cursor[key]
+    assert isinstance(cursor, list) and isinstance(key, int), (cursor, key)
+    return cursor[key]
+
+
+def test_the_newest_contract_is_read_from_its_json() -> None:
+    """The promise, as a test: the newest round's flags come from `.37`'s JSON, which
+    is clean under format 1, and an option only the JSON names reaches the set."""
+    files = _newest_round_files()
+    assert _DOT37_CONTRACT in files, [p.name for p in files]
+    assert contract_json_of(_DOT37_CONTRACT) is not None
+    data, problems = parse_provider_contract_json(
+        _DOT37_CONTRACT.with_suffix(".json").read_text(encoding="utf-8")
+    )
+    assert problems == []
+    assert isinstance(data, dict) and len(_options(data)) >= 40  # floor: 55 today
+    flags = contract_flags(_DOT37_CONTRACT)
+    assert len(flags) >= _MIN_PUBLISHED_FLAGS
+    assert flags <= _newest_inbound_flags()
+    extra = _dot37_json()
+    _options(extra).append(
+        {
+            "long": "--only-in-the-json",
+            "short": None,
+            "takes_value": False,
+            "type": "bool",
+            "range": None,
+            "default": None,
+            "path": "other",
+            "help": "a probe of the reader",
+        }
+    )
+    assert provider_contract_json_problems(extra) == []
+    spellings = {s for o in _options(extra) for s in _json_option_spellings(o)}
+    assert "--only-in-the-json" in spellings
+    assert "--only-in-the-json" not in _their_flags(
+        _DOT37_CONTRACT.read_text(encoding="utf-8")
+    )
+
+
+def test_contract_flags_takes_the_json_over_the_table(tmp_path: Path) -> None:
+    """Which file decides, shown on copies: with an option added only to the JSON,
+    `contract_flags` names it, so the JSON was read and the table was not; and a
+    JSON that breaks format 1 fails the read, naming the field, instead of quietly
+    falling back to the table."""
+    md = tmp_path / _DOT37_CONTRACT.name
+    md.write_text(_DOT37_CONTRACT.read_text(encoding="utf-8"), encoding="utf-8")
+    data = _dot37_json()
+    _options(data).append(
+        {
+            "long": "--only-in-the-json",
+            "short": None,
+            "takes_value": False,
+            "type": "bool",
+            "range": None,
+            "default": None,
+            "path": "other",
+            "help": "a probe of the reader",
+        }
+    )
+    md.with_suffix(".json").write_text(json.dumps(data), encoding="utf-8")
+    assert "--only-in-the-json" in contract_flags(md)
+    assert "--only-in-the-json" not in _their_flags(md.read_text(encoding="utf-8"))
+    _set(("options", 0, "type"), "enum")(data)
+    md.with_suffix(".json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"options\[0\]\.type"):
+        contract_flags(md)
+    # And with no JSON beside it, the same copy is read from its table.
+    md.with_suffix(".json").unlink()
+    assert contract_flags(md) == _their_flags(md.read_text(encoding="utf-8"))
+
+
+def test_the_json_and_the_table_beside_it_name_the_same_flags() -> None:
+    """For every contract filed with both, the JSON and the Markdown P1 agree on the
+    spellings: the fork generates both from one source (their round 44 lap 3 S15),
+    so a disagreement is a generator defect to report, or a misread of ours."""
+    pairs = [
+        md
+        for md in sorted(_ARTIFACTS.glob("round-*-provider-contract-*.md"))
+        if contract_json_of(md) is not None
+    ]
+    assert pairs, "no contract is filed with its JSON; the reader is untested"
+    for md in pairs:
+        assert contract_flags(md) == _their_flags(md.read_text(encoding="utf-8")), (
+            md.name
+        )
+
+
+def test_a_contract_without_json_is_still_read_from_its_table() -> None:
+    """`.36` shipped no JSON, and `.35`, `FORK_PIN`, neither; their tables are read as
+    before, and each still lists `--consumer` and `-Y`, which every rip and every
+    log check sends."""
+    for name in (
+        "round-42-lap-01-provider-contract-g11c2d91.md",  # .35
+        "round-43-lap-05-provider-contract-g93422c9.md",  # .36
+    ):
+        path = _ARTIFACTS / name
+        assert contract_json_of(path) is None, name
+        flags = contract_flags(path)
+        assert flags == _their_flags(path.read_text(encoding="utf-8"))
+        assert len(flags) >= _MIN_PUBLISHED_FLAGS, name
+        assert "--consumer" in flags and "-Y" in flags, name
+
+
+def _set(path: tuple[str | int, ...], value: object) -> Callable[[object], None]:
+    """A change to `.37`'s document: ``value`` at ``path`` (keys and indexes)."""
+
+    def change(doc: object) -> None:
+        for key in path[:-1]:
+            doc = _step(doc, key)
+        last = path[-1]
+        if isinstance(doc, dict):
+            doc[last] = value
+        else:
+            assert isinstance(doc, list) and isinstance(last, int)
+            doc[last] = value
+
+    return change
+
+
+def _drop(path: tuple[str | int, ...]) -> Callable[[object], None]:
+    """A change to `.37`'s document: the key at ``path`` removed."""
+
+    def change(doc: object) -> None:
+        for key in path[:-1]:
+            doc = _step(doc, key)
+        assert isinstance(doc, dict)
+        del doc[path[-1]]
+
+    return change
+
+
+#: Each rule the validator holds, broken once (and one legal change), as
+#: ``(change, the words a problem must carry)``; ``None`` means no problem.
+_BREAKAGES: list[tuple[Callable[[object], None], str | None]] = [
+    (_set(("contract",), 2), "contract is 2"),
+    (_set(("contract",), True), "contract is True"),
+    (_drop(("generated_from",)), "generated_from"),
+    (_set(("options",), []), "options is not a non-empty list"),
+    (_set(("options", 0, "long"), "help"), "options[0].long"),
+    (_set(("options", 0, "short"), "-h"), "options[0].short"),
+    (_set(("options", 0, "short"), None), None),  # still named by --help
+    (_set(("options", 0, "takes_value"), "no"), "takes_value"),
+    (_set(("options", 0, "type"), "enum"), "options[0].type"),
+    (_set(("options", 0, "takes_value"), True), "is type bool but"),
+    (_set(("options", 2, "range"), [5, 1]), "has low above high"),
+    (_set(("options", 2, "range"), [0, float("nan")]), "has low above high"),
+    (_set(("options", 2, "range"), [0]), "options[2].range"),
+    (_set(("options", 2, "range"), [0, 9]), "has a range but is type"),
+    (_set(("options", 0, "default"), 0), "options[0].default"),
+    (_set(("options", 0, "path"), "rips"), "options[0].path"),
+    (_drop(("options", 0, "help")), "lacks help"),
+    (_set(("options", 1, "short"), "h"), "repeats -h"),
+    (_set(("options", 1), 7), "is a int, not an object"),
+]
+
+
+def test_the_breakage_table_covers_every_rule() -> None:
+    """Floor for the sweep below: one case per rule the validator holds, so the
+    sweep cannot pass by finding an empty table."""
+    assert len(_BREAKAGES) >= 18, len(_BREAKAGES)
+    assert sum(expected is None for _, expected in _BREAKAGES) == 1
+
+
+@pytest.mark.parametrize(("change", "expected"), _BREAKAGES)
+def test_each_way_a_contract_json_can_break_is_named(
+    change: Callable[[object], None], expected: str | None
+) -> None:
+    """Every rule the validator holds, each broken once on `.37`'s real document, so
+    a check that finds nothing cannot pass for one that looked; and one change that
+    is legal, which must stay clean. (`options[0]` is `--help`, `options[1]`
+    `--version`, `options[2]` `--device`, a string with no range.)"""
+    data = _dot37_json()
+    assert provider_contract_json_problems(data) == []  # the positive control
+    change(data)
+    problems = provider_contract_json_problems(data)
+    if expected is None:
+        assert problems == []
+    else:
+        assert any(expected in p for p in problems), problems
+
+
+def test_a_missing_entry_name_is_named() -> None:
+    """Both spellings null: the entry names no option at all."""
+    data = _dot37_json()
+    _set(("options", 0, "long"), None)(data)
+    _set(("options", 0, "short"), None)(data)
+    assert any("names no option" in p for p in provider_contract_json_problems(data))
+
+
+def test_text_that_is_not_json_is_a_problem_not_a_crash() -> None:
+    assert parse_provider_contract_json("{")[1]
+    assert parse_provider_contract_json("[" * 100_000)[1]  # the decoder's recursion
+    assert parse_provider_contract_json("[]") == (
+        [],
+        ["the document is a list, not an object"],
+    )
+    assert parse_provider_contract_json("null")[1]
+
+
+_JSON_VALUES = st.recursive(
+    st.none()
+    | st.booleans()
+    | st.integers()
+    | st.floats(allow_nan=True)
+    | st.text(max_size=12),
+    lambda children: (
+        st.lists(children, max_size=4)
+        | st.dictionaries(st.text(max_size=12), children, max_size=4)
+    ),
+    max_leaves=20,
+)
+
+#: The names the validator reads, so the damage below reaches its own branches
+#: rather than a key it never looks at.
+_KNOWN_FIELDS = st.sampled_from(
+    sorted(_JSON_OPTION_KEYS | {"contract", "generated_from", "options"})
+)
+
+
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+@given(data=_JSON_VALUES)
+def test_the_json_validator_never_raises(data: object) -> None:
+    """Any JSON value: a list of problems, never an exception."""
+    problems = provider_contract_json_problems(data)
+    assert isinstance(problems, list) and all(isinstance(p, str) for p in problems)
+
+
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+@given(
+    index=st.integers(min_value=0, max_value=200),
+    field=_KNOWN_FIELDS,
+    value=_JSON_VALUES,
+    top_level=st.booleans(),
+)
+def test_the_json_validator_never_raises_on_a_damaged_real_document(
+    index: int, field: str, value: object, top_level: bool
+) -> None:
+    """`.37`'s document with one field, of one entry or of the document, replaced by
+    anything: still a list of problems. Seeded from the real file so the deep
+    branches (ranges, duplicates, type agreement) are reached, not only the guards."""
+    data = _dot37_json()
+    options = _options(data)
+    if top_level:
+        data[field] = value
+    else:
+        _set(("options", index % len(options), field), value)(data)
+    problems = provider_contract_json_problems(data)
+    assert isinstance(problems, list) and all(isinstance(p, str) for p in problems)
+    for option in options:
+        assert isinstance(_json_option_spellings(option), list)
+
+
+@settings(max_examples=200, suppress_health_check=[HealthCheck.too_slow])
+@given(text=st.text(max_size=200))
+def test_parsing_contract_json_text_never_raises(text: str) -> None:
+    """Any text: a document and problems, never an exception."""
+    _data, problems = parse_provider_contract_json(text)
+    assert isinstance(problems, list)

@@ -335,7 +335,11 @@ def expand_identity(args: list[str], *, build_tag: str) -> tuple[list[str], list
             out += words
         else:
             out.append(arg)
-    return out, notes
+    # `(lock-tray)` / `(read-c2)`: `.37`'s flags, for a build that lists them.
+    from platterpus.uiscript.gated_flags import expand_gated_flags
+
+    out, gated_notes = expand_gated_flags(out, build_tag=build_tag)
+    return out, notes + gated_notes
 
 
 def args_as_preflight_sees_them(args: list[str]) -> list[str]:
@@ -434,4 +438,6 @@ def sanitise_cyanrip_args(args: list[str]) -> str | None:
         assert_metadata_lookup_disabled(["cyanrip", *args])
     except RipError as exc:
         return str(exc)
-    return None
+    from platterpus.adapters.drive_flags_args import read_c2_problem
+
+    return read_c2_problem(args) or None  # cyanrip refuses it alone (exit 64)

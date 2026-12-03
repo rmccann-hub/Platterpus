@@ -53,6 +53,15 @@ the head and the tail as the fork does. An entry we cannot read (not an object,
 no integer ``lsn``, an ``lsn`` outside a CD's address range) is skipped and
 counted, never silently lost: CLAUDE.md's diagnostic-completeness rule.
 
+**Which read a row describes (TASKS R131).** The record is the album pass's, so
+every row's positions and block CRCs describe the album pass's read. When a later
+pass re-read a track and its read was kept, the file holds another read: a reader
+comparing the row's block CRCs with the track's copy CRC compares two reads
+(tracks 3 and 5 of the 2026-11-14 repeat rip). Each row says so beside itself:
+``reread_by_later_pass`` and ``kept_read``, from the worker's ``retried_tracks``
+through ``verified_read_chase.kept_read``, the one derivation the report's
+``read_speed.retried_tracks`` also uses.
+
 **Read once, with the record's other per-track fields.** This module does not
 open the record: :func:`platterpus.isrc_provenance.parse_isrcs` is the one
 reader of ``rip.track_state`` and hands each row here, so the file is read,
@@ -67,14 +76,17 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from platterpus import inbound_text
+from platterpus.failed_reads_report import report_fields as drive_read_fields
 from platterpus.record_block_crcs import READ as BLOCK_CRCS_READ
 from platterpus.record_reads import report_entries
 from platterpus.report_types import (
     ErrorPositionEntry,
     ErrorPositionsBlock,
+    RetriedTrackBlock,
     TrackErrorPositionsBlock,
 )
 from platterpus.ripper_ending import DESCRIBES, STATE_NOT_READ
+from platterpus.verified_read_chase import KEPT_FIRST_READ, kept_read
 
 if TYPE_CHECKING:  # the reader imports this module, so only its type is needed
     from platterpus.isrc_provenance import IsrcReading, TrackIsrc
@@ -209,12 +221,35 @@ def parse_reads(row: Mapping[str, object]) -> TrackReads:
     )
 
 
-def report_block(reading: IsrcReading | None) -> ErrorPositionsBlock:
+def kept_reads_by_track(
+    retried_tracks: Sequence[RetriedTrackBlock] | None,
+) -> dict[int, str] | None:
+    """``{track: kept_read}`` for each track a later pass re-read; None if not known.
+
+    ``retried_tracks`` is the worker's record; a track absent from it was read
+    once, by the album pass. ``None`` is a report written without that record.
+    """
+    if retried_tracks is None:
+        return None
+    found: dict[int, str] = {}
+    for entry in retried_tracks:
+        number = entry.get("track") if isinstance(entry, Mapping) else None
+        if isinstance(number, int) and not isinstance(number, bool):
+            found[number] = kept_read(entry)
+    return found
+
+
+def report_block(
+    reading: IsrcReading | None,
+    retried_tracks: Sequence[RetriedTrackBlock] | None = None,
+) -> ErrorPositionsBlock:
     """The report's ``disc.error_positions`` block (schema v39). Pure.
 
     ``reading`` is the record as :mod:`platterpus.isrc_provenance` read it, the
     worker's ``isrc_reading``; ``None`` is a report written with no reading.
+    ``retried_tracks`` (v49, TASKS R131) says which read each track's files hold.
     """
+    kept_reads = kept_reads_by_track(retried_tracks)
     tracks: Sequence[TrackIsrc]
     if reading is None:
         state, detail, tracks, rows_not_read = STATE_NOT_READ, "", (), 0
@@ -272,6 +307,17 @@ def report_block(reading: IsrcReading | None) -> ErrorPositionsBlock:
                 "distinct_reads_state": track.distinct_reads.state,
                 "distinct_reads_not_kept": track.distinct_reads.not_kept,
                 "distinct_reads_not_read": track.distinct_reads.not_read,
+                # v49 (R131): whether the row above describes the files' read.
+                "reread_by_later_pass": (
+                    None if kept_reads is None else track.number in kept_reads
+                ),
+                "kept_read": (
+                    None
+                    if kept_reads is None
+                    else kept_reads.get(track.number, KEPT_FIRST_READ)
+                ),
+                # v49 (`/15`): the reads the drive failed, and the C2 reads.
+                **drive_read_fields(track.drive_reads),
             }
         )
     return {

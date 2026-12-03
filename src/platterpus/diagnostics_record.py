@@ -12,9 +12,9 @@ bundle reads only the album folder cyanrip creates below it from ``-D``
 **The record stays where cyanrip writes it.** Moving it into the album folder
 was built and then withdrawn on 2026-09-27, on the maintainer's ruling that a rip
 leaves only the ``.log``, the ``.cue`` and the ``.platterpus.json`` in the album.
-Embedding the record in ``.platterpus.json`` instead is the next round's work,
-because it moves the report schema. Until then each rip's report bundle collects
-the record by name from the rips root.
+Since report schema 49 (TASKS R160) the ``.platterpus.json`` also embeds the album
+and securing passes' records whole (:mod:`platterpus.record_embed`); the files stay
+here, and each rip's report bundle still collects them by name from the rips root.
 
 **Nothing here predicts a path.** The record's location is read off the argv the
 ripper was actually spawned with and the directory it ran in: the same two facts

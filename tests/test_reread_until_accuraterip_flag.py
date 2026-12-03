@@ -16,6 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from test_argv_surface_agreement import contract_flags, contract_json_of
 
 from platterpus.adapters.cyanrip_backend import CyanripImpl
 from platterpus.adapters.reread_until_accuraterip_args import (
@@ -34,6 +35,7 @@ _TAG_33 = "platterpus-fork-g13bec0a"
 _TAG_34 = "platterpus-fork-gfb28088"
 _TAG_35 = "platterpus-fork-g1280aa4"
 _TAG_36 = "platterpus-fork-ged95bf2"
+_TAG_37 = "platterpus-fork-ga815ed3"
 _ARTIFACTS = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
 
 
@@ -52,9 +54,9 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_31_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_31_to_37_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP == frozenset(
-        {_TAG_31, _TAG_32, _TAG_33, _TAG_34, _TAG_35, _TAG_36}
+        {_TAG_31, _TAG_32, _TAG_33, _TAG_34, _TAG_35, _TAG_36, _TAG_37}
     )
     row = f"| none | `{REREAD_UNTIL_ACCURATERIP_FLAG}` |"
     for name in (
@@ -64,19 +66,28 @@ def test_only_31_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-41-lap-03-provider-contract-g3069c11.md",  # .34
         "round-42-lap-01-provider-contract-g11c2d91.md",  # .35
         "round-43-lap-05-provider-contract-g93422c9.md",  # .36
+        "round-44-lap-05-provider-contract-g01fbb78.md",  # .37
     ):
-        assert row in (_ARTIFACTS / name).read_text(encoding="utf-8"), name
+        path = _ARTIFACTS / name
+        if contract_json_of(path) is not None:
+            # `.37` on: read from its PROVIDER-CONTRACT.json, as our round 44 lap 2
+            # S15 promised, not from the Markdown table beside it.
+            assert REREAD_UNTIL_ACCURATERIP_FLAG in contract_flags(path), name
+        else:
+            assert row in path.read_text(encoding="utf-8"), name
     # `.30`'s contract does not list it, which is why `.30`, FORK_PIN until round
     # 39 closed, is not in the set: the option would refuse every rip on it.
     assert row not in (
         _ARTIFACTS / "round-38-lap-12-provider-contract-g0c276fc.md"
     ).read_text(encoding="utf-8")
     # `.35` is FORK_PIN from round 42's close (2026-11-25), approved again by
-    # round 43, and `.36` is under review for round 44 from 2026-11-30; `.34`,
+    # round 43, `.36` was under review for round 44 from 2026-11-30 and `.37`,
+    # its closing pin, is from 2026-12-03; `.34`,
     # `.31` and `.32`, the pins before it, and `.33`, under review before `.34`,
-    # still run on rigs that installed them: all six send the option.
+    # still run on rigs that installed them: all seven send the option.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_35
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_36
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_37
+    assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_34 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
 
 
@@ -89,6 +100,7 @@ def test_only_31_to_36_are_listed_each_on_its_own_contracts_p1() -> None:
         _TAG_34,
         _TAG_35,
         _TAG_36,
+        _TAG_37,
         _TAG_31 + "-dirty",
         "PLATTERPUS-FORK-GE531A33",
     ],

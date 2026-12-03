@@ -43,7 +43,7 @@ from time import monotonic as _monotonic
 from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import Qt, QThread, QTimer
-from PySide6.QtWidgets import QDialog, QMessageBox
+from PySide6.QtWidgets import QMessageBox
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QPushButton, QSystemTrayIcon
@@ -60,6 +60,8 @@ if TYPE_CHECKING:
 # needs no file system on the way out.
 from platterpus import (
     cancel_cause,
+    cue_emphasis,
+    derived_extras,
     drive_control,
     exit_work,
     report_writer,
@@ -104,6 +106,7 @@ from platterpus.parsers.rip_log import (
 )
 from platterpus.paths import LOG_PATH
 from platterpus.record_drive_declared import report_block as drive_declared_block
+from platterpus.record_embed import EmbeddedRecord
 from platterpus.replaced_read_errors import (
     ErrorsInReplacedReads,
     errors_in_replaced_reads_of,
@@ -128,7 +131,6 @@ from platterpus.ui.main_window_helpers import (
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
 from platterpus.ui.unknown_album import (
-    UnknownAlbumDialog,
     apply_track_tags,
     launch_picard_for,
 )
@@ -608,6 +610,8 @@ class RipMixin(MainWindowShared):
     #: rather than the adapter's dataclass so this UI mixin does not import an
     #: adapter for a type it only forwards.
     _last_ripper_log_verification: object | None
+    #: cyanrip's own records of the rip, read whole by the worker (TASKS R160).
+    _last_ripper_diagnostics: tuple[EmbeddedRecord, ...] | None
 
     # --- Slots: rip flow ----------------------------------------------------
 
@@ -842,6 +846,7 @@ class RipMixin(MainWindowShared):
         #: re-writes still carry it after the worker is torn down. See `_finish_rip`.
         self._last_ripper_stdout = ""
         self._last_ripper_log_verification = None
+        self._last_ripper_diagnostics = None
         self._last_rip_error = None
         # Post-rip daemons that died instead of returning a result. Cleared per
         # Start for the same reason as the results above: a crash recorded against
@@ -998,7 +1003,9 @@ class RipMixin(MainWindowShared):
         # with Replace withheld `None is replace_btn` would be True — a closed prompt
         # read as consent to overwrite.
         if replace_btn is not None and clicked is replace_btn:
-            return params
+            # The consent cyanrip `.37` needs to replace those files
+            # (`--overwrite-existing`); no other answer gives it.
+            return replace(params, overwrite_existing=True)
         if clicked is new_folder_btn:
             disc_template, track_template = free_album_folder_templates(
                 Path(params.output_dir),
@@ -1010,6 +1017,7 @@ class RipMixin(MainWindowShared):
                 params,
                 disc_template=disc_template,
                 track_template=track_template,
+                overwrite_existing=False,  # a free folder: nothing to replace
             )
         return None  # Cancel (or the dialog was dismissed)
 
@@ -1027,6 +1035,8 @@ class RipMixin(MainWindowShared):
         return replace(
             params,
             unknown=True,
+            # A different folder from the one a Replace consented to.
+            overwrite_existing=False,
             release_id="",
             track_template=f"{artist}/{title}/%t - Track %t",
             disc_template=f"{artist}/{title}/{title}",
@@ -1136,6 +1146,7 @@ class RipMixin(MainWindowShared):
         started = self._post_rip_record()
         if started is not None:  # the tags it was handed, kept with its record
             started.metadata = params.metadata
+            started.tags_from_cd_text = self._tags_came_from_cd_text(params.unknown)
         self._rip_controls.set_rip_active(True)
         self._set_rip_lock(True)  # grey out everything that would conflict mid-rip
         # Keep the window repainting during the rip (Plasma 6 Wayland black-window
@@ -2050,6 +2061,10 @@ class RipMixin(MainWindowShared):
         _summary = _detail.summary if _detail is not None else None
         self._last_disc = {
             "unknown": bool(params.unknown) if params is not None else None,
+            # v49 (R206): the unknown rip's tags came from the disc's CD-TEXT.
+            "tags_from_cd_text": getattr(
+                self._post_rip_record(), "tags_from_cd_text", None
+            ),
             "musicbrainz_release_id": (self._current_release_id or None),
             # The disc ID the tags were looked up for (v34); the report compares
             # it with the log's own (`disc.identity_check`).
@@ -2103,7 +2118,8 @@ class RipMixin(MainWindowShared):
             # Where paranoia reported read errors and skips, per track, from the
             # same reading of the same record (v39, TASKS R44).
             "error_positions": error_positions_block(
-                getattr(self._rip_worker, "isrc_reading", None)
+                getattr(self._rip_worker, "isrc_reading", None),
+                getattr(self._rip_worker, "retried_tracks", None),  # R131
             ),
             # What the drive declares, asked in full, from the same reading
             # (v44, the record's `/13` `drive_declared`).
@@ -2149,6 +2165,10 @@ class RipMixin(MainWindowShared):
         # rip. Same trap, so the same answer: keep the value.
         self._last_ripper_log_verification = getattr(
             self._rip_worker, "ripper_log_verification", None
+        )
+        # cyanrip's own records, whole (v49, TASKS R160), kept for the same reason.
+        self._last_ripper_diagnostics = getattr(
+            self._rip_worker, "ripper_diagnostics", None
         )
 
         # (The rip lock + repaint belt are released in _on_rip_finished's finally,
@@ -2467,6 +2487,11 @@ class RipMixin(MainWindowShared):
             local_cover = getattr(self, "_manual_cover_path", None)
             if local_cover and not (embed or save_file):
                 embed = True
+            # HDCD, the de-emphasised copy and the image (TASKS R201-R203), frozen
+            # now with what this rip told cyanrip about emphasis (`-W`/`-E`).
+            extras_plan = derived_extras.plan_from_config(
+                self._config, self._rip_emphasis_handling()
+            )
             if (
                 tag
                 or embed
@@ -2474,6 +2499,7 @@ class RipMixin(MainWindowShared):
                 or transcode_fmt
                 or restore_colons
                 or local_cover
+                or extras_plan.any
             ):
                 self._start_post_rip_processing(
                     rip_dir,
@@ -2495,6 +2521,8 @@ class RipMixin(MainWindowShared):
                     # could not be parsed, in which case rip_files falls back to a
                     # folder scan and says so at WARNING.
                     rip_log=self._last_rip_log,
+                    extras_plan=extras_plan,
+                    log_file=Path(log_path),
                 )
                 post_rip_thread = self._post_rip_thread
             else:
@@ -2520,6 +2548,8 @@ class RipMixin(MainWindowShared):
                         ),
                         transcode_fmt=transcode_fmt,
                         mp3_vbr_quality=self._config.mp3_vbr_quality,
+                        extras_plan=extras_plan,
+                        log_file=Path(log_path),
                         flac_verify=bool(
                             self._config.verify_flac_after_rip
                             and not self._backend.self_verifies_encode()
@@ -2589,24 +2619,8 @@ class RipMixin(MainWindowShared):
             return
         self.open_unknown_album_dialog()
 
-    def open_unknown_album_dialog(self) -> bool:
-        """Show the Unknown Album confirmation. Returns True if accepted.
-
-        Exposed publicly so a future "Rip as unknown" button or menu
-        action can drive it. After the dialog accepts, this method sets
-        unknown mode on the rip controls and stashes the user's Picard
-        preference for use after the rip finishes.
-        """
-        dialog = UnknownAlbumDialog(
-            auto_launch_picard_default=self._config.auto_launch_picard,
-            parent=self,
-        )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return False
-        self._rip_controls.set_unknown_mode(True)
-        # Stash the user's Picard preference until after the rip finishes.
-        self._pending_picard_launch: bool = dialog.auto_launch_picard()
-        return True
+    # `open_unknown_album_dialog` lives in `ui/main_window_picker.py` beside the
+    # no-match offer that opens it, since it now carries the disc's CD-TEXT (R206).
 
     # --- Hook used by tests + the unknown flow -----------------------------
 
@@ -2725,9 +2739,11 @@ class RipMixin(MainWindowShared):
         track_rows: Sequence[TrackSummary] | None = None,
         local_cover_path: object | None = None,
         rip_log: object | None = None,
+        extras_plan: derived_extras.ExtrasPlan | None = None,
+        log_file: Path | None = None,
     ) -> None:
         """Run unknown-mode tagging, then cover art, then an optional transcode,
-        on ONE daemon thread.
+        on ONE daemon thread; then the step after it (``derived_extras``).
 
         ``local_cover_path`` (when set) is a user-chosen image file used as the
         front cover *instead of* fetching from the Cover Art Archive — the "load
@@ -2936,6 +2952,18 @@ class RipMixin(MainWindowShared):
                     log.exception("transcode failed unexpectedly")
                     tresult = TranscodeResult(error="failed unexpectedly")
                 emit_if_current(self.transcode_done, tresult)
+            # 4) HDCD, the de-emphasised copy and the image, last of all, so they
+            #    read the final FLACs (TASKS R201-R203). Never writes a master.
+            if extras_plan is not None and extras_plan.any:
+                emit_if_current(
+                    self.derived_extras_done,
+                    derived_extras.run_extras_guarded(
+                        extras_plan,
+                        _rip_master_paths(rip_dir, rip_log),
+                        rip_log,
+                        log_file,
+                    ),
+                )
 
         log.info(
             "post-rip processing in %s "
@@ -2969,6 +2997,31 @@ class RipMixin(MainWindowShared):
             return
         log.info("%s", message)
         self._rip_progress.append_log_line(message)
+
+    def _rip_emphasis_handling(self) -> str:
+        """What the finished rip's argv(s) did to emphasis (``cue_emphasis``)."""
+        worker = self._rip_worker
+        return cue_emphasis.handling_of_passes(
+            [
+                list(getattr(worker, "ripper_argv_first_pass", ()) or ()),
+                list(getattr(worker, "ripper_argv", ()) or ()),
+            ]
+        )
+
+    def _on_derived_extras_done(self, generation: int, result: object) -> None:
+        """HDCD, the de-emphasised copy and the image landed (GUI thread).
+
+        Recorded against its own album (``derived_extras`` in its report); the
+        lines go to the log view only while that album is on screen.
+        """
+        if not isinstance(result, derived_extras.ExtrasResult):
+            return
+        self._record_post_rip_result(generation, "derived_extras", result)
+        if generation != self._rip_generation:
+            return
+        for line in result.lines():
+            log.info("%s", line)
+            self._rip_progress.append_log_line(line)
 
     def _on_tagging_done(self, generation: int, result: object) -> None:
         """Post-rip tagging finished — surface + record it (runs on the GUI thread).
@@ -4200,6 +4253,8 @@ class RipMixin(MainWindowShared):
         try:
             from dataclasses import replace
 
+            from platterpus.drive_report import cache_defeat_provenance
+
             info = getattr(rip_log, "ripping_info", None)
             if info is None or info.defeat_audio_cache is not None:
                 return rip_log  # nothing to fill, or the log already had it
@@ -4212,7 +4267,11 @@ class RipMixin(MainWindowShared):
                 return rip_log
             return replace(
                 rip_log,
-                ripping_info=replace(info, defeat_audio_cache=profile.cache_defeat),
+                ripping_info=replace(
+                    info,
+                    defeat_audio_cache=profile.cache_defeat,
+                    defeat_audio_cache_source=cache_defeat_provenance(profile),  # R163
+                ),
             )
         except Exception:  # noqa: BLE001 — enrichment must never break finish
             log.warning("could not inject measured cache-defeat verdict", exc_info=True)
@@ -4419,6 +4478,7 @@ class RipMixin(MainWindowShared):
             outcome_status = (
                 str(outcome.get("status") or "") if isinstance(outcome, dict) else ""
             )
+            disc_block = getattr(self, "_last_disc", None)
             render = EacLogRender(
                 rip_log,
                 platterpus_version=__version__,
@@ -4438,6 +4498,13 @@ class RipMixin(MainWindowShared):
                 # Which chase attempt each verified-read chase kept, for the
                 # Record: rows (G3), as the report's `read_speed` says.
                 retried_tracks=list(getattr(self, "_last_retried_tracks", None) or []),
+                # Where each read was unsure, for EAC's Suspicious position lines
+                # (R44), from the report's own block.
+                error_positions=(
+                    disc_block.get("error_positions")
+                    if isinstance(disc_block, dict)
+                    else None
+                ),
             )
             text, defused = render.render()
             target = log_file.with_name(eac_log_name(log_file.name))
@@ -4529,6 +4596,7 @@ class RipMixin(MainWindowShared):
             ripper_log_verification=getattr(
                 self, "_last_ripper_log_verification", None
             ),
+            ripper_diagnostics=getattr(self, "_last_ripper_diagnostics", None),
             disc_track_total=(
                 getattr(self, "_last_expected_track_total", None)
                 or expected_track_total(
@@ -4760,6 +4828,7 @@ class RipMixin(MainWindowShared):
             ctdb_result=record.ctdb,
             flac_verify_result=record.flac_verify,
             transcode_result=record.transcode,
+            derived_extras_result=record.derived_extras,
             derived_verify_result=record.derived_verify,
             cover_art_result=record.cover_art,
             # The post-rip tagging outcome. Recorded as an `issues` entry rather
@@ -4816,6 +4885,8 @@ class RipMixin(MainWindowShared):
             ),
             # The one verdict in the report that is not ours (round 7 lap 10, J3).
             ripper_log_verification=record.ripper_log_verification,
+            # cyanrip's own records, whole (v49, TASKS R160), read by the worker.
+            ripper_diagnostics=record.ripper_diagnostics,
             # The AccurateRip drive list, read-only, so the report can check the
             # applied offset against it (v39, `read_offset_check`).
             offset_lookup=getattr(self, "_offset_db", None),
@@ -5008,6 +5079,8 @@ class RipMixin(MainWindowShared):
                 debug_log=self._build_rip_debug_log(),
                 generated_at=datetime.now().astimezone().isoformat(timespec="seconds"),
                 offset_lookup=getattr(self, "_offset_db", None),
+                # A run refused before it opened a log leaves only its record.
+                ripper_diagnostics=getattr(self, "_last_ripper_diagnostics", None),
             )
             if written is not None:
                 # WARNING, not INFO. `log.txt` is INFO-only by default so this did

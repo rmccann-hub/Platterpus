@@ -115,6 +115,7 @@ class CheckResult:
     summary: str  # one-line headline
     detail: str = ""  # optional fuller explanation (multi-line ok)
     hint: str = ""  # optional "what to do about it"
+    always_show_detail: bool = False  # the drive report shows its detail when OK too
 
 
 @dataclass
@@ -915,6 +916,9 @@ def run_preflight(
     emit(check_backend_build(ctx.backend, backend_name=ctx.backend_name))
     emit(check_drives(ctx.backend))
     emit(check_read_offset(ctx.cfg, backend_name=ctx.backend_name))
+    from platterpus import __version__, drive_report  # R137: drive_report imports us
+
+    emit(drive_report.check_drive_report(app_version=__version__))
     # After the routing check, deliberately: this probe only makes sense once we
     # know the wrapper can be reached at all, and its own bounded deadlines are
     # the reason a hang here costs seconds rather than the whole doctor run.
@@ -965,7 +969,7 @@ def format_details(results: list[CheckResult]) -> str:
     """The detail/hint blocks for any non-OK, non-SKIP result (for the footer)."""
     blocks: list[str] = []
     for r in results:
-        if r.status in (Status.OK, Status.SKIP):
+        if r.status in (Status.OK, Status.SKIP) and not r.always_show_detail:
             continue
         lines = [f"{_SYMBOL[r.status]} {r.name}: {r.summary}"]
         if r.detail:

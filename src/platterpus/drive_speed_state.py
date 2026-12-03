@@ -122,27 +122,39 @@ def _int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def _capabilities_page(reply_hex: str) -> tuple[int | None, int | None]:
-    """Page 2Ah's (maximum, current) read speed from a MODE SENSE (10) reply."""
+def capabilities_page(reply_hex: str) -> bytes | None:
+    """Page 2Ah's own bytes from a MODE SENSE (10) reply, or ``None``. Never raises.
+
+    Shared by the read cap below and the tray lock bit drive setup saves
+    (``drive_declarations``, TASKS R152), so both read one page one way.
+    """
     try:
         data = bytes.fromhex(reply_hex)
     except ValueError:
-        return None, None
+        return None
     if len(data) < 8:
-        return None, None
+        return None
     index = 8 + int.from_bytes(data[6:8], "big")  # past the block descriptors
     while index + 2 <= len(data):
         code = data[index] & 0x3F
         length = data[index + 1]
         page = data[index : index + 2 + length]
         if code == CAPABILITIES_PAGE and len(page) >= 16:
-            maximum = int.from_bytes(page[8:10], "big") or None
-            current = int.from_bytes(page[14:16], "big") or None
-            return maximum, current
+            return page
         if length == 0 and code == 0:
             break
         index += 2 + length
-    return None, None
+    return None
+
+
+def _capabilities_page(reply_hex: str) -> tuple[int | None, int | None]:
+    """Page 2Ah's (maximum, current) read speed from a MODE SENSE (10) reply."""
+    page = capabilities_page(reply_hex)
+    if page is None:
+        return None, None
+    maximum = int.from_bytes(page[8:10], "big") or None
+    current = int.from_bytes(page[14:16], "big") or None
+    return maximum, current
 
 
 def cap_from_record(record: object) -> SpeedCap:

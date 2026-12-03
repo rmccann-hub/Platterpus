@@ -107,6 +107,7 @@ if TYPE_CHECKING:
     from platterpus.ctdb.verify import CtdbVerifyResult
     from platterpus.deps.manager import DependencyManager, DependencyReport
     from platterpus.disc_probe_retry import DiscReadRetries
+    from platterpus.drive_declarations import DriveDeclarations
     from platterpus.drive_media import MediaWatcher
     from platterpus.drive_profile_store import DriveProfileStore
     from platterpus.drive_profiles import OffsetSource
@@ -424,6 +425,7 @@ class MainWindowShared(_SeamBase):
     ctdb_verify_done: Signal
     flac_verify_done: Signal
     transcode_done: Signal
+    derived_extras_done: Signal
     derived_verify_done: Signal
     evidence_bundle_done: Signal  # (evidence_bundle.BundleResult)
     checksums_done: Signal
@@ -479,7 +481,8 @@ class MainWindowShared(_SeamBase):
         # them before it packs (run B, 2026-10-21):
         def _album_folder_settled(self) -> bool: ...
         def _post_rip_still_running(self) -> str: ...
-        def open_unknown_album_dialog(self) -> bool: ...
+        def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
+        def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin
 
         # Also RipMixin: the post-rip chain the CTDB repair records into and runs
         # again after a repair (CtdbRepairMixin, main_window_ctdb_repair.py).
@@ -563,6 +566,9 @@ class MainWindowShared(_SeamBase):
             offset_value: int | None = ...,
             source: OffsetSource | None = ...,
             cache_defeat: bool | None = ...,
+            disc_id: str = ...,
+            cache_probe: str = ...,
+            declarations: DriveDeclarations | None = ...,
         ) -> None: ...
         def _on_drive_setup(self) -> None: ...
         def _show_drive_access_diagnosis(self) -> None: ...

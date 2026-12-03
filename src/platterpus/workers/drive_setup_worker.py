@@ -22,7 +22,8 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QObject, Signal, Slot
 
-from platterpus.adapters.rip_backend import RipBackend, RipError
+from platterpus.adapters.rip_backend import ProbeCancelled, RipBackend, RipError
+from platterpus.drive_declarations import DriveDeclarations
 
 log = logging.getLogger(__name__)
 
@@ -47,6 +48,16 @@ class DriveSetupResult:
     cache_attempted: bool = True
     #: How the found offset was agreed, e.g. "14 of this disc's tracks agreed".
     offset_detail: str = ""
+    #: What the drive declared (TASKS R152), read by ``cyanrip -I`` at the start
+    #: of the run; None when not asked for or not read, ``declarations_error``
+    #: then saying why when it was asked for.
+    declarations: DriveDeclarations | None = None
+    declarations_error: str | None = None
+    #: The inserted disc's AccurateRip ID, from the same probe: the offset record
+    #: keeps it, so a second disc that agrees can confirm the offset (R250).
+    disc_accuraterip_id: str = ""
+    #: The probe that measured the cache verdict, e.g. "cd-paranoia -A" (R151).
+    cache_probe: str = ""
 
     @property
     def ok(self) -> bool:
@@ -67,8 +78,33 @@ class DriveSetupResult:
             and self.can_defeat_cache is None
             and self.analyze_error is not None
         )
-        got_something = self.offset is not None or self.can_defeat_cache is not None
-        return got_something and not offset_failed and not cache_failed
+        declarations_failed = (
+            self.declarations is None and self.declarations_error is not None
+        )
+        got_something = (
+            self.offset is not None
+            or self.can_defeat_cache is not None
+            or self.declarations is not None
+        )
+        return (
+            got_something
+            and not offset_failed
+            and not cache_failed
+            and not declarations_failed
+        )
+
+
+@dataclass(frozen=True)
+class Declared:
+    """The declarations step's part of a result (all empty when it did not run).
+
+    ``error`` is set only when nothing was read, so a result never carries both
+    a reading and a failure for the same step.
+    """
+
+    declarations: DriveDeclarations | None = None
+    disc_accuraterip_id: str = ""
+    error: str | None = None
 
 
 class DriveSetupWorker(QObject):
@@ -85,16 +121,20 @@ class DriveSetupWorker(QObject):
         *,
         cache: bool = True,
         offset: bool | None = None,
+        declarations: bool = False,
     ) -> None:
         """``cache`` and ``offset`` say which measurements this run makes (TASKS
         R150): the window asks for the cache check, the offset search, or both.
         ``offset=None`` keeps the old rule, the search whenever the backend has
-        one."""
+        one. ``declarations`` asks for the drive's declarations (R152); they are
+        also read before every offset search, whose record needs the disc's
+        AccurateRip ID from the same probe (R250)."""
         super().__init__(parent)
         self._backend: RipBackend = backend
         self._device: str = device
         self._want_cache: bool = cache
         self._want_offset: bool | None = offset
+        self._want_declarations: bool = declarations
         # Set from the GUI thread when the user closes the dialog. Plain
         # bool assignment is atomic under the GIL.
         self._cancelled: bool = False
@@ -129,15 +169,6 @@ class DriveSetupWorker(QObject):
             self.finished.emit(DriveSetupResult())
             return
 
-        # Cache analysis first — it confirms a disc is actually present before
-        # the offset search. Skipped when the window asked for the search alone.
-        can_defeat: bool | None = None
-        analyze_error: str | None = None
-        if self._want_cache:
-            can_defeat, analyze_error = self._analyze_cache()
-
-        offset: int | None = None
-        offset_error: str | None = None
         # Only run the offset finder when the window asked for it and the backend
         # has one (cyanrip's `-f` from 2026-11-25, TASKS R150). When it does not
         # run we leave offset/offset_error both None
@@ -147,6 +178,26 @@ class DriveSetupWorker(QObject):
             if self._want_offset is None
             else self._want_offset and self._backend.supports_offset_detection()
         )
+        # The declarations first (seconds, and they confirm a disc is in): asked
+        # for, or needed for the offset search's disc ID (R152, R250).
+        read = Declared()
+        if self._want_declarations or want_offset:
+            read = self._read_declarations()
+            if self._cancelled:
+                self.finished.emit(DriveSetupResult())
+                return
+
+        # Cache analysis next — it confirms a disc is actually present before
+        # the offset search. Skipped when the window asked for the search alone.
+        can_defeat: bool | None = None
+        analyze_error: str | None = None
+        cache_probe = ""
+        if self._want_cache:
+            can_defeat, analyze_error = self._analyze_cache()
+            cache_probe = self._backend.cache_analysis_probe()
+
+        offset: int | None = None
+        offset_error: str | None = None
         offset_detail = ""
         if want_offset:
             self.status.emit(
@@ -160,6 +211,10 @@ class DriveSetupWorker(QObject):
                         can_defeat_cache=can_defeat,
                         analyze_error=analyze_error,
                         cache_attempted=self._want_cache,
+                        cache_probe=cache_probe,
+                        declarations=read.declarations,
+                        declarations_error=read.error,
+                        disc_accuraterip_id=read.disc_accuraterip_id,
                     )
                 )
                 return
@@ -180,8 +235,27 @@ class DriveSetupWorker(QObject):
                 analyze_error=analyze_error,
                 cache_attempted=self._want_cache,
                 offset_detail=offset_detail,
+                cache_probe=cache_probe,
+                declarations=read.declarations,
+                declarations_error=read.error,
+                disc_accuraterip_id=read.disc_accuraterip_id,
             )
         )
+
+    def _read_declarations(self) -> Declared:
+        """Read the drive's declarations; what came back, or why nothing did."""
+        self.status.emit("Reading what the drive declares about itself…")
+        try:
+            got = self._backend.read_drive_declarations(self._device)
+        except NotImplementedError:
+            return Declared()  # this backend has no such probe: not attempted
+        except ProbeCancelled:
+            return Declared()  # our own cancel: the run is ending
+        except RipError as exc:
+            log.warning("drive declarations probe failed: %s", exc)
+            return Declared(error=str(exc))
+        error = None if got.declarations is not None else (got.error or None)
+        return Declared(got.declarations, got.disc_accuraterip_id, error)
 
     def _analyze_cache(self) -> tuple[bool | None, str | None]:
         """The cache check: its verdict, and why there is none when there is not."""

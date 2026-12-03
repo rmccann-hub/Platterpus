@@ -249,6 +249,12 @@ nearest goal, for example "Output format differs from Fast verified".
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
+- **Disc image** — off by default. Also joins the finished tracks into one FLAC
+  of the whole disc, with its cue sheet beside it, inside it, or both, in a
+  *Disc image* folder; checked sample for sample against the tracks, which stay.
+- **Pre-emphasis** — on by default: a disc mastered with pre-emphasis also gets a
+  *De-emphasised* copy to play; the FLACs keep the disc's audio. **HDCD** — on
+  by default: each rip says whether the disc carries HDCD, never decoding it.
 - **Max retries** — the ripper's retry ceiling (cyanrip's `-r`). It limits two
   things: how often a sector that won't read is retried, and how many times a
   whole track may be read while the secure re-read (below) looks for identical
@@ -440,6 +446,13 @@ and cannot be compared.
 If you are running a mid-round test build rather than a release, the check
 says so and reports "not determined" instead of guessing — an unnumbered
 build cannot be ordered against numbered ones.
+
+## Unsure positions (Tools → Unsure positions…)
+
+Lists every place cdparanoia reported a read error or a skip in the last rip, as
+the track and the time into it; **Play** plays five seconds around one in your
+audio player. **Choose report…** opens another rip's. An empty list means
+cdparanoia reported nothing, not that the audio was verified.
 
 ## Uninstalling (Tools → Uninstall Platterpus)
 

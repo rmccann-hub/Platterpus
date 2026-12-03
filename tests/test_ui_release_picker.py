@@ -19,6 +19,7 @@ def _release(
     catalog: str = "",
     medium: str = "CD",
     disambiguation: str = "",
+    barcode: str = "",
 ) -> ReleaseSummary:
     return ReleaseSummary(
         mbid=mbid,
@@ -31,6 +32,7 @@ def _release(
         catalog_number=catalog,
         medium_format=medium,
         disambiguation=disambiguation,
+        barcode=barcode,
     )
 
 
@@ -78,6 +80,7 @@ def test_row_cells_match_release_fields(qapp: QApplication) -> None:
         track_count=10,
         medium="CD",
         disambiguation="remastered",
+        barcode="077774620925",
     )
     dialog = ReleasePickerDialog([release])
 
@@ -89,6 +92,7 @@ def test_row_cells_match_release_fields(qapp: QApplication) -> None:
         "Country": "GB",
         "Label": "Harvest",
         "Catalog #": "SHVL 804",
+        "Barcode": "077774620925",
         "Tracks": "10",
         "Format": "CD",
         "Notes": "remastered",

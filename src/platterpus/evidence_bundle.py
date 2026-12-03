@@ -853,6 +853,7 @@ def build_bundle(
     names_list: Path | None = None,
     late_text: Callable[[Sequence[BundleEntry]], Mapping[str, str]] | None = None,
     run_bundle: bool = False,
+    drive_report: str | None = None,
 ) -> BundleResult:
     """Write one `.tar.gz` of every text artifact worth sending. Never raises.
 
@@ -888,6 +889,16 @@ def build_bundle(
     result = BundleResult()
     facts = dict(facts or {})
     extra_text = dict(extra_text or {})
+    # Every bundle carries the drive report (TASKS R137): `drive_report` given, or
+    # built from the saved drive profiles. A caller's own member of that name wins.
+    from platterpus import drive_report as report_module
+
+    extra_text.setdefault(
+        report_module.REPORT_FILE_NAME,
+        drive_report
+        if drive_report is not None
+        else report_module.saved_report(app_version),
+    )
     known_homes: list[str] = list(this_machines_homes() if homes is None else homes)
     # Hostnames and the owner's names (R16, `export_identity`): this machine's
     # hostname unless a test passes its own, and names only from the list kept
