@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""The last disc probe's facts, kept for the offers that read them (TASKS R206).
+
+A mixin ``ReleasePickerMixin`` builds on (``docs/architecture.md`` §3.6), so its
+methods stay reachable as ``window._x`` and ``MainWindow``'s class list, at its
+size cap, needs no line for it.
+
+**What is kept, and why it is keyed on the scan.** ``_on_disc_info_ready`` hands
+every probe's ``DiscInfo`` to :meth:`DiscFactsMixin._remember_disc_facts`, with
+the scan that read it (``_disc_retries.request``). A fact read for an older scan
+is never answered for the current one, and none is answered while no track rows
+describe a disc (``_current_num_tracks`` is zeroed when the disc leaves the drive
+or the drive changes), so a removed disc's text is never offered for the next.
+
+**The CD-TEXT offer, and the order it keeps (Critical rule 5).** The disc's own
+text (``parsers/cyanrip_cd_text.py``) becomes an offer (``cd_text_offer.py``)
+only when all of these hold:
+
+* MusicBrainz was asked and found no release for THIS scan (or the disc had no
+  disc ID to ask with): ``_mb_found_no_release_for``, written where the no-match
+  path enters, ``ReleasePickerMixin._hold_unknown_album_offer``. A lookup that
+  FAILED is not proof the disc is unknown, so it offers none, the same reason a
+  failure does not open the unknown-album dialog on its own;
+* no MusicBrainz release is loaded: CD-TEXT never replaces one;
+* the facts are this scan's (above).
+
+The offer is shown, never applied unasked: the unknown-album dialog carries it,
+and :meth:`DiscFactsMixin._apply_cd_text_offer` runs only for an accepted dialog
+with its box ticked.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from platterpus.cd_text_offer import CdTextOffer, offer_from_cd_text
+from platterpus.parsers.cd_info import DiscInfo
+from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.track_table import AlbumMetadata
+
+log = logging.getLogger(__name__)
+
+
+class DiscFactsMixin(MainWindowShared):
+    """Keep the last probe's ``DiscInfo`` per scan, and answer the offers from it."""
+
+    #: The last disc probe's facts and the scan that read them: `(scan, info)`.
+    #: A class default, so `MainWindow.__init__` (at its size cap) needs no line.
+    _disc_facts: tuple[int, DiscInfo] | None = None
+    #: The scan for which MusicBrainz was asked and found no release (or which
+    #: had no disc ID to ask with); None until a no-match result arrives.
+    _mb_found_no_release_for: int | None = None
+
+    def _remember_disc_facts(self, info: DiscInfo) -> None:
+        """Keep ``info`` for this scan, so the offers can read it (R206)."""
+        self._disc_facts = (self._disc_retries.request, info)
+
+    def _disc_facts_now(self) -> DiscInfo | None:
+        """The current scan's disc facts, or None when they belong to an older one.
+
+        Also None while no track rows describe a disc (``_current_num_tracks`` is
+        zeroed when the disc leaves the drive or the drive changes), so a removed
+        disc's text is never offered for whatever comes next.
+        """
+        facts = self._disc_facts
+        if facts is None or facts[0] != self._disc_retries.request:
+            return None
+        if self._current_num_tracks <= 0:
+            return None
+        return facts[1]
+
+    def _cd_text_offer(self) -> CdTextOffer | None:
+        """The disc's CD-TEXT as an offer, when it may be offered; see the docstring."""
+        if self._current_release_id:
+            return None  # a MusicBrainz release is loaded; CD-TEXT never replaces it
+        if self._mb_found_no_release_for != self._disc_retries.request:
+            return None  # MusicBrainz has not said "no release" for this scan
+        info = self._disc_facts_now()
+        if info is None:
+            return None
+        return offer_from_cd_text(info.cd_text, info.num_tracks)
+
+    def _apply_cd_text_offer(self, offer: CdTextOffer) -> None:
+        """Fill the track list from the disc's CD-TEXT, keeping the ticks and year.
+
+        Through ``restore_edits``, the table's one write of album fields and rows
+        together, which a running rip refuses like any other rewrite.
+        """
+        table = self._track_table
+        album = AlbumMetadata(
+            artist=offer.album_artist,
+            title=offer.album_title,
+            year=table.album_metadata().year,
+        )
+        table.restore_edits(album, offer.tracks, table.selected_track_numbers())
+        log.info(
+            "filled the track list from the disc's CD-TEXT at the user's choice: "
+            "album %r by %r, %d of %d track titles from the disc",
+            offer.album_title,
+            offer.album_artist,
+            offer.titled,
+            len(offer.tracks),
+        )

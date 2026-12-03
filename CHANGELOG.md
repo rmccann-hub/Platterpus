@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **A disc MusicBrainz does not know can take its tags from its own CD-TEXT** (TASKS R206, parity with EAC, dBpoweramp, K3b and others). When MusicBrainz has no release for the disc, the *Rip as unknown album* dialog now says what the disc's CD-TEXT holds (its album, artist and track titles) and offers, in a box ticked by default, to fill the track list from it instead of `Track 01` by `Unknown Artist`. Untick it or cancel and the placeholders stay; every tag stays editable before the rip. MusicBrainz is always asked first, and a lookup that failed offers nothing, since a failure is not proof the disc is unknown. The text comes from the `cyanrip -I` run every disc already gets (`parsers/cyanrip_cd_text.py`); a value carrying a control character is left out and logged. Not yet seen on a pressed disc.
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;

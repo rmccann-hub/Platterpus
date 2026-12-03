@@ -27,6 +27,7 @@ import re
 from dataclasses import dataclass, field
 
 from platterpus.disc_mcn import DiscMcn
+from platterpus.parsers.cyanrip_cd_text import CdText
 from platterpus.safe_int import int_or_none
 
 _CDDB_DISC_ID = re.compile(r"^CDDB disc id:\s*(?P<value>\S+)\s*$")
@@ -63,6 +64,10 @@ class DiscInfo:
     #: cyanrip's ``Disc MCN:`` row (``disc_mcn.py``); the legacy format has none,
     #: so it stays ``not_present`` there.
     disc_mcn: DiscMcn = field(default_factory=DiscMcn)
+    #: The disc's own CD-TEXT, as cyanrip's ``CD-TEXT:`` lines print it
+    #: (``parsers/cyanrip_cd_text.py``, TASKS R206); ``not_present`` in the legacy
+    #: format, which has none. Offered as tags for a disc MusicBrainz does not know.
+    cd_text: CdText = field(default_factory=CdText)
 
 
 def parse_cd_info(stdout: str) -> DiscInfo:

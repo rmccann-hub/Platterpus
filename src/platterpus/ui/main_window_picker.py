@@ -20,6 +20,11 @@ lookup finds nothing, the offer to rip the disc as an unknown album can hold too
 It is keyed on the disc scan rather than the disc, one offer per scan, and a
 newer scan drops it.
 
+**The disc's CD-TEXT rides along (TASKS R206).** The no-match offer proposes
+the disc's own text as tags, when `DiscFactsMixin._cd_text_offer`
+(`ui/main_window_disc_facts.py`) says it may: MusicBrainz asked and found no
+release for this scan, and none is loaded (Critical rule 5).
+
 **One held picker per disc.** `_mb_picker_held_for` names the disc a picker is
 waiting for, so a second lookup's candidates for that disc are declined while it
 waits, as they are while it is open (`_mb_picker_open_for`). It is cleared when
@@ -35,19 +40,53 @@ from PySide6.QtWidgets import QDialog
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
 from platterpus.ui.hold_for_user import hold_until_free
-from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.main_window_disc_facts import DiscFactsMixin
 from platterpus.ui.release_picker import ReleasePickerDialog
+from platterpus.ui.unknown_album import UnknownAlbumDialog
 
 log = logging.getLogger(__name__)
 
 
-class ReleasePickerMixin(MainWindowShared):
-    """Open the release picker when the main window is free, and act on its answer."""
+class ReleasePickerMixin(DiscFactsMixin):
+    """Open the release picker when the main window is free, and act on its answer.
+
+    Built on :class:`DiscFactsMixin`, so the window's class list needs no line for
+    the disc facts the offers read.
+    """
 
     #: The disc scan whose "no match" offer is waiting for the main window, or is
     #: open on it; None when neither. A class default, so `MainWindow.__init__`
     #: (at its size cap) needs no line for it.
     _unknown_offer_held_for: int | None = None
+
+    def open_unknown_album_dialog(self) -> bool:
+        """Show the Unknown Album confirmation. Returns True if accepted.
+
+        Exposed publicly so a future "Rip as unknown" button or menu action can
+        drive it. After the dialog accepts, this sets unknown mode on the rip
+        controls and stashes the user's Picard preference for after the rip.
+
+        **The disc's CD-TEXT is offered here, never applied unasked (R206).**
+        When the disc carries some, the dialog shows what it says and a box,
+        ticked, to fill the track list from it; only an accepted dialog with the
+        box ticked writes it, and every cell stays editable before the rip.
+        """
+        offer = self._cd_text_offer()
+        dialog = UnknownAlbumDialog(
+            auto_launch_picard_default=self._config.auto_launch_picard,
+            cd_text_offer=offer,
+            parent=self,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        self._rip_controls.set_unknown_mode(True)
+        # Stash the user's Picard preference until after the rip finishes.
+        self._pending_picard_launch = dialog.auto_launch_picard()
+        if offer is not None and dialog.use_cd_text():
+            self._apply_cd_text_offer(offer)
+        elif offer is not None:
+            log.info("the user declined the disc's CD-TEXT; placeholder tags stay")
+        return True
 
     def _hold_unknown_album_offer(self) -> None:
         """Offer the unknown-album rip once the main window is free (TASKS R96).
@@ -63,7 +102,12 @@ class ReleasePickerMixin(MainWindowShared):
         no-match result for the same scan that lands while it is open would
         otherwise be held behind it and ask the same question again the moment
         the user answered it.
+
+        **Recorded before anything returns**: this is the one door the no-match
+        path enters by, so it is where "MusicBrainz found no release for this
+        scan" is written, which the CD-TEXT offer requires (R206).
         """
+        self._mb_found_no_release_for = self._disc_retries.request
         if self._rip_controls.is_unknown_mode():
             return  # accepted already this session; never re-prompt
         scan = self._disc_retries.request

@@ -28,6 +28,11 @@ with a line break can forge one, so a second copy makes it not determined
 (`not_present`, logged) rather than the last copy winning, as the rip-log
 parser's echo guard does.
 
+The disc's CD-TEXT (`CD-TEXT:` and the field lines under it, and each track
+block's `  CD-TEXT:`) is read by its own module, `cyanrip_cd_text.py`, over the
+same text, into `DiscInfo.cd_text` (TASKS R206): the fallback tags offered for a
+disc MusicBrainz has no release for, never a substitute for asking it.
+
 Other optional metadata lines (`Release ID:`, `Album:`, …) are printed only when
 known; we deliberately don't parse them — the GUI does its own MusicBrainz
 lookup host-side (Critical Rule #5), so the IDs + track count are all the
@@ -45,6 +50,7 @@ import re
 
 from platterpus import disc_mcn
 from platterpus.parsers.cd_info import DiscInfo
+from platterpus.parsers.cyanrip_cd_text import parse_cd_text
 from platterpus.safe_int import int_or_none
 
 # Labels are anchored at line start; the value is the first non-space run.
@@ -133,4 +139,5 @@ def parse_cyanrip_info(stdout: str) -> DiscInfo:
         musicbrainz_submit_url=mb_url,
         num_tracks=num_tracks,
         disc_mcn=mcn,
+        cd_text=parse_cd_text(stdout),
     )
