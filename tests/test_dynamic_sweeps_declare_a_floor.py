@@ -244,6 +244,10 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
     "test_argv_surface_agreement.py::test_each_rip_flag_individually": (
         "test_every_rip_flag_we_send_is_in_the_providers_published_contract"
     ),
+    # 2026-12-03: one case per rule of the PROVIDER-CONTRACT.json validator.
+    "test_argv_surface_agreement.py::test_each_way_a_contract_json_can_break_is_named": (
+        "test_the_breakage_table_covers_every_rule"
+    ),
     "test_ci_jobs_are_bounded.py::test_every_bound_is_actually_a_bound": (
         "test_the_sweep_has_something_to_sweep"
     ),

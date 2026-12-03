@@ -16,6 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from test_argv_surface_agreement import contract_flags, contract_json_of
 
 from platterpus.adapters.cyanrip_backend import CyanripImpl
 from platterpus.adapters.reread_until_accuraterip_args import (
@@ -67,7 +68,13 @@ def test_only_31_to_37_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-43-lap-05-provider-contract-g93422c9.md",  # .36
         "round-44-lap-05-provider-contract-g01fbb78.md",  # .37
     ):
-        assert row in (_ARTIFACTS / name).read_text(encoding="utf-8"), name
+        path = _ARTIFACTS / name
+        if contract_json_of(path) is not None:
+            # `.37` on: read from its PROVIDER-CONTRACT.json, as our round 44 lap 2
+            # S15 promised, not from the Markdown table beside it.
+            assert REREAD_UNTIL_ACCURATERIP_FLAG in contract_flags(path), name
+        else:
+            assert row in path.read_text(encoding="utf-8"), name
     # `.30`'s contract does not list it, which is why `.30`, FORK_PIN until round
     # 39 closed, is not in the set: the option would refuse every rip on it.
     assert row not in (

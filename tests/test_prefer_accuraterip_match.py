@@ -204,11 +204,13 @@ def test_a_filed_contract_listing_the_option_forces_the_question() -> None:
     lists the option, that build is released, and the set must have been asked about
     it. The newest filed contract is `.27`'s, which lists it, so the branch below is
     taken (asserted, so the tripwire cannot pass by finding nothing)."""
-    from test_argv_surface_agreement import newest_provider_contract
+    from test_argv_surface_agreement import contract_flags, newest_provider_contract
 
-    contract = newest_provider_contract().read_text(encoding="utf-8")
-    assert "| none | `--prefer-disc-isrc` |" in contract  # floor: P1 was read
-    assert f"| none | `{PREFER_ACCURATERIP_MATCH_FLAG}` |" in contract
+    # Through `contract_flags`, so `.37`'s contract, the newest, is read from its
+    # PROVIDER-CONTRACT.json (our round 44 lap 2 S15), an older one from its table.
+    published = contract_flags(newest_provider_contract())
+    assert "--prefer-disc-isrc" in published  # floor: P1 was read
+    assert PREFER_ACCURATERIP_MATCH_FLAG in published
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH, (
         "the newest filed provider contract lists --prefer-accuraterip-match in "
         "P1 and no build tag is in BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH; "
