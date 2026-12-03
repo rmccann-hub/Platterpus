@@ -43,6 +43,22 @@ _BANNER: Final[re.Pattern[str]] = re.compile(
     r"platterpus-fork-g(?P<sha>[0-9a-f]{7,40})"
 )
 
+#: The build a ``PROVIDER-CONTRACT.json`` states (`.37` on, the fork's round 44 lap 3
+#: S15): its ``generated_from`` object's ``commit``, the same commit the ``.md``'s
+#: ``Build:`` line names. That file carries no ``platterpus-fork-g`` banner, but it
+#: does state its build, in a field, so the claim is still derived from the file's
+#: own content. Read only where no banner is found.
+_GENERATED_FROM: Final[re.Pattern[str]] = re.compile(
+    r'"generated_from"\s*:\s*\{[^{}]*"commit"\s*:\s*"(?P<sha>[0-9a-f]{7,40})"'
+)
+
+
+def _stated_build(text: str) -> re.Match[str] | None:
+    """The build the file stamps on itself: its banner, else a contract JSON's
+    ``generated_from.commit``. ``None`` when it states neither."""
+    return _BANNER.search(text) or _GENERATED_FROM.search(text)
+
+
 #: The ``-g<build>`` field of the filename.
 _NAMED: Final[re.Pattern[str]] = re.compile(r"-g(?P<sha>[0-9a-f]{7,40})\.[a-z]+$")
 
@@ -140,7 +156,7 @@ def naming_disagreement(name: str, text: str) -> str | None:
     named = _NAMED.search(name)
     if named is None:
         return "the filename carries no -g<build> or -a<anchor> field"
-    banner = _BANNER.search(text)
+    banner = _stated_build(text)
     if banner is None:
         return "the file declares no platterpus-fork-g<commit> build at all"
     a, b = named.group("sha"), banner.group("sha")
@@ -173,6 +189,20 @@ def test_there_are_artifacts_to_check() -> None:
     assert len(found) >= 8, f"only found {[p.name for p in found]}"
 
 
+def test_a_contract_json_is_judged_by_its_generated_from_commit() -> None:
+    """`.37`'s ``PROVIDER-CONTRACT.json`` states its build only as
+    ``generated_from.commit``: read, it agrees with its own name, and the same
+    comparison refuses a wrong name and a file that states no build at all."""
+    name = "round-44-lap-05-provider-contract-g01fbb78.json"
+    text = (_ARTIFACTS / name).read_text(encoding="utf-8")
+    assert _BANNER.search(text) is None, "the JSON grew a banner; this path is moot"
+    assert naming_disagreement(name, text) is None
+    wrong = naming_disagreement("round-44-lap-05-provider-contract-gdeadbee.json", text)
+    assert wrong is not None and "g01fbb78" in wrong
+    blank = text.replace('"commit": "01fbb78"', '"commit": null')
+    assert naming_disagreement(name, blank) is not None
+
+
 @pytest.mark.parametrize("artifact", _artifacts(), ids=lambda p: p.name)
 def test_the_filename_names_the_build_the_artifact_itself_asserts(
     artifact: Path,
@@ -198,7 +228,7 @@ def test_the_filename_names_the_build_the_artifact_itself_asserts(
     assert named is not None  # guaranteed by the collector
     filed = _filed_at(artifact.name)
     text = artifact.read_text(encoding="utf-8", errors="replace")
-    banner = _BANNER.search(text)
+    banner = _stated_build(text)
     grandfathered = artifact.name in _GRANDFATHERED
 
     if banner is None:

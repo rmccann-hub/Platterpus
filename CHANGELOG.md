@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **`.37` is the cyanrip build under review, the build round 44 closes on** (user-facing in the ripper offer and Diagnostics; the fork published it on beta on 2026-12-02, at `a815ed3`, `release_seq` 52, and their round 44 lap 5 names it). The app now offers it as the build being tested, sends it every option its own provider contract lists (`--consumer`, `--prefer-disc-isrc`, `--prefer-accuraterip-match`, `--reread-time-limit`, `--reread-until-accuraterip`, bounded `-O`), reads its AccurateRip-guided and kept-read lines, and knows its reworded error messages (AccurateRip spelled out, and argument errors in the option's own name). `.35` stays the default ripper, the eighteen older wordings `.35` and `.36` print are still recognised, and a rig still on `.36` keeps its log check (`--verify-log`). The fork's lap 5 and its `seam-commands.md` are filed (contributor-facing).
 - **A Drive cap test, and the kernel's own messages about the drive** (the owner's answers of 2026-12-02 to the cyanrip fork's round 44 questions). The new pre-built Drive cap test takes 40 to 60 minutes and probes the drive's own speed cap after each candidate cause:
   - nothing running, twice;
   - the cache probe;

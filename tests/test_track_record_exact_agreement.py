@@ -55,6 +55,7 @@ _CONTRACTS: dict[int, str] = {
     34: "round-41-lap-03-provider-contract-g3069c11.md",
     35: "round-42-lap-01-provider-contract-g11c2d91.md",
     36: "round-43-lap-05-provider-contract-g93422c9.md",
+    37: "round-44-lap-05-provider-contract-g01fbb78.md",
 }
 #: One past the newest build whose source is read: derived, so a build joining
 #: the set does not turn the "not yet read" cases below into read ones.
@@ -197,7 +198,7 @@ def test_the_listed_builds_are_exactly_those_whose_contract_prints_the_line() ->
     assert (
         printed
         == OTHER_READS_COMPLETE_BUILDS
-        == frozenset({30, 31, 32, 33, 34, 35, 36})
+        == frozenset({30, 31, 32, 33, 34, 35, 36, 37})
     )
 
 
