@@ -63,10 +63,14 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: (close the tray empty; the after-run suspend, restart and power-off); 1005
 #: steps to 1056 (1255 once the census is expanded), and the header's Full
 #: figure, worked out again, from 13 to 21 hours to 14 to 22.
+#: Re-pinned the same day for R265's decision 2, the owner's "Allow, as a
+#: measurement (Recommended)": X7, Read-speed cap's G2, an app rip of tracks 1
+#: to 3 with the tray asked to open under its lock (`eject-while-ripping`);
+#: 1056 steps to 1067 (1266 expanded), the header's figure 14 to 23 hours.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "de63e39ed275d8c5c86befae3b946c2bbbd87806f4b7773663456c0cbcaa10f0",
-        1056,
+        "27a411db2d2d659553e1c30df84169e538c594199c1ded3fe31dda2e4ea98a8d",
+        1067,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -245,7 +249,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1255), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1266), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

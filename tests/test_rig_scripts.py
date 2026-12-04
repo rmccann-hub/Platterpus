@@ -1021,6 +1021,13 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
+    "X7": (
+        "TASKS R265's decision 2, the owner's \"Allow, as a measurement\": the tray "
+        "is asked to open under the rip, and if the lock does not hold the rip "
+        "stops with no post-rip check, which is the finding. Declared never a FAIL, "
+        "so it may not assert a result it can lose by design; `record-accuracy` "
+        "records the rip's CRCs and AccurateRip results instead."
+    ),
 }
 
 

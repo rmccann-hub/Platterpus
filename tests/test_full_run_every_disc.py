@@ -54,8 +54,11 @@ def _sha(name: str) -> str:
 #: "Rename to 'Read-speed cap'"; "Full acceptance run"; "read-speed cap"),
 #: no step added or changed. Their file names stay (program words). Were
 #: a2303dfe…, b79fde97…, 061a6d48…, 6191486a… and c2623d2d….
+#: drivecap.txt changed for TASKS R265's decision 2, the owner's "Allow, as a
+#: measurement (Recommended)" of 2026-12-04: section G2 (the tray asked to
+#: open under a live lock, `eject-while-ripping`) and its costs. Was 1b2c38ea….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    "drivecap.txt": "1b2c38eae70d4ca324bd03bee0b23a05ee9ad48e5330a92e7b07fe4acb920cd2",
+    "drivecap.txt": "8a803d6dfbe508673fd566bb1e9ed0ff5b11f393f7d912146edde2b000c67f6a",
     "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
     "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
