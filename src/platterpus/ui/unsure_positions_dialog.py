@@ -6,7 +6,7 @@ them. What the list means is ``unsure_positions.py``'s; this module is only the
 window: a table (track, time into the track, what paranoia reported, a note), a
 **Play the selected position** button that cuts a few seconds around the
 selected position out of the kept FLAC and hands them to the desktop's own
-player, **Choose report…** to open another rip's ``.platterpus.json``, and Qt's
+player, **Choose a file…** to open another rip's ``.platterpus.json``, and Qt's
 standard **Close**, as every other window has (Esc closes it too).
 
 **Nothing here runs on the GUI thread that can take time** (CLAUDE.md, *never
@@ -125,7 +125,8 @@ class UnsurePositionsDialog(CenteredDialog):
         # other window of ours has (file_viewer.py, help_dialogs.py): Esc reaches
         # it, and the desktop's style places and labels it.
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
-        self._choose_button: QPushButton = QPushButton("&Choose report…", self)
+        self._choose_button: QPushButton = QPushButton("&Choose a file…", self)
+        self._choose_button.setAccessibleName("Choose a rip report file")
         self._choose_button.clicked.connect(self._on_choose)
         self._play_button: QPushButton = QPushButton(
             "&Play the selected position", self

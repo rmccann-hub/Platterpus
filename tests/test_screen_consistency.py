@@ -141,3 +141,58 @@ def test_the_marker_set_has_the_house_failure_mark() -> None:
 
     assert FAILURE_MARK in STATUS_MARKERS
     assert not set(_OTHER_FAILURE_MARKS) & STATUS_MARKERS
+
+
+# --- One file-picker label ---------------------------------------------------
+
+#: The house's labels for a button that opens a picker: "Choose a file…", the
+#: clearest of the three in use on 2026-12-04 ("Browse…" names an action, not
+#: what you get back; "Choose report…" did not say it opens a file picker), and
+#: its twin for the one thing a file picker cannot return, a folder.
+PICKER_LABELS: Final[dict[str, str]] = {
+    "getOpenFileName": "Choose a file…",
+    "getExistingDirectory": "Choose a folder…",
+}
+
+#: Labels the audit found for the same job, refused anywhere in the UI.
+_OLD_PICKER_LABELS: Final[frozenset[str]] = frozenset(
+    {"Browse…", "Browse...", "Choose report…", "Choose…", "Choose file…"}
+)
+
+#: Files that open a picker from something other than a button, with why.
+_PICKER_NOT_A_BUTTON: Final[dict[str, str]] = {
+    "ui/main_window_rip.py": (
+        "the cover-art picker opens from the album menu's Set cover art from "
+        "file… action, a menu item, not a button"
+    ),
+}
+
+
+def test_every_picker_button_says_choose_a_file_or_a_folder() -> None:
+    """A button that opens a file picker says "Choose a file…" (or "…a folder…")."""
+    labels = _push_button_labels(UI)
+    old = [
+        f"{where}: {label!r}"
+        for where, label in labels
+        if _shown(label) in _OLD_PICKER_LABELS
+    ]
+    assert not old, "use 'Choose a file…' or 'Choose a folder…':\n  " + "\n  ".join(old)
+    checked = 0
+    missing: list[str] = []
+    for path in sorted(UI.rglob("*.py")):
+        where = str(path.relative_to(SRC))
+        text = path.read_text(encoding="utf-8")
+        for call, label in PICKER_LABELS.items():
+            if f"QFileDialog.{call}" not in text or where in _PICKER_NOT_A_BUTTON:
+                continue
+            checked += 1
+            if label not in {_shown(b) for f, b in labels if f == where}:
+                missing.append(f"{where} calls {call} with no {label!r} button")
+    # Floor: Settings (a file and a folder), Unsure positions and Run tests.
+    assert checked >= 4, f"only {checked} picker(s) checked"
+    assert not missing, "\n".join(missing)
+    for where in _PICKER_NOT_A_BUTTON:
+        text = (SRC / where).read_text(encoding="utf-8")
+        assert "QFileDialog.getOpenFileName" in text, (
+            f"{where} no longer opens a picker: delete its _PICKER_NOT_A_BUTTON entry"
+        )

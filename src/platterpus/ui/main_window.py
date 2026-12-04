@@ -1917,7 +1917,7 @@ class MainWindow(
         """Tools → Unsure positions… (TASKS R205), opened on the last rip's report.
 
         Non-modal and deleted on close; it reads the report off the GUI thread.
-        With no rip this session it opens empty, with Choose report… to pick one.
+        With no rip this session it opens empty, with Choose a file… to pick one.
         """
         from platterpus.rip_report import report_path_for
         from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog

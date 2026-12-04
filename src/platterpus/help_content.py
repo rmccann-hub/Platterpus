@@ -451,7 +451,7 @@ build cannot be ordered against numbered ones.
 
 Lists every place cdparanoia reported a read error or a skip in the last rip, as
 the track and the time into it; **Play** plays five seconds around one in your
-audio player. **Choose report…** opens another rip's. An empty list means
+audio player. **Choose a file…** opens another rip's. An empty list means
 cdparanoia reported nothing, not that the audio was verified.
 
 ## Uninstalling (Tools → Uninstall Platterpus)
