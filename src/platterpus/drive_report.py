@@ -11,7 +11,7 @@ so it costs no disc read and can be shown anywhere. One text, three places:
 
 * ``platterpus --doctor`` prints it (:func:`check_drive_report`, R137 part 2);
 * every report bundle carries it as :data:`REPORT_FILE_NAME` (part 2);
-* Help → *Report this drive…* copies it for the user to paste (part 3), and
+* Help → *Report this drive* copies it for the user to paste (part 3), and
   nothing leaves the machine unless they send it.
 
 **What it leaves out on purpose:** serial numbers, WWNs and the fingerprint that

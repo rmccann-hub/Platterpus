@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Help → *Report this drive…*: the drive report, copied for the user to send (R137).
+"""Help → *Report this drive*: the drive report, copied for the user to send (R137).
 
 The owner, 2026-11-05: reports from drives other than ours should reach our
 testing, *"we want to give them the choice"*. So nothing leaves the machine on

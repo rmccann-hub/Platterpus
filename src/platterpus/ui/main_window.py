@@ -1341,6 +1341,20 @@ class MainWindow(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
         guide_action.triggered.connect(self._on_show_help)
+        # The three ways to send us information, one group (TASKS R262).
+        help_menu.addSeparator()
+        logs_action = help_menu.addAction("Open &logs folder…")
+        logs_action.triggered.connect(self._on_open_logs_folder)
+        # The copyable half of "how do I report this?": something to paste, for
+        # a chat window or an issue form, where the folder needs an attachment.
+        diagnostics_action = help_menu.addAction("Copy &diagnostics…")
+        diagnostics_action.triggered.connect(self._on_show_diagnostics)
+        # The drive report, copied for the user to send if they choose (R137).
+        # No "…": it copies at once and opens no window to finish in (R262).
+        help_menu.addAction("&Report this drive").triggered.connect(
+            self._on_report_this_drive
+        )
+        help_menu.addSeparator()
         # Actions that would conflict with an in-flight rip (change settings,
         # spin the drive, install/uninstall, swap the AppImage out from under a
         # running rip). `_set_rip_lock` greys these while a rip runs; Quit, the
@@ -1362,20 +1376,6 @@ class MainWindow(
             # sessions driving one drive.
             run_tests_action,
         ]
-        logs_action = help_menu.addAction("Open &logs folder…")
-        logs_action.triggered.connect(self._on_open_logs_folder)
-        # The copyable half of "how do I report this?". Opening the logs FOLDER
-        # assumes the user can attach a file; this gives them something to paste,
-        # which is what a chat window or an issue form actually asks for. Before
-        # this the UI had no copy-diagnostics action at all — the only clipboard
-        # call in the whole tree copied a package search string.
-        diagnostics_action = help_menu.addAction("Copy &diagnostics…")
-        diagnostics_action.triggered.connect(self._on_show_diagnostics)
-        # The drive report, copied for the user to send if they choose (R137).
-        help_menu.addAction("&Report this drive…").triggered.connect(
-            self._on_report_this_drive
-        )
-        help_menu.addSeparator()
         about_action = help_menu.addAction("&About Platterpus…")
         about_action.triggered.connect(self._on_show_about)
 
