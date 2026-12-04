@@ -14,6 +14,13 @@
 # rip after it writes its own record, so the run is watched rip by rip; U2 at
 # the end compares them all and the previous run's end.
 #
+# THE DRIVE'S OWN SETTINGS TOO (TASKS R265): `record-drive-declared start`
+# decodes what the same record holds about the drive's firmware: its revision,
+# its features, and its mode pages (its own read retry count, read cache switch,
+# idle and standby timers, tray lock, read speed). U2 reads them again at the
+# end and says what moved over the night. Nothing more is sent to the drive:
+# these are the answers cyanrip asks for before every read.
+#
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
 # not a claim about a disc. It runs before the first rip, so it sees the drive as
 # the run found it.
@@ -21,3 +28,4 @@ log --- U. the drive's own read-speed cap at the start ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start
+record-drive-declared start

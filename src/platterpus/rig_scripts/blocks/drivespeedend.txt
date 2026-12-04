@@ -14,11 +14,20 @@
 # comes after every rip, and P4's pregap comparison must stay after every step
 # that reads the disc.
 #
-# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
-# floor: a run that read the cap fewer than twice compared nothing, and fails.
+# THEN THE DRIVE'S OWN SETTINGS, START AGAINST END (TASKS R265):
+# `compare-drive-declared first end` compares the run's first reading (U's)
+# with this one: any feature or mode page byte that changed since U, and a
+# firmware revision that changed would show there too. Ticked alone on the
+# Combination tab, with no earlier reading, it says it had nothing to compare.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with two
+# floors: a run that read the cap fewer than twice compared nothing, and fails;
+# so does a declarations comparison that is missing one of its two readings.
 log --- U2. the drive's read-speed cap at the end, and where it changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed end
+record-drive-declared end
 record-kernel-log fullrun
 compare-drive-speed
+compare-drive-declared first end

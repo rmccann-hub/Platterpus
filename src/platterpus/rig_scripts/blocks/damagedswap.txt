@@ -10,12 +10,27 @@
 # the census's first swap is recorded as prevented (they need the damaged disc);
 # the census still asks for its discs after them.
 #
+# THE PERSON IS HERE, SO THE BY-HAND EDGE CASES ARE HERE TOO (TASKS R265),
+# grouped so nobody is called back for them:
+#   * the tray closed with NO disc in it, before the damaged disc goes in: the
+#     drive and the window's disc read meet an empty tray; the swap waits on
+#     through it, because an empty tray is not a different disc;
+#   * what to do AFTER the run, by hand, each followed by one Disc census run:
+#     a suspend and wake, a restart, and a full power-off (Read-speed cap's own
+#     after-run steps, which the Full acceptance run's last section cannot say,
+#     since closing the console ends it).
+# `record-kernel-log emptytray` keeps the kernel's lines about the drive since
+# the run began, so a reset around the empty tray shows (observed, never caused).
+#
 # The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
 # C to F, cut from drivecapdamaged.txt.
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full
+log >>> BY HAND, NOW: when the tray opens, take the reference disc out, CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in.
+log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle.
 swap-disc 720 the damaged disc (the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
 pick-release 1 600
 expect-tracks 18+
+record-kernel-log emptytray
 
 

@@ -119,6 +119,8 @@ text is taken verbatim as one value.
 | `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
+| `record-drive-declared` | 1 | ready | record-drive-declared <label> — what the drive declares in the -j record the cyanrip step before wrote: its firmware revision, features and mode pages, with its read retry count, read cache switch, spin-down and standby timers, tray lock and read speed (info) |
+| `compare-drive-declared` | 2 | ready | compare-drive-declared <before> <after> — what the drive declares that changed between two record-drive-declared labels, by feature and by mode page byte; `first` is this run's earliest other reading (info; fails if either was not read) |
 | `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
 | `app-log` | 1+ (rest of line) | ready | app-log <text> — record every line this launch's log holds containing <text> (case-insensitive), as info; never fails, and says how much of the launch the log kept |
 | `sigterm-world` | 0 | ready | sigterm-world — after a cancel-rip: record whether the cancel's own SIGTERM reached the ripper in the container, from the post-cancel rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails) |
@@ -987,6 +989,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "compare-drive-speed \u2014 where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice)"
+    },
+    {
+      "name": "record-drive-declared",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-drive-declared <label> \u2014 what the drive declares in the -j record the cyanrip step before wrote: its firmware revision, features and mode pages, with its read retry count, read cache switch, spin-down and standby timers, tray lock and read speed (info)"
+    },
+    {
+      "name": "compare-drive-declared",
+      "min_args": 2,
+      "max_args": 2,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "compare-drive-declared <before> <after> \u2014 what the drive declares that changed between two record-drive-declared labels, by feature and by mode page byte; `first` is this run's earliest other reading (info; fails if either was not read)"
     },
     {
       "name": "expect-installed",

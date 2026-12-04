@@ -162,6 +162,20 @@ def test_every_prebuilt_test_is_in_full_a_duplicate_or_not_fulls() -> None:
     assert not (set(IN_FULL) & set(DUPLICATES))
 
 
+def test_the_cold_read_r_and_the_hot_read_are_adjacent_in_full() -> None:
+    """TASKS R265: the heat soak IS R, so the hot read must follow it at once,
+    and the cold read must come straight before it (nothing warms the drive)."""
+    order = blocks.FULL_ORDER
+    at = [order.index(n) for n in ("thermalcold", "repeatrips", "thermalheat")]
+    assert at == [at[0], at[0] + 1, at[0] + 2], "R1, R and R2 must be adjacent"
+    # The speed ends come after Read-speed cap's measurements, before U2.
+    assert (
+        order.index("drivecaptests")
+        < order.index("driveedges")
+        < order.index("drivespeedend")
+    )
+
+
 def test_full_runs_each_of_them_exactly_once() -> None:
     order = blocks.FULL_ORDER
     assert len(order) == len(set(order)), "a block twice"

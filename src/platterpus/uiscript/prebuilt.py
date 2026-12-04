@@ -278,7 +278,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Five default whole-disc rips: every track verified in every run, and "
         "each track's CRC the same in all five.",
         run_sizes.FULL,
-        blocks.SETUP_ORDER,
+        blocks.BY_NAME[_REPEAT_FIVE.block].needs,  # not SETUP_ORDER: R265
         (_REPEAT_FIVE,),
     ),
     PrebuiltTest(

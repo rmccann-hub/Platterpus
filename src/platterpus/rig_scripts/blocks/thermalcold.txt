@@ -1,0 +1,44 @@
+# --- R1. THERMAL: A COLD START (TASKS R265) --------------------------------
+# The owner, 2026-12-04: "get every test, edge case, cool down, heat up, speed
+# low hi, locking, unlocking, everything". A drive reads differently cold and
+# hot: its laser, its motor and the disc's own flatness all move with
+# temperature, and the reference disc's tracks 3 and 5 already read right in
+# some sessions and wrong in others (the fork's HW-25). R1 and R2 read the
+# same two tracks the same way, once from cold and once straight after R's five
+# back-to-back whole-disc rips, and compare.
+#
+# THE COLD IS THE DRIVE'S OWN. Nothing is sent to spin the drive down: the run
+# leaves it alone for thirty minutes, and the drive's own timers stop it. The
+# BDR-209D declares (MODE SENSE page 1Ah, read from its filed -j records)
+# an idle timer of 20 s and a standby timer of 8 minutes, both enabled, so
+# thirty minutes is nearly four times its standby. `record-drive-declared cold`
+# reads those timers from this rip's own record, so a drive that declares
+# longer ones shows it. Nothing else of ours opens the drive meanwhile; the
+# `expect-drive-free` either side records anything that did.
+#
+# NO CACHE PROBE, NO PROBE FIRST. The first read after the wait is track 3
+# itself, so the cold read is the one measured; `--cache-probe` and `-I` would
+# both spin the disc up before it.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R1):
+# each rip's AccurateRip result is recorded (info); what can go red is a rip
+# that did not finish.
+log --- R1. Thermal: a cold start, after the drive sat idle ---
+run-size full
+cyanrip-timeout 1800
+expect-drive-free 60
+log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong
+wait 600
+wait 600
+wait 600
+expect-drive-free 60
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thcoldthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldthree thcoldthree
+record-drive-speed cold
+record-drive-declared cold
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thcoldfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldfive thcoldfive
+
+

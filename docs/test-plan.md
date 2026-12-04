@@ -23,6 +23,9 @@
 >   actually bitten this project, how to tell a normal failure from an anomalous
 >   run, and what a **pass** has to prove before it may be counted. Read it before
 >   Parts 0–D on any release run.
+> - **Part F** — the *hardware, firmware and programming edge cases* (TASKS R265):
+>   each case against the Full acceptance run section that covers it, what was
+>   added, what is by hand, and what was rejected as unsafe.
 > - **Hardware test checklist** — the fillable run sheet for every hardware test
 >   the acceptance run does not cover, on the maintainer's Bazzite + BDR-209D rig
 >   (§A–§D, §F; its test IDs are its own, so its A11 is not Part A's). It was the
@@ -932,6 +935,190 @@ passed in that single run — that is the maintainer's ruling and the reason the
 ledger holds partials at all: a ledger of successes only makes the denominator
 invisible. `tests/test_no_stale_version_claims.py` parses the table, so the row is
 not decoration — it is what a future version bump is allowed to claim.
+
+## Part F — Hardware, firmware and programming edge cases: what the Full acceptance run covers
+
+**Why this part exists** (TASKS R265). The owner, 2026-12-04: *"if you have a full
+acceptance test, you might as well make it count right? get every test, edge case,
+cool down, heat up, speed low hi, locking, unlocking, everything that i cant think
+of that are firmware, programming, or odd hardware edge cases"*. This is the
+inventory: each case, why it matters for a bit-perfect rip or for us, whether the
+Full acceptance run covers it and in which section (the letters are
+`fullacceptance.txt`'s, each with its severity and tier in `docs/testing.md` →
+*Acceptance severity* and *Acceptance tiers*), and the plan. A case is one of:
+
+* **Covered** — Full already ran it before R265;
+* **Added** — R265 built it into Full (R1, R2, Y8, and new steps in U, U2 and Z1);
+* **By hand** — it needs a person, so it sits beside a disc swap (Z1), where the
+  person already is, never on a call-back of its own;
+* **Disc-gated** — it needs a disc with the feature; the census (Z7) finds one if
+  the owner has it;
+* **Needs the fork** — cyanrip asks the drive nothing that answers it yet; asked
+  in our round 45 lap 1;
+* **Owner** — buildable, but it crosses a line the owner draws (see the end);
+* **Rejected (unsafe)** — never built, for the reason given.
+
+**The safety rules every row was held to.** Never write firmware or send WRITE
+BUFFER; never send MODE SELECT or a vendor command that changes a drive setting
+(Pioneer's PureRead and quiet mode included); never induce a SATA reset, bus reset
+or power cut; never write a disc. Read-only queries and START STOP UNIT are the
+only commands to the drive a test may cause, every command to the ripper passes the
+argv chokepoint (Critical rule 12), and a new host probe would go through the
+dependency subsystem as a declared optional tool (Critical rule 6). **R265 sends
+the drive nothing new**: its two verbs read answers cyanrip already asks for before
+every read (INQUIRY, GET CONFIGURATION, MODE SENSE (10) for every page under all
+four page controls; `cyanrip@89593eb:src/cyanrip_main.c:630-669`), and the cold
+start uses the drive's own standby timer, not a command.
+
+**What the first reading found, from the drive's own filed bytes** (the BDR-209D's
+MODE SENSE reply pinned in `tests/test_drive_speed.py`, decoded by
+`drive_declared_pages.py`): the drive retries a bad read **3 times itself** (page
+01h byte 3), keeps its **read cache on** (page 08h, RCD 0), goes **idle after 20 s
+and to standby after 8 minutes**, both enabled (page 1Ah), and declares its tray
+lock supported and, at that moment, held (page 2Ah byte 6). No page 0Dh came back,
+so its inactivity multiplier is not read.
+
+### F1. Thermal
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Cold start: the first rip after the drive sat idle long enough to spin down | A cold laser, motor and disc read differently; tracks 3 and 5 of the reference disc already read right in some sessions only (the fork's HW-25) | **Added**, R1 | Thirty minutes with nothing touching the drive (nearly four times its declared 8-minute standby), `expect-drive-free` either side, then tracks 3 and 5 as the first reads, with C2 (`(read-c2)`) and the drive's declared settings from that rip's record |
+| Heat soak: several back-to-back whole-disc reads, then the same rip | Hours of reading is as hot as a normal day gets; a drive that reads worse hot would misplace the blame on the disc | **Added**, R2 | Straight after R's five whole-disc rips (each with its securing pass): the same two tracks, `compare-conditions` cold against hot per track, `compare-drive-declared cold heat`, the kernel's lines |
+| CRCs, read speed, C2 counts and retries compared cold and hot | The four things that would move | **Added**, R1 and R2 | AccurateRip result and CRC32 (`record-accuracy`), the read-speed cap (`record-drive-speed`), C2 per sector and paranoia's retry counters per track in each `-j` record (the bundle carries them), compared per track |
+| The drive's standby timer | Says how long "idle" has to be | **Added**, U and R1 | `record-drive-declared` decodes page 1Ah (idle and standby timers) and 0Dh (inactivity multiplier) |
+| The drive's temperature | Would make hot and cold a number, not a history | **Needs the fork** | MMC has no temperature command; SPC's LOG SENSE temperature page (0Dh), if the drive lists it on page 00h, is a read cyanrip does not make (round 45 lap 1, S1) |
+
+### F2. Speed
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Low, middle, high, the cap, above the cap | The drive may read hard tracks right only at some speeds (R255, HW-25) | **Covered**, Y1 to Y4 (the drive's own, 4x, 24x, 48x above the declared 40x, HW-9); **Added**, Y8 (1x and 40x) | Y8 reads track 3 at `-S 1` and `-S 40`, then unset, each followed by the cap |
+| A speed change mid-run | A set speed may stay set, or move the cap | **Covered**, Y5 (unset after Y2 to Y4) and Y8 (unset after 1x and 40x); U2 names the step after which the cap moved | Within one rip: not built. cyanrip sets the speed once per run of it, and EAC does the same, so no read changes speed mid-track |
+| `-S` per rip against the drive's own default | Our rips set no speed (the default) | **Covered**, Y1 and Y5 against Y2 to Y4; Y8 | — |
+| CRCs match across speeds; the offset does not move with speed | An offset that moved would shift every sample | **Covered**, Y, and **Added**, Y8: AccurateRip checks each read at this drive's offset, so a one-sample shift would miss | An offset-finder run at a set speed: **Needs the fork** (whether `-f` honours `-S`; round 45 lap 1, S7) |
+
+### F3. Tray and lock
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | — |
+| Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Owner** | `cycle-tray` refuses while a rip reads, on purpose (`drive_state_verbs.py`: *"a rip is reading the disc; the tray stays shut"*). Asking the drive to open under a live, locked read needs an argued exception (decision 2 below). X5's `held-is-measured` already measures a lock left by a SIGKILL |
+| A lock left after a SIGKILL (HW-26) | SIGKILL runs no release | **Covered**, X4 then X5 | — |
+| The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z1 (added) | Before the damaged disc goes in: close the tray empty, wait 20 s, then open it; the swap waits on through it, and `record-kernel-log emptytray` keeps the kernel's lines |
+| The same disc put back | A reload may reset the cap or the disc read | **Covered**, X5 (three cycles with the disc in); Z7 never counts a disc twice | — |
+| A fast swap | The window must see the new disc, not keep the old one | **Covered in effect**, Z1 and every Z7 swap: `swap-disc` passes only when a different disc ID shows | A deliberately timed fast swap: not built; nothing can time a person's hand |
+| The tray open at the start | The window's first disc read finds no disc | Not built | An unattended run cannot start with its tray open and still read the reference disc; Z1's empty-tray close exercises the same no-disc path |
+
+### F4. Power and link
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| The drive in standby, then woken by a read | Spin-up, focus and the cache start empty | **Added**, R1, by the drive's own standby timer | An explicit START STOP UNIT (stop, then a read wakes it): **Owner** (decision 1); nothing persistent either way |
+| Host suspend and wake, restart, full power-off | The cap moved across deep sleeps (HW-12) | **By hand**, after the run: Z1 now says it, each followed by a Disc census run | Read-speed cap's own after-run steps; Full's last section ends the run, so Z1 is where a person reads them |
+| A SATA link reset, observed passively | A reset or a link stepped down to UDMA/33 between reads (HW-24) would explain a read difference | **Covered**: `record-kernel-log` (U2, X6, Y7, Z6, each census disc) and `record-drive-speed`'s SATA link from sysfs; **Added**: R2 (`thermal`) and Z1 (`emptytray`) | Inducing one: **Rejected (unsafe)** |
+
+### F5. Cache
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Cache defeat | A re-read served from cache proves nothing | **Covered**, P (`cd-paranoia -A`), X2, the `Cache model:` line in every log | — |
+| FUA | — | **Rejected (not applicable)** | Audio is read with READ CD (BEh), which has no FUA bit; only READ (10) and (12) carry one. Paranoia defeats the cache with a far seek, which P measures |
+| The cache-size probe | Sizes the far seek | **Covered**, P and `--cache-probe` in W and Y | — |
+| A re-read after the cache warmed | The second read of a track straight after the first | **Covered**, W1 and W2 (tracks 3 and 5 three times each, back to back) and Y (three per speed) | — |
+| The drive's own read-cache switch (RCD) | A drive with its cache off reads differently | **Added**, U and R1 | Page 08h decoded; the BDR-209D reads RCD 0. Turning it off would be MODE SELECT: **Rejected (unsafe)** |
+
+### F6. Read features
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| C2 on and off | The drive's own error flags against paranoia's verdict | **Covered**: app rips without, X3, X4 and Y with `--read-c2`; **Added**: R1, R2 and Y8 with it | — |
+| Over-read into lead-in and lead-out | EAC's over-read option; a drive that cannot is an offset limit | **Covered**, T4 and T5 (bounded `-O`) | — |
+| HTOA and a pregap before track 1 | Audio before track 1 is lost without it | **Disc-gated**, Z7 (HW-11, HW-21); P4 compares every rip's pregaps | — |
+| Pre-emphasis | The flag must survive into the files | **Covered**, P3 and the sub-code read every rip makes (HW-23); a pre-emphasised disc: **Disc-gated**, Z7 (HW-7) | — |
+| Data tracks and Enhanced CD | The TOC and the AccurateRip ID change | **Disc-gated**, Z7 (HW-15); Test 13 | — |
+| CD-TEXT | Tags from the disc | **Disc-gated**, Z7 (HW-4) | — |
+| ISRC and MCN | Provenance codes | **Covered**, T1 and T2; the `Disc MCN:` line every rip (HW-19) | — |
+| Subchannel | Where ISRC and pre-emphasis come from | **Covered** through T1 and HW-23's per-track read | — |
+| The accurate-stream flag | Whether paranoia must work harder | **Covered**, drive setup and every log's `Accurate stream:` line (HW-5) | — |
+
+### F7. Errors and timeouts
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| The damaged disc | The case paranoia exists for | **Covered**, Z2 to Z6; its whole-disc secure re-read is the *Damaged disc* bundle's | — |
+| Retry limits | `-r` bounds the frame retries | **Covered**, `-r 5` everywhere, `-r 12 -Z 4` in Y6; **Added**: the drive's own retry count (page 01h; 3 on the BDR-209D) | Changing the drive's count would be MODE SELECT: **Rejected (unsafe)** |
+| The per-track re-read time limit | A securing pass must end | **Covered** where it bites: every app rip's securing pass sends `--reread-time-limit`; Z on the damaged disc | — |
+| The chase budget | Secure re-read's reads | **Covered**, N and R | — |
+| A step timeout | A read that hangs must be killed | **Covered**, X4 (`cyanrip-timeout 30` kills a read) | — |
+| A cancel at each phase | Each must leave a signed log and a free drive | **Covered**: the album pass (I), the console closed mid-rip (Z9), SIGKILL (X4), SIGTERM on the damaged disc (Z4); the securing pass is the unknown-disc test's G | Identify: not built (a disc read has no cancel; a rescan replaces it). Verification, encoding and the post-rip checks: not built, they have no cancel and run to their end |
+
+### F8. Contention
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Another process holding the drive (udisks, a file manager) | Its reads interleave with ours | **Covered** passively: `expect-drive-free` (fuser) before the reads that matter (J, X4, R1) | Starting one on purpose: not built |
+| Our own second open during a rip | Two readers on one drive | Refused by design: the `cyanrip` verb will not open the drive under a rip (measured 2026-08-24: a cache probe opened the drive 1.2 s into a whole-disc rip) | **Owner** (decision 5): recommended to keep the refusal |
+
+### F9. Long-run stability
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| Repeat-rip consistency | The same disc must give the same CRCs | **Covered**, R (five rips, `same-crc`, `verified`) | — |
+| The drive after hours | Drift over a night | **Covered**, W2 late against W1 early, U2 against U; **Added**, R2 against R1, and the drive's declared settings start against end (U2) | — |
+
+### F10. Firmware
+
+| Case | Why it matters | Full covers it? | Plan |
+|---|---|---|---|
+| MODE SENSE pages, GET CONFIGURATION features and GET PERFORMANCE, before and after | A drive whose declared settings move mid-run has a state we must not blame on a disc | **Added**: `record-drive-declared` at U, R1, R2 and U2; `compare-drive-declared first end` (U2) and `cold heat` (R2) name every feature and mode page byte that changed; GET PERFORMANCE stays `record-drive-speed`'s | — |
+| The firmware revision recorded | A firmware update changes what the drive does | **Added**: INQUIRY's revision in every `record-drive-declared` line, beside every log's `Drive used:` line | — |
+| A vendor-specific behaviour (Pioneer's quiet mode and PureRead) | The fork's rows name it as a candidate for the moving cap | **Covered**, read only: `--read-vendor-settings` (READ BUFFER) in U, W1 and X | Setting it: **Rejected (unsafe)**, a persistent drive setting |
+| The drive's power state (active, idle, standby) at open | Would say cold or warm without inferring it | **Needs the fork** | GET EVENT STATUS NOTIFICATION, power class (round 45 lap 1, S2) |
+
+### F11. Found while taking the inventory
+
+| Case | Why it matters | Plan |
+|---|---|---|
+| The *Repeat rips ×5* pre-built test ran every setup block, the damaged disc's included | With the reference disc in, `needdamaged`'s `expect-tracks 18+` failed and its `abort-if-failed` ended the run before the first rip (since R260 added the setup blocks for the bundles) | Fixed in R265: it runs the ripper, offset and disc setup only, with a regression test |
+| The declarations are asked once, before the read | A drive that changes during a rip shows only at the next run of cyanrip | **Needs the fork**: the same questions asked again at the end (round 45 lap 1, S5) |
+
+### F12. Rejected as unsafe, and why
+
+* **WRITE BUFFER (3Bh), Pioneer's vendor command 0xFA, any firmware download or
+  decryption**: writes the drive's firmware; one mistake ends the drive.
+* **MODE SELECT, any page** (power timers, read cache, the retry count, a speed
+  page): with *save* it is persistent, and every later program inherits it; without
+  it the drive still carries it until a reset. A ripper must leave the drive as it
+  found it.
+* **A vendor command that sets PureRead or quiet mode**: persistent.
+* **Inducing a SATA link reset** (sysfs host reset, `hdparm -w`), a bus reset, a
+  power cut, a cable pull, or **ATA SLEEP** (`hdparm -Y`, which only a reset wakes):
+  each can leave the drive offline (HW-24's capture shows how that ends).
+* **Writing a disc**, or blanking a CD-RW.
+* **`eject -x`** (a speed set around the argv chokepoint) and **`eject -a`** or the
+  `dev.cdrom` sysctls (kernel settings that last until a reboot).
+
+### F13. What needs the owner's word
+
+1. **An explicit spin-down (START STOP UNIT).** R1 uses the drive's own standby
+   timer, which needs nothing new. **Recommended: (A)** ask the fork for a
+   flag that sends START STOP UNIT (stop) and exits, so it passes the argv
+   chokepoint and the routing rule; (B) the kernel's `CDROMSTOP` from the host in
+   Python, a new kind of drive access from the app; (C) `sg_start` from sg3_utils,
+   a dependency not in `DEPENDENCIES.md`.
+2. **An eject request under a live, locked read.** **Recommended: (A)** an argued
+   exception to `cycle-tray`'s refusal, `held-is-measured` only, on a build whose
+   contract lists `--lock-tray` (a refusal is the pass; a tray that opens loses
+   that one rip and is a finding about the lock); (B) leave it to X5.
+3. **A Thermal bundle on Run tests** (R1, R, R2, about 4 to 8 hours). Built and
+   measured: one more row puts the Run tests window at its 1,100 px height cap
+   (`tests/test_ui_opens_full_size.py`). **Recommended: (A)** keep R1 and R2 in the
+   Full acceptance run only until the list can take a row; (B) drop another row.
+4. **The idle before R1.** **Recommended: (A)** thirty minutes (nearly four times
+   the declared standby); (B) sixty, for a cooler drive, at half an hour more.
+5. **Our own second open during a rip.** **Recommended: (A)** keep the refusal;
+   (B) an argued exception that runs one `cyanrip -I` under a rip, to see whether
+   the rip stays bit-perfect.
 
 ## Hardware test checklist
 

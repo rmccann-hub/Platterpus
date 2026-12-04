@@ -970,6 +970,27 @@ _VERB_LIST: tuple[Verb, ...] = (
         "compare-drive-speed — where the drive's read-speed cap changed: in this run "
         "after a named step, or since the last run (fails if read under twice)",
     ),
+    # TASKS R265 (the owner, 2026-12-04: "firmware, programming, or odd
+    # hardware edge cases"): the drive's own settings, read out of the answers
+    # cyanrip already kept; nothing is sent to the drive.
+    Verb(
+        "record-drive-declared",
+        1,
+        1,
+        "record-drive-declared <label> — what the drive declares in the -j record "
+        "the cyanrip step before wrote: its firmware revision, features and mode "
+        "pages, with its read retry count, read cache switch, spin-down and "
+        "standby timers, tray lock and read speed (info)",
+    ),
+    Verb(
+        "compare-drive-declared",
+        2,
+        2,
+        "compare-drive-declared <before> <after> — what the drive declares that "
+        "changed between two record-drive-declared labels, by feature and by mode "
+        "page byte; `first` is this run's earliest other reading (info; fails if "
+        "either was not read)",
+    ),
     Verb(
         "expect-installed",
         1,

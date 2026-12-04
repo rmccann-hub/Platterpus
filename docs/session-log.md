@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-04 (R265) — the Full acceptance run counts for every drive edge case a script can reach safely
+
+- **Asked.** The owner: *"if you have a full acceptance test, you might as well make it count right? get every test, edge case, cool down, heat up, speed low hi, locking, unlocking, everything that i cant think of that are firmware, programming, or odd hardware edge cases"*.
+- **Built** (branch `r45-edgecases`, not pushed): the inventory, `docs/test-plan.md` → Part F, about fifty cases against the section that covers each; R1 (a cold start after thirty idle minutes) before R, R2 (the same tracks hot, straight after R) after it, Y8 (track 3 at 1x and 40x) after X6; `record-drive-declared` and `compare-drive-declared`, reading the drive's firmware revision, features and mode pages out of the answers cyanrip already keeps; Z1's by-hand lines. Full grows from 1,005 to 1,056 steps, about an hour (14 to 22 hours at the rig's recorded speed).
+- **Found.** The BDR-209D's own filed bytes say it retries a bad read 3 times itself, keeps its read cache on, and goes idle after 20 s and to standby after 8 minutes. The *Repeat rips ×5* test ended before its first rip (it ran the damaged disc's setup with the reference disc in); fixed, with a test that refuses any pre-built test asking for both discs.
+- **Open.** The owner's five decisions in Part F13 (a spin-down route, an eject under a locked read, the Thermal bundle the Run tests window has no room for, the idle's length, our own second open); the fork's answers to round 45 lap 1's asks; the run itself.
+- **Learned.** A constant named for "all of X" changes the meaning of every caller when X grows: `SETUP_ORDER` gained the bundles' two disc setups, and the one test that ran "all setup" began demanding two discs at once. Held by `tests/test_prebuilt_tests.py::test_no_prebuilt_test_sets_up_two_discs_that_cannot_both_be_in`; the pre-built tests now name their setup from what their blocks declare.
+
 ## 2026-12-04 (later) — the test catalogue rebuilt, one name per thing, one door per action, and every test timed against its estimate
 
 - **Asked.** The owner, between rounds: Full should run everything (*"make this simple and a full run, as it says"*), bundles of short tests, one word for each thing across the app, our documents and the fork (*"be consistent on your wording vs what is in the app vs what is in cyanrip fork"*), time estimates for tests and not only rips, no duplicate options (*"if i can download a beta cyanrip from one button, why do we need two?"*), and *"we need to record timing for all our tests when we run them otherwise, to at least compare to the estimate"*.

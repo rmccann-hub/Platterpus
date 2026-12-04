@@ -60,6 +60,7 @@ from platterpus.uiscript.control_verbs import ControlVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
+from platterpus.uiscript.drive_declared_verbs import DriveDeclaredVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
 from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
@@ -425,6 +426,7 @@ class ScriptRunner(
     AppLogVerbsMixin,
     HealthVerbsMixin,
     DriveSpeedVerbsMixin,
+    DriveDeclaredVerbsMixin,
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
     EstimateVerbsMixin,
@@ -656,6 +658,7 @@ class ScriptRunner(
         self._drive_offset = None
         self._timings = {}
         self._drive_speed_probes = []
+        self._declared_snapshots = {}
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()
