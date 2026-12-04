@@ -116,14 +116,18 @@ def test_a_capped_body_widens_to_the_narrowest_width_that_shows_it_all(
     dialog = _dialog_with_body(screen, _prose())
     _show(shown, dialog)
     chosen = CenteredDialog.DEFAULT_MINIMUM_WIDTH
-    assert dialog.height() >= _cap(screen) - 1, "the premise: the window is capped"
     assert _hidden(dialog) == 0, "it widened until nothing was hidden"
     assert dialog.width() > chosen
     assert dialog.width() <= int(dialog.property(WIDEN_LIMIT_PROPERTY))
-    # The NARROWEST such width, to within one step: one step narrower hides text.
+    # The NARROWEST such width, to within one step (2026-12-04: narrowest that fits
+    # BELOW the cap): one step narrower, at the capped height, either hides text
+    # or needs the whole capped height.
     width = dialog.width()
-    dialog.resize(width - WIDEN_STEP_PX, dialog.height())
-    assert _hidden(dialog) > 0, "it widened further than it had to"
+    dialog.resize(width - WIDEN_STEP_PX, _cap(screen))
+    narrower_need = dialog.heightForWidth(width - WIDEN_STEP_PX)
+    assert _hidden(dialog) > 0 or narrower_need >= _cap(screen) - 1, (
+        "it widened further than it had to"
+    )
 
 
 def test_a_body_that_fits_is_not_widened(
@@ -356,4 +360,30 @@ def test_a_window_a_refit_widened_is_slid_back_onto_the_screen(
     frame = dialog.frameGeometry()
     assert frame.left() >= avail.left() and frame.right() <= avail.right(), (
         f"frame {frame.left()}..{frame.right()} on a screen {avail.left()}..{avail.right()}"
+    )
+
+
+def test_a_window_that_widens_to_fit_gives_back_the_height_it_no_longer_needs(
+    qapp: QApplication, shown: list[QWidget]
+) -> None:
+    """Found 2026-12-04 adding a Combination tick-box: the window grew to the height
+    cap, widened until its body fitted, and kept the capped height with empty space
+    below, so Run tests sat AT the cap. After widening fits, the height comes back
+    down to what the content needs at the new width."""
+    text = _PROSE * 3
+    probe = QLabel(text)
+    probe.setWordWrap(True)
+    narrow, wide = probe.heightForWidth(560), probe.heightForWidth(1000)
+    assert narrow - wide > 200, "the premise: wider text needs much less height"
+    screen = QSize(1800, (narrow + wide) // 2 + 40 + CenteredDialog.SCREEN_MARGIN_PX)
+    label = QLabel(text)
+    label.setWordWrap(True)
+    dialog = _dialog_with_body(screen, label)
+    _show(shown, dialog)
+    assert dialog.width() > CenteredDialog.DEFAULT_MINIMUM_WIDTH, (
+        "the premise: it widened"
+    )
+    assert _hidden(dialog) == 0
+    assert dialog.height() < _cap(screen) - 1, (
+        f"it widened to fit and still sits at the cap ({dialog.height()} of {_cap(screen)})"
     )
