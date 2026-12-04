@@ -1202,6 +1202,21 @@ title (a person reads the title, never the name) and the setup blocks it needs.
 `run-block` is expanded in `ScriptRunner.start`, before the preflight and the
 estimate, so nothing downstream ever sees an unexpanded block.
 
+**A single test's file is the source of the blocks cut from it** (TASKS R260,
+2026-12-04). Full acceptance runs every pre-built test that uses the reference
+disc, and the bundles join others, while each single test's own file stays as it
+is (the owner: *"leave the single run options as they are"*). So the parts Full
+and the bundles need are cut from those files by section, in
+`uiscript/derived_blocks.py` (`DERIVED`: the source file, the sections, each
+section's new letter, and the lines a cut adds, each with its reason), and written
+under `blocks/` by `scripts/emit_rig_scripts.py`. **To put another single test
+into Full**, add a `Derived` row, a `KIND_EXTRA` row in `uiscript/blocks.py` at
+its place in the run, and a severity and a tier row per new section in
+`docs/testing.md` before any run carries it; then regenerate. Edit the single
+test's file, never the derived block. A part that needs another disc is asked for
+with `swap-disc` (`uiscript/disc_swap.py`): every step after it, to the next
+swap, belongs to the disc it asked for.
+
 Three entry points, **one method**: the Tools → Advanced menu item, `--run-script FILE`, and
 the config's `test_script_autorun` all call
 `MainWindow.open_script_console(autorun=...)`. Adding a fourth (a D-Bus hook, a

@@ -73,6 +73,20 @@ def _eject(args: list[str]) -> tuple[bool, str]:
     return True, ""
 
 
+def open_tray(device: str) -> tuple[bool, str]:
+    """Open the tray, and nothing else: ``(opened, why not)``. Never raises.
+
+    For ``swap-disc`` (TASKS R260): the tray opening is the cue to put the next
+    disc in, so it is opened once and left open; the person closes it. Blocking
+    for up to :data:`EJECT_TIMEOUT_S`: call it on a worker thread.
+    """
+    try:
+        return _eject([device])
+    except Exception as exc:  # noqa: BLE001 — never raises
+        log.exception("opening the tray of %s failed", device)
+        return False, f"opening the tray failed: {exc!r}"
+
+
 def cycle(
     device: str,
     *,

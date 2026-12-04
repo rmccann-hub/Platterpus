@@ -9,12 +9,25 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 2.5 hours on a healthy disc in the
-#                               rig's drive while a round compares two
-#                               builds (P5 and P6 run), under 2 hours when
-#                               it does not (START IT AND LEAVE IT: a slower
-#                               drive, a damaged or an unknown disc can take
-#                               many hours more).
+#                     Full      about 5 to 12 hours, plus the time you
+#                               take to swap discs (TASKS R260, the owner's
+#                               "Everything, one run"): the main run below,
+#                               about 2 to 2.5 hours on a healthy disc in the
+#                               rig's drive while a round compares two builds
+#                               (P5 and P6 run), under 2 hours when it does
+#                               not, and up to 6 on a slow drive; then every
+#                               other pre-built test that uses the reference
+#                               disc, once (W1 to X6: Drive mode, Disc ISRC,
+#                               the over-read probe, Drive speed and Drive
+#                               cap, about 2 to 3.5 hours); then Q; then the
+#                               run ASKS, in its console, for the damaged
+#                               disc (Z1 to Z6, 30 minutes to 2 hours) and
+#                               for every other disc you have (Z7 and Z8, the
+#                               Disc census, about 2 minutes a disc); and
+#                               last (Z9) it asks you to close the console
+#                               while a rip reads. START IT AND LEAVE IT:
+#                               everything before Z1 is unattended, and Z1
+#                               waits up to twelve hours for you.
 #                               These are typical figures, not a record: the
 #                               run states its own estimate when it starts
 #                               and after section E (run-estimate), and the
@@ -216,6 +229,8 @@ log =============================================================
 log FULL ACCEPTANCE RUN - end to end, one pass
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
+log a Full run then runs every other reference-disc test (W1 to X6),
+log and at the end asks here for the damaged disc and the census discs
 log =============================================================
 
 # THE BASELINE: every user setting, SET to its shipped default or KEPT on purpose.

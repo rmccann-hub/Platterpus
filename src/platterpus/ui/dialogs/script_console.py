@@ -402,6 +402,8 @@ class ScriptConsoleDialog(CenteredDialog):
             runner.name_test(*self._name_next_run)
             self._name_next_run = None
         runner.step_recorded.connect(self._on_step)
+        # `swap-disc` says which disc to put in WHILE it waits (TASKS R260).
+        runner.announced.connect(self._append)
         runner.finished.connect(self._on_finished)
         self._runner = runner
         self._run_button.setEnabled(False)

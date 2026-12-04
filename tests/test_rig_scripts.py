@@ -1005,7 +1005,8 @@ def test_every_section_that_rips_in_a_derived_format_asserts_the_files_exist() -
 
 
 #: Ripping sections that deliberately cannot assert a completed post-rip check,
-#: each with the reason. A ratchet: it may shrink, never grow, and every entry
+#: each with the reason. A ratchet: it may shrink, never grow except by a new
+#: section of the same kind with its own reason (Z4, 2026-12-04), and every entry
 #: must name a section that actually rips (the converse below enforces that, so
 #: an excuse cannot outlive its subject — a lesson from an allowlist whose two
 #: entries named widgets the rule could never have reached).
@@ -1014,6 +1015,11 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "the rip is cancelled on purpose mid-track, so no post-rip check ever "
         "starts, let alone finishes. Its claim is about the LOG surviving the "
         "cancel, which `expect-log-well-formed` states."
+    ),
+    "Z4": (
+        "I's shape on the damaged disc (TASKS R260, Drive cap, damaged disc's E): "
+        "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
+        "starts; Z5 states its claim, the log the stop left."
     ),
 }
 

@@ -3981,7 +3981,12 @@ recorded, triaged and non-blocking.
 
 **And only a FULL run is evidence** (2026-09-24). The acceptance run comes in three
 sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (about 15
-minutes), **Standard** (about an hour) and **Full** (4 to 6 hours). A smaller run
+minutes), **Standard** (about an hour) and **Full** (5 to 12 hours, then disc
+swaps: since 2026-12-04, TASKS R260, it also runs every other pre-built test that
+uses the reference disc, W1 to X6, and at the end asks in its console for the
+damaged disc, Z1 to Z6, and each disc of the census, Z7, before Drive cap's
+console-close step, Z9, last; each of those sections is Full-size, so Standard
+and Quick decline them and never ask for a disc). A smaller run
 declines whole sections on purpose, so its green result cannot stand in for a Full
 one in the evidence ledger, whatever its sections scored. It says so in its own
 record: the transcript opens with *"A QUICK RUN … NOT evidence"*, and its report
@@ -4041,10 +4046,40 @@ defect, and two of those sections are archival.
 | U2 | UX | the same probe after the last rip, then `compare-drive-speed` over every rip's `-j` record and the previous run's end: where the cap changed. Info, with one floor declared here before any run: a run that read the cap fewer than twice compared nothing, and fails |
 | V | UX | the owner's word of 2026-12-01 that round 44 tests everything open a run can settle (test-plan F3, the forced-error corpus): cyanrip's own refusal for a device that does not exist and for a track the disc lacks, each recorded with its invocation, exit code and words. Nothing is graded: info |
 | Q | UX | restoring settings the run changed; hygiene for the *next* run |
+| W1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Drive mode's C, cut from `drivemode.txt` (`uiscript/derived_blocks.py`), declared here before any Full run carries it: tracks 5 and 3, three times each, early in the session. A measurement for the fork, like P6: each rip's AccurateRip result is recorded (info); what can go red is a rip that did not finish |
+| W2 | UX | Drive mode's D: the same six rips, late in the session. A measurement, as W1 |
+| W3 | UX | Drive mode's E: early against late, per track (`compare-conditions`). A comparison of measurements; it fails only when it cannot be made |
+| T1 | ARCHIVAL | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Disc ISRC's section 3, tracks 1 and 2 ripped with `--prefer-disc-isrc`: an app rip whose files carry the disc's own ISRC where it has one, and whose argv is checked as spawned. Archival on B's reasoning (a setting reaching cyanrip's argv) and on E's (a tag in the files is the archival record); it asserts its post-rip checks (`expect-verification`, added to the cut) as every ripping section does |
+| T2 | ARCHIVAL | Disc ISRC's section 4: the same rip without the option, so the files carry MusicBrainz's code. Archival as T1 |
+| T3 | UX | Disc ISRC's section 5: `prefer_disc_isrc` back to the shipped default; hygiene, as Q |
+| T4 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: the over-read probe's section 3, one bounded `-O` read of the last track (TASKS R24). A measurement for a feature not offered: whether Platterpus ever offers `-O` on this drive. Asks first that the build bounds `-O`, and holds back only this section when it does not (`skip-rest-if-failed`), where the single test stops its run. The single test's `expect-drive-offset 667` is left out, so on another drive the read is at that drive's own offset |
+| T5 | UX | the over-read probe's section 4: track 1 at -667, the lead-in side of the same bound. A measurement, as T4 |
+| T6 | UX | the over-read probe's section 5: the person's Overread setting is what it was before the reads (`expect-kept`); hygiene, as Q |
+| Y1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Drive speed's C, cut from `drivespeed.txt`: tracks 3 and 5 at the drive's own speed, and the drive's settings reply. A measurement for R255, like U |
+| Y2 | UX | Drive speed's D: the same at `-S 4`. A measurement |
+| Y3 | UX | Drive speed's E: at `-S 24`. A measurement |
+| Y4 | UX | Drive speed's E2: `-S 48`, above the drive's declared 40x (the fork's HW-9); refuse, clamp or ignore, each said in the script, no `expect-exit`. A measurement |
+| Y5 | UX | Drive speed's F: no speed set again, after: did a set speed stay set? A measurement |
+| Y6 | UX | Drive speed's F2: track 5 at `-Z 4 -r 12`, every read logged. A measurement |
+| Y7 | UX | Drive speed's G: the kernel's lines, `compare-drive-speed` and the per-speed comparisons. Info, with U2's floor (a run that read the cap under twice fails) |
+| X1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Drive cap's C, cut from `drivecap.txt`: the cap as found, then twice with nothing running. A measurement for R255; Drive cap's first probe is `capstart` here, since U's is `start` |
+| X2 | UX | Drive cap's D: `cd-paranoia -A`, then the cap. Not a duplicate of P: P grades the cache probe, X2 asks whether it moves the cap. A measurement |
+| X3 | UX | Drive cap's E: tracks 3 and 5 alone, each followed by the cap. A measurement |
+| X4 | UX | Drive cap's F: a rip of track 5 SIGKILLed 30 s in, holding the tray, then the drive must be free and the cap probed. A measurement |
+| X5 | UX | Drive cap's G: the tray cycled three times with the disc in. A tray that opens and will not close fails: the disc is out, and nothing after it measures the drive the script set up |
+| X6 | UX | Drive cap's H: the kernel's lines and `compare-drive-speed`. Info, with U2's floor |
+| Z1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04 and *"Yes, add a swap step"*: `swap-disc` asks for the damaged disc and waits up to twelve hours. It fails when no other disc comes, and then every step to the census's first swap is prevented; that is a person not there, not a defect in a disc or a rip |
+| Z2 | UX | Drive cap, damaged disc's C, cut from `drivecapdamaged.txt`: the cap as found with that disc in. A measurement |
+| Z3 | UX | its D: track 17 at `-P 0`, cyanrip's sector-by-sector salvage (the fork's HW-8). A measurement |
+| Z4 | UX | its E: the app's rip of track 18 cancelled 60 s in, one SIGTERM, timed by `expect-drive-free 600` (HW-22). A measurement of the stop; a reader still holding the drive after ten minutes ends the run, as in the single test, because every later step would share the drive with it |
+| Z5 | ARCHIVAL | its E2: the log that stop left must carry cyanrip's footer and signature (`expect-log-well-formed`, `ripper_log_integrity`). Archival on I's reasoning: the log is the provenance record, and a stop that loses its footer is the defect I exists for |
+| Z6 | UX | its F: the cap after the stop, the kernel's lines and the comparison. Info, with U2's floor |
+| Z7 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: the Disc census of every other disc, one `run-block` of up to twenty runs, each a `swap-disc until-none` and Disc census's B (its sections read `Z8` and are graded as Z7). A measurement for R255 and the census's other questions (MCN, CD-TEXT, the kind of disc); the person ends it, and the runs left over are declined, not failed |
+| Z9 | UX | Drive cap's J, LAST of all: a whole-disc app rip the person stops by closing the console (the fork's PP-13; the footer's time is read from the bundle). If the console stays open the rip finishes and is graded like any rip (`expect-rip-complete`, `expect-verification`); the section's purpose is the measurement |
 
 <!-- END-ACCEPTANCE-SEVERITY-TABLE -->
 
-**23 ARCHIVAL, 11 UX.** (S was added 2026-11-25; U and U2, the drive's read cap, and V, cyanrip's own refusals, 2026-12-01: measurements, like P5 and P6.) Few UX rows is the honest answer for a CD archival tool: most of what it does *is* the job. The seven that remain are genuinely about the program rather than the disc — dialog plumbing (`D`, and `D2`, Settings' OK), where a file lands rather than whether its bytes are right (`M`, whose dangerous failure mode is a collision, which `H` catches and grades archival), hygiene for the *next* run (`Q`, and `K4` which is the same job done mid-run), and two measurements for the fork (`P5`, the timed rip, and `P6`, the paired rips of track 3). **`K4` moved from ARCHIVAL on 2026-09-14** and the way it was found is worth keeping: it was graded on its TITLE — *"back to FLAC, the archival master"* — rather than on what the section can detect or on what depends on it. A grade is a claim about a check's failure, so read the check, not the heading. The table is swept: every `log --- ` section in
+**26 ARCHIVAL, 38 UX.** (W1 to Z9 were added 2026-12-04 for TASKS R260, the Full run's other reference-disc tests and its disc swaps, declared before any run carried them: 3 archival, T1, T2 and Z5, and 27 UX, most of them measurements for the fork and R255.) (S was added 2026-11-25; U and U2, the drive's read cap, and V, cyanrip's own refusals, 2026-12-01: measurements, like P5 and P6.) Few UX rows is the honest answer for a CD archival tool: most of what it does *is* the job. The seven that remain are genuinely about the program rather than the disc — dialog plumbing (`D`, and `D2`, Settings' OK), where a file lands rather than whether its bytes are right (`M`, whose dangerous failure mode is a collision, which `H` catches and grades archival), hygiene for the *next* run (`Q`, and `K4` which is the same job done mid-run), and two measurements for the fork (`P5`, the timed rip, and `P6`, the paired rips of track 3). **`K4` moved from ARCHIVAL on 2026-09-14** and the way it was found is worth keeping: it was graded on its TITLE — *"back to FLAC, the archival master"* — rather than on what the section can detect or on what depends on it. A grade is a claim about a check's failure, so read the check, not the heading. The table is swept: every `log --- ` section in
 `fullacceptance.txt` must appear, so a **new** section has to be classified
 rather than defaulting to ignorable — the direction that fails safe is the one
 that makes you decide.
@@ -4218,6 +4253,36 @@ assigns to us, and it changes nothing on their side.
 | P6 | 2 | p6-accuracy | e-identify | `rip` scoped by `select-tracks 3`, eight times in ABBA order, with `install-ripper` switching the build five times; no disc verb beyond the rips |
 | R | 3 | r-repeat | e-identify | `rip` after `select-tracks all`, five times in a row with the shipped settings re-asserted |
 | P4 | 3 | p4-pregaps | f-fulldisc | no disc verb of its own: `expect-pregaps-agree` reads every cyanrip log the run wrote and needs two of one disc, and F is the run's first whole-disc rip, so it rests on F like G does |
+| W1 | 2 | w1-drivemode-early | e-identify | `cyanrip … -l 5` and `-l 3`, six one-track rips |
+| W2 | 2 | w2-drivemode-late | e-identify | the same six one-track rips |
+| W3 | 2 | w3-drivemode-compare | w1-drivemode-early | no disc verb: `compare-conditions` reads W1's and W2's records, so it rests on them, and at their tier |
+| T1 | 2 | t1-isrc-with | e-identify | `rip` scoped by `select-tracks 1-2` |
+| T2 | 2 | t2-isrc-without | e-identify | `rip` scoped by `select-tracks 1-2` |
+| T3 | 0 | t3-isrc-default | — | settings only |
+| T4 | 2 | t4-overread-leadout | e-identify | `cyanrip -l (lasttrack) -O`, one track read past the lead-out |
+| T5 | 2 | t5-overread-leadin | e-identify | `cyanrip -l 1 -O`, one track read before the lead-in |
+| T6 | 0 | t6-overread-kept | — | a setting read back, and the banner the run already read; no disc verb |
+| Y1 | 2 | y1-drivespeed-nospeed | e-identify | one-track `cyanrip` rips |
+| Y2 | 2 | y2-drivespeed-four | e-identify | one-track `cyanrip` rips at `-S 4` |
+| Y3 | 2 | y3-drivespeed-twentyfour | e-identify | one-track `cyanrip` rips at `-S 24` |
+| Y4 | 2 | y4-drivespeed-fortyeight | e-identify | one `-S 48` rip of track 3 and a `cyanrip -I` probe |
+| Y5 | 2 | y5-drivespeed-after | e-identify | one-track `cyanrip` rip |
+| Y6 | 2 | y6-drivespeed-manyreads | e-identify | one-track `cyanrip` rip, `-Z 4 -r 12` |
+| Y7 | 2 | y7-drivespeed-compare | y1-drivespeed-nospeed | no disc verb: reads Y1 to Y6's records and the kernel log |
+| X1 | 1 | x1-drivecap-found | e-identify | `cyanrip -N -I` three times, five minutes apart; no track read |
+| X2 | 1 | x2-drivecap-cacheprobe | e-identify | `cache-probe` (`cd-paranoia -A`) and a `cyanrip -I`; no rip |
+| X3 | 2 | x3-drivecap-hardtracks | e-identify | two one-track `cyanrip` rips, each with a probe |
+| X4 | 2 | x4-drivecap-killed | e-identify | a one-track `cyanrip` rip killed 30 s in, `expect-drive-free`, a probe |
+| X5 | 1 | x5-drivecap-tray | e-identify | `cycle-tray`, `pick-release` and a probe, three times; no rip |
+| X6 | 1 | x6-drivecap-compare | x1-drivecap-found | no disc verb: the kernel log and the run's records |
+| Z1 | 1 | z1-damaged-swap | a-identity | `swap-disc` and `pick-release`: a disc read and identified, no rip |
+| Z2 | 1 | z2-damaged-found | z1-damaged-swap | `cyanrip -N -I` on the damaged disc |
+| Z3 | 2 | z3-damaged-pzero | z1-damaged-swap | one-track `cyanrip` rip at `-P 0` |
+| Z4 | 2 | z4-damaged-sigterm | z1-damaged-swap | `rip` scoped by `select-tracks 18`, then `cancel-rip` |
+| Z5 | 2 | z5-damaged-log | z4-damaged-sigterm | no disc verb: grades the log Z4's cancel left, so it rests on Z4 |
+| Z6 | 1 | z6-damaged-after | z1-damaged-swap | `cyanrip -N -I`, the kernel log and the comparison |
+| Z7 | 1 | z7-census | a-identity | per disc a `swap-disc` and one `cyanrip -N -I`; no track read |
+| Z9 | 3 | z9-consoleclose | e-identify | `rip` after `select-tracks all` — every track, until the person closes the console |
 
 <!-- END-ACCEPTANCE-TIER-TABLE -->
 

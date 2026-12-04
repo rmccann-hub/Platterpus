@@ -59,6 +59,7 @@ from platterpus.uiscript.burst_verbs import BurstVerbsMixin
 from platterpus.uiscript.control_verbs import ControlVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
+from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
 from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
@@ -436,6 +437,7 @@ class ScriptRunner(
     RecordVerbsMixin,
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
+    DiscSwapVerbsMixin,
     QObject,
 ):
     """Runs parsed steps against a live MainWindow, one per event-loop tick.
@@ -448,6 +450,8 @@ class ScriptRunner(
     #: Emitted after each step with its :class:`StepRecord`. Payload is typed
     #: `object` because Qt's queued connections force it (CLAUDE.md typing rule).
     step_recorded = Signal(object)  # StepRecord
+    #: A line for the console now, mid-step: `swap-disc`'s instruction (R260).
+    announced = Signal(str)
     #: Emitted once, with the finished :class:`RunReport`.
     finished = Signal(object)  # RunReport
 
@@ -651,6 +655,7 @@ class ScriptRunner(
         self._drive_speed_probes = []
         self._same_build_skip = ""
         self._accuracies = {}
+        self._reset_swap_state()
         self._kept = {}
         self._report = RunReport(
             started_at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -1115,6 +1120,8 @@ class ScriptRunner(
                 declined_by_size=True,
             )
             return
+        if self._held_back(step):
+            return  # a disc swap or `skip-rest-if-failed` holds it (R260)
         if self._skip_for_same_build(step):
             return  # nothing to compare in this section; recorded N/A there
         handler = getattr(self, f"_do_{step.verb.replace('-', '_')}", None)

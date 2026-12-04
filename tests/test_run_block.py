@@ -169,11 +169,25 @@ def test_a_label_names_one_run_block_only() -> None:
 
 
 def test_no_block_runs_another_block() -> None:
-    """A block is a list, not a subroutine library: no nesting, so no loops."""
+    """A block is a list, not a subroutine library: no nesting, so no loops.
+
+    One block is a Full run section that holds a `run-block` line: the census
+    loop (TASKS R260), which the Full run and the All discs census join as text.
+    It runs a block that runs none, and it cannot itself be run by `run-block`."""
+    holding: list[str] = []
     for block in blocks.BLOCKS:
         text, _ = blocks.block_text(block.name)
         assert text is not None
-        assert not any(s.verb == "run-block" for s in parse(text)), block.name
+        inner = [s for s in parse(text) if s.verb == "run-block"]
+        if inner:
+            holding.append(block.name)
+            for step in inner:
+                target, _ = blocks.block_text(step.args[0])
+                assert target is not None
+                assert not any(t.verb == "run-block" for t in parse(target))
+    assert holding == ["censusloop"]
+    refused = run_block.expand_run_blocks(parse("run-block censusloop ×2 as x")).steps
+    assert refused[0].error == "a block may not run another block"
 
 
 def test_the_runner_expands_before_the_preflight_and_the_estimate(

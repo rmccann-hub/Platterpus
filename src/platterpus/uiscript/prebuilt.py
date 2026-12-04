@@ -5,9 +5,21 @@ where a person chooses a pre-built test, a hand-picked combination of blocks, or
 a script file. This module is the first of those three: the list of pre-built
 tests, each defined once, here, as data.
 
-* **Full, Standard and Quick acceptance** are the same nineteen blocks, joined in
-  the Full run's order, and run at three sizes (``uiscript/run_sizes.py``): the
-  sizes were always cut from one file, and they still are.
+* **Full, Standard and Quick acceptance** are the same blocks, joined in the Full
+  run's order, and run at three sizes (``uiscript/run_sizes.py``): the sizes
+  were always cut from one file, and they still are. **Full also runs its
+  extras** (TASKS R260, the owner's *"Everything, one run"*): every other
+  pre-built test that uses the reference disc, once, cut from its own file
+  (``uiscript/derived_blocks.py``) less what Full already does, then the parts
+  that need another disc, each asked for in the console (``swap-disc``): the
+  damaged disc, the Disc census of every other disc, and Drive cap's
+  console-close step, last of all. Each extra section is Full-size, so
+  Standard and Quick decline them (and never ask for a disc), and their lists
+  leave them out, so a person reads only what those sizes run.
+* **Four bundles** (the owner's choice of all four, 2026-12-04): Drive tests,
+  All discs census, Damaged disc and Short checks, each its tests' blocks
+  joined, with setup once. The single tests ALL stay as they are, each its own
+  file run whole: *"leave the single run options as they are"*.
 * **The Quick check** is the Quick check's eight blocks.
 * **Repeat rips ×5** is the three setup blocks, then
   ``run-block repeatrip ×5 as repeat`` and the comparisons that must hold across
@@ -94,7 +106,12 @@ class PrebuiltTest:
         """What it runs, in order, by TITLE (never a block's internal name)."""
         if self.script_file:
             return (self.title,)
-        titles = [blocks.title_of(name) for name in self.blocks]
+        titles = [
+            blocks.title_of(name)
+            for name in self.blocks
+            # A smaller size declines the Full run's extras: not what it runs.
+            if self.size == run_sizes.FULL or name not in blocks.EXTRAS
+        ]
         for repeat in self.repeats:
             titles.append(f"{blocks.title_of(repeat.block)} ×{repeat.count}")
         return tuple(titles)
@@ -131,15 +148,54 @@ FULL_TEST: Final[str] = run_sizes.FULL_TEST_NAME
 
 _REPEAT_FIVE: Final[Repeat] = Repeat("repeatrip", 5, "repeat", ("verified", "same-crc"))
 
+#: The Drive tests bundle: Drive mode, Drive speed and Drive cap on the
+#: reference disc, with setup once, and Drive cap's console-close step last.
+DRIVE_TESTS: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    blocks.NEED_OFFSET,
+    blocks.NEED_REFERENCE,
+    "drivemodetests",
+    "drivespeedtests",
+    "drivecaptests",
+    "consoleclose",
+)
+
+#: The All discs census: the disc in the drive now, then each disc asked for.
+ALL_DISCS_CENSUS: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    "censushere",
+    "censusloop",
+)
+
+#: The Damaged disc bundle: everything that uses the damaged disc.
+DAMAGED_DISC: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    blocks.NEED_OFFSET,
+    blocks.NEED_DAMAGED,
+    "damagedtests",
+    "damagedsecure",
+)
+
+#: Short checks: the Quick check, then Drive setup check, Disc ISRC and the
+#: over-read probe, before the Quick check's own last two blocks.
+SHORT_CHECKS: Final[tuple[str, ...]] = (
+    *blocks.QUICK_ORDER[:-2],
+    "drivesetup",
+    "isrctests",
+    "overreadtests",
+    *blocks.QUICK_ORDER[-2:],
+)
+
 #: Every pre-built test, in the order the screen lists them.
 PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         FULL_TEST,
         "Full acceptance",
-        "Every section, in order: the one run that counts as evidence.",
+        "Every test on the reference disc once, overnight; then it asks for the "
+        "damaged disc and each census disc. The one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
-        duration="4 to 6 hours",
+        duration="5 to 12 hours, plus the time you take to swap discs",
     ),
     PrebuiltTest(
         "standard",
@@ -157,6 +213,43 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         blocks.FULL_ORDER,
         duration="about 15 minutes",
     ),
+    # --- The four bundles (TASKS R260) ----------------------------------------
+    PrebuiltTest(
+        "drivetests",
+        "Drive tests",
+        "Drive mode, Drive speed and Drive cap on the reference disc, in one run; "
+        "its last step is yours.",
+        run_sizes.FULL,
+        DRIVE_TESTS,
+        duration="about 2 to 3 hours",
+    ),
+    PrebuiltTest(
+        "allcensus",
+        "All discs census",
+        "The Disc census of every disc you have, in one run: it asks for each.",
+        run_sizes.FULL,
+        ALL_DISCS_CENSUS,
+        duration="about 2 minutes a disc, plus your swaps",
+    ),
+    PrebuiltTest(
+        "damageddisc",
+        "Damaged disc",
+        "With the damaged disc in: Drive cap's damaged-disc test, then a secure "
+        "re-read of the whole disc.",
+        run_sizes.FULL,
+        DAMAGED_DISC,
+        duration="3 to 12 hours",
+    ),
+    PrebuiltTest(
+        "shortchecks",
+        "Short checks",
+        "Quick check, Drive setup check, Disc ISRC and the over-read probe, in "
+        "one run.",
+        run_sizes.FULL,
+        SHORT_CHECKS,
+        duration="about 45 minutes",
+    ),
+    # --- The single tests, each as it was ------------------------------------
     PrebuiltTest(
         "quickcheck",
         "Quick check",
@@ -208,7 +301,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "drivespeed",
         "Drive speed",
-        "Does a set speed change track 3, or the drive's own cap? 17 rips.",
+        "Does a set speed change track 3, or the drive's own cap? 18 rips.",
         script_file="drivespeed.txt",
         duration="40 to 60 minutes",
     ),

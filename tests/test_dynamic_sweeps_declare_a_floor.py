@@ -225,7 +225,18 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
     # the nineteen-block order test beside it, which fails before an emptied
     # `PINNED` could make this sweep examine nothing.
     "test_prebuilt_tests.py::test_the_blocks_join_to_the_file_as_it_was_byte_for_byte": (
-        "test_the_full_run_has_its_twenty_three_blocks_in_order"
+        "test_the_full_run_has_its_blocks_in_order"
+    ),
+    # TASKS R260: Full's other reference-disc tests, the bundles, the cuts.
+    "test_full_run_every_disc.py::test_each_single_test_is_still_its_own_file_and_still_offered": (
+        "test_every_prebuilt_test_is_in_full_a_duplicate_or_not_fulls"
+    ),
+    "test_full_run_every_disc.py::test_every_extra_section_declares_full_size_first": (
+        "test_full_ends_with_q_then_the_swaps_then_the_console_close"
+    ),
+    "test_full_run_every_disc.py::test_a_cut_that_cannot_be_made_says_why_and_writes_nothing": (
+        "NO FLOOR NEEDED: its two cases are literal Derived values typed in the "
+        "decorator, so the population is fixed in the source and cannot empty"
     ),
     # Each value is EITHER the name of the unparametrized test in the same module
     # that floors this population, OR "NO FLOOR NEEDED: <reason>".

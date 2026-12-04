@@ -247,9 +247,18 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     """Never from an app rip, and from no other script until a round says so."""
     checked = 0
     folder = packaged_scripts_dir()
+    sources = {"drivecap.txt", "drivespeed.txt"}
+    # TASKS R260: the Full run carries Drive cap's and Drive speed's rips, cut
+    # from their files, so a line there must be one of those files' own lines.
+    theirs = {
+        line
+        for name in sources
+        for line in (folder / name).read_text(encoding="utf-8").splitlines()
+    }
+    carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
     scripts = [*folder.glob("*.txt"), *(folder / "blocks").glob("*.txt")]
     for path in sorted(scripts):
-        if path.name in {"drivecap.txt", "drivespeed.txt"}:
+        if path.name in sources:
             continue
         # The steps, not the comments (drivecapdamaged.txt says it sends none).
         steps = [
@@ -258,7 +267,8 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
             if not line.lstrip().startswith("#")
         ]
         for line in steps:
-            assert "(read-c2)" not in line and "--read-c2" not in line, path.name
+            if "(read-c2)" in line or "--read-c2" in line:
+                assert path.name in carriers and line in theirs, (path.name, line)
         checked += 1
     assert checked > 10, "floor: the other scripts were read"
 

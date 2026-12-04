@@ -13,9 +13,15 @@ proves against hashes of the files as they stood at ``origin/main``.
 **What a block declares.** Its name (the file stem, and what ``run-block``
 takes), its title (what a person reads on the Run tests screen: never the
 internal name, which the owner's review of the first build caught), and what it
-needs set up first. A need is one of three SETUP blocks, ``needripper``,
-``needoffset`` and ``needdisc``, which a combination gets once each, before the
-first block that needs it, and names in its list.
+needs set up first. A need is one of the SETUP blocks, ``needripper``,
+``needoffset`` and ``needdisc`` (and, for the bundles of TASKS R260,
+``needreference`` and ``needdamaged``), which a combination gets once each,
+before the first block that needs it, and names in its list.
+
+**Blocks cut from a single test** (TASKS R260): the Full run's extras and the
+bundles' parts are cut from each single test's own file by
+``uiscript/derived_blocks.py``, so the single test stays as it is and is still
+where its steps are written.
 
 **Where the files live.** Inside the package, next to the scripts they were cut
 from, so an AppImage has them (``pyproject.toml``'s package-data line for
@@ -25,7 +31,7 @@ here blocks for long, and nothing touches Qt.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -35,11 +41,21 @@ from platterpus.uiscript.find_script import packaged_scripts_dir
 #: The folder name under ``rig_scripts/``.
 BLOCKS_DIR_NAME: Final[str] = "blocks"
 
-#: The three setup blocks, in the order a combination runs them.
+#: The setup blocks, in the order a combination runs them. The last two are for
+#: the drive tests, which need the reference disc by name, and for the Damaged
+#: disc bundle (TASKS R260).
 NEED_RIPPER: Final[str] = "needripper"
 NEED_OFFSET: Final[str] = "needoffset"
 NEED_DISC: Final[str] = "needdisc"
-SETUP_ORDER: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_DISC)
+NEED_REFERENCE: Final[str] = "needreference"
+NEED_DAMAGED: Final[str] = "needdamaged"
+SETUP_ORDER: Final[tuple[str, ...]] = (
+    NEED_RIPPER,
+    NEED_OFFSET,
+    NEED_DISC,
+    NEED_REFERENCE,
+    NEED_DAMAGED,
+)
 
 #: What each need reads as after "needs": one word each, so the longest tick-box
 #: still fits a Steam Deck at 150% text; the Combination tab explains the words.
@@ -47,14 +63,21 @@ NEED_WORDS: Final[dict[str, str]] = {
     NEED_RIPPER: "ripper",
     NEED_OFFSET: "offset",
     NEED_DISC: "disc",
+    NEED_REFERENCE: "reference",
+    NEED_DAMAGED: "damaged",
 }
 
 #: Kinds of block. Only COMBINABLE ones are offered on the Combination tab.
 KIND_FULL: Final[str] = "full"
+#: A part of the Full run that Standard and Quick do not have: every other
+#: pre-built test on the reference disc, then the disc swaps (TASKS R260).
+KIND_EXTRA: Final[str] = "extra"
 KIND_QUICK: Final[str] = "quick"
 KIND_SETUP: Final[str] = "setup"
 KIND_DRIVE: Final[str] = "drive"
 KIND_REPEAT: Final[str] = "repeat"
+#: A part only a pre-built bundle runs (TASKS R260).
+KIND_PART: Final[str] = "part"
 
 #: The placeholder a repeatable block carries, replaced with each run's label.
 LABEL_PLACEHOLDER: Final[str] = "(label)"
@@ -79,10 +102,12 @@ class Block:
         return "(needs " + ", ".join(NEED_WORDS[n] for n in self.needs) + ")"
 
 
-_ALL: Final[tuple[str, ...]] = SETUP_ORDER
+_ALL: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_DISC)
 _RO: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET)
 _RD: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_DISC)
 _OFFSET: Final[tuple[str, ...]] = (NEED_OFFSET,)
+_REF: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_REFERENCE)
+_DAMAGED: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_DAMAGED)
 
 #: Every block, in the fixed order a combination runs them: setup, the drive
 #: check, then the Full run's sections in the Full run's own order.
@@ -90,6 +115,8 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(NEED_RIPPER, "Setup: the ripper answers", KIND_SETUP),
     Block(NEED_OFFSET, "Setup: the drive's read offset", KIND_SETUP),
     Block(NEED_DISC, "Setup: the disc identified", KIND_SETUP),
+    Block(NEED_REFERENCE, "Setup: the reference disc", KIND_SETUP),
+    Block(NEED_DAMAGED, "Setup: the damaged disc", KIND_SETUP),
     Block("drivesetup", "Drive setup check", KIND_DRIVE, _RD, combinable=True),
     # --- The Full acceptance run, cut at its section headers --------------
     Block("fullstart", "Full run: header and settings baseline", KIND_FULL),
@@ -115,6 +142,22 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("deemphasis", "De-emphasis pair", KIND_FULL, _RO, combinable=True),
     Block("buildcomparison", "Build comparison", KIND_FULL, _ALL, True),
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
+    # --- The Full run's own extras (TASKS R260) ------------------------------
+    # Every other reference-disc test, once, cut from its own file
+    # (`derived_blocks.py`), less what Full already does: Drive speed (its -S
+    # may lower the drive's cap, R255) before Drive cap (whose tray cycles then
+    # show whether a reload restores it); after R and before U2, so the cap at
+    # the end, P4's pregap comparison and Q come after every reference-disc rip.
+    # On the Combination tab only Disc ISRC (for any disc that carries ISRCs):
+    # one more box puts the tab at the height cap of a 1,100 px screen
+    # (measured 2026-12-04, `tests/test_ui_opens_full_size.py`), since the fit
+    # stops widening at the first width that fits AT the cap. The rest run in
+    # the bundles, and each alone as its own test.
+    Block("drivemodetests", "Drive mode", KIND_EXTRA, _ALL),
+    Block("isrctests", "Disc ISRC", KIND_EXTRA, _ALL, True),
+    Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL),
+    Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL),
+    Block("drivecaptests", "Drive cap", KIND_EXTRA, _ALL),
     Block("drivespeedend", "The drive's read cap at the end", KIND_FULL, _RD, True),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
     Block(
@@ -124,6 +167,13 @@ BLOCKS: Final[tuple[Block, ...]] = (
         combinable=True,
     ),
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
+    # After Q: the parts that need another disc, each asked for in the console
+    # (`swap-disc`). Never on the Combination tab: each waits for a person.
+    Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
+    Block("damagedtests", "Drive cap, damaged disc", KIND_EXTRA, _DAMAGED),
+    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
+    # Drive cap's last section, LAST of all: closing the console ends the run.
+    Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------
     Block("quickstart", "Quick check: header", KIND_QUICK),
     Block("quickidentity", "Quick check: the ripper", KIND_QUICK),
@@ -135,6 +185,13 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("quickdefaults", "Quick check: back to defaults", KIND_QUICK),
     # --- For `run-block repeatrip ×N as <label>` ---------------------------
     Block("repeatrip", "One repeat rip", KIND_REPEAT, _ALL),
+    # --- For `run-block censusdisc ×N as census` (TASKS R260) --------------
+    Block("censusdisc", "One more census disc", KIND_REPEAT, (NEED_RIPPER,)),
+    # --- The bundles' own parts (TASKS R260), on no tab ----------------------
+    Block(
+        "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
+    ),
+    Block("damagedsecure", "Secure re-read of the damaged disc", KIND_PART, _DAMAGED),
 )
 
 #: Name → block.
@@ -142,7 +199,13 @@ BY_NAME: Final[dict[str, Block]] = {block.name: block for block in BLOCKS}
 
 #: The Full acceptance run, in order: joined, these ARE ``fullacceptance.txt``.
 FULL_ORDER: Final[tuple[str, ...]] = tuple(
-    block.name for block in BLOCKS if block.kind == KIND_FULL
+    block.name for block in BLOCKS if block.kind in (KIND_FULL, KIND_EXTRA)
+)
+
+#: The Full run's extras (TASKS R260): every section in them is Full-size, so a
+#: Standard or Quick run declines them, and does not list them as what it runs.
+EXTRAS: Final[frozenset[str]] = frozenset(
+    block.name for block in BLOCKS if block.kind == KIND_EXTRA
 )
 
 #: The Quick check, in order: joined, these ARE ``quickcheck.txt``.
@@ -167,10 +230,18 @@ def block_path(name: str) -> Path:
     return blocks_dir() / f"{name}.txt"
 
 
-def block_text(name: str) -> tuple[str | None, str]:
-    """``(text, problem)``: the block's text, or ``None`` and why not. Never raises."""
+def block_text(
+    name: str, override: Mapping[str, str] | None = None
+) -> tuple[str | None, str]:
+    """``(text, problem)``: the block's text, or ``None`` and why not. Never raises.
+
+    ``override`` is text to use instead of a file: the generator renders the
+    derived blocks and the Full run from them in one pass, before writing.
+    """
     if name not in BY_NAME:
         return None, f"no block called {name!r}"
+    if override is not None and name in override:
+        return override[name], ""
     path = block_path(name)
     try:
         return path.read_text(encoding="utf-8"), ""
@@ -206,7 +277,9 @@ def combination(chosen: Iterable[str]) -> tuple[str, ...]:
     )
 
 
-def joined_text(names: Iterable[str]) -> tuple[str, str]:
+def joined_text(
+    names: Iterable[str], override: Mapping[str, str] | None = None
+) -> tuple[str, str]:
     """``(text, problem)``: the named blocks' texts joined, in order.
 
     A block meant to be repeated has its :data:`LABEL_PLACEHOLDER` replaced with
@@ -215,7 +288,7 @@ def joined_text(names: Iterable[str]) -> tuple[str, str]:
     """
     parts: list[str] = []
     for name in names:
-        text, problem = block_text(name)
+        text, problem = block_text(name, override)
         if text is None:
             return "", problem
         if BY_NAME[name].kind == KIND_REPEAT:

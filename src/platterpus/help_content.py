@@ -544,18 +544,38 @@ send that one file.
 
 - **Pre-built and yours** lists the pre-built tests, then every script in your
   own scripts folder (`~/.config/platterpus/scripts/`), each marked *(yours)*.
-  **Full acceptance**, four to six hours, is everything: it rips the disc twice
-  (once fast, once reading every track at least twice) plus shorter partial
-  rips and five repeat rips; leave it overnight. **Standard acceptance**, about
-  an hour, answers "is a normal rip right?". **Quick acceptance**, about 15
-  minutes, answers "does it still work?". All three are the same script at three
-  sizes. The **Quick check** rips one track in about five minutes before a Full
-  run; **Repeat rips ×5** rips the whole disc five times and checks every track
-  verified in every run with the same CRC each time; the **Drive setup check**
-  reads the drive's offset and cache once. The other tests, the **Over-read
-  probe** among them, are the ones we may ask you to run.
+  **Full acceptance** is everything, in one run: start it with the reference
+  disc in and leave it overnight. It rips the disc twice (once fast, once
+  reading every track at least twice) plus shorter partial rips and five repeat
+  rips, then runs every other test that uses the reference disc (Drive mode,
+  Disc ISRC, the over-read probe, Drive speed and Drive cap). Then it **asks you
+  to change the disc**: the tray opens and the test window says which disc to put
+  in, first the damaged disc, then each disc of the census. It waits for you (up
+  to twelve hours), and carries on by itself once the drive has read the new
+  disc. Putting the same disc back does not count; the tray opens again. To end
+  the census, close the tray with no disc in it, or put the reference disc back,
+  which the last step needs: it starts a rip and asks you to close the test
+  window while the rip reads. All told, about 5 to 12 hours plus the time you
+  take to swap discs. **Standard acceptance**, about an hour, answers "is a
+  normal rip right?". **Quick acceptance**, about 15 minutes, answers "does it
+  still work?". Both are the Full script at a smaller size, on the reference disc
+  only: they never ask for another disc.
+  **Four bundles** put related tests in one run: **Drive tests** (Drive mode,
+  Drive speed and Drive cap, about 2 to 3 hours, its last step yours), **All
+  discs census** (the Disc census of every disc you have, asking for each in
+  turn), **Damaged disc** (with the damaged disc in: Drive cap's damaged-disc
+  test, then a secure re-read of the whole disc, 3 to 12 hours) and **Short
+  checks** (Quick check, Drive setup check, Disc ISRC and the over-read probe,
+  about 45 minutes). Every single test is still there on its own: the **Quick
+  check** rips one track in about five minutes before a Full run; **Repeat rips
+  ×5** rips the whole disc five times and checks every track verified in every
+  run with the same CRC each time; the **Drive setup check** reads the drive's
+  offset and cache once. The other tests, the **Over-read probe** among them, are
+  the ones we may ask you to run.
 - **Combination** runs the built-in tests you tick, in a fixed order, and adds
   the setup they need (the ripper, the drive's offset, an identified disc) once.
+  Disc ISRC is there too; the drive tests run together in the Drive tests
+  bundle, and the over-read probe in Short checks.
 - **Script file** runs any file you choose, after checking it: plain text, not
   too large, and every line a step the script language knows.
 
