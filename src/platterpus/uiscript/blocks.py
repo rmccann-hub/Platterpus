@@ -148,16 +148,15 @@ BLOCKS: Final[tuple[Block, ...]] = (
     # may lower the drive's cap, R255) before Read-speed cap (whose tray cycles
     # then show whether a reload restores it); after R and before U2, so the cap at
     # the end, P4's pregap comparison and Q come after every reference-disc rip.
-    # On the Combination tab only Disc ISRC (for any disc that carries ISRCs):
-    # one more box puts the tab at the height cap of a 1,100 px screen
-    # (measured 2026-12-04, `tests/test_ui_opens_full_size.py`), since the fit
-    # stops widening at the first width that fits AT the cap. The rest run in
-    # the bundles, and each alone as its own test.
-    Block("drivemodetests", "Drive mode", KIND_EXTRA, _ALL),
+    # On the Combination tab too, with their setup (TASKS R263). R260 fitted only
+    # Disc ISRC: the fit stopped widening AT the 1,100 px screen's height cap.
+    # Since it settles below the cap (2f5a6663) all five fit, on every tab
+    # (`tests/test_ui_opens_full_size.py`, 2026-12-04).
+    Block("drivemodetests", "Drive mode", KIND_EXTRA, _ALL, True),
     Block("isrctests", "Disc ISRC", KIND_EXTRA, _ALL, True),
-    Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL),
-    Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL),
-    Block("drivecaptests", "Read-speed cap", KIND_EXTRA, _ALL),
+    Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL, True),
+    Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL, True),
+    Block("drivecaptests", "Read-speed cap", KIND_EXTRA, _ALL, True),
     Block("drivespeedend", "Read-speed cap at the end", KIND_FULL, _RD, True),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
     Block(

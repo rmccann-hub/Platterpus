@@ -176,3 +176,22 @@ def test_the_list_gives_each_tests_length_at_this_drives_speed(
     assert first == f"{full.title} — {full.duration_at(fast)}", first
     assert full.duration_at(fast) != full.duration, "the drive's speed was ignored"
     assert "test rig's speed" not in first
+
+
+def test_the_combination_tab_offers_the_drive_tests_and_the_over_read_probe(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """TASKS R263: the over-read probe and the drive tests can be ticked singly
+    beside Disc ISRC (R260 had room for Disc ISRC only), each with its setup."""
+    screen = _screen(tmp_path)
+    for name in (
+        "isrctests",
+        "overreadtests",
+        "drivemodetests",
+        "drivespeedtests",
+        "drivecaptests",
+    ):
+        assert name in screen._block_checks, name
+    screen._block_checks["overreadtests"].setChecked(True)
+    names = blocks.combination(["overreadtests"])
+    assert names[-1] == "overreadtests" and len(names) > 1, names
