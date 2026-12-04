@@ -37,13 +37,13 @@
 # RUN AGAIN FOR ROUND 44 (TASKS R255, the owner's word of 2026-12-01). It ran in
 # round 38 (2026-11-09 and 10): every rip read at about 3x whatever `-S` asked,
 # and no set speed took effect (our round 38 lap 17 S5). What it could not see
-# then: the drive's OWN declared read cap (MODE SENSE page 2Ah, GET PERFORMANCE),
+# then: the drive's OWN declared read-speed cap (MODE SENSE page 2Ah, GET PERFORMANCE),
 # which every rip's -j record now carries, was 14x then and 40x from 2026-11-25
 # to 2026-11-30. So each phase below is followed by `record-drive-speed`, which
 # reads the cap the drive declared during that phase's first rip, and the run
 # ends with `compare-drive-speed`: did `-S 4`, `-S 24` or `-S 48` move the cap, did it
 # stay moved once unset (F), and is the cap at the start the one the drive had
-# when last probed (the history the Full run's U and U2 keep). If a set speed
+# when last probed (the history the Full acceptance run's U and U2 keep). If a set speed
 # moves the cap and it stays, our own command can set the drive's state; if not,
 # the change comes from outside anything we send. It needs a build whose -j
 # record carries GET PERFORMANCE (`.33` or later; `.36` is under review).

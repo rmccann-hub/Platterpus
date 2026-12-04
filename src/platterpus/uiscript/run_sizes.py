@@ -37,7 +37,6 @@ Pure; no Qt.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Final
 
 QUICK: Final[str] = "quick"
@@ -63,38 +62,6 @@ FULL_TEST_NAME: Final[str] = "full"
 
 #: The test names whose Full-size run counts: the Full test, and an unnamed run.
 EVIDENCE_TESTS: Final[frozenset[str]] = frozenset({"", FULL_TEST_NAME})
-
-#: The chooser's words for each size, in ORDER: its name and the question it
-#: answers. Its length is NOT written here: the chooser asks the run estimate
-#: (`uiscript/run_lengths.py`, TASKS R263), so the size question, the Run
-#: tests list and the console's estimate say one figure.
-QUESTIONS: Final[tuple[tuple[str, str, str], ...]] = (
-    (QUICK, "Quick", "does it still work?"),
-    (STANDARD, "Standard", "is a normal rip right?"),
-    (FULL, "Full", "the only run that counts as evidence"),
-)
-
-
-def choices(lengths: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
-    """``(size, label)`` for the chooser: "Quick — about 10–15 min: does it…".
-
-    ``lengths`` maps a size to its worked-out length; a size it lacks is labelled
-    without one rather than with a figure typed here.
-    """
-    labels: list[tuple[str, str]] = []
-    for size, name, question in QUESTIONS:
-        length = lengths.get(size, "")
-        labels.append(
-            (
-                size,
-                f"{name} — {length}: {question}" if length else f"{name} — {question}",
-            )
-        )
-    return tuple(labels)
-
-
-#: The chooser's wording with no lengths, for a reader with no estimate to hand.
-CHOICES: Final[tuple[tuple[str, str], ...]] = choices({})
 
 
 def parse_size(text: str) -> str | None:

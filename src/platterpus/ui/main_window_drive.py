@@ -84,7 +84,10 @@ from platterpus.offset_search_outcome import outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
-from platterpus.ui.main_window_helpers import friendly_disc_scan_error
+from platterpus.ui.main_window_helpers import (
+    NO_DRIVE_TITLE,
+    friendly_disc_scan_error,
+)
 from platterpus.ui.main_window_shared import MainWindowShared
 
 log = logging.getLogger(__name__)
@@ -105,7 +108,7 @@ class DriveMixin(MainWindowShared):
         """
         device = self._drive_picker.current_device()
         if not device:
-            message_boxes.warning(self, "Set up drive", "Select a drive first.")
+            message_boxes.warning(self, NO_DRIVE_TITLE, "Select a drive first.")
             return
         # Primary path: resolve the offset by drive model from the AccurateRip
         # list, so the wizard can pre-fill the right value with no disc and no
@@ -211,7 +214,8 @@ class DriveMixin(MainWindowShared):
             "If AccurateRip's drive list has your drive, its offset is filled "
             "in for you; otherwise you enter it by hand. With an audio CD in "
             "the drive, setup also checks the drive's audio cache by itself. "
-            "You can also do this later from Tools → Setup & Updates… → Set up drive….",
+            "To do it later, open Tools → Setup & Updates… and press Set up drive… "
+            "there.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.Yes,
         )
@@ -316,7 +320,7 @@ class DriveMixin(MainWindowShared):
             log.error("refusing read offset %+d: no drive is selected", value)
             message_boxes.warning(
                 self,
-                "Select a drive first",
+                NO_DRIVE_TITLE,
                 f"The read offset {value:+d} was not saved: a read offset belongs "
                 "to one drive, and no drive is selected. Select the drive, then "
                 "save it again.",
@@ -480,7 +484,8 @@ class DriveMixin(MainWindowShared):
             self,
             "Read offset set automatically",
             f"Using read offset {decision.value:+d} for {label}, {origin}. You "
-            "can change it any time in Tools → Setup & Updates… → Set up drive….",
+            "can change it any time: open Tools → Setup & Updates… and press Set up "
+            "drive… there.",
         )
         return True
 

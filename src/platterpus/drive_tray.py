@@ -2,7 +2,7 @@
 """Open and close the drive's tray, and wait for the disc to be read again (R255).
 
 **Why** (the owner, 2026-12-02, choosing *"All three kinds (Recommended)"* for the
-fork's round 44 lap 1 S17). The drive's read cap moves between 14x and 40x
+fork's round 44 lap 1 S17). The drive's read-speed cap moves between 14x and 40x
 between runs, and whether reloading the disc resets it is one of the candidates.
 An unattended run may now eject and close the tray with the disc in, on the
 owner's word for this test; nothing else in the app closes a tray.

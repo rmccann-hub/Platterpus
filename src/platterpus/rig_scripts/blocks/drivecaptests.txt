@@ -5,7 +5,7 @@
 
 # --- C. THE CAP AS FOUND, THEN WITH NOTHING RUNNING ------------------------
 
-log --- X1. Drive cap C: the cap as found, then twice more with nothing running ---
+log --- X1. Read-speed cap C: the cap as found, then twice more with nothing running ---
 run-size full
 cyanrip-timeout 900
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -21,7 +21,7 @@ record-drive-speed idle2
 
 # --- D. THE CACHE PROBE -----------------------------------------------------
 
-log --- X2. Drive cap D: cd-paranoia -A, then the cap ---
+log --- X2. Read-speed cap D: cd-paranoia -A, then the cap ---
 run-size full
 cache-probe
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -31,7 +31,7 @@ record-drive-speed aftercacheprobe
 
 # --- E. THE HARD TRACKS, ALONE ----------------------------------------------
 
-log --- X3. Drive cap E: track 3 alone, then track 5 alone, each followed by the cap ---
+log --- X3. Read-speed cap E: track 3 alone, then track 5 alone, each followed by the cap ---
 run-size full
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics) (read-c2)
 record-accuracy capthree dcthree
@@ -49,7 +49,7 @@ record-drive-speed afterfive
 # the lock on every exit it runs, but a SIGKILL runs none, so what the drive and
 # the kernel do with the lock then is theirs: section G's first open shows it.
 
-log --- X4. Drive cap F: a rip of track 5 killed 30 s in, then the cap ---
+log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
 run-size full
 cyanrip-timeout 30
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
@@ -68,7 +68,7 @@ record-drive-speed afterkill
 # still a FAIL: the disc is out, and nothing after it measures what this script
 # set up. Locked through all three cycles, G cannot test a reload; that is said.
 
-log --- X5. Drive cap G: the tray opened and closed with the disc in, three times ---
+log --- X5. Read-speed cap G: the tray opened and closed with the disc in, three times ---
 run-size full
 cycle-tray 1 held-is-measured
 wait 120
@@ -90,7 +90,7 @@ record-drive-speed aftertray3
 
 # --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
 
-log --- X6. Drive cap H: the kernel's messages about the drive, and where the cap changed ---
+log --- X6. Read-speed cap H: the kernel's messages about the drive, and where the cap changed ---
 run-size full
 record-kernel-log drivecap
 compare-drive-speed

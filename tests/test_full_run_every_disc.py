@@ -45,19 +45,28 @@ def _sha(name: str) -> str:
 #: every later build (R24's defect, fixed for the over-read probe in 2026-11),
 #: and its two rips' folders had no `(run)`, so a second run met the overwrite
 #: prompt with nobody to answer it. Was 1fcbb4fd…69954f5.
+#: securereread.txt changed for TASKS R261, the owner's "Rename outright" of
+#: 2026-12-04: its identity check is `expect-ripper-under-test`, no step added.
+#: Was d46548e8…bf0820f95.
+#: drivecap.txt, drivecapdamaged.txt, drivespeed.txt, disccensus.txt and
+#: overreadprobe.txt changed the same day for R261: their headers and `log`
+#: lines say the glossary's words (the test is "Read-speed cap", the owner's
+#: "Rename to 'Read-speed cap'"; "Full acceptance run"; "read-speed cap"),
+#: no step added or changed. Their file names stay (program words). Were
+#: a2303dfe…, b79fde97…, 061a6d48…, 6191486a… and c2623d2d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    "drivecap.txt": "a2303dfe94eb93ccbf7d852ab9e77331029ee591b0c58a5f19d2340932859622",
-    "drivespeed.txt": "061a6d48149caf5ba6b4c55a9cfad4c4aba8e92a8526d0d2821d7d4523424239",
+    "drivecap.txt": "1b2c38eae70d4ca324bd03bee0b23a05ee9ad48e5330a92e7b07fe4acb920cd2",
+    "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
     "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
-    "overreadprobe.txt": "c2623d2d978f75379802a3401e55dc57ae5c1d4816e468f01618ce9b09cda3cb",
+    "overreadprobe.txt": "545e88d542713808783d9442a2576256e6327c863981acfb70df920fec524cb7",
     "rigcancelandoverread.txt": (
         "40e3f679f0ba40bbec0fa48a8bb335089ac98aac8b6be20356f3209eed85ed33"
     ),
-    "securereread.txt": "d46548e88dc5a08ec27d4d19b8497cd70762d2a77d3901df0213741bf0820f95",
-    "disccensus.txt": "6191486a7901889f890d9c341500c46e56dec7ce1bedda89fe8dd6470e1bec32",
+    "securereread.txt": "d71edee999ac7f36e06b23da8433c6f272736da0b007ba37c0de945b4d6ed949",
+    "disccensus.txt": "c2ffea79e3e76444242bc3ac95fcbc018e2ece5ea74ee26f06d4dd44535849b2",
     "drivecapdamaged.txt": (
-        "b79fde970a3c171f8ad73a09791e7312b8a8737d431abe4ab2abade47ec7a92c"
+        "dc05dd2ce450cd382b3f6ea118e1f7e4e3dbb9e8c7e745c40ba3386501bdbced"
     ),
 }
 
@@ -105,7 +114,7 @@ IN_FULL: Final[dict[str, str]] = {
 DUPLICATES: Final[dict[str, tuple[str, ...]]] = {
     # A (identity), E (identify), J (a short rip graded the same way).
     "quickcheck": (
-        "expect-ripper-under-review",
+        "expect-ripper-under-test",
         "expect-identified",
         "expect-ctdb partial",
     ),
@@ -218,7 +227,7 @@ def test_every_extra_section_declares_full_size_first(name: str) -> None:
 
 def test_no_label_or_folder_is_used_twice_in_the_full_run() -> None:
     """A probe, an accuracy record, a snapshot or a rip folder named twice would
-    overwrite or confuse the first: Drive cap's first probe was `start`, the
+    overwrite or confuse the first: Read-speed cap's first probe was `start`, the
     Full run's U probe's name, and is `capstart` in the Full run."""
     steps = _full_steps()
     for verb in (
@@ -240,8 +249,8 @@ def test_no_label_or_folder_is_used_twice_in_the_full_run() -> None:
 
 def test_full_says_how_long_it_takes_from_its_parts() -> None:
     """Worked out from its own script (TASKS R263), not typed: the figure the
-    size question and the Run tests list both give, with the disc changes and
-    the damaged disc's hard tracks said in words."""
+    Run tests list gives, with the disc changes and the damaged disc's hard
+    tracks said in words."""
     from platterpus.uiscript.run_lengths import duration_for
 
     full = prebuilt.PREBUILT_BY_NAME["full"]
@@ -250,8 +259,6 @@ def test_full_says_how_long_it_takes_from_its_parts() -> None:
     assert full.duration == duration_for(text, "full", None, full.uncounted)
     assert full.duration.startswith("about "), full.duration
     assert "disc changes" in full.duration and "damaged disc" in full.duration
-    label = dict(run_sizes.choices({run_sizes.FULL: full.duration}))[run_sizes.FULL]
-    assert label.startswith(f"Full — {full.duration}"), label
 
 
 # --- The four bundles -----------------------------------------------------------

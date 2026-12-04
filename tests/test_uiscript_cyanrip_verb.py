@@ -576,7 +576,7 @@ class TestTheBundleWaitsForAStoppedStepsReader:
 class TestTheUnderReviewFailureNamesTheRightBuild:
     """**A real rig run aborted here and was told to install the wrong build.**
 
-    2026-09-08, `0.6.43`, `g978f9b0` installed: `expect-ripper-under-review`
+    2026-09-08, `0.6.43`, `g978f9b0` installed: `expect-ripper-under-test`
     failed correctly and then printed *"--install-ripper a9aedf0"* — while both
     projects' records say the round-16 session installs the TEST PIN `ddc1e8c`.
     It also led with *"Help -> Check for cyanrip updates..."*, a route that reads
@@ -595,9 +595,9 @@ class TestTheUnderReviewFailureNamesTheRightBuild:
         fake_capture._result = (0, banner)
         fake_capture.released.set()
         run = runner_mod.ScriptRunner(window)
-        run.start(_steps("cyanrip --version\nexpect-ripper-under-review"))
+        run.start(_steps("cyanrip --version\nexpect-ripper-under-test"))
         _pump(run)
-        rows = [r for r in run._report.steps if "under-review" in r.source]
+        rows = [r for r in run._report.steps if "under-test" in r.source]
         assert rows, [r.source for r in run._report.steps]
         return rows[0].detail
 

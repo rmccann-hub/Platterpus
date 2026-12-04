@@ -1,5 +1,5 @@
 # =============================================================================
-# DISC CENSUS — what each disc declares, and the drive's read cap with it
+# DISC CENSUS — what each disc declares, and the drive's read-speed cap with it
 # =============================================================================
 #
 #   Run it:   Tools -> Advanced -> Run tests..., then Disc census on the
@@ -15,7 +15,7 @@
 # One `cyanrip -I` per disc reads the disc's table and prints what the disc
 # carries, and its -j record keeps what the drive declared. It answers, per disc:
 #
-# * THE DRIVE'S READ CAP (TASKS R255). The cap was 14x in some runs and 40x in
+# * THE DRIVE'S READ-SPEED CAP (TASKS R255). The cap was 14x in some runs and 40x in
 #   others, on one drive. If it follows the disc, a census of several discs in
 #   one sitting shows it; `compare-drive-speed` sets each disc beside the last
 #   disc probed.

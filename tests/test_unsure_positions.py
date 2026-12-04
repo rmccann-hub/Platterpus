@@ -189,3 +189,63 @@ def test_play_cuts_the_excerpt_and_hands_it_to_the_desktop(
     )  # fmt: skip
     assert 4.9 < seconds < 5.1
     assert "Playing" in dialog._status.text()
+
+
+# --- The window's consistency with the rest (screen audit, TASKS R264) ------
+
+
+def test_every_header_but_the_last_is_shown_whole(qapp, dialog_for) -> None:
+    """A header is never cut off: "What was reported" read "Vhat was reportec".
+
+    Measured on screen, at the width the window opens at, with no report: the
+    case the audit photographed, where only the headers set the widths.
+    """
+    from platterpus.ui.unsure_positions_dialog import _COLUMNS
+
+    dialog = dialog_for(None)
+    dialog.show()
+    qapp.processEvents()
+    header = dialog._table.horizontalHeader()
+    for column in range(len(_COLUMNS) - 1):
+        needed = header.sectionSizeFromContents(column).width()
+        assert header.sectionSize(column) >= needed, (
+            f"{_COLUMNS[column]!r} is {header.sectionSize(column)} px wide; its "
+            f"header needs {needed}"
+        )
+
+
+def test_the_note_explains_an_empty_list_before_a_report_is_chosen(
+    dialog_for,
+) -> None:
+    """The empty table is the case the note is for, so it is there from the start."""
+    from platterpus.error_positions import NOTE
+    from platterpus.ui.unsure_positions_dialog import note_text
+
+    dialog = dialog_for(None)
+    assert dialog._note.text() == note_text(NOTE)
+    assert "not that the audio was verified" in dialog._note.text()
+
+
+def test_it_closes_with_qts_standard_close_and_with_esc(qapp, dialog_for) -> None:
+    """The house pattern: a QDialogButtonBox Close, and Esc reaches it."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QDialogButtonBox, QPushButton
+
+    dialog = dialog_for(None)
+    boxes = dialog.findChildren(QDialogButtonBox)
+    assert len(boxes) == 1
+    assert boxes[0].button(QDialogButtonBox.StandardButton.Close) is not None
+    # No hand-made Close beside it.
+    standard = boxes[0].button(QDialogButtonBox.StandardButton.Close)
+    plain = [
+        b
+        for b in dialog.findChildren(QPushButton)
+        if b.text().replace("&", "") == "Close" and b is not standard
+    ]
+    assert plain == []
+    dialog.show()
+    qapp.processEvents()
+    QTest.keyClick(dialog, Qt.Key.Key_Escape)
+    qapp.processEvents()
+    assert not dialog.isVisible()

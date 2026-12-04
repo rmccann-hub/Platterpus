@@ -58,15 +58,16 @@ _SUBMENU: Final[re.Pattern[str]] = re.compile(
 #: in another too: the menu's stem and the action's variable. Its label is read
 #: from where the variable was built (`_ACTION_BUILT`).
 #:
-#: **Why (2026-11-17, UX review A2).** The Rip menu holds *Rip as Unknown
-#: Album…* as the SAME QAction File holds, because the README still names File.
-#: Read with the label patterns alone, the Rip menu would lack that item, and a
-#: path through it would be refused although a person can click it.
+#: **Why (2026-11-17, UX review A2).** The Rip menu held *Rip as unknown
+#: album…* as the SAME QAction File held. Read with the label patterns alone, the
+#: Rip menu would have lacked that item. Since TASKS R262 (2026-12-04) the item is
+#: in the Rip menu only, so nothing matches this today; it stays for the next
+#: action shown in two menus, and the File path is in the refused list below.
 _ACTION_SHOWN: Final[re.Pattern[str]] = re.compile(
     r"(\w+)_menu\.addAction\(\s*(\w+_action)\s*\)", re.MULTILINE
 )
 
-#: `unknown_action = file_menu.addAction("Rip as &Unknown Album…")`.
+#: `unknown_action = rip_menu.addAction("Rip as &unknown album…")`.
 _ACTION_BUILT: Final[re.Pattern[str]] = re.compile(
     r'(\w+_action)\s*=\s*\w+_menu\.addAction\(\s*"([^"]+)"', re.MULTILINE
 )
@@ -171,7 +172,9 @@ def test_the_menu_sweep_actually_finds_the_menu() -> None:
     children = _menu_children()
     direct = [label for label, _sub in children.get("tools", [])]
     nested = [label for label in labels if label not in direct]
-    assert len(nested) >= 2, (
+    # 2 -> 1 (2026-12-04, TASKS R262): Run test script… left Advanced, so Run
+    # tests… is its one item.
+    assert len(nested) >= 1, (
         f"no submenu items found under Tools ({labels}); the submenu pattern has "
         "stopped matching, so the Advanced items are not being checked"
     )
@@ -319,9 +322,6 @@ _PINNED_STALE_PATHS: Final[dict[str, tuple[str, ...]]] = {
     "src/platterpus/rig_scripts/fullacceptance.txt": (
         "'Tools → advanced → run acceptance test…",
     ),
-    "src/platterpus/rig_scripts/quickcheck.txt": (
-        "'Tools → advanced → run test script… → load → run",
-    ),
 }
 
 #: User-facing documents scanned in full. The chronological records (the session
@@ -397,7 +397,7 @@ def _attach(tree: MenuTree, item: str, subs: MenuTree) -> int:
 def _menu_model() -> dict[str, MenuTree]:
     """``{menu: MenuTree}``, read from the source that builds it.
 
-    Submenus are expanded to any depth (Tools → Advanced → Run test script…).
+    Submenus are expanded to any depth (Tools → Advanced → Run tests…).
     Below the menus, children are resolved for the three windows a path is
     written *into*: Setup & Updates (its section buttons), the test-script
     console (its buttons) and Settings (its row labels) — the last is what
@@ -406,7 +406,7 @@ def _menu_model() -> dict[str, MenuTree]:
     **The narrowing, written down rather than quietly scoped.** Under any OTHER
     item a further "→" is not checked, because what follows it there is a
     sequence of steps inside a dialog ("Uninstall Platterpus… → tick the
-    host-exports item", "Rip as Unknown Album… → placeholders → Start"), not a
+    host-exports item", "Rip as unknown album… → placeholders → Start"), not a
     menu path, and there is no source list of step names to resolve it against.
     The item itself is still checked.
     """
@@ -421,10 +421,14 @@ def _menu_model() -> dict[str, MenuTree]:
     # The console's buttons. Its Load…, Choose… and Use built-in went to the Run
     # tests screen on 2026-11-23 (TASKS R188), whose buttons, tabs and start-up
     # box (Use this test, Clear) are read as that window's.
+    console_source = SCRIPT_CONSOLE.read_text(encoding="utf-8")
     console: MenuTree = {
-        _norm(_searchable(b)): {}
-        for b in _CONSOLE_BUTTON.findall(SCRIPT_CONSOLE.read_text(encoding="utf-8"))
+        _norm(_searchable(b)): {} for b in _CONSOLE_BUTTON.findall(console_source)
     }
+    # Its Close is Qt's standard one since 2026-12-04 (TASKS R264), so it is
+    # read from the button box rather than from a QPushButton label.
+    if "StandardButton.Close" in console_source:
+        console["close"] = {}
     run_tests: MenuTree = {
         _norm(_searchable(b)): {}
         for source in (RUN_TESTS, SCRIPT_SETTINGS_BOX)
@@ -435,9 +439,11 @@ def _menu_model() -> dict[str, MenuTree]:
         _norm(_searchable(row)): {}
         for row in _SETTINGS_ROW.findall(SETTINGS.read_text(encoding="utf-8"))
     }
+    # The console opens from Run tests' Edit script… only, since Tools → Advanced
+    # → Run test script… left (TASKS R262), so its buttons hang under that.
+    run_tests[_norm("Edit script")] = console
     for item, subs in (
         ("Setup & Updates", center),
-        ("Run test script", console),
         ("Run tests", run_tests),
         ("Settings", settings),
     ):
@@ -592,15 +598,19 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
     # Diagnose drive access… moved into it (2026-09-24). **4 direct Tools items
     # from 0.6.63 (2026-09-28)**, when *Set cover art from file…* left Tools for
     # the album's right-click menu, as planned a release earlier.
-    assert len(model["tools"]) >= 4 and len(model["tools"]["setup & updates"]) >= 8
+    # 8 -> 7 Setup & Updates buttons (2026-12-04, TASKS R262): one cyanrip button.
+    assert len(model["tools"]) >= 4 and len(model["tools"]["setup & updates"]) >= 7
     assert len(model["tools"]["settings"]) >= 20, "the Settings rows were not read"
     # The submenu is expanded, and the console's buttons hang under it.
     advanced = model["tools"]["advanced"]
-    assert len(advanced) >= 2, f"the Advanced submenu was not read: {advanced}"
+    # 2 -> 1 (TASKS R262): Run tests… is Advanced's one item.
+    assert len(advanced) >= 1, f"the Advanced submenu was not read: {advanced}"
     # 5 console buttons from 2026-11-23 (Run, Stop, Save transcript, Commands,
-    # Close): its Load… and the start-up box moved to Run tests (TASKS R188).
-    assert len(advanced["run test script"]) >= 5, "the console's buttons were not read"
+    # Close): its Load… and the start-up box moved to Run tests (TASKS R188). It
+    # hangs under Run tests → Edit script… since TASKS R262.
     assert len(advanced["run tests"]) >= 6, "the Run tests screen was not read"
+    edit_script = advanced["run tests"]["edit script"]
+    assert len(edit_script) >= 5, "the console's buttons were not read"
     named = sum(
         len(_PATH_START.findall(_plain(text))) for text in _user_facing_texts().values()
     )
@@ -609,14 +619,13 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools → Setup & Updates… → Check dependencies.",
         "**Tools → Advanced → Run tests…**",
         "Tools → Advanced → Run tests… → Edit script…",
-        "Tools -> Advanced -> Run test script... -> Commands",
-        "Tools -> Setup & Updates... -> Check for cyanrip updates",
+        "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
+        "Tools -> Setup & Updates... -> Change cyanrip build...",
+        "Tools → Setup & Updates… → Change cyanrip build… → Install",
         "Help → About Platterpus…",
-        # The Rip menu (2026-11-17): its own item, and the one it shares with
-        # File, which only the shared-action pattern can see.
+        # The Rip menu (2026-11-17): its own two items.
         "**Rip → Start rip**",
-        "Rip → Rip as Unknown Album…",
-        "File → Rip as Unknown Album…",
+        "Rip → Rip as unknown album…",
     ):
         assert _dead_paths(good, model) == [], good
     for bad in (
@@ -634,7 +643,14 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools → Advanced → Run test script… → Load",
         "Tools → Advanced → Uninstall Platterpus…",
         "Tools → Advanced → Run test script… → Reload",
+        # Run tests is the one door to a test since TASKS R262.
+        "Tools → Advanced → Run test script…",
         "Rip → Quit",
+        # The two buttons Change cyanrip build… replaced (TASKS R262).
+        "Tools → Setup & Updates… → Check for cyanrip updates",
+        "Tools → Setup & Updates… → Choose a build…",
+        # In the Rip menu only since TASKS R262 (2026-12-04).
+        "File → Rip as unknown album…",
         "Rip → Cancel",
     ):
         assert _dead_paths(bad, model), f"accepted a dead path: {bad}"
@@ -663,3 +679,136 @@ def test_no_user_facing_text_shows_a_qt_ampersand_escape() -> None:
     # is correct; every other occurrence is a literal double ampersand.
     offenders = [w for w in offenders if not w.endswith("ui/main_window.py")]
     assert not offenders, f"'Setup && Updates' shown literally in: {offenders}"
+
+
+# --- The help names each item with its exact words (TASKS R264) ------------
+#
+# The sweep above compares casefolded and ignores the "…", so it is satisfied
+# by "Tools → Uninstall Platterpus" for an item that reads "Uninstall
+# Platterpus…": the item exists, and the help still names it in words the
+# menu does not show. Found by the screen audit of 2026-12-04, with "→ Set up
+# drive" for "Set up drive…" and "Tools → Settings" for "Settings…". A person
+# matches the words, and the "…" says a window opens that asks for more.
+
+GUIDE: Final[Path] = REPO_ROOT / "src" / "platterpus" / "guide" / "getting-started.md"
+
+
+def _exact_model() -> dict[str, MenuTree]:
+    """``{menu: MenuTree}`` keyed by each label exactly as it is shown.
+
+    Mnemonics are removed and ``&&`` read as one ampersand; case and the "…"
+    are kept. Setup & Updates' section buttons hang under it; every other item
+    is a leaf, as in :func:`_menu_model`'s narrowing.
+    """
+    children = _menu_children()
+
+    def tree(menu: str) -> MenuTree:
+        return {
+            _searchable_exact(label): ({} if sub is None else tree(sub))
+            for label, sub in children.get(menu, [])
+        }
+
+    model = {m: tree(m) for m in ("file", "rip", "tools", "help")}
+    buttons = _SECTION_BUTTON.findall(SETUP_CENTER.read_text(encoding="utf-8"))
+    model["tools"]["Setup & Updates…"] = {_searchable_exact(b): {} for b in buttons}
+    return model
+
+
+def _searchable_exact(label: str) -> str:
+    """A label as the user reads it: mnemonics out, ``&&`` as ``&``, "…" kept."""
+    literal = "\x00"
+    return label.replace("&&", literal).replace("&", "").replace(literal, "&")
+
+
+_EXACT_PATH_START: Final[re.Pattern[str]] = re.compile(r"\b(File|Rip|Tools|Help) → ")
+
+
+def _inexact_paths(text: str, model: dict[str, MenuTree]) -> list[str]:
+    """Each "Menu → Item" path in ``text`` whose words are not the menu's own."""
+    plain = re.sub(r"\s+", " ", text.replace("*", "").replace("`", ""))
+    found: list[str] = []
+    for match in _EXACT_PATH_START.finditer(plain):
+        rest = plain[match.end() :]
+        node = model[match.group(1).casefold()]
+        while True:
+            # The longest label the text starts with, and not followed by more
+            # word characters or by a "…" the label does not have.
+            fits = [
+                label
+                for label in node
+                if rest.startswith(label)
+                and not rest[len(label) : len(label) + 1].isalnum()
+                and not rest[len(label) :].startswith("…")
+            ]
+            if not fits:
+                found.append(f"{match.group(1)} → {rest[:45]!r}")
+                break
+            label = max(fits, key=len)
+            rest = rest[len(label) :].lstrip()
+            if not rest.startswith("→") or not node[label]:
+                break
+            node = node[label]
+            rest = rest[1:].lstrip()
+    return found
+
+
+def test_every_menu_path_in_the_help_uses_the_items_exact_words() -> None:
+    """Help → User Guide and Getting started name each item as the menu shows it."""
+    from platterpus.help_content import user_guide
+
+    model = _exact_model()
+    # Floor: the model holds the menus and Setup & Updates' buttons.
+    # 8 -> 7 (2026-12-04, TASKS R262): one cyanrip button.
+    assert len(model["tools"]["Setup & Updates…"]) >= 7, model["tools"]
+    texts = {
+        "help_content.user_guide()": user_guide(),
+        "guide/getting-started.md": GUIDE.read_text(encoding="utf-8"),
+    }
+    paths = sum(len(_EXACT_PATH_START.findall(t)) for t in texts.values())
+    assert paths >= 20, f"only {paths} menu paths found to check"
+    offenders = {w: bad for w, t in texts.items() if (bad := _inexact_paths(t, model))}
+    assert not offenders, (
+        "a menu path that does not use the item's exact words, '…' included:\n"
+        + "\n".join(f"  {w}: {b}" for w, bs in offenders.items() for b in bs)
+    )
+
+
+def test_the_exact_path_check_refuses_near_misses() -> None:
+    """It accepts the real words and refuses each near miss the audit found."""
+    model = _exact_model()
+    for good in (
+        "Tools → Uninstall Platterpus…",
+        "**Tools → Setup & Updates… → Set up drive…**",
+        "Tools → Setup & Updates… → Add app shortcut…",
+        "Tools → Advanced → Run tests…",
+        "Help → Getting started…",
+    ):
+        assert not _inexact_paths(good, model), good
+    for bad in (
+        "Tools → Uninstall Platterpus",
+        "Tools → Setup & Updates… → Set up drive)",
+        "Tools → Settings.",
+        "Tools → setup & updates…",
+        "Tools → Setup & Updates… → Check dependencies…",
+    ):
+        assert _inexact_paths(bad, model), bad
+
+
+def test_the_help_names_the_real_buttons_and_does_not_promise_rips_are_safe() -> None:
+    """Two lines the audit of 2026-12-04 found wrong, held to the windows' words.
+
+    Unsure positions has no "Play" button; it has *Play the selected position*.
+    And "Your music is never touched" was false: the Uninstall window has a
+    *Delete my rips* tick-box, so the help says rips are kept unless it is ticked.
+    """
+    from platterpus.help_content import user_guide
+
+    ui = REPO_ROOT / "src" / "platterpus" / "ui"
+    guide = re.sub(r"\s+", " ", user_guide().replace("*", ""))
+    unsure = (ui / "unsure_positions_dialog.py").read_text(encoding="utf-8")
+    assert '"&Play the selected position"' in unsure
+    assert "Play the selected position plays" in guide
+    uninstall = (ui / "uninstall_dialog.py").read_text(encoding="utf-8")
+    assert 'f"Delete my rips in {' in uninstall
+    assert "Your rips are kept unless you tick Delete my rips" in guide
+    assert "never touched" not in guide

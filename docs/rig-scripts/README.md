@@ -13,7 +13,7 @@ product's gap invisible.
 > `~/Downloads` until the one-folder rule of 2026-09-24, `test_session.plan_session`)
 > — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
 >
-> Check the ripper first: **Tools → Setup & Updates… → Check for cyanrip updates** — and *which*
+> Check the ripper first: **Tools → Setup & Updates… → Check for updates** — and *which*
 > offer to take depends on whether a handshake round is open, which is the thing
 > this note got backwards until v0.6.35.
 >
@@ -407,7 +407,7 @@ Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 
-Run `Tools → Advanced → Run test script…` and read the built-in reference — it is rendered
+Open `Tools → Advanced → Run tests… → Edit script…`, press **Commands**, and read the built-in reference — it is rendered
 from the vocabulary table itself, so it cannot drift from what actually works.
 
 **Reaches:** the disc pipeline (`rescan`), album metadata (`album`,

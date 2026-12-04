@@ -221,7 +221,7 @@ class MainWindowShared(_SeamBase):
     # Update check + install workers/threads and the install progress dialog.
     _update_worker: UpdateCheckWorker | None
     _update_thread: QThread | None
-    # The *ripper* update check (Tools → Setup & Updates… → Check for cyanrip updates). A separate
+    # The *ripper* update check (Setup & Updates' checks and Change cyanrip build…). A separate
     # slot from the app's own check on purpose: they are different subjects with
     # different consequences — taking a newer app is routine, taking a newer ripper
     # changes what every subsequent rip can claim about itself.
@@ -545,6 +545,10 @@ class MainWindowShared(_SeamBase):
         def _on_check_updates(self) -> None: ...
         def _on_check_ripper_updates(self, *, automatic: bool = ...) -> None: ...
         def _on_pick_ripper_build(self) -> None: ...
+
+        # Defined in RunTestsMixin (main_window_run_tests.py); the test-script
+        # console ProvisioningMixin opens hands its Run to it (TASKS R262):
+        def run_console_script(self, text: str, size: str) -> bool: ...
 
         # Defined in DependencyMixin (main_window_deps.py):
         def _on_check_dependencies(self) -> None: ...

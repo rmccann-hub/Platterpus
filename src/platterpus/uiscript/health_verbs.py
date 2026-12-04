@@ -140,7 +140,7 @@ class HealthVerbsMixin:
         """PASS when every judged finding held; FAIL naming each that did not."""
         failed = [f.text for f in findings if f.ok is False]
         lines = "\n".join(
-            ("✓ " if f.ok else "✗ " if f.ok is False else "ⓘ ") + f.text
+            ("✓ " if f.ok else "✖ " if f.ok is False else "ⓘ ") + f.text
             for f in findings
         )
         if failed:

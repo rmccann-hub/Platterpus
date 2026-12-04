@@ -270,7 +270,7 @@ def test_the_closing_runs_rips_fail_without_the_report_and_pass_with_it(
     assert ";" not in without.detail  # that warning, and nothing else
     graded = g.grade_album_audit(path, (), report)
     assert graded.passed, graded.detail
-    assert "expected on the build under review" in graded.detail
+    assert "expected on the build under test" in graded.detail
     assert "platterpus-fork-g5704062" in graded.detail
 
 

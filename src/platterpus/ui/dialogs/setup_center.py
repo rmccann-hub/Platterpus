@@ -20,17 +20,18 @@ They were describing two separate things that felt like one, and both were real:
   answers live when the user goes looking for them instead of being asked.
 
 **It owns no logic, and that is deliberate.** Every button here delegates to the
-method that already does the job — `_on_check_updates`, `_on_check_ripper_updates`,
-`_on_pick_ripper_build`, `_on_check_dependencies`, `open_host_setup_dialog`,
+method that already does the job — `_on_check_updates`, `_on_pick_ripper_build`
+(*Change cyanrip build…*, TASKS R262), `_on_check_dependencies`, `open_host_setup_dialog`,
 `_on_drive_setup`, `_on_add_app_shortcut`. A consolidated window that
 re-implemented any of them would be a second answer to a question that already
 has one, free to disagree with the report a rip writes (`CLAUDE.md`: one
 predicate, N callers). What this file contributes is *placement*, not behaviour.
 
-**It holds three settings, and only these three** (2026-09-24). A setting lives
-beside what it steers (`ui/setting_homes.py`), so the two update channels sit
-above the checks they decide, and the read offset — edited in *Set up drive…* —
-is shown in the Drive section. Each tick-box saves the moment it is clicked,
+**It holds one setting, and shows one more** (2026-09-24; the cyanrip channel
+moved into *Change cyanrip build…* with TASKS R262). A setting lives beside what
+it steers (`ui/setting_homes.py`), so the app's update channel sits above the
+check it decides, and the read offset — edited in *Set up drive…* — is shown in
+the Drive section. The tick-box saves the moment it is clicked,
 through the window's one single-setting writer (`_save_user_setting`), because
 this window has no OK to wait for and a change that took effect only on some
 later button would be one the user believed they had made and had not.
@@ -93,23 +94,23 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-#: Minimum height for a control that commits an action, and the floor for one
-#: that does not — the accessibility convention in `CLAUDE.md`. An explicit size
-#: is a size you own: Qt's platform default is the user-agent exception, and
+#: The floor for a control that does not commit an action — the accessibility
+#: convention in `CLAUDE.md` (24 px; 44 px for one that commits). An explicit
+#: size is a size you own: Qt's platform default is the user-agent exception, and
 #: setting one forfeits it.
-_COMMIT_HEIGHT: int = 44
-_TARGET_FLOOR: int = 24
-
-#: The buttons that change something the moment they are pressed, by key, and so
-#: are held to `_COMMIT_HEIGHT`. Only *Add app shortcut* does: it writes the menu
-#: entry at once. Every other button runs a check or opens a window (its "…"),
-#: where the commit is a later button of that window's own.
+#:
+#: **No button here commits, so every one is at the floor.** Each runs a check or
+#: opens a window (its "…") whose own button commits. *Add app shortcut* was the
+#: exception until 2026-12-04: it wrote the menu entry and moved the AppImage the
+#: moment it was pressed, so it was held to 44 px and was the one double-height
+#: button in the window (screen audit, TASKS R264). It now asks first, with the
+#: same question the first-run offer asks, so the commit is that question's Yes.
 #:
 #: **Why every button was 44 px until 2026-11-17, and why not now.** The seven
 #: full-width 44 px buttons stacked under their status lines read as a wall with
 #: nothing primary, and the body needed 814 px, so the window scrolled on an
 #: 800 px screen (UX review of 0.7.127, L2: 560 × 736 with a 67 px scroll).
-_COMMITS: frozenset[str] = frozenset({"shortcut"})
+_TARGET_FLOOR: int = 24
 
 #: The status marker vocabulary, from the one place it is defined. **Never colour
 #: alone** — every level carries a glyph (`dependency_check_status`).
@@ -229,20 +230,6 @@ class SetupCenterDialog(CenteredDialog):
             "stable release at any time.\n\nSaved as soon as you click it. Leave "
             "this off unless you are testing."
         )
-        self._ripper_beta_check: QCheckBox = QCheckBox(
-            "Offer beta (pre-re&lease) cyanrip builds", self
-        )
-        self._ripper_beta_check.setToolTip(
-            "ON: Check for cyanrip updates also tells you about beta builds the "
-            "fork has published for testing. OFF (default): only stable builds, "
-            "from a closed handshake round.\n\nThis tick-box installs nothing: it "
-            "only reports what the fork has published, and says what taking a "
-            "build would cost. A ripper no handshake round has verified makes every "
-            "rip afterwards report its ripper as 'unapproved': the audio is "
-            "unaffected, but the record can no longer say the ripper was jointly "
-            "verified.\n\nSaved as soon as you click it. Leave this off unless you "
-            "are testing."
-        )
         self._offset_label: QLabel = QLabel("")
         self._offset_label.setTextFormat(Qt.TextFormat.PlainText)
         self._offset_label.setWordWrap(True)
@@ -251,11 +238,6 @@ class SetupCenterDialog(CenteredDialog):
         self._app_beta_check.toggled.connect(
             lambda on: self._on_channel_toggled(
                 "update_channel", self._app_beta_check, on
-            )
-        )
-        self._ripper_beta_check.toggled.connect(
-            lambda on: self._on_channel_toggled(
-                "ripper_channel", self._ripper_beta_check, on
             )
         )
 
@@ -300,12 +282,11 @@ class SetupCenterDialog(CenteredDialog):
             row,
             title="Ripper (cyanrip)",
             status_widget=self._ripper_status_label,
-            checkbox=self._ripper_beta_check,
-            buttons=[
-                # Alt+C: Alt+U is the app's own update check, one section up.
-                ("Check for &cyanrip updates", "ripper_update"),
-                ("Choose a &build…", "ripper_pick"),
-            ],
+            # ONE button (the owner, 2026-12-04, TASKS R262): it replaced Check for
+            # cyanrip updates and Choose a build…, which both ended in the same
+            # install. Its window lists the built-in and the published builds,
+            # with the beta tick-box. Alt+B.
+            buttons=[("Change cyanrip &build…", "ripper_pick")],
         )
         self._dependency_label = QLabel(dependency_summary_line(dependency_report))
         self._dependency_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -338,8 +319,8 @@ class SetupCenterDialog(CenteredDialog):
             status_widget=self._setup_label,
             buttons=[
                 ("Run &setup…", "host_setup"),
-                # Alt+T: Alt+S is "Run setup" beside it.
-                ("Add app shor&tcut", "shortcut"),
+                # Alt+T: Alt+S is "Run setup" beside it. "…": it asks first.
+                ("Add app shor&tcut…", "shortcut"),
             ],
         )
 
@@ -397,11 +378,9 @@ class SetupCenterDialog(CenteredDialog):
         )
         for offset, (label, key) in enumerate(buttons):
             button = QPushButton(label)
-            # Qt's own height, which is the platform's, held to the floor; the
-            # one button that commits gets the commit size (`_COMMITS`).
-            button.setMinimumHeight(
-                _COMMIT_HEIGHT if key in _COMMITS else _TARGET_FLOOR
-            )
+            # Qt's own height, which is the platform's, held to the floor; none
+            # of these buttons commits (`_TARGET_FLOOR`).
+            button.setMinimumHeight(_TARGET_FLOOR)
             button.clicked.connect(lambda _checked=False, k=key: self._run(k))
             self._buttons[key] = button
             self._button_labels[key] = label
@@ -450,20 +429,17 @@ class SetupCenterDialog(CenteredDialog):
         self._grow_to_fit()
 
     def refresh_settings(self, config: Config) -> None:
-        """Show ``config``'s channels and the selected drive's read offset.
+        """Show ``config``'s update channel and the selected drive's read offset.
 
         Called at construction and by the window whenever a setting this window
         displays changes elsewhere (a script's ``set``, a drive-wizard save), so
         the boxes never describe a channel the config no longer holds. Signals
         are blocked: re-rendering must not look like a click and save again.
         """
-        for box, channel in (
-            (self._app_beta_check, config.update_channel),
-            (self._ripper_beta_check, config.ripper_channel),
-        ):
-            box.blockSignals(True)
-            box.setChecked(channel == CHANNEL_BETA)
-            box.blockSignals(False)
+        box = self._app_beta_check
+        box.blockSignals(True)
+        box.setChecked(config.update_channel == CHANNEL_BETA)
+        box.blockSignals(False)
         decision = (
             self._drive_offset()
             if self._drive_offset is not None

@@ -43,6 +43,7 @@ from typing import Final
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
+    QDialogButtonBox,
     QFileDialog,
     QGroupBox,
     QHBoxLayout,
@@ -186,9 +187,11 @@ class RunTestsDialog(CenteredDialog):
         self._edit_button.clicked.connect(self._on_edit)
         buttons.addWidget(self._edit_button)
         buttons.addStretch(1)
-        close = QPushButton("&Close", self)
-        close.clicked.connect(self.reject)
-        buttons.addWidget(close)
+        # Qt's standard Close: the desktop's style labels and places it, and Esc
+        # reaches it, as in every other window (tests/test_screen_consistency.py).
+        closing = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        closing.rejected.connect(self.reject)
+        buttons.addWidget(closing)
         outer.addLayout(buttons)
 
         if self._prebuilt_list.count():

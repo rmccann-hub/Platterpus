@@ -1022,9 +1022,9 @@ def test_a_blocked_save_logs_the_refused_value_not_only_its_name(
 
 
 def test_composite_row_fields_have_accessible_names(qapp: QApplication) -> None:
-    """Fields inside composite rows (edit + Browse) get no
+    """Fields inside composite rows (edit + a picker button) get no
     QFormLayout auto-buddy, so they'd read as anonymous text boxes — and the
-    three identical Browse… buttons as indistinguishable — without explicit
+    three picker buttons (two alike) as indistinguishable — without explicit
     accessible names. Regression for the gap-#4 sweep fix."""
     from PySide6.QtWidgets import QPushButton
 
@@ -1035,7 +1035,7 @@ def test_composite_row_fields_have_accessible_names(qapp: QApplication) -> None:
     browse_names = [
         b.accessibleName()
         for b in dialog.findChildren(QPushButton)
-        if b.text() == "Browse…"
+        if b.text() in {"Choose a folder…", "Choose a file…"}
     ]
     # Three Browse rows: output dir, library folder, metaflac path. The count is
     # asserted rather than a lower bound so a new composite row cannot be added

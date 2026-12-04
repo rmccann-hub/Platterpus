@@ -1054,6 +1054,19 @@ def test_without_the_manifest_source_that_build_is_a_mismatch() -> None:
     assert offer.auto_installable is True
 
 
+def test_the_mismatch_offer_says_not_yet_approved_in_the_glossarys_words() -> None:
+    """It said every rip reports its ripper as 'unapproved', in quotes.
+
+    The glossary (``docs/ux-design-principles.md`` → *Terms both projects use*)
+    says *not yet approved* for a build no round has approved; found by the screen
+    audit of 2026-12-04 (TASKS R264).
+    """
+    offer = evaluate_offer(None, CHANNEL_STABLE, installed_commit="abc1234")
+    assert offer.verdict == OFFER_MISMATCHED
+    assert "reports its ripper as not yet approved" in offer.detail
+    assert "'unapproved'" not in offer.detail
+
+
 def test_our_own_record_still_answers_with_no_manifest_at_all() -> None:
     """The first source has not been replaced by the second.
 
@@ -1201,8 +1214,8 @@ def test_stable_up_to_date_names_the_build_under_review_on_beta(
     assert "Handshake round 30 is reviewing" in offer.detail
     assert "5704062" in offer.detail
     assert "published on the fork's beta channel" in offer.detail
-    assert "Choose a build" in offer.detail
-    assert "turn on beta cyanrip builds" in offer.detail
+    assert "Change cyanrip build" in offer.detail
+    assert "tick its beta box" in offer.detail
     # The in-app routes only: no command line for a person to type.
     assert "--install-ripper" not in offer.detail
     # What it offers to INSTALL is unchanged: the note informs, it does not act.
@@ -1216,7 +1229,7 @@ def test_the_note_is_absent_when_the_build_under_review_is_installed(
         round30_reviewing_20, CHANNEL_BETA, installed_commit="5704062"
     )
     assert "the acceptance test needs, so keep it" in offer.detail  # existing answer
-    assert "Choose a build" not in offer.detail
+    assert "Change cyanrip build" not in offer.detail
 
 
 def test_the_note_is_absent_once_no_round_is_reviewing_a_build(

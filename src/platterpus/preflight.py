@@ -95,7 +95,7 @@ class Status(enum.Enum):
 _SYMBOL: dict[Status, str] = {
     Status.OK: "✓",
     Status.WARN: "!",
-    Status.FAIL: "✗",
+    Status.FAIL: "✖",
     Status.SKIP: "–",
 }
 _ANSI: dict[Status, str] = {
@@ -258,7 +258,7 @@ def check_dependencies(manager: DependencyManager) -> CheckResult:
     missing_required = [m for m in report.missing if not m.spec.optional]
     missing_optional = [m for m in report.missing if m.spec.optional]
     miss_lines = [
-        f"  ✗ {m.spec.display_name}: MISSING"
+        f"  ✖ {m.spec.display_name}: MISSING"
         + ("" if not m.spec.optional else " (optional)")
         for m in report.missing
     ]

@@ -40,6 +40,9 @@ SETTINGS: Final[str] = "settings"
 DRIVE_SETUP: Final[str] = "drive_setup"
 #: Tools → Setup & Updates…
 SETUP_CENTER: Final[str] = "setup_center"
+#: Tools → Setup & Updates… → Change cyanrip build… (TASKS R262: the cyanrip
+#: channel decides what that window lists, so it lives there)
+RIPPER_PICKER: Final[str] = "ripper_picker"
 #: Tools → Advanced → Run tests… (TASKS R188: the start-up script is chosen
 #: where tests are chosen; the console only runs and edits a script)
 RUN_TESTS: Final[str] = "run_tests"
@@ -51,6 +54,7 @@ WINDOW_PATHS: Final[dict[str, str]] = {
     SETTINGS: "Tools → Settings…",
     DRIVE_SETUP: "Tools → Setup & Updates… → Set up drive…",
     SETUP_CENTER: "Tools → Setup & Updates…",
+    RIPPER_PICKER: "Tools → Setup & Updates… → Change cyanrip build…",
     RUN_TESTS: "Tools → Advanced → Run tests…",
 }
 
@@ -105,7 +109,7 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "override_read_offset": SettingHome(DRIVE_SETUP, "_apply_offset_check"),
     # --- What the update checks offer: beside the checks --------------------
     "update_channel": SettingHome(SETUP_CENTER, "_app_beta_check"),
-    "ripper_channel": SettingHome(SETUP_CENTER, "_ripper_beta_check"),
+    "ripper_channel": SettingHome(RIPPER_PICKER, "_beta_check"),
     # --- Test scripts: where tests are chosen (Run tests…, TASKS R188) -------
     "test_script_path": SettingHome(RUN_TESTS, "_startup_script_edit"),
     "test_script_autorun": SettingHome(RUN_TESTS, "_autorun_check"),

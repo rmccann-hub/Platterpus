@@ -351,10 +351,10 @@ def outcome_text(outcome: InstallOutcome) -> str:
 #: The words ``install-ripper`` accepts in place of a commit, each naming a build
 #: by its ROLE in the handshake record rather than by a sha. A committed script
 #: that named a sha would freeze it on the day the script shipped, which is the
-#: defect ``expect-ripper-under-review`` was rewritten to remove.
+#: defect ``expect-ripper-under-test`` was rewritten to remove.
 SCRIPT_INSTALL_KEYWORDS: Final[dict[str, str]] = {
     "(fork-pin)": "the build a closed round approved (FORK_PIN)",
-    "(under-review)": "the build the handshake record is reviewing (PIN_UNDER_REVIEW)",
+    "(under-test)": "the build under test, which the handshake record names (PIN_UNDER_REVIEW)",
     "(pin)": "the build an acceptance run must be on (what section A accepts)",
 }
 
@@ -401,7 +401,7 @@ def resolve_script_commit(spec: str) -> tuple[str, str]:
     keyword = word.lower()
     if keyword == "(fork-pin)":
         return fork_source.FORK_PIN, ""
-    if keyword == "(under-review)":
+    if keyword == "(under-test)":
         return fork_source.PIN_UNDER_REVIEW, ""
     if keyword == "(pin)":
         return fork_source.pin_the_rig_should_install(), ""

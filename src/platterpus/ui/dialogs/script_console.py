@@ -1,4 +1,4 @@
-"""Tools → Advanced → Run test script… — the console that reaches the batch runner.
+"""The test-script console (Run tests → Edit script…) — the batch runner's surface.
 
 **The gap this closes.** :mod:`platterpus.uiscript` was built to the maintainer's
 own specification — *"give me a debug testing option where i can copy and paste
@@ -22,6 +22,13 @@ verbatim, and Qt's default ``AutoText`` *interprets* anything that looks like
 markup. A cyanrip line containing ``<`` would be swallowed as an unknown tag and
 the reader would never learn text went missing — ``CLAUDE.md``'s inbound-seam
 rule, applied at the one widget that displays dependency output here.
+
+**Its Run starts a test session, as Run tests does** (the owner, 2026-12-04,
+TASKS R262). It used to run the editor's script directly, outside a session: no
+session folder, no settings put back afterwards, no bundle. Run now hands the
+script to the window's session path (``start_session``), which writes it into
+the session folder and loads it back here to run. :meth:`run_now` still runs
+directly: it is what the session path itself calls, and ``--run-script``.
 
 **Tests are chosen on the Run tests screen, not here** (TASKS R188, the owner's
 design of 2026-11-17). This console had a Load… file picker, and the two
@@ -47,8 +54,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent, QFont
 from PySide6.QtWidgets import (
+    QDialogButtonBox,
     QFileDialog,
-    QHBoxLayout,
     QLabel,
     QMessageBox,
     QPlainTextEdit,
@@ -61,6 +68,7 @@ from platterpus.ui import message_boxes
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.scroll_guards import append_keeping_position
+from platterpus.uiscript import run_sizes
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord, render
 from platterpus.uiscript.runner import ScriptRunner
 from platterpus.uiscript.script import parse
@@ -72,6 +80,10 @@ if TYPE_CHECKING:
     from platterpus.user_settings import SettingWrite
 
 log = logging.getLogger(__name__)
+
+#: The console's title: the words of the button that opens it, Run tests' *Edit
+#: script…* (TASKS R262). It was "Run test script", the menu item that is gone.
+TITLE: str = "Edit script"
 
 #: Shown in an empty console. A first-time reader should be able to press Run
 #: without reading anything else and get a transcript that proves the feature
@@ -143,10 +155,17 @@ class ScriptConsoleDialog(CenteredDialog):
         script_path: str = "",
         autorun: bool = False,
         save_setting: Callable[[str, object], SettingWrite] | None = None,
+        start_session: Callable[[str, str], bool] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent or window)
-        self.setWindowTitle("Run test script")
+        #: The window's session start: ``(script text, run size) -> started``.
+        #: ``None`` (a test double with no window) runs the script directly.
+        self._start_session: Callable[[str, str], bool] | None = start_session
+        #: The size Run starts its session at: the size of the test Run tests
+        #: opened here (`set_session_size`), or Full for a script typed in.
+        self._session_size: str = run_sizes.FULL
+        self.setWindowTitle(TITLE)
         self.setModal(False)
         self.resize(760, 640)
 
@@ -165,6 +184,9 @@ class ScriptConsoleDialog(CenteredDialog):
             "A failing step does NOT stop the batch: it is recorded and the run "
             "continues, because the point is to come back to a complete "
             "transcript.\n\n"
+            "Run starts a test session, as Run tests does: the run keeps "
+            "everything in its own session folder, and your settings are put "
+            "back when it ends.\n\n"
             "To choose a test, built in or your own, use Tools → Advanced → Run "
             "tests…; its Edit script… opens the test here.",
             self,
@@ -199,30 +221,30 @@ class ScriptConsoleDialog(CenteredDialog):
         del autorun, save_setting
         self._top_scroll.setWidget(top)
 
-        buttons = QHBoxLayout()
+        # Qt's standard Close with the console's own buttons beside it, as every
+        # other window of ours has (screen audit of 2026-12-04, TASKS R264): the
+        # desktop's style places and labels Close, and Esc reaches it. Close
+        # still goes through `reject()`, so it does not end a run in flight.
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
         self._run_button: QPushButton = QPushButton("&Run", self)
         self._run_button.setDefault(True)
-        self._run_button.clicked.connect(self._on_run)
-        buttons.addWidget(self._run_button)
+        self._run_button.clicked.connect(self._on_run_clicked)
 
         self._stop_button: QPushButton = QPushButton("&Stop", self)
         self._stop_button.setEnabled(False)
         self._stop_button.clicked.connect(self._on_stop)
-        buttons.addWidget(self._stop_button)
 
         save_button = QPushButton("Sa&ve transcript…", self)
         save_button.clicked.connect(self._on_save_transcript)
-        buttons.addWidget(save_button)
 
-        help_button = QPushButton("Co&mmands", self)  # Alt+M: "&Close" has C
+        # Alt+M: the desktop's Close may take Alt+C (KDE labels it "&Close").
+        help_button = QPushButton("Co&mmands", self)
         help_button.clicked.connect(self._on_show_reference)
-        buttons.addWidget(help_button)
 
-        buttons.addStretch(1)
-        close_button = QPushButton("&Close", self)
-        close_button.clicked.connect(self.reject)
-        buttons.addWidget(close_button)
-        layout.addLayout(buttons)
+        for button in (self._run_button, self._stop_button, save_button, help_button):
+            buttons.addButton(button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
 
         # THE RUN'S PROGRESS, kept on show (TASKS R263, the owner's design):
         # "Section 7 of 33 · About 2 h left (finishes about 3:10 AM)", and under
@@ -277,9 +299,10 @@ class ScriptConsoleDialog(CenteredDialog):
     def run_now(self) -> bool:
         """Start the batch in the editor. Returns whether one actually started.
 
-        Public so `--run-script` and the autorun-on-launch path drive the *same*
-        code the Run button does. A second description of "how a script starts"
-        would be the drift this project keeps naming.
+        Public so `--run-script`, the autorun-on-launch path and the test
+        session (which the Run button starts, TASKS R262) drive the *same* code.
+        A second description of "how a script starts" would be the drift this
+        project keeps naming.
 
         **Why it returns a bool rather than nothing.** :meth:`_on_run` refuses
         when a run is already in flight — correctly; two runners driving one
@@ -402,7 +425,34 @@ class ScriptConsoleDialog(CenteredDialog):
     def runner(self) -> ScriptRunner | None:
         return self._runner
 
+    def set_session_size(self, size: str) -> None:
+        """The size the Run button's session runs at (Run tests' chosen test)."""
+        self._session_size = size
+
     # --- Slots ---------------------------------------------------------------
+
+    def _on_run_clicked(self) -> bool:
+        """The Run button: start a test session with the editor's script.
+
+        Through the window's session path (``start_session``), the one Run tests
+        uses, so a script run from here gets its session folder, its settings
+        restore and its one bundle like every other test (TASKS R262). The
+        session writes the script into its folder, loads it back here and calls
+        :meth:`run_now`. Returns whether a session started; a refusal says why on
+        screen (the session's own message), or in the transcript for an empty
+        editor.
+        """
+        if self._start_session is None:
+            return self._on_run()
+        if self._runner is not None and self._runner.running:
+            log.info("script console: Run pressed while a run was in progress")
+            return False
+        text = self._editor.toPlainText()
+        if not text.strip():
+            self._append("Nothing to run: the editor is empty.")
+            return False
+        log.info("script console: Run starts a test session (%s)", self._session_size)
+        return self._start_session(text, self._session_size)
 
     def _on_run(self) -> bool:
         """Start a run. Returns whether one is now in flight.

@@ -391,7 +391,7 @@ def test_compare_reads_the_runs_records_writes_the_history_and_has_a_floor(
 def test_comparing_twice_in_one_run_saves_each_probe_once_against_the_run_before(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """TASKS R260: a Full run compares the cap in U2, Drive cap, Drive speed,
+    """TASKS R260: a Full run compares the cap in U2, Read-speed cap, Drive speed,
     the damaged disc and every census disc. Each comparison saved every probe of
     the run so far, so the history held them over and over, and from the second
     comparison on "since the last run" was this run's own earlier probe."""

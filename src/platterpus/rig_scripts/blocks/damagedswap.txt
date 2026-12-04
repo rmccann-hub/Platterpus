@@ -10,7 +10,7 @@
 # the census's first swap is recorded as prevented (they need the damaged disc);
 # the census still asks for its discs after them.
 #
-# The damaged disc's own steps (Z2 to Z6) are Drive cap, damaged disc's sections
+# The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
 # C to F, cut from drivecapdamaged.txt.
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full

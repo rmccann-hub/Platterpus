@@ -181,7 +181,7 @@ check_versions() {
   printf '%s\n' "$banner" | grep -i cyanrip || printf '%s\n' "$banner"
   case "$banner" in
     *"$EXPECT_BUILD"*) echo "cyanrip is the build under test ($EXPECT_BUILD)." ;;
-    *) stop "cyanrip is not $EXPECT_BUILD. Open Platterpus, Tools > Setup & Updates > Choose a build..., pick it, close Platterpus, and run this again." ;;
+    *) stop "cyanrip is not $EXPECT_BUILD. Open Platterpus, Tools > Setup & Updates > Change cyanrip build..., pick it, close Platterpus, and run this again." ;;
   esac
 }
 

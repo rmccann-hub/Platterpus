@@ -83,7 +83,7 @@ It verifies everything the rip pipeline needs *except* the disc read: the
 Distrobox→cyanrip routing reaches the backend, the drive is detected +
 accessible, the dependency tools are present, and the host can reach MusicBrainz
 / Cover Art Archive / CTDB. **Expected:** a report ending `Preflight: … ready`
-(exit 0). Any `✗` blocker means a normal rip won't work yet — fix it (the report
+(exit 0). Any `✖` blocker means a normal rip won't work yet — fix it (the report
 gives a hint) before continuing. This knocks out the boring environmental
 failures; it does **not** replace the bit-perfect hardware proof below.
 
@@ -142,7 +142,7 @@ chmod +x platterpus-x86_64.AppImage
 GUI thread). On a FUSE-less host, run with `APPIMAGE_EXTRACT_AND_RUN=1`.
 
 ### A4 — [ ] First-run offers
-*Expected, in order:* (1) "Add to your applications menu?" — say **Yes**; the
+*Expected, in order:* (1) "Add app shortcut?" — say **Yes**; the
 file moves to `~/Applications` and a menu entry appears. (2) The **host-setup
 wizard** — say Yes; it builds the `ripping` container, installs cyanrip/flac
 (and metaflac), then builds the pinned fork (`FORK_PIN`; Help → About Platterpus… names it) over the stock
@@ -186,7 +186,7 @@ the cyanrip fidelity verdict. Number kept so A9+/Part C references stay valid;
 full text in git history. Parity checklist: **Test 8**.)*
 
 ### A9 — [ ] Edge discs
-- **Unknown disc / offline:** *File → Rip as Unknown Album…* → placeholders →
+- **Unknown disc / offline:** *Rip → Rip as unknown album…* → placeholders →
   Start → FLACs tagged from what you typed, cover art fetched if a release was
   picked. *Expected:* no MusicBrainz TTY prompt ever surfaces. (Picard
   auto-launch flow: **Test 6**.)
@@ -208,8 +208,10 @@ full text in git history. Parity checklist: **Test 8**.)*
   and the time advances as phases change.
 
 ### A10 — [ ] In-app update (when a newer release exists)
-**Tools → Setup & Updates… → Check for updates.** *Expected:* if newer, it downloads (cancellable
-progress), shows phase labels (Downloading → Verifying → *"Installing — almost
+**Tools → Setup & Updates… → Check for updates.** *Expected:* one reply names Platterpus's and
+cyanrip's state; if Platterpus is newer, **Update Platterpus** downloads it in a window titled
+*Updating Platterpus to X.Y.Z* whose bar shows the percentage and time left (cancellable),
+shows phase labels (Downloading → Verifying → *"Installing — almost
 done, please don't close…"*), verifies the checksum and the build attestation, installs to `~/Applications`,
 and offers to **restart**. The window must **not** go "Not Responding," and
 Cancel/✕ must stay responsive throughout (the 2026-06-13 freeze fixes).
@@ -333,7 +335,7 @@ recovers, never hangs or silently fails). One row = one test.
 | D5 | **Container has no network** during a known rip | No effect: cyanrip runs offline (`-N`) with the GUI's already-fetched tags | none needed |
 | D6 | **Cold container** (first launch after boot) | window appears + stays responsive; probes finish in the background | wait a few seconds |
 | D7 | **Disc not ready** (scanned while spinning up) | friendly "couldn't read the TOC… click Rescan disc" — *not* a traceback | **Rescan disc** |
-| D8 | **Disc unknown to MusicBrainz** | numbered blank rows + offer to *Rip as Unknown Album*; no TTY prompt | rip as unknown |
+| D8 | **Disc unknown to MusicBrainz** | numbered blank rows + offer to *Rip as unknown album*; no TTY prompt | rip as unknown |
 | D9 | **CD-R (home-burned)** | just works — cyanrip is CD-R-native (no toggle) | — |
 | D10 | **Scratched / unreadable track** | clear "Track N couldn't be read… clean it" hint; the secure re-read's ceiling (Max retries, `-r`) + stall detection (0.4.13) bound the retry time | clean the disc, or raise "Extra matching reads to trust a track" (keeping Max retries above it) |
 | D11 | **Drive offset unknown** (drive not in the list) | rip is blocked with a "set up your drive first" prompt → wizard | type the offset from the AccurateRip list |
@@ -545,7 +547,7 @@ toggle actually does.
 **Steps**
 1. In Settings, enable **Tick "launch Picard" by default on unknown discs** (Picard
    installed via the GUI's dependency manager).
-2. Rip a disc MusicBrainz can't identify (or use *File → Rip as Unknown Album…*).
+2. Rip a disc MusicBrainz can't identify (or use *Rip → Rip as unknown album…*).
 3. Observe whether Picard launches with the ripped files on finish.
 
 **Record:** Picard launched? `____`; files loaded? `____`; UX notes `__________`.
@@ -843,8 +845,8 @@ responses: a normal failure is *information* and you keep going; an anomaly mean
 **Normal** — one named expectation, one observed value, and the batch continues:
 
 ```
-✗ expect-tracks 3 — found 0
-✗ album "… (ripper)" — no build tag captured yet
+✖ expect-tracks 3 — found 0
+✖ album "… (ripper)" — no build tag captured yet
 ```
 
 Diagnose, fix, re-run. A script step failing does **not** stop the batch (only
@@ -878,7 +880,7 @@ has happened here:
 2. **`--doctor` first.** It costs seconds and it fails on the things that would
    otherwise waste the disc pass.
 3. **Run Tools → Advanced → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
-   end to end. Only a Full run counts as evidence. Do not stop at the first failure.
+   end to end. Only a Full acceptance run counts as evidence. Do not stop at the first failure.
    **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
    disc, once, then the disc swaps.** Start it with the reference disc in, and
    leave it: everything up to section Q is unattended (about 4 to 9.5 hours). Then
@@ -893,10 +895,10 @@ has happened here:
    to close the console with its close button while the rip reads (the fork's
    PP-13). If you are not there for a swap, Z1 fails after twelve hours and its
    steps are recorded as prevented; nothing before it is lost. The single tests
-   (Drive cap, Drive speed, the Disc census and the rest) stay on the Run tests
+   (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
    screen as they were, and four bundles join them: Drive tests, All discs
    census, Damaged disc and Short checks.
-4. **Upload the evidence bundle**, not a transcript. One file, self-describing,
+4. **Upload the test bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
    answer), the exact argv as spawned, and complete output with stderr merged and
    any elision counted.
@@ -2089,7 +2091,7 @@ session and tells us nothing we do not already know.
 
 #### F3 — [~] ⭐⭐⭐ H12/G2/A7: the forced-error corpus — the highest-value artifact we owe
 
-**In the Full run from round 44 (2026-12-01, section V):** case 2 (`-d /dev/sr99`) and case 4 with a value (`-t 99=title=forced`; the bare `-t 99=` is refused by our own sanitiser before cyanrip sees it), each with its `-j` record. Case 3 is section P2. **Still by hand:** case 1 (the owner takes the disc out) and case 5 (`-S` sends the drive a speed command, which would disturb TASKS R255's measurement of the drive's own cap).
+**In the Full acceptance run from round 44 (2026-12-01, section V):** case 2 (`-d /dev/sr99`) and case 4 with a value (`-t 99=title=forced`; the bare `-t 99=` is refused by our own sanitiser before cyanrip sees it), each with its `-j` record. Case 3 is section P2. **Still by hand:** case 1 (the owner takes the disc out) and case 5 (`-S` sends the drive a speed command, which would disturb TASKS R255's measurement of the drive's own cap).
 
 **Why it is owed, and why I will not fabricate it.** Their fatal-message inventory is 128
 strings at round 12, of which 84 are proven from control flow; the rest rest on the wording

@@ -5,7 +5,7 @@
 
 # --- C. THE CAP AS FOUND ---------------------------------------------------
 
-log --- Z2. Drive cap, damaged disc C: the cap as found, with the damaged disc in ---
+log --- Z2. Read-speed cap, damaged disc C: the cap as found, with the damaged disc in ---
 run-size full
 cyanrip-timeout 900
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -20,7 +20,7 @@ record-drive-speed damagedstart
 # would have no footer), and the step says so. Its log and -j record are in the
 # bundle; record-accuracy says what AccurateRip made of it (info).
 
-log --- Z3. Drive cap, damaged disc D: track 17 alone at -P 0, then the cap ---
+log --- Z3. Read-speed cap, damaged disc D: track 17 alone at -P 0, then the cap ---
 run-size full
 cyanrip-timeout 7200
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics)
@@ -40,7 +40,7 @@ record-drive-speed afterpzero
 # (`app-log`, `sigterm-world`). If ten minutes are not enough, that is the
 # finding, and the run stops before probing a drive still in use.
 
-log --- Z4. Drive cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
+log --- Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
 run-size full
 select-tracks 18
 album damaged sigterm (run) (ripper)
@@ -63,7 +63,7 @@ abort-if-failed the reader still holds the drive after ten minutes (or the rip o
 
 
 
-log --- Z5. Drive cap, damaged disc E2: the log the stop left ---
+log --- Z5. Read-speed cap, damaged disc E2: the log the stop left ---
 run-size full
 # cyanrip writes its footer and signature from its SIGTERM handler, and the
 # track it was reading names its file in `File(s):`, written only in part
@@ -76,7 +76,7 @@ expect-album-audit ripper_log_integrity argv_agreement
 
 # --- F. THE CAP AFTER, THE KERNEL'S LOG, AND THE COMPARISON ----------------
 
-log --- Z6. Drive cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
+log --- Z6. Read-speed cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftersigterm

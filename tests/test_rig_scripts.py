@@ -225,7 +225,7 @@ def test_the_acceptance_script_hardcodes_no_cyanrip_build_tag() -> None:
     second copy of a fact that lives in release-manifest.json. Two places holding
     one fact, and only one of them has a checker."*
 
-    So the script now says `expect-ripper-under-review`, which reads
+    So the script now says `expect-ripper-under-test`, which reads
     `PIN_UNDER_REVIEW` — itself derived from the newest inbound handshake lap by
     `tests/test_handshake_pin_under_review.py`. One key, three surfaces. **This
     test asserts the ABSENCE of the second copy**, because a test that merely
@@ -243,11 +243,11 @@ def test_the_acceptance_script_hardcodes_no_cyanrip_build_tag() -> None:
     assert not literals, (
         "fullacceptance.txt asserts a LITERAL cyanrip build tag:\n  "
         + "\n  ".join(literals)
-        + "\nUse `expect-ripper-under-review`, which reads the constant the "
+        + "\nUse `expect-ripper-under-test`, which reads the constant the "
         "handshake record derives. A literal here is a second copy of a fact "
         "the fork publishes, and it went stale three times in two days."
     )
-    assert any(s.verb == "expect-ripper-under-review" for s in steps), (
+    assert any(s.verb == "expect-ripper-under-test" for s in steps), (
         "the acceptance script no longer asserts WHICH cyanrip build it is "
         "grading. That assertion is what stops a multi-hour pass running against "
         "the wrong ripper, which is the one mistake that invalidates the run."
@@ -488,7 +488,7 @@ def test_the_install_menu_offers_the_build_the_acceptance_gate_demands() -> None
 
     `ripper_choices()` is what `--install-ripper list` prints — the builds the app
     tells an operator it can install. `fullacceptance.txt` asserts
-    `expect-ripper-under-review`, which keys on `PIN_UNDER_REVIEW`. Both were
+    `expect-ripper-under-test`, which keys on `PIN_UNDER_REVIEW`. Both were
     correct about themselves and their tests were green, and the defect lived
     strictly in the relation: the menu offered the round-**8** test pin while the
     gate demanded round **14**'s, so an operator following the app's own menu
@@ -509,7 +509,7 @@ def test_the_install_menu_offers_the_build_the_acceptance_gate_demands() -> None
     assert any(fork_source.same_commit(pin, demanded) for pin in offered), (
         f"--install-ripper list offers {sorted(offered)}, none of which is the "
         f"build under review ({demanded}) that fullacceptance.txt's "
-        "`expect-ripper-under-review` requires. An operator following the menu "
+        "`expect-ripper-under-test` requires. An operator following the menu "
         "cannot pass the acceptance run."
     )
 
@@ -649,7 +649,7 @@ def test_the_acceptance_script_asserts_the_build_it_was_written_for() -> None:
     steps = [
         line.strip() for line in text.splitlines() if not line.lstrip().startswith("#")
     ]
-    assert "expect-ripper-under-review" in steps, (
+    assert "expect-ripper-under-test" in steps, (
         "fullacceptance.txt no longer asserts which build it ran against, so the "
         "menu/gate relation test above is checking nothing"
     )
@@ -1017,7 +1017,7 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "cancel, which `expect-log-well-formed` states."
     ),
     "Z4": (
-        "I's shape on the damaged disc (TASKS R260, Drive cap, damaged disc's E): "
+        "I's shape on the damaged disc (TASKS R260, Read-speed cap, damaged disc's E): "
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
@@ -1148,7 +1148,7 @@ def test_the_header_names_no_build_and_routes_to_the_app_instead() -> None:
 
     **1. It keyed on a different constant from the thing it described.** The
     header explains what section A will accept; section A is
-    `expect-ripper-under-review`, which reads `PIN_UNDER_REVIEW`. This test read
+    `expect-ripper-under-test`, which reads `PIN_UNDER_REVIEW`. This test read
     `FORK_PIN`. While a round is closed those are equal *by definition* — closing
     a round is the act of making them equal — so the split was invisible for
     exactly as long as no round was open. The moment round 15 opened on
@@ -1188,9 +1188,11 @@ def test_the_header_names_no_build_and_routes_to_the_app_instead() -> None:
             f"operator reads cannot be updated when the pin moves, and every "
             f"version of this sentence has gone stale — a channel name by "
             f"2026-08-28, a build tag by 2026-09-01. Send them to "
-            f"'Help -> Check for cyanrip updates...' instead."
+            f"'Setup & Updates... -> Check for updates' instead."
         )
-    assert "Check for cyanrip updates" in header, (
+    # "Check for cyanrip updates" until TASKS R262 (2026-12-04): Check for
+    # updates now answers for Platterpus and cyanrip together.
+    assert "Check for updates works too" in header, (
         "the header no longer routes the operator to the in-app ripper check. "
         "Having removed the build tag, that route is the ONLY answer left — "
         "without it the header says what not to do and nothing else."
@@ -1234,11 +1236,12 @@ def test_the_header_names_the_route_that_reaches_an_UNPUBLISHED_build() -> None:
     # inside a release and gets read by whoever has it, not only by whoever has
     # the newest.
     # The label moved into the consolidated window on 2026-09-21 ("Install a
-    # cyanrip build…" -> Setup & Updates… -> "Choose a build…"). The ASSERTION IS
+    # cyanrip build…" -> Setup & Updates… -> "Choose a build…", and on 2026-12-04
+    # "Change cyanrip build…", TASKS R262). The ASSERTION IS
     # ABOUT THE ROUTE, not the wording, so it tracks the wording rather than being
     # relaxed: an operator follows a menu path as an exact string, and a header
     # naming a path that no longer exists is the dead end this test prevents.
-    assert "Choose a build" in header, (
+    assert "Change cyanrip build" in header, (
         "the header no longer names the GUI route onto a build the fork has not "
         "published. The in-app update check cannot offer one, so while a round "
         "is open on an unreleased pin this is the operator's way onto the build "
@@ -1267,7 +1270,8 @@ def test_the_header_names_the_route_that_reaches_an_UNPUBLISHED_build() -> None:
         "do. The explanation without the instruction says what the words mean "
         "and not which build to end up on"
     )
-    for label in ("under-review", "test-pin"):
+    # The picker's own words since TASKS R261 (`fork_source._CHOICE_NAMES`).
+    for label in ("Build under", "Trial build"):
         assert header.count(label) >= 1, (
             f"the header never explains the {label!r} marker. An operator who "
             f"opens the dialog sees the word and cannot tell what it means for "
@@ -1753,7 +1757,7 @@ def test_the_app_can_install_every_build_its_acceptance_run_demands(
     handed back.
 
     The cause is this repository's most-repeated defect: **two surfaces answering
-    one question from different keys.** `expect-ripper-under-review` reads
+    one question from different keys.** `expect-ripper-under-test` reads
     `PIN_UNDER_REVIEW`; the offer read `approve_ripper`, which keys on `FORK_PIN`.
     Between rounds those coincide — which is why it never fired — and with a round
     open they cannot.
@@ -1921,7 +1925,7 @@ def test_the_operators_instructions_agree_with_the_offer_they_will_actually_see(
                 for line in raw.splitlines()
             ).split()
         )
-        assert "Check for cyanrip updates" in text, (
+        assert "Check for updates" in text, (
             f"{name} no longer carries the update-check instruction this test "
             "exists to hold to the product — it was renamed or removed, and the "
             "check has been passing by not looking"
@@ -2163,7 +2167,7 @@ def test_no_script_asserts_completion_from_the_status_LABEL() -> None:
 
 
 def _section_a(banner: str) -> tuple[object, str]:
-    """Drive the REAL `expect-ripper-under-review` against one banner."""
+    """Drive the REAL `expect-ripper-under-test` against one banner."""
     from platterpus.uiscript.runner import ScriptRunner
 
     runner = ScriptRunner.__new__(ScriptRunner)
@@ -2173,9 +2177,7 @@ def _section_a(banner: str) -> tuple[object, str]:
     )
     runner._last_cyanrip_argv = ["cyanrip", "--version"]
     runner._last_cyanrip_output = banner
-    runner._do_expect_ripper_under_review(
-        uiscript.parse("expect-ripper-under-review")[0]
-    )
+    runner._do_expect_ripper_under_test(uiscript.parse("expect-ripper-under-test")[0])
     assert recorded, "the verb recorded nothing at all"
     return recorded[-1]
 
@@ -2598,7 +2600,9 @@ def test_the_pin_role_label_and_the_clause_beside_it_never_disagree() -> None:
     """
     from platterpus.deps import fork_source
 
-    for open_round, expected in ((True, "under review"), (False, "production pin")):
+    # The glossary's words since 2026-12-04 (TASKS R261): "build under test" and
+    # "approved build" (`docs/ux-design-principles.md` → Terms both projects use).
+    for open_round, expected in ((True, "under test"), (False, "approved build")):
         original = fork_source.a_round_is_reviewing_a_build
         fork_source.a_round_is_reviewing_a_build = (  # type: ignore[assignment]
             lambda state=open_round: state
@@ -2611,10 +2615,10 @@ def test_the_pin_role_label_and_the_clause_beside_it_never_disagree() -> None:
 
         assert expected in label, (label, open_round)
         # The clause's own wording differs, so agreement is checked on the claim:
-        # a label saying "under review" beside a clause denying there is one is
+        # a label saying "under test" beside a clause denying there is one is
         # exactly what shipped.
-        denies = "no build under review" in clause
-        assert denies is not (expected == "under review"), (label, clause)
+        denies = "no build under test" in clause
+        assert denies is not (expected == "under test"), (label, clause)
 
 
 # --- the acceptance run leaves the rig on the shipped defaults -------------

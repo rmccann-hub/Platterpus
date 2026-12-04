@@ -4,9 +4,10 @@
 TASKS R205, parity with EAC, which lists a rip's suspicious positions and plays
 them. What the list means is ``unsure_positions.py``'s; this module is only the
 window: a table (track, time into the track, what paranoia reported, a note), a
-**Play** button that cuts a few seconds around the selected position out of the
-kept FLAC and hands them to the desktop's own player, and **Choose report…** to
-open another rip's ``.platterpus.json``.
+**Play the selected position** button that cuts a few seconds around the
+selected position out of the kept FLAC and hands them to the desktop's own
+player, **Choose a file…** to open another rip's ``.platterpus.json``, and Qt's
+standard **Close**, as every other window has (Esc closes it too).
 
 **Nothing here runs on the GUI thread that can take time** (CLAUDE.md, *never
 block the GUI thread*): reading a report (megabytes of JSON) and cutting an
@@ -34,8 +35,9 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QDialogButtonBox,
     QFileDialog,
-    QHBoxLayout,
+    QHeaderView,
     QLabel,
     QPushButton,
     QTableWidget,
@@ -45,6 +47,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.adapters import transcode
+from platterpus.error_positions import NOTE
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.external_open import open_path_externally
 from platterpus.ui.plain_text import plain_tooltip
@@ -57,6 +60,11 @@ TITLE: str = "Unsure positions"
 _COLUMNS: tuple[str, ...] = ("Track", "Time in track", "What was reported", "Note")
 #: Where excerpts are written: the system's temporary folder, which it clears.
 EXCERPT_DIR: Path = Path(tempfile.gettempdir()) / "platterpus-excerpts"
+
+
+def note_text(note: str) -> str:
+    """The line under the table: what the list means, the same before and after."""
+    return f"What this list means: {note}."
 
 
 class UnsurePositionsDialog(CenteredDialog):
@@ -88,13 +96,22 @@ class UnsurePositionsDialog(CenteredDialog):
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._table.horizontalHeader().setStretchLastSection(True)
+        # Each column but the last is as wide as its header or its widest cell,
+        # whichever is wider, so no header is cut off ("What was reported" read
+        # "Vhat was reportec" in the screen audit of 2026-12-04); the Note column
+        # takes the rest of the width.
+        header = self._table.horizontalHeader()
+        for column in range(len(_COLUMNS) - 1):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        header.setStretchLastSection(True)
         self._table.setAccessibleName("Positions the rip was unsure of")
         self._table.itemSelectionChanged.connect(self._update_play_enabled)
         layout.addWidget(self._table)
 
-        # What an empty list does NOT mean, always on screen (error_positions.NOTE).
-        self._note: QLabel = QLabel("", self)
+        # What an empty list does NOT mean, always on screen (error_positions.NOTE),
+        # and so from the start: before a report is chosen the table is empty, and
+        # an empty table is exactly what the note is there to explain.
+        self._note: QLabel = QLabel(note_text(NOTE), self)
         self._note.setTextFormat(Qt.TextFormat.PlainText)
         self._note.setWordWrap(True)
         layout.addWidget(self._note)
@@ -104,8 +121,12 @@ class UnsurePositionsDialog(CenteredDialog):
         self._status.setWordWrap(True)
         layout.addWidget(self._status)
 
-        buttons = QHBoxLayout()
-        self._choose_button: QPushButton = QPushButton("&Choose report…", self)
+        # Qt's standard Close, with this window's own buttons beside it, as every
+        # other window of ours has (file_viewer.py, help_dialogs.py): Esc reaches
+        # it, and the desktop's style places and labels it.
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        self._choose_button: QPushButton = QPushButton("&Choose a file…", self)
+        self._choose_button.setAccessibleName("Choose a rip report file")
         self._choose_button.clicked.connect(self._on_choose)
         self._play_button: QPushButton = QPushButton(
             "&Play the selected position", self
@@ -115,12 +136,11 @@ class UnsurePositionsDialog(CenteredDialog):
             "cut from the track's FLAC, in your desktop's audio player."
         )
         self._play_button.clicked.connect(self.play_selected)
-        close_button = QPushButton("Close", self)
-        close_button.clicked.connect(self.close)
-        for button in (self._choose_button, self._play_button, close_button):
+        for button in (self._choose_button, self._play_button):
             button.setMinimumHeight(24)  # the WCAG 2.2 floor for an owned size
-            buttons.addWidget(button)
-        layout.addLayout(buttons)
+            buttons.addButton(button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
 
         self.loaded.connect(self._on_loaded)
         self.excerpt_ready.connect(self._on_excerpt_ready)
@@ -156,7 +176,7 @@ class UnsurePositionsDialog(CenteredDialog):
         self._report = report
         self._positions = listing.positions
         self._summary.setText(f"{report.name}: {listing.summary()}")
-        self._note.setText(f"What this list means: {listing.note}.")
+        self._note.setText(note_text(listing.note))
         self._table.setRowCount(len(listing.positions))
         for row, position in enumerate(listing.positions):
             cells = (

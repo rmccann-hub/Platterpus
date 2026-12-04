@@ -461,7 +461,7 @@ class MainWindow(
         # assignment here so there's one source of truth for the type.
         self._update_worker = None
         self._update_thread: QThread | None = None
-        # The RIPPER update check (Tools → Setup & Updates… → Check for cyanrip updates). Its own
+        # The RIPPER update check (Setup & Updates' checks and Change cyanrip build…). Its own
         # slot rather than sharing the one above: the two checks answer different
         # questions and a user can plausibly run both, so sharing would make the
         # second silently no-op while the first was in flight.
@@ -1230,20 +1230,20 @@ class MainWindow(
         # menu automatically — part of the accessibility pass (gap #4).
         menubar = self.menuBar()
         file_menu = menubar.addMenu("&File")
-        unknown_action = file_menu.addAction("Rip as &Unknown Album…")
-        unknown_action.triggered.connect(self._on_rip_as_unknown)
-        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             standard_shortcut(QKeySequence.StandardKey.Quit, "Ctrl+Q")
         )
         quit_action.triggered.connect(self._on_quit_requested)
         # The Rip menu (UX review A2): Start rip (Ctrl+R) shares the button's state
-        # and handler (`RipControls.bind_start_action`); the unknown-album item is
-        # File's own QAction, which the README still names. Alt+I: Alt+R is Refresh.
+        # and handler (`RipControls.bind_start_action`). Alt+I: Alt+R is Refresh.
         rip_menu = menubar.addMenu("R&ip")
         self._rip_controls.bind_start_action(rip_menu.addAction("&Start rip"))
-        rip_menu.addAction(unknown_action)
+        # In the Rip menu ONLY (the owner, 2026-12-04, TASKS R262): it was in File
+        # too, one action in two menus, and a second door to one room is a second
+        # place to look. One wording for the item, its window and its button.
+        unknown_action = rip_menu.addAction("Rip as &unknown album…")
+        unknown_action.triggered.connect(self._on_rip_as_unknown)
 
         tools_menu = menubar.addMenu("&Tools")
         settings_action = tools_menu.addAction("&Settings…")
@@ -1293,22 +1293,19 @@ class MainWindow(
         # Diagnose drive access… lives in Setup & Updates → Drive, beside Set up
         # drive… (2026-09-24): one place for the drive, not one item per menu.
 
-        # THE TWO TEST TOOLS LIVE UNDER Tools → Advanced ▸ (maintainer decision
-        # D4 A, 2026-09-25). Tools mixed everyday items with two only a person
-        # running a hardware session needs, and somebody who has never written a
-        # rig script should not have to read past two entries for running them.
-        # Uninstall stays in Tools itself, where people can see it. Alt+A is free
-        # for the submenu because the acceptance item (now Run tests…) moved inside it; an
-        # Alt-letter only has to be unique within the menu that is open, and
-        # `tests/test_ui_conformance.py` checks every submenu as its own group.
+        # THE TEST TOOL LIVES UNDER Tools → Advanced ▸ (maintainer decision D4 A,
+        # 2026-09-25): somebody who has never written a rig script should not
+        # have to read past it. Uninstall stays in Tools itself, where people can
+        # see it. An Alt-letter only has to be unique within the menu that is
+        # open, and `tests/test_ui_conformance.py` checks every submenu as its
+        # own group.
+        #
+        # **ONE DOOR TO A TEST (the owner, 2026-12-04, TASKS R262).** Advanced
+        # also held *Run test script…*, a second way to start a script, which ran
+        # it outside a test session: no session folder, no settings restore. The
+        # test-script console now opens only from Run tests (Edit script…), and
+        # its Run starts a session the way Run tests does.
         advanced_menu = tools_menu.addMenu("&Advanced")
-
-        # The unattended-test console. The scripting subsystem it opens has
-        # existed, fully tested, since v0.6.4b12 — with nothing in the
-        # application able to reach it. This one line is what makes it a feature
-        # rather than a package (docs/testing.md §5.p).
-        script_action = advanced_menu.addAction("Run &test script…")
-        script_action.triggered.connect(self.open_script_console)
 
         # EVERY TEST, ONE SCREEN (TASKS R188, the owner's design of 2026-11-17):
         # Run tests… replaced "Run acceptance test…" and "Run acceptance test
@@ -1345,6 +1342,21 @@ class MainWindow(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
         guide_action.triggered.connect(self._on_show_help)
+        # The three ways to send us information, one group (TASKS R262).
+        help_menu.addSeparator()
+        # No "…": it opens the folder and asks nothing (TASKS R264).
+        logs_action = help_menu.addAction("Open &logs folder")
+        logs_action.triggered.connect(self._on_open_logs_folder)
+        # The copyable half of "how do I report this?": something to paste, for
+        # a chat window or an issue form, where the folder needs an attachment.
+        diagnostics_action = help_menu.addAction("Copy &diagnostics…")
+        diagnostics_action.triggered.connect(self._on_show_diagnostics)
+        # The drive report, copied for the user to send if they choose (R137).
+        # No "…": it copies at once and opens no window to finish in (R262).
+        help_menu.addAction("&Report this drive").triggered.connect(
+            self._on_report_this_drive
+        )
+        help_menu.addSeparator()
         # Actions that would conflict with an in-flight rip (change settings,
         # spin the drive, install/uninstall, swap the AppImage out from under a
         # running rip). `_set_rip_lock` greys these while a rip runs; Quit, the
@@ -1366,20 +1378,6 @@ class MainWindow(
             # sessions driving one drive.
             run_tests_action,
         ]
-        logs_action = help_menu.addAction("Open &logs folder…")
-        logs_action.triggered.connect(self._on_open_logs_folder)
-        # The copyable half of "how do I report this?". Opening the logs FOLDER
-        # assumes the user can attach a file; this gives them something to paste,
-        # which is what a chat window or an issue form actually asks for. Before
-        # this the UI had no copy-diagnostics action at all — the only clipboard
-        # call in the whole tree copied a package search string.
-        diagnostics_action = help_menu.addAction("Copy &diagnostics…")
-        diagnostics_action.triggered.connect(self._on_show_diagnostics)
-        # The drive report, copied for the user to send if they choose (R137).
-        help_menu.addAction("&Report this drive…").triggered.connect(
-            self._on_report_this_drive
-        )
-        help_menu.addSeparator()
         about_action = help_menu.addAction("&About Platterpus…")
         about_action.triggered.connect(self._on_show_about)
 
@@ -1487,7 +1485,7 @@ class MainWindow(
             self._close_superseded_picker()
 
         # A new disc scan resets unknown-album mode: it latches True when a disc
-        # can't be identified (the auto-offer / File → Rip as Unknown), and if it
+        # can't be identified (the auto-offer / Rip → Rip as unknown album…), and if it
         # were never cleared a *later* identified disc would rip through the
         # unknown path — MBID dropped, validation skipped, generic "Track N"
         # filenames. _handle_no_mb_match re-sets it for this disc if it too is
@@ -1876,7 +1874,7 @@ class MainWindow(
         # numbered placeholder rows so the user can still see the disc and
         # start an unknown-album rip. We don't auto-open the unknown dialog
         # here (unlike a definitive no-match): an error isn't proof the disc
-        # is unknown, so we let the user choose via File → Rip as Unknown.
+        # is unknown, so we let the user choose via Rip → Rip as unknown album….
         if self._current_num_tracks > 0:
             self._track_table.set_placeholder_tracks(self._current_num_tracks)
 
@@ -1921,7 +1919,7 @@ class MainWindow(
         """Tools → Unsure positions… (TASKS R205), opened on the last rip's report.
 
         Non-modal and deleted on close; it reads the report off the GUI thread.
-        With no rip this session it opens empty, with Choose report… to pick one.
+        With no rip this session it opens empty, with Choose a file… to pick one.
         """
         from platterpus.rip_report import report_path_for
         from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog

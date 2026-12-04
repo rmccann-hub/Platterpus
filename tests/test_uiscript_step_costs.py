@@ -195,3 +195,22 @@ def test_the_console_line_counts_sections_and_rebases_on_the_time_gone() -> None
     position, count, left = run_progress.run_progress(figure, 3, 1800.0)
     assert (position, count) == (2, 3)
     assert left.kind == "point" and left.low_s == pytest.approx(900 * 2)
+
+
+def test_the_help_and_the_glossary_carry_the_lists_full_figure() -> None:
+    """One figure for the Full acceptance run (TASKS R263): the one the Run tests
+    list works out at the rig's speed, in the User Guide and the glossary too."""
+    from pathlib import Path
+
+    from platterpus import help_content
+
+    words = prebuilt.PREBUILT_BY_NAME["full"].duration
+    span = words.removeprefix("about ").split(" h", 1)[0]  # "13–21"
+    low, high = span.split("–")
+    said = f"about {low} to {high} hours"
+    glossary = (
+        Path(__file__).resolve().parent.parent / "docs" / "ux-design-principles.md"
+    ).read_text(encoding="utf-8")
+    assert said in glossary, (said, "docs/ux-design-principles.md")
+    guide = " ".join(str(v) for v in vars(help_content).values() if isinstance(v, str))
+    assert said in " ".join(guide.split()), (said, "help_content.py")

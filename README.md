@@ -86,7 +86,8 @@ for your password once. Nothing here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
-To run setup later, or again, use that button or **Tools → Setup & Updates… → Run setup…**.
+To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
+which opens the same window.
 
 ### 3. Set up your drive
 
@@ -94,8 +95,8 @@ Every drive starts reading a few samples early or late. The *read offset* correc
 that, and a rip is only bit-perfect, and only matches AccurateRip, when it is right.
 You set it once per drive.
 
-After setup, Platterpus offers to do this. You can also open it any time from
-**Tools → Setup & Updates…** with **Set up drive…**.
+After setup, Platterpus offers to do this. You can also open it any time with
+**Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
 filled in for you: press **Save offset**. No disc is needed. If your drive is not in
@@ -103,7 +104,7 @@ that list, type its offset into **Read offset (samples):** by hand.
 
 ### 4. Look at the settings
 
-Open **Tools → Settings…**. The defaults are already the archival ones, so for your
+Open **Tools → Settings…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.
@@ -356,7 +357,7 @@ When you launch Platterpus for the first time:
    - **Pending installs:** a checklist for items that need batching or confirmation.
    - **Manual install:** a copyable search string for anything that needs root (or a reboot) to install.
 
-2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**.
+2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**, which opens the same wizard.
 
 3. **Pick a drive.** The dropdown at the top of the window lists the optical drives detected on your system. Click Refresh if you plug in a drive after launch.
 
@@ -423,8 +424,8 @@ forwards every argument straight to the app):
 # the file loaded and starts it immediately. The window is real and on screen —
 # this is "no person needed", not "no display needed". A failing step is recorded
 # and the batch keeps going, so you always come back to a complete transcript.
-# The test-script console (Tools → Advanced → Run test script…) has the same
-# thing as a saved setting, with an option to run it on every launch.
+# The Run tests screen (Tools → Advanced → Run tests…) has the same thing as a
+# saved setting, with an option to run it on every launch.
 ./platterpus-x86_64.AppImage --run-script ~/my-tests.txt
 
 # Run the unattended hardware-session harness into a folder, then exit. One
@@ -472,7 +473,7 @@ found); let the shell supply the real character — `cd` into the folder and pas
 
 **Keeping cyanrip up to date: the app does it, and you never type a commit.**
 Platterpus checks the fork's published releases a few seconds after launch and
-again from **Tools → Setup & Updates… → Check for cyanrip updates**. When the build it finds is one
+again from **Tools → Setup & Updates… → Check for updates**. When the build it finds is one
 the handshake record in this repository has approved — which includes the common
 case of *your ripper isn't the build this Platterpus was verified against* — it
 offers **Install it now**, and one click builds and installs it. There is no SHA
@@ -485,15 +486,16 @@ approved the build, and why it matters) is under **Show Details**.
 The launch-time check is **silent unless it has something to offer**, and silent
 while no ripper is installed at all, because setup installs the approved build. It looks
 at the stable channel by default; tick **Offer beta (pre-release) cyanrip builds**
-in **Tools → Setup & Updates…** to include beta builds.
+in **Tools → Setup & Updates… → Change cyanrip build…** to include beta builds.
 
 When the newest published build is one **no round here has verified yet**, the
 app tells you, states plainly that every rip made with it would report its ripper
 as `unapproved`, and offers it only when it is the build a handshake round is
 testing, as **Install it anyway**, which is not the default button.
 
-**When to use `--install-ripper`:** to install another build the app knows, use
-**Tools → Setup & Updates… → Choose a build…**. `--install-ripper <commit>` does the
+**When to use `--install-ripper`:** to install another build, use
+**Tools → Setup & Updates… → Change cyanrip build…**: it lists the builds built into
+Platterpus and the fork's newest published builds. `--install-ripper <commit>` does the
 same from a terminal (it is the route a rig script calls), and is the only way to
 install **a commit the app does not list**: a mid-round trial build, or going back to
 an older one. It prints the pin it is building and the build tag the
@@ -839,7 +841,7 @@ Verify:
 flatpak run org.musicbrainz.Picard --version
 ```
 
-In **File → Rip as Unknown Album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
+In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
 
 ### Step 7 — Install Platterpus
 
@@ -860,7 +862,7 @@ That's it — the AppImage bundles Python, Qt, and the GUI's dependencies, so th
 
 **Menu entry / desktop icon:** you don't need to do anything — on its **first run the AppImage offers to add itself to your applications menu** (and copies its icon), **moving itself to `~/Applications`** so it lives with your other apps instead of staying in Downloads. Say yes. (The old `install-appimage.sh` helper still exists for scripted setups and offers an `--uninstall`, but it's no longer required. [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) also works if you prefer.)
 
-**Updates:** use **Tools → Setup & Updates… → Check for updates** — if a newer release exists the app downloads it in the background, verifies it against the release's published checksum and its build attestation (an update that fails either check is not installed), installs it to `~/Applications`, and restarts itself. (Releases also ship a `.zsync` file and the AppImage embeds standard update-information, but [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can't use them yet. The update-information asks GitHub for the *latest* release, GitHub leaves pre-releases out of that, and every `v0.*` release is a pre-release, so AppImageUpdate gets an HTTP 404 and updates nothing. Use Check for updates instead.)
+**Updates:** use **Tools → Setup & Updates… → Check for updates** — it answers for Platterpus and cyanrip in one reply, with an install button for each that has an update. If a newer Platterpus release exists the app downloads it in the background, verifies it against the release's published checksum and its build attestation (an update that fails either check is not installed), installs it to `~/Applications`, and restarts itself. (Releases also ship a `.zsync` file and the AppImage embeds standard update-information, but [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can't use them yet. The update-information asks GitHub for the *latest* release, GitHub leaves pre-releases out of that, and every `v0.*` release is a pre-release, so AppImageUpdate gets an HTTP 404 and updates nothing. Use Check for updates instead.)
 
 > **On a FUSE-less host** (rare on desktop Linux, but some minimal setups): run with `APPIMAGE_EXTRACT_AND_RUN=1 ./platterpus-x86_64.AppImage`, or see [AppImage won't launch](#appimage-wont-launch) in Troubleshooting.
 
@@ -997,7 +999,7 @@ If you plan to **push changes**, GitHub deprecated HTTPS password auth in 2021, 
 
 ### Where is my drive's read offset stored?
 
-cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Tools → Setup & Updates… → Set up drive…**. (A `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
+cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Tools → Setup & Updates… → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
 
 ### `cyanrip: command not found`
 
@@ -1082,7 +1084,7 @@ exit
 
 ### Update cyanrip or metaflac
 
-- **cyanrip:** **Tools → Setup & Updates… → Check for cyanrip updates** (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
+- **cyanrip:** **Tools → Setup & Updates… → Check for updates**, or **Change cyanrip build…** to pick one (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
 - **flac / metaflac:** `distrobox enter ripping -- sudo dnf upgrade flac`
 
 The host-exported wrappers don't change; they always run whatever is currently inside the container.

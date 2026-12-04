@@ -2839,7 +2839,7 @@ def test_a_stop_quotes_the_failed_steps_first_line_not_its_whole_text(
     """A run stopped by one step prints that step's text ONCE (TASKS, 0.6.63 quick run).
 
     The 22:13Z quick run on 0.6.63 stopped at section A, on a ripper that was
-    not the reviewed build. `expect-ripper-under-review`'s failure is several
+    not the reviewed build. `expect-ripper-under-test`'s failure is several
     lines long — the sentence, the one command that fixes it, and the banner it
     read — and `abort-if-failed` quoted ALL of it inside its own reason. So the
     transcript printed the whole text three times (the failed step, the guard
@@ -2863,12 +2863,12 @@ def test_a_stop_quotes_the_failed_steps_first_line_not_its_whole_text(
     report = _run_to_end(
         runner,
         "log --- A. identity: which ripper is installed ---\n"
-        "expect-ripper-under-review\n"
+        "expect-ripper-under-test\n"
         "abort-if-failed the installed ripper is not the build the record names\n"
         "log the night that must not be spent",
         process_until,
     )
-    failed = [s for s in report.steps if s.source == "expect-ripper-under-review"]
+    failed = [s for s in report.steps if s.source == "expect-ripper-under-test"]
     assert failed and failed[0].outcome is Outcome.FAIL, (
         f"the fixture did not fail the identity step: {report.steps}"
     )

@@ -50,7 +50,9 @@ def test_the_screen_opens_on_full_and_says_it_is_evidence(
     assert INTRO in _labels(screen)
     assert screen.current_choice().name == "full"
     text = screen.summary_text()
-    assert text.startswith("Runs, in order: Full run: header and settings baseline")
+    assert text.startswith(
+        "Runs, in order: Full acceptance run: header and settings baseline"
+    )
     assert prebuilt.EVIDENCE_YES in text
     assert screen._run_button.isEnabled()
     assert screen._run_button.minimumHeight() >= COMMIT_HEIGHT_PX

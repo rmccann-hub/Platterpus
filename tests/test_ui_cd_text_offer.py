@@ -150,7 +150,7 @@ def test_a_cancelled_offer_changes_no_tag(
 def test_no_offer_before_musicbrainz_has_said_no_release(
     make_window: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """File → Rip as Unknown Album while the lookup is out (or after it failed):
+    """Rip → Rip as unknown album… while the lookup is out (or after it failed):
     the facts are there, but MusicBrainz has not said it has no release."""
     opened = _answering(monkeypatch, accept=True, tick=True)
     window = make_window()

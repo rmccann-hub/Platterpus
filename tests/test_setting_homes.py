@@ -44,6 +44,7 @@ from platterpus.config import Config
 from platterpus.ui import setting_homes
 from platterpus.ui.setting_homes import (
     DRIVE_SETUP,
+    RIPPER_PICKER,
     RUN_TESTS,
     SETTING_HOMES,
     SETTINGS,
@@ -64,7 +65,9 @@ _VALUE_CONTROLS: Final[tuple[type, ...]] = (
 )
 
 #: Attributes holding a dict of controls that `_named_controls` names as one.
-_NAMED_CONTROL_DICTS: Final[frozenset[str]] = frozenset({"_block_checks"})
+_NAMED_CONTROL_DICTS: Final[frozenset[str]] = frozenset(
+    {"_block_checks", "_build_radios"}
+)
 
 #: Value controls that edit no setting, per window, each with its reason.
 _NOT_A_SETTING: Final[dict[str, dict[str, str]]] = {
@@ -76,6 +79,12 @@ _NOT_A_SETTING: Final[dict[str, dict[str, str]]] = {
     },
     DRIVE_SETUP: {},
     SETUP_CENTER: {},
+    RIPPER_PICKER: {
+        "_build_radios": (
+            "one radio button per cyanrip build, built in or published: they "
+            "choose which build Install installs and store nothing"
+        ),
+    },
     RUN_TESTS: {
         "_block_checks": (
             "the Combination tab's tick-boxes, one per built-in block: they choose "
@@ -98,6 +107,7 @@ def _windows(
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.setup_center import SetupCenterDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+    from platterpus.ui.ripper_picker import RipperPickerDialog
     from platterpus.ui.settings_dialog import SettingsDialog
 
     return {
@@ -113,6 +123,9 @@ def _windows(
             actions={},
             config=Config(),
             save_setting=lambda _f, _v: SettingWrite(True),
+        ),
+        RIPPER_PICKER: lambda: RipperPickerDialog(
+            save_setting=lambda _f, _v: SettingWrite(True)
         ),
         RUN_TESTS: lambda: RunTestsDialog(
             None,
@@ -168,7 +181,13 @@ def test_the_window_sweep_has_the_four_homes_to_sweep() -> None:
     An emptied `WINDOW_PATHS` would generate no cases, and "no window has a second
     editor" would pass having opened none.
     """
-    assert set(WINDOW_PATHS) == {SETTINGS, DRIVE_SETUP, SETUP_CENTER, RUN_TESTS}
+    assert set(WINDOW_PATHS) == {
+        SETTINGS,
+        DRIVE_SETUP,
+        SETUP_CENTER,
+        RIPPER_PICKER,
+        RUN_TESTS,
+    }
 
 
 def test_each_window_is_home_to_something_and_the_sets_partition() -> None:
@@ -181,7 +200,9 @@ def test_each_window_is_home_to_something_and_the_sets_partition() -> None:
 def test_the_moved_settings_live_beside_what_they_steer() -> None:
     """The placements this change made, pinned so a revert fails by name."""
     assert fields_homed_in(DRIVE_SETUP) == {"read_offset", "override_read_offset"}
-    assert fields_homed_in(SETUP_CENTER) == {"update_channel", "ripper_channel"}
+    assert fields_homed_in(SETUP_CENTER) == {"update_channel"}
+    # Beside the list it decides, in Change cyanrip build… (TASKS R262).
+    assert fields_homed_in(RIPPER_PICKER) == {"ripper_channel"}
     assert fields_homed_in(RUN_TESTS) == {
         "test_script_path",
         "test_script_autorun",

@@ -69,7 +69,7 @@ snapshot atstart
 # First, always. Every claim below is about a specific binary, and the argument
 # for this rip is an argument about which build produced its counters.
 #
-# `expect-ripper-under-review` takes no argument on purpose: it reads the build
+# `expect-ripper-under-test` takes no argument on purpose: it reads the build
 # the open handshake round is reviewing from our own record, so a pin move is one
 # constant here rather than an edit to this file. The previous version of this
 # check named a build tag literally and went stale three times in two days.
@@ -78,7 +78,7 @@ log --- A. identity ---
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 snapshot identity
 
 # --- B. THE SETTINGS THAT MAKE THIS A T1 RUN -------------------------------
