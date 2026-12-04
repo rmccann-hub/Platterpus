@@ -4283,7 +4283,7 @@ def test_the_update_checks_are_reachable_from_the_menu(teardown_threads) -> None
     # And the window behind it really offers both checks plus the dependency one.
     opened = window.open_setup_center()
     try:
-        assert {"app_update", "ripper_update", "dep_check"} <= set(opened._actions)
+        assert {"app_update", "ripper_pick", "dep_check"} <= set(opened._actions)
         # Every wired key resolves to something callable — a dead button in the
         # one window that replaced six menu items would be worse than the sprawl.
         assert all(callable(fn) for fn in opened._actions.values())

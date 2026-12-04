@@ -1697,7 +1697,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
     # **3938 -> 3986** (2026-12-03, round 44's closing pin): `.37` (`a815ed3`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `a815ed3`; and `.36` (`ed95bf2`) named in the `--verify-log` set, since it leaves `PIN_UNDER_REVIEW` while rigs on the beta run it.
     # **3986 -> 4060** (2026-12-03, our round 44 lap 4 S10): `BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING` (`.36`, `.37`), `_LOCK_TRAY` and `_READ_C2` (`.37`), each with the P1 line and `GEN_OPT_ONE` it was read from, and their three accessors beside the other gated options' sets.
-    "deps/fork_source.py": 4060,
+    # **4060 -> 4061** (2026-12-04, TASKS R262): `ripper_choices` names Change cyanrip build…, which lists the published builds too.
+    "deps/fork_source.py": 4061,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -1759,7 +1760,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **868 -> 929** (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): `_dirty_build_offer`, decided before any prefix comparison, so a `-dirty` build is offered the clean build instead of being told it is current; it belongs beside the other offers it pre-empts.
     # **929 -> 937** (2026-11-16, round 41): a manifest row for the commit already installed is current, whatever its number (`edb73dd` republished as release 44 on stable while our map says 43), so a rig is never offered its own build again; beside the `newer_than` call it corrects.
     # **937 -> 977** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): `install_question`, the offer's one plain question with the record kept for Show Details, and the expected-build sentence says which app version the approving round tested with.
-    "deps/ripper_offer.py": 977,
+    # **977 -> 982** (2026-12-04, TASKS R262): `RipperOffer.published`, the rows Change cyanrip build… lists.
+    "deps/ripper_offer.py": 982,
     # +4 on 2026-09-04: one KNOWN_CODES entry (`ripper.secure_rerip_verdict`)
     # and the three comment lines saying why it is not a fatal. The registry is
     # this module's point — a code declared anywhere else would defeat it.
@@ -2086,7 +2088,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **730 -> 737** (2026-12-03, TASKS R205): the guide's *Unsure positions* section, which every Tools action must have (`test_help_documents_the_menu.py`).
     # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
     # **757 -> 760** (2026-12-04, TASKS R262): the Guide says the test-script console's Run starts a test session.
-    "help_content.py": 760,
+    # **760 -> 764** (2026-12-04, TASKS R262): the Guide describes Change cyanrip build….
+    "help_content.py": 764,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2675,7 +2678,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **506 -> 522** (2026-11-17, UX review of 0.7.127), W2: the ripper line reads "Tested build: … approved for this version of Platterpus" and keeps the handshake round in a tooltip, so it builds its own status label rather than passing a string.
     # **522 -> 577** (2026-11-17, UX review of 0.7.127 L2, TASKS R183): each item is a row, its status on the left and a normal-size button on the right, with `_COMMITS` naming the one button held to the commit size; and `_grow_to_fit`, which gives the window the height a status line needs when it changes while open (a long dependency report otherwise scrolled the narrower status column).
     # **577 -> 603** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): the Drive row leads with whether drive setup has anything left to do and the Setup row says whether setup has, each through a reader the window passes; the Setup line re-renders with each dependency check.
-    "ui/dialogs/setup_center.py": 603,
+    # **603 -> 581** (2026-12-04, TASKS R262): down: one cyanrip button, and its beta tick-box moved into Change cyanrip build….
+    "ui/dialogs/setup_center.py": 581,
     # **0 -> 340** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): one job, whether the installation is whole. The acceptance run's checks and the two lines Setup & Updates shows read the same `DriveSetupFacts`, so moving the lines to a module of their own would put two answers to one question in two files.
     "install_health.py": 340,
     # **454 -> 479 on 2026-09-12** (+25): `_transcript_save_default()`. The "Save
@@ -2944,7 +2948,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
     # **2053 -> 2011** (2026-12-04, TASKS R262): down: the unreachable run-size question left.
     # **2011 -> 2012** (2026-12-04, TASKS R262): the console is handed the session start for its Run.
-    "ui/main_window_provision.py": 2012,
+    # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
+    "ui/main_window_provision.py": 2011,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3150,7 +3155,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1087 -> 1093** (2026-11-03, review of that day's Full run, B2): the cyanrip install offer is deleted when it closes, with why, beside the line that sets it; its sibling box already did.
     # **1093 -> 1112** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the automatic cyanrip offer is not shown while no ripper is installed, and the install offer asks a plain question with the record under Show Details.
     # **1112 -> 1185** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): `_offer_ripper_rebuild`, `_on_rebuild_ripper_clicked` and the status-bar note, beside the ripper installs they start.
-    "ui/main_window_update.py": 1185,
+    # **1185 -> 1207** (2026-12-04, TASKS R262): Change cyanrip build… asks the cyanrip check for the published builds and the check's answer reaches the open window; one title for the check's answers.
+    "ui/main_window_update.py": 1207,
     # One record type and the per-album store it lives in, cohesive. **-> 304** (2026-11-03, TASKS R51 and R62 meeting): `EacLogRender` keeps what the EAC-layout log was rendered from, who cancelled included, so CTDB's later answer renders it the same way.
     # **304 -> 307** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's step label.
     # **307 -> 315** (2026-11-11, round 39's G3, the record): `EacLogRender.retried_tracks`, so a render after CTDB or the repair numbers the chase attempt as the first did.
@@ -3418,7 +3424,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
     # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
     # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
-    "uiscript/runner.py": 5153,
+    # **5153 -> 5154** (2026-12-04, TASKS R262): the under-review failure sends the operator to Change cyanrip build…, where the build is already selected.
+    "uiscript/runner.py": 5154,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
     # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.

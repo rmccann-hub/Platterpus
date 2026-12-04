@@ -225,21 +225,53 @@ def test_a_channel_click_saves_the_channel_string(qapp: QApplication) -> None:
     center = _center(Config(), save)
     assert center._app_beta_check.isChecked() is False
     center._app_beta_check.setChecked(True)
-    center._ripper_beta_check.setChecked(True)
     center._app_beta_check.setChecked(False)
     assert calls == [
         ("update_channel", CHANNEL_BETA),
-        ("ripper_channel", CHANNEL_BETA),
         ("update_channel", CHANNEL_STABLE),
     ]
     assert "only stable Platterpus releases" in center._settings_status.text()
+    # The cyanrip channel moved into Change cyanrip build… (TASKS R262).
+    assert not hasattr(center, "_ripper_beta_check")
 
 
 def test_a_refused_channel_click_puts_the_box_back(qapp: QApplication) -> None:
     center = _center(Config(), lambda _f, _v: SettingWrite(False, "nope"))
-    center._ripper_beta_check.setChecked(True)
-    assert center._ripper_beta_check.isChecked() is False
+    center._app_beta_check.setChecked(True)
+    assert center._app_beta_check.isChecked() is False
     assert "Not changed: nope" in center._settings_status.text()
+
+
+def test_the_cyanrip_channel_is_saved_from_change_cyanrip_build(
+    qapp: QApplication,
+) -> None:
+    """TASKS R262: the beta tick-box lives in the picker; a click saves the
+    channel string and asks for the published list again; a refusal puts the
+    box back and asks for nothing."""
+    from platterpus.ui.ripper_picker import CHECKING, RipperPickerDialog
+
+    calls: list[tuple[str, object]] = []
+    checks: list[bool] = []
+
+    def save(field: str, value: object) -> SettingWrite:
+        calls.append((field, value))
+        return SettingWrite(True)
+
+    picker = RipperPickerDialog(
+        save_setting=save, request_check=lambda: checks.append(True)
+    )
+    picker._beta_check.setChecked(True)
+    assert calls == [("ripper_channel", CHANNEL_BETA)]
+    assert checks == [True]
+    assert picker._published_status.text() == CHECKING
+    refused = RipperPickerDialog(
+        save_setting=lambda _f, _v: SettingWrite(False, "nope"),
+        request_check=lambda: checks.append(True),
+    )
+    refused._beta_check.setChecked(True)
+    assert refused._beta_check.isChecked() is False
+    assert "Not changed: nope" in refused._settings_status.text()
+    assert checks == [True]
 
 
 def test_refresh_shows_the_config_and_saves_nothing(qapp: QApplication) -> None:

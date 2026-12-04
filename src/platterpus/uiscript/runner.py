@@ -4131,7 +4131,7 @@ class ScriptRunner(
         # **AND THE IN-APP ROUTE CANNOT SERVE A TEST PIN.** The ripper check reads
         # the fork's RELEASE MANIFEST, so it can only offer builds the fork has
         # published, and a test pin is by definition not a release. Leading with
-        # "Tools -> Setup & Updates... -> Check for cyanrip updates" sends an operator to a dialog
+        # the fork's published list (Setup & Updates... -> Change cyanrip build...) sends an operator to a dialog
         # whose most honest answer is "your build is current" — which ends the
         # night here, again. The acceptance script's own header spends four
         # paragraphs on exactly this; the failure message contradicted it.
@@ -4145,7 +4145,8 @@ class ScriptRunner(
         else:
             how = (
                 f"FIX IT WITHOUT LEAVING THE APP:\n"
-                f"    Tools -> Setup & Updates... -> Check for cyanrip updates -> Install it anyway\n"
+                f"    Tools -> Setup & Updates... -> Change cyanrip build... -> Install\n"
+                f"    (the build it needs is already selected)\n"
                 f"then start the acceptance test again.\n"
                 f"(Or, if you prefer a terminal: "
                 f"{build_info.self_invocation()} --install-ripper {wanted})\n"

@@ -472,7 +472,7 @@ found); let the shell supply the real character — `cd` into the folder and pas
 
 **Keeping cyanrip up to date: the app does it, and you never type a commit.**
 Platterpus checks the fork's published releases a few seconds after launch and
-again from **Tools → Setup & Updates… → Check for cyanrip updates**. When the build it finds is one
+again from **Tools → Setup & Updates… → Check for updates**. When the build it finds is one
 the handshake record in this repository has approved — which includes the common
 case of *your ripper isn't the build this Platterpus was verified against* — it
 offers **Install it now**, and one click builds and installs it. There is no SHA
@@ -485,15 +485,16 @@ approved the build, and why it matters) is under **Show Details**.
 The launch-time check is **silent unless it has something to offer**, and silent
 while no ripper is installed at all, because setup installs the approved build. It looks
 at the stable channel by default; tick **Offer beta (pre-release) cyanrip builds**
-in **Tools → Setup & Updates…** to include beta builds.
+in **Tools → Setup & Updates… → Change cyanrip build…** to include beta builds.
 
 When the newest published build is one **no round here has verified yet**, the
 app tells you, states plainly that every rip made with it would report its ripper
 as `unapproved`, and offers it only when it is the build a handshake round is
 testing, as **Install it anyway**, which is not the default button.
 
-**When to use `--install-ripper`:** to install another build the app knows, use
-**Tools → Setup & Updates… → Choose a build…**. `--install-ripper <commit>` does the
+**When to use `--install-ripper`:** to install another build, use
+**Tools → Setup & Updates… → Change cyanrip build…**: it lists the builds built into
+Platterpus and the fork's newest published builds. `--install-ripper <commit>` does the
 same from a terminal (it is the route a rig script calls), and is the only way to
 install **a commit the app does not list**: a mid-round trial build, or going back to
 an older one. It prints the pin it is building and the build tag the
@@ -1082,7 +1083,7 @@ exit
 
 ### Update cyanrip or metaflac
 
-- **cyanrip:** **Tools → Setup & Updates… → Check for cyanrip updates** (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
+- **cyanrip:** **Tools → Setup & Updates… → Check for updates**, or **Change cyanrip build…** to pick one (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
 - **flac / metaflac:** `distrobox enter ripping -- sudo dnf upgrade flac`
 
 The host-exported wrappers don't change; they always run whatever is currently inside the container.

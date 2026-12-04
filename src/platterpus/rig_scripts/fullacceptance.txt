@@ -72,13 +72,13 @@
 # 2. Be on the cyanrip build THIS Platterpus expects — which is **not** always
 #    the newest one, and **not** always the one that installs without a warning.
 #    THE ROUTE THAT ALWAYS WORKS:
-#        Tools -> Setup & Updates... -> Choose a build...
+#        Tools -> Setup & Updates... -> Change cyanrip build...
 #    The build this run needs is already selected when it opens; click Install. Help -> About Platterpus... then shows the same commit on its
 #    "Installed" line and its "Build under test" line.
-#    (Tools -> Setup & Updates... -> Check for cyanrip updates works too when the
+#    (Tools -> Setup & Updates... -> Check for updates works too when the
 #    build is published: TAKE WHATEVER OFFER IT MAKES, a plain one-click install
 #    or the warned "Install it anyway". It cannot offer a build the fork has not
-#    published, and Choose a build... can, which is why that one is first now.)
+#    published, and Change cyanrip build... can, which is why that one is first.)
 #
 #    Read that twice if you remember the old wording, because it said the
 #    opposite. Until v0.6.36 this comment told you to take the offer ONLY if it
@@ -108,7 +108,7 @@
 #    same reason and just as often. "Take whichever one it offers" is the form
 #    that cannot go stale, because it delegates to the surface that knows.
 #
-#    WHY CHOOSE A BUILD... COMES FIRST (it was the second route until
+#    WHY CHANGE CYANRIP BUILD... COMES FIRST (it was the second route until
 #    2026-11-03, and the reason is still the one below).
 #    The in-app check reads the fork's RELEASE MANIFEST, so it can only offer
 #    builds the fork has published. A handshake round may open on a commit they

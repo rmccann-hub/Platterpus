@@ -594,7 +594,8 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
     # Diagnose drive access… moved into it (2026-09-24). **4 direct Tools items
     # from 0.6.63 (2026-09-28)**, when *Set cover art from file…* left Tools for
     # the album's right-click menu, as planned a release earlier.
-    assert len(model["tools"]) >= 4 and len(model["tools"]["setup & updates"]) >= 8
+    # 8 -> 7 Setup & Updates buttons (2026-12-04, TASKS R262): one cyanrip button.
+    assert len(model["tools"]) >= 4 and len(model["tools"]["setup & updates"]) >= 7
     assert len(model["tools"]["settings"]) >= 20, "the Settings rows were not read"
     # The submenu is expanded, and the console's buttons hang under it.
     advanced = model["tools"]["advanced"]
@@ -615,7 +616,8 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "**Tools → Advanced → Run tests…**",
         "Tools → Advanced → Run tests… → Edit script…",
         "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
-        "Tools -> Setup & Updates... -> Check for cyanrip updates",
+        "Tools -> Setup & Updates... -> Change cyanrip build...",
+        "Tools → Setup & Updates… → Change cyanrip build… → Install",
         "Help → About Platterpus…",
         # The Rip menu (2026-11-17): its own two items.
         "**Rip → Start rip**",
@@ -640,6 +642,9 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         # Run tests is the one door to a test since TASKS R262.
         "Tools → Advanced → Run test script…",
         "Rip → Quit",
+        # The two buttons Change cyanrip build… replaced (TASKS R262).
+        "Tools → Setup & Updates… → Check for cyanrip updates",
+        "Tools → Setup & Updates… → Choose a build…",
         # In the Rip menu only since TASKS R262 (2026-12-04).
         "File → Rip as unknown album…",
         "Rip → Cancel",

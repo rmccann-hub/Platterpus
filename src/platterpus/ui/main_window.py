@@ -459,7 +459,7 @@ class MainWindow(
         # assignment here so there's one source of truth for the type.
         self._update_worker = None
         self._update_thread: QThread | None = None
-        # The RIPPER update check (Tools → Setup & Updates… → Check for cyanrip updates). Its own
+        # The RIPPER update check (Setup & Updates' checks and Change cyanrip build…). Its own
         # slot rather than sharing the one above: the two checks answer different
         # questions and a user can plausibly run both, so sharing would make the
         # second silently no-op while the first was in flight.

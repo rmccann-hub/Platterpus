@@ -88,7 +88,7 @@ settle*.
 
 When a handshake round asks for a Full acceptance run (phase 4 above is one), the steps are phase
 4's: update, install the build under test if the round names one (**Tools → Setup &
-Updates… → Choose a build…**, then check **Help → About Platterpus…** shows the same
+Updates… → Change cyanrip build…**, then check **Help → About Platterpus…** shows the same
 commit on its *Installed* line as on its *Build under test* line), then **Tools →
 Advanced → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows

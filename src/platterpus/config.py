@@ -465,7 +465,7 @@ class Config:
     # pre-release names it as one (ui/main_window_update.py).
     update_channel: str = "stable"
 
-    # Which cyanrip fork builds "Check for cyanrip updates" will offer: "stable"
+    # Which cyanrip fork builds "Change cyanrip build…" lists and the update check offers: "stable"
     # (default) or "beta". Separate from `update_channel` above because they are
     # separate decisions with different consequences — a user can reasonably want
     # app betas and a released ripper, or the reverse during a hardware session.

@@ -41,12 +41,15 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: the census of every other disc and Drive cap's console-close step (W1 to Z9),
 #: and the header and Q's closing lines saying so; 700 steps to 1005 (1204 once
 #: the census's `run-block` is expanded, `tests/test_full_run_every_disc.py`).
+#: fullacceptance.txt re-pinned 2026-12-04 for TASKS R262 (the same word): its
+#: header named Choose a build… and Check for cyanrip updates, which became
+#: Change cyanrip build… and Check for updates; comment lines, so 1005 steps.
 #: quickcheck.txt re-pinned 2026-12-04 for TASKS R262 (the owner's word that day:
 #: one door to each action): its header's "Run test script… → Load → Run" named a
 #: menu item that is gone, and now names Run tests; a comment line, so 78 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ab4db5da78d9c1640507f5b98558c93f78c6a1f5614972cfc364ca390bc97b2b",
+        "ba0a5a728c47a7a94fbf777b5a6bb1007337e09c6a26e22475fa8fe12ca51ab2",
         1005,
     ),
     "quickcheck.txt": (

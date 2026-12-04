@@ -1201,8 +1201,8 @@ def test_stable_up_to_date_names_the_build_under_review_on_beta(
     assert "Handshake round 30 is reviewing" in offer.detail
     assert "5704062" in offer.detail
     assert "published on the fork's beta channel" in offer.detail
-    assert "Choose a build" in offer.detail
-    assert "turn on beta cyanrip builds" in offer.detail
+    assert "Change cyanrip build" in offer.detail
+    assert "tick its beta box" in offer.detail
     # The in-app routes only: no command line for a person to type.
     assert "--install-ripper" not in offer.detail
     # What it offers to INSTALL is unchanged: the note informs, it does not act.
@@ -1216,7 +1216,7 @@ def test_the_note_is_absent_when_the_build_under_review_is_installed(
         round30_reviewing_20, CHANNEL_BETA, installed_commit="5704062"
     )
     assert "the acceptance test needs, so keep it" in offer.detail  # existing answer
-    assert "Choose a build" not in offer.detail
+    assert "Change cyanrip build" not in offer.detail
 
 
 def test_the_note_is_absent_once_no_round_is_reviewing_a_build(

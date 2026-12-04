@@ -220,7 +220,7 @@ class MainWindowShared(_SeamBase):
     # Update check + install workers/threads and the install progress dialog.
     _update_worker: UpdateCheckWorker | None
     _update_thread: QThread | None
-    # The *ripper* update check (Tools → Setup & Updates… → Check for cyanrip updates). A separate
+    # The *ripper* update check (Setup & Updates' checks and Change cyanrip build…). A separate
     # slot from the app's own check on purpose: they are different subjects with
     # different consequences — taking a newer app is routine, taking a newer ripper
     # changes what every subsequent rip can claim about itself.

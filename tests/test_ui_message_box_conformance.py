@@ -530,7 +530,7 @@ def _scenarios(window: object, tmp: Path) -> dict[str, Callable[[], object]]:
 
 
 def _offer_check(window: object, offer: object, *, held: bool) -> Callable[[], None]:
-    """The menu's *Check for cyanrip updates* answer for ``offer``.
+    """The cyanrip check's answer for ``offer`` (titled ``RIPPER_ANSWER_TITLE``).
 
     ``held`` is the same answer while something stops the install being offered
     (an acceptance session): the slot appends why, which makes it longer.

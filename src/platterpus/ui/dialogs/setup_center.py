@@ -20,17 +20,18 @@ They were describing two separate things that felt like one, and both were real:
   answers live when the user goes looking for them instead of being asked.
 
 **It owns no logic, and that is deliberate.** Every button here delegates to the
-method that already does the job — `_on_check_updates`, `_on_check_ripper_updates`,
-`_on_pick_ripper_build`, `_on_check_dependencies`, `open_host_setup_dialog`,
+method that already does the job — `_on_check_updates`, `_on_pick_ripper_build`
+(*Change cyanrip build…*, TASKS R262), `_on_check_dependencies`, `open_host_setup_dialog`,
 `_on_drive_setup`, `_on_add_app_shortcut`. A consolidated window that
 re-implemented any of them would be a second answer to a question that already
 has one, free to disagree with the report a rip writes (`CLAUDE.md`: one
 predicate, N callers). What this file contributes is *placement*, not behaviour.
 
-**It holds three settings, and only these three** (2026-09-24). A setting lives
-beside what it steers (`ui/setting_homes.py`), so the two update channels sit
-above the checks they decide, and the read offset — edited in *Set up drive…* —
-is shown in the Drive section. Each tick-box saves the moment it is clicked,
+**It holds one setting, and shows one more** (2026-09-24; the cyanrip channel
+moved into *Change cyanrip build…* with TASKS R262). A setting lives beside what
+it steers (`ui/setting_homes.py`), so the app's update channel sits above the
+check it decides, and the read offset — edited in *Set up drive…* — is shown in
+the Drive section. The tick-box saves the moment it is clicked,
 through the window's one single-setting writer (`_save_user_setting`), because
 this window has no OK to wait for and a change that took effect only on some
 later button would be one the user believed they had made and had not.
@@ -229,20 +230,6 @@ class SetupCenterDialog(CenteredDialog):
             "stable release at any time.\n\nSaved as soon as you click it. Leave "
             "this off unless you are testing."
         )
-        self._ripper_beta_check: QCheckBox = QCheckBox(
-            "Offer beta (pre-re&lease) cyanrip builds", self
-        )
-        self._ripper_beta_check.setToolTip(
-            "ON: Check for cyanrip updates also tells you about beta builds the "
-            "fork has published for testing. OFF (default): only stable builds, "
-            "from a closed handshake round.\n\nThis tick-box installs nothing: it "
-            "only reports what the fork has published, and says what taking a "
-            "build would cost. A ripper no handshake round has verified makes every "
-            "rip afterwards report its ripper as 'unapproved': the audio is "
-            "unaffected, but the record can no longer say the ripper was jointly "
-            "verified.\n\nSaved as soon as you click it. Leave this off unless you "
-            "are testing."
-        )
         self._offset_label: QLabel = QLabel("")
         self._offset_label.setTextFormat(Qt.TextFormat.PlainText)
         self._offset_label.setWordWrap(True)
@@ -251,11 +238,6 @@ class SetupCenterDialog(CenteredDialog):
         self._app_beta_check.toggled.connect(
             lambda on: self._on_channel_toggled(
                 "update_channel", self._app_beta_check, on
-            )
-        )
-        self._ripper_beta_check.toggled.connect(
-            lambda on: self._on_channel_toggled(
-                "ripper_channel", self._ripper_beta_check, on
             )
         )
 
@@ -300,12 +282,11 @@ class SetupCenterDialog(CenteredDialog):
             row,
             title="Ripper (cyanrip)",
             status_widget=self._ripper_status_label,
-            checkbox=self._ripper_beta_check,
-            buttons=[
-                # Alt+C: Alt+U is the app's own update check, one section up.
-                ("Check for &cyanrip updates", "ripper_update"),
-                ("Choose a &build…", "ripper_pick"),
-            ],
+            # ONE button (the owner, 2026-12-04, TASKS R262): it replaced Check for
+            # cyanrip updates and Choose a build…, which both ended in the same
+            # install. Its window lists the built-in and the published builds,
+            # with the beta tick-box. Alt+B.
+            buttons=[("Change cyanrip &build…", "ripper_pick")],
         )
         self._dependency_label = QLabel(dependency_summary_line(dependency_report))
         self._dependency_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -450,20 +431,17 @@ class SetupCenterDialog(CenteredDialog):
         self._grow_to_fit()
 
     def refresh_settings(self, config: Config) -> None:
-        """Show ``config``'s channels and the selected drive's read offset.
+        """Show ``config``'s update channel and the selected drive's read offset.
 
         Called at construction and by the window whenever a setting this window
         displays changes elsewhere (a script's ``set``, a drive-wizard save), so
         the boxes never describe a channel the config no longer holds. Signals
         are blocked: re-rendering must not look like a click and save again.
         """
-        for box, channel in (
-            (self._app_beta_check, config.update_channel),
-            (self._ripper_beta_check, config.ripper_channel),
-        ):
-            box.blockSignals(True)
-            box.setChecked(channel == CHANNEL_BETA)
-            box.blockSignals(False)
+        box = self._app_beta_check
+        box.blockSignals(True)
+        box.setChecked(config.update_channel == CHANNEL_BETA)
+        box.blockSignals(False)
         decision = (
             self._drive_offset()
             if self._drive_offset is not None

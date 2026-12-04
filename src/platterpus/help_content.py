@@ -378,18 +378,18 @@ Now it is one window with five sections:
 
 * **Platterpus** — which version you are on, the **Offer beta (pre-release)
   updates** tick-box, and *Check for updates*.
-* **Ripper (cyanrip)** — which build this Platterpus is verified against, the
-  **Offer beta (pre-release) cyanrip builds** tick-box, *Check for cyanrip
-  updates* and *Choose a build…* (that last one reaches builds the fork has not
-  published as a release, which the check cannot see).
+* **Ripper (cyanrip)** — which build this Platterpus is verified against, and
+  *Change cyanrip build…*, which lists the builds built into Platterpus and the
+  newest ones the fork has published, with the **Offer beta (pre-release)
+  cyanrip builds** tick-box.
 * **Dependencies** — what the last check found, and a button to re-run it.
 * **Drive** — what the next rip does with your read offset, *Set up drive…*, and
   *Diagnose drive access…*.
 * **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut*.
 
 The window stays open while you work, and each check runs in the background, so
-none of it freezes the app. The two tick-boxes are saved the moment you click
-them, and the line at the bottom says so; nothing else here changes anything
+none of it freezes the app. The tick-box is saved the moment you click
+it, and the line at the bottom says so; nothing else here changes anything
 without asking first. While a rip runs, every button is greyed out, because each
 one either uses the drive, installs something or replaces the app.
 
@@ -417,7 +417,7 @@ during testing, not a fault). You can return to a stable release at any
 time by downloading it from the releases page. Leave the box off unless you
 are testing.
 
-## Ripper updates (Tools → Setup & Updates… → Check for cyanrip updates)
+## Ripper builds (Tools → Setup & Updates… → Change cyanrip build…)
 
 Separate from the app's own update check, because it is a different
 decision. Platterpus rips with a **pinned build** of the Platterpus fork of
@@ -425,8 +425,12 @@ cyanrip, and which build that is matters: every rip checks the ripper it
 actually ran against the build the cyanrip handshake approved, and says so
 in the rip report (the log and the EAC-compatible export name the build).
 
-This check asks the fork which builds it has published and tells you
-whether a newer one exists. **It installs nothing without asking.** It says
+*Change cyanrip build…* lists the builds built into this Platterpus at once,
+and asks the fork in the background which builds it has published, listing
+the newest under them (or saying why it could not tell). Pick one and press
+**Install**. The update check asks the fork too, a few seconds after launch,
+and tells you whether a newer build exists. **It installs nothing without
+asking.** It says
 what the build is and offers **Install it now** when a closed handshake round
 approved it, or **Install it anyway** for the build an open round is testing
 (the acceptance test needs it) — never the default button, because until a
@@ -435,8 +439,8 @@ audio is unaffected and still bit-perfect if its own checks pass, but the
 record can no longer say the ripper was jointly verified. Any other unapproved
 build is only described, with the command to install it deliberately.
 
-**cyanrip update channel** — Setup & Updates has an **Offer beta (pre-release)
-cyanrip builds** tick-box just above *Check for cyanrip updates*: off means
+**cyanrip update channel** — *Change cyanrip build…* has an **Offer beta
+(pre-release) cyanrip builds** tick-box under the published list: off means
 stable, the default. Stable builds come from a closed handshake round; beta
 builds are published by the fork for testing and are expected to change
 again. Ordering is by the fork's own release counter rather than by version
@@ -599,9 +603,9 @@ Every size starts from the same baseline: each setting is set to its shipped
 default, or kept on purpose, and your own settings come back when the run ends.
 The read offset is your drive's own, not one typed into the script.
 
-**Before you start, check the ripper.** **Tools → Setup & Updates… → Check for
-cyanrip updates**, and take whatever offer it makes, including one that warns you
-first. The run's first section checks that the ripper is the build the handshake
+**Before you start, check the ripper.** **Tools → Setup & Updates… → Change
+cyanrip build…** opens with the build the run needs already selected: press
+**Install**. The run's first section checks that the ripper is the build the handshake
 record expects, and fails in the first few seconds, before any drive time is
 spent, if it is not. Newest is not always the one it expects.
 

@@ -33,7 +33,6 @@ from platterpus.ui.dialogs.centering import CenteredDialog
 _KEYS: frozenset[str] = frozenset(
     {
         "app_update",
-        "ripper_update",
         "ripper_pick",
         "dep_check",
         "drive_setup",

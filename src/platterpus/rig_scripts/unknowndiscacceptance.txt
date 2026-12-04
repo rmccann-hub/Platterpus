@@ -37,7 +37,7 @@
 # carries `(run)`, so a second run lands in a folder of its own.
 #
 # Before you start: be on the newest Platterpus and on the cyanrip build THIS
-# Platterpus expects (Tools -> Setup & Updates... -> Check for cyanrip updates,
+# Platterpus expects (Tools -> Setup & Updates... -> Change cyanrip build...,
 # and take whatever offer it makes). Section A stops the run in its first
 # seconds if the ripper is the wrong one. If the app greeted the disc with
 # "Rip as unknown album" before you started, answer it either way: section E

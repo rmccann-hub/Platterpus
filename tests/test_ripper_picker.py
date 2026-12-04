@@ -201,3 +201,184 @@ def test_the_menu_offers_no_test_pin_the_open_round_did_not_nominate() -> None:
         f"{fork_source.FORK_TEST_PIN_ROUND}; round {fork_source.PIN_UNDER_REVIEW_ROUND} "
         "is under review)"
     )
+
+
+# --- One cyanrip button (TASKS R262, the owner, 2026-12-04) ------------------
+#
+# *"if i can download a beta cyanrip from one button, why do we need two?"* Setup
+# & Updates' Check for cyanrip updates and Choose a build… became one Change
+# cyanrip build…, whose window lists the built-in builds and the fork's newest
+# published ones (checked off the GUI thread), with the beta tick-box.
+
+
+def _row(channel: str, commit: str, seq: int) -> object:
+    from platterpus.deps.ripper_manifest import RipperRelease
+
+    return RipperRelease(
+        channel=channel,
+        version=f"0.9.4+platterpus.{seq}",
+        commit=commit,
+        release_seq=seq,
+        handshake_round=40,
+        round_closed=channel == "stable",
+        install_url="https://github.com/example/cyanrip",
+        meson_options=("-Ddeclare_released=true",),
+    )
+
+
+def _manifest(*rows: object) -> object:
+    from platterpus.deps.ripper_manifest import RipperManifest
+
+    return RipperManifest(
+        schema=2,
+        project="cyanrip-fork",
+        default_channel="stable",
+        channels={row.channel: row for row in rows},  # type: ignore[attr-defined]  # RipperRelease rows
+    )
+
+
+def test_published_rows_follow_the_channel() -> None:
+    from platterpus.deps.published_builds import published_rows
+
+    stable, beta = _row("stable", "aaaaaaa", 30), _row("beta", "bbbbbbb", 31)
+    manifest = _manifest(stable, beta)
+    assert published_rows(manifest, "stable") == (stable,)  # type: ignore[arg-type]  # a RipperManifest
+    assert published_rows(manifest, "beta") == (stable, beta)  # type: ignore[arg-type]  # a RipperManifest
+    same = _manifest(stable, _row("beta", "aaaaaaa", 30))
+    assert published_rows(same, "beta") == (stable,)  # type: ignore[arg-type]  # a RipperManifest
+    assert published_rows(None, "beta") == ()
+
+
+def _offer(channel: str, *rows: object, detail: str = "the check's sentence") -> object:
+    from platterpus.deps.ripper_offer import OFFER_UP_TO_DATE, RipperOffer
+
+    return RipperOffer(
+        verdict=OFFER_UP_TO_DATE,
+        channel=channel,
+        release=None,
+        detail=detail,
+        published=tuple(rows),  # type: ignore[arg-type]  # RipperRelease rows
+    )
+
+
+def test_the_picker_says_checking_then_lists_the_published_builds(
+    qapp: QApplication,
+) -> None:
+    """The built-in rows at once; the published ones when the check answers,
+    under the check's own sentence; choosing one returns its commit and an offer
+    whose row is that commit, so the install gets the fork's build options."""
+    from platterpus.ui.ripper_picker import CHECKING, TITLE
+
+    del qapp
+    asked: list[bool] = []
+    picker = RipperPickerDialog(request_check=lambda: asked.append(True))
+    assert picker.windowTitle() == TITLE == "Change cyanrip build"
+    picker.start_check()
+    assert asked == [True]
+    assert picker._published_status.text() == CHECKING
+    built_in = len(picker._buttons)
+
+    row = _row("stable", "1234567", 41)
+    picker.show_published(_offer("stable", row))
+    assert [r for _b, r in picker._published] == [row]
+    assert "the check's sentence" in picker._published_status.text()
+    assert len(picker._buttons) == built_in, "the built-in rows changed"
+
+    button = picker._published[0][0]
+    button.setChecked(True)
+    picker._accept_choice()
+    assert picker.chosen_pin() == "1234567"
+    offer = picker.chosen_offer()
+    assert offer is not None and offer.release is row
+    assert offer.build_hint() == (row.version, row.meson_options)  # type: ignore[attr-defined]  # a RipperRelease
+
+
+def test_a_failed_check_shows_its_own_words_and_lists_nothing(
+    qapp: QApplication,
+) -> None:
+    del qapp
+    picker = RipperPickerDialog(request_check=lambda: None)
+    picker.show_published(_offer("stable", detail="Couldn't reach the fork."))
+    assert picker._published == []
+    assert "Couldn't reach the fork." in picker._published_status.text()
+
+
+def test_an_answer_for_the_old_channel_asks_again(qapp: QApplication) -> None:
+    """The beta box changed while the check was out: that answer is stale."""
+    del qapp
+    asked: list[bool] = []
+    picker = RipperPickerDialog(
+        channel="beta", request_check=lambda: asked.append(True)
+    )
+    picker.show_published(_offer("stable", _row("stable", "1234567", 41)))
+    assert picker._published == []
+    assert asked == [True]
+
+
+def test_a_published_build_that_is_built_in_is_listed_once(
+    qapp: QApplication,
+) -> None:
+    del qapp
+    picker = RipperPickerDialog(request_check=lambda: None)
+    approved = _row("stable", fork_source.FORK_PIN, 40)
+    picker.show_published(_offer("stable", approved))
+    assert picker._published == []
+
+
+def test_setup_and_updates_has_one_cyanrip_button_that_opens_the_picker(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The button merge, through the real window: one ripper button, its label
+    the picker's title, and the window's cyanrip check lands in the open picker
+    instead of a message box."""
+    from conftest import stop_window_threads
+    from PySide6.QtWidgets import QDialog
+    from test_ui_main_window import _make_window
+
+    from platterpus.ui.ripper_picker import TITLE
+
+    window = _make_window(qapp)
+    center = window.open_setup_center()
+    try:
+        assert "ripper_update" not in center._buttons
+        label = center._buttons["ripper_pick"].text().replace("&", "")
+        assert label == TITLE + "…"
+        checks: list[bool] = []
+        monkeypatch.setattr(
+            type(window),
+            "_on_check_ripper_updates",
+            lambda self, *, automatic=False: checks.append(automatic),
+        )
+        seen: list[str] = []
+
+        def answer(picker: RipperPickerDialog) -> int:
+            window._on_ripper_update_result(
+                _offer("stable", _row("stable", "7654321", 42))
+            )
+            seen.extend(row.commit for _b, row in picker._published)
+            return int(QDialog.DialogCode.Rejected)
+
+        monkeypatch.setattr(RipperPickerDialog, "exec", answer)
+        window._on_pick_ripper_build()
+        assert checks == [False], "the picker did not ask for the published list"
+        assert seen == ["7654321"]
+        assert window._ripper_picker is None
+    finally:
+        center.close()
+        window._setup_center = None
+        stop_window_threads(window)
+        window.deleteLater()
+
+
+def test_the_cyanrip_checks_answers_have_one_title() -> None:
+    """Both boxes answering the cyanrip check read RIPPER_ANSWER_TITLE (TASKS
+    R262: "Check for cyanrip updates" and "cyanrip update" before, the first
+    naming a button that is gone)."""
+    import inspect
+
+    from platterpus.ui import main_window_update
+
+    source = inspect.getsource(main_window_update.UpdateMixin)
+    assert source.count("setWindowTitle(RIPPER_ANSWER_TITLE)") == 2
+    assert 'setWindowTitle("Check for cyanrip updates")' not in source
+    assert 'setWindowTitle("cyanrip update")' not in source

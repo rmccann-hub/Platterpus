@@ -1188,9 +1188,11 @@ def test_the_header_names_no_build_and_routes_to_the_app_instead() -> None:
             f"operator reads cannot be updated when the pin moves, and every "
             f"version of this sentence has gone stale — a channel name by "
             f"2026-08-28, a build tag by 2026-09-01. Send them to "
-            f"'Help -> Check for cyanrip updates...' instead."
+            f"'Setup & Updates... -> Check for updates' instead."
         )
-    assert "Check for cyanrip updates" in header, (
+    # "Check for cyanrip updates" until TASKS R262 (2026-12-04): Check for
+    # updates now answers for Platterpus and cyanrip together.
+    assert "Check for updates works too" in header, (
         "the header no longer routes the operator to the in-app ripper check. "
         "Having removed the build tag, that route is the ONLY answer left — "
         "without it the header says what not to do and nothing else."
@@ -1234,11 +1236,12 @@ def test_the_header_names_the_route_that_reaches_an_UNPUBLISHED_build() -> None:
     # inside a release and gets read by whoever has it, not only by whoever has
     # the newest.
     # The label moved into the consolidated window on 2026-09-21 ("Install a
-    # cyanrip build…" -> Setup & Updates… -> "Choose a build…"). The ASSERTION IS
+    # cyanrip build…" -> Setup & Updates… -> "Choose a build…", and on 2026-12-04
+    # "Change cyanrip build…", TASKS R262). The ASSERTION IS
     # ABOUT THE ROUTE, not the wording, so it tracks the wording rather than being
     # relaxed: an operator follows a menu path as an exact string, and a header
     # naming a path that no longer exists is the dead end this test prevents.
-    assert "Choose a build" in header, (
+    assert "Change cyanrip build" in header, (
         "the header no longer names the GUI route onto a build the fork has not "
         "published. The in-app update check cannot offer one, so while a round "
         "is open on an unreleased pin this is the operator's way onto the build "
@@ -1921,7 +1924,7 @@ def test_the_operators_instructions_agree_with_the_offer_they_will_actually_see(
                 for line in raw.splitlines()
             ).split()
         )
-        assert "Check for cyanrip updates" in text, (
+        assert "Check for updates" in text, (
             f"{name} no longer carries the update-check instruction this test "
             "exists to hold to the product — it was renamed or removed, and the "
             "check has been passing by not looking"

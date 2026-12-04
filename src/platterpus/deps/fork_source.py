@@ -2815,7 +2815,7 @@ def is_the_build_under_review(commit: str) -> bool:
     **One predicate for every surface that could replace an installed ripper.** On
     2026-09-25 the operator's Full run on 0.6.59 stopped at section A with `.15`
     installed, a day after `.16` had been. Two surfaces could have done it, each by
-    comparing the installed build with `FORK_PIN` alone: Check for cyanrip updates
+    comparing the installed build with `FORK_PIN` alone: the cyanrip update check
     offered to "put the approved build back" as a one-click default, and the setup
     wizard counted anything but `FORK_PIN` as "not installed" and rebuilt it. Both
     were right between rounds and wrong during one, because during a round the build
@@ -3998,10 +3998,11 @@ def ripper_choices() -> list[RipperChoice]:
     (only while the rig is told to install one), each labelled with what it is.
 
     **It does not read the fork's published releases.** That is the update
-    check's job (*Check for cyanrip updates* reads their `release-manifest.json`).
+    check's job (it reads their `release-manifest.json`; *Change cyanrip build…*
+    lists both, TASKS R262).
     Every entry below is one we can state from our own constants, so this menu
     cannot list a build that may not exist. (Its GUI caller is
-    `ui/ripper_picker.py`, *Choose a build…*.)
+    `ui/ripper_picker.py`, *Change cyanrip build…*.)
 
     A commit typed by hand still reaches the installer through
     :func:`target_for_commit`; this is the menu, not the only door.

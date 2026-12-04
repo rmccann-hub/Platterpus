@@ -193,6 +193,11 @@ class RipperOffer:
     #: should go in. The old verdict-list form defaulted the other way by construction:
     #: anything matching the list surfaced, and nothing made you think about it.
     may_surface_unprompted: bool = False
+    #: The fork's newest published builds this channel offers, for *Change
+    #: cyanrip build…* to list beside the built-in ones (TASKS R262;
+    #: `deps/published_builds.py`). Filled by the worker from the manifest it
+    #: read; empty when it could not read one.
+    published: tuple[RipperRelease, ...] = ()
 
     @property
     def is_actionable(self) -> bool:
@@ -847,8 +852,8 @@ def _build_under_review_note(
     :func:`fork_source.a_round_is_reviewing_a_build`, not read off a constant),
     that build is not installed, and this channel's own check would not name it
     (it heads another channel, or no channel). The routes it names are the ones
-    that reach it in the app: *Choose a build…*, and the beta setting when it is
-    a beta.
+    that reach it in the app: *Change cyanrip build…*, and its beta tick-box when
+    it is a beta.
     """
     if not fork_source.a_round_is_reviewing_a_build():
         return ""
@@ -871,7 +876,7 @@ def _build_under_review_note(
         else "not the head of any channel the fork's manifest publishes"
     )
     beta_route = (
-        ", or turn on beta cyanrip builds in the same window"
+        ", or tick its beta box to see it listed as published"
         if elsewhere == CHANNEL_BETA
         else ""
     )
@@ -882,7 +887,7 @@ def _build_under_review_note(
         f"\n\nHandshake round {fork_source.PIN_UNDER_REVIEW_ROUND} is reviewing "
         f"{name_known_build(under)}, {where}. The acceptance test needs that build "
         "and will not start without it. To install it, use Tools → Setup & "
-        f"Updates… → Choose a build…{beta_route}."
+        f"Updates… → Change cyanrip build…{beta_route}."
     )
 
 

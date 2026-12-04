@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import (
@@ -44,7 +45,13 @@ from platterpus import hard_exit
 from platterpus.ui import message_boxes
 from platterpus.ui.main_window_shared import MainWindowShared
 
+if TYPE_CHECKING:
+    from platterpus.ui.ripper_picker import RipperPickerDialog
+
 log = logging.getLogger(__name__)
+
+#: The title of every box answering the cyanrip check (TASKS R262).
+RIPPER_ANSWER_TITLE: str = "cyanrip update"
 
 
 # Environment variables the AppImage runtime (python-appimage's AppRun) injects
@@ -142,6 +149,9 @@ class UpdateMixin(MainWindowShared):
     #: launch at most; ``None`` until a rip shows the build needs it.
     _ripper_rebuild_note: QWidget | None = None
     _ripper_rebuild_offered: bool = False
+    #: *Change cyanrip build…* while it is open, so the cyanrip check's answer
+    #: reaches its published list (TASKS R262); ``None`` otherwise.
+    _ripper_picker: RipperPickerDialog | None = None
 
     def _offer_ripper_rebuild(self, rip_log: object) -> None:
         """After a rip: offer to rebuild an approved cyanrip built without the
@@ -464,6 +474,14 @@ class UpdateMixin(MainWindowShared):
         automatic = self._ripper_check_is_automatic
         self._ripper_check_is_automatic = False
 
+        # *Change cyanrip build…* asked, or is open while the launch check lands:
+        # its published list is the answer (TASKS R262). The launch check's own
+        # offer, if it has one, still waits for the main window below.
+        if self._ripper_picker is not None:
+            self._ripper_picker.show_published(offer)
+            if not automatic:
+                return
+
         detail = str(
             getattr(offer, "detail", "") or "Couldn't check for a newer ripper."
         )
@@ -577,7 +595,10 @@ class UpdateMixin(MainWindowShared):
         # through its parent: without it every check would leave a hidden QMessageBox
         # parented to the window for the life of the process.
         box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        box.setWindowTitle("Check for cyanrip updates")
+        # One title for the cyanrip check's answers, this and the install offer
+        # below (TASKS R262: they read "Check for cyanrip updates" and "cyanrip
+        # update", and the first named a button that is gone).
+        box.setWindowTitle(RIPPER_ANSWER_TITLE)
         box.setText(detail)
         # PlainText, not Qt's default AutoText: this paragraph carries a version
         # string and a commit from a *network document*, and Qt auto-detects HTML —
@@ -683,7 +704,7 @@ class UpdateMixin(MainWindowShared):
         # run listed one on every screenshot step). Both slots below run before
         # the deferred delete, and each clears `_ripper_offer_box`.
         box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        box.setWindowTitle("cyanrip update")
+        box.setWindowTitle(RIPPER_ANSWER_TITLE)
         # One fact and one question in plain words; the paragraph written for the
         # record (handshake round, approval, why) is under Show Details, where a
         # person who wants it can read it (UX review of 0.7.127, F2). Both are
@@ -758,40 +779,41 @@ class UpdateMixin(MainWindowShared):
         self._begin_ripper_install(offer, commit)
 
     def _on_pick_ripper_build(self) -> None:
-        """Tools → Setup & Updates… → Choose a build… — the GUI half of ``--install-ripper``.
+        """Setup & Updates → Change cyanrip build… (TASKS R262).
 
-        **A thin caller, and that is the whole design.** It opens the picker,
-        takes a commit, and hands it to `_begin_ripper_install` — the path the
-        release-manifest offer already uses, which runs the build on
-        `HostSetupWorker`'s thread. Nothing here touches subprocess: this method
-        is one `exec()` and one delegation, so it cannot become the
-        dialog-does-its-own-blocking-work trap `CLAUDE.md` names.
+        One window for what were two buttons: the builds built into Platterpus,
+        and the fork's newest published builds, which the cyanrip check fetches
+        on its worker thread (`_on_check_ripper_updates`) and
+        `_on_ripper_update_result` hands to the open window. Nothing here blocks:
+        one `exec()` of a dialog that does no work, then one delegation to
+        `_begin_ripper_install`, the one install path. A published row comes with
+        the offer carrying the fork's build options for it; a built-in row with
+        none (`offer=None` is safe there: `_begin_ripper_install` narrows it).
 
-        `offer=None` is deliberate and safe: `_begin_ripper_install` narrows its
-        offer with `isinstance(offer, RipperOffer)` before reading a build hint,
-        so an operator-chosen commit simply gets no manifest hint — which is
-        correct, because a commit the fork never published has no manifest row to
-        hint from.
-
-        Empty means cancelled, and cancelled installs nothing. Falling back to
-        `WIZARD_TARGET` would install a build the user did not ask for, which is
-        the failure this dialog exists to remove.
+        Empty means cancelled, and cancelled installs nothing.
         """
         from platterpus.ui.ripper_picker import RipperPickerDialog
 
-        dialog = RipperPickerDialog(self)
-        if not dialog.exec():
-            log.info("cyanrip build picker cancelled; nothing installed")
-            return
+        dialog = RipperPickerDialog(
+            self,
+            channel=self._ripper_channel(),
+            save_setting=self._save_user_setting,
+            request_check=self._on_check_ripper_updates,
+        )
+        self._ripper_picker = dialog
+        try:
+            dialog.start_check()
+            accepted = dialog.exec()
+        finally:
+            # `finally`: anything delivered into the nested loop can raise, and a
+            # picker left registered would swallow every later check's answer.
+            self._ripper_picker = None
         commit = dialog.chosen_pin()
-        if not commit:
-            # Not an error and not a silent pass: accepted-with-nothing-checked
-            # should be impossible (one radio is pre-selected), so if it happens
-            # the log says so rather than the method guessing.
-            log.warning("the build picker was accepted with no build selected")
+        if not accepted or not commit:
+            log.info("cyanrip build picker closed; nothing installed")
             return
         log.info("cyanrip build picked in the GUI: %s", commit)
-        self._begin_ripper_install(None, commit)
+        self._begin_ripper_install(dialog.chosen_offer(), commit)
 
     def _begin_ripper_install(self, offer: object, commit: str) -> None:
         """Build and install ``commit`` through the setup wizard's own step engine.

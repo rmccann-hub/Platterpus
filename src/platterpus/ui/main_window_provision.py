@@ -615,7 +615,6 @@ class ProvisioningMixin(MainWindowShared):
             dependency_report=getattr(self, "_last_dependency_report", None),
             actions={
                 "app_update": self._on_check_updates,
-                "ripper_update": self._on_check_ripper_updates,
                 "ripper_pick": self._on_pick_ripper_build,
                 "dep_check": self._on_check_dependencies,
                 "host_setup": self.open_host_setup_dialog,
