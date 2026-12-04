@@ -11,6 +11,23 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-04 (later) — the test catalogue rebuilt, one name per thing, one door per action, and every test timed against its estimate
+
+- **Asked.** The owner, between rounds: Full should run everything (*"make this simple and a full run, as it says"*), bundles of short tests, one word for each thing across the app, our documents and the fork (*"be consistent on your wording vs what is in the app vs what is in cyanrip fork"*), time estimates for tests and not only rips, no duplicate options (*"if i can download a beta cyanrip from one button, why do we need two?"*), and *"we need to record timing for all our tests when we run them otherwise, to at least compare to the estimate"*.
+- **Built**, by helpers in parallel worktrees, merged on `claude/session-omka9f-r44`:
+  - R260, the new Full (1,005 steps: every reference-disc test once, then the damaged disc and the census, by a `swap-disc` step) and four bundles;
+  - R261, the glossary in `docs/ux-design-principles.md` held by `tests/test_terms_both_projects_use.py` across the app and our live documents; Drive cap renamed Read-speed cap; `expect-ripper-under-test` and `(under-test)` with no alias;
+  - R262, one *Change cyanrip build…* picker (built-in and published builds, the beta tick-box inside), one *Check for updates* for both, Advanced → *Run test script…* removed and the console's Run a session, *Rip as unknown album* in the Rip menu only, the dead size question gone;
+  - R263, one time-left line at every bar, test lengths worked out from the scripts, the console's *Section N of M* line, a swap countdown, and every test run recording each section's estimate and actual time in `report.json` → `timing` and the transcript, with `scripts/refresh_run_estimate.py` to learn the per-section figures from filed runs;
+  - R264, the screen audit's consistency fixes (one failure mark, one file-picker label, standard Close, Help's exact paths, the setup window's height, *Add app shortcut…* asking first);
+  - and the widen fix: a window that widens to fit gives back the height it no longer needs.
+- **Decided.** The owner chose the recommended option each time: *"Everything, one run"*, *"Yes, add a swap step"*, the four bundles, *"Glossary, sent to the fork"*, *"Rename to 'Read-speed cap'"*, *"Rename outright"*, *"Propose the split to the fork"*, *"One button"*, *"One for both"*, *"Drop the menu item"*, *"One line everywhere"*. All of it ships in 0.7.134 at round 44's close.
+- **Open.** The Full run works out at about 13 to 21 hours at the test rig's recorded speed, which is probably stale (seeded from rounds 8 to 30); the next filed Full run refreshes it. *"Up to twenty minutes"* for first setup is the guide's figure, not a measurement. The fork-facing glossary block and the S-15 split go in our round 44 lap 8.
+- **Learned.**
+  1. A union merge driver re-adds the old copy of anything the other side reworded; it did so for two TASKS rows and two CHANGELOG bullets on one merge. Graduated to `docs/github-workflow-sop.md` §8.
+  2. A screen audit by screenshot found what no test held: a cut-off column header, three failure marks, Help naming buttons that do not exist, and two buttons that end in the same install. The holds are now tests (`tests/test_screen_consistency.py`, `tests/test_help_documents_the_menu.py`).
+  3. A helper that ends its turn with a background suite still running is not finished; resume it with a message and ask for a foreground run.
+
 ## 2026-12-04 — windows the window manager shrinks (R259)
 
 - **Reported.** The owner, on 0.7.133 under KDE Plasma 6, with screenshots: Setup & Updates opened at its minimum height, its body scrolled out of sight. Measured on the same code: 560 x 563 with nothing hidden under Xvfb and under Weston, so KDE's window manager answered the new window with its minimum.

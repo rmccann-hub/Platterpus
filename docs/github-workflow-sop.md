@@ -294,6 +294,15 @@ edit-vs-delete). Git halts and flags the files.
   merging any branch that moves text, compare the moved file's length (and, for a
   byte-for-byte move, its content) with the mover's own version, and when they
   differ, take the mover's file whole and re-apply the other branches' edits to it.
+- **A union merge re-adds whatever the other side REWORDED** (this repo, 2026-12-03
+  and twice on 2026-12-04). A local `merge=union` driver for `CHANGELOG.md` and
+  `TASKS.md` (`.git/info/attributes`, never committed) keeps both sides' new
+  bullets with no conflict, but a branch cut before another branch reworded a row
+  or a bullet brings the old copy back beside the new one, silently.
+  `tests/test_tasks_rows_are_unique.py` catches a doubled TASKS row; a doubled
+  bullet shows only if a test reads its words (the glossary test did). After
+  every such merge, diff `CHANGELOG.md` against the newer side: a removed line in
+  that diff is the reword, and its old copy is the line to delete.
 
 ---
 
