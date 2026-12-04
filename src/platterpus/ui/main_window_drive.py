@@ -214,7 +214,8 @@ class DriveMixin(MainWindowShared):
             "If AccurateRip's drive list has your drive, its offset is filled "
             "in for you; otherwise you enter it by hand. With an audio CD in "
             "the drive, setup also checks the drive's audio cache by itself. "
-            "You can also do this later from Tools → Setup & Updates… → Set up drive….",
+            "To do it later, open Tools → Setup & Updates… and press Set up drive… "
+            "there.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.Yes,
         )
@@ -483,7 +484,8 @@ class DriveMixin(MainWindowShared):
             self,
             "Read offset set automatically",
             f"Using read offset {decision.value:+d} for {label}, {origin}. You "
-            "can change it any time in Tools → Setup & Updates… → Set up drive….",
+            "can change it any time: open Tools → Setup & Updates… and press Set up "
+            "drive… there.",
         )
         return True
 

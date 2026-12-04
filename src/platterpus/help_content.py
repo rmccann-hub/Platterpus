@@ -383,8 +383,8 @@ Now it is one window with five sections:
   updates* and *Choose a build…* (that last one reaches builds the fork has not
   published as a release, which the check cannot see).
 * **Dependencies** — what the last check found, and a button to re-run it.
-* **Drive** — what the next rip does with your read offset, *Set up drive…*, and
-  *Diagnose drive access…*.
+* **Drive** — what the next rip does with your read offset, and the *Set up
+  drive…* and *Diagnose drive access…* buttons.
 * **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut*.
 
 The window stays open while you work, and each check runs in the background, so
@@ -506,7 +506,7 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 - **Disc not detected, or the first scan failed** → click **Rescan disc**
   (next to Refresh). The first read sometimes happens while the disc is
   still spinning up; a rescan almost always works.
-- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*. If it's a permissions
+- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
@@ -521,7 +521,7 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
-- **If you would rather attach a file** → **Help → Open logs folder…** opens the
+- **If you would rather attach a file** → **Help → Open logs folder** opens the
   folder containing `log.txt` in your file manager. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then attach that file —
   it records every step (off by default to keep the log light).
@@ -627,7 +627,7 @@ opens a console where you type a batch of steps — open a dialog, check what is
 on screen, take a screenshot, run the ripper and assert its exit code — and each
 step runs against the real window, one at a time, the way a person would. Press
 **Commands** in that console for the full list of steps. To open a script in it,
-choose the test on **Tools → Advanced → Run tests…** and press **Edit script…**.
+choose the test on **Tools → Advanced → Run tests…** and press **Edit script…** there.
 
 Two settings, both on the Run tests screen under *Run this at start-up* and both
 saved the moment you change them, make it usable when you are not at the

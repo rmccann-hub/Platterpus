@@ -20,6 +20,7 @@ Settings combos' naming rule.
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 from typing import Final
 
@@ -280,3 +281,90 @@ def test_the_app_shortcut_has_one_set_of_titles() -> None:
     for route, used in names.items():
         for title in ("SHORTCUT_ADDED_TITLE", "SHORTCUT_FAILED_TITLE"):
             assert title in used, f"{route} does not use {title}"
+
+
+# --- What an ellipsis means --------------------------------------------------
+
+#: A "…" closing a label, then a full stop: "Run setup….". Markdown emphasis may
+#: sit between them ("**Set up drive…**."). A dot followed by a word character
+#: is a file name (``….flac``), not the end of a sentence.
+_ELLIPSIS_THEN_STOP: Final[re.Pattern[str]] = re.compile(r"…[*_`]*\.(?!\w)")
+
+
+def _strings_shown(path: Path) -> list[str]:
+    """Every string literal in ``path`` but its docstrings: what can reach a screen."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(
+            node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        ):
+            body = node.body
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+            ):
+                docstrings.add(id(body[0].value))
+    return [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+    ]
+
+
+def test_no_ellipsis_is_followed_by_a_full_stop() -> None:
+    """A label's "…" ends the label, not the sentence: reword, never "…."."""
+    from platterpus.help_content import user_guide
+
+    texts: dict[str, str] = {"help_content.user_guide()": user_guide()}
+    for path in sorted((SRC / "guide").glob("*.md")):
+        texts[str(path.relative_to(SRC))] = path.read_text(encoding="utf-8")
+    texts["README.md"] = (SRC.parents[1] / "README.md").read_text(encoding="utf-8")
+    for path in sorted(SRC.rglob("*.py")):
+        texts[str(path.relative_to(SRC))] = "\n".join(_strings_shown(path))
+    # Floor: the Guide, Getting started and the package were all read, and the
+    # Guide is full of labels with an ellipsis, which is what is being checked.
+    assert len(texts) >= 300, len(texts)
+    assert texts["help_content.user_guide()"].count("…") >= 30
+    offenders = [
+        f"{where}: {text[max(0, m.start() - 40) : m.end()]!r}"
+        for where, text in texts.items()
+        for m in _ELLIPSIS_THEN_STOP.finditer(text)
+    ]
+    assert not offenders, (
+        "an ellipsis then a full stop; reword so the label is not last:\n  "
+        + "\n  ".join(offenders)
+    )
+
+
+def test_the_ellipsis_check_catches_each_shape() -> None:
+    """It refuses "…." with and without emphasis, and passes a file name."""
+    for bad in ("Run setup….", "**Set up drive…**.", "*Choose a build…*."):
+        assert _ELLIPSIS_THEN_STOP.search(bad), bad
+    for good in ("Run setup… now.", 'FILE "02 - ….flac"', "Set up drive…"):
+        assert not _ELLIPSIS_THEN_STOP.search(good), good
+
+
+# --- "Open … folder" asks nothing, so it has no ellipsis ----------------------
+
+
+def test_opening_a_folder_has_no_ellipsis() -> None:
+    """ "Open logs folder…" had one and "Open rip folder" did not; neither asks.
+
+    An ellipsis says a further window opens that asks for something. Opening a
+    folder in the file manager asks nothing, so neither label has one.
+    """
+    labels = [
+        _shown(text)
+        for path in sorted(UI.rglob("*.py"))
+        for text in _strings_shown(path)
+        if _shown(text).startswith("Open ") and "folder" in _shown(text)
+    ]
+    shown = {label for label in labels if len(label) < 40}
+    # Floor: both labels the audit compared are found.
+    assert {"Open logs folder", "Open rip folder"} <= shown, shown
+    with_ellipsis = sorted(s for s in shown if s.endswith("…"))
+    assert not with_ellipsis, with_ellipsis
