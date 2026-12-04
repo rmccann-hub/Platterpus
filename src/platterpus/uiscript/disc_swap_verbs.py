@@ -85,6 +85,34 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             predicate: Callable[[], bool] | None = None,
         ) -> None: ...
 
+    #: The swap being waited for, for the console's countdown (TASKS R263):
+    #: the disc asked for, when the wait runs out (monotonic), and the step's
+    #: index, so a countdown never outlives its step. None between swaps.
+    _swap_countdown: tuple[str, float, int] | None = None
+
+    def swap_countdown_line(self) -> str:
+        """ "Waiting for the damaged disc: 11 min 40 s left (until 9:26 PM)".
+
+        "" when no swap is waiting. The console asks every second. Never raises.
+        """
+        waiting = self._swap_countdown
+        if waiting is None or waiting[2] != getattr(self, "_index", -1):
+            return ""
+        words, until, _index = waiting
+        try:
+            from datetime import datetime
+
+            from platterpus.time_left import countdown_line, system_clock_is_24h
+
+            left = countdown_line(
+                until - _clock(),
+                datetime.now().astimezone(),
+                twenty_four_hour=system_clock_is_24h(),
+            )
+        except (ArithmeticError, ValueError, TypeError):
+            return ""
+        return f"Waiting for {words}: {left}"
+
     # --- swap-disc -------------------------------------------------------------
 
     def _drive_view(self) -> DriveView:
@@ -146,11 +174,17 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
         start_opening()
         started = _clock()
         limit_s = request.minutes * 60.0
+        self._swap_countdown = (
+            request.words,
+            started + limit_s,
+            int(getattr(self, "_index", -1)),
+        )
         state: dict[str, float | str] = {}
 
         def finish(outcome: Outcome, detail: str) -> bool:
             self._deadline_outcome = outcome
             self._deadline_detail = detail
+            self._swap_countdown = None
             return True
 
         def tray_note() -> str:

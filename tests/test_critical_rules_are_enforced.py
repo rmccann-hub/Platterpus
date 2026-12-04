@@ -1062,6 +1062,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
+    "uiscript/disc_swap_verbs.py": 322,
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
     # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
     "rip_estimate.py": 375,
@@ -2707,7 +2709,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **604 -> 608** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): the console shows the run's estimate before the first step's line; the estimate itself is `uiscript/run_estimate.py`.
     # **608 -> 569** (2026-11-23, TASKS R188): lowered: the Load… button, the start-up settings box and its refresh went to the Run tests screen; `name_next_run` came in, the test name a session hands the runner.
     # **569 -> 571** (2026-12-04, TASKS R260): the console shows the runner's `announced` line, `swap-disc`'s instruction while it waits.
-    "ui/dialogs/script_console.py": 571,
+    # **571 -> 611** (2026-12-04, TASKS R263): the run's progress line kept on show under the buttons (`_status_line`, `_refresh_status`, a one-second timer): the section, the time left, and a disc swap's countdown.
+    "ui/dialogs/script_console.py": 611,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
@@ -3429,7 +3432,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
     # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
     # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
-    "uiscript/runner.py": 5153,
+    # **5153 -> 5158** (2026-12-04, TASKS R263): one walk of the script gives the run's sentence and the figure the console's line is read from (`_begin_progress`).
+    "uiscript/runner.py": 5158,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     "uiscript/run_estimate.py": 553,

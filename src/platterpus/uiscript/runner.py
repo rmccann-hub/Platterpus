@@ -63,7 +63,10 @@ from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
 from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
-from platterpus.uiscript.estimate_verbs import EstimateVerbsMixin, estimate_for_window
+from platterpus.uiscript.estimate_verbs import (
+    EstimateVerbsMixin,
+    estimate_and_figure_for_window,
+)
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.offset_grading import drive_in_offset_list, selected_device
@@ -668,13 +671,15 @@ class ScriptRunner(
         )
         log.info("ui script run starting: %d step(s)", len(self._steps))
         # D6: how long it should take, before step 1, in the log and the record.
-        self._report.estimate = estimate_for_window(
+        self._report.estimate, figure = estimate_and_figure_for_window(
             self._window,
             self._steps,
             run_size=self._run_size,
             tick_s=TICK_MS / 1000,
             wait_cap_s=MAX_WAIT_S,
         )
+        # Kept for the console's running "Section 7 of 33" line (TASKS R263).
+        self._begin_progress(figure)
         log.info("ui script %s", self._report.estimate)
         for problem in self._report.preflight:
             # WARNING, not debug: this is a finding about the batch about to run,

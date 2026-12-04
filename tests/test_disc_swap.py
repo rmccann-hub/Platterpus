@@ -414,3 +414,30 @@ def test_skip_rest_if_failed_holds_the_section_and_not_the_run(qapp: Any) -> Non
     for step in parse("log --- T4. fine ---\nskip-rest-if-failed x\nlog runs"):
         runner2._execute(step)
     assert [r.outcome for r in runner2._report.steps] == [Outcome.PASS] * 3
+
+
+def test_a_swap_counts_down_while_it_waits_and_stops_when_it_ends(
+    qapp: Any, clock: _Clock, trays: list[str]
+) -> None:
+    """TASKS R263: the console shows a live countdown, not "it waits up to N
+    minutes" once; it goes when the swap ends."""
+    win = _swap_window()
+    runner, _said = _runner(win)
+    seen: list[str] = []
+    start = clock.now
+
+    def person(now: float) -> None:
+        _wait_for_threads()
+        seen.append(runner.swap_countdown_line())
+        if now - start < 60:
+            win._media_watcher.last_status = drive_media.OPEN
+            win._current_disc_id, win._current_num_tracks = "", 0
+        else:
+            win._media_watcher.last_status = drive_media.DISC
+            win._current_disc_id, win._current_num_tracks = DAMAGED, 18
+
+    _run_steps(runner, parse("swap-disc 30 the damaged disc"), clock, person)
+    assert seen[0].startswith("Waiting for the damaged disc: 29 min 55 s left"), seen[0]
+    assert seen[1].startswith("Waiting for the damaged disc: 29 min 50 s left"), seen[1]
+    assert "(until " in seen[0]
+    assert runner.swap_countdown_line() == "", "the countdown outlived its swap"

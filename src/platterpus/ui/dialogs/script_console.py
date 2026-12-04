@@ -44,7 +44,7 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent, QFont
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -224,6 +224,21 @@ class ScriptConsoleDialog(CenteredDialog):
         buttons.addWidget(close_button)
         layout.addLayout(buttons)
 
+        # THE RUN'S PROGRESS, kept on show (TASKS R263, the owner's design):
+        # "Section 7 of 33 · About 2 h left (finishes about 3:10 AM)", and under
+        # it a disc swap's countdown while one waits. The transcript scrolls; this
+        # does not. Re-read every second (`_refresh_status`), from the runner's
+        # own figures; PlainText, like every label here given text later.
+        self._status_line: QLabel = QLabel("", self)
+        self._status_line.setTextFormat(Qt.TextFormat.PlainText)
+        self._status_line.setWordWrap(True)
+        self._status_line.setAccessibleName("Run progress")
+        self._status_line.setVisible(False)
+        layout.addWidget(self._status_line)
+        self._status_timer: QTimer = QTimer(self)
+        self._status_timer.setInterval(1000)
+        self._status_timer.timeout.connect(self._refresh_status)
+
         transcript_label = QLabel("Transcript", self)
         transcript_label.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(transcript_label)
@@ -364,6 +379,25 @@ class ScriptConsoleDialog(CenteredDialog):
     def transcript_text(self) -> str:
         return self._transcript.toPlainText()
 
+    def status_text(self) -> str:
+        """The run's progress line(s) as shown, "" when hidden."""
+        return "" if self._status_line.isHidden() else self._status_line.text()
+
+    def _refresh_status(self) -> None:
+        """Re-read the runner's progress line and any swap's countdown (GUI thread)."""
+        runner = self._runner
+        if runner is None or not runner.running:
+            self._status_timer.stop()
+            self._status_line.setVisible(False)
+            return
+        lines = [
+            text
+            for text in (runner.progress_line(), runner.swap_countdown_line())
+            if text
+        ]
+        self._status_line.setText("\n".join(lines))
+        self._status_line.setVisible(bool(lines))
+
     @property
     def runner(self) -> ScriptRunner | None:
         return self._runner
@@ -413,6 +447,9 @@ class ScriptConsoleDialog(CenteredDialog):
             # Said before the first step's line, so whoever starts a run learns
             # how long to leave it (TASKS D6).
             self._append(runner.estimate)
+        # …and kept on show while it runs, updated as sections finish (R263).
+        self._refresh_status()
+        self._status_timer.start()
         # ASK the runner, do not assume. `ScriptRunner.start` has its own refusal
         # ("already running"), and a `return True` here would be this method's
         # opinion of what it requested rather than a statement about what is
@@ -430,6 +467,7 @@ class ScriptConsoleDialog(CenteredDialog):
         if not isinstance(record, StepRecord):
             log.warning("script console got a non-StepRecord payload: %r", type(record))
             return
+        self._refresh_status()  # a finished step may start the next section
         marker = "ok  " if record.outcome is Outcome.PASS else record.outcome.value
         line = f"L{record.line_no:>3} {marker:<8} {record.source}"
         if record.detail:
@@ -439,6 +477,8 @@ class ScriptConsoleDialog(CenteredDialog):
         self._append(line)
 
     def _on_finished(self, report: object) -> None:
+        self._status_timer.stop()
+        self._status_line.setVisible(False)
         self._run_button.setEnabled(True)
         self._stop_button.setEnabled(False)
         if isinstance(report, RunReport):
