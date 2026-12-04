@@ -1091,7 +1091,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **438 -> 441** (2026-11-23, TASKS R181): the repair's result goes to `set_ctdb_repair`, so the reconciled line and the Verified column name the repaired track.
     # **441 -> 475** (2026-11-23, R181 follow-up): `_refresh_finished_line`, which rebuilds the finished status line once a repair is confirmed, only while that line is still on screen.
     # **475 -> 519** (2026-12-03, TASKS R201-R203): `_start_reextras`: a repair rewrites the FLACs, so the image and the de-emphasised copy are made again from them, beside the re-made format copy.
-    "ui/main_window_ctdb_repair.py": 519,
+    # **519 -> 527** (2026-12-04, TASKS R263): the repair's line says it has no basis for a time left while it runs, and goes when its thread stops.
+    "ui/main_window_ctdb_repair.py": 527,
     "adapters/flac_rewrite.py": 329,
     # 318 (2026-12-03, TASKS R201-R203): born over 300 by `pcm_digest_of_files` (TASKS R201), the whole-disc image's proof: the tracks' PCM hashed end to end as one stream through the same decoder `_default_hasher` already is, so it lives beside it.
     "adapters/derived_verify.py": 318,
@@ -1343,7 +1344,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **333 -> 337** (2026-11-03, the WAV warning): the WAV docstring and argv comment say what ffmpeg copies into the RIFF INFO chunk, where they said nothing is copied.
     # **337 -> 338** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     # **338 -> 527** (2026-12-03, TASKS R201-R203): `derive_disc_image`, `derive_deemphasised` and `derive_excerpt`, with their argv: Critical rule #4 sends every file derived from the master through this one adapter, so the encodes live here; when to make each is `derived_extras.py`'s, the image's cue and proof `disc_image.py`'s.
-    "adapters/transcode.py": 527,
+    # **527 -> 531** (2026-12-04, TASKS R263): `DEFAULT_RUNNER`, the runner the window wraps to count each file the format copy finishes.
+    "adapters/transcode.py": 531,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     "adapters/mp3_replaygain.py": 346,
@@ -2814,7 +2816,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1942 -> 1945** (2026-12-03, TASKS R201-R203): the `derived_extras_done` signal and its connection.
     # **1945 -> 1967** (2026-12-03, TASKS R205): Tools → Unsure positions… and `open_unsure_positions`, which opens the dialog on the last rip's report; the dialog is `unsure_positions_dialog.py`, the list `unsure_positions.py`.
     # **-> 1974** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window.py": 1974,
+    # **1974 -> 1978** (2026-12-04, TASKS R263): `WorkTimeMixin` joins the window and its registry is made in `__init__`.
+    "ui/main_window.py": 1978,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3081,7 +3084,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
-    "ui/main_window_rip.py": 5565,
+    # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
+    "ui/main_window_rip.py": 5607,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3128,7 +3132,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **588 -> 589** (2026-12-03, TASKS R201-R203): declares `derived_extras_done`.
     # **-> 593** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_shared.py": 594,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
+    # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
+    "ui/main_window_shared.py": 601,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3182,7 +3187,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2015 -> 2060** (2026-11-17, UX review of 0.7.127, TASKS R182), E2: the cancelled rip's **Open folder** button beside the banner, `offer_cancelled_folder`, and its clearing at the next rip.
     # **2060 -> 1870** (2026-11-23, UX review of 0.7.127 M2/M3/V2, TASKS R179/R181): lowered. The results table, its Tracks tab and the second progress bar are gone, and the cell renderers moved to `ui/track_results.py`; added are the reconciled verdict line, the label on the one bar, the Details tab's empty state, `track_results_changed` and the honest minimum height of the header (`_fit_minimum_height`).
     # **1870 -> 1913** (2026-12-04, TASKS R263): the time left inside the one bar (`set_time_left`, `time_left_text`), paced to about one change every ten seconds.
-    "ui/rip_progress.py": 1913,
+    # **1913 -> 1932** (2026-12-04, TASKS R263): the Details tab's line for the post-rip jobs' time left (`set_work_lines`, `work_text`).
+    "ui/rip_progress.py": 1932,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
     "ui/rip_controls.py": 337,

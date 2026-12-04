@@ -6686,7 +6686,11 @@ def test_flac_verify_runs_for_non_self_verifying_backend(
     # call list rather than naming the mismatch — the stub being kinder (or
     # here, narrower) than the product.
     def fake_verify(
-        rip_dir: Path, *, wait_for: object = None, still_current: object = None
+        rip_dir: Path,
+        *,
+        wait_for: object = None,
+        still_current: object = None,
+        verifier: object = None,  # the counted check (TASKS R263)
     ) -> FlacVerifyResult:
         calls.append(rip_dir)
         return FlacVerifyResult(checked=2)
@@ -13544,7 +13548,11 @@ def test_a_post_rip_check_stops_working_when_a_newer_rip_starts(
     may_proceed = threading.Event()
 
     def fake_verify(
-        rip_dir: Path, *, wait_for: object = None, still_current: object = None
+        rip_dir: Path,
+        *,
+        wait_for: object = None,
+        still_current: object = None,
+        verifier: object = None,  # the counted check (TASKS R263)
     ) -> FlacVerifyResult | None:
         entered.set()
         assert may_proceed.wait(10), "the test never released the worker"

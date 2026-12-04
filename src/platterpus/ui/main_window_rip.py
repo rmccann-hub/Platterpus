@@ -72,8 +72,10 @@ from platterpus import (
 from platterpus.adapters import cover_art
 from platterpus.adapters.cyanrip_name_lengths import RipNaming
 from platterpus.adapters.derived_verify import DerivedVerifyResult
-from platterpus.adapters.flac_verify import FlacVerifyResult
+from platterpus.adapters.flac_verify import DEFAULT_RUNNER as FLAC_RUNNER
+from platterpus.adapters.flac_verify import FlacVerifyResult, verify_flac_files
 from platterpus.adapters.rip_backend import RipMetadata, TrackTag
+from platterpus.adapters.transcode import DEFAULT_RUNNER as TRANSCODE_RUNNER
 from platterpus.adapters.transcode import (
     EMBEDS_COVER_ART,
     TranscodeResult,
@@ -84,6 +86,7 @@ from platterpus.adapters.transcode import (
 )
 from platterpus.adapters.transcode import extension_for as transcode_extension_for
 from platterpus.cancel_cause import CancelCause
+from platterpus.ctdb.decode import decode_flac_to_pcm
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
 from platterpus.error_positions import report_block as error_positions_block
@@ -141,6 +144,7 @@ from platterpus.verified_read_chase import (
     KEPT_VERIFIED_REREAD,
     kept_read,
 )
+from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
 from platterpus.workers.ctdb_worker import verify_rip_dir
 from platterpus.workers.derived_verify_worker import (
@@ -764,6 +768,7 @@ class RipMixin(MainWindowShared):
             params = self._as_unknown_params(params)
 
         self._rip_progress.clear()
+        self._work_end_all()  # the last rip's post-rip jobs (TASKS R263)
         self._rip_progress.set_status("Starting rip…")
         # A drive with no audio-cache verdict rips anyway; the user is told,
         # without a box and without a probe (TASKS R53, `cache_check_plan`).
@@ -2795,6 +2800,9 @@ class RipMixin(MainWindowShared):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The format copy's time left: each file ffmpeg finishes, counted on the
+        # daemon (TASKS R263). Shown from when this thread starts.
+        transcode_counter = WorkCounter("Format copy", "file")
 
         def emit_if_current(signal: object, payload: object) -> None:
             """Publish a post-rip step's result, unless a newer rip has started.
@@ -2947,10 +2955,13 @@ class RipMixin(MainWindowShared):
             #    raises. Outcome reported via transcode_done.
             if transcode_fmt:
                 try:
+                    masters = _rip_master_paths(rip_dir, rip_log)
+                    transcode_counter.set_total(len(masters))
                     tresult = transcode_files(
-                        _rip_master_paths(rip_dir, rip_log),
+                        masters,
                         fmt=transcode_fmt,
                         mp3_vbr_quality=mp3_vbr_quality,
+                        runner=transcode_counter.counting(TRANSCODE_RUNNER),
                     )
                 except Exception:  # noqa: BLE001 — must never crash the GUI
                     log.exception("transcode failed unexpectedly")
@@ -2969,6 +2980,13 @@ class RipMixin(MainWindowShared):
                     ),
                 )
 
+        if transcode_fmt:
+            self._work_begin("transcode", transcode_counter)
+        if extras_plan is not None and extras_plan.disc_image:
+            self._work_begin(
+                "image",
+                WorkCounter("Disc image", no_basis="it is written in one step"),
+            )
         log.info(
             "post-rip processing in %s "
             "(tag=%s, cover-art embed=%s save=%s, transcode=%s)",
@@ -3018,6 +3036,8 @@ class RipMixin(MainWindowShared):
         Recorded against its own album (``derived_extras`` in its report); the
         lines go to the log view only while that album is on screen.
         """
+        if generation == self._rip_generation:
+            self._work_end("image")
         if not isinstance(result, derived_extras.ExtrasResult):
             return
         self._record_post_rip_result(generation, "derived_extras", result)
@@ -3668,13 +3688,21 @@ class RipMixin(MainWindowShared):
         rip_log = self._last_rip_log
         disc_tracks_hint = int(getattr(self, "_current_num_tracks", 0) or 0) or None
         generation = self._rip_generation
+        # Its time left, from the tracks decoded over the time since the first
+        # (TASKS R263): the decoder is counted, on this daemon, as it finishes each.
+        counter = WorkCounter("CTDB check")
+        self._work_begin("ctdb", counter)
 
         def compute(still_current: Callable[[], bool]) -> object:
+            counter.set_total(
+                len(rip_files.rip_master_files(rip_dir, rip_log=rip_log).files)
+            )
             result = verify_rip_dir(
                 self._ctdb_client,
                 rip_dir,
                 rip_log=rip_log,
                 disc_tracks_hint=disc_tracks_hint,
+                decoder=counter.counting(decode_flac_to_pcm),
                 wait_for=wait_for,
                 still_current=still_current,
             )
@@ -3696,10 +3724,13 @@ class RipMixin(MainWindowShared):
     def _on_ctdb_verified(self, generation: int, result: object) -> None:
         """CTDB verify finished — render the verdict under the AR table.
 
+        Its time-left line goes first (TASKS R263), whatever the result.
+
         Runs on the GUI thread (ctdb_verify_done is queued there). `result` is
         a ctdb.verify.CtdbVerifyResult; rip_progress labels an unvalidated
         match "experimental" (KDD-16).
         """
+        self._work_end("ctdb")
         self._rip_progress.set_ctdb_result(result)  # type: ignore[arg-type]
         verdict = getattr(getattr(result, "verdict", None), "value", "?")
         log.info("CTDB verify verdict: %s", verdict)
@@ -5388,9 +5419,17 @@ class RipMixin(MainWindowShared):
         :meth:`_launch_post_rip_daemon`."""
         log.info("starting FLAC verify for %s", rip_dir)
         self._rip_progress.append_log_line("Verifying FLAC integrity…")
+        # Its time left, from files checked over time gone (TASKS R263).
+        counter = WorkCounter("FLAC check", "file")
+        self._work_begin("flac", counter)
+
+        def check(paths: list[Path]) -> FlacVerifyResult:
+            counter.set_total(len(paths))
+            return verify_flac_files(paths, runner=counter.counting(FLAC_RUNNER))
+
         self._launch_post_rip_daemon(
             compute=lambda still_current: verify_flac_dir(
-                rip_dir, wait_for=wait_for, still_current=still_current
+                rip_dir, wait_for=wait_for, still_current=still_current, verifier=check
             ),
             signal=self.flac_verify_done,
             thread_attr="_flac_verify_thread",
@@ -5411,6 +5450,7 @@ class RipMixin(MainWindowShared):
         self._record_post_rip_result(generation, "flac_verify", result)
         if generation != self._rip_generation:
             return
+        self._work_end("flac")
         if result.error:
             message = f"FLAC verify: skipped — {result.error}"
         elif result.failures:
@@ -5451,6 +5491,8 @@ class RipMixin(MainWindowShared):
         at all" (e.g. ``ffmpeg`` missing) is a skip; a clean pass notes how many
         files were written.
         """
+        if generation == self._rip_generation:
+            self._work_end("transcode")
         if not isinstance(result, TranscodeResult):
             return
         # Record + schedule a (debounced) re-write so the transcode outcome is

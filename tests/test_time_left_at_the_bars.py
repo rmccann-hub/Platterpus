@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import stop_window_threads
 from PySide6.QtWidgets import QApplication
 from test_rip_worker import (
     _FakeBackend,
@@ -216,3 +217,83 @@ def test_the_securing_pass_reads_its_pass_from_the_worker(
     # One read of track 1 is 200 s for its 200 s: multiple 1.0; track 2 is 400 s.
     assert left.low_s == pytest.approx(100 + 2 * 200 + 3 * 400)
     assert left.high_s == pytest.approx(100 + 4 * 200 + 5 * 400)
+
+
+# --- the post-rip jobs -------------------------------------------------------
+
+
+def test_a_counted_job_is_not_known_until_it_starts_then_projects_its_pace() -> None:
+    from platterpus.work_progress import WorkCounter
+
+    clock = _Clock()
+    counter = WorkCounter("FLAC check", "file", clock=clock)
+    assert counter.time_left().reason == "not started yet"
+    check = counter.counting(lambda path: path)
+    counter.set_total(4)
+    clock.now += 0
+    check("a")  # the clock starts at the first call
+    clock.now += 30
+    left = counter.time_left()
+    assert left.kind == "point" and left.low_s == pytest.approx(90)
+    nothing = WorkCounter("Disc image", no_basis="it is written in one step")
+    assert nothing.time_left().reason == "it is written in one step"
+
+
+def test_the_flac_check_counts_each_file_it_checks_into_its_line(
+    qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The window's FLAC check registers its line at once ("not known yet"), and
+    the files `flac --test` finishes are what the line's figure counts."""
+    from test_ui_main_window import _make_window
+
+    from platterpus.adapters.tool_run import ToolRun
+    from platterpus.ui import main_window_rip
+
+    window = _make_window(qapp)
+    launched: dict[str, Any] = {}
+    monkeypatch.setattr(
+        window, "_launch_post_rip_daemon", lambda **kw: launched.update(kw)
+    )
+    window._start_flac_verify(tmp_path, None)
+    assert window._rip_progress.work_text().startswith(
+        "FLAC check · Time left: not known yet (not started yet)"
+    ), window._rip_progress.work_text()
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> ToolRun:
+        calls.append(argv)
+        return ToolRun(exit_code=0, argv=tuple(argv), started=True)
+
+    monkeypatch.setattr(main_window_rip, "FLAC_RUNNER", fake_runner)
+
+    def fake_dir(rip_dir: Path, **kw: Any) -> object:
+        return kw["verifier"]([tmp_path / "1.flac", tmp_path / "2.flac"])
+
+    monkeypatch.setattr(main_window_rip, "verify_flac_dir", fake_dir)
+    launched["compute"](lambda: True)
+    assert len(calls) == 2, "the check did not run through the counted runner"
+    counter = window._work_counters["flac"]
+    assert counter.time_left().kind == "point", counter.time_left()
+    window._work_end("flac")
+    assert window._rip_progress.work_text() == ""
+    stop_window_threads(window)
+
+
+def test_a_job_with_no_basis_says_so_on_its_line(qapp: QApplication) -> None:
+    from platterpus.ui.main_window_work_time import WorkTimeMixin
+    from platterpus.work_progress import WorkCounter
+
+    class _Host(WorkTimeMixin):
+        pass
+
+    host = _Host()
+    host._rip_progress = RipProgress()
+    host._init_work_time(host._rip_progress)
+    host._work_begin(
+        "repair", WorkCounter("CTDB repair", no_basis="the repair reports no progress")
+    )
+    assert host._rip_progress.work_text() == (
+        "CTDB repair · Time left: not known yet (the repair reports no progress)"
+    )
+    host._work_end_all()
+    assert host._rip_progress.work_text() == ""

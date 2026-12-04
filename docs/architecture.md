@@ -557,12 +557,13 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 

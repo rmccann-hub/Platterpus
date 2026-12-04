@@ -138,6 +138,7 @@ if TYPE_CHECKING:
     from platterpus.ui.rip_progress import RipProgress
     from platterpus.ui.track_table import TrackTable
     from platterpus.user_settings import SettingWrite
+    from platterpus.work_progress import WorkCounter
     from platterpus.workers.ctdb_repair_worker import CtdbRepairWorker
     from platterpus.workers.dependency_worker import DependencyCheckWorker
     from platterpus.workers.disc_info_worker import DiscInfoWorker
@@ -483,6 +484,12 @@ class MainWindowShared(_SeamBase):
         def _post_rip_still_running(self) -> str: ...
         def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
         def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin
+
+        # WorkTimeMixin (main_window_work_time.py): the post-rip jobs' time-left
+        # lines, begun and ended by RipMixin and CtdbRepairMixin (TASKS R263).
+        def _work_begin(self, key: str, counter: WorkCounter) -> None: ...
+        def _work_end(self, key: str) -> None: ...
+        def _work_end_all(self) -> None: ...
 
         # Also RipMixin: the post-rip chain the CTDB repair records into and runs
         # again after a repair (CtdbRepairMixin, main_window_ctdb_repair.py).

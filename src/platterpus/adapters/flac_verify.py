@@ -27,6 +27,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Final
 
 from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
 from platterpus.tool_paths import resolve_tool
@@ -46,6 +47,9 @@ _default_runner: ToolRunner = make_runner(
     code="flac.verify_failed",
     where="adapters.flac_verify.verify_flac_files",
 )
+#: The runner a caller wraps to count each file as it finishes (TASKS R263,
+#: the post-rip time left: `work_progress.WorkCounter.counting`).
+DEFAULT_RUNNER: Final[ToolRunner] = _default_runner
 
 
 @dataclass(frozen=True)

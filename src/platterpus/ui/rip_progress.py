@@ -584,6 +584,16 @@ class RipProgress(QWidget):
         self._ctdb_repair_label.setVisible(False)
         details.addWidget(self._ctdb_repair_label)
 
+        # --- The post-rip jobs' time left (TASKS R263) ---
+        # One line per job still running after the rip (the CTDB check, the
+        # repair, the FLAC check, the format copy, the disc image), in the one
+        # time-left form; hidden when none runs. PlainText: it is our own words.
+        self._work_label: QLabel = QLabel("", self)
+        self._work_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._work_label.setWordWrap(True)
+        self._work_label.setVisible(False)
+        details.addWidget(self._work_label)
+
         # --- Album loudness + partial-accurate footnote ---
         # A neutral one-liner surfacing two facts cyanrip already computed and
         # that we were only writing to the JSON: the album loudness (integrated
@@ -1393,6 +1403,15 @@ class RipProgress(QWidget):
         # A silently-changed track is exactly what a screen-reader user would
         # otherwise never learn about — announce the comparison (gap #4).
         announce(self._comparison_label, text)
+
+    def set_work_lines(self, lines: Sequence[str]) -> None:
+        """The post-rip jobs' time-left lines; none hides the line (TASKS R263)."""
+        self._work_label.setText("\n".join(lines))
+        self._work_label.setVisible(bool(lines))
+
+    def work_text(self) -> str:
+        """The post-rip jobs' lines as shown, "" when hidden."""
+        return self._work_label.text() if not self._work_label.isHidden() else ""
 
     def set_ctdb_status(self, text: str) -> None:
         """Show an in-progress CTDB line (e.g. 'Verifying against CTDB…')."""

@@ -84,6 +84,7 @@ from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
 from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_update import UpdateMixin
+from platterpus.ui.main_window_work_time import WorkTimeMixin
 from platterpus.ui.post_rip_record import PostRipRecord
 from platterpus.ui.release_picker import ReleasePickerDialog
 from platterpus.ui.rip_controls import RipControls
@@ -269,6 +270,7 @@ class MainWindow(
     QMainWindow,
     RipMixin,
     CtdbRepairMixin,
+    WorkTimeMixin,
     UpdateMixin,
     ProvisioningMixin,
     RunTestsMixin,
@@ -666,6 +668,8 @@ class MainWindow(
         # worker with a real cancel(), stopped in closeEvent — it rewrites the
         # master, so unlike the read-only checks it must be stoppable on demand.
         self._init_ctdb_repair_state()
+        # The post-rip jobs' time-left lines and their timer (TASKS R263).
+        self._init_work_time(self)
         # Post-rip FLAC encode-verify (opt-in, default on). Same daemon-thread +
         # queued-signal pattern as CTDB; only runs for a backend that doesn't
         # already self-verify (cyanrip, the sole backend, does not — so it runs
