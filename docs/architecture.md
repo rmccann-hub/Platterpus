@@ -282,7 +282,7 @@ Worker mechanics, all demonstrated in `workers/`:
   tests "start short and I need to resize again"): if a body still scrolls, the
   fit tries wider widths, up to twice the chosen width and never past the screen,
   stops at the first that shows everything, and goes back to the chosen width if
-  none does. **Tabs are built with `CurrentPageTabWidget`**
+  none does. **The fitted height is the window's minimum height, and the window system cannot take it away** (the owner, 2026-12-04, on 0.7.133 under KDE: Setup & Updates opened at its minimum height, its body scrolled away; and the rule: *"correct screens for any repo, any windows manager, and without changes due to what opened when … for every window"*). A fit runs before the window manager answers, and KDE answered with the window's minimum, so a fit that sizes only the window is not enough: the minimum has to be the fitted height too, because the minimum is what every window manager honours, whenever the window opens (`ui/dialogs/fit_reassert.py`; the width keeps the content's own minimum, so narrowing stays the person's). And for one that ignores the minimum, any window-system resize below it is asked back, for every top-level window of the app, ours from `CenteredDialog.resizeEvent` and the rest from `auto_center.DialogCenterFilter`. Never key a sizing rule on time since opening: the first version did, and it was the wrong rule (TASKS R259). **Tabs are built with `CurrentPageTabWidget`**
   (`ui/dialogs/current_page_tabs.py`), never a plain `QTabWidget`: Qt's asks for
   its tallest page, shown or not, so Run tests opened at the cap on 0.7.132 with
   its first page squeezed for its Combination page's sake. The conformance matrix

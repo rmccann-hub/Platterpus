@@ -11,6 +11,16 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-04 — windows the window manager shrinks (R259)
+
+- **Reported.** The owner, on 0.7.133 under KDE Plasma 6, with screenshots: Setup & Updates opened at its minimum height, its body scrolled out of sight. Measured on the same code: 560 x 563 with nothing hidden under Xvfb and under Weston, so KDE's window manager answered the new window with its minimum.
+- **Built.** A first fix asked the size back for three seconds after opening. The owner: *"it doesnt matter when the window was opened, we expect correct screens for any repo, any windows manager, and without changes due to what opened when … for every window/screen opened"*. So the merged fix (#571, `650bf8ce`) has no timing: the fitted height is the minimum height, and a window-system shrink below any top-level window's minimum is asked back whenever it comes. 7 tests, revert-checked.
+- **Decided.** The owner: ship it with 0.7.134 at round 44's close (*"With 0.7.134 at the close (Recommended)"*); the census and Full run of `.37` go on 0.7.133.
+- **Learned.**
+  1. A size a window asks for is a request; its minimum is what a window manager honours. Graduated to `docs/architecture.md` (the dialog sizing bullet).
+  2. A floor on width would have stopped a person narrowing Settings: two existing tests that narrow a window caught it, and the floor became height only.
+  3. Xvfb and Weston run in this container (`apt-get install libxcb-cursor0 … weston`); a headless Weston reproduces Qt Wayland behaviour, not KWin's.
+
 ## 2026-12-03 — round 44's build for `.37` (#568) and 0.7.133
 
 - **Built.** On the owner's *"Build all of it (Recommended)"*, everything our round 44 laps 2 and 4 promised, in nine branches built by helpers in parallel worktrees and merged here:
