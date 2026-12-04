@@ -2604,7 +2604,7 @@ class RipMixin(MainWindowShared):
     # --- Convenience for the Unknown Album flow ----------------------------
 
     def _on_rip_as_unknown(self) -> None:
-        """File → Rip as Unknown Album… menu action.
+        """Rip → Rip as unknown album… menu action.
 
         Validates that a drive is selected, then opens the Unknown Album
         dialog. Sets unknown mode on the rip controls so the user can

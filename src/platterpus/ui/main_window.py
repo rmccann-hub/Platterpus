@@ -1226,20 +1226,20 @@ class MainWindow(
         # menu automatically — part of the accessibility pass (gap #4).
         menubar = self.menuBar()
         file_menu = menubar.addMenu("&File")
-        unknown_action = file_menu.addAction("Rip as &Unknown Album…")
-        unknown_action.triggered.connect(self._on_rip_as_unknown)
-        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             standard_shortcut(QKeySequence.StandardKey.Quit, "Ctrl+Q")
         )
         quit_action.triggered.connect(self._on_quit_requested)
         # The Rip menu (UX review A2): Start rip (Ctrl+R) shares the button's state
-        # and handler (`RipControls.bind_start_action`); the unknown-album item is
-        # File's own QAction, which the README still names. Alt+I: Alt+R is Refresh.
+        # and handler (`RipControls.bind_start_action`). Alt+I: Alt+R is Refresh.
         rip_menu = menubar.addMenu("R&ip")
         self._rip_controls.bind_start_action(rip_menu.addAction("&Start rip"))
-        rip_menu.addAction(unknown_action)
+        # In the Rip menu ONLY (the owner, 2026-12-04, TASKS R262): it was in File
+        # too, one action in two menus, and a second door to one room is a second
+        # place to look. One wording for the item, its window and its button.
+        unknown_action = rip_menu.addAction("Rip as &unknown album…")
+        unknown_action.triggered.connect(self._on_rip_as_unknown)
 
         tools_menu = menubar.addMenu("&Tools")
         settings_action = tools_menu.addAction("&Settings…")
@@ -1483,7 +1483,7 @@ class MainWindow(
             self._close_superseded_picker()
 
         # A new disc scan resets unknown-album mode: it latches True when a disc
-        # can't be identified (the auto-offer / File → Rip as Unknown), and if it
+        # can't be identified (the auto-offer / Rip → Rip as unknown album…), and if it
         # were never cleared a *later* identified disc would rip through the
         # unknown path — MBID dropped, validation skipped, generic "Track N"
         # filenames. _handle_no_mb_match re-sets it for this disc if it too is
@@ -1872,7 +1872,7 @@ class MainWindow(
         # numbered placeholder rows so the user can still see the disc and
         # start an unknown-album rip. We don't auto-open the unknown dialog
         # here (unlike a definitive no-match): an error isn't proof the disc
-        # is unknown, so we let the user choose via File → Rip as Unknown.
+        # is unknown, so we let the user choose via Rip → Rip as unknown album….
         if self._current_num_tracks > 0:
             self._track_table.set_placeholder_tracks(self._current_num_tracks)
 

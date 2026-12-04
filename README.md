@@ -839,7 +839,7 @@ Verify:
 flatpak run org.musicbrainz.Picard --version
 ```
 
-In **File → Rip as Unknown Album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
+In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
 
 ### Step 7 — Install Platterpus
 

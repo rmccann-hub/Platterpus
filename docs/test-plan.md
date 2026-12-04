@@ -186,7 +186,7 @@ the cyanrip fidelity verdict. Number kept so A9+/Part C references stay valid;
 full text in git history. Parity checklist: **Test 8**.)*
 
 ### A9 — [ ] Edge discs
-- **Unknown disc / offline:** *File → Rip as Unknown Album…* → placeholders →
+- **Unknown disc / offline:** *Rip → Rip as unknown album…* → placeholders →
   Start → FLACs tagged from what you typed, cover art fetched if a release was
   picked. *Expected:* no MusicBrainz TTY prompt ever surfaces. (Picard
   auto-launch flow: **Test 6**.)
@@ -333,7 +333,7 @@ recovers, never hangs or silently fails). One row = one test.
 | D5 | **Container has no network** during a known rip | No effect: cyanrip runs offline (`-N`) with the GUI's already-fetched tags | none needed |
 | D6 | **Cold container** (first launch after boot) | window appears + stays responsive; probes finish in the background | wait a few seconds |
 | D7 | **Disc not ready** (scanned while spinning up) | friendly "couldn't read the TOC… click Rescan disc" — *not* a traceback | **Rescan disc** |
-| D8 | **Disc unknown to MusicBrainz** | numbered blank rows + offer to *Rip as Unknown Album*; no TTY prompt | rip as unknown |
+| D8 | **Disc unknown to MusicBrainz** | numbered blank rows + offer to *Rip as unknown album*; no TTY prompt | rip as unknown |
 | D9 | **CD-R (home-burned)** | just works — cyanrip is CD-R-native (no toggle) | — |
 | D10 | **Scratched / unreadable track** | clear "Track N couldn't be read… clean it" hint; the secure re-read's ceiling (Max retries, `-r`) + stall detection (0.4.13) bound the retry time | clean the disc, or raise "Extra matching reads to trust a track" (keeping Max retries above it) |
 | D11 | **Drive offset unknown** (drive not in the list) | rip is blocked with a "set up your drive first" prompt → wizard | type the offset from the AccurateRip list |
@@ -545,7 +545,7 @@ toggle actually does.
 **Steps**
 1. In Settings, enable **Tick "launch Picard" by default on unknown discs** (Picard
    installed via the GUI's dependency manager).
-2. Rip a disc MusicBrainz can't identify (or use *File → Rip as Unknown Album…*).
+2. Rip a disc MusicBrainz can't identify (or use *Rip → Rip as unknown album…*).
 3. Observe whether Picard launches with the ripped files on finish.
 
 **Record:** Picard launched? `____`; files loaded? `____`; UX notes `__________`.

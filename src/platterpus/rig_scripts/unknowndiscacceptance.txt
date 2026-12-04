@@ -22,7 +22,7 @@
 # run (TASKS "Permutations the acceptance test still does not run", (b)). The
 # maintainer ruled the route on 2026-10-05 (PLANNING.md KDD-41, C4): a second
 # script, for a disc MusicBrainz does not know. Ripping a KNOWN disc as unknown
-# (File -> Rip as Unknown Album) was the other route, and it would put the rip
+# (Rip -> Rip as unknown album...) was the other route, and it would put the rip
 # controls in unknown mode for every rip after it in the full run.
 #
 # WHAT IT COVERS that no other script does: the "Rip as unknown album"

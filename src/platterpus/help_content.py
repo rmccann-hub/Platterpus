@@ -175,8 +175,8 @@ into a new folder (non-destructive — your originals are untouched):
 
 ## Unknown discs
 
-If MusicBrainz has no match (or you're offline), use **Rip → Rip as Unknown
-Album…** (the same item is also in the File menu). The track list is filled with placeholders you can edit; the folder is
+If MusicBrainz has no match (or you're offline), use **Rip → Rip as unknown
+album…**. The track list is filled with placeholders you can edit; the folder is
 named from the album artist/title you type.
 
 ## Stopping a rip
@@ -512,8 +512,8 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 - **Window goes black during a rip (KDE Plasma 6 / Wayland)** → the app now runs
   through XWayland automatically to avoid this. If you ever want native Wayland
   instead, launch with `QT_QPA_PLATFORM=wayland`.
-- **Disc not identified** → check your network; you can still rip via *Rip as
-  Unknown Album* and tag later.
+- **Disc not identified** → check your network; you can still rip via *Rip → Rip as
+  unknown album…* and tag later.
 - **Something else** → **Help → Copy diagnostics…** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit

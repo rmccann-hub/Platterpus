@@ -802,7 +802,7 @@ class SettingsDialog(CenteredDialog):
         self._auto_picard_check.setChecked(config.auto_launch_picard)
         self._auto_picard_check.setToolTip(
             "This launches nothing on its own. It sets the default state of the "
-            "'open in Picard' checkbox inside the Rip as Unknown Album dialog, "
+            "'open in Picard' checkbox inside the Rip as unknown album dialog, "
             "which you open deliberately. ON: that box starts ticked, so accepting "
             "the dialog opens Picard after the rip. OFF (default): it starts "
             "unticked and Picard is never opened unless you tick it there."
@@ -843,8 +843,8 @@ class SettingsDialog(CenteredDialog):
             config.track_template_unknown, self
         )
         self._track_template_unknown_edit.setToolTip(
-            "Track path used when a disc isn't identified (File → Rip as Unknown "
-            "Album). Uses the literal 'Unknown Album' names, never a disc-ID hash."
+            "Track path used when a disc isn't identified (Rip → Rip as unknown "
+            "album…). Uses the literal 'Unknown Album' names, never a disc-ID hash."
         )
         form.addRow("Track template (unknown):", self._track_template_unknown_edit)
 
@@ -853,7 +853,7 @@ class SettingsDialog(CenteredDialog):
         )
         self._disc_template_unknown_edit.setToolTip(
             "Folder path for the .log/.cue of an unidentified disc "
-            "(File → Rip as Unknown Album)."
+            "(Rip → Rip as unknown album…)."
         )
         form.addRow("Disc template (unknown):", self._disc_template_unknown_edit)
 

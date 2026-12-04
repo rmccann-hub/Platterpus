@@ -12,7 +12,7 @@ def test_user_guide_content_is_substantive() -> None:
     guide = help_content.USER_GUIDE
     assert guide.strip().startswith("#")  # Markdown heading
     # Covers the key tasks the user needs.
-    for topic in ("Start rip", "Force stop", "Unknown Album", "Settings"):
+    for topic in ("Start rip", "Force stop", "Rip as unknown album", "Settings"):
         assert topic in guide
     assert help_content.REPO_URL.startswith("https://")
 

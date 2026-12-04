@@ -58,15 +58,16 @@ _SUBMENU: Final[re.Pattern[str]] = re.compile(
 #: in another too: the menu's stem and the action's variable. Its label is read
 #: from where the variable was built (`_ACTION_BUILT`).
 #:
-#: **Why (2026-11-17, UX review A2).** The Rip menu holds *Rip as Unknown
-#: Album…* as the SAME QAction File holds, because the README still names File.
-#: Read with the label patterns alone, the Rip menu would lack that item, and a
-#: path through it would be refused although a person can click it.
+#: **Why (2026-11-17, UX review A2).** The Rip menu held *Rip as unknown
+#: album…* as the SAME QAction File held. Read with the label patterns alone, the
+#: Rip menu would have lacked that item. Since TASKS R262 (2026-12-04) the item is
+#: in the Rip menu only, so nothing matches this today; it stays for the next
+#: action shown in two menus, and the File path is in the refused list below.
 _ACTION_SHOWN: Final[re.Pattern[str]] = re.compile(
     r"(\w+)_menu\.addAction\(\s*(\w+_action)\s*\)", re.MULTILINE
 )
 
-#: `unknown_action = file_menu.addAction("Rip as &Unknown Album…")`.
+#: `unknown_action = rip_menu.addAction("Rip as &unknown album…")`.
 _ACTION_BUILT: Final[re.Pattern[str]] = re.compile(
     r'(\w+_action)\s*=\s*\w+_menu\.addAction\(\s*"([^"]+)"', re.MULTILINE
 )
@@ -406,7 +407,7 @@ def _menu_model() -> dict[str, MenuTree]:
     **The narrowing, written down rather than quietly scoped.** Under any OTHER
     item a further "→" is not checked, because what follows it there is a
     sequence of steps inside a dialog ("Uninstall Platterpus… → tick the
-    host-exports item", "Rip as Unknown Album… → placeholders → Start"), not a
+    host-exports item", "Rip as unknown album… → placeholders → Start"), not a
     menu path, and there is no source list of step names to resolve it against.
     The item itself is still checked.
     """
@@ -612,11 +613,9 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools -> Advanced -> Run test script... -> Commands",
         "Tools -> Setup & Updates... -> Check for cyanrip updates",
         "Help → About Platterpus…",
-        # The Rip menu (2026-11-17): its own item, and the one it shares with
-        # File, which only the shared-action pattern can see.
+        # The Rip menu (2026-11-17): its own two items.
         "**Rip → Start rip**",
-        "Rip → Rip as Unknown Album…",
-        "File → Rip as Unknown Album…",
+        "Rip → Rip as unknown album…",
     ):
         assert _dead_paths(good, model) == [], good
     for bad in (
@@ -635,6 +634,8 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools → Advanced → Uninstall Platterpus…",
         "Tools → Advanced → Run test script… → Reload",
         "Rip → Quit",
+        # In the Rip menu only since TASKS R262 (2026-12-04).
+        "File → Rip as unknown album…",
         "Rip → Cancel",
     ):
         assert _dead_paths(bad, model), f"accepted a dead path: {bad}"
