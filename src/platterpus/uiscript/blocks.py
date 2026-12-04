@@ -134,14 +134,14 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("offsetfinder", "Offset finder (cyanrip -f)", KIND_FULL, _ALL, True),
     Block("cacheprobe", "Cache probe", KIND_FULL, _RD, combinable=True),
     Block("nooffsetrefusal", "No-offset refusal", KIND_FULL, _RD, combinable=True),
-    # V, U and U2 were left off the Combination tab for round 44 only because
-    # the tab, one tick-box a row, reached the height cap of a 1,100 px screen
-    # (`tests/test_ui_opens_full_size.py`). Back on it since the boxes flow into
-    # as many columns as the width holds (TASKS R256, `tick_box_columns.py`).
+    # V, U and U2 left the Combination tab in round 44 at a 1,100 px screen's
+    # height cap; back since the boxes flow into columns (R256).
     Block("forcederrors", "cyanrip's own refusals", KIND_FULL, _RD, True),
     Block("deemphasis", "De-emphasis pair", KIND_FULL, _RO, combinable=True),
     Block("buildcomparison", "Build comparison", KIND_FULL, _ALL, True),
+    Block("thermalcold", "Thermal: a cold start", KIND_EXTRA, _ALL),  # R265: a pair
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
+    Block("thermalheat", "Thermal: after a heat soak", KIND_EXTRA, _ALL),
     # --- The Full acceptance run's own extras (TASKS R260) -----------------
     # Every other reference-disc test, once, cut from its own file
     # (`derived_blocks.py`), less what Full already does: Drive speed (its -S
@@ -157,6 +157,7 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL, True),
     Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL, True),
     Block("drivecaptests", "Read-speed cap", KIND_EXTRA, _ALL, True),
+    Block("driveedges", "Speed ends: -S 1 and -S 40", KIND_EXTRA, _ALL),
     Block("drivespeedend", "Read-speed cap at the end", KIND_FULL, _RD, True),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
     Block(

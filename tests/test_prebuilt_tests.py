@@ -54,10 +54,26 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: named Tools → Advanced → Run test script…, now Run tests; comment lines only,
 #: so 1005 and 78 steps. Then (TASKS R263) its header gives the Full
 #: run as about 13 to 21 hours at the rig's recorded speed; comment lines only.
+#: Re-pinned 2026-12-04 for TASKS R265, the owner's "get every test, edge case,
+#: cool down, heat up, speed low hi ... firmware ... or odd hardware edge
+#: cases": R1 (a cold start after thirty idle minutes) before R, R2 (the same
+#: tracks after R's heat soak) after it, Y8 (track 3 at -S 1 and -S 40) after
+#: X6, the drive's declared settings read at U and compared at U2
+#: (`record-drive-declared`, `compare-drive-declared`), and Z1's by-hand lines
+#: (close the tray empty; the after-run suspend, restart and power-off); 1005
+#: steps to 1056 (1255 once the census is expanded), and the header's Full
+#: figure, worked out again, from 13 to 21 hours to 14 to 22.
+#: Re-pinned the same day for R265's decision 2, the owner's "Allow, as a
+#: measurement (Recommended)": X7, Read-speed cap's G2, an app rip of tracks 1
+#: to 3 with the tray asked to open under its lock (`eject-while-ripping`);
+#: 1056 steps to 1067 (1266 expanded), the header's figure 14 to 23 hours.
+#: Then X7's real check, the person asked to press the drive's own eject
+#: button under the same rip (`press-eject-button 120`), since a software
+#: eject is refused by the kernel while the drive is open: 1067 to 1068.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ba51ea2a29c3e3242e8266c364e7869ae27706da017027bb775ab9b1bbb0a5d0",
-        1005,
+        "bfadc47939ef83b83a62f352c9c5a6604490aaedc19f124381aba39e0a6c8408",
+        1068,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -90,7 +106,10 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "forcederrors",
         "deemphasis",
         "buildcomparison",
+        # TASKS R265: the cold read before R's five rips, the hot one after.
+        "thermalcold",
         "repeatrips",
+        "thermalheat",
         # TASKS R260: the other reference-disc tests, then U2, P4, S and Q, then
         # the swaps.
         "drivemodetests",
@@ -98,6 +117,8 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "overreadtests",
         "drivespeedtests",
         "drivecaptests",
+        # TASKS R265: the speed ends, after Read-speed cap's measurements.
+        "driveedges",
         "drivespeedend",
         "pregaps",
         "installation",
@@ -231,7 +252,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1204), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1267), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
@@ -274,6 +295,20 @@ def test_repeat_rips_five_runs_the_block_five_times_and_compares_them() -> None:
     checks = [s.joined() for s in expansion.steps if s.verb == "expect-repeats"]
     assert checks == ["repeat verified", "repeat same-crc"]
     assert test.run_titles()[-1] == "One repeat rip ×5"
+
+
+def test_no_prebuilt_test_sets_up_two_discs_that_cannot_both_be_in() -> None:
+    """TASKS R265: Repeat rips ×5 ran every setup block, the damaged disc's
+    `expect-tracks 18+` and its `abort-if-failed` included, so with the reference
+    disc in it ended before its first rip. One drive holds one disc: no test's
+    setup may ask for the reference disc and the damaged disc both."""
+    for test in prebuilt.PREBUILT:
+        setup = {n for n in test.blocks if blocks.BY_NAME[n].kind == blocks.KIND_SETUP}
+        assert not {blocks.NEED_REFERENCE, blocks.NEED_DAMAGED} <= setup, test.name
+    repeat = prebuilt.PREBUILT_BY_NAME["repeatrips"]
+    assert repeat.blocks == (blocks.NEED_RIPPER, blocks.NEED_OFFSET, blocks.NEED_DISC)
+    text, _ = repeat.text()
+    assert "expect-tracks 18+" not in text
 
 
 @pytest.mark.parametrize("test", prebuilt.PREBUILT, ids=lambda t: t.name)

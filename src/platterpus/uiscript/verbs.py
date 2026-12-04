@@ -37,6 +37,15 @@ owner chose a step that asks for the next disc so one unattended run can cover
 every disc (*"Yes, add a swap step (Recommended)"*). It opens the tray and
 nothing else; the person closes it.
 
+**And a third: ``eject-while-ripping`` and ``press-eject-button``** (2026-12-04,
+TASKS R265, the owner's *"Allow, as a measurement (Recommended)"*). While a rip
+this script started reads with ``--lock-tray``, the first asks the tray to open
+once by ``eject``'s CD-ROM request alone (the kernel is expected to refuse it
+while the drive is open), and the second asks a person to press the drive's own
+button, which is what the lock guards; ``cycle-tray`` still refuses under a rip.
+Neither fails, and a tray that opens is closed again once the rip ends
+(``uiscript/locked_eject_verbs.py``).
+
 **There is no escape hatch, on purpose.** ``eval`` and ``call`` (arbitrary Python
 against the window) were reserved here from the start, with a separate "allow the
 unsafe verbs" opt-in, and neither was ever built. They were removed on
@@ -936,6 +945,25 @@ _VERB_LIST: tuple[Verb, ...] = (
     # `uiscript/disc_swap.py` and `disc_swap_verbs.py`; the Full acceptance run's last
     # parts, the All discs census and the Damaged disc bundle.
     Verb(
+        "eject-while-ripping",
+        0,
+        0,
+        "eject-while-ripping — once, while a rip this script started reads with "
+        "--lock-tray on a build that lists it: ask the tray to open (eject's "
+        "CD-ROM request only), wait for the rip to end, and say whether the tray "
+        "moved and how the rip ended; a tray that opened is closed after it "
+        "(info, never fails; anything else is 'not measured')",
+    ),
+    Verb(
+        "press-eject-button",
+        0,
+        1,
+        "press-eject-button [seconds] — under the same locked rip: ask the person, "
+        "in the console, to press the drive's own eject button once within the "
+        "time box (default 120, 10 to 600), then wait for the rip and say whether "
+        "the tray moved; nobody pressing is 'not measured' (info, never fails)",
+    ),
+    Verb(
         "swap-disc",
         1,
         None,
@@ -969,6 +997,27 @@ _VERB_LIST: tuple[Verb, ...] = (
         0,
         "compare-drive-speed — where the drive's read-speed cap changed: in this run "
         "after a named step, or since the last run (fails if read under twice)",
+    ),
+    # TASKS R265 (the owner, 2026-12-04: "firmware, programming, or odd
+    # hardware edge cases"): the drive's own settings, read out of the answers
+    # cyanrip already kept; nothing is sent to the drive.
+    Verb(
+        "record-drive-declared",
+        1,
+        1,
+        "record-drive-declared <label> — what the drive declares in the -j record "
+        "the cyanrip step before wrote: its firmware revision, features and mode "
+        "pages, with its read retry count, read cache switch, spin-down and "
+        "standby timers, tray lock and read speed (info)",
+    ),
+    Verb(
+        "compare-drive-declared",
+        2,
+        2,
+        "compare-drive-declared <before> <after> — what the drive declares that "
+        "changed between two record-drive-declared labels, by feature and by mode "
+        "page byte; `first` is this run's earliest other reading (info; fails if "
+        "either was not read)",
     ),
     Verb(
         "expect-installed",

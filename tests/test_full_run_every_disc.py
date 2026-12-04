@@ -54,8 +54,13 @@ def _sha(name: str) -> str:
 #: "Rename to 'Read-speed cap'"; "Full acceptance run"; "read-speed cap"),
 #: no step added or changed. Their file names stay (program words). Were
 #: a2303dfe…, b79fde97…, 061a6d48…, 6191486a… and c2623d2d….
+#: drivecap.txt changed for TASKS R265's decision 2, the owner's "Allow, as a
+#: measurement (Recommended)" of 2026-12-04: section G2 (the tray asked to
+#: open under a live lock, `eject-while-ripping`) and its costs. Was 1b2c38ea….
+#: Then G2's by-hand step, the drive's own button (`press-eject-button`).
+#: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    "drivecap.txt": "1b2c38eae70d4ca324bd03bee0b23a05ee9ad48e5330a92e7b07fe4acb920cd2",
+    "drivecap.txt": "a619549ba89b4cfb25e0af65805dde5d80df96727a29ccb6f34b8160520c43f2",
     "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
     "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
@@ -160,6 +165,20 @@ def test_every_prebuilt_test_is_in_full_a_duplicate_or_not_fulls() -> None:
     accounted = set(IN_FULL) | set(DUPLICATES) | NOT_FULLS
     assert names == accounted, sorted(names ^ accounted)
     assert not (set(IN_FULL) & set(DUPLICATES))
+
+
+def test_the_cold_read_r_and_the_hot_read_are_adjacent_in_full() -> None:
+    """TASKS R265: the heat soak IS R, so the hot read must follow it at once,
+    and the cold read must come straight before it (nothing warms the drive)."""
+    order = blocks.FULL_ORDER
+    at = [order.index(n) for n in ("thermalcold", "repeatrips", "thermalheat")]
+    assert at == [at[0], at[0] + 1, at[0] + 2], "R1, R and R2 must be adjacent"
+    # The speed ends come after Read-speed cap's measurements, before U2.
+    assert (
+        order.index("drivecaptests")
+        < order.index("driveedges")
+        < order.index("drivespeedend")
+    )
 
 
 def test_full_runs_each_of_them_exactly_once() -> None:

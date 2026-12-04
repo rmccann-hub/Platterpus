@@ -4,9 +4,10 @@
 #
 #   Run it:   Tools -> Advanced -> Run tests..., then Read-speed cap on the
 #             pre-built tab, with the reference disc in.
-#   Costs:    about 45 to 65 minutes. Three rips of one track each, and a
-#             whole-disc rip you stop by closing the console (section J);
-#             the rest are probes that rip nothing, and three tray cycles.
+#   Costs:    about 1.5 to 2 hours at the rig's speed. Three rips of one track each, one
+#             app rip of tracks 1 to 3 (section G2), and a whole-disc rip you
+#             stop by closing the console (section J); the rest are probes
+#             that rip nothing, and three tray cycles.
 #
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS (round 44: the fork's lap 1 S17, the owner's answer of
@@ -28,6 +29,8 @@
 #      2026-11-25 (the cyanrip verb's timeout kills its process group)
 #   G  the tray opened and closed three times with the disc in: does reloading
 #      the disc reset it?
+#   G2 the tray asked to open while a rip holds it locked (HW-26, live; R265):
+#      a software request, then YOU press the drive's own eject button
 #   H  this boot's kernel messages about the drive (a SATA reset between two
 #      probes), then `compare-drive-speed` over every probe and rip record
 #   J  BY HAND, LAST: you close this console while a whole-disc rip reads,
@@ -55,7 +58,7 @@
 
 log =============================================================
 log READ-SPEED CAP - what moves the drive's own read-speed cap
-log about 40-60 minutes
+log about 1.5 to 2 hours
 log =============================================================
 
 set debug_logging on
@@ -149,6 +152,51 @@ wait 120
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray3
+
+# --- G2. THE TRAY ASKED TO OPEN WHILE A RIP HOLDS IT LOCKED (TASKS R265) ----
+# A PERSON IS NEEDED FOR ITS SECOND STEP: pressing the drive's own eject button
+# within two minutes. Nobody there is recorded as "not measured", never a fail.
+#
+# The owner, 2026-12-04, R265's decision 2: "Allow, as a measurement
+# (Recommended)". The lock's whole point is to refuse an eject while cyanrip
+# reads, and F and G only show what a lock left by a SIGKILL does. Here an app
+# rip of tracks 1 to 3 reads with `--lock-tray` (every app rip asks for it on a
+# build that lists it), and 60 s in `eject-while-ripping` asks the tray to open
+# once, by eject's CD-ROM request alone (never the SCSI method, which allows
+# removal before it ejects and so would lift any lock).
+#
+# THAT REQUEST MEASURES THE KERNEL, NOT THE LOCK. As we read the Linux cdrom
+# driver (drivers/cdrom/cdrom.c, cdrom_ioctl_eject; not re-read here), CDROMEJECT
+# is refused with EBUSY while another program has the drive open, before the
+# drive is asked; the line then says the drive's lock was not reached. What
+# PREVENT MEDIUM REMOVAL guards is the drive's own front-panel button, so
+# `press-eject-button 120` asks YOU, in this console, to press it once while the
+# same rip reads: the tray should NOT open, and pressing it is safe. Click
+# "I pressed the eject button" when you have; with nobody there it records
+# "not measured" after two minutes and the run goes on.
+#
+# THE ONE EXCEPTION. `cycle-tray` still refuses under a rip; this verb runs only
+# while a rip this script started reads, on a build that lists --lock-tray, with
+# --lock-tray in that rip's argv, or it records "not measured" and why.
+#
+# A MEASUREMENT, NEVER A FAIL (docs/testing.md, Acceptance severity, X7). It
+# records whether the eject was refused, whether the tray moved, and how the rip
+# ended; `record-accuracy` then records the rip's CRCs and AccurateRip results
+# (the reference), and H's kernel log covers the moment. IF THE TRAY OPENED, the
+# step says so, waits for the rip to end, closes the tray and waits for the disc,
+# and the run goes on: the disc is asked for again below.
+
+log --- G2. the tray asked to open while a rip holds it locked (HW-26, live; BY HAND: press the drive's eject button) ---
+select-tracks 1-3
+album drivecap locked eject (run) (ripper)
+rip
+wait 60
+eject-while-ripping
+press-eject-button 120
+record-accuracy lockedeject
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterlockedeject
 
 # --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
 

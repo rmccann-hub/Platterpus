@@ -1,0 +1,36 @@
+# --- R2. THERMAL: THE SAME TWO TRACKS AFTER A HEAT SOAK (TASKS R265) -------
+# Straight after R: five whole-disc rips in a row with their securing passes,
+# hours of continuous reading with no gap, which is as hot as this drive gets
+# in a normal day's ripping. R2 reads tracks 3 and 5 exactly as R1 did, with
+# no wait first, then compares each with its cold read (`compare-conditions`),
+# and the drive's own declared settings cold against hot
+# (`compare-drive-declared`): its read speed, its timers, its retry count.
+# The kernel's lines about the drive since the run began show a SATA link that
+# stepped down or reset while it was hot, observed, never caused.
+#
+# NO TEMPERATURE IS READ. An optical drive has no standard command that reports
+# its temperature (MMC has none); a drive that answers SPC's LOG SENSE
+# temperature page would need cyanrip to ask it, which is asked of the fork in
+# our round 45 lap 1. Until then hot and cold mean "after hours of reading" and
+# "after thirty minutes of nothing".
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R2):
+# info, except a rip that did not finish, or a comparison that could not be
+# made because one of its readings is missing.
+log --- R2. Thermal: the same two tracks after a heat soak ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thheatthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatthree thheatthree
+record-drive-speed heat
+record-drive-declared heat
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thheatfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatfive thheatfive
+compare-conditions 3 coldthree heatthree
+compare-conditions 5 coldfive heatfive
+compare-drive-declared cold heat
+record-kernel-log thermal
+
+

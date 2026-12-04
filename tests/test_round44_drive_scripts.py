@@ -149,8 +149,12 @@ def test_pp13_is_the_last_section_of_drivecap_and_uses_an_app_rip() -> None:
     session waits for before it packs (a `cyanrip` step's reader is not
     waited for, so the bundle could hold its log before the footer)."""
     steps = _script("drivecap.txt")
-    rip = _index(steps, "rip")
-    assert [s.verb for s in steps].count("rip") == 1
+    rips = [i for i, s in enumerate(steps) if s.verb == "rip"]
+    # Two app rips since TASKS R265: G2's, with the tray asked to open under it
+    # (`eject-while-ripping` its only eject), and J's, the last step.
+    assert len(rips) == 2
+    assert steps[rips[0] + 2].verb == "eject-while-ripping"
+    rip = rips[-1]
     # After every measurement: the comparison, the kernel log and the tray.
     for verb in ("compare-drive-speed", "record-kernel-log", "cycle-tray"):
         assert max(i for i, s in enumerate(steps) if s.verb == verb) < rip, verb
@@ -256,6 +260,19 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
         for line in (folder / name).read_text(encoding="utf-8").splitlines()
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
+    # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
+    # hi ... odd hardware edge cases"): the cold and hot reads (R1, R2) and the
+    # speed ends (Y8) record C2 the same way, a measurement in a `cyanrip` step,
+    # never an app rip; said to the fork in our round 45 lap 1. Their lines are
+    # their own, written once, in these three blocks.
+    ours = ("thermalcold.txt", "thermalheat.txt", "driveedges.txt")
+    theirs |= {
+        line
+        for name in ours
+        for line in (folder / "blocks" / name).read_text(encoding="utf-8").splitlines()
+        if "(read-c2)" in line
+    }
+    carriers |= set(ours)
     scripts = [*folder.glob("*.txt"), *(folder / "blocks").glob("*.txt")]
     for path in sorted(scripts):
         if path.name in sources:
