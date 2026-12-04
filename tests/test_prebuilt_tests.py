@@ -52,10 +52,11 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: fullacceptance.txt's header named Choose a build… and Check for cyanrip
 #: updates, now Change cyanrip build… and Check for updates, and quickcheck.txt's
 #: named Tools → Advanced → Run test script…, now Run tests; comment lines only,
-#: so 1005 and 78 steps.
+#: so 1005 and 78 steps. Then (TASKS R263) its header gives the Full
+#: run as about 13 to 21 hours at the rig's recorded speed; comment lines only.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "d22fc37b018f9728927468930310a01740523a07b121beb8c9ec89cf4c653d99",
+        "ba51ea2a29c3e3242e8266c364e7869ae27706da017027bb775ab9b1bbb0a5d0",
         1005,
     ),
     "quickcheck.txt": (

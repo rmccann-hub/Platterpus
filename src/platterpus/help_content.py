@@ -52,7 +52,7 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**, or
    more highlighted rows for **Rip only these** / include / exclude. Start rips
    whatever's ticked (all ticked = the whole disc).
 5. Click **Start rip** (or **Rip → Start rip**, or **Ctrl+R**). One progress
-   bar shows the whole rip ("Track 5 of 14 — 31% of the rip"), the status line
+   bar shows the whole rip and its time left ("… · About 25 min left"), the status line
    the current step, and the track list follows the rip row by row. The
    ripper's own output is on the **Live log** tab, one click away.
 6. When it finishes, the status line reports a fidelity verdict, the verification

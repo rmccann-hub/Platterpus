@@ -3981,7 +3981,8 @@ recorded, triaged and non-blocking.
 
 **And only a FULL acceptance run is evidence** (2026-09-24). The acceptance run comes in three
 sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (about 15
-minutes), **Standard** (about an hour) and **Full** (5 to 12 hours, then disc
+minutes), **Standard** (about an hour) and **Full** (about 13 to 21 hours at the
+test rig's recorded speed, as Run tests works it out (TASKS R263), then disc
 swaps: since 2026-12-04, TASKS R260, it also runs every other pre-built test that
 uses the reference disc, W1 to X6, and at the end asks in its console for the
 damaged disc, Z1 to Z6, and each disc of the census, Z7, before Read-speed cap's
