@@ -435,8 +435,8 @@ def _mismatch_offer(
             f"{lead}\n\n"
             f"{installed_line}\n"
             f"Expected:   {_expected_build_sentence()}\n\n"
-            "Until they match, every rip reports its ripper as 'unapproved' in its "
-            "rip report. The audio is unaffected and still bit-perfect if its own "
+            "Until they match, every rip reports its ripper as not yet approved in "
+            "its rip report. The audio is unaffected and still bit-perfect if its own "
             "checks pass — what changes is whether the record can say the ripper "
             "was jointly verified.\n\n"
             "Platterpus can install the expected build for you. It takes a few "
@@ -750,7 +750,7 @@ def evaluate_offer(
     # one that reaches an archival record is the one that matters.
     approved_here = _approves_commit(newer.commit)
     # **Does OUR OWN acceptance run demand this exact build?** Read from the same
-    # constant the run's `expect-ripper-under-review` step reads, so the two cannot
+    # constant the run's `expect-ripper-under-test` step reads, so the two cannot
     # answer differently — the whole cause of the 2026-09-03 contradiction.
     from platterpus.deps import fork_source as _fs
 

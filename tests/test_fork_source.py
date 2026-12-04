@@ -1019,7 +1019,7 @@ class TestInstallingTheApprovedPinByName:
         """The non-triviality floor. A fix that called *everything* approved
         would pass the test above and destroy the warning that matters."""
         target = fork_source.target_for_commit("0badc0de")
-        assert "NOT the approved pin" in target.why
+        assert "NOT the approved build" in target.why
         assert "unapproved" in target.why
 
     def test_same_commit_treats_a_short_sha_as_the_full_one(self) -> None:
@@ -1286,7 +1286,7 @@ class TestTheRipperBuildMenu:
         spends four paragraphs explaining.
         """
         why = fork_source.target_for_commit(fork_source.FORK_TEST_PIN).why
-        assert "TEST PIN" in why and str(fork_source.FORK_TEST_PIN_ROUND) in why, why
+        assert "TRIAL BUILD" in why and str(fork_source.FORK_TEST_PIN_ROUND) in why, why
         assert "unapproved" in why, (
             "it must still say the rip reports unapproved — that is correct and "
             f"the operator needs to expect it: {why!r}"
@@ -1304,7 +1304,7 @@ class TestTheRipperBuildMenu:
         both install it → run the session*, so the reviewed build is the round's
         subject and the test pin is what goes on the drive.
 
-        Nothing aborted on it: `expect-ripper-under-review` accepts both pins, and
+        Nothing aborted on it: `expect-ripper-under-test` accepts both pins, and
         the two round-16 builds have identical `src/`. What it would have cost is
         provenance — a rip tagged `ga9aedf0` when both projects' records say the
         session ran `gddc1e8c`.
@@ -2017,7 +2017,7 @@ def test_the_same_program_flag_is_redeclared_whenever_either_pin_moves() -> None
     turns "remember to re-check" into "the suite refuses until you have".
 
     **Why it matters more than it looks.** The flag decides whether
-    `expect-ripper-under-review` accepts the reviewed pin. Getting it wrong in
+    `expect-ripper-under-test` accepts the reviewed pin. Getting it wrong in
     the `True` direction restores the 2026-09-17 defect exactly: a six-hour
     acceptance session, 247 of 247 green, on a build that could not answer the
     round's close condition — and nothing in the run able to say so.
@@ -2136,13 +2136,20 @@ def test_the_production_menu_line_names_the_round_and_lap_that_approved_the_pin(
     it is compared here: the round it names is `APPROVED_BY_ROUND`, the release
     sequence it quotes is the pin's own, and the lap it cites exists in our record,
     belongs to that round and declares `FORK_PIN` as its pin.
+
+    **2026-12-04 (TASKS R261):** the menu line says it in words (*handshake
+    round 43*, *the fork's release 47*); the lap's path moved to
+    `PRODUCTION_TARGET.record`, because the install menu showed readers lap
+    paths and rule numbers. The same three facts are checked.
     """
     from platterpus import handshake_approval
 
     why = fork_source.PRODUCTION_TARGET.why
     round_number = handshake_approval.APPROVED_BY_ROUND
-    assert f"round {round_number} approved" in why, why
-    assert f"release_seq {fork_source.FORK_PIN_RELEASE_SEQ}" in why, why
+    assert f"approved it in handshake round {round_number}" in why, why
+    assert f"the fork's release {fork_source.FORK_PIN_RELEASE_SEQ}" in why, why
+    assert "docs/handshake/" not in why, "a lap path is not a reader's word"
+    why = fork_source.PRODUCTION_TARGET.record
     cited = re.findall(r"docs/handshake/\w+/round-(\d+)-lap-\d+\.md", why)
     assert len(cited) == 1, f"the line should cite one lap, cites {cited}: {why}"
     assert int(cited[0]) == round_number, why
@@ -2156,3 +2163,27 @@ def test_the_production_menu_line_names_the_round_and_lap_that_approved_the_pin(
     assert pin is not None and fork_source.same_commit(
         pin.group(1), fork_source.FORK_PIN
     ), f"{lap.name} declares {pin and pin.group(1)}, not {fork_source.FORK_PIN}"
+
+
+@pytest.mark.parametrize(
+    ("kind", "name"),
+    [
+        ("approved", "Approved build"),
+        ("under-review", "Build under test"),
+        ("test-pin", "Trial build"),
+    ],
+)
+def test_the_picker_names_each_build_in_the_glossarys_words(
+    kind: str, name: str
+) -> None:
+    """A screen audit of 2026-12-04 (TASKS R261) found the build picker showing
+    `⚠ under-review: a815ed3`: the program's key, not a word a reader is told."""
+    choice = fork_source.RipperChoice(
+        pin="abc1234",
+        kind=kind,
+        why="",
+        build_tag="platterpus-fork-gabc1234",
+        is_approved=kind == "approved",
+    )
+    assert f" {name}: abc1234 " in choice.label, choice.label
+    assert f"{kind}:" not in choice.label, choice.label

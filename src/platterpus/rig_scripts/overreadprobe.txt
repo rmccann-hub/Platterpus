@@ -39,7 +39,7 @@
 # owner whose setting was on before the run started (TASKS R189).
 #
 # ONE THING TO DO BY HAND FIRST: put the reference disc in and let the drive
-# settle. Run it on its own, not during a Full run.
+# settle. Run it on its own, not during a Full acceptance run.
 
 log ===== One bounded -O read of the last track, then of track 1 =====
 

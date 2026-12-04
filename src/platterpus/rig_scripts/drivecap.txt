@@ -1,8 +1,8 @@
 # =============================================================================
-# DRIVE CAP — what moves the drive's own read cap between 14x and 40x?
+# READ-SPEED CAP — what moves the drive's own read-speed cap between 14x and 40x?
 # =============================================================================
 #
-#   Run it:   Tools -> Advanced -> Run tests..., then Drive cap on the
+#   Run it:   Tools -> Advanced -> Run tests..., then Read-speed cap on the
 #             pre-built tab, with the reference disc in.
 #   Costs:    about 45 to 65 minutes. Three rips of one track each, and a
 #             whole-disc rip you stop by closing the console (section J);
@@ -12,7 +12,7 @@
 # WHY THIS EXISTS (round 44: the fork's lap 1 S17, the owner's answer of
 # 2026-12-02, "All three kinds (Recommended)"; TASKS R255)
 # -----------------------------------------------------------------------------
-# The BDR-209D declares a read cap of its own (MODE SENSE page 2Ah, GET
+# The BDR-209D declares a read-speed cap of its own (MODE SENSE page 2Ah, GET
 # PERFORMANCE): 14x or 40x, never changing within a run, and the reference
 # disc's hard tracks read right far more often at 40x. Placed on the owner's
 # Bazzite journal (2026-12-02): it rose to 40x across the two deep sleeps of
@@ -22,7 +22,7 @@
 # by a probe that rips nothing (`cyanrip -I`), read by `record-drive-speed`:
 #
 #   C  nothing running, twice, five minutes apart: does it drift?
-#   D  cd-paranoia -A (the cache probe every Full run and drive setup sends)
+#   D  cd-paranoia -A (the cache probe every Full acceptance run and drive setup sends)
 #   E  track 3, then track 5, ripped alone: does reading hard tracks lower it?
 #   F  a rip of track 5 SIGKILLed 30 s in, as drive setup's free_drive did on
 #      2026-11-25 (the cyanrip verb's timeout kills its process group)
@@ -54,7 +54,7 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log DRIVE CAP - what moves the drive's own read cap
+log READ-SPEED CAP - what moves the drive's own read-speed cap
 log about 40-60 minutes
 log =============================================================
 

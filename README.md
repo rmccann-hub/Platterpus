@@ -86,7 +86,8 @@ once. Nothing here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
-To run setup later, or again, use that button or **Tools → Setup & Updates… → Run setup…**.
+To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
+which opens the same window.
 
 ### 3. Set up your drive
 
@@ -94,8 +95,8 @@ Every drive starts reading a few samples early or late. The *read offset* correc
 that, and a rip is only bit-perfect, and only matches AccurateRip, when it is right.
 You set it once per drive.
 
-After setup, Platterpus offers to do this. You can also open it any time from
-**Tools → Setup & Updates…** with **Set up drive…**.
+After setup, Platterpus offers to do this. You can also open it any time with
+**Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
 filled in for you: press **Save offset**. No disc is needed. If your drive is not in
@@ -103,7 +104,7 @@ that list, type its offset into **Read offset (samples):** by hand.
 
 ### 4. Look at the settings
 
-Open **Tools → Settings…**. The defaults are already the archival ones, so for your
+Open **Tools → Settings…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.
@@ -356,7 +357,7 @@ When you launch Platterpus for the first time:
    - **Pending installs:** a checklist for items that need batching or confirmation.
    - **Manual install:** a copyable search string for anything that needs root (or a reboot) to install.
 
-2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**.
+2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**, which opens the same wizard.
 
 3. **Pick a drive.** The dropdown at the top of the window lists the optical drives detected on your system. Click Refresh if you plug in a drive after launch.
 
@@ -998,7 +999,7 @@ If you plan to **push changes**, GitHub deprecated HTTPS password auth in 2021, 
 
 ### Where is my drive's read offset stored?
 
-cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Tools → Setup & Updates… → Set up drive…**. (A `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
+cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Tools → Setup & Updates… → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
 
 ### `cyanrip: command not found`
 

@@ -373,10 +373,10 @@ def _p6_lines() -> list[str]:
 def test_the_committed_section_rips_track_3_in_abba_order() -> None:
     lines = _p6_lines()
     assert lines[0] == "run-size full", "paired rips are a Full-run section"
-    assert lines[1] == "skip-if-same-build (fork-pin) (under-review)"
+    assert lines[1] == "skip-if-same-build (fork-pin) (under-test)"
     assert "select-tracks 3" in lines
     # The build each rip reads on is the last `install-ripper` before its `rip`.
-    side = {"(fork-pin)": "A", "(under-review)": "B"}
+    side = {"(fork-pin)": "A", "(under-test)": "B"}
     current = ""
     order: list[str] = []
     labels: list[str] = []

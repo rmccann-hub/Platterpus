@@ -41,6 +41,13 @@ from platterpus.verdict import (
 
 log = logging.getLogger(__name__)
 
+#: The one title of every "no drive is selected" message (Set up drive, a read
+#: offset saved with no drive, Rip as Unknown Album). It had three, "Set up
+#: drive", "Select a drive first" and "Cannot rip", for the same situation
+#: (screen audit of 2026-12-04, TASKS R264). The title says what is wrong; the
+#: message says what to do.
+NO_DRIVE_TITLE: str = "No drive selected"
+
 # Audio extensions that mark a folder as already holding a rip (mirrors the
 # Critical-Rule-#8 media list + .githooks/pre-commit). Used to detect an
 # occupied album folder so an unknown-disc rip never silently overwrites a

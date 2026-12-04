@@ -1054,6 +1054,19 @@ def test_without_the_manifest_source_that_build_is_a_mismatch() -> None:
     assert offer.auto_installable is True
 
 
+def test_the_mismatch_offer_says_not_yet_approved_in_the_glossarys_words() -> None:
+    """It said every rip reports its ripper as 'unapproved', in quotes.
+
+    The glossary (``docs/ux-design-principles.md`` → *Terms both projects use*)
+    says *not yet approved* for a build no round has approved; found by the screen
+    audit of 2026-12-04 (TASKS R264).
+    """
+    offer = evaluate_offer(None, CHANNEL_STABLE, installed_commit="abc1234")
+    assert offer.verdict == OFFER_MISMATCHED
+    assert "reports its ripper as not yet approved" in offer.detail
+    assert "'unapproved'" not in offer.detail
+
+
 def test_our_own_record_still_answers_with_no_manifest_at_all() -> None:
     """The first source has not been replaced by the second.
 

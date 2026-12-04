@@ -151,14 +151,14 @@ class RipperPickerDialog(CenteredDialog):
         self._settings_status: QLabel = _plain_label("", body)
         self._layout.addWidget(self._settings_status)
 
-        # Said once, not per row: every build no round approved reports
-        # `unapproved` on every rip, and that is the record being honest.
+        # Said once, not per row: every rip with a build no round approved
+        # records its ripper as not yet approved (the glossary's words), and
+        # that is the record being honest.
         self._layout.addWidget(
             _plain_label(
-                "A build no handshake round has approved reports "
-                "'ripper handshake approval: unapproved' on every rip. That is "
-                "correct, not a fault — it is what a test session exists to "
-                "change.",
+                "Every rip made with a build no handshake round has approved "
+                "records its ripper as not yet approved. That is correct, not a "
+                "fault — it is what a test session exists to change.",
                 body,
             )
         )

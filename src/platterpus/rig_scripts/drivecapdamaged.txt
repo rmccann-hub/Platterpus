@@ -1,11 +1,11 @@
 # =============================================================================
-# DRIVE CAP, DAMAGED DISC — the damaged-disc part of the Drive cap test
+# READ-SPEED CAP, DAMAGED DISC — the damaged-disc part of the Read-speed cap test
 # =============================================================================
 #
-#   Run it:   Tools -> Advanced -> Run tests..., then "Drive cap, damaged disc"
+#   Run it:   Tools -> Advanced -> Run tests..., then "Read-speed cap, damaged disc"
 #             on the pre-built tab, with the DAMAGED disc in (the 18-track
 #             disc of 2026-10-21, 2026-11-29 and 2026-11-30). Run it AFTER
-#             Drive cap (drivecap.txt), which needs the reference disc.
+#             Read-speed cap (drivecap.txt), which needs the reference disc.
 #   Costs:    30 minutes to 2 hours: one rip of track 17 with paranoia off
 #             (how long depends on the damage), one rip of track 18 stopped
 #             60 s in and the wait for it to stop, and three probes that rip
@@ -26,7 +26,7 @@
 #      written whole. Track 18 stopped mid-read leaves exactly that, in the
 #      rip's own log, which the bundle carries.
 #
-# And the cap (R255): on 2026-12-01 the drive's read cap fell from 40x to 14x
+# And the cap (R255): on 2026-12-01 the drive's read-speed cap fell from 40x to 14x
 # inside one boot, while this disc's track 18 was re-read for 3.5 hours. So the
 # cap is probed (`cyanrip -I`, nothing ripped) before D, between D and E, and
 # after E, and `compare-drive-speed` says where it changed.
@@ -55,7 +55,7 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log DRIVE CAP, DAMAGED DISC - track 17 at -P 0, one SIGTERM on 18
+log READ-SPEED CAP, DAMAGED DISC - track 17 at -P 0, one SIGTERM on 18
 log 30 minutes to 2 hours
 log =============================================================
 

@@ -240,6 +240,6 @@ def test_the_ways_to_send_us_information_are_one_group(window: Any) -> None:
         a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
     )
     labels = ["---" if a.isSeparator() else a.text() for a in help_menu.actions()]
-    group = ["Open &logs folder…", "Copy &diagnostics…", "&Report this drive"]
+    group = ["Open &logs folder", "Copy &diagnostics…", "&Report this drive"]
     start = labels.index(group[0])
     assert labels[start - 1 : start + len(group) + 1] == ["---", *group, "---"], labels

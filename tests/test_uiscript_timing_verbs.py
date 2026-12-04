@@ -320,7 +320,7 @@ def test_a_new_run_forgets_the_last_runs_timings() -> None:
 _SECTION = (
     "log --- P5. timed ---\n"
     "run-size full\n"
-    "skip-if-same-build (fork-pin) (under-review)\n"
+    "skip-if-same-build (fork-pin) (under-test)\n"
     "set read_speed_mode fixed\n"
     "install-ripper (fork-pin)\n"
     "record-timing A1\n"
@@ -341,7 +341,7 @@ def test_one_build_says_nothing_to_compare_and_runs_nothing(
     runner.start(parse(_SECTION), source=_SECTION)
     assert process_until(lambda: bool(emitted)), "the run never finished"
     rows = {s.source: s for s in emitted[0].steps}
-    skip = rows["skip-if-same-build (fork-pin) (under-review)"]
+    skip = rows["skip-if-same-build (fork-pin) (under-test)"]
     assert skip.outcome is Outcome.INFO and "nothing to compare" in skip.detail
     for later in (
         "set read_speed_mode fixed",
@@ -360,7 +360,7 @@ def test_one_build_says_nothing_to_compare_and_runs_nothing(
 def test_two_builds_set_up_the_comparison(monkeypatch: pytest.MonkeyPatch) -> None:
     supply_round_state(monkeypatch, "round-open")
     runner = ScriptRunner(_window())
-    runner._execute(parse("skip-if-same-build (fork-pin) (under-review)")[0])
+    runner._execute(parse("skip-if-same-build (fork-pin) (under-test)")[0])
     step = runner._report.steps[-1]
     assert step.outcome is Outcome.INFO and "comparing" in step.detail
     assert fork_source.FORK_PIN in step.detail and "abc1234" in step.detail
@@ -450,7 +450,7 @@ def test_install_ripper_installs_off_the_gui_thread_and_latches_the_banner(
     supply_round_state(monkeypatch, "round-open")
     calls = _banner(monkeypatch, "cyanrip 0.9.4 (platterpus-fork-gabc1234)\n")
     runner = ScriptRunner(_window())
-    step = _step_outcome(runner, qapp, process_until, "install-ripper (under-review)")
+    step = _step_outcome(runner, qapp, process_until, "install-ripper (under-test)")
     assert step.outcome is Outcome.PASS, step.detail
     (made,) = engine.made
     assert made.kwargs["fork_target"].pin == "abc1234"
@@ -558,13 +558,13 @@ def _p5_lines() -> list[str]:
 def test_the_committed_section_alternates_the_builds_and_compares_the_pairs() -> None:
     lines = _p5_lines()
     assert lines[0] == "run-size full", "a timed rip is a Full-run section"
-    assert lines[1] == "skip-if-same-build (fork-pin) (under-review)"
+    assert lines[1] == "skip-if-same-build (fork-pin) (under-test)"
     installs = [ln.split()[1] for ln in lines if ln.startswith("install-ripper ")]
     assert installs == [
         "(fork-pin)",
-        "(under-review)",
+        "(under-test)",
         "(fork-pin)",
-        "(under-review)",
+        "(under-test)",
         "(pin)",
     ], "S15: A, B, A, B, then back to the build section A accepts"
     recorded = [ln.split()[1] for ln in lines if ln.startswith("record-timing ")]

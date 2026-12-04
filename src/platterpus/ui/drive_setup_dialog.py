@@ -817,8 +817,8 @@ def _format_result(result: DriveSetupResult) -> str:
     elif result.offset_error is not None:
         # An offset finder ran and failed. (A cache-only run leaves offset_error
         # None — "not attempted" — so we omit the offset line entirely instead of
-        # printing a misleading ✗ for something the user didn't ask to detect.)
-        lines.append(f"✗ Read offset: {result.offset_error}")
+        # printing a misleading ✖ for something the user didn't ask to detect.)
+        lines.append(f"✖ Read offset: {result.offset_error}")
 
     # NB the polarity: can_defeat_cache is "are re-reads reaching the disc?", NOT
     # "does this drive have a cache". True is the GOOD outcome and False is the

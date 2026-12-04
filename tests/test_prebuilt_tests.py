@@ -38,22 +38,28 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: 2026-12-02 for journalctl; 696 to 697), then the baseline's three post-rip extras settings (TASKS R201-R203: the image off, the de-emphasised copy and the HDCD check on; 697 to 700).
 #: Re-pinned 2026-12-04 for TASKS R260, the owner's "Everything, one run": every
 #: other pre-built test that uses the reference disc, once, then the damaged disc,
-#: the census of every other disc and Drive cap's console-close step (W1 to Z9),
+#: the census of every other disc and Read-speed cap's console-close step (W1 to Z9),
 #: and the header and Q's closing lines saying so; 700 steps to 1005 (1204 once
 #: the census's `run-block` is expanded, `tests/test_full_run_every_disc.py`).
-#: fullacceptance.txt re-pinned 2026-12-04 for TASKS R262 (the same word): its
-#: header named Choose a build… and Check for cyanrip updates, which became
-#: Change cyanrip build… and Check for updates; comment lines, so 1005 steps.
-#: quickcheck.txt re-pinned 2026-12-04 for TASKS R262 (the owner's word that day:
-#: one door to each action): its header's "Run test script… → Load → Run" named a
-#: menu item that is gone, and now names Run tests; a comment line, so 78 steps.
+#: Re-pinned 2026-12-04 for TASKS R261, the owner's "Rename outright": the
+#: verb `expect-ripper-under-test` and the token `(under-test)`, no step added.
+#: Re-pinned the same day for R261's glossary ("Full acceptance run",
+#: "read-speed cap", "build under test") and the owner's "Rename to
+#: 'Read-speed cap'": comments, `log` lines, section titles and the header's
+#: words for the build picker's rows; no step added.
+#: Both re-pinned the same day for TASKS R262, the owner's decisions of
+#: 2026-12-04 ("Drop the menu item (Recommended)", "One button (Recommended)"):
+#: fullacceptance.txt's header named Choose a build… and Check for cyanrip
+#: updates, now Change cyanrip build… and Check for updates, and quickcheck.txt's
+#: named Tools → Advanced → Run test script…, now Run tests; comment lines only,
+#: so 1005 and 78 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ba0a5a728c47a7a94fbf777b5a6bb1007337e09c6a26e22475fa8fe12ca51ab2",
+        "d22fc37b018f9728927468930310a01740523a07b121beb8c9ec89cf4c653d99",
         1005,
     ),
     "quickcheck.txt": (
-        "f89acbe12b37298fc81105cf55473580719db555f40400086c3c3aff363621e9",
+        "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
         78,
     ),
 }

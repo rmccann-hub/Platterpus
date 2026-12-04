@@ -8,15 +8,15 @@
 # a rip no longer comes out right, you want to know in ten minutes, not at 2am.
 # This script does the cheapest version of each of those: it checks the ripper,
 # finds the disc, rips ONE track (track 2, about three minutes on the reference
-# disc), and grades that one track the same way the Full run grades its rips.
-# A pass here does not replace the Full run. A failure here saves you one.
+# disc), and grades that one track the same way the Full acceptance run grades its rips.
+# A pass here does not replace the Full acceptance run. A failure here saves you one.
 #
 # HOW LONG. About five minutes on the reference disc: a few seconds for the
 # ripper check, under a minute to read the disc and look it up, and about three
 # and a half minutes for the rip (track 2 is 3:01 long, and the rig's drive reads
 # at about its own playing time, plus a few seconds to start). If AccurateRip
 # does not confirm the track, the app reads it again three to five times, which
-# adds ten to sixteen minutes; that is itself worth knowing before a Full run.
+# adds ten to sixteen minutes; that is itself worth knowing before a Full acceptance run.
 #
 # WHY TRACK 2. It is short, and it is neither the first track nor the last, so
 # the read never goes near the edges of the disc. Overread (reading past the
@@ -27,7 +27,7 @@
 # version line, the disc it found, and for the rip whether it finished, its
 # AccurateRip and CTDB answers, its self-audit, its tags and its cover art.
 # CTDB checks whole discs only, so for one track the right answer is that it
-# declines; the Full run checks CTDB properly. When the script ends the app
+# declines; the Full acceptance run checks CTDB properly. When the script ends the app
 # packs the transcript, the screenshot and the app log into ONE .tar.gz.
 #
 # WHAT IT CHANGES. It sets the rip settings it grades to the shipped defaults
@@ -40,7 +40,7 @@
 # settle. Then run the line at the top, and send the file it names at the end.
 
 log =============================================================
-log QUICK CHECK - one track, about five minutes, before a Full run
+log QUICK CHECK - one track, about five minutes, before a Full acceptance run
 log =============================================================
 
 set debug_logging on

@@ -94,23 +94,23 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-#: Minimum height for a control that commits an action, and the floor for one
-#: that does not — the accessibility convention in `CLAUDE.md`. An explicit size
-#: is a size you own: Qt's platform default is the user-agent exception, and
+#: The floor for a control that does not commit an action — the accessibility
+#: convention in `CLAUDE.md` (24 px; 44 px for one that commits). An explicit
+#: size is a size you own: Qt's platform default is the user-agent exception, and
 #: setting one forfeits it.
-_COMMIT_HEIGHT: int = 44
-_TARGET_FLOOR: int = 24
-
-#: The buttons that change something the moment they are pressed, by key, and so
-#: are held to `_COMMIT_HEIGHT`. Only *Add app shortcut* does: it writes the menu
-#: entry at once. Every other button runs a check or opens a window (its "…"),
-#: where the commit is a later button of that window's own.
+#:
+#: **No button here commits, so every one is at the floor.** Each runs a check or
+#: opens a window (its "…") whose own button commits. *Add app shortcut* was the
+#: exception until 2026-12-04: it wrote the menu entry and moved the AppImage the
+#: moment it was pressed, so it was held to 44 px and was the one double-height
+#: button in the window (screen audit, TASKS R264). It now asks first, with the
+#: same question the first-run offer asks, so the commit is that question's Yes.
 #:
 #: **Why every button was 44 px until 2026-11-17, and why not now.** The seven
 #: full-width 44 px buttons stacked under their status lines read as a wall with
 #: nothing primary, and the body needed 814 px, so the window scrolled on an
 #: 800 px screen (UX review of 0.7.127, L2: 560 × 736 with a 67 px scroll).
-_COMMITS: frozenset[str] = frozenset({"shortcut"})
+_TARGET_FLOOR: int = 24
 
 #: The status marker vocabulary, from the one place it is defined. **Never colour
 #: alone** — every level carries a glyph (`dependency_check_status`).
@@ -319,8 +319,8 @@ class SetupCenterDialog(CenteredDialog):
             status_widget=self._setup_label,
             buttons=[
                 ("Run &setup…", "host_setup"),
-                # Alt+T: Alt+S is "Run setup" beside it.
-                ("Add app shor&tcut", "shortcut"),
+                # Alt+T: Alt+S is "Run setup" beside it. "…": it asks first.
+                ("Add app shor&tcut…", "shortcut"),
             ],
         )
 
@@ -378,11 +378,9 @@ class SetupCenterDialog(CenteredDialog):
         )
         for offset, (label, key) in enumerate(buttons):
             button = QPushButton(label)
-            # Qt's own height, which is the platform's, held to the floor; the
-            # one button that commits gets the commit size (`_COMMITS`).
-            button.setMinimumHeight(
-                _COMMIT_HEIGHT if key in _COMMITS else _TARGET_FLOOR
-            )
+            # Qt's own height, which is the platform's, held to the floor; none
+            # of these buttons commits (`_TARGET_FLOOR`).
+            button.setMinimumHeight(_TARGET_FLOOR)
             button.clicked.connect(lambda _checked=False, k=key: self._run(k))
             self._buttons[key] = button
             self._button_labels[key] = label

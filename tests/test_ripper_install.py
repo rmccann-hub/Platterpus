@@ -48,7 +48,7 @@ def test_each_keyword_resolves_through_the_record() -> None:
         fork_source.FORK_PIN,
         "",
     )
-    assert ripper_install.resolve_script_commit("(under-review)") == (
+    assert ripper_install.resolve_script_commit("(under-test)") == (
         fork_source.PIN_UNDER_REVIEW,
         "",
     )
@@ -58,12 +58,26 @@ def test_each_keyword_resolves_through_the_record() -> None:
     )
 
 
+def test_the_old_names_are_gone_with_no_alias() -> None:
+    """The owner's "Rename outright" (2026-12-04, TASKS R261): the build a round
+    tests is the *build under test* in a script too, and the old spellings are
+    refused, not quietly kept, so a saved script says which line to change."""
+    from platterpus.uiscript.script import parse
+
+    commit, refusal = ripper_install.resolve_script_commit("(under-review)")
+    assert commit == "" and "(under-test)" in refusal, refusal
+    assert "(under-review)" not in ripper_install.SCRIPT_INSTALL_KEYWORDS
+    old, new = parse("expect-ripper-under-review\nexpect-ripper-under-test")
+    assert old.error and "unknown command" in old.error, old
+    assert not new.error, new.error
+
+
 def test_the_keywords_follow_the_record_when_it_moves(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A committed script names a ROLE, so a round opening moves what it installs."""
     supply_round_state(monkeypatch, "round-open")
-    assert ripper_install.resolve_script_commit("(under-review)") == ("abc1234", "")
+    assert ripper_install.resolve_script_commit("(under-test)") == ("abc1234", "")
     assert ripper_install.resolve_script_commit("(fork-pin)")[0] == fork_source.FORK_PIN
     assert ripper_install.resolve_script_commit("(pin)") == ("abc1234", "")
 

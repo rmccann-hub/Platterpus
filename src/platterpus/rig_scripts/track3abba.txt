@@ -9,7 +9,7 @@
 #
 # THREE STEPS FOR THE OWNER. Nothing in this file needs editing.
 #   1. Put the reference disc in the drive (The Police, "Every Breath You Take:
-#      The Classics", the disc of every Full run) and close any rip in progress.
+#      The Classics", the disc of every Full acceptance run) and close any rip in progress.
 #   2. Run the line above. Leave the machine alone until the app log says DONE.
 #   3. Send the ONE .tar.gz named on the "SEND THIS ONE FILE" line of the app
 #      log (under ~/.local/share/platterpus/bundles/) the way you send a Full
@@ -18,7 +18,7 @@
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS
 # -----------------------------------------------------------------------------
-# In the owner's Full runs, track 3 of the reference disc read wrong whenever it
+# In the owner's Full acceptance runs, track 3 of the reference disc read wrong whenever it
 # was ripped straight after track 2 (section P5's four timed rips of tracks 1 to
 # 3, and the 0.7.119 run's secure re-read) and right whenever it was ripped alone
 # (section P6, 8 of 8, CRC32 59D352DD). The fork's round 37 lap 7 S11 names what

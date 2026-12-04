@@ -110,7 +110,7 @@ def test_the_preselected_build_is_one_the_acceptance_script_ACCEPTS(
 ) -> None:
     """The end-to-end relation: pick the default, and section A must pass.
 
-    `expect-ripper-under-review` accepts the reviewed pin or the agreed test pin.
+    `expect-ripper-under-test` accepts the reviewed pin or the agreed test pin.
     A picker whose default is neither would hand an operator a four-second abort
     *after* they had done the clicking — the exact experience this dialog was
     written to remove, with the terminal step deleted and the failure kept.
@@ -178,7 +178,7 @@ def test_the_unapproved_expectation_is_stated_once(
     run that was working. The dialog says so before the install, which is the
     honest place — a surprise in a rip report reads as a defect."""
     text = " ".join(label.text() for label in picker.findChildren(QLabel))
-    assert "unapproved" in text
+    assert "not yet approved" in text  # the glossary's words (TASKS R261)
     assert "not a fault" in text
 
 

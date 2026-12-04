@@ -10,8 +10,9 @@ stacked under their status lines, so nothing read as primary and the body needed
 * the window opens without scrolling on the 800 × 800 screen the test platform
   gives, and keeps not scrolling when a long dependency report lands after it
   opened (the window grows instead, `SetupCenterDialog._grow_to_fit`);
-* the one button that commits (Add app shortcut) keeps the 44 px commit size,
-  and every other button keeps the 24 px floor;
+* no button commits (each runs a check or opens a window that asks), so every
+  one keeps the 24 px floor and none is double height: *Add app shortcut…* was
+  44 px until it began asking first (screen audit of 2026-12-04, TASKS R264);
 * every action is still there, by key, and still runs its own action.
 """
 
@@ -106,13 +107,12 @@ def test_it_opens_without_scrolling_and_stays_so_when_a_long_report_lands(
     assert bar.maximum() == 0, f"scrolls {bar.maximum()} px at {center.size()}"
 
 
-def test_only_the_committing_button_takes_the_commit_size(center: Any) -> None:
+def test_every_button_is_the_same_normal_height(center: Any) -> None:
     heights = {key: b.height() for key, b in center._buttons.items()}
-    assert heights["shortcut"] >= 44, heights
-    assert all(h >= 24 for h in heights.values()), heights
-    others = [h for key, h in heights.items() if key != "shortcut"]
-    # Floor: the others are not all secretly 44 px, which would rebuild the wall.
-    assert max(others) < 44, heights
+    assert all(24 <= h < 44 for h in heights.values()), heights
+    # The shortcut button matches the button beside it, as every row does.
+    assert heights["shortcut"] == heights["host_setup"], heights
+    assert center._buttons["shortcut"].text().endswith("…"), "it asks first"
 
 
 def test_every_button_still_runs_its_own_action(qapp: QApplication) -> None:

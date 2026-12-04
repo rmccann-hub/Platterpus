@@ -119,6 +119,7 @@ from platterpus.sibling_names import eac_log_name
 from platterpus.ui import message_boxes
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
 from platterpus.ui.main_window_helpers import (
+    NO_DRIVE_TITLE,
     FinishedLine,
     _dir_has_audio,
     ambiguous_overwrite_text,
@@ -2611,11 +2612,7 @@ class RipMixin(MainWindowShared):
         click Start without needing a MusicBrainz release ID.
         """
         if not self._drive_picker.current_device():
-            message_boxes.warning(
-                self,
-                "Cannot rip",
-                "Select a drive first.",
-            )
+            message_boxes.warning(self, NO_DRIVE_TITLE, "Select a drive first.")
             return
         self.open_unknown_album_dialog()
 
