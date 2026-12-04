@@ -1,0 +1,2977 @@
+=== Platterpus verified-read chase: track 5, attempt 1 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T005352Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T005352Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    95 frame pregap in track 9, merging into track 8
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 85 reads failed the CRC; 0 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.62 s
+    Kept read began:    2026-12-04T00:54:03Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T19:54:03-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T19:55:16-05:00
+Log FUN512: aTRTubeDG2s4L.Bf3kCynamaDvcAxpZVdpb3.vjj8kB1r0fENRuXk5ZUSZYouo5MxPzR3VAenX.XM2brcnmeQQ
+
+=== Platterpus verified-read chase: track 5, attempt 2 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T005516Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T005516Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.60 s
+    Kept read began:    2026-12-04T00:55:26Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T19:55:26-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T19:56:39-05:00
+Log FUN512: oJyIhSw.DLHSE7xZ0lxJUZZahUw8XbJ4H4hrUU7TsA9Yjyql.7jJwhjUd4GwhfybsMoX4606XSXHBFP45HV.7Q
+
+=== Platterpus verified-read chase: track 5, attempt 3 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T005639Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T005639Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.42 s
+    Kept read began:    2026-12-04T00:56:49Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T19:56:49-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T19:58:02-05:00
+Log FUN512: g7pdr0DAbkq.T6ZQdIGo_syQs.SrKfiZ6tj8SDKJMAEozNcBN4K2WuKSNU53cX1DDJNkwOm7V5pbDY.dHOVn_Q
+
+=== Platterpus verified-read chase: track 5, attempt 4 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T005802Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T005802Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.39 s
+    Kept read began:    2026-12-04T00:58:12Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T19:58:12-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        109
+    FIXUP_ATOM:    6
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        109
+  FIXUP_ATOM:    6
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T19:59:24-05:00
+Log FUN512: HewxVNX.MSbVuCAmZEd_hlkyAV_5UZZv1nwu4vuNuV5vT6hWAfPXj4xQBnDdxaSigIXySRocmB_dDIKKxkAREA
+
+=== Platterpus verified-read chase: track 5, attempt 5 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T005924Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T005924Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.46 s
+    Kept read began:    2026-12-04T00:59:34Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T19:59:34-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:00:47-05:00
+Log FUN512: FUBC6FZvJn9J4LrVV39knO4q1sBw8ulyVFfUTPfg5OtIYaiZ7OW40kHvu9pIPrvmdMdVpTw0aXR6WC8tyA_lYA
+
+=== Platterpus verified-read chase: track 5, attempt 6 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010047Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010047Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.53 s
+    Kept read began:    2026-12-04T01:00:57Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:00:57-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:02:08-05:00
+Log FUN512: 0vGlqyCLwGR9nnE.VZRYsDg2Gt7sZXk_yWM.KOjGHS3pLgGp.BbCzN1cK5olTgeZuIcba44wZjQ_Z5jXrf5fmQ
+
+=== Platterpus verified-read chase: track 5, attempt 7 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010208Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010208Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 156 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 20 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 267 sectors asked; 339 reads failed the CRC; 0 sectors gave no frame passing it; 210 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.56 s
+    Kept read began:    2026-12-04T01:02:18Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:02:18-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:03:29-05:00
+Log FUN512: 2B16sMA2Rrm6OU7b4rz1Wp1apiOhkU7BX7a1N5DGG1ISfquhLvM6fukzps8qERg2qRiGOidbuFOFRB9sMuLAZw
+
+=== Platterpus verified-read chase: track 5, attempt 8 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010329Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010329Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.45 s
+    Kept read began:    2026-12-04T01:03:39Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:03:39-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:04:50-05:00
+Log FUN512: 4XHmxwRfhyK5.lcncjWdEan7OF_ZXiwRCV927wI57VpnLONjIOYBvq8zqQdsU.141jxBoiD9UZtSh1ZpZaMp8Q
+
+=== Platterpus verified-read chase: track 5, attempt 9 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010450Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010450Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.58 s
+    Kept read began:    2026-12-04T01:05:00Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:05:00-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:06:12-05:00
+Log FUN512: U9KHnUR8EEI6v4zTp.uk4cI008BsI1JYWjg4yQgAoAAawnoGiuL2B.7LtayA5qqi3mpIVJi17.8zTV6DFSbJoA
+
+=== Platterpus verified-read chase: track 5, attempt 10 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010613Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010613Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 177 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 119 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.46 s
+    Kept read began:    2026-12-04T01:06:22Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:06:22-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:07:35-05:00
+Log FUN512: P.k1bdKSYijjPWT5V3HyScPF.z0UxLlF8vZcRi6FtQ.43jEaaxsS6co0cxe536s31wlqYYLX1Kwu6f2u43qflQ
+
+=== Platterpus verified-read chase: track 5, attempt 11 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010735Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010735Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 146 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 88 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.50 s
+    Kept read began:    2026-12-04T01:07:46Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:07:46-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:08:58-05:00
+Log FUN512: kQbBk9lU6pv_tiAkjZI1MTBFHgBXVcd6MwkqTu6OyLAqmapkx.A_AZEIMemD1NmJPerYOZyYEJfrPsaz2Y2COA
+
+=== Platterpus verified-read chase: track 5, attempt 12 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T010859Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T010859Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 174 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 116 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.55 s
+    Kept read began:    2026-12-04T01:09:09Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:09:09-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:10:20-05:00
+Log FUN512: JrETHoKr9e3ezX5OOnUSItayR26yRP03HYrvO5bwKHp8URhxOtyo7lCaeMMnfip.em05Dm3.EY0tVFfVLyonrw
+
+=== Platterpus verified-read chase: track 5, attempt 13 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T011020Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T011020Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 260 sectors asked; 371 reads failed the CRC; 1 sectors gave no frame passing it; 202 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.52 s
+    Kept read began:    2026-12-04T01:10:31Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:10:31-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:11:43-05:00
+Log FUN512: HDqChpIQjHXBdOTOR9K6zzpFVOcEUPD1F15gy.6Rje9R013eec8nVxW3TGPAUpRPD3k5LV97FDXt5FDVvkPddA
+
+=== Platterpus verified-read chase: track 5, attempt 14 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T011144Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T011144Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 22 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.68 s
+    Kept read began:    2026-12-04T01:11:54Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:11:54-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:13:06-05:00
+Log FUN512: uOe8Ql17X3wdrih0VUIs9sDZg5PvzI04JH1z1d7godHUs2qh8atwJ25XJCX6cp2_zvCRcpknaFycEt6TLa4IzA
+
+=== Platterpus verified-read chase: track 5, attempt 15 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261204T011307Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.133 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=full acceptance\: angle<bracket 20261204t001918 platterpus-fork-ga815ed3:album_artist=Platterpus Acceptance:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0" -t "1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261204T011307Z.json
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.133
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 177 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 119 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.44 s
+    Kept read began:    2026-12-04T01:13:16Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.37
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         full acceptance: angle<bracket 20261204t001918 platterpus-fork-ga815ed3
+    ALBUM_ARTIST:                  Platterpus Acceptance
+    DATE:                          1995-09-12
+    CATALOGNUMBER:                 31454 0380 2
+    LABEL:                         A&M Records
+    MUSICBRAINZ_ALBUMID:           d14a7546-815b-43c6-8af6-35cff6cee1d0
+    ARTIST:                        Platterpus Acceptance
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-03T20:13:16-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  Platterpus Acceptance/full acceptance∶ angle‹bracket 20261204t001918 platterpus-fork-ga815ed3
+Ripping finished at 2026-12-03T20:14:29-05:00
+Log FUN512: HtsOilc6REcYTN9VvZJglTZ80D1HxihFhGKbKWLgQogP8cN3NzNG8rLf24aBROu906d1M.NGxZLbcBk3q1VT2A
+
