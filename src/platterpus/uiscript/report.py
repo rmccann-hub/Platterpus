@@ -311,18 +311,8 @@ class RunReport:
 
     @staticmethod
     def _reads_the_drive(source: str) -> bool:
-        """Whether a step put a disc in front of the reader or recorded what it found.
-
-        Added 2026-12-04 (TASKS R266), after the owner's Disc census on 0.7.133
-        passed 18 of 18 steps and was told *"the run stopped before it touched the
-        drive, so there is nothing to send"*, with no archive made. The census
-        rips nothing: its evidence is one ``cyanrip -I`` against the drive (its
-        -j record), ``record-drive-speed`` and ``record-kernel-log``. A
-        ``cyanrip`` step that names the device reads the disc and writes a
-        record; every ``record-*`` step writes what it measured. ``cyanrip
-        --version`` names no device and stays out, so a precondition abort at
-        section A still has nothing to send.
-        """
+        """A `cyanrip` step naming the device, or any `record-*` step (TASKS R266:
+        a census that passed 18 of 18 on 0.7.133 was told it had nothing to send)."""
         words = source.split()
         if not words:
             return False

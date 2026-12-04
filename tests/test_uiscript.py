@@ -1224,7 +1224,9 @@ class TestNothingToSend:
         )
         assert not census.produced_no_artifacts()
         for verb in ("record-drive-speed census", "record-kernel-log census"):
-            report = self._report(("cyanrip --version", Outcome.PASS), (verb, Outcome.INFO))
+            report = self._report(
+                ("cyanrip --version", Outcome.PASS), (verb, Outcome.INFO)
+            )
             assert not report.produced_no_artifacts(), verb
         # The floor in the other direction: `--version` touches no disc.
         assert self._report(("cyanrip --version", Outcome.PASS)).produced_no_artifacts()
