@@ -5081,11 +5081,55 @@ def test_add_app_shortcut_integrates_when_appimage(
     monkeypatch.setattr(ai, "relocate_to_applications", lambda p: p)
     monkeypatch.setattr(ai, "integrate", lambda p: integrated.append(p))
     monkeypatch.setattr(message_boxes, "information", lambda *a, **k: None)
+    asked: list[str] = []
+    monkeypatch.setattr(
+        message_boxes,
+        "question",
+        lambda _p, title, *_a, **_k: (
+            asked.append(title),
+            QMessageBox.StandardButton.Yes,
+        )[1],
+    )
     window = teardown_threads()
 
     window._on_add_app_shortcut()
 
     assert integrated == [appimage]
+    from platterpus.ui.main_window_provision import SHORTCUT_ASK_TITLE
+
+    assert asked == [SHORTCUT_ASK_TITLE], "it must ask the first-run offer's question"
+
+
+def test_add_app_shortcut_asks_first_and_does_nothing_on_no(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    """REGRESSION (screen audit, 2026-12-04, TASKS R264): the button acted at once.
+
+    It moved the AppImage and wrote the menu entry the moment it was pressed, so
+    it was held to the 44 px commit size, the one double-height button in Setup &
+    Updates. It now asks first; a No changes nothing and is not remembered as a
+    decline of the first-run offer, because the person asked for this.
+    """
+    import platterpus.appimage_integration as ai
+
+    appimage = tmp_path / "platterpus-x86_64.AppImage"
+    appimage.write_bytes(b"x")
+    monkeypatch.setattr(ai, "appimage_path", lambda: appimage)
+    touched: list[str] = []
+    monkeypatch.setattr(
+        ai, "relocate_to_applications", lambda p: touched.append("move")
+    )
+    monkeypatch.setattr(ai, "integrate", lambda p: touched.append("integrate"))
+    monkeypatch.setattr(
+        message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.No
+    )
+    saved: list[Config] = []
+    window = teardown_threads(config=Config(), save_cfg=saved.append)
+
+    window._on_add_app_shortcut()
+
+    assert touched == []
+    assert window._config.integration_declined_path == ""
 
 
 def test_add_app_shortcut_noop_when_not_appimage(teardown_threads, monkeypatch) -> None:
@@ -6021,7 +6065,9 @@ def test_an_offset_is_not_saved_when_no_drive_is_selected(
 
     assert window._set_read_offset_override(667) is False
 
-    assert warned == ["Select a drive first"]
+    from platterpus.ui.main_window_helpers import NO_DRIVE_TITLE
+
+    assert warned == [NO_DRIVE_TITLE]
     assert window._config.override_read_offset is False
     assert saved == []
     assert window._drive_profiles.all() == []

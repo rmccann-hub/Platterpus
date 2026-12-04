@@ -43,7 +43,7 @@ UI = SRC / "ui"
 #: Markers that carry a status without colour. Deliberately a small closed set:
 #: a glyph nobody recognises is not a second channel, and an ad-hoc one per
 #: message would let two levels drift into looking alike.
-STATUS_MARKERS: frozenset[str] = frozenset("✓⚠ⓘ✗")
+STATUS_MARKERS: frozenset[str] = frozenset("✓⚠ⓘ✖")
 
 #: Qt numbers the keys that type a character by their Unicode code point, and
 #: every other key (F1, Esc, Delete, the arrows) from 0x01000000 up.
@@ -452,7 +452,8 @@ class TestTargetSize:
         """The second half of the convention: 44 px for anything that commits.
 
         A button that commits is sized through a constant with ``COMMIT`` in its
-        name (``_COMMIT_HEIGHT`` in the ripper picker and Setup & Updates), so the
+        name (``_COMMIT_HEIGHT`` in the ripper picker, ``COMMIT_HEIGHT_PX`` in Run
+        tests; Setup & Updates has none since 2026-12-04, R264), so the
         rule is checked on every use of such a constant.
         """
         sizes, _ = self._explicit_sizes()

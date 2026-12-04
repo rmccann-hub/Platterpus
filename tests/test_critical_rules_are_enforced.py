@@ -2086,7 +2086,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **724 -> 730** (2026-12-03, TASKS R201-R203): the User Guide names the three new Settings rows (Disc image, Pre-emphasis, HDCD), which every Config field must be (`test_user_guide_currency.py`).
     # **730 -> 737** (2026-12-03, TASKS R205): the guide's *Unsure positions* section, which every Tools action must have (`test_help_documents_the_menu.py`).
     # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
-    "help_content.py": 757,
+    "help_content.py": 760,  # R264 (2026-12-04) 757 -> 759: name each menu item exactly and stop promising rips are safe; R264 (2026-12-04) 759 -> 760: add app shortcut asks first, so it is a normal-size button
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2675,7 +2675,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **506 -> 522** (2026-11-17, UX review of 0.7.127), W2: the ripper line reads "Tested build: … approved for this version of Platterpus" and keeps the handshake round in a tooltip, so it builds its own status label rather than passing a string.
     # **522 -> 577** (2026-11-17, UX review of 0.7.127 L2, TASKS R183): each item is a row, its status on the left and a normal-size button on the right, with `_COMMITS` naming the one button held to the commit size; and `_grow_to_fit`, which gives the window the height a status line needs when it changes while open (a long dependency report otherwise scrolled the narrower status column).
     # **577 -> 603** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): the Drive row leads with whether drive setup has anything left to do and the Setup row says whether setup has, each through a reader the window passes; the Setup line re-renders with each dependency check.
-    "ui/dialogs/setup_center.py": 603,
+    "ui/dialogs/setup_center.py": 601,  # R264 (2026-12-04) 603 -> 601: add app shortcut asks first, so it is a normal-size button
     # **0 -> 340** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): one job, whether the installation is whole. The acceptance run's checks and the two lines Setup & Updates shows read the same `DriveSetupFacts`, so moving the lines to a module of their own would put two answers to one question in two files.
     "install_health.py": 340,
     # **454 -> 479 on 2026-09-12** (+25): `_transcript_save_default()`. The "Save
@@ -2738,7 +2738,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **388 -> 546** (2026-11-17, UX review of 0.7.127), F3: a failed step leads with a plain sentence and an action (the mapping itself is its own pure module, `deps/setup_failure_text.py`), keeps the step's raw words in a details line, offers **Open log**, shows elapsed time beside the bar while setup runs (`format_elapsed`), and gives one time estimate in the README's words. What stayed here is what only the dialog can hold: the widgets, the timer and the rendering.
     # **388 -> 393** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the step log is hidden until a step reports, so the wizard does not open on an empty box.
     # **merged 551** (2026-11-17): both UX-review branches grew this file; the count is the merged file's `wc -l`.
-    "ui/host_setup_dialog.py": 551,
+    "ui/host_setup_dialog.py": 580,  # R264 (2026-12-04) 551 -> 580: the setup window opens at its content's height
     # **1558 -> 1572 on 2026-09-08**: the `Help → Install a cyanrip build…`
     # action, plus the paragraph saying why a SECOND ripper entry exists — the
     # update check reads the fork's release manifest and cannot offer a build the
@@ -2810,7 +2810,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1942 -> 1945** (2026-12-03, TASKS R201-R203): the `derived_extras_done` signal and its connection.
     # **1945 -> 1967** (2026-12-03, TASKS R205): Tools → Unsure positions… and `open_unsure_positions`, which opens the dialog on the last rip's report; the dialog is `unsure_positions_dialog.py`, the list `unsure_positions.py`.
     # **-> 1974** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window.py": 1974,
+    "ui/main_window.py": 1977,  # R264 (2026-12-04) 1974 -> 1977: an ellipsis means a window that asks, and never ends a sentence
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2865,7 +2865,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1107,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250)
+    "ui/main_window_drive.py": 1112,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -2886,7 +2886,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **685 -> 684** (2026-11-03, TASKS R112, review A1/A2/B1 of that day's Full run: one verdict for a track AccurateRip contradicts, on every surface): the status line takes its sentence from `verdict.accuraterip_contradictions` (lowered: one line fewer).
     # **684 -> 714** (2026-11-17, UX review V1): `fidelity_summary` takes the banner's `verdict_level` and leads the line through `finish_wording.finished_line` ("⚠ Finished — 2 tracks need attention", "✓ Finished" only over a verified rip), applied once to the whole line so every clause counts against "clean".
     # **714 -> 765** (2026-11-23, R179/R181 follow-ups): the status line names the Live log tab (`finish_wording.LIVE_LOG_TAB`), not a "Rip log tab" that never existed; `fidelity_summary(repaired=)` names a CTDB-repaired, freshly verified track as repaired rather than WRONG and needing attention, from `reconciled_verdict.repaired_tracks`, the reconciled line's own source; and `FinishedLine`, what the line was built from. Beside the function it feeds.
-    "ui/main_window_helpers.py": 765,
+    "ui/main_window_helpers.py": 772,  # R264 (2026-12-04) 765 -> 772: one title for each situation a message box reports
     # **1212 -> 1283 on 2026-09-08.** A precondition abort packed a
     # multi-hundred-megabyte archive and put up a folder prompt for a run that
     # touched no drive. The growth is the guard, the dialog that states the fix
@@ -2940,7 +2940,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
-    "ui/main_window_provision.py": 2053,
+    "ui/main_window_provision.py": 2078,  # R264 (2026-12-04) 2053 -> 2063: one title for each situation a message box reports; R264 (2026-12-04) 2063 -> 2078: add app shortcut asks first, so it is a normal-size button
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3076,7 +3076,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_rip.py": 5561,
+    "ui/main_window_rip.py": 5558,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3226,7 +3226,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
-    "ui/settings_dialog.py": 1701,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why
+    "ui/settings_dialog.py": 1703,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

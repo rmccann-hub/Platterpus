@@ -1362,7 +1362,10 @@ class MainWindow(
             # sessions driving one drive.
             run_tests_action,
         ]
-        logs_action = help_menu.addAction("Open &logs folder…")
+        # No "…": it opens the folder in the file manager and asks nothing, like
+        # the rip pane's "Open rip folder" (an ellipsis means a further window
+        # that asks for something; screen audit of 2026-12-04, TASKS R264).
+        logs_action = help_menu.addAction("Open &logs folder")
         logs_action.triggered.connect(self._on_open_logs_folder)
         # The copyable half of "how do I report this?". Opening the logs FOLDER
         # assumes the user can attach a file; this gives them something to paste,
@@ -1917,7 +1920,7 @@ class MainWindow(
         """Tools → Unsure positions… (TASKS R205), opened on the last rip's report.
 
         Non-modal and deleted on close; it reads the report off the GUI thread.
-        With no rip this session it opens empty, with Choose report… to pick one.
+        With no rip this session it opens empty, with Choose a file… to pick one.
         """
         from platterpus.rip_report import report_path_for
         from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog

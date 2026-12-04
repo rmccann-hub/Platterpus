@@ -220,7 +220,7 @@ class HostSetup:
             # (KDD-29). It is NOT part of is_ready() (which gates on cyanrip +
             # flac), so even if this step fails to find a package the ripper is
             # still fully set up — the wizard reports success and only this one
-            # row shows a ✗. Absent cd-paranoia just leaves the cache verdict
+            # row shows a ✖. Absent cd-paranoia just leaves the cache verdict
             # unmeasured.
             "cache_tool",
         )

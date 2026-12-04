@@ -196,7 +196,7 @@ named from the album artist/title you type.
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
   A scan that times out frees the drive on its own.
 
-## Settings (Tools → Settings)
+## Settings (Tools → Settings…)
 
 Settings has **OK**, **Apply**, **Cancel** and **Restore Defaults**. *Apply* saves
 what you changed and keeps the window open; *Cancel* then throws away only what
@@ -359,12 +359,12 @@ nearest goal, for example "Output format differs from Fast verified".
 
 ## Where the app lives
 
-When you accept the "Add to your applications menu?" offer, the app
+When you accept the "Add app shortcut?" offer, the app
 moves itself from Downloads to `~/Applications` and the menu entry
 points there — so cleaning out Downloads never removes it.
 
-Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut** does the same
-thing on demand, and is safe to use twice.
+Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut…** asks the same
+question on demand, and is safe to use twice.
 
 ## Setup & Updates (Tools → Setup & Updates…)
 
@@ -383,9 +383,10 @@ Now it is one window with five sections:
   updates* and *Choose a build…* (that last one reaches builds the fork has not
   published as a release, which the check cannot see).
 * **Dependencies** — what the last check found, and a button to re-run it.
-* **Drive** — what the next rip does with your read offset, *Set up drive…*, and
-  *Diagnose drive access…*.
-* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut*.
+* **Drive** — what the next rip does with your read offset, and the *Set up
+  drive…* and *Diagnose drive access…* buttons.
+* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut…*
+  for the applications-menu entry.
 
 The window stays open while you work, and each check runs in the background, so
 none of it freezes the app. The two tick-boxes are saved the moment you click
@@ -450,19 +451,21 @@ guessing — an unnumbered build cannot be ordered against numbered ones.
 ## Unsure positions (Tools → Unsure positions…)
 
 Lists every place cdparanoia reported a read error or a skip in the last rip, as
-the track and the time into it; **Play** plays five seconds around one in your
-audio player. **Choose report…** opens another rip's. An empty list means
-cdparanoia reported nothing, not that the audio was verified.
+the track and the time into it; **Play the selected position** plays five
+seconds around it in your audio player. **Choose a file…** opens another rip's
+report. An empty list means cdparanoia reported nothing, not that the audio was
+verified.
 
-## Uninstalling (Tools → Uninstall Platterpus)
+## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
 commands, the ripping container, optionally the leftovers of older versions and
-the AppImage file, and the app's own settings and logs. **Your music is never
-touched**, and Distrobox/podman stay installed (other containers keep working).
+the AppImage file, and the app's own settings and logs. **Your rips are kept**
+unless you tick *Delete my rips*, and Distrobox/podman stay installed (other
+containers keep working).
 You'll confirm before anything is removed.
 
-## Drive setup (Tools → Setup & Updates… → Set up drive)
+## Drive setup (Tools → Setup & Updates… → Set up drive…)
 
 Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
@@ -504,7 +507,7 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 - **Disc not detected, or the first scan failed** → click **Rescan disc**
   (next to Refresh). The first read sometimes happens while the disc is
   still spinning up; a rescan almost always works.
-- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*. If it's a permissions
+- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
@@ -519,7 +522,7 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
-- **If you would rather attach a file** → **Help → Open logs folder…** opens the
+- **If you would rather attach a file** → **Help → Open logs folder** opens the
   folder containing `log.txt` in your file manager. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then attach that file —
   it records every step (off by default to keep the log light).
@@ -625,7 +628,7 @@ opens a console where you type a batch of steps — open a dialog, check what is
 on screen, take a screenshot, run the ripper and assert its exit code — and each
 step runs against the real window, one at a time, the way a person would. Press
 **Commands** in that console for the full list of steps. To open a script in it,
-choose the test on **Tools → Advanced → Run tests…** and press **Edit script…**.
+choose the test on **Tools → Advanced → Run tests…** and press **Edit script…** there.
 
 Two settings, both on the Run tests screen under *Run this at start-up* and both
 saved the moment you change them, make it usable when you are not at the
