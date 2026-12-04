@@ -290,6 +290,20 @@ def test_repeat_rips_five_runs_the_block_five_times_and_compares_them() -> None:
     assert test.run_titles()[-1] == "One repeat rip ×5"
 
 
+def test_no_prebuilt_test_sets_up_two_discs_that_cannot_both_be_in() -> None:
+    """TASKS R265: Repeat rips ×5 ran every setup block, the damaged disc's
+    `expect-tracks 18+` and its `abort-if-failed` included, so with the reference
+    disc in it ended before its first rip. One drive holds one disc: no test's
+    setup may ask for the reference disc and the damaged disc both."""
+    for test in prebuilt.PREBUILT:
+        setup = {n for n in test.blocks if blocks.BY_NAME[n].kind == blocks.KIND_SETUP}
+        assert not {blocks.NEED_REFERENCE, blocks.NEED_DAMAGED} <= setup, test.name
+    repeat = prebuilt.PREBUILT_BY_NAME["repeatrips"]
+    assert repeat.blocks == (blocks.NEED_RIPPER, blocks.NEED_OFFSET, blocks.NEED_DISC)
+    text, _ = repeat.text()
+    assert "expect-tracks 18+" not in text
+
+
 @pytest.mark.parametrize("test", prebuilt.PREBUILT, ids=lambda t: t.name)
 def test_every_prebuilt_test_reads_and_every_line_is_valid(
     test: prebuilt.PrebuiltTest,
