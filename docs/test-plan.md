@@ -208,8 +208,10 @@ full text in git history. Parity checklist: **Test 8**.)*
   and the time advances as phases change.
 
 ### A10 — [ ] In-app update (when a newer release exists)
-**Tools → Setup & Updates… → Check for updates.** *Expected:* if newer, it downloads (cancellable
-progress), shows phase labels (Downloading → Verifying → *"Installing — almost
+**Tools → Setup & Updates… → Check for updates.** *Expected:* one reply names Platterpus's and
+cyanrip's state; if Platterpus is newer, **Update Platterpus** downloads it in a window titled
+*Updating Platterpus to X.Y.Z* whose bar shows the percentage and time left (cancellable),
+shows phase labels (Downloading → Verifying → *"Installing — almost
 done, please don't close…"*), verifies the checksum and the build attestation, installs to `~/Applications`,
 and offers to **restart**. The window must **not** go "Not Responding," and
 Cancel/✕ must stay responsive throughout (the 2026-06-13 freeze fixes).

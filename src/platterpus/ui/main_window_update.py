@@ -26,6 +26,7 @@ beside the in-app download branch.
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -36,6 +37,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QStatusBar,
     QWidget,
@@ -47,6 +49,7 @@ from platterpus.ui.main_window_shared import MainWindowShared
 
 if TYPE_CHECKING:
     from platterpus.ui.ripper_picker import RipperPickerDialog
+    from platterpus.update_reply import PendingChecks, UpdatesReply
 
 log = logging.getLogger(__name__)
 
@@ -137,6 +140,24 @@ def _is_download_phase(status_message: str) -> bool:
     return status_message.startswith(("Checking", "Downloading"))
 
 
+def download_bar_text(percent: float, elapsed_s: float) -> str:
+    """The download bar's own text: the percentage, and the time left once the
+    download's pace can be read from it (TASKS R262: the bar rendered empty in
+    the owner's screenshot, so it said nothing at all).
+
+    The pace is the percentage so far over the time so far, which needs a known
+    size (a percentage at all) and a few seconds of download. Before that, and
+    for an unknown size, it says only what it knows. Pure; never raises.
+    """
+    shown = max(0, min(100, int(percent)))
+    if percent <= 0 or percent >= 100 or elapsed_s < 2:
+        return f"{shown}%"
+    left = round(elapsed_s * (100 - percent) / percent)
+    if left >= 60:
+        return f"{shown}% — about {left // 60} min {left % 60} s left"
+    return f"{shown}% — about {left} s left"
+
+
 class UpdateMixin(MainWindowShared):
     """Tools → Setup & Updates… → Check for updates, and the download/verify/install/restart UI."""
 
@@ -152,6 +173,15 @@ class UpdateMixin(MainWindowShared):
     #: *Change cyanrip build…* while it is open, so the cyanrip check's answer
     #: reaches its published list (TASKS R262); ``None`` otherwise.
     _ripper_picker: RipperPickerDialog | None = None
+    #: Check for updates while its two answers come in (TASKS R262), and the
+    #: reply's install actions while its box is open.
+    _updates_check: PendingChecks | None = None
+    _updates_reply: UpdatesReply | None = None
+    #: The download window's bar, and when the download started, for its text.
+    _install_bar: QProgressBar | None = None
+    _install_started_at: float = 0.0
+    # Replaced whole, never mutated, so the shared class default stays empty.
+    _updates_reply_actions: dict[QAbstractButton, str] = {}
 
     def _offer_ripper_rebuild(self, rip_log: object) -> None:
         """After a rip: offer to rebuild an approved cyanrip built without the
@@ -187,26 +217,33 @@ class UpdateMixin(MainWindowShared):
         self._begin_ripper_install(None, FORK_PIN)
 
     def _on_check_updates(self) -> None:
-        """Tools → Setup & Updates… → Check for updates: ask GitHub for the newest release.
+        """Setup & Updates → Check for updates: Platterpus AND cyanrip, one reply.
 
-        Runs off-thread (a slow connection must not freeze the window);
-        the result lands in _on_update_result. Delivery of the update is
-        NOT ours: the AppImage embeds zsync update-information, so we
-        delegate to an AppImageUpdate tool or open the releases page.
+        TASKS R262 (the owner, 2026-12-04): there was one check per program,
+        each with its own answer box. Both checks start here, each on its own
+        worker thread (a slow connection must not freeze the window), and the
+        reply waits for both (`_maybe_answer_updates`). A cyanrip check already
+        running, the launch-time one, is not started twice: its answer is taken
+        for this reply when it lands.
         """
-        if self._update_thread is not None:  # a check is already running
-            return
-        from platterpus.workers import start_worker_thread
-        from platterpus.workers.update_worker import UpdateCheckWorker
+        from platterpus.update_reply import PendingChecks
 
-        # The channel is read HERE, on the GUI thread, and handed to the worker as a
-        # plain string — the worker must not touch the config off-thread.
-        self._update_worker = UpdateCheckWorker(channel=self._update_channel())
-        self._update_thread = QThread(self)
-        self._update_worker.finished.connect(self._on_update_result)
-        start_worker_thread(
-            self._update_worker, self._update_thread, self._update_worker.run
-        )
+        if self._updates_check is not None:  # a check is already running
+            return
+        self._updates_check = PendingChecks()
+        if self._update_thread is None:
+            from platterpus.workers import start_worker_thread
+            from platterpus.workers.update_worker import UpdateCheckWorker
+
+            # The channel is read HERE, on the GUI thread, and handed to the
+            # worker as a plain string: the worker must not touch the config.
+            self._update_worker = UpdateCheckWorker(channel=self._update_channel())
+            self._update_thread = QThread(self)
+            self._update_worker.finished.connect(self._on_update_result)
+            start_worker_thread(
+                self._update_worker, self._update_thread, self._update_worker.run
+            )
+        self._on_check_ripper_updates()
 
     # --- The RIPPER's updates, which are a different question ----------------
     #
@@ -481,6 +518,13 @@ class UpdateMixin(MainWindowShared):
             self._ripper_picker.show_published(offer)
             if not automatic:
                 return
+        # Check for updates is waiting for this answer: it goes into that one
+        # reply, launch check or not, and the reply offers the install.
+        if self._updates_check is not None:
+            self._updates_check.ripper = offer
+            self._updates_check.ripper_landed = True
+            self._maybe_answer_updates()
+            return
 
         detail = str(
             getattr(offer, "detail", "") or "Couldn't check for a newer ripper."
@@ -892,112 +936,110 @@ class UpdateMixin(MainWindowShared):
         return channel if channel in CHANNELS else CHANNEL_STABLE
 
     def _on_update_result(self, info: object) -> None:
-        """Show the verdict; offer the standard update path when newer."""
-        from platterpus import __version__, appimage_integration
-        from platterpus.ui.setting_homes import home_path  # the channel's one window
-        from platterpus.update_check import (
-            CHANNEL_BETA,
-            RELEASES_PAGE_URL,
-            is_newer,
-            is_prerelease_version,
-        )
-
+        """The app check's answer (``None`` when GitHub could not be reached):
+        kept for the one reply Check for updates gives (TASKS R262)."""
         self._update_worker = None
         self._update_thread = None
-
-        if info is None:
-            message_boxes.information(
-                self,
-                "Check for updates",
-                "Couldn't check for updates (no connection, or GitHub is "
-                f"unreachable). You can always look yourself:\n{RELEASES_PAGE_URL}",
-            )
+        pending = self._updates_check
+        if pending is None:
+            log.info("app update check answered with nobody waiting; dropped")
             return
-        version = getattr(info, "version", "")
-        url = getattr(info, "url", RELEASES_PAGE_URL)
-        on_beta = self._update_channel() == CHANNEL_BETA
-        if not is_newer(version, __version__):
-            # Name the channel in the "up to date" answer. On the stable channel a
-            # user running a beta is genuinely up to date *for that channel* while a
-            # newer beta exists, and a bare "newest release" would be the accurate-
-            # but-misleading kind of true this project keeps finding.
-            channel_note = (
-                "\n\nYou're on the BETA channel, so pre-releases are included."
-                if on_beta
-                else (
-                    "\n\nYou're on the stable channel — pre-releases (betas) are not "
-                    f"offered. {home_path('update_channel')} can change that."
-                )
-            )
-            running_beta = (
-                "\n\nNote: you are running a pre-release build. Turn on the beta "
-                f"channel in {home_path('update_channel')} to be offered newer betas."
-                if is_prerelease_version(__version__) and not on_beta
-                else ""
-            )
-            message_boxes.information(
-                self,
-                "Check for updates",
-                f"You're up to date — v{__version__} is the newest release "
-                f"available to you.{channel_note}{running_beta}",
-            )
-            return
+        pending.app = info
+        pending.app_landed = True
+        self._maybe_answer_updates()
 
-        # A pre-release offer always says so, in the offer itself. The channel
-        # setting is where consent is given; this is where it is honoured visibly,
-        # so a tester never installs a beta without having read the word.
-        beta_warning = (
-            f"\n\n⚠ {version} is a PRE-RELEASE (beta) build. It is published for "
-            "testing: it may contain bugs, and its rip reports can name a ripper "
-            "build no handshake round has approved. Your existing rips and settings "
-            "are untouched, and you can reinstall a stable release at any time from "
-            f"{RELEASES_PAGE_URL}."
-            if is_prerelease_version(version) or getattr(info, "is_prerelease", False)
-            else ""
+    def _maybe_answer_updates(self) -> None:
+        """Both checks have answered: show the one reply."""
+        from platterpus import __version__, appimage_integration
+        from platterpus.ui.setting_homes import home_path
+        from platterpus.update_check import CHANNEL_BETA
+        from platterpus.update_reply import compose
+
+        pending = self._updates_check
+        if pending is None or not pending.complete:
+            return
+        self._updates_check = None
+        reply = compose(
+            pending.app,
+            pending.ripper,
+            current=__version__,
+            on_beta=self._update_channel() == CHANNEL_BETA,
+            channel_home=home_path("update_channel"),
+            appimage=appimage_integration.appimage_path() is not None,
+            # A rip that started while the checks ran: answer, install nothing.
+            busy=self._rip_blocker(),
         )
+        self._show_updates_reply(reply)
 
-        # Newer release exists. When running as an AppImage, update fully
-        # in-app: download + verify against the published .sha256 + install
-        # to ~/Applications + offer a restart (KDD-17b amendment 2026-06-10 —
-        # the original delegate-to-AppImageUpdate plan dead-ended because
-        # that tool isn't installed on the target systems). Source/pipx
-        # installs can't be file-swapped, so they get the release page.
-        appimage = appimage_integration.appimage_path()
-        if appimage is not None:
-            choice = message_boxes.question(
-                self,
-                "Update available",
-                f"Version {version} is available (you have {__version__}).\n\n"
-                "Update now? The new version is downloaded in the background, "
-                "verified, and installed to ~/Applications — then the app "
-                f"restarts itself.{beta_warning}",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                # A pre-release does NOT get the default button. The one keypress a
-                # user makes without reading should not install a tester build.
-                QMessageBox.StandardButton.No
-                if beta_warning
-                else QMessageBox.StandardButton.Yes,
-            )
-            if choice == QMessageBox.StandardButton.Yes:
-                self._begin_update_install(version)
-            return
-        choice = message_boxes.question(
-            self,
-            "Update available",
-            f"Version {version} is available (you have {__version__}).\n\n"
-            f"Open the download page?{beta_warning}",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
+    def _show_updates_reply(self, reply: UpdatesReply) -> None:
+        """The reply box: what is current, what has an update, an install for each.
+
+        `open()`, never `exec()`: this runs from a worker's queued signal, and a
+        nested event loop there is the hazard `docs/architecture.md` §3.12a names.
+        PlainText: it carries version strings and the fork's own words. A
+        pre-release and a build needing consent are never the default button.
+        """
+        from platterpus.update_reply import TITLE
+
+        box = QMessageBox(self)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.setWindowTitle(TITLE)
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(reply.text)
+        if reply.details:
+            box.setDetailedText(reply.details)
+        box.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        box.setIcon(
+            QMessageBox.Icon.Information
+            if reply.app_version or reply.ripper_commit
+            else QMessageBox.Icon.NoIcon
         )
-        if choice == QMessageBox.StandardButton.Yes:
-            # NOT `QDesktopServices.openUrl` directly: its bool is the only
-            # signal that nothing on this system claims the URL, and throwing it
-            # away makes the one button offering the user their update a button
-            # that silently does nothing on a desktop with no browser handler.
-            # `open_web_url` checks it and shows the address to copy instead.
+        actions: dict[QAbstractButton, str] = {}
+        default: QPushButton | None = None
+        if reply.app_version:
+            app = box.addButton(
+                "&Update Platterpus"
+                if reply.app_in_place
+                else "&Open the download page",
+                QMessageBox.ButtonRole.ActionRole,
+            )
+            actions[app] = "app"
+            if not reply.app_is_prerelease:
+                default = app
+        if reply.ripper_commit:
+            ripper = box.addButton(
+                "Install the cyanrip build &anyway"
+                if reply.ripper_needs_consent
+                else "&Install the cyanrip build",
+                QMessageBox.ButtonRole.ActionRole,
+            )
+            actions[ripper] = "ripper"
+            if default is None and not reply.ripper_needs_consent:
+                default = ripper
+        close = box.addButton(QMessageBox.StandardButton.Close)
+        box.setDefaultButton(default if default is not None else close)
+        self._updates_reply = reply
+        self._updates_reply_actions = actions
+        box.buttonClicked.connect(self._on_updates_reply_answered)
+        box.open()
+
+    def _on_updates_reply_answered(self, button: QAbstractButton) -> None:
+        """Run the install the reply's clicked button names (GUI thread)."""
+        reply, action = self._updates_reply, self._updates_reply_actions.get(button)
+        self._updates_reply, self._updates_reply_actions = None, {}
+        if reply is None or action is None:
+            return  # Close, or the box went away
+        if action == "ripper":
+            log.info("check for updates: installing cyanrip %s", reply.ripper_commit)
+            self._begin_ripper_install(reply.ripper_offer, reply.ripper_commit)
+        elif reply.app_in_place:
+            self._begin_update_install(reply.app_version)
+        else:
+            # `open_web_url`, not `QDesktopServices.openUrl` directly: it checks
+            # the bool that says nothing claims the URL, and shows the address.
             from platterpus.ui.external_open import open_web_url
 
-            open_web_url(url, parent=self, what="download page")
+            open_web_url(reply.app_url, parent=self, what="download page")
 
     def _begin_update_install(self, version: str) -> None:
         """Download + verify + install `version` off-thread with progress.
@@ -1028,7 +1070,15 @@ class UpdateMixin(MainWindowShared):
         dialog = plain_progress_dialog(
             f"Downloading Platterpus {version}…", "Cancel", 0, 100, self
         )
-        dialog.setWindowTitle("Updating")
+        # Named for what it updates (TASKS R262: it read "Updating"), and a bar
+        # that shows its text whatever the style: the percentage and time left.
+        dialog.setWindowTitle(f"Updating Platterpus to {version}")
+        bar = QProgressBar(dialog)
+        bar.setTextVisible(True)
+        bar.setFormat(download_bar_text(0, 0))
+        dialog.setBar(bar)
+        self._install_bar = bar
+        self._install_started_at = time.monotonic()
         dialog.setAutoClose(False)
         dialog.setAutoReset(False)
         dialog.setMinimumDuration(0)
@@ -1078,6 +1128,12 @@ class UpdateMixin(MainWindowShared):
         else:
             dialog.setRange(0, 100)
             dialog.setValue(int(percent))
+            if self._install_bar is not None:
+                self._install_bar.setFormat(
+                    download_bar_text(
+                        percent, time.monotonic() - self._install_started_at
+                    )
+                )
 
     def _on_install_status(self, message: str) -> None:
         """Reflect the current phase (GUI thread — queued from the worker's
@@ -1092,6 +1148,8 @@ class UpdateMixin(MainWindowShared):
         # quick, so a bar pinned at 100% looked frozen ("hanging on 100%",
         # 2026-06-27) — switch to a MOVING busy indicator so it reads "working".
         if not _is_download_phase(message):
+            if self._install_bar is not None:
+                self._install_bar.setFormat(message)
             dialog.setCancelButton(None)
             self._install_post_download = True
             dialog.setRange(0, 0)
@@ -1107,6 +1165,7 @@ class UpdateMixin(MainWindowShared):
 
         dialog = self._install_dialog
         self._install_dialog = None
+        self._install_bar = None
         self._install_post_download = False
         if dialog is not None:
             try:

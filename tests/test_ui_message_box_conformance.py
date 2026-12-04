@@ -115,6 +115,15 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
         "cyanrip update check[*]",
         "cyanrip update check, held back[*]",
     ),
+    # Check for updates' one reply, for Platterpus and cyanrip together (TASKS
+    # R262), through the real slots.
+    "ui/main_window_update.py::_show_updates_reply": (
+        "app update[beta, AppImage]",
+        "app update[beta, source install]",
+        "app update[up to date, running a beta]",
+        "app update[beta channel, up to date]",
+        "app update[check failed]",
+    ),
     # Inline Qt dialogs. The update's progress dialog is built by
     # `plain_progress_dialog` since 2026-10-26 (peer review 2.6: its label is
     # PlainText), which `_begin_update_install` calls; the scenarios still drive it
@@ -130,11 +139,6 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
 REAL_CONTENT_SCENARIOS: Final[tuple[str, ...]] = (
     "dependency summary[every section]",
     "dependency summary[all ok]",
-    "app update[beta, AppImage]",
-    "app update[beta, source install]",
-    "app update[up to date, running a beta]",
-    "app update[beta channel, up to date]",
-    "app update[check failed]",
     "app update[install failed]",
     "app update[installed, relaunch failed]",
 )
@@ -628,8 +632,9 @@ def _all_ok_summary(window: object) -> None:
 
 
 def _app_update_scenarios(window: object) -> dict[str, Callable[[], object]]:
-    """The app's own update answers, beta wording included, through the real slot."""
+    """Check for updates' replies, beta wording included, through the real slots."""
     import platterpus
+    from platterpus.update_reply import PendingChecks
 
     w: object = window
     beta = SimpleNamespace(
@@ -649,6 +654,11 @@ def _app_update_scenarios(window: object) -> dict[str, Callable[[], object]]:
         ):
             if not appimage:
                 os.environ.pop("APPIMAGE", None)
+            # The cyanrip half lands first, with the longest answer it gives.
+            w._updates_check = PendingChecks(  # type: ignore[attr-defined]  # a MainWindow
+                ripper=offer_cases()["newer beta, unapproved, round open"],
+                ripper_landed=True,
+            )
             w._on_update_result(info)  # type: ignore[attr-defined]  # a MainWindow
 
     def beta_channel_up_to_date() -> None:

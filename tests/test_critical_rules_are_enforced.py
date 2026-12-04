@@ -2089,7 +2089,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
     # **757 -> 760** (2026-12-04, TASKS R262): the Guide says the test-script console's Run starts a test session.
     # **760 -> 764** (2026-12-04, TASKS R262): the Guide describes Change cyanrip build….
-    "help_content.py": 764,
+    # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
+    "help_content.py": 767,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -3156,7 +3157,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1093 -> 1112** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the automatic cyanrip offer is not shown while no ripper is installed, and the install offer asks a plain question with the record under Show Details.
     # **1112 -> 1185** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): `_offer_ripper_rebuild`, `_on_rebuild_ripper_clicked` and the status-bar note, beside the ripper installs they start.
     # **1185 -> 1207** (2026-12-04, TASKS R262): Change cyanrip build… asks the cyanrip check for the published builds and the check's answer reaches the open window; one title for the check's answers.
-    "ui/main_window_update.py": 1207,
+    # **1207 -> 1266** (2026-12-04, TASKS R262): Check for updates starts both checks and shows one reply with an install for each (`_maybe_answer_updates`, `_show_updates_reply`, `_on_updates_reply_answered`; the words are `update_reply.py`'s), and the download window's bar shows its percentage and time left. Beside the two checks it waits for, because a reply in another module would reach into both.
+    "ui/main_window_update.py": 1266,
     # One record type and the per-album store it lives in, cohesive. **-> 304** (2026-11-03, TASKS R51 and R62 meeting): `EacLogRender` keeps what the EAC-layout log was rendered from, who cancelled included, so CTDB's later answer renders it the same way.
     # **304 -> 307** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's step label.
     # **307 -> 315** (2026-11-11, round 39's G3, the record): `EacLogRender.retried_tracks`, so a render after CTDB or the repair numbers the chase attempt as the first did.

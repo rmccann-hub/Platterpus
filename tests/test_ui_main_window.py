@@ -4291,18 +4291,106 @@ def test_the_update_checks_are_reachable_from_the_menu(teardown_threads) -> None
         opened.close()
 
 
+def _ripper_current() -> object:
+    """A cyanrip answer with nothing to install: "your build is current"."""
+    from platterpus.deps.ripper_offer import OFFER_UP_TO_DATE, RipperOffer
+
+    return RipperOffer(
+        verdict=OFFER_UP_TO_DATE,
+        channel="stable",
+        release=None,
+        detail="Your cyanrip build is the newest stable build.",
+    )
+
+
+def _check_both(
+    window: Any, monkeypatch: pytest.MonkeyPatch, info: object, offer: object = None
+) -> list[Any]:
+    """Feed Check for updates both answers and return the replies it showed.
+
+    TASKS R262: one reply for Platterpus and cyanrip together, shown once both
+    checks have landed. The cyanrip answer lands first here, as "current" unless
+    ``offer`` is given.
+    """
+    from platterpus.update_reply import PendingChecks
+
+    shown: list[Any] = []
+    monkeypatch.setattr(window, "_show_updates_reply", shown.append)
+    window._updates_check = PendingChecks(
+        ripper=offer if offer is not None else _ripper_current(), ripper_landed=True
+    )
+    window._on_update_result(info)
+    return shown
+
+
+def _reply_box() -> QMessageBox:
+    """The open Check for updates reply."""
+    from PySide6.QtWidgets import QApplication
+
+    boxes = [
+        widget
+        for widget in QApplication.topLevelWidgets()
+        if isinstance(widget, QMessageBox)
+        and widget.isVisible()
+        and widget.windowTitle() == "Check for updates"
+    ]
+    assert boxes, "no Check for updates reply is open"
+    return boxes[-1]
+
+
+def _click_reply_action(window: Any, reply: Any, name: str) -> None:
+    """Show ``reply`` in the real box and click the button whose text has ``name``."""
+    window._show_updates_reply(reply)
+    box = _reply_box()
+    button = next(b for b in box.buttons() if name in b.text().replace("&", ""))
+    button.click()
+
+
+def test_check_for_updates_starts_both_checks_and_waits_for_both(
+    teardown_threads, monkeypatch
+) -> None:
+    """TASKS R262 (the owner, 2026-12-04): one Check for updates answers for
+    Platterpus and cyanrip together, so it starts both checks, and shows one
+    reply only once both have answered, whichever lands first."""
+    from platterpus import __version__
+    from platterpus.update_check import ReleaseInfo
+
+    window = teardown_threads()
+    started: list[str] = []
+    monkeypatch.setattr(
+        "platterpus.workers.start_worker_thread",
+        lambda worker, thread, run: started.append(type(worker).__name__),
+    )
+    monkeypatch.setattr(
+        type(window),
+        "_on_check_ripper_updates",
+        lambda self, *, automatic=False: started.append("ripper"),
+    )
+    shown: list[Any] = []
+    monkeypatch.setattr(window, "_show_updates_reply", shown.append)
+    window._on_check_updates()
+    assert started == ["UpdateCheckWorker", "ripper"]
+    window._on_check_updates()  # a second click while it runs starts nothing
+    assert started == ["UpdateCheckWorker", "ripper"]
+
+    window._on_update_result(ReleaseInfo(version=__version__, url="x"))
+    assert shown == [], "the reply came before the cyanrip answer"
+    window._ripper_check_is_automatic = False
+    window._on_ripper_update_result(_ripper_current())
+    assert len(shown) == 1
+    text = shown[0].text
+    assert "Platterpus\n✓ You're up to date" in text
+    assert "cyanrip\n✓ Your cyanrip build is the newest stable build." in text
+    assert window._updates_check is None
+
+
 def test_update_result_none_reports_check_failure(
     teardown_threads, monkeypatch
 ) -> None:
     window = teardown_threads()
-    seen: list[str] = []
-    monkeypatch.setattr(
-        message_boxes,
-        "information",
-        lambda parent, title, text, *a, **k: seen.append(text),
-    )
-    window._on_update_result(None)
-    assert seen and "Couldn't check" in seen[0]
+    shown = _check_both(window, monkeypatch, None)
+    assert shown and "Couldn't check" in shown[0].text
+    assert shown[0].app_version == ""
 
 
 def test_update_result_up_to_date(teardown_threads, monkeypatch) -> None:
@@ -4310,14 +4398,9 @@ def test_update_result_up_to_date(teardown_threads, monkeypatch) -> None:
     from platterpus.update_check import ReleaseInfo
 
     window = teardown_threads()
-    seen: list[str] = []
-    monkeypatch.setattr(
-        message_boxes,
-        "information",
-        lambda parent, title, text, *a, **k: seen.append(text),
-    )
-    window._on_update_result(ReleaseInfo(version=__version__, url="x"))
-    assert seen and "up to date" in seen[0]
+    shown = _check_both(window, monkeypatch, ReleaseInfo(version=__version__, url="x"))
+    assert shown and "up to date" in shown[0].text
+    assert shown[0].app_version == "" and shown[0].ripper_commit == ""
 
 
 def test_update_result_newer_without_appimage_opens_release_page(
@@ -4331,18 +4414,17 @@ def test_update_result_newer_without_appimage_opens_release_page(
 
     window = teardown_threads()
     monkeypatch.setattr(ai, "appimage_path", lambda: None)
-    monkeypatch.setattr(
-        message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
+    shown = _check_both(
+        window, monkeypatch, ReleaseInfo(version="99.0.0", url="https://example.com/r")
     )
+    monkeypatch.undo()
     opened: list[str] = []
     monkeypatch.setattr(
         QDesktopServices,
         "openUrl",
-        staticmethod(lambda url: opened.append(url.toString())),
+        staticmethod(lambda url: opened.append(url.toString()) or True),
     )
-
-    window._on_update_result(ReleaseInfo(version="99.0.0", url="https://example.com/r"))
-
+    _click_reply_action(window, shown[0], "Open the download page")
     assert opened == ["https://example.com/r"]
 
 
@@ -4358,15 +4440,48 @@ def test_update_result_newer_as_appimage_starts_builtin_install(
     monkeypatch.setattr(
         ai, "appimage_path", lambda: tmp_path / "platterpus-x86_64.AppImage"
     )
-    monkeypatch.setattr(
-        message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
+    shown = _check_both(
+        window, monkeypatch, ReleaseInfo(version="99.0.0", url="https://x")
     )
+    monkeypatch.undo()
     started: list[str] = []
     monkeypatch.setattr(window, "_begin_update_install", started.append)
-
-    window._on_update_result(ReleaseInfo(version="99.0.0", url="https://x"))
-
+    _click_reply_action(window, shown[0], "Update Platterpus")
     assert started == ["99.0.0"]
+
+
+def test_the_reply_installs_the_cyanrip_build_it_offers(
+    teardown_threads, monkeypatch
+) -> None:
+    """The cyanrip half of the one reply has its own install action, handed the
+    check's own offer (TASKS R262)."""
+    from platterpus import __version__
+    from platterpus.deps.ripper_offer import OFFER_AVAILABLE, RipperOffer
+    from platterpus.update_check import ReleaseInfo
+
+    window = teardown_threads()
+    offer = RipperOffer(
+        verdict=OFFER_AVAILABLE,
+        channel="stable",
+        release=None,
+        detail="the record's paragraph",
+        install_commit="abcdef1",
+        auto_installable=True,
+    )
+    shown = _check_both(
+        window, monkeypatch, ReleaseInfo(version=__version__, url="x"), offer
+    )
+    reply = shown[0]
+    assert reply.ripper_commit == "abcdef1"
+    assert reply.details == "the record's paragraph"
+    assert "A newer, tested ripper build is available" in reply.text
+    monkeypatch.undo()
+    installs: list[tuple[object, str]] = []
+    monkeypatch.setattr(
+        window, "_begin_ripper_install", lambda o, c: installs.append((o, c))
+    )
+    _click_reply_action(window, reply, "Install the cyanrip build")
+    assert installs == [(offer, "abcdef1")]
 
 
 def test_prerelease_offer_warns_and_does_not_default_to_yes(
@@ -4374,7 +4489,6 @@ def test_prerelease_offer_warns_and_does_not_default_to_yes(
 ) -> None:
     """A beta offer must SAY it is a beta, and must not be the default button.
 
-    The consent lives in Settings → Updates; this is where it is honoured visibly.
     The default-button half matters as much as the text: the one keypress a user
     makes without reading must not install a tester build.
     """
@@ -4386,24 +4500,21 @@ def test_prerelease_offer_warns_and_does_not_default_to_yes(
     monkeypatch.setattr(
         ai, "appimage_path", lambda: tmp_path / "platterpus-x86_64.AppImage"
     )
-    asked: list[tuple[str, object]] = []
-
-    def fake_question(parent, title, text, buttons=None, default=None):
-        asked.append((text, default))
-        return QMessageBox.StandardButton.No
-
-    monkeypatch.setattr(message_boxes, "question", fake_question)
-
-    window._on_update_result(
-        ReleaseInfo(version="99.0.0b1", url="https://x", is_prerelease=True)
+    shown = _check_both(
+        window,
+        monkeypatch,
+        ReleaseInfo(version="99.0.0b1", url="https://x", is_prerelease=True),
     )
-
-    assert asked, "no offer was shown"
-    text, default = asked[0]
-    assert "PRE-RELEASE" in text, f"the beta offer does not say so: {text!r}"
-    assert default == QMessageBox.StandardButton.No, (
+    assert shown, "no offer was shown"
+    assert "PRE-RELEASE" in shown[0].text, shown[0].text
+    monkeypatch.undo()
+    window._show_updates_reply(shown[0])
+    box = _reply_box()
+    default = box.defaultButton()
+    assert default is not None and "Update" not in default.text(), (
         "a pre-release must not be the default button"
     )
+    box.close()
 
 
 def test_stable_offer_carries_no_beta_warning(
@@ -4417,19 +4528,12 @@ def test_stable_offer_carries_no_beta_warning(
     monkeypatch.setattr(
         ai, "appimage_path", lambda: tmp_path / "platterpus-x86_64.AppImage"
     )
-    asked: list[tuple[str, object]] = []
-
-    def fake_question(parent, title, text, buttons=None, default=None):
-        asked.append((text, default))
-        return QMessageBox.StandardButton.No
-
-    monkeypatch.setattr(message_boxes, "question", fake_question)
-    window._on_update_result(ReleaseInfo(version="99.0.0", url="https://x"))
-
-    assert asked
-    text, default = asked[0]
-    assert "PRE-RELEASE" not in text
-    assert default == QMessageBox.StandardButton.Yes
+    shown = _check_both(
+        window, monkeypatch, ReleaseInfo(version="99.0.0", url="https://x")
+    )
+    assert shown
+    assert "PRE-RELEASE" not in shown[0].text
+    assert shown[0].app_version == "99.0.0" and not shown[0].app_is_prerelease
 
 
 def test_up_to_date_message_names_the_channel(teardown_threads, monkeypatch) -> None:
@@ -4439,19 +4543,62 @@ def test_up_to_date_message_names_the_channel(teardown_threads, monkeypatch) -> 
     from platterpus.update_check import CHANNEL_BETA, ReleaseInfo
 
     window = teardown_threads()
-    seen: list[str] = []
-    monkeypatch.setattr(
-        message_boxes,
-        "information",
-        lambda parent, title, text, *a, **k: seen.append(text),
-    )
-
-    window._on_update_result(ReleaseInfo(version=__version__, url="x"))
-    assert seen and "stable channel" in seen[0]
+    seen = _check_both(window, monkeypatch, ReleaseInfo(version=__version__, url="x"))
+    assert seen and "stable channel" in seen[0].text
 
     window._config.update_channel = CHANNEL_BETA
-    window._on_update_result(ReleaseInfo(version=__version__, url="x"))
-    assert "BETA channel" in seen[1]
+    seen += _check_both(window, monkeypatch, ReleaseInfo(version=__version__, url="x"))
+    assert "BETA channel" in seen[1].text
+
+
+def test_the_download_window_names_what_it_updates_and_its_bar_shows_text(
+    teardown_threads, monkeypatch
+) -> None:
+    """TASKS R262: the window was titled "Updating" and its bar rendered empty.
+    It names what it updates, and the bar shows its percentage, then the time
+    left once the download's pace can be read."""
+    from PySide6.QtCore import QObject, Signal
+
+    from platterpus.ui.main_window_update import download_bar_text
+
+    class _NoDownload(QObject):
+        progress = Signal(float)
+        status = Signal(str)
+        finished = Signal(bool, str)
+
+        def __init__(self, _version: str) -> None:
+            super().__init__()
+
+        def run(self) -> None:  # pragma: no cover — never started
+            pass
+
+        def cancel(self) -> None:
+            pass
+
+    window = teardown_threads()
+    monkeypatch.setattr("platterpus.workers.start_worker_thread", lambda *a, **k: None)
+    monkeypatch.setattr(
+        "platterpus.workers.update_worker.UpdateInstallWorker", _NoDownload
+    )
+    window._begin_update_install("0.9.0")
+    dialog = window._install_dialog
+    try:
+        assert dialog.windowTitle() == "Updating Platterpus to 0.9.0"
+        bar = window._install_bar
+        assert bar is not None and bar.isTextVisible()
+        window._install_started_at -= 30  # thirty seconds in
+        window._on_install_progress(25.0)
+        assert bar.format() == "25% — about 1 min 30 s left"
+        assert bar.text() == "25% — about 1 min 30 s left"
+    finally:
+        window._install_worker = None
+        window._install_thread = None
+        window._install_dialog = None
+        dialog.close()
+        dialog.deleteLater()
+    assert download_bar_text(0, 0) == "0%"
+    assert download_bar_text(50, 1) == "50%"
+    assert download_bar_text(90, 45) == "90% — about 5 s left"
 
 
 def test_update_channel_falls_back_to_stable_on_a_bad_value(teardown_threads) -> None:

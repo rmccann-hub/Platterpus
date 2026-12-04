@@ -377,7 +377,8 @@ of the answer.
 Now it is one window with five sections:
 
 * **Platterpus** — which version you are on, the **Offer beta (pre-release)
-  updates** tick-box, and *Check for updates*.
+  updates** tick-box, and *Check for updates*, which answers for Platterpus and
+  cyanrip together.
 * **Ripper (cyanrip)** — which build this Platterpus is verified against, and
   *Change cyanrip build…*, which lists the builds built into Platterpus and the
   newest ones the fork has published, with the **Offer beta (pre-release)
@@ -395,9 +396,11 @@ one either uses the drive, installs something or replaces the app.
 
 ## Updates (Tools → Setup & Updates… → Check for updates)
 
-Asks GitHub whether a newer release exists. If one does, the app updates
-itself: the new version downloads in the background (with a progress
-bar you can cancel), is verified against the release's published
+Asks GitHub whether a newer Platterpus exists and the cyanrip fork whether a
+newer ripper build does, and answers both in one reply: what is current, what
+has an update, and a button to install each. If Platterpus has one, the app
+updates itself: the new version downloads in the background (its window shows
+the percentage and the time left, and you can cancel), is verified against the release's published
 checksum, and installs to `~/Applications` — then the app offers to
 restart into the new version. Nothing changes if the download fails or
 you cancel.
