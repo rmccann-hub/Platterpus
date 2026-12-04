@@ -6021,7 +6021,9 @@ def test_an_offset_is_not_saved_when_no_drive_is_selected(
 
     assert window._set_read_offset_override(667) is False
 
-    assert warned == ["Select a drive first"]
+    from platterpus.ui.main_window_helpers import NO_DRIVE_TITLE
+
+    assert warned == [NO_DRIVE_TITLE]
     assert window._config.override_read_offset is False
     assert saved == []
     assert window._drive_profiles.all() == []

@@ -84,7 +84,10 @@ from platterpus.offset_search_outcome import outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
-from platterpus.ui.main_window_helpers import friendly_disc_scan_error
+from platterpus.ui.main_window_helpers import (
+    NO_DRIVE_TITLE,
+    friendly_disc_scan_error,
+)
 from platterpus.ui.main_window_shared import MainWindowShared
 
 log = logging.getLogger(__name__)
@@ -105,7 +108,7 @@ class DriveMixin(MainWindowShared):
         """
         device = self._drive_picker.current_device()
         if not device:
-            message_boxes.warning(self, "Set up drive", "Select a drive first.")
+            message_boxes.warning(self, NO_DRIVE_TITLE, "Select a drive first.")
             return
         # Primary path: resolve the offset by drive model from the AccurateRip
         # list, so the wizard can pre-fill the right value with no disc and no
@@ -316,7 +319,7 @@ class DriveMixin(MainWindowShared):
             log.error("refusing read offset %+d: no drive is selected", value)
             message_boxes.warning(
                 self,
-                "Select a drive first",
+                NO_DRIVE_TITLE,
                 f"The read offset {value:+d} was not saved: a read offset belongs "
                 "to one drive, and no drive is selected. Select the drive, then "
                 "save it again.",

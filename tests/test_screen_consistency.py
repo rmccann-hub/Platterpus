@@ -196,3 +196,87 @@ def test_every_picker_button_says_choose_a_file_or_a_folder() -> None:
         assert "QFileDialog.getOpenFileName" in text, (
             f"{where} no longer opens a picker: delete its _PICKER_NOT_A_BUTTON entry"
         )
+
+
+# --- One title per situation -------------------------------------------------
+
+
+def _message_box_calls(root: Path) -> list[tuple[str, ast.Call]]:
+    """``(file, call)`` for every ``message_boxes.<kind>(…)`` call under ``root``."""
+    calls: list[tuple[str, ast.Call]] = []
+    for path in sorted(root.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "message_boxes"
+            ):
+                calls.append((str(path.relative_to(SRC)), node))
+    return calls
+
+
+def _text_of(node: ast.expr) -> str:
+    """A string argument's text, an f-string's literal parts, or ""."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        return "".join(_text_of(v) for v in node.values)
+    return ""
+
+
+def test_every_no_drive_message_has_one_title() -> None:
+    """ "No drive selected" is THE title, wherever a missing drive stops something.
+
+    "Select a drive first." came under "Set up drive", "Select a drive first"
+    and "Cannot rip" (TASKS R264); a person cannot tell three titles are one case.
+    """
+    from platterpus.ui.main_window_helpers import NO_DRIVE_TITLE
+
+    titled: list[str] = []
+    for where, call in _message_box_calls(UI):
+        if len(call.args) < 3:
+            continue
+        title, body = call.args[1], _text_of(call.args[2])
+        if "Select a drive first" in body or "no drive is selected" in body:
+            assert isinstance(title, ast.Name) and title.id == "NO_DRIVE_TITLE", (
+                f"{where}:{call.lineno} titles a no-drive message otherwise"
+            )
+            titled.append(f"{where}:{call.lineno}")
+    # Floor: Set up drive, the read offset, and Rip as Unknown Album.
+    assert len(titled) >= 3, titled
+    assert NO_DRIVE_TITLE == "No drive selected"
+
+
+def test_the_app_shortcut_has_one_set_of_titles() -> None:
+    """The first-run offer and Setup & Updates' button share their titles."""
+    path = UI / "main_window_provision.py"
+    text = path.read_text(encoding="utf-8")
+    old = {
+        "Add to your applications menu?",
+        "Added to menu",
+        "Shortcut added",
+        "Couldn't add to menu",
+        "Couldn't add shortcut",
+    }
+    back = [
+        f"{where}:{call.lineno}: {_text_of(call.args[1])!r}"
+        for where, call in _message_box_calls(UI)
+        if len(call.args) >= 2 and _text_of(call.args[1]) in old
+    ]
+    assert not back, "an old shortcut title is back; use SHORTCUT_*:\n" + "\n".join(
+        back
+    )
+    tree = ast.parse(text, filename=str(path))
+    names: dict[str, set[str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name in {
+            "_on_add_app_shortcut",
+            "_maybe_offer_appimage_integration",
+        }:
+            names[node.name] = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+    assert len(names) == 2, f"the two routes were not found: {sorted(names)}"
+    for route, used in names.items():
+        for title in ("SHORTCUT_ADDED_TITLE", "SHORTCUT_FAILED_TITLE"):
+            assert title in used, f"{route} does not use {title}"

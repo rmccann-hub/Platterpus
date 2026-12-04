@@ -142,7 +142,7 @@ chmod +x platterpus-x86_64.AppImage
 GUI thread). On a FUSE-less host, run with `APPIMAGE_EXTRACT_AND_RUN=1`.
 
 ### A4 — [ ] First-run offers
-*Expected, in order:* (1) "Add to your applications menu?" — say **Yes**; the
+*Expected, in order:* (1) "Add app shortcut?" — say **Yes**; the
 file moves to `~/Applications` and a menu entry appears. (2) The **host-setup
 wizard** — say Yes; it builds the `ripping` container, installs cyanrip/flac
 (and metaflac), then builds the pinned fork (`FORK_PIN`; Help → About Platterpus… names it) over the stock

@@ -2864,7 +2864,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1107,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250)
+    "ui/main_window_drive.py": 1110,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -2885,7 +2885,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **685 -> 684** (2026-11-03, TASKS R112, review A1/A2/B1 of that day's Full run: one verdict for a track AccurateRip contradicts, on every surface): the status line takes its sentence from `verdict.accuraterip_contradictions` (lowered: one line fewer).
     # **684 -> 714** (2026-11-17, UX review V1): `fidelity_summary` takes the banner's `verdict_level` and leads the line through `finish_wording.finished_line` ("⚠ Finished — 2 tracks need attention", "✓ Finished" only over a verified rip), applied once to the whole line so every clause counts against "clean".
     # **714 -> 765** (2026-11-23, R179/R181 follow-ups): the status line names the Live log tab (`finish_wording.LIVE_LOG_TAB`), not a "Rip log tab" that never existed; `fidelity_summary(repaired=)` names a CTDB-repaired, freshly verified track as repaired rather than WRONG and needing attention, from `reconciled_verdict.repaired_tracks`, the reconciled line's own source; and `FinishedLine`, what the line was built from. Beside the function it feeds.
-    "ui/main_window_helpers.py": 765,
+    "ui/main_window_helpers.py": 772,  # R264 (2026-12-04) 765 -> 772: one title for each situation a message box reports
     # **1212 -> 1283 on 2026-09-08.** A precondition abort packed a
     # multi-hundred-megabyte archive and put up a folder prompt for a run that
     # touched no drive. The growth is the guard, the dialog that states the fix
@@ -2939,7 +2939,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
-    "ui/main_window_provision.py": 2053,
+    "ui/main_window_provision.py": 2063,  # R264 (2026-12-04) 2053 -> 2063: one title for each situation a message box reports
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3075,7 +3075,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_rip.py": 5561,
+    "ui/main_window_rip.py": 5558,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made

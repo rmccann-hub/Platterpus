@@ -60,6 +60,16 @@ if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
 
 log = logging.getLogger(__name__)
 
+# The app shortcut's titles, ONE set for both of its routes: the first-run offer
+# and Setup & Updates' *Add app shortcut*. They were two ("Add to your
+# applications menu?" / "Added to menu" against "Add app shortcut" / "Shortcut
+# added") for the same action (screen audit of 2026-12-04, TASKS R264), and the
+# button's own words are the name a user can find again.
+SHORTCUT_TITLE: str = "Add app shortcut"
+SHORTCUT_ASK_TITLE: str = "Add app shortcut?"
+SHORTCUT_ADDED_TITLE: str = "App shortcut added"
+SHORTCUT_FAILED_TITLE: str = "Couldn't add the app shortcut"
+
 
 class ProvisioningMixin(MainWindowShared):
     """First-run offers, AppImage menu integration, host-setup, and uninstall."""
@@ -210,8 +220,8 @@ class ProvisioningMixin(MainWindowShared):
         **Nothing here fires on an unattended launch (0.6.17).** A script drives
         the real GUI with nobody watching, so a spontaneous modal sits there
         until a person happens to look — and any answer it gets is an answer
-        nobody gave. On the rig (2026-08-18) the AppImage's *"Add to your
-        applications menu?"* offer opened four seconds into a scripted run,
+        nobody gave. On the rig (2026-08-18) the AppImage's first-run shortcut
+        offer (then titled *"Add to your applications menu?"*) opened four seconds into a scripted run,
         failed the step that was mid-flight, and was then swept up by the
         script's next click — which relocated the running AppImage out of
         `~/Downloads` while the batch was using it.
@@ -309,7 +319,7 @@ class ProvisioningMixin(MainWindowShared):
         if appimage is None:
             message_boxes.information(
                 self,
-                "Add app shortcut",
+                SHORTCUT_TITLE,
                 "This adds a menu/desktop shortcut for the AppImage. You're not "
                 "running the AppImage build, so there's nothing to add — a source "
                 "or pipx install already provides a launcher.",
@@ -330,7 +340,7 @@ class ProvisioningMixin(MainWindowShared):
             )
             message_boxes.information(
                 self,
-                "Shortcut added",
+                SHORTCUT_ADDED_TITLE,
                 f"Added Platterpus to your applications menu and your Desktop. "
                 f"{moved}"
                 "If the Desktop icon shows as untrusted, right-click it and "
@@ -340,7 +350,7 @@ class ProvisioningMixin(MainWindowShared):
             log.exception("manual AppImage integration failed")
             message_boxes.warning(
                 self,
-                "Couldn't add shortcut",
+                SHORTCUT_FAILED_TITLE,
                 "Adding the shortcut didn't work, but the app still runs from "
                 "the AppImage file.",
             )
@@ -381,7 +391,7 @@ class ProvisioningMixin(MainWindowShared):
             return  # said No to this file at this version — don't nag until the next
         choice = message_boxes.question(
             self,
-            "Add to your applications menu?",
+            SHORTCUT_ASK_TITLE,
             "Add Platterpus to your applications menu, and move this file "
             "to ~/Applications so it lives with your other apps?\n\n"
             "(Leaving it in Downloads is fragile — clearing that folder "
@@ -412,12 +422,12 @@ class ProvisioningMixin(MainWindowShared):
                 )
             else:
                 detail = "Platterpus is now in your applications menu."
-            message_boxes.information(self, "Added to menu", detail)
+            message_boxes.information(self, SHORTCUT_ADDED_TITLE, detail)
         except Exception:  # noqa: BLE001 — integration is a convenience
             log.exception("AppImage integration failed")
             message_boxes.warning(
                 self,
-                "Couldn't add to menu",
+                SHORTCUT_FAILED_TITLE,
                 "Adding the menu entry didn't work, but the app still runs "
                 "normally from this file.",
             )

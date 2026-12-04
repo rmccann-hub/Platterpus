@@ -359,7 +359,7 @@ nearest goal, for example "Output format differs from Fast verified".
 
 ## Where the app lives
 
-When you accept the "Add to your applications menu?" offer, the app
+When you accept the "Add app shortcut?" offer, the app
 moves itself from Downloads to `~/Applications` and the menu entry
 points there — so cleaning out Downloads never removes it.
 
