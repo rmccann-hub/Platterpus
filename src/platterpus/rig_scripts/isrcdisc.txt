@@ -22,10 +22,15 @@
 log ===== Round 35: the disc's own ISRC, with the option and without =====
 
 log --- 1. the build that prints the line, or stop ---
+# The fork, any build: `.24` (93afa15) added the `Disc ISRC:` line and every
+# build since prints it. This step used to type `.24`'s own tag, so on every
+# later build it stopped the test before its first rip (TASKS R260; the same
+# defect R24 fixed in overreadprobe.txt). A build before `.24` runs it too, and
+# its logs then carry no `Disc ISRC:` line, which the bundle shows.
 cyanrip --version
 expect-exit 0
-expect-cyanrip platterpus-fork-g93afa15
-abort-if-failed the installed ripper is not .24, so there is no Disc ISRC line to read
+expect-cyanrip platterpus-fork
+abort-if-failed the installed ripper is not the Platterpus fork, so there is no Disc ISRC line to read
 
 log --- 2. the disc ---
 rescan
@@ -37,7 +42,7 @@ select-tracks 1-2
 log --- 3. with --prefer-disc-isrc: the files carry the disc's code ---
 set prefer_disc_isrc on
 expect prefer_disc_isrc on
-album isrc with the option (ripper)
+album isrc with the option (run) (ripper)
 rip
 wait-for-rip 3600
 expect-rip-complete
@@ -46,7 +51,7 @@ expect-rip-argv with --prefer-disc-isrc
 log --- 4. without it: the files carry MusicBrainz's code ---
 set prefer_disc_isrc off
 expect prefer_disc_isrc off
-album isrc without the option (ripper)
+album isrc without the option (run) (ripper)
 rip
 wait-for-rip 3600
 expect-rip-complete

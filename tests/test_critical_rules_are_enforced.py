@@ -2084,7 +2084,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **711 -> 724** (2026-11-23, TASKS R188, merged onto the above): the acceptance section describes the Run tests screen's three tabs and the box under the choice, and the start-up settings' new home; the unknown-disc run is a pre-built test now, not a menu item.
     # **724 -> 730** (2026-12-03, TASKS R201-R203): the User Guide names the three new Settings rows (Disc image, Pre-emphasis, HDCD), which every Config field must be (`test_user_guide_currency.py`).
     # **730 -> 737** (2026-12-03, TASKS R205): the guide's *Unsure positions* section, which every Tools action must have (`test_help_documents_the_menu.py`).
-    "help_content.py": 737,
+    # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
+    "help_content.py": 757,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -3413,6 +3414,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "uiscript/runner.py": 5153,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
+    # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
+    "uiscript/prebuilt.py": 388,
+    # 311 on 2026-12-04 (TASKS R260), a new module just past the heuristic. **Kept as one module deliberately**: one small cutting function and the table of every cut it makes, each row with its reason beside it; splitting the table from the function it feeds would leave each reason a file away from the code that applies it.
+    "uiscript/derived_blocks.py": 311,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
     # **318 -> 339** (2026-09-24): `(offset)` and the one preflight view of it, shared by the runner and the committed-script sweeps.
     # **339 -> 345** (2026-09-25): the passthrough sanitiser refuses every line break, via the shared definition.

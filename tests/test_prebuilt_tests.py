@@ -36,10 +36,15 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `expect-drive-free` (the owner's word that round 44 tests everything open a
 #: run can settle; 691 to 696), then U2's kernel log (the owner's word of
 #: 2026-12-02 for journalctl; 696 to 697), then the baseline's three post-rip extras settings (TASKS R201-R203: the image off, the de-emphasised copy and the HDCD check on; 697 to 700).
+#: Re-pinned 2026-12-04 for TASKS R260, the owner's "Everything, one run": every
+#: other pre-built test that uses the reference disc, once, then the damaged disc,
+#: the census of every other disc and Drive cap's console-close step (W1 to Z9),
+#: and the header and Q's closing lines saying so; 700 steps to 1005 (1204 once
+#: the census's `run-block` is expanded, `tests/test_full_run_every_disc.py`).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ab2f760433e22291b61ea510034163850ea77f166ecc6c8449457419ec93249f",
-        700,
+        "ab4db5da78d9c1640507f5b98558c93f78c6a1f5614972cfc364ca390bc97b2b",
+        1005,
     ),
     "quickcheck.txt": (
         "8869d1b3a6003948d995b832e50e3159b24d2db33c52690eb45e94b72069c65b",
@@ -52,7 +57,7 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def test_the_full_run_has_its_twenty_three_blocks_in_order() -> None:
+def test_the_full_run_has_its_blocks_in_order() -> None:
     assert blocks.FULL_ORDER == (
         "fullstart",
         "identity",
@@ -73,10 +78,21 @@ def test_the_full_run_has_its_twenty_three_blocks_in_order() -> None:
         "deemphasis",
         "buildcomparison",
         "repeatrips",
+        # TASKS R260: the other reference-disc tests, then U2, P4, S and Q, then
+        # the swaps.
+        "drivemodetests",
+        "isrctests",
+        "overreadtests",
+        "drivespeedtests",
+        "drivecaptests",
         "drivespeedend",
         "pregaps",
         "installation",
         "defaults",
+        "damagedswap",
+        "damagedtests",
+        "censusloop",
+        "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
     # The floor under the hash sweep below: both generated files are pinned.
@@ -185,20 +201,24 @@ def test_the_generator_check_passes_and_catches_a_hand_edit(
 
 def test_the_prebuilt_list_has_its_tests_in_order() -> None:
     names = [test.name for test in prebuilt.PREBUILT]
-    assert names[:6] == [
+    assert names[:10] == [
         "full",
         "standard",
         "quick",
+        "drivetests",
+        "allcensus",
+        "damageddisc",
+        "shortchecks",
         "quickcheck",
         "repeatrips",
         "drivesetup",
     ]
-    assert len(names) == len(set(names)) >= 14
+    assert len(names) == len(set(names)) >= 18
 
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 700), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1204), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

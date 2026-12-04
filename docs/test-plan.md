@@ -877,8 +877,25 @@ has happened here:
    binaries are not interchangeable evidence.
 2. **`--doctor` first.** It costs seconds and it fails on the things that would
    otherwise waste the disc pass.
-3. **Run Tools → Advanced → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; the script has grown since, and the run states its own estimate when it starts)
+3. **Run Tools → Advanced → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
    end to end. Only a Full run counts as evidence. Do not stop at the first failure.
+   **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
+   disc, once, then the disc swaps.** Start it with the reference disc in, and
+   leave it: everything up to section Q is unattended (about 4 to 9.5 hours). Then
+   the tray opens and the console says *put in the damaged disc* (`swap-disc`,
+   section Z1); the run waits up to twelve hours, and carries on by itself once
+   the drive has read a disc other than the one taken out (the same disc put back
+   does not count, and the tray opens again). After the damaged disc's part (Z2 to
+   Z6, 30 minutes to 2 hours) the census asks for each other disc in turn (Z7,
+   about 2 minutes a disc). **To end the census**, put the reference disc back (a
+   disc already counted ends it, and the last step needs that disc), or close the
+   tray with nothing in it. The last step (Z9) starts a whole-disc rip and asks you
+   to close the console with its close button while the rip reads (the fork's
+   PP-13). If you are not there for a swap, Z1 fails after twelve hours and its
+   steps are recorded as prevented; nothing before it is lost. The single tests
+   (Drive cap, Drive speed, the Disc census and the rest) stay on the Run tests
+   screen as they were, and four bundles join them: Drive tests, All discs
+   census, Damaged disc and Short checks.
 4. **Upload the evidence bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
    answer), the exact argv as spawned, and complete output with stderr merged and

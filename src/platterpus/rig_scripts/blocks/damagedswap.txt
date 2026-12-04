@@ -1,0 +1,21 @@
+# --- Z1. THE DAMAGED DISC: THE RUN ASKS FOR IT, AND WAITS -------------------
+# TASKS R260, the owner's choices of 2026-12-04: "Everything, one run" and
+# "Yes, add a swap step". Everything above ran on the reference disc, overnight
+# and unattended. From here the run needs other discs, so it asks: the tray
+# opens, the console says which disc to put in, and the run waits up to twelve
+# hours (overnight, until morning) for the drive to read a different disc.
+# Putting the reference disc back does not count; the tray opens again.
+#
+# IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
+# the census's first swap is recorded as prevented (they need the damaged disc);
+# the census still asks for its discs after them.
+#
+# The damaged disc's own steps (Z2 to Z6) are Drive cap, damaged disc's sections
+# C to F, cut from drivecapdamaged.txt.
+log --- Z1. the damaged disc: the run asks for it and waits ---
+run-size full
+swap-disc 720 the damaged disc (the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
+pick-release 1 600
+expect-tracks 18+
+
+
