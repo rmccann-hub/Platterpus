@@ -19,9 +19,10 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import QRect, QSize
-from PySide6.QtGui import QShowEvent
+from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
+from platterpus.ui.dialogs import fit_reassert as fit
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX, fit_dialog_to_screen
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.dialogs.stacking import stack_above_window_it_blocks
@@ -221,6 +222,11 @@ class CenteredDialog(QDialog):
         )
         center_on_anchor(self)
 
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 — Qt override
+        # A window system that shrinks us below the content's size is asked back.
+        super().resizeEvent(event)
+        fit.ask_back_if_shrunk(self, event.size(), spontaneous=event.spontaneous())
+
     def available_screen_size(self) -> QSize:
         """Usable area of the screen this dialog is on, or a small fallback.
 
@@ -245,6 +251,9 @@ class CenteredDialog(QDialog):
         """
         before = self.size()
         fit_dialog_to_screen(self, self.available_screen_size(), self.SCREEN_MARGIN_PX)
+        if not self._centered_once or self.size() != before:
+            # What the fit chose for the content is the floor (R259).
+            self.setMinimumSize(fit.floor_for(self.size(), self.minimumSize()))
         if not (self._centered_once and self.isVisible() and self.size() != before):
             return
         screen = self.screen() or QApplication.primaryScreen()

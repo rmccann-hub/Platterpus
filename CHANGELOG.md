@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Every window now opens big enough to show what it holds, on any desktop, whenever it is opened** (the owner's screenshots of 0.7.133 on KDE). KDE's window manager could hand a new window its smallest allowed size, so Setup & Updates opened a few lines tall with everything below scrolled out of sight. Now the height a window needs for its content is also its smallest allowed height, so no window manager can make it shorter, and if one ever does, the window asks for its size back and the app log names both sizes. You can still make any window bigger (TASKS R259).
+
 ## [0.7.133] — 2026-12-03
 
 ### Added
