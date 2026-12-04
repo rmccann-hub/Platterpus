@@ -239,10 +239,19 @@ def test_no_label_or_folder_is_used_twice_in_the_full_run() -> None:
 
 
 def test_full_says_how_long_it_takes_from_its_parts() -> None:
+    """Worked out from its own script (TASKS R263), not typed: the figure the
+    size question and the Run tests list both give, with the disc changes and
+    the damaged disc's hard tracks said in words."""
+    from platterpus.uiscript.run_lengths import duration_for
+
     full = prebuilt.PREBUILT_BY_NAME["full"]
-    assert full.duration.startswith("5 to 12 hours")
-    assert "swap" in full.duration
-    assert "Full — 5 to 12 hours" in dict(run_sizes.CHOICES)[run_sizes.FULL]
+    text, problem = full.text()
+    assert not problem
+    assert full.duration == duration_for(text, "full", None, full.uncounted)
+    assert full.duration.startswith("about "), full.duration
+    assert "disc changes" in full.duration and "damaged disc" in full.duration
+    label = dict(run_sizes.choices({run_sizes.FULL: full.duration}))[run_sizes.FULL]
+    assert label.startswith(f"Full — {full.duration}"), label
 
 
 # --- The four bundles -----------------------------------------------------------

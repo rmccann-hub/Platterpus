@@ -116,7 +116,9 @@ def summary(choice: ChosenTest, estimate: str = "") -> str:
     lines = [f"Runs, in order: {', '.join(choice.titles)}."]
     size = SIZE_WORDS.get(choice.size, choice.size)
     time = f"Size: {size}."
-    if choice.duration:
+    # One figure, not two (TASKS R263): the window's own estimate when there is
+    # one (this disc, this drive), else the test's worked-out length.
+    if choice.duration and not estimate:
         time += f" Takes {choice.duration}."
     lines.append(time)
     if estimate:

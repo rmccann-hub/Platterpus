@@ -129,14 +129,18 @@ def test_a_drive_with_no_measured_speed_is_unknown_not_zero() -> None:
     assert "reading speed is not known" in est.describe(figure)
 
 
-def test_a_section_no_filed_run_had_is_named_as_not_counted() -> None:
+def test_a_section_no_filed_run_had_is_priced_by_step_and_named_in_the_log() -> None:
+    """Since TASKS R263 such a section is priced step by step (`step_costs`) and
+    named in the log's sentence, never in the one a person reads."""
     source = (
         "log --- Z9. a section nobody measured ---\nrun-size quick\nexpect-tracks 2+"
     )
     figure = _estimate(source)
     assert figure.unmeasured == ("Z9",) and not figure.complete
-    text = est.describe(figure)
-    assert "Z9" in text and "NOT counted" in text, text
+    assert figure.priced_low_s > 0
+    logged = est.detail(figure)
+    assert "Z9" in logged and "priced step by step" in logged, logged
+    assert "Z9" not in est.describe(figure)
 
 
 def test_an_incomplete_figure_is_about_never_at_least() -> None:
@@ -153,7 +157,8 @@ def test_an_incomplete_figure_is_about_never_at_least() -> None:
         assert "at least" not in text, text
         assert "floor" not in text, text
         assert text.startswith(f"Run estimate ({figure.run_size}): about "), text
-        assert "NOT counted" in text, text
+        logged = est.detail(figure)
+        assert "NOT counted" in logged or "priced step by step" in logged, logged
 
 
 def test_a_smaller_run_counts_only_the_rips_it_runs_and_their_settings() -> None:

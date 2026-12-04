@@ -168,11 +168,28 @@ def _range_amount(low: float, high: float) -> str:
     low_text, high_text = _amount(low), _amount(high)
     if low_text == high_text:
         return low_text
-    if low_text.endswith(" min") and high_text.endswith(" min"):
+    if (
+        low_text.endswith(" min")
+        and high_text.endswith(" min")
+        and " h " not in low_text
+        and " h " not in high_text
+    ):
         return f"{low_text[:-4]}{_EN_DASH}{high_text}"
     if low_text.endswith(" s") and high_text.endswith(" s"):
         return f"{low_text[:-2]}{_EN_DASH}{high_text}"
     return f"{low_text}{_EN_DASH}{high_text}"
+
+
+def span_text(low_s: float, high_s: float) -> str:
+    """A duration range as a person says it ("2–3 h", "40–55 min"). Never raises.
+
+    The amount the time-left line uses, for a place that states a duration
+    without a clock (a test's length in the Run tests list).
+    """
+    bounds = _bounds(TimeLeft(low_s, high_s))
+    if bounds is None:
+        return "an unknown time"
+    return _range_amount(*bounds)
 
 
 def _round_clock(when: datetime, left_s: float) -> datetime:

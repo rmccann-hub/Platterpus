@@ -1,17 +1,17 @@
 """Run sizes: Quick, Standard and Full, cut from ONE acceptance script.
 
-**Why sizes exist.** The full acceptance run takes hours (5 to 12 since TASKS
-R260, then disc swaps) and rips the disc twice, which is the right price for evidence and the wrong one for "does it still
+**Why sizes exist.** The Full acceptance run takes hours (the Run tests list
+works each test's length out from its script: TASKS R263; then disc changes) and rips the disc twice, which is the right price for evidence and the wrong one for "does it still
 work after an update?". The maintainer asked for three levels (2026-09-24). Each
 level answers one question:
 
-* **Quick** (about 15 minutes): identity, settings, validation, dialogs, identify
+* **Quick** (the shortest): identity, settings, validation, dialogs, identify
   the disc, one short rip with its transcode and seam check, the preset and
   template round-trips, and the restore. *Does it still work?*
-* **Standard** (about an hour): Quick plus the whole-disc rip on the defaults with
+* **Standard** (an hour or two): Quick plus the whole-disc rip on the defaults with
   every post-rip check, the overwrite prompt, a cancel and the recovery rip, and
   the two short ripper probes. *Is a normal rip right?*
-* **Full** (5 to 12 hours, then disc swaps; TASKS R260): everything, including
+* **Full** (overnight, then disc changes; TASKS R260): everything, including
   every other pre-built test that uses the reference disc, and at the end the
   damaged disc and the Disc census of every other disc, each asked for in the
   console. **The only size that counts as evidence** toward a version gate or a
@@ -37,6 +37,7 @@ Pure; no Qt.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Final
 
 QUICK: Final[str] = "quick"
@@ -63,16 +64,37 @@ FULL_TEST_NAME: Final[str] = "full"
 #: The test names whose Full-size run counts: the Full test, and an unnamed run.
 EVIDENCE_TESTS: Final[frozenset[str]] = frozenset({"", FULL_TEST_NAME})
 
-#: The chooser's wording, in ORDER. The time is the measured order of magnitude,
-#: not a promise; Full's is the figure the script's own header gives.
-CHOICES: Final[tuple[tuple[str, str], ...]] = (
-    (QUICK, "Quick — about 15 minutes: does it still work?"),
-    (STANDARD, "Standard — about an hour: is a normal rip right?"),
-    (
-        FULL,
-        "Full — 5 to 12 hours, then disc swaps: the only run that counts as evidence",
-    ),
+#: The chooser's words for each size, in ORDER: its name and the question it
+#: answers. Its length is NOT written here: the chooser asks the run estimate
+#: (`uiscript/run_lengths.py`, TASKS R263), so the size question, the Run
+#: tests list and the console's estimate say one figure.
+QUESTIONS: Final[tuple[tuple[str, str, str], ...]] = (
+    (QUICK, "Quick", "does it still work?"),
+    (STANDARD, "Standard", "is a normal rip right?"),
+    (FULL, "Full", "the only run that counts as evidence"),
 )
+
+
+def choices(lengths: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
+    """``(size, label)`` for the chooser: "Quick — about 10–15 min: does it…".
+
+    ``lengths`` maps a size to its worked-out length; a size it lacks is labelled
+    without one rather than with a figure typed here.
+    """
+    labels: list[tuple[str, str]] = []
+    for size, name, question in QUESTIONS:
+        length = lengths.get(size, "")
+        labels.append(
+            (
+                size,
+                f"{name} — {length}: {question}" if length else f"{name} — {question}",
+            )
+        )
+    return tuple(labels)
+
+
+#: The chooser's wording with no lengths, for a reader with no estimate to hand.
+CHOICES: Final[tuple[tuple[str, str], ...]] = choices({})
 
 
 def parse_size(text: str) -> str | None:

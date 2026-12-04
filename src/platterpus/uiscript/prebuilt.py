@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from platterpus.rip_estimate import ReadRate
 from platterpus.uiscript import blocks, run_sizes
 from platterpus.uiscript.find_script import packaged_scripts_dir
 
@@ -99,8 +100,27 @@ class PrebuiltTest:
     repeats: tuple[Repeat, ...] = ()
     #: A packaged script run whole, for a test not yet cut into blocks.
     script_file: str = ""
-    #: Roughly how long it takes, said before it starts.
-    duration: str = ""
+    #: What its length cannot count, in words, said after it ("the damaged
+    #: disc's hard tracks"). Its length itself is worked out (TASKS R263).
+    uncounted: str = ""
+
+    def duration_at(self, rate: ReadRate | None) -> str:
+        """How long it takes at ``rate`` (the rig's when None), worked out.
+
+        From the run estimate of its own script (``uiscript/run_lengths.py``),
+        so the list and the console's estimate cannot disagree. Never raises.
+        """
+        from platterpus.uiscript.run_lengths import duration_for
+
+        text, problem = self.text()
+        if problem:
+            return "time not known yet (its script could not be read)"
+        return duration_for(text, self.size, rate, self.uncounted)
+
+    @property
+    def duration(self) -> str:
+        """How long it takes at the test rig's speed: :meth:`duration_at`."""
+        return self.duration_at(None)
 
     def run_titles(self) -> tuple[str, ...]:
         """What it runs, in order, by TITLE (never a block's internal name)."""
@@ -195,7 +215,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "damaged disc and each census disc. The one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
-        duration="5 to 12 hours, plus the time you take to swap discs",
+        uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
         "standard",
@@ -203,7 +223,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Full run's sections that say whether a normal rip is right.",
         run_sizes.STANDARD,
         blocks.FULL_ORDER,
-        duration="about an hour",
     ),
     PrebuiltTest(
         "quick",
@@ -211,7 +230,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Full run's quickest sections: does it still work?",
         run_sizes.QUICK,
         blocks.FULL_ORDER,
-        duration="about 15 minutes",
     ),
     # --- The four bundles (TASKS R260) ----------------------------------------
     PrebuiltTest(
@@ -221,7 +239,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "its last step is yours.",
         run_sizes.FULL,
         DRIVE_TESTS,
-        duration="about 2 to 3 hours",
     ),
     PrebuiltTest(
         "allcensus",
@@ -229,7 +246,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Disc census of every disc you have, in one run: it asks for each.",
         run_sizes.FULL,
         ALL_DISCS_CENSUS,
-        duration="about 2 minutes a disc, plus your swaps",
     ),
     PrebuiltTest(
         "damageddisc",
@@ -238,7 +254,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "re-read of the whole disc.",
         run_sizes.FULL,
         DAMAGED_DISC,
-        duration="3 to 12 hours",
+        uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
         "shortchecks",
@@ -247,7 +263,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "one run.",
         run_sizes.FULL,
         SHORT_CHECKS,
-        duration="about 45 minutes",
     ),
     # --- The single tests, each as it was ------------------------------------
     PrebuiltTest(
@@ -256,7 +271,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "One track, graded like the Full run's rips, before you start one.",
         run_sizes.FULL,
         blocks.QUICK_ORDER,
-        duration="about 5 minutes",
     ),
     PrebuiltTest(
         "repeatrips",
@@ -266,7 +280,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         blocks.SETUP_ORDER,
         (_REPEAT_FIVE,),
-        duration="about 5 hours",
     ),
     PrebuiltTest(
         "drivesetup",
@@ -274,14 +287,12 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Once per drive: its read offset, cyanrip's own offset finder, its cache.",
         run_sizes.FULL,
         blocks.combination(("drivesetup",)),
-        duration="about 10 minutes",
     ),
     PrebuiltTest(
         "overreadprobe",
         "Over-read probe",
         "One bounded -O read of the last track, then of track 1.",
         script_file="overreadprobe.txt",
-        duration="about 10 minutes",
     ),
     PrebuiltTest(
         "isrcdisc",
@@ -289,28 +300,24 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "For a disc whose sub-channel carries ISRCs: two tracks, with and "
         "without --prefer-disc-isrc.",
         script_file="isrcdisc.txt",
-        duration="about 20 minutes",
     ),
     PrebuiltTest(
         "drivemode",
         "Drive mode",
         "Do tracks 3 and 5 read the same way every time? Twelve rips.",
         script_file="drivemode.txt",
-        duration="35 to 50 minutes",
     ),
     PrebuiltTest(
         "drivespeed",
         "Drive speed",
         "Does a set speed change track 3, or the drive's own cap? 18 rips.",
         script_file="drivespeed.txt",
-        duration="40 to 60 minutes",
     ),
     PrebuiltTest(
         "drivecap",
         "Drive cap",
         "What moves the drive's own read cap: idle, cache probe, hard tracks, tray.",
         script_file="drivecap.txt",
-        duration="45 to 65 minutes",
     ),
     # The damaged-disc part of Drive cap (our round 44 lap 2 S24; the fork's
     # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of
@@ -321,42 +328,37 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Drive cap, damaged disc",
         "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
         script_file="drivecapdamaged.txt",
-        duration="30 minutes to 2 hours",
+        uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
         "disccensus",
         "Disc census",
         "What one disc declares, and the drive's read cap with it. Nothing ripped.",
         script_file="disccensus.txt",
-        duration="about 2 minutes a disc",
     ),
     PrebuiltTest(
         "securereread",
         "Secure re-read",
         "The whole-disc secure re-read on its own: one disc, one rip.",
         script_file="securereread.txt",
-        duration="2 to 2.5 hours",
     ),
     PrebuiltTest(
         "rigcancelandoverread",
         "Cancel and over-read",
         "The cancel path, the completed re-rip after it, and the PlainText fix.",
         script_file="rigcancelandoverread.txt",
-        duration="about an hour",
     ),
     PrebuiltTest(
         "unknowndisc",
         "Unknown-disc acceptance",
         "With a disc MusicBrainz does not know: the unknown-album path.",
         script_file="unknowndiscacceptance.txt",
-        duration="about 30 minutes",
     ),
     PrebuiltTest(
         "walkthrough",
         "Walkthrough pictures",
         "Shoots the getting-started guide's pictures. Not acceptance evidence.",
         script_file="walkthrough.txt",
-        duration="one whole-disc rip and two minutes",
     ),
 )
 

@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.config import Config
+from platterpus.rip_estimate import ReadRate
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
@@ -100,6 +101,7 @@ class RunTestsDialog(CenteredDialog):
         start: Callable[[ChosenTest], bool],
         edit: Callable[[ChosenTest], None],
         estimate: Callable[[ChosenTest], str] | None = None,
+        read_rate: ReadRate | None = None,
         save_setting: Callable[[str, object], SettingWrite] | None = None,
         scripts_dir: Path = script_files.USER_SCRIPTS_DIR,
     ) -> None:
@@ -109,6 +111,9 @@ class RunTestsDialog(CenteredDialog):
         self._start: Callable[[ChosenTest], bool] = start
         self._edit: Callable[[ChosenTest], None] = edit
         self._estimate: Callable[[ChosenTest], str] | None = estimate
+        # The drive's reading speed, for each test's worked-out length in the
+        # list (TASKS R263); None: the test rig's, and the list says so.
+        self._read_rate: ReadRate | None = read_rate
         self._scripts_dir: Path = scripts_dir
         self._chosen_file: Path | None = None
 
@@ -198,7 +203,9 @@ class RunTestsDialog(CenteredDialog):
         self._prebuilt_list: QListWidget = QListWidget(page)
         self._prebuilt_list.setAccessibleName("Pre-built tests and your scripts")
         for test in prebuilt.PREBUILT:
-            item = QListWidgetItem(f"{test.title} — {test.duration}")
+            item = QListWidgetItem(
+                f"{test.title} — {test.duration_at(self._read_rate)}"
+            )
             item.setData(Qt.ItemDataRole.UserRole, ("prebuilt", test.name))
             item.setToolTip(plain_tooltip(test.about))
             self._prebuilt_list.addItem(item)

@@ -76,6 +76,7 @@ class RunTestsMixin(MainWindowShared):
             start=self.run_chosen_test,
             edit=self.edit_chosen_test,
             estimate=self._estimate_chosen_test,
+            read_rate=self._read_rate_for_current_drive(),
             save_setting=self._save_user_setting,
         )
         # Deleted when it closes: `open()` returns at once and the window is its

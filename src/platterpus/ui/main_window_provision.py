@@ -1919,19 +1919,31 @@ class ProvisioningMixin(MainWindowShared):
         """Which run size? ``None`` when the operator cancels. PlainText.
 
         One question, asked before anything is created or held. The wording is
-        :data:`run_sizes.CHOICES`, the one place a size is described, and it says
+        :func:`run_sizes.choices`, the one place a size is described, and it says
         which size counts as evidence, because a person choosing Quick to save the
         evening should know what it will not prove.
         """
-        from platterpus.uiscript import run_sizes
+        from platterpus.uiscript import prebuilt, run_sizes
 
+        # Each size's length, worked out from its acceptance test's script
+        # at this drive's speed (TASKS R263): the figure the Run tests list and
+        # the console's estimate give, not one typed beside the question.
+        rate_for = getattr(self, "_read_rate_for_current_drive", None)
+        rate = rate_for() if callable(rate_for) else None
+        labels = run_sizes.choices(
+            {
+                size: prebuilt.PREBUILT_BY_NAME[size].duration_at(rate)
+                for size in run_sizes.ORDER
+                if size in prebuilt.PREBUILT_BY_NAME
+            }
+        )
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle("Run tests")
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(
             "Which run?\n\n"
-            + "\n".join(label for _size, label in run_sizes.CHOICES)
+            + "\n".join(label for _size, label in labels)
             + "\n\nEvery size is cut from the same script. Only Full counts toward "
             "a version or a handshake close; a smaller run marks each section it "
             "leaves out."
@@ -1943,7 +1955,7 @@ class ProvisioningMixin(MainWindowShared):
                 ),
                 size,
             )
-            for size, label in run_sizes.CHOICES
+            for size, label in labels
         ]
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.exec()

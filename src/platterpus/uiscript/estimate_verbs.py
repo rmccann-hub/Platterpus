@@ -20,8 +20,14 @@ from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING
 
 from platterpus.config import Config
+from platterpus.uiscript import step_costs
 from platterpus.uiscript.report import Outcome
-from platterpus.uiscript.run_estimate import describe, estimate_run
+from platterpus.uiscript.run_estimate import (
+    RunEstimate,
+    describe,
+    detail,
+    estimate_run,
+)
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -46,6 +52,42 @@ def track_lengths_from(tracks: Iterable[object]) -> dict[int, float]:
     return lengths
 
 
+def run_estimate_for_window(
+    window: object,
+    steps: Sequence[Step],
+    *,
+    run_size: str,
+    tick_s: float,
+    wait_cap_s: float,
+    start_index: int = 0,
+) -> tuple[RunEstimate, bool]:
+    """``(estimate, on the reference disc)`` for a run against ``window``.
+
+    The track lengths are the window's disc's; when no disc is identified yet
+    (a run usually starts before its first ``pick-release``), the reference
+    disc's, which the acceptance tests are run on, and the second value says
+    so. The drive's speed is the window's own; a drive with none gets no
+    figure for its reads, as a rip does. May raise; :func:`estimate_for_window`
+    is the caller that must not.
+    """
+    config = getattr(window, "_config", None)
+    table = getattr(window, "_track_table", None)
+    rate_for = getattr(window, "_read_rate_for_current_drive", None)
+    lengths = track_lengths_from(table.tracks()) if table else {}
+    assumed = not lengths
+    est = estimate_run(
+        steps,
+        run_size=run_size,
+        config=config if isinstance(config, Config) else Config(),
+        track_lengths=lengths or step_costs.reference_lengths(),
+        rate=rate_for() if callable(rate_for) else None,
+        tick_s=tick_s,
+        wait_cap_s=wait_cap_s,
+        start_index=start_index,
+    )
+    return est, assumed
+
+
 def estimate_for_window(
     window: object,
     steps: Sequence[Step],
@@ -55,22 +97,28 @@ def estimate_for_window(
     wait_cap_s: float,
     start_index: int = 0,
 ) -> str:
-    """:func:`describe` for a run against ``window``'s disc and drive. Never raises."""
+    """:func:`describe` for a run against ``window``'s disc and drive. Never raises.
+
+    The plain sentence is returned for the console and the record; the log
+    gets :func:`detail`, which names every part priced by step or left out
+    (TASKS R263: no wall of section codes on screen).
+    """
     try:
-        config = getattr(window, "_config", None)
-        table = getattr(window, "_track_table", None)
-        rate_for = getattr(window, "_read_rate_for_current_drive", None)
-        est = estimate_run(
+        est, assumed = run_estimate_for_window(
+            window,
             steps,
             run_size=run_size,
-            config=config if isinstance(config, Config) else Config(),
-            track_lengths=track_lengths_from(table.tracks()) if table else {},
-            rate=rate_for() if callable(rate_for) else None,
             tick_s=tick_s,
             wait_cap_s=wait_cap_s,
             start_index=start_index,
         )
-        return describe(est)
+        log.info("%s", detail(est))
+        sentence = describe(est)
+        if assumed and (est.rips or est.priced_low_s):
+            sentence = sentence[:-1] + (
+                ", on the reference disc's track lengths until the disc is identified."
+            )
+        return sentence
     except Exception as exc:  # noqa: BLE001 — an estimate must never stop a run
         log.exception("the acceptance run's estimate failed")
         return f"Run estimate: none, because estimating it failed ({exc!r})."

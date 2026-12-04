@@ -151,3 +151,26 @@ def test_run_hands_the_choice_to_the_session_and_closes_only_if_it_started(
     [choice] = started
     assert choice.path is None and "drive setup" in choice.text
     assert choice.blocks == ("needripper", "needdisc", "drivesetup")
+
+
+def test_the_list_gives_each_tests_length_at_this_drives_speed(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """TASKS R263: the length beside each test is worked out by the run estimate
+    at the drive's own speed, so a faster drive's list says a shorter time."""
+    from platterpus.rip_estimate import ReadRate
+
+    fast = ReadRate(3600.0, 1200.0, 4)  # reads at 3.0x
+    screen = RunTestsDialog(
+        None,
+        config=Config(),
+        start=lambda _c: True,
+        edit=lambda _c: None,
+        read_rate=fast,
+        scripts_dir=tmp_path,
+    )
+    first = screen._prebuilt_list.item(0).text()
+    full = prebuilt.PREBUILT_BY_NAME["full"]
+    assert first == f"{full.title} — {full.duration_at(fast)}", first
+    assert full.duration_at(fast) != full.duration, "the drive's speed was ignored"
+    assert "test rig's speed" not in first

@@ -2135,6 +2135,13 @@ def test_cancelling_the_size_choice_starts_nothing(
     text = shown_boxes[-1].text()
     assert "Quick" in text and "Standard" in text and "Full" in text
     assert "evidence" in text
+    # Each size's length is the worked-out one the Run tests list gives (TASKS
+    # R263), never a figure typed beside the question.
+    from platterpus.uiscript import prebuilt
+
+    rate = win._read_rate_for_current_drive()
+    for size in ("quick", "standard", "full"):
+        assert prebuilt.PREBUILT_BY_NAME[size].duration_at(rate) in text, (size, text)
     # And nothing followed it.
     assert win._acceptance_layout is None
     assert session.inhibitors == []

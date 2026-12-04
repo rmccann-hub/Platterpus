@@ -1066,7 +1066,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
     "rip_estimate.py": 375,
     # Joined 2026-12-04 (TASKS R263): the one time-left line, its three forms, the countdown, the straight-line projection and the pacer: one job, every progress bar's line; split, the forms could drift apart again, which is what it exists to stop.
-    "time_left.py": 334,
+    # **334 -> 351** (2026-12-04, TASKS R263): `span_text`, a duration range without a clock, for the Run tests list's lengths, from the same amounts as the line.
+    "time_left.py": 351,
     # Joined 2026-11-17, UX review of 0.7.127. Each still one job, so recorded rather than split.
     # `deps/registry.py` (300 -> 310): the dependency table gained `bundled`, the
     # field that lets the launch summary group the Python packages shipped inside
@@ -2709,7 +2710,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "ui/dialogs/script_console.py": 571,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
-    "ui/dialogs/run_tests_dialog.py": 419,
+    # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
+    "ui/dialogs/run_tests_dialog.py": 426,
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
     "ui/dialogs/fit_scroll_area.py": 339,
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
@@ -2947,7 +2949,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
-    "ui/main_window_provision.py": 2053,
+    # **2053 -> 2065** (2026-12-04, TASKS R263): the size question gives each size's worked-out length (`run_sizes.choices`) instead of a typed one.
+    "ui/main_window_provision.py": 2065,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3428,9 +3431,11 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
     "uiscript/runner.py": 5153,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
-    "uiscript/run_estimate.py": 307,
+    # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
+    "uiscript/run_estimate.py": 553,
     # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
-    "uiscript/prebuilt.py": 388,
+    # **388 -> 390** (2026-12-04, TASKS R263): each test's length is worked out (`duration_at`), with a hand note only for what the estimate cannot count (`uncounted`).
+    "uiscript/prebuilt.py": 390,
     # 311 on 2026-12-04 (TASKS R260), a new module just past the heuristic. **Kept as one module deliberately**: one small cutting function and the table of every cut it makes, each row with its reason beside it; splitting the table from the function it feeds would leave each reason a file away from the code that applies it.
     "uiscript/derived_blocks.py": 311,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
