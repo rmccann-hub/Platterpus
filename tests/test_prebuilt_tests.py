@@ -41,13 +41,15 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: the census of every other disc and Drive cap's console-close step (W1 to Z9),
 #: and the header and Q's closing lines saying so; 700 steps to 1005 (1204 once
 #: the census's `run-block` is expanded, `tests/test_full_run_every_disc.py`).
+#: Re-pinned 2026-12-04 for TASKS R261, the owner's "Rename outright": the
+#: verb `expect-ripper-under-test` and the token `(under-test)`, no step added.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ab4db5da78d9c1640507f5b98558c93f78c6a1f5614972cfc364ca390bc97b2b",
+        "487432854669a317f254bd62f2409c664925089d56161567de83ce5cb24f8329",
         1005,
     ),
     "quickcheck.txt": (
-        "8869d1b3a6003948d995b832e50e3159b24d2db33c52690eb45e94b72069c65b",
+        "5baf4add6f1b20e1ca19b00b63a6d33fbd11b97d5f48202cd409299cad7aec58",
         78,
     ),
 }

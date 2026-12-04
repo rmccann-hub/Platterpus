@@ -473,8 +473,8 @@ def test_every_description_of_the_derivation_names_both_sources() -> None:
     from platterpus.uiscript import runner, verbs
 
     descriptions = {
-        "runner._do_expect_ripper_under_review": inspect.getdoc(
-            runner.ScriptRunner._do_expect_ripper_under_review
+        "runner._do_expect_ripper_under_test": inspect.getdoc(
+            runner.ScriptRunner._do_expect_ripper_under_test
         )
         or "",
         "verbs.py (the verb's comment)": Path(verbs.__file__).read_text("utf-8"),
@@ -742,7 +742,7 @@ def test_the_under_review_pin_and_version_are_one_pairing_from_one_lap() -> None
         f"mis-pairing this test exists to refuse."
     )
     # And the tag they print must be one WE COMPOSE, or the acceptance run's
-    # `expect-ripper-under-review` compares against a string no build emits.
+    # `expect-ripper-under-test` compares against a string no build emits.
     #
     # **EITHER THE REVIEWED PIN OR THE TEST PIN, and that widening is round 16's.**
     # This required the reviewed pin alone until 2026-09-07. Their laps 1 and 2
@@ -753,7 +753,7 @@ def test_the_under_review_pin_and_version_are_one_pairing_from_one_lap() -> None
     # build is misnamed.
     #
     # A test pin is a SECOND legitimate answer to "which build does the round's
-    # banner name", exactly as it was for `expect-ripper-under-review` — the same
+    # banner name", exactly as it was for `expect-ripper-under-test` — the same
     # widening, in a second place, from the same cause. `docs/testing.md` §5.o:
     # enforce a rule across the codebase, not at the place it was learned.
     #

@@ -3264,13 +3264,13 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # refactoring the script engine on the same night as the run it drives is
     # the risk this project keeps paying for. The split is TASKS.md work and
     # this number is the debt marker, recorded deliberately and not silently.
-    # 3429 -> 3452. `expect-ripper-under-review` now accepts the agreed TEST
+    # 3429 -> 3452. `expect-ripper-under-test` now accepts the agreed TEST
     # PIN as well as the reviewed one, and most of the growth is the comment
     # saying why: matching only PIN_UNDER_REVIEW would have failed the round-16
     # session at its first assertion, on the build both projects told the
     # operator to install. This module is still the split candidate TASKS.md
     # tracks; raised deliberately rather than split under a hardware deadline.
-    # **3452 -> 3486 on 2026-09-08.** The `expect-ripper-under-review` failure
+    # **3452 -> 3486 on 2026-09-08.** The `expect-ripper-under-test` failure
     # message now derives WHICH build to name and WHICH route can install it,
     # instead of hardcoding the reviewed pin and the in-app check. A real rig run
     # aborted at section A and was handed `--install-ripper a9aedf0` when the
@@ -3330,7 +3330,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # over a folder containing none of the output they exist to prove. A handler
     # lives beside its siblings because `_execute` dispatches by name; moving one
     # out would be a second dispatch surface.
-    # **3898 -> 3929 on 2026-09-17**: `expect-ripper-under-review` stops accepting
+    # **3898 -> 3929 on 2026-09-17**: `expect-ripper-under-test` stops accepting
     # the reviewed pin when it is a different program from the round's test pin.
     # The branch is four lines; the rest is the measurement that forced it — a
     # 247-of-247 green acceptance session on a build that could not answer either
@@ -3476,7 +3476,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1137 -> 1162** (2026-11-04, TASKS R123): the `compare-conditions` and `cyanrip-timeout` declarations, and `record-accuracy`'s optional folder. The table is the vocabulary's security boundary, so a verb is an entry here by design.
     # **1162 -> 1170** (2026-11-11, round 39's G3): the `expect-track-records` declaration, beside `expect-read-offset`.
     # **1170 -> 1172** (2026-11-11, round 39's G2, TASKS R138): `expect-track-records` names the AccurateRip v2 check of repaired tracks it now makes; the grading is `uiscript/repair_accuraterip_grading.py`.
-    # **1172 -> 1191** (2026-11-16, TASKS R24): the `expect-ripper-bounds-overread` declaration, beside `expect-ripper-under-review`, and `expect-drive-offset`'s optional offset. The table is the vocabulary's security boundary, so a verb is an entry here.
+    # **1172 -> 1191** (2026-11-16, TASKS R24): the `expect-ripper-bounds-overread` declaration, beside `expect-ripper-under-test`, and `expect-drive-offset`'s optional offset. The table is the vocabulary's security boundary, so a verb is an entry here.
     # **1191 -> 1194** (2026-11-16, TASKS R59 (a)): `expect-album-audit`'s help names the second warning it expects, a ripping-error tally placed on replaced reads.
     # **1194 -> 1205** (2026-11-23, TASKS R189): the `expect-kept` declaration, beside `keep`, whose value it checks. The table is the vocabulary's security boundary, so a verb is an entry here.
     # **1205 -> 1226** (2026-11-23, TASKS R188): the `run-block` and `expect-repeats` declarations, beside `compare-accuracy`, whose labels they share.

@@ -537,7 +537,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "files on disk: every check (or only those named) must run, raise no "
         "warning and reach ok — among them cyanrip's -Y verdict on its own log, "
         "the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two "
-        "warnings are expected rather than failed: the build under review saying it "
+        "warnings are expected rather than failed: the build under test saying it "
         "is an unreleased build, when the report shows it is that build; and a "
         "ripping-error tally that is the completion check's only finding and that "
         "the record places entirely on first reads replaced by a read AccurateRip "
@@ -656,7 +656,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         0,
         "expect-newest-pair — the build this app reviews is the fork's newest "
         "release and this app is our newest release; a pair that cannot be shown "
-        "newest fails too (D3; `expect-ripper-under-review` checks the installed "
+        "newest fails too (D3; `expect-ripper-under-test` checks the installed "
         "ripper is that build)",
     ),
     Verb(
@@ -815,7 +815,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "offset and rip, so the step records unreachable and changes nothing",
     ),
     Verb(
-        # `expect-ripper-under-review` — the acceptance run's own subject, named
+        # `expect-ripper-under-test` — the acceptance run's own subject, named
         # ONCE, in code, rather than copied into a committed text file.
         #
         # **Built because the copy went stale three times in two days.** The
@@ -836,18 +836,18 @@ _VERB_LIST: tuple[Verb, ...] = (
         # and a pin move fails in CI in milliseconds, not on a rig two hours in.
         #
         # No arguments on purpose: a parameter would reintroduce the second copy.
-        "expect-ripper-under-review",
+        "expect-ripper-under-test",
         0,
         0,
         # The help text says "the handshake record names", NOT "the open round is
         # reviewing". Between rounds there is no open round — the pin the record
-        # names is then the approved production pin — and the old wording made
+        # names is then the approved build — and the old wording made
         # this page state something false for exactly the period in which an
         # operator is most likely to be reading it. The failing step itself prints
         # the derived sentence (`fork_source.pin_under_review_role`).
-        "expect-ripper-under-review — assert the installed cyanrip is the build "
-        "the handshake record names: the build under review while a round is "
-        "open, and the approved production pin between rounds (run a "
+        "expect-ripper-under-test — assert the installed cyanrip is the build "
+        "the handshake record names: the build under test while a round is "
+        "open, and the approved build between rounds (run a "
         "`cyanrip --version` first)",
     ),
     Verb(
@@ -859,7 +859,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         # is `fork_source.BUILD_TAGS_BOUNDING_OVERREAD`, each read from its own
         # source; the script used to name `.24`'s tag, a second copy of that fact
         # that stopped the probe on every later build (TASKS R24, 2026-11-16).
-        # No arguments, for `expect-ripper-under-review`'s reason.
+        # No arguments, for `expect-ripper-under-test`'s reason.
         "expect-ripper-bounds-overread",
         0,
         0,
@@ -959,7 +959,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "record-drive-speed",
         1,
         1,
-        "record-drive-speed <label> — the drive's read cap from the -j record "
+        "record-drive-speed <label> — the drive's read-speed cap from the -j record "
         "the cyanrip step before wrote, with this boot, the disc and the SATA "
         "link (info)",
     ),
@@ -967,7 +967,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "compare-drive-speed",
         0,
         0,
-        "compare-drive-speed — where the drive's read cap changed: in this run "
+        "compare-drive-speed — where the drive's read-speed cap changed: in this run "
         "after a named step, or since the last run (fails if read under twice)",
     ),
     Verb(
@@ -1005,7 +1005,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         0,
         "run-estimate — record how long the rest of this run should take: each rip "
         "from this drive's measured speed and the disc's track lengths, the other "
-        "steps as measured on a filed Full run; anything unknown is named, never "
+        "steps as measured on a filed Full acceptance run; anything unknown is named, never "
         "counted as zero (info)",
     ),
     # --- Tiers and dependency pruning (round 18's procedure, scaffolding only) --
@@ -1044,11 +1044,11 @@ _VERB_LIST: tuple[Verb, ...] = (
         "install-ripper",
         1,
         1,
-        "install-ripper <commit|(pin)|(under-review)|(fork-pin)> — build and "
+        "install-ripper <commit|(pin)|(under-test)|(fork-pin)> — build and "
         "install that cyanrip fork build with the step engine --install-ripper "
         "uses, then read the host export's banner back; only a build our record "
-        "knows (a numbered fork release, the approved pin, the build under "
-        "review). (pin) is the build section A accepts",
+        "knows (a numbered fork release, the approved build, the build under "
+        "test). (pin) is the build section A accepts",
     ),
     Verb(
         "skip-if-same-build",

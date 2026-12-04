@@ -110,7 +110,7 @@ class InstallVerbsMixin:
         def _latch_ripper_identity(self, text: str) -> None: ...
 
     def _do_install_ripper(self, step: Step) -> None:
-        """``install-ripper <commit|(pin)|(under-review)|(fork-pin)>``."""
+        """``install-ripper <commit|(pin)|(under-test)|(fork-pin)>``."""
         from platterpus.adapters.rip_backend import cancel_ripper_version_probe
         from platterpus.deps import ripper_install
         from platterpus.deps.fork_source import target_for_commit

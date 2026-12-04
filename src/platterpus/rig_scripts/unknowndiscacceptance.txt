@@ -109,7 +109,7 @@ run-size quick
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 abort-if-failed the installed ripper is not the build the handshake record names, or the pair is not the newest — fix that first, the failing step above says which

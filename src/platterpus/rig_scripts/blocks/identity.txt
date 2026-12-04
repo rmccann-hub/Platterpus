@@ -9,7 +9,7 @@
 # writing the literal text — an unexpanded placeholder would give two rips the
 # same folder while looking like it worked.
 #
-# `expect-ripper-under-review` TAKES NO ARGUMENT, and that is the fix for a
+# `expect-ripper-under-test` TAKES NO ARGUMENT, and that is the fix for a
 # defect that recurred three times in two days. This file used to name an exact
 # build tag; the fork then published two more betas on the channel our own
 # installer resolves, so an operator who followed our instructions installed the
@@ -35,7 +35,7 @@ run-size quick
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 

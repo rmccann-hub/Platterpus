@@ -45,6 +45,9 @@ def _sha(name: str) -> str:
 #: every later build (R24's defect, fixed for the over-read probe in 2026-11),
 #: and its two rips' folders had no `(run)`, so a second run met the overwrite
 #: prompt with nobody to answer it. Was 1fcbb4fd…69954f5.
+#: securereread.txt changed for TASKS R261, the owner's "Rename outright" of
+#: 2026-12-04: its identity check is `expect-ripper-under-test`, no step added.
+#: Was d46548e8…bf0820f95.
 SINGLE_TESTS: Final[dict[str, str]] = {
     "drivecap.txt": "a2303dfe94eb93ccbf7d852ab9e77331029ee591b0c58a5f19d2340932859622",
     "drivespeed.txt": "061a6d48149caf5ba6b4c55a9cfad4c4aba8e92a8526d0d2821d7d4523424239",
@@ -54,7 +57,7 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     "rigcancelandoverread.txt": (
         "40e3f679f0ba40bbec0fa48a8bb335089ac98aac8b6be20356f3209eed85ed33"
     ),
-    "securereread.txt": "d46548e88dc5a08ec27d4d19b8497cd70762d2a77d3901df0213741bf0820f95",
+    "securereread.txt": "d71edee999ac7f36e06b23da8433c6f272736da0b007ba37c0de945b4d6ed949",
     "disccensus.txt": "6191486a7901889f890d9c341500c46e56dec7ce1bedda89fe8dd6470e1bec32",
     "drivecapdamaged.txt": (
         "b79fde970a3c171f8ad73a09791e7312b8a8737d431abe4ab2abade47ec7a92c"
@@ -105,7 +108,7 @@ IN_FULL: Final[dict[str, str]] = {
 DUPLICATES: Final[dict[str, tuple[str, ...]]] = {
     # A (identity), E (identify), J (a short rip graded the same way).
     "quickcheck": (
-        "expect-ripper-under-review",
+        "expect-ripper-under-test",
         "expect-identified",
         "expect-ctdb partial",
     ),

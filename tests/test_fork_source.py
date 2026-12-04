@@ -1304,7 +1304,7 @@ class TestTheRipperBuildMenu:
         both install it → run the session*, so the reviewed build is the round's
         subject and the test pin is what goes on the drive.
 
-        Nothing aborted on it: `expect-ripper-under-review` accepts both pins, and
+        Nothing aborted on it: `expect-ripper-under-test` accepts both pins, and
         the two round-16 builds have identical `src/`. What it would have cost is
         provenance — a rip tagged `ga9aedf0` when both projects' records say the
         session ran `gddc1e8c`.
@@ -2017,7 +2017,7 @@ def test_the_same_program_flag_is_redeclared_whenever_either_pin_moves() -> None
     turns "remember to re-check" into "the suite refuses until you have".
 
     **Why it matters more than it looks.** The flag decides whether
-    `expect-ripper-under-review` accepts the reviewed pin. Getting it wrong in
+    `expect-ripper-under-test` accepts the reviewed pin. Getting it wrong in
     the `True` direction restores the 2026-09-17 defect exactly: a six-hour
     acceptance session, 247 of 247 green, on a build that could not answer the
     round's close condition — and nothing in the run able to say so.

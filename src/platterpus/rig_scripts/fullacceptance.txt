@@ -305,7 +305,7 @@ snapshot atstart
 # writing the literal text — an unexpanded placeholder would give two rips the
 # same folder while looking like it worked.
 #
-# `expect-ripper-under-review` TAKES NO ARGUMENT, and that is the fix for a
+# `expect-ripper-under-test` TAKES NO ARGUMENT, and that is the fix for a
 # defect that recurred three times in two days. This file used to name an exact
 # build tag; the fork then published two more betas on the channel our own
 # installer resolves, so an operator who followed our instructions installed the
@@ -331,7 +331,7 @@ run-size quick
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 
@@ -1725,7 +1725,7 @@ expect-deemphasis-pair r16deemphon r16deemphoff
 # NOTHING TO COMPARE BETWEEN ROUNDS. When the build under review IS the
 # approved pin, `skip-if-same-build` says so (info) and every step below is
 # marked N/A rather than timing a build against itself. No build tag is named
-# here: `(fork-pin)`, `(under-review)` and `(pin)` read the handshake record,
+# here: `(fork-pin)`, `(under-test)` and `(pin)` read the handshake record,
 # for the reason this file's header gives.
 #
 # FIXED SETTINGS, so it measures plain read speed: tracks 1 to 3, the offset
@@ -1744,7 +1744,7 @@ expect-deemphasis-pair r16deemphon r16deemphoff
 # so section Q and the next run are on it.
 log --- P5. S15: timed rip, the approved build against the one under review ---
 run-size full
-skip-if-same-build (fork-pin) (under-review)
+skip-if-same-build (fork-pin) (under-test)
 log P5 rips tracks 1-3, offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries: it measures plain read speed
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off
@@ -1765,7 +1765,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-timing A1
-install-ripper (under-review)
+install-ripper (under-test)
 album timing B1 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1779,7 +1779,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-timing A2
-install-ripper (under-review)
+install-ripper (under-test)
 album timing B2 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1827,7 +1827,7 @@ expect secure_rerip_dynamic on
 #
 # NOTHING TO COMPARE BETWEEN ROUNDS. When the build under review IS the
 # approved pin, `skip-if-same-build` says so (info) and every step below is
-# marked N/A. No build tag is named here: `(fork-pin)`, `(under-review)` and
+# marked N/A. No build tag is named here: `(fork-pin)`, `(under-test)` and
 # `(pin)` read the handshake record, for the reason this file's header gives.
 #
 # FIXED SETTINGS, P5's: track 3 only, the offset as section B set it, NO
@@ -1850,7 +1850,7 @@ expect secure_rerip_dynamic on
 # build section A accepted, so section Q and the next run are on it.
 log --- P6. paired rips of track 3: does the build decide its accuracy? ---
 run-size full
-skip-if-same-build (fork-pin) (under-review)
+skip-if-same-build (fork-pin) (under-test)
 log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under review), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off
@@ -1871,7 +1871,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-accuracy A1
-install-ripper (under-review)
+install-ripper (under-test)
 album accuracy B1 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1897,7 +1897,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-accuracy A3
-install-ripper (under-review)
+install-ripper (under-test)
 album accuracy B3 (run) (ripper)
 rip
 wait-for-rip 1800
