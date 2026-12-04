@@ -50,7 +50,7 @@ _STATUS_GLYPH: dict[StepStatus, str] = {
     StepStatus.DONE: "✓",
     StepStatus.RAN: "✓",
     StepStatus.WOULD_RUN: "•",
-    StepStatus.FAILED: "✗",
+    StepStatus.FAILED: "✖",
     StepStatus.CANCELLED: "•",
 }
 
@@ -324,7 +324,7 @@ class HostSetupDialog(CenteredDialog):
         """Update progress as steps run/complete. Safe to call in tests.
 
         A RUNNING ping shows what's happening *now* in the status line (so a
-        slow step never looks frozen); terminal results append a ✓/✗ line to
+        slow step never looks frozen); terminal results append a ✓/✖ line to
         the log so the user sees what's been done.
         """
         if self._closing:
@@ -360,7 +360,7 @@ class HostSetupDialog(CenteredDialog):
         #
         # Real-user report (2026-08-04, v0.6.4b1): this dialog said "✓ Setup
         # complete — the ripping tools are installed. You can rip now." while
-        # listing, two lines below, "✗ Platterpus fork of cyanrip — installed
+        # listing, two lines below, "✖ Platterpus fork of cyanrip — installed
         # cyanrip does not identify as the pinned fork build". Both statements were
         # rendered from the same run.
         #
@@ -414,7 +414,7 @@ class HostSetupDialog(CenteredDialog):
                 )
             else:
                 self._status_label.setText(
-                    f"✗ Setup stopped at “{first.title}”. {explained.headline}\n"
+                    f"✖ Setup stopped at “{first.title}”. {explained.headline}\n"
                     f"{explained.action}"
                 )
             self._show_failure_details(first.title, explained.raw)

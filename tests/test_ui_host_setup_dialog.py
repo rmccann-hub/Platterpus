@@ -98,7 +98,7 @@ def test_a_failed_step_never_reads_as_setup_complete(qapp: QApplication) -> None
     """REGRESSION (real-user report, 2026-08-04, v0.6.4b1).
 
     The wizard rendered "✓ Setup complete — the ripping tools are installed. You
-    can rip now." and, two lines below it, "✗ Platterpus fork of cyanrip —
+    can rip now." and, two lines below it, "✖ Platterpus fork of cyanrip —
     installed cyanrip does not identify as the pinned fork build". Same run.
 
     Cause: the headline came from `is_ready()` alone, which asks *"is a ripper

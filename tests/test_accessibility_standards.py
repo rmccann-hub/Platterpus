@@ -43,7 +43,7 @@ UI = SRC / "ui"
 #: Markers that carry a status without colour. Deliberately a small closed set:
 #: a glyph nobody recognises is not a second channel, and an ad-hoc one per
 #: message would let two levels drift into looking alike.
-STATUS_MARKERS: frozenset[str] = frozenset("✓⚠ⓘ✗")
+STATUS_MARKERS: frozenset[str] = frozenset("✓⚠ⓘ✖")
 
 #: Qt numbers the keys that type a character by their Unicode code point, and
 #: every other key (F1, Esc, Delete, the arrows) from 0x01000000 up.

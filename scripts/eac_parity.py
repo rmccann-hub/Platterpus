@@ -160,7 +160,7 @@ def _print_report(baseline: Path, candidate: Path, report: ParityReport) -> None
         )
     for n in report.extra:
         print(f"  Track {n:>2}: EXTRA  (in candidate, not in the baseline)")
-    verdict = "PARITY ✓" if report.ok else "NOT parity ✗"
+    verdict = "PARITY ✓" if report.ok else "NOT parity ✖"
     if report.ok and report.baseline.producer is None:
         # Never let an undetermined baseline read as EAC parity (tri-state).
         verdict += " with this baseline, which is NOT determined to be EAC's log"

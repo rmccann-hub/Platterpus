@@ -83,7 +83,7 @@ It verifies everything the rip pipeline needs *except* the disc read: the
 Distrobox→cyanrip routing reaches the backend, the drive is detected +
 accessible, the dependency tools are present, and the host can reach MusicBrainz
 / Cover Art Archive / CTDB. **Expected:** a report ending `Preflight: … ready`
-(exit 0). Any `✗` blocker means a normal rip won't work yet — fix it (the report
+(exit 0). Any `✖` blocker means a normal rip won't work yet — fix it (the report
 gives a hint) before continuing. This knocks out the boring environmental
 failures; it does **not** replace the bit-perfect hardware proof below.
 
@@ -843,8 +843,8 @@ responses: a normal failure is *information* and you keep going; an anomaly mean
 **Normal** — one named expectation, one observed value, and the batch continues:
 
 ```
-✗ expect-tracks 3 — found 0
-✗ album "… (ripper)" — no build tag captured yet
+✖ expect-tracks 3 — found 0
+✖ album "… (ripper)" — no build tag captured yet
 ```
 
 Diagnose, fix, re-run. A script step failing does **not** stop the batch (only

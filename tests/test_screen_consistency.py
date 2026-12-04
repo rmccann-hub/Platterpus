@@ -87,3 +87,57 @@ def test_every_close_is_qts_standard_close() -> None:
     assert sorted(_CLOSE_HELD) == hand_made, (
         "a held file no longer has a hand-made Close: delete its _CLOSE_HELD entry"
     )
+
+
+# --- One failure mark -------------------------------------------------------
+
+#: The house's failure mark, beside ✓ ⚠ ⓘ: the one already used most (13 uses
+#: against ✗'s 10 and ❌'s one, counted 2026-12-04).
+FAILURE_MARK: Final[str] = "✖"
+
+#: Other glyphs that read as "failed". ✕ is not here: it names a title bar's
+#: close button in prose, not a status.
+_OTHER_FAILURE_MARKS: Final[str] = "✗✘❌❎"
+
+#: The EAC-compatible log text is EAC's, not ours, and stays as close to EAC as
+#: it can (docs/eac-parity.md). None of its files uses a mark today; one that
+#: ever needs EAC's own would be listed here with its reason.
+_EAC_FORMAT_FILES: Final[frozenset[str]] = frozenset()
+
+
+def _package_texts() -> dict[str, str]:
+    """``{path under src/platterpus: text}`` for every text file in the package."""
+    return {
+        str(path.relative_to(SRC)): path.read_text(encoding="utf-8")
+        for path in sorted(SRC.rglob("*"))
+        if path.suffix in {".py", ".md", ".txt", ".html", ".json"}
+        and "__pycache__" not in path.parts
+    }
+
+
+def test_one_failure_mark_on_screen_and_in_our_logs() -> None:
+    """Every file under ``src/platterpus`` uses ✖ for "failed", never another."""
+    texts = _package_texts()
+    # Floor: the scan reads the package, and the mark is in use where it should be.
+    assert len(texts) >= 300, f"only {len(texts)} files read"
+    using = [where for where, text in texts.items() if FAILURE_MARK in text]
+    assert len(using) >= 8, f"✖ found in only {using}"
+    offenders = [
+        f"{where}: {mark!r}"
+        for where, text in texts.items()
+        if where not in _EAC_FORMAT_FILES
+        for mark in _OTHER_FAILURE_MARKS
+        if mark in text
+    ]
+    assert not offenders, (
+        f"use {FAILURE_MARK} for a failure, as everywhere else:\n  "
+        + "\n  ".join(offenders)
+    )
+
+
+def test_the_marker_set_has_the_house_failure_mark() -> None:
+    """The WCAG marker set (1.4.1) names the same failure mark this file holds."""
+    from test_accessibility_standards import STATUS_MARKERS
+
+    assert FAILURE_MARK in STATUS_MARKERS
+    assert not set(_OTHER_FAILURE_MARKS) & STATUS_MARKERS
