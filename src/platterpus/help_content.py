@@ -567,7 +567,7 @@ send that one file.
   disc back, which the last step needs: it starts a rip and asks you to close
   the test window while the rip reads. The list gives each test's length,
   worked out from its script at your drive's speed: at the project test rig's
-  recorded speed the Full acceptance run is about 14 to 22 hours, plus the time
+  recorded speed the Full acceptance run is about 14 to 23 hours, plus the time
   you take to swap discs. **Standard acceptance**, an hour or two, answers
   "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the

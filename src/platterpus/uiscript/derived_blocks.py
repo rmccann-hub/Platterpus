@@ -229,6 +229,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("E", "X3"),
             Cut("F", "X4"),
             Cut("G", "X5"),
+            Cut("G2", "X7"),  # R265: the eject under a live lock
             Cut("H", "X6"),
         ),
         (("record-drive-speed start", "record-drive-speed capstart"),),

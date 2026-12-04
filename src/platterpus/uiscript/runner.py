@@ -70,6 +70,7 @@ from platterpus.uiscript.estimate_verbs import (
 )
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
+from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
 from platterpus.uiscript.offset_grading import drive_in_offset_list, selected_device
 from platterpus.uiscript.offset_verbs import OffsetVerbsMixin
 from platterpus.uiscript.permutation_verbs import PermutationVerbsMixin
@@ -429,6 +430,7 @@ class ScriptRunner(
     DriveDeclaredVerbsMixin,
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
+    LockedEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
     BurstVerbsMixin,
@@ -659,6 +661,7 @@ class ScriptRunner(
         self._timings = {}
         self._drive_speed_probes = []
         self._declared_snapshots = {}
+        self._hand_prompt = ""
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()

@@ -1002,7 +1002,7 @@ so its inactivity multiplier is not read.
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
 | Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | — |
-| Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Owner** | `cycle-tray` refuses while a rip reads, on purpose (`drive_state_verbs.py`: *"a rip is reading the disc; the tray stays shut"*). Asking the drive to open under a live, locked read needs an argued exception (decision 2 below). X5's `held-is-measured` already measures a lock left by a SIGKILL |
+| Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Added**, X7 (Read-speed cap's G2), on the owner's *"Allow, as a measurement"*; its second step is **by hand** | Two steps under one app rip of tracks 1 to 3 that reads with `--lock-tray`, the one argued exception to `cycle-tray`'s refusal under a rip, and only for a locked rip of this script's on a build that lists the flag. First `eject-while-ripping`, a software request by `eject`'s CD-ROM method alone (its SCSI method allows removal first and would lift any lock). As we read the Linux cdrom driver (`drivers/cdrom/cdrom.c`, `cdrom_ioctl_eject`; not re-read here), CDROMEJECT is refused with EBUSY while another program has the drive open, before the drive is asked, so that request measures the kernel; a refusal in those words is said as "refused by the kernel (the device is open), so the drive's lock was not reached". Then the real check, `press-eject-button 120`: a person presses the drive's own front-panel button once, which is what PREVENT MEDIUM REMOVAL guards, and clicks *I pressed the eject button* in the console; nobody there is "not measured". Each says whether the tray moved and how the rip ended, closes a tray that opened once the rip is over, and never fails; `record-accuracy` records the rip's CRCs and AccurateRip results, and X6's kernel log covers the moment |
 | A lock left after a SIGKILL (HW-26) | SIGKILL runs no release | **Covered**, X4 then X5 | — |
 | The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z1 (added) | Before the damaged disc goes in: close the tray empty, wait 20 s, then open it; the swap waits on through it, and `record-kernel-log emptytray` keeps the kernel's lines |
 | The same disc put back | A reload may reset the cap or the disc read | **Covered**, X5 (three cycles with the disc in); Z7 never counts a disc twice | — |
@@ -1013,7 +1013,7 @@ so its inactivity multiplier is not read.
 
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
-| The drive in standby, then woken by a read | Spin-up, focus and the cache start empty | **Added**, R1, by the drive's own standby timer | An explicit START STOP UNIT (stop, then a read wakes it): **Owner** (decision 1); nothing persistent either way |
+| The drive in standby, then woken by a read | Spin-up, focus and the cache start empty | **Added**, R1, by the drive's own standby timer | An explicit START STOP UNIT (stop, then a read wakes it): **Needs the fork**, on the owner's answer to decision 1 (round 45 lap 1 S4); nothing persistent either way; X7's button press (F3) is this table's other by-hand step |
 | Host suspend and wake, restart, full power-off | The cap moved across deep sleeps (HW-12) | **By hand**, after the run: Z1 now says it, each followed by a Disc census run | Read-speed cap's own after-run steps; Full's last section ends the run, so Z1 is where a person reads them |
 | A SATA link reset, observed passively | A reset or a link stepped down to UDMA/33 between reads (HW-24) would explain a read difference | **Covered**: `record-kernel-log` (U2, X6, Y7, Z6, each census disc) and `record-drive-speed`'s SATA link from sysfs; **Added**: R2 (`thermal`) and Z1 (`emptytray`) | Inducing one: **Rejected (unsafe)** |
 
@@ -1057,7 +1057,7 @@ so its inactivity multiplier is not read.
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
 | Another process holding the drive (udisks, a file manager) | Its reads interleave with ours | **Covered** passively: `expect-drive-free` (fuser) before the reads that matter (J, X4, R1) | Starting one on purpose: not built |
-| Our own second open during a rip | Two readers on one drive | Refused by design: the `cyanrip` verb will not open the drive under a rip (measured 2026-08-24: a cache probe opened the drive 1.2 s into a whole-disc rip) | **Owner** (decision 5): recommended to keep the refusal |
+| Our own second open during a rip | Two readers on one drive | Refused by design: the `cyanrip` verb will not open the drive under a rip (measured 2026-08-24: a cache probe opened the drive 1.2 s into a whole-disc rip) | Kept refused, on the owner's answer to decision 5 |
 
 ### F9. Long-run stability
 
@@ -1098,7 +1098,19 @@ so its inactivity multiplier is not read.
 * **`eject -x`** (a speed set around the argv chokepoint) and **`eject -a`** or the
   `dev.cdrom` sysctls (kernel settings that last until a reboot).
 
-### F13. What needs the owner's word
+### F13. What needs the owner's word, and the owner's answers
+
+**Answered 2026-12-04:** 1, *"Ask the fork for a flag (Recommended)"* (round 45
+lap 1 S4; R1 keeps relying on the drive's own standby timer meanwhile); 2,
+*"Allow, as a measurement (Recommended)"*, built as X7; 4, *"30 minutes
+(Recommended)"*, as built; 5, *"Keep refusing (Recommended)"*. 3 was not asked:
+R1 and R2 stay in the Full acceptance run only, as recommended.
+
+**X7 needs a person, and the Full acceptance run is overnight.** Its software
+request runs unattended, but its button press will most likely find nobody at
+X7 in a Full acceptance run and record "not measured" after two minutes. The
+button check is meant to be run in the *Read-speed cap* single test, or the
+*Drive tests* bundle, while someone is at the drive.
 
 1. **An explicit spin-down (START STOP UNIT).** R1 uses the drive's own standby
    timer, which needs nothing new. **Recommended: (A)** ask the fork for a

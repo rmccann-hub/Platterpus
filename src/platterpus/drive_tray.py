@@ -121,3 +121,61 @@ def cycle(
     except Exception as exc:  # noqa: BLE001 — never raises
         log.exception("tray cycle on %s failed", device)
         return TrayCycle(False, False, None, f"tray cycle failed: {exc!r}")
+
+
+#: ``eject``'s CD-ROM method only (util-linux ``-r``). Given no method, ``eject``
+#: tries others after the CD-ROM request fails, and its SCSI method allows medium
+#: removal before it ejects (util-linux ``sys-utils/eject.c``, ``eject_scsi``; not
+#: re-read in this session), which would lift any lock and measure only the tool.
+CDROM_METHOD: Final[str] = "-r"
+
+
+def request_eject(device: str) -> tuple[bool, str]:
+    """Ask the tray to open by the CD-ROM eject request alone: ``(opened, said)``.
+
+    For ``eject-while-ripping`` (TASKS R265, the owner's *"Allow, as a
+    measurement"*): a refusal here is the drive's or the kernel's, never the
+    tool unlocking the drive first. ``said`` is ``eject``'s own words either way.
+    Blocking for up to :data:`EJECT_TIMEOUT_S`: call it on a worker thread.
+    Never raises.
+    """
+    try:
+        return _eject([CDROM_METHOD, device])
+    except Exception as exc:  # noqa: BLE001 — never raises
+        log.exception("the eject request on %s failed", device)
+        return False, f"the eject request failed: {exc!r}"
+
+
+def close_and_wait(
+    device: str,
+    *,
+    status: Callable[[str], str] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+) -> TrayCycle:
+    """Close an open tray and wait for the disc: the second half of :func:`cycle`.
+
+    ``opened`` is True in the result (the caller opened it). Never raises.
+    """
+    try:
+        if status is None:
+            from platterpus.drive_media import probe_disc_status
+
+            status = probe_disc_status
+        closed, why = _eject(["-t", device])
+        if not closed:
+            return TrayCycle(True, False, None, why)
+        started = clock()
+        while clock() - started < READY_WITHIN_S:
+            if status(device) == "disc":
+                return TrayCycle(True, True, round(clock() - started, 1), "")
+            sleep(1.0)
+        return TrayCycle(
+            True,
+            True,
+            None,
+            f"no disc reported within {READY_WITHIN_S:.0f}s of closing",
+        )
+    except Exception as exc:  # noqa: BLE001 — never raises
+        log.exception("closing the tray of %s failed", device)
+        return TrayCycle(True, False, None, f"closing the tray failed: {exc!r}")

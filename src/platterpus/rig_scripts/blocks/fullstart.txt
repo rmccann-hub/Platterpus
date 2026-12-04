@@ -9,7 +9,7 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 14 to 22 hours at the test rig's
+#                     Full      about 14 to 23 hours at the test rig's
 #                               recorded speed (Run tests works out
 #                               yours), plus the time you take to swap
 #                               discs (TASKS R260, the owner's

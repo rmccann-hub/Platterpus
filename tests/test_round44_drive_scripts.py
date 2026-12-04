@@ -149,8 +149,12 @@ def test_pp13_is_the_last_section_of_drivecap_and_uses_an_app_rip() -> None:
     session waits for before it packs (a `cyanrip` step's reader is not
     waited for, so the bundle could hold its log before the footer)."""
     steps = _script("drivecap.txt")
-    rip = _index(steps, "rip")
-    assert [s.verb for s in steps].count("rip") == 1
+    rips = [i for i, s in enumerate(steps) if s.verb == "rip"]
+    # Two app rips since TASKS R265: G2's, with the tray asked to open under it
+    # (`eject-while-ripping` its only eject), and J's, the last step.
+    assert len(rips) == 2
+    assert steps[rips[0] + 2].verb == "eject-while-ripping"
+    rip = rips[-1]
     # After every measurement: the comparison, the kernel log and the tray.
     for verb in ("compare-drive-speed", "record-kernel-log", "cycle-tray"):
         assert max(i for i, s in enumerate(steps) if s.verb == verb) < rip, verb
