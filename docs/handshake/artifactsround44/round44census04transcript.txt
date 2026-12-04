@@ -1,0 +1,274 @@
+================================================================
+Platterpus UI script run — 2026-12-04T19:59:25+00:00
+app: 0.7.133
+run size: full
+test: disccensus; blocks: 
+Run estimate (full): about 5s: no rips, and the steps 5s (measured on the 2026-10-05 Full run, plus this script's waits).
+*** NOT THE FULL TEST (disccensus): it is NOT evidence toward a version or a handshake close ***
+saved to: ~/platterpus-rig/platterpustestsession20261204t195925z/evidence/run
+  (transcript.txt, report.json, and any screenshots)
+================================================================
+[  ok  ] L34   log =============================================================
+           =============================================================
+[  ok  ] L35   log DISC CENSUS - one disc, about two minutes, nothing ripped
+           DISC CENSUS - one disc, about two minutes, nothing ripped
+[  ok  ] L36   log =============================================================
+           =============================================================
+[  ok  ] L38   snapshot atstart
+           snapshot 'atstart':
+             dialog on top: (none)
+             window title : Platterpus 0.7.133
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: not in MusicBrainz
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L40   log --- A. identity ---
+           --- A. identity ---
+[  ok  ] L41   cyanrip --version   (0.4s)
+           argv: ~/.local/bin/cyanrip --version
+           cwd: ~/platterpus-rig/platterpustestsession20261204t195925z/rips
+           exit: 0
+           cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+[  ok  ] L42   expect-exit 0
+           exit was 0
+[  ok  ] L43   expect-cyanrip platterpus-fork
+           found 'platterpus-fork'
+[  ok  ] L45   log --- B. the disc and the drive's declarations ---
+           --- B. the disc and the drive's declarations ---
+[ info ] L46   cyanrip-timeout 600
+           each later cyanrip step may take 600s before it is killed
+[  ok  ] L47   cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)   (13.0s)
+           argv: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.133 --diagnostics cyanrip-diagnostics-20261204T195926Z.json
+           cwd: ~/platterpus-rig/platterpustestsession20261204t195925z/rips
+           exit: 0
+           Checking /dev/sr0 for cdrom...
+           		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+           
+           
+           Opening drive...
+           MusicBrainz URL:
+           https://musicbrainz.org/cdtoc/attach?toc=1+16+279752+150+21378+37941+52022+73742+90059+98384+119744+137894+158328+170058+184034+208409+225734+241648+268503&tracks=16&id=PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+           Cover art not looked up: no MusicBrainz release ID.
+           AccurateRip has no entry for this disc.
+           Log(s) will be written to:
+               Unknown disc (PKT4) [FLAC]/Unknown disc (PKT4).log
+           CUE files will be written to:
+               Unknown disc (PKT4) [FLAC]/Unknown disc (PKT4).cue
+           cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+           Invoked as:     /usr/local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.133 --diagnostics cyanrip-diagnostics-20261204T195926Z.json
+           Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                           (declared at build time, not verified by cyanrip)
+           Consumer:       platterpus/0.7.133
+                           (reported by the caller, not verified by cyanrip)
+           Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+           System device:  /dev/sr0
+           Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+           Offset:         +0 samples
+           Overread:       +0 frames
+           Overread mode:  fill with silence in lead-in/lead-out
+           Speed:          default (drive not asked whether it can change speed)
+           Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+           C2 errors:      not declared by drive (capabilities page, not measured)
+           Accurate stream: declared supported by drive (capabilities page, not measured)
+           Recordable:     no, CD-ROM (drive's current profile)
+           CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+           Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+           Paranoia level: max
+           Retry limit:    10 (per frame, and per whole-track re-read)
+           Cache model:    1200 sectors (drive cache size not probed)
+           HDCD decoding:  disabled
+           Album Art:      none
+           Outputs:        flac
+           Disc tracks:    16
+           Tracks to rip:  all
+           DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+           CDDB ID:        D30E9010
+           Disc MCN:       none (libcdio returned none)
+           Album:          Unknown disc (PKT4)
+           AccurateRip ID: 0024172e-01b08ad1-d30e9010
+           AccurateRip:    not found
+           AcoustID:       unsupported (built without libchromaprint)
+           Total time:     62:08.02
+           
+           Gaps:
+               pregap of track 2 unknown (sub-channel search bounds did not meet)
+               150 frame pregap in track 3, merging into track 2
+               150 frame pregap in track 4, merging into track 3
+               150 frame pregap in track 5, merging into track 4
+               150 frame pregap in track 6, merging into track 5
+               150 frame pregap in track 7, merging into track 6
+               150 frame pregap in track 8, merging into track 7
+               150 frame pregap in track 9, merging into track 8
+               150 frame pregap in track 10, merging into track 9
+               150 frame pregap in track 11, merging into track 10
+               150 frame pregap in track 12, merging into track 11
+               150 frame pregap in track 13, merging into track 12
+               150 frame pregap in track 14, merging into track 13
+               150 frame pregap in track 15, merging into track 14
+               150 frame pregap in track 16, merging into track 15
+           
+           Pregap searches:
+               track 2: 221 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 217 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 21078 to 21079 undecided
+               track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors
+           … [14651 characters omitted] …
+           2.00)
+               Pregap length: 150 frames
+               Pregap source: sub-channel (not signalled by TOC)
+               Pregap search: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 1 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               Start LSN:   208259
+               End LSN:     225583
+             Secure re-read:  not attempted
+             AccurateRip:   not found
+           
+             Metadata:
+               TRACK:              13
+               TRACKTOTAL:         16
+               MUSICBRAINZ_DISCID: PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+               CDDB:               D30E9010
+               MEDIA:              CD
+               COMMENT:            cyanrip 0.9.4-rc3+platterpus.37
+               ALBUM:              Unknown disc (PKT4)
+               TITLE:              Unknown track
+           
+             Paranoia status counts:
+               none
+           
+             File(s):
+               Unknown disc (PKT4) [FLAC]/13 - Unknown track.flac
+           
+           Track 14 info:
+             Preemphasis:   none detected
+             Disc ISRC:     none (libcdio returned none, and a Q frame of the track carried an all-zero ISRC)
+           
+             Properties:
+               Duration:    03:32.14
+               Samples:     9357432
+               Frames:      15914
+               Pregap LSN:  225434 (duration: 00:02.00)
+               Pregap length: 150 frames
+               Pregap source: sub-channel (not signalled by TOC)
+               Pregap search: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               Start LSN:   225584
+               End LSN:     241497
+             Secure re-read:  not attempted
+             AccurateRip:   not found
+           
+             Metadata:
+               TRACK:              14
+               TRACKTOTAL:         16
+               MUSICBRAINZ_DISCID: PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+               CDDB:               D30E9010
+               MEDIA:              CD
+               COMMENT:            cyanrip 0.9.4-rc3+platterpus.37
+               ALBUM:              Unknown disc (PKT4)
+               TITLE:              Unknown track
+           
+             Paranoia status counts:
+               none
+           
+             File(s):
+               Unknown disc (PKT4) [FLAC]/14 - Unknown track.flac
+           
+           Track 15 info:
+             Preemphasis:   none detected
+             Disc ISRC:     none (libcdio returned none, and a Q frame of the track carried an all-zero ISRC)
+           
+             Properties:
+               Duration:    05:58.05
+               Samples:     15790740
+               Frames:      26855
+               Pregap LSN:  241348 (duration: 00:02.00)
+               Pregap length: 150 frames
+               Pregap source: sub-channel (not signalled by TOC)
+               Pregap search: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               Start LSN:   241498
+               End LSN:     268352
+             Secure re-read:  not attempted
+             AccurateRip:   not found
+           
+             Metadata:
+               TRACK:              15
+               TRACKTOTAL:         16
+               MUSICBRAINZ_DISCID: PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+               CDDB:               D30E9010
+               MEDIA:              CD
+               COMMENT:            cyanrip 0.9.4-rc3+platterpus.37
+               ALBUM:              Unknown disc (PKT4)
+               TITLE:              Unknown track
+           
+             Paranoia status counts:
+               none
+           
+             File(s):
+               Unknown disc (PKT4) [FLAC]/15 - Unknown track.flac
+           
+           Track 16 info:
+             Preemphasis:   none detected
+             Disc ISRC:     none (libcdio returned none, and a Q frame of the track carried an all-zero ISRC)
+           
+             Properties:
+               Duration:    02:29.74
+               Samples:     6614412
+               Frames:      11249
+               Pregap LSN:  268203 (duration: 00:02.00)
+               Pregap length: 150 frames
+               Pregap source: sub-channel (not signalled by TOC)
+               Pregap search: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+               Start LSN:   268353
+               End LSN:     279601
+             Secure re-read:  not attempted
+             AccurateRip:   not found
+           
+             Metadata:
+               TRACK:              16
+               TRACKTOTAL:         16
+               MUSICBRAINZ_DISCID: PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+               CDDB:               D30E9010
+               MEDIA:              CD
+               COMMENT:            cyanrip 0.9.4-rc3+platterpus.37
+               ALBUM:              Unknown disc (PKT4)
+               TITLE:              Unknown track
+           
+             Paranoia status counts:
+               none
+           
+             File(s):
+               Unknown disc (PKT4) [FLAC]/16 - Unknown track.flac
+           
+[ info ] L48   record-drive-speed census
+           census: cap 40.0x (page 2Ah max 40.0x, current 40.0x; GET PERFORMANCE 16.4x to 40.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot e9219d1d; disc PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+[ info ] L49   record-kernel-log census   (0.1s)
+           census: 0 kernel line(s) about ata2 and /dev/sr0 since the run began: none
+[ info ] L50   compare-drive-speed
+           this run read the drive's cap 2 time(s): 40.0x; the cap did not change within the run; the cap at the start (40.0x) is the cap the drive had when last probed (2026-12-04T19:58:05+00:00, census): no change between runs
+[  ok  ] L51   snapshot census
+           snapshot 'census':
+             dialog on top: (none)
+             window title : Platterpus 0.7.133
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: not in MusicBrainz
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L53   log =============================================================
+           =============================================================
+[  ok  ] L54   log DONE. Send the ONE .tar.gz named on the "SEND THIS ONE FILE"
+           DONE. Send the ONE .tar.gz named on the SEND THIS ONE FILE
+[  ok  ] L55   log line in the app log - it is under
+           line in the app log - it is under
+[  ok  ] L56   log ~/.local/share/platterpus/bundles/
+           ~/.local/share/platterpus/bundles/
+[  ok  ] L57   log Say with it which disc this was. Then put in the next disc
+           Say with it which disc this was. Then put in the next disc
+[  ok  ] L58   log and run it again.
+           and run it again.
+[  ok  ] L59   log =============================================================
+           =============================================================
+================================================================
+pass=18  fail=0  error=0  skipped=0  blocked=0  unreachable=0  info=4
+RESULT: all checks passed
+================================================================
