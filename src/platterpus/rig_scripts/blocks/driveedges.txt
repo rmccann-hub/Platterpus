@@ -1,0 +1,35 @@
+# --- Y8. THE SPEED ENDS: THE LOWEST AND THE DRIVE'S OWN 40x (TASKS R265) ----
+# Drive speed (Y1 to Y7) reads track 3 at the drive's choice, -S 4, -S 24 and
+# -S 48. This adds the two ends it left: -S 1, the slowest a drive can be asked
+# for, and -S 40, the fastest the BDR-209D declares (GET PERFORMANCE, 2469 to
+# 7056 kB/s). If every speed reads the track's AccurateRip CRC, the offset did
+# not move with speed: AccurateRip checks the read at this drive's offset, so a
+# shift of even one sample would miss. If the drive ignores -S (round 38 found
+# every rip read at about the same multiple whatever was asked), the record's
+# `Speed:` line and the cap after each rip say so.
+#
+# WHY AFTER READ-SPEED CAP (X1 to X6): its question is what moves the cap, and
+# a set speed may (R255), so these come after its measurements, never before;
+# U2's comparison at the end then names these steps if the cap moved.
+#
+# NO SPEED IS LEFT SET: cyanrip sends SET CD SPEED once per run of it, and the
+# drive's own policy takes over at its next disc load or power cycle. Nothing
+# here is a persistent drive setting.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Y8):
+# every result is info; what can go red is a comparison with a reading missing.
+log --- Y8. Speed ends: track 3 at -S 1 and at -S 40 ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 1 -l 3 -D despeedone1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedone1 despeedone1
+record-drive-speed speedone
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 40 -l 3 -D despeedforty1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedforty1 despeedforty1
+record-drive-speed speedforty
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D despeedunset1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedunset1 despeedunset1
+record-drive-speed speedunset
+compare-conditions 3 speedone1 speedforty1 speedunset1
+
+

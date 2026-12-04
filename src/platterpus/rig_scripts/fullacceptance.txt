@@ -9,7 +9,7 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 13 to 21 hours at the test rig's
+#                     Full      about 14 to 22 hours at the test rig's
 #                               recorded speed (Run tests works out
 #                               yours), plus the time you take to swap
 #                               discs (TASKS R260, the owner's
@@ -662,6 +662,13 @@ expect override_read_offset on
 # rip after it writes its own record, so the run is watched rip by rip; U2 at
 # the end compares them all and the previous run's end.
 #
+# THE DRIVE'S OWN SETTINGS TOO (TASKS R265): `record-drive-declared start`
+# decodes what the same record holds about the drive's firmware: its revision,
+# its features, and its mode pages (its own read retry count, read cache switch,
+# idle and standby timers, tray lock, read speed). U2 reads them again at the
+# end and says what moved over the night. Nothing more is sent to the drive:
+# these are the answers cyanrip asks for before every read.
+#
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
 # not a claim about a disc. It runs before the first rip, so it sees the drive as
 # the run found it.
@@ -669,6 +676,7 @@ log --- U. the drive's own read-speed cap at the start ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start
+record-drive-declared start
 # --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
 # ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
 # whose artifacts matter most.
@@ -1930,6 +1938,50 @@ expect secure_rerip_matches 2
 set secure_rerip_dynamic on
 expect secure_rerip_dynamic on
 
+# --- R1. THERMAL: A COLD START (TASKS R265) --------------------------------
+# The owner, 2026-12-04: "get every test, edge case, cool down, heat up, speed
+# low hi, locking, unlocking, everything". A drive reads differently cold and
+# hot: its laser, its motor and the disc's own flatness all move with
+# temperature, and the reference disc's tracks 3 and 5 already read right in
+# some sessions and wrong in others (the fork's HW-25). R1 and R2 read the
+# same two tracks the same way, once from cold and once straight after R's five
+# back-to-back whole-disc rips, and compare.
+#
+# THE COLD IS THE DRIVE'S OWN. Nothing is sent to spin the drive down: the run
+# leaves it alone for thirty minutes, and the drive's own timers stop it. The
+# BDR-209D declares (MODE SENSE page 1Ah, read from its filed -j records)
+# an idle timer of 20 s and a standby timer of 8 minutes, both enabled, so
+# thirty minutes is nearly four times its standby. `record-drive-declared cold`
+# reads those timers from this rip's own record, so a drive that declares
+# longer ones shows it. Nothing else of ours opens the drive meanwhile; the
+# `expect-drive-free` either side records anything that did.
+#
+# NO CACHE PROBE, NO PROBE FIRST. The first read after the wait is track 3
+# itself, so the cold read is the one measured; `--cache-probe` and `-I` would
+# both spin the disc up before it.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R1):
+# each rip's AccurateRip result is recorded (info); what can go red is a rip
+# that did not finish.
+log --- R1. Thermal: a cold start, after the drive sat idle ---
+run-size full
+cyanrip-timeout 1800
+expect-drive-free 60
+log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong
+wait 600
+wait 600
+wait 600
+expect-drive-free 60
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thcoldthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldthree thcoldthree
+record-drive-speed cold
+record-drive-declared cold
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thcoldfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldfive thcoldfive
+
+
 # --- R. FIVE DEFAULT WHOLE-DISC RIPS IN A ROW (G1, G2, G3) ---------------
 # The section and its rips carry no round number (2026-11-14): round 40's run
 # filed five rips named `round 39 repeat rip N`, a wrong statement about the run
@@ -2023,6 +2075,42 @@ expect-rip-complete
 expect-verification
 expect-accuraterip
 expect-track-records
+
+# --- R2. THERMAL: THE SAME TWO TRACKS AFTER A HEAT SOAK (TASKS R265) -------
+# Straight after R: five whole-disc rips in a row with their securing passes,
+# hours of continuous reading with no gap, which is as hot as this drive gets
+# in a normal day's ripping. R2 reads tracks 3 and 5 exactly as R1 did, with
+# no wait first, then compares each with its cold read (`compare-conditions`),
+# and the drive's own declared settings cold against hot
+# (`compare-drive-declared`): its read speed, its timers, its retry count.
+# The kernel's lines about the drive since the run began show a SATA link that
+# stepped down or reset while it was hot, observed, never caused.
+#
+# NO TEMPERATURE IS READ. An optical drive has no standard command that reports
+# its temperature (MMC has none); a drive that answers SPC's LOG SENSE
+# temperature page would need cyanrip to ask it, which is asked of the fork in
+# our round 45 lap 1. Until then hot and cold mean "after hours of reading" and
+# "after thirty minutes of nothing".
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R2):
+# info, except a rip that did not finish, or a comparison that could not be
+# made because one of its readings is missing.
+log --- R2. Thermal: the same two tracks after a heat soak ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thheatthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatthree thheatthree
+record-drive-speed heat
+record-drive-declared heat
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thheatfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatfive thheatfive
+compare-conditions 3 coldthree heatthree
+compare-conditions 5 coldfive heatfive
+compare-drive-declared cold heat
+record-kernel-log thermal
+
 
 # GENERATED by scripts/emit_rig_scripts.py from drivemode.txt, sections C, D, E (TASKS R260).
 # Edit drivemode.txt, never this file, then regenerate. What a cut changes
@@ -2410,6 +2498,41 @@ log --- X6. Read-speed cap H: the kernel's messages about the drive, and where t
 run-size full
 record-kernel-log drivecap
 compare-drive-speed
+# --- Y8. THE SPEED ENDS: THE LOWEST AND THE DRIVE'S OWN 40x (TASKS R265) ----
+# Drive speed (Y1 to Y7) reads track 3 at the drive's choice, -S 4, -S 24 and
+# -S 48. This adds the two ends it left: -S 1, the slowest a drive can be asked
+# for, and -S 40, the fastest the BDR-209D declares (GET PERFORMANCE, 2469 to
+# 7056 kB/s). If every speed reads the track's AccurateRip CRC, the offset did
+# not move with speed: AccurateRip checks the read at this drive's offset, so a
+# shift of even one sample would miss. If the drive ignores -S (round 38 found
+# every rip read at about the same multiple whatever was asked), the record's
+# `Speed:` line and the cap after each rip say so.
+#
+# WHY AFTER READ-SPEED CAP (X1 to X6): its question is what moves the cap, and
+# a set speed may (R255), so these come after its measurements, never before;
+# U2's comparison at the end then names these steps if the cap moved.
+#
+# NO SPEED IS LEFT SET: cyanrip sends SET CD SPEED once per run of it, and the
+# drive's own policy takes over at its next disc load or power cycle. Nothing
+# here is a persistent drive setting.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Y8):
+# every result is info; what can go red is a comparison with a reading missing.
+log --- Y8. Speed ends: track 3 at -S 1 and at -S 40 ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 1 -l 3 -D despeedone1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedone1 despeedone1
+record-drive-speed speedone
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 40 -l 3 -D despeedforty1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedforty1 despeedforty1
+record-drive-speed speedforty
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D despeedunset1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedunset1 despeedunset1
+record-drive-speed speedunset
+compare-conditions 3 speedone1 speedforty1 speedunset1
+
+
 # --- U2. THE DRIVE'S READ-SPEED CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
 # The same probe as U, after the last rip, then the comparison: every rip's -j
 # record this run wrote, in start order, with both probes, and the previous
@@ -2426,14 +2549,23 @@ compare-drive-speed
 # comes after every rip, and P4's pregap comparison must stay after every step
 # that reads the disc.
 #
-# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
-# floor: a run that read the cap fewer than twice compared nothing, and fails.
+# THEN THE DRIVE'S OWN SETTINGS, START AGAINST END (TASKS R265):
+# `compare-drive-declared first end` compares the run's first reading (U's)
+# with this one: any feature or mode page byte that changed since U, and a
+# firmware revision that changed would show there too. Ticked alone on the
+# Combination tab, with no earlier reading, it says it had nothing to compare.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with two
+# floors: a run that read the cap fewer than twice compared nothing, and fails;
+# so does a declarations comparison that is missing one of its two readings.
 log --- U2. the drive's read-speed cap at the end, and where it changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed end
+record-drive-declared end
 record-kernel-log fullrun
 compare-drive-speed
+compare-drive-declared first end
 # --- P4. EVERY RIP OF THIS DISC: DO THEIR PREGAP LISTS AGREE? (TASKS R10) ---
 # Every section above reads ONE rip. This one reads every cyanrip log the run
 # wrote - each album's, each securing pass's, P3's, P5's and P6's - and compares
@@ -2589,13 +2721,28 @@ log =============================================================
 # the census's first swap is recorded as prevented (they need the damaged disc);
 # the census still asks for its discs after them.
 #
+# THE PERSON IS HERE, SO THE BY-HAND EDGE CASES ARE HERE TOO (TASKS R265),
+# grouped so nobody is called back for them:
+#   * the tray closed with NO disc in it, before the damaged disc goes in: the
+#     drive and the window's disc read meet an empty tray; the swap waits on
+#     through it, because an empty tray is not a different disc;
+#   * what to do AFTER the run, by hand, each followed by one Disc census run:
+#     a suspend and wake, a restart, and a full power-off (Read-speed cap's own
+#     after-run steps, which the Full acceptance run's last section cannot say,
+#     since closing the console ends it).
+# `record-kernel-log emptytray` keeps the kernel's lines about the drive since
+# the run began, so a reset around the empty tray shows (observed, never caused).
+#
 # The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
 # C to F, cut from drivecapdamaged.txt.
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full
+log >>> BY HAND, NOW: when the tray opens, take the reference disc out, CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in.
+log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle.
 swap-disc 720 the damaged disc (the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
 pick-release 1 600
 expect-tracks 18+
+record-kernel-log emptytray
 
 
 # GENERATED by scripts/emit_rig_scripts.py from drivecapdamaged.txt, sections C, D, E, E2, F (TASKS R260).

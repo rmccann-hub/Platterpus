@@ -256,6 +256,19 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
         for line in (folder / name).read_text(encoding="utf-8").splitlines()
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
+    # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
+    # hi ... odd hardware edge cases"): the cold and hot reads (R1, R2) and the
+    # speed ends (Y8) record C2 the same way, a measurement in a `cyanrip` step,
+    # never an app rip; said to the fork in our round 45 lap 1. Their lines are
+    # their own, written once, in these three blocks.
+    ours = ("thermalcold.txt", "thermalheat.txt", "driveedges.txt")
+    theirs |= {
+        line
+        for name in ours
+        for line in (folder / "blocks" / name).read_text(encoding="utf-8").splitlines()
+        if "(read-c2)" in line
+    }
+    carriers |= set(ours)
     scripts = [*folder.glob("*.txt"), *(folder / "blocks").glob("*.txt")]
     for path in sorted(scripts):
         if path.name in sources:

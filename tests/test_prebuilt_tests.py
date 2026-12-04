@@ -54,10 +54,19 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: named Tools → Advanced → Run test script…, now Run tests; comment lines only,
 #: so 1005 and 78 steps. Then (TASKS R263) its header gives the Full
 #: run as about 13 to 21 hours at the rig's recorded speed; comment lines only.
+#: Re-pinned 2026-12-04 for TASKS R265, the owner's "get every test, edge case,
+#: cool down, heat up, speed low hi ... firmware ... or odd hardware edge
+#: cases": R1 (a cold start after thirty idle minutes) before R, R2 (the same
+#: tracks after R's heat soak) after it, Y8 (track 3 at -S 1 and -S 40) after
+#: X6, the drive's declared settings read at U and compared at U2
+#: (`record-drive-declared`, `compare-drive-declared`), and Z1's by-hand lines
+#: (close the tray empty; the after-run suspend, restart and power-off); 1005
+#: steps to 1056 (1255 once the census is expanded), and the header's Full
+#: figure, worked out again, from 13 to 21 hours to 14 to 22.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ba51ea2a29c3e3242e8266c364e7869ae27706da017027bb775ab9b1bbb0a5d0",
-        1005,
+        "de63e39ed275d8c5c86befae3b946c2bbbd87806f4b7773663456c0cbcaa10f0",
+        1056,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -90,7 +99,10 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "forcederrors",
         "deemphasis",
         "buildcomparison",
+        # TASKS R265: the cold read before R's five rips, the hot one after.
+        "thermalcold",
         "repeatrips",
+        "thermalheat",
         # TASKS R260: the other reference-disc tests, then U2, P4, S and Q, then
         # the swaps.
         "drivemodetests",
@@ -98,6 +110,8 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "overreadtests",
         "drivespeedtests",
         "drivecaptests",
+        # TASKS R265: the speed ends, after Read-speed cap's measurements.
+        "driveedges",
         "drivespeedend",
         "pregaps",
         "installation",
@@ -231,7 +245,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1204), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1255), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

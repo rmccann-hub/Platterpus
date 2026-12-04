@@ -3475,7 +3475,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5153 -> 5154** (2026-12-04, TASKS R262): the under-review failure sends the operator to Change cyanrip build…, where the build is already selected.
     # **-> 5155** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 5164** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "uiscript/runner.py": 5164,
+    # **-> 5167** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`'s mixin joins the runner's bases and its readings reset with each run; the verbs live in `uiscript/drive_declared_verbs.py`.
+    "uiscript/runner.py": 5167,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
@@ -3553,7 +3554,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1264 -> 1278** (2026-12-02, the same answers): `record-kernel-log` and `cycle-tray`, two entries of the verb table.
     # **1278 -> 1282** (2026-12-03, our round 44 lap 4 S10): the `cyanrip` verb names `(lock-tray)` and `(read-c2)`, and `cycle-tray` takes `held-is-measured`.
     # **1282 -> 1311** (2026-12-04, TASKS R260): `swap-disc` and `skip-rest-if-failed`, two entries of the verb table, and the docstring's second argued exception (the tray opens for a swap).
-    "uiscript/verbs.py": 1311,
+    # **1311 -> 1332** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`, two entries of the verb table.
+    "uiscript/verbs.py": 1332,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our
