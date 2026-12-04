@@ -1084,7 +1084,7 @@ def test_a_session_test_pin_is_still_a_test_pin_even_if_the_manifest_names_it() 
         manifest, CHANNEL_STABLE, installed_commit=fork_source.FORK_TEST_PIN
     )
     assert offer.verdict == OFFER_NOT_DETERMINED
-    assert "test pin" in offer.detail
+    assert "trial build" in offer.detail
     assert offer.auto_installable is False
 
 

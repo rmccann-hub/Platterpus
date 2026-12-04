@@ -1162,7 +1162,7 @@ class RipMixin(MainWindowShared):
         # the live Status column starts all-pending.
         self._track_table.reset_track_status()
         # And the disc panel's AccurateRip row, which described the LAST rip
-        # (review B1, 2026-11-03 Full run); the finish handler refills it.
+        # (review B1, 2026-11-03 Full acceptance run); the finish handler refills it.
         self._disc_info_panel.clear_accuraterip_result()
 
         # Make the in-progress rip reachable from the moment it starts: Open rip
@@ -3402,7 +3402,7 @@ class RipMixin(MainWindowShared):
         if pending.generation != self._rip_generation:
             self._pending_evidence_bundle = None
             self._evidence_bundle_timer.stop()
-            log.info("evidence bundle abandoned: a newer rip started")
+            log.info("report bundle abandoned: a newer rip started")
             return
 
         settled = self._album_folder_settled()

@@ -73,7 +73,7 @@ LEVEL_NOTE = "note"
 LEVEL_WARN = "warn"
 
 #: How the handshake check's open-round warning begins. A constant because the
-#: acceptance grader recognises this one warning (on the build under review
+#: acceptance grader recognises this one warning (on the build under test
 #: only), and a second spelling there would drift from the one here.
 OPEN_ROUND_WARNING: Final[str] = "the ripper says it is NOT a released build"
 #: How the completion check's ripping-error warning begins, followed by the tally
@@ -696,7 +696,7 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
     **The converse, since 2026-09-28**: a file with bytes in it is not evidence it
     is a track. A cancelled rip leaves a partial read of the track in progress,
     which no track record in the log names, and this check used to count it into
-    "N audio files, all with content" at OK (the Full run, F6). Such a file is now
+    "N audio files, all with content" at OK (the Full acceptance run, F6). Such a file is now
     named on its own line — see :func:`_audio_accounting` — and never counted into
     the OK.
     """
@@ -726,7 +726,7 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
     album.empty_files = len(empty)
     unfinished = _rip_did_not_finish(report, album)
     # A file the ripper's log does not name is reported on its own line, and it
-    # is never counted into the OK below — that OK is what graded the Full run's
+    # is never counted into the OK below — that OK is what graded the Full acceptance run's
     # partial read of track 1 as "1 audio files, all with content" (F6).
     unaccounted, floor_reason = _audio_accounting(report, flacs)
     if unaccounted:
@@ -777,7 +777,7 @@ def _audio_accounting(
     **What "accounts for" means.** Each track block in the ripper's log ends with a
     ``File(s):`` line; the report carries it as that track's ``filename``. A file in
     the folder whose name no track record carries is one the ripper never claimed
-    to have finished. On the Full run of 2026-09-28 that was the cancelled rip's
+    to have finished. On the Full acceptance run of 2026-09-28 that was the cancelled rip's
     partial read of track 1: the log listed no track at all, and this check called
     the file a track "with content" (F6).
 

@@ -3,7 +3,7 @@
 A mixin ``MainWindow`` inherits (``docs/architecture.md`` §3.6), so its methods
 stay reachable as ``window._x`` while this one concern lives in its own file.
 
-**Why it exists** (the owner's Full run A on 0.7.112, app log of bundle
+**Why it exists** (the owner's Full acceptance run A on 0.7.112, app log of bundle
 ``platterpusbundle20261021t113505z`` lines 649-705). Forty-one seconds after a
 rip finished, the drive reported ``disc → open → unavailable → disc`` within
 2.5 s with nobody touching it. The app took the ``open`` reading as an eject,

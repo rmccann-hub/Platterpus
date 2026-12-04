@@ -1,6 +1,6 @@
 """Hold the screen awake, with no blanking and no lock, for the length of an acceptance run.
 
-**Why this exists (2026-09-30).** The round 29 Full run (`docs/handshake/artifactsround29/`)
+**Why this exists (2026-09-30).** The round 29 Full acceptance run (`docs/handshake/artifactsround29/`)
 failed three screenshot steps, at 94, 96 and 124 minutes, because every window was
 ``visible=True`` but ``exposed=False``: there was nothing on screen to photograph. The
 steps sit in sections graded ARCHIVAL in advance, so the run was ``partial`` whatever the
@@ -19,7 +19,7 @@ reason the sleep lock uses a child process. It is **not** a new dependency: QtDB
 of the Qt we already ship, and the interface belongs to the desktop session.
 
 **Only the hardware run can say the hypothesis was right.** This holds the screen; whether
-the screen blanking was what hid the windows is what the next Full run answers.
+the screen blanking was what hid the windows is what the next Full acceptance run answers.
 
 **Never blocks the GUI thread** (`CLAUDE.md`). The call is asynchronous, with a
 :data:`CALL_TIMEOUT_MS` bound, and its answer comes back through a

@@ -467,7 +467,7 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   (`deps.command_cancelled`), the version probe logs it as stopped, and the cache
   probe returns no measurement. The run is ours only when **both** hold: a cancel
   covered it, and the child died of SIGKILL. A child that had already exited keeps
-  its own status, and so does a `-9` nobody here sent. Why: on the round-29 Full run
+  its own status, and so does a `-9` nobody here sent. Why: on the round-29 Full acceptance run
   (2026-09-28) a Rescan superseded the disc probe, and `cyanrip exited -9` was
   recorded as a dependency failure that every rip report of the session carried.
 - **One `KillableCommand` slot per logical operation, and a slot tracks EVERY
@@ -1229,7 +1229,7 @@ reference that promised the command would work.
    (Critical rule #12, the outbound half).
 3. **A route to the ripper that can write gives it a working folder: the rips
    folder.** cyanrip resolves `-D`, `-F` and `-j` against the folder it runs in.
-   The `cyanrip` verb ran with none until 2026-09-28, and that night's Full run
+   The `cyanrip` verb ran with none until 2026-09-28, and that night's Full acceptance run
    wrote section P3's `-D r16deemphon` (a commercial track, its log and its cue)
    into whichever folder the app had been launched from. The verb now reads
    `output_dir` when the step runs (`runner._ripper_workdir`), the same field the

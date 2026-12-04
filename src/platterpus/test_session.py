@@ -822,7 +822,7 @@ RIP_REPORT_GLOB: Final[str] = "*.platterpus.json"
 #: A script's `cyanrip` verb runs the ripper directly, with no app rip around it,
 #: so its folder (`cyanrip ... -D r16deemphon`, the acceptance script's P3) has
 #: cyanrip's log and cue and audio but **no `*.platterpus.json`** — and the scan
-#: above never saw it. On the 2026-09-28 Full run those folders were also written
+#: above never saw it. On the 2026-09-28 Full acceptance run those folders were also written
 #: outside the session (the verb had no working folder; fixed in the same change),
 #: so their logs were missing from the bundle twice over.
 #:

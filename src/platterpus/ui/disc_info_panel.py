@@ -342,7 +342,7 @@ class DiscInfoPanel(QWidget):
         confidence N" has no "exact match" substring).
 
         ``disc_track_total`` is the DISC's track count. A rip of fewer tracks is
-        named as the last rip's, never as the disc's: on the 2026-11-03 Full run
+        named as the last rip's, never as the disc's: on the 2026-11-03 Full acceptance run
         a one-track rip left this row reading "verified — all 1 tracks matched"
         on a disc whose track 5 AccurateRip had just called wrong (TASKS R113).
         """
@@ -372,7 +372,7 @@ class DiscInfoPanel(QWidget):
             text = f"{matched} of {total} tracks matched"
         # A track AccurateRip contradicts is named, by the verdict's one predicate,
         # so this row never reads as a tally the WRONG track merely missed
-        # (review A2 of the 2026-11-03 Full run: "13 of 14 tracks matched").
+        # (review A2 of the 2026-11-03 Full acceptance run: "13 of 14 tracks matched").
         wrong = contradicted_tracks_sentence(accuraterip_contradictions(rip_log))
         self._accuraterip_value.setText(f"{text} · ⚠ {wrong}" if wrong else text)
         self._refresh_details_marker()
@@ -380,7 +380,7 @@ class DiscInfoPanel(QWidget):
     def clear_accuraterip_result(self) -> None:
         """Blank the AccurateRip row: a rip has started, so the last one's is stale.
 
-        Review B1 of the 2026-11-03 Full run: the row kept the previous rip's
+        Review B1 of the 2026-11-03 Full acceptance run: the row kept the previous rip's
         result for the whole of the next rip.
         """
         self._accuraterip_value.setText(_PLACEHOLDER)

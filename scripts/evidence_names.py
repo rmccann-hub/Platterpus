@@ -1,7 +1,7 @@
 """Which name each member of an acceptance bundle is filed under (TASKS R16).
 
 HR-2's evidence names are ASCII letters and digits, the run's prefix first
-(``round34fullwholedisc.log``). These rules map a Full run's export to them, as
+(``round34fullwholedisc.log``). These rules map a Full acceptance run's export to them, as
 the 2026-10-14 and 2026-10-16 filings did by hand. A member they cannot name is
 refused by the caller (``evidence_file.py``), never guessed.
 """
@@ -25,7 +25,7 @@ FIXED: dict[str, str] = {
     "session/run/rig-check/ripper-version.txt": "rigcheckripperversion.txt",
 }
 
-#: Album folders by how their names begin, longest first (the Full run's folders).
+#: Album folders by how their names begin, longest first (the Full acceptance run's folders).
 ALBUMS: tuple[tuple[str, str], ...] = (
     ("derived wavpack", "derivedwavpack"),
     ("derived mp3", "derivedmp3"),
@@ -89,7 +89,7 @@ def skip_reason(rel: str) -> str | None:
 #: A ``--run-script`` launch's own bundle (``uiscript/runner.py``) lays its
 #: members out differently from an acceptance session's: the run folder at
 #: ``scriptrun/``, the script's own rip folders at ``scriptrips/`` and the app's
-#: log at ``applog/``. Round 42's Full runs were filed from such a bundle
+#: log at ``applog/``. Round 42's Full acceptance runs were filed from such a bundle
 #: (2026-11-25), so each prefix is read as the session member it stands for.
 RUN_SCRIPT_LAYOUT: tuple[tuple[str, str], ...] = (
     ("scriptrun/", "session/run/"),

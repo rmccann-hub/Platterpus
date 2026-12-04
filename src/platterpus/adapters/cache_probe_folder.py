@@ -4,7 +4,7 @@
 runs ``cd-paranoia -A``, and ``-A`` always writes its detailed timing log to a
 file named ``cdparanoia.log`` in the folder it was started in. We started it with
 no folder of its own, so the log landed wherever Platterpus had been launched:
-the owner's home folder, 325 KB after one Full run, while the run's bundle kept
+the owner's home folder, 325 KB after one Full acceptance run, while the run's bundle kept
 only the summary the tool printed. `killable.KillableCommand.run` already says a
 child that writes to a relative path must be given a folder; this module is that
 folder for the cache check.
@@ -41,7 +41,7 @@ log = logging.getLogger(__name__)
 ANALYSIS_LOG_NAME: Final[str] = "cdparanoia.log"
 
 #: How much of that log to keep: its summary is at the end, so the tail is the
-#: larger part. One Full run's log was 8,034 lines, nearly all seek timings.
+#: larger part. One Full acceptance run's log was 8,034 lines, nearly all seek timings.
 _HEAD_LINES: Final[int] = 200
 _TAIL_LINES: Final[int] = 400
 

@@ -110,7 +110,7 @@ def struggled(track: object) -> bool:
     """Whether paranoia skipped on this track's read: the drive struggled.
 
     **Why such a track teaches nothing about the drive's speed** (the plan of
-    record, Appendix H §3). On disc 1 of the 2026-10-21 Full run track 18 took
+    record, Appendix H §3). On disc 1 of the 2026-10-21 Full acceptance run track 18 took
     8,548 s over 267 s of audio with 2,076 skips, and folding it in made the
     whole rip read at 0.38x (3,500 s of audio in 9,162 s), so the next estimate
     for that drive was about 2.6 times too long. A skip is the log's own mark of

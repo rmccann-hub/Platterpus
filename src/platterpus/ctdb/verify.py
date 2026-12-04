@@ -79,7 +79,7 @@ class Verdict(enum.Enum):
     # CTDB keys a whole disc by its whole TOC, and the only TOC we can build is
     # from the files we ripped — so a 2-of-14 rip would send CTDB a two-track
     # disc that does not exist, get a 404, and report "this disc is not in
-    # CTDB" about a disc CTDB holds 102 entries for (the 2026-09-28 Full run:
+    # CTDB" about a disc CTDB holds 102 entries for (the 2026-09-28 Full acceptance run:
     # five partial-rip reports said exactly that). Neither a pass nor a failure:
     # the check did not run, and says why. Its value is spelled once, in
     # `coverage`, because the adapter-free report builder compares against it.
@@ -413,7 +413,7 @@ def _match_verdict(
         )
     # The weight of the entries is a fact about the database whatever our CRC
     # did, so a no-match carries it too. Until 2026-10-20 only a MATCH did, and
-    # the 2026-10-20 Full run's report read `confidence: 1416` beside
+    # the 2026-10-20 Full acceptance run's report read `confidence: 1416` beside
     # `best_confidence: 0` and `total_confidence: 0`, as if the strongest entry
     # had no submissions behind it.
     return CtdbVerifyResult(

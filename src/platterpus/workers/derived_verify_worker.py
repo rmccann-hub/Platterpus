@@ -14,7 +14,7 @@ It waits for the post-rip thread (``wait_for``) to FINISH before reading, and it
 never raises. That thread's last step is the transcode, so its ending is the
 transcode's ending; tagging and cover art run before it, and a fetch can take
 30 s. **Until 2026-10-26 the wait was a fixed 60 s**, shared with the CTDB and
-FLAC verifiers, and on the 0.7.112 Full run of 2026-10-22 (run C) the MP3,
+FLAC verifiers, and on the 0.7.112 Full acceptance run of 2026-10-22 (run C) the MP3,
 WavPack and WAV transcodes took 86 to 121 s. Each verify gave up first, found
 no derived file, and recorded "no mp3 files found to verify" as if the
 transcode had written none, while the files appeared a minute later. The wait

@@ -1384,13 +1384,13 @@ def test_the_pin_line_names_the_build_under_review_not_a_test_pin(
     monkeypatch.setattr(fork_source, "FORK_TEST_PIN_ROUND", 21)
     line = pin_line()
     assert "accepts bbbbbbb, the build under review (round 29)" in line, line
-    assert "test pin" not in line and "ccccccc" not in line, line
+    assert "trial build" not in line and "ccccccc" not in line, line
 
     # The same round also names a test pin: both are named, each with its role.
     monkeypatch.setattr(fork_source, "FORK_TEST_PIN_ROUND", 29)
     line = pin_line()
     assert "bbbbbbb, the build under review (round 29)" in line, line
-    assert "ccccccc, the round-29 test pin" in line, line
+    assert "ccccccc, the round-29 trial build" in line, line
 
 
 #: The 2026-10-13 Full run's whole-disc rip (dynamic mode): its album log reads

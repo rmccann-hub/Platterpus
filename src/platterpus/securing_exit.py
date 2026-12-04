@@ -2,7 +2,7 @@
 """The securing pass's two exit statuses, each named for the process it describes.
 
 **Why this exists (TASKS R64; the plan of record, Appendix H §3).** Disc 1 of the
-2026-10-21 Full run was stopped during its securing pass. Its report said
+2026-10-21 Full acceptance run was stopped during its securing pass. Its report said
 ``securing_pass_exit_code: 1``; the pass's own ``--diagnostics`` record, kept in
 the same bundle, said ``exit_code: 143``. Both were true, and nothing said so:
 

@@ -23,7 +23,7 @@ once cost a finished 14-track rip over one character (``CLAUDE.md``).
 
 **The securing pass's record is kept beside them (2026-10-14, TASKS R9).** The
 securing pass runs in a temporary folder that is deleted when it ends, so its
-record went with it, and nothing said so: two of the 2026-10-13 Full run's
+record went with it, and nothing said so: two of the 2026-10-13 Full acceptance run's
 eleven invocations left no record and the bundle's MANIFEST was silent about
 both. The worker now copies that record into the rips root, beside the album
 passes' records, under a name that says which pass wrote it,
@@ -49,7 +49,7 @@ from typing import Final
 #: ``Unable to parse command line argument`` (their round 32 lap 5, S10 and S11).
 #: Every build of theirs that takes ``-j`` also takes ``--diagnostics``: `.22`'s
 #: provider contract lists both forms (`cyanrip@200530e`, PROVIDER-CONTRACT
-#: lines 56-59), so the long form is safe on the pinned build too.
+#: lines 56-59), so the long form is safe on the approved build too.
 DIAGNOSTICS_FLAG: Final[str] = "--diagnostics"
 
 #: Archive folder the report bundle puts the records in. Not ``album/``: the

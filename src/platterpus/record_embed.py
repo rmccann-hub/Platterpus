@@ -81,7 +81,7 @@ RELY_ON: Final[str] = (
     "when it is a cyanrip-diagnostics/ record in strict JSON of at most "
     f"{MAX_EMBED_BYTES:,} bytes; otherwise `record` is null and `state` and "
     "`detail` say why. The files stay in the rips root and travel in the "
-    "evidence bundle as written, with the chase reads' records, which are not "
+    "report bundle and the test bundle as written, with the chase reads' records, which are not "
     "embedded here."
 )
 

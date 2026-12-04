@@ -339,7 +339,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      re-read (`accuraterip` or `converged`), or null. A re-read is now kept when
 #      it matches AccurateRip and the first read did not, even if it did not
 #      converge (verdict.reread_supersedes), so `converged: false, replaced: true`
-#      is a real record and needs its reason beside it (2026-09-28 Full run,
+#      is a real record and needs its reason beside it (2026-09-28 Full acceptance run,
 #      track 3).
 # v31: `outcome.ripper_exit_code` is the ALBUM pass's exit status, and
 #      `outcome.securing_pass_started` / `outcome.securing_pass_exit_code` carry the
@@ -381,7 +381,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `--diagnostics` record (`state` kept / missing / not_run, `path`, `detail`),
 #      and the `securing_pass_record_missing` info issue. The pass runs in a
 #      temporary folder deleted when it ends, and until this version its record
-#      went with it unsaid: two of the 2026-10-13 Full run's eleven invocations
+#      went with it unsaid: two of the 2026-10-13 Full acceptance run's eleven invocations
 #      left none and the bundle's MANIFEST was silent (TASKS R9). The worker now
 #      copies it into the rips root, and this block is how the session bundle,
 #      which reads reports rather than the worker, names any that is missing.
@@ -568,7 +568,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      log names none, with `rip.not_written_whole_not_kept` counting any past
 #      the parse's bound; each raises the `file_not_written_whole` warning,
 #      naming the file (`written_whole.py`).
-#      Also v40, the fixes from the four Full runs on 0.7.112 (2026-10-21/22). Additions
+#      Also v40, the fixes from the four Full acceptance runs on 0.7.112 (2026-10-21/22). Additions
 #      only. A securing pass that was stopped no longer throws away a re-read
 #      AccurateRip verified (run B, track 11, `unfinished_refix.py`):
 #      `read_speed.retried_tracks[]` gains `pass_unfinished` (the verdict came
@@ -676,7 +676,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `secure_rerip_converged`, `most_reads_agreed` (with `_exact`),
 #      `secure_rerip_kept_read` and `secure_rerip_limit_stop` for a track a
 #      securing read replaced; null when nothing replaced them. The track's own
-#      fields stay the shipped read's. The 2026-11-03 Full run's track 3 did not
+#      fields stay the shipped read's. The 2026-11-03 Full acceptance run's track 3 did not
 #      converge after 5 reads and its record kept only the securing pass's 3.
 #      Also v42, additions only (TASKS R117): `rip.pregap_searches`, `.28`'s
 #      `Pregap searches:` block, one `{track, search}` per searched track, ripped
@@ -694,7 +694,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      paranoia block from its kept log, null when none was read; the top-level
 #      `paranoia_counts` is the album pass's and left out that second run.
 #      Also v42, still unreleased, so additions only (review C4 of the 2026-11-03
-#      Full run): `verification.transcode.encoder_argv`, the ffmpeg argv the first
+#      Full acceptance run): `verification.transcode.encoder_argv`, the ffmpeg argv the first
 #      derived file was encoded with, as spawned (null when none encoded), so the
 #      encoder and the MP3 quality that reached it are on the record.
 # v43: what the fork's `.29` proposes (their round 38 lap 1, S5 and S7 to S10,
@@ -1221,7 +1221,7 @@ def build_debug_log(
     in log.txt. Pure; never raises.
 
     **The scope says what the lines ARE, not what they were meant to be
-    (2026-09-28, the round-28 Full run).** It said "this session since launch"
+    (2026-09-28, the round-28 Full acceptance run).** It said "this session since launch"
     unconditionally, on a report whose lines began at 01:17:49 for a rip that
     started at 23:52:41 — a completeness claim describing the request, read as a
     description of the result. It now names the buffer's drop, with its count

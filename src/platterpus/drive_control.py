@@ -313,7 +313,7 @@ def free_device_holders(
     :func:`stop_reader_gracefully` follows with a grace, then SIGKILL only if the
     device is still held: it runs only when a rip is in flight, so a log IS being
     protected there. It went straight to SIGKILL until 2026-09-30, on the premise
-    that the reader was wedged, and a rip in the round-29 Full run was left
+    that the reader was wedged, and a rip in the round-29 Full acceptance run was left
     without its footer that way. Only the stuck-scan path keeps the default,
     because a scan writes no log.
 
@@ -415,7 +415,7 @@ def force_stop_drive(
 
 #: How long a reader signalled with SIGTERM gets to unwind and write its log's
 #: footer before the shutdown path escalates to SIGKILL. **Measured need, not
-#: taste:** the round-29 Full run's rip (2026-09-30) went 5.5 s without a line of
+#: taste:** the round-29 Full acceptance run's rip (2026-09-30) went 5.5 s without a line of
 #: output in the middle of a slow read, and cyanrip acts on SIGTERM only once the
 #: read in hand returns. The old shutdown path allowed 191 ms, then SIGKILLed, and
 #: the log was left without its footer or `Log FUN512:` (the fork's round 30 S25).

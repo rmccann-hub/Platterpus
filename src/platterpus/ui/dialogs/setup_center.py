@@ -280,11 +280,11 @@ class SetupCenterDialog(CenteredDialog):
         #
         # In a user's words on the visible line: it read "Approved build: … from
         # handshake round 40", and a user has never been told what a handshake
-        # round is (UX review of 0.7.127, W2). The round is kept, in the tooltip,
-        # for the owner and for a bug report; the About dialog explains rounds.
+        # round is (UX review of 0.7.127, W2); the round is kept in the tooltip.
+        # One name for this build, as About says it (ux-design-principles.md).
         self._ripper_status_label: QLabel = QLabel(
-            f"{_INFO} Tested build: {ripper_pin} ({ripper_version}), approved "
-            "for this version of Platterpus"
+            f"{_INFO} Approved build: {ripper_pin} ({ripper_version}), the build "
+            "this version of Platterpus installs"
         )
         self._ripper_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self._ripper_status_label.setWordWrap(True)

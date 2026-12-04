@@ -153,7 +153,7 @@ class TranscodeResult:
     #: The argv the first file that encoded was encoded with, as spawned (the
     #: runner's own copy; ours when a fake reports none). The others differ only
     #: in their paths. Proves which encoder and quality reached ffmpeg (review C4
-    #: of the 2026-11-03 Full run: `mp3_vbr_quality 2` was only ever read back
+    #: of the 2026-11-03 Full acceptance run: `mp3_vbr_quality 2` was only ever read back
     #: from Settings). Empty when nothing encoded.
     encoder_argv: tuple[str, ...] = ()
 

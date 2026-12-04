@@ -5,7 +5,7 @@ the secure re-read genuinely exercised?" from the album's own log alone. In
 dynamic mode the album pass reads each track once and the re-read happens in a
 second ripper run, the *securing pass*, whose log is kept beside the album's as
 ``<album>.platterpus-securing-pass.txt`` (:data:`rip_addendum.SECURING_PASS_LOG_SUFFIX`).
-On the 2026-11-03 Full run the whole-disc rip's securing pass re-read track 5
+On the 2026-11-03 Full acceptance run the whole-disc rip's securing pass re-read track 5
 with ``-Z 2 -l 5`` ("converged after 3 reads", its log's ``Scope:`` line present)
 and the row still said *"secure re-read genuinely exercised: no"*: true of the
 log it read, false of the rip. A diagnosis we hold and do not show is the same

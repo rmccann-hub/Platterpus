@@ -4,7 +4,7 @@
 **Why this exists** (the owner, 2026-12-01: *"nothing changed on the rig, if read
 speed is changing, it is either hardware or your software related. can you make
 a test to determine how this happens?"*). The reference disc reads at about 3.5x
-in some Full runs and about 7x in others, on the same drive. Every rip's
+in some Full acceptance runs and about 7x in others, on the same drive. Every rip's
 ``--diagnostics`` record carries what the drive itself declares (cyanrip asks at
 open, read-only: ``cyanrip@72a24ad:src/cyanrip_main.c:370-389``), and read
 across 555 filed records the split is exact: the drive's capabilities page

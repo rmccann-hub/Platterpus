@@ -456,7 +456,7 @@ def field_error(candidate: Config, field: str) -> str:
     **Every refusal it answers is logged, here, once** (:func:`log_refusal`).
     Because this is the one predicate every single-setting writer asks, logging
     at the answer covers all of them without any caller remembering to — which
-    is what they had all been forgetting (2026-09-28, the round-28 Full run: five
+    is what they had all been forgetting (2026-09-28, the round-28 Full acceptance run: five
     deliberate script refusals, including a read offset of 99999, wrote nothing
     to the log at all). A caller must therefore NOT log the refusal again.
     """
@@ -1062,7 +1062,7 @@ def _validate_secure_reread_ceiling(
 
     **A zero-tolerance pair is a WARNING, not an error.** ``-r`` == N+1 can
     converge, but only if every read agrees: one bad read and the track is left
-    unverified. Legal, and probably not intended — the 2026-09-28 Full run spent
+    unverified. Legal, and probably not intended — the 2026-09-28 Full acceptance run spent
     every secure re-read at ``-r 3 -Z 2`` that way without anyone choosing it.
 
     Values out of their own range, or of the wrong type, are the range rules'

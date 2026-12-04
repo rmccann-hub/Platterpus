@@ -223,7 +223,7 @@ def install_preamble(target: ForkTarget) -> str:
 
     * **Compare the PIN, not the whole ForkTarget.** ``target_for_commit`` builds a
       target whose ``version`` and ``why`` differ by construction, so ``!=`` was
-      true even for the approved pin by name, and the note then contradicted what
+      true even for the approved build by name, and the note then contradicted what
       ``--rig-check`` reported minutes later (measured on the rig, 2026-08-14).
     * **The reason is derived, not asserted.** One predicate in ``fork_source``
       decides whether a round is reviewing a build; this used to say "the round is
@@ -368,8 +368,8 @@ def known_script_commits() -> dict[str, str]:
     """``{commit: why it is known}`` — every build a script may install.
 
     The fork's numbered releases our record holds (``FORK_RELEASE_SEQ_BY_PIN``,
-    each read off their ``release-manifest.json``), plus the approved pin and the
-    build under review, which a round may name before the fork has numbered it.
+    each read off their ``release-manifest.json``), plus the approved build and the
+    build under test, which a round may name before the fork has numbered it.
     Anything else is refused: an unattended batch that could build any sha would
     install whatever a typo named, and the step engine would happily do it.
     """
@@ -379,9 +379,9 @@ def known_script_commits() -> dict[str, str]:
         commit: f"the fork's release_seq {seq}"
         for commit, seq in fork_source.FORK_RELEASE_SEQ_BY_PIN.items()
     }
-    known[fork_source.FORK_PIN] = "the approved pin (FORK_PIN)"
+    known[fork_source.FORK_PIN] = "the approved build (FORK_PIN)"
     known[fork_source.PIN_UNDER_REVIEW] = known.get(
-        fork_source.PIN_UNDER_REVIEW, "the build under review (PIN_UNDER_REVIEW)"
+        fork_source.PIN_UNDER_REVIEW, "the build under test (PIN_UNDER_REVIEW)"
     )
     return known
 
@@ -416,7 +416,7 @@ def resolve_script_commit(spec: str) -> tuple[str, str]:
             f"{word} is not a build this Platterpus knows "
             + (f"uniquely (it matches {matches})" if matches else "")
             + ": a script may install only the fork's numbered releases our "
-            "record holds, the approved pin and the build under review — "
+            "record holds, the approved build and the build under test — "
             f"{', '.join(sorted(known_script_commits()))}"
         )
     return matches[0], ""

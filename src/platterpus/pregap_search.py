@@ -6,7 +6,7 @@ the disc's Q sub-channel, sector by sector, until the frame that says "index 1"
 and the one before it meet. When they never meet, the log says
 ``Pregap LSN:  unknown (sub-channel CRC mismatches)`` — and that reason was
 printed whatever stopped the search, including frames that PASSED their CRC and
-answered for another sector. On the fork's round 36 Full runs the reference
+answered for another sector. On the fork's round 36 Full acceptance runs the reference
 disc's track 9 read 95 frames in three ``.26`` logs and ``unknown`` in five,
 where ``.25`` and EAC read 94, and nothing in the log could say which cause it was
 (their round 36 lap 8 S5). From ``.27`` the track block carries one more line,

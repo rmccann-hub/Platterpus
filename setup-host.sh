@@ -13,7 +13,7 @@
 #      (venv + editable install + desktop launcher).
 #
 # It does NOT calibrate the drive (Step 5) — that's the in-GUI drive setup
-# wizard (Tools -> Set up drive…) — and it does NOT install Picard (Step 6),
+# wizard (Tools -> Setup & Updates… -> Set up drive…) — and it does NOT install Picard (Step 6),
 # which the GUI's dependency manager offers on first run.
 #
 # Safe to re-run: every step checks current state first (idempotent).
@@ -351,5 +351,5 @@ else
 fi
 
 echo
-echo "Done. Next: open Platterpus, then Tools -> Set up drive… to calibrate"
+echo "Done. Next: open Platterpus, then Tools -> Setup & Updates… -> Set up drive… to calibrate"
 echo "your drive (insert a popular CD), and rip."

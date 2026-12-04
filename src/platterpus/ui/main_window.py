@@ -1020,7 +1020,7 @@ class MainWindow(
 
         Asked only for closes a person or the desktop makes, never for our own:
         the unattended mode, an update relaunch and the tests close on purpose.
-        The round-29 Full run lost a rip's log footer to a close nobody confirmed
+        The round-29 Full acceptance run lost a rip's log footer to a close nobody confirmed
         (the fork's round 30 S25).
         """
         work = self._work_in_flight()

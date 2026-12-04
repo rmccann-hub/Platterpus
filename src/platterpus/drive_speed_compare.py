@@ -84,7 +84,7 @@ def classify(
     seen.sort(key=lambda item: utc(item[0]))
     caps = [cap for _at, _what, cap in seen if cap is not None]
     if not caps:
-        return ["no probe or rip record in this run carried the drive's read cap"]
+        return ["no probe or rip record in this run carried the drive's read-speed cap"]
     distinct = sorted({round(c, 1) for c in caps})
     found = [
         f"this run read the drive's cap {len(caps)} time(s): "

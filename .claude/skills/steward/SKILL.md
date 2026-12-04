@@ -118,7 +118,7 @@ From `CLAUDE.md`, restated here only where the loop depends on them:
   with the HANDOFF block.
 - Pass a merge's `expectedHeadSha` from `git rev-parse <head>`, all 40 characters, never typed or
   completed by hand: twice on 2026-11-03 a guessed value was sent, and only GitHub's 409 stopped it.
-- `git add` new files BEFORE the last local full run. Several sweeps read only
+- `git add` new files BEFORE the last local full suite run. Several sweeps read only
   tracked files (the doc-stamp footer check, for one), so a run with a new file
   untracked passes and CI fails: PR #425, 2026-11-03, on this file's own footer.
 
@@ -154,4 +154,4 @@ Asked of the claude-code-skills checker, which owns the framework:
 
 ---
 
-*Last updated for Platterpus v0.7.128.*
+*Last updated for Platterpus v0.7.133.*

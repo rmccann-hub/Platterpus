@@ -2010,7 +2010,7 @@ reproduction, read against upstream `master` at `648b1dd` and the fork's fix):
 | 27 | A value the log echoes can start a line of its own (a newline or U+0085 in a tag) | `46cec2a` |
 | 28 | A path over 1,003 bytes is cut there, extension and all (`AV_BPRINT_SIZE_AUTOMATIC`) | `cfd738e` |
 
-**Candidates from the Full run of 2026-11-03, not yet ready.** Each goes on the
+**Candidates from the Full acceptance run of 2026-11-03, not yet ready.** Each goes on the
 list only once the fork confirms it holds on upstream's own code, not only on the
 fork's (`docs/cyanrip-handshake.md` §7.7e: an upstream defect is the easiest to
 misattribute, because the fork is the binary in front of us). Asked in our round 37
@@ -2434,7 +2434,7 @@ never fake provenance — the signed EAC checksum stays permanently out of scope
 
 **What this is not.** This is **not a handshake lap.** It carries no wire header, declares no verdict, is not numbered as a lap, and must not be counted as one. It creates no obligation to respond, and no response from you closes or advances anything.
 
-**Round 8 is untouched.** Round 8 is OPEN; our lap 8 is a **HOLD on pin `ddf7ac3`** with a pre-commit that our lap 10 is GO unless the named conditions fail. Nothing in this document moves, amends, adds to, or argues with any of that. Items already live in round 8 were excluded during preparation; where one is mentioned it is only to say that we are not double-counting it. Under S-14, every item below defaults to **NEXT-ROUND** and none of them is put forward as blocking anything: none makes the pin under review unsafe.
+**Round 8 is untouched.** Round 8 is OPEN; our lap 8 is a **HOLD on pin `ddf7ac3`** with a pre-commit that our lap 10 is GO unless the named conditions fail. Nothing in this document moves, amends, adds to, or argues with any of that. Items already live in round 8 were excluded during preparation; where one is mentioned it is only to say that we are not double-counting it. Under S-14, every item below defaults to **NEXT-ROUND** and none of them is put forward as blocking anything: none makes the build under test unsafe.
 
 **Evidence rule we held ourselves to.** Every finding cites a path with a line number or a verbatim quote from a committed artifact in this repo. Anything we could not cite was dropped, and the drops are counted at the end. Where a change's origin was in doubt we wrote "unknown" rather than guess — this project has twice misattributed an upstream change to the fork, so origin claims below are proved from artifacts where they can be.
 
@@ -2800,7 +2800,7 @@ A real shipped line, absent from the newest published contract.
 
 Two parts, and the second is the one that matters.
 
-1. Regenerate `PROVIDER-CONTRACT.md` from a tree that provably contains `1f00653` and re-ship it against the round-8 test pin, so P2 lists the nine `Cache probe:` wordings the binary actually emits. While there, take the Build line's version off the built binary's `--version` rather than a source constant.
+1. Regenerate `PROVIDER-CONTRACT.md` from a tree that provably contains `1f00653` and re-ship it against the round-8 trial build, so P2 lists the nine `Cache probe:` wordings the binary actually emits. While there, take the Build line's version off the built binary's `--version` rather than a source constant.
 2. Close the class, because a regeneration fixes one instance and leaves the mechanism. `--check` exited 0 on this document, which makes it a check that passes for the wrong reason — the failure mode both projects' rules name as worse than a check that fails. Two cheap floors:
    - Cross-assert the generator's P2 output against the strings `tests/cacheprobe.c` already pins. The test file is the independent witness; a contract whose P2 disagrees with it is stale by construction, and this specific defect would have been a build failure instead of a shipped artifact.
    - Give `--check` a staleness floor it cannot satisfy by finding nothing: recompute the source anchor at check time and refuse if it does not match the anchor written in the document, and refuse if the built binary's `--version` does not match the Build line.
@@ -3286,7 +3286,7 @@ costs you nothing.
 
 **The maintainer's framing**, which is what prompted this: an operator updating
 either project should be able to choose between the newest official release, the
-betas (if they have opted into betas), and the pinned builds — in that order,
+betas (if they have opted into betas), and the approved builds — in that order,
 with the tag shown for each. We now have the app half and the pinned half. The
 "newest official / newest beta" half of the *ripper* menu is the part that only
 you can make truthful.

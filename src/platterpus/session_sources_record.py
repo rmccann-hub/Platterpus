@@ -3,7 +3,7 @@
 **Why this module exists.** ``test_session`` names every path a session asks
 for and writes, into the archive, what became of each (``SOURCES.txt``), and the
 bundler writes its own account of every member (``MANIFEST.txt``). On the
-2026-11-03 Full run the two disagreed: ``SOURCES.txt`` said app-log rotations
+2026-11-03 Full acceptance run the two disagreed: ``SOURCES.txt`` said app-log rotations
 ``.6`` to ``.10`` were "archived as" a member, and ``MANIFEST.txt`` said each was
 excluded because the 64 MiB budget was spent. ``SOURCES.txt`` was rendered when
 the files were *staged*, before the bundle decided anything, so it described a

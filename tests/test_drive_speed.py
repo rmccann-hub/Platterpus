@@ -273,7 +273,7 @@ def test_the_same_cap_as_the_last_run_ended_with_is_no_change() -> None:
 def test_a_run_that_read_no_cap_says_so() -> None:
     assert dsc.classify(
         [_probe("start", "2026-12-01T09:00:00+00:00", None)], [], None
-    ) == ["no probe or rip record in this run carried the drive's read cap"]
+    ) == ["no probe or rip record in this run carried the drive's read-speed cap"]
 
 
 # --- The history --------------------------------------------------------------

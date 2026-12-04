@@ -84,7 +84,7 @@ RETURNED: str = "returned"
 NO_CHANGE: str = "none"  # steady state, a baseline observation, or an unknown blip
 
 #: How long a disc → empty reading must PERSIST before it counts as a removal.
-#: **Measured** (the owner's Full runs on 0.7.112: the app log in bundle
+#: **Measured** (the owner's Full acceptance runs on 0.7.112: the app log in bundle
 #: ``platterpusbundle20261021t113505z`` lines 649-666, and the same log grown in
 #: ``platterpusbundle20261022t114515z`` lines 5735-5768, 14575-14619). With the
 #: disc never touched, several overnight, the Pioneer BDR-209D reported ``disc →

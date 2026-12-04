@@ -124,7 +124,7 @@ def _no_read_errors_reason(rip_log: object) -> str:
     """Why a pass with no failed read does not step, without calling it clean.
 
     **"No read errors" beside 2,106 skips** (the plan of record, Appendix H §1).
-    On disc 1 of the 2026-10-21 Full run the ladder logged "the drive reported no
+    On disc 1 of the 2026-10-21 Full acceptance run the ladder logged "the drive reported no
     read errors", right by its rule (skips and an unconverged re-read are
     instability, handled per track, never by a slower whole-disc pass) and read
     as a clean disc by anyone who was not holding the rule. When the log shows

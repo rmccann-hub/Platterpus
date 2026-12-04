@@ -66,7 +66,7 @@ from platterpus.export_identity import (
 log = logging.getLogger(__name__)
 
 #: The start of a name or path: after a non-word character, or straight after a
-#: two-character ``\n``/``\r``/``\t`` escape. The 2026-10-20 Full run's JSON held
+#: two-character ``\n``/``\r``/``\t`` escape. The 2026-10-20 Full acceptance run's JSON held
 #: ``distrobox\n/home/<name>/…``; the escape's ``n`` is a word character, so the
 #: plain lookbehind kept the username. Shared with ``export_identity``.
 ESCAPE_AWARE_START: Final[str] = r"(?:(?<=\\[nrt])|(?<![\w.~-]))"
@@ -247,7 +247,7 @@ def _redact(
 #: per attempt, our header and argv lines, then that attempt's whole cyanrip log.
 #: It holds several signed logs, so :func:`signed_reason` would keep it byte for
 #: byte, our argv lines and their home folder included: the 2026-10-22 11:45 UTC
-#: Full run exported the rig's home folder that way, five times per record. It
+#: Full acceptance run exported the rig's home folder that way, five times per record. It
 #: is redacted around its embedded logs instead, which stay as written.
 CHASE_RECORD: Final[re.Pattern[str]] = re.compile(
     r"\A=== Platterpus verified-read chase: track \d{1,2}, attempt \d{1,2} ===\n"

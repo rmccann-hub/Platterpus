@@ -170,7 +170,7 @@ FIRST_RELEASE_WITH_EXIT_CLASSES: Final[int] = 36
 def refusal_exit_code(build_tag: str) -> int | None:
     """The exit status ``build_tag``'s build uses when it refuses to start.
 
-    **Why this exists** (the 2026-10-20 Full run, section P2). The acceptance
+    **Why this exists** (the 2026-10-20 Full acceptance run, section P2). The acceptance
     script expected ``1`` for ``Offset is unset!``, and ``.25`` exited ``64``, the
     class our round 35 lap 8 S9 asked for. The ripper was right and the script
     was stale. A refusal's code depends on the build, so the one place that knows

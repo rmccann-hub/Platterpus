@@ -937,7 +937,7 @@ class ProvisioningMixin(MainWindowShared):
     def _start_acceptance_screen_hold(self) -> None:
         """Hold the screen awake beside the sleep lock, without blocking anything.
 
-        The round 29 Full run's three screenshot failures found every window
+        The round 29 Full acceptance run's three screenshot failures found every window
         unexposed, and the sleep lock says nothing to the screen saver. The call is
         asynchronous on the GUI thread, and the run does not wait for it: the batch
         starts on the sleep lock's answer, and this verdict goes to the same log
@@ -1672,7 +1672,7 @@ class ProvisioningMixin(MainWindowShared):
 
             diagnostics = build_diagnostics_text()
         except Exception as exc:  # noqa: BLE001 — the bundle must survive this
-            log.exception("could not render diagnostics for the session bundle")
+            log.exception("could not render diagnostics for the test bundle")
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
 
         # WHERE THE RIPS LANDED: handed in, read before the user's settings were
@@ -1769,7 +1769,7 @@ class ProvisioningMixin(MainWindowShared):
             note += "\n\n" + self._acceptance_overread_note
         if error or path is None:
             reason = error or "the bundler returned no path and no error"
-            log.error("acceptance session bundle failed: %s", reason)
+            log.error("acceptance session: the test bundle failed: %s", reason)
             self._acceptance_message(
                 QMessageBox.Icon.Warning,
                 "The acceptance run finished — the bundle did not",
@@ -1927,7 +1927,7 @@ class ProvisioningMixin(MainWindowShared):
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Question)
-        box.setWindowTitle("Run acceptance test")
+        box.setWindowTitle("Run tests")
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(
             "Which run?\n\n"

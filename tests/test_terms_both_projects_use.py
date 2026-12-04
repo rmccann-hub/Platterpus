@@ -1,0 +1,327 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""One name per thing, in the app, in our documents and in the fork's.
+
+**Why this exists (the owner, 2026-12-04).** *"again, be consistent on your
+wording vs what is in the app vs what is in cyanrip fork, it should all align for
+everything. and if needed, give this in a lap or round document to the fork"*.
+The build users get by default was "Tested build" in Setup & Updates, "Default
+build" in About, "approved build" and "pinned build" in our docs and "the pin" in
+the fork's laps; the build a round is testing was "Build under test" on screen
+and "build under review" in 43 places; the main test was "Full acceptance" in the
+Run tests list and "Full run" everywhere else. Each name was right somewhere,
+and together they made a reader ask whether they were one thing or several.
+
+**The glossary is the source.** `docs/ux-design-principles.md` → *Terms both
+projects use* names each thing once, with the words to avoid. This test parses
+that table, so adding a row there is how a new rule starts being enforced; there
+is no second list here to keep in step (`tests/test_burn_means_writing_a_disc.py`
+is the model, and still holds "burn" on its own).
+
+**What it reads.** The words a user reads: every string literal in the package
+that is not a docstring (labels, buttons, dialogs, tooltips, status lines, log
+lines, the rip report's sentences), and the live documents: every tracked
+Markdown, shell and rig-script text file outside `tests/` and the records.
+
+**What it does not read, and why.**
+
+* **Records**, which keep what was written when it was written: sent and
+  received laps and their artifacts (`docs/handshake/`), `docs/archive/`,
+  `docs/session-log.md`, the evidence manifest, and `CHANGELOG.md`'s released
+  sections.
+* **Quotes**: inline code (a flag, a field name such as `HANDSHAKE-TEST-PIN`, or
+  a line a ripper build prints) and words in double quotes in a document (the
+  owner's words, or the fork's, quoted as they were said).
+* **Identifiers** (`PIN_UNDER_REVIEW`, `drivecap.txt`): a name a program uses is
+  not a word a reader is told; the matcher needs a space between the words.
+* **The ripper's own words**: regular expressions, and the modules that hold
+  what a cyanrip build prints (an older build still prints `Accurip:`).
+* **Held files**, each with its reason in :data:`_HELD`: shared with the fork
+  (changed only by both sides), owned by another task this week, or locked. Each
+  entry must still need its fix, so it goes the day the fix lands.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+_REPO: Final[Path] = Path(__file__).resolve().parents[1]
+_GLOSSARY: Final[Path] = _REPO / "docs" / "ux-design-principles.md"
+_HEADING: Final[str] = "## Terms both projects use"
+_PACKAGE: Final[str] = "src/platterpus/"
+
+_CATALOGUE: Final[str] = (
+    "the test-catalogue rebuild was editing it; delete this entry once both "
+    "merge, and reword each line this test then names"
+)
+
+#: Files and folders not yet held to the glossary: ``{path or folder/: why}``.
+#: A folder entry ends in ``/``. Every entry must still contain an avoided word
+#: (:func:`test_every_held_file_still_needs_its_fix`), so an entry cannot outlive
+#: its reason.
+_HELD: Final[dict[str, str]] = {
+    # Shared with the fork, byte for byte: changed only in a round, by both
+    # sides. The words they would change are proposed in our next lap.
+    "docs/handshake-protocol.md": "shared with the fork; proposed to it in our next lap",
+    "docs/seam-rules.md": "shared with the fork; proposed to it in our next lap",
+    "docs/OWNERSHIP.md": "shared with the fork; proposed to it in our next lap",
+    # CLAUDE.md's rules section is locked: "S-15 a fixed test pin" names seam
+    # rule S-15, and changes with it, on the owner's confirmation.
+    "CLAUDE.md": "locked rules section; changes with seam rule S-15's own words",
+    # Being rebuilt by the test-catalogue task while this landed. Once both have
+    # merged, delete these entries: this test then names every line to reword
+    # (TASKS R261 lists them too).
+    "src/platterpus/uiscript/": _CATALOGUE,
+    "src/platterpus/rig_scripts/": _CATALOGUE,
+    "src/platterpus/help_content.py": _CATALOGUE,
+    "docs/testing.md": _CATALOGUE,
+    "docs/test-plan.md": _CATALOGUE,
+    "docs/script-language.md": "generated from uiscript/verbs.py, so held with it",
+    # The pins' own sentences, owned by the round 44 handshake task this week.
+    "src/platterpus/deps/fork_source.py": "owned by the round 44 handshake task; delete "
+    "this entry once it merges, and reword each line this test then names",
+}
+
+#: Lines kept as written although they use an avoided word: ``{path: ((text on
+#: the line, why), ...)}``. Each is a verbatim copy or a record inside a live
+#: document; each text must still be on a line of its file
+#: (:func:`test_every_quote_is_still_on_its_line`).
+_QUOTES: Final[dict[str, tuple[tuple[str, str], ...]]] = {
+    "docs/cyanrip-handshake.md": (
+        ("10 test pins and 8 pre-releases", "§7.7h's verbatim copies of CLAUDE.md"),
+        ("in the pin under review", "S-13 in §7.7h's verbatim copy of CLAUDE.md"),
+        (
+            "an agreed test pin does not move",
+            "S-15 in §7.7h's verbatim copies of CLAUDE.md (2026-09-30 and 2026-11-16)",
+        ),
+        ("10 test pins and 8 pre-releases", "the Challenge ledger's row 7, a record"),
+    ),
+    "docs/architecture.md": (
+        (
+            "Autonomous releases are expected",
+            "the verbatim release-hold bullet and the record of each word the owner "
+            "gave through it",
+        ),
+    ),
+    "TASKS.md": (
+        (
+            "silently rebuilds the production pin over a test pin",
+            "the title of a duplicate row, merged verbatim on 2026-09-30",
+        ),
+    ),
+}
+
+#: Modules whose strings are the words a ripper build prints, kept as printed.
+_RIPPER_WORDS: Final[tuple[str, ...]] = (
+    "src/platterpus/parsers/",
+    "src/platterpus/ripper_line_wordings.py",
+    "src/platterpus/ripper_message_inventory.py",
+)
+
+#: A string literal that is a pattern, not a sentence.
+_REGEX: Final[re.Pattern[str]] = re.compile(r"\(\?|^\^|\\s|\\d")
+#: Inline code, in a document or a string: a quote of a flag, a field or output.
+_CODE: Final[re.Pattern[str]] = re.compile(r"`[^`\n]*`")
+#: A fenced code block's opening or closing line.
+_FENCE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*```[^\n]*$", re.MULTILINE)
+#: The same across one line break, never across a blank line (a paragraph).
+_CODE_SPAN: Final[re.Pattern[str]] = re.compile(r"`(?:[^`\n]|\n(?![ \t]*\n))*`")
+#: Words in double quotes in a document: someone's words, quoted as said.
+_QUOTED: Final[re.Pattern[str]] = re.compile(r"[\"“][^\"”\n]*[\"”]")
+#: In a string, only curly quotes mark a quotation (a straight one is syntax).
+_CURLY: Final[re.Pattern[str]] = re.compile(r"“[^”\n]*”")
+
+
+@dataclass(frozen=True)
+class Term:
+    """One glossary row: the name, and the words it retires."""
+
+    name: str
+    avoid: tuple[str, ...]
+
+
+def glossary() -> list[Term]:
+    """The rows of *Terms both projects use*, parsed from the document."""
+    text = _GLOSSARY.read_text(encoding="utf-8")
+    start = text.index(_HEADING)
+    end = text.find("\n## ", start + len(_HEADING))
+    section = text[start : end if end != -1 else len(text)]
+    terms: list[Term] = []
+    for line in section.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or len(cells) != 5 or set(cells[0]) <= {"-", " "}:
+            continue
+        if cells[0] == "Term":
+            continue
+        name = cells[0].strip("*")
+        terms.append(Term(name, tuple(re.findall(r"`([^`]+)`", cells[3]))))
+    return terms
+
+
+def _pattern(phrase: str) -> re.Pattern[str]:
+    """``phrase`` as a whole phrase, any case, each word optionally plural.
+
+    Not inside a longer word or after a hyphen, so `speed cap` passes
+    "read-speed cap" and `drive cap` passes ``drivecap``; not before ``.c``, so a
+    source file name (``accurip.c``) is not a word.
+    """
+    words = [re.escape(w) for w in phrase.split()]
+    body = r"\s+".join(f"{w}(?:e?s)?" for w in words)
+    return re.compile(rf"(?<![\w-]){body}(?!\w|\.c\b)", re.IGNORECASE)
+
+
+def _held(path: str) -> bool:
+    return any(
+        path == key or (key.endswith("/") and path.startswith(key)) for key in _HELD
+    )
+
+
+def _is_record(path: str) -> bool:
+    """A file that keeps what was written when it was written."""
+    return path.startswith(("docs/handshake/", "docs/archive/")) or path in (
+        "docs/session-log.md",
+        "docs/evidence-manifest.tsv",
+    )
+
+
+def _unreleased(text: str) -> str:
+    """CHANGELOG's ``[Unreleased]`` section: released sections are records."""
+    start = text.index("## [Unreleased]")
+    end = text.index("\n## [", start + 1)
+    return text[start:end]
+
+
+def _literals(source: str) -> list[tuple[int, str]]:
+    """``(line, text)`` of every non-docstring string literal in ``source``."""
+    tree = ast.parse(source)
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(
+            node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        ):
+            body = node.body
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+            ):
+                docstrings.add(id(body[0].value))
+    return [
+        (node.lineno, node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+        and not _REGEX.search(node.value)
+    ]
+
+
+def readable_texts(*, include_held: bool = False) -> list[tuple[str, int, str]]:
+    """``(path, line, text)`` for every string and document line a reader sees."""
+    listed = subprocess.run(
+        ["git", "ls-files"], cwd=_REPO, capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    out: list[tuple[str, int, str]] = []
+    for path in listed:
+        if _is_record(path) or (not include_held and _held(path)):
+            continue
+        if path.startswith(_PACKAGE) and path.endswith(".py"):
+            if path.startswith(_RIPPER_WORDS):
+                continue
+            source = (_REPO / path).read_text(encoding="utf-8")
+            out += [
+                (path, n, _CURLY.sub(" ", _CODE.sub(" ", t)))
+                for n, t in _literals(source)
+            ]
+            continue
+        if path.startswith("tests/") or not path.endswith((".md", ".sh", ".txt")):
+            continue
+        if path.startswith(_PACKAGE) and "/rig_scripts/" not in path:
+            continue
+        text = (_REPO / path).read_text(encoding="utf-8")
+        offset = 0
+        if path == "CHANGELOG.md":
+            section = _unreleased(text)
+            offset = text[: text.index(section)].count("\n")
+            text = section
+        # A fence line is markup, not a span: drop its backticks first. Then a
+        # code span may wrap onto the next line; blank it out, keeping the line
+        # breaks so every line keeps its number.
+        text = _FENCE.sub("", text)
+        text = _CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+        kept = [text for text, _why in _QUOTES.get(path, ())]
+        for number, line in enumerate(text.splitlines(), start=1 + offset):
+            if any(k in line for k in kept):
+                continue
+            out.append((path, number, _QUOTED.sub(" ", line)))
+    return out
+
+
+def offences(*, include_held: bool = False) -> list[str]:
+    """Every avoided word a reader would see, as ``path:line: word → term``."""
+    rules = [(_pattern(a), a, t.name) for t in glossary() for a in t.avoid]
+    found: list[str] = []
+    for path, number, text in readable_texts(include_held=include_held):
+        for pattern, avoid, name in rules:
+            for match in pattern.finditer(text):
+                found.append(
+                    f"{path}:{number}: {match.group(0)!r} (say {name!r}, not {avoid!r})"
+                )
+    return found
+
+
+def test_the_glossary_is_there_and_retires_words() -> None:
+    terms = glossary()
+    names = {t.name for t in terms}
+    # Floors: a parse that found no table, or no words to avoid, proves nothing.
+    assert len(terms) >= 12, f"only {len(terms)} glossary rows parsed"
+    assert sum(len(t.avoid) for t in terms) >= 15, "too few avoided words parsed"
+    for must in ("approved build", "build under test", "Full acceptance run"):
+        assert must in names, f"{must!r} is not a glossary term: {sorted(names)}"
+
+
+def test_no_reader_sees_an_avoided_word() -> None:
+    texts = readable_texts()
+    assert len({p for p, _, _ in texts}) >= 300, "the sweep read too few files"
+    bad = offences()
+    assert not bad, (
+        "One name per thing (docs/ux-design-principles.md → Terms both projects "
+        "use; the owner, 2026-12-04). Reword these:\n" + "\n".join(bad)
+    )
+
+
+def test_the_matcher_finds_each_shape_it_must() -> None:
+    """The phrase matcher's edges, so a loosened pattern cannot pass by finding nothing."""
+    assert _pattern("build under review").search("two builds under review")
+    assert _pattern("full run").search("the Full runs of 2026-11-30")
+    assert _pattern("Accurip").search("its Accurip line")
+    assert not _pattern("Accurip").search("accurip.c:312, track_accurip")
+    assert not _pattern("speed cap").search("the drive's read-speed cap")
+    assert not _pattern("drive cap").search("drivecap.txt")
+    assert not _CODE.sub(" ", "the `HANDSHAKE-TEST-PIN` field").count("TEST-PIN")
+
+
+def test_every_held_file_still_needs_its_fix() -> None:
+    """A held entry whose file is clean would excuse the next drift there."""
+    rules = [_pattern(a) for t in glossary() for a in t.avoid]
+    held_texts = [(p, t) for p, _, t in readable_texts(include_held=True) if _held(p)]
+    for key, why in _HELD.items():
+        assert len(why) >= 20, f"{key}: the reason is not a reason"
+        mine = [t for p, t in held_texts if p == key or p.startswith(key)]
+        assert mine, f"{key}: nothing read under it; drop the entry"
+        assert any(r.search(t) for r in rules for t in mine), (
+            f"{key} no longer uses an avoided word: drop it from _HELD"
+        )
+
+
+def test_every_quote_is_still_on_its_line() -> None:
+    """A stale quote entry would excuse the next misuse on whatever line holds it."""
+    for path, entries in _QUOTES.items():
+        content = (_REPO / path).read_text(encoding="utf-8")
+        for text, why in entries:
+            assert len(why) >= 20, f"{path}: the reason is not a reason"
+            assert text in content, f"{path}: {text!r} is gone; drop the entry"

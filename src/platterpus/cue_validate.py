@@ -232,7 +232,7 @@ class ExpectedCue:
     #: ISRC:`` row, given only when we sent ``--prefer-disc-isrc``. The ripper
     #: then writes the disc's code wherever the disc has one, so that, not the
     #: MusicBrainz code in ``isrcs``, is what the cue must carry. Runs A and D
-    #: of the 0.7.112 Full runs (2026-10-21/22): every cue carried the disc's
+    #: of the 0.7.112 Full acceptance runs (2026-10-21/22): every cue carried the disc's
     #: codes, A's all fourteen equal to EAC's cue of the same disc, and the
     #: check warned "ISRC(s) differ from what we sent" on all of them. A
     #: difference from MusicBrainz is then a NOTE naming both (D's track 10:

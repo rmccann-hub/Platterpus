@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """What a securing pass that was stopped may still give the album, per track.
 
-**The defect this exists for** (run B of the four Full runs on 0.7.112, the
+**The defect this exists for** (run B of the four Full acceptance runs on 0.7.112, the
 damaged 18-track disc, 2026-10-21). The securing pass re-read tracks 11 to 18
 in one ripper run (``-Z 2 -l 11,…,18``) and was stopped during track 18 by the
 script's six-hour wait. Its own log shows track 11's re-read matching

@@ -286,7 +286,7 @@ def install_question(offer: object, *, needs_consent: bool) -> str:
     # negative the probe may not have established (CLAUDE.md: tri-state).
     return (
         "Platterpus could not confirm that the ripper on this computer is the "
-        "tested build this version expects. Install the tested build now?" + later
+        "approved build this version expects. Install the approved build now?" + later
     )
 
 
@@ -422,7 +422,7 @@ def _mismatch_offer(
         # A NAMED build we could not place, with no manifest to place it against, is
         # not raised unprompted — see the docstring. `installed is None` still is.
         may_surface_unprompted=manifest_seen or not installed,
-        # NOT `would_be_unapproved`: this offer's target IS the approved pin, so
+        # NOT `would_be_unapproved`: this offer's target IS the approved build, so
         # taking it is what makes rips report `approved`. The flag describes the
         # build on offer, never the one already installed.
         would_be_unapproved=False,
@@ -448,7 +448,7 @@ def _dirty_build_offer(channel: str, installed: str) -> RipperOffer:
     binary saying the tree it was built from had changes, so it is not the published
     build of the commit it names. Every check below this one compares commits with
     the prefix-tolerant :func:`~platterpus.deps.fork_source.same_commit`, so
-    ``5f1d036-dirty`` read as the approved pin: *"Your cyanrip build is the newest
+    ``5f1d036-dirty`` read as the approved build: *"Your cyanrip build is the newest
     published"*, nothing offered, while every rip on it recorded ``unapproved``: two
     surfaces answering one question with different keys (``docs/testing.md``
     §5.al).
@@ -456,7 +456,7 @@ def _dirty_build_offer(channel: str, installed: str) -> RipperOffer:
     What is offered is never a dirty build: the build-tag commit with ``-dirty``
     removed, when it is the build a round is reviewing (so the acceptance run keeps
     the build it needs, with consent, because it is not approved yet), and otherwise
-    the approved pin, which costs nothing to take. Raised unprompted: a dirty build
+    the approved build, which costs nothing to take. Raised unprompted: a dirty build
     cannot be a release somebody installed on purpose, since no release is one.
     """
     clean = installed.strip()[: -len("-dirty")]
@@ -511,14 +511,14 @@ def _test_pin_offer(channel: str, installed: str, *, retired: bool) -> RipperOff
     our_round, _ = _approved_record()
     if retired:
         story = (
-            f"cyanrip build {installed} is a handshake **test pin from an earlier "
+            f"cyanrip build {installed} is a **trial build from an earlier "
             f"round**, and it has since been retired. Evidence gathered with a "
-            "retired pin is not what a round is waiting for."
+            "retired trial build is not what a round is waiting for."
         )
     else:
         story = (
             f"cyanrip build {installed} is the round-{fork_source.FORK_TEST_PIN_ROUND}"
-            " **test pin** — nominated by both projects to gather hardware evidence. "
+            " **trial build** — chosen by both projects to gather hardware evidence. "
             "Seeing it here during a test session is expected."
         )
     return RipperOffer(
@@ -531,7 +531,7 @@ def _test_pin_offer(channel: str, installed: str, *, retired: bool) -> RipperOff
         auto_installable=False,
         detail=(
             f"{story}\n\n"
-            "A test pin is not a numbered release, so it cannot be ordered against "
+            "A trial build is not a numbered release, so it cannot be ordered against "
             "the release sequence and whether anything newer exists is not "
             "determined. Rips made with it report their ripper as 'unapproved', "
             f"which is the correct answer: no round has approved it.\n\n"
@@ -836,7 +836,7 @@ def _build_under_review_note(
 ) -> str:
     """A paragraph naming the build an open round reviews, or ``""``.
 
-    **The gap it closes** (found 2026-10-06, moving the build under review to
+    **The gap it closes** (found 2026-10-06, moving the build under test to
     `.20`). With cyanrip updates on stable, a machine on `.19`, the stable head,
     was told it had the newest stable build, which was true, and was never told
     that round 30 was reviewing `.20` on the beta channel, the build the
@@ -932,7 +932,7 @@ def _up_to_date_offer(
             f", and {channel} is at "
             f"{name_build(row.version, row.commit, row.release_seq)}.{channel_note}"
         )
-    # Said on both paths below that do not already name the build under review.
+    # Said on both paths below that do not already name the build under test.
     review = _build_under_review_note(channel, manifest, installed)
     if fork_source.same_commit(installed, fork_source.FORK_PIN):
         return RipperOffer(
@@ -942,11 +942,11 @@ def _up_to_date_offer(
             detail=f"{current}{review}",
         )
     if fork_source.is_the_build_under_review(installed):
-        # THE BUILD UNDER REVIEW IS INSTALLED: KEEP IT, AND OFFER NOTHING. The branch
-        # below would offer the approved pin back as a one-click default, which is
+        # THE BUILD UNDER TEST IS INSTALLED: KEEP IT, AND OFFER NOTHING. The branch
+        # below would offer the approved build back as a one-click default, which is
         # right for somebody who wandered ahead and exactly wrong during a round:
         # it swaps out the build the acceptance test needs (2026-09-25, `.16`
-        # replaced by `.15` before a Full run). See `is_the_build_under_review`.
+        # replaced by `.15` before a Full acceptance run). See `is_the_build_under_review`.
         return RipperOffer(
             verdict=OFFER_UP_TO_DATE,
             channel=channel,

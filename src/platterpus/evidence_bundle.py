@@ -726,8 +726,8 @@ def _render_manifest(
     from are what a reader can re-derive from.
     """
     lines: list[str] = [
-        "PLATTERPUS EVIDENCE BUNDLE",
-        "==========================",
+        "PLATTERPUS BUNDLE",
+        "=================",
         "",
         f"created            {stamp}",
         f"platterpus         {app_version}",
@@ -1121,7 +1121,7 @@ def build_bundle(
         result.path = archive_path
         result.entries = entries
         log.info(
-            "evidence bundle written: %s (%d file(s) in, %d excluded, %d bytes)",
+            "bundle written: %s (%d file(s) in, %d excluded, %d bytes)",
             archive_path,
             len(result.included),
             len(result.skipped),
@@ -1133,7 +1133,7 @@ def build_bundle(
             mark_run_bundle(dest_dir, archive_path)
         prune_bundles(dest_dir, keep=MAX_BUNDLES_KEPT, protect=archive_path)
     except Exception as exc:  # noqa: BLE001 — a convenience must never crash a rip
-        log.exception("could not write the evidence bundle")
+        log.exception("could not write the bundle")
         result.error = f"{type(exc).__name__}: {exc}"
     return result
 
@@ -1150,7 +1150,7 @@ _BUNDLE_NAME_RE: Final[re.Pattern[str]] = re.compile(
 
 #: Beside the bundles, the name of the newest run's bundle (TASKS R200, the fork's
 #: round 42 lap 5 S6): every rip writes a bundle, so the 20 kept by count once
-#: outlived a Full run's own bundle, and the first round 42 run's was gone before
+#: outlived a Full acceptance run's own bundle, and the first round 42 run's was gone before
 #: the second ended. A hidden file, so the bundle folder still reads as bundles.
 RUN_BUNDLE_MARKER: Final[str] = ".platterpus-run-bundle"
 

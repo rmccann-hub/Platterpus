@@ -25,7 +25,7 @@ this at start-up* holds the two start-up settings, homed here
 (``ui/setting_homes.py``).
 
 **Nothing here blocks.** The work on a selection is reading a small packaged
-file and parsing it (the Full run, 2,073 lines, parses in milliseconds) and the
+file and parsing it (the Full acceptance run, 2,073 lines, parses in milliseconds) and the
 estimate, which walks the steps in memory; the folder scan lists one small
 folder once. The session's own slow parts (the sleep lock, the bundle) run on
 the window's daemon threads, as they always have.

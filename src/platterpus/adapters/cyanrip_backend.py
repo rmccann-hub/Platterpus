@@ -81,7 +81,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 _INFO_TIMEOUT_S: float = 300.0  # was 120 s (2026-11-06; see CHANGELOG)
-#: `cyanrip -f`'s ceiling (TASKS R150). The owner's Full run of 2026-11-25 measured
+#: `cyanrip -f`'s ceiling (TASKS R150). The owner's Full acceptance run of 2026-11-25 measured
 #: 32 s on the reference drive, 14 of 14 tracks agreeing; a slow drive, or the
 #: search retrying at a wider radius, reads longer, and Skip check stops it sooner.
 _OFFSET_SEARCH_TIMEOUT_S: float = 600.0
@@ -339,7 +339,7 @@ class CyanripImpl(RipBackend):
         # not installed"* — so sending it to the pinned r2 build would make the app
         # report a working ripper missing. That is the round-5 `-V` blocker in the
         # opposite direction: there we sent a flag upstream had removed, here we
-        # would send one the pinned build has not gained.
+        # would send one the approved build has not gained.
         #
         # Caught before shipping by `tests/test_argv_surface_agreement.py`, which
         # diffed it against the newest published flag table and refused it. The
@@ -1511,7 +1511,7 @@ def assert_secure_reread_can_converge(argv: list[str]) -> None:
     this reads it that way rather than as "no limit".
 
     Found 2026-09-28, in our own rig check: its reference argv was ``-r 3 -Z 3``,
-    and the Full run's secure re-reads were all ``-r 3 -Z 2`` (convergeable, but
+    and the Full acceptance run's secure re-reads were all ``-r 3 -Z 2`` (convergeable, but
     with no room for a single read that disagrees). Nothing refused either.
 
     Separate from the range check so each failure names one cause (S-12). The

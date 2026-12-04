@@ -340,6 +340,10 @@ _USER_FACING_DOCS: Final[tuple[str, ...]] = (
     # an operator sheet like the rig session's, and it named the old path of
     # both test tools four times when they moved under Advanced (2026-09-27).
     "docs/rig-scripts/README.md",
+    # The host setup script ends by telling the user which menu item to open
+    # next; it named "Tools -> Set up drive…", an item that moved into Setup &
+    # Updates, until the glossary sweep of 2026-12-04 (TASKS R261).
+    "setup-host.sh",
 )
 
 #: ``{item: its children}`` at any depth. An empty dict is a leaf: either a

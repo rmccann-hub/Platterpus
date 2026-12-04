@@ -161,7 +161,7 @@ class UpdateMixin(MainWindowShared):
         )
 
     def _on_rebuild_ripper_clicked(self) -> None:
-        """Rebuild the approved pin through the wizard's own engine, which now
+        """Rebuild the approved build through the wizard's own engine, which now
         passes the manifest's options (PLANNING KDD-49). Never during a rip."""
         from platterpus.deps.fork_source import FORK_PIN
 
@@ -509,11 +509,11 @@ class UpdateMixin(MainWindowShared):
             # (UX review of 0.7.127, F2). On every fresh install this check ran
             # before setup and raised a "cyanrip update" box nobody asked for, on
             # top of the first-run question and whatever followed it. Setup
-            # installs the tested build anyway, and the window already says the
+            # installs the approved build anyway, and the window already says the
             # tools are missing. A check the user starts still answers.
             log.info(
                 "automatic cyanrip update offer not shown — no ripper is installed "
-                "yet, and setup installs the tested build"
+                "yet, and setup installs the approved build"
             )
             return
         if automatic:

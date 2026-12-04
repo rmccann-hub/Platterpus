@@ -38,7 +38,7 @@ So an unamended list is as long as ``READERR`` plus ``SKIP`` (the fork's comment
 ``:456-458``). :func:`parse_reads` checks that: a list whose length, with both
 drop counts, disagrees with the counters is said, not reconciled.
 
-**What an empty list does not mean.** The fork measured it on round 35's Full run
+**What an empty list does not mean.** The fork measured it on round 35's Full acceptance run
 (their lap 17 S8): ``error_positions`` was empty on every track, *even on reads
 AccurateRip shows were wrong*. Paranoia reporting nothing is not the audio being
 verified; AccurateRip and CTDB are what verify it. The report block says so.

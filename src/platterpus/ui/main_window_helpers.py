@@ -534,7 +534,7 @@ def fidelity_summary(
 
     # A track AccurateRip contradicts is never counted clean, by the one predicate
     # the EAC-layout log's `Proof:` row, the report and the results table ask
-    # (TASKS R112: the 2026-11-03 Full run's line said "all 14 tracks ripped
+    # (TASKS R112: the 2026-11-03 Full acceptance run's line said "all 14 tracks ripped
     # cleanly" over track 5, which only matched frame 450).
     kinds = [(t, track_accuraterip_contradiction(t)) for t in tracks]
     contradicted = {id(t) for t, kind in kinds if kind}

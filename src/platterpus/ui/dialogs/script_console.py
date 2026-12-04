@@ -526,7 +526,7 @@ class ScriptConsoleDialog(CenteredDialog):
 
         ``QDialog`` maps Esc to ``reject()``, which hides the dialog through
         ``done()`` without passing ``closeEvent``, so the run went on with no
-        console on screen (round 29's Full run, 2026-09-30: a stray Esc hid it
+        console on screen (round 29's Full acceptance run, 2026-09-30: a stray Esc hid it
         three seconds before the window closed). A run is stopped deliberately,
         with the Stop button or the close button, never by a key that may not
         have been meant.

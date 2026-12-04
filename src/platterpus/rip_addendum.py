@@ -152,7 +152,7 @@ class SupersededTrack:
     #: ("wrong", "differs"), or "" when it does not contradict it. A re-read that
     #: reproduces a read AccurateRip contradicts confirms nothing: the drive can
     #: return the same wrong audio twice (TASKS R112, review A2 of the 2026-11-03
-    #: Full run, whose addendum called track 5 "CONFIRMED").
+    #: Full acceptance run, whose addendum called track 5 "CONFIRMED").
     contradiction: str = ""
     #: When the shipped read began, UTC, from the re-rip log's `Kept read began:`
     #: (`.27` and later; TASKS R226, the fork's PP-14). "" when the ripper did not

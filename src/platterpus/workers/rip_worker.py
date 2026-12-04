@@ -3213,7 +3213,7 @@ class RipWorker(QObject):
         both directions, then convergence. Until 2026-09-28 only convergence was
         asked, and a re-read that matched AccurateRip but was one agreeing read
         short of converging was deleted while an unverified first pass was kept
-        (the Full run's track 3). ``first_pass_tracks`` is the first pass's parsed
+        (the Full acceptance run's track 3). ``first_pass_tracks`` is the first pass's parsed
         record per track, which that decision needs; None counts every first pass
         as unverified.
 
@@ -3237,7 +3237,7 @@ class RipWorker(QObject):
         improved FLAC is copied into the album. Whatever couldn't be made to
         converge is left as ``unstable_tracks`` (flagged, never papered over).
 
-        **On the rig:** the 2026-10-04 Full run exercised this path on a damaged
+        **On the rig:** the 2026-10-04 Full acceptance run exercised this path on a damaged
         disc (tracks 12 to 18), and no track converged, so nothing was swapped.
         It is safe by construction (no swap unless
         the re-read is the better read by the rule above and the file copies
