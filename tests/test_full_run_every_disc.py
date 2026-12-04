@@ -60,7 +60,9 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    "drivecap.txt": "a619549ba89b4cfb25e0af65805dde5d80df96727a29ccb6f34b8160520c43f2",
+    # R267: F's and G2's comments, asking for the lock is not holding it.
+    # Was a619549b….
+    "drivecap.txt": "770585a6ae768a86179c4e677cf1cb326d770190a5469826f919cc650ccd644b",
     "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
     "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",

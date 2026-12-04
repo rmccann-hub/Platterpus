@@ -70,9 +70,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Then X7's real check, the person asked to press the drive's own eject
 #: button under the same rip (`press-eject-button 120`), since a software
 #: eject is refused by the kernel while the drive is open: 1067 to 1068.
+#: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
+#: asking for the lock is not holding it, and that both X7 steps wait for the
+#: rip's own Tray lock: row to say held; no step added (1068).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "bfadc47939ef83b83a62f352c9c5a6604490aaedc19f124381aba39e0a6c8408",
+        "10a56e1670d954b82e8e103c8eb019c42737fa34e1334ddf02e5386faaba67ca",
         1068,
     ),
     "quickcheck.txt": (

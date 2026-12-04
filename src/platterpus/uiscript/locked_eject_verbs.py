@@ -1,39 +1,27 @@
 """``eject-while-ripping`` and ``press-eject-button``: X7, the tray under a live lock (R265).
 
-**The owner's word** (2026-12-04, R265's decision 2: *"Allow, as a measurement
-(Recommended)"*). A tray lock exists to refuse an eject while cyanrip reads.
-Every app rip on ``.37`` asks for it (``--lock-tray``, R223, the fork's HW-26),
-and X5 only shows what a lock left by a SIGKILL does. The rules and the words
-are ``uiscript/locked_eject.py``; this is the engine.
+The owner's *"Allow, as a measurement (Recommended)"* (2026-12-04). The rules and
+the words are ``uiscript/locked_eject.py``; this is the engine. ``cycle-tray``
+still refuses while a rip reads: these two are the only steps that ask the tray
+to open under a rip, and only under a rip this script started with
+``--lock-tray`` on a build that lists it, and (TASKS R267) only once that rip's
+own ``Tray lock:`` row says the lock is HELD; otherwise "not measured" and why,
+with nothing sent and nobody asked (INFO, never FAIL).
 
-**A narrow, argued exception, and the only one.** ``cycle-tray`` refuses while a
-rip reads, on purpose, and still does. These two verbs are the only steps that
-ask the tray to open under a rip, and only under a rip this script started with
-``--lock-tray`` on a build that lists it; otherwise each records "not measured"
-and why (INFO, never FAIL).
-
-* ``eject-while-ripping``: one software request by ``eject``'s CD-ROM method
-  alone (``drive_tray.request_eject``), never the SCSI method that allows
-  removal first. The kernel is expected to refuse it while cyanrip has the
-  drive open, and the line then says the drive's lock was not reached.
+* ``eject-while-ripping``: one request by ``eject``'s CD-ROM method alone
+  (``drive_tray.request_eject``). The kernel is expected to refuse it while
+  cyanrip has the drive open, and the line then says the lock was not reached;
+  refused, the step settles at once, the rip reading on.
 * ``press-eject-button [seconds]``: the real check. The console asks the person
-  to press the drive's own button once, says the tray should not open and that
-  pressing is safe, and shows an *I pressed the eject button* button
-  (``answer_hand_prompt``) for the time box. No dialog is opened, so the
-  unanswered-dialog guard is never met.
+  to press the drive's own button, and shows *I pressed the eject button*
+  (``answer_hand_prompt``) for the time box; no dialog waits for anyone.
 
-**A refused request settles at once**, the rip reading on, so the button step
-can follow under the same locked rip. **A request that opened the tray, and the
-button step always, then wait for the rip to end**, read how it ended (the rip
-status line), and ask the drive, off the GUI thread, whether its tray is open. An open tray is
-said plainly, closed and waited for, and the run goes on. Every outcome is INFO
-(``docs/testing.md``, *Acceptance severity*, X7); ``record-accuracy`` records
-the rip's CRCs and AccurateRip results after them, and X6's kernel log covers
-the moment.
-
-Threading: the eject, the tray-status read and the close run on daemon threads
-(``drive_tray``, ``drive_media``); the waits and the status-line read happen in
-the step's predicate, which the runner's tick calls on the GUI thread.
+A request that opened the tray, and the button step always, then wait for the
+rip to end, read how it ended, and ask the drive off the GUI thread whether its
+tray is open; an open tray is said plainly, closed and waited for. Threading:
+the eject, the status read and the close run on daemon threads; the waits and
+the reads of the rip's output and status line run in the step's predicate, on
+the GUI thread (the runner's tick).
 """
 
 from __future__ import annotations
@@ -77,18 +65,6 @@ def _start(work: Callable[[], object]) -> _Job:
 
     threading.Thread(target=run, name="locked-tray-ask", daemon=True).start()
     return job
-
-
-def eject_answer(value: object) -> tuple[bool, str]:
-    """``request_eject``'s ``(opened, said)``, or a refusal saying it gave none."""
-    if (
-        isinstance(value, tuple)
-        and len(value) == 2
-        and isinstance(value[0], bool)
-        and isinstance(value[1], str)
-    ):
-        return value[0], value[1]
-    return False, "the eject request gave no answer"
 
 
 @dataclass
@@ -175,14 +151,11 @@ class LockedEjectVerbsMixin:
         )
 
     def _do_eject_while_ripping(self, step: Step) -> None:
-        from platterpus import drive_tray
-
         device, problem = self._locked_rip_problem()
         if problem:
             self._record(step, Outcome.INFO, f"not measured: {problem}")
             return
-        run = _Run(device, "request", time.monotonic(), "asking")
-        run.asked = _start(lambda: drive_tray.request_eject(device))
+        run = _Run(device, "request", time.monotonic(), "gating")
         self._arm_x7(step, run, 0.0)
 
     def _do_press_eject_button(self, step: Step) -> None:
@@ -194,9 +167,7 @@ class LockedEjectVerbsMixin:
         if problem:
             self._record(step, Outcome.INFO, f"not measured: {problem}")
             return
-        run = _Run(device, "press", time.monotonic(), "pressing", seconds=seconds)
-        self._hand_prompt, self._hand_answered = le.PRESS_PROMPT, False
-        self.announced.emit(f"L{step.line_no:>3} {le.PRESS_PROMPT}")
+        run = _Run(device, "press", time.monotonic(), "gating", seconds=seconds)
         self._arm_x7(step, run, float(seconds))
 
     # --- The engine -------------------------------------------------------------
@@ -207,8 +178,28 @@ class LockedEjectVerbsMixin:
         reader = getattr(progress, "current_status", None)
         return str(reader()) if callable(reader) else ""
 
+    def _rip_output_lines(self) -> list[str]:
+        """The live rip's retained output so far (its head). GUI thread only.
+
+        The worker appends to ``_stdout_lines`` on its own thread; a copy of an
+        append-only list is taken whole under the interpreter lock.
+        """
+        worker = getattr(self._window, "_rip_worker", None)
+        return list(getattr(worker, "_stdout_lines", ()) or ())
+
     def _arm_x7(self, step: Step, run: _Run, hand_s: float) -> None:
         from platterpus import drive_media, drive_tray
+
+        def ask(now: float) -> None:
+            """The lock held: send the request, or ask the person."""
+            run.since = now
+            if run.kind == "request":
+                run.asked = _start(lambda: drive_tray.request_eject(run.device))
+                run.phase = "asking"
+                return
+            self._hand_prompt, self._hand_answered = le.PRESS_PROMPT, False
+            self.announced.emit(f"L{step.line_no:>3} {le.PRESS_PROMPT}")
+            run.phase = "pressing"
 
         def finish() -> bool:
             if run.kind == "request":
@@ -230,10 +221,24 @@ class LockedEjectVerbsMixin:
 
         def predicate() -> bool:  # the runner's tick, on the GUI thread
             now = time.monotonic()
+            if run.phase == "gating":
+                reading = getattr(self._window, "_rip_worker", None) is not None
+                line = le.lock_line(self._rip_output_lines()) if reading else None
+                if line is None and reading and now - run.since < le.LOCK_LINE_WAIT_S:
+                    return False
+                go, why = le.lock_gate(line, rip_reading=reading)
+                if not go:
+                    self._deadline_outcome = Outcome.INFO
+                    self._deadline_detail = (
+                        f"{why}; nothing was sent and nobody was asked"
+                    )
+                    return True
+                ask(now)
+                return False
             if run.phase == "asking":
                 if run.asked is None or not run.asked.done.is_set():
                     return False
-                run.opened_by_request, run.said = eject_answer(run.asked.value)
+                run.opened_by_request, run.said = le.eject_answer(run.asked.value)
                 if not run.opened_by_request:
                     # Refused: the rip reads on under its lock, so the button
                     # step after this one can ask under the SAME rip.
@@ -276,7 +281,11 @@ class LockedEjectVerbsMixin:
                 return False
             return finish()
 
-        self._arm_deadline(step, hand_s + le.RIP_WAIT_S + 3 * THREAD_WAIT_S, predicate)
+        self._arm_deadline(
+            step,
+            le.LOCK_LINE_WAIT_S + hand_s + le.RIP_WAIT_S + 3 * THREAD_WAIT_S,
+            predicate,
+        )
         self._deadline_timeout_detail = (
             f"{step.verb} did not settle; the ask, the rip and the tray are in the "
             "app log"
