@@ -667,3 +667,135 @@ def test_no_user_facing_text_shows_a_qt_ampersand_escape() -> None:
     # is correct; every other occurrence is a literal double ampersand.
     offenders = [w for w in offenders if not w.endswith("ui/main_window.py")]
     assert not offenders, f"'Setup && Updates' shown literally in: {offenders}"
+
+
+# --- The help names each item with its exact words (TASKS R264) ------------
+#
+# The sweep above compares casefolded and ignores the "…", so it is satisfied
+# by "Tools → Uninstall Platterpus" for an item that reads "Uninstall
+# Platterpus…": the item exists, and the help still names it in words the
+# menu does not show. Found by the screen audit of 2026-12-04, with "→ Set up
+# drive" for "Set up drive…" and "Tools → Settings" for "Settings…". A person
+# matches the words, and the "…" says a window opens that asks for more.
+
+GUIDE: Final[Path] = REPO_ROOT / "src" / "platterpus" / "guide" / "getting-started.md"
+
+
+def _exact_model() -> dict[str, MenuTree]:
+    """``{menu: MenuTree}`` keyed by each label exactly as it is shown.
+
+    Mnemonics are removed and ``&&`` read as one ampersand; case and the "…"
+    are kept. Setup & Updates' section buttons hang under it; every other item
+    is a leaf, as in :func:`_menu_model`'s narrowing.
+    """
+    children = _menu_children()
+
+    def tree(menu: str) -> MenuTree:
+        return {
+            _searchable_exact(label): ({} if sub is None else tree(sub))
+            for label, sub in children.get(menu, [])
+        }
+
+    model = {m: tree(m) for m in ("file", "rip", "tools", "help")}
+    buttons = _SECTION_BUTTON.findall(SETUP_CENTER.read_text(encoding="utf-8"))
+    model["tools"]["Setup & Updates…"] = {_searchable_exact(b): {} for b in buttons}
+    return model
+
+
+def _searchable_exact(label: str) -> str:
+    """A label as the user reads it: mnemonics out, ``&&`` as ``&``, "…" kept."""
+    literal = "\x00"
+    return label.replace("&&", literal).replace("&", "").replace(literal, "&")
+
+
+_EXACT_PATH_START: Final[re.Pattern[str]] = re.compile(r"\b(File|Rip|Tools|Help) → ")
+
+
+def _inexact_paths(text: str, model: dict[str, MenuTree]) -> list[str]:
+    """Each "Menu → Item" path in ``text`` whose words are not the menu's own."""
+    plain = re.sub(r"\s+", " ", text.replace("*", "").replace("`", ""))
+    found: list[str] = []
+    for match in _EXACT_PATH_START.finditer(plain):
+        rest = plain[match.end() :]
+        node = model[match.group(1).casefold()]
+        while True:
+            # The longest label the text starts with, and not followed by more
+            # word characters or by a "…" the label does not have.
+            fits = [
+                label
+                for label in node
+                if rest.startswith(label)
+                and not rest[len(label) : len(label) + 1].isalnum()
+                and not rest[len(label) :].startswith("…")
+            ]
+            if not fits:
+                found.append(f"{match.group(1)} → {rest[:45]!r}")
+                break
+            label = max(fits, key=len)
+            rest = rest[len(label) :].lstrip()
+            if not rest.startswith("→") or not node[label]:
+                break
+            node = node[label]
+            rest = rest[1:].lstrip()
+    return found
+
+
+def test_every_menu_path_in_the_help_uses_the_items_exact_words() -> None:
+    """Help → User Guide and Getting started name each item as the menu shows it."""
+    from platterpus.help_content import user_guide
+
+    model = _exact_model()
+    # Floor: the model holds the menus and Setup & Updates' buttons.
+    assert len(model["tools"]["Setup & Updates…"]) >= 8, model["tools"]
+    texts = {
+        "help_content.user_guide()": user_guide(),
+        "guide/getting-started.md": GUIDE.read_text(encoding="utf-8"),
+    }
+    paths = sum(len(_EXACT_PATH_START.findall(t)) for t in texts.values())
+    assert paths >= 20, f"only {paths} menu paths found to check"
+    offenders = {w: bad for w, t in texts.items() if (bad := _inexact_paths(t, model))}
+    assert not offenders, (
+        "a menu path that does not use the item's exact words, '…' included:\n"
+        + "\n".join(f"  {w}: {b}" for w, bs in offenders.items() for b in bs)
+    )
+
+
+def test_the_exact_path_check_refuses_near_misses() -> None:
+    """It accepts the real words and refuses each near miss the audit found."""
+    model = _exact_model()
+    for good in (
+        "Tools → Uninstall Platterpus…",
+        "**Tools → Setup & Updates… → Set up drive…**",
+        "Tools → Setup & Updates… → Add app shortcut",
+        "Tools → Advanced → Run tests…",
+        "Help → Getting started…",
+    ):
+        assert not _inexact_paths(good, model), good
+    for bad in (
+        "Tools → Uninstall Platterpus",
+        "Tools → Setup & Updates… → Set up drive)",
+        "Tools → Settings.",
+        "Tools → setup & updates…",
+        "Tools → Setup & Updates… → Add app shortcut…",
+    ):
+        assert _inexact_paths(bad, model), bad
+
+
+def test_the_help_names_the_real_buttons_and_does_not_promise_rips_are_safe() -> None:
+    """Two lines the audit of 2026-12-04 found wrong, held to the windows' words.
+
+    Unsure positions has no "Play" button; it has *Play the selected position*.
+    And "Your music is never touched" was false: the Uninstall window has a
+    *Delete my rips* tick-box, so the help says rips are kept unless it is ticked.
+    """
+    from platterpus.help_content import user_guide
+
+    ui = REPO_ROOT / "src" / "platterpus" / "ui"
+    guide = re.sub(r"\s+", " ", user_guide().replace("*", ""))
+    unsure = (ui / "unsure_positions_dialog.py").read_text(encoding="utf-8")
+    assert '"&Play the selected position"' in unsure
+    assert "Play the selected position plays" in guide
+    uninstall = (ui / "uninstall_dialog.py").read_text(encoding="utf-8")
+    assert 'f"Delete my rips in {' in uninstall
+    assert "Your rips are kept unless you tick Delete my rips" in guide
+    assert "never touched" not in guide

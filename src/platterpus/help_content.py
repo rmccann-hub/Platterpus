@@ -196,7 +196,7 @@ named from the album artist/title you type.
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
   A scan that times out frees the drive on its own.
 
-## Settings (Tools → Settings)
+## Settings (Tools → Settings…)
 
 Settings has **OK**, **Apply**, **Cancel** and **Restore Defaults**. *Apply* saves
 what you changed and keeps the window open; *Cancel* then throws away only what
@@ -450,19 +450,21 @@ build cannot be ordered against numbered ones.
 ## Unsure positions (Tools → Unsure positions…)
 
 Lists every place cdparanoia reported a read error or a skip in the last rip, as
-the track and the time into it; **Play** plays five seconds around one in your
-audio player. **Choose a file…** opens another rip's. An empty list means
-cdparanoia reported nothing, not that the audio was verified.
+the track and the time into it; **Play the selected position** plays five
+seconds around it in your audio player. **Choose a file…** opens another rip's
+report. An empty list means cdparanoia reported nothing, not that the audio was
+verified.
 
-## Uninstalling (Tools → Uninstall Platterpus)
+## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
 commands, the ripping container, optionally the leftovers of older versions and
-the AppImage file, and the app's own settings and logs. **Your music is never
-touched**, and Distrobox/podman stay installed (other containers keep working).
+the AppImage file, and the app's own settings and logs. **Your rips are kept**
+unless you tick *Delete my rips*, and Distrobox/podman stay installed (other
+containers keep working).
 You'll confirm before anything is removed.
 
-## Drive setup (Tools → Setup & Updates… → Set up drive)
+## Drive setup (Tools → Setup & Updates… → Set up drive…)
 
 Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
