@@ -67,10 +67,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: measurement (Recommended)": X7, Read-speed cap's G2, an app rip of tracks 1
 #: to 3 with the tray asked to open under its lock (`eject-while-ripping`);
 #: 1056 steps to 1067 (1266 expanded), the header's figure 14 to 23 hours.
+#: Then X7's real check, the person asked to press the drive's own eject
+#: button under the same rip (`press-eject-button 120`), since a software
+#: eject is refused by the kernel while the drive is open: 1067 to 1068.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "27a411db2d2d659553e1c30df84169e538c594199c1ded3fe31dda2e4ea98a8d",
-        1067,
+        "bfadc47939ef83b83a62f352c9c5a6604490aaedc19f124381aba39e0a6c8408",
+        1068,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -249,7 +252,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1266), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1267), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

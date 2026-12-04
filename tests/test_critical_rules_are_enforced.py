@@ -2731,7 +2731,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **571 -> 617** (2026-12-04, TASKS R262): the console's Run starts a test session through the window's `start_session`, at the size Run tests chose; `run_now` still runs directly, for the session and `--run-script`.
     # **-> 621** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 661** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/dialogs/script_console.py": 661,
+    # **661 -> 680** (2026-12-04, TASKS R265's X7): the *I pressed the eject button* answer, shown only while `press-eject-button` waits, so no dialog waits for a person.
+    "ui/dialogs/script_console.py": 680,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
@@ -3477,7 +3478,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5164** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
     # **-> 5167** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`'s mixin joins the runner's bases and its readings reset with each run; the verbs live in `uiscript/drive_declared_verbs.py`.
     # **-> 5169** (2026-12-04, TASKS R265's decision 2): `eject-while-ripping`'s mixin joins the bases; the verb lives in `uiscript/locked_eject_verbs.py`.
-    "uiscript/runner.py": 5169,
+    # **-> 5170** (2026-12-04, R265's X7): the console prompt of `press-eject-button` is cleared with each run.
+    "uiscript/runner.py": 5170,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
@@ -3558,7 +3560,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1282 -> 1311** (2026-12-04, TASKS R260): `swap-disc` and `skip-rest-if-failed`, two entries of the verb table, and the docstring's second argued exception (the tray opens for a swap).
     # **1311 -> 1332** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`, two entries of the verb table.
     # **1332 -> 1349** (2026-12-04, R265's decision 2): `eject-while-ripping`, one entry of the verb table, and the docstring's third argued exception.
-    "uiscript/verbs.py": 1349,
+    # **1349 -> 1360** (2026-12-04, R265's X7): `press-eject-button`, one entry of the verb table, and the docstring's third exception naming both verbs.
+    "uiscript/verbs.py": 1360,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

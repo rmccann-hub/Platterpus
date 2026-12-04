@@ -661,6 +661,7 @@ class ScriptRunner(
         self._timings = {}
         self._drive_speed_probes = []
         self._declared_snapshots = {}
+        self._hand_prompt = ""
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()

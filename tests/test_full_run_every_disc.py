@@ -57,8 +57,10 @@ def _sha(name: str) -> str:
 #: drivecap.txt changed for TASKS R265's decision 2, the owner's "Allow, as a
 #: measurement (Recommended)" of 2026-12-04: section G2 (the tray asked to
 #: open under a live lock, `eject-while-ripping`) and its costs. Was 1b2c38ea….
+#: Then G2's by-hand step, the drive's own button (`press-eject-button`).
+#: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    "drivecap.txt": "8a803d6dfbe508673fd566bb1e9ed0ff5b11f393f7d912146edde2b000c67f6a",
+    "drivecap.txt": "a619549ba89b4cfb25e0af65805dde5d80df96727a29ccb6f34b8160520c43f2",
     "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
     "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",

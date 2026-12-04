@@ -257,6 +257,16 @@ class ScriptConsoleDialog(CenteredDialog):
         self._status_line.setAccessibleName("Run progress")
         self._status_line.setVisible(False)
         layout.addWidget(self._status_line)
+        # R265's X7: the person's answer to `press-eject-button`, under the line
+        # that asks for it and shown only while that step waits, so no dialog
+        # ever waits for a person. Not in the button box, which shows every
+        # button it lays out.
+        self._pressed_button: QPushButton = QPushButton(
+            "I &pressed the eject button", self
+        )
+        self._pressed_button.setVisible(False)
+        self._pressed_button.clicked.connect(self._on_pressed)
+        layout.addWidget(self._pressed_button)
         self._status_timer: QTimer = QTimer(self)
         self._status_timer.setInterval(1000)
         self._status_timer.timeout.connect(self._refresh_status)
@@ -412,14 +422,23 @@ class ScriptConsoleDialog(CenteredDialog):
         if runner is None or not runner.running:
             self._status_timer.stop()
             self._status_line.setVisible(False)
+            self._pressed_button.setVisible(False)
             return
+        hand = runner.hand_prompt_line()
         lines = [
             text
-            for text in (runner.progress_line(), runner.swap_countdown_line())
+            for text in (runner.progress_line(), runner.swap_countdown_line(), hand)
             if text
         ]
         self._status_line.setText("\n".join(lines))
         self._status_line.setVisible(bool(lines))
+        self._pressed_button.setVisible(bool(hand))
+
+    def _on_pressed(self) -> None:
+        """The person pressed the drive's button (`press-eject-button`, R265)."""
+        if self._runner is not None:
+            self._runner.answer_hand_prompt()
+        self._pressed_button.setVisible(False)
 
     @property
     def runner(self) -> ScriptRunner | None:
