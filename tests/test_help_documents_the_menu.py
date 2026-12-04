@@ -421,10 +421,14 @@ def _menu_model() -> dict[str, MenuTree]:
     # The console's buttons. Its Load…, Choose… and Use built-in went to the Run
     # tests screen on 2026-11-23 (TASKS R188), whose buttons, tabs and start-up
     # box (Use this test, Clear) are read as that window's.
+    console_source = SCRIPT_CONSOLE.read_text(encoding="utf-8")
     console: MenuTree = {
-        _norm(_searchable(b)): {}
-        for b in _CONSOLE_BUTTON.findall(SCRIPT_CONSOLE.read_text(encoding="utf-8"))
+        _norm(_searchable(b)): {} for b in _CONSOLE_BUTTON.findall(console_source)
     }
+    # Its Close is Qt's standard one since 2026-12-04 (TASKS R264), so it is
+    # read from the button box rather than from a QPushButton label.
+    if "StandardButton.Close" in console_source:
+        console["close"] = {}
     run_tests: MenuTree = {
         _norm(_searchable(b)): {}
         for source in (RUN_TESTS, SCRIPT_SETTINGS_BOX)

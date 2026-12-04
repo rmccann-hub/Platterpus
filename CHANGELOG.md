@@ -22,6 +22,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **The test-script console closes with the same Close button as every other window** (screen audit of 2026-12-04, TASKS R264). Its Close was a hand-made button; it is now the standard one, placed and labelled by your desktop. As before, Close and Esc do not end a run in flight; the window's own close button does.
 - **Tools → Unsure positions… shows its column headers whole, explains an empty list from the start, and closes like every other window** (screen audit of 2026-12-04, TASKS R264). The *What was reported* header was cut to "Vhat was reportec"; each column is now as wide as its header or its widest entry. The line saying what an empty list means (cdparanoia reported nothing, not that the audio was verified) was blank until you chose a report; it is there from the start. Close is now the standard Close button, so Esc closes the window too.
 - **A window that has to widen to show everything no longer sits at the full screen height** (found adding tick-boxes to Run tests' Combination tab). It widened until its text fitted, but kept the full height it had grown to before, with empty space at the bottom. Now it widens to the narrowest width at which it fits below the screen's height limit, and gives back the height wider text no longer needs.
 

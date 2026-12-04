@@ -47,8 +47,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QCloseEvent, QFont
 from PySide6.QtWidgets import (
+    QDialogButtonBox,
     QFileDialog,
-    QHBoxLayout,
     QLabel,
     QMessageBox,
     QPlainTextEdit,
@@ -199,30 +199,30 @@ class ScriptConsoleDialog(CenteredDialog):
         del autorun, save_setting
         self._top_scroll.setWidget(top)
 
-        buttons = QHBoxLayout()
+        # Qt's standard Close with the console's own buttons beside it, as every
+        # other window of ours has (screen audit of 2026-12-04, TASKS R264): the
+        # desktop's style places and labels Close, and Esc reaches it. Close
+        # still goes through `reject()`, so it does not end a run in flight.
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
         self._run_button: QPushButton = QPushButton("&Run", self)
         self._run_button.setDefault(True)
         self._run_button.clicked.connect(self._on_run)
-        buttons.addWidget(self._run_button)
 
         self._stop_button: QPushButton = QPushButton("&Stop", self)
         self._stop_button.setEnabled(False)
         self._stop_button.clicked.connect(self._on_stop)
-        buttons.addWidget(self._stop_button)
 
         save_button = QPushButton("Sa&ve transcript…", self)
         save_button.clicked.connect(self._on_save_transcript)
-        buttons.addWidget(save_button)
 
-        help_button = QPushButton("Co&mmands", self)  # Alt+M: "&Close" has C
+        # Alt+M: the desktop's Close may take Alt+C (KDE labels it "&Close").
+        help_button = QPushButton("Co&mmands", self)
         help_button.clicked.connect(self._on_show_reference)
-        buttons.addWidget(help_button)
 
-        buttons.addStretch(1)
-        close_button = QPushButton("&Close", self)
-        close_button.clicked.connect(self.reject)
-        buttons.addWidget(close_button)
-        layout.addLayout(buttons)
+        for button in (self._run_button, self._stop_button, save_button, help_button):
+            buttons.addButton(button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
 
         transcript_label = QLabel("Transcript", self)
         transcript_label.setTextFormat(Qt.TextFormat.PlainText)
