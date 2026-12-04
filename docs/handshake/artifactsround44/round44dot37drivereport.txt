@@ -1,0 +1,8 @@
+Platterpus 0.7.133 drive report
+What each drive declared and what was measured on it, as saved at drive setup. No serial numbers, WWNs, host names or home folders are included.
+
+Drive 1: PIONEER BD-RW   BDR-209D, firmware 1.51 (last seen as /dev/sr0)
+  Read offset: +667 samples (confirmed — two independent sources agree, high confidence, saved 2026-12-04 07:58 UTC)
+  Audio cache: re-reads reach the disc (cache defeated); measured with probe and time not recorded, firmware 1.51
+  Declarations: not read yet (Set up drive reads them with an audio CD in)
+  Reading speed learned from its rips: 3.4x over 140 rip(s)
