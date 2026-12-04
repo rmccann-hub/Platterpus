@@ -407,7 +407,7 @@ Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 
-Run `Tools → Advanced → Run test script…` and read the built-in reference — it is rendered
+Open `Tools → Advanced → Run tests… → Edit script…`, press **Commands**, and read the built-in reference — it is rendered
 from the vocabulary table itself, so it cannot drift from what actually works.
 
 **Reaches:** the disc pipeline (`rescan`), album metadata (`album`,

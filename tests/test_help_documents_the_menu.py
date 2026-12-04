@@ -172,7 +172,9 @@ def test_the_menu_sweep_actually_finds_the_menu() -> None:
     children = _menu_children()
     direct = [label for label, _sub in children.get("tools", [])]
     nested = [label for label in labels if label not in direct]
-    assert len(nested) >= 2, (
+    # 2 -> 1 (2026-12-04, TASKS R262): Run test script… left Advanced, so Run
+    # tests… is its one item.
+    assert len(nested) >= 1, (
         f"no submenu items found under Tools ({labels}); the submenu pattern has "
         "stopped matching, so the Advanced items are not being checked"
     )
@@ -320,9 +322,6 @@ _PINNED_STALE_PATHS: Final[dict[str, tuple[str, ...]]] = {
     "src/platterpus/rig_scripts/fullacceptance.txt": (
         "'Tools → advanced → run acceptance test…",
     ),
-    "src/platterpus/rig_scripts/quickcheck.txt": (
-        "'Tools → advanced → run test script… → load → run",
-    ),
 }
 
 #: User-facing documents scanned in full. The chronological records (the session
@@ -398,7 +397,7 @@ def _attach(tree: MenuTree, item: str, subs: MenuTree) -> int:
 def _menu_model() -> dict[str, MenuTree]:
     """``{menu: MenuTree}``, read from the source that builds it.
 
-    Submenus are expanded to any depth (Tools → Advanced → Run test script…).
+    Submenus are expanded to any depth (Tools → Advanced → Run tests…).
     Below the menus, children are resolved for the three windows a path is
     written *into*: Setup & Updates (its section buttons), the test-script
     console (its buttons) and Settings (its row labels) — the last is what
@@ -436,9 +435,11 @@ def _menu_model() -> dict[str, MenuTree]:
         _norm(_searchable(row)): {}
         for row in _SETTINGS_ROW.findall(SETTINGS.read_text(encoding="utf-8"))
     }
+    # The console opens from Run tests' Edit script… only, since Tools → Advanced
+    # → Run test script… left (TASKS R262), so its buttons hang under that.
+    run_tests[_norm("Edit script")] = console
     for item, subs in (
         ("Setup & Updates", center),
-        ("Run test script", console),
         ("Run tests", run_tests),
         ("Settings", settings),
     ):
@@ -597,11 +598,14 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
     assert len(model["tools"]["settings"]) >= 20, "the Settings rows were not read"
     # The submenu is expanded, and the console's buttons hang under it.
     advanced = model["tools"]["advanced"]
-    assert len(advanced) >= 2, f"the Advanced submenu was not read: {advanced}"
+    # 2 -> 1 (TASKS R262): Run tests… is Advanced's one item.
+    assert len(advanced) >= 1, f"the Advanced submenu was not read: {advanced}"
     # 5 console buttons from 2026-11-23 (Run, Stop, Save transcript, Commands,
-    # Close): its Load… and the start-up box moved to Run tests (TASKS R188).
-    assert len(advanced["run test script"]) >= 5, "the console's buttons were not read"
+    # Close): its Load… and the start-up box moved to Run tests (TASKS R188). It
+    # hangs under Run tests → Edit script… since TASKS R262.
     assert len(advanced["run tests"]) >= 6, "the Run tests screen was not read"
+    edit_script = advanced["run tests"]["edit script"]
+    assert len(edit_script) >= 5, "the console's buttons were not read"
     named = sum(
         len(_PATH_START.findall(_plain(text))) for text in _user_facing_texts().values()
     )
@@ -610,7 +614,7 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools → Setup & Updates… → Check dependencies.",
         "**Tools → Advanced → Run tests…**",
         "Tools → Advanced → Run tests… → Edit script…",
-        "Tools -> Advanced -> Run test script... -> Commands",
+        "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
         "Tools -> Setup & Updates... -> Check for cyanrip updates",
         "Help → About Platterpus…",
         # The Rip menu (2026-11-17): its own two items.
@@ -633,6 +637,8 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools → Advanced → Run test script… → Load",
         "Tools → Advanced → Uninstall Platterpus…",
         "Tools → Advanced → Run test script… → Reload",
+        # Run tests is the one door to a test since TASKS R262.
+        "Tools → Advanced → Run test script…",
         "Rip → Quit",
         # In the Rip menu only since TASKS R262 (2026-12-04).
         "File → Rip as unknown album…",

@@ -2085,7 +2085,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **724 -> 730** (2026-12-03, TASKS R201-R203): the User Guide names the three new Settings rows (Disc image, Pre-emphasis, HDCD), which every Config field must be (`test_user_guide_currency.py`).
     # **730 -> 737** (2026-12-03, TASKS R205): the guide's *Unsure positions* section, which every Tools action must have (`test_help_documents_the_menu.py`).
     # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
-    "help_content.py": 757,
+    # **757 -> 760** (2026-12-04, TASKS R262): the Guide says the test-script console's Run starts a test session.
+    "help_content.py": 760,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2699,7 +2700,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **604 -> 608** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): the console shows the run's estimate before the first step's line; the estimate itself is `uiscript/run_estimate.py`.
     # **608 -> 569** (2026-11-23, TASKS R188): lowered: the Load… button, the start-up settings box and its refresh went to the Run tests screen; `name_next_run` came in, the test name a session hands the runner.
     # **569 -> 571** (2026-12-04, TASKS R260): the console shows the runner's `announced` line, `swap-disc`'s instruction while it waits.
-    "ui/dialogs/script_console.py": 571,
+    # **571 -> 617** (2026-12-04, TASKS R262): the console's Run starts a test session through the window's `start_session`, at the size Run tests chose; `run_now` still runs directly, for the session and `--run-script`.
+    "ui/dialogs/script_console.py": 617,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     "ui/dialogs/run_tests_dialog.py": 419,
@@ -2809,7 +2811,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1942 -> 1945** (2026-12-03, TASKS R201-R203): the `derived_extras_done` signal and its connection.
     # **1945 -> 1967** (2026-12-03, TASKS R205): Tools → Unsure positions… and `open_unsure_positions`, which opens the dialog on the last rip's report; the dialog is `unsure_positions_dialog.py`, the list `unsure_positions.py`.
     # **-> 1974** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window.py": 1974,
+    # **1974 -> 1971** (2026-12-04, TASKS R262): down: Tools → Advanced → Run test script… left.
+    "ui/main_window.py": 1971,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2940,7 +2943,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
     # **2053 -> 2011** (2026-12-04, TASKS R262): down: the unreachable run-size question left.
-    "ui/main_window_provision.py": 2011,
+    # **2011 -> 2012** (2026-12-04, TASKS R262): the console is handed the session start for its Run.
+    "ui/main_window_provision.py": 2012,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3123,7 +3127,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **588 -> 589** (2026-12-03, TASKS R201-R203): declares `derived_extras_done`.
     # **-> 593** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_shared.py": 594,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
+    "ui/main_window_shared.py": 598,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is

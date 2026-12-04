@@ -423,8 +423,8 @@ forwards every argument straight to the app):
 # the file loaded and starts it immediately. The window is real and on screen —
 # this is "no person needed", not "no display needed". A failing step is recorded
 # and the batch keeps going, so you always come back to a complete transcript.
-# The test-script console (Tools → Advanced → Run test script…) has the same
-# thing as a saved setting, with an option to run it on every launch.
+# The Run tests screen (Tools → Advanced → Run tests…) has the same thing as a
+# saved setting, with an option to run it on every launch.
 ./platterpus-x86_64.AppImage --run-script ~/my-tests.txt
 
 # Run the unattended hardware-session harness into a folder, then exit. One

@@ -511,6 +511,60 @@ def _run_tests_choice(win: MainWindow, name: str) -> None:
     dialog._run_button.click()
 
 
+def test_the_consoles_run_starts_a_test_session(window, session, process_until) -> None:
+    """TASKS R262 (the owner, 2026-12-04): the console's own Run used to run its
+    script OUTSIDE a test session, with no session folder and no settings
+    restore. It now starts a session, the way Run tests does: the script is
+    written into the session folder, loaded back and run there, under its own
+    name so it is never evidence."""
+    win = window()
+    console = win.open_script_console()
+    console.set_script_text("log a script typed into the console\n")
+    console._run_button.click()
+    assert process_until(lambda: bool(session.runs)), (
+        "pressing the console's Run did not start a session"
+    )
+    layout = win._acceptance_layout
+    script = win._acceptance_script
+    assert layout is not None, "the run started outside a test session"
+    assert script is not None and script.parent == layout.root
+    assert script.read_text(encoding="utf-8") == "log a script typed into the console\n"
+    assert win._acceptance_test_name == "console"
+    assert win._acceptance_run_size == "full"
+    assert session.runs == [console]
+    # The session snapshotted the user's settings, so it can put them back.
+    assert win._acceptance_user_config is not None
+
+
+def test_the_console_runs_at_the_size_run_tests_chose(
+    window, session, process_until
+) -> None:
+    """Edit script… carries the chosen test's size into the console's Run."""
+    from platterpus.uiscript import chosen_test, prebuilt
+
+    win = window()
+    choice = chosen_test.from_prebuilt(prebuilt.PREBUILT_BY_NAME["standard"])
+    win.edit_chosen_test(choice)
+    console = win._script_console
+    assert console is not None
+    console._run_button.click()
+    assert process_until(lambda: bool(session.runs))
+    assert win._acceptance_run_size == "standard"
+
+
+def test_an_empty_console_starts_no_session(window, session) -> None:
+    """An empty editor must not fall back to the session's default script."""
+    win = window()
+    console = win.open_script_console()
+    console.set_script_text("   \n")
+    console._run_button.click()
+    assert win._acceptance_layout is None
+    assert session.inhibitors == []
+    assert "Nothing to run" in console.transcript_text()
+    assert win.run_console_script("", "full") is False
+    assert win._acceptance_layout is None
+
+
 def test_the_tools_menu_item_is_wired_to_the_session(
     window, session, process_until
 ) -> None:

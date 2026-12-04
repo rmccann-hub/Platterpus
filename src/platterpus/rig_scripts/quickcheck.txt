@@ -1,7 +1,7 @@
 # Platterpus UI script — a ten-minute check before a Full acceptance run.
 #
 # Run it with:  ./platterpus-x86_64.AppImage --run-script quickcheck
-#          or:  Tools → Advanced → Run test script…  → Load → Run
+#          or:  Tools → Advanced → Run tests…, choose Quick check, press Run
 #
 # WHAT IT IS FOR. A Full acceptance run takes four to six hours. If the ripper
 # is the wrong build, the drive has no offset, MusicBrainz cannot be reached, or

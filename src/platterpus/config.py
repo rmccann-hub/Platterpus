@@ -477,9 +477,9 @@ class Config:
     # a person decides. See `deps/ripper_offer.py`.
     ripper_channel: str = "stable"
 
-    # --- Unattended testing (Tools → Advanced → Run test script…) ---
-    # Path to a Platterpus UI script (`docs/architecture.md` §3.9) that Tools →
-    # Advanced → Run test script… loads by default, and that `--run-script` runs headlessly.
+    # --- Unattended testing (Tools → Advanced → Run tests…) ---
+    # Path to a Platterpus UI script (`docs/architecture.md` §3.9) that the
+    # test-script console loads by default, and that `--run-script` runs headlessly.
     # Empty means "no saved script" — the console then starts blank.
     #
     # WHY A PATH AND NOT THE SCRIPT TEXT. The maintainer's ask was for a batch he

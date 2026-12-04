@@ -1416,7 +1416,7 @@ def main(argv: list[str] | None = None) -> int:
             log.exception("initial drive refresh failed; continuing anyway")
 
         # The unattended run is guarded like the probes above, so a broken script
-        # leaves a usable window; `open_script_console` is the menu's route too.
+        # leaves a usable window; `open_script_console` is Run tests' Edit script… route too.
 
         # The automatic cyanrip check — armed HERE, from the launch path, and not
         # from `MainWindow.__init__`. Building a window is not the same event as

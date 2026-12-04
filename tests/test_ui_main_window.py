@@ -4798,16 +4798,19 @@ def test_the_test_tools_menu_items_live_under_tools_advanced(teardown_threads) -
     assert [m.title() for m in submenus] == ["&Advanced"], direct
     inside = [a.text().replace("&", "") for a in submenus[0].actions()]
     # Run tests… replaced both acceptance items on 2026-11-23 (TASKS R188): the
-    # full run and the unknown-disc run are pre-built tests on its list.
-    assert inside == ["Run test script…", "Run tests…"], inside
-    assert not {"Run test script…", "Run tests…"} & set(direct), direct
+    # full run and the unknown-disc run are pre-built tests on its list. And it
+    # is the ONLY door to a test since TASKS R262 (the owner, 2026-12-04): Run
+    # test script… left, and the console opens from Run tests' Edit script….
+    assert inside == ["Run tests…"], inside
+    assert "Run test script…" not in direct, direct
+    assert "Run tests…" not in direct, direct
     # Uninstall stays where a user can see it — the half of D4 A that is easy to
     # lose by sweeping "the rarely used items" into the submenu together.
     assert "Uninstall Platterpus…" in direct
 
     # Moving the acceptance item did not unhook it from the rip lock: it rips
     # discs itself, so starting one on top of a live rip is still refused.
-    for acceptance in submenus[0].actions()[1:2]:
+    for acceptance in submenus[0].actions()[0:1]:
         assert acceptance.isEnabled()
         window._set_rip_lock(True)
         try:

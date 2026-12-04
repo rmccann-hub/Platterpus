@@ -620,12 +620,15 @@ the text files, except in signed rip logs, which stay exactly as written.
 
 ## Running your own tests without being there
 
-Platterpus can drive its own interface. **Tools → Advanced → Run test script…**
-opens a console where you type a batch of steps — open a dialog, check what is
+Platterpus can drive its own interface. **Tools → Advanced → Run tests… → Edit
+script…** opens a console where you type a batch of steps — open a dialog, check what is
 on screen, take a screenshot, run the ripper and assert its exit code — and each
 step runs against the real window, one at a time, the way a person would. Press
 **Commands** in that console for the full list of steps. To open a script in it,
 choose the test on **Tools → Advanced → Run tests…** and press **Edit script…**.
+The console's **Run** starts a test session just as Run tests does: the run
+keeps everything in its own session folder, and your settings are put back
+when it ends.
 
 Two settings, both on the Run tests screen under *Run this at start-up* and both
 saved the moment you change them, make it usable when you are not at the

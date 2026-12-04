@@ -1289,22 +1289,19 @@ class MainWindow(
         # Diagnose drive access… lives in Setup & Updates → Drive, beside Set up
         # drive… (2026-09-24): one place for the drive, not one item per menu.
 
-        # THE TWO TEST TOOLS LIVE UNDER Tools → Advanced ▸ (maintainer decision
-        # D4 A, 2026-09-25). Tools mixed everyday items with two only a person
-        # running a hardware session needs, and somebody who has never written a
-        # rig script should not have to read past two entries for running them.
-        # Uninstall stays in Tools itself, where people can see it. Alt+A is free
-        # for the submenu because the acceptance item (now Run tests…) moved inside it; an
-        # Alt-letter only has to be unique within the menu that is open, and
-        # `tests/test_ui_conformance.py` checks every submenu as its own group.
+        # THE TEST TOOL LIVES UNDER Tools → Advanced ▸ (maintainer decision D4 A,
+        # 2026-09-25): somebody who has never written a rig script should not
+        # have to read past it. Uninstall stays in Tools itself, where people can
+        # see it. An Alt-letter only has to be unique within the menu that is
+        # open, and `tests/test_ui_conformance.py` checks every submenu as its
+        # own group.
+        #
+        # **ONE DOOR TO A TEST (the owner, 2026-12-04, TASKS R262).** Advanced
+        # also held *Run test script…*, a second way to start a script, which ran
+        # it outside a test session: no session folder, no settings restore. The
+        # test-script console now opens only from Run tests (Edit script…), and
+        # its Run starts a session the way Run tests does.
         advanced_menu = tools_menu.addMenu("&Advanced")
-
-        # The unattended-test console. The scripting subsystem it opens has
-        # existed, fully tested, since v0.6.4b12 — with nothing in the
-        # application able to reach it. This one line is what makes it a feature
-        # rather than a package (docs/testing.md §5.p).
-        script_action = advanced_menu.addAction("Run &test script…")
-        script_action.triggered.connect(self.open_script_console)
 
         # EVERY TEST, ONE SCREEN (TASKS R188, the owner's design of 2026-11-17):
         # Run tests… replaced "Run acceptance test…" and "Run acceptance test

@@ -33,7 +33,7 @@ S5); the run supplies G1 to G3, and G4 is protocol v10 landing in both trees.
    Section P runs the cache probe, so no separate cache test is asked for. Upload the
    bundle as usual; the fork files it for G3.
 3. **Then, and only after the Full acceptance run's bundle is uploaded, the over-read probe**
-   (**Tools → Advanced → Run test script…**, load `overreadprobe`, **Run**; or
+   (**Tools → Advanced → Run tests…**, **Over-read probe**, **Run**; or
    `--run-script overreadprobe` on the AppImage; the exception in *Before any run*
    below): one bounded `-O` read
    of the last track and one of track 1, which the fork's round 41 lap 1 S20 asked

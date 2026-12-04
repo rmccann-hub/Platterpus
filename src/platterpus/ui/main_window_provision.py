@@ -641,7 +641,7 @@ class ProvisioningMixin(MainWindowShared):
         return dialog
 
     def open_script_console(self, *, autorun: bool = False) -> ScriptConsoleDialog:
-        """Open Tools → Advanced → Run test script…, the unattended-batch console.
+        """Open the test-script console (Run tests → Edit script…, ``--run-script``).
 
         **Modeless and kept alive by a reference on the window.** A script drives
         *this* window and opens other dialogs, so an ``exec()`` here would sit in
@@ -681,6 +681,7 @@ class ProvisioningMixin(MainWindowShared):
             script_path=cfg.test_script_path,
             autorun=cfg.test_script_autorun,
             save_setting=self._save_user_setting,
+            start_session=self.run_console_script,  # its Run (TASKS R262)
         )
         self._script_console = console
         console.show()
@@ -1113,7 +1114,7 @@ class ProvisioningMixin(MainWindowShared):
         """
         runner = console.runner
         if runner is not None and runner.running:
-            reason = "a test script is ALREADY RUNNING in the Run test script console."
+            reason = "a test script is ALREADY RUNNING in the test-script console."
             what_to_do = (
                 "Stop that run (the Stop button in that console), then start the "
                 "acceptance test again."
@@ -1123,8 +1124,8 @@ class ProvisioningMixin(MainWindowShared):
             # cannot place. Say so rather than inventing one.
             reason = "the test-script console declined to start it, for a reason this window could not read."
             what_to_do = (
-                "Open Tools → Advanced → Run test script… to see what the console "
-                "says, then start the acceptance test again."
+                "Read what the test-script console says (Tools → Advanced → Run "
+                "tests… → Edit script… opens it), then start the test again."
             )
         log.error("acceptance session: the batch did not start — %s", reason)
         self._show_acceptance_notice(f"⚠ The acceptance test did not start — {reason}")
