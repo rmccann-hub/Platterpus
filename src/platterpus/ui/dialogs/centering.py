@@ -18,10 +18,11 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QRect, QSize
-from PySide6.QtGui import QShowEvent
+from PySide6.QtCore import QRect, QSize, QTimer
+from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
+from platterpus.ui.dialogs.fit_reassert import FitHold, describe_shrink
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX, fit_dialog_to_screen
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.dialogs.stacking import stack_above_window_it_blocks
@@ -157,6 +158,7 @@ class CenteredDialog(QDialog):
 
     _centered_once: bool = False
     _width_floor_applied: bool = False
+    _fit_hold_state: FitHold | None = None
 
     #: The width a dialog gets when it does not choose one.
     #:
@@ -205,6 +207,8 @@ class CenteredDialog(QDialog):
                 self.setMinimumWidth(self.DEFAULT_MINIMUM_WIDTH)
             if not self.isMaximized():
                 self._fit_content_to_screen()
+                # The size the window system must keep while it places us (R259).
+                self._fit_hold().record_fit(self.size(), first_show=True)
         super().showEvent(event)
         # On EVERY show, before the first-show-only placement: a question opened
         # over another window of ours is stacked above that window (TASKS R96).
@@ -220,6 +224,23 @@ class CenteredDialog(QDialog):
             self.windowTitle(),
         )
         center_on_anchor(self)
+
+    def _fit_hold(self) -> FitHold:  # this dialog's fitted size and grace (R259)
+        if self._fit_hold_state is None:
+            self._fit_hold_state = FitHold()
+        return self._fit_hold_state
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 — Qt override
+        # A window manager that gives a new dialog less than its fit is asked again.
+        super().resizeEvent(event)
+        hold = self._fit_hold()
+        want = hold.wanted_after(
+            event.size(), spontaneous=event.spontaneous(), maximized=self.isMaximized()
+        )
+        if want is not None:
+            hold.reasserts += 1
+            log.info(describe_shrink(self.windowTitle(), event.size(), hold.fitted))
+            QTimer.singleShot(0, lambda: self.resize(want))
 
     def available_screen_size(self) -> QSize:
         """Usable area of the screen this dialog is on, or a small fallback.
@@ -245,6 +266,8 @@ class CenteredDialog(QDialog):
         """
         before = self.size()
         fit_dialog_to_screen(self, self.available_screen_size(), self.SCREEN_MARGIN_PX)
+        if self._centered_once:
+            self._fit_hold().record_fit(self.size(), first_show=False)
         if not (self._centered_once and self.isVisible() and self.size() != before):
             return
         screen = self.screen() or QApplication.primaryScreen()

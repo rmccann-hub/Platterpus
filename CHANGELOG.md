@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Setup & Updates, and every other dialog, keeps the size it opened at on KDE** (the owner's screenshots of 0.7.133). KDE's window manager could hand a new dialog its minimum size, so Setup & Updates opened a few lines tall with everything below scrolled out of sight. For the first three seconds after a dialog opens, a size the window system forces on it that is smaller than what the dialog needs is now asked back, at most twice; a size you choose yourself is never changed, and the app log names both sizes if it happens (TASKS R259).
+
 ## [0.7.133] — 2026-12-03
 
 ### Added
