@@ -24,7 +24,7 @@ itself up by asking a couple of questions.
    - **GNOME (Files):** right-click → **Properties** → **Permissions** → enable **Allow executing file as program**.
 3. **Double-click it.** On first launch it will offer to:
    - **add Platterpus to your applications menu** (so next time you click it in the menu), and
-   - **set up the ripping tool** — a guided wizard installs everything ripping needs (it may ask for your password once). It takes a few minutes: it creates the container and builds the ripper. No terminal.
+   - **set up the ripping tool** — a guided wizard installs everything ripping needs (it may ask for your password once). The first time takes up to twenty minutes: it creates the container and builds the ripper. No terminal.
 4. Then in the app: **Tools → Setup & Updates… → Set up drive…** — your drive's read offset is
    filled in automatically; click **Save offset**. Insert a CD and **Start rip**.
 
@@ -81,8 +81,8 @@ menu. Accept if you want it there.
 
 It then asks **Install the ripping tools?**: the ripping tool, cyanrip, runs in a small
 container so that it never touches the rest of your system, and Platterpus installs
-it for you. Answer **Yes**. It takes a few minutes and may ask for your password
-once. Nothing here needs a terminal.
+it for you. Answer **Yes**. The first time it takes up to twenty minutes and may ask
+for your password once. Nothing here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
@@ -349,7 +349,7 @@ See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-clos
 
 When you launch Platterpus for the first time:
 
-1. **Set up Platterpus.** The first launch offers to install the ripping tools (the container and the ripper). Answer Yes; it takes a few minutes.
+1. **Set up Platterpus.** The first launch offers to install the ripping tools (the container and the ripper). Answer Yes; the first time it takes up to twenty minutes.
 
    **Dependency check.** The GUI checks its seven dependencies in the background — cyanrip, metaflac, flac, ffmpeg, cd-paranoia, Picard, and the `musicbrainzngs` library — and interrupts only if a required one is missing. **Tools → Setup & Updates… → Check dependencies** shows them all, with one of three resolutions for anything missing:
    - **Auto-install** (Picard): one OK and it runs `flatpak install --user`.

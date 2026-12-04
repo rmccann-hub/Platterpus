@@ -211,3 +211,16 @@ def test_run_short_circuits_after_analyze_when_cancelled_mid_run(
     assert result.offset is None  # offset search was skipped
     assert result.offset_error is None  # skipped, not failed
     assert backend.devices == ["/dev/sr0"]  # only analyze touched the drive
+
+
+def test_every_step_says_its_range_in_the_one_form(qapp: QApplication) -> None:
+    """TASKS R263: the offset search, the declarations and the cache check each
+    say how long they may take, in the one time-left form, as they start."""
+    worker = DriveSetupWorker(_FakeBackend(offset=667, cache=True), "/dev/sr0")
+    said: list[str] = []
+    worker.status.connect(said.append)
+    _run(worker)
+    for words in ("Detecting read offset", "Analyzing drive cache"):
+        [line] = [s for s in said if s.startswith(words)]
+        assert " · About " in line and "left (finishes about " in line, line
+    assert not [s for s in said if "take a minute" in s], said

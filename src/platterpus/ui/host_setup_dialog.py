@@ -95,8 +95,12 @@ class SetupCopy:
         # than the sentence it replaced: at 150 % text on a Steam Deck the
         # intro is already the tallest thing in the window
         # (tests/test_ui_conformance.py, clipped_text).
-        "It takes a few minutes: it creates the container and builds the "
-        "ripper. It may ask for your password once. It's safe to re-run."
+        # "Up to twenty minutes", the guide's figure for the first setup
+        # (`guide/getting-started.md`), so the two agree (TASKS R263); a re-run
+        # with the container in place took 12 s on the rig (app log, 2026-10-13).
+        "The first time takes up to twenty minutes: it creates the container "
+        "and builds the ripper. It may ask for your password once. It's safe "
+        "to re-run."
     )
     action_label: str = "&Set up"
     rerun_label: str = "Re-run setup"
@@ -124,7 +128,7 @@ def ripper_update_copy(pin: str) -> SetupCopy:
         intro=(
             f"Installing cyanrip build <b>{html.escape(pin)}</b>.<br><br>"
             "Platterpus builds the ripper from source inside its container, "
-            "so this takes a few minutes. Everything already in place is "
+            "so this can take up to twenty minutes. Everything already in place is "
             "skipped — the rows below say which.<br><br>"
             "The build is verified before anything is installed: if the "
             "binary does not identify as the build we asked for, nothing is "

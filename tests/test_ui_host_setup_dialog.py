@@ -7,6 +7,8 @@ without touching Distrobox/podman.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from test_labels_state_their_text_format import _shown
@@ -206,7 +208,7 @@ def test_the_intro_shows_its_list_as_a_list(qapp: QApplication) -> None:
         "• installs Distrobox + a container runtime (if missing)\n"
         "• creates the 'ripping' container and installs cyanrip + flac into it\n"
         "• makes the ripping tools available to this app\n\n"
-        "It takes a few minutes"
+        "The first time takes up to twenty minutes"
     ) in shown, shown
 
 
@@ -330,17 +332,24 @@ def test_a_success_shows_no_failure_details(qapp: QApplication) -> None:
 def test_the_intro_gives_one_honest_estimate(qapp: QApplication) -> None:
     """REGRESSION (F3): "usually instant" contradicted the README's few minutes.
 
-    The README (*Easiest*, step 3) says "It takes a few minutes: it creates the
-    container and builds the ripper". The dialog says the same, and no longer
-    promises "instant" on any system: the container and the build are needed on
-    Bazzite too.
+    Since TASKS R263 the dialog, the README and the getting-started guide all say
+    the guide's figure, "up to twenty minutes" the first time: the dialog said "a
+    few minutes" while the guide said twenty. It no longer promises "instant" on
+    any system: the container and the build are needed on Bazzite too.
     """
     dialog = _dialog(qapp)  # bound: a temporary is collected before _shown reads it
     shown = _shown(dialog._intro)
     assert "instant" not in shown, shown
-    assert "takes a few minutes: it creates the container and builds the ripper" in (
-        shown
+    assert (
+        "takes up to twenty minutes: it creates the container and builds the ripper"
+        in shown
     ), shown
+    from platterpus.getting_started import guide_markdown
+
+    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text("utf-8")
+    for text in (readme, guide_markdown()):
+        assert "up to twenty minutes" in text
+        assert "takes a few minutes" not in text
 
 
 def test_the_elapsed_time_shows_while_running_and_hides_after(

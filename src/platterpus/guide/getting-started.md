@@ -26,8 +26,8 @@ menu. Accept if you want it there.
 
 It then asks **Install the ripping tools?**: the ripping tool, cyanrip, runs in a small
 container so that it never touches the rest of your system, and Platterpus installs
-it for you. Answer **Yes**. It takes a few minutes and may ask for your password
-once. Nothing here needs a terminal.
+it for you. Answer **Yes**. The first time it takes up to twenty minutes and may ask
+for your password once. Nothing here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
