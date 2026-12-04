@@ -66,7 +66,7 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log A STANDARD OR QUICK RUN IS DONE HERE. A Full run goes on: it
+log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
 log asks in this console for the damaged disc, then for each disc
 log of the census, and its last step is yours (Z9). Either way:
 log Everything this run made is in ONE session folder under

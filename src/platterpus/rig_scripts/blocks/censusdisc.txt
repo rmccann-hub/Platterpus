@@ -5,7 +5,7 @@
 
 log --- Z8. Disc census B: the disc and the drive's declarations ---
 run-size full
-swap-disc 720 until-none the next disc to count. When none are left, put back a disc already counted (after a Full run, the reference disc: the run's last step needs it)
+swap-disc 720 until-none the next disc to count. When none are left, put back a disc already counted (after a Full acceptance run, the reference disc: the run's last step needs it)
 cyanrip-timeout 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed (label)

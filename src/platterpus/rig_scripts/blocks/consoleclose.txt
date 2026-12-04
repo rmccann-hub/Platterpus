@@ -31,7 +31,7 @@
 # IF YOU DO NOT CLOSE IT, the rip finishes, the line after it says PP-13 did not
 # run, and the run ends as any other: nothing is lost but this one check.
 
-log --- Z9. Drive cap J: BY HAND: close this console while the rip reads (PP-13) ---
+log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
 run-size full
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 expect-tracks 5+

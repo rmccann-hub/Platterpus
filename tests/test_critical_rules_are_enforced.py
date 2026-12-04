@@ -1697,7 +1697,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
     # **3938 -> 3986** (2026-12-03, round 44's closing pin): `.37` (`a815ed3`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `a815ed3`; and `.36` (`ed95bf2`) named in the `--verify-log` set, since it leaves `PIN_UNDER_REVIEW` while rigs on the beta run it.
     # **3986 -> 4060** (2026-12-03, our round 44 lap 4 S10): `BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING` (`.36`, `.37`), `_LOCK_TRAY` and `_READ_C2` (`.37`), each with the P1 line and `GEN_OPT_ONE` it was read from, and their three accessors beside the other gated options' sets.
-    "deps/fork_source.py": 4060,
+    # **4060 -> 4077** (2026-12-04, TASKS R261, a screen audit): the build picker named its rows by the program's `kind` keys and showed a lap path and a rule number; `_CHOICE_NAMES` gives each row the glossary's name, and `ForkTarget.record` keeps the approval's lap path for its test, off the menu. Both belong to the class whose label and target they describe.
+    "deps/fork_source.py": 4077,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the

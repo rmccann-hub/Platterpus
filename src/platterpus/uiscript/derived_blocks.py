@@ -1,6 +1,6 @@
 """Blocks cut from a pre-built test's own file, so Full and the bundles run it (R260).
 
-**Why** (TASKS R260, the owner's choices of 2026-12-04). Full runs every
+**Why** (TASKS R260, the owner's choices of 2026-12-04). Full acceptance runs every
 pre-built test that uses the reference disc, once, four bundles join others,
 and *"leave the single run options as they are"*. So each single test's file
 stays byte for byte as it is, the ONE place its steps are written (R188: *each
@@ -10,17 +10,17 @@ check CI runs). Edit the single test's file, never the derived block.
 
 **What a cut changes, and only this:**
 
-* the section's header gets a letter of its own in the Full run (each section
+* the section's header gets a letter of its own in the Full acceptance run (each section
   letter is keyed to a row of `docs/testing.md`'s severity table, so two
   sections may not share one), and keeps the test's name and its own letter,
-  so "Drive cap's section F" still names the same steps: ``--- X4. Drive cap F:
+  so "Read-speed cap's section F" still names the same steps: ``--- X4. Read-speed cap F:
   a rip of track 5 killed 30 s in, then the cap ---``;
 * ``run-size full`` follows each header: every section declares its own size
   (`docs/testing.md` §5.bj), and these run only in a Full-size run, so Standard
   and Quick decline them and never ask for a disc;
 * lines a cut adds after that (``insert``: what a section left out set up, or
   a precondition Full asks again) and at its end (``append``);
-* exact whole-line ``replacements``, for a label the Full run already uses.
+* exact whole-line ``replacements``, for a label the Full acceptance run already uses.
 
 Each cut's reason is beside it in :data:`DERIVED`. Pure; no Qt; only
 :func:`render` reads a file (the packaged source).
@@ -49,7 +49,7 @@ class Cut:
 
     #: Its letter in the source file (``"C"``, ``"E2"``, ``"3"``).
     letter: str
-    #: Its letter in the block, unique in the Full run (``"X1"``).
+    #: Its letter in the block, unique in the Full acceptance run (``"X1"``).
     new: str
     insert: tuple[str, ...] = ()
     append: tuple[str, ...] = ()
@@ -152,7 +152,7 @@ _BOUNDED_OVERREAD: Final[tuple[str, ...]] = (
 #: The census's instruction, said in the console at each disc (`swap-disc`).
 CENSUS_SWAP: Final[str] = (
     "swap-disc 720 until-none the next disc to count. When none are left, put "
-    "back a disc already counted (after a Full run, the reference disc: the "
+    "back a disc already counted (after a Full acceptance run, the reference disc: the "
     "run's last step needs it)"
 )
 
@@ -189,7 +189,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("4", "T5", _BOUNDED_OVERREAD),
             Cut("5", "T6", _BOUNDED_OVERREAD),
         ),
-        # Every Full run read names the selected drive (C7); the single test's
+        # Every Full acceptance run read names the selected drive (C7); the single test's
         # two reads leave it to cyanrip's default.
         (
             (
@@ -217,12 +217,12 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("G", "Y7"),
         ),
     ),
-    # Drive cap: C to H. J (closing the console) is its own block, LAST of all.
-    # `start` is the Full run's U probe; Drive cap's first probe is `capstart`.
+    # Read-speed cap: C to H. J (closing the console) is its own block, LAST of all.
+    # `start` is the Full acceptance run's U probe; Read-speed cap's first probe is `capstart`.
     Derived(
         "drivecaptests",
         "drivecap.txt",
-        "Drive cap",
+        "Read-speed cap",
         (
             Cut("C", "X1", ("cyanrip-timeout 900",)),
             Cut("D", "X2"),
@@ -233,11 +233,11 @@ DERIVED: Final[tuple[Derived, ...]] = (
         ),
         (("record-drive-speed start", "record-drive-speed capstart"),),
     ),
-    # Drive cap, damaged disc: C to F, after the swap to that disc (Z1).
+    # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
     Derived(
         "damagedtests",
         "drivecapdamaged.txt",
-        "Drive cap, damaged disc",
+        "Read-speed cap, damaged disc",
         (
             Cut("C", "Z2", ("cyanrip-timeout 900",)),
             Cut("D", "Z3"),
@@ -260,14 +260,14 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ("snapshot census", "snapshot (label)"),
         ),
     ),
-    # Drive cap's J, closing the console mid-rip (the fork's PP-13), last of
+    # Read-speed cap's J, closing the console mid-rip (the fork's PP-13), last of
     # all. After the census, it asks for the reference disc (ending the run
     # without it), pins the goal and format as every whole-disc rip of Full
     # does, and grades the rip's checks if the console stays open.
     Derived(
         "consoleclose",
         "drivecap.txt",
-        "Drive cap",
+        "Read-speed cap",
         (
             Cut(
                 "J",
@@ -284,7 +284,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ),
         ),
         # Left open, the rip reads the whole disc with its secure re-read, and
-        # every whole-disc wait in the Full run budgets for that (2026-09-03).
+        # every whole-disc wait in the Full acceptance run budgets for that (2026-09-03).
         (("wait-for-rip 3600", "wait-for-rip 21600"),),
     ),
     # The secure re-read, for the Damaged disc bundle: B, D, E, F (A and C are

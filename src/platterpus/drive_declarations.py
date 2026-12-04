@@ -97,7 +97,7 @@ class DriveDeclarations:
     note: str = ""
 
     def cap_x(self) -> float | None:
-        """The read cap as a multiple of 1x, or ``None`` when it was not read."""
+        """The read-speed cap as a multiple of 1x, or ``None`` when it was not read."""
         return drive_speed_state.SpeedCap(self.max_read_kb).cap_x()
 
 
@@ -127,7 +127,7 @@ def accuraterip_disc_id(output: str) -> str:
 def lock_bits(record: object) -> tuple[bool | None, bool | None]:
     """``(lock supported, lock state)`` from a ``-j`` record's page 2Ah. Never raises.
 
-    Read from the ``current`` page control, as the read cap is. ``(None, None)``
+    Read from the ``current`` page control, as the read-speed cap is. ``(None, None)``
     when the record holds no answered capabilities page.
     """
     try:

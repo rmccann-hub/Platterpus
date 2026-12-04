@@ -1017,7 +1017,7 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "cancel, which `expect-log-well-formed` states."
     ),
     "Z4": (
-        "I's shape on the damaged disc (TASKS R260, Drive cap, damaged disc's E): "
+        "I's shape on the damaged disc (TASKS R260, Read-speed cap, damaged disc's E): "
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
@@ -1267,7 +1267,8 @@ def test_the_header_names_the_route_that_reaches_an_UNPUBLISHED_build() -> None:
         "do. The explanation without the instruction says what the words mean "
         "and not which build to end up on"
     )
-    for label in ("under-review", "test-pin"):
+    # The picker's own words since TASKS R261 (`fork_source._CHOICE_NAMES`).
+    for label in ("Build under", "Trial build"):
         assert header.count(label) >= 1, (
             f"the header never explains the {label!r} marker. An operator who "
             f"opens the dialog sees the word and cannot tell what it means for "
@@ -2596,7 +2597,9 @@ def test_the_pin_role_label_and_the_clause_beside_it_never_disagree() -> None:
     """
     from platterpus.deps import fork_source
 
-    for open_round, expected in ((True, "under review"), (False, "production pin")):
+    # The glossary's words since 2026-12-04 (TASKS R261): "build under test" and
+    # "approved build" (`docs/ux-design-principles.md` → Terms both projects use).
+    for open_round, expected in ((True, "under test"), (False, "approved build")):
         original = fork_source.a_round_is_reviewing_a_build
         fork_source.a_round_is_reviewing_a_build = (  # type: ignore[assignment]
             lambda state=open_round: state
@@ -2609,10 +2612,10 @@ def test_the_pin_role_label_and_the_clause_beside_it_never_disagree() -> None:
 
         assert expected in label, (label, open_round)
         # The clause's own wording differs, so agreement is checked on the claim:
-        # a label saying "under review" beside a clause denying there is one is
+        # a label saying "under test" beside a clause denying there is one is
         # exactly what shipped.
-        denies = "no build under review" in clause
-        assert denies is not (expected == "under review"), (label, clause)
+        denies = "no build under test" in clause
+        assert denies is not (expected == "under test"), (label, clause)
 
 
 # --- the acceptance run leaves the rig on the shipped defaults -------------

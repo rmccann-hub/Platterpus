@@ -2712,6 +2712,10 @@ class ForkTarget:
     #: property *of the pin*, and the class exists so pin-dependent facts cannot drift
     #: apart into separate constants that agree only by accident.
     meson_options: tuple[str, ...] = ()
+    #: Where the approval is written (a lap's path), for the record and the test
+    #: that checks it, never for the menu: a reader of the install menu was shown
+    #: lap paths and rule numbers (TASKS R261), so :attr:`why` says it in words.
+    record: str = ""
 
     @property
     def build_tag(self) -> str:
@@ -2850,8 +2854,8 @@ def pin_under_review_label() -> str:
     """The SHORT noun phrase for what ``PIN_UNDER_REVIEW`` is right now.
 
     The same fact as :func:`pin_under_review_role`, for a caller that needs a
-    label rather than a sentence — *"the build under review"* while a round is
-    open, *"the approved production pin"* when none is.
+    label rather than a sentence — *"the build under test"* while a round is
+    open, *"the approved build"* when none is (the glossary's words, R261).
 
     **Added 2026-09-15 because a caller composed its own copy**, which is the one
     thing this function's neighbours' docstrings ask callers not to do. The
@@ -2869,8 +2873,8 @@ def pin_under_review_label() -> str:
     whether the night's run is about the right binary.
     """
     if a_round_is_reviewing_a_build():
-        return "the build under review"
-    return "the approved production pin"
+        return "the build under test"
+    return "the approved build"
 
 
 def pin_under_review_reason() -> str:
@@ -2901,8 +2905,8 @@ def _pin_under_review_role_clause() -> str:
             "handshake round has approved it yet"
         )
     return (
-        "is the APPROVED production pin (no handshake round is open, so there is "
-        "no build under review)"
+        "is the APPROVED build (no handshake round is open, so there is no "
+        "build under test)"
     )
 
 
@@ -2996,8 +3000,8 @@ def retired_test_pins() -> tuple[str, ...]:
 
 #: The role a build plays in section A, when the test pin is the only answer.
 _TEST_PIN_ONLY_ROLE: Final[str] = (
-    "the agreed test pin, and the ONLY build this round's close condition can be "
-    "answered on"
+    "the agreed trial build, and the ONLY build this round's close condition "
+    "can be answered on"
 )
 
 
@@ -3034,7 +3038,7 @@ def accepted_rig_builds() -> dict[str, str]:
     if TEST_PIN_IS_SAME_PROGRAM_AS_REVIEWED:
         return {
             reviewed: pin_under_review_label(),
-            FORK_TEST_BUILD_TAG: "the agreed test pin",
+            FORK_TEST_BUILD_TAG: "the agreed trial build",
         }
     return {FORK_TEST_BUILD_TAG: _TEST_PIN_ONLY_ROLE}
 
@@ -3049,7 +3053,7 @@ def expected_rig_build_text() -> str:
         return " or ".join(accepted)
     return (
         f"{FORK_TEST_BUILD_TAG} (and NOT {reviewed}: round "
-        f"{FORK_TEST_PIN_ROUND}'s test pin is a different program this round)"
+        f"{FORK_TEST_PIN_ROUND}'s trial build is a different program this round)"
     )
 
 
@@ -3058,20 +3062,19 @@ PRODUCTION_TARGET: Final[ForkTarget] = ForkTarget(
     pin=FORK_PIN,
     version=FORK_EXPECTED_VERSION,
     why=(
-        "the build round 43 approved, GO on both sides, after round 42 approved "
-        "it first: the pin both rounds' lap 1 named, held fixed by rule R4 "
-        f"(cyanrip {FORK_EXPECTED_VERSION}, release_seq 47, read from their "
-        "release-manifest.json, and the version cross-checked against meson.build "
-        "at the pin itself rather than taken from the lap). Over +platterpus.34 it "
+        "the approved build: both projects approved it in handshake round 43, "
+        f"after round 42 approved it first (cyanrip {FORK_EXPECTED_VERSION}, the "
+        "fork's release 47, its version read from the fork's published release "
+        "list and checked against the build's own source). Over +platterpus.34 it "
         "always says why a disc has no catalogue number, refuses a disc whose "
         "pregap cannot be right, notes a session gap where it cannot measure it, "
         "and uses the disc's own ISRCs by default; what a rip of a good disc "
         "delivers is unchanged. Round 43's evidence on it is two more Full "
         "acceptance runs on a drive, installed through Platterpus 0.7.130, every "
         "whole-disc rip verifying 13 of 14 tracks from its own reads and the last "
-        "secured, and a run on a damaged disc that showed nothing unsafe. "
-        "See docs/handshake/inbound/round-43-lap-07.md"
+        "secured, and a run on a damaged disc that showed nothing unsafe."
     ),
+    record="docs/handshake/inbound/round-43-lap-07.md",
     # Built the way the fork publishes it, so its log says `released build`.
     meson_options=FORK_PIN_MESON_OPTIONS,
 )
@@ -3093,7 +3096,7 @@ def test_target_why() -> str:
             if rig_installs_the_test_pin()
             else "t"
         )
-        + f"he round-{FORK_TEST_PIN_ROUND} test pin, nominated by both projects "
+        + f"he round-{FORK_TEST_PIN_ROUND} trial build, nominated by both projects "
         "for the joint hardware session — NOT a release, and no round has "
         "approved it, so every rip will report `unapproved`, which is the "
         "correct answer rather than a fault"
@@ -3297,9 +3300,9 @@ def _known_pairing_for(pin: str) -> tuple[str, str] | None:
     Returns None for a genuinely arbitrary commit, where the default is correct.
     """
     for target, role in (
-        (PRODUCTION_TARGET, "the APPROVED pin"),
-        (UNDER_REVIEW_TARGET, "the pin the open round is REVIEWING"),
-        (TEST_TARGET, f"the round-{FORK_TEST_PIN_ROUND} agreed TEST PIN"),
+        (PRODUCTION_TARGET, "the APPROVED build"),
+        (UNDER_REVIEW_TARGET, "the build UNDER TEST in the open round"),
+        (TEST_TARGET, f"the round-{FORK_TEST_PIN_ROUND} agreed TRIAL BUILD"),
     ):
         if same_commit(pin, target.pin) and target.version:
             return target.version, role
@@ -3376,7 +3379,7 @@ def target_for_commit(
             version=version or FORK_EXPECTED_VERSION,
             why=(
                 f"commit {pin}, supplied on the command line — and this IS the "
-                f"approved pin ({PRODUCTION_TARGET.pin}), the build a closed round "
+                f"approved build ({PRODUCTION_TARGET.pin}), the one a closed round "
                 "approved. Rips with this installed report "
                 "ripper_handshake_approval: approved"
             ),
@@ -3396,7 +3399,7 @@ def target_for_commit(
             or "(version not known for an operator-supplied commit)"
         ),
         why=(
-            f"commit {pin}, supplied on the command line — NOT the approved pin "
+            f"commit {pin}, supplied on the command line — NOT the approved build "
             f"({PRODUCTION_TARGET.pin})"
             + (f", but it IS {known[1]}" if known else "")
             + ". Every rip with this installed reports "
@@ -3981,9 +3984,23 @@ class RipperChoice:
 
     @property
     def label(self) -> str:
-        """One line for a menu, naming the tag rather than only the role."""
+        """One line for a menu, naming the tag rather than only the role.
+
+        The role is said in the glossary's words (TASKS R261), never the
+        program's ``kind`` key: a reader saw ``under-review: a815ed3``.
+        """
         mark = "✓" if self.is_approved else "⚠"
-        return f"{mark} {self.kind}: {self.pin} ({self.build_tag})"
+        role = _CHOICE_NAMES.get(self.kind, self.kind)
+        return f"{mark} {role}: {self.pin} ({self.build_tag})"
+
+
+#: Each :attr:`RipperChoice.kind` as a reader is told it
+#: (`docs/ux-design-principles.md` → *Terms both projects use*).
+_CHOICE_NAMES: Final[dict[str, str]] = {
+    "approved": "Approved build",
+    "under-review": "Build under test",
+    "test-pin": "Trial build",
+}
 
 
 def ripper_choices() -> list[RipperChoice]:

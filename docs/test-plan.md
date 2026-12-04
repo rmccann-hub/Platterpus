@@ -878,7 +878,7 @@ has happened here:
 2. **`--doctor` first.** It costs seconds and it fails on the things that would
    otherwise waste the disc pass.
 3. **Run Tools → Advanced → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
-   end to end. Only a Full run counts as evidence. Do not stop at the first failure.
+   end to end. Only a Full acceptance run counts as evidence. Do not stop at the first failure.
    **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
    disc, once, then the disc swaps.** Start it with the reference disc in, and
    leave it: everything up to section Q is unattended (about 4 to 9.5 hours). Then
@@ -893,10 +893,10 @@ has happened here:
    to close the console with its close button while the rip reads (the fork's
    PP-13). If you are not there for a swap, Z1 fails after twelve hours and its
    steps are recorded as prevented; nothing before it is lost. The single tests
-   (Drive cap, Drive speed, the Disc census and the rest) stay on the Run tests
+   (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
    screen as they were, and four bundles join them: Drive tests, All discs
    census, Damaged disc and Short checks.
-4. **Upload the evidence bundle**, not a transcript. One file, self-describing,
+4. **Upload the test bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
    answer), the exact argv as spawned, and complete output with stderr merged and
    any elision counted.
@@ -2089,7 +2089,7 @@ session and tells us nothing we do not already know.
 
 #### F3 — [~] ⭐⭐⭐ H12/G2/A7: the forced-error corpus — the highest-value artifact we owe
 
-**In the Full run from round 44 (2026-12-01, section V):** case 2 (`-d /dev/sr99`) and case 4 with a value (`-t 99=title=forced`; the bare `-t 99=` is refused by our own sanitiser before cyanrip sees it), each with its `-j` record. Case 3 is section P2. **Still by hand:** case 1 (the owner takes the disc out) and case 5 (`-S` sends the drive a speed command, which would disturb TASKS R255's measurement of the drive's own cap).
+**In the Full acceptance run from round 44 (2026-12-01, section V):** case 2 (`-d /dev/sr99`) and case 4 with a value (`-t 99=title=forced`; the bare `-t 99=` is refused by our own sanitiser before cyanrip sees it), each with its `-j` record. Case 3 is section P2. **Still by hand:** case 1 (the owner takes the disc out) and case 5 (`-S` sends the drive a speed command, which would disturb TASKS R255's measurement of the drive's own cap).
 
 **Why it is owed, and why I will not fabricate it.** Their fatal-message inventory is 128
 strings at round 12, of which 84 are proven from control flow; the rest rest on the wording

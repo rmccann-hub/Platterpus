@@ -1,4 +1,4 @@
-# --- U2. THE DRIVE'S READ CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
+# --- U2. THE DRIVE'S READ-SPEED CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
 # The same probe as U, after the last rip, then the comparison: every rip's -j
 # record this run wrote, in start order, with both probes, and the previous
 # run's last probe from the history kept in the app's data folder. It says where
@@ -16,7 +16,7 @@
 #
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
 # floor: a run that read the cap fewer than twice compared nothing, and fails.
-log --- U2. the drive's read cap at the end, and where it changed ---
+log --- U2. the drive's read-speed cap at the end, and where it changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed end

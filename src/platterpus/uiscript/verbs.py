@@ -14,9 +14,9 @@ mode of an unattended destructive action is unbounded. A script that needs one o
 those is a script that needs a person.
 
 **One argued exception: ``install-ripper``** (2026-10-21). The owner's timed
-rip compares two cyanrip fork builds in the Full run (the fork's round 36 lap 1
+rip compares two cyanrip fork builds in the Full acceptance run (the fork's round 36 lap 1
 S15), which cannot be done without installing each in turn. It installs only a
-build our record knows (a numbered fork release, the approved pin, the build
+build our record knows (a numbered fork release, the approved build, the build
 under review), through the same function as ``--install-ripper <commit>`` and
 the setup wizard's step engine; ``uiscript/install_verbs.py`` carries the full
 argument. Nothing else on this list moved.
@@ -903,10 +903,10 @@ _VERB_LIST: tuple[Verb, ...] = (
     # --- What this launch logged (`applog_verbs.py`, 2026-10-06) --------------
     # For TASKS rows only a drive run settles (TASKS "Fold the hardware-only
     # checks into the closing run"): both gather, as INFO, and never fail a run.
-    # The owner, 2026-11-25: the Full run reports on the installation too
+    # The owner, 2026-11-25: the Full acceptance run reports on the installation too
     # (shortcuts, exported tools, the drive's saved facts, tracebacks, the
     # diagnostics). `uiscript/health_verbs.py`.
-    # The drive's own read cap, and where it changes (TASKS R255, the owner's
+    # The drive's own read-speed cap, and where it changes (TASKS R255, the owner's
     # word of 2026-12-01). `uiscript/drive_speed_verbs.py`.
     Verb(
         "expect-drive-free",
@@ -933,7 +933,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "not open is recorded as a measurement (after a SIGKILLed --lock-tray rip)",
     ),
     # --- One run over more than one disc (TASKS R260) --------------------------
-    # `uiscript/disc_swap.py` and `disc_swap_verbs.py`; the Full run's last
+    # `uiscript/disc_swap.py` and `disc_swap_verbs.py`; the Full acceptance run's last
     # parts, the All discs census and the Damaged disc bundle.
     Verb(
         "swap-disc",

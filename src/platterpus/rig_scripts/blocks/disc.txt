@@ -43,7 +43,7 @@ abort-if-failed the disc was never identified — the picker did not resolve or 
 # The run states its estimate when it starts, but it usually starts before the
 # disc is identified, so no track had a length and the rips had no figure. Now
 # they do: each rip from this drive's measured reading speed and the tracks it
-# selects, the other steps as measured on a filed Full run. Anything it cannot
+# selects, the other steps as measured on a filed Full acceptance run. Anything it cannot
 # count is named, never added in as zero. Info, never a failure.
 run-estimate
 

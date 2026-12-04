@@ -12,7 +12,7 @@ tests, each defined once, here, as data.
   pre-built test that uses the reference disc, once, cut from its own file
   (``uiscript/derived_blocks.py``) less what Full already does, then the parts
   that need another disc, each asked for in the console (``swap-disc``): the
-  damaged disc, the Disc census of every other disc, and Drive cap's
+  damaged disc, the Disc census of every other disc, and Read-speed cap's
   console-close step, last of all. Each extra section is Full-size, so
   Standard and Quick decline them (and never ask for a disc), and their lists
   leave them out, so a person reads only what those sizes run.
@@ -25,7 +25,7 @@ tests, each defined once, here, as data.
   ``run-block repeatrip ×5 as repeat`` and the comparisons that must hold across
   the five runs, each declared here in advance with its severity, as the owner
   asked (2026-11-17: *a block, a count and the comparison that must hold*). The
-  Full run's own five repeat rips stay one fixed block, so Full's steps do not
+  Full acceptance run's own five repeat rips stay one fixed block, so Full's steps do not
   change (the owner, 2026-11-23).
 * **The drive setup check** is the drive setup block with what it needs.
 * **Every other packaged script** the owner may be told to run (the over-read
@@ -109,7 +109,7 @@ class PrebuiltTest:
         titles = [
             blocks.title_of(name)
             for name in self.blocks
-            # A smaller size declines the Full run's extras: not what it runs.
+            # A smaller size declines the Full acceptance run's extras: not what it runs.
             if self.size == run_sizes.FULL or name not in blocks.EXTRAS
         ]
         for repeat in self.repeats:
@@ -148,8 +148,8 @@ FULL_TEST: Final[str] = run_sizes.FULL_TEST_NAME
 
 _REPEAT_FIVE: Final[Repeat] = Repeat("repeatrip", 5, "repeat", ("verified", "same-crc"))
 
-#: The Drive tests bundle: Drive mode, Drive speed and Drive cap on the
-#: reference disc, with setup once, and Drive cap's console-close step last.
+#: The Drive tests bundle: Drive mode, Drive speed and Read-speed cap on the
+#: reference disc, with setup once, and Read-speed cap's console-close step last.
 DRIVE_TESTS: Final[tuple[str, ...]] = (
     blocks.NEED_RIPPER,
     blocks.NEED_OFFSET,
@@ -200,7 +200,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "standard",
         "Standard acceptance",
-        "The Full run's sections that say whether a normal rip is right.",
+        "The Full acceptance run's sections that say whether a normal rip is right.",
         run_sizes.STANDARD,
         blocks.FULL_ORDER,
         duration="about an hour",
@@ -208,7 +208,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "quick",
         "Quick acceptance",
-        "The Full run's quickest sections: does it still work?",
+        "The Full acceptance run's quickest sections: does it still work?",
         run_sizes.QUICK,
         blocks.FULL_ORDER,
         duration="about 15 minutes",
@@ -217,7 +217,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "drivetests",
         "Drive tests",
-        "Drive mode, Drive speed and Drive cap on the reference disc, in one run; "
+        "Drive mode, Drive speed and Read-speed cap on the reference disc, in one run; "
         "its last step is yours.",
         run_sizes.FULL,
         DRIVE_TESTS,
@@ -234,7 +234,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "damageddisc",
         "Damaged disc",
-        "With the damaged disc in: Drive cap's damaged-disc test, then a secure "
+        "With the damaged disc in: Read-speed cap's damaged-disc test, then a secure "
         "re-read of the whole disc.",
         run_sizes.FULL,
         DAMAGED_DISC,
@@ -253,7 +253,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "quickcheck",
         "Quick check",
-        "One track, graded like the Full run's rips, before you start one.",
+        "One track, graded like the Full acceptance run's rips, before you start one.",
         run_sizes.FULL,
         blocks.QUICK_ORDER,
         duration="about 5 minutes",
@@ -307,18 +307,18 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     ),
     PrebuiltTest(
         "drivecap",
-        "Drive cap",
-        "What moves the drive's own read cap: idle, cache probe, hard tracks, tray.",
+        "Read-speed cap",
+        "What moves the drive's read-speed cap: idle, cache probe, hard tracks, tray.",
         script_file="drivecap.txt",
         duration="45 to 65 minutes",
     ),
-    # The damaged-disc part of Drive cap (our round 44 lap 2 S24; the fork's
+    # The damaged-disc part of Read-speed cap (our round 44 lap 2 S24; the fork's
     # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of
     # drivecap.txt: a script cannot swap the disc, and each disc's run packs its
     # own bundle. The script's header says why its stop is the app's Cancel.
     PrebuiltTest(
         "drivecapdamaged",
-        "Drive cap, damaged disc",
+        "Read-speed cap, damaged disc",
         "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
         script_file="drivecapdamaged.txt",
         duration="30 minutes to 2 hours",
@@ -326,7 +326,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "disccensus",
         "Disc census",
-        "What one disc declares, and the drive's read cap with it. Nothing ripped.",
+        "What one disc declares, and the drive's read-speed cap. Nothing ripped.",
         script_file="disccensus.txt",
         duration="about 2 minutes a disc",
     ),
