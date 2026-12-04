@@ -1219,7 +1219,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **543 -> 561** (2026-11-23, TASKS R188): `RunReport.test_name` and `blocks`, the pre-built test a run is and the blocks it ran, in the transcript head and the JSON, and `counts_as_evidence` read from size AND test, so a Full-size run of the Quick check is never read as the Full run. It is the meaning of the run's own verdict, so it lives with the verdict.
     # **561 -> 568** (2026-12-04, TASKS R260): `StepRecord.declined_by_census`, the steps of a Disc census the person ended, forgiven by `ok` beside a size's declined steps; the census itself is `uiscript/disc_swap.py` and `step_holds.py`.
     # **568 -> 594** (2026-12-04, TASKS R263): the run's estimate as numbers (`estimates`), each step's `ended_at`, and the comparison in the JSON (`timing`) and at the foot of the transcript.
-    "uiscript/report.py": 594,
+    # **594 -> 607** (2026-12-04, TASKS R266): `RunReport._reads_the_drive`, so a Disc census that read the drive (a device `cyanrip` step, `record-*` steps) is not taken for a run with nothing to send. It is part of the predicate that decides whether a run's archive is made, so it lives with it.
+    "uiscript/report.py": 607,
     # **308 -> 314** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **314 -> 322** (2026-09-26): the drive-name normaliser's separator pattern became linear, and its comment says why the lookbehind is load-bearing (docs/testing.md §5.bu).
     # **322 -> 339** (2026-10-21, TASKS P2 #6, the owner's known-fixes item 11): `lookup_entry` names the row a drive matched, and `lookup` delegates to it, so the offset the app applies and the offset the report checks come from one rule.

@@ -274,7 +274,8 @@ class RunReport:
         the shape of it.** Suppressing an archive that HAD evidence costs an
         overnight disc pass; building one nothing needed costs a dialog. So this
         answers True only when it is *certain* there is nothing — no executed
-        `rip`, `screenshot` or `rig-check`. A run that recorded NO steps also
+        `rip`, `screenshot` or `rig-check`, no `cyanrip` step that read the
+        drive, and no `record-*` step (:meth:`_reads_the_drive`). A run that recorded NO steps also
         answers True: nothing executed, so nothing was produced.
 
         The genuinely doubtful case — a payload that is not a `RunReport` at all
@@ -304,9 +305,21 @@ class RunReport:
                 verb = step.source.strip().split()[0].casefold()
             except Exception:  # noqa: BLE001 — an unreadable step is not proof
                 return False
-            if verb in self.ARTIFACT_VERBS:
+            if verb in self.ARTIFACT_VERBS or self._reads_the_drive(step.source):
                 return False
         return True
+
+    @staticmethod
+    def _reads_the_drive(source: str) -> bool:
+        """A `cyanrip` step naming the device, or any `record-*` step (TASKS R266:
+        a census that passed 18 of 18 on 0.7.133 was told it had nothing to send)."""
+        words = source.split()
+        if not words:
+            return False
+        verb = words[0].casefold()
+        if verb.startswith("record-"):
+            return True
+        return verb == "cyanrip" and ("(device)" in words or "-d" in words)
 
     def counts(self) -> dict[str, int]:
         """Outcome tallies, every category present even at zero.

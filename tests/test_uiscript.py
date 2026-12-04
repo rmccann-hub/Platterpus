@@ -1209,6 +1209,28 @@ class TestNothingToSend:
             )
             assert not report.produced_no_artifacts(), verb
 
+    def test_a_disc_census_that_read_the_drive_has_something_to_send(self) -> None:
+        """The owner's census of 2026-12-04 on 0.7.133 (TASKS R266): 18 of 18
+        passed, no rip, and the app said it "stopped before it touched the drive"
+        and made no archive. A `cyanrip` step that names the device, or any
+        `record-*` step, is evidence on its own."""
+        census = self._report(
+            ("cyanrip --version", Outcome.PASS),
+            (
+                "cyanrip -N -d (device) -I --read-vendor-settings (consumer) "
+                "(diagnostics)",
+                Outcome.PASS,
+            ),
+        )
+        assert not census.produced_no_artifacts()
+        for verb in ("record-drive-speed census", "record-kernel-log census"):
+            report = self._report(
+                ("cyanrip --version", Outcome.PASS), (verb, Outcome.INFO)
+            )
+            assert not report.produced_no_artifacts(), verb
+        # The floor in the other direction: `--version` touches no disc.
+        assert self._report(("cyanrip --version", Outcome.PASS)).produced_no_artifacts()
+
     def test_a_FAILED_rip_still_counts(self) -> None:
         """A rip that failed part-way is exactly when the evidence matters most.
         Only SKIPPED means it never ran."""
