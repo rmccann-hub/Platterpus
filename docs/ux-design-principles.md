@@ -173,8 +173,8 @@ silently and *a comment where a check belongs is not a fix*.
 |---|---|---|---|
 | **1.4.1 Use of Color** | A | **pass** — every verdict level carries `✓` / `⚠` / `ⓘ`; colour is reinforcement | test calls the real `accuraterip_verdict` across five branches and requires distinct markers per level |
 | **2.1.4 Character Key Shortcuts** | A | **pass** — zero single-key shortcuts; all three go through `main_window.standard_shortcut()`, which asks Qt for a `QKeySequence.StandardKey` and falls back to a modifier-bearing literal when Qt supplies none | source sweep, with a floor asserting the sweep reaches the package *and* finds shortcuts at all; plus `test_every_fallback_carries_a_modifier`, so the fallback cannot reintroduce a bare letter; plus (2026-09-27) a **rendered** walk of every action in every menu, submenu and the disc panel's right-click menu, which reads the shortcuts Qt actually bound — a bare key set through `QKeySequence(Qt.Key…)` passes the source sweep and fails this one (revert-probed) |
-| **3.2.6 Consistent Help** | A | **pass** — one Help menu, platform Help key | test pins both |
-| **4.1.3 Status Messages** | AA | **pass** — `ui/accessibility.announce()`, used, and it does not `setFocus()` | test pins the no-focus half, which is the part that gets lost |
+| **3.2.6 Consistent Help** | A | **pass** — one Help menu, platform Help key | a test holds both |
+| **4.1.3 Status Messages** | AA | **pass** — `ui/accessibility.announce()`, used, and it does not `setFocus()` | a test holds the no-focus half, which is the part that gets lost |
 | **2.5.8 Target Size** | AA | **pass** for our explicit sizing (24 px floor) | sweep over `setFixed/MinimumHeight/Width` |
 | **2.4.7 Focus Visible** | AA | inherited from the Qt style | not ours to break; not claimed as verified |
 | **3.3.8 Accessible Authentication** | AA | **n/a** — no authentication anywhere | — |
@@ -231,6 +231,46 @@ Items 1 to 3 are tracked together as TASKS R225 (2026-11-25).
 
 **Accessibility is a code convention, not a polish pass — target WCAG 2.2 AA.** Full audit, the numbers, and what does *not* transfer from web guidance live in `docs/ux-design-principles.md` → *Conformance target*; enforcement is `tests/test_accessibility_standards.py`. The three that bite in code review: **(1) status is never colour alone** — every level carries a marker (`✓`/`⚠`/`ⓘ`) because ~8% of men have red/green CVD and a greyscale screenshot or a forced-colors theme drops hue entirely; **(2) no single-character keyboard shortcuts** — use `QKeySequence.StandardKey` or add a modifier, because a bare letter fires while a speech-input user is dictating (WCAG 2.1.4, the one the standards review names as most-often-missed); **(3) an explicit size is a size you own** — Qt's platform-style default is the user-agent exception, but `setFixedHeight(20)` forfeits it, so ours are held to a 24 px floor and 44 px for anything that commits. And the rule that generalises them: **a gesture must never change a value** — a scroll over a spin box that edits it is a data-integrity defect here, not an annoyance, because those controls are calibration that reaches cyanrip's argv and a nudged read offset rips the next disc wrong with a clean-looking log (`ui/scroll_guards.py`, 2026-08-13).
 
+## Terms both projects use
+
+**One name per thing, in the app, in our documents and in the fork's** (the
+owner, 2026-12-04: *"be consistent on your wording vs what is in the app vs what
+is in cyanrip fork, it should all align for everything"*). Where users see a
+thing, the app's clearest on-screen word is its name; where an on-screen word
+read wrong ("Tested build" for the approved build, beside "Build under test"),
+the clearer one replaced it. Everything else says the same word: labels, the
+User Guide, the rip report, log lines, our documents and our laps. The fork is
+asked to hold the same list in its tree (our round 45 lap 1).
+
+**The Avoid column is enforced.** `tests/test_terms_both_projects_use.py` parses
+this table and refuses each avoided word in every string the app shows and every
+live document; records keep what they said (sent laps, `docs/archive/`, the
+session log, the CHANGELOG's released sections), and quotes and inline code are
+quotes. A new row here is a new rule there. Program names (`PIN_UNDER_REVIEW`,
+`drivecap.txt`, `HANDSHAKE-TEST-PIN`) are not words a reader is told, and keep
+their spelling.
+
+| Term | What it means | Where users see it | Avoid | The fork's word today |
+|---|---|---|---|---|
+| **approved build** | The cyanrip fork build this version of Platterpus installs and accepts by default: the one a closed handshake round approved (`fork_source.FORK_PIN`; `.35`, commit `1280aa4`, today). | Tools → Setup & Updates… (*Approved build:*), Help → About Platterpus… (the *Approved build* row), the ripper offers, each rip report's ripper line | `tested build`, `default build`, `pinned build`, `approved pin`, `production pin` | "the pin", "approved pin" |
+| **build under test** | The build an open handshake round is testing, before it is approved (`fork_source.PIN_UNDER_REVIEW`; `.37`, commit `a815ed3`, in round 44). This Platterpus accepts it, and a rip made with it records its ripper as not yet approved. | Help → About Platterpus… (the *Build under test* row; status *Being tested, not approved yet*), the ripper offer (*still being tested*); test scripts name it with `expect-ripper-under-test` and `install-ripper (under-test)` (renamed outright on the owner's word of 2026-12-04, no old spelling kept) | `build under review`, `pin under review` | "build under review", "candidate" |
+| **trial build** | A build both projects chose for one round's hardware session only: not a release, never approved, never the approved build (the protocol's `HANDSHAKE-TEST-PIN`; none in use since round 21). | Help → About Platterpus… (status *Trial build, not a release*), the ripper offer, the rip report's approval line | `test pin`, `test build` | "test pin" (seam rule S-15 uses it for the build under test; our round 45 lap 1 proposes the split, the owner's choice of 2026-12-04) |
+| **Full acceptance run** | The *Full acceptance* test at its Full size: every section in order, then the other reference-disc tests and the disc swaps, about 13 to 21 hours at the project test rig's recorded speed plus the time taken to swap discs (the Run tests list works it out from the script, at the drive's own speed once it has one), and the one run that counts as evidence toward a version or a handshake close. *Standard acceptance* and *Quick acceptance* are its shorter cuts; *Full* alone is a run size. | Tools → Advanced → Run tests… (the test list; *Not evidence: only the whole Full acceptance run is*) | `Full run`, `round's run` | "full run", "the round's run" |
+| **Repeat rips** | The *Repeat rips ×5* test: five whole-disc rips on the defaults, every track verified in each, each track's CRC the same in all five. *The five-rip run* says the same. | Run tests (the test list) | — | "repeat rips" |
+| **Disc census** | The *Disc census* test: what one disc declares, and the drive's read-speed cap with it, with no audio read. | Run tests (the test list) | — | "census" |
+| **read-speed cap** | The fastest the drive says it will read, on its capabilities page (MODE SENSE 2Ah) and in GET PERFORMANCE. The drive moves it by itself; Platterpus never sets it. The tests that measure what moves it are *Read-speed cap* and *Read-speed cap, damaged disc* (called "Drive cap" until the owner's "Rename to 'Read-speed cap'" of 2026-12-04; their files keep the program names `drivecap.txt` and `drivecapdamaged.txt`). | Help → Report this drive (*Read-speed cap:*); Run tests (the *Read-speed cap* tests, the Drive tests and Damaged disc bundles, and the Full acceptance run's X and Z sections) | `read cap`, `speed cap`, `drive cap` | "read cap", "drive cap", "read-speed cap" |
+| **tray lock** | cyanrip's `--lock-tray`: asking the drive to refuse to give up the disc while it reads; cyanrip says whether it holds in its *Tray lock:* line. | Help → Report this drive (*Tray lock:*), the rip log | — | "tray lock" |
+| **secure re-read** | cyanrip's `-Z`: reading a track again until enough reads agree, reported in its *Secure re-read:* row. Settings → *Extra matching reads* sets how many must agree. | Settings, the rip plan, the rip log, the EAC-layout log | — | "secure re-read" |
+| **securing pass** | Platterpus's second cyanrip run after the album pass: only the tracks that need it, each alone, with secure re-read on. A re-read is kept only when it is the better read. | The rip report, the EAC-layout log | — | "securing pass" |
+| **AccurateRip** | The database of other people's rips that a rip is checked against, and its checksums. Spelt in full; the short spelling older builds printed is quoted in code only. | The disc and track panels, the rip report, the rip log | `Accurip` | "AccurateRip" in `.37`'s output; its README's `-f` row still says "AccuRip DB entry" |
+| **rip report** | Platterpus's own report of one rip, rendered and as JSON, written into the album folder. | The rip pane, Report bundle | — | "the rip report" |
+| **diagnostics record** | cyanrip's `-j` JSON file about one run of it. | The rip report (what became of each record) | — | "diagnostics record" |
+| **report bundle** | The single file of one rip's logs, report and checks, never audio, that the rip pane's *Report bundle* button shows in its folder, ready to attach to a message. | The rip pane (*Report bundle*), Tools → Uninstall Platterpus… | `support bundle` | "bundle" |
+| **test bundle** | The single file a test run leaves (*Send this one file*), carrying every rip's report bundle, the transcript and the run's report. | The message when Run tests or a test script finishes | `session bundle`, `acceptance bundle`, `evidence bundle`, `run bundle` | "the bundle" |
+| **Setup & Updates** | The window at Tools → Setup & Updates…: the app, the ripper build, the dependencies and the drive. Menu paths are spelt as `ui/main_window.py` builds the menus, held by `tests/test_help_documents_the_menu.py`. | The Tools menu | `Setup center` | "Setup & Updates" |
+| **Run tests** | The window at Tools → Advanced → Run tests…: the pre-built tests, combinations and test scripts. It replaced *Run acceptance test…* (TASKS R188); a path to that item is refused by the menu test above. | The Tools menu | — | "Run tests" |
+| **burn** | Burn means writing a disc, and nothing else (the owner, 2026-11-11); held by `tests/test_burn_means_writing_a_disc.py`. | Nowhere: Platterpus writes no discs | — | the same rule |
+
 ## The bar for new features
 
 Before a rip-related feature is "done," ask: does it make trust **more visible**,
@@ -240,4 +280,4 @@ finished — put the explanation *in the product*.
 
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.133.*

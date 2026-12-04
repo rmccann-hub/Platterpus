@@ -32,7 +32,7 @@ sends. It is not a claim about any other version of either side.
   `0.7.131`). Rows in §1 were checked against that build's output;
   a newer ripper may emit lines this document does not list, which is a
   handshake event rather than a defect.
-- **Ripper build under review:** see `HANDSHAKE-PIN` /
+- **Ripper build under test:** see `HANDSHAKE-PIN` /
   `HANDSHAKE-TEST-PIN` in the newest file under `docs/handshake/`. A test
   pin is approved by nobody and this document makes no claim about it.
 
@@ -233,7 +233,7 @@ dropped.
 | `^Disc tracks:\\s` | candidate: total tracks on the disc |
 | `^AcoustID:\\s` | fingerprinting state; under -N with no --acoustid-key nothing is ever submitted, and a build with libchromaprint writes an ACOUSTID_FINGERPRINT tag the file itself records |
 | `^Disc (?:has no audio tracks\|TOC is invalid), skipping DiscID` | disc-ID guard; the DiscID:/CDDB ID: lines are then absent, which reads as not reported |
-| `^Disc has no audio tracks, skipping AccuRIP DB!` | AccurateRip guard; the AccurateRip ID: line is then absent and every per-track Accurip: row says what was looked up |
+| `^Disc has no audio tracks, skipping AccuRIP DB!` | AccurateRip guard; the AccurateRip ID: line is then absent and every per-track AccurateRip row (`Accurip:` before .37) says what was looked up |
 | `^(?:AccurateRip not looked up: \|AccurateRip has no entry for this disc\\.$\|AccurateRip lookup failed: \|Unable to (?:get\|read) AccuRIP DB data: \|AccuRIP DB data error, )` | the AccurateRip lookup's own line in either wording; the disc-level AccurateRip: row carries its answer |
 | `^.{1,4096}? already exists and this rip would overwrite it; ` | overwrite refusal; ripper_line_wordings reads it and the exit is 64 |
 | `^Tracks:\\s*$` | section marker, no payload |

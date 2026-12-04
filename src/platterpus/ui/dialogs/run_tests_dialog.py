@@ -25,7 +25,7 @@ this at start-up* holds the two start-up settings, homed here
 (``ui/setting_homes.py``).
 
 **Nothing here blocks.** The work on a selection is reading a small packaged
-file and parsing it (the Full run, 2,073 lines, parses in milliseconds) and the
+file and parsing it (the Full acceptance run, 2,073 lines, parses in milliseconds) and the
 estimate, which walks the steps in memory; the folder scan lists one small
 folder once. The session's own slow parts (the sleep lock, the bundle) run on
 the window's daemon threads, as they always have.
@@ -43,6 +43,7 @@ from typing import Final
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
+    QDialogButtonBox,
     QFileDialog,
     QGroupBox,
     QHBoxLayout,
@@ -56,6 +57,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.config import Config
+from platterpus.rip_estimate import ReadRate
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
@@ -100,6 +102,7 @@ class RunTestsDialog(CenteredDialog):
         start: Callable[[ChosenTest], bool],
         edit: Callable[[ChosenTest], None],
         estimate: Callable[[ChosenTest], str] | None = None,
+        read_rate: ReadRate | None = None,
         save_setting: Callable[[str, object], SettingWrite] | None = None,
         scripts_dir: Path = script_files.USER_SCRIPTS_DIR,
     ) -> None:
@@ -109,6 +112,9 @@ class RunTestsDialog(CenteredDialog):
         self._start: Callable[[ChosenTest], bool] = start
         self._edit: Callable[[ChosenTest], None] = edit
         self._estimate: Callable[[ChosenTest], str] | None = estimate
+        # The drive's reading speed, for each test's worked-out length in the
+        # list (TASKS R263); None: the test rig's, and the list says so.
+        self._read_rate: ReadRate | None = read_rate
         self._scripts_dir: Path = scripts_dir
         self._chosen_file: Path | None = None
 
@@ -181,9 +187,11 @@ class RunTestsDialog(CenteredDialog):
         self._edit_button.clicked.connect(self._on_edit)
         buttons.addWidget(self._edit_button)
         buttons.addStretch(1)
-        close = QPushButton("&Close", self)
-        close.clicked.connect(self.reject)
-        buttons.addWidget(close)
+        # Qt's standard Close: the desktop's style labels and places it, and Esc
+        # reaches it, as in every other window (tests/test_screen_consistency.py).
+        closing = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        closing.rejected.connect(self.reject)
+        buttons.addWidget(closing)
         outer.addLayout(buttons)
 
         if self._prebuilt_list.count():
@@ -198,7 +206,9 @@ class RunTestsDialog(CenteredDialog):
         self._prebuilt_list: QListWidget = QListWidget(page)
         self._prebuilt_list.setAccessibleName("Pre-built tests and your scripts")
         for test in prebuilt.PREBUILT:
-            item = QListWidgetItem(f"{test.title} — {test.duration}")
+            item = QListWidgetItem(
+                f"{test.title} — {test.duration_at(self._read_rate)}"
+            )
             item.setData(Qt.ItemDataRole.UserRole, ("prebuilt", test.name))
             item.setToolTip(plain_tooltip(test.about))
             self._prebuilt_list.addItem(item)

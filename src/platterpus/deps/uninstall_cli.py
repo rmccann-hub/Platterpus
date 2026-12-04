@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--keep-logs",
         action="store_true",
-        help="keep logs, test runs and support bundles",
+        help="keep logs, test runs and report bundles",
     )
     parser.add_argument(
         "--keep-picard", action="store_true", help="keep MusicBrainz Picard"

@@ -1093,7 +1093,7 @@ def test_the_raw_tail_strips_the_verb_and_the_comment_and_nothing_else() -> None
 def test_the_pin_role_phrase_never_claims_an_open_round_between_rounds() -> None:
     """The message an operator reads at 2am must not tell them a falsehood.
 
-    `expect-ripper-under-review` said *"the build the open handshake round is
+    `expect-ripper-under-test` said *"the build the open handshake round is
     reviewing"* unconditionally. On 2026-08-27 round 14 had **closed** — the pin
     under review had become the approved production pin — and an operator who had
     just installed the fork's *newer* release read a sentence implying they were
@@ -1134,7 +1134,7 @@ def test_the_wrong_ripper_failure_names_a_command_not_a_gui_path() -> None:
 
     from platterpus.uiscript import runner as runner_mod
 
-    src = inspect.getsource(runner_mod.ScriptRunner._do_expect_ripper_under_review)
+    src = inspect.getsource(runner_mod.ScriptRunner._do_expect_ripper_under_test)
     # **Comments stripped before matching.** The first version of this assertion
     # failed on the comment that *documents* the old wording — a test tripped by
     # prose about its own subject, which is the same "satisfied by the wrong thing"
@@ -1179,7 +1179,7 @@ class TestNothingToSend:
         """The real shape: 14 executed, 223 skipped, no disc touched."""
         report = self._report(
             ("cyanrip --version", Outcome.PASS),
-            ("expect-ripper-under-review", Outcome.FAIL),
+            ("expect-ripper-under-test", Outcome.FAIL),
             ("abort-if-failed the installed ripper is wrong", Outcome.PASS),
             # PREVENTED — the abort stopped them; they wanted to run and could
             # not. Named SKIPPED until round 18; the docstring above ("223

@@ -926,7 +926,7 @@ _SUBJECT_CHAR: Final[str] = r"(?:[^.\n]|\.(?=\w))"
 
 #: A pre-commit in R6's form, in prose, anywhere in a lap (an LSL `WILL`'s
 #: sentence included): some lap of the writer's "is `GO` unless" something. The
-#: subject may be long — our round 28 lap 4 wrote "Our lap after the Full run's
+#: subject may be long — our round 28 lap 4 wrote "Our lap after the Full acceptance run's
 #: bundle is committed to our tree is `GO` unless …" — so it is allowed up to one
 #: sentence. The structured form, a `WILL` with `verdict: GO` and `unless:`, is
 #: read by LSL's own parser instead (:func:`_lsl_structured_wills`).
@@ -964,7 +964,7 @@ _OUR_LAP_NUMBER: Final[re.Pattern[str]] = re.compile(
 #: A QUOTATION in a lap's prose, for :func:`_unquoted`: a span between straight
 #: double quotes, or between curly ones. What is NOT a quotation mark, on purpose:
 #: a backtick, which marks code and is how R6's own form writes `GO`; a single
-#: quote, which is also an apostrophe ("the Full run's bundle"); and a `>`
+#: quote, which is also an apostrophe ("the Full acceptance run's bundle"); and a `>`
 #: blockquote, which the fork uses to set out its OWN pre-commit (their round 21
 #: lap 3: "> **Our next lap is `GO` unless the hardware session fails …"). A code
 #: span is matched first and kept as it is, so a `"` inside backticks opens no
@@ -1717,7 +1717,7 @@ CLOSED_SET_FIELDS: tuple[str, ...] = (
 #: enforced at the place it was learned rather than across the surface it governs
 #: is `docs/testing.md` §5.o, arriving inside the checker written for §5.o.
 #:
-#: `HANDSHAKE-PIN` is deliberately NOT here: it names the ripper build under review
+#: `HANDSHAKE-PIN` is deliberately NOT here: it names the ripper build under test
 #: and several laps legitimately qualify it (`a9aedf0`, `cyanrip 0.9.4-rc2…`), which
 #: no anchored pattern on either side reads as a pin field.
 PIN_FIELDS: tuple[str, ...] = (
@@ -1889,7 +1889,7 @@ def _bare_value_prose(
 #:
 #: Why the protocol needed it: our own rules deadlocked. A close requires
 #: `HANDSHAKE-TESTED`; hardware evidence only comes from the rig; the rig installs
-#: the pinned build; neither side may move the pin while a round is open — so the
+#: the approved build; neither side may move the pin while a round is open — so the
 #: rig always runs the build *without* the changes under review, and the round can
 #: never close. Every step is a rule both projects hold and together they are
 #: unsatisfiable. The fix is to stop conflating "the build we agreed on" with "the
@@ -4436,7 +4436,7 @@ def release_gate(record_root: Path | None, *, tag: str | None = None) -> int:
 
     **What still protects a user is the pin, not this step.** A release claims its
     own side's testing and nothing more (§6b); joint verification is claimed by our
-    approved pin, `FORK_PIN`, which moves only when a round closes, and only to the
+    approved build, `FORK_PIN`, which moves only when a round closes, and only to the
     provider build of the pair that round reviewed (R8 point 1, E2). That is what
     decides which cyanrip build a user installs by default while a round is open.
 

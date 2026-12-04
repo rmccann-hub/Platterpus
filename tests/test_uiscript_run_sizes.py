@@ -84,10 +84,6 @@ def test_only_full_counts_as_evidence() -> None:
     ]
 
 
-def test_the_chooser_lists_every_size_in_order() -> None:
-    assert tuple(size for size, _label in run_sizes.CHOICES) == run_sizes.ORDER
-
-
 def test_the_verb_is_in_the_language() -> None:
     assert "run-size" in VERBS
 

@@ -112,6 +112,7 @@ from platterpus.securing_pass import (
 )
 from platterpus.securing_time_limit import securing_pass_time_limit
 from platterpus.sibling_names import refix_temp_name
+from platterpus.time_left import TimeLeft
 from platterpus.unfinished_refix import (
     NOT_REPLACED_COPY_FAILED,
     salvage_decision,
@@ -787,6 +788,11 @@ class RipWorker(QObject):
     track_completed = Signal(int)
     finished = Signal(bool, str)  # success, log_path
     error = Signal(str)
+    # How long is left, for the progress bar's time-left line (TASKS R263): a
+    # range before the rip starts, the smoothed figure while it runs, or unknown
+    # with its reason. The GUI writes the line (`time_left.line`), because the
+    # finish clock is the GUI's local time in the person's own clock form.
+    time_left = Signal(object)  # time_left.TimeLeft
 
     def __init__(
         self,
@@ -1066,6 +1072,17 @@ class RipWorker(QObject):
         # different reads.
         self._refix_rate_window: list[tuple[float, float]] = []
         self._refix_smoothed_s: float | None = None
+        # The time left the progress bar shows (TASKS R263), and the status
+        # line's tail that is NOT the time. `_album_eta_text` writes both on every
+        # tick; the stream loop sends the figure to the BAR (`time_left`) and
+        # keeps the tail (a stall, "verifying track 3", "re-read 3") on the status
+        # line, so the time is said in one place, in one form.
+        self._left: TimeLeft = TimeLeft.unknown("the rip has not started")
+        self._emitted_left: TimeLeft | None = None
+        self._status_tail: str = ""
+        # The current pass's `-Z` (0 for single reads), for the securing pass's
+        # whole-pass figure. Written by `_rip_once` beside the pass kind.
+        self._pass_matches: int = 0
         # True once we've LOGGED that this pass is stalled, so the warning is
         # written to the record (log.txt + the report's embedded debug log) exactly
         # once per stall — on entry — not on every progress tick while it's stuck.
@@ -1201,7 +1218,16 @@ class RipWorker(QObject):
         The live estimate needs eight seconds and the first 5% of the album; for
         that stretch the status said nothing about time at all. Album pass only.
         """
-        if self._estimate is None or self._pass_kind == _PASS_REFIX:
+        if self._pass_kind == _PASS_REFIX:
+            return ""
+        # The bar's line: the forecast range made before the rip, less the time
+        # gone; with no forecast, said as unknown while the speed is measured.
+        self._left = (
+            rip_estimate.forecast_left(self._estimate).rebased(elapsed)
+            if self._estimate is not None
+            else TimeLeft.unknown("measuring how fast the drive reads")
+        )
+        if self._estimate is None:
             return ""
         left = self._estimate.seconds - elapsed
         if left <= 0:
@@ -1232,6 +1258,9 @@ class RipWorker(QObject):
         """
         from platterpus.rip_timing import format_duration
 
+        # The status line's tail starts empty each tick; a branch below that has
+        # words for it (a stall, a re-read) sets it. See `_status_tail`.
+        self._status_tail = ""
         # Use the CURRENT pass's baseline (see _reset_pass_progress / #21): the
         # `overall` fraction resets each pass, so elapsed must be measured from
         # this pass's start, not the whole rip's. Fall back to the rip start.
@@ -1262,6 +1291,7 @@ class RipWorker(QObject):
         )
         if elapsed < min_elapsed:
             if securing:
+                self._left = TimeLeft.unknown("measuring how fast the re-read goes")
                 return ""
             return self._early_estimate_text(now - (self._started_monotonic or now))
         # Stall detection FIRST — before any projection. Track when the drive last
@@ -1321,10 +1351,12 @@ class RipWorker(QObject):
                     self._current_track,
                 )
             self._record_eta_sample(overall_pct, elapsed, None, state="stalled")
-            return (
+            self._left = TimeLeft.unknown("the drive is stuck on a hard-to-read spot")
+            self._status_tail = (
                 f" · stalled {format_duration(stalled_for)} — the drive is stuck "
                 "on a hard-to-read spot (a scratch or smudge)"
             )
+            return self._status_tail
         # THE SECURING PASS GETS ITS OWN MODEL, because the album model has nothing
         # left to describe: every track is already on disk, so "remaining album
         # work" is zero and the album fraction is a constant. Note this branch is
@@ -1332,7 +1364,14 @@ class RipWorker(QObject):
         # still a wedged drive, and the two-signal stall detector is the only thing
         # that reports it. See `_securing_eta_text`.
         if securing:
-            return self._securing_eta_text(now, elapsed, overall_pct, task_pct)
+            # The read's own words stay on the status line; the bar's figure is
+            # the whole pass's, which `_securing_eta_text` sets where it has one.
+            self._left = TimeLeft.unknown("re-reading until the reads agree")
+            text = self._securing_eta_text(now, elapsed, overall_pct, task_pct)
+            # The status line names the read ("re-read 3"); the time is the
+            # whole pass's, on the bar (TASKS R263).
+            self._status_tail = self._securing_label()
+            return text
         # A SECURE RE-READ IS RUNNING, so the album fraction is pinned and there is
         # nothing here to project from: `_overall_from_track` maps this track's
         # progress into a span of the album the bar has already covered, and
@@ -1363,7 +1402,9 @@ class RipWorker(QObject):
                 if self._current_track
                 else " · verifying this track by re-reading it"
             )
-            return f"{self._eta_hold_text()}{verifying}"
+            held = self._eta_hold_text()
+            self._status_tail = verifying
+            return f"{held}{verifying}"
         # Project the remaining time from the RECENT read rate (a trailing
         # window), not the cumulative average since the pass began. The fast
         # disc-scan phase and the disc's inner tracks read much faster than the
@@ -1461,6 +1502,7 @@ class RipWorker(QObject):
         # Record a throttled trace sample (PC clock + both estimates) for the
         # report — this is the point where both are freshest. Best-effort.
         self._record_eta_sample(overall_pct, elapsed, display)
+        self._left = TimeLeft.point(display)
         return f" · about {format_duration(display)} left"
 
     def _securing_label(self) -> str:
@@ -1582,6 +1624,7 @@ class RipWorker(QObject):
             )
         display = _coarsen_eta_seconds(self._refix_smoothed_s)
         self._record_eta_sample(overall_pct, elapsed, display, state=state)
+        self._left = self._securing_whole_pass_left(float(display), pct)
         if display < 1:
             # Under the display floor: the read is about to finish. The phase label
             # still goes out so the line does not silently lose its context.
@@ -1590,6 +1633,32 @@ class RipWorker(QObject):
             f"re-read {self._reread_pass + 1}" if self._reread_pass > 0 else "this read"
         )
         return f" · about {format_duration(display)} left in {where}"
+
+    def _securing_whole_pass_left(self, left_in_read_s: float, pct: float) -> TimeLeft:
+        """The whole securing pass's time left, from the read running now.
+
+        The read's length comes from its own time left and how far it is
+        (``left ÷ (1 − pct)``); the tracks still to come are this pass's after
+        the current one. See :func:`rip_estimate.securing_left` for the model.
+        """
+        if not 0.0 <= pct < 99.5:
+            return TimeLeft.unknown("re-reading until the reads agree")
+        read_s = left_in_read_s * 100.0 / (100.0 - pct)
+        current = self._current_track
+        tracks = self._pass_tracks
+        later = tracks[tracks.index(current) + 1 :] if current in tracks else ()
+        current_ms = self._track_ms.get(current)
+        return rip_estimate.securing_left(
+            left_in_read_s=left_in_read_s,
+            read_s=read_s,
+            current_length_s=current_ms / 1000 if current_ms else None,
+            reads_started=self._reread_pass + 1,
+            reads_needed=self._pass_matches + 1,
+            reads_ceiling=self._params.max_retries,
+            later_lengths_s=[
+                self._track_ms[n] / 1000 if n in self._track_ms else None for n in later
+            ],
+        )
 
     def _eta_hold_text(self) -> str:
         """The last believed estimate, re-rendered — or nothing if there is none.
@@ -1604,11 +1673,23 @@ class RipWorker(QObject):
         from platterpus.rip_timing import format_duration
 
         if self._smoothed_remaining_s is None:
+            self._left = TimeLeft.unknown("no steady reading speed yet")
             return ""
         display = _coarsen_eta_seconds(self._smoothed_remaining_s)
         if display < 1:
             return ""
+        self._left = TimeLeft.point(display)
         return f" · about {format_duration(display)} left"
+
+    def _emit_time_left(self) -> None:
+        """Send the bar's time left when it has changed (TASKS R263).
+
+        The GUI paces what it shows (about every ten seconds, `time_left.Pacer`);
+        this only spares the queue a repeat of the same value.
+        """
+        if self._left != self._emitted_left:
+            self._emitted_left = self._left
+            self.time_left.emit(self._left)
 
     def _record_cyanrip_eta(self, eta: str | None) -> None:
         """Remember cyanrip's most recent per-op ETA reading (raw string), for the
@@ -1858,6 +1939,12 @@ class RipWorker(QObject):
         estimate_line = f"[plan]   {rip_estimate.describe(self._estimate, known=self._estimate_known)}"
         log.info("%s", estimate_line)
         self.log_line.emit(estimate_line)
+        # …and on the progress bar, as a range, before anything is read (TASKS
+        # R263): the Live log is not the tab on screen during a rip.
+        self._left = rip_estimate.forecast_left(
+            self._estimate, known=self._estimate_known
+        )
+        self._emit_time_left()
         # Before anything spawns, on this thread (never the GUI's): a rip whose
         # output folder cannot be written (0.7.119), or clearly has too little
         # room (C10), is refused with a sentence naming the folder. Writability
@@ -2323,6 +2410,7 @@ class RipWorker(QObject):
         that lists it.
         """
         self._reset_pass_progress(kind=pass_kind, tracks=tuple(only_tracks))
+        self._pass_matches = secure_rerip_matches
         # An error the securing pass hits says so: the window keeps the last error
         # as the reason a FAILED rip failed, and since ruling C1 a failed album
         # pass can be followed by a securing pass.
@@ -2657,8 +2745,13 @@ class RipWorker(QObject):
                 # _describe_activity). `prog[1]` is the CURRENT OPERATION's own
                 # percentage, which is what the securing pass estimates from;
                 # handing it over explicitly keeps that input pinned to this tick.
+                # The estimate's figure goes to the progress bar (`time_left`,
+                # TASKS R263); only the words that are not the time (a stall, a
+                # re-read) stay on the status line, so it is said once.
                 if desc is not None and prog is not None:
-                    desc += self._album_eta_text(prog[0], prog[1])
+                    self._album_eta_text(prog[0], prog[1])
+                    desc += self._status_tail
+                    self._emit_time_left()
                 if desc is not None and desc != self._last_status:
                     self._last_status = desc
                     self.status.emit(desc)
@@ -3213,7 +3306,7 @@ class RipWorker(QObject):
         both directions, then convergence. Until 2026-09-28 only convergence was
         asked, and a re-read that matched AccurateRip but was one agreeing read
         short of converging was deleted while an unverified first pass was kept
-        (the Full run's track 3). ``first_pass_tracks`` is the first pass's parsed
+        (the Full acceptance run's track 3). ``first_pass_tracks`` is the first pass's parsed
         record per track, which that decision needs; None counts every first pass
         as unverified.
 
@@ -3237,7 +3330,7 @@ class RipWorker(QObject):
         improved FLAC is copied into the album. Whatever couldn't be made to
         converge is left as ``unstable_tracks`` (flagged, never papered over).
 
-        **On the rig:** the 2026-10-04 Full run exercised this path on a damaged
+        **On the rig:** the 2026-10-04 Full acceptance run exercised this path on a damaged
         disc (tracks 12 to 18), and no track converged, so nothing was swapped.
         It is safe by construction (no swap unless
         the re-read is the better read by the rule above and the file copies

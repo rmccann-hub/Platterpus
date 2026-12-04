@@ -357,7 +357,7 @@ def footprint(
         ),
         FootprintItem(
             "logs",
-            "Platterpus logs and support bundles",
+            "Platterpus logs and report bundles",
             Kind.TREE,
             logs,
             path=loc.data_home / APP_NAME,

@@ -349,12 +349,29 @@ def test_the_bounded_o_read_is_the_last_track_only_and_stops_on_the_wrong_rig() 
 
 
 def test_no_other_packaged_script_sends_o() -> None:
-    for script in sorted(_RIG.glob("*.txt")):
+    """Only the over-read probe reads past the disc's edge. The Full run carries
+    its reads since TASKS R260 (every reference-disc test once), cut from
+    overreadprobe.txt: so an `-O` read elsewhere must be one of its own lines,
+    and only in the generated Full run and the block cut for it."""
+    probe_text = (_RIG / "overreadprobe.txt").read_text(encoding="utf-8")
+    probe = {
+        line
+        for line in probe_text.splitlines()
+        if line.startswith("cyanrip ") and "-O" in line.split()
+    }
+    assert len(probe) == 2, "floor: the probe's two reads"
+    carriers = {"fullacceptance.txt", "overreadtests.txt"}
+    seen: set[str] = set()
+    for script in sorted([*_RIG.glob("*.txt"), *(_RIG / "blocks").glob("*.txt")]):
         if script.name == "overreadprobe.txt":
             continue
         for line in script.read_text(encoding="utf-8").splitlines():
-            if line.startswith("cyanrip "):
-                assert "-O" not in line.split(), (script.name, line)
+            if line.startswith("cyanrip ") and "-O" in line.split():
+                # Full's copies name the selected drive (C7); nothing else differs.
+                as_cut = line.replace(" -d (device)", "", 1)
+                assert script.name in carriers and as_cut in probe, (script.name, line)
+                seen.add(script.name)
+    assert seen == carriers
 
 
 def test_a_code_cyanrip_did_not_use_is_flagged_with_its_own_reason() -> None:

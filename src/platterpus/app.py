@@ -743,7 +743,7 @@ def _arm_unattended_quit(
                 # guard written for the deferral it knew about, blind to a sibling.
                 settled = False
                 log.info(
-                    "unattended run: the batch is finished but its EVIDENCE "
+                    "unattended run: the batch is finished but its TEST "
                     "BUNDLE is still being written — waiting. That archive is "
                     "the file the operator sends; quitting now would truncate it."
                 )
@@ -1017,7 +1017,7 @@ def main(argv: list[str] | None = None) -> int:
     # `--doctor` touches nothing.
     #
     # Measured cost of not having it (2026-08-14): the rig's installed ripper
-    # silently changed from the approved pin to another build. The log showed a
+    # silently changed from the approved build to another build. The log showed a
     # second `platterpus … starting` at the exact minute, followed by the whole
     # build-install-export sequence — but not WHICH pin it was asked for, so the
     # question could only be answered from the operator's shell history, which
@@ -1416,7 +1416,7 @@ def main(argv: list[str] | None = None) -> int:
             log.exception("initial drive refresh failed; continuing anyway")
 
         # The unattended run is guarded like the probes above, so a broken script
-        # leaves a usable window; `open_script_console` is the menu's route too.
+        # leaves a usable window; `open_script_console` is Run tests' Edit script… route too.
 
         # The automatic cyanrip check — armed HERE, from the launch path, and not
         # from `MainWindow.__init__`. Building a window is not the same event as

@@ -32,6 +32,11 @@ from platterpus.uiscript.script_files import ScriptFileCheck
 #: run in the console has) and never "full", so a file is never evidence.
 FILE_TEST_PREFIX: Final[str] = "file:"
 
+#: The name a run started from the test-script console carries in its report
+#: (TASKS R262): never "" and never "full", so an edited script is never evidence,
+#: and letters only, because the session writes it into a file of this name.
+CONSOLE_TEST_NAME: Final[str] = "console"
+
 #: How a size reads on the screen.
 SIZE_WORDS: Final[dict[str, str]] = {
     run_sizes.QUICK: "Quick",
@@ -109,6 +114,24 @@ def from_file(check: ScriptFileCheck, *, yours: bool = False) -> ChosenTest:
     )
 
 
+def from_console(text: str, size: str = run_sizes.FULL) -> ChosenTest:
+    """The test-script console's script as a choice (TASKS R262).
+
+    ``size`` is the size of the test Run tests opened in the console, or Full
+    for a script typed in. Not runnable when the editor is empty: an empty text
+    with no file would otherwise reach the session's default script.
+    """
+    return ChosenTest(
+        CONSOLE_TEST_NAME,
+        "the script in the test-script console",
+        size,
+        text,
+        None,
+        titles=("the script in the test-script console",),
+        problem="" if text.strip() else "The test-script console holds no script.",
+    )
+
+
 def summary(choice: ChosenTest, estimate: str = "") -> str:
     """The box under the choice: what runs, how long, and whether it is evidence."""
     if choice.problem:
@@ -116,7 +139,9 @@ def summary(choice: ChosenTest, estimate: str = "") -> str:
     lines = [f"Runs, in order: {', '.join(choice.titles)}."]
     size = SIZE_WORDS.get(choice.size, choice.size)
     time = f"Size: {size}."
-    if choice.duration:
+    # One figure, not two (TASKS R263): the window's own estimate when there is
+    # one (this disc, this drive), else the test's worked-out length.
+    if choice.duration and not estimate:
         time += f" Takes {choice.duration}."
     lines.append(time)
     if estimate:

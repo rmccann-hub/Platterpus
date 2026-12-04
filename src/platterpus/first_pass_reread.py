@@ -1,6 +1,6 @@
 """A track's first-pass re-read verdict, kept when a securing pass replaces it.
 
-**Why this exists (TASKS R114, finding 2 of the 2026-11-03 Full run).** Section N
+**Why this exists (TASKS R114, finding 2 of the 2026-11-03 Full acceptance run).** Section N
 ripped the reference disc with ``-Z 2 -r 5``. Track 3's first pass read four
 different checksums and stopped at the repeat limit: ``Secure re-read:  did NOT
 converge after 5 reads (repeat limit hit)``

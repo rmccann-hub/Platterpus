@@ -31,7 +31,7 @@ from platterpus.reread_ar_overrule import AccurateRipOverrule, record_phrase
 
 #: **The fork builds whose ``-Z`` log the record reads** live in
 #: :mod:`platterpus.deps.fork_source`, beside the other per-build sets, so naming a
-#: build under review there names it here too (the fork's round 41 lap 5 S18: they
+#: build under test there names it here too (the fork's round 41 lap 5 S18: they
 #: stayed at ``.31`` here while ``.32`` to ``.34`` were named there, and a ``.34``
 #: re-read said "not determined"). Re-exported under their old names:
 #: :data:`AR_GUIDED_CONVERGENCE_BUILDS` (the AccurateRip-guided rule's log text,

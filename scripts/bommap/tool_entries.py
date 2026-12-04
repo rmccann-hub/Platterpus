@@ -114,7 +114,7 @@ _TOOL_NOTES: Final[dict[str, _ToolNote]] = {
     ),
     "pgrep": _ToolNote(
         "Lists the reader processes the host sees: the exit check, and the "
-        "acceptance bundle's record of whether a ripper was still running as it "
+        "test bundle's record of whether a ripper was still running as it "
         "was packed (host copy only; never signals anything).",
     ),
     "eject": _ToolNote(

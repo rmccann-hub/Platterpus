@@ -13,21 +13,21 @@ product's gap invisible.
 > `~/Downloads` until the one-folder rule of 2026-09-24, `test_session.plan_session`)
 > — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
 >
-> Check the ripper first: **Tools → Setup & Updates… → Check for cyanrip updates** — and *which*
+> Check the ripper first: **Tools → Setup & Updates… → Check for updates** — and *which*
 > offer to take depends on whether a handshake round is open, which is the thing
 > this note got backwards until v0.6.35.
 >
 > * **No round open.** Take the offer only if it is a plain one-click install.
 > * **A round IS open** (Help → About Platterpus… shows a *Build under test* line while
->   one is; the round's lap 1 names any test pin). Section A asserts the
->   installed build is the **pin under review**, and a build under review is by
+>   one is; the round's lap 1 names any trial build). Section A asserts the
+>   installed build is the **build under test**, and a build under test is by
 >   definition one no closed round has approved — so its offer is the *warned*
 >   one, **"Install it anyway"**, with the consequence stated and *Not now* as
 >   the default button. Take it. Declining it is what makes section A's
 >   `abort-if-failed` stop the run four seconds into a six-hour run.
 >
 > The old wording said to refuse exactly the offer the run requires. It was true
-> when written — between rounds the approved build and the pin under review are
+> when written — between rounds the approved build and the build under test are
 > the same commit — and it stopped being true the moment a round opened, which is
 > the only time anybody reads it. `platterpus --doctor` names the installed build
 > if you want to check without opening the menu.
@@ -50,7 +50,7 @@ product's gap invisible.
 > build older than v0.6.32 has no menu item; both files are still in the source
 > tree of every release up to v0.6.61.
 
-## Before a Full run: `quickcheck.txt`
+## Before a Full acceptance run: `quickcheck.txt`
 
 **About five minutes on the reference disc, one track.** Run it before a Full
 acceptance run, so a wrong ripper, a drive with no offset, an unreachable
@@ -61,7 +61,7 @@ of a night (TASKS R22).
 ./platterpus-x86_64.AppImage --run-script quickcheck
 ```
 
-It checks the installed ripper exactly as the Full run's section A does (and
+It checks the installed ripper exactly as the Full acceptance run's section A does (and
 stops on the same two failures), sets the drive's offset, rescans and picks the
 release, then rips **track 2 only** (3:01 on the reference disc, neither edge of
 it) on the shipped Fast Verified settings with overread off, and grades it with
@@ -72,8 +72,8 @@ the acceptance run's own verbs: completion, the post-rip checks, `-l` sent and
 by `tests/test_rig_scripts.py`, which costs the rip with the app's own
 estimator over the reference disc's committed track lengths: about 3m20s for
 the rip, and the 1800 s wait covers the worst case of every re-read up to the
-retry ceiling (about 19 minutes). A pass means *worth starting the Full run*,
-never *the Full run passed*.
+retry ceiling (about 19 minutes). A pass means *worth starting the Full acceptance run*,
+never *the Full acceptance run passed*.
 
 ## A disc MusicBrainz does not know: `unknowndiscacceptance.txt`
 
@@ -84,10 +84,10 @@ unknown-album path never ran in an acceptance run. This second script takes it
 know with at least two tracks: a CD-R you burned from your own recordings is the
 reliable choice. **Tools → Advanced → Run tests…**, choosing *Unknown-disc acceptance*,
 runs it with the same session folder, sleep lock, settings restore and one file
-to send as the full run; `--run-script unknowndiscacceptance` reaches the same
+to send as the Full acceptance run; `--run-script unknowndiscacceptance` reaches the same
 file.
 
-It starts from the full run's baseline (held identical by
+It starts from the Full acceptance run's baseline (held identical by
 `tests/test_unknown_disc_acceptance.py`), checks the ripper and the offset,
 rescans and accepts *Rip as unknown album* with Picard unticked, asserts the
 disc was **not** identified (`expect-unidentified`), rips two tracks, and grades
@@ -119,7 +119,7 @@ the test did not get to measure anything.
 ## Track 3 after track 2: `track3abba.txt`
 
 **Typically about 25 to 40 minutes on the reference disc, twelve rips of track
-3 (an estimate, not yet measured).** In the owner's Full runs, track 3 read wrong
+3 (an estimate, not yet measured).** In the owner's Full acceptance runs, track 3 read wrong
 whenever it was ripped straight after track 2 and right when ripped alone
 (TASKS R123). This script varies one thing at a time, as the fork's round 37
 lap 7 S11 asks: tracks 2 and 3 together against track 3 alone, four of each in
@@ -217,7 +217,7 @@ rip**. Worth stating because the others look as if they do.
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|
-| **Tools → Advanced → Run tests…** (the one session bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 40; any dropped are counted in the bundle) |
+| **Tools → Advanced → Run tests…** (the one test bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 40; any dropped are counted in the bundle) |
 | a `--run-script` run's own bundle (*"SEND THIS ONE FILE"*) | ✅ | ✅ | from 0.7.121, **every folder a scripted `cyanrip … -D` wrote** (`scriptrips/<folder>`, capped at 64, any dropped named); the app's own rips are still not gathered (`build_bundle()` is called without `album_dir`, open in `TASKS.md`); before 0.7.121, ❌ |
 | `--rig-session` | ✅ | ❌ | the **newest** `.platterpus.json` only |
 | `platterpuscollect.sh` | ✅ | partial | **newest rip only** |
@@ -407,7 +407,7 @@ Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 
-Run `Tools → Advanced → Run test script…` and read the built-in reference — it is rendered
+Open `Tools → Advanced → Run tests… → Edit script…`, press **Commands**, and read the built-in reference — it is rendered
 from the vocabulary table itself, so it cannot drift from what actually works.
 
 **Reaches:** the disc pipeline (`rescan`), album metadata (`album`,
@@ -477,7 +477,7 @@ purpose is being trustworthy evidence.
 
 | flag | what it does | note |
 |---|---|---|
-| `-x` / `--cache-probe` | measures the drive's readback cache; **alone it then rips the whole disc** — measured 2026-08-19, ETA 1h 3m, unreapable when killed. With `-I` it is probe-only and writes no audio: the full run's section P sends `-N --cache-probe -I` | fork-only, from round 7 lap 1 |
+| `-x` / `--cache-probe` | measures the drive's readback cache; **alone it then rips the whole disc** — measured 2026-08-19, ETA 1h 3m, unreapable when killed. With `-I` it is probe-only and writes no audio: the Full acceptance run's section P sends `-N --cache-probe -I` | fork-only, from round 7 lap 1 |
 | `-O` | overread into lead-in/lead-out | **confirmed to hang the BDR-209D for ~23 minutes** on builds before `.24`; `.24` and every later build bound it (`fork_source.BUILD_TAGS_BOUNDING_OVERREAD`, read from each build's source), and only `overreadprobe.txt` sends it, after `expect-ripper-bounds-overread`, under the verb's fixed 300 s limit |
 | `-x` / `--force-overread` | overread | **the ripper used before cyanrip only** — never cyanrip |
 
@@ -494,11 +494,11 @@ measurement: `Cache probe: 32 sectors, 73.5 KiB, uncached read 362.6 ms`. It req
 seconds, which wasted the probe's first two attempts.
 
 **And then it ripped the disc**, which is the finding that matters and the reason the
-step left `rigcancelandoverread.txt`. It came back in the full run as section P in its
+step left `rigcancelandoverread.txt`. It came back in the Full acceptance run as section P in its
 probe-only form, `-x -I`, which writes no audio. The absurd-number case the old wording braced
 for turned out to be an absurd *behaviour* instead; that it was a finding rather than a
 disappointment is still true. What we still do not know, said out loud so nobody reads
 the silence as a pass: whether 32 sectors is this drive's real cache, and which of the
 `Cache probe:` states a different drive would report.
 
-*Last updated for Platterpus v0.7.130.*
+*Last updated for Platterpus v0.7.133.*

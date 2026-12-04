@@ -5,15 +5,27 @@ where a person chooses a pre-built test, a hand-picked combination of blocks, or
 a script file. This module is the first of those three: the list of pre-built
 tests, each defined once, here, as data.
 
-* **Full, Standard and Quick acceptance** are the same nineteen blocks, joined in
-  the Full run's order, and run at three sizes (``uiscript/run_sizes.py``): the
-  sizes were always cut from one file, and they still are.
+* **Full, Standard and Quick acceptance** are the same blocks, joined in the Full
+  run's order, and run at three sizes (``uiscript/run_sizes.py``): the sizes
+  were always cut from one file, and they still are. **Full also runs its
+  extras** (TASKS R260, the owner's *"Everything, one run"*): every other
+  pre-built test that uses the reference disc, once, cut from its own file
+  (``uiscript/derived_blocks.py``) less what Full already does, then the parts
+  that need another disc, each asked for in the console (``swap-disc``): the
+  damaged disc, the Disc census of every other disc, and Read-speed cap's
+  console-close step, last of all. Each extra section is Full-size, so
+  Standard and Quick decline them (and never ask for a disc), and their lists
+  leave them out, so a person reads only what those sizes run.
+* **Four bundles** (the owner's choice of all four, 2026-12-04): Drive tests,
+  All discs census, Damaged disc and Short checks, each its tests' blocks
+  joined, with setup once. The single tests ALL stay as they are, each its own
+  file run whole: *"leave the single run options as they are"*.
 * **The Quick check** is the Quick check's eight blocks.
 * **Repeat rips ×5** is the three setup blocks, then
   ``run-block repeatrip ×5 as repeat`` and the comparisons that must hold across
   the five runs, each declared here in advance with its severity, as the owner
   asked (2026-11-17: *a block, a count and the comparison that must hold*). The
-  Full run's own five repeat rips stay one fixed block, so Full's steps do not
+  Full acceptance run's own five repeat rips stay one fixed block, so Full's steps do not
   change (the owner, 2026-11-23).
 * **The drive setup check** is the drive setup block with what it needs.
 * **Every other packaged script** the owner may be told to run (the over-read
@@ -38,6 +50,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from platterpus.rip_estimate import ReadRate
 from platterpus.uiscript import blocks, run_sizes
 from platterpus.uiscript.find_script import packaged_scripts_dir
 
@@ -87,14 +100,38 @@ class PrebuiltTest:
     repeats: tuple[Repeat, ...] = ()
     #: A packaged script run whole, for a test not yet cut into blocks.
     script_file: str = ""
-    #: Roughly how long it takes, said before it starts.
-    duration: str = ""
+    #: What its length cannot count, in words, said after it ("the damaged
+    #: disc's hard tracks"). Its length itself is worked out (TASKS R263).
+    uncounted: str = ""
+
+    def duration_at(self, rate: ReadRate | None) -> str:
+        """How long it takes at ``rate`` (the rig's when None), worked out.
+
+        From the run estimate of its own script (``uiscript/run_lengths.py``),
+        so the list and the console's estimate cannot disagree. Never raises.
+        """
+        from platterpus.uiscript.run_lengths import duration_for
+
+        text, problem = self.text()
+        if problem:
+            return "time not known yet (its script could not be read)"
+        return duration_for(text, self.size, rate, self.uncounted)
+
+    @property
+    def duration(self) -> str:
+        """How long it takes at the test rig's speed: :meth:`duration_at`."""
+        return self.duration_at(None)
 
     def run_titles(self) -> tuple[str, ...]:
         """What it runs, in order, by TITLE (never a block's internal name)."""
         if self.script_file:
             return (self.title,)
-        titles = [blocks.title_of(name) for name in self.blocks]
+        titles = [
+            blocks.title_of(name)
+            for name in self.blocks
+            # A smaller size declines the Full acceptance run's extras: not what it runs.
+            if self.size == run_sizes.FULL or name not in blocks.EXTRAS
+        ]
         for repeat in self.repeats:
             titles.append(f"{blocks.title_of(repeat.block)} ×{repeat.count}")
         return tuple(titles)
@@ -131,39 +168,109 @@ FULL_TEST: Final[str] = run_sizes.FULL_TEST_NAME
 
 _REPEAT_FIVE: Final[Repeat] = Repeat("repeatrip", 5, "repeat", ("verified", "same-crc"))
 
+#: The Drive tests bundle: Drive mode, Drive speed and Read-speed cap on the
+#: reference disc, with setup once, and Read-speed cap's console-close step last.
+DRIVE_TESTS: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    blocks.NEED_OFFSET,
+    blocks.NEED_REFERENCE,
+    "drivemodetests",
+    "drivespeedtests",
+    "drivecaptests",
+    "consoleclose",
+)
+
+#: The All discs census: the disc in the drive now, then each disc asked for.
+ALL_DISCS_CENSUS: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    "censushere",
+    "censusloop",
+)
+
+#: The Damaged disc bundle: everything that uses the damaged disc.
+DAMAGED_DISC: Final[tuple[str, ...]] = (
+    blocks.NEED_RIPPER,
+    blocks.NEED_OFFSET,
+    blocks.NEED_DAMAGED,
+    "damagedtests",
+    "damagedsecure",
+)
+
+#: Short checks: the Quick check, then Drive setup check, Disc ISRC and the
+#: over-read probe, before the Quick check's own last two blocks.
+SHORT_CHECKS: Final[tuple[str, ...]] = (
+    *blocks.QUICK_ORDER[:-2],
+    "drivesetup",
+    "isrctests",
+    "overreadtests",
+    *blocks.QUICK_ORDER[-2:],
+)
+
 #: Every pre-built test, in the order the screen lists them.
 PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         FULL_TEST,
         "Full acceptance",
-        "Every section, in order: the one run that counts as evidence.",
+        "Every test on the reference disc once, overnight; then it asks for the "
+        "damaged disc and each census disc. The one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
-        duration="4 to 6 hours",
+        uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
         "standard",
         "Standard acceptance",
-        "The Full run's sections that say whether a normal rip is right.",
+        "The Full acceptance run's sections that say whether a normal rip is right.",
         run_sizes.STANDARD,
         blocks.FULL_ORDER,
-        duration="about an hour",
     ),
     PrebuiltTest(
         "quick",
         "Quick acceptance",
-        "The Full run's quickest sections: does it still work?",
+        "The Full acceptance run's quickest sections: does it still work?",
         run_sizes.QUICK,
         blocks.FULL_ORDER,
-        duration="about 15 minutes",
     ),
+    # --- The four bundles (TASKS R260) ----------------------------------------
+    PrebuiltTest(
+        "drivetests",
+        "Drive tests",
+        "Drive mode, Drive speed and Read-speed cap on the reference disc, in one run; "
+        "its last step is yours.",
+        run_sizes.FULL,
+        DRIVE_TESTS,
+    ),
+    PrebuiltTest(
+        "allcensus",
+        "All discs census",
+        "The Disc census of every disc you have, in one run: it asks for each.",
+        run_sizes.FULL,
+        ALL_DISCS_CENSUS,
+    ),
+    PrebuiltTest(
+        "damageddisc",
+        "Damaged disc",
+        "With the damaged disc in: Read-speed cap's damaged-disc test, then a secure "
+        "re-read of the whole disc.",
+        run_sizes.FULL,
+        DAMAGED_DISC,
+        uncounted="the damaged disc's hard tracks, which can add hours",
+    ),
+    PrebuiltTest(
+        "shortchecks",
+        "Short checks",
+        "Quick check, Drive setup check, Disc ISRC and the over-read probe, in "
+        "one run.",
+        run_sizes.FULL,
+        SHORT_CHECKS,
+    ),
+    # --- The single tests, each as it was ------------------------------------
     PrebuiltTest(
         "quickcheck",
         "Quick check",
-        "One track, graded like the Full run's rips, before you start one.",
+        "One track, graded like the Full acceptance run's rips, before you start one.",
         run_sizes.FULL,
         blocks.QUICK_ORDER,
-        duration="about 5 minutes",
     ),
     PrebuiltTest(
         "repeatrips",
@@ -173,7 +280,6 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         blocks.SETUP_ORDER,
         (_REPEAT_FIVE,),
-        duration="about 5 hours",
     ),
     PrebuiltTest(
         "drivesetup",
@@ -181,14 +287,12 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Once per drive: its read offset, cyanrip's own offset finder, its cache.",
         run_sizes.FULL,
         blocks.combination(("drivesetup",)),
-        duration="about 10 minutes",
     ),
     PrebuiltTest(
         "overreadprobe",
         "Over-read probe",
         "One bounded -O read of the last track, then of track 1.",
         script_file="overreadprobe.txt",
-        duration="about 10 minutes",
     ),
     PrebuiltTest(
         "isrcdisc",
@@ -196,74 +300,65 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "For a disc whose sub-channel carries ISRCs: two tracks, with and "
         "without --prefer-disc-isrc.",
         script_file="isrcdisc.txt",
-        duration="about 20 minutes",
     ),
     PrebuiltTest(
         "drivemode",
         "Drive mode",
         "Do tracks 3 and 5 read the same way every time? Twelve rips.",
         script_file="drivemode.txt",
-        duration="35 to 50 minutes",
     ),
     PrebuiltTest(
         "drivespeed",
         "Drive speed",
-        "Does a set speed change track 3, or the drive's own cap? 17 rips.",
+        "Does a set speed change track 3, or the drive's own cap? 18 rips.",
         script_file="drivespeed.txt",
-        duration="40 to 60 minutes",
     ),
     PrebuiltTest(
         "drivecap",
-        "Drive cap",
-        "What moves the drive's own read cap: idle, cache probe, hard tracks, tray.",
+        "Read-speed cap",
+        "What moves the drive's read-speed cap: idle, cache probe, hard tracks, tray.",
         script_file="drivecap.txt",
-        duration="45 to 65 minutes",
     ),
-    # The damaged-disc part of Drive cap (our round 44 lap 2 S24; the fork's
+    # The damaged-disc part of Read-speed cap (our round 44 lap 2 S24; the fork's
     # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of
     # drivecap.txt: a script cannot swap the disc, and each disc's run packs its
     # own bundle. The script's header says why its stop is the app's Cancel.
     PrebuiltTest(
         "drivecapdamaged",
-        "Drive cap, damaged disc",
+        "Read-speed cap, damaged disc",
         "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
         script_file="drivecapdamaged.txt",
-        duration="30 minutes to 2 hours",
+        uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
         "disccensus",
         "Disc census",
-        "What one disc declares, and the drive's read cap with it. Nothing ripped.",
+        "What one disc declares, and the drive's read-speed cap. Nothing ripped.",
         script_file="disccensus.txt",
-        duration="about 2 minutes a disc",
     ),
     PrebuiltTest(
         "securereread",
         "Secure re-read",
         "The whole-disc secure re-read on its own: one disc, one rip.",
         script_file="securereread.txt",
-        duration="2 to 2.5 hours",
     ),
     PrebuiltTest(
         "rigcancelandoverread",
         "Cancel and over-read",
         "The cancel path, the completed re-rip after it, and the PlainText fix.",
         script_file="rigcancelandoverread.txt",
-        duration="about an hour",
     ),
     PrebuiltTest(
         "unknowndisc",
         "Unknown-disc acceptance",
         "With a disc MusicBrainz does not know: the unknown-album path.",
         script_file="unknowndiscacceptance.txt",
-        duration="about 30 minutes",
     ),
     PrebuiltTest(
         "walkthrough",
         "Walkthrough pictures",
         "Shoots the getting-started guide's pictures. Not acceptance evidence.",
         script_file="walkthrough.txt",
-        duration="one whole-disc rip and two minutes",
     ),
 )
 

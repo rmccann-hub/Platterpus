@@ -5,7 +5,7 @@ it ended (:mod:`platterpus.diagnostics_record`). The album passes write theirs i
 the rips root, where the bundles find them. The securing pass, a re-read of the
 tracks that need it (``-l 3,5``), runs in a temporary folder that is deleted
 when it ends, so its record was deleted with it, and nothing said so: two of the
-2026-10-13 Full run's eleven invocations left no record, and the session
+2026-10-13 Full acceptance run's eleven invocations left no record, and the session
 bundle's MANIFEST was as silent about them as about a record that never existed.
 ``CLAUDE.md``: an absence in a log is a fact about the logger before it is a fact
 about the subject, and a silent one reads as completeness.

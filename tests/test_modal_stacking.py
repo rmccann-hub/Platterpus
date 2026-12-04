@@ -418,9 +418,13 @@ def test_every_modal_path_opens_on_top_of_another_window(
     # Measured 2026-11-03 (PySide6 6.11): 16 dialogs, 40 routed boxes, 53
     # scenarios; 74 application-modal, 33 window-modal (the cyanrip offers,
     # opened with `open()`), 2 modeless (the update's progress window).
+    # Re-measured 2026-12-04 (TASKS R262): 68 application-modal. The dead
+    # run-size question is gone, and the five app-update answers became the one
+    # Check for updates reply, opened with `open()` (window-modal) because it
+    # comes from a worker's queued signal.
     assert len(scenarios) >= 50, len(scenarios)
     app_modal = {k: v for k, v in results.items() if v.modality == _APP_MODAL}
-    assert len(app_modal) >= 70, f"only {len(app_modal)} application-modal paths"
+    assert len(app_modal) >= 65, f"only {len(app_modal)} application-modal paths"
     window_modal = {
         k: v for k, v in results.items() if v.modality == Qt.WindowModality.WindowModal
     }

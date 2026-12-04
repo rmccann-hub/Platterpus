@@ -153,53 +153,53 @@ from platterpus.deps import fork_source
 #: ran on. A new pin (`df91ae7` -> `221a1df`, `+platterpus.16`).
 #: **Round 28 moves it to 0.6.61**, read from the peer's closing lap as the rule
 #: requires: round 28 lap 8 declares `HANDSHAKE-APP-VERSION: platterpus 0.6.61`
-#: (sha256 `547872a5…`, 12,348 bytes, `cyanrip@59f1d6a`), the release the Full run
+#: (sha256 `547872a5…`, 12,348 bytes, `cyanrip@59f1d6a`), the release the Full acceptance run
 #: ran on. A new pin (`221a1df` -> `e0471f4`, `+platterpus.17`).
 #: **Round 29 moves it to 0.6.63**, read from the peer's closing lap as the rule
 #: requires: round 29 lap 3 declares `HANDSHAKE-APP-VERSION: platterpus 0.6.63`
-#: (sha256 `9c24b579…`, 22,260 bytes, `cyanrip@b89cbce4`), the release the Full run
+#: (sha256 `9c24b579…`, 22,260 bytes, `cyanrip@b89cbce4`), the release the Full acceptance run
 #: ran on. A new pin (`e0471f4` -> `51cc789`, `+platterpus.18`).
 #: **Round 30 moves it to 0.6.66b1**, read from the peer's closing lap as the rule
 #: requires: round 30 lap 17 declares `HANDSHAKE-APP-VERSION: platterpus 0.6.66b1`
 #: (sha256 `5d67c114…`, 17,185 bytes, `cyanrip@f422ed9`) beside
 #: `HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc2+platterpus.19`, the pair its wire header
 #: declares. A new pin (`51cc789` -> `174a134`, `+platterpus.19`, round 30's declared
-#: pin). The closing run itself ran 0.6.66b1 with `.20`; `.19`'s own Full run was on
+#: pin). The closing run itself ran 0.6.66b1 with `.20`; `.19`'s own Full acceptance run was on
 #: 0.6.65, and 0.6.66b1 still carries both flags `.19` needs.
 #: **Round 31 moves it to 0.6.66**, read from the peer's closing lap as the rule
 #: requires: round 31 lap 4 declares `HANDSHAKE-APP-VERSION: platterpus 0.6.66`
 #: (sha256 `26384bfd…`, 19,785 bytes, `cyanrip@d6be7b7`) beside
 #: `HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc2+platterpus.21`, the pair round 31
-#: reviewed and its Full run tested (2026-10-07, 425 pass, none failed, E2 the one
+#: reviewed and its Full acceptance run tested (2026-10-07, 425 pass, none failed, E2 the one
 #: step the drive cannot reach). A new pin (`174a134` -> `ca3f3ea`, `+platterpus.21`).
 #: **Round 32 moves it to 0.7.104**, read from the peer's closing lap as the rule
 #: requires: round 32 lap 9 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.104`
 #: (sha256 `2ba92839…`, 12,868 bytes, `cyanrip@aa45b97`) beside
 #: `HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc2+platterpus.22`, the pair round 32
-#: reviewed and its Full run tested (2026-10-13, 424 pass, none failed, E2 the one
+#: reviewed and its Full acceptance run tested (2026-10-13, 424 pass, none failed, E2 the one
 #: step the drive cannot reach). A new pin (`ca3f3ea` -> `200530e`, `+platterpus.22`).
 #: **Round 33 moves it to 0.7.105**, read from the peer's closing lap as the rule
 #: requires: round 33 lap 7 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.105`
 #: (sha256 `51ca0a6d…`, 21,918 bytes, `cyanrip@9aee54a`) beside
 #: `HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc2+platterpus.22`, the pair round 33
-#: reviewed and its Full run tested (2026-10-14, 425 pass, none failed, one step
+#: reviewed and its Full acceptance run tested (2026-10-14, 425 pass, none failed, one step
 #: blocked by the Cover Art Archive's HTTP 500, E2 unreachable on this drive). The
 #: pin does not move (`200530e`, `+platterpus.22`): round 33 was HR-2's round.
 #: **Round 34 moves it to 0.7.106**, read from the peer's closing lap: round 34 lap 3
 #: declares `HANDSHAKE-APP-VERSION: platterpus 0.7.106` (sha256 `776e8bbe…`, 36,007
 #: bytes, `cyanrip@68f56fa`) beside `HANDSHAKE-RIPPER-VERSION: cyanrip
-#: 0.9.4-rc3+platterpus.23`, the pair round 34 reviewed and its Full run tested
+#: 0.9.4-rc3+platterpus.23`, the pair round 34 reviewed and its Full acceptance run tested
 #: (2026-10-16, 426 pass, none failed, E2 unreachable on this drive). A new pin
 #: (`200530e` -> `891c79e`, `+platterpus.23`).
 #: **Round 35 moves it to 0.7.110**, read from the peer's closing lap: round 35 lap
 #: 17 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.110` (sha256 `f5aa05dd…`,
 #: 24,252 bytes, `cyanrip@8885ed23`) beside `HANDSHAKE-RIPPER-VERSION: cyanrip
-#: 0.9.4-rc3+platterpus.25`, the pair round 35 reviewed and its Full run tested
+#: 0.9.4-rc3+platterpus.25`, the pair round 35 reviewed and its Full acceptance run tested
 #: (2026-10-20, 434 pass, one failure of the script's own). A new pin (`891c79e` ->
 #: `5f1d036`, `+platterpus.25`).
 #: **Rounds 36 to 38 moved it to 0.7.114, 0.7.117 and 0.7.121**, each read from the
 #: peer's closing lap (round 36 lap 18, round 37 lap 7, round 38 lap 18) beside
-#: `.27`, `.28` and `.30`, the pairs those rounds' Full runs tested; new pins
+#: `.27`, `.28` and `.30`, the pairs those rounds' Full acceptance runs tested; new pins
 #: `5aeefc4`, `3f288fb` and `5cc1c6b`. The laps carry each one's sha256 and size.
 #: **Round 39 moves it to 0.7.123**, read from the peer's closing lap: round 39 lap
 #: 7 declares `HANDSHAKE-APP-VERSION: platterpus 0.7.123` (17,684 bytes,
@@ -209,17 +209,17 @@ from platterpus.deps import fork_source
 #: **Round 40 moves it to 0.7.125**, read from both closing laps: round 40 lap 3
 #: declares `HANDSHAKE-APP-VERSION: platterpus 0.7.125` (19,489 bytes,
 #: `cyanrip@b1cdec95`) beside `cyanrip 0.9.4-rc3+platterpus.32`, the pair round 40
-#: reviewed and the owner's Full run of 2026-11-14 tested. A new pin (`e531a33` ->
+#: reviewed and the owner's Full acceptance run of 2026-11-14 tested. A new pin (`e531a33` ->
 #: `edb73dd`, `+platterpus.32`).
 #: **Round 41 moves it to 0.7.127**, read from both closing laps: round 41 lap 5
 #: declares `HANDSHAKE-APP-VERSION: platterpus 0.7.127` (21,516 bytes,
 #: `cyanrip@8b33a6c1`) beside `cyanrip 0.9.4-rc3+platterpus.34`, the pair round 41
-#: reviewed and the owner's Full run of 2026-11-17 tested. A new pin (`edb73dd` ->
+#: reviewed and the owner's Full acceptance run of 2026-11-17 tested. A new pin (`edb73dd` ->
 #: `fb28088`, `+platterpus.34`).
 #: **Round 42 moves it to 0.7.129**, read from both closing laps: round 42 lap 5
 #: declares `HANDSHAKE-APP-VERSION: platterpus 0.7.129` (14,909 bytes,
 #: `cyanrip@a06c8de`) beside `cyanrip 0.9.4-rc3+platterpus.35`, the pair round 42
-#: reviewed and the owner's two Full runs of 2026-11-23 and 24 tested. A new pin
+#: reviewed and the owner's two Full acceptance runs of 2026-11-23 and 24 tested. A new pin
 #: (`fb28088` -> `1280aa4`, `+platterpus.35`).
 #: **Round 43 moves it to 0.7.131**, read from both closing laps: round 43 lap 7
 #: declares `HANDSHAKE-PEER-VERSION: platterpus 0.7.131` (12,931 bytes,
@@ -326,26 +326,26 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.131"
 #: 0.6.55 with `df91ae7` installed (`docs/handshake/artifactsround26/`).
 #: **27 on 2026-09-26**, closed on our gate at five laps — their lap 4 `GO`, our lap 5
 #: `GO`, both from the quick run on 0.6.60 with `221a1df` installed
-#: (`docs/handshake/artifactsround27/`), which stands in for the Full run by the
+#: (`docs/handshake/artifactsround27/`), which stands in for the Full acceptance run by the
 #: operator's override of R1. It approves a NEW pin, `221a1df`, on a drive, but a
 #: quick run declined the sections that reach both of `.16`'s changes: the approval
 #: rests on the build ripping correctly, not on those changes having been exercised.
 #: **28 on 2026-09-28**, closed on our gate at nine laps — their lap 8 `GO`, our lap 9
-#: `GO`, both from the Full run on 0.6.61 with `e0471f4` installed
+#: `GO`, both from the Full acceptance run on 0.6.61 with `e0471f4` installed
 #: (`docs/handshake/artifactsround28/`), 320 of 320 steps. It approves a NEW pin,
-#: `e0471f4`, on a drive and on a Full run. Our reading found two archival defects
+#: `e0471f4`, on a drive and on a Full acceptance run. Our reading found two archival defects
 #: in 0.6.61, not in the pin, both fixed for 0.6.63 (our lap 9 S8 to S15).
 #: **29 on 2026-09-29**, closed on our gate at four laps — their lap 3 `GO`, our lap 4
-#: `GO`, both from the Full run on 0.6.63 with `51cc789` installed
+#: `GO`, both from the Full acceptance run on 0.6.63 with `51cc789` installed
 #: (`docs/handshake/artifactsround29/`), 320 of 323 steps. It approves a NEW pin,
-#: `51cc789`, on a drive and on a Full run. The three failures are screenshot steps
+#: `51cc789`, on a drive and on a Full acceptance run. The three failures are screenshot steps
 #: of ours, not in the pin; our reading found two record defects of ours, both fixed
 #: for 0.6.64 (our lap 4's two FINDINGs).
 #: **30 on 2026-10-07**, closed on our gate at seventeen laps — our lap 16 `GO`, their
 #: lap 17 `GO` (lap 15's, restated with the agreed-change ledger it left out) — on the
 #: operator's close conditions of 2026-10-05: betas of both applications and an
 #: acceptance run of both. It approves round 30's DECLARED pin, `174a134` (`.19`),
-#: which R4 held fixed while `.20` landed past it; `.19`'s Full run on 0.6.65 passed
+#: which R4 held fixed while `.20` landed past it; `.19`'s Full acceptance run on 0.6.65 passed
 #: 316 steps, its 7 failures all screenshot steps of ours. The closing run on 0.6.66b1
 #: with `.20` (418 pass, 7 fail, one check of ours) found no ARCHIVAL defect in either
 #: build. `.21`, `.20`'s source cut from the closed tree, is round 31's to review.
@@ -353,11 +353,11 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.131"
 #: in their tree, their lap 15 S9 and S10 fixed with the wordings our lap 2 accepted),
 #: our lap 5 `GO` (v8 landed in ours, our gate at protocol 8), released on the
 #: operator's word. It approves the pair it reviewed, `.21` (`ca3f3ea`) with 0.6.66
-#: (v8 R8 point 1, E2): the first `full-green` Full run, 425 of 426 with E2 unreachable
+#: (v8 R8 point 1, E2): the first `full-green` Full acceptance run, 425 of 426 with E2 unreachable
 #: on this drive, read by both sides. The round closes under v7; v8 governs from 32.
 #: **32 on 2026-10-14**, closed on both gates at nine laps: our lap 8 `GO` and their
 #: lap 9 `GO`, the first round run under v8. It approves the pair it reviewed, `.22`
-#: (`200530e`) with 0.7.104: the Full run of 2026-10-13, 424 pass and none failed with
+#: (`200530e`) with 0.7.104: the Full acceptance run of 2026-10-13, 424 pass and none failed with
 #: E2 unreachable on this drive, filed in both trees from one bundle and read by both.
 #: Their lap 9 S4 names one defect of theirs the run shows (the sub-channel search
 #: reading track 4's pregap as none in the secure re-read), older than `.22` and
@@ -365,23 +365,23 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.131"
 #: **33 on 2026-10-15**, closed on both gates at seven laps: our lap 6 `GO` and their
 #: lap 7 `GO`, the first round under protocol v9. Its task was HR-2, run evidence
 #: moved to each side's `evidence` branch, and it re-approves the same pin, `.22`
-#: (`200530e`), with 0.7.105: the Full run of 2026-10-14, filed on our evidence
+#: (`200530e`), with 0.7.105: the Full acceptance run of 2026-10-14, filed on our evidence
 #: branch at `f57cdc2b` and cited by our lap 6 S6, which their checker passed.
 #: **34 on 2026-10-16**, closed on both gates at three laps: our lap 2 `GO` and their
 #: lap 3 `GO`. It approves `.23` (`891c79e`, upstream rc3) with 0.7.106 on the Full
 #: run of 2026-10-16, filed on our evidence branch at `fe13de0c` and read in our lap 2.
 #: **35 on 2026-10-20**, closed on both gates at eighteen laps: their lap 17 `GO`
-#: and our lap 18 `GO`. It approves `.25` (`5f1d036`) with 0.7.110 on the Full run
+#: and our lap 18 `GO`. It approves `.25` (`5f1d036`) with 0.7.110 on the Full acceptance run
 #: of 2026-10-20, filed on our evidence branch at `37482669` and read in our lap 18.
 #: **36 on 2026-10-28**, closed on both gates at eighteen laps: our lap 17 `GO`
-#: and their lap 18 `GO`. It approves `.27` (`5aeefc4`) with 0.7.114 on the Full run
+#: and their lap 18 `GO`. It approves `.27` (`5aeefc4`) with 0.7.114 on the Full acceptance run
 #: of 2026-10-28, filed on our evidence branch at `4e3830ca`, on the owner's word.
 #: **37 on 2026-11-03**, closed on both gates at seven laps: our lap 6 `GO` and
-#: their lap 7 `GO`. It approves `.28` (`3f288fb`) with 0.7.117 on the Full run of
+#: their lap 7 `GO`. It approves `.28` (`3f288fb`) with 0.7.117 on the Full acceptance run of
 #: 2026-11-03, filed on our evidence branch at `1bb98a2c`, on the owner's word.
 #: **38 on 2026-11-11**, closed on both gates at eighteen laps: our lap 17 `GO` and
 #: their lap 18 `GO`. It approves `.30` (`5cc1c6b`) with 0.7.121 on the drive test
-#: of 2026-11-09 and the Full run of 2026-11-10, filed on the fork's evidence branch
+#: of 2026-11-09 and the Full acceptance run of 2026-11-10, filed on the fork's evidence branch
 #: at `198ee58` and `60b545e` and read by both sides.
 #: **39 on 2026-11-13**, closed on both gates at seven laps: our lap 6 `GO` and
 #: their lap 7 `GO`. It approves `.31` (`e531a33`) with 0.7.123 on the five-rip run
@@ -396,11 +396,11 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.131"
 #: read by both sides.
 #: **42 on 2026-11-25**, closed on both gates at six laps: their lap 5 `GO` and
 #: our lap 6 `GO`. It approves `.35` (`1280aa4`) with 0.7.129 on the owner's two
-#: Full runs of 2026-11-23 and 24 and the C2 probe of 2026-11-24, G1 to G4 met
+#: Full acceptance runs of 2026-11-23 and 24 and the C2 probe of 2026-11-24, G1 to G4 met
 #: and read by both sides.
 #: **43 on 2026-11-30**, closed on both gates at seven laps: our lap 6 `GO` and
 #: their lap 7 `GO`. It approves `.35` (`1280aa4`) again, with 0.7.131, on the
-#: owner's two Full runs of 2026-11-25 and 26, G1 to G5 met and read by both sides.
+#: owner's two Full acceptance runs of 2026-11-25 and 26, G1 to G5 met and read by both sides.
 APPROVED_BY_ROUND: Final[int] = 43
 
 #: Verdict values. Strings rather than an enum so they cross the JSON boundary
@@ -509,7 +509,7 @@ def approves_commit(commit: str) -> bool:
 def _why_this_build_is_here(tag: str) -> str:
     """A sentence naming *why* a recognised-but-unapproved build is installed.
 
-    The verdict stays ``unapproved`` — a build under review or nominated for testing
+    The verdict stays ``unapproved`` — a build under test or nominated for testing
     has been approved by nobody, and softening that would be the whole point of the
     check thrown away. What this adds is the *reason*, because "NOT the build this
     Platterpus was verified against" is the shape of message the old dependency
@@ -535,10 +535,10 @@ def _why_this_build_is_here(tag: str) -> str:
     test_pin = fork_source.current_test_pin()
     if test_pin and test_pin.casefold() in lowered:
         return (
-            f" That build is the round-{fork_source.FORK_TEST_PIN_ROUND} **test pin**"
+            f" That build is the round-{fork_source.FORK_TEST_PIN_ROUND} **trial build**"
             f" ({test_pin}, cyanrip {fork_source.FORK_TEST_VERSION}) — nominated by"
             " both projects to gather the hardware evidence the round needs to"
-            " close. Seeing it here during a test session is expected; a test pin"
+            " close. Seeing it here during a test session is expected; a trial build"
             " is not a release and no round has approved it."
         )
     for retired in fork_source.retired_test_pins():
@@ -555,17 +555,17 @@ def _why_this_build_is_here(tag: str) -> str:
                 f" {fork_source.FORK_TEST_VERSION}, round"
                 f" {fork_source.FORK_TEST_PIN_ROUND})"
                 if test_pin
-                else "no test pin is in use now"
+                else "no trial build is in use now"
                 + (
-                    f"; the build under review is {fork_source.PIN_UNDER_REVIEW}"
+                    f"; the build under test is {fork_source.PIN_UNDER_REVIEW}"
                     if fork_source.a_round_is_reviewing_a_build()
                     else ""
                 )
             )
             return (
-                f" That build was a test pin from an EARLIER round and has since"
+                f" That build was a trial build from an EARLIER round and has since"
                 f" been RETIRED; {current}. Evidence gathered with a"
-                " retired pin is not what the round is waiting for."
+                " retired trial build is not what the round is waiting for."
             )
     under_review = fork_source.PIN_UNDER_REVIEW
     if under_review and under_review.casefold() in lowered:
@@ -716,13 +716,13 @@ def cross_check_note(verdict: str, note: str | None) -> str:
     if verdict == APPROVED and says_unreleased:
         # The dangerous direction. We approved a build that states, in its own
         # compiled-in text, that it came from a tree whose round had not closed.
-        # Either our approved pin is wrong or their build tag is stale — CLAUDE.md
+        # Either our approved build is wrong or their build tag is stale — CLAUDE.md
         # rule 12: a build tag names a commit, not what was built.
         return (
             "the ripper's own build-time note says it is NOT a released build "
             f"({text!r}) while our build-tag check reports it as the approved build. "
             "Two independent witnesses disagree, so one of them is wrong: either the "
-            "approved pin is not what we think it is, or the binary carries a build "
+            "approved build is not what we think it is, or the binary carries a build "
             "tag for a different tree"
         )
     if verdict == NOT_DETERMINED:
@@ -776,7 +776,7 @@ def version_pair_line(*, app_version: str | None = None) -> str:
     directly under the ``=== Platterpus diagnostics ===`` banner, where a reader
     takes it for a description of their setup. Measured in the 2026-09-03
     acceptance bundle: that header named `d9c058c` for a session whose every rip
-    was produced by `978f9b0`, the build under review. Every clause was true and
+    was produced by `978f9b0`, the build under test. Every clause was true and
     the sentence misled — this repository's most-repeated defect, two surfaces
     answering one question from different keys, arriving in the one artifact whose
     whole job is to be quotable in a bug report.
@@ -882,7 +882,7 @@ __all__ = [
 def rebuild_offer(rip_log: object) -> str:
     """The sentence offering to rebuild cyanrip, or ``""`` when none is due.
 
-    **Why (the owner's Full runs of 2026-11-25 and 26, TASKS R249).** A cyanrip
+    **Why (the owner's Full acceptance runs of 2026-11-25 and 26, TASKS R249).** A cyanrip
     built by 0.7.130's setup wizard is the approved commit compiled without
     ``-Ddeclare_released=true``, so every log it writes says ``NOT a released
     build`` while we score it approved, and every rip's audit reports the

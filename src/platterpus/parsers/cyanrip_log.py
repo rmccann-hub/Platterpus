@@ -539,7 +539,7 @@ _DATA_COPY_DIAGNOSTIC = re.compile(
 # This comment used to say the fail line meant cyanrip "gave up without any two
 # reads agreeing". The line's words do not depend on the count at all: cyanrip
 # prints "no matches found" whenever the limit is hit (cyanrip@e0471f4:
-# src/cyanrip_main.c:1012). The round-28 Full run shows it: track 5 printed
+# src/cyanrip_main.c:1012). The round-28 Full acceptance run shows it: track 5 printed
 # "Repeating ripping (1 out of 2 matches …)" — two reads DID agree — and then
 # "Done; (no matches found, but hit repeat limit of 3)"
 # (docs/handshake/artifactsround28/round28fullsecurereread.log lines 381-385).
@@ -704,7 +704,7 @@ def secure_rerip_verdict_converged(line: str) -> bool | None:
       reproduce, never a clean verdict — see ``_SECURE_DONE_MATCH``).
     * ``None``  — the line is not a verdict at all.
 
-    **Why this exists as a public function (2026-09-28, the round-28 Full run).**
+    **Why this exists as a public function (2026-09-28, the round-28 Full acceptance run).**
     Two readers need the *direction* of the verdict, not just whether a line is
     one: the log parser below, which files it on the track, and ``rip_worker``,
     which records it as a diagnostic. The worker used to know only
@@ -842,7 +842,7 @@ def secure_rerip_limit_agreement(
        **Except when the floor already equals the** ``-Z`` **target N.** The last
        read's own count is below N, because a count of N is convergence and
        prints the other ``Done;`` line. So it cannot have joined a group of N,
-       nothing bigger can exist, and the floor is exact. The round-28 Full run's
+       nothing bigger can exist, and the floor is exact. The round-28 Full acceptance run's
        track 5 is that case: ``-Z 2``, ``1 out of 2 matches`` on its second read,
        so exactly two of its three reads agreed, and the third did not.
     3. **Nothing**: no progress lines, so None.
@@ -1233,7 +1233,7 @@ _INTERRUPTED_AT = re.compile(r"^Interrupted at:\s+(?P<where>\S(?:.*\S)?)\s*$")
 #
 # Why read structure out of a value this module keeps verbatim on purpose: the
 # EAC-compatible log said a track that was interrupted mid-read was "never
-# extracted" (the 2026-09-28 Full run, F5), and the audit graded that track's
+# extracted" (the 2026-09-28 Full acceptance run, F5), and the audit graded that track's
 # partial file as a clean track (F6). Both need ONE fact — was a read in progress,
 # and of which track — so it is read here, once, by `interruption_point`. The
 # verbatim text stays the record. A third shape matches neither pattern and reads
@@ -1248,7 +1248,7 @@ _INTERRUPTED_BETWEEN_TRACKS = re.compile(r"^between tracks, no read in progress$
 # told to extract, in its own words (`cyanrip_log.c:887` `Tracks to rip:  %s`, each
 # element `%i%s` at `:890`, P2 stable, same contract as above). Listed as a
 # "candidate: partial-rip marker" in `_IGNORED_DISC_LINES` from 2026-07-31 until
-# 2026-09-28, when the cancelled rip of the Full run showed what dropping it cost:
+# 2026-09-28, when the cancelled rip of the Full acceptance run showed what dropping it cost:
 # a rip asked for 3 of 14 tracks had an EAC-compatible log that counted all 14 as
 # "never extracted", because nothing in the parsed log said only 3 were requested.
 _TRACKS_TO_RIP = re.compile(r"^Tracks to rip:\s+(?P<value>\S(?:.*\S)?)\s*$")
@@ -3765,7 +3765,7 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^Album Art:\s"), "candidate: cover-art presence"),
     (re.compile(r"^Disc tracks:\s"), "candidate: total tracks on the disc"),
     # `Tracks to rip:` left this list on 2026-09-28 and is parsed now
-    # (`_TRACKS_TO_RIP`): the cancelled rip of the Full run needed it.
+    # (`_TRACKS_TO_RIP`): the cancelled rip of the Full acceptance run needed it.
     # `AccurateRip:` (the disc-level lookup answer) left this list on 2026-10-20
     # and is parsed now (`_ACCURATERIP_DISC_STATUS`): the per-track `Accurip:`
     # row cannot tell a failed lookup from a disc the database does not hold.
@@ -3814,7 +3814,7 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(r"^Disc has no audio tracks, skipping AccuRIP DB!"),
         "AccurateRip guard; the AccurateRip ID: line is then absent and every "
-        "per-track Accurip: row says what was looked up",
+        "per-track AccurateRip row (`Accurip:` before .37) says what was looked up",
     ),
     # `.37` (S24, S25) words the guard and the lookup's other answers plainly,
     # `cyanrip@a815ed3:src/accurip.c:303-449`; the old lookup lines are listed

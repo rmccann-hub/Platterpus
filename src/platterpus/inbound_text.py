@@ -152,7 +152,7 @@ class Tally:
 
 # --- Progress lines, folded before a capture is stored -------------------------
 #
-# **Why** (the 2026-11-03 Full run on 0.7.117, section P3). cyanrip redraws its
+# **Why** (the 2026-11-03 Full acceptance run on 0.7.117, section P3). cyanrip redraws its
 # progress line in place, ``\r`` then ``Ripping track 1, progress - 12.34%, ETA``
 # (``cyanrip@239adda:src/cyanrip_main.c:1199-1212``, ``crip_progress_report``),
 # once per frame read. A one-track rip printed about 898 KB of them, and the

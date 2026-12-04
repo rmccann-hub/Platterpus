@@ -148,6 +148,17 @@ class FitScrollArea(QScrollArea):
         need = max(need, inner.minimumSizeHint().height())
         return max(0, need - self.viewport().height())
 
+    def spare_height(self) -> int:
+        """How many pixels shorter this area could be and still show everything,
+        at its ACTUAL width (the twin of :meth:`unmet_height`)."""
+        inner = self.widget()
+        if inner is None:
+            return 0
+        width = inner.width()
+        need = inner.heightForWidth(width) if inner.hasHeightForWidth() else -1
+        need = max(need, inner.minimumSizeHint().height())
+        return max(0, self.viewport().height() - need)
+
     def minimumSizeHint(self) -> QSize:  # noqa: N802 — Qt override
         # Small on purpose: this is the widget that yields when there is not
         # enough screen, and a large minimum here would push the buttons off it.
@@ -265,6 +276,28 @@ def _grow_by_unmet(dialog: QDialog, layout: QLayout, width: int, max_h: int) -> 
         dialog.resize(width, grown)
 
 
+def _settle_height_at(dialog: QDialog, layout: QLayout, width: int, max_h: int) -> None:
+    """After widening made everything fit: give back the height wider text no longer needs.
+
+    The window grew to the height cap before it widened, so without this it kept
+    the capped height at a width where its content needs less, and sat AT the cap
+    with empty space below its body: Run tests with one more Combination tick-box
+    reached the 1,036 px cap of a 1,100 px screen (2026-12-04). The spare height is
+    read from each scrolling body at its REAL width (the dialog's own
+    height-for-width measures the body at its natural width, which is wrong once
+    the window widened), never below the dialog's minimum, then the first fit's
+    grow pass runs again in case the smaller height brought a scrollbar back.
+    """
+    layout.activate()
+    spares = [a.spare_height() for a in dialog.findChildren(FitScrollArea)]
+    if not spares:
+        return
+    target = max(dialog.height() - min(spares), dialog.minimumHeight())
+    if target < dialog.height():
+        dialog.resize(width, target)
+        _grow_by_unmet(dialog, layout, width, max_h)
+
+
 def _widen_until_it_fits(
     dialog: QDialog, layout: QLayout, max_w: int, max_h: int
 ) -> None:
@@ -290,10 +323,17 @@ def _widen_until_it_fits(
         return
     limit = min(int(dialog.property(WIDEN_LIMIT_PROPERTY) or max_w), max_w)
     chosen = width = dialog.width()
+    first_fit = 0
     while width < limit:
         width = min(width + WIDEN_STEP_PX, limit)
-        dialog.resize(width, dialog.height())
+        dialog.resize(width, max_h)
         if _unmet(dialog, layout) == 0:
-            return
-    dialog.resize(chosen, dialog.height())  # no width within the limit was enough
+            first_fit = first_fit or width
+            _settle_height_at(dialog, layout, width, max_h)
+            if dialog.height() < max_h - 1:
+                return  # the narrowest width that fits BELOW the cap
+    if first_fit:  # it fits only at the cap: the narrowest width that fits at all
+        dialog.resize(first_fit, max_h)
+    else:  # no width within the limit was enough
+        dialog.resize(chosen, max_h)
     _unmet(dialog, layout)

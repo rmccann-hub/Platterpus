@@ -6,7 +6,7 @@ proposed both before building them, so our reader takes them before `.28` ships:
 * **`Pregap searches:`** (their S5, built at `cyanrip@14f9298:src/cyanrip_main.c:2409-2443`).
   After `Gaps:` and its blank line, one line per track a sub-channel search ran
   on, ripped or not: ``    track N: <that track's Pregap search: record>``. It
-  exists because round 36's Full run listed track 9's pregap as ``unknown`` in 21
+  exists because round 36's Full acceptance run listed track 9's pregap as ``unknown`` in 21
   logs that did not rip track 9, with no line saying why (their round 36 lap 16
   S10).
 * **`Names shortened:`** (their S7). One line per path component a tag value made

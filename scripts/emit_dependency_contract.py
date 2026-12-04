@@ -74,7 +74,7 @@ from platterpus.handshake_approval import (  # noqa: E402
 from platterpus.parsers import cyanrip_log as _parser  # noqa: E402
 from platterpus.rig_check import DIAGNOSTICS_FLAG  # noqa: E402
 
-#: The build under review's tag, so a flag gated on its capabilities is derived too.
+#: The build under test's tag, so a flag gated on its capabilities is derived too.
 _UNDER_REVIEW_BUILD_TAG: str = f"{_FORK_BRANCH}-g{_PIN_UNDER_REVIEW}"
 
 OUTPUT_PATH: Path = _REPO_ROOT / "docs" / "cyanrip-consumer-contract.md"
@@ -300,7 +300,7 @@ def _emitted_flags() -> list[str]:
     # review: a capability-gated flag is sent to whichever lists it, so a
     # maximal set taken over one build alone is not maximal. Round 35 found
     # this: `--prefer-disc-isrc`, sent only to `.24`, was missing from §3 while
-    # every rip on the build under review sent it (`tests/test_disc_isrc.py`).
+    # every rip on the build under test sent it (`tests/test_disc_isrc.py`).
     for build_tag in (_APPROVED_BUILD_TAG, _UNDER_REVIEW_BUILD_TAG):
         tokens.update(_maximal_argv(backend, build_tag)[1:])
     return _with_probe_flags(tokens)
@@ -398,7 +398,7 @@ def _with_probe_flags(tokens: set[str]) -> list[str]:
     tokens.update(offset_search_args("/dev/sr0"))
     # SEVENTH: the drive scripts' `(read-c2)` (round 44 lap 4 S10), sent only by
     # `drivecap.txt` and `drivespeed.txt`, never by an app rip, from the gate the
-    # placeholder expands through, for the build under review.
+    # placeholder expands through, for the build under test.
     tokens.update(read_c2_args_for_build(_UNDER_REVIEW_BUILD_TAG))
     return sorted(
         {
@@ -490,7 +490,7 @@ def render() -> str:
         f"  `{_APPROVED_FOR}`). Rows in §1 were checked against that build's output;",
         "  a newer ripper may emit lines this document does not list, which is a",
         "  handshake event rather than a defect.",
-        "- **Ripper build under review:** see `HANDSHAKE-PIN` /",
+        "- **Ripper build under test:** see `HANDSHAKE-PIN` /",
         "  `HANDSHAKE-TEST-PIN` in the newest file under `docs/handshake/`. A test",
         "  pin is approved by nobody and this document makes no claim about it.",
         "",

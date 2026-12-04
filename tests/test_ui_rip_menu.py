@@ -1,7 +1,8 @@
 """The Rip menu and its Ctrl+R shortcut (UX review of 0.7.127, A2; TASKS R183).
 
 Before this, only Alt+S (the Start button's mnemonic) started a rip, and the menu
-bar had no Rip menu: File held "Rip as Unknown Album…" and Quit. These tests hold
+bar had no Rip menu: File held "Rip as Unknown Album…" and Quit (it is in the
+Rip menu only since TASKS R262). These tests hold
 the three properties the change is made of:
 
 * **one predicate** — the menu's Start rip is enabled exactly when the button is,
@@ -81,10 +82,7 @@ def test_the_rip_menu_sits_between_file_and_tools_and_holds_both_rip_actions(
     assert titles[:3] == ["&File", "R&ip", "&Tools"], titles
     rip_menu = _menu(window, "R&ip")
     start = _item(rip_menu, "&Start rip")
-    unknown = _item(rip_menu, "Rip as &Unknown Album…")
-    # The SAME QAction as File's: one slot and one rip-lock state, never two
-    # kept in step by hand (the README still sends people to File for it).
-    assert unknown is _item(_menu(window, "&File"), "Rip as &Unknown Album…")
+    unknown = _item(rip_menu, "Rip as &unknown album…")
     assert unknown in window._rip_locked_actions
     assert start.shortcut().matches(QKeySequence("Ctrl+R")) == (
         QKeySequence.SequenceMatch.ExactMatch
@@ -232,3 +230,28 @@ def test_ctrl_r_commits_a_track_title_still_being_typed(
         assert QApplication.focusWidget() is controls._start_button
     finally:
         window.hide()
+
+
+def test_rip_as_unknown_album_is_one_door_with_one_wording(
+    teardown_threads: Callable[..., Any],
+) -> None:
+    """TASKS R262 (the owner, 2026-12-04): the item is in the Rip menu only, and
+    the item, its window's title and its commit button say the same words."""
+    from PySide6.QtWidgets import QDialogButtonBox
+
+    from platterpus.ui.unknown_album import UNKNOWN_ALBUM_ACTION, UnknownAlbumDialog
+
+    window = teardown_threads()
+    file_labels = [a.text().replace("&", "") for a in _menu(window, "&File").actions()]
+    assert not any("unknown" in label.casefold() for label in file_labels), file_labels
+    item = _item(_menu(window, "R&ip"), "Rip as &unknown album…")
+    assert item.text().replace("&", "") == UNKNOWN_ALBUM_ACTION + "…"
+    dialog = UnknownAlbumDialog(parent=window)
+    try:
+        box = dialog.findChild(QDialogButtonBox)
+        assert box is not None
+        ok = box.button(QDialogButtonBox.StandardButton.Ok)
+        assert dialog.windowTitle() == UNKNOWN_ALBUM_ACTION == ok.text()
+        assert UNKNOWN_ALBUM_ACTION == "Rip as unknown album"
+    finally:
+        dialog.deleteLater()

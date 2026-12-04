@@ -271,7 +271,7 @@ class RipControls(QWidget):
         if not self._unknown_mode and not self._release_id:
             return (
                 "Identify the disc first: pick a MusicBrainz match, or use "
-                "File → Rip as Unknown Album to rip without metadata."
+                "Rip → Rip as unknown album… to rip without metadata."
             )
         return f"Start ripping the disc in the selected drive ({START_RIP_SHORTCUT})."
 

@@ -82,7 +82,7 @@ class CancelledRun(subprocess.CompletedProcess[str]):
     ended the run: its ``-9`` is the SIGKILL Platterpus sent, not the tool's answer,
     so no caller may report it as the tool failing (:func:`was_cancelled`).
 
-    Why (the round-29 Full run, 2026-09-28): the operator pressed Rescan, the rescan
+    Why (the round-29 Full acceptance run, 2026-09-28): the operator pressed Rescan, the rescan
     superseded the disc probe in flight, and ``cyanrip exited -9`` was recorded as a
     dependency failure, a warning that every rip report of that session carried.
     """

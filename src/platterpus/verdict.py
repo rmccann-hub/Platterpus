@@ -223,7 +223,7 @@ def accuraterip_contradictions(rip_log: object) -> list[tuple[object, str]]:
     The rip-level form of that one predicate, for every surface that words a
     whole rip: the status line, the report's ``health_status``, the EAC-layout
     log's health lines and the disc panel's AccurateRip row (TASKS R112, the
-    2026-11-03 Full run's review A1/A2). Never raises.
+    2026-11-03 Full acceptance run's review A1/A2). Never raises.
     """
     try:
         tracks = getattr(rip_log, "tracks", ()) or ()
@@ -781,7 +781,7 @@ def _accuraterip_verdict(
     # A one-frame match is the WRONG case of `track_accuraterip_contradiction`
     # (partial implies contradicted), so the banner says so in the EAC-layout
     # log's word rather than "the rest unverified" (TASKS R112, review A2 of the
-    # 2026-11-03 Full run: one verdict on every surface).
+    # 2026-11-03 Full acceptance run: one verdict on every surface).
     wrong = "it is WRONG" if partial == 1 else "each is WRONG"
     if verified > 0:
         if partial and verified + partial == total:
@@ -988,7 +988,7 @@ def reread_supersedes(first_pass: object | None, reread: object) -> str | None:
     they point different ways, AccurateRip wins:
 
     * **The re-read matches AccurateRip and the first pass does not: keep the
-      re-read**, even if it did not converge. On the 2026-09-28 Full run the
+      re-read**, even if it did not converge. On the 2026-09-28 Full acceptance run the
       first whole-disc rip read track 3 as ``15D16895`` (no whole-track match).
       The re-read's reads were ``59D352DD``, ``E5BEB068``, ``59D352DD`` (cyanrip
       prints each read's EAC CRC with its bits inverted,

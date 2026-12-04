@@ -1,6 +1,6 @@
 """Read a derived MP3, WavPack or WAV file's tags, pictures and length, no tool needed.
 
-**Why this exists** (review C4 of the owner's 2026-11-03 Full run). Sections K1
+**Why this exists** (review C4 of the owner's 2026-11-03 Full acceptance run). Sections K1
 to K3 of the acceptance run graded the FLAC masters a rip keeps, never the MP3,
 WavPack or WAV files a user who picked that format actually plays. A tag that
 did not carry over, a cover that never reached the MP3, or a file cut short is

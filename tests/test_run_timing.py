@@ -1,0 +1,212 @@
+"""Every test run records its time per section and sets it against its estimate
+(TASKS R263; the owner, 2026-12-04: *"we need to record timing for all our tests
+when we run them otherwise, to at least compare to the estimate"*).
+
+The comparison reads the report's own JSON, as a filed bundle is read back, so
+it is held to "never raises" over any input; the run records it whole; and the
+script that learns the per-section figures from filed runs re-derives today's
+table from the run it was copied from.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+from typing import Any
+
+from evidence_paths import evidence
+from hypothesis import given, settings
+from hypothesis import strategies as st
+from test_uiscript_rip_verbs import _window
+
+from platterpus import rip_estimate
+from platterpus.uiscript import run_timing
+from platterpus.uiscript.report import render
+from platterpus.uiscript.run_estimate import MEASURED_FROM, MEASURED_OTHER_S
+from platterpus.uiscript.script import parse
+
+_REPO = Path(__file__).resolve().parent.parent
+_SCRIPT = _REPO / "scripts" / "refresh_run_estimate.py"
+
+
+def _step(
+    source: str, elapsed: float, ended: str, outcome: str = "pass"
+) -> dict[str, Any]:
+    return {
+        "source": source,
+        "elapsed_s": elapsed,
+        "ended_at": ended,
+        "outcome": outcome,
+    }
+
+
+_STEPS = [
+    _step("log --- A. first ---", 0.0, "2026-12-04T20:00:00+00:00"),
+    _step("cyanrip -l 3", 120.0, "2026-12-04T20:02:00+00:00"),
+    _step("log --- B. a disc change ---", 0.0, "2026-12-04T20:02:00+00:00"),
+    _step("swap-disc 720 the damaged disc", 840.0, "2026-12-04T20:16:00+00:00"),
+    _step("expect-tracks 5+", 30.0, "2026-12-04T20:16:30+00:00"),
+    _step("log --- C. declined ---", 0.0, "2026-12-04T20:16:30+00:00"),
+    _step("cyanrip -l 5", 0.0, "2026-12-04T20:16:30+00:00", "skipped"),
+]
+_ESTIMATE = run_timing.estimate_block(
+    [
+        ("A", 125.0, ""),
+        ("B", 25.0, ""),
+        ("C", 300.0, "no length is known for track(s) [18]"),
+    ],
+    line=0,
+    sentence="Run estimate (full): about …",
+)
+
+
+def test_each_section_is_set_against_its_estimate_and_a_swap_is_yours() -> None:
+    timing = run_timing.compare(_ESTIMATE, _STEPS)
+    rows = {row.name: row for row in timing.rows}
+    a = rows["A"]
+    assert a.actual is not None and a.actual.run_s == 120.0
+    assert a.actual.started_at == "2026-12-04T20:00:00+00:00"
+    assert a.actual.ended_at == "2026-12-04T20:02:00+00:00"
+    assert a.inside is True and a.ratio == 120.0 / 125.0
+    b = rows["B"]
+    assert b.actual is not None
+    assert b.actual.run_s == 30.0 and b.actual.person_s == 840.0, (
+        "a swap read as the drive's"
+    )
+    assert b.inside is True
+    c = rows["C"]
+    assert c.actual is not None and not c.actual.ran, (
+        "a section that never ran is not 0 s"
+    )
+    assert c.inside is None and c.not_counted
+    assert timing.person_s == 840.0 and timing.run_s == 150.0
+    summary = timing.summary()
+    assert summary.startswith("Estimated "), summary
+    assert (
+        "took 2 min (inside), for the sections that ran (1 estimated" in summary
+        and "plus 14 min of your disc changes" in summary
+    )
+    table = "\n".join(timing.table())
+    assert "did not run" in table and "14 min yours" in table
+
+
+def test_a_run_with_no_estimate_still_records_what_it_took() -> None:
+    timing = run_timing.compare(None, _STEPS)
+    assert timing.low_s is None and timing.run_s == 150.0
+    assert timing.summary().startswith("No estimate was recorded; took 2 min")
+
+
+def test_the_spread_is_the_forecasts() -> None:
+    assert run_timing.SPREAD_LOW == rip_estimate.FORECAST_LOW
+    assert run_timing.SPREAD_HIGH == rip_estimate.FORECAST_HIGH
+
+
+_JSONISH = st.recursive(
+    st.none()
+    | st.booleans()
+    | st.floats(allow_nan=True, allow_infinity=True)
+    | st.integers()
+    | st.text(max_size=30),
+    lambda children: (
+        st.lists(children, max_size=5)
+        | st.dictionaries(
+            st.sampled_from(
+                [
+                    "source",
+                    "elapsed_s",
+                    "ended_at",
+                    "outcome",
+                    "sections",
+                    "section",
+                    "low_s",
+                    "high_s",
+                    "not_counted",
+                ]
+            ),
+            children,
+            max_size=6,
+        )
+    ),
+    max_leaves=25,
+)
+
+
+@settings(max_examples=300, deadline=None)
+@given(estimate=_JSONISH, steps=_JSONISH)
+def test_the_comparison_never_raises_on_any_filed_shape(
+    estimate: object, steps: object
+) -> None:
+    timing = run_timing.compare(estimate, steps)
+    json.dumps(timing.as_dict())
+    timing.table()
+    timing.summary()
+
+
+def test_a_run_records_its_estimate_as_numbers_and_its_time_per_section(
+    qapp: Any, process_until: Any
+) -> None:
+    """Typed in the console or pre-built, every run: the start's estimate per
+    section in `estimates`, each step on the clock, and the comparison in the
+    report's JSON and its transcript."""
+    from platterpus.uiscript.runner import ScriptRunner
+
+    win = _window()
+    win._read_rate_for_current_drive = lambda: rip_estimate.seed_for(
+        "PIONEER BD-RW BDR-209D"
+    )
+    runner = ScriptRunner(win)
+    finished: list[Any] = []
+    runner.finished.connect(finished.append)
+    runner.start(
+        parse("log --- A. one ---\nwait 0.1\nlog --- B. two ---\nwait 0.1"), source="x"
+    )
+    assert process_until(lambda: bool(finished))
+    report = finished[0]
+    data = report.as_dict()
+    [first] = data["estimates"]
+    assert first["from_line"] == 0
+    assert [row["section"] for row in first["sections"]] == ["A", "B"]
+    assert all(step["ended_at"] for step in data["steps"])
+    timing = data["timing"]
+    assert timing["timing_version"] == run_timing.TIMING_VERSION
+    assert [s["section"] for s in timing["sections"]] == ["A", "B"]
+    assert all(s["actual"]["ran"] for s in timing["sections"])
+    assert timing["summary"].startswith("Estimated ")
+    assert "TIMING (estimate against what each section took):" in render(report)
+
+
+def test_the_learning_script_re_derives_todays_table_from_its_filed_run(
+    tmp_path: Path,
+) -> None:
+    filed = evidence(MEASURED_FROM)
+    done = subprocess.run(
+        [sys.executable, str(_SCRIPT), "--check", str(filed)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "MEASURED_OTHER_S: Final[dict[str, float]] = {" in done.stdout
+    # A bundle is read in place; a table that differs is said and exits 1.
+    report = json.loads(filed.read_text(encoding="utf-8"))
+    report["steps"].append({"source": "log --- ZZ. new ---", "elapsed_s": 0.0})
+    report["steps"].append({"source": "expect-tracks 2+", "elapsed_s": 42.0})
+    bundle = tmp_path / "run.tar.gz"
+    payload = json.dumps(report).encode("utf-8")
+    with tarfile.open(bundle, "w:gz") as tar:
+        info = tarfile.TarInfo("run/report.json")
+        info.size = len(payload)
+        tar.addfile(info, io.BytesIO(payload))
+    differs = subprocess.run(
+        [sys.executable, str(_SCRIPT), "--check", str(bundle)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert differs.returncode == 1, differs.stdout + differs.stderr
+    assert "section 'ZZ': only in the runs (42 s)" in differs.stdout
+    assert len(MEASURED_OTHER_S) >= 20, "floor: the table is the filed run's"

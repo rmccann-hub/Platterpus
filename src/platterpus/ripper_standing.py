@@ -87,7 +87,7 @@ def name_build(
 def known_version_for_commit(commit: str | None) -> str | None:
     """The version this Platterpus *knows* a commit prints, or ``None``.
 
-    Only the builds our record names: the approved pin, the build under review and
+    Only the builds our record names: the approved build, the build under test and
     the current test pin. For anything else the answer is ``None``. We do not know
     what it prints, and guessing would put one build's version beside another's
     commit.
@@ -152,8 +152,8 @@ def under_review_sentence() -> str:
         return ""
     return (
         f"{name_known_build(fork_source.PIN_UNDER_REVIEW)}. Handshake round "
-        f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, and the acceptance test "
-        "needs it, so this Platterpus accepts it too."
+        f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, and the Full acceptance "
+        "run needs it, so this Platterpus accepts it too."
     )
 
 
@@ -243,7 +243,7 @@ def describe_installed_ripper(banner: str | None) -> RipperStanding:
         status = (
             f"ⓘ Being tested, not approved yet: handshake round "
             f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing this build now, and "
-            f"the acceptance test needs it. {consequence} Keep it until the round "
+            f"the Full acceptance run needs it. {consequence} Keep it until the round "
             "closes."
         )
     else:
@@ -252,7 +252,7 @@ def describe_installed_ripper(banner: str | None) -> RipperStanding:
         clean = not fork_source.is_dirty_build(commit)
         if commit and test_pin and clean and fork_source.same_commit(commit, test_pin):
             status = (
-                f"ⓘ Test build, not a release: both projects chose it for round "
+                f"ⓘ Trial build, not a release: both projects chose it for round "
                 f"{fork_source.FORK_TEST_PIN_ROUND}'s hardware test. {consequence}"
             )
         else:
@@ -275,7 +275,7 @@ def about_lines(banner: str | None) -> list[tuple[str, str]]:
     rows = [
         ("Installed", standing.installed),
         ("Status", standing.status),
-        ("Default build", approved_build_sentence()),
+        ("Approved build", approved_build_sentence()),
     ]
     if extra := under_review_sentence():
         rows.append(("Build under test", extra))

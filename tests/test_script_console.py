@@ -799,3 +799,49 @@ def test_the_run_names_WHO_closed_the_console(qapp) -> None:
         "window": "the main window was closed",
         "console": "the console was closed",
     }, reasons
+
+
+def test_the_console_keeps_the_runs_section_and_time_left_on_show(qapp) -> None:
+    """TASKS R263: a status line that stays visible, "Section N of M · About …
+    left (finishes about …)", from the run estimate's per-section figures, and
+    gone when the run ends."""
+    from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
+
+    window = _bare_window()
+    console = ScriptConsoleDialog(window)
+    try:
+        console._editor.setPlainText(
+            "log --- A. first ---\nwait 300\nlog --- B. second ---\nwait 300\n"
+        )
+        assert console.run_now()
+        assert console._runner is not None and console._runner.running
+        line = console.status_text()
+        assert line.startswith("Section 1 of 2 · About "), line
+        assert "left (finishes about " in line, line
+        console._runner.stop("test over")
+        qapp.processEvents()
+        assert console.status_text() == ""
+    finally:
+        console.close()
+        console.deleteLater()
+        window.close()
+        window.deleteLater()
+
+
+def test_the_console_is_titled_for_the_button_that_opens_it(qapp) -> None:
+    """TASKS R262: the console opens only from Run tests' Edit script…, so its
+    title is those words, not the "Run test script" menu item that is gone."""
+    from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
+    from platterpus.ui.dialogs.script_console import TITLE, ScriptConsoleDialog
+
+    del qapp
+    window = _bare_window()
+    console = ScriptConsoleDialog(window)
+    try:
+        assert console.windowTitle() == TITLE == "Edit script"
+        source = Path(sys.modules[RunTestsDialog.__module__].__file__ or "")
+        assert '"&Edit script…"' in source.read_text(encoding="utf-8")
+    finally:
+        console.deleteLater()
+        window.close()
+        window.deleteLater()

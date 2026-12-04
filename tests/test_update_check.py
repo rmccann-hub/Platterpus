@@ -8,6 +8,7 @@ any failure yields None (an update check must never break the app), and
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 
@@ -337,3 +338,65 @@ def test_every_v0_final_tag_is_offered_on_stable() -> None:
     because the stable channel offers a final ``v0.*`` tag regardless of it."""
     assert uc.offered_on_stable_channel("v0.6.54")
     assert not uc.offered_on_stable_channel("v0.6.54b1")
+
+
+# --- Check for updates' one reply (TASKS R262, the owner, 2026-12-04) ---------
+
+
+def _offer(**fields: object) -> object:
+    from platterpus.deps.ripper_offer import OFFER_UP_TO_DATE, RipperOffer
+
+    base: dict[str, object] = {
+        "verdict": OFFER_UP_TO_DATE,
+        "channel": "stable",
+        "release": None,
+        "detail": "the check's paragraph",
+    }
+    base.update(fields)
+    return RipperOffer(**base)  # type: ignore[arg-type]  # RipperOffer fields by name
+
+
+def _compose(info: object, offer: object, busy: str = "") -> Any:
+    from platterpus.update_reply import compose
+
+    return compose(
+        info,
+        offer,
+        current="0.7.133",
+        on_beta=False,
+        channel_home="Tools → Setup & Updates…",
+        appimage=True,
+        busy=busy,
+    )
+
+
+def test_the_reply_answers_for_both_programs() -> None:
+    from platterpus.update_check import ReleaseInfo
+
+    reply = _compose(ReleaseInfo(version="0.7.140", url="u"), _offer())
+    assert reply.text.startswith("Platterpus\nⓘ Version 0.7.140 is available")
+    assert "\n\ncyanrip\n✓ the check's paragraph" in reply.text
+    assert reply.app_version == "0.7.140"
+    assert reply.ripper_commit == ""
+
+
+def test_a_build_needing_consent_says_so_and_carries_its_offer() -> None:
+    offer = _offer(
+        verdict="available", install_commit="1234abc", installable_with_consent=True
+    )
+    reply = _compose(None, offer)
+    assert reply.ripper_needs_consent
+    assert reply.ripper_offer is offer
+    assert "still being tested" in reply.text
+    assert "Couldn't check for updates" in reply.text
+
+
+def test_a_rip_running_answers_and_installs_nothing() -> None:
+    from platterpus.update_check import ReleaseInfo
+
+    offer = _offer(verdict="available", install_commit="1234abc", auto_installable=True)
+    reply = _compose(
+        ReleaseInfo(version="0.7.140", url="u"), offer, busy="a rip is running"
+    )
+    assert reply.app_version == "" and reply.ripper_commit == ""
+    assert "while a rip is running" in reply.text

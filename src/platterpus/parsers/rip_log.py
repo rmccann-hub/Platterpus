@@ -307,7 +307,7 @@ class RereadAgreement:
       ``cyanrip_log.secure_rerip_limit_agreement``).
 
     Why it exists: the EAC-layout log used to say "re-reads did NOT agree" for
-    every track that hit the limit, which was false of the round-28 Full run's
+    every track that hit the limit, which was false of the round-28 Full acceptance run's
     track 5, where two of three reads agreed (``TASKS.md``, *Found while
     integrating*, item 1).
     """
@@ -700,7 +700,7 @@ class RipLog:
     #: when it is a plain list. The numbers are None for `all`, for an absent line
     #: and for a value we do not recognise, so "no selection known" never reads as
     #: "an empty selection". This is what lets a cancelled 3-of-14 rip say 2 tracks
-    #: were never extracted rather than 14 (the 2026-09-28 Full run).
+    #: were never extracted rather than 14 (the 2026-09-28 Full acceptance run).
     tracks_to_rip: str = ""
     tracks_to_rip_numbers: tuple[int, ...] | None = None
     rip_completed_tracks: int | None = None

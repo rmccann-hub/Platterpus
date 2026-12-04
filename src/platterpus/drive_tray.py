@@ -2,7 +2,7 @@
 """Open and close the drive's tray, and wait for the disc to be read again (R255).
 
 **Why** (the owner, 2026-12-02, choosing *"All three kinds (Recommended)"* for the
-fork's round 44 lap 1 S17). The drive's read cap moves between 14x and 40x
+fork's round 44 lap 1 S17). The drive's read-speed cap moves between 14x and 40x
 between runs, and whether reloading the disc resets it is one of the candidates.
 An unattended run may now eject and close the tray with the disc in, on the
 owner's word for this test; nothing else in the app closes a tray.
@@ -71,6 +71,20 @@ def _eject(args: list[str]) -> tuple[bool, str]:
             f": {said[-1]}" if said else ""
         )
     return True, ""
+
+
+def open_tray(device: str) -> tuple[bool, str]:
+    """Open the tray, and nothing else: ``(opened, why not)``. Never raises.
+
+    For ``swap-disc`` (TASKS R260): the tray opening is the cue to put the next
+    disc in, so it is opened once and left open; the person closes it. Blocking
+    for up to :data:`EJECT_TIMEOUT_S`: call it on a worker thread.
+    """
+    try:
+        return _eject([device])
+    except Exception as exc:  # noqa: BLE001 — never raises
+        log.exception("opening the tray of %s failed", device)
+        return False, f"opening the tray failed: {exc!r}"
 
 
 def cycle(

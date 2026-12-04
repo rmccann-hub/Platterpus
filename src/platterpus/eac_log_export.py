@@ -1955,7 +1955,7 @@ def _reread_shortfall(track: TrackResult) -> str:
 
     **The defect this closes (TASKS.md, *Found while integrating*, item 1).** Every
     track whose re-reads hit the repeat limit used to read *"re-reads did NOT
-    agree"*. On the round-28 Full run's track 5 two of the three reads agreed,
+    agree"*. On the round-28 Full acceptance run's track 5 two of the three reads agreed,
     so the sentence was false. The limit means *not enough* reads agreed, never
     *none did* (cyanrip prints its old limit line whatever the count:
     ``cyanrip@e5a4ddf:src/cyanrip_main.c:1019-1024``).

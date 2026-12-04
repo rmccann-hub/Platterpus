@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from platterpus.rip_timing import format_duration
+from platterpus.time_left import TimeLeft
 
 #: Seconds a rip costs beyond its reading: the ripper starting, the TOC, the
 #: AccurateRip lookups. The filed rig rips show 5.3 to 12.8 s (two-track rips,
@@ -110,7 +111,7 @@ def struggled(track: object) -> bool:
     """Whether paranoia skipped on this track's read: the drive struggled.
 
     **Why such a track teaches nothing about the drive's speed** (the plan of
-    record, Appendix H §3). On disc 1 of the 2026-10-21 Full run track 18 took
+    record, Appendix H §3). On disc 1 of the 2026-10-21 Full acceptance run track 18 took
     8,548 s over 267 s of audio with 2,076 skips, and folding it in made the
     whole rip read at 0.38x (3,500 s of audio in 9,162 s), so the next estimate
     for that drive was about 2.6 times too long. A skip is the log's own mark of
@@ -217,6 +218,91 @@ def estimate_rip(
             else None
         ),
     )
+
+
+#: The range a forecast is shown as, around its main figure (TASKS R263: before
+#: work starts, the time left is a range). Every filed first pass on the rig
+#: that read each track once and re-read none took 0.82 to 1.18 times its
+#: estimate's main figure (61 rips, rounds 8 to 32); `tests/test_rip_estimate.py`
+#: holds every one of them inside this range.
+FORECAST_LOW: Final[float] = 0.8
+FORECAST_HIGH: Final[float] = 1.2
+
+
+def forecast_range(estimate: RipEstimate) -> tuple[float, float]:
+    """``(low, high)`` seconds: the estimate as the range shown before a rip.
+
+    A disc AccurateRip can't vouch for is read twice when that setting is on, so
+    the high end reaches that figure too; which discs those are is not known
+    until the lookup, so it widens the range rather than moving it.
+    """
+    low = estimate.seconds * FORECAST_LOW
+    high = estimate.seconds * FORECAST_HIGH
+    if estimate.unvouched_seconds is not None:
+        high = max(high, estimate.unvouched_seconds)
+    return low, high
+
+
+def forecast_left(estimate: RipEstimate | None, *, known: bool = True) -> TimeLeft:
+    """The time left before a rip starts, for the progress bar. Never raises.
+
+    The same two reasons for no figure as :func:`describe`, in a few words.
+    """
+    if estimate is None:
+        if not known:
+            return TimeLeft.unknown(
+                "the disc is not identified, so its length is not known"
+            )
+        return TimeLeft.unknown("this drive has not finished a rip here yet")
+    low, high = forecast_range(estimate)
+    return TimeLeft.between(low, high)
+
+
+def securing_left(
+    *,
+    left_in_read_s: float,
+    read_s: float,
+    current_length_s: float | None,
+    reads_started: int,
+    reads_needed: int,
+    reads_ceiling: int,
+    later_lengths_s: Iterable[float | None],
+) -> TimeLeft:
+    """The securing pass's whole time left, as a range (TASKS R263). Never raises.
+
+    **The basis.** The read running now measures how fast this drive reads
+    this disc: ``read_s`` seconds for one read of a track ``current_length_s``
+    long. A ``-Z N`` re-read reads a track at least N+1 times (``reads_needed``)
+    and at most up to the retry ceiling (``reads_ceiling``), and how many it will
+    take is not known until the reads agree: so the low end is the reads still
+    needed at N+1 each, the high end every read to the ceiling. This read is
+    ``reads_started`` (1 for the first), with ``left_in_read_s`` to go; each
+    later track of the pass costs its own length at the same reading multiple.
+    A later track with no stated length leaves the pass with no figure.
+    """
+    try:
+        if not (
+            current_length_s
+            and current_length_s > 0
+            and math.isfinite(read_s)
+            and read_s > 0
+            and math.isfinite(left_in_read_s)
+            and left_in_read_s >= 0
+        ):
+            return TimeLeft.unknown("re-reading until the reads agree")
+        multiple = read_s / current_length_s
+        low_reads = max(1, reads_needed)
+        high_reads = max(low_reads, reads_ceiling)
+        low = left_in_read_s + max(0, low_reads - reads_started) * read_s
+        high = left_in_read_s + max(0, high_reads - reads_started) * read_s
+        for length in later_lengths_s:
+            if length is None or not math.isfinite(length) or length <= 0:
+                return TimeLeft.unknown("a track's length is not known")
+            low += low_reads * length * multiple
+            high += high_reads * length * multiple
+        return TimeLeft.between(low, high)
+    except (ArithmeticError, TypeError, ValueError):
+        return TimeLeft.unknown("re-reading until the reads agree")
 
 
 def rough(seconds: float) -> str:

@@ -4,7 +4,7 @@
 **Why this exists** (the owner, 2026-12-01: *"nothing changed on the rig, if read
 speed is changing, it is either hardware or your software related. can you make
 a test to determine how this happens?"*). The reference disc reads at about 3.5x
-in some Full runs and about 7x in others, on the same drive. Every rip's
+in some Full acceptance runs and about 7x in others, on the same drive. Every rip's
 ``--diagnostics`` record carries what the drive itself declares (cyanrip asks at
 open, read-only: ``cyanrip@72a24ad:src/cyanrip_main.c:370-389``), and read
 across 555 filed records the split is exact: the drive's capabilities page
@@ -60,7 +60,7 @@ class SpeedCap:
     vendor_pureread: str | None = None
 
     def cap_x(self) -> float | None:
-        """The read cap as a multiple of 1x: page 2Ah's maximum, else GET
+        """The read-speed cap as a multiple of 1x: page 2Ah's maximum, else GET
         PERFORMANCE's last descriptor. ``None`` when the drive said neither."""
         kb = self.max_read_kb or self.performance_end_kb
         return round(kb / ONE_X_KB_PER_S, 1) if kb else None
@@ -125,7 +125,7 @@ def _int(value: object) -> int | None:
 def capabilities_page(reply_hex: str) -> bytes | None:
     """Page 2Ah's own bytes from a MODE SENSE (10) reply, or ``None``. Never raises.
 
-    Shared by the read cap below and the tray lock bit drive setup saves
+    Shared by the read-speed cap below and the tray lock bit drive setup saves
     (``drive_declarations``, TASKS R152), so both read one page one way.
     """
     try:

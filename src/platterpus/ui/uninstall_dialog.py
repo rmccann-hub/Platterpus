@@ -120,7 +120,7 @@ class UninstallDialog(CenteredDialog):
             "My settings and measured drive data", keep_box
         )
         self._keep_logs: QCheckBox = QCheckBox(
-            "Logs, test runs and support bundles", keep_box
+            "Logs, test runs and report bundles", keep_box
         )
         self._keep_picard: QCheckBox = QCheckBox("MusicBrainz Picard", keep_box)
         for box in (self._keep_settings, self._keep_logs, self._keep_picard):

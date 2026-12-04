@@ -467,7 +467,7 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   (`deps.command_cancelled`), the version probe logs it as stopped, and the cache
   probe returns no measurement. The run is ours only when **both** hold: a cancel
   covered it, and the child died of SIGKILL. A child that had already exited keeps
-  its own status, and so does a `-9` nobody here sent. Why: on the round-29 Full run
+  its own status, and so does a `-9` nobody here sent. Why: on the round-29 Full acceptance run
   (2026-09-28) a Rescan superseded the disc probe, and `cyanrip exited -9` was
   recorded as a dependency failure that every rip report of the session carried.
 - **One `KillableCommand` slot per logical operation, and a slot tracks EVERY
@@ -550,19 +550,20 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; reading the disc without a click (media poll, bounded retry of a failed read — policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | The automatic cache check's window half: wake an open Set up drive when a disc is read, and the dismissible rip-start note on a drive with no verdict (decisions in `cache_check_plan.py`; TASKS R53) | `main_window_cache_check.py` (`CacheCheckMixin`) |
-| Help → *Report this drive…*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137) | `main_window_drive_report.py` (`DriveReportMixin`) |
+| Help → *Report this drive*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137) | `main_window_drive_report.py` (`DriveReportMixin`) |
 | A disc that leaves the drive and comes back: park its chosen release and edits, re-read a flicker to check the disc ID, restore the same disc without a lookup (the removal bound is `drive_media.REMOVAL_CONFIRM_S`) | `main_window_disc_return.py` (`DiscReturnMixin`) |
 | The release picker: hold it until the main window is in use (`hold_for_user.py`), open it, act on the answer, close one a newer scan supersedes; the no-match offer and its dialog | `main_window_picker.py` (`ReleasePickerMixin`) |
 | The last disc probe's facts, kept per scan: when the disc's CD-TEXT may be offered as tags (MusicBrainz asked first, Critical rule 5; TASKS R206), and the MCN the release picker ranks by (R208). `ReleasePickerMixin` builds on it, so the class list has no line for it | `main_window_disc_facts.py` (`DiscFactsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -1202,6 +1203,21 @@ title (a person reads the title, never the name) and the setup blocks it needs.
 `run-block` is expanded in `ScriptRunner.start`, before the preflight and the
 estimate, so nothing downstream ever sees an unexpanded block.
 
+**A single test's file is the source of the blocks cut from it** (TASKS R260,
+2026-12-04). Full acceptance runs every pre-built test that uses the reference
+disc, and the bundles join others, while each single test's own file stays as it
+is (the owner: *"leave the single run options as they are"*). So the parts Full
+and the bundles need are cut from those files by section, in
+`uiscript/derived_blocks.py` (`DERIVED`: the source file, the sections, each
+section's new letter, and the lines a cut adds, each with its reason), and written
+under `blocks/` by `scripts/emit_rig_scripts.py`. **To put another single test
+into Full**, add a `Derived` row, a `KIND_EXTRA` row in `uiscript/blocks.py` at
+its place in the run, and a severity and a tier row per new section in
+`docs/testing.md` before any run carries it; then regenerate. Edit the single
+test's file, never the derived block. A part that needs another disc is asked for
+with `swap-disc` (`uiscript/disc_swap.py`): every step after it, to the next
+swap, belongs to the disc it asked for.
+
 Three entry points, **one method**: the Tools → Advanced menu item, `--run-script FILE`, and
 the config's `test_script_autorun` all call
 `MainWindow.open_script_console(autorun=...)`. Adding a fourth (a D-Bus hook, a
@@ -1229,7 +1245,7 @@ reference that promised the command would work.
    (Critical rule #12, the outbound half).
 3. **A route to the ripper that can write gives it a working folder: the rips
    folder.** cyanrip resolves `-D`, `-F` and `-j` against the folder it runs in.
-   The `cyanrip` verb ran with none until 2026-09-28, and that night's Full run
+   The `cyanrip` verb ran with none until 2026-09-28, and that night's Full acceptance run
    wrote section P3's `-D r16deemphon` (a commercial track, its log and its cue)
    into whichever folder the app had been launched from. The verb now reads
    `output_dir` when the step runs (`runner._ripper_workdir`), the same field the

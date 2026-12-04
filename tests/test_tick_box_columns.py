@@ -201,7 +201,7 @@ def test_tab_visits_every_box_in_the_catalogue_s_order(
     assert chain == checks
 
 
-def test_on_an_xga_screen_the_combination_tab_widens_until_it_shows_whole(
+def test_on_a_small_screen_the_combination_tab_widens_until_it_shows_whole(
     qapp: QApplication, tmp_path: Path
 ) -> None:
     """Found by the conformance matrix on this change (1024 x 768, 100% text):
@@ -209,7 +209,14 @@ def test_on_an_xga_screen_the_combination_tab_widens_until_it_shows_whole(
     so it measured the Combination tab with the Pre-built tab's longer summary,
     found no width that fitted, and left the page scrolling 187 px in a window
     that shows all of it 40 px wider. The screen refits again after its summary
-    changes (`CurrentPageTabWidget.refit_window`)."""
+    changes (`CurrentPageTabWidget.refit_window`).
+
+    The screen is 1024 x 800 since 2026-12-04 (TASKS R263): the Combination tab
+    gained the over-read probe, Drive mode, Drive speed and Read-speed cap, and
+    at 1024 x 768 no width up to the screen's shows it whole any more (37 px
+    short at 760, 23 px at 992), so the window keeps its width and scrolls, as
+    `fit_scroll_area._widen_until_it_fits` says it must. At 800 px the premise
+    holds again: the tab widens from 760 to 840 px and shows every box."""
     from test_ui_conformance import _measurement_font
 
     from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
@@ -224,7 +231,7 @@ def test_on_an_xga_screen_the_combination_tab_widens_until_it_shows_whole(
         edit=lambda _c: None,
         scripts_dir=tmp_path,
     )
-    dialog.available_screen_size = lambda: QSize(1024, 768)  # type: ignore[method-assign]  # test seam
+    dialog.available_screen_size = lambda: QSize(1024, 800)  # type: ignore[method-assign]  # test seam
     try:
         dialog.show()
         QApplication.processEvents()

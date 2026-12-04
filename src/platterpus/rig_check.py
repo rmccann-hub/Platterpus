@@ -235,7 +235,7 @@ def _compose_reference_argv(binary: str, device: str, build_tag: str) -> list[st
     # typed here. They were `max_retries=3, secure_rerip_matches=3` — `-r 3 -Z 3`,
     # a pair no rip should ever send: `-Z 3` needs four identical reads and `-r 3`
     # stops at three, so it can never converge
-    # (`cyanrip@faec4a8:src/cyanrip_main.c:997-1012`). The 2026-09-28 Full run's
+    # (`cyanrip@faec4a8:src/cyanrip_main.c:997-1012`). The 2026-09-28 Full acceptance run's
     # `argv-probe.json` carries exactly that. The argv chokepoint now refuses the
     # pair, so the old values would fail this check at composition; the defaults
     # are what an untouched install sends, which is what "the argv a real rip
@@ -492,8 +492,8 @@ def pin_line() -> str:
     """What this Platterpus pins, and which other builds it accepts, and why.
 
     It used to end *"A test pin is expected to differ during an open round"*
-    whatever was open. The round-29 Full run (2026-09-28) printed that beside
-    `51cc789`, the build under review, when no round had a test pin. Every clause
+    whatever was open. The round-29 Full acceptance run (2026-09-28) printed that beside
+    `51cc789`, the build under test, when no round had a test pin. Every clause
     is now read from `fork_source`, so it names the build it means.
     """
     from platterpus.deps import fork_source
@@ -507,7 +507,7 @@ def pin_line() -> str:
     test_pin = fork_source.current_test_pin()
     if test_pin:
         accepts.append(
-            f"{test_pin}, the round-{fork_source.FORK_TEST_PIN_ROUND} test pin"
+            f"{test_pin}, the round-{fork_source.FORK_TEST_PIN_ROUND} trial build"
         )
     also = f", and accepts {' and '.join(accepts)}" if accepts else ""
     return (
@@ -758,7 +758,7 @@ def _report_paranoia_scope(
     the rip kept one beside ``album_log``: in dynamic mode that second ripper run
     is where the re-read happens, and a row that read only the album's log said
     "exercised: no" about a rip whose securing pass re-read track 5 three times
-    (2026-11-03 Full run). The wording, the per-pass bound and why the multiple
+    (2026-11-03 Full acceptance run). The wording, the per-pass bound and why the multiple
     is an observation, never the property: :mod:`platterpus.paranoia_scope`.
     Only the bound is graded; everything else is INFO.
     """

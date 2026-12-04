@@ -7,7 +7,7 @@ wrote (:func:`platterpus.ctdb.toc.disc_toc_from_files`). So the TOC is the
 disc's TOC only when the files are *every* track. A partial rip — a ``-l 1,2``
 selection in the Rip? column — sends CTDB a two-track disc that does not exist,
 gets a 404, and used to be reported as *"this disc is not in CTDB"* about a disc
-CTDB holds 102 entries for. The 2026-09-28 Full run filed five such reports (its
+CTDB holds 102 entries for. The 2026-09-28 Full acceptance run filed five such reports (its
 bundle is round 28's artifacts folder under ``docs/handshake/``).
 
 **Where the number comes from, in order.** "Count the files" cannot answer this:

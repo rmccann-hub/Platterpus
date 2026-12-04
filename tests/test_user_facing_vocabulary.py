@@ -40,16 +40,21 @@ def _setup_center(round_no: int) -> object:
     )
 
 
-def test_setup_center_says_tested_build_and_keeps_the_round_in_the_tooltip(
+def test_setup_center_says_approved_build_and_keeps_the_round_in_the_tooltip(
     qapp: QApplication,
 ) -> None:
-    """REGRESSION (W2): "Approved build: … from handshake round 40"."""
+    """REGRESSION (W2): "Approved build: … from handshake round 40".
+
+    And (2026-12-04, Terms both projects use): it then read "Tested build",
+    which beside About's "Build under test" read as the build being tested.
+    """
     center = _setup_center(40)
     try:
         label = center._ripper_status_label  # type: ignore[attr-defined]
         text = label.text()
-        assert "Tested build: edb73dd (0.9.4-rc3+platterpus.32)" in text, text
-        assert "approved for this version of Platterpus" in text, text
+        assert "Approved build: edb73dd (0.9.4-rc3+platterpus.32)" in text, text
+        assert "the build this version of Platterpus installs" in text, text
+        assert "Tested build" not in text, text
         assert "handshake" not in text.lower(), text
         assert "round" not in text.lower(), text
         # The detail is kept, one hover away, for the owner and a bug report.

@@ -1,9 +1,7 @@
 """Unknown-album flow — dialog confirming the rip + helper functions.
 
-When MusicBrainz returns no matches for the inserted disc, the user
-can choose to rip anyway with placeholder tags (the GUI's unknown-album
-mode — cyanrip has no `--unknown` flag, so the GUI implements this
-itself). This module provides:
+When MusicBrainz has no match for the disc, the user can rip it anyway with
+placeholder tags (cyanrip has no `--unknown` flag, so the GUI does it):
 
 - `UnknownAlbumDialog` — modal confirmation. Lets the user toggle
   "auto-launch Picard" before committing, and, when the disc carries CD-TEXT,
@@ -14,14 +12,11 @@ itself). This module provides:
   to the FLACs, falling back to the "Track NN" / "Unknown Album" /
   "Unknown Artist" placeholders for blank fields. This is the path the
   main window uses after an unknown rip.
-- `apply_placeholder_tags(metaflac, flac_files)` — the simpler no-edits
-  path: always writes the placeholder template.
-- `launch_picard_for(folder)` — runs `flatpak run org.musicbrainz.Picard`
-  with the rip folder as an argument. Returns True on success.
+- `apply_placeholder_tags(metaflac, flac_files)` — always the placeholders.
+- `launch_picard_for(folder)` — opens Picard (Flatpak) on the rip folder.
 
-The main window orchestrates: it shows the dialog, kicks off the rip
-with `unknown=True`, tags the FLACs from the track table after the rip
-finishes, and optionally invokes Picard.
+The main window shows the dialog, rips with `unknown=True`, tags the FLACs
+from the track table afterwards, and optionally opens Picard.
 """
 
 from __future__ import annotations
@@ -57,6 +52,10 @@ log = logging.getLogger(__name__)
 # and this module agree on the spelling.
 _PICARD_FLATPAK_ID: str = "org.musicbrainz.Picard"
 
+#: The one wording of the Rip menu's item (plus "…"), this dialog's title and its
+#: button, which differed until the owner's audit of 2026-12-04 (TASKS R262).
+UNKNOWN_ALBUM_ACTION: str = "Rip as unknown album"
+
 
 class UnknownAlbumDialog(CenteredDialog):
     """Modal confirmation before running an unknown-album rip.
@@ -76,7 +75,7 @@ class UnknownAlbumDialog(CenteredDialog):
         cd_text_offer: CdTextOffer | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Rip as unknown album")
+        self.setWindowTitle(UNKNOWN_ALBUM_ACTION)
         self.setModal(True)
 
         root = QVBoxLayout(self)
@@ -118,7 +117,9 @@ class UnknownAlbumDialog(CenteredDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             self,
         )
-        button_box.button(QDialogButtonBox.StandardButton.Ok).setText("Rip as unknown")
+        button_box.button(QDialogButtonBox.StandardButton.Ok).setText(
+            UNKNOWN_ALBUM_ACTION
+        )
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
         root.addWidget(button_box)

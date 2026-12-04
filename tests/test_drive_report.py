@@ -1,5 +1,5 @@
 """TASKS R137 parts 2 and 3: the drive report in ``--doctor``, in every bundle,
-and copied by Help → *Report this drive…*.
+and copied by Help → *Report this drive*.
 
 One text, three places (`drive_report`): these tests hold that each place carries
 the same report, that it names what drive setup saved and nothing that would
@@ -227,4 +227,19 @@ def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
         a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
     )
     labels = [a.text() for a in help_menu.actions()]
-    assert "&Report this drive…" in labels
+    # No ellipsis: it copies at once and opens no window to finish in (R262).
+    assert "&Report this drive" in labels
+    assert not any(label.startswith("&Report this drive…") for label in labels)
+
+
+def test_the_ways_to_send_us_information_are_one_group(window: Any) -> None:
+    """TASKS R262 (the owner, 2026-12-04): the logs folder, Copy diagnostics and
+    Report this drive sit together, a separator before and after them, and
+    nothing else is in that group."""
+    help_menu = next(
+        a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
+    )
+    labels = ["---" if a.isSeparator() else a.text() for a in help_menu.actions()]
+    group = ["Open &logs folder", "Copy &diagnostics…", "&Report this drive"]
+    start = labels.index(group[0])
+    assert labels[start - 1 : start + len(group) + 1] == ["---", *group, "---"], labels

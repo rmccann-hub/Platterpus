@@ -118,7 +118,7 @@ def effective_health_status(
     ``ripper_health_status``. Never raises.
 
     **Never clean over a track AccurateRip contradicts** (TASKS R112; review A1
-    of the 2026-11-03 Full run, whose report said "No errors occurred" beside
+    of the 2026-11-03 Full acceptance run, whose report said "No errors occurred" beside
     track 5's ``accuraterip_contradiction: "wrong"``): the sentence then leads
     with :data:`DISC_HAD_ERRORS` and names the tracks, by the verdict's one
     predicate, as the EAC-layout log's health lines do.

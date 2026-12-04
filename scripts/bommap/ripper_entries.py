@@ -113,7 +113,7 @@ def _ripper_entries() -> list[Entry]:
             purl=f"pkg:github/{owner}/{project}@{production.pin}",
             description=(
                 "The ripping backend (KDD-18): the Platterpus fork of cyanrip, "
-                "built from source at the handshake-approved pin by the setup "
+                "built from source at the handshake-approved build by the setup "
                 "wizard and by --install-ripper, then exported to the host."
             ),
             used_in=used,
@@ -151,7 +151,7 @@ def _ripper_entries() -> list[Entry]:
             Entry(
                 ref="ripper:cyanrip-fork-under-review",
                 category="ripper",
-                name="cyanrip (build under review)",
+                name="cyanrip (build under test)",
                 group=f"{owner}/{fs.FORK_BRANCH}",
                 version=review.version,
                 is_external=True,

@@ -1,6 +1,6 @@
 """The warnings an acceptance run expects, and the one state each is expected in.
 
-Two, each narrowed until a label alone cannot satisfy it: the build under review
+Two, each narrowed until a label alone cannot satisfy it: the build under test
 saying it is unreleased (:func:`expected_open_round_warning`, 2026-10-06), and a
 ripping-error tally the record places entirely on reads the album replaced with
 one AccurateRip verified (:func:`expected_ripping_error_warning`, TASKS R59 (a),
@@ -29,7 +29,7 @@ _NOTE_ROUND: Final[re.Pattern[str]] = re.compile(
 )
 
 #: The characters of a git commit as a build tag spells it. A ``-dirty`` build
-#: carries a hyphen after the commit, so it is never the build under review.
+#: carries a hyphen after the commit, so it is never the build under test.
 _HEX: Final[frozenset[str]] = frozenset("0123456789abcdef")
 
 #: The last report schema whose replaced track carries the SUPERSEDED read's
@@ -111,7 +111,7 @@ def expected_open_round_warning(report: Mapping[str, Any] | None) -> str:
     ):
         return ""
     return (
-        f"expected on the build under review ({tag}, round "
+        f"expected on the build under test ({tag}, round "
         f"{fork_source.PIN_UNDER_REVIEW_ROUND}), which must say it is unreleased; "
         f"our verdict agrees: {verdict}"
     )

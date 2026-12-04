@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Where a rip's counted ripping errors were, and whether the reads it KEEPS had any.
 
-**Why this exists** (run C of the four 0.7.112 Full runs, 2026-10-22; TASKS R59,
+**Why this exists** (run C of the four 0.7.112 Full acceptance runs, 2026-10-22; TASKS R59,
 R70). cyanrip's ``Ripping errors:`` tally counts the album pass. On *Roots Music*
 disc 3 it counted 2, both paranoia skips in track 16 (its ``-j`` record), and the
 verified-read chase then replaced track 16 with a single read AccurateRip

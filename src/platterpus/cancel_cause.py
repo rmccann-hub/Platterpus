@@ -2,7 +2,7 @@
 """Who cancelled a rip, said the same way in the app log, the report and the log.
 
 **Why this exists (TASKS R62; the plan of record, Appendix H §3).** Disc 1 of the
-2026-10-21 Full run was cancelled by the acceptance runner, when its six-hour
+2026-10-21 Full acceptance run was cancelled by the acceptance runner, when its six-hour
 `wait-for-rip` ran out. The app log said "rip cancel requested by the user" and
 the EAC-layout log "the securing pass was INTERRUPTED (you cancelled the rip)"
 (``round36full1021bwholedisceac.log:325``, evidence ``08de9851``). Nobody had

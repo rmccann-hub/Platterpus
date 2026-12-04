@@ -70,7 +70,7 @@ rule #3). Argv is built in `adapters/cyanrip_backend.py::_build_rip_argv`.
 | `--overwrite-existing` | replace files this rip would write that already exist; without it `.37` refuses such a rip at exit 64 with a sentence naming the file (the fork's round 44 lap 3 S33, lap 5 S6); `.36` takes it as a no-op | **only** on a rip our overwrite guard cleared (the person's or a script's Replace in `_confirm_known_overwrite`, carried as `RipParameters.overwrite_existing`) and on our own re-read of a rip we started (a read-speed ladder retry, the securing pass, a verified-read chase read), from round 44 (`adapters/drive_flags_args.py`). Every other route sends nothing, so `.37`'s refusal is the backstop. Sent to a build whose contract lists it (`fork_source.accepts_overwrite_existing`: `.36`, P1 line 88 of `round-43-lap-05-provider-contract-g93422c9.md`; `.37`, P1 line 91 of `round-44-lap-05-provider-contract-g01fbb78.md`) |
 | `--lock-tray` | hold the drive's tray shut from its open to cyanrip's exit (PREVENT ALLOW MEDIUM REMOVAL), released on every exit cyanrip runs, not on SIGKILL; the header's `Tray lock:` row says whether the drive held it (the fork's round 44 lap 3 S18, lap 5 S5) | **every pass of every app rip**, from round 44 (our R223, EAC's tray lock), to a build whose contract lists it (`fork_source.accepts_lock_tray`: `.37`, P1 line 67). A drive that refuses it is said in the report (`rip.tray_lock`) as a measurement, never a failure |
 | `--read-c2` | read each sector with its C2 error pointers, into the `--diagnostics` record; refused without `--diagnostics` (exit 64, `cyanrip@a815ed3:src/cyanrip_main.c:4432`) | **never from an app rip** (the argv chokepoint refuses it, `drive_flags_args.assert_no_read_c2`). Only the drive scripts `drivecap.txt` and `drivespeed.txt` send it, as the `(read-c2)` placeholder, which expands only for a build whose contract lists it (`.37`, P1 line 66) and only beside `(diagnostics)` (our round 44 lap 2 S19) |
-| `--prefer-disc-isrc` | use the disc's own ISRC, where it has one, over the MusicBrainz code passed in `-t` | only when the setting (`Config.prefer_disc_isrc`, on by default) asks for it **and** the build is known to accept it (`prefer_disc_isrc_args_for_build` → `fork_source.accepts_prefer_disc_isrc`, keyed on the build tag, the same gate as `--consumer`). Fork-only, from `.24` (`93afa15`, round 35's build under review; `cyanrip@93afa15:src/cyanrip_main.c:2415`); the pinned `.23` does not list it, so it is withheld there |
+| `--prefer-disc-isrc` | use the disc's own ISRC, where it has one, over the MusicBrainz code passed in `-t` | only when the setting (`Config.prefer_disc_isrc`, on by default) asks for it **and** the build is known to accept it (`prefer_disc_isrc_args_for_build` → `fork_source.accepts_prefer_disc_isrc`, keyed on the build tag, the same gate as `--consumer`). Fork-only, from `.24` (`93afa15`, round 35's build under test; `cyanrip@93afa15:src/cyanrip_main.c:2415`); the pinned `.23` does not list it, so it is withheld there |
 | `-T <mode>` | filename-sanitation scheme applied to tag values before they become path segments | **always, pinned to `unicode`** (`SANITISE_MODE`). Never defaulted: we passed nothing here until 2026-08-23, so every rip inherited whatever default the build shipped while the naming preview and the overwrite guard predicted a two-glyph table — an unpredicted `<` → `‹` silently overwrote a finished 14-track rip. `unicode` is the fork's own default, so the pin is a no-op today and a fence tomorrow; the `os_*` modes substitute *fewer* characters (only those the build's OS forbids), so they are not a way to ask for the look-alikes |
 | `-c <n>/<m>` | disc number / total discs | whenever the release carries a usable disc position, including `-c 1/1` on a single disc. Range-checked in `_disc_position` before it becomes argv — cyanrip refuses the whole rip on a bad value |
 | `--consumer <name>/<version>` | who drove the rip, recorded verbatim in cyanrip's logfile | only when the ripper build is known to accept it (`consumer_tag_for_build` → `fork_source.accepts_consumer_flag`, keyed on the build tag, not the version). Fork-only; the tag is validated at the argv chokepoint |
@@ -416,7 +416,7 @@ this one is indented; graduating an indented row means adding it to
 decision down.
 
 **GRADUATED 2026-09-28 — `Tracks to rip:`, and the two `Interrupted at:` shapes.**
-The cancelled rip of the round 28 Full run asked for tracks 1-3 of 14 and was
+The cancelled rip of the round 28 Full acceptance run asked for tracks 1-3 of 14 and was
 stopped mid-read in track 1; its EAC-compatible log said *"The remaining 14 track(s)
 were never extracted"*. `Tracks to rip:` is now parsed into
 `RipLog.tracks_to_rip` (verbatim) and `RipLog.tracks_to_rip_numbers` (a plain list
@@ -774,7 +774,7 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   (`ctdb/toc.py::disc_toc_from_files`), so it is the disc's TOC only when every
   track was ripped. A partial rip (`-l 1,2` of a 14-track disc) would send a
   two-track disc that does not exist and get HTTP 404, which reads exactly like a
-  real "not in the database": the 2026-09-28 Full run's five 2-of-14 rips all
+  real "not in the database": the 2026-09-28 Full acceptance run's five 2-of-14 rips all
   reported `not_in_db` for a disc its whole-disc rips found with 102 entries.
   `ctdb/verify.py::verify_rip` therefore returns `not_whole_disc` without any
   lookup when the files cover fewer tracks than the disc has. The disc's count
@@ -924,7 +924,7 @@ the log says NOT DETERMINED. (The fork's round 30 lap 9 S28; a native install
 has not been run on hardware.)
 
 **Why the rescue's SIGTERM reaches every holder of the drive, not cyanrip
-alone** (review of the 2026-11-03 Full run, B9). On the wrapper path
+alone** (review of the 2026-11-03 Full acceptance run, B9). On the wrapper path
 `fuser -s -k -TERM <device>` signals every process that has the drive's node
 open at that instant. Podman does not forward the wrapper's SIGTERM into the
 container, so this is the signal that reaches the reader at all. The reach is

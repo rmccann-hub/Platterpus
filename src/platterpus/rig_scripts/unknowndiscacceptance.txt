@@ -22,8 +22,8 @@
 # run (TASKS "Permutations the acceptance test still does not run", (b)). The
 # maintainer ruled the route on 2026-10-05 (PLANNING.md KDD-41, C4): a second
 # script, for a disc MusicBrainz does not know. Ripping a KNOWN disc as unknown
-# (File -> Rip as Unknown Album) was the other route, and it would put the rip
-# controls in unknown mode for every rip after it in the full run.
+# (Rip -> Rip as unknown album...) was the other route, and it would put the rip
+# controls in unknown mode for every rip after it in the Full acceptance run.
 #
 # WHAT IT COVERS that no other script does: the "Rip as unknown album"
 # confirmation, placeholder rows, the folder built from the album fields rather
@@ -37,7 +37,7 @@
 # carries `(run)`, so a second run lands in a folder of its own.
 #
 # Before you start: be on the newest Platterpus and on the cyanrip build THIS
-# Platterpus expects (Tools -> Setup & Updates... -> Check for cyanrip updates,
+# Platterpus expects (Tools -> Setup & Updates... -> Change cyanrip build...,
 # and take whatever offer it makes). Section A stops the run in its first
 # seconds if the ripper is the wrong one. If the app greeted the disc with
 # "Rip as unknown album" before you started, answer it either way: section E
@@ -109,7 +109,7 @@ run-size quick
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 abort-if-failed the installed ripper is not the build the handshake record names, or the pair is not the newest — fix that first, the failing step above says which
@@ -186,16 +186,16 @@ rig-check
 
 # --- G. CANCEL DURING THE SECURING PASS ------------------------------------
 # A user can press Cancel while the drive re-reads a track to secure it, and
-# until 2026-11-03 no run had (the review of the 2026-11-03 Full run, C9). This
+# until 2026-11-03 no run had (the review of the 2026-11-03 Full acceptance run, C9). This
 # disc is the one place a run can reach that phase every time: AccurateRip does
 # not know it, so every track is read twice (`second_read_without_accuraterip`,
-# on in the baseline). The full run's disc verifies on its first read, so its
+# on in the baseline). The Full acceptance run's disc verifies on its first read, so its
 # securing pass runs only by chance.
 #
 # `wait-for-status` waits for the status line's own securing wording,
 # `Re-ripping track N to secure it`, so the cancel lands in that phase rather
 # than at a guessed time; it fails if the rip ends first. Then the full window
-# the app gives a cancelled rip's log (section I of the full run says why 135 s),
+# the app gives a cancelled rip's log (section I of the Full acceptance run says why 135 s),
 # and the two questions a cancel leaves: did the app say it was cancelled, and
 # did the album pass's log survive as an intact, signed record.
 log --- G. cancel a rip during its securing pass ---

@@ -1,0 +1,216 @@
+"""The prices a section nobody measured is timed with, and the tests' lengths
+worked out from them (TASKS R263).
+
+Each price is re-derived from the filed Full acceptance runs, through their
+fixtures; each test's length in the Run tests list is the run estimate of its
+own script, so the list, the size question and the console say one figure; and
+the sentence a person reads names no section code (the log's does).
+"""
+
+from __future__ import annotations
+
+import json
+import statistics
+from typing import Any
+
+import pytest
+from evidence_paths import evidence_dir
+
+from platterpus import rip_estimate
+from platterpus.config import Config
+from platterpus.uiscript import (
+    prebuilt,
+    run_estimate,
+    run_lengths,
+    run_progress,
+    step_costs,
+)
+from platterpus.uiscript.runner import MAX_WAIT_S, TICK_MS
+from platterpus.uiscript.script import parse
+
+_FILED = evidence_dir("docs/handshake/artifactsround30")
+_FILED_32 = evidence_dir("docs/handshake/artifactsround32")
+_RIG = rip_estimate.seed_for(run_lengths.RIG_MODEL)
+
+
+def _load(folder: Any, name: str) -> dict[str, Any]:
+    loaded = json.loads((folder / name).read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict)
+    return loaded
+
+
+def _verb(source: str) -> str:
+    verb = source.split(maxsplit=1)[0] if source else ""
+    if verb == "cyanrip" and " -l " in f" {source} ":
+        return "cyanrip-read"
+    return verb
+
+
+def test_the_reference_disc_is_the_filed_whole_disc_rip() -> None:
+    report = _load(_FILED, "round30oct05fullwholediscreport.json")
+    derived = tuple(
+        round((t["end_sector"] - t["start_sector"] + 1) / 75, 2)
+        for t in report["tracks"]
+    )
+    assert len(derived) == 14, "floor: the report's tracks were not read"
+    assert derived == pytest.approx(step_costs.REFERENCE_DISC_S, abs=0.01)
+
+
+def test_the_per_step_price_is_the_filed_runs_mean() -> None:
+    report = _load(_FILED, "round30oct05fullscriptreport.json")
+    times = [
+        s["elapsed_s"]
+        for s in report["steps"]
+        if not s.get("structural")
+        and _verb(s["source"].strip())
+        not in {"rip", "wait-for-rip", "wait", "cyanrip-read", "log"}
+    ]
+    assert len(times) >= 200, "floor: the report's steps were not read"
+    assert statistics.mean(times) == pytest.approx(step_costs.PER_STEP_S, abs=0.1)
+
+
+def test_the_slow_verbs_are_priced_at_what_they_took() -> None:
+    reports = [
+        _load(_FILED, "round30oct05fullscriptreport.json"),
+        _load(_FILED_32, "round32fullscriptreport.json"),
+    ]
+    for verb, price in step_costs.VERB_COST_S.items():
+        times = [
+            s["elapsed_s"]
+            for r in reports
+            for s in r["steps"]
+            if _verb(s["source"].strip()) == verb
+        ]
+        assert times, f"no filed {verb} to price it from"
+        # Whole seconds of slack: a price is quoted to the half second.
+        assert min(times) - 1 <= price <= max(times) + 1, (verb, price, times)
+
+
+def test_a_one_track_read_is_priced_as_the_filed_ones_took() -> None:
+    """`cyanrip -l 1` of the reference disc took 177 to 186 s on the filed runs:
+    inside the forecast's range of the price."""
+    low, high = step_costs.cyanrip_cost(
+        ["-N", "-s", "(offset)", "-l", "1", "-D", "x"],
+        step_costs.reference_lengths(),
+        _RIG.multiple if _RIG else None,
+    )  # type: ignore[misc]  # a price, not a reason, for a known track
+    assert low == high
+    for took in (177.2, 186.0):
+        assert (
+            low * rip_estimate.FORECAST_LOW <= took <= low * rip_estimate.FORECAST_HIGH
+        )
+
+
+def test_a_secure_read_is_n_plus_one_reads_up_to_the_retry_ceiling() -> None:
+    lengths = {5: 100.0}
+    priced = step_costs.cyanrip_cost(["-r", "12", "-Z", "4", "-l", "5"], lengths, 1.0)
+    assert priced == (
+        5 * 100 + rip_estimate.OVERHEAD_S,
+        12 * 100 + rip_estimate.OVERHEAD_S,
+    )
+    assert step_costs.cyanrip_cost(["-l", "(lasttrack)"], lengths, 1.0) == (
+        100 + rip_estimate.OVERHEAD_S,
+        100 + rip_estimate.OVERHEAD_S,
+    )
+    assert "no length is known" in str(
+        step_costs.cyanrip_cost(["-l", "9"], lengths, 1.0)
+    )
+    assert step_costs.cyanrip_cost(["-I"], lengths, 1.0) == (
+        step_costs.PER_STEP_S,
+        step_costs.PER_STEP_S,
+    )
+
+
+def test_a_section_code_reused_for_reads_is_priced_by_its_reads() -> None:
+    """Drive mode's section C is twelve reads; the Full acceptance run's C took
+    0 s. The filed figure must not stand for reads it never had."""
+    source = "\n".join(
+        ["log --- C. twelve reads ---", "run-size full"]
+        + ["cyanrip -N -r 5 -l 3 -D x"] * 12
+    )
+    figure = run_estimate.estimate_run(
+        parse(source),
+        run_size="full",
+        config=Config(),
+        track_lengths=step_costs.reference_lengths(),
+        rate=_RIG,
+        tick_s=TICK_MS / 1000,
+        wait_cap_s=MAX_WAIT_S,
+    )
+    assert figure.low_s >= 12 * step_costs.REFERENCE_DISC_S[2], figure
+    assert run_estimate.MEASURED_OTHER_S["C"] == 0.0, "the premise moved"
+
+
+def test_the_runner_constants_are_the_runners() -> None:
+    assert run_lengths.TICK_S == TICK_MS / 1000
+    assert run_lengths.MAX_WAIT_S == MAX_WAIT_S
+
+
+def test_every_listed_test_has_a_worked_out_length_in_plain_words() -> None:
+    for test in prebuilt.PREBUILT:
+        words = test.duration
+        assert words.startswith(("about ", "time not known yet")), (test.name, words)
+        assert "NOT counted" not in words and "section" not in words, words
+    full = prebuilt.PREBUILT_BY_NAME["full"].duration
+    assert "disc changes" in full and "test rig's speed" in full, full
+
+
+def test_the_sentence_a_person_reads_names_no_section_and_the_log_names_them() -> None:
+    test = prebuilt.PREBUILT_BY_NAME["full"]
+    text, problem = test.text()
+    assert not problem
+    figure = run_lengths.estimate_text(text, "full", _RIG)
+    shown = run_estimate.describe(figure)
+    assert "section(s)" not in shown and "Z9" not in shown, shown
+    assert "plus the time you take to change discs" in shown, shown
+    logged = run_estimate.detail(figure)
+    assert "Z9" in logged and "priced step by step" in logged, logged
+
+
+def test_the_console_line_counts_sections_and_rebases_on_the_time_gone() -> None:
+    source = "\n".join(
+        [
+            "log --- A. first ---",
+            "wait 600",
+            "log --- B. second ---",
+            "wait 600",
+            "log --- C. third ---",
+            "wait 600",
+        ]
+    )
+    steps = parse(source)
+    figure = run_estimate.estimate_run(
+        steps,
+        run_size="full",
+        config=Config(),
+        track_lengths={},
+        rate=None,
+        tick_s=0.0,
+        wait_cap_s=MAX_WAIT_S,
+    )
+    assert [s.name for s in figure.sections] == ["A", "B", "C"]
+    position, count, left = run_progress.run_progress(figure, 0, 0.0)
+    assert (position, count) == (1, 3) and left.kind == "range"
+    # Into section B with A done and half of B; it went twice as slow as figured.
+    position, count, left = run_progress.run_progress(figure, 3, 1800.0)
+    assert (position, count) == (2, 3)
+    assert left.kind == "point" and left.low_s == pytest.approx(900 * 2)
+
+
+def test_the_help_and_the_glossary_carry_the_lists_full_figure() -> None:
+    """One figure for the Full acceptance run (TASKS R263): the one the Run tests
+    list works out at the rig's speed, in the User Guide and the glossary too."""
+    from pathlib import Path
+
+    from platterpus import help_content
+
+    words = prebuilt.PREBUILT_BY_NAME["full"].duration
+    span = words.removeprefix("about ").split(" h", 1)[0]  # "13–21"
+    low, high = span.split("–")
+    said = f"about {low} to {high} hours"
+    glossary = (
+        Path(__file__).resolve().parent.parent / "docs" / "ux-design-principles.md"
+    ).read_text(encoding="utf-8")
+    assert said in glossary, (said, "docs/ux-design-principles.md")
+    guide = " ".join(str(v) for v in vars(help_content).values() if isinstance(v, str))
+    assert said in " ".join(guide.split()), (said, "help_content.py")

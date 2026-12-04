@@ -138,6 +138,7 @@ if TYPE_CHECKING:
     from platterpus.ui.rip_progress import RipProgress
     from platterpus.ui.track_table import TrackTable
     from platterpus.user_settings import SettingWrite
+    from platterpus.work_progress import WorkCounter
     from platterpus.workers.ctdb_repair_worker import CtdbRepairWorker
     from platterpus.workers.dependency_worker import DependencyCheckWorker
     from platterpus.workers.disc_info_worker import DiscInfoWorker
@@ -220,7 +221,7 @@ class MainWindowShared(_SeamBase):
     # Update check + install workers/threads and the install progress dialog.
     _update_worker: UpdateCheckWorker | None
     _update_thread: QThread | None
-    # The *ripper* update check (Tools → Setup & Updates… → Check for cyanrip updates). A separate
+    # The *ripper* update check (Setup & Updates' checks and Change cyanrip build…). A separate
     # slot from the app's own check on purpose: they are different subjects with
     # different consequences — taking a newer app is routine, taking a newer ripper
     # changes what every subsequent rip can claim about itself.
@@ -484,6 +485,12 @@ class MainWindowShared(_SeamBase):
         def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
         def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin
 
+        # WorkTimeMixin (main_window_work_time.py): the post-rip jobs' time-left
+        # lines, begun and ended by RipMixin and CtdbRepairMixin (TASKS R263).
+        def _work_begin(self, key: str, counter: WorkCounter) -> None: ...
+        def _work_end(self, key: str) -> None: ...
+        def _work_end_all(self) -> None: ...
+
         # Also RipMixin: the post-rip chain the CTDB repair records into and runs
         # again after a repair (CtdbRepairMixin, main_window_ctdb_repair.py).
         def _post_rip_record(
@@ -538,6 +545,10 @@ class MainWindowShared(_SeamBase):
         def _on_check_updates(self) -> None: ...
         def _on_check_ripper_updates(self, *, automatic: bool = ...) -> None: ...
         def _on_pick_ripper_build(self) -> None: ...
+
+        # Defined in RunTestsMixin (main_window_run_tests.py); the test-script
+        # console ProvisioningMixin opens hands its Run to it (TASKS R262):
+        def run_console_script(self, text: str, size: str) -> bool: ...
 
         # Defined in DependencyMixin (main_window_deps.py):
         def _on_check_dependencies(self) -> None: ...

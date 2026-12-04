@@ -1,18 +1,21 @@
 """Run sizes: Quick, Standard and Full, cut from ONE acceptance script.
 
-**Why sizes exist.** The full acceptance run takes 4 to 6 hours and rips the disc
-twice, which is the right price for evidence and the wrong one for "does it still
+**Why sizes exist.** The Full acceptance run takes hours (the Run tests list
+works each test's length out from its script: TASKS R263; then disc changes) and rips the disc twice, which is the right price for evidence and the wrong one for "does it still
 work after an update?". The maintainer asked for three levels (2026-09-24). Each
 level answers one question:
 
-* **Quick** (about 15 minutes): identity, settings, validation, dialogs, identify
+* **Quick** (the shortest): identity, settings, validation, dialogs, identify
   the disc, one short rip with its transcode and seam check, the preset and
   template round-trips, and the restore. *Does it still work?*
-* **Standard** (about an hour): Quick plus the whole-disc rip on the defaults with
+* **Standard** (an hour or two): Quick plus the whole-disc rip on the defaults with
   every post-rip check, the overwrite prompt, a cancel and the recovery rip, and
   the two short ripper probes. *Is a normal rip right?*
-* **Full** (4 to 6 hours): everything. **The only size that counts as evidence**
-  toward a version gate or a handshake close.
+* **Full** (overnight, then disc changes; TASKS R260): everything, including
+  every other pre-built test that uses the reference disc, and at the end the
+  damaged disc and the Disc census of every other disc, each asked for in the
+  console. **The only size that counts as evidence** toward a version gate or a
+  handshake close.
 
 **Why "size" and not "tier".** ``tier`` is already a word in this language, shared
 with the cyanrip fork (round 18): it groups steps for dependency pruning. A second
@@ -59,14 +62,6 @@ FULL_TEST_NAME: Final[str] = "full"
 
 #: The test names whose Full-size run counts: the Full test, and an unnamed run.
 EVIDENCE_TESTS: Final[frozenset[str]] = frozenset({"", FULL_TEST_NAME})
-
-#: The chooser's wording, in ORDER. The time is the measured order of magnitude,
-#: not a promise; Full's is the figure the script's own header gives.
-CHOICES: Final[tuple[tuple[str, str], ...]] = (
-    (QUICK, "Quick — about 15 minutes: does it still work?"),
-    (STANDARD, "Standard — about an hour: is a normal rip right?"),
-    (FULL, "Full — 4 to 6 hours: the only run that counts as evidence"),
-)
 
 
 def parse_size(text: str) -> str | None:

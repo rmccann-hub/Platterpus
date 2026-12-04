@@ -37,7 +37,7 @@ from datetime import datetime
 # session.
 _MAX_RECORDS: int = 50_000
 
-# **HEAD AND TAIL, not tail-only (2026-09-28, the round-28 Full run).** The cap
+# **HEAD AND TAIL, not tail-only (2026-09-28, the round-28 Full acceptance run).** The cap
 # used to evict the oldest lines, silently: the secure re-read rip's report said
 # `truncated: true`, began at 01:17:49 for a rip that started at 23:52:41, said
 # nothing about how much was missing, and called its scope "this session since

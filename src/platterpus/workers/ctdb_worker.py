@@ -101,7 +101,7 @@ def verify_rip_dir(
     # How many tracks the DISC has, from the same record that named the files
     # (`file_set.rip_log`), so the count and the list cannot come from two logs.
     # A 2-of-14 rip then stops here instead of asking CTDB about a two-track disc
-    # that does not exist (the 2026-09-28 Full run: five "not in CTDB" reports).
+    # that does not exist (the 2026-09-28 Full acceptance run: five "not in CTDB" reports).
     disc_tracks = disc_track_count(file_set.rip_log, fallback=disc_tracks_hint)
     # The disc's data tracks, read off the same log, so the refusal below can say
     # the TOC cannot hold them rather than call an Enhanced CD a partial rip.

@@ -642,7 +642,7 @@ So, the obligations:
 * **A thing the harness has finished with must be as finished as production makes
   it** (added 2026-09-27). In production, closing the window ends the process, so
   nothing the window scheduled ever runs. In the suite the window lingers
-  (`deleteLater()` waits for an event loop), and one full run measured 132 report
+  (`deleteLater()` waits for an event loop), and one whole-suite run measured 132 report
   writes by torn-down windows inside later tests: 57 from timers `closeEvent`
   stops and the teardown did not (the evidence-bundle poll and the report
   debounce), 75 from results a joined daemon had already queued to the window. They restarted the report writer in three tests that write
@@ -1274,7 +1274,7 @@ again:
 2. **Fail closed on silence.** A verification with no verdict is not a close. The
    tempting shortcut — *treat a missing verdict as GO so the old rounds still
    pass* — reintroduces the whole defect through the fallback. Rounds 1–3 are
-   grandfathered **by number**, in a `RETROSPECTIVE_ROUNDS` frozenset a test pins
+   grandfathered **by number**, in a `RETROSPECTIVE_ROUNDS` frozenset a test holds
    to exactly `{1, 2, 3}`, because otherwise "add the round to the exemption list"
    is a one-line close.
 3. **Prose about a verdict is not a verdict.** Round 7's opening paragraph says
@@ -2246,7 +2246,7 @@ Four things this cost, each worth its own note:
 **"Idempotent", "free", "harmless to repeat" — properties of the CALLEE, and I cannot establish them by reading my own call site.** `f(x); f(x)` is safe only if *`f`* is safe to repeat, so the question is never *"is calling this twice harmless?"* but *"harmless **to whom** — me, or the thing on the other end?"* Three call sites in `RipWorker` each sent their own SIGTERM on a cancel, the third one commented *"asking again is free and idempotent."* Every clause is true of `Popen.terminate()` and none of it is true of **cyanrip's handler**, whose second-signal branch is `SIG_WRITE_LIT("Force quitting"); _exit(1)` — an escape hatch for a user hammering Ctrl-C. `_exit` runs no `atexit`, and `atexit` is where the completion footer and the FUN512 checksum are written, so the "free" repeat replaced a clean shutdown with a forced one and turned an archival log into an unverifiable fragment. Measured at **0.445 ms** between the two signals; half a millisecond is not an impatient human. The callee's source was in a repository we had checked out. Three corollaries, all paid for in the same hour (`docs/testing.md` §5.ay): **a loosened assertion with a confident comment is worse than no assertion** — the test asserted `terminate_calls >= 1` and explained that the double send was deliberate, which tells the next reader the question has been settled; **when a flag needs a reset, ask whether it wanted to be an identity comparison** — "have we signalled?" is a fact about a *subprocess*, and a bool scoped to the worker has no correct place to be reset, while keying on the handle's identity has no window at all; and **a refactor that trips a correctness sweep is a prompt to teach the sweep, not to exempt the subject** — extracting the kill into a chokepoint made `tests/test_qthread_ownership.py` report the cancel as flag-only, and the convenient repair was an allowlist entry asserting something false, in the very file that exists to stop that.
 
 **The same loss, a month later, by a different route (2026-09-30, S25).** A rip
-in the round-29 Full run was left with no footer and no `Log FUN512:`, and the
+in the round-29 Full acceptance run was left with no footer and no `Log FUN512:`, and the
 fork read the transcript's "the console was closed" as the operator closing it.
 It was the MAIN WINDOW closing (from outside our code), and its shutdown path
 sent the wrapper one SIGTERM — correct, and single — then **191 ms later** freed
@@ -2304,7 +2304,7 @@ Three lessons, in increasing order of how much they generalise:
   `"\r\nTrying to quit\n"` in a *single* `write(2)`; the leading `\r\n` terminates
   the progress redraw that was mid-line, so the first line after the signal is a
   blank and the sentence is the *next* one. Retaining "one more line" keeps a bare
-  `\r` and loses the message — so the regression test pins **both** lines, and a
+  `\r` and loses the message — so the regression test holds **both** lines, and a
   revert to one-line retention is probed and fails.
 * **The worst artifact is not a missing diagnostic; it is a diagnostic that looks
   complete.** `CLAUDE.md` already said *"a silent truncation reads as
@@ -2343,7 +2343,7 @@ captures kept head and tail too and the allowance holds no capture at all.
 
 #### The next instance (2026-10-05): a question's answer reused for another question
 
-The cyanrip fork read the 2026-10-05 Full run's captured stdout and found no
+The cyanrip fork read the 2026-10-05 Full acceptance run's captured stdout and found no
 `Track N read successfully!` in it (their round 30 lap 9 S29). Counted in that file
 (`cyanrip@89e9b4d:docs/rig-2026-10-05-174a134/rips/full-acceptance-angle-bracket.ripper-stdout.txt`):
 16 `Flushing encoders...` lines, the album pass's 14 and the securing pass's 2, each
@@ -2870,10 +2870,10 @@ it wrote no MP3 and no WavPack. Three defects, one mechanism, and the reason non
 of them could be seen is more useful than any of them.*
 
 **What the run said.** `ok: true`, 241 of 242 steps PASS and the 242nd INFO, every
-ARCHIVAL section green, on the approved pin `platterpus-fork-gfe4d2c4` under
+ARCHIVAL section green, on the approved build `platterpus-fork-gfe4d2c4` under
 0.6.48. It is the shape the `0.7.100` gate has been waiting for since 2026-08-21.
 
-**What was on disk.** The evidence bundle's manifest is an *allowlist* — it names
+**What was on disk.** The test bundle's manifest is an *allowlist* — it names
 every file it refused and why — so its silence is evidence. It listed the `.flac`
 masters and the two `.wav` files it refused, and named **no `.mp3` and no `.wv`
 at all**. The app log agreed from the other side: exactly one
@@ -3470,19 +3470,19 @@ detected.
 build round 26 reviews installed, `df91ae7`. Section A stopped it at the first
 assertion: *"the installed cyanrip is NOT platterpus-fork-g3952c03 (and NOT
 platterpus-fork-gdf91ae7…)"*, followed by the banner, which read
-`platterpus-fork-gdf91ae7`. The check accepted only `3952c03`, round 21's test pin.
-`FORK_TEST_PIN` is a standing constant that keeps the last test pin any round
+`platterpus-fork-gdf91ae7`. The check accepted only `3952c03`, round 21's trial build.
+`FORK_TEST_PIN` is a standing constant that keeps the last trial build any round
 nominated. Round 26 names none, and `rig_installs_the_test_pin()` already knew that
-a test pin belongs to one round. It had learned that at round 24, and the build
+a trial build belongs to one round. It had learned that at round 24, and the build
 picker had been moved onto it the day before. Four surfaces had not: section A, the
 evidence manifest's "expected build" line, the dependency report's explanation of an
 installed build, and the ripper update check. Each read the raw constant.
 
 **The test for section A was green throughout, and it was pinning the defect.** It
-read the live constants and asserted round 21's shape: when the test pin and the
+read the live constants and asserted round 21's shape: when the trial build and the
 reviewed pin are different programs, the reviewed pin must be *refused*. When round
 26 opened, that assertion went on passing, because the defect it now asserted was
-exactly "refuse the build under review". A test that reads the current constants can
+exactly "refuse the build under test". A test that reads the current constants can
 only ever check the current round's shape. It cannot tell a rule from the state the
 rule was written in.
 
@@ -3493,8 +3493,8 @@ Three things to carry:
    for the constant would have found the other four in a minute. This is §5.o again,
    and this time the cost was the maintainer's run.
 2. **Pin round SHAPES, not the current round.** The replacement tests fix the
-   constants to named shapes that have really happened: round 16 (test pin, same
-   program), round 21 (test pin, different program), round 26 (no test pin, stale
+   constants to named shapes that have really happened: round 16 (trial build, same
+   program), round 21 (trial build, different program), round 26 (no trial build, stale
    constant). Each shape stays checked whatever round is open.
 3. **Assert the relation between surfaces, on the live constants, as well.** "The
    build the app tells the operator to install is one section A accepts" fails on the
@@ -3512,7 +3512,7 @@ closed, and the next suite run skipped one more test than the last. The picker's
 second-row test skips when the menu has one row, which it does whenever no round is
 open. Looking for the rest found tests that had not checked anything since round
 21: the two tests of the test-pin failure message skip unless a round names a
-separate test pin, and two menu tests returned early in the same case. Every round
+separate trial build, and two menu tests returned early in the same case. Every round
 since has named none. A rule that reads live constants is only exercised in the
 round the tree is in, and a skip reports that as "not applicable" rather than
 "not tested". The fix is the carry-over above, made one call:
@@ -3528,7 +3528,7 @@ detector on synthetic text. Four reverts probed, each detected.
 
 ### §5.br — A killed process prints no diagnosis, so the exit status has to be read as one
 
-**2026-09-24, 0.6.55 on the round-26 test pin.** The acceptance run reached its last
+**2026-09-24, 0.6.55 on round 26's build under test.** The acceptance run reached its last
 step at **258 of 261**. All three failures were one event: 95 s into section F's
 whole-disc rip, with nobody at the keyboard, the ripper printed `Trying to quit` and
 exited **137** 87 ms later. 130 ms after that, the next call through the Distrobox
@@ -3579,7 +3579,7 @@ any failure.** Both came from reading the artifacts rather than the verdicts:
    cleanly".** The rip worker matched a finished track with its own copy of the
    pattern, and that copy knew only the `<= .13` wording. The parser had learned
    `Track N read successfully!` in the same change that introduced it (`.14`); the
-   second copy had not. So on our pinned build the "Done" mark never arrived, the
+   second copy had not. So on our approved build the "Done" mark never arrived, the
    overall bar lagged, and **the per-track partial report, the one record that
    survives a SIGKILL, was never written.** Nothing failed, because no assertion
    read the row status and no test fed the worker the new line. The worker now
@@ -3979,9 +3979,15 @@ was sharpened to mean something precise:
 So the bar is **zero failures in `ARCHIVAL` sections.** `UX` failures are
 recorded, triaged and non-blocking.
 
-**And only a FULL run is evidence** (2026-09-24). The acceptance run comes in three
+**And only a FULL acceptance run is evidence** (2026-09-24). The acceptance run comes in three
 sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (about 15
-minutes), **Standard** (about an hour) and **Full** (4 to 6 hours). A smaller run
+minutes), **Standard** (about an hour) and **Full** (about 13 to 21 hours at the
+test rig's recorded speed, as Run tests works it out (TASKS R263), then disc
+swaps: since 2026-12-04, TASKS R260, it also runs every other pre-built test that
+uses the reference disc, W1 to X6, and at the end asks in its console for the
+damaged disc, Z1 to Z6, and each disc of the census, Z7, before Read-speed cap's
+console-close step, Z9, last; each of those sections is Full-size, so Standard
+and Quick decline them and never ask for a disc). A smaller run
 declines whole sections on purpose, so its green result cannot stand in for a Full
 one in the evidence ledger, whatever its sections scored. It says so in its own
 record: the transcript opens with *"A QUICK RUN … NOT evidence"*, and its report
@@ -4032,19 +4038,49 @@ defect, and two of those sections are archival.
 | P | ARCHIVAL | the cache probe feeds the accuracy model |
 | P2 | ARCHIVAL | C1 — a refusal that hangs the drive costs the disc |
 | P3 | ARCHIVAL | round 16's close condition, clause 2 — whether `-H` composes with de-emphasis or silently selects past it. The defect it probes made `-H`, `-H -W` and `-H -E` produce **byte-identical audio** while the log said `(deemphasis applied)` and the cue omitted `FLAGS PRE`, both reading the setting rather than the audio. Wrong samples written to an archival master, with every text artifact agreeing they are right — there is no more archival failure than that. **Asserts `expect-deemphasis-pair` since 2026-11-03**: until then the two arms were captured and graded by nobody, because the section's comment said no verb could decide it; from the fork's `.20` the loudness is measured on the delivered audio and the checksums on the read, so equal CRCs with loudness moved by at least 0.3 LU decides it, and a missing value is blocked, not passed |
-| P4 | ARCHIVAL | TASKS R10 (2026-10-14): every rip of one disc in the run compares its pregap list (cyanrip's `Gaps:` block) with the others', naming each track that differs. **The disagreement is gathered (`info`), declared here before any run, and the reasons are three:** it moves no sample, because cyanrip merges a pregap into the end of the previous track, so the track files are cut at the same boundaries either way (on the 2026-10-13 run the tracks either side of both differences carry the same CRC and AccurateRip match in both rips); no log can say which of two readings of one sub-channel is right, so a failure would grade a coin toss; and it is the fork's known detector variance (`subchannel-pregap-varies`), so a failure would fail every Full run by construction, which is where a real failure hides (the 2026-10-06 open-round warning). **What the section CAN fail on is archival:** fewer than two comparable logs of one disc, the floor, is `blocked`, and a run whose rips left no two readable logs of one disc has lost the logs that are its provenance record (G's reasoning). Adding a gatherer makes no version easier to reach than before it existed, and the floor makes one harder. **It runs after P6, not before P5** (TASKS R60, from 2026-11-03): before P5 it never saw the logs of P5's and P6's approved-build rips, and on the plan of record's disc 4 both `.25` logs left out track 5's 175-frame pregap that every `.26` log listed. P5's and P6's logs count toward the floor. F and N meet it alone on any run that kept their logs; the one run the move makes easier to pass here is one that lost both F's and N's logs and kept two of P5's or P6's, said here rather than left to be found |
-| P5 | UX | the fork's round 36 lap 1 S15, added 2026-10-21 on the owner's request: a timed rip of tracks 1-3 on the approved build and on the build under review, alternated twice (`install-ripper` between rips), each track's `Elapsed:` summed per rip and the two pairs' ratios compared. **A measurement, declared here before any run**: every timing and ratio is `info`, because a slower build is a finding for the fork and moves no sample. What can go red is a comparison that cannot be made (an untimed track, differing tracks or read counts, both logs naming one build) or an install that failed, and none of those touches an archival record: its rips enter one other section's population, P4's, which runs after P6 from 2026-11-03 (TASKS R60) and gathers its comparison as `info`; their logs can only add readings to P4's floor, which F and N meet on their own, and its last step reinstalls the build section A accepted. Between rounds the two builds are one, and the section records `nothing to compare` and marks its steps N/A. Adding a gatherer makes no version easier to reach than before it existed |
-| P6 | UX | the owner's word of 2026-10-26, after the 2026-10-21 Full run, where track 3 verified with AccurateRip in both of P5's `.25` rips and in neither `.26` rip, and the fork's round 36 lap 8 S8, *"two rips a side cannot separate the build from the disc"*: track 3 alone, ripped eight times in ABBA order (approved, review, review, approved, and again) with P5's fixed settings, each rip's per-track AccurateRip state, CRC32 and speed recorded, and the tally per build, right in N of M rips with the distinct CRC32s read. **A measurement, declared here before any run**: every record and tally is `info`, because a build that misreads a track is a finding for the fork and moves no sample of an archival rip. What can go red is a comparison that cannot be made (a log naming no build, differing tracks, one build only, a rip AccurateRip gave no answer about) or an install that failed, and none of those touches an archival record: its rips enter one other section's population, P4's, which runs after P6 from 2026-11-03 (TASKS R60) and gathers its comparison as `info`; their logs can only add readings to P4's floor, which F and N meet on their own, and its last step reinstalls the build section A accepted. Between rounds the two builds are one, and the section records `nothing to compare` and marks its steps N/A, as P5 does. Adding a gatherer makes no version easier to reach than before it existed |
+| P4 | ARCHIVAL | TASKS R10 (2026-10-14): every rip of one disc in the run compares its pregap list (cyanrip's `Gaps:` block) with the others', naming each track that differs. **The disagreement is gathered (`info`), declared here before any run, and the reasons are three:** it moves no sample, because cyanrip merges a pregap into the end of the previous track, so the track files are cut at the same boundaries either way (on the 2026-10-13 run the tracks either side of both differences carry the same CRC and AccurateRip match in both rips); no log can say which of two readings of one sub-channel is right, so a failure would grade a coin toss; and it is the fork's known detector variance (`subchannel-pregap-varies`), so a failure would fail every Full acceptance run by construction, which is where a real failure hides (the 2026-10-06 open-round warning). **What the section CAN fail on is archival:** fewer than two comparable logs of one disc, the floor, is `blocked`, and a run whose rips left no two readable logs of one disc has lost the logs that are its provenance record (G's reasoning). Adding a gatherer makes no version easier to reach than before it existed, and the floor makes one harder. **It runs after P6, not before P5** (TASKS R60, from 2026-11-03): before P5 it never saw the logs of P5's and P6's approved-build rips, and on the plan of record's disc 4 both `.25` logs left out track 5's 175-frame pregap that every `.26` log listed. P5's and P6's logs count toward the floor. F and N meet it alone on any run that kept their logs; the one run the move makes easier to pass here is one that lost both F's and N's logs and kept two of P5's or P6's, said here rather than left to be found |
+| P5 | UX | the fork's round 36 lap 1 S15, added 2026-10-21 on the owner's request: a timed rip of tracks 1-3 on the approved build and on the build under test, alternated twice (`install-ripper` between rips), each track's `Elapsed:` summed per rip and the two pairs' ratios compared. **A measurement, declared here before any run**: every timing and ratio is `info`, because a slower build is a finding for the fork and moves no sample. What can go red is a comparison that cannot be made (an untimed track, differing tracks or read counts, both logs naming one build) or an install that failed, and none of those touches an archival record: its rips enter one other section's population, P4's, which runs after P6 from 2026-11-03 (TASKS R60) and gathers its comparison as `info`; their logs can only add readings to P4's floor, which F and N meet on their own, and its last step reinstalls the build section A accepted. Between rounds the two builds are one, and the section records `nothing to compare` and marks its steps N/A. Adding a gatherer makes no version easier to reach than before it existed |
+| P6 | UX | the owner's word of 2026-10-26, after the 2026-10-21 Full acceptance run, where track 3 verified with AccurateRip in both of P5's `.25` rips and in neither `.26` rip, and the fork's round 36 lap 8 S8, *"two rips a side cannot separate the build from the disc"*: track 3 alone, ripped eight times in ABBA order (approved, review, review, approved, and again) with P5's fixed settings, each rip's per-track AccurateRip state, CRC32 and speed recorded, and the tally per build, right in N of M rips with the distinct CRC32s read. **A measurement, declared here before any run**: every record and tally is `info`, because a build that misreads a track is a finding for the fork and moves no sample of an archival rip. What can go red is a comparison that cannot be made (a log naming no build, differing tracks, one build only, a rip AccurateRip gave no answer about) or an install that failed, and none of those touches an archival record: its rips enter one other section's population, P4's, which runs after P6 from 2026-11-03 (TASKS R60) and gathers its comparison as `info`; their logs can only add readings to P4's floor, which F and N meet on their own, and its last step reinstalls the build section A accepted. Between rounds the two builds are one, and the section records `nothing to compare` and marks its steps N/A, as P5 does. Adding a gatherer makes no version easier to reach than before it existed |
 | R | ARCHIVAL | round 39's gates G1 to G3 (agreed in round 38, our lap 17 S7, the fork's lap 16 S12), added 2026-11-11: five default whole-disc rips in a row, each graded on all 14 tracks and on its per-track record (`expect-track-records`, which fails a repaired track that says Accurately ripped or any OK over disagreeing reads). Archival because every rip is a whole-disc archival rip with the shipped settings, what a user gets. `expect-ctdb whole` is not repeated: F and N grade the read of track 5 |
 | S | UX | the owner's word of 2026-11-25, *"it should include everything, not just how the rip runs. now the priority might not be same, but it should be reported"*: the menu entry, the uninstaller's entry and the Desktop icon launch the installed app; the exported tools are there; the drive has a saved read offset and a cache verdict for its firmware; this launch logged no traceback; and what the app recorded as errors and warnings, as `info` (the run provokes some on purpose). **UX, declared here before any run**: each is a defect to fix and is reported as a failure, but none is a claim about a disc, so none blocks a version. Which build made the rips is A's question and is not asked again. A failure here that shares a root cause with an archival one is archival, as for every UX row |
 | U | UX | TASKS R255, the owner's word of 2026-12-01, *"if read speed is changing, it is either hardware or your software related. can you make a test to determine how this happens?"*: before the first rip, a `cyanrip -I` probe that rips nothing records what the drive declares about its read speed (page 2Ah, GET PERFORMANCE, Pioneer's settings reply), with the boot, the disc and the SATA link. A measurement, not a claim about a disc: info |
 | U2 | UX | the same probe after the last rip, then `compare-drive-speed` over every rip's `-j` record and the previous run's end: where the cap changed. Info, with one floor declared here before any run: a run that read the cap fewer than twice compared nothing, and fails |
 | V | UX | the owner's word of 2026-12-01 that round 44 tests everything open a run can settle (test-plan F3, the forced-error corpus): cyanrip's own refusal for a device that does not exist and for a track the disc lacks, each recorded with its invocation, exit code and words. Nothing is graded: info |
 | Q | UX | restoring settings the run changed; hygiene for the *next* run |
+| W1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Drive mode's C, cut from `drivemode.txt` (`uiscript/derived_blocks.py`), declared here before any Full acceptance run carries it: tracks 5 and 3, three times each, early in the session. A measurement for the fork, like P6: each rip's AccurateRip result is recorded (info); what can go red is a rip that did not finish |
+| W2 | UX | Drive mode's D: the same six rips, late in the session. A measurement, as W1 |
+| W3 | UX | Drive mode's E: early against late, per track (`compare-conditions`). A comparison of measurements; it fails only when it cannot be made |
+| T1 | ARCHIVAL | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Disc ISRC's section 3, tracks 1 and 2 ripped with `--prefer-disc-isrc`: an app rip whose files carry the disc's own ISRC where it has one, and whose argv is checked as spawned. Archival on B's reasoning (a setting reaching cyanrip's argv) and on E's (a tag in the files is the archival record); it asserts its post-rip checks (`expect-verification`, added to the cut) as every ripping section does |
+| T2 | ARCHIVAL | Disc ISRC's section 4: the same rip without the option, so the files carry MusicBrainz's code. Archival as T1 |
+| T3 | UX | Disc ISRC's section 5: `prefer_disc_isrc` back to the shipped default; hygiene, as Q |
+| T4 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: the over-read probe's section 3, one bounded `-O` read of the last track (TASKS R24). A measurement for a feature not offered: whether Platterpus ever offers `-O` on this drive. Asks first that the build bounds `-O`, and holds back only this section when it does not (`skip-rest-if-failed`), where the single test stops its run. The single test's `expect-drive-offset 667` is left out, so on another drive the read is at that drive's own offset |
+| T5 | UX | the over-read probe's section 4: track 1 at -667, the lead-in side of the same bound. A measurement, as T4 |
+| T6 | UX | the over-read probe's section 5: the person's Overread setting is what it was before the reads (`expect-kept`); hygiene, as Q |
+| Y1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Drive speed's C, cut from `drivespeed.txt`: tracks 3 and 5 at the drive's own speed, and the drive's settings reply. A measurement for R255, like U |
+| Y2 | UX | Drive speed's D: the same at `-S 4`. A measurement |
+| Y3 | UX | Drive speed's E: at `-S 24`. A measurement |
+| Y4 | UX | Drive speed's E2: `-S 48`, above the drive's declared 40x (the fork's HW-9); refuse, clamp or ignore, each said in the script, no `expect-exit`. A measurement |
+| Y5 | UX | Drive speed's F: no speed set again, after: did a set speed stay set? A measurement |
+| Y6 | UX | Drive speed's F2: track 5 at `-Z 4 -r 12`, every read logged. A measurement |
+| Y7 | UX | Drive speed's G: the kernel's lines, `compare-drive-speed` and the per-speed comparisons. Info, with U2's floor (a run that read the cap under twice fails) |
+| X1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: Read-speed cap's C, cut from `drivecap.txt`: the cap as found, then twice with nothing running. A measurement for R255; Read-speed cap's first probe is `capstart` here, since U's is `start` |
+| X2 | UX | Read-speed cap's D: `cd-paranoia -A`, then the cap. Not a duplicate of P: P grades the cache probe, X2 asks whether it moves the cap. A measurement |
+| X3 | UX | Read-speed cap's E: tracks 3 and 5 alone, each followed by the cap. A measurement |
+| X4 | UX | Read-speed cap's F: a rip of track 5 SIGKILLed 30 s in, holding the tray, then the drive must be free and the cap probed. A measurement |
+| X5 | UX | Read-speed cap's G: the tray cycled three times with the disc in. A tray that opens and will not close fails: the disc is out, and nothing after it measures the drive the script set up |
+| X6 | UX | Read-speed cap's H: the kernel's lines and `compare-drive-speed`. Info, with U2's floor |
+| Z1 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04 and *"Yes, add a swap step"*: `swap-disc` asks for the damaged disc and waits up to twelve hours. It fails when no other disc comes, and then every step to the census's first swap is prevented; that is a person not there, not a defect in a disc or a rip |
+| Z2 | UX | Read-speed cap, damaged disc's C, cut from `drivecapdamaged.txt`: the cap as found with that disc in. A measurement |
+| Z3 | UX | its D: track 17 at `-P 0`, cyanrip's sector-by-sector salvage (the fork's HW-8). A measurement |
+| Z4 | UX | its E: the app's rip of track 18 cancelled 60 s in, one SIGTERM, timed by `expect-drive-free 600` (HW-22). A measurement of the stop; a reader still holding the drive after ten minutes ends the run, as in the single test, because every later step would share the drive with it |
+| Z5 | ARCHIVAL | its E2: the log that stop left must carry cyanrip's footer and signature (`expect-log-well-formed`, `ripper_log_integrity`). Archival on I's reasoning: the log is the provenance record, and a stop that loses its footer is the defect I exists for |
+| Z6 | UX | its F: the cap after the stop, the kernel's lines and the comparison. Info, with U2's floor |
+| Z7 | UX | TASKS R260, the owner's *"Everything, one run"* of 2026-12-04: the Disc census of every other disc, one `run-block` of up to twenty runs, each a `swap-disc until-none` and Disc census's B (its sections read `Z8` and are graded as Z7). A measurement for R255 and the census's other questions (MCN, CD-TEXT, the kind of disc); the person ends it, and the runs left over are declined, not failed |
+| Z9 | UX | Read-speed cap's J, LAST of all: a whole-disc app rip the person stops by closing the console (the fork's PP-13; the footer's time is read from the bundle). If the console stays open the rip finishes and is graded like any rip (`expect-rip-complete`, `expect-verification`); the section's purpose is the measurement |
 
 <!-- END-ACCEPTANCE-SEVERITY-TABLE -->
 
-**23 ARCHIVAL, 11 UX.** (S was added 2026-11-25; U and U2, the drive's read cap, and V, cyanrip's own refusals, 2026-12-01: measurements, like P5 and P6.) Few UX rows is the honest answer for a CD archival tool: most of what it does *is* the job. The seven that remain are genuinely about the program rather than the disc — dialog plumbing (`D`, and `D2`, Settings' OK), where a file lands rather than whether its bytes are right (`M`, whose dangerous failure mode is a collision, which `H` catches and grades archival), hygiene for the *next* run (`Q`, and `K4` which is the same job done mid-run), and two measurements for the fork (`P5`, the timed rip, and `P6`, the paired rips of track 3). **`K4` moved from ARCHIVAL on 2026-09-14** and the way it was found is worth keeping: it was graded on its TITLE — *"back to FLAC, the archival master"* — rather than on what the section can detect or on what depends on it. A grade is a claim about a check's failure, so read the check, not the heading. The table is swept: every `log --- ` section in
+**26 ARCHIVAL, 38 UX.** (W1 to Z9 were added 2026-12-04 for TASKS R260, the Full acceptance run's other reference-disc tests and its disc swaps, declared before any run carried them: 3 archival, T1, T2 and Z5, and 27 UX, most of them measurements for the fork and R255.) (S was added 2026-11-25; U and U2, the drive's read-speed cap, and V, cyanrip's own refusals, 2026-12-01: measurements, like P5 and P6.) Few UX rows is the honest answer for a CD archival tool: most of what it does *is* the job. The seven that remain are genuinely about the program rather than the disc — dialog plumbing (`D`, and `D2`, Settings' OK), where a file lands rather than whether its bytes are right (`M`, whose dangerous failure mode is a collision, which `H` catches and grades archival), hygiene for the *next* run (`Q`, and `K4` which is the same job done mid-run), and two measurements for the fork (`P5`, the timed rip, and `P6`, the paired rips of track 3). **`K4` moved from ARCHIVAL on 2026-09-14** and the way it was found is worth keeping: it was graded on its TITLE — *"back to FLAC, the archival master"* — rather than on what the section can detect or on what depends on it. A grade is a claim about a check's failure, so read the check, not the heading. The table is swept: every `log --- ` section in
 `fullacceptance.txt` must appear, so a **new** section has to be classified
 rather than defaulting to ignorable — the direction that fails safe is the one
 that makes you decide.
@@ -4135,24 +4171,24 @@ it, and no ledger row is re-graded. Held by
 reports.
 
 **The unknown-disc run (2026-10-06, ruled in KDD-41 C4 (b)) is a second script,**
-`rig_scripts/unknowndiscacceptance.txt`, because the full run stops at E on a disc
+`rig_scripts/unknowndiscacceptance.txt`, because the Full acceptance run stops at E on a disc
 MusicBrainz does not know, on purpose. It needs such a disc (a CD-R of your own
-recordings is the reliable one), starts from the full run's baseline line for line,
+recordings is the reliable one), starts from the Full acceptance run's baseline line for line,
 accepts *Rip as unknown album*, asserts the disc was **not** identified
 (`expect-unidentified`, the mirror of `expect-identified`), rips two tracks and grades
-them with the full run's verbs plus `expect-unknown-record` (the report says
+them with the Full acceptance run's verbs plus `expect-unknown-record` (the report says
 `unknown: true`, no release id, no `tagging_failed`). Its sections are classified
-here, in advance, like the full run's:
+here, in advance, like the Full acceptance run's:
 
 <!-- UNKNOWN-DISC-SEVERITY-TABLE: swept by tests/test_unknown_disc_acceptance.py -->
 
 | section | severity | why |
 |---|---|---|
-| A | ARCHIVAL | which binary produced the artifact, as in the full run |
-| B | ARCHIVAL | the read offset this rip reads at, as in the full run |
+| A | ARCHIVAL | which binary produced the artifact, as in the Full acceptance run |
+| B | ARCHIVAL | the read offset this rip reads at, as in the Full acceptance run |
 | E | ARCHIVAL | an unknown disc must rip as unknown: a disc wrongly identified gets a release's tags it does not carry |
 | F | ARCHIVAL | the rip itself, its placeholder tags, and the record of which path it took |
-| G | ARCHIVAL | a cancel during the securing pass: the album pass's log must survive as an intact, signed record, as section I of the full run asks of a cancel in the album pass |
+| G | ARCHIVAL | a cancel during the securing pass: the album pass's log must survive as an intact, signed record, as section I of the Full acceptance run asks of a cancel in the album pass |
 | Q | UX | hygiene for the next run |
 
 <!-- END-UNKNOWN-DISC-SEVERITY-TABLE -->
@@ -4218,6 +4254,36 @@ assigns to us, and it changes nothing on their side.
 | P6 | 2 | p6-accuracy | e-identify | `rip` scoped by `select-tracks 3`, eight times in ABBA order, with `install-ripper` switching the build five times; no disc verb beyond the rips |
 | R | 3 | r-repeat | e-identify | `rip` after `select-tracks all`, five times in a row with the shipped settings re-asserted |
 | P4 | 3 | p4-pregaps | f-fulldisc | no disc verb of its own: `expect-pregaps-agree` reads every cyanrip log the run wrote and needs two of one disc, and F is the run's first whole-disc rip, so it rests on F like G does |
+| W1 | 2 | w1-drivemode-early | e-identify | `cyanrip … -l 5` and `-l 3`, six one-track rips |
+| W2 | 2 | w2-drivemode-late | e-identify | the same six one-track rips |
+| W3 | 2 | w3-drivemode-compare | w1-drivemode-early | no disc verb: `compare-conditions` reads W1's and W2's records, so it rests on them, and at their tier |
+| T1 | 2 | t1-isrc-with | e-identify | `rip` scoped by `select-tracks 1-2` |
+| T2 | 2 | t2-isrc-without | e-identify | `rip` scoped by `select-tracks 1-2` |
+| T3 | 0 | t3-isrc-default | — | settings only |
+| T4 | 2 | t4-overread-leadout | e-identify | `cyanrip -l (lasttrack) -O`, one track read past the lead-out |
+| T5 | 2 | t5-overread-leadin | e-identify | `cyanrip -l 1 -O`, one track read before the lead-in |
+| T6 | 0 | t6-overread-kept | — | a setting read back, and the banner the run already read; no disc verb |
+| Y1 | 2 | y1-drivespeed-nospeed | e-identify | one-track `cyanrip` rips |
+| Y2 | 2 | y2-drivespeed-four | e-identify | one-track `cyanrip` rips at `-S 4` |
+| Y3 | 2 | y3-drivespeed-twentyfour | e-identify | one-track `cyanrip` rips at `-S 24` |
+| Y4 | 2 | y4-drivespeed-fortyeight | e-identify | one `-S 48` rip of track 3 and a `cyanrip -I` probe |
+| Y5 | 2 | y5-drivespeed-after | e-identify | one-track `cyanrip` rip |
+| Y6 | 2 | y6-drivespeed-manyreads | e-identify | one-track `cyanrip` rip, `-Z 4 -r 12` |
+| Y7 | 2 | y7-drivespeed-compare | y1-drivespeed-nospeed | no disc verb: reads Y1 to Y6's records and the kernel log |
+| X1 | 1 | x1-drivecap-found | e-identify | `cyanrip -N -I` three times, five minutes apart; no track read |
+| X2 | 1 | x2-drivecap-cacheprobe | e-identify | `cache-probe` (`cd-paranoia -A`) and a `cyanrip -I`; no rip |
+| X3 | 2 | x3-drivecap-hardtracks | e-identify | two one-track `cyanrip` rips, each with a probe |
+| X4 | 2 | x4-drivecap-killed | e-identify | a one-track `cyanrip` rip killed 30 s in, `expect-drive-free`, a probe |
+| X5 | 1 | x5-drivecap-tray | e-identify | `cycle-tray`, `pick-release` and a probe, three times; no rip |
+| X6 | 1 | x6-drivecap-compare | x1-drivecap-found | no disc verb: the kernel log and the run's records |
+| Z1 | 1 | z1-damaged-swap | a-identity | `swap-disc` and `pick-release`: a disc read and identified, no rip |
+| Z2 | 1 | z2-damaged-found | z1-damaged-swap | `cyanrip -N -I` on the damaged disc |
+| Z3 | 2 | z3-damaged-pzero | z1-damaged-swap | one-track `cyanrip` rip at `-P 0` |
+| Z4 | 2 | z4-damaged-sigterm | z1-damaged-swap | `rip` scoped by `select-tracks 18`, then `cancel-rip` |
+| Z5 | 2 | z5-damaged-log | z4-damaged-sigterm | no disc verb: grades the log Z4's cancel left, so it rests on Z4 |
+| Z6 | 1 | z6-damaged-after | z1-damaged-swap | `cyanrip -N -I`, the kernel log and the comparison |
+| Z7 | 1 | z7-census | a-identity | per disc a `swap-disc` and one `cyanrip -N -I`; no track read |
+| Z9 | 3 | z9-consoleclose | e-identify | `rip` after `select-tracks all` — every track, until the person closes the console |
 
 <!-- END-ACCEPTANCE-TIER-TABLE -->
 
@@ -4285,7 +4351,7 @@ that is what the section costs, not what its title implies.
 
 <!-- END-FIELD-EVIDENCE-TABLE -->
 
-**The four 0.7.112 rows of 2026-10-21 and 22 are `partial`,** with 60, 1 (and 348 blocked behind a six-hour wait on a damaged disc), 4 and 2 failed steps, all ours and none the ripper's (`docs/eac-parity.md` Part F; evidence `ab3b1395`, `08de9851`, `fc48882f`, `6b31795c`). **The 2026-10-26 row is `full-green`:** the Full run on 0.7.113 with `.26` under review reported 553 pass, 0 fail, 0 error, 0 blocked, and one step unreachable on this equipment (E2's offset refusal; the drive is in AccurateRip's list), recorded as not covered, as on the earlier `full-green` rows (evidence `a3503739`). Its witnesses could fail, which is what §5.bi asks: the derived-format sections verified real MP3, WAV and WavPack files (`derived: ran — passed` in each report), where on 2026-10-22 the same gate read "not run". **The 2026-10-28 row is `full-green`** on the same terms: the Full run on 0.7.114 with `.27` (`5aeefc4`) under review, started 03:07:46 UTC, reported 553 pass, 0 fail, 0 error, 0 blocked, and E2's offset refusal unreachable on this drive, recorded as not covered (evidence `4e3830ca`). The derived-format witnesses could fail and passed: MP3, WavPack and WAV each `derived: ran — passed`, WavPack and WAV bit-identical to their FLAC masters. **The 2026-11-03 row is `full-green`**: round 37's closing run, `.28` (`3f288fb`) under review through 0.7.117 (the first AppImage on Python 3.14), started 02:38:30 UTC: 553 pass, 0 fail, 0 error, 0 skipped, 0 blocked, 22 info (evidence `1bb98a2c`, 155 files, manifest rows beside). One step is `unreachable`: E2 on this listed drive, as on every row; no ARCHIVAL step went unrun. P5 and P6 ran, `.27` against `.28`. **The 2026-10-29 row is `full-green`**: the first Full run with `.27` (`5aeefc4`) installed as the approved default, through 0.7.115, started 04:17:08 UTC: 440 pass, 0 fail, 0 error, 0 blocked (evidence `7a5cff47`). 128 steps are `unreachable` by design and recorded as not covered: E2 on this listed drive, as on every row, and sections P5 and P6, both graded UX, which `skip-if-same-build` declines when the approved build and the build under review are one build (`5aeefc4` both); no ARCHIVAL step went unrun. The derived-format witnesses ran and passed. The whole-disc rip verified 13 of 14, track 5 at EAC's own unverified `E0036697`; the `-Z 2` secure re-read settled track 3 on `3D8FCF0C`, a frame-450-only match, which its AccurateRip step does not grade (it requires an answer per track, not a verified one). **The 2026-11-04 row is `partial`**: round 38's closing run, `.29` (`8d2ca72`) under review through 0.7.120, started 12:53:46 UTC: 591 pass, 2 fail, 0 error, 0 skipped, 0 blocked, 22 info (evidence `78cff7e8`, 155 files, manifest rows beside). Both failures are `expect-ctdb whole`, in ARCHIVAL sections F and N: track 5 read `E0036697`, the value AccurateRip answers only at frame 450 and CTDB's 1,423-submission entry outvotes (3 samples at 02:24.59), so the match does not corroborate the rip. It is the same read, outvoted the same way, on the 2026-10-28 (`.27`) and 2026-11-03 (`.28`) rows, which passed because the check then took any match; `eb550dd6` (2026-11-03, in 0.7.118) made an outvoted match fail. So the check grew teeth and found a fault of this disc on this drive, not of `.29`, and the row is `partial` all the same, because the grade belongs to the test and was set before the run. One step `unreachable`: E2 on this listed drive. **The 2026-11-11 row is `partial`**: round 39's five-rip run, `.31` (`e531a33`) under review and `.30` (`5cc1c6b`) the approved build, through 0.7.122, started 12:34:47 UTC: 651 pass, 1 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `ac0a5133`, 246 files, manifest rows beside). The failure is `expect-ctdb whole` in ARCHIVAL section N: track 5 read `E0036697`, outvoted by CTDB's 1,425-submission entry (3 samples at 02:24:59), the read that failed F and N on the 2026-11-04 row; the app's CTDB repair then repaired the files, and the step grades the read, not the repair. Section F's same step passed this time. Section R, round 39's five default whole-disc rips in a row (G1 to G3, ARCHIVAL), passed in all five: track 3 was `59D352DD` from a drive read, AccurateRip v1 at confidence 128 and v2 at 200 (rip 3 by `.31`'s AccurateRip-guided rule, overruling an agreement on `3D8FCF0C`); track 5 read `E0036697` and was repaired from CTDB entry 32115 to `C96464AB`, whose AccurateRip v1 `134C0B9D` (129) and v2 `BCF4E815` (200) the database matches. The rips took 49, 29, 30, 52 and 28 minutes; rips 1 and 4 ran the verified-read chase on track 5. One step `unreachable`: E2 on this listed drive. **The 2026-11-14 row is `partial`**: round 40's run, `.32` (`edb73dd`) under review and `.31` (`e531a33`) the approved build, through 0.7.125, started 02:12:01 UTC: 650 pass, 2 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `7faf1b9f`, 239 files, manifest rows beside). Both failures are `expect-ctdb whole`, in ARCHIVAL sections F and N: track 5 read `E0036697`, outvoted by CTDB's 1,427-submission entry (3 samples at 02:24:59), the read that failed N on the 2026-11-11 row and F and N on the 2026-11-04 row; the app's CTDB repair then repaired the files each time, and the step grades the read, not the repair. Section R, the five default whole-disc rips in a row (ARCHIVAL), passed all 56 of its steps: track 3 was `59D352DD`, AccurateRip-verified, in all five (rip 2 by a verified-read chase attempt); track 5 was repaired from CTDB entry 32115 to `C96464AB` in all five, whose AccurateRip v1 `134C0B9D` (129) and v2 `BCF4E815` (200) the database matches. The rips took 49, 48, 52, 30 and 32 minutes; rips 1 and 3 ran the verified-read chase on track 5, rip 2 on track 3. Every `.32` rip log, 23 of them, prints `C2 errors:      not declared by drive (capabilities page, not measured)`, and every one of their 21 reports records `not_declared` (round 40's G1; the two de-emphasis rips of section P3 write no report). P6's paired rips of track 3 gave `59D352DD` in four of four for each build; P5's timings put `.32` within 0.3% of `.31`. One step `unreachable`: E2 on this listed drive. **The 2026-11-17 row is `partial`**: round 41's run, `.34` (`fb28088`) under review and `.32` (`edb73dd`) the approved build, through 0.7.127, started 01:14:14 UTC: 649 pass, 3 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `193801b1`, 201 files, manifest rows beside). Two failures are `expect-ctdb whole` in ARCHIVAL sections F and N, as on the 2026-11-14 row: track 5 read `E0036697`, outvoted by CTDB's 1,431-submission entry (3 samples at 02:24:59), and the app's CTDB repair repaired the files. The third is `expect-deemphasis-pair` in ARCHIVAL section P3: the forced arm read track 1 as `64CA69D1`, which AccurateRip does not hold (its frame-450 check matched, and its paranoia counts show 12 `FIXUP_ATOM`), where the control read `B0D122E7`, AccurateRip-verified at 129 and 200; the step graded it as written, two arms that read different audio, and no source line between `.32` and `.34` touches de-emphasis or the CRC (`cyanrip@edb73dd..fb28088`, 11 commits). Section R, the five default whole-disc rips, passed all 56 of its steps. In the whole-disc rip, the secure re-read and the five of R, 14 of 14 tracks each: track 3 `59D352DD`, AccurateRip-verified, in all seven; track 5 repaired from CTDB entry 32115 to `C96464AB`, AccurateRip v1 `134C0B9D` and v2 `BCF4E815`, in all seven, and `expect-track-records` passed on all seven (round 41's G2). Each of the run's 37 `.34` diagnostics records is `cyanrip-diagnostics/14` with `drive_declared.read_performance` answered, the same one descriptor in all: LBA 0 at 1012 kB/s to LBA 268706 at 2469 kB/s (round 41's G1); the 6 records of `.32`'s rips in P5 and P6 are `/13`, which has no such key. One step `unreachable`: E2 on this listed drive.
+**The four 0.7.112 rows of 2026-10-21 and 22 are `partial`,** with 60, 1 (and 348 blocked behind a six-hour wait on a damaged disc), 4 and 2 failed steps, all ours and none the ripper's (`docs/eac-parity.md` Part F; evidence `ab3b1395`, `08de9851`, `fc48882f`, `6b31795c`). **The 2026-10-26 row is `full-green`:** the Full acceptance run on 0.7.113 with `.26` under review reported 553 pass, 0 fail, 0 error, 0 blocked, and one step unreachable on this equipment (E2's offset refusal; the drive is in AccurateRip's list), recorded as not covered, as on the earlier `full-green` rows (evidence `a3503739`). Its witnesses could fail, which is what §5.bi asks: the derived-format sections verified real MP3, WAV and WavPack files (`derived: ran — passed` in each report), where on 2026-10-22 the same gate read "not run". **The 2026-10-28 row is `full-green`** on the same terms: the Full acceptance run on 0.7.114 with `.27` (`5aeefc4`) under review, started 03:07:46 UTC, reported 553 pass, 0 fail, 0 error, 0 blocked, and E2's offset refusal unreachable on this drive, recorded as not covered (evidence `4e3830ca`). The derived-format witnesses could fail and passed: MP3, WavPack and WAV each `derived: ran — passed`, WavPack and WAV bit-identical to their FLAC masters. **The 2026-11-03 row is `full-green`**: round 37's closing run, `.28` (`3f288fb`) under review through 0.7.117 (the first AppImage on Python 3.14), started 02:38:30 UTC: 553 pass, 0 fail, 0 error, 0 skipped, 0 blocked, 22 info (evidence `1bb98a2c`, 155 files, manifest rows beside). One step is `unreachable`: E2 on this listed drive, as on every row; no ARCHIVAL step went unrun. P5 and P6 ran, `.27` against `.28`. **The 2026-10-29 row is `full-green`**: the first Full acceptance run with `.27` (`5aeefc4`) installed as the approved default, through 0.7.115, started 04:17:08 UTC: 440 pass, 0 fail, 0 error, 0 blocked (evidence `7a5cff47`). 128 steps are `unreachable` by design and recorded as not covered: E2 on this listed drive, as on every row, and sections P5 and P6, both graded UX, which `skip-if-same-build` declines when the approved build and the build under test are one build (`5aeefc4` both); no ARCHIVAL step went unrun. The derived-format witnesses ran and passed. The whole-disc rip verified 13 of 14, track 5 at EAC's own unverified `E0036697`; the `-Z 2` secure re-read settled track 3 on `3D8FCF0C`, a frame-450-only match, which its AccurateRip step does not grade (it requires an answer per track, not a verified one). **The 2026-11-04 row is `partial`**: round 38's closing run, `.29` (`8d2ca72`) under review through 0.7.120, started 12:53:46 UTC: 591 pass, 2 fail, 0 error, 0 skipped, 0 blocked, 22 info (evidence `78cff7e8`, 155 files, manifest rows beside). Both failures are `expect-ctdb whole`, in ARCHIVAL sections F and N: track 5 read `E0036697`, the value AccurateRip answers only at frame 450 and CTDB's 1,423-submission entry outvotes (3 samples at 02:24.59), so the match does not corroborate the rip. It is the same read, outvoted the same way, on the 2026-10-28 (`.27`) and 2026-11-03 (`.28`) rows, which passed because the check then took any match; `eb550dd6` (2026-11-03, in 0.7.118) made an outvoted match fail. So the check grew teeth and found a fault of this disc on this drive, not of `.29`, and the row is `partial` all the same, because the grade belongs to the test and was set before the run. One step `unreachable`: E2 on this listed drive. **The 2026-11-11 row is `partial`**: round 39's five-rip run, `.31` (`e531a33`) under review and `.30` (`5cc1c6b`) the approved build, through 0.7.122, started 12:34:47 UTC: 651 pass, 1 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `ac0a5133`, 246 files, manifest rows beside). The failure is `expect-ctdb whole` in ARCHIVAL section N: track 5 read `E0036697`, outvoted by CTDB's 1,425-submission entry (3 samples at 02:24:59), the read that failed F and N on the 2026-11-04 row; the app's CTDB repair then repaired the files, and the step grades the read, not the repair. Section F's same step passed this time. Section R, round 39's five default whole-disc rips in a row (G1 to G3, ARCHIVAL), passed in all five: track 3 was `59D352DD` from a drive read, AccurateRip v1 at confidence 128 and v2 at 200 (rip 3 by `.31`'s AccurateRip-guided rule, overruling an agreement on `3D8FCF0C`); track 5 read `E0036697` and was repaired from CTDB entry 32115 to `C96464AB`, whose AccurateRip v1 `134C0B9D` (129) and v2 `BCF4E815` (200) the database matches. The rips took 49, 29, 30, 52 and 28 minutes; rips 1 and 4 ran the verified-read chase on track 5. One step `unreachable`: E2 on this listed drive. **The 2026-11-14 row is `partial`**: round 40's run, `.32` (`edb73dd`) under review and `.31` (`e531a33`) the approved build, through 0.7.125, started 02:12:01 UTC: 650 pass, 2 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `7faf1b9f`, 239 files, manifest rows beside). Both failures are `expect-ctdb whole`, in ARCHIVAL sections F and N: track 5 read `E0036697`, outvoted by CTDB's 1,427-submission entry (3 samples at 02:24:59), the read that failed N on the 2026-11-11 row and F and N on the 2026-11-04 row; the app's CTDB repair then repaired the files each time, and the step grades the read, not the repair. Section R, the five default whole-disc rips in a row (ARCHIVAL), passed all 56 of its steps: track 3 was `59D352DD`, AccurateRip-verified, in all five (rip 2 by a verified-read chase attempt); track 5 was repaired from CTDB entry 32115 to `C96464AB` in all five, whose AccurateRip v1 `134C0B9D` (129) and v2 `BCF4E815` (200) the database matches. The rips took 49, 48, 52, 30 and 32 minutes; rips 1 and 3 ran the verified-read chase on track 5, rip 2 on track 3. Every `.32` rip log, 23 of them, prints `C2 errors:      not declared by drive (capabilities page, not measured)`, and every one of their 21 reports records `not_declared` (round 40's G1; the two de-emphasis rips of section P3 write no report). P6's paired rips of track 3 gave `59D352DD` in four of four for each build; P5's timings put `.32` within 0.3% of `.31`. One step `unreachable`: E2 on this listed drive. **The 2026-11-17 row is `partial`**: round 41's run, `.34` (`fb28088`) under review and `.32` (`edb73dd`) the approved build, through 0.7.127, started 01:14:14 UTC: 649 pass, 3 fail, 0 error, 0 skipped, 0 blocked, 1 unreachable, 22 info (evidence `193801b1`, 201 files, manifest rows beside). Two failures are `expect-ctdb whole` in ARCHIVAL sections F and N, as on the 2026-11-14 row: track 5 read `E0036697`, outvoted by CTDB's 1,431-submission entry (3 samples at 02:24:59), and the app's CTDB repair repaired the files. The third is `expect-deemphasis-pair` in ARCHIVAL section P3: the forced arm read track 1 as `64CA69D1`, which AccurateRip does not hold (its frame-450 check matched, and its paranoia counts show 12 `FIXUP_ATOM`), where the control read `B0D122E7`, AccurateRip-verified at 129 and 200; the step graded it as written, two arms that read different audio, and no source line between `.32` and `.34` touches de-emphasis or the CRC (`cyanrip@edb73dd..fb28088`, 11 commits). Section R, the five default whole-disc rips, passed all 56 of its steps. In the whole-disc rip, the secure re-read and the five of R, 14 of 14 tracks each: track 3 `59D352DD`, AccurateRip-verified, in all seven; track 5 repaired from CTDB entry 32115 to `C96464AB`, AccurateRip v1 `134C0B9D` and v2 `BCF4E815`, in all seven, and `expect-track-records` passed on all seven (round 41's G2). Each of the run's 37 `.34` diagnostics records is `cyanrip-diagnostics/14` with `drive_declared.read_performance` answered, the same one descriptor in all: LBA 0 at 1012 kB/s to LBA 268706 at 2469 kB/s (round 41's G1); the 6 records of `.32`'s rips in P5 and P6 are `/13`, which has no such key. One step `unreachable`: E2 on this listed drive.
 
 **The 2026-09-15 row reported `241 pass, 0 fail, 0 error` and is recorded
 `partial`.** The run wrote no `.mp3` and no `.wv` file at all — both
@@ -4374,12 +4440,12 @@ because two of the three failures are in `ARCHIVAL` sections.** Section F's
 whole-disc rip was killed 95 s in when its container was stopped from outside
 Platterpus. F and G's grades are fixed in advance, so this is not reclassified as
 "external", which is exactly the after-the-fact reading the severity rules forbid.
-It does count for something real: the run was the first on the round-26 test pin
+It does count for something real: the run was the first on round 26's build under test
 `df91ae7`, and N's three-hour secure re-read, the accuracy claim itself, passed
 (14 of 14 converged, 13 of 14 AccurateRip-verified, CTDB match). What it could not
 test is F's fast whole-disc path, which is precisely what F exists to test (§5.br).
 
-**The 2026-09-26 0.6.60 row reached 320 of 320 on a Full run and is `partial`,
+**The 2026-09-26 0.6.60 row reached 320 of 320 on a Full acceptance run and is `partial`,
 by the maintainer's ruling the same day: *"There were errors so this is not full
 green."*** It is the first run in which every archival witness could fail and none
 did: all three derived formats checked 2 of 2, CTDB matched on both whole-disc rips,
@@ -4401,7 +4467,7 @@ harder to reach, not easier (see the 2026-09-12 row). It still counts as the
 strongest run on file, and the first whose sections could all fail. What it cannot
 be is the error-free pass the `0.7.100` gate asks for.
 
-**The 2026-09-28 0.6.61 row reached 320 of 320 on a Full run with `.17` and is
+**The 2026-09-28 0.6.61 row reached 320 of 320 on a Full acceptance run with `.17` and is
 `partial`, by the 2026-09-26 ruling's standard: there were errors in the records.**
 Again every archival witness could fail and none did: the derived formats checked 2 of
 2, every ripper log verified against its own FUN512 footer, and 137,189 app-log lines
@@ -4422,7 +4488,7 @@ Section B's retry limit of 3 also governed every secure re-read of the run, one
 agreeing read more than `-Z 2` needs, so the run measured convergence under a stricter
 ceiling than users get. That makes its instability findings harder to pass, not easier.
 
-**The 2026-09-28 0.6.62 row is a second Full run on `.17`, 320 of 320, and is `partial`
+**The 2026-09-28 0.6.62 row is a second Full acceptance run on `.17`, 320 of 320, and is `partial`
 for the same reason as the row before it: the errors are in our records, not in any
 step.** It is the cleanest rip on file. The whole-disc rip matches the EAC baseline on
 all 14 tracks, including track 5, which CTDB verifies; the secure re-read converged on
@@ -4438,7 +4504,7 @@ nothing towards the "two machines, two distros" bar. What it does add is a secon
 reading of track 5: `E0036697` four times in one rip, EAC's value, against `6902BCF0`
 three times in the next.
 
-**The 2026-09-28 0.6.63 row is round 29's Full run, on `.18` (`51cc789`): 320 of 323,
+**The 2026-09-28 0.6.63 row is round 29's Full acceptance run, on `.18` (`51cc789`): 320 of 323,
 and `partial` because three steps in ARCHIVAL sections failed.** All three are
 screenshot steps, in H (L676), J (L724) and K3 (L850), and each found every window
 unexposed. The severity table grades those sections ARCHIVAL, and it did so before the
@@ -4477,7 +4543,7 @@ shorter than the 54 s read. Nothing it showed of the ripper breaks the pin
 (`docs/handshake/artifactsround30/README.md` → *The 2026-10-04 runs*).
 
 **The 2026-10-20 0.7.110 row is `partial`, and the one failure is ours: round 35's test,
-the Full run on `.25` (`5f1d036`) through 0.7.110** (graded 2026-10-20). 434 passed, one
+the Full acceptance run on `.25` (`5f1d036`) through 0.7.110** (graded 2026-10-20). 434 passed, one
 failed, E2 was `unreachable` on this listed drive, and six were `info`
 (`platterpus@374826695ec2233ae685be7f797d75e6aa326db5:docs/handshake/artifactsround35/round35fullscriptreport.json
 sha256 340336d4783deeee6fabe8a2c1e081c84d08ede2688ee92cc527af739bfbfb12`, its `counts`).
@@ -4492,7 +4558,7 @@ reported without its entries' weights (fixed), and the owner's username survivin
 export's redaction inside a JSON escape (fixed; replaced before filing). **It moves no
 version gate**: same machine, distro and person.
 
-**The 2026-10-16 0.7.106 row is the fourth `full-green` row: round 34's test, the Full run
+**The 2026-10-16 0.7.106 row is the fourth `full-green` row: round 34's test, the Full acceptance run
 on `.23` (`891c79e`) through 0.7.106** (graded 2026-10-16, TASKS R17). 426 of 427 steps
 passed, none failed, errored or was blocked, and E2 was `unreachable` on this listed drive
 (`platterpus@fe13de0c8b6dccf5279c98abbe4fb081cc91768a:docs/handshake/artifactsround34/round34fullscriptreport.json
@@ -4506,7 +4572,7 @@ distro and person (`docs/handshake/artifactsround34/README.md`).
 
 **The 2026-10-14 0.7.105 row is `partial`, and the reason is one step that could not run**
 (graded 2026-10-16, TASKS R17). 425 passed, none failed or errored, E2 was `unreachable`
-as on every Full run, and **one step was `blocked`: K2's `expect-cover-art` at script line
+as on every Full acceptance run, and **one step was `blocked`: K2's `expect-cover-art` at script line
 1071**, because the Cover Art Archive answered HTTP 500
 (`platterpus@f57cdc2b1391eeb95ad38ba84bd05f4a4fe218b4:docs/handshake/artifactsround33/round33fullscriptreport.json
 sha256 7985b809caf4b480cd3dc4f90918bd34c2f3b839f3bc73f9a3d3e1133fb16389`, the step with
@@ -4522,7 +4588,7 @@ the server's own (`docs/handshake/artifactsround33/README.md`). **It moves no ve
 either way**: same machine, distro and person. The maintainer may rule otherwise, and the
 `result` cell is where that ruling would go.
 
-**The 2026-10-13 0.7.104 row is the third `full-green` row: round 32's test, the Full run
+**The 2026-10-13 0.7.104 row is the third `full-green` row: round 32's test, the Full acceptance run
 on `.22` (`200530e`) through 0.7.104.** 424 of 425 steps passed, none failed or errored,
 and E2 was `unreachable` on this listed drive. **The grade is the maintainer's ruling**
 (2026-10-13), the same as the two before it, with E2 recorded as not covered. Every one of
@@ -4532,7 +4598,7 @@ rip sent `--diagnostics`, which `.22` honoured. The one finding is ours: the bun
 not say that a securing pass's own record is not kept (TASKS R9). **It moves no version
 gate**: same machine, distro and person (`docs/handshake/artifactsround32/README.md`).
 
-**The 2026-10-12 0.7.103 row is the second `full-green` row: the Full run of the same
+**The 2026-10-12 0.7.103 row is the second `full-green` row: the Full acceptance run of the same
 `.21` through 0.7.103, the release that first installs it by default.** 424 of 425 steps
 passed, none failed or errored, and E2 was `unreachable` again on this listed drive. **The
 grade is the maintainer's ruling** (2026-10-12), the same as 2026-10-07's, with E2
@@ -4544,8 +4610,8 @@ fourth unverified value. **It moves no version gate**: it is the same machine, d
 person as the first row, so 0.8.1 still needs another machine and distro, plus E2 on a
 drive the AccurateRip list does not carry (`docs/handshake/artifactsround31/README.md`).
 
-**The 2026-10-07 0.6.66 row is the first `full-green` row: the Full run on `ca3f3ea`
-(`.21`), round 31's build under review, through 0.6.66.** 425 of 426 steps passed, none
+**The 2026-10-07 0.6.66 row is the first `full-green` row: the Full acceptance run on `ca3f3ea`
+(`.21`), round 31's build under test, through 0.6.66.** 425 of 426 steps passed, none
 failed or errored, and one was `unreachable`. That step is E2: it checks that the app
 refuses a drive missing from the AccurateRip list, and the BDR-209D is on that list.
 **The grade is the maintainer's ruling** (2026-10-07), because counting an N/A makes a
@@ -4569,7 +4635,7 @@ The seven failures are one check on seven rips: `expect-album-audit`'s `handshak
 WARN in sections F, H, J, K1, K2, K3 and N, graded ARCHIVAL before the run, on the
 sentence `.20` writes in every log because it was cut inside an open round (*NOT a
 released build*). The sentence is true and the fork's plan requires it; the check was
-written before a build under review could be an unreleased beta. Nothing here re-grades
+written before a build under test could be an unreleased beta. Nothing here re-grades
 them. Every screenshot step passed, every rip's log verified, the app log holds no error
 for the whole run, and cyanrip's `-f` found `+667` on its first run on a drive.
 Track 3 converged on a value that is not EAC's, the disc as before
@@ -4577,14 +4643,14 @@ Track 3 converged on a value that is not EAC's, the disc as before
 second witness** either: one machine, one distro, one person.
 **The grader changed after this run, and the row did not.** On 2026-10-06, after
 reading it, the maintainer chose to narrow `expect-album-audit`: the open-round warning
-is expected, not failed, when the report shows the binary IS the build under review
+is expected, not failed, when the report shows the binary IS the build under test
 (clean fork tag naming `PIN_UNDER_REVIEW`, our verdict `unapproved`, the note naming
 the reviewing round). Any other build, round or verdict still fails, and the product's
 own audit still warns the user (`uiscript/artifact_grading.expected_open_round_warning`).
 It makes a pass easier, which is why it was the maintainer's call. It applies to runs
 graded after it; this row stays `partial`, and no earlier row is re-graded.
 
-**The 2026-10-05 0.6.65 row is the operator's final Full run on `.19`: 316 of 323,
+**The 2026-10-05 0.6.65 row is the operator's final Full acceptance run on `.19`: 316 of 323,
 and `partial`, the same count as 2026-09-30.** The seven failures are the same seven
 screenshot steps, every window unexposed with the screen lock held, in sections graded
 ARCHIVAL before the run; the fix that renders the windows (`5fe413a5`) postdates 0.6.65,

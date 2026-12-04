@@ -54,7 +54,7 @@ expect-tags
 
 # --- H2. THE OVERWRITE PROMPT'S OTHER TWO ANSWERS: Cancel and Replace -------
 # Section H answers "Rip to a new folder", so a person's other two answers had
-# never been pressed by a run (the review of the 2026-11-03 Full run, C9).
+# never been pressed by a run (the review of the 2026-11-03 Full acceptance run, C9).
 # Cancel must start nothing; Replace must rip into the existing folder and leave
 # a complete, consistent album there.
 #

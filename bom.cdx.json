@@ -475,7 +475,7 @@
       "name": "cyanrip",
       "version": "0.9.4-rc3+platterpus.35",
       "isExternal": true,
-      "description": "The ripping backend (KDD-18): the Platterpus fork of cyanrip, built from source at the handshake-approved pin by the setup wizard and by --install-ripper, then exported to the host.",
+      "description": "The ripping backend (KDD-18): the Platterpus fork of cyanrip, built from source at the handshake-approved build by the setup wizard and by --install-ripper, then exported to the host.",
       "scope": "required",
       "purl": "pkg:github/rmccann-hub/cyanrip@1280aa4",
       "pedigree": {
@@ -601,7 +601,7 @@
       "type": "application",
       "bom-ref": "ripper:cyanrip-fork-under-review",
       "group": "rmccann-hub/platterpus-fork",
-      "name": "cyanrip (build under review)",
+      "name": "cyanrip (build under test)",
       "version": "0.9.4-rc3+platterpus.37",
       "isExternal": true,
       "description": "The build handshake round 44 is reviewing; installable on request, never the default.",
@@ -1738,7 +1738,7 @@
       "bom-ref": "tool-host:pgrep",
       "name": "pgrep",
       "isExternal": true,
-      "description": "Lists the reader processes the host sees: the exit check, and the acceptance bundle's record of whether a ripper was still running as it was packed (host copy only; never signals anything).",
+      "description": "Lists the reader processes the host sees: the exit check, and the test bundle's record of whether a ripper was still running as it was packed (host copy only; never signals anything).",
       "scope": "optional",
       "properties": [
         {

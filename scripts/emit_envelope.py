@@ -108,7 +108,7 @@ PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-44-lap-06.md",)
 
 # WHY IT MOVED TO ROUND-30 LAP 4 (2026-09-30).
 #
-# **Our second lap of round 30**: `OPEN`, our reading of the Full run on `.19`,
+# **Our second lap of round 30**: `OPEN`, our reading of the Full acceptance run on `.19`,
 # D1-D10 answered and our operator's O1-O4 rulings. Released on the operator's
 # word, so it travels alone, as lap 2 did.
 
@@ -120,7 +120,7 @@ PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-44-lap-06.md",)
 
 # WHY IT MOVED TO ROUND-29 LAP 4 (2026-09-29).
 #
-# **Our closing lap of round 29**: `GO` on `51cc789` from the Full run on 0.6.63,
+# **Our closing lap of round 29**: `GO` on `51cc789` from the Full acceptance run on 0.6.63,
 # against their lap 3 `GO`, released on the operator's word. It travels alone: their
 # lap 3 has read lap 2, so carrying it again would ship a file nothing in lap 4 needs.
 
@@ -132,7 +132,7 @@ PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-44-lap-06.md",)
 
 # WHY IT MOVED TO ROUND-28 LAP 9 (2026-09-28), AND WHY IT TRAVELS ALONE.
 #
-# **Our closing lap of round 28**: `GO` on `e0471f4` from the Full run on 0.6.61,
+# **Our closing lap of round 28**: `GO` on `e0471f4` from the Full acceptance run on 0.6.61,
 # against their lap 8 `GO`, released on the operator's word. Lap 7 does not ride
 # along: it was released with lap 6 and their lap 8 has read both, so carrying it
 # again would ship a file nothing in lap 9 needs.
@@ -141,13 +141,13 @@ PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-44-lap-06.md",)
 #
 # **Two laps released together on the operator's word**: lap 6 checks their lap
 # 5, declares protocol 6 and carries the §6b override for v0.6.62 and the R1
-# override moving the Full run to it; lap 7 answers the operator's proposal, every
+# override moving the Full acceptance run to it; lap 7 answers the operator's proposal, every
 # item for round 29. Lap 6 leads because it is the one round 28 turns on.
 
 # WHY IT MOVED TO ROUND-28 LAP 4 (2026-09-27).
 #
 # **Our second lap of round 28**: `OPEN`, acting on their lap 3 before the
-# Full run: `.17`'s provider contract filed, `Partial files:` claimed, LSL 2
+# Full acceptance run: `.17`'s provider contract filed, `Partial files:` claimed, LSL 2
 # read by our checker. Moved once the lap was RELEASED.
 
 # WHY IT MOVED TO ROUND-28 LAP 2 (2026-09-27).

@@ -214,11 +214,11 @@ class SettingsDialog(CenteredDialog):
         # ===== Output: where rips go, what they are called, what each holds =====
         form = self._groups.form(OUTPUT)
 
-        # --- Path rows (QLineEdit + Browse button) ---
+        # --- Path rows (QLineEdit + a Choose a folder… / Choose a file… button) ---
         # These fields live inside a composite row widget, so the form label is
         # NOT their buddy (QFormLayout only auto-buddies a directly-added
         # field) — without explicit accessible names they read as anonymous
-        # text boxes, and the three identical "Browse…" buttons as
+        # text boxes, and the three identical picker buttons as
         # indistinguishable (gap #4 sweep finding). _build_dir_row/_build_file_row
         # name both widgets from the name we pass.
         self._output_dir_edit, output_row = self._build_dir_row(
@@ -802,7 +802,7 @@ class SettingsDialog(CenteredDialog):
         self._auto_picard_check.setChecked(config.auto_launch_picard)
         self._auto_picard_check.setToolTip(
             "This launches nothing on its own. It sets the default state of the "
-            "'open in Picard' checkbox inside the Rip as Unknown Album dialog, "
+            "'open in Picard' checkbox inside the Rip as unknown album dialog, "
             "which you open deliberately. ON: that box starts ticked, so accepting "
             "the dialog opens Picard after the rip. OFF (default): it starts "
             "unticked and Picard is never opened unless you tick it there."
@@ -843,8 +843,8 @@ class SettingsDialog(CenteredDialog):
             config.track_template_unknown, self
         )
         self._track_template_unknown_edit.setToolTip(
-            "Track path used when a disc isn't identified (File → Rip as Unknown "
-            "Album). Uses the literal 'Unknown Album' names, never a disc-ID hash."
+            "Track path used when a disc isn't identified (Rip → Rip as unknown "
+            "album…). Uses the literal 'Unknown Album' names, never a disc-ID hash."
         )
         form.addRow("Track template (unknown):", self._track_template_unknown_edit)
 
@@ -853,7 +853,7 @@ class SettingsDialog(CenteredDialog):
         )
         self._disc_template_unknown_edit.setToolTip(
             "Folder path for the .log/.cue of an unidentified disc "
-            "(File → Rip as Unknown Album)."
+            "(Rip → Rip as unknown album…)."
         )
         form.addRow("Disc template (unknown):", self._disc_template_unknown_edit)
 
@@ -1626,10 +1626,10 @@ class SettingsDialog(CenteredDialog):
     def _build_dir_row(
         self, initial_path: str, accessible_name: str
     ) -> tuple[QLineEdit, QWidget]:
-        """Build a row: QLineEdit + 'Browse…' button (for directories).
+        """Build a row: QLineEdit + 'Choose a folder…' button (for directories).
 
         `accessible_name` names the field for screen readers (the composite row
-        breaks QFormLayout's auto-buddy) and disambiguates its Browse button
+        breaks QFormLayout's auto-buddy) and disambiguates its button
         from the other rows' identical ones.
         """
         row = QWidget(self)
@@ -1638,8 +1638,10 @@ class SettingsDialog(CenteredDialog):
 
         edit = QLineEdit(initial_path, row)
         edit.setAccessibleName(accessible_name)
-        button = QPushButton("Browse…", row)
-        button.setAccessibleName(f"Browse for {accessible_name.lower()}")
+        # The house's picker labels (screen audit of 2026-12-04, TASKS R264):
+        # "Choose a folder…" or "Choose a file…", naming what the picker returns.
+        button = QPushButton("Choose a folder…", row)
+        button.setAccessibleName(f"Choose a folder for the {accessible_name.lower()}")
         button.clicked.connect(lambda: self._pick_directory(edit))
 
         layout.addWidget(edit, stretch=1)
@@ -1649,7 +1651,7 @@ class SettingsDialog(CenteredDialog):
     def _build_file_row(
         self, initial_path: str, accessible_name: str
     ) -> tuple[QLineEdit, QWidget]:
-        """Build a row: QLineEdit + 'Browse…' button (for an executable).
+        """Build a row: QLineEdit + 'Choose a file…' button (for an executable).
 
         Same accessible-name reasoning as `_build_dir_row`.
         """
@@ -1659,8 +1661,8 @@ class SettingsDialog(CenteredDialog):
 
         edit = QLineEdit(initial_path, row)
         edit.setAccessibleName(accessible_name)
-        button = QPushButton("Browse…", row)
-        button.setAccessibleName(f"Browse for {accessible_name.lower()}")
+        button = QPushButton("Choose a file…", row)
+        button.setAccessibleName(f"Choose a file for the {accessible_name.lower()}")
         button.clicked.connect(lambda: self._pick_file(edit))
 
         layout.addWidget(edit, stretch=1)
@@ -1668,12 +1670,12 @@ class SettingsDialog(CenteredDialog):
         return edit, row
 
     def _pick_directory(self, edit: QLineEdit) -> None:
-        path = QFileDialog.getExistingDirectory(self, "Choose directory", edit.text())
+        path = QFileDialog.getExistingDirectory(self, "Choose a folder", edit.text())
         if path:
             edit.setText(path)
 
     def _pick_file(self, edit: QLineEdit) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose binary", edit.text())
+        path, _ = QFileDialog.getOpenFileName(self, "Choose a file", edit.text())
         if path:
             edit.setText(path)
 

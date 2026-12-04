@@ -4,7 +4,7 @@
 **Why** (the owner, 2026-12-02, choosing *"Yes, read-only, optional
 (Recommended)"*). A capture of 2026-11-20 to 21 showed the kernel stepping the
 rig's BDR-209D down its SATA transfer modes and taking it offline about hourly
-(R254), and the drive's own read cap moves between 14x and 40x between runs
+(R254), and the drive's own read-speed cap moves between 14x and 40x between runs
 (R255). A link reset between two probes would explain a change neither side
 commanded, and only the kernel's log can show one.
 

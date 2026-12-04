@@ -59,10 +59,14 @@ from platterpus.uiscript.burst_verbs import BurstVerbsMixin
 from platterpus.uiscript.control_verbs import ControlVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
+from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
 from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
-from platterpus.uiscript.estimate_verbs import EstimateVerbsMixin, estimate_for_window
+from platterpus.uiscript.estimate_verbs import (
+    EstimateVerbsMixin,
+    estimate_and_figure_for_window,
+)
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.offset_grading import drive_in_offset_list, selected_device
@@ -436,6 +440,7 @@ class ScriptRunner(
     RecordVerbsMixin,
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
+    DiscSwapVerbsMixin,
     QObject,
 ):
     """Runs parsed steps against a live MainWindow, one per event-loop tick.
@@ -448,6 +453,8 @@ class ScriptRunner(
     #: Emitted after each step with its :class:`StepRecord`. Payload is typed
     #: `object` because Qt's queued connections force it (CLAUDE.md typing rule).
     step_recorded = Signal(object)  # StepRecord
+    #: A line for the console now, mid-step: `swap-disc`'s instruction (R260).
+    announced = Signal(str)
     #: Emitted once, with the finished :class:`RunReport`.
     finished = Signal(object)  # RunReport
 
@@ -651,6 +658,7 @@ class ScriptRunner(
         self._drive_speed_probes = []
         self._same_build_skip = ""
         self._accuracies = {}
+        self._reset_swap_state()
         self._kept = {}
         self._report = RunReport(
             started_at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -663,13 +671,17 @@ class ScriptRunner(
         )
         log.info("ui script run starting: %d step(s)", len(self._steps))
         # D6: how long it should take, before step 1, in the log and the record.
-        self._report.estimate = estimate_for_window(
+        self._report.estimate, figure = estimate_and_figure_for_window(
             self._window,
             self._steps,
             run_size=self._run_size,
             tick_s=TICK_MS / 1000,
             wait_cap_s=MAX_WAIT_S,
         )
+        # Kept for the console's running "Section 7 of 33" line, and recorded
+        # as numbers per section for the comparison with the time taken (R263).
+        self._begin_progress(figure)
+        self._record_estimate(figure, line=0, sentence=self._report.estimate)
         log.info("ui script %s", self._report.estimate)
         for problem in self._report.preflight:
             # WARNING, not debug: this is a finding about the batch about to run,
@@ -1059,6 +1071,8 @@ class ScriptRunner(
         record = StepRecord(
             step.line_no, step.source, outcome, detail, elapsed, artifact
         )
+        # On the clock, for each section's start and end (TASKS R263).
+        record.ended_at = datetime.now(UTC).isoformat(timespec="seconds")
         # Which tier block produced this, carried on the record so a reader of the
         # JSON can group without re-parsing the script. Empty on a run that declares
         # no tiers, which is every script today — the field arrives before its users.
@@ -1115,6 +1129,8 @@ class ScriptRunner(
                 declined_by_size=True,
             )
             return
+        if self._held_back(step):
+            return  # a disc swap or `skip-rest-if-failed` holds it (R260)
         if self._skip_for_same_build(step):
             return  # nothing to compare in this section; recorded N/A there
         handler = getattr(self, f"_do_{step.verb.replace('-', '_')}", None)
@@ -4014,8 +4030,8 @@ class ScriptRunner(
             refresh()
         self._record(step, Outcome.PASS, f"{field} = {coerced!r}{saved}")
 
-    def _do_expect_ripper_under_review(self, step: Step) -> None:
-        """``expect-ripper-under-review`` — the installed build is the round's subject.
+    def _do_expect_ripper_under_test(self, step: Step) -> None:
+        """``expect-ripper-under-test`` — the installed build is the round's subject.
 
         **Reads the constant, never a literal in the script.** The acceptance
         script used to assert an exact build tag, and the cyanrip fork published
@@ -4124,21 +4140,22 @@ class ScriptRunner(
         # **AND THE IN-APP ROUTE CANNOT SERVE A TEST PIN.** The ripper check reads
         # the fork's RELEASE MANIFEST, so it can only offer builds the fork has
         # published, and a test pin is by definition not a release. Leading with
-        # "Tools -> Setup & Updates... -> Check for cyanrip updates" sends an operator to a dialog
+        # the fork's published list (Setup & Updates... -> Change cyanrip build...) sends an operator to a dialog
         # whose most honest answer is "your build is current" — which ends the
         # night here, again. The acceptance script's own header spends four
         # paragraphs on exactly this; the failure message contradicted it.
         if fork_source.rig_installs_the_test_pin():
             how = (
                 f"FIX IT WITH ONE COMMAND — the in-app check CANNOT offer this "
-                f"build, because {wanted} is a test pin and not a release:\n"
+                f"build, because {wanted} is a trial build and not a release:\n"
                 f"    {build_info.self_invocation()} --install-ripper {wanted}\n"
                 f"then start the acceptance test again.\n"
             )
         else:
             how = (
                 f"FIX IT WITHOUT LEAVING THE APP:\n"
-                f"    Tools -> Setup & Updates... -> Check for cyanrip updates -> Install it anyway\n"
+                f"    Tools -> Setup & Updates... -> Change cyanrip build... -> Install\n"
+                f"    (the build it needs is already selected)\n"
                 f"then start the acceptance test again.\n"
                 f"(Or, if you prefer a terminal: "
                 f"{build_info.self_invocation()} --install-ripper {wanted})\n"
@@ -5036,7 +5053,8 @@ def _active_dialog() -> QDialog | None:
     * ``expect-dialog none`` could **never pass** — including in
       :data:`~platterpus.ui.dialogs.script_console.STARTER_SCRIPT`, the sample a
       first-time reader is told to press Run on to prove the feature works. It
-      has always reported ``FAIL … a dialog is open: 'Run test script'``.
+      has always reported ``FAIL … a dialog is open: 'Run test script'`` (the
+      console's title until TASKS R262; it is "Edit script" now).
     * ``cancel`` with no application dialog open would have found the console and
       **rejected it**, closing the window hosting the runner's own timer, mid-run.
     * ``expect-dialog`` for a real dialog could match the console's title first.

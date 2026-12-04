@@ -150,7 +150,7 @@ def test_a_cancelled_offer_changes_no_tag(
 def test_no_offer_before_musicbrainz_has_said_no_release(
     make_window: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """File → Rip as Unknown Album while the lookup is out (or after it failed):
+    """Rip → Rip as unknown album… while the lookup is out (or after it failed):
     the facts are there, but MusicBrainz has not said it has no release."""
     opened = _answering(monkeypatch, accept=True, tick=True)
     window = make_window()
@@ -270,7 +270,7 @@ def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
 
     class _NoopWorker:
         log_line = progress = status = current_track = track_completed = _Sig()
-        error = finished = _Sig()
+        error = finished = time_left = _Sig()
 
         def __init__(self, backend: object, params: object) -> None:
             pass

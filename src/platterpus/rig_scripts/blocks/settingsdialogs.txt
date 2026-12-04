@@ -57,7 +57,7 @@ expect max_retries 3
 # needs three identical reads, so at `-r 3` a single read that disagrees
 # leaves the track unverified (the fork's src/cyanrip_main.c:997-1012 at
 # faec4a8). Until 2026-09-28 the 3 above rode into every rip until section Q,
-# so that day's Full run did every secure re-read in F and N, and their
+# so that day's Full acceptance run did every secure re-read in F and N, and their
 # automatic re-reads, at `-r 3 -Z 2` with no room for one bad read, instead
 # of the shipped `-r 5`. The accuracy sections test what a user gets, so they
 # run on the user's default. The round trip above is still the test; this is
@@ -171,7 +171,7 @@ snapshot dialogsdone
 # --- D2. SETTINGS OK: the dialog's OK saves the settings as they stand ------
 # Section D cancels every dialog, so until 2026-11-03 nothing pressed Settings'
 # OK, the button every user who opens Settings presses (the review of the
-# 2026-11-03 Full run, C9). OK applies only what the user changed and then
+# 2026-11-03 Full acceptance run, C9). OK applies only what the user changed and then
 # saves the whole config, so with nothing changed it must save exactly what is
 # running, and change no setting it was not asked to.
 #

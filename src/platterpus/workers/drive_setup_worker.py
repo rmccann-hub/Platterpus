@@ -19,13 +19,36 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from typing import Final
 
 from PySide6.QtCore import QObject, Signal, Slot
 
 from platterpus.adapters.rip_backend import ProbeCancelled, RipBackend, RipError
 from platterpus.drive_declarations import DriveDeclarations
+from platterpus.time_left import TimeLeft, line_now
 
 log = logging.getLogger(__name__)
+
+#: Each drive-setup step's honest range, said before it starts (TASKS R263):
+#: ``(what it usually takes, the most it may take)``, in seconds. The low end
+#: is what the rig measured; the high end is the step's own time limit, past
+#: which it is stopped. Held to those limits by `tests/test_time_left_at_the_bars.py`.
+STEP_RANGES_S: Final[dict[str, tuple[float, float]]] = {
+    # `cyanrip -f`: 32 s on the reference drive (the owner's Full acceptance run
+    # of 2026-11-25), 34 s on 2026-10-13; `cyanrip_backend._OFFSET_SEARCH_TIMEOUT_S`.
+    "offset": (30.0, 600.0),
+    # `cyanrip -I` with the vendor settings: 4 to 9 s on the filed runs;
+    # `cyanrip_backend._INFO_TIMEOUT_S`.
+    "declarations": (5.0, 300.0),
+    # The cache probe: 71.5 s on 2026-10-13; `cache_probe._PROBE_TIMEOUT_S`.
+    "cache": (60.0, 600.0),
+}
+
+
+def step_status(words: str, step: str) -> str:
+    """A setup step's status with its range in the one form: "… · About 30 s–10 min left (…)"."""
+    low, high = STEP_RANGES_S[step]
+    return f"{words} · {line_now(TimeLeft.between(low, high))}"
 
 
 @dataclass(frozen=True)
@@ -201,8 +224,11 @@ class DriveSetupWorker(QObject):
         offset_detail = ""
         if want_offset:
             self.status.emit(
-                "Detecting read offset… this can take a minute (needs a CD "
-                "that's in the AccurateRip database)."
+                step_status(
+                    "Detecting read offset (needs a CD that's in the AccurateRip "
+                    "database)",
+                    "offset",
+                )
             )
             if self._cancelled:
                 # Don't kick off the long offset search if we're already closing.
@@ -244,7 +270,9 @@ class DriveSetupWorker(QObject):
 
     def _read_declarations(self) -> Declared:
         """Read the drive's declarations; what came back, or why nothing did."""
-        self.status.emit("Reading what the drive declares about itself…")
+        self.status.emit(
+            step_status("Reading what the drive declares about itself", "declarations")
+        )
         try:
             got = self._backend.read_drive_declarations(self._device)
         except NotImplementedError:
@@ -259,7 +287,7 @@ class DriveSetupWorker(QObject):
 
     def _analyze_cache(self) -> tuple[bool | None, str | None]:
         """The cache check: its verdict, and why there is none when there is not."""
-        self.status.emit("Analyzing drive cache…")
+        self.status.emit(step_status("Analyzing drive cache", "cache"))
         try:
             can_defeat = self._backend.analyze_drive(self._device)
         except RipError as exc:

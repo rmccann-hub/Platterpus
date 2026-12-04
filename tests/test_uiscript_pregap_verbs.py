@@ -505,7 +505,14 @@ def test_the_pregap_comparison_comes_after_every_rip_the_script_makes() -> None:
     steps = parse(_ACCEPTANCE.read_text(encoding="utf-8"))
     verbs = [step.verb for step in steps]
     compare = verbs.index("expect-pregaps-agree")
-    reading = [i for i, verb in enumerate(verbs) if verb in {"rip", "cyanrip"}]
+    # TASKS R260: from the first `swap-disc` on, the Full run reads other discs
+    # (the damaged disc, the census), whose pregaps are not the reference disc's;
+    # its last rip (Z9, after the census) is one the person stops mid-read.
+    swapped = verbs.index("swap-disc")
+    assert swapped > compare
+    reading = [
+        i for i, verb in enumerate(verbs[:swapped]) if verb in {"rip", "cyanrip"}
+    ]
     # Floor: the sections that rip are all there, P5's and P6's twelve included.
     assert len(reading) >= 12, len(reading)
     later = [steps[i].line_no for i in reading if i > compare]

@@ -60,6 +60,16 @@ if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
 
 log = logging.getLogger(__name__)
 
+# The app shortcut's titles, ONE set for both of its routes: the first-run offer
+# and Setup & Updates' *Add app shortcut*. They were two ("Add to your
+# applications menu?" / "Added to menu" against "Add app shortcut" / "Shortcut
+# added") for the same action (screen audit of 2026-12-04, TASKS R264), and the
+# button's own words are the name a user can find again.
+SHORTCUT_TITLE: str = "Add app shortcut"
+SHORTCUT_ASK_TITLE: str = "Add app shortcut?"
+SHORTCUT_ADDED_TITLE: str = "App shortcut added"
+SHORTCUT_FAILED_TITLE: str = "Couldn't add the app shortcut"
+
 
 class ProvisioningMixin(MainWindowShared):
     """First-run offers, AppImage menu integration, host-setup, and uninstall."""
@@ -210,8 +220,8 @@ class ProvisioningMixin(MainWindowShared):
         **Nothing here fires on an unattended launch (0.6.17).** A script drives
         the real GUI with nobody watching, so a spontaneous modal sits there
         until a person happens to look — and any answer it gets is an answer
-        nobody gave. On the rig (2026-08-18) the AppImage's *"Add to your
-        applications menu?"* offer opened four seconds into a scripted run,
+        nobody gave. On the rig (2026-08-18) the AppImage's first-run shortcut
+        offer (then titled *"Add to your applications menu?"*) opened four seconds into a scripted run,
         failed the step that was mid-flight, and was then swept up by the
         script's next click — which relocated the running AppImage out of
         `~/Downloads` while the batch was using it.
@@ -296,12 +306,35 @@ class ProvisioningMixin(MainWindowShared):
             settings_validation.describe_resets(resets),
         )
 
+    def _ask_to_add_app_shortcut(self) -> bool:
+        """Ask the app shortcut's one question; True on Yes.
+
+        Both routes ask it: the first-run offer, and Setup & Updates' button, which
+        used to act at once. Acting moves the AppImage into ~/Applications, which a
+        person should agree to, and asking lets the button be a normal-size button
+        like its neighbours, the commit being this question's Yes (CLAUDE.md, 44 px
+        for anything that commits; screen audit of 2026-12-04, TASKS R264).
+        """
+        choice = message_boxes.question(
+            self,
+            SHORTCUT_ASK_TITLE,
+            "Add Platterpus to your applications menu, and move this file "
+            "to ~/Applications so it lives with your other apps?\n\n"
+            "(Leaving it in Downloads is fragile — clearing that folder "
+            "would remove the app.)",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes,
+        )
+        return choice == QMessageBox.StandardButton.Yes
+
     def _on_add_app_shortcut(self) -> None:
-        """Tools → Setup & Updates… → Add app shortcut: (re)create the menu entry + desktop icon.
+        """Tools → Setup & Updates… → Add app shortcut…: ask, then (re)create the menu entry.
 
         Always available, so a user who dismissed the first-run offer (or whose
         menu cache went stale) can redo it. Only meaningful for the AppImage —
-        source/pipx installs get their launcher from dev-setup.sh.
+        source/pipx installs get their launcher from dev-setup.sh. It asks the
+        first-run offer's question first (``_ask_to_add_app_shortcut``); a No
+        here is not remembered, because the person asked for it.
         """
         from platterpus import appimage_integration as ai
 
@@ -309,11 +342,13 @@ class ProvisioningMixin(MainWindowShared):
         if appimage is None:
             message_boxes.information(
                 self,
-                "Add app shortcut",
+                SHORTCUT_TITLE,
                 "This adds a menu/desktop shortcut for the AppImage. You're not "
                 "running the AppImage build, so there's nothing to add — a source "
                 "or pipx install already provides a launcher.",
             )
+            return
+        if not self._ask_to_add_app_shortcut():
             return
         try:
             # Same flow as the first-run offer: settle the file into
@@ -330,7 +365,7 @@ class ProvisioningMixin(MainWindowShared):
             )
             message_boxes.information(
                 self,
-                "Shortcut added",
+                SHORTCUT_ADDED_TITLE,
                 f"Added Platterpus to your applications menu and your Desktop. "
                 f"{moved}"
                 "If the Desktop icon shows as untrusted, right-click it and "
@@ -340,7 +375,7 @@ class ProvisioningMixin(MainWindowShared):
             log.exception("manual AppImage integration failed")
             message_boxes.warning(
                 self,
-                "Couldn't add shortcut",
+                SHORTCUT_FAILED_TITLE,
                 "Adding the shortcut didn't work, but the app still runs from "
                 "the AppImage file.",
             )
@@ -379,17 +414,7 @@ class ProvisioningMixin(MainWindowShared):
             and self._config.integration_declined_version == __version__
         ):
             return  # said No to this file at this version — don't nag until the next
-        choice = message_boxes.question(
-            self,
-            "Add to your applications menu?",
-            "Add Platterpus to your applications menu, and move this file "
-            "to ~/Applications so it lives with your other apps?\n\n"
-            "(Leaving it in Downloads is fragile — clearing that folder "
-            "would remove the app.)",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if choice != QMessageBox.StandardButton.Yes:
+        if not self._ask_to_add_app_shortcut():
             self._config.integration_declined_path = str(appimage)
             self._config.integration_declined_version = __version__
             self._config.appimage_integration_prompted = True  # legacy flag
@@ -412,12 +437,12 @@ class ProvisioningMixin(MainWindowShared):
                 )
             else:
                 detail = "Platterpus is now in your applications menu."
-            message_boxes.information(self, "Added to menu", detail)
+            message_boxes.information(self, SHORTCUT_ADDED_TITLE, detail)
         except Exception:  # noqa: BLE001 — integration is a convenience
             log.exception("AppImage integration failed")
             message_boxes.warning(
                 self,
-                "Couldn't add to menu",
+                SHORTCUT_FAILED_TITLE,
                 "Adding the menu entry didn't work, but the app still runs "
                 "normally from this file.",
             )
@@ -615,7 +640,6 @@ class ProvisioningMixin(MainWindowShared):
             dependency_report=getattr(self, "_last_dependency_report", None),
             actions={
                 "app_update": self._on_check_updates,
-                "ripper_update": self._on_check_ripper_updates,
                 "ripper_pick": self._on_pick_ripper_build,
                 "dep_check": self._on_check_dependencies,
                 "host_setup": self.open_host_setup_dialog,
@@ -641,7 +665,7 @@ class ProvisioningMixin(MainWindowShared):
         return dialog
 
     def open_script_console(self, *, autorun: bool = False) -> ScriptConsoleDialog:
-        """Open Tools → Advanced → Run test script…, the unattended-batch console.
+        """Open the test-script console (Run tests → Edit script…, ``--run-script``).
 
         **Modeless and kept alive by a reference on the window.** A script drives
         *this* window and opens other dialogs, so an ``exec()`` here would sit in
@@ -681,6 +705,7 @@ class ProvisioningMixin(MainWindowShared):
             script_path=cfg.test_script_path,
             autorun=cfg.test_script_autorun,
             save_setting=self._save_user_setting,
+            start_session=self.run_console_script,  # its Run (TASKS R262)
         )
         self._script_console = console
         console.show()
@@ -736,7 +761,7 @@ class ProvisioningMixin(MainWindowShared):
 
     def run_acceptance_session(
         self,
-        size: str | None = None,
+        size: str,
         *,
         script_name: str = "",
         script_path: Path | None = None,
@@ -766,12 +791,13 @@ class ProvisioningMixin(MainWindowShared):
 
         Returns True when the session was armed. **A False is always accompanied
         by a message on screen** — a menu item that does nothing and says nothing
-        is the silent no-op this codebase keeps finding — except when the operator
-        cancelled the size choice, which is their own answer on screen.
+        is the silent no-op this codebase keeps finding.
 
-        ``size`` is the run size (`uiscript/run_sizes.py`). ``None`` asks, in the
-        one question this session puts BEFORE anything starts: once the batch is
-        going, no modal may appear. Tests pass it explicitly.
+        ``size`` is the run size (`uiscript/run_sizes.py`), and it is required.
+        It used to be optional, with ``None`` asking which size to run; the
+        Run tests screen chooses the size with the test and always passes it, so
+        the question could not be reached and was removed (the owner, 2026-12-04,
+        TASKS R262).
 
         ``script_name`` picks which packaged script runs: empty for the full
         acceptance run, or `test_session.UNKNOWN_DISC_SCRIPT_NAME` for the run
@@ -809,20 +835,12 @@ class ProvisioningMixin(MainWindowShared):
         #    returns a sentence written for a person, whether it found the file or
         #    not — so the refusal below can name the path it looked for. An error
         #    that cannot say where it looked is not a diagnosis.
-        # 0. The size, asked first: nothing has been created or held yet, so a
-        #    Cancel here leaves nothing to undo.
+        # 0. The size, checked first: nothing has been created or held yet.
         from platterpus.uiscript import run_sizes
 
-        chosen = run_sizes.parse_size(size) if size is not None else None
-        if size is not None and chosen is None:
-            raise ValueError(f"unknown run size {size!r}")
+        chosen = run_sizes.parse_size(size)
         if chosen is None:
-            chosen = self._ask_acceptance_run_size()
-            if chosen is None:
-                log.info(
-                    "acceptance session not started: the size choice was cancelled"
-                )
-                return False
+            raise ValueError(f"unknown run size {size!r}")
 
         if script_path is not None:
             script, explanation = (
@@ -937,7 +955,7 @@ class ProvisioningMixin(MainWindowShared):
     def _start_acceptance_screen_hold(self) -> None:
         """Hold the screen awake beside the sleep lock, without blocking anything.
 
-        The round 29 Full run's three screenshot failures found every window
+        The round 29 Full acceptance run's three screenshot failures found every window
         unexposed, and the sleep lock says nothing to the screen saver. The call is
         asynchronous on the GUI thread, and the run does not wait for it: the batch
         starts on the sleep lock's answer, and this verdict goes to the same log
@@ -1120,7 +1138,7 @@ class ProvisioningMixin(MainWindowShared):
         """
         runner = console.runner
         if runner is not None and runner.running:
-            reason = "a test script is ALREADY RUNNING in the Run test script console."
+            reason = "a test script is ALREADY RUNNING in the test-script console."
             what_to_do = (
                 "Stop that run (the Stop button in that console), then start the "
                 "acceptance test again."
@@ -1130,8 +1148,8 @@ class ProvisioningMixin(MainWindowShared):
             # cannot place. Say so rather than inventing one.
             reason = "the test-script console declined to start it, for a reason this window could not read."
             what_to_do = (
-                "Open Tools → Advanced → Run test script… to see what the console "
-                "says, then start the acceptance test again."
+                "Read what the test-script console says (Tools → Advanced → Run "
+                "tests… → Edit script… opens it), then start the test again."
             )
         log.error("acceptance session: the batch did not start — %s", reason)
         self._show_acceptance_notice(f"⚠ The acceptance test did not start — {reason}")
@@ -1672,7 +1690,7 @@ class ProvisioningMixin(MainWindowShared):
 
             diagnostics = build_diagnostics_text()
         except Exception as exc:  # noqa: BLE001 — the bundle must survive this
-            log.exception("could not render diagnostics for the session bundle")
+            log.exception("could not render diagnostics for the test bundle")
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
 
         # WHERE THE RIPS LANDED: handed in, read before the user's settings were
@@ -1769,7 +1787,7 @@ class ProvisioningMixin(MainWindowShared):
             note += "\n\n" + self._acceptance_overread_note
         if error or path is None:
             reason = error or "the bundler returned no path and no error"
-            log.error("acceptance session bundle failed: %s", reason)
+            log.error("acceptance session: the test bundle failed: %s", reason)
             self._acceptance_message(
                 QMessageBox.Icon.Warning,
                 "The acceptance run finished — the bundle did not",
@@ -1914,41 +1932,6 @@ class ProvisioningMixin(MainWindowShared):
         if self._acceptance_overread_note:
             log.warning("acceptance session: %s", self._acceptance_overread_note)
         return changed
-
-    def _ask_acceptance_run_size(self) -> str | None:
-        """Which run size? ``None`` when the operator cancels. PlainText.
-
-        One question, asked before anything is created or held. The wording is
-        :data:`run_sizes.CHOICES`, the one place a size is described, and it says
-        which size counts as evidence, because a person choosing Quick to save the
-        evening should know what it will not prove.
-        """
-        from platterpus.uiscript import run_sizes
-
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setWindowTitle("Run acceptance test")
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(
-            "Which run?\n\n"
-            + "\n".join(label for _size, label in run_sizes.CHOICES)
-            + "\n\nEvery size is cut from the same script. Only Full counts toward "
-            "a version or a handshake close; a smaller run marks each section it "
-            "leaves out."
-        )
-        buttons = [
-            (
-                box.addButton(
-                    "&" + label.split(" — ", 1)[0], QMessageBox.ButtonRole.AcceptRole
-                ),
-                size,
-            )
-            for size, label in run_sizes.CHOICES
-        ]
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        clicked = box.clickedButton()
-        return next((size for button, size in buttons if button is clicked), None)
 
     def _acceptance_message(
         self,

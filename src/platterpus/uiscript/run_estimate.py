@@ -10,16 +10,27 @@ the script's rips and adds the other steps. The parts, each with its source:
   Low is the main pass; high is every read at the retry ceiling and, in dynamic
   mode, every track re-read too: a bound, not a forecast;
 * each ``wait N``: N seconds, capped as the runner caps it;
-* every other step, per section: what it took on the filed 2026-10-05 Full run
-  (:data:`MEASURED_OTHER_S`, re-derived from the committed report by a test);
+* every other step, per section: what it took on the filed 2026-10-05 Full
+  acceptance run (:data:`MEASURED_OTHER_S`, re-derived from the committed report
+  by a test); a section that run never had is priced step by step
+  (``step_costs.py``: a ``cyanrip`` read from its tracks, the slow verbs at their
+  filed mean, any other step at the filed per-step mean) and named in the log;
 * the runner's pause between steps (``TICK_MS``).
 
-**Tri-state: unknown is not zero.** A rip with no estimate (no track length yet,
-or no measured speed) and a section no filed run had are counted and NAMED after
-the figure as NOT counted. The figure stays "about", never "at least": what it
-counts is a forecast a faster drive beats (2026-11-03: "at least 6h 40m", run
-took 2 h 22 min), and a floor real runs come in under is not a floor. Pure; the
-window reader is ``estimate_verbs.estimate_for_window``, which never raises.
+**Tri-state: unknown is not zero.** A rip or a read with no estimate (no track
+length yet, or no measured speed) is counted and NAMED as not counted; so is the
+time a person takes to change a disc (``swap-disc``). The figure stays "about",
+never "at least": what it counts is a forecast a faster drive beats (2026-11-03:
+"at least 6h 40m", run took 2 h 22 min), and a floor real runs come in under is
+not a floor.
+
+**Two sentences** (TASKS R263, the owner's 2026-12-04 design): :func:`describe`
+is the one a person reads, a range in plain words ("about 14–17 h, plus the
+time you take to change discs"); :func:`detail` is the log's, with every part
+and every section left out or priced by step named. Each section's own figure
+(:attr:`RunEstimate.sections`) feeds the console's running "Section 7 of 33"
+line (:func:`run_progress`). Pure; the window reader is
+``estimate_verbs.estimate_for_window``, which never raises.
 """
 
 from __future__ import annotations
@@ -34,7 +45,7 @@ from platterpus import rip_estimate
 from platterpus.config import Config
 from platterpus.goal_presets import GOAL_CUSTOM, apply_preset
 from platterpus.rip_estimate import ReadRate, rough
-from platterpus.uiscript import run_sizes
+from platterpus.uiscript import run_sizes, step_costs
 from platterpus.uiscript.script import Step
 from platterpus.uiscript.script_values import coerce_setting, parse_track_spec
 from platterpus.uiscript.timing_verbs import section_will_skip
@@ -89,6 +100,22 @@ STRUCTURAL_VERBS: Final[frozenset[str]] = frozenset({"tier", "needs", "run-size"
 
 
 @dataclass(frozen=True)
+class SectionCost:
+    """One section's share of the run: where it starts, and what it costs."""
+
+    #: The section's code ("A", "Z7"), "" for the preamble.
+    name: str
+    #: The index of its first step in the walked steps (its heading).
+    first_step: int
+    #: Seconds, on the main figure (every read agreeing).
+    seconds: float
+    #: True when it holds a step that waits on a person (a disc change).
+    waits_on_a_person: bool = False
+    #: Why part of it has no figure ("" when every step has one).
+    uncounted: str = ""
+
+
+@dataclass(frozen=True)
 class RunEstimate:
     """The parts of an acceptance run's estimate, known and unknown."""
 
@@ -103,22 +130,51 @@ class RunEstimate:
     waits_s: float
     measured_s: float
     ticks_s: float
-    #: Sections the run includes that the filed run never had.
+    #: Sections the run includes that the filed run never had: priced by step.
     unmeasured: tuple[str, ...]
     rate: ReadRate | None
+    #: Seconds of those sections' steps, priced by `step_costs` (low, high).
+    priced_low_s: float = 0.0
+    priced_high_s: float = 0.0
+    #: `cyanrip` reads that could not be priced, and why (the first reason).
+    reads_unpriced: int = 0
+    read_unknown_reason: str = ""
+    #: Disc changes the run asks a person for (`swap-disc`), and whether one of
+    #: them is a census (`until-none`), whose further discs are each a few minutes.
+    swaps: int = 0
+    census: bool = False
+    #: Every section the size runs, in order, with its own figure.
+    sections: tuple[SectionCost, ...] = ()
 
     @property
     def complete(self) -> bool:
         """True when nothing that will run was left out of the figure."""
-        return self.rips_estimated == self.rips and not self.unmeasured
+        return (
+            self.rips_estimated == self.rips
+            and not self.unmeasured
+            and not self.reads_unpriced
+            and not self.swaps
+        )
 
     @property
     def low_s(self) -> float:
-        return self.rips_low_s + self.waits_s + self.measured_s + self.ticks_s
+        return (
+            self.rips_low_s
+            + self.waits_s
+            + self.measured_s
+            + self.ticks_s
+            + self.priced_low_s
+        )
 
     @property
     def high_s(self) -> float:
-        return self.rips_high_s + self.waits_s + self.measured_s + self.ticks_s
+        return (
+            self.rips_high_s
+            + self.waits_s
+            + self.measured_s
+            + self.ticks_s
+            + self.priced_high_s
+        )
 
 
 def _rip_cost(
@@ -151,6 +207,51 @@ def _rip_cost(
     return est.seconds, high
 
 
+@dataclass
+class _Tally:
+    """One section's running figure during a walk."""
+
+    name: str
+    first_step: int
+    #: Rips, waits and the runner's pauses, charged as they are met.
+    seconds: float = 0.0
+    waits_on_a_person: bool = False
+    #: The filed run's figure for a section of that name, once per name.
+    measured: float | None = None
+    #: Its other steps, priced by `step_costs` (low, high).
+    priced_low: float = 0.0
+    priced_high: float = 0.0
+    #: Why part of it has no figure ("" when every step has one).
+    uncounted: str = ""
+
+
+@dataclass
+class _Walk:
+    """The running totals of one walk over a script (private to estimate_run)."""
+
+    rips: int = 0
+    estimated: int = 0
+    low: float = 0.0
+    high: float = 0.0
+    waits: float = 0.0
+    measured: float = 0.0
+    ticks: float = 0.0
+    priced_low: float = 0.0
+    priced_high: float = 0.0
+    reason: str = ""
+    reads_unpriced: int = 0
+    read_reason: str = ""
+    swaps: int = 0
+    census: bool = False
+    unmeasured: list[str] = dataclasses.field(default_factory=list)
+    sections: list[_Tally] = dataclasses.field(default_factory=list)
+
+    def add(self, seconds: float) -> None:
+        """Charge ``seconds`` to the section being walked."""
+        if self.sections:
+            self.sections[-1].seconds += seconds
+
+
 def estimate_run(
     steps: Sequence[Step],
     *,
@@ -173,11 +274,11 @@ def estimate_run(
     section = ""
     selection: list[int] | None = None
     counted: set[str] = set()
-    unmeasured: list[str] = []
-    rips = estimated = 0
-    low = high = waits = measured = ticks = 0.0
-    reason = ""
+    census_sections: set[str] = set()
+    repeat_census = False
+    walk = _Walk()
     skipping = False
+    multiple = rate.multiple if rate is not None else None
     for index, step in enumerate(steps):
         if not step.ok:
             continue
@@ -186,6 +287,9 @@ def estimate_run(
         if header:
             section = step.joined().strip("- ").split(".", 1)[0].strip()
             skipping = False
+            # A census section repeats once per disc (a run-block of it); only
+            # the first disc is counted, the rest are said in words.
+            repeat_census = section in census_sections and section in counted
         elif skipping and verb not in STRUCTURAL_VERBS:
             continue  # N/A in the run: P5 and P6 with one build (TASKS R109)
         if verb == "run-size" and args:
@@ -194,9 +298,12 @@ def estimate_run(
             verb in STRUCTURAL_VERBS or header or run_sizes.includes(run_size, declared)
         ):
             continue
-        counting = index >= start_index
+        counting = index >= start_index and not repeat_census
+        if counting and (header or not walk.sections):
+            walk.sections.append(_Tally(section, index))
         if counting:
-            ticks += tick_s
+            walk.ticks += tick_s
+            walk.add(tick_s)
         if verb == "skip-if-same-build":
             skipping = section_will_skip(args)
             continue
@@ -219,89 +326,237 @@ def estimate_run(
                 selection = numbers if not problem else selection
         if not counting or verb in STRUCTURAL_VERBS or header:
             continue
-        if verb == "rip":
-            rips += 1
-            cost = _rip_cost(config, selection, track_lengths, rate)
-            if isinstance(cost, str):
-                reason = reason or cost
-            else:
-                estimated += 1
-                low, high = low + cost[0], high + cost[1]
-            continue
-        if verb == "wait" and args:
-            try:
-                seconds = float(args[0])
-            except ValueError:
-                seconds = 0.0
-            waits += min(max(seconds, 0.0), wait_cap_s) if math.isfinite(seconds) else 0
-            continue
-        if section not in counted:
-            counted.add(section)
-            if section in MEASURED_OTHER_S:
-                measured += MEASURED_OTHER_S[section]
-            else:
-                unmeasured.append(section)
+        _count_step(
+            walk,
+            step,
+            section,
+            counted,
+            census_sections,
+            config,
+            selection,
+            track_lengths,
+            rate,
+            multiple,
+            wait_cap_s,
+        )
+    _settle_sections(walk)
     return RunEstimate(
         run_size,
-        rips,
-        estimated,
-        low,
-        high,
-        reason,
-        waits,
-        measured,
-        ticks,
-        tuple(unmeasured),
+        walk.rips,
+        walk.estimated,
+        walk.low,
+        walk.high,
+        walk.reason,
+        walk.waits,
+        walk.measured,
+        walk.ticks,
+        tuple(walk.unmeasured),
         rate,
+        walk.priced_low,
+        walk.priced_high,
+        walk.reads_unpriced,
+        walk.read_reason,
+        walk.swaps,
+        walk.census,
+        tuple(
+            SectionCost(
+                s.name, s.first_step, s.seconds, s.waits_on_a_person, s.uncounted
+            )
+            for s in walk.sections
+        ),
     )
 
 
-def describe(est: RunEstimate) -> str:
-    """One sentence for the transcript, the console and the log.
-
-    Always "about", with anything left out named after it as NOT counted (the
-    module's docstring says why "at least" was dropped).
-    """
-    other = est.measured_s + est.waits_s + est.ticks_s
-    measured = f"measured on the {MEASURED_ON} Full run, plus this script's waits"
-    missing: list[str] = []
-    if est.rips and not est.rips_estimated:
-        sentence = (
-            f"Run estimate ({est.run_size}): no total yet, because its {est.rips} "
-            f"rip(s) have no figure: {est.rip_unknown_reason}. The other steps take "
-            f"about {rough(other)} ({measured})"
-        )
-    else:
-        sentence = f"Run estimate ({est.run_size}): about {rough(est.low_s)}"
-        if est.high_s > est.low_s:
-            sentence += (
-                f", up to {rough(est.high_s)} if reads disagree and tracks need "
-                "re-reading at the retry ceiling"
-            )
-        multiple = est.rate.multiple if est.rate is not None else None
-        if est.rips and est.rate is not None and multiple:
-            basis = (
-                f"this drive's own speed over {est.rate.rips} rip(s)"
-                if est.rate.rips > 0
-                else "the speed the project's rig measured for this drive model"
-            )
-            sentence += (
-                f": {est.rips_estimated} rip(s) about {rough(est.rips_low_s)} at "
-                f"{1 / multiple:.1f}x ({basis}), and the other steps "
-                f"{rough(other)} ({measured})"
-            )
+def _count_step(
+    walk: _Walk,
+    step: Step,
+    section: str,
+    counted: set[str],
+    census_sections: set[str],
+    config: Config,
+    selection: list[int] | None,
+    track_lengths: Mapping[int, float],
+    rate: ReadRate | None,
+    multiple: float | None,
+    wait_cap_s: float,
+) -> None:
+    """Charge one counted step to the walk. Never raises."""
+    verb, args = step.verb, step.args
+    if verb == "rip":
+        walk.rips += 1
+        cost = _rip_cost(config, selection, track_lengths, rate)
+        if isinstance(cost, str):
+            walk.reason = walk.reason or cost
+            if walk.sections:
+                walk.sections[-1].uncounted = walk.sections[-1].uncounted or cost
         else:
-            sentence += f": no rips, and the steps {rough(other)} ({measured})"
-        if est.rips_estimated < est.rips:
-            missing.append(
-                f"{est.rips - est.rips_estimated} rip(s), because "
-                f"{est.rip_unknown_reason}"
-            )
-    if est.unmeasured:
-        missing.append(
-            f"section(s) {', '.join(s or 'preamble' for s in est.unmeasured)}, "
-            "never measured on a filed run"
+            walk.estimated += 1
+            walk.low, walk.high = walk.low + cost[0], walk.high + cost[1]
+            walk.add(cost[0])
+        return
+    if verb == "wait" and args:
+        try:
+            seconds = float(args[0])
+        except ValueError:
+            seconds = 0.0
+        waited = min(max(seconds, 0.0), wait_cap_s) if math.isfinite(seconds) else 0.0
+        walk.waits += waited
+        walk.add(waited)
+        return
+    if verb == "swap-disc":
+        walk.swaps += 1
+        if walk.sections:
+            walk.sections[-1].waits_on_a_person = True
+        if any(a.lower() == "until-none" for a in args):
+            walk.census = True
+            census_sections.add(section)
+        counted.add(section)
+        return
+    tally = walk.sections[-1] if walk.sections else None
+    if tally is None:
+        return
+    if section in MEASURED_OTHER_S and section not in counted:
+        tally.measured = MEASURED_OTHER_S[section]
+    counted.add(section)
+    if verb == "cyanrip":
+        priced = step_costs.cyanrip_cost(args, track_lengths, multiple)
+        if isinstance(priced, str):
+            walk.reads_unpriced += 1
+            walk.read_reason = walk.read_reason or priced
+            tally.uncounted = tally.uncounted or priced
+            return
+        low, high = priced
+    else:
+        low = high = step_costs.step_cost(verb)
+    tally.priced_low += low
+    tally.priced_high += high
+
+
+def _settle_sections(walk: _Walk) -> None:
+    """Charge each section its filed figure or its priced one, whichever is more.
+
+    **Why the larger.** The filed figures are keyed by section code, and the
+    single tests reuse the Full acceptance run's codes for other work: Drive
+    mode's section C is twelve reads of tracks 3 and 5, the Full acceptance run's
+    section C took 0 s. A section whose priced reads come to more than the filed
+    figure is not the section that was filed, so its price stands; otherwise the
+    filed figure, which is the better witness, does. A section priced step by
+    step is named in :func:`detail`.
+    """
+    for tally in walk.sections:
+        if tally.measured is not None and tally.measured >= tally.priced_low:
+            walk.measured += tally.measured
+            tally.seconds += tally.measured
+            continue
+        if tally.priced_low <= 0 and tally.priced_high <= 0:
+            continue
+        walk.priced_low += tally.priced_low
+        walk.priced_high += tally.priced_high
+        tally.seconds += tally.priced_low
+        if tally.name not in walk.unmeasured:
+            walk.unmeasured.append(tally.name)
+
+
+def _plural(count: int, word: str) -> str:
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def person_note(est: RunEstimate) -> str:
+    """What the figure leaves to a person, in words ("" when nothing)."""
+    if not est.swaps:
+        return ""
+    if est.census:
+        return (
+            "plus the time you take to change discs, and a few minutes for each "
+            "census disc"
         )
+    return "plus the time you take to change discs"
+
+
+def figure_range(est: RunEstimate) -> tuple[float, float]:
+    """The total as the range a person is shown: the forecast's spread.
+
+    The main figure (every read agreeing), times the spread every filed rip on
+    the rig fell inside (`rip_estimate.FORECAST_LOW` to `FORECAST_HIGH`). The
+    retry-ceiling bound, which no filed run came near, is the log's.
+    """
+    return (
+        est.low_s * rip_estimate.FORECAST_LOW,
+        est.low_s * rip_estimate.FORECAST_HIGH,
+    )
+
+
+def _basis(est: RunEstimate) -> str:
+    multiple = est.rate.multiple if est.rate is not None else None
+    if not (est.rips or est.priced_low_s) or est.rate is None or not multiple:
+        return ""
+    whose = (
+        f"this drive's own speed over {_plural(est.rate.rips, 'rip')}"
+        if est.rate.rips > 0
+        else "the speed the project's test rig measured for this drive model"
+    )
+    return f"timed at {1 / multiple:.1f}x, {whose}"
+
+
+def describe(est: RunEstimate) -> str:
+    """The sentence a person reads: a range in plain words. Never names a section.
+
+    What it cannot count is said in words ("plus the time you take to change
+    discs"); which sections were priced by step, or left out, is :func:`detail`'s,
+    for the log (the owner's 2026-12-04 design: no wall of section codes).
+    """
+    other = est.measured_s + est.waits_s + est.ticks_s + est.priced_low_s
+    if est.rips and not est.rips_estimated:
+        return (
+            f"Run estimate ({est.run_size}): no total yet, because its "
+            f"{_plural(est.rips, 'rip')} have no figure: {est.rip_unknown_reason}. "
+            f"The other steps take about {rough(other)}."
+        )
+    low, high = figure_range(est)
+    amount = (
+        f"{rough(low)} to {rough(high)}" if rough(low) != rough(high) else rough(low)
+    )
+    sentence = f"Run estimate ({est.run_size}): about {amount}"
+    note = person_note(est)
+    if note:
+        sentence += f", {note}"
+    basis = _basis(est)
+    if basis:
+        sentence += f" ({basis})"
+    if est.rips_estimated < est.rips or est.reads_unpriced:
+        sentence += "; a few parts have no figure yet, named in the log"
+    return sentence + "."
+
+
+def detail(est: RunEstimate) -> str:
+    """The log's sentence: every part, and everything priced by step or left out."""
+    other = est.measured_s + est.waits_s + est.ticks_s
+    parts = [
+        f"Run estimate ({est.run_size}) in full: main figure {rough(est.low_s)}, "
+        f"up to {rough(est.high_s)} if reads disagree and tracks need re-reading "
+        "at the retry ceiling",
+        f"{est.rips_estimated} of {_plural(est.rips, 'rip')} {rough(est.rips_low_s)}",
+        f"measured steps and waits {rough(other)} (the {MEASURED_ON} Full "
+        "acceptance run, plus this script's waits)",
+    ]
+    if est.unmeasured:
+        parts.append(
+            f"priced step by step, {rough(est.priced_low_s)}: section(s) "
+            f"{', '.join(s or 'preamble' for s in est.unmeasured)}, never measured "
+            "on a filed run"
+        )
+    missing: list[str] = []
+    if est.rips_estimated < est.rips:
+        missing.append(
+            f"{est.rips - est.rips_estimated} rip(s), because {est.rip_unknown_reason}"
+        )
+    if est.reads_unpriced:
+        missing.append(
+            f"{est.reads_unpriced} cyanrip read(s), because {est.read_unknown_reason}"
+        )
+    if est.swaps:
+        missing.append(f"{_plural(est.swaps, 'disc change')} (a person's time)")
+    sentence = "; ".join(parts)
     if missing:
-        sentence += "; NOT counted, so add them to it: " + "; ".join(missing)
+        sentence += "; NOT counted: " + "; ".join(missing)
     return sentence + "."

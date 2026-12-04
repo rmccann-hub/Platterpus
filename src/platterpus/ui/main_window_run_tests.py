@@ -49,7 +49,7 @@ class RunTestsMixin(MainWindowShared):
 
         def run_acceptance_session(
             self,
-            size: str | None = None,
+            size: str,
             *,
             script_name: str = "",
             script_path: Path | None = None,
@@ -76,6 +76,7 @@ class RunTestsMixin(MainWindowShared):
             start=self.run_chosen_test,
             edit=self.edit_chosen_test,
             estimate=self._estimate_chosen_test,
+            read_rate=self._read_rate_for_current_drive(),
             save_setting=self._save_user_setting,
         )
         # Deleted when it closes: `open()` returns at once and the window is its
@@ -110,10 +111,32 @@ class RunTestsMixin(MainWindowShared):
         )
 
     def edit_chosen_test(self, choice: ChosenTest) -> None:
-        """Open the test-script console holding ``choice``'s script."""
+        """Open the test-script console holding ``choice``'s script.
+
+        Its size goes with it, so the console's Run starts its session at the
+        size the screen chose (TASKS R262).
+        """
         console = self.open_script_console()
         console.set_script_text(choice.text)
+        console.set_session_size(choice.size)
         log.info("run tests: %s opened in the console", choice.name)
+
+    def run_console_script(self, text: str, size: str) -> bool:
+        """The test-script console's Run: start a session with its script.
+
+        TASKS R262 (the owner, 2026-12-04): Run used to run the script outside a
+        test session, with no session folder and no settings restore. It now goes
+        through :meth:`run_chosen_test`, the path Run tests uses. An empty script
+        starts nothing: with no file and no text the session would fall back to
+        its own default script, which nobody asked for.
+        """
+        from platterpus.uiscript import chosen_test
+
+        choice = chosen_test.from_console(text, size)
+        if not choice.runnable:
+            log.info("run tests: the console's Run refused: %s", choice.problem)
+            return False
+        return self.run_chosen_test(choice)
 
     def _estimate_chosen_test(self, choice: ChosenTest) -> str:
         """The runner's own estimate for ``choice`` on this window. Never raises."""

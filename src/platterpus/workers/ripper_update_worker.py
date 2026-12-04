@@ -19,6 +19,7 @@ Signals:
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 
 from PySide6.QtCore import QObject, Signal, Slot
@@ -173,6 +174,7 @@ class RipperUpdateWorker(QObject):
 
     @Slot()
     def run(self) -> None:
+        from platterpus.deps.published_builds import published_rows
         from platterpus.deps.ripper_manifest import fetch_manifest
         from platterpus.deps.ripper_offer import evaluate_offer
 
@@ -208,6 +210,10 @@ class RipperUpdateWorker(QObject):
                 else:
                     offer = evaluate_offer(
                         manifest, self.channel, installed_commit=installed
+                    )
+                    # The rows *Change cyanrip build…* lists (TASKS R262).
+                    offer = dataclasses.replace(
+                        offer, published=published_rows(manifest, self.channel)
                     )
         except Exception:  # noqa: BLE001 — a worker must always finish
             log.exception("ripper update check crashed")

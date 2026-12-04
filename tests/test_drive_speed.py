@@ -273,7 +273,7 @@ def test_the_same_cap_as_the_last_run_ended_with_is_no_change() -> None:
 def test_a_run_that_read_no_cap_says_so() -> None:
     assert dsc.classify(
         [_probe("start", "2026-12-01T09:00:00+00:00", None)], [], None
-    ) == ["no probe or rip record in this run carried the drive's read cap"]
+    ) == ["no probe or rip record in this run carried the drive's read-speed cap"]
 
 
 # --- The history --------------------------------------------------------------
@@ -386,3 +386,38 @@ def test_compare_reads_the_runs_records_writes_the_history_and_has_a_floor(
     assert outcome is Outcome.INFO, detail
     assert "3 time(s): 14.0x" in detail, "the 2026-11-30 record is not this run's"
     assert [p.label for p in dsc.load_history(history)] == ["end"]
+
+
+def test_comparing_twice_in_one_run_saves_each_probe_once_against_the_run_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R260: a Full run compares the cap in U2, Read-speed cap, Drive speed,
+    the damaged disc and every census disc. Each comparison saved every probe of
+    the run so far, so the history held them over and over, and from the second
+    comparison on "since the last run" was this run's own earlier probe."""
+    from platterpus.uiscript import drive_speed_verbs
+
+    history = tmp_path / "h.jsonl"
+    monkeypatch.setattr(drive_speed_verbs, "history_path", lambda: history)
+    dsc.append_history(history, [_probe("lastrun", "2026-11-30T09:00:00+00:00", 40.0)])
+    run = _Runner(tmp_path, [])
+    run.mixin._drive_speed_probes = [
+        _probe("start", "2026-12-01T09:00:00+00:00", 14.0),
+        _probe("end", "2026-12-01T10:00:00+00:00", 14.0),
+    ]
+    run.mixin._do_compare_drive_speed(_step("compare-drive-speed"))
+    first = run.records[-1][1]
+    run.mixin._drive_speed_probes.append(
+        _probe("census1", "2026-12-01T11:00:00+00:00", 14.0)
+    )
+    run.mixin._do_compare_drive_speed(_step("compare-drive-speed"))
+    second = run.records[-1][1]
+    assert [p.label for p in dsc.load_history(history)] == [
+        "lastrun",
+        "start",
+        "end",
+        "census1",
+    ], "each probe is saved once"
+    # Both comparisons set this run beside the run before it, 40x, not beside
+    # this run's own `end`.
+    assert "40" in first and "40" in second, (first, second)

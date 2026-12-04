@@ -82,7 +82,7 @@ text is taken verbatim as one value.
 | `expect-log-well-formed` | 0 | ready | expect-log-well-formed — assert the ripper's log is an intact, attested record (completion footer present with EITHER verdict, not truncated, FUN512 signature well-formed); use where a rip was cancelled and `expect-rip-complete` cannot state the claim |
 | `expect-derived-output` | 1–2 | ready | expect-derived-output <mp3|wavpack|wav> [seconds] — assert the derived files the chosen output format calls for exist beside the FLAC masters, one per master, and that the report's derived-file verification ran. Waits (default 600s) because the transcode runs after `wait-for-rip` returns; the format is named here rather than read from Settings, so the step cannot check a setting against itself |
 | `expect-verification` | 0–1 | ready | expect-verification [seconds] — assert this rip's post-rip checks (CTDB, FLAC integrity, derived-format) finished and left a result, rather than being dropped when the next rip started. Waits (default 600s) because the checks run after `wait-for-rip` returns; at least one gate must have run, so the step cannot pass over a rip that checked nothing, and a check that ran and failed, or a derived one that did not run, FAILs |
-| `expect-album-audit` | 0+ (rest of line) | ready | expect-album-audit [check…] — re-run the rip's own self-audit against the files on disk: every check (or only those named) must run, raise no warning and reach ok — among them cyanrip's -Y verdict on its own log, the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two warnings are expected rather than failed: the build under review saying it is an unreleased build, when the report shows it is that build; and a ripping-error tally that is the completion check's only finding and that the record places entirely on first reads replaced by a read AccurateRip verified |
+| `expect-album-audit` | 0+ (rest of line) | ready | expect-album-audit [check…] — re-run the rip's own self-audit against the files on disk: every check (or only those named) must run, raise no warning and reach ok — among them cyanrip's -Y verdict on its own log, the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two warnings are expected rather than failed: the build under test saying it is an unreleased build, when the report shows it is that build; and a ripping-error tally that is the completion check's only finding and that the record places entirely on first reads replaced by a read AccurateRip verified |
 | `expect-accuraterip` | 0 | ready | expect-accuraterip — every ripped track has an AccurateRip answer (accurate, one frame, mismatch or not in the database all count; no lookup does not), and the report agrees with the log on disk |
 | `expect-ctdb` | 1 | ready | expect-ctdb <whole|partial> — CTDB reached the verdict this rip calls for: compared for a whole disc (a match CTDB outvotes fails), declined if partial |
 | `expect-read-offset` | 0 | ready | expect-read-offset — the read offset the rip applied is right: the AccurateRip drive list agrees, or AccurateRip confirmed it on this disc, and the -s we sent is what the log applied (not determined never passes) |
@@ -95,7 +95,7 @@ text is taken verbatim as one value.
 | `expect-library-move` | 0 | ready | expect-library-move — the last rip's album folder was filed in the library folder, with its log and report, and nothing left behind; waits (600s), because a rip is filed only after its post-rip checks finish |
 | `expect-rip-argv` | 2 | ready | expect-rip-argv <with|without> <flag> — the last rip's whole-disc pass sent this cyanrip flag, or left it out, read from the argv as spawned |
 | `expect-pregaps-agree` | 0 | ready | expect-pregaps-agree — every rip of one disc in this run lists the same pregaps (cyanrip's Gaps: block), naming each track that differs; info either way, blocked when fewer than two logs of one disc could be compared |
-| `expect-newest-pair` | 0 | ready | expect-newest-pair — the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-review` checks the installed ripper is that build) |
+| `expect-newest-pair` | 0 | ready | expect-newest-pair — the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-test` checks the installed ripper is that build) |
 | `expect-found-offset` | 0 | ready | expect-found-offset — the previous `cyanrip -f` found the offset set-drive-offset set for this drive |
 | `cache-probe` | 0 | ready | cache-probe — run cd-paranoia -A on the selected drive and record what it measures (info; its output is saved beside the transcript) |
 | `expect-secure-rerip` | 0 | ready | expect-secure-rerip — assert the secure re-read actually RAN on this rip (at least one track block carries cyanrip's Scope: line), the graded form of rig-check's 'genuinely exercised' row |
@@ -108,23 +108,25 @@ text is taken verbatim as one value.
 | `set-drive-offset` | 0 | ready | set-drive-offset — set the read offset for the drive in THIS machine: the one it is already set to, or else the AccurateRip drive list's (fails if neither is known) |
 | `expect-drive-offset` | 0–1 | ready | expect-drive-offset [<offset>] — assert the selected drive's read offset is still the one set-drive-offset set, with the override on; with <offset>, also that it is that number (a script written for one drive) |
 | `expect-offset-refusal` | 0 | ready | expect-offset-refusal — turn the read-offset override off and press Start: a drive the AccurateRip list does not carry must be refused ('Set up your drive first') with no rip; the wizard is declined and the override put back. On a listed drive the app would apply the list's offset and rip, so the step records unreachable and changes nothing |
-| `expect-ripper-under-review` | 0 | ready | expect-ripper-under-review — assert the installed cyanrip is the build the handshake record names: the build under review while a round is open, and the approved production pin between rounds (run a `cyanrip --version` first) |
+| `expect-ripper-under-test` | 0 | ready | expect-ripper-under-test — assert the installed cyanrip is the build the handshake record names: the build under test while a round is open, and the approved build between rounds (run a `cyanrip --version` first) |
 | `expect-ripper-bounds-overread` | 0 | ready | expect-ripper-bounds-overread — assert the installed cyanrip bounds -O (reads each frame outside the disc once and says so in a `Beyond disc:` line): fails on a build known not to, and is not determined (an error) on one Platterpus cannot place (run a `cyanrip --version` first) |
 | `probe-ripper-wrapper` | 0 | ready | probe-ripper-wrapper — time the host-exported ripper wrapper, the container entry and the in-container binary to find which one fails to exit. Records the verdict; never fails the run |
 | `expect-tracks` | 1 | ready | expect-tracks <count|count+> — assert how many track rows are loaded; a trailing '+' means 'at least this many', which is what a script that must work on any disc actually wants |
 | `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
-| `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
-| `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read cap changed: in this run after a named step, or since the last run (fails if read under twice) |
+| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run |
+| `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
+| `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
+| `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
 | `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
 | `app-log` | 1+ (rest of line) | ready | app-log <text> — record every line this launch's log holds containing <text> (case-insensitive), as info; never fails, and says how much of the launch the log kept |
 | `sigterm-world` | 0 | ready | sigterm-world — after a cancel-rip: record whether the cancel's own SIGTERM reached the ripper in the container, from the post-cancel rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails) |
-| `run-estimate` | 0 | ready | run-estimate — record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full run; anything unknown is named, never counted as zero (info) |
+| `run-estimate` | 0 | ready | run-estimate — record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full acceptance run; anything unknown is named, never counted as zero (info) |
 | `tier` | 2+ (rest of line) | ready | tier <0-4> <label> — the steps after this belong to tier N, in a block named <label> that later steps can declare a dependency on |
 | `needs` | 1+ (rest of line) | ready | needs <label…> — the steps after this are PREVENTED (not skipped) if any named block already failed; the record names the prerequisite |
 | `run-size` | 1 | ready | run-size <quick|standard|full> — the steps after this run in that size and every larger one; a smaller run DECLINES them (recorded, never dropped) |
-| `install-ripper` | 1 | ready | install-ripper <commit|(pin)|(under-review)|(fork-pin)> — build and install that cyanrip fork build with the step engine --install-ripper uses, then read the host export's banner back; only a build our record knows (a numbered fork release, the approved pin, the build under review). (pin) is the build section A accepts |
+| `install-ripper` | 1 | ready | install-ripper <commit|(pin)|(under-test)|(fork-pin)> — build and install that cyanrip fork build with the step engine --install-ripper uses, then read the host export's banner back; only a build our record knows (a numbered fork release, the approved build, the build under test). (pin) is the build section A accepts |
 | `skip-if-same-build` | 2 | ready | skip-if-same-build <A> <B> — when A and B (as install-ripper reads them) name one build, say 'nothing to compare' (info) and mark the rest of this section N/A instead of running it |
 | `record-timing` | 1 | ready | record-timing <label> — record the last rip's per-track Elapsed: seconds, AccurateRip results and log-named build, under <label> (info; an untimed track or an unnamed build is an error, not determined) |
 | `compare-timings` | 2–4 | ready | compare-timings <base> <candidate> [<base2> <candidate2>] — the ratio of candidate's summed Elapsed: to base's over the same tracks; with four labels, both ratios and whether they agree within 0.05; names each timed read AccurateRip did not verify (info, a measurement; not determined when the tracks, read counts or builds do not allow it) |
@@ -423,6 +425,8 @@ found nothing wrong*.
       "expect-album-audit",
       "track-title",
       "expect-refused",
+      "swap-disc",
+      "skip-rest-if-failed",
       "app-log",
       "tier",
       "needs",
@@ -694,7 +698,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": false,
       "implemented": true,
-      "help": "expect-album-audit [check\u2026] \u2014 re-run the rip's own self-audit against the files on disk: every check (or only those named) must run, raise no warning and reach ok \u2014 among them cyanrip's -Y verdict on its own log, the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two warnings are expected rather than failed: the build under review saying it is an unreleased build, when the report shows it is that build; and a ripping-error tally that is the completion check's only finding and that the record places entirely on first reads replaced by a read AccurateRip verified"
+      "help": "expect-album-audit [check\u2026] \u2014 re-run the rip's own self-audit against the files on disk: every check (or only those named) must run, raise no warning and reach ok \u2014 among them cyanrip's -Y verdict on its own log, the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two warnings are expected rather than failed: the build under test saying it is an unreleased build, when the report shows it is that build; and a ripping-error tally that is the completion check's only finding and that the record places entirely on first reads replaced by a read AccurateRip verified"
     },
     {
       "name": "expect-accuraterip",
@@ -798,7 +802,7 @@ found nothing wrong*.
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "expect-newest-pair \u2014 the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-review` checks the installed ripper is that build)"
+      "help": "expect-newest-pair \u2014 the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-test` checks the installed ripper is that build)"
     },
     {
       "name": "expect-found-offset",
@@ -897,12 +901,12 @@ found nothing wrong*.
       "help": "expect-offset-refusal \u2014 turn the read-offset override off and press Start: a drive the AccurateRip list does not carry must be refused ('Set up your drive first') with no rip; the wizard is declined and the override put back. On a listed drive the app would apply the list's offset and rip, so the step records unreachable and changes nothing"
     },
     {
-      "name": "expect-ripper-under-review",
+      "name": "expect-ripper-under-test",
       "min_args": 0,
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "expect-ripper-under-review \u2014 assert the installed cyanrip is the build the handshake record names: the build under review while a round is open, and the approved production pin between rounds (run a `cyanrip --version` first)"
+      "help": "expect-ripper-under-test \u2014 assert the installed cyanrip is the build the handshake record names: the build under test while a round is open, and the approved build between rounds (run a `cyanrip --version` first)"
     },
     {
       "name": "expect-ripper-bounds-overread",
@@ -953,12 +957,28 @@ found nothing wrong*.
       "help": "cycle-tray [times] [held-is-measured] \u2014 open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip)"
     },
     {
+      "name": "swap-disc",
+      "min_args": 1,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "swap-disc [minutes] [until-none] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run"
+    },
+    {
+      "name": "skip-rest-if-failed",
+      "min_args": 0,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "skip-rest-if-failed [reason] \u2014 if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run)"
+    },
+    {
       "name": "record-drive-speed",
       "min_args": 1,
       "max_args": 1,
       "takes_paths": false,
       "implemented": true,
-      "help": "record-drive-speed <label> \u2014 the drive's read cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info)"
+      "help": "record-drive-speed <label> \u2014 the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info)"
     },
     {
       "name": "compare-drive-speed",
@@ -966,7 +986,7 @@ found nothing wrong*.
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "compare-drive-speed \u2014 where the drive's read cap changed: in this run after a named step, or since the last run (fails if read under twice)"
+      "help": "compare-drive-speed \u2014 where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice)"
     },
     {
       "name": "expect-installed",
@@ -998,7 +1018,7 @@ found nothing wrong*.
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "run-estimate \u2014 record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full run; anything unknown is named, never counted as zero (info)"
+      "help": "run-estimate \u2014 record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full acceptance run; anything unknown is named, never counted as zero (info)"
     },
     {
       "name": "tier",
@@ -1030,7 +1050,7 @@ found nothing wrong*.
       "max_args": 1,
       "takes_paths": false,
       "implemented": true,
-      "help": "install-ripper <commit|(pin)|(under-review)|(fork-pin)> \u2014 build and install that cyanrip fork build with the step engine --install-ripper uses, then read the host export's banner back; only a build our record knows (a numbered fork release, the approved pin, the build under review). (pin) is the build section A accepts"
+      "help": "install-ripper <commit|(pin)|(under-test)|(fork-pin)> \u2014 build and install that cyanrip fork build with the step engine --install-ripper uses, then read the host export's banner back; only a build our record knows (a numbered fork release, the approved build, the build under test). (pin) is the build section A accepts"
     },
     {
       "name": "skip-if-same-build",

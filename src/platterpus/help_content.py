@@ -52,7 +52,7 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**, or
    more highlighted rows for **Rip only these** / include / exclude. Start rips
    whatever's ticked (all ticked = the whole disc).
 5. Click **Start rip** (or **Rip → Start rip**, or **Ctrl+R**). One progress
-   bar shows the whole rip ("Track 5 of 14 — 31% of the rip"), the status line
+   bar shows the whole rip and its time left ("… · About 25 min left"), the status line
    the current step, and the track list follows the rip row by row. The
    ripper's own output is on the **Live log** tab, one click away.
 6. When it finishes, the status line reports a fidelity verdict, the verification
@@ -135,13 +135,13 @@ report**.
 - **"One frame only" / "partially accurate"** (a `~` in the table, and an amber
   verdict): the track as a whole matched no AccurateRip submission, but **one
   frame** of it did — frame 450, 1/75 of a second, six seconds in. In cyanrip's
-  own log it is the "Accurip 450" line. It verifies that one frame and nothing
-  else: the rest of the track may hold a read error, or audio that differs from
-  every submission, and the check cannot tell which. (Older versions of this
-  guide said such a track was usually fine. That was wrong: on one test disc it
-  held wrong audio.) Platterpus re-reads these tracks until two reads
-  agree, and if a re-rip gives a different checksum, the track has a read
-  problem (see re-rip comparison below).
+  own log it is the `AccurateRip 450` line (`Accurip 450` from older builds). It
+  verifies that one frame and nothing else: the rest of the track may hold a
+  read error, or audio that differs from every submission, and the check cannot
+  tell which. (Older versions of this guide said such a track was usually fine.
+  That was wrong: on one test disc it held wrong audio.) Platterpus re-reads
+  these tracks until two reads agree, and if a re-rip gives a different
+  checksum, the track has a read problem (see re-rip comparison below).
 - **"Track(s) N needed heavy re-reading"** (an amber footnote): the drive had to
   re-read those tracks a lot (or a secure re-read never settled on one answer).
   Even if they matched AccurateRip, that's the earliest sign a track might not be
@@ -175,9 +175,9 @@ into a new folder (non-destructive — your originals are untouched):
 
 ## Unknown discs
 
-If MusicBrainz has no match (or you're offline), use **Rip → Rip as Unknown
-Album…** (the same item is also in the File menu). The track list is filled with placeholders you can edit; the folder is
-named from the album artist/title you type.
+If MusicBrainz has no match (or you're offline), rip it anyway with
+**Rip → Rip as unknown album…**, which fills the track list with placeholders
+you can edit; the folder is named from the album artist/title you type.
 
 ## Stopping a rip
 
@@ -196,7 +196,7 @@ named from the album artist/title you type.
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
   A scan that times out frees the drive on its own.
 
-## Settings (Tools → Settings)
+## Settings (Tools → Settings…)
 
 Settings has **OK**, **Apply**, **Cancel** and **Restore Defaults**. *Apply* saves
 what you changed and keeps the window open; *Cancel* then throws away only what
@@ -359,12 +359,12 @@ nearest goal, for example "Output format differs from Fast verified".
 
 ## Where the app lives
 
-When you accept the "Add to your applications menu?" offer, the app
+When you accept the "Add app shortcut?" offer, the app
 moves itself from Downloads to `~/Applications` and the menu entry
 points there — so cleaning out Downloads never removes it.
 
-Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut** does the same
-thing on demand, and is safe to use twice.
+Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut…** asks the same
+question on demand, and is safe to use twice.
 
 ## Setup & Updates (Tools → Setup & Updates…)
 
@@ -377,27 +377,31 @@ of the answer.
 Now it is one window with five sections:
 
 * **Platterpus** — which version you are on, the **Offer beta (pre-release)
-  updates** tick-box, and *Check for updates*.
-* **Ripper (cyanrip)** — which build this Platterpus is verified against, the
-  **Offer beta (pre-release) cyanrip builds** tick-box, *Check for cyanrip
-  updates* and *Choose a build…* (that last one reaches builds the fork has not
-  published as a release, which the check cannot see).
+  updates** tick-box, and *Check for updates*, which answers for Platterpus and
+  cyanrip together.
+* **Ripper (cyanrip)** — which build this Platterpus is verified against, and
+  *Change cyanrip build…*, which lists the builds built into Platterpus and the
+  newest ones the fork has published, with the **Offer beta (pre-release)
+  cyanrip builds** tick-box.
 * **Dependencies** — what the last check found, and a button to re-run it.
-* **Drive** — what the next rip does with your read offset, *Set up drive…*, and
-  *Diagnose drive access…*.
-* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut*.
+* **Drive** — what the next rip does with your read offset, and the *Set up
+  drive…* and *Diagnose drive access…* buttons.
+* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut…*
+  for the applications-menu entry.
 
 The window stays open while you work, and each check runs in the background, so
-none of it freezes the app. The two tick-boxes are saved the moment you click
-them, and the line at the bottom says so; nothing else here changes anything
+none of it freezes the app. The tick-box is saved the moment you click
+it, and the line at the bottom says so; nothing else here changes anything
 without asking first. While a rip runs, every button is greyed out, because each
 one either uses the drive, installs something or replaces the app.
 
 ## Updates (Tools → Setup & Updates… → Check for updates)
 
-Asks GitHub whether a newer release exists. If one does, the app updates
-itself: the new version downloads in the background (with a progress
-bar you can cancel), is verified against the release's published
+Asks GitHub whether a newer Platterpus exists and the cyanrip fork whether a
+newer ripper build does, and answers both in one reply: what is current, what
+has an update, and a button to install each. If Platterpus has one, the app
+updates itself: the new version downloads in the background (its window shows
+the percentage and the time left, and you can cancel), is verified against the release's published
 checksum, and installs to `~/Applications` — then the app offers to
 restart into the new version. Nothing changes if the download fails or
 you cancel.
@@ -417,16 +421,20 @@ during testing, not a fault). You can return to a stable release at any
 time by downloading it from the releases page. Leave the box off unless you
 are testing.
 
-## Ripper updates (Tools → Setup & Updates… → Check for cyanrip updates)
+## Ripper builds (Tools → Setup & Updates… → Change cyanrip build…)
 
 Separate from the app's own update check, because it is a different
-decision. Platterpus rips with a **pinned build** of the Platterpus fork of
+decision. Platterpus rips with an **approved build** of the Platterpus fork of
 cyanrip, and which build that is matters: every rip checks the ripper it
 actually ran against the build the cyanrip handshake approved, and says so
 in the rip report (the log and the EAC-compatible export name the build).
 
-This check asks the fork which builds it has published and tells you
-whether a newer one exists. **It installs nothing without asking.** It says
+*Change cyanrip build…* lists the builds built into this Platterpus at once,
+and asks the fork in the background which builds it has published, listing
+the newest under them (or saying why it could not tell). Pick one and press
+**Install**. The update check asks the fork too, a few seconds after launch,
+and tells you whether a newer build exists. **It installs nothing without
+asking.** It says
 what the build is and offers **Install it now** when a closed handshake round
 approved it, or **Install it anyway** for the build an open round is testing
 (the acceptance test needs it) — never the default button, because until a
@@ -435,34 +443,36 @@ audio is unaffected and still bit-perfect if its own checks pass, but the
 record can no longer say the ripper was jointly verified. Any other unapproved
 build is only described, with the command to install it deliberately.
 
-**cyanrip update channel** — Setup & Updates has an **Offer beta (pre-release)
-cyanrip builds** tick-box just above *Check for cyanrip updates*: off means
+**cyanrip update channel** — *Change cyanrip build…* has an **Offer beta
+(pre-release) cyanrip builds** tick-box under the published list: off means
 stable, the default. Stable builds come from a closed handshake round; beta
 builds are published by the fork for testing and are expected to change
 again. Ordering is by the fork's own release counter rather than by version
 number, because the fork's version string deliberately tracks upstream's
 and cannot be compared.
 
-If you are running a mid-round test build rather than a release, the check
-says so and reports "not determined" instead of guessing — an unnumbered
-build cannot be ordered against numbered ones.
+If you are running a **trial build** (chosen for one round's hardware session,
+not a release), the check says so and reports "not determined" instead of
+guessing — an unnumbered build cannot be ordered against numbered ones.
 
 ## Unsure positions (Tools → Unsure positions…)
 
 Lists every place cdparanoia reported a read error or a skip in the last rip, as
-the track and the time into it; **Play** plays five seconds around one in your
-audio player. **Choose report…** opens another rip's. An empty list means
-cdparanoia reported nothing, not that the audio was verified.
+the track and the time into it; **Play the selected position** plays five
+seconds around it in your audio player. **Choose a file…** opens another rip's
+report. An empty list means cdparanoia reported nothing, not that the audio was
+verified.
 
-## Uninstalling (Tools → Uninstall Platterpus)
+## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
 commands, the ripping container, optionally the leftovers of older versions and
-the AppImage file, and the app's own settings and logs. **Your music is never
-touched**, and Distrobox/podman stay installed (other containers keep working).
+the AppImage file, and the app's own settings and logs. **Your rips are kept**
+unless you tick *Delete my rips*, and Distrobox/podman stay installed (other
+containers keep working).
 You'll confirm before anything is removed.
 
-## Drive setup (Tools → Setup & Updates… → Set up drive)
+## Drive setup (Tools → Setup & Updates… → Set up drive…)
 
 Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
@@ -504,7 +514,7 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 - **Disc not detected, or the first scan failed** → click **Rescan disc**
   (next to Refresh). The first read sometimes happens while the disc is
   still spinning up; a rescan almost always works.
-- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*. If it's a permissions
+- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
@@ -512,14 +522,14 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 - **Window goes black during a rip (KDE Plasma 6 / Wayland)** → the app now runs
   through XWayland automatically to avoid this. If you ever want native Wayland
   instead, launch with `QT_QPA_PLATFORM=wayland`.
-- **Disc not identified** → check your network; you can still rip via *Rip as
-  Unknown Album* and tag later.
+- **Disc not identified** → check your network; you can still rip via *Rip → Rip as
+  unknown album…* and tag later.
 - **Something else** → **Help → Copy diagnostics…** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
-- **If you would rather attach a file** → **Help → Open logs folder…** opens the
+- **If you would rather attach a file** → **Help → Open logs folder** opens the
   folder containing `log.txt` in your file manager. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then attach that file —
   it records every step (off by default to keep the log light).
@@ -544,18 +554,39 @@ send that one file.
 
 - **Pre-built and yours** lists the pre-built tests, then every script in your
   own scripts folder (`~/.config/platterpus/scripts/`), each marked *(yours)*.
-  **Full acceptance**, four to six hours, is everything: it rips the disc twice
-  (once fast, once reading every track at least twice) plus shorter partial
-  rips and five repeat rips; leave it overnight. **Standard acceptance**, about
-  an hour, answers "is a normal rip right?". **Quick acceptance**, about 15
-  minutes, answers "does it still work?". All three are the same script at three
-  sizes. The **Quick check** rips one track in about five minutes before a Full
-  run; **Repeat rips ×5** rips the whole disc five times and checks every track
-  verified in every run with the same CRC each time; the **Drive setup check**
-  reads the drive's offset and cache once. The other tests, the **Over-read
-  probe** among them, are the ones we may ask you to run.
+  **Full acceptance** is everything, in one run: start it with the reference
+  disc in and leave it overnight. It rips the disc twice (once fast, once
+  reading every track at least twice) plus shorter partial rips and five repeat
+  rips, then runs every other test that uses the reference disc (Drive mode,
+  Disc ISRC, the over-read probe, Drive speed and Read-speed cap). Then it
+  **asks you to change the disc**: the tray opens and the test window says which
+  disc to put in, first the damaged disc, then each disc of the census. It waits
+  for you (up to twelve hours), and carries on by itself once the drive has read
+  the new disc. Putting the same disc back does not count; the tray opens again.
+  To end the census, close the tray with no disc in it, or put the reference
+  disc back, which the last step needs: it starts a rip and asks you to close
+  the test window while the rip reads. The list gives each test's length,
+  worked out from its script at your drive's speed: at the project test rig's
+  recorded speed the Full acceptance run is about 13 to 21 hours, plus the time
+  you take to swap discs. **Standard acceptance**, an hour or two, answers
+  "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
+  "does it still work?". Both are the Full script at a smaller size, on the
+  reference disc only: they never ask for another disc. **Four bundles** put
+  related tests in one run: **Drive tests** (Drive mode, Drive speed and
+  Read-speed cap, its last step yours), **All discs census**
+  (the Disc census of every disc you have, asking for each in turn), **Damaged
+  disc** (with the damaged disc in: Read-speed cap's damaged-disc test, then a
+  secure re-read of the whole disc) and **Short checks** (Quick
+  check, Drive setup check, Disc ISRC and the over-read probe). Every single test is still there on its own: the **Quick check**
+  rips one track before a Full acceptance run; **Repeat
+  rips ×5** rips the whole disc five times and checks every track verified in
+  every run with the same CRC each time; the **Drive setup check** reads the
+  drive's offset and cache once. The other tests, the **Over-read probe** among
+  them, are the ones we may ask you to run.
 - **Combination** runs the built-in tests you tick, in a fixed order, and adds
   the setup they need (the ripper, the drive's offset, an identified disc) once.
+  Disc ISRC is there too; the drive tests run together in the Drive tests
+  bundle, and the over-read probe in Short checks.
 - **Script file** runs any file you choose, after checking it: plain text, not
   too large, and every line a step the script language knows.
 
@@ -563,14 +594,14 @@ The box under the choice says what will run, roughly how long it takes, and
 whether it counts as evidence. **Edit script…** opens the chosen test in the
 test-script console instead, to read or change it first.
 
-**A disc MusicBrainz does not know has a test of its own.** The full run stops
-when it cannot identify the disc, because every rip after that would be about a
-release nobody chose. Choose **Unknown-disc acceptance** for that path: put in a
-disc MusicBrainz does not know, with at least two tracks (a CD-R of your own
-recordings is the reliable choice), and it accepts *Rip as unknown album*, rips
-two tracks, and checks the placeholder tags and the report. About 15 minutes,
-the same session folder and the same one file to send. On a disc MusicBrainz
-knows, it stops in its first minutes and says so.
+**A disc MusicBrainz does not know has a test of its own.** The Full acceptance
+run stops when it cannot identify the disc, because every rip after that would
+be about a release nobody chose. Choose **Unknown-disc acceptance** for that
+path: put in a disc MusicBrainz does not know, with at least two tracks (a CD-R
+of your own recordings is the reliable choice), and it accepts *Rip as unknown
+album*, rips two tracks, and checks the placeholder tags and the report. About
+15 minutes, the same session folder and the same one file to send. On a disc
+MusicBrainz knows, it stops in its first minutes and says so.
 
 **Only the whole Full acceptance run counts as evidence** toward a version or a
 handshake close. Any other test says so at the top of its transcript, and a
@@ -579,9 +610,9 @@ Every size starts from the same baseline: each setting is set to its shipped
 default, or kept on purpose, and your own settings come back when the run ends.
 The read offset is your drive's own, not one typed into the script.
 
-**Before you start, check the ripper.** **Tools → Setup & Updates… → Check for
-cyanrip updates**, and take whatever offer it makes, including one that warns you
-first. The run's first section checks that the ripper is the build the handshake
+**Before you start, check the ripper.** **Tools → Setup & Updates… → Change
+cyanrip build…** opens with the build the run needs already selected: press
+**Install**. The run's first section checks that the ripper is the build the handshake
 record expects, and fails in the first few seconds, before any drive time is
 spent, if it is not. Newest is not always the one it expects.
 
@@ -600,12 +631,15 @@ the text files, except in signed rip logs, which stay exactly as written.
 
 ## Running your own tests without being there
 
-Platterpus can drive its own interface. **Tools → Advanced → Run test script…**
-opens a console where you type a batch of steps — open a dialog, check what is
+Platterpus can drive its own interface. **Tools → Advanced → Run tests… → Edit
+script…** opens a console where you type a batch of steps — open a dialog, check what is
 on screen, take a screenshot, run the ripper and assert its exit code — and each
 step runs against the real window, one at a time, the way a person would. Press
 **Commands** in that console for the full list of steps. To open a script in it,
-choose the test on **Tools → Advanced → Run tests…** and press **Edit script…**.
+choose the test on **Tools → Advanced → Run tests…** and press **Edit script…** there.
+The console's **Run** starts a test session just as Run tests does: the run
+keeps everything in its own session folder, and your settings are put back
+when it ends.
 
 Two settings, both on the Run tests screen under *Run this at start-up* and both
 saved the moment you change them, make it usable when you are not at the

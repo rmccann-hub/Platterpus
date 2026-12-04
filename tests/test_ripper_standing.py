@@ -211,7 +211,7 @@ def test_about_names_the_full_build_and_what_it_means(qapp: QApplication) -> Non
     # The row the maintainer quoted, now with the tool's own version.
     assert f"cyanrip: {fork_source.FORK_EXPECTED_VERSION} ✓" in text
     assert "cyanrip: 0.9.4 ✓" not in text
-    for row in ("Installed:", "Status: ✓ Approved", "Default build:", "How to read"):
+    for row in ("Installed:", "Status: ✓ Approved", "Approved build:", "How to read"):
         assert row in text, row
 
 

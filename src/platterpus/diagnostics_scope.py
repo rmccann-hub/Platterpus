@@ -1,6 +1,6 @@
 """A rip report's ``diagnostics`` block, scoped to the rip it describes (TASKS R117).
 
-**Why this exists (finding 9 of the 2026-11-03 Full run).** The diagnostics
+**Why this exists (finding 9 of the 2026-11-03 Full acceptance run).** The diagnostics
 collector is process-wide, on purpose: a setup failure an hour earlier can explain
 a later rip (``diagnostics.DiagnosticLog.to_report_block`` says so in its
 ``scope``). But every report of that run then carried every diagnostic of the

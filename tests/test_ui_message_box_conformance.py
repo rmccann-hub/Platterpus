@@ -104,7 +104,6 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
     "ui/dialogs/script_console.py::_on_show_reference": ("Script commands",),
     "ui/main_window_drive.py::_present_drive_diagnosis": ("drive access[no group]",),
     "ui/main_window_provision.py::_acceptance_message": ("acceptance message",),
-    "ui/main_window_provision.py::_ask_acceptance_run_size": ("acceptance run size",),
     "ui/main_window_rip.py::_confirm_known_overwrite": (
         "album already ripped",
         "album folder ambiguous",
@@ -115,6 +114,15 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
     "ui/main_window_update.py::_on_ripper_update_result": (
         "cyanrip update check[*]",
         "cyanrip update check, held back[*]",
+    ),
+    # Check for updates' one reply, for Platterpus and cyanrip together (TASKS
+    # R262), through the real slots.
+    "ui/main_window_update.py::_show_updates_reply": (
+        "app update[beta, AppImage]",
+        "app update[beta, source install]",
+        "app update[up to date, running a beta]",
+        "app update[beta channel, up to date]",
+        "app update[check failed]",
     ),
     # Inline Qt dialogs. The update's progress dialog is built by
     # `plain_progress_dialog` since 2026-10-26 (peer review 2.6: its label is
@@ -131,11 +139,6 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
 REAL_CONTENT_SCENARIOS: Final[tuple[str, ...]] = (
     "dependency summary[every section]",
     "dependency summary[all ok]",
-    "app update[beta, AppImage]",
-    "app update[beta, source install]",
-    "app update[up to date, running a beta]",
-    "app update[beta channel, up to date]",
-    "app update[check failed]",
     "app update[install failed]",
     "app update[installed, relaunch failed]",
 )
@@ -468,7 +471,6 @@ def _scenarios(window: object, tmp: Path) -> dict[str, Callable[[], object]]:
             in_group=lambda _g: False,
         )
     )
-    scenarios["acceptance run size"] = lambda: w._ask_acceptance_run_size()  # type: ignore[attr-defined]  # a MainWindow
     scenarios["acceptance message"] = lambda: w._acceptance_message(  # type: ignore[attr-defined]  # a MainWindow
         QMessageBox.Icon.Warning,
         "Acceptance test could not start",
@@ -532,7 +534,7 @@ def _scenarios(window: object, tmp: Path) -> dict[str, Callable[[], object]]:
 
 
 def _offer_check(window: object, offer: object, *, held: bool) -> Callable[[], None]:
-    """The menu's *Check for cyanrip updates* answer for ``offer``.
+    """The cyanrip check's answer for ``offer`` (titled ``RIPPER_ANSWER_TITLE``).
 
     ``held`` is the same answer while something stops the install being offered
     (an acceptance session): the slot appends why, which makes it longer.
@@ -630,8 +632,9 @@ def _all_ok_summary(window: object) -> None:
 
 
 def _app_update_scenarios(window: object) -> dict[str, Callable[[], object]]:
-    """The app's own update answers, beta wording included, through the real slot."""
+    """Check for updates' replies, beta wording included, through the real slots."""
     import platterpus
+    from platterpus.update_reply import PendingChecks
 
     w: object = window
     beta = SimpleNamespace(
@@ -651,6 +654,11 @@ def _app_update_scenarios(window: object) -> dict[str, Callable[[], object]]:
         ):
             if not appimage:
                 os.environ.pop("APPIMAGE", None)
+            # The cyanrip half lands first, with the longest answer it gives.
+            w._updates_check = PendingChecks(  # type: ignore[attr-defined]  # a MainWindow
+                ripper=offer_cases()["newer beta, unapproved, round open"],
+                ripper_landed=True,
+            )
             w._on_update_result(info)  # type: ignore[attr-defined]  # a MainWindow
 
     def beta_channel_up_to_date() -> None:
@@ -761,7 +769,8 @@ def test_every_direct_message_box_has_a_scenario() -> None:
 
     direct = set(_message_box_functions()) - {"ui/message_boxes.py::build"}
     sites = direct | inline_dialog_sites()
-    assert len(direct) >= 8, f"only {len(direct)} direct sites — the sweep broke"
+    # 8 -> 7 (2026-12-04, TASKS R262): the unreachable run-size question left.
+    assert len(direct) >= 7, f"only {len(direct)} direct sites — the sweep broke"
     assert "ui/plain_text.py::plain_progress_dialog" in sites, (
         "the inline-dialog sweep no longer sees the update's progress dialog"
     )

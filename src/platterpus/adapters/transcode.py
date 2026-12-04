@@ -48,6 +48,7 @@ import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Final
 
 from platterpus.adapters import mp3_replaygain
 from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
@@ -101,6 +102,9 @@ _default_runner: ToolRunner = make_runner(
     code="transcode.failed",
     where="adapters.transcode.transcode_files",
 )
+#: The runner a caller wraps to count each file as it finishes (TASKS R263,
+#: the post-rip time left: `work_progress.WorkCounter.counting`).
+DEFAULT_RUNNER: Final[ToolRunner] = _default_runner
 
 
 @dataclass(frozen=True)
@@ -153,7 +157,7 @@ class TranscodeResult:
     #: The argv the first file that encoded was encoded with, as spawned (the
     #: runner's own copy; ours when a fake reports none). The others differ only
     #: in their paths. Proves which encoder and quality reached ffmpeg (review C4
-    #: of the 2026-11-03 Full run: `mp3_vbr_quality 2` was only ever read back
+    #: of the 2026-11-03 Full acceptance run: `mp3_vbr_quality 2` was only ever read back
     #: from Settings). Empty when nothing encoded.
     encoder_argv: tuple[str, ...] = ()
 

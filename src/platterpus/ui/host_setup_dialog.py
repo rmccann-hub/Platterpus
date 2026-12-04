@@ -50,7 +50,7 @@ _STATUS_GLYPH: dict[StepStatus, str] = {
     StepStatus.DONE: "✓",
     StepStatus.RAN: "✓",
     StepStatus.WOULD_RUN: "•",
-    StepStatus.FAILED: "✗",
+    StepStatus.FAILED: "✖",
     StepStatus.CANCELLED: "•",
 }
 
@@ -95,8 +95,12 @@ class SetupCopy:
         # than the sentence it replaced: at 150 % text on a Steam Deck the
         # intro is already the tallest thing in the window
         # (tests/test_ui_conformance.py, clipped_text).
-        "It takes a few minutes: it creates the container and builds the "
-        "ripper. It may ask for your password once. It's safe to re-run."
+        # "Up to twenty minutes", the guide's figure for the first setup
+        # (`guide/getting-started.md`), so the two agree (TASKS R263); a re-run
+        # with the container in place took 12 s on the rig (app log, 2026-10-13).
+        "The first time takes up to twenty minutes: it creates the container "
+        "and builds the ripper. It may ask for your password once. It's safe "
+        "to re-run."
     )
     action_label: str = "&Set up"
     rerun_label: str = "Re-run setup"
@@ -124,7 +128,7 @@ def ripper_update_copy(pin: str) -> SetupCopy:
         intro=(
             f"Installing cyanrip build <b>{html.escape(pin)}</b>.<br><br>"
             "Platterpus builds the ripper from source inside its container, "
-            "so this takes a few minutes. Everything already in place is "
+            "so this can take up to twenty minutes. Everything already in place is "
             "skipped — the rows below say which.<br><br>"
             "The build is verified before anything is installed: if the "
             "binary does not identify as the build we asked for, nothing is "
@@ -191,8 +195,16 @@ class HostSetupDialog(CenteredDialog):
         self._started_at: float | None = None
 
         self.setWindowTitle(self._copy.title)
-        self.resize(580, 460)
-        self.setMinimumSize(480, 360)
+        # A width, and no height: the height is the content's, which the first
+        # show's fit gives it (`CenteredDialog`), and which grows when the step
+        # results or a failure's details appear (`_grow_for_new_content`). It
+        # opened at a fixed 460 px, chosen while the results box was always
+        # shown; once that box stayed hidden until a step reported (UX review
+        # F4), the stretch took its room and the window opened with about 250 px
+        # of empty space, which R259 then made its minimum height (screen audit
+        # of 2026-12-04, TASKS R264).
+        self.resize(580, 0)
+        self.setMinimumWidth(480)
 
         root = QVBoxLayout(self)
 
@@ -313,6 +325,7 @@ class HostSetupDialog(CenteredDialog):
         self._elapsed_label.setText(f"Elapsed: {format_elapsed(0.0)}")
         self._elapsed_label.setVisible(True)
         self._elapsed_timer.start()
+        self._grow_for_new_content()
 
         self._worker = HostSetupWorker(self._host)
         self._thread = QThread(self)
@@ -324,7 +337,7 @@ class HostSetupDialog(CenteredDialog):
         """Update progress as steps run/complete. Safe to call in tests.
 
         A RUNNING ping shows what's happening *now* in the status line (so a
-        slow step never looks frozen); terminal results append a ✓/✗ line to
+        slow step never looks frozen); terminal results append a ✓/✖ line to
         the log so the user sees what's been done.
         """
         if self._closing:
@@ -336,6 +349,7 @@ class HostSetupDialog(CenteredDialog):
             # Steps run for minutes with focus elsewhere — announce each new
             # step start focus-safely (low-frequency, one per step; gap #4).
             announce(self._status_label, step_text)
+            self._grow_for_new_content()
             return
         glyph = _STATUS_GLYPH.get(result.status, "•")
         line = f"{glyph} {result.title}"
@@ -344,8 +358,25 @@ class HostSetupDialog(CenteredDialog):
         # Sticky bottom, not forced bottom: setup runs for minutes and a failing
         # step is exactly when the user scrolls up to read what it said. A plain
         # append would drag them back to the tail on the next step.
-        self._results.setVisible(True)
+        if self._results.isHidden():
+            self._results.setVisible(True)
+            self._grow_for_new_content()
         append_keeping_position(self._results, line)
+
+    def _grow_for_new_content(self) -> None:
+        """Content was revealed or grew: give the window the height it now needs.
+
+        The window opens at its content's height with the progress row, the
+        status line, the results box and the failure details empty or hidden, so
+        filling one needs room the window does not have. The fit only ever grows a
+        window and stops at the screen; it is not called before the first show,
+        which does the first fit itself.
+        """
+        if self.isVisible() and not self.isMaximized():
+            layout = self.layout()
+            if layout is not None:
+                layout.activate()
+            self._fit_content_to_screen()
 
     def _on_finished(self, results: list[StepResult]) -> None:
         """Render the final summary. Safe to call directly in tests."""
@@ -360,7 +391,7 @@ class HostSetupDialog(CenteredDialog):
         #
         # Real-user report (2026-08-04, v0.6.4b1): this dialog said "✓ Setup
         # complete — the ripping tools are installed. You can rip now." while
-        # listing, two lines below, "✗ Platterpus fork of cyanrip — installed
+        # listing, two lines below, "✖ Platterpus fork of cyanrip — installed
         # cyanrip does not identify as the pinned fork build". Both statements were
         # rendered from the same run.
         #
@@ -414,7 +445,7 @@ class HostSetupDialog(CenteredDialog):
                 )
             else:
                 self._status_label.setText(
-                    f"✗ Setup stopped at “{first.title}”. {explained.headline}\n"
+                    f"✖ Setup stopped at “{first.title}”. {explained.headline}\n"
                     f"{explained.action}"
                 )
             self._show_failure_details(first.title, explained.raw)
@@ -453,6 +484,8 @@ class HostSetupDialog(CenteredDialog):
                 "yet. Press Open log to see what each step did."
             )
             self._show_failure_details("", "")
+        # The outcome can be several lines, and the failure's details below it.
+        self._grow_for_new_content()
         # Announce the final outcome — the run may have taken minutes (gap #4).
         announce(self._status_label, self._status_label.text())
         self._worker = None

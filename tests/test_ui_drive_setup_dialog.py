@@ -200,7 +200,7 @@ def test_format_result_offset_failure() -> None:
     text = _format_result(
         DriveSetupResult(offset=None, offset_error="not in AccurateRip")
     )
-    assert "✗ Read offset: not in AccurateRip" in text
+    assert "✖ Read offset: not in AccurateRip" in text
 
 
 def test_format_result_negative_offset_signed() -> None:
@@ -312,7 +312,7 @@ def test_no_emit_when_nothing_measured(qapp: QApplication) -> None:
 
 def test_format_result_omits_offset_line_for_cache_only() -> None:
     """A cache-only result (offset None, offset_error None = not attempted) must
-    NOT print a misleading ✗ offset line — only the cache verdict shows."""
+    NOT print a misleading ✖ offset line — only the cache verdict shows."""
     text = _format_result(
         DriveSetupResult(offset=None, offset_error=None, can_defeat_cache=True)
     )

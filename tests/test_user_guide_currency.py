@@ -224,7 +224,7 @@ def test_every_option_the_guide_names_exists_on_screen() -> None:
         "extractor has stopped working, not the dialog"
     )
 
-    section = USER_GUIDE.split("## Settings (Tools → Settings)", 1)[1]
+    section = USER_GUIDE.split("## Settings (Tools → Settings…)", 1)[1]
     section = section.split("\n## ", 1)[0]
     named = [
         part

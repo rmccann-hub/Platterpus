@@ -1,0 +1,21 @@
+# --- Z7. THE DISC CENSUS: EVERY OTHER DISC, ONE AT A TIME -------------------
+# TASKS R260 (the owner: the Disc census becomes one run over all the owner's
+# discs). Each run of `censusdisc` opens the tray, asks for the next disc, waits
+# for the drive to read it, and then does what disccensus.txt's section B does:
+# one `cyanrip -I` (nothing ripped), the drive's read-speed cap with it, the kernel's
+# lines about the drive, and the comparison with the disc before.
+#
+# YOU END IT: close the tray with no disc in it, or put back a disc this run has
+# already read. A disc is never counted twice. With no new disc in twelve hours
+# it ends by itself. The runs left over are recorded as declined by you, not as
+# failures. Twenty discs at most in one run (`run-block`'s own limit).
+#
+# In the Full acceptance run the discs already read are the reference disc and the damaged
+# disc, whose caps U, U2 and Z2 to Z6 already probed; put the reference disc
+# back to end the census, because the run's last step (Z9) needs it.
+log --- Z7. the Disc census: every other disc, one at a time ---
+run-size full
+log the tray opens for each disc; the console says what to do, and how to finish
+run-block censusdisc ×20 as census
+
+

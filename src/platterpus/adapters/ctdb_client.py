@@ -214,7 +214,7 @@ class CtdbHttpImpl(CTDBClient):
                 # (The partial-track case is no longer routed here at all, since
                 # 2026-09-28: for it "not in the database" was just as false as
                 # "rejected", because the TOC it sent is not the disc's. The
-                # 2026-09-28 Full run filed five of them for a disc CTDB holds 102
+                # 2026-09-28 Full acceptance run filed five of them for a disc CTDB holds 102
                 # entries for. `ctdb/verify.py` now answers a partial rip
                 # `not_whole_disc` before any request is made.)
                 #

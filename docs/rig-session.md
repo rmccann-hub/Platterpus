@@ -3,7 +3,7 @@
 > **Which builds this run is for is not written here.** The Platterpus release, the
 > cyanrip build it installs by default and the build a handshake round is testing all
 > move with each release, so they are read where the code states them:
-> **Help → About Platterpus…** (its *Ripper* section names the default build and any
+> **Help → About Platterpus…** (its *Ripper* section names the approved build and any
 > *Build under test*), `src/platterpus/deps/fork_source.py`, and the generated map in
 > [`DEPENDENCIES.md`](../DEPENDENCIES.md#the-full-map-machine-readable-bomcdxjson). What
 > the open round asks a run to show is in its laps under
@@ -19,26 +19,26 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 41's run: one Full run with `.34`, then the over-read probe.** Round 41 is
+**Round 41's run: one Full acceptance run with `.34`, then the over-read probe.** Round 41 is
 open on the fork's `.34` (`0.9.4-rc3+platterpus.34`, `cyanrip@fb28088`), which its
 pin moved to at the fork's lap 3 S9 and our lap 4 S4; Platterpus 0.7.127 names it as
 the build under test. The round closes on G1 to G4 (the fork's lap 3 S10, our lap 4
 S5); the run supplies G1 to G3, and G4 is protocol v10 landing in both trees.
 
-1. **Update to 0.7.127 and install `.34`** (*A Full run, in general* below):
+1. **Update to 0.7.127 and install `.34`** (*A Full acceptance run, in general* below):
    **Help → About Platterpus…** must show `commit fb28088` on its *Installed* line.
 2. **Tools → Advanced → Run tests…**, **Full acceptance**, on the reference disc in
    the BDR-209D. Its default whole-disc rip is the round's rip: G1 reads
    `drive_declared.read_performance` from its record, G2 its AccurateRip verdicts.
    Section P runs the cache probe, so no separate cache test is asked for. Upload the
    bundle as usual; the fork files it for G3.
-3. **Then, and only after the Full run's bundle is uploaded, the over-read probe**
-   (**Tools → Advanced → Run test script…**, load `overreadprobe`, **Run**; or
+3. **Then, and only after the Full acceptance run's bundle is uploaded, the over-read probe**
+   (**Tools → Advanced → Run tests…**, **Over-read probe**, **Run**; or
    `--run-script overreadprobe` on the AppImage; the exception in *Before any run*
    below): one bounded `-O` read
    of the last track and one of track 1, which the fork's round 41 lap 1 S20 asked
    for and STATUS-OPEN `overread-bounded` waits on. It is not one of G1 to G4. It
-   runs last so that a drive that stalls cannot cost the Full run.
+   runs last so that a drive that stalls cannot cost the Full acceptance run.
 
 ## Earlier rounds' sheets
 
@@ -73,7 +73,7 @@ settle*.
 
 - **Do not enable Overread (`-O`) on this drive**, in Settings or in any rip. It has
   run on the BDR-209D and hung the drive for about 23 minutes on a build that did not
-  bound it (`docs/dependency-contracts.md`). The Full run forces it off. **The one
+  bound it (`docs/dependency-contracts.md`). The Full acceptance run forces it off. **The one
   exception is `overreadprobe`**, which stops unless the installed build is one that
   bounds `-O` (`.24` and later, `fork_source.BUILD_TAGS_BOUNDING_OVERREAD`), reads
   one track at a time, and kills the ripper at the step's fixed limit of 300 seconds.
@@ -84,13 +84,13 @@ settle*.
 - **Never send audio.** Bundles and the script's uploads carry logs, cue sheets,
   reports and CRCs only (Critical rule #8).
 
-## A Full run, in general
+## A Full acceptance run, in general
 
-When a handshake round asks for a Full run (phase 4 above is one), the steps are phase
+When a handshake round asks for a Full acceptance run (phase 4 above is one), the steps are phase
 4's: update, install the build under test if the round names one (**Tools → Setup &
-Updates… → Choose a build…**, then check **Help → About Platterpus…** shows the same
+Updates… → Change cyanrip build…**, then check **Help → About Platterpus…** shows the same
 commit on its *Installed* line as on its *Build under test* line), then **Tools →
-Advanced → Run tests…**, **Full acceptance**. Only a Full run counts as evidence; Quick
+Advanced → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows
 on at least two machines and two distros (`docs/testing.md` §5B). `-Z` is on in dynamic
 mode, and the `[plan]` block at the top of each rip's live log names every flag it uses.

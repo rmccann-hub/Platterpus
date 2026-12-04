@@ -35,6 +35,7 @@ from platterpus.adapters.rip_backend import (
 )
 from platterpus.redraw_run import REDRAW_ELISION_PHRASE
 from platterpus.rip_plan import PLAN_PREFIX
+from platterpus.time_left import TimeLeft
 from platterpus.workers import rip_worker as rip_worker_module
 from platterpus.workers.rip_worker import (
     RipParameters,
@@ -258,6 +259,7 @@ class _Signals:
         self.completed_tracks: list[int] = []
         self.errors: list[str] = []
         self.finished: list[tuple[bool, str]] = []
+        self.time_lefts: list[TimeLeft] = []
 
     def attach(self, worker: RipWorker) -> None:
         worker.log_line.connect(self.log_lines.append)
@@ -269,6 +271,7 @@ class _Signals:
         worker.track_completed.connect(self.completed_tracks.append)
         worker.error.connect(self.errors.append)
         worker.finished.connect(lambda ok, path: self.finished.append((ok, path)))
+        worker.time_left.connect(self.time_lefts.append)
 
 
 # --- Happy-path tests -----------------------------------------------------
@@ -5080,20 +5083,28 @@ def test_the_securing_pass_estimate_counts_down_instead_of_freezing(
         f"the estimate barely moved across the whole read ({tail[0]}s -> "
         f"{tail[-1]}s) — it is being held, not measured"
     )
-    # And the user-visible wording must scope the number to the read, never imply
-    # it knows how many more re-reads there will be (it cannot).
+    # The status line names the read and says no time: the time is the whole
+    # pass's, on the progress bar (TASKS R263), and it is a RANGE, because how
+    # many more re-reads the track needs is not known until its reads agree.
     securing_status = [s for s in signals.statuses if "secure it" in s]
     assert len(securing_status) >= 10, (
         f"only {len(securing_status)} securing status line(s) were emitted"
     )
-    with_eta = [s for s in securing_status if "left in" in s]
-    assert len(with_eta) >= 5, (
-        f"the securing phase almost never showed an estimate: {securing_status[:5]}"
+    assert not [s for s in securing_status if "left" in s], securing_status[:5]
+    assert any("re-read" in s for s in securing_status), securing_status[:5]
+    # The securing pass begins where the bar first hears "re-reading until the
+    # reads agree"; from there on, the bar's figures are the whole pass's.
+    lefts = signals.time_lefts
+    first = next(
+        i for i, left in enumerate(lefts) if left.reason.startswith("re-reading")
     )
-    for text in with_eta:
-        assert "left in this read" in text or "left in re-read" in text, (
-            f"the estimate is not scoped to the read it actually measures: {text!r}"
-        )
+    figures = [left for left in lefts[first:] if left.kind != "unknown"]
+    assert len(figures) >= 5, (
+        f"the securing phase almost never gave the bar a figure: {lefts[first:]}"
+    )
+    # `-Z 10` reads each track 11 times at least, past the ceiling of 5: the whole
+    # pass is then those reads, so the figure is at least the reads still to come.
+    assert max(f.low_s or 0 for f in figures) > 1000, figures
 
 
 def test_the_securing_pass_never_rewinds_the_album_bar_or_says_track_n_of_m(

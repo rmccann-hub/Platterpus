@@ -70,6 +70,7 @@ from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.main_window_helpers import fidelity_summary
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
 from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairWorker
 
@@ -266,10 +267,17 @@ class CtdbRepairMixin(MainWindowShared):
         log.info("starting the CTDB repair for %s", context.rip_dir)
         self._rip_progress.set_ctdb_repair(IN_PROGRESS, "neutral")
         self._rip_progress.append_log_line(IN_PROGRESS)
+        # No basis for a time left: the repair reports nothing until it is done
+        # (TASKS R263), so its line says so rather than staying silent.
+        self._work_begin(
+            "repair",
+            WorkCounter("CTDB repair", no_basis="the repair reports no progress"),
+        )
         start_worker_thread(worker, thread, worker.run)
 
     def _on_ctdb_repair_thread_finished(self) -> None:
         """The worker's thread has stopped: drop the slots (Qt deletes it later)."""
+        self._work_end("repair")
         self._ctdb_repair_worker = None
         self._ctdb_repair_thread = None
 

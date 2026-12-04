@@ -131,7 +131,7 @@ def test_this_rounds_test_pin_is_unapproved_but_explains_itself(
     assert approval.verdict == ha.UNAPPROVED, "a test pin is not a release"
     assert not approval.is_approved
     detail = approval.detail
-    assert "test pin" in detail.lower(), (
+    assert "trial build" in detail.lower(), (
         "the message must say the build is a nominated test pin, or an expected "
         "state during a hardware session reads as a broken install"
     )
@@ -382,7 +382,7 @@ def test_the_real_fork_log_reads_unapproved_not_not_determined() -> None:
         )
         # And it explains itself: this build is the round-7 test pin, deliberately
         # installed for the hardware session.
-        assert "test pin" in approval.detail.lower(), path.name
+        assert "trial build" in approval.detail.lower(), path.name
         assert parsed.ripper_build in approval.detail, path.name
 
 

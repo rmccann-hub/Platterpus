@@ -348,7 +348,7 @@ def split_meta_blob(blob: str) -> dict[str, str]:
 #   * `-r` == N+1 converges only if every read agrees: one bad read and the track
 #     is left unverified. Each read beyond N+1 is room for one read that disagrees.
 #
-# Measured on the rig, not only read: the Full runs' secure re-read rips were
+# Measured on the rig, not only read: the Full acceptance runs' secure re-read rips were
 # invoked `-r 3 -Z 2`, and their logs say "converged after 3 reads" for every
 # track that converged and "did NOT converge after 3 reads" for the one that did
 # not (docs/handshake/artifactsround27/round27fullsecurereread.log; the

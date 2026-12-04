@@ -26,12 +26,13 @@ menu. Accept if you want it there.
 
 It then asks **Install the ripping tools?**: the ripping tool, cyanrip, runs in a small
 container so that it never touches the rest of your system, and Platterpus installs
-it for you. Answer **Yes**. It takes a few minutes and may ask for your password
-once. Nothing here needs a terminal.
+it for you. Answer **Yes**. The first time it takes up to twenty minutes and may ask
+for your password once. Nothing here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
-To run setup later, or again, use that button or **Tools → Setup & Updates… → Run setup…**.
+To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
+which opens the same window.
 
 ## 3. Set up your drive
 
@@ -39,8 +40,8 @@ Every drive starts reading a few samples early or late. The *read offset* correc
 that, and a rip is only bit-perfect, and only matches AccurateRip, when it is right.
 You set it once per drive.
 
-After setup, Platterpus offers to do this. You can also open it any time from
-**Tools → Setup & Updates…** with **Set up drive…**.
+After setup, Platterpus offers to do this. You can also open it any time with
+**Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
 filled in for you: press **Save offset**. No disc is needed. If your drive is not in
@@ -48,7 +49,7 @@ that list, type its offset into **Read offset (samples):** by hand.
 
 ## 4. Look at the settings
 
-Open **Tools → Settings…**. The defaults are already the archival ones, so for your
+Open **Tools → Settings…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.
@@ -117,4 +118,4 @@ Two results deserve a second look:
 Clean the disc and rip it again. **Help → User Guide…** explains every result in
 full, and how to compare the new rip with the last one.
 
-*Last updated for Platterpus v0.7.128.*
+*Last updated for Platterpus v0.7.133.*

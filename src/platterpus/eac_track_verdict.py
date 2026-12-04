@@ -193,7 +193,7 @@ def status_line(
             "stability above)"
         )
     if reproducible is False:
-        # "did not converge", not "did not agree": on the round-28 Full run's
+        # "did not converge", not "did not agree": on the round-28 Full acceptance run's
         # track 5 two reads DID agree, and the Copy CRC line above says how many.
         # Converging is the -Z verdict itself, so the sentence is true of every
         # track that reaches this branch (TASKS.md, *Found while integrating*, 1).

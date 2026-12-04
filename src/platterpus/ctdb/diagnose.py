@@ -263,7 +263,7 @@ def _run_calibration(
         no_off = crc_at_offset(pcm, 0)
         no_off_str = f"{no_off:08x}" if no_off is not None else "(disc too short)"
         out(
-            "\n❌ No offset in the guard band reproduced an expected CRC. Paste "
+            "\n✖ No offset in the guard band reproduced an expected CRC. Paste "
             "these numbers back so it can be solved:\n"
             f"   expected CRC(s): {_fmt_crcs(expected)}\n"
             f"   whole-disc frames: {frames}\n"

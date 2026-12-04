@@ -1062,6 +1062,18 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
+    "workers/drive_setup_worker.py": 306,
+    # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
+    "uiscript/run_timing.py": 384,
+    # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
+    "uiscript/disc_swap_verbs.py": 322,
+    # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
+    # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
+    "rip_estimate.py": 375,
+    # Joined 2026-12-04 (TASKS R263): the one time-left line, its three forms, the countdown, the straight-line projection and the pacer: one job, every progress bar's line; split, the forms could drift apart again, which is what it exists to stop.
+    # **334 -> 351** (2026-12-04, TASKS R263): `span_text`, a duration range without a clock, for the Run tests list's lengths, from the same amounts as the line.
+    "time_left.py": 351,
     # Joined 2026-11-17, UX review of 0.7.127. Each still one job, so recorded rather than split.
     # `deps/registry.py` (300 -> 310): the dependency table gained `bundled`, the
     # field that lets the launch summary group the Python packages shipped inside
@@ -1086,7 +1098,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **438 -> 441** (2026-11-23, TASKS R181): the repair's result goes to `set_ctdb_repair`, so the reconciled line and the Verified column name the repaired track.
     # **441 -> 475** (2026-11-23, R181 follow-up): `_refresh_finished_line`, which rebuilds the finished status line once a repair is confirmed, only while that line is still on screen.
     # **475 -> 519** (2026-12-03, TASKS R201-R203): `_start_reextras`: a repair rewrites the FLACs, so the image and the de-emphasised copy are made again from them, beside the re-made format copy.
-    "ui/main_window_ctdb_repair.py": 519,
+    # **519 -> 527** (2026-12-04, TASKS R263): the repair's line says it has no basis for a time left while it runs, and goes when its thread stops.
+    "ui/main_window_ctdb_repair.py": 527,
     "adapters/flac_rewrite.py": 329,
     # 318 (2026-12-03, TASKS R201-R203): born over 300 by `pcm_digest_of_files` (TASKS R201), the whole-disc image's proof: the tracks' PCM hashed end to end as one stream through the same decoder `_default_hasher` already is, so it lives beside it.
     "adapters/derived_verify.py": 318,
@@ -1204,7 +1217,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **489 -> 536** (2026-10-06, TASKS "Permutations the acceptance test still does not run" (a), KDD-41 C4): `UNREACHABLE` made understood by the verdict surfaces now that a verb emits it. `ok` forgives it as it forgives a run size's declines, `unreachable` counts it, the RESULT line and the JSON (`unreachable_lines`) name it. It is the meaning of the run's own verdict, so it lives with the verdict; most of the growth is the docstring saying why a forgiven step is not a checked one.
     # **536 -> 543** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): `RunReport.estimate`, in the transcript's head and the JSON, beside the run size it depends on.
     # **543 -> 561** (2026-11-23, TASKS R188): `RunReport.test_name` and `blocks`, the pre-built test a run is and the blocks it ran, in the transcript head and the JSON, and `counts_as_evidence` read from size AND test, so a Full-size run of the Quick check is never read as the Full run. It is the meaning of the run's own verdict, so it lives with the verdict.
-    "uiscript/report.py": 561,
+    # **561 -> 568** (2026-12-04, TASKS R260): `StepRecord.declined_by_census`, the steps of a Disc census the person ended, forgiven by `ok` beside a size's declined steps; the census itself is `uiscript/disc_swap.py` and `step_holds.py`.
+    # **568 -> 594** (2026-12-04, TASKS R263): the run's estimate as numbers (`estimates`), each step's `ended_at`, and the comparison in the JSON (`timing`) and at the foot of the transcript.
+    "uiscript/report.py": 594,
     # **308 -> 314** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **314 -> 322** (2026-09-26): the drive-name normaliser's separator pattern became linear, and its comment says why the lookbehind is load-bearing (docs/testing.md §5.bu).
     # **322 -> 339** (2026-10-21, TASKS P2 #6, the owner's known-fixes item 11): `lookup_entry` names the row a drive matched, and `lookup` delegates to it, so the offset the app applies and the offset the report checks come from one rule.
@@ -1337,7 +1352,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **333 -> 337** (2026-11-03, the WAV warning): the WAV docstring and argv comment say what ffmpeg copies into the RIFF INFO chunk, where they said nothing is copied.
     # **337 -> 338** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     # **338 -> 527** (2026-12-03, TASKS R201-R203): `derive_disc_image`, `derive_deemphasised` and `derive_excerpt`, with their argv: Critical rule #4 sends every file derived from the master through this one adapter, so the encodes live here; when to make each is `derived_extras.py`'s, the image's cue and proof `disc_image.py`'s.
-    "adapters/transcode.py": 527,
+    # **527 -> 531** (2026-12-04, TASKS R263): `DEFAULT_RUNNER`, the runner the window wraps to count each file the format copy finishes.
+    "adapters/transcode.py": 531,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     "adapters/mp3_replaygain.py": 346,
@@ -1696,7 +1712,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **3908 -> 3938** (2026-11-30, round 44 groundwork): `.36` (`ed95bf2`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `ed95bf2`; the same record every build under review has carried.
     # **3938 -> 3986** (2026-12-03, round 44's closing pin): `.37` (`a815ed3`) named the build under review: its release row, its tag in six per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `a815ed3`; and `.36` (`ed95bf2`) named in the `--verify-log` set, since it leaves `PIN_UNDER_REVIEW` while rigs on the beta run it.
     # **3986 -> 4060** (2026-12-03, our round 44 lap 4 S10): `BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING` (`.36`, `.37`), `_LOCK_TRAY` and `_READ_C2` (`.37`), each with the P1 line and `GEN_OPT_ONE` it was read from, and their three accessors beside the other gated options' sets.
-    "deps/fork_source.py": 4060,
+    # **4060 -> 4077** (2026-12-04, TASKS R261, a screen audit): the build picker named its rows by the program's `kind` keys and showed a lap path and a rule number; `_CHOICE_NAMES` gives each row the glossary's name, and `ForkTarget.record` keeps the approval's lap path for its test, off the menu. Both belong to the class whose label and target they describe.
+    # **4060 -> 4061** (2026-12-04, TASKS R262): `ripper_choices` names Change cyanrip build…, which lists the published builds too.
+    # **-> 4078** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    "deps/fork_source.py": 4078,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -1758,7 +1777,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **868 -> 929** (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): `_dirty_build_offer`, decided before any prefix comparison, so a `-dirty` build is offered the clean build instead of being told it is current; it belongs beside the other offers it pre-empts.
     # **929 -> 937** (2026-11-16, round 41): a manifest row for the commit already installed is current, whatever its number (`edb73dd` republished as release 44 on stable while our map says 43), so a rig is never offered its own build again; beside the `newer_than` call it corrects.
     # **937 -> 977** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): `install_question`, the offer's one plain question with the record kept for Show Details, and the expected-build sentence says which app version the approving round tested with.
-    "deps/ripper_offer.py": 977,
+    # **977 -> 982** (2026-12-04, TASKS R262): `RipperOffer.published`, the rows Change cyanrip build… lists.
+    "deps/ripper_offer.py": 982,
     # +4 on 2026-09-04: one KNOWN_CODES entry (`ripper.secure_rerip_verdict`)
     # and the three comment lines saying why it is not a fatal. The registry is
     # this module's point — a code declared anywhere else would defeat it.
@@ -2083,7 +2103,14 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **711 -> 724** (2026-11-23, TASKS R188, merged onto the above): the acceptance section describes the Run tests screen's three tabs and the box under the choice, and the start-up settings' new home; the unknown-disc run is a pre-built test now, not a menu item.
     # **724 -> 730** (2026-12-03, TASKS R201-R203): the User Guide names the three new Settings rows (Disc image, Pre-emphasis, HDCD), which every Config field must be (`test_user_guide_currency.py`).
     # **730 -> 737** (2026-12-03, TASKS R205): the guide's *Unsure positions* section, which every Tools action must have (`test_help_documents_the_menu.py`).
-    "help_content.py": 737,
+    # **737 -> 757** (2026-12-04, TASKS R260): the guide says what Full now runs, how it asks for each disc and how to end the census, and names the four bundles.
+    # R264 (2026-12-04) 757 -> 759: name each menu item exactly and stop promising rips are safe; R264 (2026-12-04) 759 -> 760: add app shortcut asks first, so it is a normal-size button
+    # **757 -> 760** (2026-12-04, TASKS R262): the Guide says the test-script console's Run starts a test session.
+    # **760 -> 764** (2026-12-04, TASKS R262): the Guide describes Change cyanrip build….
+    # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
+    # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
+    "help_content.py": 771,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2672,7 +2699,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **506 -> 522** (2026-11-17, UX review of 0.7.127), W2: the ripper line reads "Tested build: … approved for this version of Platterpus" and keeps the handshake round in a tooltip, so it builds its own status label rather than passing a string.
     # **522 -> 577** (2026-11-17, UX review of 0.7.127 L2, TASKS R183): each item is a row, its status on the left and a normal-size button on the right, with `_COMMITS` naming the one button held to the commit size; and `_grow_to_fit`, which gives the window the height a status line needs when it changes while open (a long dependency report otherwise scrolled the narrower status column).
     # **577 -> 603** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): the Drive row leads with whether drive setup has anything left to do and the Setup row says whether setup has, each through a reader the window passes; the Setup line re-renders with each dependency check.
-    "ui/dialogs/setup_center.py": 603,
+    # R264 (2026-12-04) 603 -> 601: add app shortcut asks first, so it is a normal-size button
+    # **603 -> 581** (2026-12-04, TASKS R262): down: one cyanrip button, and its beta tick-box moved into Change cyanrip build….
+    # **-> 579** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    "ui/dialogs/setup_center.py": 579,
     # **0 -> 340** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): one job, whether the installation is whole. The acceptance run's checks and the two lines Setup & Updates shows read the same `DriveSetupFacts`, so moving the lines to a module of their own would put two answers to one question in two files.
     "install_health.py": 340,
     # **454 -> 479 on 2026-09-12** (+25): `_transcript_save_default()`. The "Save
@@ -2696,10 +2726,19 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **612 -> 604** (2026-09-30, the unsafe verbs removed on the maintainer's ruling): lowered: the console's `allow_unsafe` and its read-only box went.
     # **604 -> 608** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): the console shows the run's estimate before the first step's line; the estimate itself is `uiscript/run_estimate.py`.
     # **608 -> 569** (2026-11-23, TASKS R188): lowered: the Load… button, the start-up settings box and its refresh went to the Run tests screen; `name_next_run` came in, the test name a session hands the runner.
-    "ui/dialogs/script_console.py": 569,
+    # **569 -> 571** (2026-12-04, TASKS R260): the console shows the runner's `announced` line, `swap-disc`'s instruction while it waits.
+    # **571 -> 611** (2026-12-04, TASKS R263): the run's progress line kept on show under the buttons (`_status_line`, `_refresh_status`, a one-second timer): the section, the time left, and a disc swap's countdown.
+    # **571 -> 617** (2026-12-04, TASKS R262): the console's Run starts a test session through the window's `start_session`, at the size Run tests chose; `run_now` still runs directly, for the session and `--run-script`.
+    # **-> 621** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    # **-> 661** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/dialogs/script_console.py": 661,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
-    "ui/dialogs/run_tests_dialog.py": 419,
+    # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
+    # **426 -> 429** (2026-12-04, TASKS R263): Qt's standard Close instead of a hand-made one (tests/test_screen_consistency.py).
+    "ui/dialogs/run_tests_dialog.py": 429,
+    # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
+    "ui/dialogs/fit_scroll_area.py": 339,
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **320 -> 366** (2026-09-27, cover art moves to the album): the panel owns its right-click menu's wiring — the album actions it is handed, the background and per-value connections, and why. Building the menu (Copy, Select All, the popup) is its own module, `ui/album_menu.py`, so what grew here is only what the panel must hold.
     # 366 -> 377 on 2026-09-28: `set_disc_info_retrying`, the panel's "trying again automatically" state beside the error state it precedes (a failed disc read is now retried; disc_probe_retry).
@@ -2732,7 +2771,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **388 -> 546** (2026-11-17, UX review of 0.7.127), F3: a failed step leads with a plain sentence and an action (the mapping itself is its own pure module, `deps/setup_failure_text.py`), keeps the step's raw words in a details line, offers **Open log**, shows elapsed time beside the bar while setup runs (`format_elapsed`), and gives one time estimate in the README's words. What stayed here is what only the dialog can hold: the widgets, the timer and the rendering.
     # **388 -> 393** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the step log is hidden until a step reports, so the wizard does not open on an empty box.
     # **merged 551** (2026-11-17): both UX-review branches grew this file; the count is the merged file's `wc -l`.
-    "ui/host_setup_dialog.py": 551,
+    # **551 -> 555** (2026-12-04, TASKS R263): the intro and the ripper-update intro say the guide's "up to twenty minutes", with the comment naming the figure's source.
+    # **-> 584** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/host_setup_dialog.py": 584,  # R264 (2026-12-04) 551 -> 580: the setup window opens at its content's height
     # **1558 -> 1572 on 2026-09-08**: the `Help → Install a cyanrip build…`
     # action, plus the paragraph saying why a SECOND ripper entry exists — the
     # update check reads the fork's release manifest and cannot offer a build the
@@ -2804,7 +2845,12 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1942 -> 1945** (2026-12-03, TASKS R201-R203): the `derived_extras_done` signal and its connection.
     # **1945 -> 1967** (2026-12-03, TASKS R205): Tools → Unsure positions… and `open_unsure_positions`, which opens the dialog on the last rip's report; the dialog is `unsure_positions_dialog.py`, the list `unsure_positions.py`.
     # **-> 1974** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "ui/main_window.py": 1974,
+    # **1974 -> 1978** (2026-12-04, TASKS R263): `WorkTimeMixin` joins the window and its registry is made in `__init__`.
+    # R264 (2026-12-04) 1974 -> 1977: an ellipsis means a window that asks, and never ends a sentence
+    # **1974 -> 1971** (2026-12-04, TASKS R262): down: Tools → Advanced → Run test script… left.
+    # **-> 1972** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    # **-> 1976** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/main_window.py": 1976,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2859,7 +2905,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1107,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250)
+    "ui/main_window_drive.py": 1112,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -2880,7 +2926,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **685 -> 684** (2026-11-03, TASKS R112, review A1/A2/B1 of that day's Full run: one verdict for a track AccurateRip contradicts, on every surface): the status line takes its sentence from `verdict.accuraterip_contradictions` (lowered: one line fewer).
     # **684 -> 714** (2026-11-17, UX review V1): `fidelity_summary` takes the banner's `verdict_level` and leads the line through `finish_wording.finished_line` ("⚠ Finished — 2 tracks need attention", "✓ Finished" only over a verified rip), applied once to the whole line so every clause counts against "clean".
     # **714 -> 765** (2026-11-23, R179/R181 follow-ups): the status line names the Live log tab (`finish_wording.LIVE_LOG_TAB`), not a "Rip log tab" that never existed; `fidelity_summary(repaired=)` names a CTDB-repaired, freshly verified track as repaired rather than WRONG and needing attention, from `reconciled_verdict.repaired_tracks`, the reconciled line's own source; and `FinishedLine`, what the line was built from. Beside the function it feeds.
-    "ui/main_window_helpers.py": 765,
+    "ui/main_window_helpers.py": 772,  # R264 (2026-12-04) 765 -> 772: one title for each situation a message box reports
     # **1212 -> 1283 on 2026-09-08.** A precondition abort packed a
     # multi-hundred-megabyte archive and put up a folder prompt for a run that
     # touched no drive. The growth is the guard, the dialog that states the fix
@@ -2934,7 +2980,14 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
-    "ui/main_window_provision.py": 2053,
+    # **2053 -> 2065** (2026-12-04, TASKS R263): the size question gives each size's worked-out length (`run_sizes.choices`) instead of a typed one.
+    # R264 (2026-12-04) 2053 -> 2063: one title for each situation a message box reports; R264 (2026-12-04) 2063 -> 2078: add app shortcut asks first, so it is a normal-size button
+    # **2053 -> 2011** (2026-12-04, TASKS R262): down: the unreachable run-size question left.
+    # **2011 -> 2012** (2026-12-04, TASKS R262): the console is handed the session start for its Run.
+    # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
+    # **-> 2036** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/main_window_provision.py": 2036,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3070,7 +3123,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_rip.py": 5561,
+    # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
+    # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
+    # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/main_window_rip.py": 5604,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3117,7 +3173,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **588 -> 589** (2026-12-03, TASKS R201-R203): declares `derived_extras_done`.
     # **-> 593** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_shared.py": 594,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250)
+    # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
+    # **-> 605** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "ui/main_window_shared.py": 605,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3140,7 +3198,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1087 -> 1093** (2026-11-03, review of that day's Full run, B2): the cyanrip install offer is deleted when it closes, with why, beside the line that sets it; its sibling box already did.
     # **1093 -> 1112** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the automatic cyanrip offer is not shown while no ripper is installed, and the install offer asks a plain question with the record under Show Details.
     # **1112 -> 1185** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): `_offer_ripper_rebuild`, `_on_rebuild_ripper_clicked` and the status-bar note, beside the ripper installs they start.
-    "ui/main_window_update.py": 1185,
+    # **1185 -> 1207** (2026-12-04, TASKS R262): Change cyanrip build… asks the cyanrip check for the published builds and the check's answer reaches the open window; one title for the check's answers.
+    # **1207 -> 1266** (2026-12-04, TASKS R262): Check for updates starts both checks and shows one reply with an install for each (`_maybe_answer_updates`, `_show_updates_reply`, `_on_updates_reply_answered`; the words are `update_reply.py`'s), and the download window's bar shows its percentage and time left. Beside the two checks it waits for, because a reply in another module would reach into both.
+    "ui/main_window_update.py": 1266,
     # One record type and the per-album store it lives in, cohesive. **-> 304** (2026-11-03, TASKS R51 and R62 meeting): `EacLogRender` keeps what the EAC-layout log was rendered from, who cancelled included, so CTDB's later answer renders it the same way.
     # **304 -> 307** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's step label.
     # **307 -> 315** (2026-11-11, round 39's G3, the record): `EacLogRender.retried_tracks`, so a render after CTDB or the repair numbers the chase attempt as the first did.
@@ -3170,7 +3230,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2007 -> 2015** (2026-11-17, merging the UX-review branches): the next step is not added over a downgraded verdict (another album's disc, an unapproved ripper), where re-ripping is the wrong advice and the banner must word the verdict as the report does.
     # **2015 -> 2060** (2026-11-17, UX review of 0.7.127, TASKS R182), E2: the cancelled rip's **Open folder** button beside the banner, `offer_cancelled_folder`, and its clearing at the next rip.
     # **2060 -> 1870** (2026-11-23, UX review of 0.7.127 M2/M3/V2, TASKS R179/R181): lowered. The results table, its Tracks tab and the second progress bar are gone, and the cell renderers moved to `ui/track_results.py`; added are the reconciled verdict line, the label on the one bar, the Details tab's empty state, `track_results_changed` and the honest minimum height of the header (`_fit_minimum_height`).
-    "ui/rip_progress.py": 1870,
+    # **1870 -> 1913** (2026-12-04, TASKS R263): the time left inside the one bar (`set_time_left`, `time_left_text`), paced to about one change every ten seconds.
+    # **1913 -> 1932** (2026-12-04, TASKS R263): the Details tab's line for the post-rip jobs' time left (`set_work_lines`, `work_text`).
+    "ui/rip_progress.py": 1932,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
     "ui/rip_controls.py": 337,
@@ -3220,7 +3282,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
-    "ui/settings_dialog.py": 1701,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why
+    "ui/settings_dialog.py": 1703,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.
@@ -3261,13 +3323,13 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # refactoring the script engine on the same night as the run it drives is
     # the risk this project keeps paying for. The split is TASKS.md work and
     # this number is the debt marker, recorded deliberately and not silently.
-    # 3429 -> 3452. `expect-ripper-under-review` now accepts the agreed TEST
+    # 3429 -> 3452. `expect-ripper-under-test` now accepts the agreed TEST
     # PIN as well as the reviewed one, and most of the growth is the comment
     # saying why: matching only PIN_UNDER_REVIEW would have failed the round-16
     # session at its first assertion, on the build both projects told the
     # operator to install. This module is still the split candidate TASKS.md
     # tracks; raised deliberately rather than split under a hardware deadline.
-    # **3452 -> 3486 on 2026-09-08.** The `expect-ripper-under-review` failure
+    # **3452 -> 3486 on 2026-09-08.** The `expect-ripper-under-test` failure
     # message now derives WHICH build to name and WHICH route can install it,
     # instead of hardcoding the reviewed pin and the in-app check. A real rig run
     # aborted at section A and was handed `--install-ripper a9aedf0` when the
@@ -3327,7 +3389,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # over a folder containing none of the output they exist to prove. A handler
     # lives beside its siblings because `_execute` dispatches by name; moving one
     # out would be a second dispatch surface.
-    # **3898 -> 3929 on 2026-09-17**: `expect-ripper-under-review` stops accepting
+    # **3898 -> 3929 on 2026-09-17**: `expect-ripper-under-test` stops accepting
     # the reviewed pin when it is a different program from the round's test pin.
     # The branch is four lines; the rest is the measurement that forced it — a
     # 247-of-247 green acceptance session on a build that could not answer either
@@ -3407,9 +3469,22 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5120 -> 5122** (2026-12-01, the owner's word that round 44 tests everything open a run can settle): the import and base class of `DriveFreeVerbsMixin` (`expect-drive-free`, in `drive_free_verbs.py`).
     # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
     # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
-    "uiscript/runner.py": 5146,
+    # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
+    # **5153 -> 5158** (2026-12-04, TASKS R263): one walk of the script gives the run's sentence and the figure the console's line is read from (`_begin_progress`).
+    # **5158 -> 5162** (2026-12-04, TASKS R263): each step is put on the clock (`ended_at`) and the start's estimate recorded as numbers.
+    # **5153 -> 5154** (2026-12-04, TASKS R262): the under-review failure sends the operator to Change cyanrip build…, where the build is already selected.
+    # **-> 5155** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
+    # **-> 5164** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
+    "uiscript/runner.py": 5164,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
-    "uiscript/run_estimate.py": 307,
+    # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
+    # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
+    "uiscript/run_estimate.py": 562,
+    # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
+    # **388 -> 390** (2026-12-04, TASKS R263): each test's length is worked out (`duration_at`), with a hand note only for what the estimate cannot count (`uncounted`).
+    "uiscript/prebuilt.py": 390,
+    # 311 on 2026-12-04 (TASKS R260), a new module just past the heuristic. **Kept as one module deliberately**: one small cutting function and the table of every cut it makes, each row with its reason beside it; splitting the table from the function it feeds would leave each reason a file away from the code that applies it.
+    "uiscript/derived_blocks.py": 311,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
     # **318 -> 339** (2026-09-24): `(offset)` and the one preflight view of it, shared by the runner and the committed-script sweeps.
     # **339 -> 345** (2026-09-25): the passthrough sanitiser refuses every line break, via the shared definition.
@@ -3468,7 +3543,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1137 -> 1162** (2026-11-04, TASKS R123): the `compare-conditions` and `cyanrip-timeout` declarations, and `record-accuracy`'s optional folder. The table is the vocabulary's security boundary, so a verb is an entry here by design.
     # **1162 -> 1170** (2026-11-11, round 39's G3): the `expect-track-records` declaration, beside `expect-read-offset`.
     # **1170 -> 1172** (2026-11-11, round 39's G2, TASKS R138): `expect-track-records` names the AccurateRip v2 check of repaired tracks it now makes; the grading is `uiscript/repair_accuraterip_grading.py`.
-    # **1172 -> 1191** (2026-11-16, TASKS R24): the `expect-ripper-bounds-overread` declaration, beside `expect-ripper-under-review`, and `expect-drive-offset`'s optional offset. The table is the vocabulary's security boundary, so a verb is an entry here.
+    # **1172 -> 1191** (2026-11-16, TASKS R24): the `expect-ripper-bounds-overread` declaration, beside `expect-ripper-under-test`, and `expect-drive-offset`'s optional offset. The table is the vocabulary's security boundary, so a verb is an entry here.
     # **1191 -> 1194** (2026-11-16, TASKS R59 (a)): `expect-album-audit`'s help names the second warning it expects, a ripping-error tally placed on replaced reads.
     # **1194 -> 1205** (2026-11-23, TASKS R189): the `expect-kept` declaration, beside `keep`, whose value it checks. The table is the vocabulary's security boundary, so a verb is an entry here.
     # **1205 -> 1226** (2026-11-23, TASKS R188): the `run-block` and `expect-repeats` declarations, beside `compare-accuracy`, whose labels they share.
@@ -3477,7 +3552,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1256 -> 1264** (2026-12-01, the same word): `expect-drive-free`, one entry of the verb table.
     # **1264 -> 1278** (2026-12-02, the same answers): `record-kernel-log` and `cycle-tray`, two entries of the verb table.
     # **1278 -> 1282** (2026-12-03, our round 44 lap 4 S10): the `cyanrip` verb names `(lock-tray)` and `(read-c2)`, and `cycle-tray` takes `held-is-measured`.
-    "uiscript/verbs.py": 1282,
+    # **1282 -> 1311** (2026-12-04, TASKS R260): `swap-disc` and `skip-rest-if-failed`, two entries of the verb table, and the docstring's second argued exception (the tray opens for a swap).
+    "uiscript/verbs.py": 1311,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our
@@ -3588,7 +3664,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4516 -> 4545** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the stop notice read in both forms and quoted as printed, S20's open-failure cause appended to the hint, the new warnings recorded, and the overwrite refusal handed to `explain_failed_exit`; the classing is `ripper_line_wordings.py`'s, and only the worker holds the stream.
     # **-> 4580** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **4580 -> 4606** (2026-12-03, our round 44 lap 4 S10): `RipParameters.overwrite_existing`, the person's Replace; `_rip_once` hands it, and the tray lock on every pass, to the backend; the album pass asks `overwrite_on_album_pass`, the securing pass and the chase reads say they are our own re-reads.
-    "workers/rip_worker.py": 4606,
+    # **4606 -> 4671** (2026-12-04, TASKS R263): the album pass's time left goes to the progress bar as a `TimeLeft` (`time_left` signal, `_left`, `_status_tail`, `_emit_time_left`), set in the same branches of `_album_eta_text` that already decide the figure, so the status line keeps only the words that are not the time.
+    # **4671 -> 4699** (2026-12-04, TASKS R263): the securing pass gives the bar its whole pass's time left (`_securing_whole_pass_left`), read from the read that is running.
+    "workers/rip_worker.py": 4699,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

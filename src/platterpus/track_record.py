@@ -5,7 +5,7 @@
 plan of 2026-11-11). :mod:`platterpus.track_proof` says *which proof* a copy has
 (AccurateRip, CTDB, reads that agree, none). It does not say *how the copy came to
 be the one kept*, and on the reference disc that is the question a reader has:
-track 5 of the owner's 2026-11-10 Full run was read, not verified, and then
+track 5 of the owner's 2026-11-10 Full acceptance run was read, not verified, and then
 rewritten from CTDB entry 32115 (``E0036697`` to ``C96464AB``). Neither the
 EAC-layout log nor the report's track row said so; the repair lived only in
 ``ctdb.repair``. So every track's record now names one of these, and only these:
