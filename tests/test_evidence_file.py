@@ -234,6 +234,10 @@ def test_a_tampered_log_inside_a_chase_wrapper_fails_the_filing(
             "timingb2report.json",
         ),
         ("session/run/installripper1628.txt", "installripper1628.txt"),
+        # The drive report and the kernel's drive messages, first in a bundle
+        # filed 2026-12-04 (0.7.133).
+        ("drive-report.txt", "drivereport.txt"),
+        ("session/run/kernelfullrun.txt", "kernelfullrun.txt"),
         # Section P6's paired rips of track 3, one album folder each (2026-10-26).
         (
             "album/accuracy B3 20261026t215702 platterpus-fork-gca0f097/x CD4.log",

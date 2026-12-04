@@ -17,6 +17,8 @@ FIXED: dict[str, str] = {
     "MANIFEST.txt": "manifest.txt",
     "SETTINGS.json": "settings.json",
     "SOURCES.txt": "sources.txt",
+    # The drive report every bundle carries from 0.7.133 (first filed 2026-12-04).
+    "drive-report.txt": "drivereport.txt",
     "session/run/report.json": "scriptreport.json",
     "session/run/transcript.txt": "transcript.txt",
     "session/run/rig-check/MANIFEST.txt": "rigcheckmanifest.txt",
@@ -157,6 +159,10 @@ def staged_name(rel: str) -> str | None:
     # (`uiscript/probe_verbs.py`, TASKS R97); unnamed until the 2026-11-03 filing.
     if m := re.fullmatch(r"session/run/cacheprobe\d*log\.txt", rel):
         return "cacheprobelog.txt"
+    # `record-kernel-log <label>`'s capture of the kernel's drive messages
+    # (R255, 0.7.131); first filed 2026-12-04 (`kernelfullrun.txt`).
+    if m := re.fullmatch(r"session/run/kernel([a-z0-9]{1,40})\.txt", rel):
+        return f"kernel{m[1]}.txt"
     if m := re.fullmatch(r"session/run/tags(\d{4})\.txt", rel):
         return f"tags{m[1]}.txt"
     # `install-ripper`'s record of each build it installed (section P5).
