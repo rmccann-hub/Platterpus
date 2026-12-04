@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **A run that checks the drive's read cap more than once now keeps each reading once, and compares each with the run before** (TASKS R260). The longer Full run checks the cap in several parts (the end of the main run, Drive cap, Drive speed, the damaged disc and each census disc). Each check used to save every reading of the run so far into the drive-speed history again, and from the second check on it compared the cap with this run's own earlier reading instead of the last run's. `compare-drive-speed` now saves only the readings not yet saved and compares every time with the run before this one (`uiscript/drive_speed_verbs.py`; `tests/test_drive_speed.py::test_comparing_twice_in_one_run_saves_each_probe_once_against_the_run_before`).
 - **Every window now opens big enough to show what it holds, on any desktop, whenever it is opened** (the owner's screenshots of 0.7.133 on KDE). KDE's window manager could hand a new window its smallest allowed size, so Setup & Updates opened a few lines tall with everything below scrolled out of sight. Now the height a window needs for its content is also its smallest allowed height, so no window manager can make it shorter, and if one ever does, the window asks for its size back and the app log names both sizes. You can still make any window bigger (TASKS R259).
 
 ## [0.7.133] — 2026-12-03

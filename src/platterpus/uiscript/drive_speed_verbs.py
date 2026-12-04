@@ -88,6 +88,13 @@ class DriveSpeedVerbsMixin:
 
     #: This run's probes, in order; reset by ``start``.
     _drive_speed_probes: list[dsc.Probe]
+    #: The run the two fields below belong to (its ``started_at``): a Full run
+    #: compares the cap in several sections (TASKS R260), and each comparison
+    #: must save only the probes not saved yet, and compare with the run BEFORE
+    #: this one, never with this run's own earlier probes.
+    _drive_speed_run: str
+    _drive_speed_saved: int
+    _drive_speed_previous: dsc.Probe | None
 
     def _rips_folder(self) -> tuple[Path | None, str]:
         from platterpus.uiscript.runner import _ripper_workdir
@@ -155,14 +162,23 @@ class DriveSpeedVerbsMixin:
                 if record is not None and dsc.utc(record.started_at) >= started:
                     records.append(record)
         history = history_path()
-        earlier = dsc.load_history(history)
-        # The most recent probe of ANY run, Full or not: a drive-speed script
-        # run in between may be what moved the cap, so it must not be skipped.
-        previous = earlier[-1] if earlier else None
+        if getattr(self, "_drive_speed_run", None) != self._report.started_at:
+            # The first comparison of this run reads the history as the run
+            # found it. The most recent probe of ANY run, Full or not: a
+            # drive-speed script run in between may be what moved the cap, so it
+            # must not be skipped.
+            earlier = dsc.load_history(history)
+            self._drive_speed_run = self._report.started_at
+            self._drive_speed_saved = 0
+            self._drive_speed_previous = earlier[-1] if earlier else None
+        previous = self._drive_speed_previous
         findings = dsc.classify(probes, records, previous)
         caps = [p.cap.cap_x() for p in probes] + [r.cap.cap_x() for r in records]
         read = sum(1 for cap in caps if cap is not None)
-        saved = dsc.append_history(history, probes) if probes else ""
+        unsaved = probes[self._drive_speed_saved :]
+        saved = dsc.append_history(history, unsaved) if unsaved else ""
+        if not saved:
+            self._drive_speed_saved = len(probes)
         detail = "; ".join(findings)
         if folder is None:
             detail += (
