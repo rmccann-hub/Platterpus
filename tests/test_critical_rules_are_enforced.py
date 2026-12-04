@@ -2737,7 +2737,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **388 -> 546** (2026-11-17, UX review of 0.7.127), F3: a failed step leads with a plain sentence and an action (the mapping itself is its own pure module, `deps/setup_failure_text.py`), keeps the step's raw words in a details line, offers **Open log**, shows elapsed time beside the bar while setup runs (`format_elapsed`), and gives one time estimate in the README's words. What stayed here is what only the dialog can hold: the widgets, the timer and the rendering.
     # **388 -> 393** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): the step log is hidden until a step reports, so the wizard does not open on an empty box.
     # **merged 551** (2026-11-17): both UX-review branches grew this file; the count is the merged file's `wc -l`.
-    "ui/host_setup_dialog.py": 551,
+    "ui/host_setup_dialog.py": 580,  # R264 (2026-12-04) 551 -> 580: the setup window opens at its content's height
     # **1558 -> 1572 on 2026-09-08**: the `Help → Install a cyanrip build…`
     # action, plus the paragraph saying why a SECOND ripper entry exists — the
     # update check reads the fork's release manifest and cannot offer a build the

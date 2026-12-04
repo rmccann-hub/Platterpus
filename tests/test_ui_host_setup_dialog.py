@@ -390,3 +390,57 @@ def test_format_elapsed() -> None:
     assert format_elapsed(-5) == "0:00"
     assert format_elapsed(float("nan")) == "0:00"
     assert format_elapsed(float("inf")) == "0:00"
+
+
+def test_it_opens_at_its_contents_height_and_grows_for_what_appears(
+    qapp: QApplication,
+) -> None:
+    """REGRESSION (screen audit, 2026-12-04, TASKS R264): about 250 px of nothing.
+
+    It opened at a fixed 460 px, chosen while the results box was always shown;
+    with the box hidden until a step reports, the stretch took its room, and R259
+    made that height the window's minimum. Now it opens at its content's height
+    and grows, never squeezes, as the status line, the results and a failure's
+    details appear.
+    """
+
+    def settle() -> None:
+        for _ in range(5):
+            qapp.processEvents()
+
+    def unclipped(label: object) -> bool:
+        need = label.heightForWidth(label.width())  # type: ignore[attr-defined]  # a QLabel
+        return label.height() >= need  # type: ignore[attr-defined]  # a QLabel
+
+    dialog = _dialog(qapp, ready=False)
+    dialog.show()
+    settle()
+    try:
+        gap = (
+            dialog._button_box.geometry().top()
+            - dialog._setup_button.geometry().bottom()
+        )
+        assert gap < 80, f"{gap} px between Set up and the buttons"
+        opened = dialog.height()
+
+        dialog._on_step(StepResult("distrobox", "Distrobox", StepStatus.RAN))
+        settle()
+        assert dialog.height() > opened, "the window did not grow for the results"
+        assert dialog._results.height() >= 100, dialog._results.height()
+
+        dialog._on_finished(
+            [
+                StepResult(
+                    "backend",
+                    "Container backend (podman)",
+                    StepStatus.FAILED,
+                    "install it manually and retry " * 6,
+                )
+            ]
+        )
+        settle()
+        for label in (dialog._intro, dialog._status_label, dialog._details_label):
+            assert unclipped(label), f"{label.accessibleName() or label.text()[:30]}"
+    finally:
+        dialog.close()
+        dialog.deleteLater()
