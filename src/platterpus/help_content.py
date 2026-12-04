@@ -363,8 +363,8 @@ When you accept the "Add app shortcut?" offer, the app
 moves itself from Downloads to `~/Applications` and the menu entry
 points there — so cleaning out Downloads never removes it.
 
-Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut** does the same
-thing on demand, and is safe to use twice.
+Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut…** asks the same
+question on demand, and is safe to use twice.
 
 ## Setup & Updates (Tools → Setup & Updates…)
 
@@ -385,7 +385,8 @@ Now it is one window with five sections:
 * **Dependencies** — what the last check found, and a button to re-run it.
 * **Drive** — what the next rip does with your read offset, and the *Set up
   drive…* and *Diagnose drive access…* buttons.
-* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut*.
+* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut…*
+  for the applications-menu entry.
 
 The window stays open while you work, and each check runs in the background, so
 none of it freezes the app. The two tick-boxes are saved the moment you click

@@ -306,12 +306,35 @@ class ProvisioningMixin(MainWindowShared):
             settings_validation.describe_resets(resets),
         )
 
+    def _ask_to_add_app_shortcut(self) -> bool:
+        """Ask the app shortcut's one question; True on Yes.
+
+        Both routes ask it: the first-run offer, and Setup & Updates' button, which
+        used to act at once. Acting moves the AppImage into ~/Applications, which a
+        person should agree to, and asking lets the button be a normal-size button
+        like its neighbours, the commit being this question's Yes (CLAUDE.md, 44 px
+        for anything that commits; screen audit of 2026-12-04, TASKS R264).
+        """
+        choice = message_boxes.question(
+            self,
+            SHORTCUT_ASK_TITLE,
+            "Add Platterpus to your applications menu, and move this file "
+            "to ~/Applications so it lives with your other apps?\n\n"
+            "(Leaving it in Downloads is fragile — clearing that folder "
+            "would remove the app.)",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes,
+        )
+        return choice == QMessageBox.StandardButton.Yes
+
     def _on_add_app_shortcut(self) -> None:
-        """Tools → Setup & Updates… → Add app shortcut: (re)create the menu entry + desktop icon.
+        """Tools → Setup & Updates… → Add app shortcut…: ask, then (re)create the menu entry.
 
         Always available, so a user who dismissed the first-run offer (or whose
         menu cache went stale) can redo it. Only meaningful for the AppImage —
-        source/pipx installs get their launcher from dev-setup.sh.
+        source/pipx installs get their launcher from dev-setup.sh. It asks the
+        first-run offer's question first (``_ask_to_add_app_shortcut``); a No
+        here is not remembered, because the person asked for it.
         """
         from platterpus import appimage_integration as ai
 
@@ -324,6 +347,8 @@ class ProvisioningMixin(MainWindowShared):
                 "running the AppImage build, so there's nothing to add — a source "
                 "or pipx install already provides a launcher.",
             )
+            return
+        if not self._ask_to_add_app_shortcut():
             return
         try:
             # Same flow as the first-run offer: settle the file into
@@ -389,17 +414,7 @@ class ProvisioningMixin(MainWindowShared):
             and self._config.integration_declined_version == __version__
         ):
             return  # said No to this file at this version — don't nag until the next
-        choice = message_boxes.question(
-            self,
-            SHORTCUT_ASK_TITLE,
-            "Add Platterpus to your applications menu, and move this file "
-            "to ~/Applications so it lives with your other apps?\n\n"
-            "(Leaving it in Downloads is fragile — clearing that folder "
-            "would remove the app.)",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if choice != QMessageBox.StandardButton.Yes:
+        if not self._ask_to_add_app_shortcut():
             self._config.integration_declined_path = str(appimage)
             self._config.integration_declined_version = __version__
             self._config.appimage_integration_prompted = True  # legacy flag

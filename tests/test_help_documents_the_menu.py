@@ -766,7 +766,7 @@ def test_the_exact_path_check_refuses_near_misses() -> None:
     for good in (
         "Tools → Uninstall Platterpus…",
         "**Tools → Setup & Updates… → Set up drive…**",
-        "Tools → Setup & Updates… → Add app shortcut",
+        "Tools → Setup & Updates… → Add app shortcut…",
         "Tools → Advanced → Run tests…",
         "Help → Getting started…",
     ):
@@ -776,7 +776,7 @@ def test_the_exact_path_check_refuses_near_misses() -> None:
         "Tools → Setup & Updates… → Set up drive)",
         "Tools → Settings.",
         "Tools → setup & updates…",
-        "Tools → Setup & Updates… → Add app shortcut…",
+        "Tools → Setup & Updates… → Check dependencies…",
     ):
         assert _inexact_paths(bad, model), bad
 
