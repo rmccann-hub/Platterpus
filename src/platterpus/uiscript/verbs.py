@@ -31,6 +31,12 @@ exercises the real path rather than a parallel one that could drift from it. It
 inherits that seam's killable child, its bounded timeout and its
 diagnostics-on-failure for free, which is also why it is not reimplemented here.
 
+**And a second: ``swap-disc``** (2026-12-04, TASKS R260). It opens the tray, as
+``cycle-tray`` does on the owner's word for the drive-cap test (R255), because the
+owner chose a step that asks for the next disc so one unattended run can cover
+every disc (*"Yes, add a swap step (Recommended)"*). It opens the tray and
+nothing else; the person closes it.
+
 **There is no escape hatch, on purpose.** ``eval`` and ``call`` (arbitrary Python
 against the window) were reserved here from the start, with a separate "allow the
 unsafe verbs" opt-in, and neither was ever built. They were removed on
@@ -925,6 +931,29 @@ _VERB_LIST: tuple[Verb, ...] = (
         "disc in and wait for the disc, 1 to 5 times (default 1); fails if the "
         "tray will not move, except that with held-is-measured a tray that will "
         "not open is recorded as a measurement (after a SIGKILLed --lock-tray rip)",
+    ),
+    # --- One run over more than one disc (TASKS R260) --------------------------
+    # `uiscript/disc_swap.py` and `disc_swap_verbs.py`; the Full run's last
+    # parts, the All discs census and the Damaged disc bundle.
+    Verb(
+        "swap-disc",
+        1,
+        None,
+        "swap-disc [minutes] [until-none] <which disc, in words> — open the tray, "
+        "say in the console which disc to put in, and wait (default 240 minutes, "
+        "at most 1440) for the drive to read a disc other than the one taken out; "
+        "fails when none comes, and every step to the next swap-disc is then "
+        "prevented. With until-none (a census) it may instead end the census: the "
+        "tray closed empty, a disc this run already read put back, or no new disc "
+        "in time; the rest of its run-block is then not run",
+    ),
+    Verb(
+        "skip-rest-if-failed",
+        0,
+        None,
+        "skip-rest-if-failed [reason] — if a step in this section has failed, the "
+        "rest of the SECTION is prevented and the run carries on at the next one "
+        "(abort-if-failed's smaller sibling, for a block inside a long run)",
     ),
     Verb(
         "record-drive-speed",

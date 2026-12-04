@@ -1204,7 +1204,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **489 -> 536** (2026-10-06, TASKS "Permutations the acceptance test still does not run" (a), KDD-41 C4): `UNREACHABLE` made understood by the verdict surfaces now that a verb emits it. `ok` forgives it as it forgives a run size's declines, `unreachable` counts it, the RESULT line and the JSON (`unreachable_lines`) name it. It is the meaning of the run's own verdict, so it lives with the verdict; most of the growth is the docstring saying why a forgiven step is not a checked one.
     # **536 -> 543** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): `RunReport.estimate`, in the transcript's head and the JSON, beside the run size it depends on.
     # **543 -> 561** (2026-11-23, TASKS R188): `RunReport.test_name` and `blocks`, the pre-built test a run is and the blocks it ran, in the transcript head and the JSON, and `counts_as_evidence` read from size AND test, so a Full-size run of the Quick check is never read as the Full run. It is the meaning of the run's own verdict, so it lives with the verdict.
-    "uiscript/report.py": 561,
+    # **561 -> 568** (2026-12-04, TASKS R260): `StepRecord.declined_by_census`, the steps of a Disc census the person ended, forgiven by `ok` beside a size's declined steps; the census itself is `uiscript/disc_swap.py` and `step_holds.py`.
+    "uiscript/report.py": 568,
     # **308 -> 314** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **314 -> 322** (2026-09-26): the drive-name normaliser's separator pattern became linear, and its comment says why the lookbehind is load-bearing (docs/testing.md §5.bu).
     # **322 -> 339** (2026-10-21, TASKS P2 #6, the owner's known-fixes item 11): `lookup_entry` names the row a drive matched, and `lookup` delegates to it, so the offset the app applies and the offset the report checks come from one rule.
@@ -2696,7 +2697,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **612 -> 604** (2026-09-30, the unsafe verbs removed on the maintainer's ruling): lowered: the console's `allow_unsafe` and its read-only box went.
     # **604 -> 608** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): the console shows the run's estimate before the first step's line; the estimate itself is `uiscript/run_estimate.py`.
     # **608 -> 569** (2026-11-23, TASKS R188): lowered: the Load… button, the start-up settings box and its refresh went to the Run tests screen; `name_next_run` came in, the test name a session hands the runner.
-    "ui/dialogs/script_console.py": 569,
+    # **569 -> 571** (2026-12-04, TASKS R260): the console shows the runner's `announced` line, `swap-disc`'s instruction while it waits.
+    "ui/dialogs/script_console.py": 571,
     # **413** (2026-11-23, TASKS R188, new; 409 before its two pages were top-aligned): ONE screen, the owner's design, and one job: choose a test and start it. Its three tabs share one choice, one summary box and one Run, so splitting a tab into a module would split that one state; the choice's logic (`uiscript/chosen_test.py`) and the start-up box (`script_settings_box.py`) are already out of it.
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     "ui/dialogs/run_tests_dialog.py": 419,
@@ -3407,7 +3409,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5120 -> 5122** (2026-12-01, the owner's word that round 44 tests everything open a run can settle): the import and base class of `DriveFreeVerbsMixin` (`expect-drive-free`, in `drive_free_verbs.py`).
     # **5122 -> 5124** (2026-12-02, the owner's answers to the fork's round 44 lap 1 S17): the import and base class of `DriveStateVerbsMixin` (`record-kernel-log`, `cycle-tray`, in `drive_state_verbs.py`).
     # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
-    "uiscript/runner.py": 5146,
+    # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
+    "uiscript/runner.py": 5153,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     "uiscript/run_estimate.py": 307,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
@@ -3477,7 +3480,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1256 -> 1264** (2026-12-01, the same word): `expect-drive-free`, one entry of the verb table.
     # **1264 -> 1278** (2026-12-02, the same answers): `record-kernel-log` and `cycle-tray`, two entries of the verb table.
     # **1278 -> 1282** (2026-12-03, our round 44 lap 4 S10): the `cyanrip` verb names `(lock-tray)` and `(read-c2)`, and `cycle-tray` takes `held-is-measured`.
-    "uiscript/verbs.py": 1282,
+    # **1282 -> 1311** (2026-12-04, TASKS R260): `swap-disc` and `skip-rest-if-failed`, two entries of the verb table, and the docstring's second argued exception (the tray opens for a swap).
+    "uiscript/verbs.py": 1311,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

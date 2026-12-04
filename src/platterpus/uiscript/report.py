@@ -161,6 +161,10 @@ class StepRecord:
     #: step is neither a failure nor a pass. Any other skip still fails ``ok``.
     run_size: str | None = None
     declined_by_size: bool = False
+    #: True for a step of a Disc census the person ended (``swap-disc
+    #: until-none``, TASKS R260): they chose how many discs to count, so the
+    #: block's runs left over are declined, like a size's, and not a failure.
+    declined_by_census: bool = False
 
     def as_dict(self) -> dict[str, object]:
         data = asdict(self)
@@ -332,7 +336,10 @@ class RunReport:
             all(
                 step.outcome in GOOD
                 or step.outcome is Outcome.UNREACHABLE
-                or (step.declined_by_size and step.outcome is Outcome.SKIPPED)
+                or (
+                    (step.declined_by_size or step.declined_by_census)
+                    and step.outcome is Outcome.SKIPPED
+                )
                 for step in self.steps
             )
             and not self.ended_reason

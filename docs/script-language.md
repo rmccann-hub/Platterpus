@@ -115,6 +115,8 @@ text is taken verbatim as one value.
 | `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
+| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run |
+| `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read cap changed: in this run after a named step, or since the last run (fails if read under twice) |
 | `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
@@ -423,6 +425,8 @@ found nothing wrong*.
       "expect-album-audit",
       "track-title",
       "expect-refused",
+      "swap-disc",
+      "skip-rest-if-failed",
       "app-log",
       "tier",
       "needs",
@@ -951,6 +955,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "cycle-tray [times] [held-is-measured] \u2014 open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip)"
+    },
+    {
+      "name": "swap-disc",
+      "min_args": 1,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "swap-disc [minutes] [until-none] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run"
+    },
+    {
+      "name": "skip-rest-if-failed",
+      "min_args": 0,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "skip-rest-if-failed [reason] \u2014 if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run)"
     },
     {
       "name": "record-drive-speed",

@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **A test script can now ask you to change the disc, and wait for you** (TASKS R260; the owner chose *"Yes, add a swap step"*). The new step `swap-disc` opens the drive's tray, says in the Run tests console which disc to put in, and waits (four hours unless the script says otherwise) until the drive has read a different disc; then the run carries on by itself. Putting the same disc back does not count, and the tray opens again. If no other disc comes in time the step fails and the steps that needed that disc are marked as prevented, while the rest of the run still runs. For a Disc census (`swap-disc until-none`) you end the counting yourself: close the tray with no disc in it, or put back a disc the run has already read; a disc is never counted twice, and the census's leftover steps are marked as declined by you, not failed. A second new step, `skip-rest-if-failed`, stops only the rest of its own section when a precondition fails, so one block's problem no longer ends a long run (`uiscript/disc_swap.py`, `disc_swap_verbs.py`, `step_holds.py`; `tests/test_disc_swap.py`).
+
 ### Fixed
 
 - **A run that checks the drive's read cap more than once now keeps each reading once, and compares each with the run before** (TASKS R260). The longer Full run checks the cap in several parts (the end of the main run, Drive cap, Drive speed, the damaged disc and each census disc). Each check used to save every reading of the run so far into the drive-speed history again, and from the second check on it compared the cap with this run's own earlier reading instead of the last run's. `compare-drive-speed` now saves only the readings not yet saved and compares every time with the run before this one (`uiscript/drive_speed_verbs.py`; `tests/test_drive_speed.py::test_comparing_twice_in_one_run_saves_each_probe_once_against_the_run_before`).
