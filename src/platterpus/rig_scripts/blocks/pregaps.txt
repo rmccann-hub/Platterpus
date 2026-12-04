@@ -4,14 +4,14 @@
 # their Gaps: lists, disc by disc, naming each track where two rips of one disc
 # disagree.
 #
-# On the 2026-10-13 Full run the secure re-read (N) left out track 4's
+# On the 2026-10-13 Full acceptance run the secure re-read (N) left out track 4's
 # 158-frame pregap that the whole-disc rip (F) listed, and track 9 read 94
 # frames in some rips and 95 in others; the fork found it, and nothing of ours
 # could have, because nothing compared two rips.
 #
 # WHY IT RUNS HERE, AFTER P6 AND NOT BEFORE P5 (TASKS R60, the plan of record,
 # Appendix I §2, defect 4). It used to run before P5, so it never saw the rips
-# P5 and P6 make on the approved build and the build under review: on the
+# P5 and P6 make on the approved build and the build under test: on the
 # plan's disc 4 both of P5's `.25` logs left out track 5's 175-frame
 # pregap that all 13 `.26` logs listed, and nothing compared them. Its label
 # stays P4, because the severity table and the tier table key on it.

@@ -1,7 +1,7 @@
-# --- U. THE DRIVE'S OWN READ CAP, BEFORE THE FIRST RIP (TASKS R255) ----------
+# --- U. THE DRIVE'S OWN READ-SPEED CAP, BEFORE THE FIRST RIP (TASKS R255) ---
 # The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
 # it is either hardware or your software related. can you make a test to
-# determine how this happens?" The drive declares a read cap of its own (MODE
+# determine how this happens?" The drive declares a read-speed cap of its own (MODE
 # SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
 # on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
 # at about 3.5x and 7x to match. It never changed within a run.
@@ -17,7 +17,7 @@
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
 # not a claim about a disc. It runs before the first rip, so it sees the drive as
 # the run found it.
-log --- U. the drive's own read cap at the start ---
+log --- U. the drive's own read-speed cap at the start ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start

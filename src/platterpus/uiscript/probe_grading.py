@@ -6,7 +6,7 @@ Two questions a run asks of its surroundings rather than of what a rip left:
   ruled by our operator (option A): a run tests only the newest pair, so section
   A refuses to go on unless the build this app reviews is the fork's newest
   release by their published manifest and this app is our newest release.
-  (``expect-ripper-under-review``, just before it, already checks the installed
+  (``expect-ripper-under-test``, just before it, already checks the installed
   ripper is that build.) A run on anything else is not evidence, and a night
   spent on it is a night wasted.
 * **What offset does cyanrip itself find?** The fork's round 30 lap 3 S24: this

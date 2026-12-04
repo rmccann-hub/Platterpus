@@ -14,8 +14,8 @@ and together they made a reader ask whether they were one thing or several.
 **The glossary is the source.** `docs/ux-design-principles.md` → *Terms both
 projects use* names each thing once, with the words to avoid. This test parses
 that table, so adding a row there is how a new rule starts being enforced; there
-is no second list here to keep in step (`tests/test_burn_means_writing_a_disc.py`
-is the model, and still holds "burn" on its own).
+is no second list here to keep in step (the test of the rule that the word means
+writing a disc is the model, and still holds that word on its own).
 
 **What it reads.** The words a user reads: every string literal in the package
 that is not a docstring (labels, buttons, dialogs, tooltips, status lines, log
@@ -36,8 +36,8 @@ Markdown, shell and rig-script text file outside `tests/` and the records.
 * **The ripper's own words**: regular expressions, and the modules that hold
   what a cyanrip build prints (an older build still prints `Accurip:`).
 * **Held files**, each with its reason in :data:`_HELD`: shared with the fork
-  (changed only by both sides), owned by another task this week, or locked. Each
-  entry must still need its fix, so it goes the day the fix lands.
+  (changed only by both sides), or locked. Each entry must still need its fix,
+  so it goes the day the fix lands.
 """
 
 from __future__ import annotations
@@ -54,11 +54,6 @@ _GLOSSARY: Final[Path] = _REPO / "docs" / "ux-design-principles.md"
 _HEADING: Final[str] = "## Terms both projects use"
 _PACKAGE: Final[str] = "src/platterpus/"
 
-_CATALOGUE: Final[str] = (
-    "the test-catalogue rebuild was editing it; delete this entry once both "
-    "merge, and reword each line this test then names"
-)
-
 #: Files and folders not yet held to the glossary: ``{path or folder/: why}``.
 #: A folder entry ends in ``/``. Every entry must still contain an avoided word
 #: (:func:`test_every_held_file_still_needs_its_fix`), so an entry cannot outlive
@@ -72,18 +67,6 @@ _HELD: Final[dict[str, str]] = {
     # CLAUDE.md's rules section is locked: "S-15 a fixed test pin" names seam
     # rule S-15, and changes with it, on the owner's confirmation.
     "CLAUDE.md": "locked rules section; changes with seam rule S-15's own words",
-    # Being rebuilt by the test-catalogue task while this landed. Once both have
-    # merged, delete these entries: this test then names every line to reword
-    # (TASKS R261 lists them too).
-    "src/platterpus/uiscript/": _CATALOGUE,
-    "src/platterpus/rig_scripts/": _CATALOGUE,
-    "src/platterpus/help_content.py": _CATALOGUE,
-    "docs/testing.md": _CATALOGUE,
-    "docs/test-plan.md": _CATALOGUE,
-    "docs/script-language.md": "generated from uiscript/verbs.py, so held with it",
-    # The pins' own sentences, owned by the round 44 handshake task this week.
-    "src/platterpus/deps/fork_source.py": "owned by the round 44 handshake task; delete "
-    "this entry once it merges, and reword each line this test then names",
 }
 
 #: Lines kept as written although they use an avoided word: ``{path: ((text on

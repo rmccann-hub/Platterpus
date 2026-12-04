@@ -14,7 +14,7 @@ script. Every later build bounds ``-O`` the same way, and the check still
 refused all of them, so the probe could not run on the build the owner's rig
 had. Which builds bound it is ONE fact, kept in
 :data:`platterpus.deps.fork_source.BUILD_TAGS_BOUNDING_OVERREAD` with each
-build's source citation; this verb asks it, as ``expect-ripper-under-review``
+build's source citation; this verb asks it, as ``expect-ripper-under-test``
 asks ``PIN_UNDER_REVIEW`` (``CLAUDE.md``: a new testing capability is a script
 verb).
 

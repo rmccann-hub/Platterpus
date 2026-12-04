@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Round 44's drive scripts: the damaged-disc part of the Drive cap test, and more.
+"""Round 44's drive scripts: the damaged-disc part of the Read-speed cap test, and more.
 
 Promised in our round 44 lap 2 S24 and accepted in the fork's lap 3 S42: with
 the damaged disc in, track 17 ripped under ``-P 0`` (the fork's HW-8), and one
@@ -248,7 +248,7 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     checked = 0
     folder = packaged_scripts_dir()
     sources = {"drivecap.txt", "drivespeed.txt"}
-    # TASKS R260: the Full run carries Drive cap's and Drive speed's rips, cut
+    # TASKS R260: the Full run carries Read-speed cap's and Drive speed's rips, cut
     # from their files, so a line there must be one of those files' own lines.
     theirs = {
         line

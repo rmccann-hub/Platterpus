@@ -18,8 +18,8 @@ needs set up first. A need is one of the SETUP blocks, ``needripper``,
 ``needreference`` and ``needdamaged``), which a combination gets once each,
 before the first block that needs it, and names in its list.
 
-**Blocks cut from a single test** (TASKS R260): the Full run's extras and the
-bundles' parts are cut from each single test's own file by
+**Blocks cut from a single test** (TASKS R260): the Full acceptance run's
+extras and the bundles' parts are cut from each single test's own file by
 ``uiscript/derived_blocks.py``, so the single test stays as it is and is still
 where its steps are written.
 
@@ -69,8 +69,8 @@ NEED_WORDS: Final[dict[str, str]] = {
 
 #: Kinds of block. Only COMBINABLE ones are offered on the Combination tab.
 KIND_FULL: Final[str] = "full"
-#: A part of the Full run that Standard and Quick do not have: every other
-#: pre-built test on the reference disc, then the disc swaps (TASKS R260).
+#: A part of the Full acceptance run that Standard and Quick do not have: every
+#: other pre-built test on the reference disc, then the disc swaps (TASKS R260).
 KIND_EXTRA: Final[str] = "extra"
 KIND_QUICK: Final[str] = "quick"
 KIND_SETUP: Final[str] = "setup"
@@ -110,7 +110,7 @@ _REF: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_REFERENCE)
 _DAMAGED: Final[tuple[str, ...]] = (NEED_RIPPER, NEED_OFFSET, NEED_DAMAGED)
 
 #: Every block, in the fixed order a combination runs them: setup, the drive
-#: check, then the Full run's sections in the Full run's own order.
+#: check, then the Full acceptance run's sections in its own order.
 BLOCKS: Final[tuple[Block, ...]] = (
     Block(NEED_RIPPER, "Setup: the ripper answers", KIND_SETUP),
     Block(NEED_OFFSET, "Setup: the drive's read offset", KIND_SETUP),
@@ -119,11 +119,11 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(NEED_DAMAGED, "Setup: the damaged disc", KIND_SETUP),
     Block("drivesetup", "Drive setup check", KIND_DRIVE, _RD, combinable=True),
     # --- The Full acceptance run, cut at its section headers --------------
-    Block("fullstart", "Full run: header and settings baseline", KIND_FULL),
+    Block("fullstart", "Full acceptance run: header and settings baseline", KIND_FULL),
     Block("identity", "Identity: which ripper build", KIND_FULL, combinable=True),
     Block("settingsdialogs", "Settings and dialogs", KIND_FULL, combinable=True),
     Block("disc", "Disc identification", KIND_FULL, _OFFSET, combinable=True),
-    Block("drivespeedstart", "The drive's read cap at the start", KIND_FULL, _RD, True),
+    Block("drivespeedstart", "Read-speed cap at the start", KIND_FULL, _RD, True),
     Block("wholedisc", "Whole-disc rip and its checks", KIND_FULL, _ALL, True),
     Block("overwrite", "Overwrite prompt", KIND_FULL, _ALL, combinable=True),
     Block("cancelrecovery", "Cancel and recovery", KIND_FULL, _ALL, True),
@@ -142,11 +142,11 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("deemphasis", "De-emphasis pair", KIND_FULL, _RO, combinable=True),
     Block("buildcomparison", "Build comparison", KIND_FULL, _ALL, True),
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
-    # --- The Full run's own extras (TASKS R260) ------------------------------
+    # --- The Full acceptance run's own extras (TASKS R260) -----------------
     # Every other reference-disc test, once, cut from its own file
     # (`derived_blocks.py`), less what Full already does: Drive speed (its -S
-    # may lower the drive's cap, R255) before Drive cap (whose tray cycles then
-    # show whether a reload restores it); after R and before U2, so the cap at
+    # may lower the drive's cap, R255) before Read-speed cap (whose tray cycles
+    # then show whether a reload restores it); after R and before U2, so the cap at
     # the end, P4's pregap comparison and Q come after every reference-disc rip.
     # On the Combination tab only Disc ISRC (for any disc that carries ISRCs):
     # one more box puts the tab at the height cap of a 1,100 px screen
@@ -157,8 +157,8 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("isrctests", "Disc ISRC", KIND_EXTRA, _ALL, True),
     Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL),
     Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL),
-    Block("drivecaptests", "Drive cap", KIND_EXTRA, _ALL),
-    Block("drivespeedend", "The drive's read cap at the end", KIND_FULL, _RD, True),
+    Block("drivecaptests", "Read-speed cap", KIND_EXTRA, _ALL),
+    Block("drivespeedend", "Read-speed cap at the end", KIND_FULL, _RD, True),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
     Block(
         "installation",
@@ -170,9 +170,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     # After Q: the parts that need another disc, each asked for in the console
     # (`swap-disc`). Never on the Combination tab: each waits for a person.
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
-    Block("damagedtests", "Drive cap, damaged disc", KIND_EXTRA, _DAMAGED),
+    Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
     Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
-    # Drive cap's last section, LAST of all: closing the console ends the run.
+    # Read-speed cap's last section, LAST of all: closing the console ends the run.
     Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------
     Block("quickstart", "Quick check: header", KIND_QUICK),
@@ -202,8 +202,9 @@ FULL_ORDER: Final[tuple[str, ...]] = tuple(
     block.name for block in BLOCKS if block.kind in (KIND_FULL, KIND_EXTRA)
 )
 
-#: The Full run's extras (TASKS R260): every section in them is Full-size, so a
-#: Standard or Quick run declines them, and does not list them as what it runs.
+#: The Full acceptance run's extras (TASKS R260): every section in them is
+#: Full-size, so a Standard or Quick run declines them, and does not list them
+#: as what it runs.
 EXTRAS: Final[frozenset[str]] = frozenset(
     block.name for block in BLOCKS if block.kind == KIND_EXTRA
 )
@@ -236,7 +237,8 @@ def block_text(
     """``(text, problem)``: the block's text, or ``None`` and why not. Never raises.
 
     ``override`` is text to use instead of a file: the generator renders the
-    derived blocks and the Full run from them in one pass, before writing.
+    derived blocks and the Full acceptance run from them in one pass, before
+    writing.
     """
     if name not in BY_NAME:
         return None, f"no block called {name!r}"
@@ -264,9 +266,10 @@ def combination(chosen: Iterable[str]) -> tuple[str, ...]:
     """The blocks a combination runs: setup once each, then ``chosen`` in order.
 
     The order is the catalogue's, never the order the boxes were ticked: a
-    block's place in the Full run is where its preconditions hold (the pregap
-    check after every rip). Unknown and non-combinable names are dropped; the
-    caller only ever passes ticked boxes, which are combinable by construction.
+    block's place in the Full acceptance run is where its preconditions hold
+    (the pregap check after every rip). Unknown and non-combinable names are
+    dropped; the caller only ever passes ticked boxes, which are combinable by
+    construction.
     """
     wanted = {name for name in chosen if name in BY_NAME and BY_NAME[name].combinable}
     needs = {need for name in wanted for need in BY_NAME[name].needs}

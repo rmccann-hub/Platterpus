@@ -176,7 +176,7 @@ class StepRecord:
 
         **Why a quote is one line and not the whole detail.** `abort-if-failed`
         names the step that stopped a run, and it used to quote that step's whole
-        detail. A failure such as `expect-ripper-under-review`'s is several lines
+        detail. A failure such as `expect-ripper-under-test`'s is several lines
         — the sentence, the one command that fixes it, the banner it read — so the
         0.6.63 quick run printed it three times in the transcript (the step, the
         guard under it, and ENDED EARLY) and twice in the closing dialog, the

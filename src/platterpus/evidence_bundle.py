@@ -623,7 +623,7 @@ def _expected_ripper_build() -> str:
     Names the round's subject, which is not always the build that ran — and the
     gap between those two is the thing this line exists to make visible. Reads
     `fork_source` rather than restating any of it, so it cannot drift from the
-    constant `expect-ripper-under-review` asserts against.
+    constant `expect-ripper-under-test` asserts against.
 
     **Tri-state in effect, and deliberately wordy on the dangerous branch.** When
     the test pin is a different program from the reviewed pin, a session on the

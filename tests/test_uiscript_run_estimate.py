@@ -289,7 +289,7 @@ def test_a_section_the_run_will_mark_na_is_left_out_of_the_estimate(
             "rip",
             "log --- P5. two builds ---",
             "run-size full",
-            "skip-if-same-build (fork-pin) (under-review)",
+            "skip-if-same-build (fork-pin) (under-test)",
             "select-tracks 1-3",
             "rip",
             "rip",
@@ -316,7 +316,7 @@ def test_the_skip_predicate_matches_the_runners_on_the_record() -> None:
     from platterpus.uiscript.timing_verbs import section_will_skip
 
     differ = fork_source.PIN_UNDER_REVIEW != fork_source.FORK_PIN
-    assert section_will_skip(["(fork-pin)", "(under-review)"]) is (not differ)
+    assert section_will_skip(["(fork-pin)", "(under-test)"]) is (not differ)
     assert section_will_skip(["(fork-pin)", "(fork-pin)"]) is True
     assert (
         section_will_skip(["(fork-pin)"]) is False

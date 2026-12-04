@@ -10,8 +10,8 @@ the script's rips and adds the other steps. The parts, each with its source:
   Low is the main pass; high is every read at the retry ceiling and, in dynamic
   mode, every track re-read too: a bound, not a forecast;
 * each ``wait N``: N seconds, capped as the runner caps it;
-* every other step, per section: what it took on the filed 2026-10-05 Full run
-  (:data:`MEASURED_OTHER_S`, re-derived from the committed report by a test);
+* every other step, per section: what it took on the filed 2026-10-05 Full
+  acceptance run (:data:`MEASURED_OTHER_S`, re-derived from the committed report by a test);
 * the runner's pause between steps (``TICK_MS``).
 
 **Tri-state: unknown is not zero.** A rip with no estimate (no track length yet,
@@ -263,7 +263,7 @@ def describe(est: RunEstimate) -> str:
     module's docstring says why "at least" was dropped).
     """
     other = est.measured_s + est.waits_s + est.ticks_s
-    measured = f"measured on the {MEASURED_ON} Full run, plus this script's waits"
+    measured = f"measured on the {MEASURED_ON} Full acceptance run, plus script waits"
     missing: list[str] = []
     if est.rips and not est.rips_estimated:
         sentence = (

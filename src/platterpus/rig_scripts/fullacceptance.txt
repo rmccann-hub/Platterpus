@@ -85,7 +85,7 @@
 #    was a plain one-click install, and to refuse a warned one. That is right
 #    BETWEEN handshake rounds and exactly wrong WHILE ONE IS OPEN — and a round
 #    being open is the only time anybody re-reads this. Section A asserts the
-#    build UNDER REVIEW, and a build under review is by definition one no closed
+#    build UNDER TEST, and a build under test is by definition one no closed
 #    round has approved, so its offer is the warned one. Refusing it is what
 #    ends the night at section A, four seconds in, having spent no drive time
 #    and produced no evidence. It has now done that twice.
@@ -118,9 +118,9 @@
 #    section A.
 #
 #    It lists every build THIS version can install, each with a marker and a
-#    reason: `✓ approved` is what a closed round verified, `⚠ under-review` is
-#    the build an open round is examining, `⚠ test-pin` is one both projects
-#    nominated for a joint hardware session. **The build this run needs is
+#    reason: `✓ Approved build` is what a closed round verified, `⚠ Build under
+#    test` is the build an open round is examining, `⚠ Trial build` is one both
+#    projects nominated for a joint hardware session. **The build this run needs is
 #    already selected when the dialog opens** — it is derived from the same
 #    constant section A checks, so the two cannot disagree. Click Install.
 #
@@ -188,7 +188,7 @@
 # round is reviewing, against the current Platterpus release. The §T list below
 # began as round 14's close condition CC-2 (its lap 1); the sections still cover it.
 #
-# Round 13's CC-2 measured a mid-round TEST PIN, so satisfying it would have
+# Round 13's CC-2 measured a mid-round TRIAL BUILD, so satisfying it would have
 # closed a round on evidence about a build nobody installs. This tests what ships.
 #
 #   §T1  a `-Z` rip that GENUINELY re-reads, and keep the log     -> section N
@@ -229,7 +229,7 @@ log =============================================================
 log FULL ACCEPTANCE RUN - end to end, one pass
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
-log a Full run then runs every other reference-disc test (W1 to X6),
+log a Full acceptance run then runs every other reference-disc test (W1 to X6),
 log and at the end asks here for the damaged disc and the census discs
 log =============================================================
 
@@ -305,7 +305,7 @@ snapshot atstart
 # writing the literal text — an unexpanded placeholder would give two rips the
 # same folder while looking like it worked.
 #
-# `expect-ripper-under-review` TAKES NO ARGUMENT, and that is the fix for a
+# `expect-ripper-under-test` TAKES NO ARGUMENT, and that is the fix for a
 # defect that recurred three times in two days. This file used to name an exact
 # build tag; the fork then published two more betas on the channel our own
 # installer resolves, so an operator who followed our instructions installed the
@@ -331,7 +331,7 @@ run-size quick
 cyanrip --version
 expect-exit 0
 expect-cyanrip platterpus-fork
-expect-ripper-under-review
+expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 
@@ -429,7 +429,7 @@ expect max_retries 3
 # needs three identical reads, so at `-r 3` a single read that disagrees
 # leaves the track unverified (the fork's src/cyanrip_main.c:997-1012 at
 # faec4a8). Until 2026-09-28 the 3 above rode into every rip until section Q,
-# so that day's Full run did every secure re-read in F and N, and their
+# so that day's Full acceptance run did every secure re-read in F and N, and their
 # automatic re-reads, at `-r 3 -Z 2` with no room for one bad read, instead
 # of the shipped `-r 5`. The accuracy sections test what a user gets, so they
 # run on the user's default. The round trip above is still the test; this is
@@ -543,7 +543,7 @@ snapshot dialogsdone
 # --- D2. SETTINGS OK: the dialog's OK saves the settings as they stand ------
 # Section D cancels every dialog, so until 2026-11-03 nothing pressed Settings'
 # OK, the button every user who opens Settings presses (the review of the
-# 2026-11-03 Full run, C9). OK applies only what the user changed and then
+# 2026-11-03 Full acceptance run, C9). OK applies only what the user changed and then
 # saves the whole config, so with nothing changed it must save exactly what is
 # running, and change no setting it was not asked to.
 #
@@ -614,7 +614,7 @@ abort-if-failed the disc was never identified — the picker did not resolve or 
 # The run states its estimate when it starts, but it usually starts before the
 # disc is identified, so no track had a length and the rips had no figure. Now
 # they do: each rip from this drive's measured reading speed and the tracks it
-# selects, the other steps as measured on a filed Full run. Anything it cannot
+# selects, the other steps as measured on a filed Full acceptance run. Anything it cannot
 # count is named, never added in as zero. Info, never a failure.
 run-estimate
 
@@ -644,10 +644,10 @@ expect-offset-refusal
 expect-drive-offset
 expect override_read_offset on
 
-# --- U. THE DRIVE'S OWN READ CAP, BEFORE THE FIRST RIP (TASKS R255) ----------
+# --- U. THE DRIVE'S OWN READ-SPEED CAP, BEFORE THE FIRST RIP (TASKS R255) ---
 # The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
 # it is either hardware or your software related. can you make a test to
-# determine how this happens?" The drive declares a read cap of its own (MODE
+# determine how this happens?" The drive declares a read-speed cap of its own (MODE
 # SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
 # on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
 # at about 3.5x and 7x to match. It never changed within a run.
@@ -663,7 +663,7 @@ expect override_read_offset on
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
 # not a claim about a disc. It runs before the first rip, so it sees the drive as
 # the run found it.
-log --- U. the drive's own read cap at the start ---
+log --- U. the drive's own read-speed cap at the start ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start
@@ -909,7 +909,7 @@ expect-tags
 
 # --- H2. THE OVERWRITE PROMPT'S OTHER TWO ANSWERS: Cancel and Replace -------
 # Section H answers "Rip to a new folder", so a person's other two answers had
-# never been pressed by a run (the review of the 2026-11-03 Full run, C9).
+# never been pressed by a run (the review of the 2026-11-03 Full acceptance run, C9).
 # Cancel must start nothing; Replace must rip into the existing folder and leave
 # a complete, consistent album there.
 #
@@ -1564,7 +1564,7 @@ snapshot aftercacheprobe
 # finding about the rig, not a broken step.
 #
 # `refused`, not `1`: from `.25` a refusal exits 64, the class our round 35 lap 8
-# S9 asked for. The 2026-10-20 Full run failed here on `expect-exit 1` against a
+# S9 asked for. The 2026-10-20 Full acceptance run failed here on `expect-exit 1` against a
 # correct `.25`, so the code is now asked of the build (`ripper_exit.
 # refusal_exit_code`): 1 before `.25`, 64 from it.
 #
@@ -1660,7 +1660,7 @@ cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)
 #
 # So the grade is: every CRC agrees AND the integrated loudness differs by at
 # least 0.3 LU (three times the 0.1 LU the log prints; identical delivered audio
-# prints the same figure twice). The 2026-11-03 Full run on .28 read B0D122E7 for
+# prints the same figure twice). The 2026-11-03 Full acceptance run on .28 read B0D122E7 for
 # both arms and -20.7 LUFS forced against -19.9 disabled: 0.8 LU. A missing log,
 # CRC or loudness line, or a build that measures before the filter, is BLOCKED
 # (not determined), never a pass. The fork confirmed the measurement point
@@ -1691,7 +1691,7 @@ cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)
 # the functions its argv builder calls (`expand_identity`): `--consumer
 # platterpus/<this version>` on a build known to accept it, and `--diagnostics
 # cyanrip-diagnostics-<stamp>.json`, written in the rips folder where the
-# session bundle collects every record.
+# test bundle collects every record.
 
 log --- P3. R16 CC2: -H -E (forced de-emphasis) ---
 run-size full
@@ -1706,11 +1706,11 @@ expect-exit 0
 snapshot afterdeemphoff
 expect-deemphasis-pair r16deemphon r16deemphoff
 
-# --- P5. S15: A TIMED RIP, THE APPROVED BUILD AGAINST THE ONE UNDER REVIEW --
+# --- P5. S15: A TIMED RIP, THE APPROVED BUILD AGAINST THE BUILD UNDER TEST
 # The owner asked for it, and the fork's round 36 lap 1 S15 proposed the method
 # (docs/handshake/inbound/round-36-lap-01.md): the same tracks of the reference
 # disc, ripped with the same settings on the approved build (FORK_PIN) and on
-# the build under review, ALTERNATING twice (approved, review, approved,
+# the build under test, ALTERNATING twice (approved, review, approved,
 # review) so drive warm-up favours neither, each track's `Elapsed:` line read
 # from its own log. Done when the two pairs agree: the ratio of the review
 # build's summed `Elapsed:` to the approved build's over the same tracks, once
@@ -1722,10 +1722,10 @@ expect-deemphasis-pair r16deemphon r16deemphoff
 # untimed track, differing tracks or read counts, a log naming no build or both
 # logs naming one build, or an install that failed.
 #
-# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under review IS the
-# approved pin, `skip-if-same-build` says so (info) and every step below is
+# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under test IS the
+# approved build, `skip-if-same-build` says so (info) and every step below is
 # marked N/A rather than timing a build against itself. No build tag is named
-# here: `(fork-pin)`, `(under-review)` and `(pin)` read the handshake record,
+# here: `(fork-pin)`, `(under-test)` and `(pin)` read the handshake record,
 # for the reason this file's header gives.
 #
 # FIXED SETTINGS, so it measures plain read speed: tracks 1 to 3, the offset
@@ -1736,15 +1736,15 @@ expect-deemphasis-pair r16deemphon r16deemphoff
 # they call. Every setting goes back at the end.
 #
 # TIME: four builds (two of each, switching every time) plus four rips of three
-# tracks, and a last `install-ripper (pin)` that finds the build under review
+# tracks, and a last `install-ripper (pin)` that finds the build under test
 # already there. NOT YET MEASURED on the rig: expect roughly 25 to 40 minutes
 # (each rebuild a few minutes, each rip a minute or two). Bounded at 5 x 45
 # minutes of install and 4 x 30 minutes of rip; past a bound the step fails and
 # the batch continues. The last line puts back the build section A accepted,
 # so section Q and the next run are on it.
-log --- P5. S15: timed rip, the approved build against the one under review ---
+log --- P5. S15: timed rip, the approved build against the build under test ---
 run-size full
-skip-if-same-build (fork-pin) (under-review)
+skip-if-same-build (fork-pin) (under-test)
 log P5 rips tracks 1-3, offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries: it measures plain read speed
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off
@@ -1765,7 +1765,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-timing A1
-install-ripper (under-review)
+install-ripper (under-test)
 album timing B1 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1779,7 +1779,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-timing A2
-install-ripper (under-review)
+install-ripper (under-test)
 album timing B2 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1799,7 +1799,7 @@ expect secure_rerip_dynamic on
 
 # --- P6. PAIRED RIPS OF TRACK 3: DOES THE BUILD DECIDE ITS ACCURACY? -------
 # The owner's word (2026-10-26): "add paired .25/.26 rips of track 3 to the
-# Full run." On the 2026-10-21 Full run, track 3 of the reference disc verified
+# Full acceptance run." On the 2026-10-21 Full acceptance run, track 3 of the reference disc verified
 # with AccurateRip in both of P5's `.25` rips and in neither `.26` rip (one
 # frame only), though P5 already alternated the builds; `.25` had also misread
 # track 3 in earlier whole-disc rips. The fork's round 36 lap 8 S8: "Two rips a
@@ -1808,7 +1808,7 @@ expect secure_rerip_dynamic on
 # AccurateRip verified.
 #
 # ABBA ORDER, over four pairs: A B B A A B B A, where A is the approved build
-# (FORK_PIN) and B the build under review. Each build sits at the same mean
+# (FORK_PIN) and B the build under test. Each build sits at the same mean
 # position in the run, so a drift that grows steadily through the section (the
 # drive warming, the disc heating) favours neither. P5's plain alternation
 # (A B A B) puts every B after its A, which is the one order a drift can
@@ -1825,9 +1825,9 @@ expect secure_rerip_dynamic on
 # failure), or an install that failed. "Verified" is the verdict's own word
 # (`verdict.track_accuraterip_state`), not restated here.
 #
-# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under review IS the
-# approved pin, `skip-if-same-build` says so (info) and every step below is
-# marked N/A. No build tag is named here: `(fork-pin)`, `(under-review)` and
+# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under test IS the
+# approved build, `skip-if-same-build` says so (info) and every step below is
+# marked N/A. No build tag is named here: `(fork-pin)`, `(under-test)` and
 # `(pin)` read the handshake record, for the reason this file's header gives.
 #
 # FIXED SETTINGS, P5's: track 3 only, the offset as section B set it, NO
@@ -1850,8 +1850,8 @@ expect secure_rerip_dynamic on
 # build section A accepted, so section Q and the next run are on it.
 log --- P6. paired rips of track 3: does the build decide its accuracy? ---
 run-size full
-skip-if-same-build (fork-pin) (under-review)
-log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under review), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
+skip-if-same-build (fork-pin) (under-test)
+log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under test), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off
 set secure_rerip_matches 0
@@ -1871,7 +1871,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-accuracy A1
-install-ripper (under-review)
+install-ripper (under-test)
 album accuracy B1 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -1897,7 +1897,7 @@ wait-for-rip 1800
 expect-rip-complete
 expect-verification
 record-accuracy A3
-install-ripper (under-review)
+install-ripper (under-test)
 album accuracy B3 (run) (ripper)
 rip
 wait-for-rip 1800
@@ -2319,7 +2319,7 @@ compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fiv
 
 # --- C. THE CAP AS FOUND, THEN WITH NOTHING RUNNING ------------------------
 
-log --- X1. Drive cap C: the cap as found, then twice more with nothing running ---
+log --- X1. Read-speed cap C: the cap as found, then twice more with nothing running ---
 run-size full
 cyanrip-timeout 900
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -2335,7 +2335,7 @@ record-drive-speed idle2
 
 # --- D. THE CACHE PROBE -----------------------------------------------------
 
-log --- X2. Drive cap D: cd-paranoia -A, then the cap ---
+log --- X2. Read-speed cap D: cd-paranoia -A, then the cap ---
 run-size full
 cache-probe
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -2345,7 +2345,7 @@ record-drive-speed aftercacheprobe
 
 # --- E. THE HARD TRACKS, ALONE ----------------------------------------------
 
-log --- X3. Drive cap E: track 3 alone, then track 5 alone, each followed by the cap ---
+log --- X3. Read-speed cap E: track 3 alone, then track 5 alone, each followed by the cap ---
 run-size full
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics) (read-c2)
 record-accuracy capthree dcthree
@@ -2363,7 +2363,7 @@ record-drive-speed afterfive
 # the lock on every exit it runs, but a SIGKILL runs none, so what the drive and
 # the kernel do with the lock then is theirs: section G's first open shows it.
 
-log --- X4. Drive cap F: a rip of track 5 killed 30 s in, then the cap ---
+log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
 run-size full
 cyanrip-timeout 30
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
@@ -2382,7 +2382,7 @@ record-drive-speed afterkill
 # still a FAIL: the disc is out, and nothing after it measures what this script
 # set up. Locked through all three cycles, G cannot test a reload; that is said.
 
-log --- X5. Drive cap G: the tray opened and closed with the disc in, three times ---
+log --- X5. Read-speed cap G: the tray opened and closed with the disc in, three times ---
 run-size full
 cycle-tray 1 held-is-measured
 wait 120
@@ -2404,11 +2404,11 @@ record-drive-speed aftertray3
 
 # --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
 
-log --- X6. Drive cap H: the kernel's messages about the drive, and where the cap changed ---
+log --- X6. Read-speed cap H: the kernel's messages about the drive, and where the cap changed ---
 run-size full
 record-kernel-log drivecap
 compare-drive-speed
-# --- U2. THE DRIVE'S READ CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
+# --- U2. THE DRIVE'S READ-SPEED CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
 # The same probe as U, after the last rip, then the comparison: every rip's -j
 # record this run wrote, in start order, with both probes, and the previous
 # run's last probe from the history kept in the app's data folder. It says where
@@ -2426,7 +2426,7 @@ compare-drive-speed
 #
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with one
 # floor: a run that read the cap fewer than twice compared nothing, and fails.
-log --- U2. the drive's read cap at the end, and where it changed ---
+log --- U2. the drive's read-speed cap at the end, and where it changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed end
@@ -2438,14 +2438,14 @@ compare-drive-speed
 # their Gaps: lists, disc by disc, naming each track where two rips of one disc
 # disagree.
 #
-# On the 2026-10-13 Full run the secure re-read (N) left out track 4's
+# On the 2026-10-13 Full acceptance run the secure re-read (N) left out track 4's
 # 158-frame pregap that the whole-disc rip (F) listed, and track 9 read 94
 # frames in some rips and 95 in others; the fork found it, and nothing of ours
 # could have, because nothing compared two rips.
 #
 # WHY IT RUNS HERE, AFTER P6 AND NOT BEFORE P5 (TASKS R60, the plan of record,
 # Appendix I §2, defect 4). It used to run before P5, so it never saw the rips
-# P5 and P6 make on the approved build and the build under review: on the
+# P5 and P6 make on the approved build and the build under test: on the
 # plan's disc 4 both of P5's `.25` logs left out track 5's 175-frame
 # pregap that all 13 `.26` logs listed, and nothing compared them. Its label
 # stays P4, because the severity table and the tier table key on it.
@@ -2553,7 +2553,7 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log A STANDARD OR QUICK RUN IS DONE HERE. A Full run goes on: it
+log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
 log asks in this console for the damaged disc, then for each disc
 log of the census, and its last step is yours (Z9). Either way:
 log Everything this run made is in ONE session folder under
@@ -2587,7 +2587,7 @@ log =============================================================
 # the census's first swap is recorded as prevented (they need the damaged disc);
 # the census still asks for its discs after them.
 #
-# The damaged disc's own steps (Z2 to Z6) are Drive cap, damaged disc's sections
+# The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
 # C to F, cut from drivecapdamaged.txt.
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full
@@ -2603,7 +2603,7 @@ expect-tracks 18+
 
 # --- C. THE CAP AS FOUND ---------------------------------------------------
 
-log --- Z2. Drive cap, damaged disc C: the cap as found, with the damaged disc in ---
+log --- Z2. Read-speed cap, damaged disc C: the cap as found, with the damaged disc in ---
 run-size full
 cyanrip-timeout 900
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -2618,7 +2618,7 @@ record-drive-speed damagedstart
 # would have no footer), and the step says so. Its log and -j record are in the
 # bundle; record-accuracy says what AccurateRip made of it (info).
 
-log --- Z3. Drive cap, damaged disc D: track 17 alone at -P 0, then the cap ---
+log --- Z3. Read-speed cap, damaged disc D: track 17 alone at -P 0, then the cap ---
 run-size full
 cyanrip-timeout 7200
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics)
@@ -2638,7 +2638,7 @@ record-drive-speed afterpzero
 # (`app-log`, `sigterm-world`). If ten minutes are not enough, that is the
 # finding, and the run stops before probing a drive still in use.
 
-log --- Z4. Drive cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
+log --- Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
 run-size full
 select-tracks 18
 album damaged sigterm (run) (ripper)
@@ -2661,7 +2661,7 @@ abort-if-failed the reader still holds the drive after ten minutes (or the rip o
 
 
 
-log --- Z5. Drive cap, damaged disc E2: the log the stop left ---
+log --- Z5. Read-speed cap, damaged disc E2: the log the stop left ---
 run-size full
 # cyanrip writes its footer and signature from its SIGTERM handler, and the
 # track it was reading names its file in `File(s):`, written only in part
@@ -2674,7 +2674,7 @@ expect-album-audit ripper_log_integrity argv_agreement
 
 # --- F. THE CAP AFTER, THE KERNEL'S LOG, AND THE COMPARISON ----------------
 
-log --- Z6. Drive cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
+log --- Z6. Read-speed cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
 run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftersigterm
@@ -2684,7 +2684,7 @@ compare-drive-speed
 # TASKS R260 (the owner: the Disc census becomes one run over all the owner's
 # discs). Each run of `censusdisc` opens the tray, asks for the next disc, waits
 # for the drive to read it, and then does what disccensus.txt's section B does:
-# one `cyanrip -I` (nothing ripped), the drive's read cap with it, the kernel's
+# one `cyanrip -I` (nothing ripped), the drive's read-speed cap with it, the kernel's
 # lines about the drive, and the comparison with the disc before.
 #
 # YOU END IT: close the tray with no disc in it, or put back a disc this run has
@@ -2692,7 +2692,7 @@ compare-drive-speed
 # it ends by itself. The runs left over are recorded as declined by you, not as
 # failures. Twenty discs at most in one run (`run-block`'s own limit).
 #
-# In the Full run the discs already read are the reference disc and the damaged
+# In the Full acceptance run the discs already read are the reference disc and the damaged
 # disc, whose caps U, U2 and Z2 to Z6 already probed; put the reference disc
 # back to end the census, because the run's last step (Z9) needs it.
 log --- Z7. the Disc census: every other disc, one at a time ---
@@ -2734,7 +2734,7 @@ run-block censusdisc ×20 as census
 # IF YOU DO NOT CLOSE IT, the rip finishes, the line after it says PP-13 did not
 # run, and the run ends as any other: nothing is lost but this one check.
 
-log --- Z9. Drive cap J: BY HAND: close this console while the rip reads (PP-13) ---
+log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
 run-size full
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 expect-tracks 5+

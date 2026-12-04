@@ -110,7 +110,7 @@ def test_the_preselected_build_is_one_the_acceptance_script_ACCEPTS(
 ) -> None:
     """The end-to-end relation: pick the default, and section A must pass.
 
-    `expect-ripper-under-review` accepts the reviewed pin or the agreed test pin.
+    `expect-ripper-under-test` accepts the reviewed pin or the agreed test pin.
     A picker whose default is neither would hand an operator a four-second abort
     *after* they had done the clicking — the exact experience this dialog was
     written to remove, with the terminal step deleted and the failure kept.

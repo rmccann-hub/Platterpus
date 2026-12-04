@@ -1578,7 +1578,7 @@ def test_a_precondition_abort_packs_no_archive_and_offers_no_folder(
     win._on_acceptance_run_finished(
         _report_with(
             ("cyanrip --version", "pass"),
-            ("expect-ripper-under-review", "fail"),
+            ("expect-ripper-under-test", "fail"),
             # PREVENTED, in its wire spelling. Vocabulary 2 (round 18).
             ("rip", "blocked"),
         )
@@ -1588,7 +1588,7 @@ def test_a_precondition_abort_packs_no_archive_and_offers_no_folder(
     assert shown_boxes, "the operator was told nothing at all"
     said = shown_boxes[-1].text()
     assert "nothing to send" in said.casefold(), said
-    assert "expect-ripper-under-review" in said, (
+    assert "expect-ripper-under-test" in said, (
         f"the dialog must name the step that stopped it, not just the fact: {said}"
     )
 
@@ -1621,7 +1621,7 @@ def test_the_stop_dialog_prints_the_failed_steps_text_once(
     runner._last_cyanrip_output = "cyanrip 0.9.4 (upstream build, no fork tag)"
     script = (
         "log --- A. identity: which ripper is installed ---\n"
-        "expect-ripper-under-review\n"
+        "expect-ripper-under-test\n"
         "abort-if-failed the installed ripper is not the build the record names\n"
         "log the night that must not be spent"
     )
@@ -1630,7 +1630,7 @@ def test_the_stop_dialog_prints_the_failed_steps_text_once(
     runner.start(parse(script), source=script)
     assert process_until(lambda: bool(reports)), "the run never finished"
     report = reports[0]
-    failed = [s for s in report.steps if s.source == "expect-ripper-under-review"]
+    failed = [s for s in report.steps if s.source == "expect-ripper-under-test"]
     assert failed, f"the identity step never ran: {report.steps}"
     lines = [line.strip() for line in failed[0].detail.splitlines() if line.strip()]
     assert len(lines) >= 3, f"the fixture's failure is not multi-line: {lines!r}"
@@ -2283,7 +2283,7 @@ def test_a_run_with_nothing_to_send_also_says_overread_is_back_on(
     win._config = dataclasses.replace(win._config, force_overread=False)
 
     win._on_acceptance_run_finished(
-        _report_with(("expect-ripper-under-review", "fail"), ("rip", "blocked"))
+        _report_with(("expect-ripper-under-test", "fail"), ("rip", "blocked"))
     )
 
     said = shown_boxes[-1].text()

@@ -4021,8 +4021,8 @@ class ScriptRunner(
             refresh()
         self._record(step, Outcome.PASS, f"{field} = {coerced!r}{saved}")
 
-    def _do_expect_ripper_under_review(self, step: Step) -> None:
-        """``expect-ripper-under-review`` — the installed build is the round's subject.
+    def _do_expect_ripper_under_test(self, step: Step) -> None:
+        """``expect-ripper-under-test`` — the installed build is the round's subject.
 
         **Reads the constant, never a literal in the script.** The acceptance
         script used to assert an exact build tag, and the cyanrip fork published
@@ -4138,7 +4138,7 @@ class ScriptRunner(
         if fork_source.rig_installs_the_test_pin():
             how = (
                 f"FIX IT WITH ONE COMMAND — the in-app check CANNOT offer this "
-                f"build, because {wanted} is a test pin and not a release:\n"
+                f"build, because {wanted} is a trial build and not a release:\n"
                 f"    {build_info.self_invocation()} --install-ripper {wanted}\n"
                 f"then start the acceptance test again.\n"
             )

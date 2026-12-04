@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Where the drive's read cap changed, and the history between runs (R255).
+"""Where the drive's read-speed cap changed, and the history between runs (R255).
 
 The second half of :mod:`platterpus.drive_speed_state`, split off at the ~300-line
 cohesion heuristic: that module READS what the drive declares (a ``-j`` record,

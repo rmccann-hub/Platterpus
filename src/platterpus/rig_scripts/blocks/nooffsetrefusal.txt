@@ -32,7 +32,7 @@
 # finding about the rig, not a broken step.
 #
 # `refused`, not `1`: from `.25` a refusal exits 64, the class our round 35 lap 8
-# S9 asked for. The 2026-10-20 Full run failed here on `expect-exit 1` against a
+# S9 asked for. The 2026-10-20 Full acceptance run failed here on `expect-exit 1` against a
 # correct `.25`, so the code is now asked of the build (`ripper_exit.
 # refusal_exit_code`): 1 before `.25`, 64 from it.
 #

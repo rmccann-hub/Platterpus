@@ -1,5 +1,5 @@
 # --- SETUP: the reference disc, read without a rescan -----------------------
-# For the drive tests (Drive mode, Drive speed, Drive cap; TASKS R260), which
+# For the drive tests (Drive mode, Drive speed, Read-speed cap; TASKS R260), which
 # need the reference disc and pick its release by name, as their own files do:
 # the owner rips it as the BMG club release (the owner, 2026-11-05), and a
 # forced re-read can race the app's own read of the disc (2026-11-09), so this

@@ -745,7 +745,7 @@ def evaluate_offer(
     # one that reaches an archival record is the one that matters.
     approved_here = _approves_commit(newer.commit)
     # **Does OUR OWN acceptance run demand this exact build?** Read from the same
-    # constant the run's `expect-ripper-under-review` step reads, so the two cannot
+    # constant the run's `expect-ripper-under-test` step reads, so the two cannot
     # answer differently — the whole cause of the 2026-09-03 contradiction.
     from platterpus.deps import fork_source as _fs
 

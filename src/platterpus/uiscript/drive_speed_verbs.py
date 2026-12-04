@@ -2,9 +2,9 @@
 
 The owner, 2026-12-01: *"nothing changed on the rig, if read speed is changing,
 it is either hardware or your software related. can you make a test to determine
-how this happens?"* The drive declares a read cap of its own, and it was 14x in
+how this happens?"* The drive declares a read-speed cap of its own, and it was 14x in
 some runs and 40x in others (`platterpus.drive_speed_state` has the measurement, `platterpus.drive_speed_compare` the comparison).
-These two verbs make every Full run say where it changed:
+These two verbs make every Full acceptance run say where it changed:
 
 * ``record-drive-speed <label>`` reads the ``-j`` record the step before it wrote
   (a ``cyanrip … -I --read-vendor-settings (diagnostics)`` probe that rips
@@ -88,7 +88,7 @@ class DriveSpeedVerbsMixin:
 
     #: This run's probes, in order; reset by ``start``.
     _drive_speed_probes: list[dsc.Probe]
-    #: The run the two fields below belong to (its ``started_at``): a Full run
+    #: The run the two fields below belong to (its ``started_at``): a Full acceptance run
     #: compares the cap in several sections (TASKS R260), and each comparison
     #: must save only the probes not saved yet, and compare with the run BEFORE
     #: this one, never with this run's own earlier probes.
@@ -190,7 +190,7 @@ class DriveSpeedVerbsMixin:
         if read < MIN_CAPS_TO_COMPARE:
             outcome = Outcome.FAIL
             detail = (
-                f"the drive's read cap was read {read} time(s) in this run, fewer "
+                f"the drive's read-speed cap was read {read} time(s) in this run, fewer "
                 f"than the {MIN_CAPS_TO_COMPARE} a comparison needs: {detail}"
             )
         log.info("drive speed comparison: %s", detail)

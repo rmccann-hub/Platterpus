@@ -50,7 +50,7 @@
 #
 # So the grade is: every CRC agrees AND the integrated loudness differs by at
 # least 0.3 LU (three times the 0.1 LU the log prints; identical delivered audio
-# prints the same figure twice). The 2026-11-03 Full run on .28 read B0D122E7 for
+# prints the same figure twice). The 2026-11-03 Full acceptance run on .28 read B0D122E7 for
 # both arms and -20.7 LUFS forced against -19.9 disabled: 0.8 LU. A missing log,
 # CRC or loudness line, or a build that measures before the filter, is BLOCKED
 # (not determined), never a pass. The fork confirmed the measurement point
@@ -81,7 +81,7 @@
 # the functions its argv builder calls (`expand_identity`): `--consumer
 # platterpus/<this version>` on a build known to accept it, and `--diagnostics
 # cyanrip-diagnostics-<stamp>.json`, written in the rips folder where the
-# session bundle collects every record.
+# test bundle collects every record.
 
 log --- P3. R16 CC2: -H -E (forced de-emphasis) ---
 run-size full

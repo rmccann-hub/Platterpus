@@ -653,7 +653,7 @@ FORK_RELEASE_SEQ_BY_PIN: Final[dict[str, int]] = {
     #
     # They have committed to cutting no further release until round 14 closes.
     # This map is why that commitment costs us one line instead of a broken run:
-    # see `expect-ripper-under-review`, which removed the hardcoded tag the three
+    # see `expect-ripper-under-test`, which removed the hardcoded tag the three
     # moves kept invalidating.
     #
     # **From round 14's close (2026-08-26) this is also `FORK_PIN`** — the first
@@ -941,7 +941,7 @@ FORK_RELEASE_4_COMMIT: Final[str] = "5bc654d"
 #: keeping.** Round 14 closed on 2026-08-26 and this constant stayed at the build
 #: that close had just *promoted* — so for five days it named `FORK_PIN` itself,
 #: `a_round_is_reviewing_a_build()` answered False (correctly), and the acceptance
-#: script's `expect-ripper-under-review` demanded a binary the fork had already
+#: script's `expect-ripper-under-test` demanded a binary the fork had already
 #: superseded. The fork's round-15 lap 1 §3 read it off our own rig log.
 #:
 #: **The mechanism was never the problem and adding one would be the wrong fix.**
@@ -993,7 +993,7 @@ FORK_RELEASE_4_COMMIT: Final[str] = "5bc654d"
 #: `+platterpus.15`, `release_seq` 25, both channels — read off their live
 #: `release-manifest.json`, and `meson.build` at `df91ae7` declares the version.
 #: Round 26's close condition is the real test ON this build, installed through our
-#: app, so moving this constant IS the mechanism: `expect-ripper-under-review` then
+#: app, so moving this constant IS the mechanism: `expect-ripper-under-test` then
 #: demands it and the ripper offer marks it the build the acceptance run needs.
 #: **`FORK_PIN` stays `3e01bb3` until round 26 closes** — the approval is the
 #: close's to give, and a round opening is when the subject moves and the approval
@@ -1468,7 +1468,7 @@ PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = True
 #:
 #: The real defect found that day was that `ripper_choices()` — the
 #: ``--install-ripper list`` menu — offered this constant and the approved build,
-#: while `fullacceptance.txt` asserts `expect-ripper-under-review`, which keys on
+#: while `fullacceptance.txt` asserts `expect-ripper-under-test`, which keys on
 #: :data:`PIN_UNDER_REVIEW`. **The app's own menu offered nothing that could
 #: satisfy the app's own acceptance gate**, so an operator following it would have
 #: had an unattended run die on its first ripper assertion. That is real and it is
@@ -1536,7 +1536,7 @@ FORK_TEST_BUILD_TAG: Final[str] = f"{FORK_BRANCH}-g{FORK_TEST_PIN}"
 #: When round 16 agreed a test pin, `git diff a9aedf0..ddc1e8c -- src/ meson.build`
 #: was **empty** — the test pin differed only in `tools/`, `docs/` and regenerated
 #: artifacts, so a rip on either produced byte-identical behaviour and "accept
-#: either build" cost nothing. Both `expect-ripper-under-review` and
+#: either build" cost nothing. Both `expect-ripper-under-test` and
 #: `tests/test_handshake_pin_under_review.py` were widened to accept either on
 #: exactly that reasoning, and both recorded it.
 #:
@@ -1549,7 +1549,7 @@ FORK_TEST_BUILD_TAG: Final[str] = f"{FORK_BRANCH}-g{FORK_TEST_PIN}"
 #:
 #: **Measured, on 2026-09-17, by the session that proved it:** an acceptance run
 #: on `fe4d2c4` passed **247 of 247 steps** — including
-#: `expect-ripper-under-review`, which accepted it — while establishing nothing
+#: `expect-ripper-under-test`, which accepted it — while establishing nothing
 #: about either breaking change, because the build predates both. The guard was
 #: present, called, and pointed at a key that could not distinguish the two.
 #:
@@ -1570,7 +1570,7 @@ FORK_TEST_BUILD_TAG: Final[str] = f"{FORK_BRANCH}-g{FORK_TEST_PIN}"
 #: Same program; different name for itself.
 #:
 #: **What flipping this to `True` re-enables, stated plainly because `False` is what
-#: round 21 needed:** `expect-ripper-under-review` accepts either pin again. That is
+#: round 21 needed:** `expect-ripper-under-test` accepts either pin again. That is
 #: correct now and was a defect then. Round 21's test pin carried both breaking log
 #: changes and the reviewed pin did not, so accepting either graded a session against
 #: a program that could not answer the question. Here the two ARE one program, which
@@ -2712,6 +2712,10 @@ class ForkTarget:
     #: property *of the pin*, and the class exists so pin-dependent facts cannot drift
     #: apart into separate constants that agree only by accident.
     meson_options: tuple[str, ...] = ()
+    #: Where the approval is written (a lap's path), for the record and the test
+    #: that checks it, never for the menu: a reader of the install menu was shown
+    #: lap paths and rule numbers (TASKS R261), so :attr:`why` says it in words.
+    record: str = ""
 
     @property
     def build_tag(self) -> str:
@@ -2850,8 +2854,8 @@ def pin_under_review_label() -> str:
     """The SHORT noun phrase for what ``PIN_UNDER_REVIEW`` is right now.
 
     The same fact as :func:`pin_under_review_role`, for a caller that needs a
-    label rather than a sentence — *"the build under review"* while a round is
-    open, *"the approved production pin"* when none is.
+    label rather than a sentence — *"the build under test"* while a round is
+    open, *"the approved build"* when none is (the glossary's words, R261).
 
     **Added 2026-09-15 because a caller composed its own copy**, which is the one
     thing this function's neighbours' docstrings ask callers not to do. The
@@ -2869,8 +2873,8 @@ def pin_under_review_label() -> str:
     whether the night's run is about the right binary.
     """
     if a_round_is_reviewing_a_build():
-        return "the build under review"
-    return "the approved production pin"
+        return "the build under test"
+    return "the approved build"
 
 
 def pin_under_review_reason() -> str:
@@ -2901,8 +2905,8 @@ def _pin_under_review_role_clause() -> str:
             "handshake round has approved it yet"
         )
     return (
-        "is the APPROVED production pin (no handshake round is open, so there is "
-        "no build under review)"
+        "is the APPROVED build (no handshake round is open, so there is no "
+        "build under test)"
     )
 
 
@@ -2945,7 +2949,7 @@ def rig_installs_the_test_pin() -> bool:
     deciding what to install. `--install-ripper list` printed **two** candidates
     and told them the wrong one was mandatory.
 
-    Nothing aborted on it — `expect-ripper-under-review` accepts both pins, and
+    Nothing aborted on it — `expect-ripper-under-test` accepts both pins, and
     `git diff a9aedf0..ddc1e8c -- src/ meson.build` is empty, so the two round-16
     builds are behaviourally identical. What it would have cost is the artifact's
     provenance: a rip tagged `ga9aedf0` when both projects' records say the
@@ -2996,15 +3000,15 @@ def retired_test_pins() -> tuple[str, ...]:
 
 #: The role a build plays in section A, when the test pin is the only answer.
 _TEST_PIN_ONLY_ROLE: Final[str] = (
-    "the agreed test pin, and the ONLY build this round's close condition can be "
-    "answered on"
+    "the agreed trial build, and the ONLY build this round's close condition "
+    "can be answered on"
 )
 
 
 def accepted_rig_builds() -> dict[str, str]:
     """``{build tag: role}`` — every build an acceptance run may be on. **One place.**
 
-    `expect-ripper-under-review` asserts against this, and the evidence bundle's
+    `expect-ripper-under-test` asserts against this, and the evidence bundle's
     manifest describes it. Both used to derive the answer themselves from the raw
     test-pin constants, and on 2026-09-24 that stopped the maintainer's round-26
     acceptance run at its first assertion: the rig had exactly the build the round
@@ -3034,7 +3038,7 @@ def accepted_rig_builds() -> dict[str, str]:
     if TEST_PIN_IS_SAME_PROGRAM_AS_REVIEWED:
         return {
             reviewed: pin_under_review_label(),
-            FORK_TEST_BUILD_TAG: "the agreed test pin",
+            FORK_TEST_BUILD_TAG: "the agreed trial build",
         }
     return {FORK_TEST_BUILD_TAG: _TEST_PIN_ONLY_ROLE}
 
@@ -3049,7 +3053,7 @@ def expected_rig_build_text() -> str:
         return " or ".join(accepted)
     return (
         f"{FORK_TEST_BUILD_TAG} (and NOT {reviewed}: round "
-        f"{FORK_TEST_PIN_ROUND}'s test pin is a different program this round)"
+        f"{FORK_TEST_PIN_ROUND}'s trial build is a different program this round)"
     )
 
 
@@ -3058,20 +3062,19 @@ PRODUCTION_TARGET: Final[ForkTarget] = ForkTarget(
     pin=FORK_PIN,
     version=FORK_EXPECTED_VERSION,
     why=(
-        "the build round 43 approved, GO on both sides, after round 42 approved "
-        "it first: the pin both rounds' lap 1 named, held fixed by rule R4 "
-        f"(cyanrip {FORK_EXPECTED_VERSION}, release_seq 47, read from their "
-        "release-manifest.json, and the version cross-checked against meson.build "
-        "at the pin itself rather than taken from the lap). Over +platterpus.34 it "
+        "the approved build: both projects approved it in handshake round 43, "
+        f"after round 42 approved it first (cyanrip {FORK_EXPECTED_VERSION}, the "
+        "fork's release 47, its version read from the fork's published release "
+        "list and checked against the build's own source). Over +platterpus.34 it "
         "always says why a disc has no catalogue number, refuses a disc whose "
         "pregap cannot be right, notes a session gap where it cannot measure it, "
         "and uses the disc's own ISRCs by default; what a rip of a good disc "
         "delivers is unchanged. Round 43's evidence on it is two more Full "
         "acceptance runs on a drive, installed through Platterpus 0.7.130, every "
         "whole-disc rip verifying 13 of 14 tracks from its own reads and the last "
-        "secured, and a run on a damaged disc that showed nothing unsafe. "
-        "See docs/handshake/inbound/round-43-lap-07.md"
+        "secured, and a run on a damaged disc that showed nothing unsafe."
     ),
+    record="docs/handshake/inbound/round-43-lap-07.md",
     # Built the way the fork publishes it, so its log says `released build`.
     meson_options=FORK_PIN_MESON_OPTIONS,
 )
@@ -3093,7 +3096,7 @@ def test_target_why() -> str:
             if rig_installs_the_test_pin()
             else "t"
         )
-        + f"he round-{FORK_TEST_PIN_ROUND} test pin, nominated by both projects "
+        + f"he round-{FORK_TEST_PIN_ROUND} trial build, nominated by both projects "
         "for the joint hardware session — NOT a release, and no round has "
         "approved it, so every rip will report `unapproved`, which is the "
         "correct answer rather than a fault"
@@ -3126,7 +3129,7 @@ TEST_TARGET: Final[ForkTarget] = ForkTarget(
 )
 
 #: The build the **currently open round** is reviewing — what `fullacceptance.txt`
-#: asserts with `expect-ripper-under-review`, and therefore what an operator must
+#: asserts with `expect-ripper-under-test`, and therefore what an operator must
 #: have installed before an acceptance run is worth starting.
 #:
 #: **Separate from :data:`TEST_TARGET` on purpose.** A test pin is a build
@@ -3297,9 +3300,9 @@ def _known_pairing_for(pin: str) -> tuple[str, str] | None:
     Returns None for a genuinely arbitrary commit, where the default is correct.
     """
     for target, role in (
-        (PRODUCTION_TARGET, "the APPROVED pin"),
-        (UNDER_REVIEW_TARGET, "the pin the open round is REVIEWING"),
-        (TEST_TARGET, f"the round-{FORK_TEST_PIN_ROUND} agreed TEST PIN"),
+        (PRODUCTION_TARGET, "the APPROVED build"),
+        (UNDER_REVIEW_TARGET, "the build UNDER TEST in the open round"),
+        (TEST_TARGET, f"the round-{FORK_TEST_PIN_ROUND} agreed TRIAL BUILD"),
     ):
         if same_commit(pin, target.pin) and target.version:
             return target.version, role
@@ -3376,7 +3379,7 @@ def target_for_commit(
             version=version or FORK_EXPECTED_VERSION,
             why=(
                 f"commit {pin}, supplied on the command line — and this IS the "
-                f"approved pin ({PRODUCTION_TARGET.pin}), the build a closed round "
+                f"approved build ({PRODUCTION_TARGET.pin}), the one a closed round "
                 "approved. Rips with this installed report "
                 "ripper_handshake_approval: approved"
             ),
@@ -3396,7 +3399,7 @@ def target_for_commit(
             or "(version not known for an operator-supplied commit)"
         ),
         why=(
-            f"commit {pin}, supplied on the command line — NOT the approved pin "
+            f"commit {pin}, supplied on the command line — NOT the approved build "
             f"({PRODUCTION_TARGET.pin})"
             + (f", but it IS {known[1]}" if known else "")
             + ". Every rip with this installed reports "
@@ -3981,9 +3984,23 @@ class RipperChoice:
 
     @property
     def label(self) -> str:
-        """One line for a menu, naming the tag rather than only the role."""
+        """One line for a menu, naming the tag rather than only the role.
+
+        The role is said in the glossary's words (TASKS R261), never the
+        program's ``kind`` key: a reader saw ``under-review: a815ed3``.
+        """
         mark = "✓" if self.is_approved else "⚠"
-        return f"{mark} {self.kind}: {self.pin} ({self.build_tag})"
+        role = _CHOICE_NAMES.get(self.kind, self.kind)
+        return f"{mark} {role}: {self.pin} ({self.build_tag})"
+
+
+#: Each :attr:`RipperChoice.kind` as a reader is told it
+#: (`docs/ux-design-principles.md` → *Terms both projects use*).
+_CHOICE_NAMES: Final[dict[str, str]] = {
+    "approved": "Approved build",
+    "under-review": "Build under test",
+    "test-pin": "Trial build",
+}
 
 
 def ripper_choices() -> list[RipperChoice]:
@@ -4012,7 +4029,7 @@ def ripper_choices() -> list[RipperChoice]:
         (PRODUCTION_TARGET, "approved"),
         # **THE BUILD AN OPEN ROUND IS REVIEWING, added 2026-08-26.** Without it
         # this menu offered nothing that could satisfy `fullacceptance.txt`'s
-        # `expect-ripper-under-review`, which keys on `PIN_UNDER_REVIEW` — so an
+        # `expect-ripper-under-test`, which keys on `PIN_UNDER_REVIEW` — so an
         # operator who followed the app's own menu would have had an unattended
         # acceptance run die on its first ripper assertion, hours from anyone
         # noticing, with a disc already in the drive. Two surfaces answering
