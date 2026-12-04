@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import logging
 import math
+import time
 from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
@@ -74,6 +75,7 @@ from platterpus.data_tracks import is_data_track
 from platterpus.finish_wording import next_step_sentence
 from platterpus.parsers.rip_log import RipLog, tracks_needing_heavy_reread
 from platterpus.reconciled_verdict import reconcile_verdict, repaired_tracks
+from platterpus.time_left import Pacer, TimeLeft, line, system_clock_is_24h
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
@@ -257,6 +259,12 @@ class RipProgress(QWidget):
         # the one bar's "Track 5 of 14" (`set_current_track`).
         self._rip_tracks: tuple[int, ...] = ()
         self._current_track: int | None = None
+        # The time-left line the bar ends with (TASKS R263), "" when none, and
+        # what paces it to about one change every ten seconds. The monotonic
+        # clock is injectable so a test can move it.
+        self._time_left_text: str = ""
+        self._time_left_pacer: Pacer = Pacer()
+        self._monotonic: Callable[[], float] = time.monotonic
         # Screen-reader announcement throttles (gap #4, focus-safe live updates).
         # The status line redraws many times a second (percent + ETA), so we
         # announce only when its *phase* changes (see status_phase_key); the CTDB
@@ -800,6 +808,8 @@ class RipProgress(QWidget):
         self._overall_bar.setValue(0)
         self._rip_tracks = ()
         self._current_track = None
+        self._time_left_text = ""
+        self._time_left_pacer.reset()
         self._refresh_bar_format()
         self._log_view.clear()
         self._verdict_banner.clear()
@@ -949,6 +959,35 @@ class RipProgress(QWidget):
         """The one progress bar's text as shown ("Track 5 of 14 — 31% of the rip")."""
         return self._overall_bar.text()
 
+    def set_time_left(self, left: object) -> None:
+        """Show how long is left, IN the bar, in the one form (TASKS R263).
+
+        Connected to the rip worker's ``time_left`` signal (queued to the GUI
+        thread). ``None`` takes the line away (the rip has ended). A running
+        figure changes the shown line at most about every ten seconds
+        (:class:`~platterpus.time_left.Pacer`), so the finish clock does not
+        flicker; a change of kind (a range, one figure, not known) shows at once.
+        Typed ``object`` because a queued signal carries it so; narrowed here.
+        """
+        if left is None:
+            self._time_left_text = ""
+            self._time_left_pacer.reset()
+            self._refresh_bar_format()
+            return
+        if not isinstance(left, TimeLeft):
+            log.warning("rip progress got a non-TimeLeft time left: %r", type(left))
+            return
+        if not self._time_left_pacer.offer(left, self._monotonic()):
+            return
+        self._time_left_text = line(
+            left, self._now().astimezone(), twenty_four_hour=system_clock_is_24h()
+        )
+        self._refresh_bar_format()
+
+    def time_left_text(self) -> str:
+        """The time-left line the bar shows now, "" when none."""
+        return self._time_left_text
+
     def _refresh_bar_format(self) -> None:
         """Label the one bar with the track it is on, and what its percentage is.
 
@@ -969,6 +1008,10 @@ class RipProgress(QWidget):
             text = f"Track {number} ({position} of {len(tracks)}) — {_BAR_FORMAT_IDLE}"
         else:
             text = f"Track {number} — {_BAR_FORMAT_IDLE}"
+        if self._time_left_text:
+            # The time left, inside the bar (TASKS R263). Any percent sign is
+            # dropped, so Qt's `%p` substitution cannot touch the line.
+            text = f"{text} · {self._time_left_text.replace('%', '')}"
         if self._overall_bar.format() != text:
             self._overall_bar.setFormat(text)
 

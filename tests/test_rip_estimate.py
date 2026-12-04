@@ -308,3 +308,40 @@ def test_every_rip_named_below_the_model_is_in_the_population() -> None:
     names = {r.name for r in _filed_rips()}
     missing = sorted(set(_BELOW_THE_MODEL) - names)
     assert not missing, f"named below the model but not filed: {missing}"
+
+
+def test_every_filed_plain_first_pass_falls_inside_the_forecast_range() -> None:
+    """The range the bar shows before a rip (TASKS R263) holds what the rig did:
+    every filed rip that read each track once and re-read none."""
+    seed = rip_estimate.seed_for("PIONEER BD-RW BDR-209D")
+    plain = [
+        r for r in _first_passes() if not r.retried and r.name not in _BELOW_THE_MODEL
+    ]
+    assert len(plain) >= 40, f"only {len(plain)} filed plain first passes"
+    for rip in plain:
+        estimate = rip_estimate.estimate_rip(
+            sum(rip.lengths.values()),
+            seed,
+            secure_rerip_matches=0,
+            dynamic=True,
+            max_retries=5,
+        )
+        assert estimate is not None
+        low, high = rip_estimate.forecast_range(estimate)
+        assert low <= rip.elapsed <= high, (rip.name, rip.elapsed, low, high)
+
+
+def test_the_forecast_reaches_a_disc_read_twice_and_says_why_it_has_none() -> None:
+    rate = rip_estimate.ReadRate(3600.0, 3600.0, 2)
+    twice = rip_estimate.estimate_rip(
+        3600.0,
+        rate,
+        secure_rerip_matches=2,
+        dynamic=True,
+        max_retries=5,
+        second_read_without_accuraterip=True,
+    )
+    assert twice is not None and twice.unvouched_seconds is not None
+    assert rip_estimate.forecast_range(twice)[1] == twice.unvouched_seconds
+    assert "not identified" in rip_estimate.forecast_left(None, known=False).reason
+    assert "not finished a rip" in rip_estimate.forecast_left(None).reason

@@ -64,7 +64,7 @@ _EN_DASH: Final[str] = "–"
 
 
 @dataclass(frozen=True)
-class Left:
+class TimeLeft:
     """How long is left: a range, one figure, or unknown with its reason.
 
     ``low_s`` and ``high_s`` are seconds; both ``None`` means unknown, and then
@@ -77,17 +77,17 @@ class Left:
     reason: str = ""
 
     @classmethod
-    def point(cls, seconds: float) -> Left:
+    def point(cls, seconds: float) -> TimeLeft:
         """One figure: the smoothed time left while work runs."""
         return cls(seconds, seconds)
 
     @classmethod
-    def between(cls, low_s: float, high_s: float) -> Left:
+    def between(cls, low_s: float, high_s: float) -> TimeLeft:
         """A range: the forecast before work starts."""
         return cls(low_s, high_s)
 
     @classmethod
-    def unknown(cls, reason: str) -> Left:
+    def unknown(cls, reason: str) -> TimeLeft:
         """No basis yet; ``reason`` in a few words ("measuring the drive's speed")."""
         return cls(None, None, reason)
 
@@ -100,7 +100,7 @@ class Left:
         low, high = bounds
         return "point" if _amount(low) == _amount(high) else "range"
 
-    def rebased(self, elapsed_s: float) -> Left:
+    def rebased(self, elapsed_s: float) -> TimeLeft:
         """This forecast, ``elapsed_s`` later: both bounds less the time gone.
 
         Used while a forecast made before the work started is still the only
@@ -114,8 +114,8 @@ class Left:
         low, high = bounds
         gone = max(0.0, float(elapsed_s))
         if high - gone < 1.0:
-            return Left.unknown("taking longer than the estimate")
-        return Left(max(1.0, low - gone), high - gone)
+            return TimeLeft.unknown("taking longer than the estimate")
+        return TimeLeft(max(1.0, low - gone), high - gone)
 
 
 def _finite(value: object) -> bool:
@@ -126,7 +126,7 @@ def _finite(value: object) -> bool:
     )
 
 
-def _bounds(left: Left) -> tuple[float, float] | None:
+def _bounds(left: TimeLeft) -> tuple[float, float] | None:
     """``(low, high)`` when ``left`` states a sane figure, else ``None``."""
     low_in, high_in = left.low_s, left.high_s
     if not (_finite(low_in) and _finite(high_in)):
@@ -202,7 +202,7 @@ def _clock_range(first: datetime, last: datetime, *, twenty_four_hour: bool) -> 
     return f"{a}{_EN_DASH}{b}"
 
 
-def line(left: Left, now: datetime, *, twenty_four_hour: bool) -> str:
+def line(left: TimeLeft, now: datetime, *, twenty_four_hour: bool) -> str:
     """THE time-left line, in the one form every progress bar uses. Never raises.
 
     ``now`` is the local time the figure is measured from; the finish clock is
@@ -256,7 +256,9 @@ def countdown_line(seconds: float, now: datetime, *, twenty_four_hour: bool) -> 
         return f"{NOT_KNOWN} (the wait could not be worked out)"
 
 
-def from_progress(done: float, total: float, elapsed_s: float, *, unit: str) -> Left:
+def from_progress(
+    done: float, total: float, elapsed_s: float, *, unit: str
+) -> TimeLeft:
     """Time left from work done over time gone: bytes, tracks or files. Never raises.
 
     ``unit`` names what is counted, for the reason when nothing is done yet
@@ -265,12 +267,12 @@ def from_progress(done: float, total: float, elapsed_s: float, *, unit: str) -> 
     disc image.
     """
     if not (_finite(done) and _finite(total) and _finite(elapsed_s)):
-        return Left.unknown(f"no {unit} done yet")
+        return TimeLeft.unknown(f"no {unit} done yet")
     if total <= 0 or done <= 0 or elapsed_s <= 0:
-        return Left.unknown(f"no {unit} done yet")
+        return TimeLeft.unknown(f"no {unit} done yet")
     if done >= total:
-        return Left.point(0.0)
-    return Left.point(elapsed_s * (total - done) / done)
+        return TimeLeft.point(0.0)
+    return TimeLeft.point(elapsed_s * (total - done) / done)
 
 
 def system_clock_is_24h() -> bool:
@@ -289,7 +291,7 @@ def system_clock_is_24h() -> bool:
     return "a" not in form.lower()
 
 
-def line_now(left: Left) -> str:
+def line_now(left: TimeLeft) -> str:
     """:func:`line` at this moment, in the person's own clock form. GUI callers."""
     return line(
         left, datetime.now().astimezone(), twenty_four_hour=system_clock_is_24h()
@@ -308,7 +310,7 @@ class Pacer:
 
     def __init__(self, interval_s: float = REFRESH_S) -> None:
         self._interval_s: float = interval_s
-        self._shown: Left | None = None
+        self._shown: TimeLeft | None = None
         self._shown_at: float | None = None
 
     def reset(self) -> None:
@@ -316,7 +318,7 @@ class Pacer:
         self._shown = None
         self._shown_at = None
 
-    def offer(self, left: Left, now_s: float) -> bool:
+    def offer(self, left: TimeLeft, now_s: float) -> bool:
         """Whether ``left`` should replace what is shown, at monotonic ``now_s``."""
         shown, at = self._shown, self._shown_at
         if (

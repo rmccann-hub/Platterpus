@@ -14,41 +14,43 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from platterpus import time_left
-from platterpus.time_left import Left, Pacer, line
+from platterpus.time_left import Pacer, TimeLeft, line
 
 _EVENING = datetime(2026, 12, 4, 21, 15, 0, tzinfo=UTC)
 
 
 def test_a_running_figure_reads_in_the_owners_form() -> None:
     assert (
-        line(Left.point(25 * 60), _EVENING, twenty_four_hour=False)
+        line(TimeLeft.point(25 * 60), _EVENING, twenty_four_hour=False)
         == "About 25 min left (finishes about 9:40 PM)"
     )
 
 
 def test_the_clock_follows_the_locales_form() -> None:
     assert (
-        line(Left.point(25 * 60), _EVENING, twenty_four_hour=True)
+        line(TimeLeft.point(25 * 60), _EVENING, twenty_four_hour=True)
         == "About 25 min left (finishes about 21:40)"
     )
 
 
 def test_before_work_starts_it_is_a_range() -> None:
-    text = line(Left.between(2.2 * 3600, 2.9 * 3600), _EVENING, twenty_four_hour=False)
+    text = line(
+        TimeLeft.between(2.2 * 3600, 2.9 * 3600), _EVENING, twenty_four_hour=False
+    )
     assert text.startswith("About 2–3 h left (finishes about "), text
     # Both ends of the clock, the shared AM marker said once.
     assert text.endswith("11:25 PM–12:10 AM)"), text
 
 
 def test_a_range_in_one_half_of_the_day_says_its_marker_once() -> None:
-    text = line(Left.between(40 * 60, 55 * 60), _EVENING, twenty_four_hour=False)
+    text = line(TimeLeft.between(40 * 60, 55 * 60), _EVENING, twenty_four_hour=False)
     assert text == "About 40–55 min left (finishes about 9:55–10:10 PM)", text
 
 
 def test_no_basis_says_not_known_yet_and_why() -> None:
     assert (
         line(
-            Left.unknown("measuring how fast the drive reads"),
+            TimeLeft.unknown("measuring how fast the drive reads"),
             _EVENING,
             twenty_four_hour=False,
         )
@@ -58,7 +60,7 @@ def test_no_basis_says_not_known_yet_and_why() -> None:
 
 def test_amounts_round_as_a_person_says_them() -> None:
     def said(seconds: float) -> str:
-        return line(Left.point(seconds), _EVENING, twenty_four_hour=True).split(
+        return line(TimeLeft.point(seconds), _EVENING, twenty_four_hour=True).split(
             " left"
         )[0]
 
@@ -72,10 +74,10 @@ def test_amounts_round_as_a_person_says_them() -> None:
 
 def test_a_figure_past_any_sane_bound_is_not_known() -> None:
     for left in (
-        Left.point(float("nan")),
-        Left.point(float("inf")),
-        Left.point(-5),
-        Left.point(time_left.MAX_SECONDS * 2),
+        TimeLeft.point(float("nan")),
+        TimeLeft.point(float("inf")),
+        TimeLeft.point(-5),
+        TimeLeft.point(time_left.MAX_SECONDS * 2),
     ):
         assert line(left, _EVENING, twenty_four_hour=False).startswith(
             time_left.NOT_KNOWN
@@ -83,8 +85,8 @@ def test_a_figure_past_any_sane_bound_is_not_known() -> None:
 
 
 def test_a_forecast_overtaken_by_the_time_gone_says_so() -> None:
-    forecast = Left.between(600, 900)
-    assert forecast.rebased(300) == Left.between(300, 600)
+    forecast = TimeLeft.between(600, 900)
+    assert forecast.rebased(300) == TimeLeft.between(300, 600)
     later = forecast.rebased(1200)
     assert later.kind == "unknown" and "longer than the estimate" in later.reason
 
@@ -104,11 +106,11 @@ def test_a_countdown_is_exact_and_says_no_about() -> None:
 
 def test_the_pacer_lets_a_new_kind_through_at_once_and_a_figure_every_ten_s() -> None:
     pacer = Pacer()
-    assert pacer.offer(Left.unknown("measuring"), 0.0)
-    assert pacer.offer(Left.point(100), 1.0)  # unknown -> a figure: at once
-    assert not pacer.offer(Left.point(90), 5.0)  # the same kind, too soon
-    assert pacer.offer(Left.point(80), 11.0)  # ten seconds on
-    assert pacer.offer(Left.unknown("stuck"), 12.0)  # kind change: at once
+    assert pacer.offer(TimeLeft.unknown("measuring"), 0.0)
+    assert pacer.offer(TimeLeft.point(100), 1.0)  # unknown -> a figure: at once
+    assert not pacer.offer(TimeLeft.point(90), 5.0)  # the same kind, too soon
+    assert pacer.offer(TimeLeft.point(80), 11.0)  # ten seconds on
+    assert pacer.offer(TimeLeft.unknown("stuck"), 12.0)  # kind change: at once
 
 
 def test_the_24h_reader_never_raises() -> None:
@@ -140,7 +142,7 @@ def test_the_line_never_raises(
     elapsed: float | None,
 ) -> None:
     now = datetime(1990, 1, 1, tzinfo=UTC) + timedelta(minutes=minutes)
-    left = Left(low, high, reason)
+    left = TimeLeft(low, high, reason)
     text = line(left, now, twenty_four_hour=twenty_four_hour)
     assert text.startswith(("About ", time_left.NOT_KNOWN)), text
     if elapsed is not None:

@@ -1191,6 +1191,8 @@ class RipMixin(MainWindowShared):
         self._rip_worker.log_line.connect(self._rip_progress.append_log_line)
         self._rip_worker.progress.connect(self._rip_progress.set_progress)
         self._rip_worker.status.connect(self._rip_progress.set_status)
+        # The time left, inside the one bar, in the one form (TASKS R263).
+        self._rip_worker.time_left.connect(self._rip_progress.set_time_left)
         # Feed the liveness watchdog: every worker signal is proof the rip is
         # alive, so refresh the last-signal timestamp (and clear any stall notice)
         # on each. Connected to the high-frequency signals — progress, status,
@@ -1771,6 +1773,8 @@ class RipMixin(MainWindowShared):
     def _on_rip_finished(self, success: bool, log_path: str) -> None:
         """The rip subprocess exited."""
         log.info("rip finished: success=%s log=%s", success, log_path)
+        # Nothing is left to time: the bar's time-left line goes (TASKS R263).
+        self._rip_progress.set_time_left(None)
         # Nothing is being read any more, whatever the outcome: a track still
         # shown as "⟳ Ripping" (a cancel, a failure) is shown as stopped (R113).
         self._track_table.end_track_status()

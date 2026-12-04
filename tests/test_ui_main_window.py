@@ -4109,8 +4109,8 @@ def test_start_rip_worker_snapshots_track_table_metadata(
                 pass
 
         log_line = progress = status = current_track = track_completed = error = (
-            finished
-        ) = _Sig()
+            time_left
+        ) = finished = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(
@@ -4167,8 +4167,8 @@ def test_starting_a_rip_blanks_the_disc_panels_accuraterip_row(
                 pass
 
         log_line = progress = status = current_track = track_completed = error = (
-            finished
-        ) = _Sig()
+            time_left
+        ) = finished = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(
@@ -4214,8 +4214,8 @@ def test_the_tags_a_rip_was_handed_are_kept_on_its_record(
                 pass
 
         log_line = progress = status = current_track = track_completed = error = (
-            finished
-        ) = _Sig()
+            time_left
+        ) = finished = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(

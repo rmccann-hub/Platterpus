@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from platterpus.rip_timing import format_duration
+from platterpus.time_left import TimeLeft
 
 #: Seconds a rip costs beyond its reading: the ripper starting, the TOC, the
 #: AccurateRip lookups. The filed rig rips show 5.3 to 12.8 s (two-track rips,
@@ -217,6 +218,44 @@ def estimate_rip(
             else None
         ),
     )
+
+
+#: The range a forecast is shown as, around its main figure (TASKS R263: before
+#: work starts, the time left is a range). Every filed first pass on the rig
+#: that read each track once and re-read none took 0.82 to 1.18 times its
+#: estimate's main figure (61 rips, rounds 8 to 32); `tests/test_rip_estimate.py`
+#: holds every one of them inside this range.
+FORECAST_LOW: Final[float] = 0.8
+FORECAST_HIGH: Final[float] = 1.2
+
+
+def forecast_range(estimate: RipEstimate) -> tuple[float, float]:
+    """``(low, high)`` seconds: the estimate as the range shown before a rip.
+
+    A disc AccurateRip can't vouch for is read twice when that setting is on, so
+    the high end reaches that figure too; which discs those are is not known
+    until the lookup, so it widens the range rather than moving it.
+    """
+    low = estimate.seconds * FORECAST_LOW
+    high = estimate.seconds * FORECAST_HIGH
+    if estimate.unvouched_seconds is not None:
+        high = max(high, estimate.unvouched_seconds)
+    return low, high
+
+
+def forecast_left(estimate: RipEstimate | None, *, known: bool = True) -> TimeLeft:
+    """The time left before a rip starts, for the progress bar. Never raises.
+
+    The same two reasons for no figure as :func:`describe`, in a few words.
+    """
+    if estimate is None:
+        if not known:
+            return TimeLeft.unknown(
+                "the disc is not identified, so its length is not known"
+            )
+        return TimeLeft.unknown("this drive has not finished a rip here yet")
+    low, high = forecast_range(estimate)
+    return TimeLeft.between(low, high)
 
 
 def rough(seconds: float) -> str:

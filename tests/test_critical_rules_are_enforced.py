@@ -1062,6 +1062,10 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
+    "rip_estimate.py": 328,
+    # Joined 2026-12-04 (TASKS R263): the one time-left line, its three forms, the countdown, the straight-line projection and the pacer: one job, every progress bar's line; split, the forms could drift apart again, which is what it exists to stop.
+    "time_left.py": 334,
     # Joined 2026-11-17, UX review of 0.7.127. Each still one job, so recorded rather than split.
     # `deps/registry.py` (300 -> 310): the dependency table gained `bundled`, the
     # field that lets the launch summary group the Python packages shipped inside
@@ -3075,7 +3079,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5499 -> 5504** (2026-12-03, our round 44 lap 4 S10): Replace in the overwrite guard returns the params with `overwrite_existing`, and the new-folder and unknown-album rewrites clear it.
     # **-> 5556** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **5556 -> 5561** (2026-12-03, R206, round 44): the mark read at Start onto the rip's record and written into `_last_disc`; the predicate lives in `main_window_disc_facts.py`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/main_window_rip.py": 5561,
+    # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
+    "ui/main_window_rip.py": 5565,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3175,7 +3180,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2007 -> 2015** (2026-11-17, merging the UX-review branches): the next step is not added over a downgraded verdict (another album's disc, an unapproved ripper), where re-ripping is the wrong advice and the banner must word the verdict as the report does.
     # **2015 -> 2060** (2026-11-17, UX review of 0.7.127, TASKS R182), E2: the cancelled rip's **Open folder** button beside the banner, `offer_cancelled_folder`, and its clearing at the next rip.
     # **2060 -> 1870** (2026-11-23, UX review of 0.7.127 M2/M3/V2, TASKS R179/R181): lowered. The results table, its Tracks tab and the second progress bar are gone, and the cell renderers moved to `ui/track_results.py`; added are the reconciled verdict line, the label on the one bar, the Details tab's empty state, `track_results_changed` and the honest minimum height of the header (`_fit_minimum_height`).
-    "ui/rip_progress.py": 1870,
+    # **1870 -> 1913** (2026-12-04, TASKS R263): the time left inside the one bar (`set_time_left`, `time_left_text`), paced to about one change every ten seconds.
+    "ui/rip_progress.py": 1913,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
     "ui/rip_controls.py": 337,
@@ -3599,7 +3605,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4516 -> 4545** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the stop notice read in both forms and quoted as printed, S20's open-failure cause appended to the hint, the new warnings recorded, and the overwrite refusal handed to `explain_failed_exit`; the classing is `ripper_line_wordings.py`'s, and only the worker holds the stream.
     # **-> 4580** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **4580 -> 4606** (2026-12-03, our round 44 lap 4 S10): `RipParameters.overwrite_existing`, the person's Replace; `_rip_once` hands it, and the tray lock on every pass, to the backend; the album pass asks `overwrite_on_album_pass`, the securing pass and the chase reads say they are our own re-reads.
-    "workers/rip_worker.py": 4606,
+    # **4606 -> 4671** (2026-12-04, TASKS R263): the album pass's time left goes to the progress bar as a `TimeLeft` (`time_left` signal, `_left`, `_status_tail`, `_emit_time_left`), set in the same branches of `_album_eta_text` that already decide the figure, so the status line keeps only the words that are not the time.
+    "workers/rip_worker.py": 4671,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 
