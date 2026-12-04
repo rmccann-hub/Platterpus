@@ -2939,7 +2939,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2018 -> 2030** (2026-11-25, the owner's reinstall log): setup reads that disc again once the ripper is installed.
     # **2030 -> 2039** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `open_setup_center` hands the dialog its two standing readers.
     # **2039 -> 2053** (2026-12-03, TASKS R258): the session reads the stopped `cyanrip` steps' drives off its runner and its bundle daemon waits for them before packing (`reader_release.await_readers_before_packing`), beside the bundle it delays.
-    "ui/main_window_provision.py": 2053,
+    # **2053 -> 2011** (2026-12-04, TASKS R262): down: the unreachable run-size question left.
+    "ui/main_window_provision.py": 2011,
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME

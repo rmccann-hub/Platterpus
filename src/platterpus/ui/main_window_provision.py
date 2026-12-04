@@ -736,7 +736,7 @@ class ProvisioningMixin(MainWindowShared):
 
     def run_acceptance_session(
         self,
-        size: str | None = None,
+        size: str,
         *,
         script_name: str = "",
         script_path: Path | None = None,
@@ -766,12 +766,13 @@ class ProvisioningMixin(MainWindowShared):
 
         Returns True when the session was armed. **A False is always accompanied
         by a message on screen** — a menu item that does nothing and says nothing
-        is the silent no-op this codebase keeps finding — except when the operator
-        cancelled the size choice, which is their own answer on screen.
+        is the silent no-op this codebase keeps finding.
 
-        ``size`` is the run size (`uiscript/run_sizes.py`). ``None`` asks, in the
-        one question this session puts BEFORE anything starts: once the batch is
-        going, no modal may appear. Tests pass it explicitly.
+        ``size`` is the run size (`uiscript/run_sizes.py`), and it is required.
+        It used to be optional, with ``None`` asking which size to run; the
+        Run tests screen chooses the size with the test and always passes it, so
+        the question could not be reached and was removed (the owner, 2026-12-04,
+        TASKS R262).
 
         ``script_name`` picks which packaged script runs: empty for the full
         acceptance run, or `test_session.UNKNOWN_DISC_SCRIPT_NAME` for the run
@@ -809,20 +810,12 @@ class ProvisioningMixin(MainWindowShared):
         #    returns a sentence written for a person, whether it found the file or
         #    not — so the refusal below can name the path it looked for. An error
         #    that cannot say where it looked is not a diagnosis.
-        # 0. The size, asked first: nothing has been created or held yet, so a
-        #    Cancel here leaves nothing to undo.
+        # 0. The size, checked first: nothing has been created or held yet.
         from platterpus.uiscript import run_sizes
 
-        chosen = run_sizes.parse_size(size) if size is not None else None
-        if size is not None and chosen is None:
-            raise ValueError(f"unknown run size {size!r}")
+        chosen = run_sizes.parse_size(size)
         if chosen is None:
-            chosen = self._ask_acceptance_run_size()
-            if chosen is None:
-                log.info(
-                    "acceptance session not started: the size choice was cancelled"
-                )
-                return False
+            raise ValueError(f"unknown run size {size!r}")
 
         if script_path is not None:
             script, explanation = (
@@ -1914,41 +1907,6 @@ class ProvisioningMixin(MainWindowShared):
         if self._acceptance_overread_note:
             log.warning("acceptance session: %s", self._acceptance_overread_note)
         return changed
-
-    def _ask_acceptance_run_size(self) -> str | None:
-        """Which run size? ``None`` when the operator cancels. PlainText.
-
-        One question, asked before anything is created or held. The wording is
-        :data:`run_sizes.CHOICES`, the one place a size is described, and it says
-        which size counts as evidence, because a person choosing Quick to save the
-        evening should know what it will not prove.
-        """
-        from platterpus.uiscript import run_sizes
-
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setWindowTitle("Run tests")
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(
-            "Which run?\n\n"
-            + "\n".join(label for _size, label in run_sizes.CHOICES)
-            + "\n\nEvery size is cut from the same script. Only Full counts toward "
-            "a version or a handshake close; a smaller run marks each section it "
-            "leaves out."
-        )
-        buttons = [
-            (
-                box.addButton(
-                    "&" + label.split(" — ", 1)[0], QMessageBox.ButtonRole.AcceptRole
-                ),
-                size,
-            )
-            for size, label in run_sizes.CHOICES
-        ]
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        clicked = box.clickedButton()
-        return next((size for button, size in buttons if button is clicked), None)
 
     def _acceptance_message(
         self,

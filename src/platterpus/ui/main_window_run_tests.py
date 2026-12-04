@@ -49,7 +49,7 @@ class RunTestsMixin(MainWindowShared):
 
         def run_acceptance_session(
             self,
-            size: str | None = None,
+            size: str,
             *,
             script_name: str = "",
             script_path: Path | None = None,

@@ -304,18 +304,6 @@ def session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
 
     monkeypatch.setattr(ScriptConsoleDialog, "run_now", fake_run_now)
 
-    # THE SIZE QUESTION IS ANSWERED HERE, as a person would answer it: `Full`,
-    # the size every test in this file was written against. Without it the chooser
-    # meets `shown_boxes`' fake `exec`, which clicks nothing, so every session in
-    # this file would read as cancelled. The chooser's own behaviour is tested
-    # below with this stand-in removed.
-    state.sizes_asked = []
-
-    def answer_size(self: MainWindow) -> str:
-        state.sizes_asked.append(True)
-        return "full"
-
-    monkeypatch.setattr(MainWindow, "_ask_acceptance_run_size", answer_size)
     return state
 
 
@@ -353,7 +341,7 @@ def live_run(session, monkeypatch: pytest.MonkeyPatch):
 def _start(window_factory, session, process_until) -> MainWindow:
     """Arm a session and pump until the batch has been started."""
     win = window_factory()
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: session.runs), (
         "the batch never started — the sleep-lock signal did not land"
     )
@@ -551,7 +539,6 @@ def test_a_smaller_size_is_chosen_on_the_screen_and_no_question_is_asked(
     win = window()
     _run_tests_choice(win, "standard")
     assert process_until(lambda: bool(session.runs))
-    assert session.sizes_asked == []
     assert win._acceptance_run_size == "standard"
     assert win._acceptance_script is not None
     assert win._acceptance_script.name == "fullacceptance.txt"
@@ -565,7 +552,6 @@ def test_the_unknown_disc_test_runs_its_own_script_without_a_size_question(
     win = window()
     _run_tests_choice(win, "unknowndisc")
     assert process_until(lambda: bool(session.runs))
-    assert session.sizes_asked == [], "a size question that changes nothing was asked"
     assert win._acceptance_script is not None
     assert win._acceptance_script.name == "unknowndiscacceptance.txt"
     assert win._acceptance_run_size == "full"
@@ -605,7 +591,7 @@ def test_a_missing_packaged_script_says_why_and_starts_nothing(
     )
     win = window()
 
-    assert win.run_acceptance_session() is False
+    assert win.run_acceptance_session("full") is False
 
     assert shown_boxes, "nothing was said on screen"
     assert str(missing) in shown_boxes[-1].text()
@@ -623,7 +609,7 @@ def test_a_script_that_will_not_load_stops_the_session_and_frees_the_lock(
     monkeypatch.setattr(ScriptConsoleDialog, "load_file", lambda self, path: False)
     win = window()
 
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: bool(shown_boxes)), "no refusal was shown"
 
     assert session.runs == [], "the batch ran anyway"
@@ -644,7 +630,7 @@ def test_a_batch_that_will_not_start_does_not_leave_a_session_armed(
     monkeypatch.setattr(ScriptConsoleDialog, "run_now", lambda self: False)
     win = window()
 
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: bool(shown_boxes)), "the refusal was never shown"
 
     assert win._acceptance_layout is None, (
@@ -672,7 +658,7 @@ def test_the_refusal_names_the_run_that_is_already_in_progress(
     console.set_script_text("log a script started by hand\nwait 60\n")
     assert console.run_now() is True, "the hand-started run did not begin"
 
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: bool(shown_boxes)), "the refusal was never shown"
 
     text = shown_boxes[-1].text()
@@ -1204,7 +1190,7 @@ def test_a_second_session_does_not_inherit_the_first_ones_verdict(
     )
     assert shown_boxes[-1].text().startswith("✓")
 
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert win._acceptance_run_verdict == "", (
         "the new session started holding the previous run's verdict"
     )
@@ -1427,7 +1413,7 @@ def test_a_second_session_is_refused_while_one_is_running(
 ) -> None:
     win = _start(window, session, process_until)
 
-    assert win.run_acceptance_session() is False
+    assert win.run_acceptance_session("full") is False
     assert shown_boxes and "already" in shown_boxes[-1].text().lower()
     assert len(session.inhibitors) == 1, "a second sleep lock was taken"
 
@@ -1924,7 +1910,7 @@ def test_the_users_own_settings_come_back_when_the_run_finishes(
     # also points the rips into the session folder, which is a run value too.
     win = window()
     original = dataclasses.replace(win._config)
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: session.runs)
     # What the script does to the live config while it runs.
     win._config = dataclasses.replace(
@@ -1977,7 +1963,7 @@ def test_the_users_settings_come_back_when_the_run_is_cut_short(
     """
     win = window()
     original = dataclasses.replace(win._config)
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: session.runs)
     win._config = dataclasses.replace(win._config, output_format="wav")
 
@@ -2044,7 +2030,7 @@ def test_the_run_rips_into_the_session_folder_and_gives_the_folders_back(
     win = window()
     win._config = dataclasses.replace(win._config, library_dir="/music/library")
     before = dataclasses.replace(win._config)
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     layout = win._acceptance_layout
     assert layout is not None
     assert win._config.output_dir == str(layout.rips)
@@ -2113,32 +2099,23 @@ def test_the_session_hands_its_run_size_to_the_console(
     assert win.run_acceptance_session(size="quick") is True
     assert process_until(lambda: bool(session.runs))
     assert sized == ["quick"]
-    # Asked for explicitly, so the chooser was not shown.
-    assert session.sizes_asked == []
 
 
-def test_cancelling_the_size_choice_starts_nothing(
-    window, session, shown_boxes, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The real chooser, with nothing clicked: nothing is created, held or run."""
+def test_the_session_always_takes_its_size_and_asks_no_question() -> None:
+    """TASKS R262 (the owner, 2026-12-04): the "Which run?" box was reachable only
+    when no size was passed, and Run tests always passes one, so the box and the
+    optional size are gone. Reverting either brings this back to red."""
+    import inspect
+
     from platterpus.ui.main_window_provision import ProvisioningMixin
 
-    monkeypatch.setattr(
-        MainWindow,
-        "_ask_acceptance_run_size",
-        ProvisioningMixin._ask_acceptance_run_size,
-    )
-    win = window()
-    assert win.run_acceptance_session() is False
-    # The chooser WAS shown, and says which size is evidence.
-    assert shown_boxes, "no size chooser was shown"
-    text = shown_boxes[-1].text()
-    assert "Quick" in text and "Standard" in text and "Full" in text
-    assert "evidence" in text
-    # And nothing followed it.
-    assert win._acceptance_layout is None
-    assert session.inhibitors == []
-    assert session.runs == []
+    size = inspect.signature(ProvisioningMixin.run_acceptance_session).parameters[
+        "size"
+    ]
+    assert size.default is inspect.Parameter.empty, "the size is optional again"
+    assert not hasattr(ProvisioningMixin, "_ask_acceptance_run_size")
+    source = inspect.getsource(ProvisioningMixin)
+    assert "Which run?" not in source
 
 
 def test_an_unknown_size_is_refused_before_anything_is_created(window, session) -> None:
@@ -2175,7 +2152,7 @@ def _run_that_changed(
     monkeypatch.setattr("platterpus.test_session.finish_session", spy)
     win = window()
     win._config = dataclasses.replace(win._config, **user)  # type: ignore[arg-type]  # Config fields by name
-    assert win.run_acceptance_session() is True
+    assert win.run_acceptance_session("full") is True
     assert process_until(lambda: session.runs)
     # What `fullacceptance.txt` does to the live config while it runs.
     win._config = dataclasses.replace(

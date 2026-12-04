@@ -104,7 +104,6 @@ SITE_SCENARIOS: Final[dict[str, tuple[str, ...]]] = {
     "ui/dialogs/script_console.py::_on_show_reference": ("Script commands",),
     "ui/main_window_drive.py::_present_drive_diagnosis": ("drive access[no group]",),
     "ui/main_window_provision.py::_acceptance_message": ("acceptance message",),
-    "ui/main_window_provision.py::_ask_acceptance_run_size": ("acceptance run size",),
     "ui/main_window_rip.py::_confirm_known_overwrite": (
         "album already ripped",
         "album folder ambiguous",
@@ -468,7 +467,6 @@ def _scenarios(window: object, tmp: Path) -> dict[str, Callable[[], object]]:
             in_group=lambda _g: False,
         )
     )
-    scenarios["acceptance run size"] = lambda: w._ask_acceptance_run_size()  # type: ignore[attr-defined]  # a MainWindow
     scenarios["acceptance message"] = lambda: w._acceptance_message(  # type: ignore[attr-defined]  # a MainWindow
         QMessageBox.Icon.Warning,
         "Acceptance test could not start",
@@ -761,7 +759,8 @@ def test_every_direct_message_box_has_a_scenario() -> None:
 
     direct = set(_message_box_functions()) - {"ui/message_boxes.py::build"}
     sites = direct | inline_dialog_sites()
-    assert len(direct) >= 8, f"only {len(direct)} direct sites — the sweep broke"
+    # 8 -> 7 (2026-12-04, TASKS R262): the unreachable run-size question left.
+    assert len(direct) >= 7, f"only {len(direct)} direct sites — the sweep broke"
     assert "ui/plain_text.py::plain_progress_dialog" in sites, (
         "the inline-dialog sweep no longer sees the update's progress dialog"
     )
