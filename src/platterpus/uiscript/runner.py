@@ -678,8 +678,10 @@ class ScriptRunner(
             tick_s=TICK_MS / 1000,
             wait_cap_s=MAX_WAIT_S,
         )
-        # Kept for the console's running "Section 7 of 33" line (TASKS R263).
+        # Kept for the console's running "Section 7 of 33" line, and recorded
+        # as numbers per section for the comparison with the time taken (R263).
         self._begin_progress(figure)
+        self._record_estimate(figure, line=0, sentence=self._report.estimate)
         log.info("ui script %s", self._report.estimate)
         for problem in self._report.preflight:
             # WARNING, not debug: this is a finding about the batch about to run,
@@ -1069,6 +1071,8 @@ class ScriptRunner(
         record = StepRecord(
             step.line_no, step.source, outcome, detail, elapsed, artifact
         )
+        # On the clock, for each section's start and end (TASKS R263).
+        record.ended_at = datetime.now(UTC).isoformat(timespec="seconds")
         # Which tier block produced this, carried on the record so a reader of the
         # JSON can group without re-parsing the script. Empty on a run that declares
         # no tiers, which is every script today — the field arrives before its users.

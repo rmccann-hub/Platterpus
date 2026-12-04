@@ -111,6 +111,8 @@ class SectionCost:
     seconds: float
     #: True when it holds a step that waits on a person (a disc change).
     waits_on_a_person: bool = False
+    #: Why part of it has no figure ("" when every step has one).
+    uncounted: str = ""
 
 
 @dataclass(frozen=True)
@@ -219,6 +221,8 @@ class _Tally:
     #: Its other steps, priced by `step_costs` (low, high).
     priced_low: float = 0.0
     priced_high: float = 0.0
+    #: Why part of it has no figure ("" when every step has one).
+    uncounted: str = ""
 
 
 @dataclass
@@ -355,7 +359,9 @@ def estimate_run(
         walk.swaps,
         walk.census,
         tuple(
-            SectionCost(s.name, s.first_step, s.seconds, s.waits_on_a_person)
+            SectionCost(
+                s.name, s.first_step, s.seconds, s.waits_on_a_person, s.uncounted
+            )
             for s in walk.sections
         ),
     )
@@ -381,6 +387,8 @@ def _count_step(
         cost = _rip_cost(config, selection, track_lengths, rate)
         if isinstance(cost, str):
             walk.reason = walk.reason or cost
+            if walk.sections:
+                walk.sections[-1].uncounted = walk.sections[-1].uncounted or cost
         else:
             walk.estimated += 1
             walk.low, walk.high = walk.low + cost[0], walk.high + cost[1]
@@ -415,6 +423,7 @@ def _count_step(
         if isinstance(priced, str):
             walk.reads_unpriced += 1
             walk.read_reason = walk.read_reason or priced
+            tally.uncounted = tally.uncounted or priced
             return
         low, high = priced
     else:

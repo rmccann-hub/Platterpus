@@ -19,6 +19,7 @@ from enum import StrEnum
 from typing import ClassVar
 
 from platterpus.uiscript.run_sizes import counts_as_evidence
+from platterpus.uiscript.run_timing import Comparison, compare
 from platterpus.uiscript.tiers import is_sweep
 
 
@@ -165,6 +166,10 @@ class StepRecord:
     #: until-none``, TASKS R260): they chose how many discs to count, so the
     #: block's runs left over are declined, like a size's, and not a failure.
     declined_by_census: bool = False
+    #: When the step was recorded, UTC ISO, to the second (TASKS R263): with
+    #: ``elapsed_s`` it places the step on the clock, so a section's wall-clock
+    #: start and end can be read back. "" on a record made before R263.
+    ended_at: str = ""
 
     def as_dict(self) -> dict[str, object]:
         data = asdict(self)
@@ -245,6 +250,11 @@ class RunReport:
     #: ``uiscript/run_estimate.py``). A sentence, not a number: what it could not
     #: count is part of it, and a bare figure would drop that.
     estimate: str = ""
+    #: The same estimate as numbers, per section (TASKS R263,
+    #: ``run_timing.estimate_block``): the run's start first, then one per
+    #: ``run-estimate`` step, each stamped with its line. The first is the one
+    #: the run's time is compared with (``timing`` in :meth:`as_dict`).
+    estimates: list[dict[str, object]] = field(default_factory=list)
 
     #: Verbs whose EXECUTION can leave a file outside the transcript. A run that
     #: reached none of them has produced nothing the archive exists to carry:
@@ -381,6 +391,13 @@ class RunReport:
         real = [step for step in self.steps if not step.structural]
         return bool(real) and all(is_sweep(step.tier) for step in real)
 
+    def timing(self) -> Comparison:
+        """This run's time per section against its first estimate. Never raises."""
+        return compare(
+            self.estimates[0] if self.estimates else None,
+            [step.as_dict() for step in self.steps],
+        )
+
     @property
     def counts_as_evidence(self) -> bool:
         """Full size, and the Full test or no named test (`run_sizes`)."""
@@ -411,6 +428,9 @@ class RunReport:
             "artifact_dir": self.artifact_dir or None,
             "preflight": list(self.preflight),
             "estimate": self.estimate or None,
+            "estimates": list(self.estimates),
+            # What each section took, set against the estimate (TASKS R263).
+            "timing": self.timing().as_dict(),
             "counts": self.counts(),
             "ok": self.ok,
             # Beside `ok`, because `ok` forgives a step this equipment cannot run,
@@ -520,10 +540,16 @@ def render(report: RunReport) -> str:
         if step.artifact:
             body.append(f"           -> {step.artifact}")
 
+    # What each section took against the estimate (TASKS R263): one table,
+    # read from the same records the steps above are.
+    timing = report.timing().table() if report.steps else []
     tail = [
         "=" * 64,
+        *timing,
+        "=" * 64 if timing else "",
         "  ".join(f"{name}={count}" for name, count in tally.items()),
     ]
+    tail = [line for line in tail if line]
     if report.ended_reason:
         tail.append(f"ENDED EARLY: {report.ended_reason}")
     if report.ok and report.sweep_only:

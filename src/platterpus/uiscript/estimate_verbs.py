@@ -22,8 +22,8 @@ from typing import TYPE_CHECKING
 
 from platterpus.config import Config
 from platterpus.time_left import Pacer, TimeLeft, line_now
-from platterpus.uiscript import run_progress, step_costs
-from platterpus.uiscript.report import Outcome
+from platterpus.uiscript import run_progress, run_timing, step_costs
+from platterpus.uiscript.report import Outcome, RunReport
 from platterpus.uiscript.run_estimate import (
     RunEstimate,
     describe,
@@ -156,6 +156,7 @@ class EstimateVerbsMixin:
     if TYPE_CHECKING:
         _window: QWidget
         _steps: list[Step]
+        _report: RunReport
         _index: int
         _run_size: str
 
@@ -179,6 +180,20 @@ class EstimateVerbsMixin:
     _run_pacer: Pacer | None = None
     _run_left: TimeLeft | None = None
 
+    def _record_estimate(
+        self, figure: RunEstimate | None, *, line: int, sentence: str
+    ) -> None:
+        """Keep ``figure`` in the report as numbers per section (TASKS R263)."""
+        if figure is None:
+            return
+        self._report.estimates.append(
+            run_timing.estimate_block(
+                [(s.name, s.seconds, s.uncounted) for s in figure.sections],
+                line=line,
+                sentence=sentence,
+            )
+        )
+
     def _begin_progress(self, figure: RunEstimate | None) -> None:
         """Keep ``figure`` and the start time for :meth:`progress_line`."""
         self._run_figure = figure
@@ -197,8 +212,20 @@ class EstimateVerbsMixin:
         if figure is None or not figure.sections:
             return ""
         try:
+            # Re-based on the RECORDED time of the steps done, less the time
+            # waited on a person, so a slow disc change does not read as a slow
+            # drive (TASKS R263); the clock since the start covers a step that
+            # is still running.
+            recorded = [s for s in self._report.steps if s.ended_at]
+            person = sum(
+                s.elapsed_s
+                for s in recorded
+                if s.source.strip().split(maxsplit=1)[:1]
+                and s.source.strip().split(maxsplit=1)[0] in run_timing.PERSON_VERBS
+            )
+            elapsed = max(0.0, time.monotonic() - self._run_started_s - person)
             position, count, left = run_progress.run_progress(
-                figure, self._index, time.monotonic() - self._run_started_s
+                figure, self._index, elapsed
             )
             pacer = self._run_pacer
             if pacer is not None and (
@@ -222,7 +249,7 @@ class EstimateVerbsMixin:
         """
         from platterpus.uiscript.runner import MAX_WAIT_S, TICK_MS
 
-        text, figure = estimate_and_figure_for_window(
+        _whole, figure = estimate_and_figure_for_window(
             self._window,
             self._steps,
             run_size=self._run_size,
@@ -233,7 +260,7 @@ class EstimateVerbsMixin:
         # The whole script is walked again, so section numbers stay the run's.
         if figure is not None:
             self._run_figure = figure
-        text = estimate_for_window(
+        text, rest = estimate_and_figure_for_window(
             self._window,
             self._steps,
             run_size=self._run_size,
@@ -241,5 +268,7 @@ class EstimateVerbsMixin:
             wait_cap_s=MAX_WAIT_S,
             start_index=self._index,
         )
+        # Kept beside the first, stamped with this step (TASKS R263).
+        self._record_estimate(rest, line=step.line_no, sentence=text)
         log.info("ui script L%d: %s", step.line_no, text)
         self._record(step, Outcome.INFO, f"for the rest of this run: {text}")

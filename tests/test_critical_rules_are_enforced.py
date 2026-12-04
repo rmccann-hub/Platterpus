@@ -1062,6 +1062,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
+    "uiscript/run_timing.py": 384,
     # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
     "uiscript/disc_swap_verbs.py": 322,
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
@@ -1214,7 +1216,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **536 -> 543** (2026-10-06, TASKS D6 "The acceptance run's overall estimate"): `RunReport.estimate`, in the transcript's head and the JSON, beside the run size it depends on.
     # **543 -> 561** (2026-11-23, TASKS R188): `RunReport.test_name` and `blocks`, the pre-built test a run is and the blocks it ran, in the transcript head and the JSON, and `counts_as_evidence` read from size AND test, so a Full-size run of the Quick check is never read as the Full run. It is the meaning of the run's own verdict, so it lives with the verdict.
     # **561 -> 568** (2026-12-04, TASKS R260): `StepRecord.declined_by_census`, the steps of a Disc census the person ended, forgiven by `ok` beside a size's declined steps; the census itself is `uiscript/disc_swap.py` and `step_holds.py`.
-    "uiscript/report.py": 568,
+    # **568 -> 594** (2026-12-04, TASKS R263): the run's estimate as numbers (`estimates`), each step's `ended_at`, and the comparison in the JSON (`timing`) and at the foot of the transcript.
+    "uiscript/report.py": 594,
     # **308 -> 314** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **314 -> 322** (2026-09-26): the drive-name normaliser's separator pattern became linear, and its comment says why the lookbehind is load-bearing (docs/testing.md §5.bu).
     # **322 -> 339** (2026-10-21, TASKS P2 #6, the owner's known-fixes item 11): `lookup_entry` names the row a drive matched, and `lookup` delegates to it, so the offset the app applies and the offset the report checks come from one rule.
@@ -3433,10 +3436,12 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5124 -> 5146** (2026-12-03, TASKS R258): `_free_reader` keeps each stopped `cyanrip` call's drive and `readers_to_release` hands them on; the run's bundle thread waits for them before packing. The wait itself is `reader_release.await_readers_before_packing`.
     # **5146 -> 5153** (2026-12-04, TASKS R260): the import and base class of `DiscSwapVerbsMixin`, the `announced` signal, its reset at start, and the `_held_back` call in dispatch; the verbs live in `disc_swap_verbs.py` and `step_holds.py`.
     # **5153 -> 5158** (2026-12-04, TASKS R263): one walk of the script gives the run's sentence and the figure the console's line is read from (`_begin_progress`).
-    "uiscript/runner.py": 5158,
+    # **5158 -> 5162** (2026-12-04, TASKS R263): each step is put on the clock (`ended_at`) and the start's estimate recorded as numbers.
+    "uiscript/runner.py": 5162,
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
-    "uiscript/run_estimate.py": 553,
+    # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
+    "uiscript/run_estimate.py": 562,
     # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
     # **388 -> 390** (2026-12-04, TASKS R263): each test's length is worked out (`duration_at`), with a hand note only for what the estimate cannot count (`uncounted`).
     "uiscript/prebuilt.py": 390,
