@@ -258,6 +258,53 @@ def forecast_left(estimate: RipEstimate | None, *, known: bool = True) -> TimeLe
     return TimeLeft.between(low, high)
 
 
+def securing_left(
+    *,
+    left_in_read_s: float,
+    read_s: float,
+    current_length_s: float | None,
+    reads_started: int,
+    reads_needed: int,
+    reads_ceiling: int,
+    later_lengths_s: Iterable[float | None],
+) -> TimeLeft:
+    """The securing pass's whole time left, as a range (TASKS R263). Never raises.
+
+    **The basis.** The read running now measures how fast this drive reads
+    this disc: ``read_s`` seconds for one read of a track ``current_length_s``
+    long. A ``-Z N`` re-read reads a track at least N+1 times (``reads_needed``)
+    and at most up to the retry ceiling (``reads_ceiling``), and how many it will
+    take is not known until the reads agree: so the low end is the reads still
+    needed at N+1 each, the high end every read to the ceiling. This read is
+    ``reads_started`` (1 for the first), with ``left_in_read_s`` to go; each
+    later track of the pass costs its own length at the same reading multiple.
+    A later track with no stated length leaves the pass with no figure.
+    """
+    try:
+        if not (
+            current_length_s
+            and current_length_s > 0
+            and math.isfinite(read_s)
+            and read_s > 0
+            and math.isfinite(left_in_read_s)
+            and left_in_read_s >= 0
+        ):
+            return TimeLeft.unknown("re-reading until the reads agree")
+        multiple = read_s / current_length_s
+        low_reads = max(1, reads_needed)
+        high_reads = max(low_reads, reads_ceiling)
+        low = left_in_read_s + max(0, low_reads - reads_started) * read_s
+        high = left_in_read_s + max(0, high_reads - reads_started) * read_s
+        for length in later_lengths_s:
+            if length is None or not math.isfinite(length) or length <= 0:
+                return TimeLeft.unknown("a track's length is not known")
+            low += low_reads * length * multiple
+            high += high_reads * length * multiple
+        return TimeLeft.between(low, high)
+    except (ArithmeticError, TypeError, ValueError):
+        return TimeLeft.unknown("re-reading until the reads agree")
+
+
 def rough(seconds: float) -> str:
     """A duration as an estimate is said: to the minute, or five past an hour.
 

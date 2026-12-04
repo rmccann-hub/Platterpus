@@ -1367,10 +1367,11 @@ class RipWorker(QObject):
             # The read's own words stay on the status line; the bar's figure is
             # the whole pass's, which `_securing_eta_text` sets where it has one.
             self._left = TimeLeft.unknown("re-reading until the reads agree")
-            self._status_tail = self._securing_eta_text(
-                now, elapsed, overall_pct, task_pct
-            )
-            return self._status_tail
+            text = self._securing_eta_text(now, elapsed, overall_pct, task_pct)
+            # The status line names the read ("re-read 3"); the time is the
+            # whole pass's, on the bar (TASKS R263).
+            self._status_tail = self._securing_label()
+            return text
         # A SECURE RE-READ IS RUNNING, so the album fraction is pinned and there is
         # nothing here to project from: `_overall_from_track` maps this track's
         # progress into a span of the album the bar has already covered, and
@@ -1623,6 +1624,7 @@ class RipWorker(QObject):
             )
         display = _coarsen_eta_seconds(self._refix_smoothed_s)
         self._record_eta_sample(overall_pct, elapsed, display, state=state)
+        self._left = self._securing_whole_pass_left(float(display), pct)
         if display < 1:
             # Under the display floor: the read is about to finish. The phase label
             # still goes out so the line does not silently lose its context.
@@ -1631,6 +1633,32 @@ class RipWorker(QObject):
             f"re-read {self._reread_pass + 1}" if self._reread_pass > 0 else "this read"
         )
         return f" · about {format_duration(display)} left in {where}"
+
+    def _securing_whole_pass_left(self, left_in_read_s: float, pct: float) -> TimeLeft:
+        """The whole securing pass's time left, from the read running now.
+
+        The read's length comes from its own time left and how far it is
+        (``left ÷ (1 − pct)``); the tracks still to come are this pass's after
+        the current one. See :func:`rip_estimate.securing_left` for the model.
+        """
+        if not 0.0 <= pct < 99.5:
+            return TimeLeft.unknown("re-reading until the reads agree")
+        read_s = left_in_read_s * 100.0 / (100.0 - pct)
+        current = self._current_track
+        tracks = self._pass_tracks
+        later = tracks[tracks.index(current) + 1 :] if current in tracks else ()
+        current_ms = self._track_ms.get(current)
+        return rip_estimate.securing_left(
+            left_in_read_s=left_in_read_s,
+            read_s=read_s,
+            current_length_s=current_ms / 1000 if current_ms else None,
+            reads_started=self._reread_pass + 1,
+            reads_needed=self._pass_matches + 1,
+            reads_ceiling=self._params.max_retries,
+            later_lengths_s=[
+                self._track_ms[n] / 1000 if n in self._track_ms else None for n in later
+            ],
+        )
 
     def _eta_hold_text(self) -> str:
         """The last believed estimate, re-rendered — or nothing if there is none.

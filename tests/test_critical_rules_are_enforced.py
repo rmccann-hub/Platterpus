@@ -1063,7 +1063,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
-    "rip_estimate.py": 328,
+    # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
+    "rip_estimate.py": 375,
     # Joined 2026-12-04 (TASKS R263): the one time-left line, its three forms, the countdown, the straight-line projection and the pacer: one job, every progress bar's line; split, the forms could drift apart again, which is what it exists to stop.
     "time_left.py": 334,
     # Joined 2026-11-17, UX review of 0.7.127. Each still one job, so recorded rather than split.
@@ -3606,7 +3607,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 4580** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **4580 -> 4606** (2026-12-03, our round 44 lap 4 S10): `RipParameters.overwrite_existing`, the person's Replace; `_rip_once` hands it, and the tray lock on every pass, to the backend; the album pass asks `overwrite_on_album_pass`, the securing pass and the chase reads say they are our own re-reads.
     # **4606 -> 4671** (2026-12-04, TASKS R263): the album pass's time left goes to the progress bar as a `TimeLeft` (`time_left` signal, `_left`, `_status_tail`, `_emit_time_left`), set in the same branches of `_album_eta_text` that already decide the figure, so the status line keeps only the words that are not the time.
-    "workers/rip_worker.py": 4671,
+    # **4671 -> 4699** (2026-12-04, TASKS R263): the securing pass gives the bar its whole pass's time left (`_securing_whole_pass_left`), read from the read that is running.
+    "workers/rip_worker.py": 4699,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

@@ -173,3 +173,46 @@ def test_during_the_warm_up_without_a_forecast_the_bar_says_not_known_yet(
 def test_the_bar_line_is_the_one_function_s() -> None:
     """Held so a caller cannot word its own: the panel calls `time_left.line`."""
     assert vars(rip_progress_module)["line"] is time_left.line
+
+
+def test_the_securing_passs_figure_covers_the_whole_pass_as_a_range() -> None:
+    """Track 5 of the pass (5, 9) on its first read of a `-Z 2` re-read, 60 s of
+    a 120 s read left; track 9 is 100 s long; the ceiling is 5 reads. Low: this
+    read, two more of track 5 (3 reads), three of track 9 at the same multiple.
+    High: every read to the ceiling."""
+    from platterpus.rip_estimate import securing_left
+
+    left = securing_left(
+        left_in_read_s=60.0,
+        read_s=120.0,
+        current_length_s=240.0,
+        reads_started=1,
+        reads_needed=3,
+        reads_ceiling=5,
+        later_lengths_s=[100.0],
+    )
+    assert left.low_s == pytest.approx(60 + 2 * 120 + 3 * 100 * 0.5)
+    assert left.high_s == pytest.approx(60 + 4 * 120 + 5 * 100 * 0.5)
+    unknown = securing_left(
+        left_in_read_s=60.0,
+        read_s=120.0,
+        current_length_s=240.0,
+        reads_started=1,
+        reads_needed=3,
+        reads_ceiling=5,
+        later_lengths_s=[None],
+    )
+    assert unknown.kind == "unknown" and "length is not known" in unknown.reason
+
+
+def test_the_securing_pass_reads_its_pass_from_the_worker(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    worker = _worker(tmp_path, None, [])
+    worker._pass_tracks = (1, 2)
+    worker._current_track = 1
+    worker._pass_matches = 2
+    left = worker._securing_whole_pass_left(100.0, 50.0)
+    # One read of track 1 is 200 s for its 200 s: multiple 1.0; track 2 is 400 s.
+    assert left.low_s == pytest.approx(100 + 2 * 200 + 3 * 400)
+    assert left.high_s == pytest.approx(100 + 4 * 200 + 5 * 400)
