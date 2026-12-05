@@ -472,3 +472,70 @@ def test_the_user_guide_names_the_folder_and_the_menu_item() -> None:
     assert f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/" in guide
     assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in " ".join(guide.split())
     assert "drive-speed history" in guide
+
+
+# --- No audio, ever, in the folder or a bundle (R270 item 5, Critical rule 8) --
+
+#: The first bytes of a FLAC and of a RIFF/WAVE file. Made up here, a few bytes
+#: of header and zeros: no recording, nothing anyone owns (Critical rule #8).
+_FAKE_FLAC: bytes = b"fLaC" + bytes(60)
+_FAKE_WAV: bytes = b"RIFF" + bytes(4) + b"WAVE" + bytes(52)
+
+
+def test_a_test_bundle_and_the_send_folder_refuse_audio(tmp_path: Path) -> None:
+    """Audio by its name, audio hiding behind a text name, and artwork: none of
+    it reaches the archive, and the folder of files to send holds only the
+    archive. Through the route a real test run takes (``finish_session`` with
+    the run's album folders), into the one folder."""
+    import tarfile
+
+    home = tmp_path / "home"
+    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    prepare_session(layout)
+    layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
+    album = layout.rips / "an album"
+    album.mkdir()
+    (album / "01 - a track.flac").write_bytes(_FAKE_FLAC)
+    (album / "02 - a track.wav").write_bytes(_FAKE_WAV)
+    # A name only the allowlist can refuse: zeros carry no signature to find.
+    (album / "03 - a track.wv").write_bytes(bytes(64))
+    (album / "cover.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(16))
+    (album / "disguised.log").write_bytes(_FAKE_FLAC)  # audio under a text name
+    (album / "an album.log").write_text("cyanrip's log\n", encoding="utf-8")
+    # Audio dropped into the evidence folder too, which admits screenshots.
+    (layout.artifacts / "stray.txt").write_bytes(_FAKE_WAV)
+    log_path = tmp_path / "data" / "log.txt"
+    log_path.parent.mkdir()
+    log_path.write_text("the app log\n", encoding="utf-8")
+
+    result = finish_session(
+        layout,
+        sources=session_sources(layout, log_path=log_path),
+        album_dirs=[album],
+    )
+
+    assert result.ok and result.path is not None, result.error
+    heads: dict[str, bytes] = {}
+    with tarfile.open(result.path) as tar:
+        names = tar.getnames()
+        for member in tar.getmembers():
+            handle = tar.extractfile(member) if member.isfile() else None
+            if handle is not None:
+                heads[member.name] = handle.read(12)
+    # Floor: the album's text DID go in, so "no audio" is about a bundle that
+    # took something from that folder.
+    assert any(n.endswith("an album.log") for n in names), names
+    audio_names = [
+        n for n in names if n.rsplit(".", 1)[-1] in ("flac", "wav", "wv", "png")
+    ]
+    assert not audio_names, audio_names
+    for name, head in heads.items():
+        assert not head.startswith((b"fLaC", b"RIFF")), f"{name} is audio"
+    refused = {e.name for e in result.skipped}
+    assert any(n.endswith("disguised.log") for n in refused), refused
+    assert any(n.endswith("stray.txt") for n in refused), refused
+    # The folder of files to send holds the one archive and nothing else.
+    sent = [
+        p.name for p in paths.send_dir(home).iterdir() if not p.name.startswith(".")
+    ]
+    assert sent == [result.path.name], sent
