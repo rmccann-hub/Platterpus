@@ -4845,6 +4845,11 @@ is about. The gates written on the day are
       durable lesson has been **graduated** to its home (CLAUDE.md / `PLANNING.md`
       KDD / [architecture.md](architecture.md) / this file) — not left only in the
       log. — *CLAUDE.md Critical Rule #7*
+- [ ] A change that **closes or creates a user-facing gap** (UI, UX, User Guide,
+      README, docs, a procedure, accessibility, packaging) updates its row in the gap
+      list, [ux-design-principles.md → *Gap backlog*](ux-design-principles.md), and
+      its TASKS row, **in the same commit**; `tests/test_gap_list_is_current.py` holds
+      the two to each other. — *the owner, 2026-12-05: "on a list to keep updated"*
 
 ## 7. Commands
 
