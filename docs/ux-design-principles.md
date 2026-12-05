@@ -205,12 +205,14 @@ first time someone reaches for `setShortcut("R")`.
 3. **Forced-colors / High Contrast** — status carried by a background colour
    vanishes under it. `_banner_style` sets `color:`, which survives; the
    validation-error border (`border: 1px solid …`) needs checking.
-4. **Committing actions measured against 44 px** rather than left to the style.
-   *Partly done:* the commit-sized buttons in the ripper picker and Setup &
-   Updates are held at ≥ 44 px (`_COMMIT_HEIGHT`, swept by
-   `tests/test_accessibility_standards.py::…::test_a_COMMIT_size_is_at_least_44px`).
-   **Start rip**, **Cancel** and **Force stop** (`ui/rip_controls.py`) are still
-   left to the style. Tracked as TASKS R224 (2026-11-25).
+4. ~~**Committing actions measured against 44 px**~~ — **closed 2026-12-05**
+   (TASKS R224). One shared constant, `ui.accessibility.COMMIT_HEIGHT_PX`, sizes
+   every button that commits: **Start rip**, **Cancel** and **Force stop**
+   (`ui/rip_controls.py`), the ripper picker's install buttons and Run tests'
+   **Run**. `tests/test_accessibility_standards.py` sweeps every use of it
+   (`test_a_COMMIT_size_is_at_least_44px`), refuses a window that keeps its own
+   copy (`test_no_window_keeps_its_own_commit_height`) and measures the three
+   rip buttons on the built widget (`test_the_rip_buttons_are_44px_tall`).
 
 Items 1 to 3 are tracked together as TASKS R225 (2026-11-25).
 5. ~~**The remaining scroll areas**~~ — **closed 2026-08-14.** Both rules are now

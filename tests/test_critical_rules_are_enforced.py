@@ -2738,7 +2738,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
     # **426 -> 429** (2026-12-04, TASKS R263): Qt's standard Close instead of a hand-made one (tests/test_screen_consistency.py).
-    "ui/dialogs/run_tests_dialog.py": 429,
+    # **429 -> 427** (2026-12-05, TASKS R224): down: its private commit height is the shared one now.
+    "ui/dialogs/run_tests_dialog.py": 427,
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
     "ui/dialogs/fit_scroll_area.py": 339,
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
@@ -3237,7 +3238,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "ui/rip_progress.py": 1932,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
-    "ui/rip_controls.py": 337,
+    # **337 -> 352** (2026-12-05, TASKS R224): Start rip, Cancel and Force stop take the shared 44 px commit height, with why beside the loop that sets it.
+    "ui/rip_controls.py": 352,
     # **1303 -> 1304 on 2026-09-18**: one line: the new field preserved alongside its sibling, since Settings not modelling a field is exactly how it would get silently reset.
     # **1304 -> 1319 (2026-09-21).** Corrected the secure-re-read label and
     # tooltip, which called an AGREEMENT COUNT a ceiling, and the Picard checkbox,

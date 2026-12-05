@@ -58,6 +58,7 @@ from PySide6.QtWidgets import (
 
 from platterpus.config import Config
 from platterpus.rip_estimate import ReadRate
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
@@ -86,9 +87,6 @@ C2_NOTE: Final[str] = (
 TAB_PREBUILT: Final[int] = 0
 TAB_COMBINATION: Final[int] = 1
 TAB_FILE: Final[int] = 2
-
-#: The height of the button that commits (WCAG 2.2 AA, the project's 44 px).
-COMMIT_HEIGHT_PX: Final[int] = 44
 
 
 class RunTestsDialog(CenteredDialog):

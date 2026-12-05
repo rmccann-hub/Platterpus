@@ -391,14 +391,26 @@ class TestTargetSize:
         )
         return constants.get(name), name
 
+    #: The module that holds the shared target sizes (TASKS R224). Its constants
+    #: are read into every file's table, because a file sizes a button with the
+    #: imported name and has no ``NAME = 44`` of its own to resolve it from.
+    _SHARED_SIZES: Path = UI / "accessibility.py"
+
+    def _shared_constants(self) -> dict[str, int]:
+        """The shared target sizes, read from the module's own source."""
+        tree = ast.parse(self._SHARED_SIZES.read_text(encoding="utf-8"))
+        return self._int_constants(tree)
+
     def _explicit_sizes(self) -> tuple[list[tuple[str, int, str]], int]:
         """Every statically-known explicit size in ``ui/``, and how many calls
         were examined in total (resolved or not)."""
         sizes: list[tuple[str, int, str]] = []
         calls = 0
+        shared = self._shared_constants()
         for path in sorted(UI.rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            constants = self._int_constants(tree)
+            # The file's own constants win over a shared name it shadows.
+            constants = {**shared, **self._int_constants(tree)}
             for node in ast.walk(tree):
                 if not (
                     isinstance(node, ast.Call)
@@ -451,16 +463,76 @@ class TestTargetSize:
     def test_a_COMMIT_size_is_at_least_44px(self) -> None:
         """The second half of the convention: 44 px for anything that commits.
 
-        A button that commits is sized through a constant with ``COMMIT`` in its
-        name (``_COMMIT_HEIGHT`` in the ripper picker, ``COMMIT_HEIGHT_PX`` in Run
-        tests; Setup & Updates has none since 2026-12-04, R264), so the
-        rule is checked on every use of such a constant.
+        A button that commits is sized through the one shared constant,
+        ``ui.accessibility.COMMIT_HEIGHT_PX`` (TASKS R224; the ripper picker and
+        Run tests each had their own copy until 2026-12-05, and the main window's
+        rip buttons had none), so the rule is checked on every use of it.
         """
         sizes, _ = self._explicit_sizes()
         commits = [(w, v) for w, v, name in sizes if "COMMIT" in name]
-        assert len(commits) >= 2, f"only {commits} commit size(s) found"
+        # FLOOR: 4 call sites measured 2026-12-05 (the main window's rip
+        # buttons, in one loop; the ripper picker's two; Run tests' one).
+        assert len(commits) >= 4, f"only {commits} commit size(s) found"
         small = [f"{w}: {v}px" for w, v in commits if v < self.COMMIT_PX]
         assert not small, "a commit control below 44 px:\n  " + "\n  ".join(small)
+
+    def test_the_shared_constants_are_the_conventions_numbers(self) -> None:
+        """The shared module says 44 and 24, the numbers `CLAUDE.md` names."""
+        from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, TARGET_FLOOR_PX
+
+        assert COMMIT_HEIGHT_PX == self.COMMIT_PX
+        assert TARGET_FLOOR_PX == self.MINIMUM_PX
+
+    def test_no_window_keeps_its_own_commit_height(self) -> None:
+        """One constant for a committing button's height, not one per window (R224).
+
+        Three windows each kept a private 44, and the window that most needed
+        one, the main window's rip controls, kept none. A second copy is how a
+        window drifts, so no ``ui/`` module but the shared one may DEFINE an
+        integer constant with ``COMMIT`` in its name; each imports it instead.
+        """
+        owners = []
+        for path in sorted(UI.rglob("*.py")):
+            if path == self._SHARED_SIZES:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            owners += [
+                f"{path.relative_to(SRC.parent)}: {name}"
+                for name in self._int_constants(tree)
+                if "COMMIT" in name
+            ]
+        assert not owners, (
+            "a window defines its own commit height; import "
+            "ui.accessibility.COMMIT_HEIGHT_PX instead:\n  " + "\n  ".join(owners)
+        )
+        # The check can fail: the shared module itself defines one.
+        assert any("COMMIT" in n for n in self._shared_constants())
+
+    def test_the_rip_buttons_are_44px_tall(self, qapp: object) -> None:
+        """Start rip, Cancel and Force stop commit, so each is held to 44 px (R224).
+
+        Measured on the built widget, not read from source: the sweep above
+        proves a call exists, this proves the buttons the main window shows carry
+        it. Force stop is hidden at rest and Cancel disabled; a minimum height is
+        a property of the widget in every state, so each is checked as built.
+        """
+        from platterpus.config import Config
+        from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
+        from platterpus.ui.rip_controls import RipControls
+
+        controls = RipControls(Config())
+        buttons = {
+            "Start rip": controls._start_button,
+            "Cancel": controls._cancel_button,
+            "Force stop": controls._force_stop_button,
+        }
+        short = {
+            label: button.minimumHeight()
+            for label, button in buttons.items()
+            if button.minimumHeight() < COMMIT_HEIGHT_PX
+        }
+        assert not short, f"a rip button below {COMMIT_HEIGHT_PX} px: {short}"
+        controls.deleteLater()
 
 
 class TestShortcutsSurviveAQtUpgrade:
