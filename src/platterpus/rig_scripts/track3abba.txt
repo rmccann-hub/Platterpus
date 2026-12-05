@@ -11,9 +11,10 @@
 #   1. Put the reference disc in the drive (The Police, "Every Breath You Take:
 #      The Classics", the disc of every Full acceptance run) and close any rip in progress.
 #   2. Run the line above. Leave the machine alone until the app log says DONE.
-#   3. Send the ONE .tar.gz named on the "SEND THIS ONE FILE" line of the app
-#      log (under ~/.local/share/platterpus/bundles/) the way you send a Full
-#      run's bundle. Its transcript carries every rip's result.
+#   3. Send the ONE test bundle the run leaves in the folder of files to send,
+#      ~/platterpus-rig/bundles/ (the window names it and opens that folder),
+#      the way you send a Full acceptance run's test bundle. Its transcript
+#      carries every rip's result.
 #
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS
@@ -166,9 +167,14 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log DONE. Send the ONE .tar.gz named on the "SEND THIS ONE FILE"
-log line in the app log - it is under
-log ~/.local/share/platterpus/bundles/
+log DONE. Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
 log Its transcript holds every rip's track 3 result and the three
 log comparisons; the rips' own logs are in the t3* folders of the
 log rips folder.

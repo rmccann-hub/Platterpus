@@ -629,9 +629,11 @@ If the sleep lock cannot be taken — no session bus, or no permission for it �
 the run still goes ahead and says so rather than stopping. A run that happens and
 might get suspended beats a run that did not happen.
 
-The archive carries the transcript, this app's log, your settings, the
-screenshots the run took, and every rip folder's text artifacts: rip logs, cue
-sheets, reports, checksums. **No audio, ever** — the filter is a list of what may
+The archive carries everything, so it is the only file you send: the
+transcript and the run's report, this app's log, the drive-speed history, your
+settings, the version of every component, the drive report, the screenshots
+the run took, cyanrip's own record of every read it made, and every rip
+folder's text artifacts: rip logs, cue sheets, reports, checksums. **No audio, ever** — the filter is a list of what may
 go in, not a list of what may not, and anything excluded is named in the
 archive's `MANIFEST.txt` rather than dropped quietly. That file also gives every
 included file's SHA-256, so whoever receives the archive can check each file

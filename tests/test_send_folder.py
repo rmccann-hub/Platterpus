@@ -377,3 +377,98 @@ def test_a_script_runs_own_bundle_carries_what_a_session_bundle_does(
         "COMPONENTS.json",
     ):
         assert wanted in members, (wanted, members)
+
+
+# --- Saying it the same way everywhere (R270 item 3) ------------------------
+
+_RIG = Path(__file__).resolve().parents[1] / "src" / "platterpus" / "rig_scripts"
+
+
+def _done_banners(text: str) -> list[str]:
+    """Each ``log =====`` block whose lines say DONE or name the one file."""
+    blocks: list[str] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        if line.startswith("log ====="):
+            if current is not None:
+                blocks.append("\n".join(current))
+                current = None
+            else:
+                current = []
+            continue
+        if current is not None:
+            current.append(line)
+    return [
+        b for b in blocks if "DONE" in b or "Send the ONE" in b or "send the ONE" in b
+    ]
+
+
+def test_every_rig_script_names_the_one_folder_in_the_same_words() -> None:
+    """REGRESSION (R270): the Disc census script said its file was under
+    ``~/.local/share/platterpus/bundles/`` while Run tests put it in the
+    session folder. Every script's closing lines now name the one folder and
+    the Help item, and none names the old place."""
+    folder = f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/"
+    scripts = sorted(_RIG.glob("*.txt")) + sorted((_RIG / "blocks").glob("*.txt"))
+    checked: list[str] = []
+    for script in scripts:
+        text = script.read_text(encoding="utf-8")
+        assert "local/share/platterpus/bundles" not in "\n".join(
+            ln for ln in text.splitlines() if ln.startswith("log ")
+        ), f"{script.name} still sends people to the old folder"
+        for banner in _done_banners(text):
+            checked.append(script.name)
+            flat = " ".join(ln.removeprefix("log ") for ln in banner.splitlines())
+            assert folder in flat, (script.name, banner)
+            assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in flat, (script.name, banner)
+    # Floor: the scripts that end by naming their file were all reached.
+    for name in (
+        "disccensus.txt",
+        "quickcheck.txt",
+        "drivespeed.txt",
+        "drivemode.txt",
+        "drivecap.txt",
+        "drivecapdamaged.txt",
+        "securereread.txt",
+        "track3abba.txt",
+        "unknowndiscacceptance.txt",
+        "rigcancelandoverread.txt",
+        "fullacceptance.txt",
+        "defaults.txt",
+        "quickdefaults.txt",
+    ):
+        assert name in checked, f"{name}'s closing lines were not found"
+
+
+def test_the_nothing_to_send_dialog_points_nowhere_else(
+    window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """REGRESSION (R270): a precondition abort's dialog named the session
+    folder its transcript was kept in, a second place to look. It now says that
+    nothing was added to the folder of files to send."""
+    shown: list[str] = []
+    monkeypatch.setattr(
+        window,
+        "_acceptance_message",
+        lambda icon, title, text, **kw: shown.append(text),
+    )
+
+    class _Report:
+        ended_reason = "aborted at line 3"
+        steps: list[object] = []
+
+    attempt = tmp_path / "platterpus-rig" / "platterpustestsession1" / "evidence"
+    window._announce_run_with_nothing_to_send(_Report(), attempt)
+    assert len(shown) == 1
+    assert str(paths.SEND_DIR) in shown[0], shown[0]
+    assert str(attempt) not in shown[0], shown[0]
+    assert "nothing to send" in shown[0].casefold()
+
+
+def test_the_user_guide_names_the_folder_and_the_menu_item() -> None:
+    from platterpus.help_content import user_guide
+
+    guide = user_guide()
+    assert f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/" in guide
+    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in " ".join(guide.split())
+    assert "drive-speed history" in guide

@@ -1428,7 +1428,19 @@ class ProvisioningMixin(MainWindowShared):
         `open_path` is deliberately omitted even though the run folder exists.
         There is nothing in it to send, and a button that opens a folder is a
         button that says *"there is something here for you"*.
+
+        **It sends nobody to look elsewhere** (the owner, 2026-12-05: *"i dont
+        want to need to look around"*; TASKS R270). It used to end by naming the
+        session folder the attempt's transcript was kept in; it now says that
+        nothing was added to the folder of files to send, the one place every
+        test bundle goes, so the person knows not to look for one. After R266
+        this dialog is reached only by a true precondition abort.
         """
+        from platterpus.paths import SEND_DIR
+
+        # Where the attempt's transcript stays goes to the app log, for whoever
+        # reads that, rather than into the dialog as a second place to look.
+        log.info("a run with nothing to send; its transcript stays in %s", artifact_dir)
         reason = str(getattr(report, "ended_reason", "") or "")
         first = ""
         for step in getattr(report, "steps", []) or []:
@@ -1444,10 +1456,9 @@ class ProvisioningMixin(MainWindowShared):
             "send and no archive was made.\n\n"
             + (f"{first}\n\n" if first else "")
             + (f"Why it stopped: {reason}\n\n" if reason else "")
-            + "Fix the step above and start the acceptance test again. The "
-            "transcript of this attempt is kept"
-            + (f" in {artifact_dir}" if artifact_dir is not None else "")
-            + "."
+            + "Fix the step above and start the test again. Nothing was added "
+            f"to the folder of files to send ({SEND_DIR}); the next run's test "
+            "bundle will be there."
             + (
                 f"\n\n{self._acceptance_overread_note}"
                 if self._acceptance_overread_note

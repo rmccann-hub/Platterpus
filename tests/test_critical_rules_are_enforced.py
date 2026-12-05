@@ -2111,7 +2111,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
-    "help_content.py": 780,  # R270 (2026-12-05) 771 -> 780: every bundle in the one folder of files to send, named for what it is
+    "help_content.py": 782,  # R270 (2026-12-05) 780 -> 782: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2989,7 +2989,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
     # **-> 2036** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_provision.py": 2052,  # R270 (2026-12-05) 2036 -> 2052: every bundle in the one folder of files to send, named for what it is
+    "ui/main_window_provision.py": 2063,  # R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME

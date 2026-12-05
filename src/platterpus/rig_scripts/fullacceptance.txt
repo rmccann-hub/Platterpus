@@ -2748,25 +2748,29 @@ log =============================================================
 log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
 log asks in this console for the damaged disc, then for each disc
 log of the census, and its last step is yours (Z9). Either way:
-log Everything this run made is in ONE session folder under
-log ~/platterpus-rig/ - the rips, the transcript, the screenshots
-log and ONE .tar.gz, which a dialog names when the window comes
-log back, with a button that opens the folder. Send that file. It
-log carries the transcript, the app
-log log, the settings, the screenshots and every rip folder's text
-log artifacts (logs, cue sheets, reports, checksums). No audio.
+log Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
 log If the dialog is gone, the same path is on the SEND THIS ONE FILE
 log line in the app log.
 log =============================================================
-# WHY THIS DOES NOT NAME A FOLDER. It used to say the bundle was under
-# `~/.local/share/platterpus/bundles/` and to then run `--rig-session`. Both were
-# wrong after v0.6.32 moved the session into the app, and wrong again when
-# everything a run makes moved into its one session folder (maintainer,
-# 2026-09-24) — there is no second command either. Two surfaces answering "where is my file?" with different
-# answers is `docs/testing.md` §5.al, and the one a tired operator reads at 7am
-# was the stale one. So this text now points at the surface that COMPUTES the
-# answer instead of restating it - the dialog cannot drift from the path it was
-# handed.
+# WHY THIS NAMES ONE FOLDER, AND THE SAME ONE AS EVERY SCRIPT. It used to say the
+# bundle was under `~/.local/share/platterpus/bundles/` and to then run
+# `--rig-session`. Both were wrong after v0.6.32 moved the session into the app,
+# and wrong again when everything a run makes moved into its one session folder
+# (maintainer, 2026-09-24) — there is no second command either. From TASKS R270
+# (the owner, 2026-12-05: "i dont want to need to look around") every bundle of
+# every kind goes to ONE folder, `paths.SEND_DIR`, and every script's DONE lines
+# name it in the same words (`tests/test_send_folder.py` holds them). Two surfaces
+# answering "where is my file?" with different answers is `docs/testing.md`
+# §5.al, and the one a tired operator reads at 7am was the stale one. So the
+# folder is one constant that a test holds this text to, and the file's own name
+# comes from the dialog, which cannot drift from the path it was handed.
 # --- Z1. THE DAMAGED DISC: THE RUN ASKS FOR IT, AND WAITS -------------------
 # TASKS R260, the owner's choices of 2026-12-04: "Everything, one run" and
 # "Yes, add a swap step". Everything above ran on the reference disc, overnight
