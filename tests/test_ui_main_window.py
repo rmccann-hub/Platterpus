@@ -7116,6 +7116,8 @@ def test_report_records_v7_process_blocks(teardown_threads, tmp_path: Path) -> N
         # v49 (R206): read at Start by `_start_rip_worker`, which this fixture
         # does not run, so the record holds no answer: null, not false.
         "tags_from_cd_text": None,
+        # v50 (R207): also read at Start, so null here for the same reason.
+        "release_found_by": None,
         "musicbrainz_release_id": "release-xyz",
         "lookup_disc_id": None,
         "catalog_number": None,

@@ -1312,7 +1312,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **524 -> 534** (2026-10-19, TASKS D2, `disallow_any_generics` retired): the module's two raw-JSON aliases, `_MbObject` / `_MbArray`, and the comment saying why their values are `Any`; naming them took the module off the opt-out list.
     # **534 -> 618** (2026-10-26, peer review 2.8): `_text`/`_as_dict`/`_as_list` coerce every value taken from the answer and bound it at `MAX_TEXT_CHARS`, and `_MALFORMED`/`_parsed`/`_release_detail` turn a payload of the wrong shape into the documented `MusicBrainzQueryError`; the adapter is the one place that reads the answer.
     # **618 -> 624** (2026-11-03, TASKS R89): `MB_HOST` and the constructor's `set_hostname(MB_HOST, use_https=True)`, the premise of accepting musicbrainzngs' uncapped read; it must sit where the library is configured, and the reasoning lives in `docs/dependency-contracts.md`.
-    "adapters/musicbrainz_client.py": 624,
+    # **624 -> 789** (2026-12-05, TASKS R207, find the release by hand): `search_releases` and `releases_by_barcode` on the ABC (non-abstract, raising the documented error) and on `MusicBrainzNgsImpl`, the digits-only barcode query checked at the call, `_parsed_search`, and `_MB_CALL_LOCK`, which serialises every MusicBrainz call now that two worker threads make them; every MusicBrainz call lives in this adapter (Critical rules 1 and 5), so this is where they belong.
+    "adapters/musicbrainz_client.py": 789,
     # **585 -> 594 on 2026-09-10** (log-verification race, above): the same
     # keyword on the ABC, where it belongs: any ripper that writes its
     # signature last has the window, so this is a property of the SEAM and
@@ -2111,7 +2112,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
-    "help_content.py": 782,  # R270 (2026-12-05) 780 -> 782: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    # **771 -> 784** (2026-12-05, TASKS R207): *Unknown discs* describes Rip → Find the release by hand…, its three ways to ask, the fit column's marks and the question before a misfit.
+    # R270 (2026-12-05) 780 -> 782: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
+    "help_content.py": 795,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2378,7 +2382,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1392 -> 1396** (2026-12-03, R223): `RipBlock.tray_lock`, typed by `tray_lock_report.TrayLockBlock`.
     # **-> 1399** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **1399 -> 1401** (2026-12-03, R206, round 44): `DiscBlock.tags_from_cd_text` (v49): an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "report_types.py": 1401,
+    # **1401 -> 1404** (2026-12-05, TASKS R207): `DiscBlock.release_found_by` (v50), how the release was found.
+    "report_types.py": 1404,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2556,7 +2561,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "rip_report.py": 4259,
+    # **4259 -> 4264** (2026-12-05, TASKS R207): schema v50's note for `disc.release_found_by`.
+    "rip_report.py": 4264,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2765,6 +2771,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **725 -> 739** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `drive_released` and `check_holds_drive`, which the window asks before it reads a disc.
     # **739 -> 821** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the intro for a backend that measures both, the offset button and its label, what each button runs, and the result text for a found offset and an offset-only run.
     # **821 -> 832** (2026-11-26, the fork's round 43 lap 1 S39: the owner's log showed the probe's end and not its start): each run logs its start and what it measures.
+    # **new at 529** (2026-12-05, TASKS R207): one window, Find the release by hand: three ways to ask, the candidates and their fit, the question before a release that does not fit, and its own search thread's teardown. The input checks, the fit and the worker are already their own modules (`release_query.py`, `release_fit.py`, `workers/mb_search_worker.py`); what is left is the one dialog.
+    "ui/find_release_dialog.py": 529,
     "ui/drive_setup_dialog.py": 867,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
@@ -2852,7 +2860,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1974 -> 1971** (2026-12-04, TASKS R262): down: Tools → Advanced → Run test script… left.
     # **-> 1972** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 1976** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window.py": 2004,  # R270 (2026-12-05) 1976 -> 2004: every bundle in the one folder of files to send, named for what it is
+    # **1976 -> 1986** (2026-12-05, TASKS R207): `FindReleaseMixin` in the class list, Rip → Find the release by hand… (also shown in the album menu, and locked during a rip), the closing window closing an open search, and `_on_mb_release_detail` asking whether a hand pick stands; the logic is `ui/main_window_find_release.py`, the window `ui/find_release_dialog.py`.
+    # R270 (2026-12-05) 1976 -> 2004: every bundle in the one folder of files to send, named for what it is
+    # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
+    "ui/main_window.py": 2014,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3128,7 +3139,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
     # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
     # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_rip.py": 5622,  # R270 (2026-12-05) 5604 -> 5622: every bundle in the one folder of files to send, named for what it is
+    # **5604 -> 5611** (2026-12-05, TASKS R207): `release_found_by` read at Start onto the record and written into `disc` (v50).
+    # R270 (2026-12-05) 5604 -> 5622: every bundle in the one folder of files to send, named for what it is
+    # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
+    "ui/main_window_rip.py": 5629,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3177,7 +3191,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
     # **-> 605** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_shared.py": 605,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
+    # **605 -> 611** (2026-12-05, TASKS R207): `_on_mb_release_detail` and `_release_found_by_now` declared, which `FindReleaseMixin` and `RipMixin` call.
+    "ui/main_window_shared.py": 611,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3211,7 +3226,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **315 -> 317** (2026-12-03, TASKS R201-R203): `PostRipRecord.derived_extras`.
     # **-> 324** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **324 -> 327** (2026-12-03, R206, round 44): `PostRipRecord.tags_from_cd_text`, frozen at Start: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "ui/post_rip_record.py": 327,
+    # **327 -> 330** (2026-12-05, TASKS R207): `PostRipRecord.release_found_by`, frozen at Start.
+    "ui/post_rip_record.py": 330,
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.

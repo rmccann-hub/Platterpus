@@ -409,6 +409,9 @@ class DiscBlock(TypedDict):
     unknown: bool | None
     #: v49 (R206): an unknown rip's track list was filled from the disc's CD-TEXT.
     tags_from_cd_text: NotRequired[bool | None]
+    #: v50 (R207): how the release was found: searched, pasted link, barcode,
+    #: the disc-ID lookup, or no release (an unknown rip); null when unknown.
+    release_found_by: NotRequired[str | None]
     musicbrainz_release_id: str | None
     catalog_number: str | None
     barcode: str | None
