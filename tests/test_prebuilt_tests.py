@@ -73,10 +73,17 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
 #: asking for the lock is not holding it, and that both X7 steps wait for the
 #: rip's own Tray lock: row to say held; no step added (1068).
+#: Re-pinned 2026-12-05 for TASKS R277, the owner's "make the full acceptance
+#: run test for everything it can": the damaged disc's secure re-read (N2 to
+#: N5) after Z6, the unknown-disc part (Z10, one `run-block` of Unknown-disc
+#: acceptance's E, F and G) after the census, Z9's `swap-disc back`, and the
+#: header's and Q's words saying so; 1068 steps to 1122 (1372 expanded), the
+#: header's figure 17 to 27 hours; and Z1's and R1's by-hand lines name the
+#: User Guide's By hand recipe (gap G23, TASKS R296), no step added.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "10a56e1670d954b82e8e103c8eb019c42737fa34e1334ddf02e5386faaba67ca",
-        1068,
+        "d32e80b5ee1be006969e6b94b9231666c1c6628d1cc0753e62f6d8963d48e309",
+        1122,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -128,7 +135,11 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "defaults",
         "damagedswap",
         "damagedtests",
+        # TASKS R277: the damaged disc's secure re-read while it is in, and an
+        # unknown disc after the census.
+        "damagedsecure",
         "censusloop",
+        "unknownswap",
         "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
@@ -255,7 +266,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1267), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1372), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

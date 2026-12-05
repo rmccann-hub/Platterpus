@@ -560,15 +560,19 @@ send that one file.
   rips, then runs every other test that uses the reference disc (Drive mode,
   Disc ISRC, the over-read probe, Drive speed and Read-speed cap). Then it
   **asks you to change the disc**: the tray opens and the test window says which
-  disc to put in, first the damaged disc, then each disc of the census. It waits
-  for you (up to twelve hours), and carries on by itself once the drive has read
-  the new disc. Putting the same disc back does not count; the tray opens again.
-  To end the census, close the tray with no disc in it, or put the reference
-  disc back, which the last step needs: it starts a rip and asks you to close
-  the test window while the rip reads. The list gives each test's length,
-  worked out from its script at your drive's speed: at the project test rig's
-  recorded speed the Full acceptance run is about 14 to 23 hours, plus the time
-  you take to swap discs. **Standard acceptance**, an hour or two, answers
+  disc to put in, first the damaged disc (it also re-reads that whole disc, which
+  can take most of a day), then each disc of the census, then a disc MusicBrainz
+  does not know. It waits for you (up to twelve hours), and carries on by itself
+  once the drive has read the new disc. Putting the same disc back does not
+  count; the tray opens again. To end the census, close the tray with no disc
+  in it, or put the reference disc back. To skip the unknown disc, do the same:
+  a skipped part is declined, not failed, and so is a disc MusicBrainz knows.
+  The last step asks for the reference disc if it is not in, starts a rip and
+  asks you to close the test window while the rip reads. The list gives each
+  test's length, worked out from its script at your drive's speed: at the
+  project test rig's recorded speed the Full acceptance run is about 17 to 27
+  hours, plus the time you take to swap discs and the damaged disc's hard
+  tracks. **Standard acceptance**, an hour or two, answers
   "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
   reference disc only: they never ask for another disc. **Four bundles** put
@@ -594,14 +598,41 @@ The box under the choice says what will run, roughly how long it takes, and
 whether it counts as evidence. **Edit script…** opens the chosen test in the
 test-script console instead, to read or change it first.
 
-**A disc MusicBrainz does not know has a test of its own.** The Full acceptance
-run stops when it cannot identify the disc, because every rip after that would
-be about a release nobody chose. Choose **Unknown-disc acceptance** for that
-path: put in a disc MusicBrainz does not know, with at least two tracks (a CD-R
-of your own recordings is the reliable choice), and it accepts *Rip as unknown
-album*, rips two tracks, and checks the placeholder tags and the report. About
-15 minutes, the same session folder and the same one file to send. On a disc
-MusicBrainz knows, it stops in its first minutes and says so.
+**A disc MusicBrainz does not know has a test of its own, and a part of Full.**
+The Full acceptance run stops when it cannot identify the reference disc,
+because every rip after that would be about a release nobody chose; its
+unknown-disc part comes after the census, on a disc you put in for it.
+**Unknown-disc acceptance** runs the same path on its own: put in a disc
+MusicBrainz does not know, with at least two tracks (a CD-R of your own
+recordings is the reliable choice), and it accepts *Rip as unknown album*, rips
+two tracks, and checks the placeholder tags and the report. About 15 minutes,
+the same session folder and the same one file to send. On a disc MusicBrainz
+knows, it stops in its first minutes and says so.
+
+**By hand, during and after a Full acceptance run.** The run says each of
+these in its test window when it gets there:
+
+- **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
+  itself. Nothing is wrong; leave the drive alone.
+- **The press-the-eject-button prompt** (section X7): if it appears, press the
+  drive's own eject button once (the tray should stay shut) and click *I
+  pressed the eject button*. It appears only while the tray lock holds, which
+  it never has on the test rig, so you will most likely not see it.
+- **The empty tray** (section Z1): when the tray opens for the damaged disc,
+  take the reference disc out, close the tray with nothing in it, wait about
+  20 seconds, then open it again and put the damaged disc in.
+- **After the run:** suspend the computer and wake it, then run **Disc
+  census**; restart it, then run **Disc census**; power it off fully, then run
+  **Disc census**. Send each of the three bundles.
+
+**What the Full acceptance run cannot do**, so you do it by hand or it waits:
+the restart, power-off and suspend above (a run ends with its computer); the
+Walkthrough pictures (a fresh account, so no real name shows); the eject button
+under a held tray lock (above); discs you may not have (pre-emphasis, a hidden
+track before track 1, CD-TEXT, a data track: the census finds them if you do);
+a drive AccurateRip does not list; a second computer and distro; **Tools →
+Uninstall Platterpus…**, a real update to a newer release, and a first-run setup without the
+container. The project's test plan says why for each.
 
 **Only the whole Full acceptance run counts as evidence** toward a version or a
 handshake close. Any other test says so at the top of its transcript, and a

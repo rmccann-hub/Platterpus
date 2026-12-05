@@ -75,6 +75,11 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     "drivecapdamaged.txt": (
         "dc05dd2ce450cd382b3f6ea118e1f7e4e3dbb9e8c7e745c40ba3386501bdbced"
     ),
+    # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
+    # pinned as it stood at origin/main c051cb1b, never changed by the cut.
+    "unknowndiscacceptance.txt": (
+        "a17070fa829e609f2f7b886408d98e4eb0634dcf2e5d5d2fa7e19d580b8db663"
+    ),
 }
 
 
@@ -113,6 +118,9 @@ IN_FULL: Final[dict[str, str]] = {
     "drivecap": "drivecaptests",
     "drivecapdamaged": "damagedtests",
     "disccensus": "censusloop",
+    # TASKS R277: a disc MusicBrainz does not know, asked for after the census;
+    # Z10 runs the block cut from its file (`unknowndisc`) once.
+    "unknowndisc": "unknownswap",
 }
 
 #: The ones Full already did before R260, each with the steps of Full's that
@@ -156,7 +164,6 @@ NOT_FULLS: Final[frozenset[str]] = frozenset(
         "allcensus",
         "damageddisc",
         "shortchecks",
-        "unknowndisc",  # a disc MusicBrainz does not know
         "walkthrough",  # pictures for the guide; not evidence
     }
 )
@@ -202,18 +209,139 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
     text = (packaged_scripts_dir() / "fullacceptance.txt").read_text(encoding="utf-8")
     sections = [m.group(1) for line in text.splitlines() if (m := _HEADER.match(line))]
     q = sections.index("Q")
-    assert sections[q + 1 :] == ["Z1", "Z2", "Z3", "Z4", "Z5", "Z6", "Z7", "Z9"]
+    assert sections[q + 1 :] == [
+        *("Z1", "Z2", "Z3", "Z4", "Z5", "Z6"),
+        *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
+        "Z7",
+        "Z10",  # TASKS R277: a disc MusicBrainz does not know
+        "Z9",
+    ]
     assert sections[-1] == "Z9", "closing the console ends the run: it is last"
     steps = _full_steps()
     swaps = [i for i, s in enumerate(steps) if s.verb == "swap-disc"]
     q_at = next(i for i, s in enumerate(steps) if s.source.startswith("log --- Q."))
     assert swaps and min(swaps) > q_at, "every swap comes after the reference disc"
-    required = [steps[i] for i in swaps if "until-none" not in steps[i].args]
-    census = [steps[i] for i in swaps if "until-none" in steps[i].args]
+
+    def mode(step: Step) -> str:  # the word after the minutes, if it is a mode
+        word = step.args[1] if step.args[0].isdigit() else step.args[0]
+        return word if word in ("until-none", "optional", "back") else ""
+
+    required = [steps[i] for i in swaps if not mode(steps[i])]
+    census = [steps[i] for i in swaps if mode(steps[i]) == "until-none"]
+    optional = [steps[i] for i in swaps if mode(steps[i]) == "optional"]
+    back = [steps[i] for i in swaps if mode(steps[i]) == "back"]
     assert len(required) == 1 and "damaged disc" in required[0].joined()
     assert len(census) == 20, "the census asks for up to twenty discs"
+    assert len(optional) == 1 and "MusicBrainz does not know" in optional[0].joined()
+    assert len(back) == 1 and swaps[-1] == steps.index(back[0]), (
+        "the last swap asks for the disc the run began with"
+    )
     last_rip = max(i for i, s in enumerate(steps) if s.verb == "rip")
     assert last_rip > max(swaps), "PP-13's rip is after every swap"
+
+
+def _section_steps(letter: str) -> list[Step]:
+    """The steps of one Full section, by its letter, expanded."""
+    out: list[Step] = []
+    inside = False
+    for step in _full_steps():
+        if step.verb == "log" and step.joined().startswith("--- "):
+            inside = step.joined().startswith(f"--- {letter}. ")
+            continue
+        if inside:
+            out.append(step)
+    return out
+
+
+def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
+    """TASKS R277, the owner's word of 2026-12-05: the damaged disc's secure
+    re-read joins Full right after Z6, so it costs no swap of its own, and its
+    wait cancels nothing inside the rip's own limits (R253)."""
+    from platterpus.uiscript.runner import MAX_RIP_WAIT_S
+
+    order = blocks.FULL_ORDER
+    assert (
+        order.index("damagedtests")
+        < order.index("damagedsecure")
+        < order.index("censusloop")
+    )
+    steps = _full_steps()
+    z1 = next(i for i, s in enumerate(steps) if s.source.startswith("log --- Z1."))
+    rip = next(
+        i
+        for i, s in enumerate(steps)
+        if i > z1
+        and s.verb == "rip"
+        and "damaged secure reread" in steps[i - 1].joined()
+    )
+    swaps = [i for i, s in enumerate(steps) if z1 < i < rip and s.verb == "swap-disc"]
+    assert len(swaps) == 1, "only Z1's swap stands between Q and the re-read"
+    n3 = _section_steps("N3")
+    verbs = [s.verb for s in n3]
+    assert verbs.count("rip") == 1 and ("select-tracks", ("all",)) in [
+        (s.verb, s.args) for s in n3
+    ]
+    waits = [float(s.args[0]) for s in n3 if s.verb == "wait-for-rip"]
+    assert waits == [MAX_RIP_WAIT_S], "it expects the ceiling, the only cancel"
+    assert "cancel-rip" not in verbs and "cyanrip-timeout" not in verbs
+    assert ("set", ("rip_goal", "archival")) in [(s.verb, s.args) for s in n3]
+
+
+def test_the_unknown_disc_part_is_asked_for_after_the_census_and_can_be_declined() -> (
+    None
+):
+    """TASKS R277: Z10 runs Unknown-disc acceptance's E, F and G once, inside one
+    run-block, so an optional swap the person skips, or a disc MusicBrainz
+    knows, declines all of it; Z9 then asks for the reference disc back."""
+    order = blocks.FULL_ORDER
+    assert (
+        order.index("censusloop")
+        < order.index("unknownswap")
+        < order.index("consoleclose")
+    )
+    steps = _full_steps()
+    z10 = [s for s in steps if s.source.startswith("[unknown1]")]
+    assert z10, "the unknown-disc block did not expand"
+    line = {s.line_no for s in z10}
+    assert len(line) == 1, "every step of the part shares the run-block's line"
+    first = [s for s in z10 if s.verb not in ("log", "run-size")]
+    assert first[0].verb == "swap-disc" and first[0].args[1] == "optional"
+    assert [s.verb for s in first[1:3]] == ["rescan", "decline-if-known"]
+    assert "abort-if-failed" not in [s.verb for s in z10], (
+        "a stop inside Full would end the run before Z9"
+    )
+    rips = [i for i, s in enumerate(z10) if s.verb == "rip"]
+    assert len(rips) == 2
+    for at in rips:  # each rip is held, never run, if the disc is not ready
+        section = max(
+            i for i in range(at) if z10[i].verb == "log" and "--- Z1" in z10[i].joined()
+        )
+        held = [s.verb for s in z10[section:at]]
+        assert "expect-unidentified" in held and "skip-rest-if-failed" in held
+    z9 = _section_steps("Z9")
+    assert z9[1].verb == "swap-disc" and z9[1].args[1] == "back", (
+        "Z9 asks for the disc the run began with before it identifies it"
+    )
+
+
+def test_every_step_after_q_runs_only_in_a_full_size_run() -> None:
+    """TASKS R277: a cut section keeps its source's own `run-size` line, and
+    Unknown-disc acceptance's sections say Quick, which inside Full's run-block
+    would run the unknown-disc rips in a Standard or Quick run. The cut makes
+    them Full-size; this reads the size each step after Q runs at."""
+    declared: str | None = None
+    past_q = False  # from Z1, the first section after Q
+    counted = 0
+    for step in _full_steps():
+        if step.source.startswith("log --- Z1."):
+            past_q = True
+        if step.verb == "run-size":
+            declared = step.args[0]
+            continue
+        if past_q and step.verb != "log":
+            counted += 1
+            assert declared == run_sizes.FULL, (step.source, declared)
+    assert counted >= 200, f"floor: only {counted} steps after Q were read"
 
 
 def test_standard_and_quick_never_ask_for_a_disc() -> None:

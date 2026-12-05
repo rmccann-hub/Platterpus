@@ -9,11 +9,13 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 14 to 23 hours at the test rig's
+#                     Full      about 17 to 27 hours at the test rig's
 #                               recorded speed (Run tests works out
 #                               yours), plus the time you take to swap
-#                               discs (TASKS R260, the owner's
-#                               "Everything, one run"): the main run below,
+#                               discs and the damaged disc's hard tracks
+#                               (TASKS R260, the owner's "Everything, one
+#                               run", and R277, "test for everything it
+#                               can"): the main run below,
 #                               about 2 to 2.5 hours on a healthy disc in the
 #                               rig's drive while a round compares two builds
 #                               (P5 and P6 run), under 2 hours when it does
@@ -23,13 +25,18 @@
 #                               the over-read probe, Drive speed and Drive
 #                               cap, about 2 to 3.5 hours); then Q; then the
 #                               run ASKS, in its console, for the damaged
-#                               disc (Z1 to Z6, 30 minutes to 2 hours) and
+#                               disc (Z1 to Z6, 30 minutes to 2 hours, then
+#                               N2 to N5, its whole-disc secure re-read,
+#                               which can take 7 to 10 hours on that disc),
 #                               for every other disc you have (Z7 and Z8, the
-#                               Disc census, about 2 minutes a disc); and
-#                               last (Z9) it asks you to close the console
-#                               while a rip reads. START IT AND LEAVE IT:
-#                               everything before Z1 is unattended, and Z1
-#                               waits up to twelve hours for you.
+#                               Disc census, about 2 minutes a disc) and for
+#                               a disc MusicBrainz does not know (Z10, about
+#                               15 minutes, or skip it); and last (Z9) it
+#                               asks for the reference disc back if it is not
+#                               in, and for you to close the console while a
+#                               rip reads. START IT AND LEAVE IT: everything
+#                               before Z1 is unattended, Z1 waits up to
+#                               twelve hours for you, and so does Z7.
 #                               These are typical figures, not a record: the
 #                               run states its own estimate when it starts
 #                               and after section E (run-estimate), and the
@@ -232,7 +239,8 @@ log FULL ACCEPTANCE RUN - end to end, one pass
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
 log a Full acceptance run then runs every other reference-disc test (W1 to X6),
-log and at the end asks here for the damaged disc and the census discs
+log and at the end asks here for the damaged disc, the census discs
+log and a disc MusicBrainz does not know
 log =============================================================
 
 # THE BASELINE: every user setting, SET to its shipped default or KEPT on purpose.

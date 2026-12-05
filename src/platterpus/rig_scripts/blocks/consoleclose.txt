@@ -33,6 +33,7 @@
 
 log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
 run-size full
+swap-disc 720 back the reference disc, which this run began with, for its last step
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 expect-tracks 5+
 abort-if-failed the reference disc is not in the drive, so there is no rip for you to stop; the run ends here

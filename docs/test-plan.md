@@ -1002,7 +1002,7 @@ so its inactivity multiplier is not read.
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
 | Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | —. **Asking is not holding** (TASKS R267): on 2026-12-04 every rip asked and none held (`Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`); whether a lock can hold on Linux at all is the fork's to answer (round 44 lap 7 S7), and every tray step now reads the rip's own row before it relies on a lock |
-| Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Added**, X7 (Read-speed cap's G2), on the owner's *"Allow, as a measurement"*; its second step is **by hand** | Two steps under one app rip of tracks 1 to 3 that reads with `--lock-tray`, the one argued exception to `cycle-tray`'s refusal under a rip, and only for a locked rip of this script's on a build that lists the flag. First `eject-while-ripping`, a software request by `eject`'s CD-ROM method alone (its SCSI method allows removal first and would lift any lock). As we read the Linux cdrom driver (`drivers/cdrom/cdrom.c`, `cdrom_ioctl_eject`; not re-read here), CDROMEJECT is refused with EBUSY while another program has the drive open, before the drive is asked, so that request measures the kernel; a refusal in those words is said as "refused by the kernel (the device is open), so the drive's lock was not reached". Then the real check, `press-eject-button 120`: a person presses the drive's own front-panel button once, which is what PREVENT MEDIUM REMOVAL guards, and clicks *I pressed the eject button* in the console; nobody there is "not measured". Each says whether the tray moved and how the rip ended, closes a tray that opened once the rip is over, and never fails; `record-accuracy` records the rip's CRCs and AccurateRip results, and X6's kernel log covers the moment. **Only over a lock that holds** (TASKS R267): both first wait for the live rip's own `Tray lock:` row and go on only if it says held. On 2026-12-04 no rip's lock held (all 445 rows `not held: libcdio returned "driver operation not permitted", with no sense data`; the fork's round 44 lap 7 S7 reads it as libcdio opening the drive read-only, which we have not verified), so on that rig both record "not measured" and the prompt never appears |
+| Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Added**, X7 (Read-speed cap's G2), on the owner's *"Allow, as a measurement"*; its second step is **by hand** | Two steps under one app rip of tracks 1 to 3 that reads with `--lock-tray`, the one argued exception to `cycle-tray`'s refusal under a rip, and only for a locked rip of this script's on a build that lists the flag. First `eject-while-ripping`, a software request by `eject`'s CD-ROM method alone (its SCSI method allows removal first and would lift any lock). As we read the Linux cdrom driver (`drivers/cdrom/cdrom.c`, `cdrom_ioctl_eject`; not re-read here), CDROMEJECT is refused with EBUSY while another program has the drive open, before the drive is asked, so that request measures the kernel; a refusal in those words is said as "refused by the kernel (the device is open), so the drive's lock was not reached". Then the real check, `press-eject-button 120`: a person presses the drive's own front-panel button once, which is what PREVENT MEDIUM REMOVAL guards, and clicks *I pressed the eject button* in the console; nobody there is "not measured". Each says whether the tray moved and how the rip ended, closes a tray that opened once the rip is over, and never fails; `record-accuracy` records the rip's CRCs and AccurateRip results, and X6's kernel log covers the moment. **Only over a lock that holds** (TASKS R267): both first wait for the live rip's own `Tray lock:` row and go on only if it says held. On 2026-12-04 no rip's lock held (every row, 132 at a line start in 34 filed files, `not held: libcdio returned "driver operation not permitted", with no sense data`; the fork's round 44 lap 7 S7 reads it as libcdio opening the drive read-only, which we have not verified), so on that rig both record "not measured" and the prompt never appears |
 | A lock left after a SIGKILL (HW-26) | SIGKILL runs no release | **Covered**, X4 then X5 | —. G's `held-is-measured` never assumed the lock held, but its line said the tray stayed shut because of the lock; since R267 it names the SIGKILLed rip's `Tray lock:` row as where to read whether one held. With every row `not held` on 2026-12-04, X4 and X5 measured no lock |
 | The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z1 (added) | Before the damaged disc goes in: close the tray empty, wait 20 s, then open it; the swap waits on through it, and `record-kernel-log emptytray` keeps the kernel's lines |
 | The same disc put back | A reload may reset the cap or the disc read | **Covered**, X5 (three cycles with the disc in); Z7 never counts a disc twice | — |
@@ -1045,12 +1045,12 @@ so its inactivity multiplier is not read.
 
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
-| The damaged disc | The case paranoia exists for | **Covered**, Z2 to Z6; its whole-disc secure re-read is the *Damaged disc* bundle's | — |
+| The damaged disc | The case paranoia exists for | **Covered**, Z2 to Z6; **Added** (TASKS R277), its whole-disc secure re-read, N2 to N5, straight after Z6 while the disc is in | — |
 | Retry limits | `-r` bounds the frame retries | **Covered**, `-r 5` everywhere, `-r 12 -Z 4` in Y6; **Added**: the drive's own retry count (page 01h; 3 on the BDR-209D) | Changing the drive's count would be MODE SELECT: **Rejected (unsafe)** |
 | The per-track re-read time limit | A securing pass must end | **Covered** where it bites: every app rip's securing pass sends `--reread-time-limit`; Z on the damaged disc | — |
 | The chase budget | Secure re-read's reads | **Covered**, N and R | — |
 | A step timeout | A read that hangs must be killed | **Covered**, X4 (`cyanrip-timeout 30` kills a read) | — |
-| A cancel at each phase | Each must leave a signed log and a free drive | **Covered**: the album pass (I), the console closed mid-rip (Z9), SIGKILL (X4), SIGTERM on the damaged disc (Z4); the securing pass is the unknown-disc test's G | Identify: not built (a disc read has no cancel; a rescan replaces it). Verification, encoding and the post-rip checks: not built, they have no cancel and run to their end |
+| A cancel at each phase | Each must leave a signed log and a free drive | **Covered**: the album pass (I), the console closed mid-rip (Z9), SIGKILL (X4), SIGTERM on the damaged disc (Z4); the securing pass is the unknown-disc test's G, in Full since TASKS R277 as Z13 when an unknown disc is put in | Identify: not built (a disc read has no cancel; a rescan replaces it). Verification, encoding and the post-rip checks: not built, they have no cancel and run to their end |
 
 ### F8. Contention
 
@@ -1137,6 +1137,50 @@ press anything.
 5. **Our own second open during a rip.** **Recommended: (A)** keep the refusal;
    (B) an argued exception that runs one `cyanrip -I` under a rip, to see whether
    the rip stays bit-perfect.
+
+
+### F14. What the Full acceptance run still cannot do, and why
+
+**Why this section exists** (TASKS R277). The owner, 2026-12-05: *"make the full
+acceptance run test for everything it can. if there are other things you need
+then spell them out and why the full acceptance run will not do it"*. R277 put
+the two remaining script-reachable tests into Full: the damaged disc's
+whole-disc secure re-read (N2 to N5, right after Z6 while that disc is in, so it
+costs no swap) and the unknown-disc path (Z10: after the census the run asks for
+a disc MusicBrainz does not know; skipping it, or a disc MusicBrainz knows,
+declines it, never fails it; the census of 2026-12-04 found one, the 16-track
+disc `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` that neither MusicBrainz nor AccurateRip
+knows, first met in the round 30 runs, our round 30 lap 8 S17). What is left
+below is each thing Full still cannot do, why, and what to do instead. The
+User Guide's *Running the full acceptance test* carries a short version
+(`help_content.py`).
+
+| What | Why Full cannot do it | What to do instead |
+|---|---|---|
+| A restart, a full power-off and a suspend of this computer, each followed by a Disc census | A test run cannot carry on across a reboot or a suspend of its own computer: the app, its runner and the session end with the machine, and nothing restarts them. The cap moving across deep sleeps (HW-12) is what each would measure | **By hand, after the run** (Z1's by-hand lines, TASKS R265 F4): suspend and wake, then run *Disc census*; restart, then *Disc census*; power off fully, then *Disc census*. Send each run's bundle: three bundles, each `record-drive-speed census` and the kernel's lines |
+| The Walkthrough pictures (`walkthrough.txt`) | They must be taken in a fresh Linux account after first-run setup, so no real name, path or library shows in a picture (KDD-42 W2). A run in the owner's account cannot be that, and the pictures are not acceptance evidence | Run *Walkthrough pictures* in a `demo` account on the rig, on a commercial disc AccurateRip and CTDB both know (KDD-42 W5) |
+| The drive's own eject button under a tray lock that holds (X7's second step) | It can be measured only while the lock holds, and on this rig it never has: every `Tray lock:` row of the owner's run of 2026-12-04 (132 at the start of a line in 34 filed files, re-counted for our round 44 lap 8 S5) read `not held: libcdio returned "driver operation not permitted", with no sense data` (the fork's round 44 lap 7 S7; HW-26). Since R267 both X7 steps act only on `held`, so Full records "not measured" | Nothing until the fork's fix makes the lock hold; then X7 runs in Full, and its button press is best run in *Read-speed cap* or *Drive tests* with someone at the drive |
+| Discs the owner may not have: pre-emphasis, a track before track 1 (HTOA), CD-TEXT, an MCN, a data track or Enhanced CD, a non-ISO ISRC | Each needs a disc that carries it. Full's census (Z7) reads every disc the owner has and records each of these when present; the census of 2026-12-04 found none | Lend or buy such a disc and run Full (or *Disc census* then the test that uses it); a pre-emphasised disc also lets P3 grade real de-emphasis |
+| The offset refusal (E2's graded path, the one N/A step) | It needs a drive AccurateRip does not list; the rig's BDR-209D is listed, so the step changes nothing there | Run Full on a drive AccurateRip does not list |
+| A second machine and a second distro | 0.8.1's bar is every test green in one run, twice, on two machines and two distros (`CLAUDE.md`, KDD-35); one rig cannot be two | Run Full on a second computer with another distro |
+| Tools → Uninstall Platterpus… | It removes the app under test, its settings and its logs, mid-run | By hand after a run: Tools → Uninstall Platterpus… (or `bash uninstall.sh --dry-run` first), then check the list it showed is what went |
+| A real self-update | It needs a newer published release to update to, and releases are held. What Full does test of the update path: section A's `expect-newest-pair` reads both projects' release lists and fails unless this app is our newest release and the ripper the fork's newest, and B round-trips `update_channel` through the validator. The download, the attestation check and the swap of the running AppImage are not run | When a newer release exists: run the older AppImage, Check for updates, install, and run Full on the result |
+| A fresh first-run setup | It needs a machine without the `ripping` container and the exported ripper; the Full acceptance run runs on a set-up machine, and setting up again would replace the build under test | Test plan A3 and A4 on a clean account or machine; `platterpus --install-ripper` for the ripper alone |
+
+**The features being built for 0.7.134 on other branches.** Each gets a Full
+section once it merges; the section each should get, so the follow-up is
+mechanical (each is UX or ARCHIVAL as declared in `docs/testing.md` before it
+runs, and Full-size unless said):
+
+| Feature (TASKS) | The section Full should get |
+|---|---|
+| Several output formats in one rip (R216) and ALAC, Opus, Vorbis and AIFF (R217) | A two-track rip with every derived format chosen at once, after K3: `expect-derived-output <fmt>` for each, each checked against the FLAC master; then K4 restores FLAC alone. ARCHIVAL for each lossless format (its decoded audio must match the master), UX for the lossy ones, as K1 |
+| An M3U playlist beside the rip (R218) | After F: the playlist exists, lists every track file of F's rip in order, by relative path, and each path resolves. UX |
+| A cover size limit or resize on embed (R210) | In K or after it: a rip with the limit set below the release's cover, then `expect-cover-art` reading the embedded picture's size within the limit, and the limit back. UX |
+| The MusicBrainz submit link for an unknown disc (R211) | In Z10, after Z11: the link is offered for the unknown disc and is the disc's own `musicbrainz_submit_url` (read, never opened). UX |
+| Rip on insert (R214) | At a swap: turn it on before the census's first swap and off after, so the disc put in starts its own rip; then `wait-for-rip` and `expect-rip-complete`. Better as its own section after Z7 with one disc, so the census still reads rather than rips |
+| Finding a release by hand (R207) | After E, on the reference disc: search for it by text and by a pasted release URL, and `expect-identified` with the reference release; on Z10's unknown disc, a search that finds nothing says so. UX |
+| Checking an old rip (R204) | After R: check F's whole-disc rip from its files (AccurateRip and CTDB) and expect the same per-track results as F's own log; a copy with a deliberate offset error is found and named. ARCHIVAL |
 
 ## Hardware test checklist
 
