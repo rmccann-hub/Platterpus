@@ -116,6 +116,9 @@ Twenty-one flags reach the argv builder's rip path (`adapters/cyanrip_backend.py
 | `--diagnostics` | file | `str`, a file name | `cyanrip-diagnostics-<stamp>.json`, unique per rip, in the rips folder | cyanrip's machine-readable record of the rip, the one artifact of a run refused before its log opens | HAVE |  HAVE |
 | `--prefer-accuraterip-match` | — | flag | sent only to a build that lists it (`.27` and later; `fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH`) | At the -Z repeat limit, keep the read AccurateRip matches at the highest confidence, where one does (default: false) | YES, on every rip, to `.27` and later |  HAVE |
 | `--reread-until-accuraterip` | an AccurateRip confidence | `int` | a whole number from 1 to INT32_MAX, checked before it is sent; we send only `2`, only with `-Z`, only to a build that lists it (`adapters/reread_until_accuraterip_args.py`) | Under -Z, read on past an agreement AccurateRip does not match, on a track it holds at this confidence or more, until a read it matches at this confidence or a limit (default: 0) | YES: `2`, on every pass we send with `-Z`, to `.31` and builds whose contract lists it; never without `-Z`. |  HAVE |
+| `--reread-time-limit` | seconds | `int` | ? | Seconds a -Z track's reads may take before none starts | YES: on the securing pass only, to `.28` and later: the largest of the re-read tracks' budgets, each the greater of 5 × the track's length and 2 × its album-pass read time, in seconds; not sent when any track's budget cannot be computed. | HAVE |
+| `--overwrite-existing` | — | flag | ? | Overwrite files this rip would write that already exist; from `.37`, a rip without it refuses at 64 to overwrite one | ? | HAVE from `.36`; the refusal without it from `.37` |
+| `--lock-tray` | — | flag | ? | Hold the drive's tray shut from its open to cyanrip's exit | ? | HAVE from `.37` |
 
 ## 1b. Flags of ours the rip path does not send
 
@@ -133,13 +136,10 @@ has no row in §1, §1b or §2.
 | `-h`, `--help` | Print this text | NO: we never print help; our probes read --version (§2) | HAVE |
 | `--stall-secs` | Report a frame read stalled this many seconds (0 disables) (default: 10) | NO: your default is kept | HAVE |
 | `--cache-probe` | Measure the drive's cache first (-I to measure without ripping) | NO: not in a rip; our acceptance script's section P and --rig-check send it with -I, probe-only | HAVE |
-| `--reread-time-limit` | Seconds a -Z track's reads may take before none starts | YES: on the securing pass only, to `.28` and later: the largest of the re-read tracks' budgets, each the greater of 5 × the track's length and 2 × its album-pass read time, in seconds; not sent when any track's budget cannot be computed. | HAVE |
 | `--keep-every-read` | Save each distinct -Z read, the kept one too, as WAV here | NO: not sent yet; our rebuild of a disputed second from several reads (TASKS R134) is what will send it; your `.30` and later carry it | HAVE |
 | `--read-vendor-settings` | Read a Pioneer drive's settings into the --diagnostics record | YES: our round 38 drive-test scripts send it on their first rip (`drivemode.txt`, `drivespeed.txt`); no app rip sends it yet (TASKS R137) | HAVE |
 | `--encoder-option` | Pass key=value to every encoder, in FFmpeg's names (repeatable) | NO: our rips write FLAC at your encoder's defaults; other formats are derived from the FLAC master by our own transcoder | HAVE |
-| `--overwrite-existing` | Overwrite files this rip would write that already exist | ? | HAVE from `.36` |
 | `--read-c2` | Read each sector with its C2 error pointers, into --diagnostics | ? | HAVE from `.37` |
-| `--lock-tray` | Hold the drive's tray shut from its open to cyanrip's exit | ? | HAVE from `.37` |
 | `--no-progress` | Print no progress line while reading; every other line as before | ? | HAVE from `.37` |
 | `-p`, `--pregap` | Track pregap handling: N=default\|drop\|merge\|track (repeatable) | NO: your default pregap handling is kept; a per-track choice is not offered | HAVE |
 | `-P`, `--paranoia` | Paranoia level (0..max, or 'none'/'max') | NO: your default level is kept; a lower level is not offered | HAVE |
@@ -284,7 +284,7 @@ positive teaches people to ignore the true ones.
 
 ## 4. NEED — blocking
 
-1. **Types and argument shapes in their published table.** Their §P1 gives flags
+1. **ANSWERED in round 44, and kept as the record of the ask:** `PROVIDER-CONTRACT.json`, from `.37`, gives each option's argument type and range (our round 44 lap 3 S15). **Types and argument shapes in their published table.** Their §P1 gives flags
    and spellings. It does not give argument *types*, so a flag whose argument
    changed from an int to a string would pass our agreement test silently. We
    cannot close the type half of the contract without this.
@@ -324,7 +324,7 @@ positive teaches people to ignore the true ones.
 
 ## 5. WANT — non-blocking
 
-1. **A machine-readable form of their table** (JSON or TSV beside the Markdown).
+1. **ANSWERED in round 44, and kept as the record of the ask:** `PROVIDER-CONTRACT.json`, beside the Markdown from `.37`. **A machine-readable form of their table** (JSON or TSV beside the Markdown).
    We currently parse their Markdown, which is a contract we did not agree to.
 2. **ANSWERED in §1's cyanrip column, and kept as the record of the ask:**
    confirmation of `-F` and the `-I`/`-J` exclusion, both in our builder and

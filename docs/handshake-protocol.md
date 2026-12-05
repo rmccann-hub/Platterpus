@@ -1,4 +1,4 @@
-# Handshake protocol v11
+# Handshake protocol v12
 
 **This file is the shared language. Both projects implement it; neither owns
 it.** cyanrip and Platterpus each have a gate that reads round files and decides
@@ -221,6 +221,9 @@ HANDSHAKE-NEXT-LAP: none — <why no lap follows>
 `(ours)` and `(yours)` are from the writer's side. The reader learns from the
 header what the round expects next and why, without reading the body. `none` is
 for a lap after which none is expected, such as the closing lap of a round.
+**A gate reads only how the value opens** (v12): `<n> (ours):`, `<n> (yours):`
+or the word `none`. What follows is for the reader, in the form above, and no
+gate grades it (C46).
 
 ## 3a. Addressing — where it came from, and what it wants changed (v3)
 
@@ -303,7 +306,8 @@ third commit.
   a file there as `<repo>@<evidence commit>:<path>` with its SHA-256, and the
   citation resolves at the commit it names, which must be reachable from that
   repository's `refs/heads/evidence` (§17). A run folder's README filed there
-  may be corrected on the default branch, as §19 says (v11).
+  may be corrected on the default branch, as §19 says (v11), and its manifest
+  row names the correcting commit, as HR-2.2 in §20 says (v12).
 
 ## 4. Verdict vocabulary — closed set
 
@@ -437,8 +441,8 @@ HANDSHAKE-TESTED: <what was run, on which pair>
 | field | why it is required for a close |
 |---|---|
 | `HANDSHAKE-PEER-VERDICT` | the other half of the agreement, transcribed from the file they actually sent. Not inferred from their silence, their tone, or the absence of objections. |
-| `HANDSHAKE-OUR-VERSION` / `HANDSHAKE-PEER-VERSION` | **which two programs agreed.** An agreement that does not name its parties cannot be quoted later. |
-| `HANDSHAKE-OUR-PIN` / `HANDSHAKE-PEER-PIN` | commit SHAs. A version string can be reused across builds; a SHA cannot. Pin SHAs, never tags or branch tips. |
+| `HANDSHAKE-OUR-VERSION` / `HANDSHAKE-PEER-VERSION` | **which two programs agreed**: the two builds of the pair the round reviewed, which `HANDSHAKE-TESTED` names and the close approves (§6a-bis R8 point 1), not the writer's newest release when it writes, which `HANDSHAKE-FROM-VERSION` gives (§3a) (v12). An agreement that does not name its parties cannot be quoted later. |
+| `HANDSHAKE-OUR-PIN` / `HANDSHAKE-PEER-PIN` | the commits of those two builds. A version string can be reused across builds; a SHA cannot. Pin SHAs, never tags or branch tips. |
 | `HANDSHAKE-TESTED` | **no approval without testing.** A round that closed with nothing tested approves a pair nobody checked. Name what ran and on which pair of builds. |
 
 Any one missing → **the round stays open**, and the gate must say *which* field is
@@ -505,6 +509,16 @@ verbatim rather than renamed.
    the whole of v5's saving**; steps 1, 2 and 4 are what make it safe.
 4. **If it holds no such lap**, the round does not close, and the gate MUST say
    which condition in step 1 failed.
+5. **The peer's transcription of this gate's own verdict is checked as well
+   (v12).** When step 2 or 3 would let the close proceed, and the candidate
+   lap's own `HANDSHAKE-PEER-VERDICT-SOURCE` names a lap of the gate's own side
+   in its record, identified as step 2 identifies one, the gate cross-checks the
+   candidate's `HANDSHAKE-PEER-VERDICT` against that lap's own
+   `HANDSHAKE-VERDICT` and **refuses on any mismatch**, naming both values and
+   both files. It is step 2 from the other side: the peer's gate refuses that
+   record under its step 2, and without this step the other gate closes it under
+   step 3. A source that names no lap of the gate's own side that it can place
+   leaves this step unchecked, and the gate prints that it was not checked.
 
 **What this does not do.** It does not let a gate infer a verdict from prose,
 from silence, or from tone. *Transcribed, not judged* is unchanged and now
@@ -787,6 +801,10 @@ It binds. **Name an event, never a lap number** — *"the first lap we send afte
 receiving your lap 10"*, not *"our lap 15"* — because a lap number can be
 overtaken by the sender's own choices and then has to be restated, and restating
 a pre-commit twice is the failure this rule exists to prevent.
+In a lap that declares `LSL: 4` or later, the line is a `WILL` with
+`owner: us`, `verdict:` and `unless:` naming X, and its `when:` is exactly
+`our next lap` (LSL 4, A2): the event is then always the writer's next lap,
+and what it waits on goes in `unless:` (v12).
 
 **R7 — Lap ceiling.** At **lap 21** a round must reach a terminal state. A lap
 22 is illegal without a recorded override (§6a-ter). Twenty-one laps is more
@@ -810,8 +828,9 @@ first; that is retired. So:
    suite passes (§6b), whether a round is open or not, and announces the
    release in its status block the same day (§6c).
 
-   **The build under review moves when the provider releases, not when a round
-   opens** (v7, D2). The provider gives its release's version and commit in its
+   **The consumer's build under review moves when the provider releases, not
+   when a round opens** (v7, D2), and the round's pin does not move with it
+   (R4). The provider gives its release's version and commit in its
    release manifest, and in a lap or its status block (§6c). The consumer's
    release names that build as its build under review and the last build a
    closed round approved as its approved pin. **Round 20's order is the one
@@ -821,7 +840,7 @@ first; that is retired. So:
 
    **A release's contract change is derived, never described** (v7, D9). The
    lap or status line that announces a release quotes the releasing side's
-   derivation of it: for cyanrip, `tools/contract-delta.py --rows <previous
+   derivation of it: for cyanrip, `tools/contract-delta.py --text <previous
    release> <candidate>`; for Platterpus, the diff of its generated consumer
    contract between the two releases; and for the bundle's shape, which neither
    side generates yet, each member added or removed as read from the bundle's
@@ -867,7 +886,7 @@ few rounds as needed, and let's fix as much as we can. I want to spend time on
 physical CD rips. Not arguing over bugs and language."* The same instruction.
 A finding goes to a commit, and the lap that reports it says what was fixed. A
 disagreement about wording is settled in the next version of the text, by the
-side whose text it is, and it is not argued across laps. A lap carries only
+side whose text it is. A lap carries only
 what the other side must act on or answer before the round can close. **The
 rules about evidence are unchanged**: answer from the artifact, revert-prove
 the fix, and keep `none` distinct from `unknown`. What R9 cuts is the
@@ -1017,8 +1036,9 @@ implement it.
 
 ## 6c. The status block (v7, D6)
 
-Each side's standing status opens with these declarations at column 0, and is
-updated in the same commit as any change to what they state:
+Each side's standing status carries these declarations at column 0, outside
+any fence and in the order shown, and is updated in the same commit as any
+change to what they state:
 
 ```
 STATUS-ROUND: <round>, OPEN|CLOSED[, what it waits on]
@@ -1035,8 +1055,9 @@ published release, marked `hotfix:` while the newest is one. In
 consumer's tree declares it when the line is written** (v8, E8), not the
 provider's stable commit: from v8 the two differ whenever the provider has
 released past the last pair a round approved.
-`STATUS-OPEN` repeats, once per open item, and each item is fixed under R3 or
-says why it cannot be. **It is not a lap**: it declares no `HANDSHAKE-*`
+`STATUS-OPEN` repeats, once per open item, its `<owner>` `us` or
+`them` from the writer's side, and each item is fixed under R3 or says
+why it cannot be. **It is not a lap**: it declares no `HANDSHAKE-*`
 header, and changing it needs no reply. Chiming in costs a commit to your own
 status, or a line in your next lap. **Each side's own suite checks its own block
 against its record, positionally**, so the convention has two implementations
@@ -1056,12 +1077,12 @@ S1 FACT read: The bundle is sha256 `<64 hex>`, <n> bytes, filed at `<dir>`.
   evidence: <side>@<sha>:<dir>/README.md:1
   holds: <the pair, provider then consumer>
 S2 FACT read: The pair was the newest when the run began, and still was when it ended.
-  evidence: <the bundle reader's report, or the acceptance run's own check>
+  evidence: <what checked the start, and what checked the end: the bundle reader's report checks both (R8 point 3); the acceptance run's own check, the start only>
   holds: <the pair>
 S3 FACT read: <one surface read, and what it shows>        (one per surface)
   evidence: <the filed artifact, with its line>
   holds: <the pair>
-S<n> NONE: No defect in <build> in the run.
+S<n> NONE: No defect in <build> in the run, other than each fixed below.
   scope: <what was read>
   evidence: <where>
   examined: <n> <unit>, closed
@@ -1248,7 +1269,7 @@ must have every one.
 
 | ID | case | expected |
 |---|---|---|
-| C46 | a file declaring protocol 7 or later with no `HANDSHAKE-NEXT-LAP`, or one that is neither `<n> (ours)` or `<n> (yours)` followed by `:`, nor `none` | refuse, naming the field (§3) |
+| C46 | a file declaring protocol 7 or later with no `HANDSHAKE-NEXT-LAP`, or one whose value opens with none of `<n> (ours):`, `<n> (yours):` and the word `none` | refuse, naming the field (§3) |
 
 ### Rows added in v8 — required once both gates implement 8
 
@@ -1260,6 +1281,16 @@ must have every one.
 | C47 | a file declaring protocol 8 or later with no `HANDSHAKE-INBOUND-OBSERVED` | refuse, naming the field (§5a, E11) |
 | C48 | a field line inside a fence that CommonMark recognises and a backtick-only, column-0 reading does not: a tilde fence, a fence indented by one to three spaces, or a backtick block that a shorter backtick line does not close | not a declaration; the gate does not read it and the digest does not count it (§2 rule 2, E10) |
 | C49 | a field line after a fence that is never closed | not a declaration: an unclosed block runs to the end of the file (§2 rule 2, E10) |
+
+### Rows added in v12 — required once both gates implement 12
+
+A gate implementing 11 must not be failed for missing them; a gate implementing
+12 must have every one.
+
+| ID | case | expected |
+|---|---|---|
+| C50 | the §5b candidate lap's own `HANDSHAKE-PEER-VERDICT-SOURCE` names a lap of the gate's own side, and the candidate's `HANDSHAKE-PEER-VERDICT` disagrees with that lap's `HANDSHAKE-VERDICT` | refuse, naming both values and both files (§5b step 5), including where step 3 would close on the candidate |
+| C51 | the candidate lap's own `HANDSHAKE-PEER-VERDICT-SOURCE` names no lap of the gate's own side that the gate can place | step 5 does not refuse; the gate prints that the peer's transcription of its verdict was not checked |
 
 ## 9. Grandfathering
 
@@ -1282,12 +1313,13 @@ during it.
 
 **The protocol is §1 to §9; what follows is how it came to be**, one section
 per version, each with the number it had in the version that wrote it, so a
-sent lap's citation of a section still finds it. Three texts here still
-bind, because no section above restates them: HR-2 and HR-2.1, which §17
-quotes and §3b applies, and the rule for a corrected README, part of HR-2
-from v11, which §19 quotes. v11 set this history apart under this heading
-at Platterpus's request (§19); it moved no section, renumbered none and
-reworded none.
+sent lap's citation of a section still finds it. Four texts here still bind,
+because no section above restates them: HR-2 and HR-2.1, which §17 quotes and
+§3b applies; the rule for a corrected README, part of HR-2 from v11, which §19
+quotes; and HR-2.2, that README's row in the manifest, part of HR-2 from v12,
+which §20 quotes. v11 set this history apart under this heading at
+Platterpus's request (§19); it moved no section, renumbered none and reworded
+none.
 
 ## 10. Changes in v2
 
@@ -1922,3 +1954,114 @@ v10 with it.
   second row, or which copy's bytes and SHA-256 a row gives. Until a lap of
   each side agrees those, neither side's checker enforces that half of the
   rule, and the correction is dated in the README itself.
+
+## 20. Changes in v12
+
+**v12 is v11 plus the row that names a corrected README's commit, a check of
+the peer's transcription of a gate's own verdict, what the close's version
+fields name, the wordings of Platterpus's round 30 lap 6 S23 that still
+needed it, and the changes in `seam-commands.md` that cyanrip's `.37` makes,
+and nothing else.** cyanrip's round 44 lap 1 proposed it, S29, and
+Platterpus's lap 2 accepted it, S22; cyanrip's lap 3 sent this text.
+
+- **A corrected README's row** (HR-2.2): what v11 left open (§19, *What v11
+  does not do*). The manifest gains a sixth column, `correcting_commit`, and
+  each side's row check reads a README's copy on the default branch against
+  it and the filed copy against the evidence branch, as v11's rule says. The
+  text follows, word for word, and is normative, part of HR-2 from v12; §3b's
+  last bullet and Appendix A's opening point to it. It ends v11's interim, in
+  which neither side's checker read a corrected README against the commit
+  that corrected it.
+- **§5b step 5, with C50 and C51** (cyanrip's known issue 13): a gate
+  cross-checks the newest peer lap's transcription of the gate's own verdict
+  when that lap's source names one of the gate's laps, so the two gates
+  refuse the same record. Found by a control in round 28's close rehearsal,
+  2026-09-28.
+- **§5's version and pin rows** (known issue 14): `HANDSHAKE-OUR-VERSION` and
+  `HANDSHAKE-PEER-VERSION` name the pair the round reviewed, which
+  `HANDSHAKE-TESTED` names, and the two pins are those builds' commits. In
+  rounds 28 and 43 a closing file named Platterpus's newest release as the
+  party where the round's runs had gone through the release before it.
+- **Wordings** (known issue 15, Platterpus's round 30 lap 6 S23, which cites
+  v7 as proposed at `09f39bc`): §3's `HANDSHAKE-NEXT-LAP` and C46 state the
+  one grammar both gates read; R9 drops *"it is not argued across laps"*,
+  which §15 says reads as the opposite of the paragraph after it; R6 says
+  what a pre-commit is in a lap written in LSL 4; R8 point 1 names the
+  consumer's build under review, and `--text` for `--rows`; §6c says where
+  the block is and who `<owner>` is; §6d's `S2` says what checks the run's
+  end, and its `NONE` allows for the fixes below it. Three of S23's items had
+  gone before v12: R8 point 2's scope (v8, E3), point 5's override (v8, E4)
+  and R10's literal (v8, E5).
+- **§15's first sentence, corrected here.** *"Nothing in v6 is withdrawn
+  except v3's deferral half of R3"* is short by two: v7 also withdrew v6's R4
+  *"Fixes queue"*, for fixes landed past the pin within the round, and R8
+  point 2's offer of both releases on their default channels, for the
+  provider's on beta (O3), which v8's E3 replaced in turn. §15 stays as v7
+  wrote it.
+- **`seam-commands.md`**, for cyanrip's `.37`: §7's refusal rows read
+  `.37`'s wordings, regenerated from its build (cyanrip's round 44 lap 3 S20
+  and S27, under the operator's override of Round 20's order for round 44);
+  §1b gains `--read-c2`, `--lock-tray` and `--no-progress` (S17, S18, S34);
+  and §1's `--overwrite-existing` row says `.37` refuses to overwrite a file
+  without it (S33).
+- **`seam-rules.md`** takes nothing from Platterpus's R229: S-19 and S-20,
+  in v10, are both of its rules, in the words of the laps that proposed
+  them.
+
+```text
+HR-2.2 (a corrected README's row; part of HR-2 from v12, added to PROTOCOL §20 word for word)
+a. (4) The manifest's header line is
+   `path	bytes	sha256	evidence_commit	last_default_commit	correcting_commit`, and every
+   row has six fields. correcting_commit is empty, except on the row of a run folder's README
+   (5a, HR-2.1 a) whose copy on the default branch has been corrected since it was filed.
+   There it is the full 40-character commit that made the default branch's copy what it is.
+b. (4) bytes and sha256 stay the filed copy's, the file at evidence_commit, and a path keeps
+   one row. The manifest stays append-only but for one field: a row's correcting_commit may
+   be filled, and later replaced by the commit of a further correction. It is never
+   emptied, and no other field of a row changes.
+c. The side whose manifest it is fills the field, in the pull request that makes the
+   correction or a later one, in a commit after the one it names, since a commit cannot
+   name itself. The named commit is an ancestor of the commit whose manifest names it, so a
+   side that squash-merges fills the field after the correction has merged.
+d. (8a) Each side's row check reads every row whose path the default branch holds, with
+   nothing fetched. When correcting_commit is empty, the default branch's copy is the row's
+   bytes and SHA-256. When it is set, the path is a run folder's README, the commit is an
+   ancestor of the commit being checked and changes that path, and the default branch's
+   copy is the file at that commit. A row whose correcting_commit changed since the base is
+   checked against its file at evidence_commit as an added row is (8a).
+e. (6) An evidence citation, `<repo>@<evidence commit>:<path>`, and a bare path resolved
+   through the manifest (6d), name the filed copy. A citation at a default-branch commit
+   names the copy that commit holds.
+f. (12) Order. Every reader of either side's manifest reads both shapes before either side
+   changes its own, and each side says in a lap when its readers do: a manifest at a commit
+   from before the change has five fields, and a five-field row's correcting_commit is
+   empty. Then each side changes its own manifest in one commit that adds the field to
+   every row, fills it on each row a. names, and changes nothing else.
+```
+
+**The versions v12 names**: `seam-rules.md` v10, `OWNERSHIP.md` v4,
+unchanged, and `seam-commands.md` as it lands with this file, which declares
+no version and is named by its hash.
+
+**Declaring 12.** As for 11: neither side declares 12 until both have said,
+in a lap, that their gate implements it, and **neither gate implements 12
+until this file is byte-identical in both trees.** Round 44 closes under v11;
+v12 governs from round 45. HR-2.2's own order is its clause f.
+
+### What v12 does not do
+
+- It does not change §4's vocabulary or §5's list of required fields, and it
+  adds no `HANDSHAKE-*` field: `correcting_commit` is a column of the
+  manifest.
+- It edits no file already sent, and no word of §10 to §19; §15's first
+  sentence is corrected above, not in §15.
+- It corrects only a run folder's README. The other files HR-2.1 a keeps on
+  both branches, such as Platterpus's
+  `outbound/artifacts/lsl-amendments-1.md`, stay their filed bytes.
+- It does not make a gate cross-check `HANDSHAKE-OUR-VERSION` or
+  `HANDSHAKE-PEER-VERSION` against `HANDSHAKE-TESTED`, or one side's closing
+  file against the other's.
+- It does not settle what a gate does when its own closing file's
+  `HANDSHAKE-PEER-VERDICT-SOURCE` names no lap it can place (step 2), where
+  the two gates differ today: one refuses and one falls back to the
+  transcription.
