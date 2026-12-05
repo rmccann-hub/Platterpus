@@ -135,10 +135,13 @@ class ReleasePickerMixin(DiscFactsMixin):
         hold_until_free(
             self,
             show,
+            # Not once a release is loaded: one found by hand while the offer
+            # waited behind that window answers the disc (TASKS R207).
             still_wanted=lambda: (
                 self._disc_retries.request == scan
                 and not self._rip_controls.is_unknown_mode()
                 and self._rip_worker is None
+                and not self._current_release_id
             ),
             what=f"unknown-album offer for scan {scan}",
             on_drop=forget,
