@@ -4534,7 +4534,8 @@ class ScriptRunner(
         """
         import threading
 
-        from platterpus import __version__, evidence_bundle, paths
+        from platterpus import __version__, build_info, evidence_bundle, paths
+        from platterpus.deps import manager as dep_manager
         from platterpus.send_folder import bundle_kind
 
         log_dir = paths.LOG_PATH.parent
@@ -4543,6 +4544,20 @@ class ScriptRunner(
         # the app's hidden data folder, where nobody looks without being told.
         send_dir = paths.SEND_DIR
         kind = bundle_kind(self._report.test_name or self._script_file_name)
+        # WHAT A SESSION'S BUNDLE CARRIES, this one carries too (R270): the
+        # settings file, every component's version and the diagnostics text.
+        # Read here, on the GUI thread, so the daemon closes over plain values;
+        # the diagnostics render is pure (no subprocess, no network).
+        components = json.dumps(
+            build_info.component_inventory(dep_manager.latest_report()), indent=2
+        )
+        try:
+            from platterpus.ui.dialogs.diagnostics_dialog import build_diagnostics_text
+
+            diagnostics = build_diagnostics_text()
+        except Exception as exc:  # noqa: BLE001 — the bundle must survive this
+            log.exception("could not render diagnostics for the run's bundle")
+            diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
@@ -4603,7 +4618,14 @@ class ScriptRunner(
                 log_dir=log_dir,
                 extra_dirs=extra_dirs,
                 album_dirs=albums,
-                files=diagnostics_record.bundle_members(records),
+                files={
+                    **diagnostics_record.bundle_members(records),
+                    "config.toml": paths.CONFIG_PATH,
+                },
+                extra_text={
+                    "DIAGNOSTICS.txt": diagnostics,
+                    "COMPONENTS.json": components,
+                },
             )
             if result.ok and result.path is not None:
                 log.info(

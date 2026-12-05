@@ -1941,7 +1941,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1161 -> 1189** (2026-10-16, TASKS R16): the bundle passes this machine's hostname and the owner's names (from the list outside the repository) to the export's redaction, records the hostname and name counts per member, and redacts its own manifest for all three. Finding and replacing them is `export_identity.py`; this is where the bundle's members are written.
     # **1189 -> 1194** (2026-11-03, review B8): `late_text`, text rendered from the entries after every file is judged, so the session's SOURCES.txt and MANIFEST.txt are one account.
     # **1194 -> 1225** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): `RUN_BUNDLE_MARKER`, `mark_run_bundle`, `run_bundle_named` and `build_bundle`'s `run_bundle`.
-    "evidence_bundle.py": 1262,  # R270 (2026-12-05) 1236 -> 1262: every bundle in the one folder of files to send, named for what it is
+    "evidence_bundle.py": 1264,  # R270 (2026-12-05) 1262 -> 1264: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # **334 lines on 2026-11-05**, crossing the ~300 heuristic with
     # `free_drive_after_cancel` (the rig's in-container cyanrip left reading after
     # a cancel). Kept as one module: it is one job, the work and the check the
@@ -2668,7 +2668,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1116 -> 1123** (2026-11-11, round 39 lap 1 S10): the record scan's cap 80 -> 400, with why: every chase read now keeps a record, and section R's five rips each chase.
     # **1123 -> 1124** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): the session's bundle is a run's.
     # **1124 -> 1126** (2026-11-30, TASKS R251): the session's wait for a cancelled rip adds the worker's wait for the drive to be released, so the two cannot drift.
-    "test_session.py": 1149,  # R270 (2026-12-05) 1126 -> 1149: every bundle in the one folder of files to send, named for what it is
+    "test_session.py": 1156,  # R270 (2026-12-05) 1149 -> 1156: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # **419 -> 422** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the per-row status label, which shows the installer's own error, states PlainText, with the comment saying why.
     "ui/dialogs/pending_installs.py": 422,
     # **new at 372** (2026-10-05, KDD-41, the side margin): crossed ~300 with the
@@ -3480,7 +3480,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5167** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`'s mixin joins the runner's bases and its readings reset with each run; the verbs live in `uiscript/drive_declared_verbs.py`.
     # **-> 5169** (2026-12-04, TASKS R265's decision 2): `eject-while-ripping`'s mixin joins the bases; the verb lives in `uiscript/locked_eject_verbs.py`.
     # **-> 5170** (2026-12-04, R265's X7): the console prompt of `press-eject-button` is cleared with each run.
-    "uiscript/runner.py": 5188,  # R270 (2026-12-05) 5170 -> 5188: every bundle in the one folder of files to send, named for what it is
+    "uiscript/runner.py": 5210,  # R270 (2026-12-05) 5188 -> 5210: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.

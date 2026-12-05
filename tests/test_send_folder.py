@@ -278,3 +278,102 @@ def test_the_closing_dialog_opens_the_send_folder(
     assert shown[0]["open_path"] == bundle.parent
     assert shown[0]["open_label"] == OPEN_SEND_FOLDER_LABEL
     assert send_folder_lines(bundle) in str(shown[0]["text"])
+
+
+# --- Everything in the bundle (R270 item 2) ---------------------------------
+
+
+def _members(archive: Path) -> list[str]:
+    import tarfile
+
+    with tarfile.open(archive) as tar:
+        return tar.getnames()
+
+
+def test_a_test_bundle_carries_the_app_log_and_the_drive_speed_history(
+    tmp_path: Path,
+) -> None:
+    """REGRESSION (R270): the owner uploaded ``drive-speed-history.jsonl`` by
+    hand beside the test bundle; it is beside the app log, and every bundle now
+    carries both, with a filed name for each (`scripts/evidence_names.py`)."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from evidence_names import staged_name
+
+    from platterpus.drive_speed_compare import HISTORY_FILE_NAME
+
+    home = tmp_path / "home"
+    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    prepare_session(layout)
+    layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
+    data = tmp_path / "platterpus"  # the app's data folder is named so on disk
+    data.mkdir()
+    log_path = data / "log.txt"
+    log_path.write_text("the app log\n", encoding="utf-8")
+    (data / HISTORY_FILE_NAME).write_text('{"probe": "census"}\n', encoding="utf-8")
+
+    result = finish_session(layout, sources=session_sources(layout, log_path=log_path))
+
+    assert result.ok and result.path is not None, result.error
+    members = _members(result.path)
+    history = [m for m in members if m.endswith(HISTORY_FILE_NAME)]
+    applog = [m for m in members if m.endswith("/log.txt")]
+    assert history and applog, members
+    assert staged_name(history[0]) == "drivespeedhistory.jsonl"
+    assert staged_name(applog[0]) == "platterpusapplog.txt"
+
+
+def test_a_script_runs_own_bundle_carries_what_a_session_bundle_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (R270): a ``--run-script`` run's bundle had no settings, no
+    component versions, no diagnostics, and refused the drive-speed history
+    (``.jsonl`` was not on the allowlist)."""
+    from platterpus.drive_speed_compare import HISTORY_FILE_NAME
+    from platterpus.uiscript import runner as runner_module
+
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "log.txt").write_text("the app log\n", encoding="utf-8")
+    (data / HISTORY_FILE_NAME).write_text('{"probe": "x"}\n', encoding="utf-8")
+    config = tmp_path / "config.toml"
+    config.write_text('output_format = "flac"\n', encoding="utf-8")
+    monkeypatch.setattr(paths, "LOG_PATH", data / "log.txt")
+    monkeypatch.setattr(paths, "CONFIG_PATH", config)
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
+
+    class _Report:
+        started_at = STAMP
+        test_name = "Disc census"
+        steps: list[object] = []
+
+    class _Runner(runner_module.ScriptRunner):
+        def __init__(self) -> None:  # no window: only the bundle method runs
+            self._report = _Report()  # type: ignore[assignment]
+            self._scripted_rip_dirs = []
+            self._window = None
+            self._script_file_name = ""
+            self._bundle_thread = None
+
+        def readers_to_release(self) -> tuple[str, ...]:
+            return ()
+
+    stub = _Runner.__new__(_Runner)
+    _Runner.__init__(stub)
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    stub._write_run_bundle(run_dir)
+    assert stub._bundle_thread is not None
+    stub._bundle_thread.join(60)
+    archive = tmp_path / "send" / "platterpusDisccensus20261205t161014z.tar.gz"
+    assert archive.is_file(), list((tmp_path / "send").iterdir())
+    members = _members(archive)
+    for wanted in (
+        f"applog/{HISTORY_FILE_NAME}",
+        "applog/log.txt",
+        "config.toml",
+        "DIAGNOSTICS.txt",
+        "COMPONENTS.json",
+    ):
+        assert wanted in members, (wanted, members)

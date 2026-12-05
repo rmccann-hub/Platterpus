@@ -74,6 +74,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus import __version__, diagnostics_record, paths, record_fate
+from platterpus.drive_speed_compare import HISTORY_FILE_NAME as DRIVE_SPEED_HISTORY_NAME
 from platterpus.evidence_bundle import (
     BundleEntry,
     BundleResult,
@@ -450,6 +451,12 @@ def session_sources(
         layout.artifacts,
         log_path,
         *_log_rotations(log_path),
+        # The drive-speed history (`record-drive-speed`, `compare-drive-speed`)
+        # lives beside the app log and outlives every run, so a run's bundle is
+        # where its comparison's other half travels. Every bundle missed it until
+        # the owner had to upload it by hand (2026-12-05, TASKS R270). Named here
+        # rather than by the caller, so no session can forget it.
+        log_path.parent / DRIVE_SPEED_HISTORY_NAME,
         *extra,
     ]
     seen: set[Path] = set()

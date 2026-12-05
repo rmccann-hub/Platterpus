@@ -76,9 +76,11 @@ log = logging.getLogger(__name__)
 #: module docstring. Everything here is text or structured text; none of it can
 #: carry audio. `.txt` covers the app log and its rotations, `.log` the ripper's
 #: own and the EAC export, `.json` the report and the argv probe, `.cue` the cue
-#: sheet, `.md5`/`.sha256` the checksum sidecars, `.toml` the config.
+#: sheet, `.md5`/`.sha256` the checksum sidecars, `.toml` the config, `.jsonl`
+#: the drive-speed history (one JSON object per line, beside the app log; every
+#: bundle missed it until the owner had to upload it by hand, TASKS R270).
 ALLOWED_SUFFIXES: Final[frozenset[str]] = frozenset(
-    {".txt", ".log", ".json", ".cue", ".md5", ".sha256", ".toml", ".md"}
+    {".txt", ".log", ".json", ".jsonl", ".cue", ".md5", ".sha256", ".toml", ".md"}
 )
 
 #: Extra types admitted from **directories the caller names explicitly**, and
