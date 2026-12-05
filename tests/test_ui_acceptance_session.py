@@ -2101,12 +2101,14 @@ def test_the_run_rips_into_the_session_folder_and_gives_the_folders_back(
 def test_the_bundle_and_the_run_folder_are_inside_the_session_folder(
     window, session, process_until, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ONE bundle, in the session folder; the runner writes there and packs none.
+    """ONE bundle, in the folder of files to send; the runner writes into the
+    session folder and packs none.
 
     A run used to write its transcript, report and screenshots under the app's
     data directory and pack a SECOND bundle beside them, while the session's
     bundle went to `~/Downloads` — two files each logged as *"SEND THIS ONE
-    FILE"*.
+    FILE"*. From R270 (2026-12-05) the one bundle is in the folder of files to
+    send beside the session folders, named for the test.
     """
     captured: dict[str, object] = {}
 
@@ -2124,7 +2126,10 @@ def test_the_bundle_and_the_run_folder_are_inside_the_session_folder(
     assert session.runs[-1]._contain_next_run_in == layout.run_dir, (
         "the run was not pointed at the session folder"
     )
-    assert layout.bundle.parent == layout.root
+    from platterpus.paths import send_dir
+
+    assert layout.bundle.parent == send_dir(layout.root.parent.parent)
+    assert layout.bundle.name.startswith("platterpusFullacceptance")
     assert layout.run_dir.parent == layout.evidence
 
     _finish(win, process_until)

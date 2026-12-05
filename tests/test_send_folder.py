@@ -1,0 +1,280 @@
+"""The ONE folder of files to send (the owner, 2026-12-05, TASKS R270).
+
+*"make it so everything, all logs and files are all in the same locatoin to get
+here, i dont want to need to look around."* To send one day's test results the
+owner compressed session folders by hand and uploaded the app log and the
+drive-speed history separately: a test run's bundle sat inside its own session
+folder, a ``--run-script`` run's and every rip's report bundle under the app's
+hidden data folder, and the Disc census script named a third place.
+
+These tests hold the one rule: every bundle, of every kind, is written to
+``paths.SEND_DIR`` (``~/platterpus-rig/bundles/``), named for what it is and
+when; a Help menu item opens that folder; and the closing dialog opens it.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Generator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from conftest import TEST_HOME, stop_window_threads
+from PySide6.QtWidgets import QApplication
+from test_ui_main_window import _make_window
+
+from platterpus import evidence_bundle, paths
+from platterpus.evidence_bundle import build_bundle, bundle_filename, prune_bundles
+from platterpus.send_folder import (
+    OPEN_SEND_FOLDER_LABEL,
+    REPORT_BUNDLE_KIND,
+    bundle_kind,
+    send_folder_lines,
+)
+from platterpus.test_session import (
+    finish_session,
+    plan_session,
+    prepare_session,
+    session_sources,
+)
+
+STAMP = "20261205T161014Z"
+
+
+# --- The folder itself ------------------------------------------------------
+
+
+def test_the_folder_is_one_constant_outside_every_hidden_folder() -> None:
+    """One constant, under the one rig folder, and no part of it hidden.
+
+    A file manager hides a name that starts with a dot; the report bundles'
+    old home, ``~/.local/share/platterpus/bundles/``, was two hidden levels
+    deep, which is why nobody found them without being told.
+    """
+    folder = paths.send_dir(Path("/home/someone"))
+    assert folder == Path("/home/someone/platterpus-rig/bundles")
+    relative = folder.relative_to(Path("/home/someone"))
+    assert relative.parts, "the folder is the home folder itself"
+    assert not any(part.startswith(".") for part in relative.parts), relative
+    # ASCII letters, digits and the rig folder's one historical hyphen: a path
+    # the person may type or paste (CLAUDE.md, artifact filenames).
+    assert all(re.fullmatch(r"[a-z0-9-]+", part) for part in relative.parts)
+
+
+def test_no_test_writes_to_the_real_send_folder() -> None:
+    """`conftest.py` points the folder into the per-process test home.
+
+    The first run of this change wrote three test bundles into the real
+    ``~/platterpus-rig/bundles/``, because the folder is in the home folder and
+    the suite only moved the XDG folders.
+    """
+    assert paths.SEND_DIR.is_relative_to(TEST_HOME), paths.SEND_DIR
+    assert paths.SEND_DIR != paths.send_dir(Path.home())
+
+
+# --- Names that say what each file is and when ------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "kind"),
+    [
+        ("Disc census", "Disccensus"),
+        ("fullacceptance.txt", "Fullacceptance"),
+        ("Repeat rips ×5", "Repeatrips"),
+        ("Read-speed cap, damaged disc", "Readspeedcapdamageddisc"),
+        ("", "Testrun"),
+        ("×5", "Testrun"),
+    ],
+)
+def test_a_test_bundle_is_named_for_its_test(name: str, kind: str) -> None:
+    assert bundle_kind(name) == kind
+    filename = bundle_filename(STAMP, bundle_kind(name))
+    assert filename == f"platterpus{kind}20261205t161014z.tar.gz"
+    stem = filename.removesuffix(".tar.gz")
+    # The cross-machine alphabet: ASCII letters and digits only.
+    assert stem.isascii() and stem.isalnum(), filename
+
+
+def test_the_owners_example_name_is_what_a_disc_census_writes() -> None:
+    """The name the owner's ask gave, character for character."""
+    layout = plan_session(home=Path("/h"), stamp=STAMP, test_name="Disc census")
+    assert layout.bundle.name == "platterpusDisccensus20261205t161014z.tar.gz"
+
+
+def test_a_report_bundle_says_it_is_one() -> None:
+    assert bundle_filename(STAMP, REPORT_BUNDLE_KIND) == (
+        "platterpusReportbundle20261205t161014z.tar.gz"
+    )
+
+
+# --- Every route writes there -----------------------------------------------
+
+
+def test_a_test_bundle_lands_in_the_send_folder_not_the_session(
+    tmp_path: Path,
+) -> None:
+    """REGRESSION (R270): the test bundle was inside its session folder."""
+    home = tmp_path / "home"
+    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    prepare_session(layout)
+    layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
+    log_path = tmp_path / "data" / "log.txt"
+    log_path.parent.mkdir()
+    log_path.write_text("the app log\n", encoding="utf-8")
+
+    result = finish_session(layout, sources=session_sources(layout, log_path=log_path))
+
+    assert result.ok, result.error
+    assert result.path == paths.send_dir(home) / (
+        "platterpusDisccensus20261205t161014z.tar.gz"
+    )
+    assert result.path is not None and result.path.is_file()
+    assert not list(layout.root.glob("*.tar.gz")), "a bundle is still in the session"
+
+
+def test_a_report_bundle_outside_a_session_lands_in_the_send_folder(
+    tmp_path: Path,
+) -> None:
+    """``build_bundle``'s own default kind is the report bundle's."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    (log_dir / "log.txt").write_text("x\n", encoding="utf-8")
+    send = paths.send_dir(tmp_path)
+    result = build_bundle(
+        dest_dir=send, stamp=STAMP, app_version="0", outcome="ok", log_dir=log_dir
+    )
+    assert result.path == send / "platterpusReportbundle20261205t161014z.tar.gz"
+
+
+def test_a_script_runs_own_bundle_lands_in_the_send_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (R270): a ``--run-script`` run packed under the app's data
+    folder (``~/.local/share/platterpus/bundles/``)."""
+    from platterpus.uiscript import runner as runner_module
+
+    seen: dict[str, object] = {}
+
+    def record(**kwargs: object) -> evidence_bundle.BundleResult:
+        seen.update(kwargs)
+        return evidence_bundle.BundleResult()
+
+    monkeypatch.setattr(evidence_bundle, "build_bundle", record)
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
+
+    class _Report:
+        started_at = STAMP
+        test_name = ""
+        steps: list[object] = []
+
+    class _Runner(runner_module.ScriptRunner):
+        def __init__(self) -> None:  # no window: only the bundle method runs
+            self._report = _Report()  # type: ignore[assignment]
+            self._scripted_rip_dirs = []
+            self._window = None
+            self._script_file_name = "quickcheck.txt"
+            self._bundle_thread = None
+
+        def readers_to_release(self) -> tuple[str, ...]:
+            return ()
+
+    stub = _Runner.__new__(_Runner)
+    _Runner.__init__(stub)
+    stub._write_run_bundle(tmp_path / "run")
+    assert stub._bundle_thread is not None
+    stub._bundle_thread.join(30)
+    assert seen.get("dest_dir") == tmp_path / "send"
+    assert seen.get("kind") == "Quickcheck"
+
+
+# --- Pruning counts each kind on its own ------------------------------------
+
+
+def test_a_day_of_report_bundles_never_prunes_a_test_bundle(tmp_path: Path) -> None:
+    """With every bundle in one folder, counting them together would let the
+    report bundles of a day's rips delete the test bundle the person came for."""
+    test_bundle = tmp_path / bundle_filename("20261201T000000Z", "Disccensus")
+    test_bundle.write_bytes(b"t")
+    os.utime(test_bundle, (1_000, 1_000))
+    for i in range(30):
+        path = tmp_path / bundle_filename(f"20261202T{i:06d}Z", REPORT_BUNDLE_KIND)
+        path.write_bytes(b"r")
+        os.utime(path, (2_000 + i, 2_000 + i))
+        prune_bundles(tmp_path, keep=20, protect=path)
+    assert test_bundle.exists(), "a report bundle pruned the test bundle"
+    reports = list(tmp_path.glob("platterpusReportbundle*.tar.gz"))
+    assert len(reports) == 20, "the report bundles were not pruned at all"
+
+
+def test_pruning_reads_every_kind_it_writes(tmp_path: Path) -> None:
+    """A kind the name pattern cannot read is never pruned: unbounded growth."""
+    for kind in ("Reportbundle", "Disccensus", "Fullacceptance", "bundle"):
+        for i in range(3):
+            (tmp_path / bundle_filename(f"2026120{i}T000000Z", kind)).write_bytes(b"")
+    removed = prune_bundles(tmp_path, keep=1)
+    assert len(removed) == 8, removed
+
+
+# --- Saying it: the dialog and the menu -------------------------------------
+
+
+@pytest.fixture()
+def window(qapp: QApplication) -> Generator[Any]:
+    made = _make_window(qapp)
+    yield made
+    stop_window_threads(made)
+    made.deleteLater()
+
+
+def test_every_route_names_the_file_and_its_folder_the_same_way() -> None:
+    bundle = Path("/h/platterpus-rig/bundles/platterpusDisccensus1.tar.gz")
+    lines = send_folder_lines(bundle)
+    assert str(bundle) in lines
+    assert str(bundle.parent) in lines
+    # Spelled out for the menu test to read; held equal to the constant here.
+    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in lines
+
+
+def test_the_help_menu_opens_the_send_folder(
+    window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Help → Open the folder of files to send: there, made, and opened."""
+    from PySide6.QtWidgets import QMenu
+
+    opened: list[Path] = []
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
+    monkeypatch.setattr(
+        "platterpus.ui.external_open.open_path_externally",
+        lambda path, **_kw: opened.append(path),
+    )
+    help_menu = next(
+        m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Help"
+    )
+    actions = {a.text().replace("&", ""): a for a in help_menu.actions()}
+    assert OPEN_SEND_FOLDER_LABEL in actions, sorted(actions)
+    actions[OPEN_SEND_FOLDER_LABEL].trigger()
+    assert opened == [tmp_path / "send"]
+    assert (tmp_path / "send").is_dir(), "the folder was not made before opening"
+
+
+def test_the_closing_dialog_opens_the_send_folder(
+    window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """REGRESSION (R270): the run's dialog opens the folder of files to send,
+    under that name, and says the file is there."""
+    shown: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        window,
+        "_acceptance_message",
+        lambda icon, title, text, **kw: shown.append({"text": text, **kw}),
+    )
+    bundle = paths.send_dir(tmp_path) / "platterpusDisccensus1.tar.gz"
+    window._acceptance_root = tmp_path / "platterpus-rig" / "session"
+    window._acceptance_run_verdict = "✓ The run PASSED"
+    window._on_acceptance_bundle_done(evidence_bundle.BundleResult(path=bundle))
+    assert len(shown) == 1
+    assert shown[0]["open_path"] == bundle.parent
+    assert shown[0]["open_label"] == OPEN_SEND_FOLDER_LABEL
+    assert send_folder_lines(bundle) in str(shown[0]["text"])

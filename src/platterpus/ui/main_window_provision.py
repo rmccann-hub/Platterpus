@@ -863,9 +863,15 @@ class ProvisioningMixin(MainWindowShared):
             )
             return False
 
-        # 2. The paths — every one of them inside ONE session folder, bundle
-        #    included (maintainer, 2026-09-24). `plan_session` is pure.
-        layout = plan_session(home=Path.home(), stamp=session_stamp(datetime.now(UTC)))
+        # 2. The paths — every working file inside ONE session folder
+        #    (maintainer, 2026-09-24), the one file to send in the ONE folder of
+        #    files to send, named for the test (the owner, 2026-12-05, TASKS
+        #    R270). `plan_session` is pure.
+        layout = plan_session(
+            home=Path.home(),
+            stamp=session_stamp(datetime.now(UTC)),
+            test_name=test_name or (script.name if script is not None else ""),
+        )
         try:
             prepare_session(layout)
             if script is None:  # a test made of blocks: its text, as a file
@@ -1777,6 +1783,7 @@ class ProvisioningMixin(MainWindowShared):
         *that* instead. Reporting a failed archive as a success is how somebody
         uploads a file that is not there.
         """
+        from platterpus.send_folder import OPEN_SEND_FOLDER_LABEL, send_folder_lines
         from platterpus.test_session import RIP_BUNDLES_DIR
 
         path = getattr(result, "path", None)
@@ -1823,20 +1830,21 @@ class ProvisioningMixin(MainWindowShared):
             path,
             self._acceptance_run_verdict or "run outcome not determined",
         )
+        # THE ONE FOLDER OF FILES TO SEND, said the same way every route says it
+        # (`send_folder_lines`): the dialog opens that folder, never the session's.
         self._acceptance_message(
             QMessageBox.Icon.Information,
             "Acceptance run finished",
             f"{verdict}\n\n"
-            "Send this one file:\n\n"
-            f"{path}\n\n"
-            "Everything the run made — its rips, transcript, report and "
-            f"screenshots — is in that one folder:\n{self._acceptance_root}\n\n"
+            f"{send_folder_lines(path)}\n\n"
             f"{included} file(s) included, {excluded} excluded; no audio.\n\n"
-            f"The {RIP_BUNDLES_DIR} folder beside it holds each rip's own "
-            "bundle, for that rip's Send button. The file above carries the "
-            "same; there is no need to send those.\n\n"
-            f"{note}",
+            "The run's working files (its rips, and each rip's own report "
+            f"bundle in {RIP_BUNDLES_DIR}) stay in its session folder:\n"
+            f"{self._acceptance_root}\n"
+            "The file above carries the same; there is no need to send those."
+            f"\n\n{note}",
             open_path=path.parent,
+            open_label=OPEN_SEND_FOLDER_LABEL,
         )
 
     def _release_acceptance_inhibitor(self) -> None:
@@ -1940,6 +1948,7 @@ class ProvisioningMixin(MainWindowShared):
         text: str,
         *,
         open_path: Path | None = None,
+        open_label: str = "Open the folder",
     ) -> None:
         """The one message box this feature uses. PlainText, with a way out.
 
@@ -1958,8 +1967,10 @@ class ProvisioningMixin(MainWindowShared):
         box.setWindowTitle(title)
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(text)
+        # The label names WHICH folder when it is the folder of files to send
+        # (TASKS R270); `&` gives it its Alt+O mnemonic, never a bare letter.
         open_button = (
-            box.addButton("&Open the folder", QMessageBox.ButtonRole.ActionRole)
+            box.addButton(f"&{open_label}", QMessageBox.ButtonRole.ActionRole)
             if open_path is not None
             else None
         )
@@ -1968,7 +1979,12 @@ class ProvisioningMixin(MainWindowShared):
         if open_path is not None and box.clickedButton() is open_button:
             from platterpus.ui.external_open import open_path_externally
 
-            open_path_externally(open_path, parent=self, what="session folder")
+            what = (
+                "folder of files to send"
+                if open_label != "Open the folder"
+                else "session folder"
+            )
+            open_path_externally(open_path, parent=self, what=what)
 
     def open_uninstall_dialog(self) -> None:
         """Open the in-app Uninstaller (Tools → Uninstall Platterpus…)."""

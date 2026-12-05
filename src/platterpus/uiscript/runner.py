@@ -508,6 +508,9 @@ class ScriptRunner(
         #: its own stamped one, and whether it still builds a bundle of its own.
         self._contained_dir: Path | None = None
         self._builds_own_bundle: bool = True
+        #: The script file's name, for the word this run's own bundle carries
+        #: (`evidence_bundle.bundle_kind`, TASKS R270); "" for a pasted batch.
+        self._script_file_name: str = ""
         #: The daemon thread building this run's single-file evidence bundle, kept
         #: so the unattended-quit helper can WAIT for it. Retained rather than
         #: fire-and-forget: `_write_run_bundle` archives the app log (megabytes,
@@ -4531,10 +4534,15 @@ class ScriptRunner(
         """
         import threading
 
-        from platterpus import __version__, evidence_bundle
-        from platterpus.paths import LOG_PATH
+        from platterpus import __version__, evidence_bundle, paths
+        from platterpus.send_folder import bundle_kind
 
-        log_dir = LOG_PATH.parent
+        log_dir = paths.LOG_PATH.parent
+        # EVERY BUNDLE GOES TO THE ONE FOLDER OF FILES TO SEND (the owner,
+        # 2026-12-05, TASKS R270), named for the test it ran. It used to go under
+        # the app's hidden data folder, where nobody looks without being told.
+        send_dir = paths.SEND_DIR
+        kind = bundle_kind(self._report.test_name or self._script_file_name)
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
@@ -4580,7 +4588,8 @@ class ScriptRunner(
             waits = reader_release.await_readers_before_packing(readers)
             albums, records = run_albums_and_records(roots, since, scripted)
             result = evidence_bundle.build_bundle(
-                dest_dir=log_dir / "bundles",
+                dest_dir=send_dir,
+                kind=kind,
                 stamp=stamp,
                 app_version=__version__,
                 outcome="test script run",
@@ -4614,6 +4623,15 @@ class ScriptRunner(
         thread = threading.Thread(target=work, daemon=True, name="uiscript-bundle")
         self._bundle_thread = thread
         thread.start()
+
+    def name_script_file(self, name: str) -> None:
+        """The NEXT run's script file name, so its bundle says which test it was.
+
+        Only the bundle's name reads it (``platterpusQuickcheck<stamp>.tar.gz``);
+        the report's ``test_name`` stays the pre-built test's, which evidence
+        reads (``name_test``).
+        """
+        self._script_file_name = name
 
     def contain_in(self, directory: Path) -> None:
         """Write this runner's transcript, report and screenshots into ``directory``,

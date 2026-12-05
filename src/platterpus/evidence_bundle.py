@@ -68,6 +68,7 @@ from platterpus.export_redaction import (
     redact_member,
     this_machines_homes,
 )
+from platterpus.send_folder import REPORT_BUNDLE_KIND
 
 log = logging.getLogger(__name__)
 
@@ -180,21 +181,30 @@ class BundleResult:
         return self.path is not None and not self.error
 
 
-def bundle_filename(stamp: str) -> str:
+def bundle_filename(stamp: str, kind: str = "bundle") -> str:
     """The archive's name, in the cross-machine artifact spelling.
 
-    Lowercase ASCII letters and digits only — no hyphens, no underscores, no
-    case (`CLAUDE.md` → *Artifact filenames that cross machines*). A rig run was
+    ASCII letters and digits only — no hyphens, no underscores, no spaces
+    (`CLAUDE.md` → *Artifact filenames that cross machines*). A rig run was
     lost to exactly this: the same artifact was `round08joint.txt` on one disk
     and `round-08-joint.txt` in the instructions written for it, and a path is an
     exact-match string. This file is going to be named in a chat message and
     typed into a file dialog, so it gets the same treatment.
 
+    ``kind`` says WHAT the bundle is (TASKS R270): `send_folder.REPORT_BUNDLE_KIND`
+    for a rip's report bundle, or the test's name through `send_folder.bundle_kind`
+    for a test bundle, so ``platterpusDisccensus20261205t161014z.tar.gz`` says what it
+    is and when. The capital that starts it is the one case the convention
+    allows, the way the fork's lap names carry ``FROM`` and ``TO`` (§7.7l of
+    `docs/cyanrip-handshake.md`). The default, ``bundle``, is the name every
+    bundle carried before R270, kept so older bundles still read as ours.
+
     `stamp` is supplied by the caller rather than read from the clock here, so a
     test can pin the name.
     """
-    cleaned = "".join(ch for ch in stamp.lower() if ch.isalnum())
-    return f"platterpusbundle{cleaned}.tar.gz"
+    cleaned = "".join(ch for ch in stamp.lower() if ch.isascii() and ch.isalnum())
+    word = "".join(ch for ch in kind if ch.isascii() and ch.isalpha()) or "bundle"
+    return f"platterpus{word}{cleaned}.tar.gz"
 
 
 #: First bytes of the audio containers a rip folder can hold. **This is a
@@ -829,7 +839,8 @@ def _render_manifest(
         # constants for the same reason the allowlist above is.
         f"Caps in force: {MAX_FILE_BYTES} B per file (head+tail kept, elision",
         f"marked inline), {MAX_TOTAL_BYTES} B across the whole payload, and the",
-        f"newest {MAX_BUNDLES_KEPT} bundles are kept in the bundles folder.",
+        f"newest {MAX_BUNDLES_KEPT} bundles of each kind are kept in the folder",
+        "of files to send.",
         "",
     ]
     return "\n".join(lines)
@@ -854,6 +865,7 @@ def build_bundle(
     late_text: Callable[[Sequence[BundleEntry]], Mapping[str, str]] | None = None,
     run_bundle: bool = False,
     drive_report: str | None = None,
+    kind: str = REPORT_BUNDLE_KIND,
 ) -> BundleResult:
     """Write one `.tar.gz` of every text artifact worth sending. Never raises.
 
@@ -880,6 +892,10 @@ def build_bundle(
     album folder. It is for evidence that is not in any folder the bundle walks:
     cyanrip's `-j` record, which stays in the rips root. A named file that is
     not there is a manifest row, never a silent gap.
+
+    `kind` is the word the archive's name carries (:func:`bundle_filename`):
+    the report bundle's unless the caller is packing a test run, which passes
+    its test's name through `send_folder.bundle_kind`.
 
     `homes` are the home folders replaced EXACTLY, beside the shape-based
     replacement every text member gets (:mod:`platterpus.export_redaction`).
@@ -953,7 +969,7 @@ def build_bundle(
             albums.append(candidate)
     try:
         dest_dir.mkdir(parents=True, exist_ok=True)
-        archive_path = dest_dir / bundle_filename(stamp)
+        archive_path = dest_dir / bundle_filename(stamp, kind)
 
         # ONE FILE'S BYTES IN MEMORY AT A TIME, not all of them.
         #
@@ -1142,9 +1158,11 @@ def build_bundle(
 #: nothing looser, so a file a person put in the directory — a note, a rename, a
 #: bundle they saved under a name that means something to them — is never a
 #: candidate. A glob of `*.tar.gz` would have been shorter and would delete other
-#: people's archives.
+#: people's archives. ``kind`` is the word after ``platterpus``: a capital and
+#: lower-case letters (``Reportbundle``, ``Disccensus``) or the old ``bundle``;
+#: the stamp after it always starts with a digit, which is where the word ends.
 _BUNDLE_NAME_RE: Final[re.Pattern[str]] = re.compile(
-    r"^platterpusbundle[a-z0-9]+\.tar\.gz$"
+    r"^platterpus(?P<kind>[A-Z][a-z]*|bundle)[0-9][a-z0-9]*\.tar\.gz$"
 )
 
 
@@ -1195,19 +1213,27 @@ def prune_bundles(
       chronologically, so the tiebreak agrees with the mtime order rather than
       being arbitrary — two bundles written inside one filesystem timestamp tick
       still prune in a defined order.
+    * **Counted per kind** (TASKS R270): ``keep`` of each word a bundle's name
+      carries (:func:`bundle_filename`). Every bundle now lands in ONE folder,
+      and a Full acceptance run's rips each write a report bundle; counted
+      together, a day of rips would delete the test bundles the person came to
+      the folder to send.
     """
     try:
         if keep < 1 or not dest_dir.is_dir():
             return []
         kept = {p.resolve() for p in (protect, run_bundle_named(dest_dir)) if p}
-        candidates = [
-            p
-            for p in dest_dir.iterdir()
-            if p.is_file() and _BUNDLE_NAME_RE.match(p.name)
-        ]
-        candidates.sort(key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+        by_kind: dict[str, list[Path]] = {}
+        for path in dest_dir.iterdir():
+            matched = _BUNDLE_NAME_RE.match(path.name)
+            if matched and path.is_file():
+                by_kind.setdefault(matched["kind"], []).append(path)
+        stale_ones: list[Path] = []
+        for candidates in by_kind.values():
+            candidates.sort(key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+            stale_ones.extend(candidates[keep:])
         removed: list[Path] = []
-        for stale in candidates[keep:]:
+        for stale in sorted(stale_ones):
             if stale.resolve() in kept:
                 continue
             try:

@@ -235,11 +235,17 @@ def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
 def test_the_ways_to_send_us_information_are_one_group(window: Any) -> None:
     """TASKS R262 (the owner, 2026-12-04): the logs folder, Copy diagnostics and
     Report this drive sit together, a separator before and after them, and
-    nothing else is in that group."""
+    nothing else is in that group. From TASKS R270 (2026-12-05) the folder of
+    files to send leads it: it is the first way to send us anything."""
     help_menu = next(
         a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
     )
     labels = ["---" if a.isSeparator() else a.text() for a in help_menu.actions()]
-    group = ["Open &logs folder", "Copy &diagnostics…", "&Report this drive"]
+    group = [
+        "Open the &folder of files to send",
+        "Open &logs folder",
+        "Copy &diagnostics…",
+        "&Report this drive",
+    ]
     start = labels.index(group[0])
     assert labels[start - 1 : start + len(group) + 1] == ["---", *group, "---"], labels

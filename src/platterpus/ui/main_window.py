@@ -1342,8 +1342,16 @@ class MainWindow(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
         guide_action.triggered.connect(self._on_show_help)
-        # The three ways to send us information, one group (TASKS R262).
+        # The ways to send us information, one group (TASKS R262), led by the
+        # one folder every test bundle and report bundle goes to (TASKS R270).
         help_menu.addSeparator()
+        # No "…": it opens a folder and asks nothing. Alt+F is the one letter of
+        # its words the Help menu has not taken. The words are
+        # `send_folder.OPEN_SEND_FOLDER_LABEL`, which the closing dialogs'
+        # button uses too (a test holds the two equal).
+        help_menu.addAction("Open the &folder of files to send").triggered.connect(
+            self._on_open_send_folder
+        )
         # No "…": it opens the folder and asks nothing (TASKS R264).
         logs_action = help_menu.addAction("Open &logs folder")
         logs_action.triggered.connect(self._on_open_logs_folder)
@@ -1951,6 +1959,26 @@ class MainWindow(
         from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
 
         DiagnosticsDialog(parent=self).exec()
+
+    def _on_open_send_folder(self) -> None:
+        """Help → Open the folder of files to send (the owner, 2026-12-05, R270).
+
+        Every test bundle and report bundle is written to ``paths.SEND_DIR``;
+        this is the way back to it at any time. Created first, so the file
+        manager opens an empty folder rather than an error before the first
+        bundle; opening hands off to the desktop and returns at once.
+        """
+        from platterpus import paths
+        from platterpus.ui.external_open import open_path_externally
+
+        folder = paths.SEND_DIR
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            log.warning(
+                "could not create the folder of files to send %s: %s", folder, exc
+            )
+        open_path_externally(folder, parent=self, what="folder of files to send")
 
     def _on_open_logs_folder(self) -> None:
         """Help → Open logs folder: reveal the app's log directory.

@@ -22,8 +22,15 @@ one run wrote to five places — its session folder, the script runner's own run
 folder under the app's data directory, a SECOND bundle beside that, the real
 bundle in `~/Downloads`, and the rips in the music library — and two of them each
 logged *"SEND THIS ONE FILE"*. Now: :attr:`SessionLayout.root` holds the evidence
-(transcript, report, screenshots), the rips, and the one bundle, and nothing else
-is written anywhere.
+(transcript, report, screenshots) and the rips, its working files.
+
+**The one file to send is in the ONE folder of files to send** (the owner,
+2026-12-05: *"make it so everything, all logs and files are all in the same
+locatoin to get here, i dont want to need to look around"*; TASKS R270). The
+bundle used to sit inside each session folder, while a ``--run-script`` run's and
+every rip's went under the app's hidden data folder, so the person had to know
+which test made which file. Every bundle now goes to `paths.send_dir`
+(``~/platterpus-rig/bundles/``), named for what it is and when.
 
 **What this module is NOT.** It is not a second bundler. Deciding what may enter
 an archive, refusing audio by allowlist, naming every omission and never raising
@@ -66,13 +73,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Final
 
-from platterpus import __version__, diagnostics_record, record_fate
+from platterpus import __version__, diagnostics_record, paths, record_fate
 from platterpus.evidence_bundle import (
     BundleEntry,
     BundleResult,
     build_bundle,
     bundle_filename,
 )
+from platterpus.send_folder import TEST_BUNDLE_KIND, bundle_kind
 from platterpus.session_sources_record import (
     older_than_session_line,
     render_sources_record,
@@ -230,8 +238,9 @@ class SessionLayout:
     #: record-label artwork (Critical rule #8). Album TEXT reaches the bundle
     #: through `build_bundle`'s strict album channel instead.
     rips: Path
-    #: **The one file the user sends.** Full path, name included — inside
-    #: :attr:`root`, beside `evidence` and `rips`.
+    #: **The one file the user sends.** Full path, name included — in the ONE
+    #: folder of files to send (`paths.send_dir`), never inside :attr:`root`, so
+    #: every test's file is found in the same place (TASKS R270).
     bundle: Path
     #: Where each rip's OWN evidence bundle goes while this session runs. Every
     #: finished rip builds one (the rip log view's "send this" button), and they
@@ -239,8 +248,15 @@ class SessionLayout:
     #: the 2026-09-24 run, one day after the one-folder rule was written. A
     #: sibling of `evidence` rather than inside it: the session bundle already
     #: carries each rip's folder, log and report, so archiving a bundle inside
-    #: the bundle would be the same facts twice.
+    #: the bundle would be the same facts twice. These stay here, as the
+    #: session's working files, and NOT in the folder of files to send: the test
+    #: bundle carries the same, and a Full acceptance run's sixty-odd report
+    #: bundles would bury the one file to send (TASKS R270).
     rip_bundles: Path
+    #: The word the bundle's name carries: the test's name
+    #: (`evidence_bundle.bundle_kind`), so `finish_session` writes the file
+    #: :attr:`bundle` names.
+    kind: str = TEST_BUNDLE_KIND
 
 
 #: Session-folder prefix. Lowercase and separator-free for the same reason the
@@ -267,9 +283,11 @@ RIP_BUNDLES_DIR: Final[str] = "ripbundles"
 #: each inventing a shape would be this defect at a larger scale.
 #:
 #: Deliberately NOT under `~/Music` — that is the operator's library. Since the
-#: 2026-09-24 one-folder change a session's rips and its deliverable are inside the
-#: session folder too (see :func:`plan_session`).
-RIG_PARENT_NAME: Final[str] = "platterpus-rig"
+#: 2026-09-24 one-folder change a session's rips are inside the session folder
+#: too (see :func:`plan_session`), and since R270 its one file to send is in the
+#: folder of files to send beside the sessions (`paths.send_dir`). The constant's
+#: home is `paths`, because that folder is defined against it.
+RIG_PARENT_NAME: Final[str] = paths.RIG_PARENT_NAME
 
 
 def rig_parent(home: Path) -> Path:
@@ -302,24 +320,27 @@ def downloads_dir(home: Path) -> Path | None:
         return None
 
 
-def plan_session(*, home: Path, stamp: str) -> SessionLayout:
+def plan_session(*, home: Path, stamp: str, test_name: str = "") -> SessionLayout:
     """Decide every path for one session. **PURE** — touches no disk at all.
 
     No ``mkdir``, no ``exists()``, nothing whose answer depends on the machine.
     Call it twice with the same arguments and you get equal results, which is
     what lets the one-folder rule be tested without a filesystem.
 
-    **Every path is inside** ``root``, including the bundle. It used to go to
-    `~/Downloads` when that folder existed, because a browser's upload dialog
-    opens there; the maintainer's instruction of 2026-09-24 put everything in one
-    folder instead, so the operator can find all of a run in one place. The
-    session's closing dialog names the bundle's absolute path and opens its
-    folder, so nothing depends on guessing where it went.
+    **Every working path is inside** ``root``. **The bundle is not**: it goes to
+    the one folder of files to send (`paths.send_dir`), named for the test
+    (``test_name``, through `evidence_bundle.bundle_kind`) and the stamp, so
+    ``~/platterpus-rig/bundles/platterpusDisccensus20261205t161014z.tar.gz``
+    (the owner, 2026-12-05; TASKS R270). It went to `~/Downloads` until
+    2026-09-24 and then inside the session folder, which made the person open
+    one folder per test to find each file. The session's closing dialog names
+    the bundle's absolute path and opens its folder.
     """
     slug = _stamp_slug(stamp)
     # Inside the one parent, never straight into $HOME — see `RIG_PARENT_NAME`.
     root = rig_parent(home) / f"{SESSION_DIR_PREFIX}{slug}"
     evidence = root / "evidence"
+    kind = bundle_kind(test_name)
     # The archive's *name* comes from the bundler, so this module and the module
     # that writes the file cannot disagree about what the deliverable is called.
     return SessionLayout(
@@ -330,8 +351,9 @@ def plan_session(*, home: Path, stamp: str) -> SessionLayout:
         artifacts=evidence / "artifacts",
         run_dir=evidence / "run",
         rips=root / "rips",
-        bundle=root / bundle_filename(stamp),
+        bundle=paths.send_dir(home) / bundle_filename(stamp, kind),
         rip_bundles=root / RIP_BUNDLES_DIR,
+        kind=kind,
     )
 
 
@@ -766,6 +788,7 @@ def finish_session(
         text.pop(SOURCES_RECORD_NAME, None)
         result = build_bundle(
             dest_dir=layout.bundle.parent,
+            kind=layout.kind,
             run_bundle=True,
             stamp=layout.stamp,
             app_version=app_version,
