@@ -281,6 +281,11 @@ class Config:
     # front-cover fetching is on (cover_art set) and the disc was identified.
     # These can't be embedded in FLAC, so they're saved as files.
     save_additional_art: bool = True
+    # The most pixels on either side of the cover art EMBEDDED in each track
+    # (TASKS R210); 0, the default, embeds it as found. A larger image's embedded
+    # copy is scaled down (`cover_resize.py`); the saved cover file never is.
+    # 0 or COVER_ART_MAX_PX_MIN..COVER_ART_MAX_PX_MAX (`settings_validation`).
+    cover_art_max_px: int = 0
     # cyanrip's `-r`: per-frame retries AND the most whole-track reads a `-Z`
     # secure re-read may take, so it must be more than `secure_rerip_matches`.
     max_retries: int = 5

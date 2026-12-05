@@ -77,6 +77,7 @@ from platterpus import (
     settings_validation,
 )
 from platterpus.config import Config
+from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import announce
@@ -406,6 +407,32 @@ class SettingsDialog(CenteredDialog):
             "fetched if the release has no art in the archive."
         )
         form.addRow("Cover art:", self._cover_art_combo)
+
+        # The embedded copy's size limit (TASKS R210). A drop-down of sizes
+        # rather than a spin box, so it can only hold a valid value; a value
+        # hand-edited into config.toml that is not in the list is shown as its
+        # own entry rather than silently replaced (`settings_validation`
+        # `cover_art_limit_issues` still holds the file).
+        self._cover_art_size_combo: QComboBox = QComboBox(self)
+        for size_label, size_px in COVER_ART_SIZE_CHOICES:
+            self._cover_art_size_combo.addItem(size_label, size_px)
+        size_index = self._cover_art_size_combo.findData(config.cover_art_max_px)
+        if size_index < 0:
+            self._cover_art_size_combo.addItem(
+                f"{config.cover_art_max_px} pixels (set in config.toml)",
+                config.cover_art_max_px,
+            )
+            size_index = self._cover_art_size_combo.count() - 1
+        self._cover_art_size_combo.setCurrentIndex(size_index)
+        self._cover_art_size_combo.setToolTip(
+            "The largest the cover art embedded in each track may be, on its "
+            "longer side. A larger image is scaled down, keeping its shape, for "
+            "the copy inside the tracks only: some players and car stereos show "
+            "nothing for a very large picture, and a smaller one keeps every track "
+            "smaller. The cover file saved beside the tracks always keeps the "
+            "full-size original. 'As found' (default) embeds the image unchanged."
+        )
+        form.addRow("Embedded cover art size:", self._cover_art_size_combo)
 
         # Also save back cover + booklet scans (as files — they can't be embedded).
         # "and", not "&": Qt eats a lone "&" in a widget label as a mnemonic
@@ -1243,6 +1270,7 @@ class SettingsDialog(CenteredDialog):
             "notify_on_completion": self._notify_check.isChecked(),
             "debug_logging": self._debug_logging_check.isChecked(),
             "cover_art": self._cover_art_combo.currentData(),
+            "cover_art_max_px": self._cover_art_size_combo.currentData(),
             "max_retries": self._max_retries_spin.value(),
             "force_overread": self._force_overread_check.isChecked(),
             "prefer_disc_isrc": self._prefer_disc_isrc_check.isChecked(),

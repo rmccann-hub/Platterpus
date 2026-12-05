@@ -76,6 +76,12 @@ SECURE_REREP_MIN: int = 0
 # allowed ("do not hardcode a max, unless it's like 10") — a spinner bound, not
 # a substitute for their choice.
 SECURE_REREP_MAX: int = 10
+#: The embedded cover art's size limit (TASKS R210): 0 is "no limit", else a
+#: side of at least 100 px (smaller is a thumbnail nobody can see) and at most
+#: 10000 (past any cover scan in the archive).
+COVER_ART_MAX_PX_MIN: int = 100
+COVER_ART_MAX_PX_MAX: int = 10000
+COVER_ART_MAX_PX_LABEL: str = "Embedded cover art size"
 READ_SPEED_MIN: int = 0
 READ_SPEED_MAX: int = 72  # CD ×-speeds; 0 = drive max
 
@@ -240,6 +246,9 @@ def validate_config(config: Config) -> list[ValidationIssue]:
             high,
             label,
         )
+
+    # 0 means no limit, so the range rule is "0, or within the bounds".
+    run("cover_art_max_px", cover_art_limit_issues, config.cover_art_max_px)
 
     # The PAIR, after each half's own range rule. Max retries is also the ceiling
     # on a secure re-read's whole-track reads, and `-Z N` needs N+1 of them, so a
@@ -418,6 +427,7 @@ def validated_field_names() -> frozenset[str]:
             "mp3_vbr_quality",
             "output_format",
             "cover_art",
+            "cover_art_max_px",
             "disc_image",
             "read_speed_mode",
             "rip_goal",
@@ -1029,6 +1039,29 @@ def _validate_int(
     if value < lo or value > hi:
         return [ValidationIssue(field, f"{label} must be between {lo} and {hi}.")]
     return []
+
+
+def cover_art_limit_issues(value: object) -> list[ValidationIssue]:
+    """The embedded cover art's size limit: 0 (none), or a side in range (R210).
+
+    A whole number, not a bool; 0, or between :data:`COVER_ART_MAX_PX_MIN` and
+    :data:`COVER_ART_MAX_PX_MAX`. Pure; the Settings control offers only valid
+    sizes, so this is what holds a hand-edited ``config.toml``.
+    """
+    field = "cover_art_max_px"
+    if isinstance(value, bool) or not isinstance(value, int):
+        return [
+            ValidationIssue(field, f"{COVER_ART_MAX_PX_LABEL} must be a whole number.")
+        ]
+    if value == 0 or COVER_ART_MAX_PX_MIN <= value <= COVER_ART_MAX_PX_MAX:
+        return []
+    return [
+        ValidationIssue(
+            field,
+            f"{COVER_ART_MAX_PX_LABEL} must be 0 (no limit) or between "
+            f"{COVER_ART_MAX_PX_MIN} and {COVER_ART_MAX_PX_MAX} pixels.",
+        )
+    ]
 
 
 def _validate_secure_reread_ceiling(

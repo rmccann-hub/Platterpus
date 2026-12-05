@@ -1237,7 +1237,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "adapters/cache_probe.py": 458,
     # **566 -> 567** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **567 -> 635** (2026-10-26, peer review 2.8): the manifest is a server's answer: `_manifest_images` (any shape is no images, never an exception), `image_url_is_ours` (only the archive's own http(s) hosts are fetched) and `MAX_EXTRA_IMAGES`; all three belong beside the one function that reads the manifest.
-    "adapters/cover_art.py": 635,
+    # **635 -> 660** (2026-12-05, TASKS R210): each embed takes its picture from `cover_resize.embed_source` under the size limit and removes the resized copy after; `CoverArtResult.embed_resized` and the message's note. The resize itself is `cover_resize.py`.
+    "adapters/cover_art.py": 660,
     # **332 -> 339** (2026-09-28, the Full run's five 2-of-14 rips that said "not in CTDB"): comment only. The 404 note said partial-track rips reach this lookup; they no longer do, and it now says where they stop and why.
     # **339 -> 358** (2026-10-21, TASKS R43): `parse_track_crcs`, all-or-nothing, so one unreadable token no longer slides later per-track CRCs onto the wrong track; parsing the response belongs in the adapter.
     # **358 -> 395** (2026-10-26, TASKS R43, the CTDB localisation): `CtdbEntry` keeps the parity URL, the `syndrome` words and the stride the lookup publishes, and the client gains `fetch_parity` (a concrete default on the ABC, so no test fake reaches the network). Fetching and validating the record is `adapters/ctdb_parity.py`; the entry and the client seam belong here.
@@ -1426,7 +1427,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **883 -> 891** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined`, the saved No, with its comment.
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
-    "config.py": 903,
+    # **903 -> 908** (2026-12-05, TASKS R210): `cover_art_max_px`, the embedded cover's size limit, beside `save_additional_art`.
+    "config.py": 908,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2122,7 +2124,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
     # **771 -> 778** (2026-12-05, TASKS R211): the Guide says what Submit this disc ID to MusicBrainz does, and that nothing is sent until you submit it.
     # **778 -> 780** (2026-12-05, TASKS R245): the Guide says freeing a drive stops only what holds it, never Platterpus or its own drive check, and the log names what it stopped.
-    "help_content.py": 780,
+    # **-> 786** (2026-12-05, TASKS R210): the Guide's Settings list says what Embedded cover art size does, and that the saved cover file keeps the original.
+    "help_content.py": 786,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2567,7 +2570,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "rip_report.py": 4259,
+    # **4259 -> 4266** (2026-12-05, TASKS R210): `cover_art.embed_resized` (v49, additions only) and its schema note.
+    "rip_report.py": 4266,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2638,7 +2642,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1223 -> 1224** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair switch in `_BOOL_FIELDS`.
     # **1224 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined` in `_BOOL_FIELDS`.
     # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
-    "settings_validation.py": 1233,
+    # **1233 -> 1266** (2026-12-05, TASKS R210): `cover_art_limit_issues` (0, or 100 to 10000 px) and its bounds, the input boundary for the new setting.
+    "settings_validation.py": 1266,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -3140,7 +3145,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
     # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
     # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_rip.py": 5622,  # R245 (2026-12-05) 5604 -> 5622: freeing a drive after a scan declines while Set up drive's check reads it, and spares the cache probe's group;  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
+    "ui/main_window_rip.py": 5627,  # R245 (2026-12-05) 5604 -> 5622: freeing a drive after a scan declines while Set up drive's check reads it, and spares the cache probe's group;  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports R210 (2026-12-05) 5622 -> 5627: the embedded cover's size limit is read on the GUI thread and handed to the post-rip daemon;
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3297,7 +3302,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
-    "ui/settings_dialog.py": 1703,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
+    "ui/settings_dialog.py": 1731,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

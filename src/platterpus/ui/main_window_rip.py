@@ -2815,6 +2815,9 @@ class RipMixin(MainWindowShared):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The embedded cover's size limit (R210), read here on the GUI thread so
+        # a Settings save during the post-rip work cannot change it halfway.
+        max_embed_px = self._config.cover_art_max_px
         # The format copy's time left: each file ffmpeg finishes, counted on the
         # daemon (TASKS R263). Shown from when this thread starts.
         transcode_counter = WorkCounter("Format copy", "file")
@@ -2918,6 +2921,7 @@ class RipMixin(MainWindowShared):
                             # album's cover (and isn't counted in "embedded in
                             # N track(s)").
                             rip_log=rip_log,
+                            max_embed_px=max_embed_px,
                         )
                     else:
                         art_result = cover_art.apply_cover_art(
@@ -2931,6 +2935,7 @@ class RipMixin(MainWindowShared):
                             # art was *requested* (a plain attribute read — no Qt).
                             mode=self._config.cover_art,
                             rip_log=rip_log,  # this rip's files only
+                            max_embed_px=max_embed_px,
                         )
                 except Exception:  # noqa: BLE001 — art must never crash the GUI
                     log.exception("cover art post-processing failed")

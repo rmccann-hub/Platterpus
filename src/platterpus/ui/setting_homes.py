@@ -84,6 +84,7 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "notify_on_completion": SettingHome(SETTINGS, "_notify_check"),
     "debug_logging": SettingHome(SETTINGS, "_debug_logging_check"),
     "cover_art": SettingHome(SETTINGS, "_cover_art_combo"),
+    "cover_art_max_px": SettingHome(SETTINGS, "_cover_art_size_combo"),
     "save_additional_art": SettingHome(SETTINGS, "_additional_art_check"),
     "disc_image": SettingHome(SETTINGS, "_disc_image_combo"),
     "deemphasised_copy": SettingHome(SETTINGS, "_deemphasised_copy_check"),

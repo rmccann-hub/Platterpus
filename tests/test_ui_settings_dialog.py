@@ -839,6 +839,7 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         notify_on_completion=not shipped.notify_on_completion,
         debug_logging=not shipped.debug_logging,
         cover_art="file",
+        cover_art_max_px=1000,
         save_additional_art=not shipped.save_additional_art,
         disc_image="both",
         deemphasised_copy=not shipped.deemphasised_copy,

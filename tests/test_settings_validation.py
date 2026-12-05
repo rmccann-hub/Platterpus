@@ -528,6 +528,7 @@ _BAD_VALUES: dict[str, object] = {
     "mp3_vbr_quality": 42,  # out of range
     "output_format": "ogg",  # bad enum
     "cover_art": "sometimes",  # bad enum
+    "cover_art_max_px": 50,  # below the 100 px floor, and not 0 (TASKS R210)
     "disc_image": "cuesheet",  # bad enum
     "read_speed_mode": "turbo",  # bad enum
     "rip_goal": "nonsense",  # bad enum

@@ -258,6 +258,12 @@ nearest goal, for example "Output format differs from Fast verified".
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
+- **Embedded cover art size** — *As found* by default. Pick a size (500 to
+  2000 pixels) and a larger cover is scaled down, keeping its shape, for the
+  copy inside each track only, for players and car stereos that show nothing
+  for a very large picture. The cover file saved beside the tracks always keeps
+  the full-size original, and the rip report says when the embedded copy was
+  resized.
 - **Disc image** — off by default. Also joins the finished tracks into one FLAC
   of the whole disc, with its cue sheet beside it, inside it, or both, in a
   *Disc image* folder; checked sample for sample against the tracks, which stay.
