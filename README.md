@@ -118,6 +118,12 @@ first rip you do not need to change anything:
 
 Your music goes under **Output directory:**, one folder per album.
 
+Rips you made earlier, with Platterpus or another ripper, can be checked too:
+**Tools → Check an old rip…** checks a folder of FLAC files against AccurateRip and
+CTDB, says which tracks are verified, wrong or not in either database, and, if the
+rip was made with the wrong read offset, writes corrected copies into a new folder.
+Your original files are never changed.
+
 ### 5. Insert the disc
 
 Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.

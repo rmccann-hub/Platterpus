@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-05 — R204: Check an old rip (branch `r45-checkrip`)
+
+- **Asked.** On the owner's word of 2026-12-05 (*"Check an old rip"*): a Tools entry that checks a folder of FLACs (or a cue and FLACs) from any ripper against AccurateRip and CTDB, names a wrong read offset, writes corrected copies into a new folder, and offers the existing CTDB repair into a new folder; heavy work on a worker with a cancel and the time-left line; a text report beside nothing.
+- **Built.** `old_rip/` (fifteen modules, each under 300 lines), `workers/old_rip_worker.py`, `ui/old_rip_dialog.py`, the Tools entry, and two seams in the CTDB code: `decode_flac_span_to_pcm` (one track of an image) and `verify_rip(toc=, pcm_chunks=)`. The disc's AccurateRip ID is computed from the TOC and held to the reference disc's real cyanrip log. The offset sweep reads v1 at all ±2939 offsets off running sums (v1 is linear modulo 2³²), and narrows v2 to a band through the identity v2 = v1 + high − carries, so a database answer holding only v2 still finds the offset; anything the band passes is computed exactly.
+- **Found.** The first offset test failed for the right reason: a fake database holding only v2 checksums gave the v1-only sweep nothing to match, which is the case most real discs are drifting toward. The v2 band closed it. Verified end to end outside the repository with FLAC 1.4.3 on random PCM: +667 and -1164 found, corrected copies kept tags and picture and re-checked as verified.
+- **Open.** Never run on a real old rip or against the live databases; a pregap or hidden track before track 1 and Enhanced CDs are refused, not handled; the report goes to the logs folder until the "one folder" row lands (TODO in `old_rip/report_file.py`).
+- **Learned.** Graduated to `PLANNING.md` §2 (*Check an old rip*): a checksum that is not linear can still be narrowed by what is linear about it, and confirmed exactly after; the band decides only where to look.
+
 ## 2026-12-05 — round 44 lap 8 written, held: the fork's lap 7 filed, v12 landed
 
 - **Asked.** Write our round 44 lap 8 to the fork's lap 7 on a branch from `r45-lockgate` (`r44-lap08`), committed, not pushed, not announced; the owner's words of 2026-12-05: *"Carry it to round 45 (Recommended)"* (HW-26) and *"Run all three now (Recommended)"* (the Drive cap tests and `drivespeed.txt` on 0.7.133 with `.37`).

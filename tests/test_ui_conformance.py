@@ -184,6 +184,7 @@ MEASURED: frozenset[str] = frozenset(
         "HelpDialog",
         "HostSetupDialog",
         "ManualInstallDialog",
+        "OldRipDialog",
         "PendingInstallsDialog",
         "ReleasePickerDialog",
         "RipperPickerDialog",
@@ -213,6 +214,8 @@ def _factories() -> dict[str, object]:
     from test_ui_pending_installs_dialog import _item
     from test_ui_release_picker import _release
 
+    from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
+    from platterpus.adapters.ctdb_client import CtdbHttpImpl
     from platterpus.config import Config
     from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
     from platterpus.ui.dialogs.file_viewer import FileViewerDialog
@@ -225,6 +228,7 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
     from platterpus.ui.help_dialogs import AboutDialog, HelpDialog
     from platterpus.ui.host_setup_dialog import HostSetupDialog
+    from platterpus.ui.old_rip_dialog import OldRipDialog
     from platterpus.ui.release_picker import ReleasePickerDialog
     from platterpus.ui.ripper_picker import RipperPickerDialog
     from platterpus.ui.settings_dialog import SettingsDialog
@@ -247,6 +251,10 @@ def _factories() -> dict[str, object]:
         "HelpDialog": lambda: HelpDialog(),
         "HostSetupDialog": lambda: HostSetupDialog(host_setup=_FakeHost(True)),
         "ManualInstallDialog": lambda: ManualInstallDialog(_spec(), _absent_probe()),
+        # No folder chosen yet, as Tools opens it; the clients ask nothing until a check.
+        "OldRipDialog": lambda: OldRipDialog(
+            ctdb=CtdbHttpImpl(), accuraterip=AccurateRipHttpImpl()
+        ),
         "PendingInstallsDialog": lambda: PendingInstallsDialog(
             [_item("picard"), _item("metaflac")]
         ),

@@ -463,6 +463,20 @@ seconds around it in your audio player. **Choose a file…** opens another rip's
 report. An empty list means cdparanoia reported nothing, not that the audio was
 verified.
 
+## Checking an old rip (Tools → Check an old rip…)
+
+Checks a rip already on disk, made by Platterpus or by another ripper, against
+AccurateRip and CTDB. **Choose a folder…** picks the folder with its FLAC files
+(one per track, numbered, or one whole-disc FLAC with its cue sheet), and
+**Check** says per track whether it is *verified* (and at what confidence),
+*wrong* (rip that track again), or *not in the database*. If the rip matches
+only with its audio moved, it was made with the wrong read offset, and the
+check says by how many samples: **Write corrected copies…** writes fixed FLACs,
+tags and cover art kept, into a new folder and verifies each one. If CTDB can
+repair damaged samples, **Repair into a new folder…** tries it on copies. The
+original files are never changed. The findings are saved as a small text file
+in the logs folder (Help → Open logs folder, the *checks* folder).
+
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
