@@ -1443,8 +1443,18 @@ def test_the_grandfather_sets_are_pinned_and_may_only_shrink(hs: ModuleType) -> 
 #: non-empty reason whenever the two numbers differ — so this cannot become
 #: permanent by nobody noticing. Clear it in the same commit the gate reaches the
 #: spec's version.
-_BOOTSTRAP_REASON: str = ""
-#: History of this constant, newest first. **Empty again from 2026-11-30, the
+_BOOTSTRAP_REASON: str = (
+    "v12 landed 2026-12-05 in both trees, byte-identical: the fork first, at "
+    "cyanrip@5fe8b803 (their round 44 lap 7 S4), then ours, copied from there in "
+    "the commit that files that lap (our lap 6 S9). v12 §20: neither gate "
+    "implements 12 until this file is byte-identical in both trees, round 44 "
+    "closes under v11, and v12 governs from round 45. Unlike v10 and v11, v12 adds "
+    "two conformance rows (C50, C51: §5b step 5) and HR-2.2's sixth manifest "
+    "column, which our gate builds in round 45 (our lap 6 S9). Clear this in the "
+    "commit that teaches the gate 12, before our first lap of round 45."
+)
+#: History of this constant, newest first. **2026-12-05: non-empty**, the v12
+#: bootstrap (v12 §20). **Empty again from 2026-11-30, the
 #: same day**: the gate implements 11 (v11 adds no field and no row), cleared in
 #: that commit, before our first lap of round 44, as the reason required. It had
 #: read: *"v11 landed 2026-11-30 in both trees, byte-identical … Clear this in the
@@ -1890,6 +1900,11 @@ _SHARED_FILE_PATHS: dict[str, str] = {
     # `cyanrip@93422c96`, merged at `ed95bf2d`; ours in our lap 6 S3): declared as
     # `protocol(v11)` from their lap 5 on, while both gates stay at 10 (v11 §19).
     "protocol(v11)": "docs/handshake-protocol.md",
+    # v12, landed 2026-12-05 in both trees (the fork's round 44 lap 7 S4 from
+    # `cyanrip@5fe8b803`; ours in the commit that files that lap, our lap 6 S9):
+    # declared as `protocol(v12)` from their lap 7 on, while both gates stay at 11
+    # (v12 §20: round 44 closes under v11, v12 governs from round 45).
+    "protocol(v12)": "docs/handshake-protocol.md",
     "seam-rules": "docs/seam-rules.md",
     "seam-commands": "docs/seam-commands.md",
     # Adopted round 14 lap 17. Same mechanism as the three above: a file NEITHER
@@ -2020,6 +2035,14 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # 74,504 bytes, at `cyanrip@a815ed3d`, and our copy of it, landed byte for
     # byte in the commit that files their lap 5, hashes the same. Our lap 6
     # declares it, which retired this entry on 2026-12-03 (seam-commands=5c4978dc…).
+    # Round 44, 2026-12-05: our lap 6 declares protocol(v11)=31057b3c… and
+    # seam-commands=5c4978dc…; the fork's lap 7 (S3, S4) sends v12, 091e3863…,
+    # 120,059 bytes, at `cyanrip@5fe8b803`, and `seam-commands.md` with the three
+    # rows moved to §1, 7a3e1912…, 74,944 bytes, at `cyanrip@2fe24eae` and
+    # `cyanrip@90e5dede`; both land here byte for byte in the commit that files
+    # their lap 7 (our lap 6 S9). Our lap 8 declares protocol(v12)=091e3863… and
+    # seam-commands=10fad76d… (their text with our cells filled, its S3), which
+    # retired both entries on 2026-12-05.
 }
 
 
@@ -2213,6 +2236,13 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # the one-lap window this exemption covered has ended. It held keys for their
     # laps 1, 2 and 3 in turn — re-keyed each lap because each still predated or
     # awaited the landing — and a peer lap that matches needs no entry.
+    # Round 44, 2026-12-05: their lap 7 declares seam-commands=7a3e1912…, the text
+    # its S3 sends with our cells open; our lap 8 fills our cells (its S3) and
+    # declares seam-commands=10fad76d…, for them to land byte for byte. Their lap
+    # 9, declaring that hash, retires this entry.
+    "round-44-lap-07.md": (
+        "our lap 8 S3 fills our cells in the seam-commands.md their lap 7 S3 sent"
+    ),
 }
 
 
