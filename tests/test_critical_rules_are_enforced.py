@@ -1062,6 +1062,14 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # 2026-12-05 (TASKS R310): the drive review's pure half, the review built
+    # from what was saved and what came back, its stored form validated at the
+    # boundary, and the rip report's record of it: one job, read together.
+    "drive_review.py": 323,
+    # 2026-12-05 (TASKS R310): the window's half of the drive review, one
+    # concern (notice stale, say once, start the review, save it) in its own
+    # mixin rather than in `main_window_drive.py`, already past 1,100 lines.
+    "ui/main_window_drive_review.py": 418,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
     "workers/drive_setup_worker.py": 306,
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
@@ -1088,7 +1096,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 2026-11-12/13 each added a field it reads and writes (the cache verdict's
     # firmware, `cache_defeat_release`; the one-time hand-over of the old global
     # read offset), and together they took it from under 300 to 301.
-    "drive_profile_store.py": 313,  # +12 2026-12-03: reads and writes the profile's new fields: declarations, the cache probe and its time, the offset's discs (R152, R163, R250)
+    "drive_profile_store.py": 329,  # +12 2026-12-03: reads and writes the profile's new fields: declarations, the cache probe and its time, the offset's discs (R152, R163, R250); +16 2026-12-05: reads and writes the profile's stamp and last drive review, validated at the boundary; schema v3 (R310)
     # Joined 2026-11-05 (TASKS R133, the automatic CTDB repair). One job each, so
     # recorded rather than split: the repair's window half (when it starts, the
     # worker it owns, what the user is told, the re-runs after it, the close), and
@@ -1766,7 +1774,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # It crossed 300 because a stopped check used to return a partial report with no marker;
     # marking it belongs with the report it marks (Critical rule #6), not in the UI.
     # `_record_ok` was split out of `check_all` so the loop stays readable at its new length.
-    "deps/manager.py": 343,
+    "deps/manager.py": 355,  # +12 2026-12-05: the report carries the ripping container's identity, read after the probes (R310)
     # **608 -> 613** (2026-10-06, round 30's closing run: a head-only cut of a tool's output, swept): three refusals quote the manifest value head and tail, counted, and the import.
     "deps/ripper_manifest.py": 613,
     # **777 -> 782 (2026-09-24)**: asks `current_test_pin()` / `retired_test_pins()`
@@ -1813,7 +1821,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **452 -> 458** (2026-11-12, TASKS R53, the cache check once per drive): `cache_defeat_release`, the firmware a verdict was measured under, beside the verdict it qualifies; `release` is rewritten on every sighting, so it cannot say the firmware changed since.
     # **452 -> 464** (2026-11-13, each drive rips at its own read offset, the owner's rule of 2026-11-12): the new `GLOBAL_CONFIG` offset source (the one global offset of older versions, handed once to its drive) with its confidence and label, and the module docstring now says the selected drive's record IS the offset a rip applies.
     # Both changes merged 2026-11-13: measured 470 lines after the merge.
-    "drive_profiles.py": 507,  # +37 2026-12-03: the offset record names its discs and a second disc confirms; the profile keeps declarations and the cache probe and time (R250, R152, R163)
+    "drive_profiles.py": 538,  # +37 2026-12-03: the offset record names its discs and a second disc confirms; the profile keeps declarations and the cache probe and time (R250, R152, R163); +31 2026-12-05: the profile's `measured_with` and `last_review`, and `has_measurements` (R310)
     # Raised 1450 -> 1490 on 2026-09-04, deliberately. The addition is the
     # tri-state `_status_line` honesty fix: an EAC-format log must not print
     # "Copy OK" under a track whose own re-reads disagreed. The renderer is the
@@ -2556,7 +2564,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "rip_report.py": 4259,
+    "rip_report.py": 4277,  # +18 2026-12-05: schema v50: `settings.drive_setup` and its history (R310)
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2705,7 +2713,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 579** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     "ui/dialogs/setup_center.py": 579,
     # **0 -> 340** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): one job, whether the installation is whole. The acceptance run's checks and the two lines Setup & Updates shows read the same `DriveSetupFacts`, so moving the lines to a module of their own would put two answers to one question in two files.
-    "install_health.py": 340,
+    "install_health.py": 423,  # +83 2026-12-05: the drive facts say whether the measurements are current, and the acceptance run's `drive-setup` record (R310)
     # **454 -> 479 on 2026-09-12** (+25): `_transcript_save_default()`. The "Save
     # the transcript" dialog proposed `~/platterpus-transcript.txt`, i.e. a file
     # in the home directory. A save dialog only PROPOSES, which is why this was
@@ -2765,7 +2773,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **725 -> 739** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `drive_released` and `check_holds_drive`, which the window asks before it reads a disc.
     # **739 -> 821** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the intro for a backend that measures both, the offset button and its label, what each button runs, and the result text for a found offset and an offset-only run.
     # **821 -> 832** (2026-11-26, the fork's round 43 lap 1 S39: the owner's log showed the probe's end and not its start): each run logs its start and what it measures.
-    "ui/drive_setup_dialog.py": 867,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
+    "ui/drive_setup_dialog.py": 899,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
     # **353 -> 384** (2026-10-05, the setup wizard's intro shows its list as a list): the intro's line breaks are `<br>` (markup reads a `\n` as a space, so its list showed as one paragraph), and `ripper_update_copy`, the update's words moved here from `main_window_update.py` so they are built beside the `SetupCopy` contract and can be tested without a main window.
@@ -2852,7 +2860,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1974 -> 1971** (2026-12-04, TASKS R262): down: Tools → Advanced → Run test script… left.
     # **-> 1972** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 1976** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window.py": 1976,
+    "ui/main_window.py": 1986,  # +10 2026-12-05: the drive review mixin, its start on a disc read and its dialog closed at shutdown (R310)
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2883,7 +2891,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1184 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `_setup_is_the_users_call` also covers the launch check after a saved No and before the first-run question is asked; `_setup_tools_found` clears the saved No when a complete check finds the tools.
     # **merged 1251** (2026-11-17): both UX-review branches grew this file; the count is the merged file's `wc -l`.
     # **1251 -> 1258** (2026-11-17, UX review of 0.7.127, TASKS R182), E3: `_setup_notice_shown`, which the empty-state line asks before it shows, and a re-decision of that line when the setup strip comes or goes, so the two never say one thing twice.
-    "ui/main_window_deps.py": 1258,  # **1058 -> 1184** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): a silent report the first-run answer covers sets its setup-wizard tools aside and shows the in-window notice instead of the wizard; the notice is hidden once a complete check finds them; and a wizard closed without running is summarised as "Not installed yet", not as an install failure.  # 692 -> 693 (2026-09-23): two dead menu paths corrected;  # +6: the write-through that puts a finished dependency probe where the Diagnostics dialog can read it,
+    "ui/main_window_deps.py": 1261,  # **1058 -> 1184** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): a silent report the first-run answer covers sets its setup-wizard tools aside and shows the in-window notice instead of the wizard; the notice is hidden once a complete check finds them; and a wizard closed without running is summarised as "Not installed yet", not as an install failure.  # 692 -> 693 (2026-09-23): two dead menu paths corrected;  # +6: the write-through that puts a finished dependency probe where the Diagnostics dialog can read it,; +3 2026-12-05: a landed dependency check re-compares the drive's setup (R310)
     # **555 -> 561** (2026-09-24, #37 one home per setting): the wizard's Apply tick-box is wired, and a saved offset refreshes an open Setup & Updates.
     # **561 -> 543** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # 543 -> 549 on 2026-09-25: an insert resets the old disc's identity before scanning (a probe glitch skipped the removal).
@@ -2907,7 +2915,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1112,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
+    "ui/main_window_drive.py": 1155,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence; +43 2026-12-05: Set up drive opens as a drive review, without blocking when automatic; a review keeps the saved offset; a save stamps the profile (R310)
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -3128,7 +3136,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
     # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
     # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_rip.py": 5604,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
+    "ui/main_window_rip.py": 5608,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports; +4 2026-12-05: the rip's settings carry `drive_setup` (R310)
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3177,7 +3185,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
     # **-> 605** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_shared.py": 605,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
+    "ui/main_window_shared.py": 618,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); +13 2026-12-05: the drive review mixin's methods declared (R310)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is

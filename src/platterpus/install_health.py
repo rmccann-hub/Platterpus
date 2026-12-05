@@ -25,8 +25,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from platterpus import cache_check_plan
-from platterpus.drive_profiles import DriveProfile
+from platterpus import cache_check_plan, drive_setup_stamp
+from platterpus.drive_profiles import DriveProfile, has_measurements
+from platterpus.drive_setup_stamp import SetupStamp, Staleness
 
 #: The tools setup exports to ``~/.local/bin``: a rip cannot run without these.
 REQUIRED_TOOLS: Final[tuple[str, ...]] = ("cyanrip", "flac", "metaflac")
@@ -175,14 +176,25 @@ class DriveSetupFacts:
     offset_saved: bool
     #: When the read offset was saved, ISO-8601 UTC ("" when unrecorded).
     offset_saved_at: str
+    #: Whether the saved measurements were taken with what is installed now
+    #: (TASKS R310); None when the caller had no current setup to compare with.
+    staleness: Staleness | None = None
+    #: When the saved measurements were taken, from their stamp ("" unrecorded).
+    measured_at: str = ""
+    #: When the last drive review ran, ISO-8601 UTC ("" when none has).
+    last_review_at: str = ""
 
 
-def drive_setup_facts(drive: object, profile: DriveProfile | None) -> DriveSetupFacts:
+def drive_setup_facts(
+    drive: object, profile: DriveProfile | None, now: SetupStamp | None = None
+) -> DriveSetupFacts:
     """The facts for ``drive`` (a DriveDescriptor) from its saved ``profile``.
 
     The profile is looked up by the drive's fingerprint (vendor, model, and the
     serial or WWN where the drive exposes one), so a profile found here is this
     drive's, not another of the same model's where the drive tells them apart.
+    ``now`` is what is installed now (`drive_setup_stamp.current_stamp`); with
+    it the facts say whether the saved measurements are stale (TASKS R310).
     Never raises.
     """
     firmware = str(getattr(drive, "release", "") or "")
@@ -204,7 +216,69 @@ def drive_setup_facts(drive: object, profile: DriveProfile | None) -> DriveSetup
         ),
         offset_saved=offset is not None,
         offset_saved_at=offset.detected_at if offset is not None else "",
+        staleness=(
+            drive_setup_stamp.compare_stamps(
+                profile.measured_with if profile is not None else None,
+                now,
+                measured=has_measurements(profile),
+            )
+            if now is not None
+            else None
+        ),
+        measured_at=(
+            profile.measured_with.taken_at
+            if profile is not None and profile.measured_with is not None
+            else ""
+        ),
+        last_review_at=(
+            profile.last_review.reviewed_at
+            if profile is not None and profile.last_review is not None
+            else ""
+        ),
     )
+
+
+def check_drive_setup_current(facts: DriveSetupFacts | None) -> list[Finding]:
+    """Whether the drive's saved measurements are current, as INFO (TASKS R310).
+
+    Never a verdict (``ok`` is always None): a stale profile is a fact about
+    what changed on the machine, and drive setup re-checks it by itself; the
+    acceptance run records it at its start so its evidence says which setup
+    the drive's measurements came from, and when the last review ran.
+    """
+    if facts is None:
+        return [Finding(None, "no drive is selected, so its setup was not compared")]
+    review = (
+        f"the last drive review ran {facts.last_review_at[:16].replace('T', ' ')} UTC"
+        if facts.last_review_at
+        else "no drive review has run"
+    )
+    staleness = facts.staleness
+    if staleness is None:
+        return [Finding(None, f"not determined: no current setup to compare; {review}")]
+    if staleness.state == drive_setup_stamp.NOTHING_MEASURED:
+        return [Finding(None, f"{facts.label}: nothing measured yet; {review}")]
+    if staleness.stale:
+        return [
+            Finding(
+                None,
+                f"stale: {facts.label}'s measurements were taken with an older setup "
+                f"({'; '.join(staleness.reasons())}); {review}",
+            )
+        ]
+    taken = f" on {facts.measured_at[:10]}" if facts.measured_at else ""
+    unknown = (
+        f" (not compared: {', '.join(staleness.uncompared)})"
+        if staleness.uncompared
+        else ""
+    )
+    return [
+        Finding(
+            None,
+            f"current: {facts.label}'s measurements{taken} were taken with what is "
+            f"installed now{unknown}; {review}",
+        )
+    ]
 
 
 def check_drive_facts(facts: DriveSetupFacts | None) -> list[Finding]:
@@ -255,15 +329,24 @@ def drive_setup_line(facts: DriveSetupFacts | None) -> str:
     """
     if facts is None:
         return "ⓘ Drive setup: no drive is selected, so there is nothing to check."
+    if facts.staleness is not None and facts.staleness.stale:
+        # Said first: whatever else is saved was measured with an older setup,
+        # and drive setup re-checks it by itself (TASKS R310).
+        return drive_setup_stamp.stale_sentence(facts.staleness, facts.label)
     found = check_drive_facts(facts)
     failed = [f.text for f in found if f.ok is False]
     if not failed:
         firmware = f", firmware {facts.firmware_now}" if facts.firmware_now else ""
         when = facts.offset_saved_at[:10]
         on = f" on {when}" if when else ""
+        reviewed = (
+            f" Its last drive review ran on {facts.last_review_at[:10]}."
+            if facts.last_review_at
+            else ""
+        )
         return (
             f"✓ Drive setup was done for {facts.label}{firmware}{on}. This is the "
-            "same drive and firmware, so there is nothing to redo."
+            f"same drive and firmware, so there is nothing to redo.{reviewed}"
         )
     if facts.cache_state == cache_check_plan.FIRMWARE_CHANGED:
         return (

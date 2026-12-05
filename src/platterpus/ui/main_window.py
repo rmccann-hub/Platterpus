@@ -64,6 +64,7 @@ from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
 from platterpus.ui.main_window_drive_report import DriveReportMixin
+from platterpus.ui.main_window_drive_review import DriveReviewMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
 # fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
@@ -276,6 +277,7 @@ class MainWindow(
     RunTestsMixin,
     DriveMixin,
     CacheCheckMixin,
+    DriveReviewMixin,
     DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
@@ -1108,6 +1110,11 @@ class MainWindow(
         if self._script_console is not None:
             self._script_console.close_for("the main window was closed")
             self._script_console = None
+        # A Set up drive the drive review opened without blocking (TASKS R310)
+        # owns a worker thread; its own reject() cancels and stops it.
+        if self._drive_setup_dialog is not None:
+            self._drive_setup_dialog.reject()
+            self._drive_setup_dialog = None
 
         # One budget for the whole close, not one per worker — see the docstring.
         deadline = ShutdownDeadline()
@@ -1570,6 +1577,9 @@ class MainWindow(
         # An open Set up drive waiting for a CD starts its cache check now
         # (TASKS R53) — the read that delivered this has finished with the drive.
         self._tell_drive_setup_disc_ready(device, info.num_tracks)
+        # A drive measured with an older setup is re-checked now that an audio
+        # CD is in and the read has let go of the drive (TASKS R310).
+        self._maybe_start_drive_review(device, info.num_tracks)
         # The same disc back after a removal or a flicker keeps its release and
         # edits, with no lookup (main_window_disc_return.py).
         if self._restore_parked_disc(info):

@@ -902,7 +902,19 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-REPORT_SCHEMA_VERSION: int = 49
+# v50 (TASKS R310, additions only): `settings.drive_setup`, frozen at Start like
+#      the rest of `settings`: whether the drive's measurements (its
+#      declarations, cache verdict and offset search) were taken with what is
+#      installed now. `state` (`current`, `stale`, `not_stamped` for a profile
+#      measured before stamps existed, `nothing_measured`, `not_determined`),
+#      `measured_with_older_setup` (true, false, or null when not determined),
+#      `changes` (`what`, `before`, `now` per field that differs: Platterpus,
+#      the cyanrip build, the ripping container, the drive's firmware, the Linux
+#      kernel), `not_compared` (fields one side did not know), `measured_at` and
+#      `last_review_at` (`drive_review.report_block`). A stale profile never
+#      blocks a rip; this is how its report says so. Null for a report written
+#      outside a rip with no drive (the `--compare` CLI, a test).
+REPORT_SCHEMA_VERSION: int = 50
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1618,6 +1630,7 @@ def build_settings(
     *,
     read_offset_effective: int | None = None,
     read_offset_configured: int | None | _FromConfig = _FROM_CONFIG,
+    drive_setup: dict[str, object] | None = None,
 ) -> dict:
     """Build the ``settings`` block: what the GUI *asked the ripper for*.
 
@@ -1634,6 +1647,9 @@ def build_settings(
     by the window. Left out, ``configured`` falls back to ``config.read_offset``,
     which is only the value most recently saved for any drive — right for a
     caller with no drive, and the reason the window always passes it.
+
+    ``drive_setup`` (v50, TASKS R310) is `drive_review.report_block` for the
+    rip's drive, taken at Start; ``None`` records null.
     """
     fmt = getattr(config, "output_format", None)
     configured_offset = (
@@ -1687,6 +1703,8 @@ def build_settings(
         # shape, interpreted; this is the whole configuration, verbatim, so a
         # reader never has to ask which settings a rip ran under.
         "every_setting": user_settings(config),
+        # v50: were the drive's measurements taken with what is installed now?
+        "drive_setup": drive_setup,
     }
     # MP3's VBR quality is only meaningful when MP3 is the chosen output.
     if fmt == "mp3":

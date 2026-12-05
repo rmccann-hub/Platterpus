@@ -43,6 +43,8 @@ from platterpus.adapters.accuraterip_offsets import (
     normalize_drive_name,
 )
 from platterpus.drive_declarations import DriveDeclarations
+from platterpus.drive_review import DriveReview
+from platterpus.drive_setup_stamp import SetupStamp
 from platterpus.rip_estimate import ReadRate
 
 log = logging.getLogger(__name__)
@@ -314,6 +316,35 @@ class DriveProfile:
     # What the drive declared about itself at drive setup (TASKS R152): accurate
     # stream, C2, its read-speed cap and the tray lock. None until read.
     declared: DriveDeclarations | None = None
+    # What the measurements above were taken WITH (TASKS R310): the Platterpus
+    # version, the ripper's banner, the ripping container, the firmware and the
+    # kernel (`drive_setup_stamp`). None for a profile measured before this field
+    # existed, which `compare_stamps` reads as stale. Written only when drive
+    # setup saves a measurement.
+    measured_with: SetupStamp | None = None
+    # The last drive review (`drive_review`): what a re-check after a change
+    # re-measured, what changed and what stayed the same. None until one ran.
+    last_review: DriveReview | None = None
+
+
+def offset_measured_on_disc(profile: DriveProfile) -> bool:
+    """Whether the profile's offset was measured on a disc (an offset search).
+
+    A list value or a typed one is not a measurement of this drive. Never raises.
+    """
+    record = profile.offset
+    return record is not None and bool(record.disc_id)
+
+
+def has_measurements(profile: DriveProfile | None) -> bool:
+    """Whether drive setup measured anything saved in ``profile`` (R310)."""
+    if profile is None:
+        return False
+    return (
+        profile.declared is not None
+        or profile.cache_defeat is not None
+        or offset_measured_on_disc(profile)
+    )
 
 
 # --- Stable fingerprint -----------------------------------------------------
