@@ -81,9 +81,13 @@ def test_a_refusal_is_logged_with_a_bounded_copy(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(logging.INFO, logger="platterpus.release_query")
-    read_release_link("https://example.com/" + "x" * 500)
+    read_release_link("https://elsewhere.invalid/" + "x" * 500)
     (record,) = [r for r in caplog.records if "refused" in r.getMessage()]
-    assert "example.com" in record.getMessage()
+    # The copy is the input's start: a run of the padding is there, bounded.
+    # (Checked by the padding, not by a host-name substring, which CodeQL's
+    # URL-sanitisation rule reads as a URL check; the production check parses
+    # the host, `release_query.read_release_link`.)
+    assert "x" * 20 in record.getMessage()
     assert len(record.getMessage()) < 400  # 80 characters of the input, not 520
 
 
