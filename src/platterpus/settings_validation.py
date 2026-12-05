@@ -385,6 +385,7 @@ _BOOL_FIELDS: tuple[str, ...] = (
     "prefer_disc_isrc",
     "auto_launch_picard",
     "auto_eject_after_rip",
+    "rip_on_insert",
     "notify_on_completion",
     "drive_setup_prompted",
     "host_setup_prompted",

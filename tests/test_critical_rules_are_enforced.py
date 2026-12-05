@@ -1428,7 +1428,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
     # **903 -> 908** (2026-12-05, TASKS R210): `cover_art_max_px`, the embedded cover's size limit, beside `save_additional_art`.
-    "config.py": 908,
+    # **908 -> 913** (2026-12-05): `rip_on_insert`, off by default, with why (TASKS R214).
+    "config.py": 913,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2125,7 +2126,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **771 -> 778** (2026-12-05, TASKS R211): the Guide says what Submit this disc ID to MusicBrainz does, and that nothing is sent until you submit it.
     # **778 -> 780** (2026-12-05, TASKS R245): the Guide says freeing a drive stops only what holds it, never Platterpus or its own drive check, and the log names what it stopped.
     # **-> 786** (2026-12-05, TASKS R210): the Guide's Settings list says what Embedded cover art size does, and that the saved cover file keeps the original.
-    "help_content.py": 786,
+    # **786 -> 793** (2026-12-05): the Guide's Settings list says what rip on insert does and when it never starts (TASKS R214).
+    "help_content.py": 793,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2643,7 +2645,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1224 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined` in `_BOOL_FIELDS`.
     # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
     # **1233 -> 1266** (2026-12-05, TASKS R210): `cover_art_limit_issues` (0, or 100 to 10000 px) and its bounds, the input boundary for the new setting.
-    "settings_validation.py": 1266,
+    # **1266 -> 1267** (2026-12-05): `rip_on_insert` joins the boolean rules (TASKS R214).
+    "settings_validation.py": 1267,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -2869,7 +2872,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1974 -> 1971** (2026-12-04, TASKS R262): down: Tools → Advanced → Run test script… left.
     # **-> 1972** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 1976** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window.py": 1976,
+    # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
+    "ui/main_window.py": 1980,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2924,7 +2928,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
-    "ui/main_window_drive.py": 1112,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
+    # **1112 -> 1115** (2026-12-05): the media watcher's insertion arms rip on insert for the read it started (TASKS R214).
+    "ui/main_window_drive.py": 1115,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -3194,7 +3199,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **593 -> 594** (2026-12-03, R206, round 44): the declaration of `_tags_came_from_cd_text`, so the rip mixin can call it: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
     # **-> 605** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_shared.py": 605,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
+    # **605 -> 608** (2026-12-05): the rip-on-insert arm declared for DriveMixin (TASKS R214).
+    "ui/main_window_shared.py": 608,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3255,7 +3261,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
     # **337 -> 352** (2026-12-05, TASKS R224): Start rip, Cancel and Force stop take the shared 44 px commit height, with why beside the loop that sets it.
-    "ui/rip_controls.py": 352,
+    # **352 -> 363** (2026-12-05): `press_start`, rip on insert's door to the one Start handler (TASKS R214).
+    "ui/rip_controls.py": 363,
     # **1303 -> 1304 on 2026-09-18**: one line: the new field preserved alongside its sibling, since Settings not modelling a field is exactly how it would get silently reset.
     # **1304 -> 1319 (2026-09-21).** Corrected the secure-re-read label and
     # tooltip, which called an AGREEMENT COUNT a ceiling, and the Picard checkbox,
@@ -3302,7 +3309,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
-    "ui/settings_dialog.py": 1731,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
+    # **1731 -> 1748** (2026-12-05): the When a disc goes in row (TASKS R214).
+    "ui/settings_dialog.py": 1748,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

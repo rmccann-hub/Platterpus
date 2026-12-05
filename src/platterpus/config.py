@@ -286,6 +286,11 @@ class Config:
     # copy is scaled down (`cover_resize.py`); the saved cover file never is.
     # 0 or COVER_ART_MAX_PX_MIN..COVER_ART_MAX_PX_MAX (`settings_validation`).
     cover_art_max_px: int = 0
+    # Rip on insert (TASKS R214): start the rip by itself, after a 10 s countdown
+    # with a Cancel button, when a disc goes in while the app is open and
+    # MusicBrainz matches it. OFF by default: a rip that starts unasked is the
+    # person's choice to make (`ui/main_window_rip_on_insert.py`).
+    rip_on_insert: bool = False
     # cyanrip's `-r`: per-frame retries AND the most whole-track reads a `-Z`
     # secure re-read may take, so it must be more than `secure_rerip_matches`.
     max_retries: int = 5

@@ -365,6 +365,13 @@ nearest goal, for example "Output format differs from Fast verified".
   your drive's read offset, for example *+667 samples, applied to every rip*. It
   is a property of the drive rather than of the rip, so it is set in **Tools →
   Setup & Updates… → Set up drive…** (see *Drive setup* below).
+- **Start the rip by itself when a disc MusicBrainz knows goes in** (*When a disc
+  goes in*, off by default) — put a disc in while Platterpus is open, and once
+  MusicBrainz has matched it a line at the bottom of the window counts down ten
+  seconds, with a **Cancel automatic rip** button, then the rip starts as Start rip
+  would. It never starts for a disc MusicBrainz does not know, while a rip or a
+  test run is going, or for the disc that was already in when Platterpus started;
+  a disc with several matches starts once you pick one.
 - **Eject the disc after a successful rip** — automatically eject the disc when a rip
   finishes (off by default). You can always eject by hand with the **Eject**
   button next to the drive picker.

@@ -773,6 +773,22 @@ class SettingsDialog(CenteredDialog):
         # ===== After a rip: what happens once the disc is read =====
         form = self._groups.form(AFTER_RIP)
 
+        # Rip on insert (TASKS R214), OFF by default. Said as what happens and
+        # when it never does, because a rip that starts unasked must not surprise.
+        self._rip_on_insert_check: QCheckBox = QCheckBox(
+            "Start the rip by itself when a disc MusicBrainz knows goes in", self
+        )
+        self._rip_on_insert_check.setChecked(config.rip_on_insert)
+        self._rip_on_insert_check.setToolTip(
+            "ON: when you put a disc in while Platterpus is open and MusicBrainz "
+            "matches it, a line counts down 10 seconds with a Cancel automatic rip "
+            "button, then the rip starts as Start rip would. Never for a disc "
+            "MusicBrainz does not know, never while a rip or a test run is going, "
+            "and never for the disc that was already in when Platterpus started. "
+            "OFF (default): a rip starts only when you press Start rip."
+        )
+        form.addRow("When a disc goes in:", self._rip_on_insert_check)
+
         # Library folder (optional — empty leaves rips in the output directory).
         # When set, a finished rip's album folder is moved here AFTER every
         # post-rip check settles (see main_window_rip._maybe_schedule_library_move).
@@ -1267,6 +1283,7 @@ class SettingsDialog(CenteredDialog):
             "metaflac_path": self._metaflac_path_edit.text(),
             "auto_launch_picard": self._auto_picard_check.isChecked(),
             "auto_eject_after_rip": self._auto_eject_check.isChecked(),
+            "rip_on_insert": self._rip_on_insert_check.isChecked(),
             "notify_on_completion": self._notify_check.isChecked(),
             "debug_logging": self._debug_logging_check.isChecked(),
             "cover_art": self._cover_art_combo.currentData(),

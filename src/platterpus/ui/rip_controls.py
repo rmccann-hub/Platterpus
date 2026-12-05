@@ -210,6 +210,17 @@ class RipControls(QWidget):
         """Return whether the Start button is currently enabled."""
         return self._start_button.isEnabled()
 
+    def press_start(self) -> bool:
+        """Press Start rip as a person would; True when it was enabled.
+
+        Rip on insert's door (TASKS R214): the same handler as a click, Alt+S and
+        Ctrl+R, so an automatic rip is the rip Start would have started, with
+        the same settings and the same checks.
+        """
+        enabled = self.can_start()
+        self._on_start_action()
+        return enabled
+
     def is_unknown_mode(self) -> bool:
         """Whether unknown-album mode is currently set.
 
