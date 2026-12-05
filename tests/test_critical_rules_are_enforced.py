@@ -1233,7 +1233,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **409 -> 446** (2026-11-25, the owner's log): a probe killed from outside
     # (exit 137, SIGKILL through the wrapper) says it was stopped, not that its
     # report was unrecognised; `_killing_signal` and its wording.
-    "adapters/cache_probe.py": 446,
+    # **446 -> 458** (2026-12-05, TASKS R245): `active_probe_groups`, the running check's process groups, which freeing a drive spares.
+    "adapters/cache_probe.py": 458,
     # **566 -> 567** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **567 -> 635** (2026-10-26, peer review 2.8): the manifest is a server's answer: `_manifest_images` (any shape is no images, never an exception), `image_url_is_ours` (only the archive's own http(s) hosts are fetched) and `MAX_EXTRA_IMAGES`; all three belong beside the one function that reads the manifest.
     "adapters/cover_art.py": 635,
@@ -1813,7 +1814,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **834 -> 838** (2026-10-06, TASKS A4 "Fold the hardware-only checks into the closing run"): the one `term_unsignalled_holders` arm that returned with no line (no holder, after a cancel that reached a process) now logs its outcome, because `sigterm-world` reads the outcome from the log and a silent arm reads as no rescue.
     # **838 -> 839** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     # **839 -> 842** (2026-11-03, review B9): the rescue's docstring says its SIGTERM reaches every holder of the node and points to where that is argued, with the precondition that this app is never one.
-    "drive_control.py": 842,
+    # **842 -> 1002** (2026-12-05, TASKS R245): `free_drive`'s device-scoped step asks fuser who holds the drive and SIGKILLs each holder by `kill(2)`, naming it (`describe_process`, `kill_holders_by_name`, `FreedHolders`), and never this app or a reader Platterpus started (`spare_groups`); the broad name-matched kill no longer runs over a spared reader. Rule #3's one scoped exception lives here, so its narrowing does too.
+    "drive_control.py": 1002,
     # **488 -> 447** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **447 -> 452** (2026-10-05): `DriveProfile.read_rate`, the drive's measured reading speed the up-front rip estimate rests on (operator, 2026-10-05).
     # **452 -> 458** (2026-11-12, TASKS R53, the cache check once per drive): `cache_defeat_release`, the firmware a verdict was measured under, beside the verdict it qualifies; `release` is rewritten on every sighting, so it cannot say the firmware changed since.
@@ -2053,7 +2055,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **323 -> 324** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     # **324 -> 518** (2026-11-05, TASKS R133, the automatic CTDB repair): `run_bytes` (binary children) and `KillableJob` (a cancel that ends a job of several runs) for the CTDB repair; the one killable implementation, so they belong beside it rather than in a second.
     # **518 -> 588** (2026-11-05, the rig's overlapping `cyanrip -I`): the slot tracks EVERY live child (`_live`, keyed by sequence number) so `cancel()` kills each one its watermark covers, and says so in the log when there is none; one implementation of `_deregister` for both run shapes. One class, the killable child slot, so it stays here.
-    "killable.py": 588,
+    # **588 -> 599** (2026-12-05, TASKS R245): `live_process_groups`, the groups a slot's live children lead, so freeing a drive can spare a reader we started; beside `live_count`, from the same registry.
+    "killable.py": 599,
     # **561 -> 582 (2026-09-21).** The User Guide section for the consolidated
     # Setup & Updates window. The guide is prose by definition, and a menu item
     # a user cannot find described in the app is the defect
@@ -2118,7 +2121,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
     # **771 -> 778** (2026-12-05, TASKS R211): the Guide says what Submit this disc ID to MusicBrainz does, and that nothing is sent until you submit it.
-    "help_content.py": 778,
+    # **778 -> 780** (2026-12-05, TASKS R245): the Guide says freeing a drive stops only what holds it, never Platterpus or its own drive check, and the log names what it stopped.
+    "help_content.py": 780,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -3136,7 +3140,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
     # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
     # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_rip.py": 5604,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
+    "ui/main_window_rip.py": 5622,  # R245 (2026-12-05) 5604 -> 5622: freeing a drive after a scan declines while Set up drive's check reads it, and spares the cache probe's group;  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made

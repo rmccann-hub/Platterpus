@@ -322,6 +322,18 @@ def cancel_active_probe() -> None:
     _PROBE.cancel()
 
 
+def active_probe_groups() -> tuple[int, ...]:
+    """The process groups of the running ``cd-paranoia -A``, if any (TASKS R245).
+
+    A cache check is a reader Platterpus started on purpose, so freeing a wedged
+    drive spares a holder in one of these groups (``drive_control.free_drive``).
+    Thread-safe and non-blocking. Behind the Distrobox wrapper the reader itself
+    runs in the container and is not in these groups, which is why the window
+    also declines to free a drive the setup window's check is reading.
+    """
+    return _PROBE.live_process_groups()
+
+
 def _default_runner(
     argv: list[str], cwd: Path | None = None
 ) -> subprocess.CompletedProcess[str]:

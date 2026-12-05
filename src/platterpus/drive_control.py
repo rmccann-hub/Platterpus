@@ -46,9 +46,10 @@ import os
 import re
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
-from signal import SIGTERM
+from pathlib import Path
+from signal import SIGKILL, SIGTERM
 from typing import Final, Literal
 
 from platterpus import diagnostics
@@ -781,7 +782,13 @@ def stop_reader_gracefully(
                 device,
                 outcome,
             )
-            return free_drive(device=device, container=container, runner=run)
+            return free_drive(
+                device=device,
+                container=container,
+                runner=run,
+                kill=kill,
+                pgid_of=pgid_of,
+            )
     started = clock()
     while True:
         held = device_is_held(device, runner=run)
@@ -804,19 +811,133 @@ def stop_reader_gracefully(
         waited,
         "held" if held else "not determined",
     )
-    return free_drive(device=device, container=container, runner=run)
+    return free_drive(
+        device=device, container=container, runner=run, kill=kill, pgid_of=pgid_of
+    )
+
+
+#: Why a holder of the drive was spared by :func:`free_drive` (TASKS R245).
+SPARED_OURS: Final[str] = "a reader Platterpus started on purpose"
+
+
+def describe_process(pid: int, proc_root: Path = Path("/proc")) -> str:
+    """``"cd-paranoia (pid 4321)"``: a holder named for the log. Never raises.
+
+    Read from ``/proc/<pid>/comm``, the kernel's own short name for the process
+    (the same name the name-matched ``pkill`` matches). A process that exited, or
+    one whose entry cannot be read, is named by its PID alone, said so.
+    """
+    try:
+        name = (proc_root / str(pid) / "comm").read_text(
+            encoding="utf-8", errors="replace"
+        )
+    except OSError:
+        return f"pid {pid} (name not read)"
+    name = "".join(ch for ch in name.strip() if ch.isprintable())[:64]
+    return f"{name or 'unnamed'} (pid {pid})"
+
+
+@dataclass(frozen=True)
+class FreedHolders:
+    """What :func:`free_drive`'s device-scoped step did to each holder (R245).
+
+    ``killed``: each holder sent SIGKILL, named (:func:`describe_process`).
+    ``spared``: each holder not signalled, named with why (this app's own
+    process, or a reader Platterpus started on purpose).
+    """
+
+    killed: tuple[str, ...]
+    spared: tuple[str, ...]
+
+
+def kill_holders_by_name(
+    device: str,
+    run: Runner,
+    *,
+    spare_groups: Collection[int] = (),
+    kill: Callable[[int, int], None] = os.kill,
+    pgid_of: Callable[[int], int] = os.getpgid,
+    describe: Callable[[int], str] = describe_process,
+) -> FreedHolders | None:
+    """SIGKILL each process holding ``device``, naming it, sparing ours (R245).
+
+    **Why this replaced ``fuser -s -k <device>`` in :func:`free_drive`** (TASKS
+    R245, the owner's log of 2026-11-25). ``fuser -k`` signals every holder of
+    the node blind and says nothing about which it killed, so a disc read that
+    timed out took the setup window's cache check down with it and the log could
+    not say so. This asks fuser WHICH processes hold the drive (``fuser
+    <device>``, :func:`device_holders`), then ``kill(2)``s each one, which is
+    what ``fuser -k`` does, after writing down its name. Still device-scoped,
+    never by name (#23), as rule #3's exception requires.
+
+    **Never our own process, and never a reader of ours.** This app's PID is
+    refused outright, so the guarantee does not rest on the precondition that the
+    app never has the node open while a drive is freed (``_drive_being_freed``),
+    though that still holds. A holder in one of ``spare_groups`` (the process
+    groups of a reader Platterpus started on purpose, a cache check:
+    ``cache_probe.active_probe_groups``) is spared and named.
+
+    Returns ``None`` when fuser cannot say who holds the drive; the caller must
+    not read that as "nothing held it". Never raises.
+    """
+    holders = device_holders(device, run)
+    if holders is None:
+        return None
+    me = os.getpid()
+    killed: list[str] = []
+    spared: list[str] = []
+    for pid in holders:
+        if pid == me:
+            spared.append(f"{describe(pid)}: {REFUSED_OWN_PROCESS}")
+            continue
+        try:
+            group: int | None = pgid_of(pid)
+        except ProcessLookupError:
+            log.info("pid %d let go of %s before it was looked at", pid, device)
+            continue
+        except OSError as exc:
+            log.warning("could not read the process group of pid %d: %s", pid, exc)
+            group = None
+        if pid in spare_groups or (group is not None and group in spare_groups):
+            spared.append(f"{describe(pid)}: {SPARED_OURS}")
+            continue
+        # Named BEFORE the signal: once it is dead its /proc entry goes.
+        name = describe(pid)
+        try:
+            kill(pid, SIGKILL)
+        except ProcessLookupError:
+            log.info("%s let go of %s before its SIGKILL", name, device)
+            continue
+        except OSError as exc:
+            log.warning("could not SIGKILL %s, which holds %s: %s", name, device, exc)
+            continue
+        killed.append(name)
+    for line in killed:
+        log.warning("freeing %s: SIGKILL sent to %s, which held it", device, line)
+    for line in spared:
+        log.info("freeing %s: not signalled: %s", device, line)
+    return FreedHolders(killed=tuple(killed), spared=tuple(spared))
 
 
 def free_drive(
     device: str = "",
     container: str = DEFAULT_CONTAINER,
     runner: Runner | None = None,
+    *,
+    spare_groups: Collection[int] = (),
+    kill: Callable[[int, int], None] = os.kill,
+    pgid_of: Callable[[int], int] = os.getpgid,
+    describe: Callable[[int], str] = describe_process,
 ) -> str:
     """Free a drive wedged by a runaway reader, WITHOUT ejecting the disc.
 
-    Same kill sequence as :func:`force_stop_drive` (device-scoped `fuser -k`
-    first, then the broad host pkill, then the in-container fallback) but it
-    deliberately does NOT eject. Used when a *disc scan* gets stuck: the reader
+    Device-scoped first, then the broad host pkill, then the in-container
+    fallback, as :func:`force_stop_drive` does, but it deliberately does NOT
+    eject. The device-scoped step names each process it kills and spares this
+    app and a reader Platterpus started on purpose (:func:`kill_holders_by_name`,
+    TASKS R245); the broad steps run only if that step found nothing held the
+    drive, or could not say, AND spared nothing, because a name-matched ``pkill``
+    would reach the spared reader by its name. Used when a *disc scan* gets stuck: the reader
     stalls holding the device open — even after the host-side subprocess times
     out, because podman doesn't forward the kill signal into the container.
     Device-scoped first so freeing one wedged drive can't kill a rip on another
@@ -831,12 +952,51 @@ def free_drive(
     gone (see that method's docstring).
     """
     run = runner or _default_runner
-    killed = free_device_holders(device, runner=run)
-    if not killed:
+    freed = (
+        kill_holders_by_name(
+            device,
+            run,
+            spare_groups=spare_groups,
+            kill=kill,
+            pgid_of=pgid_of,
+            describe=describe,
+        )
+        if device
+        else None
+    )
+    named = ", ".join(freed.killed) if freed is not None else ""
+    if freed is not None and freed.spared and not freed.killed:
+        # Something held the drive, and it is ours: leave it, and say so. The
+        # broad pkill would reach a spared cd-paranoia or cyanrip by its name.
+        log.info("free_drive: killed=False (every holder spared)")
+        return (
+            "Did not stop what holds the drive: "
+            + "; ".join(freed.spared)
+            + ". Wait for it to finish, then click Rescan disc."
+        )
+    if freed is None and spare_groups:
+        # fuser could not say who holds it, and a reader of ours is running:
+        # a name-matched kill could be it. Fail-safe toward the reader we
+        # started (a wedged drive is freed again by Force stop once it ends).
+        log.warning(
+            "free_drive: which process holds %s is NOT DETERMINED and a reader "
+            "Platterpus started is running, so nothing was killed",
+            device or "(no device)",
+        )
+        return "Tried to free the drive (could not tell what holds it)."
+    killed = bool(named)
+    if not killed and not (freed is not None and freed.spared):
         killed = kill_reader_on_host(runner=run)
-    if not killed:
+        if killed:
+            named = "the reader, found by name (which process was not determined)"
+    if not killed and not (freed is not None and freed.spared):
         killed = force_stop_in_container(container, runner=run)
-    log.info("free_drive: killed=%s", killed)
+        if killed:
+            named = "the reader inside the container, found by name"
+    log.info("free_drive: killed=%s (%s)", killed, named or "nothing")
     if killed:
-        return "Freed the drive — it should spin down. Click Rescan disc to try again."
+        return (
+            f"Freed the drive (stopped {named}) — it should spin down. "
+            "Click Rescan disc to try again."
+        )
     return "Tried to free the drive (stopped the reader)."

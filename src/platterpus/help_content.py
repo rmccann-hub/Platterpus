@@ -201,7 +201,9 @@ until you submit it on their site, and you can still rip either way.
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read
   holding the drive). **Force stop** is available during a scan as well — it
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
-  A scan that times out frees the drive on its own.
+  A scan that times out frees the drive on its own. Freeing stops only what holds
+  that drive, never Platterpus itself or a drive check it started, and the log
+  names each process it stopped.
 
 ## Settings (Tools → Settings…)
 

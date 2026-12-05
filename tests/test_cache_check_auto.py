@@ -762,6 +762,93 @@ def test_closing_set_up_drive_reads_a_disc_held_back(
     assert started == ["/dev/sr0"]
 
 
+def _record_free_drive(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """Every `drive_control.free_drive` call the window's daemon thread makes."""
+    from platterpus import drive_control
+
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(drive_control, "free_drive", lambda **kw: calls.append(kw))
+    return calls
+
+
+def _join_free(window: Any) -> None:
+    thread = getattr(window, "_force_stop_thread", None)
+    if thread is not None:
+        thread.join(timeout=5)
+
+
+def test_a_drive_the_check_is_reading_is_not_freed(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (R245): freeing the drive after a scan killed every process on
+    it, the setup window's check included. While the check reads this drive,
+    the window does not free it at all; another drive's check does not stop it."""
+    calls = _record_free_drive(monkeypatch)
+    monkeypatch.setattr(window._drive_picker, "current_device", lambda: "/dev/sr0")
+    window._force_stop_thread = None
+    dialog = _RecordingDialog()
+    dialog.holding = "/dev/sr0"
+    window._drive_setup_dialog = dialog
+    try:
+        window._free_drive_for_scan("auto")
+        _join_free(window)
+        assert calls == [], "the drive the check reads was freed"
+        dialog.holding = "/dev/sr1"
+        window._free_drive_for_scan("auto")
+        _join_free(window)
+        assert [c["device"] for c in calls] == ["/dev/sr0"]
+    finally:
+        window._drive_setup_dialog = None
+
+
+def test_freeing_the_drive_spares_a_running_cache_checks_group(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The window hands `free_drive` the cache probe's live process groups, so a
+    native cd-paranoia of ours is spared and named rather than killed."""
+    calls = _record_free_drive(monkeypatch)
+    monkeypatch.setattr(window._drive_picker, "current_device", lambda: "/dev/sr0")
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.active_probe_groups", lambda: (4242,)
+    )
+    window._force_stop_thread = None
+    window._free_drive_for_scan("button")
+    _join_free(window)
+    assert calls == [{"device": "/dev/sr0", "spare_groups": (4242,)}]
+
+
+def test_the_cache_probe_reports_its_live_childs_group() -> None:
+    """`active_probe_groups` is the live child's PID, which leads its own group
+    (`start_new_session=True`): measured on a real child, not assumed."""
+    import threading
+
+    from platterpus.adapters import cache_probe
+
+    assert cache_probe.active_probe_groups() == ()
+    done = threading.Event()
+
+    def run() -> None:
+        cache_probe._PROBE.run(
+            [sys.executable, "-c", "import time; time.sleep(5)"], timeout=10
+        )
+        done.set()
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    deadline = time.monotonic() + 5
+    while not cache_probe.active_probe_groups() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    try:
+        groups = cache_probe.active_probe_groups()
+        assert len(groups) == 1
+        assert os.getpgid(groups[0]) == groups[0]  # it leads its own group
+        assert groups[0] != os.getpgrp()  # and it is not ours
+    finally:
+        cache_probe.cancel_active_probe()
+        done.wait(timeout=5)
+    assert cache_probe.active_probe_groups() == ()
+
+
 def _bound(dialog: _RecordingDialog, window: Any) -> _RecordingDialog:
     dialog.window = window  # type: ignore[attr-defined]
     return dialog
