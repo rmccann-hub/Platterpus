@@ -3571,7 +3571,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1332 -> 1349** (2026-12-04, R265's decision 2): `eject-while-ripping`, one entry of the verb table, and the docstring's third argued exception.
     # **1349 -> 1360** (2026-12-04, R265's X7): `press-eject-button`, one entry of the verb table, and the docstring's third exception naming both verbs.
     # **1360 -> 1362** (2026-12-04, TASKS R267): both X7 verbs' help says they wait for the rip's own Tray lock: row to say held.
-    "uiscript/verbs.py": 1362,
+    "uiscript/verbs.py": 1364,  # +2 2026-12-05: `expect-installed drive-setup` (R310)
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

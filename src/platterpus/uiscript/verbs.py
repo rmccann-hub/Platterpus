@@ -1025,11 +1025,13 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-installed",
         1,
         1,
-        "expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact "
-        "about the installation: the menu entry, uninstaller entry and Desktop "
-        "icon launch the installed app; the exported tools are there; the drive "
-        "has a saved offset and cache verdict; this launch logged no traceback; "
-        "or (info only) what the app recorded as errors and warnings",
+        "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics> — "
+        "one fact about the installation: the menu entry, uninstaller entry and "
+        "Desktop icon launch the installed app; the exported tools are there; the "
+        "drive has a saved offset and cache verdict; (info only) whether the "
+        "drive's measurements were taken with what is installed now and when its "
+        "last drive review ran; this launch logged no traceback; or (info only) "
+        "what the app recorded as errors and warnings",
     ),
     Verb(
         "app-log",

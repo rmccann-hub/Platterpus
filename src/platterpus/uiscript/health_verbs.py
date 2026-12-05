@@ -12,6 +12,11 @@ either. This verb asks, one aspect per step:
 * ``drive`` — the selected drive has a saved read offset and a cache verdict for
   its current firmware (the owner's rule of 2026-11-12: drive facts are measured
   once, up front, and saved);
+* ``drive-setup`` — whether the selected drive's measurements were taken with
+  what is installed now (Platterpus, the cyanrip build, the ripping container,
+  the firmware, the kernel), and when its last drive review ran, reported as
+  info (TASKS R310): a stale profile is re-checked by drive setup by itself, so
+  it is a fact about the machine the run records at its start, not a verdict;
 * ``log`` — this launch's log holds no Python traceback;
 * ``diagnostics`` — what the app recorded as errors and warnings this launch,
   reported as info (a run provokes some on purpose, so a count is not a verdict).
@@ -41,7 +46,14 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 #: The aspects ``expect-installed`` knows, in the order the run asks them.
-ASPECTS: tuple[str, ...] = ("shortcuts", "tools", "drive", "log", "diagnostics")
+ASPECTS: tuple[str, ...] = (
+    "shortcuts",
+    "tools",
+    "drive",
+    "drive-setup",
+    "log",
+    "diagnostics",
+)
 
 
 def installed_appimage() -> Path | None:
@@ -98,6 +110,9 @@ class HealthVerbsMixin:
         if aspect == "log":
             self._grade_log(step)
             return
+        if aspect == "drive-setup":
+            self._record_drive_setup(step)
+            return
         findings = self._findings(aspect)
         self._record_findings(step, aspect, findings)
 
@@ -133,6 +148,25 @@ class HealthVerbsMixin:
             return [install_health.Finding(False, "the window has no drive profiles")]
         facts: install_health.DriveSetupFacts | None = read()
         return install_health.check_drive_facts(facts)
+
+    def _record_drive_setup(self, step: Step) -> None:
+        """``drive-setup``: current or stale, and the review's date, as INFO.
+
+        Read through the window's one reader (`_selected_drive_setup_facts`), the
+        one Setup & Updates' drive row reads, so the two cannot disagree.
+        """
+        read = getattr(self._window, "_selected_drive_setup_facts", None)
+        try:
+            facts: install_health.DriveSetupFacts | None = (
+                read() if read is not None else None
+            )
+            findings = install_health.check_drive_setup_current(facts)
+        except Exception as exc:  # noqa: BLE001 — a check that cannot run is reported
+            log.exception("expect-installed drive-setup could not run")
+            findings = [install_health.Finding(None, f"not determined: {exc!r}")]
+        self._record(
+            step, Outcome.INFO, "drive-setup: " + "; ".join(f.text for f in findings)
+        )
 
     def _record_findings(
         self, step: Step, aspect: str, findings: list[install_health.Finding]
