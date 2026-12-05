@@ -80,7 +80,7 @@ from platterpus.config import Config
 from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -1088,6 +1088,15 @@ class SettingsDialog(CenteredDialog):
         )
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
+        # OK and Apply save the settings: commits, so 44 px (TASKS R307). Cancel
+        # and Restore Defaults save nothing (Restore only fills the controls).
+        for saving in (
+            QDialogButtonBox.StandardButton.Ok,
+            QDialogButtonBox.StandardButton.Apply,
+        ):
+            commit_button = button_box.button(saving)
+            if commit_button is not None:
+                commit_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._apply_button: QPushButton | None = button_box.button(
             QDialogButtonBox.StandardButton.Apply
         )

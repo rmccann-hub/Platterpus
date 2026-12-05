@@ -1763,7 +1763,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # worker scan and the re-scan's result. One dialog, one flow; the wording it
     # shares with the command line (`uninstall_plan.preview_lines`, `summary`)
     # already lives outside it.
-    "ui/uninstall_dialog.py": 376,
+    # **376 -> 379** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    "ui/uninstall_dialog.py": 379,
     # **new at 371** (2026-12-05, TASKS R211): crossed 300 when the unknown-album
     # window gained Submit this disc ID to MusicBrainz, its sentence saying what it
     # does, and the click handler that opens the page. Still the one flow a disc
@@ -2785,7 +2786,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **725 -> 739** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): `drive_released` and `check_holds_drive`, which the window asks before it reads a disc.
     # **739 -> 821** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the intro for a backend that measures both, the offset button and its label, what each button runs, and the result text for a found offset and an offset-only run.
     # **821 -> 832** (2026-11-26, the fork's round 43 lap 1 S39: the owner's log showed the probe's end and not its start): each run logs its start and what it measures.
-    "ui/drive_setup_dialog.py": 867,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
+    # **867 -> 869** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    "ui/drive_setup_dialog.py": 869,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
     # **353 -> 384** (2026-10-05, the setup wizard's intro shows its list as a list): the intro's line breaks are `<br>` (markup reads a `\n` as a space, so its list showed as one paragraph), and `ripper_update_copy`, the update's words moved here from `main_window_update.py` so they are built beside the `SetupCopy` contract and can be tested without a main window.
@@ -3310,7 +3312,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
     # **1731 -> 1748** (2026-12-05): the When a disc goes in row (TASKS R214).
-    "ui/settings_dialog.py": 1748,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
+    # **1748 -> 1757** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    "ui/settings_dialog.py": 1757,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

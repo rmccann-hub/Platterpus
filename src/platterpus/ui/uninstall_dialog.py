@@ -51,7 +51,7 @@ from platterpus.deps.uninstall_plan import (
 )
 from platterpus.deps.uninstall_runner import CommandKiller
 from platterpus.ui import message_boxes
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.scroll_guards import append_keeping_position
@@ -166,6 +166,9 @@ class UninstallDialog(CenteredDialog):
         root.addWidget(self._status_label)
 
         self._uninstall_button: QPushButton = QPushButton("&Uninstall…", self)
+        # It removes what Platterpus installed: a commit, so 44 px (TASKS R307,
+        # the owner's "Every committing button (Recommended)" of 2026-12-05).
+        self._uninstall_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._uninstall_button.setEnabled(False)
         self._uninstall_button.clicked.connect(self._on_uninstall_clicked)
         self._button_box: QDialogButtonBox = QDialogButtonBox(

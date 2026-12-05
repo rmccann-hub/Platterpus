@@ -534,6 +534,74 @@ class TestTargetSize:
         assert not short, f"a rip button below {COMMIT_HEIGHT_PX} px: {short}"
         controls.deleteLater()
 
+    def test_every_committing_button_is_44px_tall(self, qapp: object) -> None:
+        """Every button that commits a change to disk, the drive or the install
+        is 44 px, measured on the built windows (TASKS R307, gap G39; the owner's
+        "Every committing button (Recommended)" of 2026-12-05).
+
+        The list is the owner's: Uninstall…, Save offset, Settings' OK (and
+        Apply, which saves the same way), the ripper picker's Install and Run
+        tests' Run (both swept above as uses of the shared constant, and Run is
+        also measured in `tests/test_ui_run_tests_dialog.py`), and the rip
+        buttons above. A button that only opens a window that
+        asks first, or that saves nothing (Cancel, Restore Defaults), is not one.
+        """
+        from PySide6.QtWidgets import QDialogButtonBox
+
+        from platterpus.adapters.rip_backend import RipBackend
+        from platterpus.config import Config
+        from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
+        from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+        from platterpus.ui.settings_dialog import SettingsDialog
+        from platterpus.ui.uninstall_dialog import UninstallDialog
+
+        class _Backend(RipBackend):
+            def list_drives(self):  # type: ignore[no-untyped-def,override]
+                return []
+
+            def disc_info(self, drive):  # type: ignore[no-untyped-def,override]
+                raise NotImplementedError
+
+            def rip(self, *a, **kw):  # type: ignore[no-untyped-def,override]
+                raise NotImplementedError
+
+            def version(self) -> str:
+                return "fake"
+
+            def supports_offset_detection(self) -> bool:
+                return False
+
+            def supports_cache_analysis(self) -> bool:
+                return False
+
+        settings = SettingsDialog(Config())
+        uninstall = UninstallDialog(
+            build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # no scan
+            rips=(None, "not configured"),
+            scan_on_open=False,
+        )
+        drive = DriveSetupDialog(_Backend(), "/dev/sr0")
+        box = settings.findChild(QDialogButtonBox)
+        assert box is not None
+        buttons = {
+            "Settings OK": box.button(QDialogButtonBox.StandardButton.Ok),
+            "Settings Apply": box.button(QDialogButtonBox.StandardButton.Apply),
+            "Uninstall…": uninstall._uninstall_button,
+            "Save offset": drive._save_offset_button,
+        }
+        short = {
+            label: (button.minimumHeight() if button is not None else None)
+            for label, button in buttons.items()
+            if button is None or button.minimumHeight() < COMMIT_HEIGHT_PX
+        }
+        assert not short, f"a committing button below {COMMIT_HEIGHT_PX} px: {short}"
+        # Not a commit, so not held to it: the floor case proving the check reads
+        # each button rather than the window.
+        cancel = box.button(QDialogButtonBox.StandardButton.Cancel)
+        assert cancel is not None and cancel.minimumHeight() < COMMIT_HEIGHT_PX
+        for window in (settings, uninstall, drive):
+            window.deleteLater()
+
 
 class TestShortcutsSurviveAQtUpgrade:
     """2.1.1 — a menu action must stay keyboard-reachable across Qt versions.

@@ -63,7 +63,7 @@ from PySide6.QtWidgets import (
 from platterpus import cache_check_plan, drive_report
 from platterpus.adapters.rip_backend import RipBackend
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.drive_setup_auto_check import AutoCacheCheckMixin
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -428,6 +428,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         manual_row.addWidget(self._offset_spin)
         self._save_offset_button: QPushButton = QPushButton("&Save offset", self)
         self._save_offset_button.clicked.connect(self._on_save_offset_clicked)
+        # It writes the drive's offset: a commit, so 44 px (TASKS R307).
+        self._save_offset_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         # THE DEFAULT BUTTON: saving the offset is what this window is for, so
         # Enter in the offset field saves it (UX review of 0.7.127, F5). Before,
         # the default fell to whichever push button Qt picked.
