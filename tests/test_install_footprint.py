@@ -208,6 +208,7 @@ _HOME_REFERENCES: dict[str, str] = {
     "paths.py": "defines settings, logs, exports and the default rips folder: settings, logs, export:*, rips",
     "appimage_integration.py": "menu entry, icon, desktop shortcut, ~/Applications: menu:*, icon:*, desktop:*, appimages",
     "tool_paths.py": "reads: where the exported tools are found",
+    "deps/container_identity.py": "reads: podman's own container list, to know the ripping container's ID (R310)",
     "rip_compare.py": "reads: proposes ~/Music as a folder to open",
     "ui/main_window_provision.py": "rig session folders under ~/platterpus-rig: rig",
     "ui/dialogs/run_tests_dialog.py": "reads: a file dialog's starting folder (it writes only under settings: the scripts folder)",

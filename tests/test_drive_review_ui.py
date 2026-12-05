@@ -199,6 +199,9 @@ class _ReviewDialog:
     def open(self) -> None:
         self.opened = True
 
+    def setAttribute(self, attribute: object) -> None:
+        self.attribute = attribute
+
     def exec(self) -> int:
         return 0
 

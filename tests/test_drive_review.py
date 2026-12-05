@@ -63,22 +63,33 @@ _BEFORE = SetupStamp(
 # --- Each trigger, alone ---------------------------------------------------------
 
 
+#: One case per compared field (the parametrize below reads it), so a field added
+#: to `COMPARED_FIELDS` without a trigger test fails the floor test after it.
+_TRIGGER_CASES: list[tuple[str, str, str]] = [
+    ("app_version", "0.7.133", "Platterpus"),
+    (
+        "ripper",
+        "cyanrip 0.9.4-rc2+platterpus.37 (platterpus-fork-g2222222)",
+        "the cyanrip build",
+    ),
+    ("container_id", "b" * 64, "the ripping container"),
+    ("firmware", "1.31", "the drive's firmware"),
+    ("kernel", "6.18.1-ba1.fc43.x86_64", "the Linux kernel"),
+]
+
+
+def test_every_compared_field_has_a_trigger_case() -> None:
+    """The floor under the sweep below: five fields, each with its own case."""
+    assert len(_TRIGGER_CASES) >= 5
+    assert [(f, label) for f, _, label in _TRIGGER_CASES] == list(
+        drive_setup_stamp.COMPARED_FIELDS
+    )
+
+
 @pytest.mark.parametrize(
     ("field", "now_value", "label"),
-    [
-        pytest.param("app_version", "0.7.133", "Platterpus", id="version"),
-        pytest.param(
-            "ripper",
-            "cyanrip 0.9.4-rc2+platterpus.37 (platterpus-fork-g2222222)",
-            "the cyanrip build",
-            id="ripper",
-        ),
-        pytest.param("container_id", "b" * 64, "the ripping container", id="container"),
-        pytest.param("firmware", "1.31", "the drive's firmware", id="firmware"),
-        pytest.param(
-            "kernel", "6.18.1-ba1.fc43.x86_64", "the Linux kernel", id="kernel"
-        ),
-    ],
+    _TRIGGER_CASES,
+    ids=["version", "ripper", "container", "firmware", "kernel"],
 )
 def test_each_change_alone_makes_the_profile_stale_and_says_what_changed(
     field: str, now_value: str, label: str

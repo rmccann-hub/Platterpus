@@ -193,6 +193,10 @@ class DriveMixin(MainWindowShared):
         self._begin_drive_review(review_reasons)
         self._drive_setup_dialog = dialog
         if automatic:
+            # Opened without waiting, so nothing deletes it when it closes unless
+            # it deletes itself: otherwise each one stays behind as a hidden
+            # child of the window (`tests/test_dialogs_opened_without_waiting_are_deleted.py`).
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dialog.finished.connect(lambda _code: self._drive_setup_closed(dialog))
             dialog.open()
             return
