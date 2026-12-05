@@ -2040,13 +2040,9 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # 120,059 bytes, at `cyanrip@5fe8b803`, and `seam-commands.md` with the three
     # rows moved to §1, 7a3e1912…, 74,944 bytes, at `cyanrip@2fe24eae` and
     # `cyanrip@90e5dede`; both land here byte for byte in the commit that files
-    # their lap 7 (our lap 6 S9). Our lap 8 declares both, which retires these.
-    ("round-44-lap-06.md", "protocol(v11)"): (
-        "091e386364bfedad305d7b16fe441fb36e3293e4fc021c63a3e3431c6946a93f"
-    ),
-    ("round-44-lap-06.md", "seam-commands"): (
-        "7a3e1912230754a5d70dff4d6eaab0e4a93f25b182e985414294316d26fb320c"
-    ),
+    # their lap 7 (our lap 6 S9). Our lap 8 declares protocol(v12)=091e3863… and
+    # seam-commands=10fad76d… (their text with our cells filled, its S3), which
+    # retired both entries on 2026-12-05.
 }
 
 
@@ -2240,6 +2236,13 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # the one-lap window this exemption covered has ended. It held keys for their
     # laps 1, 2 and 3 in turn — re-keyed each lap because each still predated or
     # awaited the landing — and a peer lap that matches needs no entry.
+    # Round 44, 2026-12-05: their lap 7 declares seam-commands=7a3e1912…, the text
+    # its S3 sends with our cells open; our lap 8 fills our cells (its S3) and
+    # declares seam-commands=10fad76d…, for them to land byte for byte. Their lap
+    # 9, declaring that hash, retires this entry.
+    "round-44-lap-07.md": (
+        "our lap 8 S3 fills our cells in the seam-commands.md their lap 7 S3 sent"
+    ),
 }
 
 
