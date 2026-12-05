@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Post-transcode verification of the DERIVED files (MP3 / WavPack / WAV).
+"""Post-transcode verification of the DERIVED files (every format but FLAC).
 
 The FLAC master is already proven bit-perfect off the disc (AccurateRip + CTDB)
 and proven to decode cleanly (``flac --test`` via ``flac_verify``). This adapter
 closes the last gap: proving the files we *derived* from that master are good
 too — **honestly per format**, respecting Critical Rule #4's lossless/lossy line:
 
-  * **WavPack** (``.wv``) and **WAV** are LOSSLESS, so we prove *bit-identity*:
+  * **WavPack** (``.wv``), **WAV**, **ALAC** (``.m4a``) and **AIFF** are
+    LOSSLESS (``transcode.LOSSLESS_FORMATS``), so we prove *bit-identity*:
     decode both the derived file and its FLAC master to raw PCM and compare. If
     the PCM matches, the derived file carries exactly the disc's audio — the
     strongest guarantee there is. A mismatch is a real defect (flagged, never
     papered over).
-  * **MP3** is LOSSY by design ("not for that use"), so bit-identity is
+  * **MP3**, **Opus** and **Vorbis** are LOSSY by design, so bit-identity is
     *impossible* and comparing it to the master would be dishonest. Instead we
     prove it **decodes cleanly end-to-end** (a full decode with no error) and is
     **complete** (one MP3 per master track). The report says exactly that: MP3
@@ -42,6 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from platterpus.adapters.transcode import LOSSLESS_FORMATS
 from platterpus.tool_paths import resolve_tool
 
 log = logging.getLogger(__name__)
@@ -55,9 +57,11 @@ _DECODE_TIMEOUT_S: float = 600.0
 _PCM_CHUNK: int = 1 << 20  # 1 MiB
 
 # The lossless transcode targets — the ones we can (and must) prove bit-identical
-# to the FLAC master. MP3 is deliberately absent (lossy; can't and shouldn't
-# match). WAV isn't tagged/arted but its PCM payload is still lossless.
-_LOSSLESS_FORMATS: frozenset[str] = frozenset({"wav", "wavpack"})
+# to the FLAC master. The lossy ones (MP3, Opus, Vorbis) are deliberately absent:
+# they can't and shouldn't match. WAV isn't tagged/arted but its PCM payload is
+# still lossless. One list, the transcode adapter's, so a format added there is
+# proved the right way here the same day (TASKS R217).
+_LOSSLESS_FORMATS: frozenset[str] = LOSSLESS_FORMATS
 
 
 class _Digest(Protocol):

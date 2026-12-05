@@ -34,7 +34,7 @@ def test_the_floor_is_the_flac_master_plus_the_derived_format() -> None:
     flac = bytes_needed(hour, "flac")
     assert flac == int(hour * PCM_BYTES_PER_SECOND * FLAC_FLOOR)
     # Every derived format adds to the master (Critical rule #4: FLAC is kept).
-    for fmt in ("wavpack", "mp3", "wav"):
+    for fmt in ("wavpack", "mp3", "wav", "alac", "aiff", "opus", "vorbis"):
         derived = bytes_needed(hour, fmt)
         assert derived is not None and flac is not None and derived > flac, fmt
     wav = bytes_needed(hour, "wav")

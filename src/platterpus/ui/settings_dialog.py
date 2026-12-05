@@ -76,6 +76,7 @@ from platterpus import (
     option_labels,
     settings_validation,
 )
+from platterpus.adapters.transcode import FORMAT_LOSSES
 from platterpus.config import Config
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
@@ -280,6 +281,12 @@ class SettingsDialog(CenteredDialog):
             ("WavPack (.wv) — lossless, keeps tags and cover art", "wavpack"),
             ("MP3 — lossy, best-quality VBR, keeps tags and cover art", "mp3"),
             ("WAV — raw PCM, basic tags only, no cover art", "wav"),
+            # TASKS R217 (the owner's word of 2026-11-25, KDD-48): each made from
+            # the FLAC by ffmpeg's own encoder, through the one transcode adapter.
+            ("ALAC (.m4a) — lossless, keeps common tags and cover art", "alac"),
+            ("AIFF — lossless PCM, keeps tags and cover art", "aiff"),
+            ("Opus — lossy, small, keeps tags; cover beside the files", "opus"),
+            ("Vorbis (.ogg) — lossy, keeps tags; cover beside the files", "vorbis"),
         ):
             self._format_combo.addItem(label, value)
         format_index = self._format_combo.findData(config.output_format)
@@ -290,7 +297,10 @@ class SettingsDialog(CenteredDialog):
             "creates the selected format alongside it (a post-rip transcode). "
             "FLAC and WavPack are lossless; MP3 is high-quality lossy (VBR ~245 "
             "kbps) for portability; WAV is raw PCM with basic tags only (no album "
-            "artist, no cover art)."
+            "artist, no cover art). ALAC and AIFF are lossless too; Opus (160 "
+            "kbps) and Vorbis (quality 6) are lossy, smaller than MP3 for the "
+            "same quality. A line under this box says what the chosen format "
+            "cannot keep."
         )
         form.addRow("Output format:", self._format_combo)
 
@@ -298,13 +308,13 @@ class SettingsDialog(CenteredDialog):
         # chunk holds only the basic ones (`WAV_KEPT_TAGS`). Surface exactly
         # what is lost the moment WAV is picked, so it's never a silent
         # surprise — WavPack is the lossless-with-tags alternative.
-        self._wav_warning_label: QLabel = QLabel(
+        self._wav_warning_text: str = (
             f"⚠ WAV keeps only basic tags: {WAV_KEPT_TAGS}. Album artist, disc "
             "number, the MusicBrainz IDs, any other tags and the cover art are "
             "lost. For lossless audio that keeps all your metadata, choose "
-            "WavPack instead.",
-            self,
+            "WavPack instead."
         )
+        self._wav_warning_label: QLabel = QLabel(self._wav_warning_text, self)
         self._wav_warning_label.setTextFormat(Qt.TextFormat.PlainText)
         self._wav_warning_label.setWordWrap(True)
         form.addRow("", self._wav_warning_label)
@@ -1345,8 +1355,20 @@ class SettingsDialog(CenteredDialog):
     # --- Internals ---------------------------------------------------------
 
     def _update_wav_warning(self) -> None:
-        """Show the lost-tags/art warning only when WAV is the selected format."""
-        self._wav_warning_label.setVisible(self._format_combo.currentData() == "wav")
+        """Say what the chosen format loses; hidden for a format that keeps all.
+
+        WAV keeps its own, longer sentence (it names what a WAV still holds and
+        the format to choose instead). Since TASKS R217 the same line warns for
+        the other formats that cannot carry everything, worded in
+        ``transcode.FORMAT_LOSSES`` beside the encodes it describes.
+        """
+        fmt = self._format_combo.currentData()
+        loss = FORMAT_LOSSES.get(fmt, "") if isinstance(fmt, str) else ""
+        if fmt == "wav":
+            self._wav_warning_label.setText(self._wav_warning_text)
+        elif loss:
+            self._wav_warning_label.setText(f"⚠ {loss}.")
+        self._wav_warning_label.setVisible(bool(loss))
 
     def _update_mp3_quality_enabled(self) -> None:
         """The MP3 quality knob only applies when MP3 is the chosen format."""

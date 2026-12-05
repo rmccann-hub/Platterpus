@@ -6,7 +6,7 @@
 
 Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (EAC) does on Windows. It is for anyone who wants an exact, checked copy of their CDs: download one file, open it, and it sets itself up.
 
-**A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3).** Aims for EAC-equivalent (Exact Audio Copy) archival quality on Linux, packaged as a single-file AppImage. It drives the [`cyanrip`](https://github.com/cyanreg/cyanrip) ripping engine and verifies every rip against AccurateRip and CTDB.
+**A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3, ALAC, AIFF, Opus, Vorbis).** Aims for EAC-equivalent (Exact Audio Copy) archival quality on Linux, packaged as a single-file AppImage. It drives the [`cyanrip`](https://github.com/cyanreg/cyanrip) ripping engine and verifies every rip against AccurateRip and CTDB.
 
 > **Status: v0.7.133, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md), and the longer story is under [Testing status and release history](#testing-status-and-release-history).
 
@@ -178,13 +178,13 @@ full, and how to compare the new rip with the last one.
 
 ## At a glance
 
-**What is in it.** **No-terminal first-run setup** (the AppImage adds itself to your menu; a guided wizard installs the ripping stack), **read-offset auto-fill** from the bundled AccurateRip drive list, **cyanrip as the single ripping backend** (KDD-18; the Platterpus fork is KDD-32/33), **multiple output formats** (FLAC is always the lossless master; WavPack, MP3 and WAV are derived from it), **goal presets** (Fast Verified / Archival Exact / Portable), an at-a-glance **verification verdict** (AccurateRip + CTDB) with a JSON rip report beside the log, **in-app updates**, **cover art** from the Cover Art Archive, **filing finished rips into your library folder**, and an **EAC-compatible companion log**, written beside every rip by default (as Exact Audio Copy writes its own), with a per-track EAC CRC32 column. It is validated on real hardware (Bazzite, Pioneer BDR-209D). This is an early release for wider testing: expect rough edges, and please [open an issue](https://github.com/rmccann-hub/Platterpus/issues) for anything you hit.
+**What is in it.** **No-terminal first-run setup** (the AppImage adds itself to your menu; a guided wizard installs the ripping stack), **read-offset auto-fill** from the bundled AccurateRip drive list, **cyanrip as the single ripping backend** (KDD-18; the Platterpus fork is KDD-32/33), **multiple output formats** (FLAC is always the lossless master; WavPack, MP3, WAV, ALAC, AIFF, Opus and Vorbis are derived from it), **goal presets** (Fast Verified / Archival Exact / Portable), an at-a-glance **verification verdict** (AccurateRip + CTDB) with a JSON rip report beside the log, **in-app updates**, **cover art** from the Cover Art Archive, **filing finished rips into your library folder**, and an **EAC-compatible companion log**, written beside every rip by default (as Exact Audio Copy writes its own), with a per-track EAC CRC32 column. It is validated on real hardware (Bazzite, Pioneer BDR-209D). This is an early release for wider testing: expect rough edges, and please [open an issue](https://github.com/rmccann-hub/Platterpus/issues) for anything you hit.
 
 - **Linux only.** Primary target is Bazzite KDE Plasma 6; should work on any modern desktop Linux running Qt 6 (Fedora, Arch, Ubuntu, Tumbleweed).
 - **Runs cyanrip inside Distrobox.** The GUI calls the host-exported `cyanrip` binary; it never bundles cyanrip, and the guided wizard installs it inside the container. This is intentional — see [PLANNING.md §8 KDD-07](PLANNING.md).
 - **Single-file AppImage** for the GUI itself; no system-level installs required.
 - **No terminal prompts from the ripper** — the GUI queries MusicBrainz directly, then runs cyanrip offline with the chosen release's tags, so its interactive prompt never surfaces.
-- **Choose your output format** — FLAC (default), WavPack, MP3, or WAV. FLAC is always produced as the lossless master; other formats are derived from it, so you never lose the archival copy. See [Audio output](#audio-output-what-you-get-what-you-dont).
+- **Choose your output format** — FLAC (default), WavPack, MP3, WAV, ALAC, AIFF, Opus or Vorbis. FLAC is always produced as the lossless master; other formats are derived from it, so you never lose the archival copy. See [Audio output](#audio-output-what-you-get-what-you-dont).
 - **Distribution model:** AppImage primary, `pipx` secondary.
 
 ### Overread on the Pioneer BDR-209D
@@ -204,7 +204,7 @@ Where Platterpus stands against EAC-equivalent archival quality: what it has, wh
 | CTDB audio-CRC verify | ✅ | Have it — CRC hardware-validated (KDD-16) |
 | EAC-style log + per-track EAC CRC32 column + software-version provenance | ✅ | Have it — written beside every rip by default, as EAC writes its own (Settings can turn it off) |
 | MusicBrainz tags · front/back/booklet art · UPC/catalog/label · ReplayGain | ✅ | Have it |
-| AppImage · zero-terminal setup · in-app update · FLAC master + WavPack/MP3/WAV | ✅ | Have it |
+| AppImage · zero-terminal setup · in-app update · FLAC master + WavPack/MP3/WAV/ALAC/AIFF/Opus/Vorbis | ✅ | Have it |
 | Gap / `INDEX 00` pre-gap detection | ✅ | Have it, on the Platterpus fork, which carries PR **#115**'s sub-channel pregap reader (`pregap.c`). On the reference disc it finds every pregap EAC finds, to the hundredth of a second (`output_reference/cyanrip_fork_flac/`, 2026-08-04, held by `tests/test_fork_rip_eac_parity.py`), and writes them into the cue as `INDEX 00` (on the 2026-10-07 run, the same nine tracks as EAC's cue). Stock cyanrip 0.9.3 finds none |
 | HTOA (audio hidden before track 1) | ➖ | Out of scope: such discs are rare, none has been tested, and ripping that audio is not offered ([`docs/eac-parity.md`](docs/eac-parity.md)) |
 | Test & Copy (two full passes) | ✅ | Have it (KDD-30) — cyanrip `-Z` re-read consensus *is* the two-reads-agree guarantee; a confirmed track renders as a matching **Test CRC / Copy CRC** pair, and *Verify every track* runs it disc-wide |
@@ -250,7 +250,8 @@ The GUI does the MusicBrainz lookup itself and then runs cyanrip **offline** —
 ## Audio output: what you get, what you don't
 
 **Output format** is chosen in **Settings → Output format**: **FLAC** (default),
-**WavPack** (`.wv`), **MP3**, or **WAV**. Every rip produces FLAC first — the lossless
+**WavPack** (`.wv`), **MP3**, **WAV**, **ALAC** (`.m4a`), **AIFF**, **Opus** or
+**Vorbis** (`.ogg`). Every rip produces FLAC first — the lossless
 archival *master* — and for any other choice the GUI **keeps that FLAC** and creates
 the selected format alongside it (a quick post-rip transcode via ffmpeg). So you never
 lose the lossless master, whatever you pick.
@@ -261,10 +262,19 @@ lose the lossless master, whatever you pick.
 | **WavPack** (`.wv`) | ✅ | ✅ | folder `cover.jpg`¹ | A lossless library in a different container |
 | **MP3** | ❌ best-quality VBR (~245 kbps) | ✅ | ✅ embedded | Phones, cars, portability |
 | **WAV** | ✅ | ❌ | ❌ | Raw PCM interchange only (the GUI warns) |
+| **ALAC** (`.m4a`) | ✅ | common tags² | ✅ embedded | iTunes, Apple Music, iPhones |
+| **AIFF** | ✅ | ✅ (ID3) | ✅ embedded | Mac tools that want PCM with tags |
+| **Opus** | ❌ 160 kbps VBR | ✅ but ReplayGain³ | folder `cover.jpg`¹ | The smallest good copy |
+| **Vorbis** (`.ogg`) | ❌ quality 6 | ✅ but ReplayGain³ | folder `cover.jpg`¹ | Players that read Ogg, not Opus |
 
 ¹ The front cover always lands in the album folder as an image file; ffmpeg can't embed
 art *inside* a `.wv` (a known limitation — see `docs/archive/mp3-wav-support-2026-06.md`). For embedded
-lossless art, FLAC is the choice.
+lossless art, FLAC is the choice. The same is true of Opus and Vorbis: ffmpeg's Ogg
+writer cannot hold a picture.
+² ffmpeg's MP4 writer keeps title, artist, album, album artist, year, genre, track and
+disc number; ISRC, the MusicBrainz IDs and ReplayGain are lost, and Settings says so.
+³ A lossy file drops the master's loudness figures, which describe the audio before the
+encode; MP3's are measured again on the MP3, Opus's and Vorbis's not yet.
 
 The flag-by-flag detail below is about how each format is encoded.
 
@@ -280,7 +290,7 @@ For background: **all FLAC compression levels are lossless** — `-0` and `-8` d
 
 The full FLAC encoder reference is at [xiph.org/flac/documentation_tools_flac.html](https://xiph.org/flac/documentation_tools_flac.html).
 
-### WavPack, MP3, and WAV (derived from the FLAC master)
+### WavPack, MP3, WAV, ALAC, AIFF, Opus and Vorbis (derived from the FLAC master)
 
 When you pick a non-FLAC format, after each rip the GUI transcodes the FLAC master to
 your choice with **ffmpeg**, keeping the FLAC. It runs in the background (never freezes
@@ -298,9 +308,23 @@ ffmpeg -i <file>.flac -map_metadata 0 -id3v2_version 3 -c:v copy \
 # WAV — raw 16-bit PCM; RIFF INFO keeps title, artist, album, track number, year and
 # genre, and loses album artist, disc number, the MusicBrainz IDs and cover art
 ffmpeg -i <file>.flac -map 0:a -c:a pcm_s16le <file>.wav
+
+# ALAC and AIFF — lossless, tags and the embedded cover
+ffmpeg -i <file>.flac -map 0:a -map 0:v? -map_metadata 0 -c:a alac -c:v copy \
+       -disposition:v attached_pic -f ipod <file>.m4a
+ffmpeg -i <file>.flac -map 0:a -map 0:v? -map_metadata 0 -c:a pcm_s16be -c:v copy \
+       -disposition:v attached_pic -write_id3v2 1 -id3v2_version 3 <file>.aiff
+
+# Opus and Vorbis — lossy, every tag but the master's loudness figures
+ffmpeg -i <file>.flac -map 0:a -map_metadata 0 -c:a libopus -b:a 160k <file>.opus
+ffmpeg -i <file>.flac -map 0:a -map_metadata 0 -c:a libvorbis -q:a 6 <file>.ogg
 ```
 
-`ffmpeg` is the single encoder dependency for all three, and it must be on the host's
+Each derived file is checked against its FLAC once it is written: a lossless one
+(WavPack, WAV, ALAC, AIFF) is decoded and its audio compared with the master's sample
+for sample, and a lossy one (MP3, Opus, Vorbis) is decoded whole.
+
+`ffmpeg` is the single encoder dependency for all of them, and it must be on the host's
 `PATH`. The setup wizard does not install or export it: cyanrip uses FFmpeg's libraries
 inside its container, which gives the host no `ffmpeg` command. Bazzite ships it;
 elsewhere install your distribution's package. It is detected through the same
@@ -321,7 +345,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 **Now in Settings** (surfaced in the Settings dialog):
 
 - **Goal** preset — *Fast verified* / *Archival exact* / *Portable* snaps the format/verification/quality controls to your intent; editing any of them switches the goal to *Custom*
-- **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, or WAV
+- **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus or Vorbis
 - Cover art — fetch + embed in FLAC, save next to it, or both (defaults to *embed*)
 - **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
 - **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.

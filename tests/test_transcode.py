@@ -154,8 +154,61 @@ def test_wavpack_writes_wv_sibling_lossless_with_tags(tmp_path: Path) -> None:
 
 def test_supported_formats_are_the_transcode_targets() -> None:
     # FLAC is the native rip format (no transcode); these are the derived ones.
-    assert SUPPORTED_FORMATS == {"mp3", "wavpack", "wav"}
+    # ALAC, AIFF, Opus and Vorbis joined on the owner's word (TASKS R217, KDD-48).
+    assert SUPPORTED_FORMATS == {
+        "mp3", "wavpack", "wav", "alac", "aiff", "opus", "vorbis",
+    }  # fmt: skip
     assert "flac" not in SUPPORTED_FORMATS
+
+
+@pytest.mark.parametrize(
+    ("fmt", "ext", "codec", "muxer"),
+    [
+        ("alac", "m4a", "alac", "ipod"),
+        ("aiff", "aiff", "pcm_s16be", "aiff"),
+        ("opus", "opus", "libopus", "opus"),
+        ("vorbis", "ogg", "libvorbis", "ogg"),
+    ],
+)
+def test_the_new_formats_encode_with_ffmpegs_own_encoders(
+    tmp_path: Path, fmt: str, ext: str, codec: str, muxer: str
+) -> None:
+    """TASKS R217: each new format gets its sibling, its encoder and its muxer.
+
+    The master stays; the cover rides along only where the container holds one
+    (ALAC, AIFF); the lossy pair drops the master's loudness figures, as MP3 does.
+    """
+    master = _make_flac(tmp_path / "01 - A.flac")
+    seen: list[list[str]] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        seen.append(argv)
+        Path(argv[-1]).write_bytes(b"encoded")
+        return ToolRun.of(0)
+
+    result = transcode_files([master], fmt=fmt, binary="ffmpeg", runner=runner)
+
+    assert result.ok and result.transcoded == 1
+    assert (tmp_path / f"01 - A.{ext}").read_bytes() == b"encoded"
+    assert master.read_bytes() == b"FLACdata"
+    assert transcode.extension_for(fmt) == ext
+    argv = seen[0]
+    assert argv[argv.index("-c:a") + 1] == codec
+    assert argv[argv.index("-f") + 1] == muxer
+    assert argv[argv.index("-map_metadata") + 1] == "0"
+    carries_cover = "0:v?" in argv
+    assert carries_cover == (fmt in transcode.EMBEDS_COVER_ART)
+    drops_loudness = "REPLAYGAIN_TRACK_GAIN=" in argv
+    assert drops_loudness == (fmt in ("opus", "vorbis"))
+    assert (fmt in transcode.LOSSLESS_FORMATS) == (fmt in ("alac", "aiff"))
+
+
+def test_every_format_that_loses_something_says_what() -> None:
+    """The Settings warning's words exist for every format that cannot keep all."""
+    assert set(transcode.FORMAT_LOSSES) <= SUPPORTED_FORMATS
+    assert {"wav", "alac", "opus", "vorbis"} <= set(transcode.FORMAT_LOSSES)
+    for fmt in ("mp3", "aiff"):  # each keeps every tag and embeds the cover
+        assert fmt not in transcode.FORMAT_LOSSES
 
 
 def test_custom_binary_path_is_used(tmp_path: Path) -> None:
@@ -438,7 +491,9 @@ def _make_real_flac(dir_: Path) -> Path:
 
 
 @_real_only
-@pytest.mark.parametrize("fmt,ext", [("wavpack", "wv"), ("wav", "wav")])
+@pytest.mark.parametrize(
+    "fmt,ext", [("wavpack", "wv"), ("wav", "wav"), ("alac", "m4a"), ("aiff", "aiff")]
+)
 def test_real_lossless_transcode_is_bit_identical(
     tmp_path: Path, fmt: str, ext: str
 ) -> None:
@@ -498,3 +553,46 @@ def test_real_mp3_transcode_carries_tags_and_cover(tmp_path: Path) -> None:
         text=True,
     ).stdout
     assert "video" in cover  # the embedded cover (APIC) is present
+
+
+def _probe(path: Path, *entries: str) -> str:
+    """What ffprobe says about ``path``: the entries asked for, one per line."""
+    return subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", ":".join(entries),
+         "-of", "default=nw=1", str(path)],
+        capture_output=True, text=True, check=False,
+    ).stdout  # fmt: skip
+
+
+@_real_only
+@pytest.mark.parametrize(
+    ("fmt", "ext", "embeds"),
+    [("alac", "m4a", True), ("aiff", "aiff", True), ("opus", "opus", False),
+     ("vorbis", "ogg", False)],
+)  # fmt: skip
+def test_real_new_formats_carry_tags_and_the_cover_where_they_can(
+    tmp_path: Path, fmt: str, ext: str, embeds: bool
+) -> None:
+    """TASKS R217 through the shipped argv and a real ffmpeg: tags in every new
+    format, the cover inside exactly those whose container holds it."""
+    flac = _make_real_flac(tmp_path)
+
+    result = transcode_files([flac], fmt=fmt)
+
+    out = tmp_path / f"01 - Song.{ext}"
+    assert result.ok and out.exists(), result
+    tags = _probe(out, "format_tags=title,artist,album", "stream_tags=title,artist")
+    assert "Song" in tags and "Artist" in tags, tags
+    streams = _probe(out, "stream=codec_type")
+    assert ("video" in streams) is embeds, streams
+
+
+def test_every_derived_extension_is_an_audio_file_to_the_rip_and_its_manifest() -> None:
+    """A format the adapter writes must be found as this rip's audio (the
+    checksum manifest, the album audit): each extension in both suffix lists."""
+    from platterpus import checksums, rip_files
+
+    for fmt in SUPPORTED_FORMATS:
+        suffix = f".{transcode.extension_for(fmt)}"
+        assert suffix in rip_files.AUDIO_SUFFIXES, fmt
+        assert suffix in checksums._AUDIO_SUFFIXES, fmt

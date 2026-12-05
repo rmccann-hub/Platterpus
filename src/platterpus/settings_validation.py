@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from platterpus import goal_presets
+from platterpus.adapters.transcode import SUPPORTED_FORMATS
 from platterpus.config import Config
 from platterpus.cyanrip_cli import (
     DEFAULT_MAX_RETRIES,
@@ -108,7 +109,9 @@ _WINDOWS_RESERVED_NAMES: frozenset[str] = frozenset(
 
 # Enum-valued fields → their allowed values (must match the Settings combos and
 # the consumers downstream). Kept here so the validator rejects a bad hand-edit.
-_ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset({"flac", "wavpack", "mp3", "wav"})
+#: FLAC (the master itself) and every format the one transcode adapter derives
+#: from it: one list, so a format added there (TASKS R217) is allowed here.
+_ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset({"flac"}) | SUPPORTED_FORMATS
 _ALLOWED_COVER_ART: frozenset[str] = frozenset({"", "embed", "file", "complete"})
 #: The whole-disc image's cue styles (TASKS R201); "off" makes no image. The one
 #: list is `disc_image_cue.CUE_STYLES`, so the two cannot drift.

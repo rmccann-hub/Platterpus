@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Post-rip transcode of the rip's FLAC output to MP3, WavPack, or WAV.
+"""Post-rip transcode of the rip's FLAC output to the derived formats.
 
 The ripper always rips to FLAC (cyanrip is invoked with ``-o flac``). When the
 user picks a different output format, the GUI keeps that FLAC as the archival
@@ -36,6 +36,24 @@ docs/archive/mp3-wav-support-2026-06.md §3):
     art are lost. The GUI warns about that separately (WavPack is the
     lossless-with-tags answer instead).
 
+Four more, approved by the owner on 2026-11-25 (TASKS R217, PLANNING KDD-48),
+each with ffmpeg's own encoder and measured on ffmpeg 6.1.1 (2026-12-05):
+  * **ALAC** (``.m4a``, lossless) — ``-c:a alac`` in the ``ipod`` muxer. The
+    cover rides along as the iTunes ``covr`` picture. ffmpeg's MP4 muxer writes
+    only the iTunes tags it knows (title, artist, album, album artist, year,
+    genre, track and disc number), so ISRC, the MusicBrainz IDs and the
+    ReplayGain figures are lost: :data:`FORMAT_LOSSES` says so to the user.
+  * **AIFF** (``.aiff``, lossless) — 16-bit big-endian PCM with an ID3v2 tag
+    (``-write_id3v2 1``): every tag and the cover carry over.
+  * **Opus** (``.opus``, lossy) — libopus at :data:`OPUS_BITRATE` (VBR), which
+    decodes at 48 kHz, as every Opus file does.
+  * **Vorbis** (``.ogg``, lossy) — libvorbis at quality :data:`VORBIS_QUALITY`.
+    Both Ogg formats carry every tag as a Vorbis comment, but ffmpeg's Ogg
+    muxer cannot hold a picture stream ("Unsupported codec id in stream 1"), so
+    the cover goes in the album folder, as for WavPack. Both drop the master's
+    loudness tags, as MP3 does (a figure measured before a lossy encode
+    describes another signal); unlike MP3 they are not measured again yet.
+
 Each file is encoded to a sibling temp and then **atomically renamed in**, so a
 failure (or a crash) never leaves a half-written output. Best-effort; **never
 raises**.
@@ -63,7 +81,17 @@ _FFMPEG_BINARY: str = resolve_tool("ffmpeg")
 # Anything else (e.g. "flac") is a no-op — the rip already produced the FLAC,
 # there's nothing to transcode. Note WavPack's extension is ".wv", not
 # "wavpack", so we can't derive the suffix from the format name alone.
-_FORMAT_EXT: dict[str, str] = {"mp3": "mp3", "wavpack": "wv", "wav": "wav"}
+_FORMAT_EXT: dict[str, str] = {
+    "mp3": "mp3",
+    "wavpack": "wv",
+    "wav": "wav",
+    # TASKS R217 (KDD-48). ALAC lives in an MP4 container, whose usual audio
+    # extension is ".m4a"; Vorbis lives in Ogg, whose usual one is ".ogg".
+    "alac": "m4a",
+    "aiff": "aiff",
+    "opus": "opus",
+    "vorbis": "ogg",
+}
 # Public so the GUI can tell whether a chosen output_format needs a transcode
 # (anything here) or is the native rip format ("flac" → no-op).
 SUPPORTED_FORMATS: frozenset[str] = frozenset(_FORMAT_EXT)
@@ -85,7 +113,42 @@ def extension_for(fmt: str) -> str | None:
 # keep the front cover in the album folder as cover.<ext> instead (the only way
 # those formats get a visible cover). The GUI consults this to force a folder
 # save. (FLAC, the always-kept master, embeds its own cover and isn't here.)
-EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3"})
+EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3", "alac", "aiff"})
+#: The derived formats that hold exactly the master's audio, so the verifier
+#: proves each one bit-identical to its FLAC (``adapters/derived_verify.py``).
+#: The rest are lossy, and are proved to decode whole instead.
+LOSSLESS_FORMATS: frozenset[str] = frozenset({"wavpack", "wav", "alac", "aiff"})
+#: What each derived format cannot carry from the master, in the user's words
+#: (measured on ffmpeg 6.1.1, 2026-12-05). The Settings window shows the line
+#: for each format chosen, the way it always warned about WAV; a format that
+#: keeps everything has no line. The folder copy of the cover
+#: (``cover.<ext>``) is saved whenever a chosen format cannot embed it, which is
+#: why WavPack has no line: its tags all carry, and its Settings label already
+#: says the cover is kept (beside the files).
+FORMAT_LOSSES: dict[str, str] = {
+    "wav": (
+        "WAV keeps only basic tags (title, artist, album, track number, year and "
+        "genre) and no cover art"
+    ),
+    "alac": (
+        "ALAC keeps the common tags and the cover, but not ISRC, the MusicBrainz "
+        "IDs or ReplayGain"
+    ),
+    "opus": (
+        "Opus keeps every tag but ReplayGain; its cover goes in the album folder only"
+    ),
+    "vorbis": (
+        "Vorbis keeps every tag but ReplayGain; its cover goes in the album folder only"
+    ),
+}
+#: libopus's target bitrate (VBR). A generous fixed choice for a listening copy,
+#: about a ninth of the CD's 1411 kbit/s; not exposed as a setting yet, and
+#: not measured here by any listening test.
+OPUS_BITRATE: Final[str] = "160k"
+#: libvorbis's quality (``-q:a``, -1 to 10; libvorbis's own scale). 6 is a
+#: generous fixed choice for a listening copy (libvorbis aims it near 192
+#: kbit/s); not exposed as a setting yet.
+VORBIS_QUALITY: Final[int] = 6
 # Transcoding one CD track is quick (seconds), but give a generous per-file
 # bound for slow hardware / long tracks.
 _TIMEOUT_S: float = 300.0
@@ -230,6 +293,36 @@ def _build_argv(
             "wv",
             str(tmp),
         ]
+    if fmt in ("alac", "aiff"):
+        # Lossless, and both containers hold the cover: `-map 0:v?` takes it when
+        # the FLAC has one (the `?` makes a FLAC without art fine too), copied as
+        # it is and marked as the attached picture. AIFF's tags go in an ID3v2
+        # chunk, which ffmpeg writes only when asked (`-write_id3v2 1`).
+        encoder = (
+            ["-c:a", "alac", "-f", "ipod"]  # the MP4 flavour iTunes expects
+            if fmt == "alac"
+            else [
+                "-c:a", "pcm_s16be",  # AIFF is big-endian PCM
+                "-write_id3v2", "1", "-id3v2_version", "3", "-f", "aiff",
+            ]
+        )  # fmt: skip
+        return base + [
+            "-map", "0:a", "-map", "0:v?", "-map_metadata", "0",
+            "-c:v", "copy", "-disposition:v", "attached_pic", *encoder, str(tmp),
+        ]  # fmt: skip
+    if fmt in ("opus", "vorbis"):
+        # Lossy, in Ogg: every tag becomes a Vorbis comment, the cover cannot
+        # ride along (`-map 0:a`), and the master's loudness figures are
+        # dropped, as for MP3, because they describe the audio before the encode.
+        quality = (
+            ["-c:a", "libopus", "-b:a", OPUS_BITRATE, "-f", "opus"]
+            if fmt == "opus"
+            else ["-c:a", "libvorbis", "-q:a", str(VORBIS_QUALITY), "-f", "ogg"]
+        )
+        return base + [
+            "-map", "0:a", "-map_metadata", "0", *mp3_replaygain.drop_args(),
+            *quality, str(tmp),
+        ]  # fmt: skip
     # WAV: 16-bit LE PCM (CD format). `-map 0:a` = audio only — explicitly
     # excludes any embedded cover (RIFF can't carry it), so a FLAC with art
     # transcodes cleanly. No `-map_metadata`, but ffmpeg copies the global tags

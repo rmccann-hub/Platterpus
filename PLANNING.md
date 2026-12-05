@@ -463,7 +463,7 @@ Platterpus/
         │   ├── tool_run.py              # ToolRun: exit code + exact argv + complete output of one external-tool run
         │   ├── ripper_log_verify.py     # `cyanrip --verify-log`: the RIPPER's verdict on its OWN log (an independent witness)
         │   ├── flac_verify.py           # post-rip `flac --test` integrity check (for backends that don't self-verify)
-        │   ├── transcode.py             # post-rip FLAC→WavPack/MP3/WAV via ffmpeg (output-format feature; KDD-22)
+        │   ├── transcode.py             # post-rip FLAC→WavPack/MP3/WAV/ALAC/AIFF/Opus/Vorbis via ffmpeg (KDD-22, KDD-48)
         │   ├── mp3_replaygain.py        # a derived MP3's ReplayGain, measured on the MP3 (ffmpeg ebur128), not copied from the FLAC
         │   ├── hdcd_detect.py           # does the disc carry HDCD? ffmpeg's hdcd filter, analyse-only, output discarded (R202)
         │   ├── derived_verify.py        # post-transcode verify of derived MP3/WavPack/WAV files (KDD-22)

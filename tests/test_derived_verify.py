@@ -44,6 +44,21 @@ def test_lossless_all_bit_identical_is_ok() -> None:
     assert result.mismatches == () and result.failures == ()
 
 
+def test_alac_and_aiff_are_proved_bit_identical_and_opus_vorbis_decode_clean() -> None:
+    """TASKS R217: the new lossless formats are compared with the master's PCM;
+    the new lossy ones are only required to decode (a lossy file cannot match)."""
+    for fmt, ext in (("alac", "m4a"), ("aiff", "aiff")):
+        derived, master = Path(f"01.{ext}"), Path("01.flac")
+        wrong = _hasher_from({derived: "other", master: "master"})
+        result = verify_derived_files([(derived, master)], fmt=fmt, hasher=wrong)
+        assert result.lossless is True and result.mismatches == (derived,), fmt
+    for fmt, ext in (("opus", "opus"), ("vorbis", "ogg")):
+        derived, master = Path(f"01.{ext}"), Path("01.flac")
+        decodes = _hasher_from({derived: "lossy", master: "master"})
+        result = verify_derived_files([(derived, master)], fmt=fmt, hasher=decodes)
+        assert result.lossless is False and result.ok is True, fmt
+
+
 def test_lossless_mismatch_is_flagged_not_papered_over() -> None:
     d1, m1 = Path("01.wav"), Path("01.flac")
     # The derived WAV's PCM differs from the master — a real defect.

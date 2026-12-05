@@ -35,8 +35,9 @@ USER_GUIDE: str = """\
 A friendly front-end for the **cyanrip** CD-ripping tool. It rips audio CDs at
 archival quality (EAC-equivalent), naming and tagging tracks from
 **MusicBrainz** and verifying the result against AccurateRip and CTDB. Every rip
-produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**, or
-**WAV** derived from it (see *Output format* in Settings).
+produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
+**WAV**, **ALAC**, **AIFF**, **Opus** or **Vorbis** derived from it (see *Output
+format* in Settings).
 
 **New here?** **Help → Getting started…** walks through a first rip, step by step.
 
@@ -228,8 +229,14 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Output format** — *FLAC* (the lossless archival master, always produced),
   *WavPack* (also lossless, with tags), *MP3* (best-quality VBR for phones), or
   *WAV* (raw PCM — basic tags only: title, artist, album, track number, year and
-  genre; no album artist and no cover art). Non-FLAC formats are derived from the
-  FLAC master, which is always kept, so you never lose the archival copy.
+  genre; no album artist and no cover art), *ALAC* (Apple's lossless, for iTunes
+  and iPhones: the common tags and the cover, but not ISRC, the MusicBrainz IDs or
+  ReplayGain), *AIFF* (lossless PCM with every tag and the cover), *Opus* or
+  *Vorbis* (small lossy copies with every tag but ReplayGain; their cover is the
+  image beside the files). A line under the box says what the chosen format
+  cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
+  kept, so you never lose the archival copy, and each one is checked against it.
+  ffmpeg's encoders make them: Opus at 160 kbps, Vorbis at quality 6.
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.

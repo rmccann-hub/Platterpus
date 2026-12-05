@@ -267,7 +267,7 @@ def test_relabelling_did_not_change_what_any_option_means(qapp: QApplication) ->
     dialog = SettingsDialog(Config())
     assert [
         dialog._format_combo.itemData(i) for i in range(dialog._format_combo.count())
-    ] == ["flac", "wavpack", "mp3", "wav"]
+    ] == ["flac", "wavpack", "mp3", "wav", "alac", "aiff", "opus", "vorbis"]
     assert [
         dialog._cover_art_combo.itemData(i)
         for i in range(dialog._cover_art_combo.count())

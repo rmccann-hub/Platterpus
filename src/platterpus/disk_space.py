@@ -44,13 +44,19 @@ PCM_BYTES_PER_SECOND: Final[int] = 44_100 * 2 * 2
 FLAC_FLOOR: Final[float] = 0.3
 
 #: Each derived format's floor, as a fraction of PCM, kept beside the FLAC
-#: master (Critical rule #4). WAV is PCM itself; WavPack is lossless like FLAC;
-#: MP3 VBR's smallest setting (``-V 9``) averages about 65 kbit/s, 4.6 % of PCM.
+#: master (Critical rule #4). WAV and AIFF are PCM itself; WavPack and ALAC are
+#: lossless like FLAC; MP3 VBR's smallest setting (``-V 9``) averages about 65
+#: kbit/s, 4.6 % of PCM, and Opus at 160 kbit/s and Vorbis at quality 6 are well
+#: above that on music, so MP3's floor stands for all three (TASKS R217).
 DERIVED_FLOOR: Final[dict[str, float]] = {
     "flac": 0.0,
     "wavpack": 0.3,
     "mp3": 0.04,
     "wav": 1.0,
+    "alac": 0.3,
+    "aiff": 1.0,
+    "opus": 0.04,
+    "vorbis": 0.04,
 }
 
 
