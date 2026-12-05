@@ -203,6 +203,7 @@ The categories teams skip. Walk the list; mark N/A with a reason, never silently
 - [ ] Nothing was silently dropped, stubbed, or `TODO`-ed without telling the user
 - [ ] No debug code, commented-out blocks, or scratch files left behind
 - [ ] Docs/README/comments updated if behavior changed
+- [ ] A user-facing gap closed or created: its row in `docs/ux-design-principles.md` → *Gap backlog* and its TASKS row updated in the same commit (`tests/test_gap_list_is_current.py`)
 - [ ] Diff reviewed line by line — every change is intentional and explained
 - [ ] Full suite green on a clean run, from a clean state
 - [ ] **Final Report produced** in the format below
@@ -319,4 +320,4 @@ sqlfluff lint . ; EXEC tSQLt.RunAll
 - Tier 3 items (formal methods, MC/DC, traceability matrices) are referenced here
   but not specified in full; see the full testing taxonomy for those.
 
-*Last updated for Platterpus v0.6.38.*
+*Last updated for Platterpus v0.7.133.*
