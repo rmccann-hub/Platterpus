@@ -1198,6 +1198,8 @@ the work laps exist for.
 - D7 Versions: your git version, and the tool versions your gates ran.
 - D8 Questions: anything you need from the operator, or none.
 
+**Every lap carries a lot, or something big** (the owner, 2026-12-05: *"every lap should either focus on a a ton a problem or 1 or more major issues"*). A lap is not sent to move one small item. Before writing one, gather everything open that the lap can carry: every answer owed, every finding since the last lap, every NEXT-ROUND item that is ready, and every row of either side's open list that can be decided now. Send it when it settles many items, or at least one major issue (a defect that touches a rip's correctness, a pin, a release or a round's close). A lap that would carry less waits for more, unless the other side is blocked on it. This travels to the fork (Critical rule 12, §7.7k), in the round 45 opening lap.
+
 **Round summary in your last lap.** Your last lap of each round, round 33 included, carries a "## Round summary" section before its Diagnostics, short and complete, under these headings:
 1. Timeline: the round's steps, with PR, commit or lap, when, and how long each took.
 2. Instructions that were wrong or incomplete, what was true, and what you did instead.
