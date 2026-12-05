@@ -902,7 +902,12 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-REPORT_SCHEMA_VERSION: int = 49
+# v50 (TASKS R207, after 0.7.133 shipped v49): `disc.release_found_by`, how the
+#      release the rip is tagged from was found, read at Start: `text_search`,
+#      `pasted_link` or `barcode` (Rip → Find the release by hand…),
+#      `disc_id_lookup` (MusicBrainz matched the disc's ID, the picker included)
+#      or `no_release` (an unknown-album rip); null when Start did not read it.
+REPORT_SCHEMA_VERSION: int = 50
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:

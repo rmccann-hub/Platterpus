@@ -64,6 +64,7 @@ from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
 from platterpus.ui.main_window_drive_report import DriveReportMixin
+from platterpus.ui.main_window_find_release import FindReleaseMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
 # fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
@@ -279,6 +280,7 @@ class MainWindow(
     DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
+    FindReleaseMixin,
     DependencyMixin,
     SettingsMixin,
 ):
@@ -1108,6 +1110,7 @@ class MainWindow(
         if self._script_console is not None:
             self._script_console.close_for("the main window was closed")
             self._script_console = None
+        self._close_find_release("the main window was closed")  # its thread (R207)
 
         # One budget for the whole close, not one per worker — see the docstring.
         deadline = ShutdownDeadline()
@@ -1244,6 +1247,10 @@ class MainWindow(
         # place to look. One wording for the item, its window and its button.
         unknown_action = rip_menu.addAction("Rip as &unknown album…")
         unknown_action.triggered.connect(self._on_rip_as_unknown)
+        # For a disc MusicBrainz did not match by its ID (TASKS R207); also in the
+        # album menu, as one action. A lambda: `triggered` passes a `checked` bool.
+        find_action = rip_menu.addAction("Find the &release by hand…")
+        find_action.triggered.connect(lambda: self.open_find_release())
 
         tools_menu = menubar.addMenu("&Tools")
         settings_action = tools_menu.addAction("&Settings…")
@@ -1288,7 +1295,7 @@ class MainWindow(
         # disc panel's two album menus.
         cover_from_file_action = QAction("Set cover art from &file…", self)
         cover_from_file_action.triggered.connect(self._on_set_cover_art_from_file)
-        self._disc_info_panel.set_album_actions([cover_from_file_action])
+        self._disc_info_panel.set_album_actions([cover_from_file_action, find_action])
 
         # Diagnose drive access… lives in Setup & Updates → Drive, beside Set up
         # drive… (2026-09-24): one place for the drive, not one item per menu.
@@ -1364,6 +1371,7 @@ class MainWindow(
         # the rip on the way out — see closeEvent).
         self._rip_locked_actions = [
             unknown_action,
+            find_action,
             settings_action,
             # ONE action now covers what were five entries in this list: setup,
             # the app shortcut, drive setup and both update checks are sections
@@ -1808,6 +1816,8 @@ class MainWindow(
             # Dropping the answer un-answers the disc, as for a stale drop above.
             if context and context == self._mb_release_chosen_for:
                 self._mb_release_chosen_for = ""
+            return
+        if self._release_pick_overrules(context, detail):  # found by hand (R207)
             return
         self._current_release_detail = detail
         self._current_release_id = detail.summary.mbid
