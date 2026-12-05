@@ -50,13 +50,13 @@ JPEG_QUALITY: Final[int] = 90
 #: stereos and older players commonly take; 1000 to 1500 suit a phone or a TV.
 SIZE_CHOICES: Final[tuple[tuple[str, int], ...]] = (
     ("As found — embed the image unchanged (default)", 0),
-    ("500 pixels", 500),
-    ("600 pixels", 600),
-    ("800 pixels", 800),
-    ("1000 pixels", 1000),
-    ("1200 pixels", 1200),
-    ("1500 pixels", 1500),
-    ("2000 pixels", 2000),
+    ("500 pixels — car stereos and older players", 500),
+    ("600 pixels — car stereos and older players", 600),
+    ("800 pixels — small screens", 800),
+    ("1000 pixels — phones and tablets", 1000),
+    ("1200 pixels — phones and tablets", 1200),
+    ("1500 pixels — large screens", 1500),
+    ("2000 pixels — large screens", 2000),
 )
 
 #: The hidden file a resized copy is written to, beside the full-size image,

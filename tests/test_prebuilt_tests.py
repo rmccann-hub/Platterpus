@@ -73,10 +73,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
 #: asking for the lock is not holding it, and that both X7 steps wait for the
 #: rip's own Tray lock: row to say held; no step added (1068).
+#: Re-pinned 2026-12-05 for TASKS R210 and R214: the baseline sets the two new
+#: settings to their shipped defaults (`set rip_on_insert off`, `set
+#: cover_art_max_px 0`), so a run never borrows the operator's; 1068 to 1070.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "10a56e1670d954b82e8e103c8eb019c42737fa34e1334ddf02e5386faaba67ca",
-        1068,
+        "76a0c5b74df87e661ea4af7dda44cf2dce4d2b662c2ad359277e1e04d7a6642c",
+        1070,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",

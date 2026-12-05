@@ -419,7 +419,7 @@ class SettingsDialog(CenteredDialog):
         size_index = self._cover_art_size_combo.findData(config.cover_art_max_px)
         if size_index < 0:
             self._cover_art_size_combo.addItem(
-                f"{config.cover_art_max_px} pixels (set in config.toml)",
+                f"{config.cover_art_max_px} pixels — set in config.toml",
                 config.cover_art_max_px,
             )
             size_index = self._cover_art_size_combo.count() - 1

@@ -864,7 +864,7 @@ def kill_holders_by_name(
     **Why this replaced ``fuser -s -k <device>`` in :func:`free_drive`** (TASKS
     R245, the owner's log of 2026-11-25). ``fuser -k`` signals every holder of
     the node blind and says nothing about which it killed, so a disc read that
-    timed out took the setup window's cache check down with it and the log could
+    timed out took the Set up drive cache check down with it, and the log could
     not say so. This asks fuser WHICH processes hold the drive (``fuser
     <device>``, :func:`device_holders`), then ``kill(2)``s each one, which is
     what ``fuser -k`` does, after writing down its name. Still device-scoped,

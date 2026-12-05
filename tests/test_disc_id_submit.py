@@ -49,24 +49,29 @@ def test_the_address_cyanrip_prints_is_accepted() -> None:
     assert submittable_url(beta) == beta
 
 
-@pytest.mark.parametrize(
-    "url",
-    [
-        "",
-        REAL.replace("https://", "http://"),  # not https
-        REAL.replace("musicbrainz.org", "musicbrainz.org.example.com"),  # lookalike
-        REAL.replace("musicbrainz.org", "evilmusicbrainz.org"),  # suffix, no dot
-        REAL.replace("https://", "https://user:pw@"),  # credentials
-        REAL.replace("musicbrainz.org", "musicbrainz.org:8443"),  # a port
-        REAL.replace("/cdtoc/attach", "/login"),  # another page
-        REAL.replace("&tracks", " &tracks"),  # whitespace
-        REAL.replace("&tracks", "\x07&tracks"),  # control character
-        REAL + "&x=" + "a" * 3000,  # unbounded
-        "file:///etc/passwd",
-        "javascript:alert(1)",
-        "https://[::1/cdtoc/attach",  # malformed host: urllib raises, we refuse
-    ],
-)
+_REFUSED_ADDRESSES: list[str] = [
+    "",
+    REAL.replace("https://", "http://"),  # not https
+    REAL.replace("musicbrainz.org", "musicbrainz.org.example.com"),  # lookalike
+    REAL.replace("musicbrainz.org", "evilmusicbrainz.org"),  # suffix, no dot
+    REAL.replace("https://", "https://user:pw@"),  # credentials
+    REAL.replace("musicbrainz.org", "musicbrainz.org:8443"),  # a port
+    REAL.replace("/cdtoc/attach", "/login"),  # another page
+    REAL.replace("&tracks", " &tracks"),  # whitespace
+    REAL.replace("&tracks", "\x07&tracks"),  # control character
+    REAL + "&x=" + "a" * 3000,  # unbounded
+    "file:///etc/passwd",
+    "javascript:alert(1)",
+    "https://[::1/cdtoc/attach",  # malformed host: urllib raises, we refuse
+]
+
+
+def test_the_refusal_table_is_complete() -> None:
+    """Floor: every refused shape stays in the table (`tests/test_dynamic_sweeps_declare_a_floor.py`)."""
+    assert len(_REFUSED_ADDRESSES) >= 13
+
+
+@pytest.mark.parametrize("url", _REFUSED_ADDRESSES)
 def test_every_other_address_is_refused(url: str) -> None:
     assert submittable_url(url) == ""
 
@@ -189,19 +194,24 @@ def test_an_unknown_disc_is_offered_its_submit_page(
     assert opened[0]._submit_url == REAL
 
 
-@pytest.mark.parametrize(
-    "spoil",
-    [
-        # MusicBrainz has not said "no release" for this scan (lookup out or failed).
-        lambda w: setattr(w, "_mb_found_no_release_for", None),
-        # A release MusicBrainz gave is loaded.
-        lambda w: setattr(w, "_current_release_id", "a-release-musicbrainz-gave"),
-        # The disc left the drive.
-        lambda w: setattr(w, "_current_num_tracks", 0),
-        # A newer scan: the facts are the last disc's.
-        lambda w: w._begin_disc_request(),
-    ],
-)
+_SPOILS: list[Callable[[Any], object]] = [
+    # MusicBrainz has not said "no release" for this scan (lookup out or failed).
+    lambda w: setattr(w, "_mb_found_no_release_for", None),
+    # A release MusicBrainz gave is loaded.
+    lambda w: setattr(w, "_current_release_id", "a-release-musicbrainz-gave"),
+    # The disc left the drive.
+    lambda w: setattr(w, "_current_num_tracks", 0),
+    # A newer scan: the facts are the last disc's.
+    lambda w: w._begin_disc_request(),
+]
+
+
+def test_the_spoil_table_is_complete() -> None:
+    """Floor: each condition that withholds the offer stays in the table (`tests/test_dynamic_sweeps_declare_a_floor.py`)."""
+    assert len(_SPOILS) >= 4
+
+
+@pytest.mark.parametrize("spoil", _SPOILS)
 def test_no_offer_unless_musicbrainz_said_no_for_this_disc(
     window: Any,
     monkeypatch: pytest.MonkeyPatch,

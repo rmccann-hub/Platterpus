@@ -16,7 +16,7 @@ Asserted on what happens, on the real window:
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from types import SimpleNamespace
 from typing import Any
 
@@ -173,21 +173,26 @@ def test_the_cancel_button_is_44px_and_stops_it(
     assert "cancelled" in window.statusBar().currentMessage()
 
 
-@pytest.mark.parametrize(
-    "spoil",
-    [
-        # MusicBrainz did not match: an unknown-album rip.
-        lambda w: w._rip_controls.set_unknown_mode(True),
-        # A rip is already running.
-        lambda w: setattr(w, "_rip_thread", SimpleNamespace()),
-        # A test run is going.
-        lambda w: setattr(w, "_acceptance_layout", object()),
-        # A newer disc read replaced the disc that went in.
-        lambda w: w._begin_disc_request(),
-        # The disc left the drive.
-        lambda w: setattr(w, "_current_num_tracks", 0),
-    ],
-)
+_COUNTDOWN_SPOILS: list[Callable[[Any], object]] = [
+    # MusicBrainz did not match: an unknown-album rip.
+    lambda w: w._rip_controls.set_unknown_mode(True),
+    # A rip is already running.
+    lambda w: setattr(w, "_rip_thread", SimpleNamespace()),
+    # A test run is going.
+    lambda w: setattr(w, "_acceptance_layout", object()),
+    # A newer disc read replaced the disc that went in.
+    lambda w: w._begin_disc_request(),
+    # The disc left the drive.
+    lambda w: setattr(w, "_current_num_tracks", 0),
+]
+
+
+def test_the_countdown_spoil_table_is_complete() -> None:
+    """Floor: each change that cancels a countdown stays in the table (`tests/test_dynamic_sweeps_declare_a_floor.py`)."""
+    assert len(_COUNTDOWN_SPOILS) >= 5
+
+
+@pytest.mark.parametrize("spoil", _COUNTDOWN_SPOILS)
 def test_a_change_during_the_countdown_cancels_it(
     window: Any, monkeypatch: pytest.MonkeyPatch, spoil: Any
 ) -> None:

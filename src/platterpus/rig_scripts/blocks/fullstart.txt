@@ -249,9 +249,11 @@ set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
 set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
 set auto_launch_picard off
 set auto_eject_after_rip off
+set rip_on_insert off
 set notify_on_completion on
 set cover_art embed
 set save_additional_art on
+set cover_art_max_px 0
 set disc_image off
 set deemphasised_copy on
 set hdcd_check_after_rip on
