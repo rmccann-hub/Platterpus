@@ -90,6 +90,7 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "disc_image": SettingHome(SETTINGS, "_disc_image_combo"),
     "deemphasised_copy": SettingHome(SETTINGS, "_deemphasised_copy_check"),
     "hdcd_check_after_rip": SettingHome(SETTINGS, "_hdcd_check"),
+    "m3u_playlist": SettingHome(SETTINGS, "_m3u_playlist_check"),
     "max_retries": SettingHome(SETTINGS, "_max_retries_spin"),
     "force_overread": SettingHome(SETTINGS, "_force_overread_check"),
     "prefer_disc_isrc": SettingHome(SETTINGS, "_prefer_disc_isrc_check"),

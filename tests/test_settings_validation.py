@@ -527,6 +527,7 @@ _BAD_VALUES: dict[str, object] = {
     "read_speed": 9999,  # out of range
     "mp3_vbr_quality": 42,  # out of range
     "extra_output_formats": "mp3,flac",  # the master is not an extra format
+    "m3u_playlist": "yes",  # a string where a bool belongs
     "output_format": "ogg",  # bad enum
     "cover_art": "sometimes",  # bad enum
     "disc_image": "cuesheet",  # bad enum

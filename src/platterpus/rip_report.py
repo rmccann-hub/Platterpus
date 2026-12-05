@@ -912,6 +912,10 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Additions only. A row's failures raise the same `issues` codes the
 #      Output format's copy does (`derived_mismatch`,
 #      `derived_verify_failed`, `transcode_failed`), naming the format.
+#      Also v50, unreleased, additions only: `derived_extras.playlists` (TASKS
+#      R218), each M3U written beside the tracks: `format` (`flac` or the
+#      derived format it lists), `path`, `entries`, `missing` (tracks with no
+#      file in that format), `error`; null when not asked for (`playlist.py`).
 REPORT_SCHEMA_VERSION: int = 50
 
 

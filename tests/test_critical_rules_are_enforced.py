@@ -1062,6 +1062,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # Joined 2026-12-05 (TASKS R216, R218): the post-rip step after the format copy gains the extra formats and the playlists; each is its own module (`extra_formats.py`, `playlist.py`) and only the plan fields, the result fields and the two calls are here, so the step keeps one plan and one result.
+    "derived_extras.py": 315,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
     "workers/drive_setup_worker.py": 306,
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
@@ -1430,7 +1432,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
     # **903 -> 910** (2026-12-05, TASKS R216: `extra_output_formats`, the formats Settings' Also make adds to a rip, with why it is text)
-    "config.py": 910,
+    # **910 -> 915** (2026-12-05, TASKS R218: `m3u_playlist`, off by default, with why)
+    "config.py": 915,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2119,7 +2122,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
     # **771 -> 778** (2026-12-05, TASKS R217: the Guide's Output format names ALAC, AIFF, Opus and Vorbis and what each keeps)
     # **778 -> 785** (2026-12-05, TASKS R216: the Guide's Also make)
-    "help_content.py": 785,
+    # **785 -> 790** (2026-12-05, TASKS R218: the Guide's Playlist)
+    "help_content.py": 790,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2566,7 +2570,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **4259 -> 4274** (2026-12-05, TASKS R216: schema 50's history entry and the extra formats' findings in `issues`)
-    "rip_report.py": 4274,
+    # **4274 -> 4278** (2026-12-05, TASKS R218: schema 50's note for `derived_extras.playlists`)
+    "rip_report.py": 4278,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2639,7 +2644,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
     # **1233 -> 1236** (2026-12-05, TASKS R217: the allowed output formats are FLAC plus the transcode adapter's, one list)
     # **1236 -> 1333** (2026-12-05, TASKS R216: `validate_extra_output_formats`, the list checked for type, length, character set and format, and the pair with the Output format)
-    "settings_validation.py": 1333,
+    # **1333 -> 1334** (2026-12-05, TASKS R218: `m3u_playlist` in `_BOOL_FIELDS`)
+    "settings_validation.py": 1334,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -3300,7 +3306,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
     # **1703 -> 1725** (2026-12-05, TASKS R217: the four new formats in Output format, and the format warning says what each cannot keep)
     # **1725 -> 1774** (2026-12-05, TASKS R216: the Also make row, what its ticked formats cannot keep, and its reads, resets and change wiring)
-    "ui/settings_dialog.py": 1774,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
+    # **1774 -> 1789** (2026-12-05, TASKS R218: the Playlist box and its read)
+    "ui/settings_dialog.py": 1789,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

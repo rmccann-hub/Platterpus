@@ -108,6 +108,18 @@ class ExtraFormatBlock(TypedDict):
     ok: bool
 
 
+class PlaylistBlock(TypedDict):
+    """One of ``derived_extras.playlists`` (v50; ``playlist.PlaylistFile``)."""
+
+    #: ``flac`` for the masters' playlist, else the derived format it lists.
+    format: str
+    path: str
+    entries: int
+    #: Tracks with no file in this format, so not listed.
+    missing: list[str]
+    error: str | None
+
+
 class DerivedExtrasBlock(TypedDict):
     """``derived_extras`` (v49): each part null when it was not asked for."""
 
@@ -117,6 +129,8 @@ class DerivedExtrasBlock(TypedDict):
     disc_image: DiscImageBlock | None
     #: v50 (TASKS R216): the formats made beside the Output format's, in order.
     formats: list[ExtraFormatBlock] | None
+    #: v50 (TASKS R218): the M3U playlists written beside the tracks.
+    playlists: list[PlaylistBlock] | None
 
 
 def extra_format_findings(block: object) -> list[tuple[str, str, str]]:

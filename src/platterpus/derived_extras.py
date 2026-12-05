@@ -31,6 +31,8 @@ optional, each is a separate result, and none of them writes the master
   ``disc_image.py``): off by default (``Config.disc_image``).
 * **More formats beside the Output format's** (TASKS R216,
   ``extra_formats.py``): none by default (``Config.extra_output_formats``).
+* **An M3U playlist for each format made** (TASKS R218, ``playlist.py``), last,
+  once every copy exists: off by default (``Config.m3u_playlist``).
 
 Qt-free. Run on the post-rip daemon thread (``MainWindow``'s post-rip work);
 never raises.
@@ -45,7 +47,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from platterpus import cue_emphasis, disc_image, disc_image_cue, extra_formats
+from platterpus import (
+    cue_emphasis,
+    disc_image,
+    disc_image_cue,
+    extra_formats,
+    playlist,
+)
 from platterpus.adapters import hdcd_detect, transcode
 from platterpus.derived_extras_blocks import DeemphasisBlock, DerivedExtrasBlock
 
@@ -78,6 +86,10 @@ class ExtrasPlan:
     #: with the MP3 quality, so a CTDB repair re-makes the same copies.
     formats: tuple[str, ...] = ()
     mp3_vbr_quality: int = 0
+    #: Write an M3U playlist for the FLACs and each format made (TASKS R218);
+    #: ``primary_format`` is the Output format, whose copies get one too.
+    playlist: bool = False
+    primary_format: str = "flac"
 
     @property
     def any(self) -> bool:
@@ -86,6 +98,7 @@ class ExtrasPlan:
             or self.deemphasised_copy
             or bool(self.disc_image)
             or bool(self.formats)
+            or self.playlist
         )
 
 
@@ -103,6 +116,8 @@ def plan_from_config(config: object, emphasis_handling: str) -> ExtrasPlan:
             str(getattr(config, "extra_output_formats", "") or ""),
         ),
         mp3_vbr_quality=int(getattr(config, "mp3_vbr_quality", 0) or 0),
+        playlist=bool(getattr(config, "m3u_playlist", False)),
+        primary_format=str(getattr(config, "output_format", "flac") or "flac"),
     )
 
 
@@ -209,6 +224,8 @@ class ExtrasResult:
     disc_image: disc_image.DiscImageResult | None = None
     #: One per extra format asked for (TASKS R216); empty when none was.
     formats: tuple[extra_formats.ExtraFormatResult, ...] = ()
+    #: The playlists (TASKS R218); None when not asked for.
+    playlists: playlist.PlaylistResult | None = None
     #: Set only when the step itself failed unexpectedly (a defect, logged).
     failed: str = ""
 
@@ -218,7 +235,10 @@ class ExtrasResult:
             return (
                 f"⚠ HDCD check, copies, image and formats: failed ({self.failed}).",
             )
-        parts = (self.hdcd, self.deemphasis, self.disc_image, *self.formats)
+        parts = (
+            self.hdcd, self.deemphasis, self.disc_image, *self.formats,
+            self.playlists,
+        )  # fmt: skip
         return tuple(text for part in parts if part and (text := part.sentence()))
 
     def to_json(self) -> DerivedExtrasBlock:
@@ -228,6 +248,7 @@ class ExtrasResult:
             "deemphasis": self.deemphasis.to_json() if self.deemphasis else None,
             "disc_image": self.disc_image.to_json() if self.disc_image else None,
             "formats": [f.to_json() for f in self.formats] if self.formats else None,
+            "playlists": self.playlists.to_json() if self.playlists else None,
         }
 
 
@@ -259,7 +280,19 @@ def run_extras(
     formats = extra_formats.make_extra_formats(
         plan.formats, masters, mp3_vbr_quality=plan.mp3_vbr_quality, runner=runner
     )
-    return ExtrasResult(hdcd=hdcd, deemphasis=deemph, disc_image=image, formats=formats)
+    lists = None
+    if plan.playlist:
+        # Last, so every copy it lists exists: the FLACs, the Output format's
+        # copies (made before this step) and each extra format's.
+        made = ["flac", plan.primary_format, *plan.formats]
+        lists = playlist.write_playlists(
+            masters,
+            [f for f in made if f == "flac" or f in transcode.SUPPORTED_FORMATS],
+        )
+    return ExtrasResult(
+        hdcd=hdcd, deemphasis=deemph, disc_image=image, formats=formats,
+        playlists=lists,
+    )  # fmt: skip
 
 
 def run_extras_guarded(

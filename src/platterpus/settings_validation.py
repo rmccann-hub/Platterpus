@@ -404,6 +404,7 @@ _BOOL_FIELDS: tuple[str, ...] = (
     "save_additional_art",
     "deemphasised_copy",
     "hdcd_check_after_rip",
+    "m3u_playlist",
     "test_script_autorun",
 )
 

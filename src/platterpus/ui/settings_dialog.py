@@ -420,6 +420,20 @@ class SettingsDialog(CenteredDialog):
             "verify against AccurateRip and CTDB."
         )
         form.addRow("HDCD:", self._hdcd_check)
+        # An M3U playlist beside the tracks (TASKS R218, `playlist.py`).
+        self._m3u_playlist_check: QCheckBox = QCheckBox(
+            "Write an M3U playlist beside the tracks", self
+        )
+        self._m3u_playlist_check.setChecked(config.m3u_playlist)
+        self._m3u_playlist_check.setToolTip(
+            "ON: after the rip, a playlist listing the album's tracks in order is "
+            "written in the album folder, named after it ('Album (1995).m3u'), so "
+            "a player can open the album as one item; and one more for each other "
+            "format the rip made ('Album (1995) (MP3).m3u'). OFF (default): no "
+            "playlist, because a music library imports each one as a playlist of "
+            "its own."
+        )
+        form.addRow("Playlist:", self._m3u_playlist_check)
 
         # --- EAC bit-perfect parity gaps (KDD-13) ---
         # Cover art: "" = don't fetch. With cyanrip the GUI fetches the front
@@ -1302,6 +1316,7 @@ class SettingsDialog(CenteredDialog):
             "disc_image": self._disc_image_combo.currentData(),
             "deemphasised_copy": self._deemphasised_copy_check.isChecked(),
             "hdcd_check_after_rip": self._hdcd_check.isChecked(),
+            "m3u_playlist": self._m3u_playlist_check.isChecked(),
             "output_format": self._format_combo.currentData(),
             "extra_output_formats": self._extra_formats_ticks.value(),
             "rip_goal": self._goal_combo.currentData(),

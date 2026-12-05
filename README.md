@@ -348,6 +348,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **Goal** preset — *Fast verified* / *Archival exact* / *Portable* snaps the format/verification/quality controls to your intent; editing any of them switches the goal to *Custom*
 - **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus or Vorbis
 - **Also make** — more formats in the same rip, beside the Output format (tick any of them; the disc is read once and each copy is checked against the FLAC)
+- **Playlist** — an M3U playlist beside the tracks, one per format made (off by default)
 - Cover art — fetch + embed in FLAC, save next to it, or both (defaults to *embed*)
 - **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
 - **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.

@@ -248,6 +248,7 @@ than the UI it stands in for.
 | `output_format` | text |
 | `mp3_vbr_quality` | integer |
 | `extra_output_formats` | text |
+| `m3u_playlist` | boolean (on/off) |
 | `rip_goal` | text |
 | `update_channel` | text |
 | `ripper_channel` | text |
@@ -1392,6 +1393,10 @@ found nothing wrong*.
     {
       "field": "extra_output_formats",
       "type": "text"
+    },
+    {
+      "field": "m3u_playlist",
+      "type": "boolean (on/off)"
     },
     {
       "field": "rip_goal",

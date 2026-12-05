@@ -447,6 +447,11 @@ class Config:
     # that sets one setting (the script verb ``set``, the Settings reset) handles
     # it like any other; ``settings_validation`` checks each name.
     extra_output_formats: str = ""
+    # An M3U playlist beside the tracks, one for the FLACs and one for each other
+    # format the rip made (TASKS R218, `playlist.py`). Off by default: it is a
+    # file in every album folder nobody asked for, and a music library imports
+    # each one as a playlist of its own.
+    m3u_playlist: bool = False
 
     # --- Goal preset (Settings → Goal) ---
     # Which goal preset the rip settings correspond to: "fast_verified"

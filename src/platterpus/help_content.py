@@ -244,6 +244,11 @@ nearest goal, for example "Output format differs from Fast verified".
   space. The Output format's own box is greyed out (it is made already), and a
   line under the boxes says what any ticked format cannot keep. None are ticked
   by default.
+- **Playlist** — *Write an M3U playlist beside the tracks*: after the rip, a
+  playlist of the album's tracks in order, named after the album folder, so a
+  player can open the album as one item; and one for each other format the rip
+  made (named with the format, so an MP3 player gets the MP3 list). Off by
+  default, because music libraries import each playlist as one of their own.
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.

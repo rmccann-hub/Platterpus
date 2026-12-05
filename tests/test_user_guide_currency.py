@@ -74,6 +74,7 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "output_format": "Output format",
     "mp3_vbr_quality": "MP3 VBR quality",
     "extra_output_formats": "Also make",
+    "m3u_playlist": "M3U playlist",
     "rip_goal": "Goal",
     # Unattended testing. Documented, not exempted: it is a visible control in the
     # script console, and a setting a user can see and cannot look up is exactly
