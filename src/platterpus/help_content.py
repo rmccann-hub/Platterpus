@@ -179,6 +179,13 @@ If MusicBrainz has no match (or you're offline), rip it anyway with
 **Rip → Rip as unknown album…**, which fills the track list with placeholders
 you can edit; the folder is named from the album artist/title you type.
 
+When MusicBrainz answered that it has no release for the disc, that window also
+offers **Submit this disc ID to MusicBrainz**. It opens the MusicBrainz website
+in your browser with the disc's ID and track layout filled in, where you can add
+the ID to the album if MusicBrainz already lists it, or add the album, so the
+disc is recognised the next time. It needs a MusicBrainz account; nothing is sent
+until you submit it on their site, and you can still rip either way.
+
 ## Stopping a rip
 
 - **Cancel** stops the current rip. Because the reader runs inside the

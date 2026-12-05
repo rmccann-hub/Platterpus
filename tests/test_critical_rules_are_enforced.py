@@ -1760,6 +1760,12 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # shares with the command line (`uninstall_plan.preview_lines`, `summary`)
     # already lives outside it.
     "ui/uninstall_dialog.py": 376,
+    # **new at 371** (2026-12-05, TASKS R211): crossed 300 when the unknown-album
+    # window gained Submit this disc ID to MusicBrainz, its sentence saying what it
+    # does, and the click handler that opens the page. Still the one flow a disc
+    # MusicBrainz does not know goes through: the window that offers the rip, and
+    # the helpers that tag it afterwards; the address check is in `parsers/cd_info.py`.
+    "ui/unknown_album.py": 371,
     # **new at 343** (2026-09-28, the same report): `CHECK_DEADLINE_S`, the report's
     # `unchecked` / `unchecked_reason` fields, the deadline in `check_all`, and
     # `describe_unchecked` — the ONE wording of an incomplete check that five surfaces read.
@@ -2111,7 +2117,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
-    "help_content.py": 771,
+    # **771 -> 778** (2026-12-05, TASKS R211): the Guide says what Submit this disc ID to MusicBrainz does, and that nothing is sent until you submit it.
+    "help_content.py": 778,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a

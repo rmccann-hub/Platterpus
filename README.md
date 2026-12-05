@@ -841,7 +841,7 @@ Verify:
 flatpak run org.musicbrainz.Picard --version
 ```
 
-In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
+In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked. When MusicBrainz has no release for the disc, the same window offers **Submit this disc ID to MusicBrainz**, which opens the MusicBrainz page for adding the disc in your browser (you need a MusicBrainz account; nothing is sent until you submit it there).
 
 ### Step 7 — Install Platterpus
 
