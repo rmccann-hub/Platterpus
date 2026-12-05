@@ -273,6 +273,9 @@ set verify_flac_after_rip on
 set write_eac_log_after_rip on
 set output_format flac
 set mp3_vbr_quality 0
+# No extra formats and no playlist (TASKS R216, R218): the shipped defaults.
+set extra_output_formats ""
+set m3u_playlist off
 set update_channel stable
 set ripper_channel stable
 # The session points this at its own rips folder, inside the session folder.

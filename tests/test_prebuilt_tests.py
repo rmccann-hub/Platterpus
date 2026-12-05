@@ -73,10 +73,14 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
 #: asking for the lock is not holding it, and that both X7 steps wait for the
 #: rip's own Tray lock: row to say held; no step added (1068).
+#: Re-pinned 2026-12-05 for TASKS R216-R218: K5 to K8, a one-track rip in each
+#: of the four formats added that day (ALAC, AIFF, Opus, Vorbis), so the run
+#: rips in every format the program offers, and the baseline's two new settings
+#: (no extra formats, no playlist): 1068 steps to 1142 (1341 expanded).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "10a56e1670d954b82e8e103c8eb019c42737fa34e1334ddf02e5386faaba67ca",
-        1068,
+        "93e2ec59e081fede09bbe5b190352d2b03334c29c0bacd3292af795e0bdbc5fd",
+        1142,
     ),
     "quickcheck.txt": (
         "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
@@ -255,7 +259,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1267), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1341), ("quickcheck", "quickcheck.txt", 78)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

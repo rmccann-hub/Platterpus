@@ -3,7 +3,7 @@
 
 **What it is.** A small text file in the album folder that lists the album's
 tracks in order, so a player can open the whole album as one item. EAC,
-Rubyripper, Asunder, K3b and whipper write one (``docs/eac-parity.md`` Part H,
+Rubyripper, Asunder and K3b write one (``docs/eac-parity.md`` Part H,
 item 29). One playlist for the FLAC master, and one for each derived format
 this rip made (the Output format's and each ticked under *Also make*), because a
 playlist names files by their extension: an MP3 player handed the FLAC list

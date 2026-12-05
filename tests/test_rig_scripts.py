@@ -2795,7 +2795,13 @@ def _baseline() -> tuple[dict[str, str], list[str], list[str]]:
     for raw in preamble:
         parts = raw.strip().split(maxsplit=2)
         if len(parts) == 3 and parts[0] == "set":
-            sets[parts[1]] = parts[2]
+            # The script's own reading of the value, so `set x ""` is the empty
+            # text the runner writes (TASKS R216's `extra_output_formats`), not
+            # two quote marks.
+            from platterpus.uiscript.script import _tokenise
+
+            tokens, _problem = _tokenise(parts[2])
+            sets[parts[1]] = " ".join(tokens)
         elif len(parts) == 2 and parts[0] == "keep":
             kept.append(parts[1])
     return sets, kept, preamble

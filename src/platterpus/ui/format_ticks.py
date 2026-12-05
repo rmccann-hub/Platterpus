@@ -30,6 +30,7 @@ from platterpus.extra_formats import (
     join_format_list,
     split_format_list,
 )
+from platterpus.ui.plain_text import plain_tooltip
 
 #: Boxes per row: four keeps the row inside a narrow Settings window.
 _COLUMNS: int = 4
@@ -85,7 +86,9 @@ class FormatTicks(QWidget):
             is_primary = fmt == primary
             box.setEnabled(not is_primary)
             box.setToolTip(
-                f"{FORMAT_NAMES[fmt]} is the Output format, so it is already made."
-                if is_primary
-                else ""
+                plain_tooltip(
+                    f"{FORMAT_NAMES[fmt]} is the Output format, so it is already made."
+                    if is_primary
+                    else ""
+                )
             )
