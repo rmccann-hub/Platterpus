@@ -256,6 +256,11 @@ def test_no_review_starts_while_a_rip_runs_or_after_later(
         assert not window._maybe_start_drive_review("/dev/sr0", 14)
     finally:
         window._rip_thread = None
+    window._config.test_script_autorun = True
+    try:
+        assert not window._maybe_start_drive_review("/dev/sr0", 14)
+    finally:
+        window._config.test_script_autorun = False
     window._postpone_drive_review()
     assert not window._maybe_start_drive_review("/dev/sr0", 14)
     assert review_dialogs == []

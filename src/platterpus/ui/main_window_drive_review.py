@@ -188,6 +188,13 @@ class DriveReviewMixin(MainWindowShared):
         runner = console.runner if console is not None else None
         if runner is not None and runner.running:
             return "a test run is going"
+        # A test session armed, or a script set to start by itself at launch:
+        # an unattended run must not meet a window that holds the drive for
+        # minutes before its first step reads it.
+        if getattr(self, "_acceptance_layout", None) is not None:
+            return "a test session is set up"
+        if getattr(self._config, "test_script_autorun", False):
+            return "a test script starts by itself at this launch"
         if self._drive_is_busy_for_setup():
             return "the drive is being read"
         return ""

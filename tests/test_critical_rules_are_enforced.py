@@ -1069,7 +1069,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 2026-12-05 (TASKS R310): the window's half of the drive review, one
     # concern (notice stale, say once, start the review, save it) in its own
     # mixin rather than in `main_window_drive.py`, already past 1,100 lines.
-    "ui/main_window_drive_review.py": 418,
+    "ui/main_window_drive_review.py": 425,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
     "workers/drive_setup_worker.py": 306,
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
@@ -2119,7 +2119,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **764 -> 767** (2026-12-04, TASKS R262): the Guide says Check for updates answers for Platterpus and cyanrip in one reply.
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
-    "help_content.py": 771,
+    "help_content.py": 788,  # +17 2026-12-05: the User Guide says a change re-checks the drive and what the drive review is (R310)
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
