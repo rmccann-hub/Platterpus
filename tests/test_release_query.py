@@ -35,7 +35,7 @@ _MBID = "a1b2c3d4-e5f6-4789-8abc-def012345678"
     "pasted",
     [
         _MBID,
-        _MBID.upper(),
+        "A1B2C3D4-E5F6-4789-8ABC-DEF012345678",  # upper case
         f"  {_MBID}  ",
         f"https://musicbrainz.org/release/{_MBID}",
         f"http://musicbrainz.org/release/{_MBID}",

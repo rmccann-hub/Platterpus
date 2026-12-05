@@ -70,6 +70,12 @@ Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
 If more than one release matches, **Pick a MusicBrainz release** asks which one is
 yours. Choose the one whose country, year and barcode match your copy.
 
+If MusicBrainz does not match the disc, it may still have the release: use
+**Rip → Find the release by hand…** to search by artist and album, paste the link
+to the release's MusicBrainz page, or type the barcode from the case. Each release
+found says how well its track count and lengths fit your disc, and one that does not
+fit is asked about before it is used.
+
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
 
