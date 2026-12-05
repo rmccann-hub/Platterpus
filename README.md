@@ -118,12 +118,6 @@ first rip you do not need to change anything:
 
 Your music goes under **Output directory:**, one folder per album.
 
-Rips you made earlier, with Platterpus or another ripper, can be checked too:
-**Tools → Check an old rip…** checks a folder of FLAC files against AccurateRip and
-CTDB, says which tracks are verified, wrong or not in either database, and, if the
-rip was made with the wrong read offset, writes corrected copies into a new folder.
-Your original files are never changed.
-
 ### 5. Insert the disc
 
 Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
@@ -192,6 +186,7 @@ full, and how to compare the new rip with the last one.
 - **No terminal prompts from the ripper** — the GUI queries MusicBrainz directly, then runs cyanrip offline with the chosen release's tags, so its interactive prompt never surfaces.
 - **Choose your output format** — FLAC (default), WavPack, MP3, or WAV. FLAC is always produced as the lossless master; other formats are derived from it, so you never lose the archival copy. See [Audio output](#audio-output-what-you-get-what-you-dont).
 - **Distribution model:** AppImage primary, `pipx` secondary.
+- **Check an old rip** — **Tools → Check an old rip…** checks a folder of FLAC files from an earlier rip, by Platterpus or another ripper, against AccurateRip and CTDB: per track, verified, wrong or not in either database. A rip made with the wrong read offset is named with the number of samples, and corrected copies can be written into a new folder; your original files are never changed.
 
 ### Overread on the Pioneer BDR-209D
 

@@ -1946,11 +1946,16 @@ class MainWindow(
         return dialog
 
     def open_old_rip_check(self) -> OldRipDialog:
-        """Tools → Check an old rip… (TASKS R204): open the window, or raise it."""
+        """Tools → Check an old rip… (TASKS R204): open the window, or raise the open one."""
         if self._old_rip_dialog is None:
             # The AccurateRip client is the dialog's default (the adapter's HTTP
             # one); CTDB's is the window's, so a test's stand-in reaches it.
-            self._old_rip_dialog = OldRipDialog(self, ctdb=self._ctdb_client)
+            # Deleted when it closes (its `done` has stopped its thread by then),
+            # and the slot cleared, so the next open builds a fresh one.
+            dialog = OldRipDialog(self, ctdb=self._ctdb_client)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda: setattr(self, "_old_rip_dialog", None))
+            self._old_rip_dialog = dialog
         self._old_rip_dialog.show()
         bring_to_front(self._old_rip_dialog)
         return self._old_rip_dialog

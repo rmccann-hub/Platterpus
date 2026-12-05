@@ -9,7 +9,7 @@ thread: listing the folder (maybe a stalled share), decoding, hashing and the
 lookups run in ``workers/old_rip_worker.py`` on a ``QThread``, whose progress
 becomes the house time-left line (R263). **Stop**, and every way of closing
 (:meth:`OldRipDialog.done`), cancel the job and stop the thread with
-``stop_thread`` (Critical rule 9). Non-modal; the main window keeps one.
+``stop_thread`` (Critical rule 9). Non-modal; one at a time, deleted on close.
 """
 
 from __future__ import annotations

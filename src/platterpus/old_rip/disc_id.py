@@ -8,8 +8,9 @@ at all), so Check an old rip (TASKS R204) computes the ID from the TOC the files
 make (``old_rip/geometry.py``).
 
 **The algorithm** (public, and the same in every AccurateRip client: cyanrip,
-whipper, CUETools). With each track's start and the lead-out as LSNs (sectors
-from track 1's start, the 150-sector lead-in NOT added):
+CUETools, the ripper older versions used). With each track's start and the
+lead-out as LSNs (sectors from track 1's start, the 150-sector lead-in NOT
+added):
 
 * ``id1`` = the sum of every track's start, plus the lead-out;
 * ``id2`` = the sum of ``max(start, 1) × track number``, plus ``lead-out × (N + 1)``;

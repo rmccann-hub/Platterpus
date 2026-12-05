@@ -2855,7 +2855,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 1972** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 1976** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
     # **1976 -> 1999** (2026-12-05, TASKS R204): the Tools → Check an old rip… entry, its `open_old_rip_check` (open or raise the one window) and the close that stops its worker; the window and the check live in `ui/old_rip_dialog.py` and `old_rip/`.
-    "ui/main_window.py": 1999,
+    # **1999 -> 2004** (2026-12-05, TASKS R204): the window is deleted when it closes and its slot cleared (`tests/test_dialogs_opened_without_waiting_are_deleted.py`).
+    "ui/main_window.py": 2004,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
