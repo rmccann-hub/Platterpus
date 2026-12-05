@@ -150,6 +150,58 @@ def decode_flac_to_pcm(path: Path, runner: Runner | None = None) -> bytes:
     return proc.stdout or b""
 
 
+def decode_flac_span_to_pcm(
+    path: Path, skip: int, until: int, runner: Runner | None = None
+) -> bytes:
+    """Decode samples ``[skip, until)`` of one FLAC to raw PCM, as above.
+
+    For a whole-disc image (one FLAC and a cue sheet, TASKS R204): each track is
+    decoded on its own with ``--skip``/``--until`` (``--until`` is exclusive,
+    measured with FLAC 1.4.3 on 2026-12-05), so one track's PCM is resident at a
+    time rather than the whole disc's. Both bounds are checked here, at the argv
+    chokepoint, before anything is spawned: a negative or empty span raises
+    ``ValueError`` rather than becoming a flag ``flac`` reads some other way.
+    """
+    if (
+        isinstance(skip, bool)
+        or isinstance(until, bool)
+        or not isinstance(skip, int)
+        or not isinstance(until, int)
+        or skip < 0
+        or until <= skip
+    ):
+        raise ValueError(
+            f"a decode span must be 0 <= skip < until: {skip!r}, {until!r}"
+        )
+    flac = _which("flac")
+    if flac is None:
+        raise DecoderUnavailable("the `flac` decoder is not installed on the host")
+    run = runner or _default_runner
+    argv = [
+        flac,
+        "-d",
+        "-s",
+        "--force-raw-format",
+        "--endian=little",
+        "--sign=signed",
+        f"--skip={skip}",
+        f"--until={until}",
+        "-c",
+        str(path),
+    ]
+    proc = run(argv)
+    if proc.returncode != 0:
+        detail = _stderr_tail(proc.stderr) or f"rc={proc.returncode}"
+        log.warning(
+            "flac span decode failed on %s (rc=%s): %s",
+            path.name,
+            proc.returncode,
+            detail,
+        )
+        raise RuntimeError(f"flac decode failed on {path.name}: {detail}")
+    return proc.stdout or b""
+
+
 # --- metaflac sample-count probe -------------------------------------------
 
 ProbeRunner = Callable[[list[str]], "subprocess.CompletedProcess[str]"]

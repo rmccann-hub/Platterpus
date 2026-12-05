@@ -1149,7 +1149,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **406 -> 447** (2026-10-26, TASKS R43, the CTDB localisation): the result carries `localisation`, and the verify makes the second, lazy decode pass that feeds it and hangs each track's located samples on the track before the sentence is worded. The arithmetic lives in `ctdb/localise.py`, `ctdb/verify_parity.py`, `ctdb/syndromes.py` and `ctdb/rs_decode.py`; this is where the verify meets it.
     # **447 -> 461** (2026-11-04, TASKS R43, the CTDB repair): the result keeps the lookup's `entries`, every measured whole-disc CRC by offset (`disc_crcs`) and the `repair` record, which is what a repair reads and the report writes. The repair itself is `ctdb/repair*.py`.
     # **461 -> 468** (2026-11-05, TASKS R133, the automatic CTDB repair): `after_repair`, the verify run again on the repaired files, beside the read's verdict.
-    "ctdb/verify.py": 468,
+    # **468 -> 478** (2026-12-05, TASKS R204, Check an old rip): `verify_rip` takes a known TOC and a PCM factory, so a whole-disc image's tracks are checked without a TOC built from one file per track; the check itself lives in `old_rip/`.
+    "ctdb/verify.py": 478,
     # 299 -> 306 on 2026-10-20, crossing the heuristic. **One job, kept as one
     # module**: replacing home paths at export. The 2026-10-20 Full run left the
     # owner's username in a filed bundle, because a JSON ``\n`` escape sits
