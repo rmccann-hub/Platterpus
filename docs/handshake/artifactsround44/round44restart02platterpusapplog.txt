@@ -1,0 +1,215 @@
+──── Platterpus 0.7.133 (build ca25767) ────
+2026-12-05 11:09:23,231-0500 INFO platterpus.app: platterpus 0.7.133 (build ca25767) starting; args: (none — GUI launch)
+2026-12-05 11:09:23,232-0500 INFO platterpus.container_scope: removed INVOCATION_ID from our environment, so a container one of our tools starts gets its own scope instead of belonging to this window (podman keeps its monitor in the caller's unit while the variable is set)
+2026-12-05 11:09:23,272-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:09:23,394-0500 INFO platterpus.app: Wayland session detected — preferring XWayland (QT_QPA_PLATFORM=xcb;wayland) to avoid the Plasma 6 black-window repaint bug; set QT_QPA_PLATFORM=wayland to force native Wayland.
+2026-12-05 11:09:23,864-0500 INFO platterpus.composition: using cyanrip backend (~/.local/bin/cyanrip)
+2026-12-05 11:09:23,864-0500 DEBUG platterpus.adapters.musicbrainz_client: MB user-agent set: platterpus/0.7.133 (https://github.com/rmccann-hub/Platterpus)
+2026-12-05 11:09:23,990-0500 DEBUG platterpus.workers: starting worker thread: DependencyCheckWorker
+2026-12-05 11:09:23,992-0500 DEBUG platterpus.workers: starting worker thread: DriveListWorker
+2026-12-05 11:09:23,993-0500 INFO platterpus.app: termination-signal handlers installed for [<Signals.SIGTERM: 15>, <Signals.SIGINT: 2>]
+2026-12-05 11:09:24,020-0500 INFO platterpus.ui.main_window: drive changed: /dev/sr0
+2026-12-05 11:09:24,024-0500 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-12-05 11:09:24,026-0500 DEBUG platterpus.workers: starting worker thread: DiscInfoWorker
+2026-12-05 11:09:24,027-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -I -N -d /dev/sr0 (cwd=inherited)
+2026-12-05 11:09:24,277-0500 INFO platterpus.container_gate: ripper info probe waits for the first container command of this session to finish, so the container is not started twice at once
+2026-12-05 11:09:24,304-0500 DEBUG platterpus.deps.manager: probe cyanrip: present=True version=(0, 9, 4)
+2026-12-05 11:09:24,305-0500 INFO platterpus.deps.manager: dependency cyanrip build: the Platterpus fork (ok=True)
+2026-12-05 11:09:24,570-0500 DEBUG platterpus.deps.manager: probe metaflac: present=True version=(1, 5, 0)
+2026-12-05 11:09:24,587-0500 DEBUG platterpus.deps.manager: probe picard: present=True version=(3, 0, 5)
+2026-12-05 11:09:24,590-0500 DEBUG platterpus.deps.manager: probe musicbrainzngs: present=True version=(0, 7, 1)
+2026-12-05 11:09:24,818-0500 DEBUG platterpus.deps.manager: probe flac: present=True version=(1, 5, 0)
+2026-12-05 11:09:24,966-0500 DEBUG platterpus.deps.manager: probe ffmpeg: present=True version=(9, 0, 2)
+2026-12-05 11:09:25,188-0500 DEBUG platterpus.deps.manager: probe cdparanoia: present=True version=(10, 2)
+2026-12-05 11:09:25,189-0500 DEBUG platterpus.deps.manager: probe numpy: present=True version=(2, 5, 5)
+2026-12-05 11:09:32,220-0500 DEBUG platterpus.workers: starting worker thread: RipperUpdateWorker
+2026-12-05 11:09:32,631-0500 INFO platterpus.ui.main_window_update: automatic cyanrip update check: up_to_date (nothing to offer silently)
+2026-12-05 11:09:46,794-0500 DEBUG platterpus.workers.mb_worker: MB disc-id lookup: pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:09:48,723-0500 DEBUG platterpus.ui.main_window_drive: media status of /dev/sr0: None -> disc
+2026-12-05 11:09:52,885-0500 INFO platterpus.ui.dialogs.centering: dialog presented: RunTestsDialog ('Run tests') — the app now waits for the user
+2026-12-05 11:09:53,962-0500 INFO platterpus.ui.hold_for_user: release picker for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-': held until the main window is in use, because a dialog is open ('Run tests')
+2026-12-05 11:10:14,810-0500 INFO platterpus.ui.dialogs.run_tests_dialog: run tests: starting disccensus (Disc census)
+2026-12-05 11:10:14,810-0500 INFO platterpus.ui.main_window_run_tests: run tests: disccensus chosen (Disc census, full)
+2026-12-05 11:10:14,824-0500 INFO platterpus.test_session: acceptance session workspace ready: ~/platterpus-rig/platterpustestsession20261205t161014z
+2026-12-05 11:10:14,824-0500 INFO platterpus.ui.main_window_provision: acceptance session 20261205T161014Z starting: script=/tmp/.mount_plattebaEjia/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt folder=~/platterpus-rig/platterpustestsession20261205t161014z deliverable=~/platterpus-rig/platterpustestsession20261205t161014z/platterpusbundle20261205t161014z.tar.gz
+2026-12-05 11:10:14,829-0500 INFO platterpus.ui.dialogs.centering: dialog closed: RunTestsDialog ('Run tests') — accepted
+2026-12-05 11:10:14,832-0500 INFO platterpus.screen_inhibit: screen inhibitor: held — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:10:14,832-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:10:14,843-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: held — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:10:14,844-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:10:14,856-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ScriptConsoleDialog ('Run test script') — the app now waits for the user
+2026-12-05 11:10:14,857-0500 INFO platterpus.ui.main_window_provision: acceptance session: starting the batch (/tmp/.mount_plattebaEjia/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt)
+2026-12-05 11:10:14,859-0500 INFO platterpus.uiscript.runner: ui script run starting: 22 step(s)
+2026-12-05 11:10:14,860-0500 INFO platterpus.uiscript.runner: ui script Run estimate (full): about 5s: no rips, and the steps 5s (measured on the 2026-10-05 Full run, plus this script's waits).
+2026-12-05 11:10:14,860-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open without taking focus or coming to the front (a scripted run)
+2026-12-05 11:10:15,213-0500 INFO platterpus.ui.hold_for_user: release picker for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-': the main window is free again, opening it now
+2026-12-05 11:10:15,213-0500 INFO platterpus.ui.main_window_picker: MusicBrainz returned 4 candidates for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-' — opening the release picker; the app will WAIT here until the user chooses (this is not a hang)
+2026-12-05 11:10:15,222-0500 INFO platterpus.ui.dialogs.stacking: dialog 'Pick a MusicBrainz release' stacked above 'Run test script', the window it blocks
+2026-12-05 11:10:15,223-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ReleasePickerDialog ('Pick a MusicBrainz release') — the app now waits for the user
+2026-12-05 11:10:15,614-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip --version (cwd=~/platterpus-rig/platterpustestsession20261205t161014z/rips)
+2026-12-05 11:10:16,488-0500 WARNING platterpus.uiscript.runner: ui script L46 info: each later cyanrip step may take 600s before it is killed
+2026-12-05 11:10:16,614-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.133 --diagnostics cyanrip-diagnostics-20261205T161016Z.json (cwd=~/platterpus-rig/platterpustestsession20261205t161014z/rips)
+2026-12-05 11:10:32,739-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot e9219d1d; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:10:32,739-0500 WARNING platterpus.uiscript.runner: ui script L48 info: census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot e9219d1d; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:10:32,988-0500 WARNING platterpus.uiscript.runner: ui script L49 info: census: 0 kernel line(s) about ata2 and /dev/sr0 since the run began: none
+2026-12-05 11:10:33,115-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed comparison: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; no earlier run's probe to compare the start with
+2026-12-05 11:10:33,115-0500 WARNING platterpus.uiscript.runner: ui script L50 info: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; no earlier run's probe to compare the start with
+2026-12-05 11:10:34,238-0500 INFO platterpus.uiscript.runner: ui script run finished: {'pass': 18, 'fail': 0, 'error': 0, 'skipped': 0, 'blocked': 0, 'unreachable': 0, 'info': 4}
+2026-12-05 11:10:34,239-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open normally, in front and focused
+2026-12-05 11:10:34,239-0500 INFO platterpus.uiscript.runner: ui script run saved to ~/platterpus-rig/platterpustestsession20261205t161014z/evidence/run
+2026-12-05 11:10:34,241-0500 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
+2026-12-05 11:10:34,242-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
+2026-12-05 11:10:34,242-0500 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
+2026-12-05 11:10:34,243-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:10:34,250-0500 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-12-05 11:10:34,250-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir)
+2026-12-05 11:10:34,250-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored output_dir: the run had '~/platterpus-rig/platterpustestsession20261205t161014z/rips', yours is '~/Music/rips'
+2026-12-05 11:10:34,254-0500 INFO platterpus.ui.dialogs.stacking: dialog 'The acceptance run stopped early — nothing to send' stacked above 'Pick a MusicBrainz release', the window it blocks
+2026-12-05 11:10:42,645-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ReleasePickerDialog ('Pick a MusicBrainz release') — accepted
+2026-12-05 11:10:42,648-0500 INFO platterpus.ui.main_window_picker: release picker: user chose d14a7546-815b-43c6-8af6-35cff6cee1d0 after 27.4s
+2026-12-05 11:10:42,649-0500 DEBUG platterpus.workers.mb_worker: MB release fetch: d14a7546-815b-43c6-8af6-35cff6cee1d0
+2026-12-05 11:10:43,636-0500 DEBUG platterpus.adapters.musicbrainz_client: MB medium selected (disc-id): Matched by MusicBrainz disc ID: this disc is medium 1 of 1.
+2026-12-05 11:11:13,614-0500 INFO platterpus.app: received signal 15 — closing the window so the rip and the drive are stopped, then quitting
+2026-12-05 11:11:13,614-0500 INFO platterpus.ui.main_window: window close requested (from the app itself); tearing down workers (rip active=False)
+2026-12-05 11:11:13,615-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ScriptConsoleDialog ('Run test script') — rejected or closed
+2026-12-05 11:11:13,714-0500 INFO platterpus.exit_work: exit check: nothing holds /dev/sr0; no ripper process is running, as the host sees them — Platterpus left nothing behind
+──── Platterpus 0.7.133 (build ca25767) ────
+2026-12-05 11:13:14,703-0500 INFO platterpus.app: platterpus 0.7.133 (build ca25767) starting; args: (none — GUI launch)
+2026-12-05 11:13:14,707-0500 INFO platterpus.container_scope: removed INVOCATION_ID from our environment, so a container one of our tools starts gets its own scope instead of belonging to this window (podman keeps its monitor in the caller's unit while the variable is set)
+2026-12-05 11:13:14,808-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:13:15,229-0500 INFO platterpus.app: Wayland session detected — preferring XWayland (QT_QPA_PLATFORM=xcb;wayland) to avoid the Plasma 6 black-window repaint bug; set QT_QPA_PLATFORM=wayland to force native Wayland.
+2026-12-05 11:13:16,058-0500 INFO platterpus.composition: using cyanrip backend (~/.local/bin/cyanrip)
+2026-12-05 11:13:16,059-0500 DEBUG platterpus.adapters.musicbrainz_client: MB user-agent set: platterpus/0.7.133 (https://github.com/rmccann-hub/Platterpus)
+2026-12-05 11:13:16,294-0500 DEBUG platterpus.workers: starting worker thread: DependencyCheckWorker
+2026-12-05 11:13:16,298-0500 DEBUG platterpus.workers: starting worker thread: DriveListWorker
+2026-12-05 11:13:16,299-0500 INFO platterpus.app: termination-signal handlers installed for [<Signals.SIGTERM: 15>, <Signals.SIGINT: 2>]
+2026-12-05 11:13:16,376-0500 INFO platterpus.ui.main_window: drive changed: /dev/sr0
+2026-12-05 11:13:16,386-0500 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-12-05 11:13:16,389-0500 DEBUG platterpus.workers: starting worker thread: DiscInfoWorker
+2026-12-05 11:13:16,391-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -I -N -d /dev/sr0 (cwd=inherited)
+2026-12-05 11:13:16,642-0500 INFO platterpus.container_gate: ripper info probe waits for the first container command of this session to finish, so the container is not started twice at once
+2026-12-05 11:13:20,153-0500 DEBUG platterpus.deps.manager: probe cyanrip: present=True version=(0, 9, 4)
+2026-12-05 11:13:20,154-0500 INFO platterpus.deps.manager: dependency cyanrip build: the Platterpus fork (ok=True)
+2026-12-05 11:13:20,671-0500 DEBUG platterpus.deps.manager: probe metaflac: present=True version=(1, 5, 0)
+2026-12-05 11:13:20,711-0500 DEBUG platterpus.deps.manager: probe picard: present=True version=(3, 0, 5)
+2026-12-05 11:13:20,717-0500 DEBUG platterpus.deps.manager: probe musicbrainzngs: present=True version=(0, 7, 1)
+2026-12-05 11:13:21,156-0500 DEBUG platterpus.deps.manager: probe flac: present=True version=(1, 5, 0)
+2026-12-05 11:13:21,458-0500 DEBUG platterpus.deps.manager: probe ffmpeg: present=True version=(9, 0, 2)
+2026-12-05 11:13:21,766-0500 DEBUG platterpus.deps.manager: probe cdparanoia: present=True version=(10, 2)
+2026-12-05 11:13:21,768-0500 DEBUG platterpus.deps.manager: probe numpy: present=True version=(2, 5, 5)
+2026-12-05 11:13:23,940-0500 DEBUG platterpus.workers: starting worker thread: RipperUpdateWorker
+2026-12-05 11:13:24,540-0500 INFO platterpus.ui.main_window_update: automatic cyanrip update check: up_to_date (nothing to offer silently)
+2026-12-05 11:13:30,667-0500 INFO platterpus.ui.dialogs.centering: dialog presented: RunTestsDialog ('Run tests') — the app now waits for the user
+2026-12-05 11:13:33,862-0500 INFO platterpus.ui.dialogs.run_tests_dialog: run tests: starting disccensus (Disc census)
+2026-12-05 11:13:33,863-0500 INFO platterpus.ui.main_window_run_tests: run tests: disccensus chosen (Disc census, full)
+2026-12-05 11:13:33,903-0500 INFO platterpus.test_session: acceptance session workspace ready: ~/platterpus-rig/platterpustestsession20261205t161333z
+2026-12-05 11:13:33,903-0500 INFO platterpus.ui.main_window_provision: acceptance session 20261205T161333Z starting: script=/tmp/.mount_plattehanoPA/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt folder=~/platterpus-rig/platterpustestsession20261205t161333z deliverable=~/platterpus-rig/platterpustestsession20261205t161333z/platterpusbundle20261205t161333z.tar.gz
+2026-12-05 11:13:33,914-0500 INFO platterpus.ui.dialogs.centering: dialog closed: RunTestsDialog ('Run tests') — accepted
+2026-12-05 11:13:33,928-0500 INFO platterpus.screen_inhibit: screen inhibitor: held — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:13:33,928-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:13:33,948-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: held — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:13:33,949-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:13:33,970-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ScriptConsoleDialog ('Run test script') — the app now waits for the user
+2026-12-05 11:13:33,973-0500 INFO platterpus.ui.main_window_provision: acceptance session: starting the batch (/tmp/.mount_plattehanoPA/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt)
+2026-12-05 11:13:33,977-0500 INFO platterpus.uiscript.runner: ui script run starting: 22 step(s)
+2026-12-05 11:13:33,978-0500 INFO platterpus.uiscript.runner: ui script Run estimate (full): about 5s: no rips, and the steps 5s (measured on the 2026-10-05 Full run, plus this script's waits).
+2026-12-05 11:13:33,978-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open without taking focus or coming to the front (a scripted run)
+2026-12-05 11:13:34,731-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip --version (cwd=~/platterpus-rig/platterpustestsession20261205t161333z/rips)
+2026-12-05 11:13:35,754-0500 DEBUG platterpus.workers.mb_worker: MB disc-id lookup: pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:13:35,853-0500 WARNING platterpus.uiscript.runner: ui script L46 info: each later cyanrip step may take 600s before it is killed
+2026-12-05 11:13:35,938-0500 DEBUG platterpus.ui.main_window_drive: media status of /dev/sr0: None -> disc
+2026-12-05 11:13:35,978-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.133 --diagnostics cyanrip-diagnostics-20261205T161335Z.json (cwd=~/platterpus-rig/platterpustestsession20261205t161333z/rips)
+2026-12-05 11:13:36,233-0500 INFO platterpus.ui.main_window_picker: MusicBrainz returned 4 candidates for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-' — opening the release picker; the app will WAIT here until the user chooses (this is not a hang)
+2026-12-05 11:13:36,251-0500 INFO platterpus.ui.dialogs.stacking: dialog 'Pick a MusicBrainz release' stacked above 'Run test script', the window it blocks
+2026-12-05 11:13:36,252-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ReleasePickerDialog ('Pick a MusicBrainz release') — the app now waits for the user
+2026-12-05 11:13:39,196-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ReleasePickerDialog ('Pick a MusicBrainz release') — accepted
+2026-12-05 11:13:39,213-0500 INFO platterpus.ui.main_window_picker: release picker: user chose d14a7546-815b-43c6-8af6-35cff6cee1d0 after 3.0s
+2026-12-05 11:13:39,214-0500 DEBUG platterpus.workers.mb_worker: MB release fetch: d14a7546-815b-43c6-8af6-35cff6cee1d0
+2026-12-05 11:13:42,017-0500 DEBUG platterpus.adapters.musicbrainz_client: MB medium selected (disc-id): Matched by MusicBrainz disc ID: this disc is medium 1 of 1.
+2026-12-05 11:13:52,353-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot bd648b50; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:13:52,354-0500 WARNING platterpus.uiscript.runner: ui script L48 info: census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot bd648b50; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:13:52,603-0500 WARNING platterpus.uiscript.runner: ui script L49 info: census: 0 kernel line(s) about ata2 and /dev/sr0 since the run began: none
+2026-12-05 11:13:52,729-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed comparison: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; the cap at the start (14.0x) is the cap the drive had when last probed (2026-12-05T16:10:32+00:00, census): no change between runs
+2026-12-05 11:13:52,729-0500 WARNING platterpus.uiscript.runner: ui script L50 info: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; the cap at the start (14.0x) is the cap the drive had when last probed (2026-12-05T16:10:32+00:00, census): no change between runs
+2026-12-05 11:13:53,852-0500 INFO platterpus.uiscript.runner: ui script run finished: {'pass': 18, 'fail': 0, 'error': 0, 'skipped': 0, 'blocked': 0, 'unreachable': 0, 'info': 4}
+2026-12-05 11:13:53,852-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open normally, in front and focused
+2026-12-05 11:13:53,853-0500 INFO platterpus.uiscript.runner: ui script run saved to ~/platterpus-rig/platterpustestsession20261205t161333z/evidence/run
+2026-12-05 11:13:53,855-0500 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
+2026-12-05 11:13:53,856-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
+2026-12-05 11:13:53,856-0500 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
+2026-12-05 11:13:53,857-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:13:53,860-0500 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-12-05 11:13:53,860-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir)
+2026-12-05 11:13:53,860-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored output_dir: the run had '~/platterpus-rig/platterpustestsession20261205t161333z/rips', yours is '~/Music/rips'
+2026-12-05 11:13:53,865-0500 INFO platterpus.ui.dialogs.stacking: dialog 'The acceptance run stopped early — nothing to send' stacked above 'Run test script', the window it blocks
+2026-12-05 11:14:12,685-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ScriptConsoleDialog ('Run test script') — rejected or closed
+2026-12-05 11:14:14,236-0500 INFO platterpus.ui.main_window: window close requested (from outside the app); tearing down workers (rip active=False)
+2026-12-05 11:14:14,401-0500 INFO platterpus.exit_work: exit check: nothing holds /dev/sr0; no ripper process is running, as the host sees them — Platterpus left nothing behind
+──── Platterpus 0.7.133 (build ca25767) ────
+2026-12-05 11:35:43,166-0500 INFO platterpus.app: platterpus 0.7.133 (build ca25767) starting; args: (none — GUI launch)
+2026-12-05 11:35:43,175-0500 INFO platterpus.container_scope: removed INVOCATION_ID from our environment, so a container one of our tools starts gets its own scope instead of belonging to this window (podman keeps its monitor in the caller's unit while the variable is set)
+2026-12-05 11:35:43,280-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:35:43,647-0500 INFO platterpus.app: Wayland session detected — preferring XWayland (QT_QPA_PLATFORM=xcb;wayland) to avoid the Plasma 6 black-window repaint bug; set QT_QPA_PLATFORM=wayland to force native Wayland.
+2026-12-05 11:35:44,829-0500 INFO platterpus.composition: using cyanrip backend (~/.local/bin/cyanrip)
+2026-12-05 11:35:44,829-0500 DEBUG platterpus.adapters.musicbrainz_client: MB user-agent set: platterpus/0.7.133 (https://github.com/rmccann-hub/Platterpus)
+2026-12-05 11:35:45,081-0500 DEBUG platterpus.workers: starting worker thread: DependencyCheckWorker
+2026-12-05 11:35:45,085-0500 DEBUG platterpus.workers: starting worker thread: DriveListWorker
+2026-12-05 11:35:45,086-0500 INFO platterpus.app: termination-signal handlers installed for [<Signals.SIGTERM: 15>, <Signals.SIGINT: 2>]
+2026-12-05 11:35:45,172-0500 INFO platterpus.ui.main_window: drive changed: /dev/sr0
+2026-12-05 11:35:45,181-0500 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-12-05 11:35:45,187-0500 DEBUG platterpus.workers: starting worker thread: DiscInfoWorker
+2026-12-05 11:35:45,187-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -I -N -d /dev/sr0 (cwd=inherited)
+2026-12-05 11:35:45,438-0500 INFO platterpus.container_gate: ripper info probe waits for the first container command of this session to finish, so the container is not started twice at once
+2026-12-05 11:35:49,142-0500 DEBUG platterpus.deps.manager: probe cyanrip: present=True version=(0, 9, 4)
+2026-12-05 11:35:49,143-0500 INFO platterpus.deps.manager: dependency cyanrip build: the Platterpus fork (ok=True)
+2026-12-05 11:35:49,820-0500 DEBUG platterpus.deps.manager: probe metaflac: present=True version=(1, 5, 0)
+2026-12-05 11:35:49,858-0500 DEBUG platterpus.deps.manager: probe picard: present=True version=(3, 0, 5)
+2026-12-05 11:35:49,864-0500 DEBUG platterpus.deps.manager: probe musicbrainzngs: present=True version=(0, 7, 1)
+2026-12-05 11:35:50,566-0500 DEBUG platterpus.deps.manager: probe flac: present=True version=(1, 5, 0)
+2026-12-05 11:35:51,058-0500 DEBUG platterpus.deps.manager: probe ffmpeg: present=True version=(9, 0, 2)
+2026-12-05 11:35:51,524-0500 DEBUG platterpus.deps.manager: probe cdparanoia: present=True version=(10, 2)
+2026-12-05 11:35:51,526-0500 DEBUG platterpus.deps.manager: probe numpy: present=True version=(2, 5, 5)
+2026-12-05 11:35:52,938-0500 DEBUG platterpus.workers: starting worker thread: RipperUpdateWorker
+2026-12-05 11:35:53,367-0500 INFO platterpus.ui.main_window_update: automatic cyanrip update check: up_to_date (nothing to offer silently)
+2026-12-05 11:36:11,473-0500 DEBUG platterpus.workers.mb_worker: MB disc-id lookup: pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:36:11,954-0500 INFO platterpus.ui.main_window_picker: MusicBrainz returned 4 candidates for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-' — opening the release picker; the app will WAIT here until the user chooses (this is not a hang)
+2026-12-05 11:36:11,973-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ReleasePickerDialog ('Pick a MusicBrainz release') — the app now waits for the user
+2026-12-05 11:36:12,441-0500 DEBUG platterpus.ui.main_window_drive: media status of /dev/sr0: None -> disc
+2026-12-05 11:36:15,313-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ReleasePickerDialog ('Pick a MusicBrainz release') — accepted
+2026-12-05 11:36:15,326-0500 INFO platterpus.ui.main_window_picker: release picker: user chose d14a7546-815b-43c6-8af6-35cff6cee1d0 after 3.4s
+2026-12-05 11:36:15,327-0500 DEBUG platterpus.workers.mb_worker: MB release fetch: d14a7546-815b-43c6-8af6-35cff6cee1d0
+2026-12-05 11:36:18,153-0500 DEBUG platterpus.adapters.musicbrainz_client: MB medium selected (disc-id): Matched by MusicBrainz disc ID: this disc is medium 1 of 1.
+2026-12-05 11:36:27,959-0500 INFO platterpus.ui.dialogs.centering: dialog presented: RunTestsDialog ('Run tests') — the app now waits for the user
+2026-12-05 11:36:33,130-0500 INFO platterpus.ui.dialogs.run_tests_dialog: run tests: starting disccensus (Disc census)
+2026-12-05 11:36:33,130-0500 INFO platterpus.ui.main_window_run_tests: run tests: disccensus chosen (Disc census, full)
+2026-12-05 11:36:33,155-0500 INFO platterpus.test_session: acceptance session workspace ready: ~/platterpus-rig/platterpustestsession20261205t163633z
+2026-12-05 11:36:33,156-0500 INFO platterpus.ui.main_window_provision: acceptance session 20261205T163633Z starting: script=/tmp/.mount_plattePEHNca/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt folder=~/platterpus-rig/platterpustestsession20261205t163633z deliverable=~/platterpus-rig/platterpustestsession20261205t163633z/platterpusbundle20261205t163633z.tar.gz
+2026-12-05 11:36:33,165-0500 INFO platterpus.ui.dialogs.centering: dialog closed: RunTestsDialog ('Run tests') — accepted
+2026-12-05 11:36:33,182-0500 INFO platterpus.screen_inhibit: screen inhibitor: held — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:36:33,182-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 11:36:33,190-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: held — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:36:33,196-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 11:36:33,223-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ScriptConsoleDialog ('Run test script') — the app now waits for the user
+2026-12-05 11:36:33,226-0500 INFO platterpus.ui.main_window_provision: acceptance session: starting the batch (/tmp/.mount_plattePEHNca/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/disccensus.txt)
+2026-12-05 11:36:33,239-0500 INFO platterpus.uiscript.runner: ui script run starting: 22 step(s)
+2026-12-05 11:36:33,240-0500 INFO platterpus.uiscript.runner: ui script Run estimate (full): about 5s: no rips, and the steps 5s (measured on the 2026-10-05 Full run, plus this script's waits).
+2026-12-05 11:36:33,240-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open without taking focus or coming to the front (a scripted run)
+2026-12-05 11:36:33,981-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip --version (cwd=~/platterpus-rig/platterpustestsession20261205t163633z/rips)
+2026-12-05 11:36:35,105-0500 WARNING platterpus.uiscript.runner: ui script L46 info: each later cyanrip step may take 600s before it is killed
+2026-12-05 11:36:35,231-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.133 --diagnostics cyanrip-diagnostics-20261205T163635Z.json (cwd=~/platterpus-rig/platterpustestsession20261205t163633z/rips)
+2026-12-05 11:36:50,856-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot ca8d7b18; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:36:50,857-0500 WARNING platterpus.uiscript.runner: ui script L48 info: census: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot ca8d7b18; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 11:36:51,105-0500 WARNING platterpus.uiscript.runner: ui script L49 info: census: 0 kernel line(s) about ata2 and /dev/sr0 since the run began: none
+2026-12-05 11:36:51,235-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed comparison: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; the cap at the start (14.0x) is the cap the drive had when last probed (2026-12-05T16:13:52+00:00, census): no change between runs
+2026-12-05 11:36:51,237-0500 WARNING platterpus.uiscript.runner: ui script L50 info: this run read the drive's cap 2 time(s): 14.0x; the cap did not change within the run; the cap at the start (14.0x) is the cap the drive had when last probed (2026-12-05T16:13:52+00:00, census): no change between runs
+2026-12-05 11:36:52,355-0500 INFO platterpus.uiscript.runner: ui script run finished: {'pass': 18, 'fail': 0, 'error': 0, 'skipped': 0, 'blocked': 0, 'unreachable': 0, 'info': 4}
+2026-12-05 11:36:52,356-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open normally, in front and focused
+2026-12-05 11:36:52,358-0500 INFO platterpus.uiscript.runner: ui script run saved to ~/platterpus-rig/platterpustestsession20261205t163633z/evidence/run
+2026-12-05 11:36:52,361-0500 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
+2026-12-05 11:36:52,364-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
+2026-12-05 11:36:52,365-0500 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
+2026-12-05 11:36:52,365-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-05 11:36:52,373-0500 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-12-05 11:36:52,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir)
+2026-12-05 11:36:52,375-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored output_dir: the run had '~/platterpus-rig/platterpustestsession20261205t163633z/rips', yours is '~/Music/rips'
+2026-12-05 11:38:14,941-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ScriptConsoleDialog ('Run test script') — rejected or closed
