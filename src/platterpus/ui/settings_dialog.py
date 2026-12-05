@@ -82,6 +82,7 @@ from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
 from platterpus.ui.setting_homes import (
@@ -321,6 +322,33 @@ class SettingsDialog(CenteredDialog):
         self._format_combo.currentIndexChanged.connect(self._update_wav_warning)
         self._update_wav_warning()
 
+        # More formats in the same rip (TASKS R216): one tick-box per derived
+        # format, stored as one setting (`ui/format_ticks.py`). Each ticked
+        # format is made from the FLAC and checked against it, like the Output
+        # format's copy; the Output format's own box is greyed out.
+        self._extra_formats_ticks: FormatTicks = FormatTicks(
+            config.extra_output_formats, self
+        )
+        self._extra_formats_ticks.setToolTip(
+            "Also make these formats in the same rip, beside the Output format. "
+            "Each is made from the FLAC master after the rip and checked against "
+            "it (lossless ones sample for sample, lossy ones by decoding them "
+            "whole), so the disc is read once however many you tick. Each takes "
+            "its own disk space and a little time: tick 'Opus', say, for a small "
+            "copy for a phone beside a lossless Output format. None are ticked by "
+            "default."
+        )
+        form.addRow("Also make:", self._extra_formats_ticks)
+        # What the ticked formats cannot keep, worded once in the transcode
+        # adapter (`FORMAT_LOSSES`), the same words the line above uses.
+        self._extra_formats_warning_label: QLabel = QLabel("", self)
+        self._extra_formats_warning_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._extra_formats_warning_label.setWordWrap(True)
+        form.addRow("", self._extra_formats_warning_label)
+        self._format_combo.currentIndexChanged.connect(self._update_extra_formats)
+        self._extra_formats_ticks.changed.connect(self._update_extra_formats)
+        self._update_extra_formats()
+
         # MP3 encoder quality (ffmpeg -q:a N == lame -V N). 0 is the
         # best-practice VBR (~245 kbps — HydrogenAudio's recommendation, and
         # the fixed value this shipped with); higher numbers trade quality for
@@ -341,6 +369,7 @@ class SettingsDialog(CenteredDialog):
         )
         form.addRow("MP3 VBR quality:", self._mp3_quality_spin)
         self._format_combo.currentIndexChanged.connect(self._update_mp3_quality_enabled)
+        self._extra_formats_ticks.changed.connect(self._update_mp3_quality_enabled)
         self._update_mp3_quality_enabled()
 
         # --- Made from the kept FLACs after a rip (TASKS R201-R203) ---
@@ -1274,6 +1303,7 @@ class SettingsDialog(CenteredDialog):
             "deemphasised_copy": self._deemphasised_copy_check.isChecked(),
             "hdcd_check_after_rip": self._hdcd_check.isChecked(),
             "output_format": self._format_combo.currentData(),
+            "extra_output_formats": self._extra_formats_ticks.value(),
             "rip_goal": self._goal_combo.currentData(),
             "mp3_vbr_quality": self._mp3_quality_spin.value(),
         }
@@ -1340,6 +1370,8 @@ class SettingsDialog(CenteredDialog):
                 widget.currentIndexChanged.connect(self._update_apply_enabled)
             elif isinstance(widget, QLineEdit):
                 widget.textChanged.connect(self._update_apply_enabled)
+            elif isinstance(widget, FormatTicks):
+                widget.changed.connect(self._update_apply_enabled)
         self._update_apply_enabled()
 
     def _update_apply_enabled(self) -> None:
@@ -1353,6 +1385,18 @@ class SettingsDialog(CenteredDialog):
         self.apply_requested.emit()
 
     # --- Internals ---------------------------------------------------------
+
+    def _update_extra_formats(self) -> None:
+        """Grey out the Output format's own box; say what the ticked ones lose."""
+        fmt = self._format_combo.currentData()
+        self._extra_formats_ticks.set_primary(fmt if isinstance(fmt, str) else "")
+        losses = [
+            f"⚠ {FORMAT_LOSSES[f]}."
+            for f in self._extra_formats_ticks.ticked()
+            if f in FORMAT_LOSSES
+        ]
+        self._extra_formats_warning_label.setText("\n".join(losses))
+        self._extra_formats_warning_label.setVisible(bool(losses))
 
     def _update_wav_warning(self) -> None:
         """Say what the chosen format loses; hidden for a format that keeps all.
@@ -1372,7 +1416,10 @@ class SettingsDialog(CenteredDialog):
 
     def _update_mp3_quality_enabled(self) -> None:
         """The MP3 quality knob only applies when MP3 is the chosen format."""
-        self._mp3_quality_spin.setEnabled(self._format_combo.currentData() == "mp3")
+        self._mp3_quality_spin.setEnabled(
+            self._format_combo.currentData() == "mp3"
+            or "mp3" in self._extra_formats_ticks.ticked()
+        )
 
     def _update_read_speed_enabled(self) -> None:
         """The fixed-speed spinner only applies in Fixed mode; in Adaptive-ladder
@@ -1721,5 +1768,7 @@ def _set_widget_value(widget: QWidget, value: object) -> None:
             log.warning("settings: no option carries %r; left as it was", value)
     elif isinstance(widget, QLineEdit):
         widget.setText(str(value))
+    elif isinstance(widget, FormatTicks):
+        widget.set_value(str(value))
     else:
         log.error("settings: cannot set a %s", type(widget).__name__)

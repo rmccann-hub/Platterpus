@@ -436,6 +436,36 @@ def transcode_files(
     )
 
 
+def transcode_formats(
+    paths: Sequence[Path],
+    *,
+    fmts: Sequence[str],
+    mp3_vbr_quality: int = 0,
+    binary: str = _FFMPEG_BINARY,
+    runner: Runner | None = None,
+) -> tuple[tuple[str, TranscodeResult], ...]:
+    """Several formats in one rip (TASKS R216): each of ``fmts``, in turn.
+
+    Every format is made from the same FLAC masters by :func:`transcode_files`,
+    one after another (never two ffmpeg encodes of one album at once), and each
+    keeps its own result, so one format failing says so without hiding the
+    others. Never raises; an unknown name is its own clean no-op.
+    """
+    return tuple(
+        (
+            fmt,
+            transcode_files(
+                paths,
+                fmt=fmt,
+                mp3_vbr_quality=mp3_vbr_quality,
+                binary=binary,
+                runner=runner,
+            ),
+        )
+        for fmt in fmts
+    )
+
+
 # --- The other files derived from the master (TASKS R201, R203, R205) --------
 #
 # Each is a NEW file made from the kept FLACs, through the same encoder and the

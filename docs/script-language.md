@@ -247,6 +247,7 @@ than the UI it stands in for.
 | `hdcd_check_after_rip` | boolean (on/off) |
 | `output_format` | text |
 | `mp3_vbr_quality` | integer |
+| `extra_output_formats` | text |
 | `rip_goal` | text |
 | `update_channel` | text |
 | `ripper_channel` | text |
@@ -1387,6 +1388,10 @@ found nothing wrong*.
     {
       "field": "mp3_vbr_quality",
       "type": "integer"
+    },
+    {
+      "field": "extra_output_formats",
+      "type": "text"
     },
     {
       "field": "rip_goal",

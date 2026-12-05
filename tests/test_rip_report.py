@@ -1428,7 +1428,9 @@ def test_schema_version_is_27() -> None:
     # C2 keys (`tests/test_round44_dot37_lines.py`).
     # v49 also added `derived_extras`, HDCD, the de-emphasised copy and the disc image
     # (TASKS R201-R203; `tests/test_derived_extras.py`).
-    assert REPORT_SCHEMA_VERSION == 49
+    # v50 added `derived_extras.formats`, the formats made beside the Output
+    # format's (TASKS R216; `tests/test_extra_formats.py`). v49 shipped in 0.7.133.
+    assert REPORT_SCHEMA_VERSION == 50
 
 
 def _issue_codes(report: dict) -> set[str]:

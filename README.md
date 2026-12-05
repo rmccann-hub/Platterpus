@@ -254,7 +254,8 @@ The GUI does the MusicBrainz lookup itself and then runs cyanrip **offline** —
 **Vorbis** (`.ogg`). Every rip produces FLAC first — the lossless
 archival *master* — and for any other choice the GUI **keeps that FLAC** and creates
 the selected format alongside it (a quick post-rip transcode via ffmpeg). So you never
-lose the lossless master, whatever you pick.
+lose the lossless master, whatever you pick. **Also make**, under it, adds more formats to the
+same rip: ALAC for the computer and Opus for the phone, say, from one read of the disc.
 
 | Format | Lossless? | Tags | Cover art | Use it for |
 |--------|-----------|------|-----------|------------|
@@ -346,6 +347,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 
 - **Goal** preset — *Fast verified* / *Archival exact* / *Portable* snaps the format/verification/quality controls to your intent; editing any of them switches the goal to *Custom*
 - **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus or Vorbis
+- **Also make** — more formats in the same rip, beside the Output format (tick any of them; the disc is read once and each copy is checked against the FLAC)
 - Cover art — fetch + embed in FLAC, save next to it, or both (defaults to *embed*)
 - **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
 - **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.

@@ -237,6 +237,13 @@ nearest goal, for example "Output format differs from Fast verified".
   cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
   kept, so you never lose the archival copy, and each one is checked against it.
   ffmpeg's encoders make them: Opus at 160 kbps, Vorbis at quality 6.
+- **Also make** — tick more formats to make in the same rip, beside the Output
+  format: for example ALAC for the computer and Opus for the phone. The disc is
+  read once; each ticked format is made from the FLAC master afterwards and
+  checked against it like the Output format's copy, and each takes its own disk
+  space. The Output format's own box is greyed out (it is made already), and a
+  line under the boxes says what any ticked format cannot keep. None are ticked
+  by default.
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.

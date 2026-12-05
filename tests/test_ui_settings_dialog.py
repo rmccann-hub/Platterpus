@@ -855,6 +855,7 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         metaflac_path="/opt/metaflac",
         output_format="mp3",
         mp3_vbr_quality=4,
+        extra_output_formats="opus,alac",
         auto_launch_picard=not shipped.auto_launch_picard,
         auto_eject_after_rip=not shipped.auto_eject_after_rip,
         notify_on_completion=not shipped.notify_on_completion,

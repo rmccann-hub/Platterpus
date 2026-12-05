@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The report's ``derived_extras`` block (schema 49), as TypedDicts.
+"""The report's ``derived_extras`` block (schema 49, ``formats`` 50), as TypedDicts.
 
 What the post-rip step after the format copy wrote into the rip report: HDCD
 (TASKS R202), the de-emphasised copy (R203) and the disc image (R201). Its own
@@ -86,6 +86,28 @@ class DiscImageBlock(TypedDict):
     notes: list[str]
 
 
+class ExtraFormatBlock(TypedDict):
+    """One of ``derived_extras.formats`` (v50; ``extra_formats.ExtraFormatResult``)."""
+
+    format: str
+    extension: str
+    transcoded: int
+    #: Why the format could not be made at all (ffmpeg missing), else null.
+    error: str | None
+    #: Each master whose copy failed, with ffmpeg's own words.
+    failures: list[dict[str, object]]
+    #: The argv the first copy was encoded with, as spawned.
+    encoder_argv: list[str]
+    #: Which check applied: identical PCM (lossless) or a clean decode (lossy).
+    lossless: bool
+    verify_checked: int
+    verify_expected: int
+    verify_failures: list[str]
+    verify_mismatches: list[str]
+    verify_error: str | None
+    ok: bool
+
+
 class DerivedExtrasBlock(TypedDict):
     """``derived_extras`` (v49): each part null when it was not asked for."""
 
@@ -93,3 +115,38 @@ class DerivedExtrasBlock(TypedDict):
     hdcd: HdcdBlock | None
     deemphasis: DeemphasisBlock | None
     disc_image: DiscImageBlock | None
+    #: v50 (TASKS R216): the formats made beside the Output format's, in order.
+    formats: list[ExtraFormatBlock] | None
+
+
+def extra_format_findings(block: object) -> list[tuple[str, str, str]]:
+    """The report's ``issues`` rows for the extra formats, read off their block.
+
+    The same three codes, and the same severities, the Output format's copy
+    raises (``rip_report._issues``), each naming its format, so a second format
+    that failed is as visible as the first. Pure; reads the serialised block,
+    so it says what the report shows. Never raises on an odd block.
+    """
+    formats = block.get("formats") if isinstance(block, dict) else None
+    found: list[tuple[str, str, str]] = []
+    for row in formats if isinstance(formats, list) else []:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("format") or "?")
+        if row.get("verify_mismatches"):
+            found.append((
+                "error", "derived_mismatch",
+                f"a lossless {name} copy is NOT bit-identical to the FLAC master",
+            ))  # fmt: skip
+        elif row.get("verify_failures"):
+            found.append((
+                "warning", "derived_verify_failed",
+                f"a {name} copy could not be decoded/verified",
+            ))  # fmt: skip
+        if row.get("error") or row.get("failures"):
+            found.append((
+                "warning", "transcode_failed",
+                f"one or more {name} copies could not be produced "
+                "(the FLAC master was kept)",
+            ))  # fmt: skip
+    return found

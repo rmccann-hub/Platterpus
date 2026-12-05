@@ -6640,6 +6640,43 @@ def test_mp3_output_does_not_force_folder_cover(
     assert not (album / "cover.jpg").exists()
 
 
+def test_an_extra_format_that_cannot_embed_keeps_the_folder_cover(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """TASKS R216: an Opus copy ticked under Also make cannot hold a cover, so
+    the folder cover.<ext> is kept even in 'embed' mode with FLAC output, as it
+    is for a WavPack Output format. (The copies themselves are stubbed.)"""
+    made: list[tuple[str, ...]] = []
+
+    def no_copies(formats, masters, **_kw):  # type: ignore[no-untyped-def]
+        made.append(tuple(formats))
+        return ()
+
+    monkeypatch.setattr("platterpus.extra_formats.make_extra_formats", no_copies)
+    window = teardown_threads(
+        config=Config(
+            cover_art="embed",
+            output_format="flac",
+            extra_output_formats="opus",
+            hdcd_check_after_rip=False,
+            deemphasised_copy=False,
+        )
+    )
+    album, log_file = _cover_album(tmp_path)
+    window._metaflac = _RecordingMetaflac()
+    window._cover_art_fetcher = lambda url: _JPEG_BYTES
+    window._current_release_id = "release-mbid"
+    window._active_rip_params = _params(tmp_path, unknown=False)
+
+    window._on_rip_finished(True, str(log_file))
+
+    report_writer.writer().flush()  # the report write is off-thread now
+    assert window._post_rip_thread is not None
+    window._post_rip_thread.join(timeout=10)
+    assert (album / "cover.jpg").read_bytes() == _JPEG_BYTES
+    assert made == [("opus",)]  # the step was asked for the ticked format
+
+
 # --- Post-rip CTDB verify (opt-in, KDD-14 Phase 1) -------------------------
 
 

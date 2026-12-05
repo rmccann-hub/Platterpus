@@ -1357,7 +1357,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **338 -> 527** (2026-12-03, TASKS R201-R203): `derive_disc_image`, `derive_deemphasised` and `derive_excerpt`, with their argv: Critical rule #4 sends every file derived from the master through this one adapter, so the encodes live here; when to make each is `derived_extras.py`'s, the image's cue and proof `disc_image.py`'s.
     # **527 -> 531** (2026-12-04, TASKS R263): `DEFAULT_RUNNER`, the runner the window wraps to count each file the format copy finishes.
     # **531 -> 624** (2026-12-05, TASKS R217: ALAC, AIFF, Opus and Vorbis, each with its argv, the one lossless list `LOSSLESS_FORMATS` and what each format cannot keep (`FORMAT_LOSSES`); Critical rule #4 sends every derived encode through this one adapter)
-    "adapters/transcode.py": 624,
+    # **624 -> 654** (2026-12-05, TASKS R216: `transcode_formats`, several formats in one rip, each from the same masters in turn through this one adapter)
+    "adapters/transcode.py": 654,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     "adapters/mp3_replaygain.py": 346,
@@ -1428,7 +1429,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **883 -> 891** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined`, the saved No, with its comment.
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
-    "config.py": 903,
+    # **903 -> 910** (2026-12-05, TASKS R216: `extra_output_formats`, the formats Settings' Also make adds to a rip, with why it is text)
+    "config.py": 910,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2116,7 +2118,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 770** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **770 -> 771** (2026-12-04, TASKS R263): Run tests' lengths are the list's, worked out (the Full acceptance run's at the rig's speed); the typed bundle lengths left.
     # **771 -> 778** (2026-12-05, TASKS R217: the Guide's Output format names ALAC, AIFF, Opus and Vorbis and what each keeps)
-    "help_content.py": 778,
+    # **778 -> 785** (2026-12-05, TASKS R216: the Guide's Also make)
+    "help_content.py": 785,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2562,7 +2565,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4200 -> 4217** (2026-12-03, R223, our round 44 lap 4 S10): schema v49's note for `rip.tray_lock`, the block in `_rip_block` and the `tray_lock_not_held` info issue; the block and its words live in `tray_lock_report.py`.
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
-    "rip_report.py": 4259,
+    # **4259 -> 4274** (2026-12-05, TASKS R216: schema 50's history entry and the extra formats' findings in `issues`)
+    "rip_report.py": 4274,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2634,7 +2638,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1224 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined` in `_BOOL_FIELDS`.
     # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
     # **1233 -> 1236** (2026-12-05, TASKS R217: the allowed output formats are FLAC plus the transcode adapter's, one list)
-    "settings_validation.py": 1236,
+    # **1236 -> 1333** (2026-12-05, TASKS R216: `validate_extra_output_formats`, the list checked for type, length, character set and format, and the pair with the Output format)
+    "settings_validation.py": 1333,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -3135,7 +3140,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5561 -> 5565** (2026-12-04, TASKS R263): wires the worker's `time_left` to the bar and takes the line away when the rip ends.
     # **5565 -> 5607** (2026-12-04, TASKS R263): the CTDB check, the FLAC check, the format copy and the disc image register their time-left lines when they start (counting the per-file callable each already takes) and drop them when they land.
     # **-> 5604** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_rip.py": 5604,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
+    # **5604 -> 5607** (2026-12-05, TASKS R216: the extras plan made before the cover, so a ticked format that cannot embed a cover gets the folder copy)
+    "ui/main_window_rip.py": 5607,  # R264 (2026-12-04) 5561 -> 5558: one title for each situation a message box reports
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3244,7 +3250,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "ui/rip_progress.py": 1932,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
-    "ui/rip_controls.py": 337,
+    # **337 -> 338** (2026-12-05, TASKS R216: the ticked formats carried to the rip's parameters)
+    "ui/rip_controls.py": 338,
     # **1303 -> 1304 on 2026-09-18**: one line: the new field preserved alongside its sibling, since Settings not modelling a field is exactly how it would get silently reset.
     # **1304 -> 1319 (2026-09-21).** Corrected the secure-re-read label and
     # tooltip, which called an AGREEMENT COUNT a ceiling, and the Picard checkbox,
@@ -3292,7 +3299,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
     # **1703 -> 1725** (2026-12-05, TASKS R217: the four new formats in Output format, and the format warning says what each cannot keep)
-    "ui/settings_dialog.py": 1725,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
+    # **1725 -> 1774** (2026-12-05, TASKS R216: the Also make row, what its ticked formats cannot keep, and its reads, resets and change wiring)
+    "ui/settings_dialog.py": 1774,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.
@@ -3684,7 +3692,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4580 -> 4606** (2026-12-03, our round 44 lap 4 S10): `RipParameters.overwrite_existing`, the person's Replace; `_rip_once` hands it, and the tray lock on every pass, to the backend; the album pass asks `overwrite_on_album_pass`, the securing pass and the chase reads say they are our own re-reads.
     # **4606 -> 4671** (2026-12-04, TASKS R263): the album pass's time left goes to the progress bar as a `TimeLeft` (`time_left` signal, `_left`, `_status_tail`, `_emit_time_left`), set in the same branches of `_album_eta_text` that already decide the figure, so the status line keeps only the words that are not the time.
     # **4671 -> 4699** (2026-12-04, TASKS R263): the securing pass gives the bar its whole pass's time left (`_securing_whole_pass_left`), read from the read that is running.
-    "workers/rip_worker.py": 4699,
+    # **4699 -> 4706** (2026-12-05, TASKS R216: `RipParameters.extra_output_formats`, so the free-space floor counts the ticked formats)
+    "workers/rip_worker.py": 4706,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

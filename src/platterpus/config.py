@@ -440,6 +440,13 @@ class Config:
     # unaffected (docs/archive/mp3-wav-support-2026-06.md §3). Ignored unless
     # MP3 is selected.
     mp3_vbr_quality: int = 0
+    # More formats made in the same rip (TASKS R216, Settings → "Also make"):
+    # a comma-separated list of the derived formats above (``"opus,alac"``), each
+    # made from the FLAC master and checked against it, beside the Output format.
+    # "" (the default) makes none. Text rather than a TOML list so every tool
+    # that sets one setting (the script verb ``set``, the Settings reset) handles
+    # it like any other; ``settings_validation`` checks each name.
+    extra_output_formats: str = ""
 
     # --- Goal preset (Settings → Goal) ---
     # Which goal preset the rip settings correspond to: "fast_verified"

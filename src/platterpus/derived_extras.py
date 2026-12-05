@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The post-rip step after the format copy: HDCD, a de-emphasised copy, an image.
+"""The post-rip step after the format copy: HDCD, copies, an image, more formats.
 
 Three things made from, or asked of, the kept FLACs once every other post-rip
 step that writes them has finished (tagging, cover art, the format copy). Each is
@@ -29,6 +29,8 @@ optional, each is a separate result, and none of them writes the master
   master as ripped, and goes through the one adapter every derived file uses.
 * **A whole-disc image with its single-file cue** (TASKS R201,
   ``disc_image.py``): off by default (``Config.disc_image``).
+* **More formats beside the Output format's** (TASKS R216,
+  ``extra_formats.py``): none by default (``Config.extra_output_formats``).
 
 Qt-free. Run on the post-rip daemon thread (``MainWindow``'s post-rip work);
 never raises.
@@ -43,7 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from platterpus import cue_emphasis, disc_image, disc_image_cue
+from platterpus import cue_emphasis, disc_image, disc_image_cue, extra_formats
 from platterpus.adapters import hdcd_detect, transcode
 from platterpus.derived_extras_blocks import DeemphasisBlock, DerivedExtrasBlock
 
@@ -72,10 +74,19 @@ class ExtrasPlan:
     disc_image: str = ""
     #: ``cue_emphasis.emphasis_handling`` of the rip's argv(s).
     emphasis_handling: str = cue_emphasis.NOT_DETERMINED
+    #: The formats made beside the Output format's (``extra_formats``), frozen
+    #: with the MP3 quality, so a CTDB repair re-makes the same copies.
+    formats: tuple[str, ...] = ()
+    mp3_vbr_quality: int = 0
 
     @property
     def any(self) -> bool:
-        return self.hdcd or self.deemphasised_copy or bool(self.disc_image)
+        return (
+            self.hdcd
+            or self.deemphasised_copy
+            or bool(self.disc_image)
+            or bool(self.formats)
+        )
 
 
 def plan_from_config(config: object, emphasis_handling: str) -> ExtrasPlan:
@@ -87,6 +98,11 @@ def plan_from_config(config: object, emphasis_handling: str) -> ExtrasPlan:
         deemphasised_copy=bool(getattr(config, "deemphasised_copy", True)),
         disc_image=style if wanted else "",
         emphasis_handling=emphasis_handling,
+        formats=extra_formats.formats_to_make(
+            str(getattr(config, "output_format", "flac") or "flac"),
+            str(getattr(config, "extra_output_formats", "") or ""),
+        ),
+        mp3_vbr_quality=int(getattr(config, "mp3_vbr_quality", 0) or 0),
     )
 
 
@@ -186,19 +202,23 @@ def make_deemphasised_copy(
 
 @dataclass(frozen=True)
 class ExtrasResult:
-    """The step's three results (report ``derived_extras``); None where not asked."""
+    """The step's results (report ``derived_extras``); None or empty where not asked."""
 
     hdcd: hdcd_detect.HdcdReport | None = None
     deemphasis: DeemphasisResult | None = None
     disc_image: disc_image.DiscImageResult | None = None
+    #: One per extra format asked for (TASKS R216); empty when none was.
+    formats: tuple[extra_formats.ExtraFormatResult, ...] = ()
     #: Set only when the step itself failed unexpectedly (a defect, logged).
     failed: str = ""
 
     def lines(self) -> tuple[str, ...]:
         """The lines for the rip's log view, in the order the steps ran."""
         if self.failed:
-            return (f"⚠ HDCD check, copies and image: failed ({self.failed}).",)
-        parts = (self.hdcd, self.deemphasis, self.disc_image)
+            return (
+                f"⚠ HDCD check, copies, image and formats: failed ({self.failed}).",
+            )
+        parts = (self.hdcd, self.deemphasis, self.disc_image, *self.formats)
         return tuple(text for part in parts if part and (text := part.sentence()))
 
     def to_json(self) -> DerivedExtrasBlock:
@@ -207,6 +227,7 @@ class ExtrasResult:
             "hdcd": self.hdcd.to_json() if self.hdcd else None,
             "deemphasis": self.deemphasis.to_json() if self.deemphasis else None,
             "disc_image": self.disc_image.to_json() if self.disc_image else None,
+            "formats": [f.to_json() for f in self.formats] if self.formats else None,
         }
 
 
@@ -235,7 +256,10 @@ def run_extras(
             image = disc_image.build_disc_image(
                 masters, rip_log, log_file, style=plan.disc_image, runner=runner
             )
-    return ExtrasResult(hdcd=hdcd, deemphasis=deemph, disc_image=image)
+    formats = extra_formats.make_extra_formats(
+        plan.formats, masters, mp3_vbr_quality=plan.mp3_vbr_quality, runner=runner
+    )
+    return ExtrasResult(hdcd=hdcd, deemphasis=deemph, disc_image=image, formats=formats)
 
 
 def run_extras_guarded(

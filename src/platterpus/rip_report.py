@@ -38,6 +38,7 @@ from platterpus.atomic_write import atomic_write_text
 from platterpus.cancel_cause import outcome_block as cancel_outcome_block
 from platterpus.cancel_cause import sentence_from_outcome
 from platterpus.ctdb.coverage import NOT_WHOLE_DISC_VERDICT
+from platterpus.derived_extras_blocks import extra_format_findings
 from platterpus.diagnostics_scope import scoped_to_rip
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.error_positions import ISSUE_REPORTED as ERROR_POSITIONS_REPORTED
@@ -902,7 +903,16 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-REPORT_SCHEMA_VERSION: int = 49
+# v50: `derived_extras.formats` (TASKS R216), one row per format made beside
+#      the Output format's in the same rip: `format`, `extension`,
+#      `transcoded`, `error`, `failures` (ffmpeg's words), `encoder_argv`,
+#      `lossless`, `verify_checked`, `verify_expected`, `verify_failures`,
+#      `verify_mismatches`, `verify_error`, `ok`; null when none was asked
+#      for (`extra_formats.py`). v49 shipped in 0.7.133, so a new number.
+#      Additions only. A row's failures raise the same `issues` codes the
+#      Output format's copy does (`derived_mismatch`,
+#      `derived_verify_failed`, `transcode_failed`), naming the format.
+REPORT_SCHEMA_VERSION: int = 50
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2179,7 +2189,12 @@ def _build(
         read_speed=read_speed_block,
         heavy_reread_tracks=tracks_needing_heavy_reread(rip_log),
         heavy_reread_first_pass=first_pass_sentences(rip_log),
-        health_findings=health_findings(rip_log) + written_whole.findings(rip_log),
+        health_findings=(
+            health_findings(rip_log)
+            + written_whole.findings(rip_log)
+            # A second format's failure is as visible as the first's (R216).
+            + extra_format_findings(_derived_extras(derived_extras_result))
+        ),
         log_truncated=bool(getattr(rip_log, "log_truncated", False)),
         log_parse=log_parse_block,
         completeness=completeness,

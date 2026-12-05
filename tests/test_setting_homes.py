@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
 
 from platterpus.config import Config
 from platterpus.ui import setting_homes
+from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.setting_homes import (
     DRIVE_SETUP,
     RIPPER_PICKER,
@@ -55,13 +56,16 @@ from platterpus.ui.setting_homes import (
 )
 from platterpus.user_settings import SettingWrite, user_setting_names
 
-#: The widget kinds that hold a value a user sets.
+#: The widget kinds that hold a value a user sets. `FormatTicks` is one value
+#: made of tick-boxes (TASKS R216's *Also make*), so it counts as one control
+#: and its own boxes are parts of it (`_inner`), as a spin box's line edit is.
 _VALUE_CONTROLS: Final[tuple[type, ...]] = (
     QCheckBox,
     QRadioButton,
     QAbstractSpinBox,
     QComboBox,
     QLineEdit,
+    FormatTicks,
 )
 
 #: Attributes holding a dict of controls that `_named_controls` names as one.
@@ -158,7 +162,7 @@ def _inner(widget: QWidget, window: QWidget) -> bool:
     """A control that is part of another control (a spin box's own line edit)."""
     parent = widget.parentWidget()
     while parent is not None and parent is not window:
-        if isinstance(parent, QAbstractSpinBox | QComboBox):
+        if isinstance(parent, QAbstractSpinBox | QComboBox | FormatTicks):
             return True
         parent = parent.parentWidget()
     return False
