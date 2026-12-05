@@ -588,6 +588,9 @@ def test_building_a_bundle_prunes_the_oldest_ones(tmp_path: Path) -> None:
         app_version="0.6.18",
         outcome="success",
         log_dir=_log_dir(tmp_path),
+        # The same kind as the stale ones: pruning counts each kind on its own
+        # (TASKS R270, `test_send_folder.py`).
+        kind="bundle",
     )
 
     assert result.path is not None and result.path.exists(), (

@@ -73,14 +73,18 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
 #: asking for the lock is not holding it, and that both X7 steps wait for the
 #: rip's own Tray lock: row to say held; no step added (1068).
+#: Re-pinned 2026-12-05 for TASKS R270, the owner's "i dont want to need to look
+#: around": the DONE lines of both (the defaults and quickdefaults blocks) name
+#: the one folder of files to send, `~/platterpus-rig/bundles/`, and the Help
+#: item that opens it; log lines only, 1068 to 1069 (1268 expanded) and 78 to 81.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "10a56e1670d954b82e8e103c8eb019c42737fa34e1334ddf02e5386faaba67ca",
-        1068,
+        "de2989dadd770aed7f5d9d8b24910c045e2cfbe1ffa400930b42c1c81e78e7a4",
+        1069,
     ),
     "quickcheck.txt": (
-        "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
-        78,
+        "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
+        81,
     ),
 }
 
@@ -255,7 +259,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1267), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1268), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

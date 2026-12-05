@@ -30,6 +30,7 @@ import pytest
 
 from platterpus import test_session
 from platterpus.evidence_bundle import bundle_filename
+from platterpus.paths import send_dir
 from platterpus.test_session import (
     RIG_PARENT_NAME,
     SESSION_DIR_PREFIX,
@@ -185,7 +186,7 @@ def test_plan_session_names_the_folder_in_the_cross_machine_alphabet(
     slug = layout.root.name[len(SESSION_DIR_PREFIX) :]
     assert slug == STAMP.lower().replace(":", "")
     assert slug.isalnum() and slug.islower()
-    assert layout.bundle.name == bundle_filename(STAMP)
+    assert layout.bundle.name == bundle_filename(STAMP, layout.kind)
     assert slug in layout.bundle.name
 
 
@@ -205,8 +206,10 @@ def test_every_path_is_inside_the_one_session_folder(tmp_path: Path) -> None:
     """*"stop polluting my home folder, keep this all contained to 1 folder"*.
 
     The bundle used to go to `~/Downloads`, the run's transcript and screenshots
-    to the app's data directory, and the rips to the music library. Every path a
-    session plans is now under `root`, and `root` is under the one rig parent.
+    to the app's data directory, and the rips to the music library. Every
+    working path a session plans is now under `root`, and `root` is under the
+    one rig parent. The bundle alone is not: it goes to the one folder of files
+    to send beside the sessions (the owner, 2026-12-05, TASKS R270).
     """
     (tmp_path / "Downloads").mkdir()  # present, and still not used
     layout = plan_session(home=tmp_path, stamp=STAMP)
@@ -218,12 +221,14 @@ def test_every_path_is_inside_the_one_session_folder(tmp_path: Path) -> None:
     paths = {
         f.name: getattr(layout, f.name)
         for f in dataclasses.fields(layout)
-        if isinstance(getattr(layout, f.name), Path) and f.name != "root"
+        if isinstance(getattr(layout, f.name), Path)
+        and f.name not in ("root", "bundle")
     }
-    assert len(paths) >= 7, f"the sweep found too few paths to mean anything: {paths}"
+    assert len(paths) >= 6, f"the sweep found too few paths to mean anything: {paths}"
     for name, path in paths.items():
         assert path.is_relative_to(layout.root), f"{name} is outside: {path}"
-    assert layout.bundle == layout.root / bundle_filename(STAMP)
+    assert layout.bundle == send_dir(tmp_path) / bundle_filename(STAMP, layout.kind)
+    assert layout.bundle.parent.parent == rig_parent(tmp_path)
     assert not layout.rip_bundles.is_relative_to(layout.evidence)
 
 
@@ -378,7 +383,9 @@ def test_round_trip_produces_one_archive_with_the_text_artifacts(
     # "send me this file" instruction that names a path nobody wrote is the
     # failure this relation prevents.
     assert result.path == layout.bundle
-    assert layout.bundle.parent == layout.root, "the bundle left the one folder"
+    assert layout.bundle.parent == send_dir(home), (
+        "the bundle is not in the one folder of files to send"
+    )
     assert layout.bundle.stat().st_size > 0
 
     members = _members(layout.bundle)
