@@ -116,9 +116,12 @@ cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterfive
 
 # --- F. A RIP KILLED MID-READ ----------------------------------------------
-# The rip holds the tray with `(lock-tray)` (the fork's HW-26). cyanrip releases
-# the lock on every exit it runs, but a SIGKILL runs none, so what the drive and
-# the kernel do with the lock then is theirs: section G's first open shows it.
+# The rip asks to hold the tray with `(lock-tray)` (the fork's HW-26). cyanrip
+# releases the lock on every exit it runs, but a SIGKILL runs none, so what the
+# drive and the kernel do with the lock then is theirs: section G's first open
+# shows it. ASKING IS NOT HOLDING (TASKS R267): the rip's own `Tray lock:` row
+# says whether it held, and on 2026-12-04 every rip's said `not held` (libcdio
+# opens the drive read-only, the fork's reading); then G measures no lock at all.
 
 log --- F. a rip of track 5 killed 30 s in, then the cap ---
 cyanrip-timeout 30
@@ -174,6 +177,13 @@ record-drive-speed aftertray3
 # same rip reads: the tray should NOT open, and pressing it is safe. Click
 # "I pressed the eject button" when you have; with nobody there it records
 # "not measured" after two minutes and the run goes on.
+#
+# BOTH WAIT FOR A LOCK THAT HOLDS (TASKS R267). Each first waits, up to five
+# minutes, for this rip's own `Tray lock:` row and goes on only if it says
+# `held by cyanrip (--lock-tray)`. On 2026-12-04 every rip's row said `not held:
+# libcdio returned "driver operation not permitted", with no sense data` (the
+# fork's round 44 lap 7 S7); then neither sends anything or asks anyone, each
+# records "not measured" in that line's words, and the rip runs on.
 #
 # THE ONE EXCEPTION. `cycle-tray` still refuses under a rip; this verb runs only
 # while a rip this script started reads, on a build that lists --lock-tray, with

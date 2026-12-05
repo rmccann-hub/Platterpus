@@ -949,19 +949,21 @@ _VERB_LIST: tuple[Verb, ...] = (
         0,
         0,
         "eject-while-ripping — once, while a rip this script started reads with "
-        "--lock-tray on a build that lists it: ask the tray to open (eject's "
-        "CD-ROM request only), wait for the rip to end, and say whether the tray "
-        "moved and how the rip ended; a tray that opened is closed after it "
-        "(info, never fails; anything else is 'not measured')",
+        "--lock-tray on a build that lists it, and only once that rip's own Tray "
+        "lock: row says held (waited for up to 300 s): ask the tray to open "
+        "(eject's CD-ROM request only), and say whether the tray moved and how the "
+        "rip ended; a tray that opened is closed after it (info, never fails; "
+        "a lock not held, or anything else, is 'not measured')",
     ),
     Verb(
         "press-eject-button",
         0,
         1,
-        "press-eject-button [seconds] — under the same locked rip: ask the person, "
-        "in the console, to press the drive's own eject button once within the "
-        "time box (default 120, 10 to 600), then wait for the rip and say whether "
-        "the tray moved; nobody pressing is 'not measured' (info, never fails)",
+        "press-eject-button [seconds] — under the same locked rip, once its Tray "
+        "lock: row says held: ask the person, in the console, to press the drive's "
+        "own eject button once within the time box (default 120, 10 to 600), then "
+        "wait for the rip and say whether the tray moved; a lock not held asks "
+        "nobody, and nobody pressing is 'not measured' (info, never fails)",
     ),
     Verb(
         "swap-disc",

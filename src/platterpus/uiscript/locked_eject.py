@@ -18,12 +18,34 @@ the drive is asked. So:
 Both run only under a rip this script started with ``--lock-tray`` on a build
 that lists it (:func:`precondition_problem`); both are INFO, never FAIL; and a
 tray that opened is closed once the rip has ended (:func:`rest_words`).
+
+**And only when the rip's own banner says the lock HELD** (TASKS R267). Asking
+for the lock is not holding it: in the owner's Full acceptance run of 2026-12-04
+every one of 445 banner lines read ``Tray lock:      not held: libcdio returned
+"driver operation not permitted", with no sense data`` (the fork's round 44 lap
+7 S7; their reading, not verified by us: libcdio opens a Linux drive read-only,
+and Linux allows PREVENT ALLOW MEDIUM REMOVAL without CAP_SYS_RAWIO only on a
+device opened for writing). Telling a person "the tray should NOT open" over a
+lock that is not held would be false, and the button would end the rip. So both
+steps first wait (up to :data:`LOCK_LINE_WAIT_S`) for the live rip's ``Tray
+lock:`` row, read by the rip log's own reader
+(``parsers.cyanrip_run_notes.read_tray_lock``), and :func:`lock_gate` lets only
+``held`` through: ``not held``, an unknown wording, or no row at all is "not
+measured", in the line's own words, with nothing sent and nobody asked.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Final
+
+from platterpus.parsers.cyanrip_run_notes import (
+    TRAY_LOCK_HELD,
+    TRAY_LOCK_LINE,
+    TRAY_LOCK_NOT_HELD,
+    read_tray_lock,
+)
 
 if TYPE_CHECKING:
     from platterpus.drive_tray import TrayCycle
@@ -33,6 +55,13 @@ LOCK_TRAY_FLAG: Final[str] = "--lock-tray"
 #: How long a step waits for the rip to end after its ask: tracks 1 to 3 of the
 #: reference disc and a securing pass, with room. Past it, no verdict (INFO).
 RIP_WAIT_S: Final[float] = 3 * 3600.0
+#: How long a step waits for the live rip's ``Tray lock:`` row before it says
+#: none came: the row is in the header cyanrip prints once the drive is open,
+#: which on this rig has taken up to 110 s (the fork's HW-20).
+LOCK_LINE_WAIT_S: Final[float] = 300.0
+#: The most of a line kept in the step's words.
+_MAX_LINE_CHARS: Final[int] = 400
+
 #: ``press-eject-button``'s time box when the script names none, and its most.
 PRESS_DEFAULT_S: Final[int] = 120
 PRESS_MAX_S: Final[int] = 600
@@ -63,6 +92,60 @@ def precondition_problem(
     if LOCK_TRAY_FLAG not in rip_argv:
         return "the rip under it was not started with --lock-tray, so no lock holds the tray"
     return ""
+
+
+def lock_line(lines: Iterable[object]) -> str | None:
+    """The first ``Tray lock:`` row in a rip's output, or None. Never raises."""
+    try:
+        for line in lines:
+            if not isinstance(line, str):
+                continue
+            text = line.rstrip("\r\n")
+            if len(text) <= 8192 and TRAY_LOCK_LINE.match(text):
+                return text[:_MAX_LINE_CHARS]
+    except (TypeError, RuntimeError):  # a list another thread changed: next tick
+        return None
+    return None
+
+
+def lock_gate(line: str | None, *, rip_reading: bool) -> tuple[bool, str]:
+    """``(go, why not)``: only a row that says the lock is held lets a step ask.
+
+    Never raises. ``line`` is :func:`lock_line`'s answer once the wait is over
+    (or the rip ended); ``why not`` starts "not measured:" and quotes the line.
+    """
+    if line is None:
+        if not rip_reading:
+            return False, (
+                "not measured: the rip ended before it printed its Tray lock: line, "
+                "so no lock is known to have held"
+            )
+        return False, (
+            f"not measured: the rip printed no Tray lock: line within "
+            f"{LOCK_LINE_WAIT_S:.0f} s, so no lock is known to hold"
+        )
+    match = TRAY_LOCK_LINE.match(line)
+    lock = read_tray_lock(match.group("value") if match else None)
+    if lock.state == TRAY_LOCK_HELD:
+        return True, ""
+    if lock.state == TRAY_LOCK_NOT_HELD:
+        return False, f"not measured: the drive's lock was not held ({line.strip()})"
+    return False, (
+        "not measured: the drive's lock was not shown to hold; cyanrip's line is "
+        f"in a wording this build does not read ({line.strip()})"
+    )
+
+
+def eject_answer(value: object) -> tuple[bool, str]:
+    """``request_eject``'s ``(opened, said)``, or a refusal saying it gave none."""
+    if (
+        isinstance(value, tuple)
+        and len(value) == 2
+        and isinstance(value[0], bool)
+        and isinstance(value[1], str)
+    ):
+        return value[0], value[1]
+    return False, "the eject request gave no answer"
 
 
 def press_seconds(args: tuple[str, ...] | list[str]) -> tuple[int | None, str]:

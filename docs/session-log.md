@@ -11,6 +11,12 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-04 (R267) — X7 waits for a tray lock that holds
+
+- **Asked.** The fork's round 44 lap 7 S7 and S14, relayed: in the owner's Full acceptance run of 2026-12-04 no rip's `--lock-tray` held (all 445 rows `Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`), so `press-eject-button`'s "the tray should NOT open; pressing it is safe" was false there.
+- **Built** (branch `r45-lockgate`, not pushed): both X7 steps wait for the live rip's own `Tray lock:` row and act only on `held`; otherwise "not measured" in the row's words, nothing sent, nobody asked. G's `held-is-measured` line no longer says the lock caused a stuck tray.
+- **Learned.** Asking a dependency for something is not getting it: a step that relies on a flag's effect reads the dependency's own answer first (CLAUDE.md Critical rule 11's "anything we ask a dependency for, we check the answer to"), here the banner row the rip already prints. Held by `tests/test_locked_eject.py::test_the_forks_not_held_row_asks_nobody_and_sends_nothing`.
+
 ## 2026-12-04 (R265) — the Full acceptance run counts for every drive edge case a script can reach safely
 
 - **Asked.** The owner: *"if you have a full acceptance test, you might as well make it count right? get every test, edge case, cool down, heat up, speed low hi, locking, unlocking, everything that i cant think of that are firmware, programming, or odd hardware edge cases"*.

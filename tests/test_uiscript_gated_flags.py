@@ -85,6 +85,10 @@ def test_a_tray_that_will_not_open_is_a_measurement() -> None:
     outcome, said = tray_held_outcome([_cycle(False, False)], "cycle 1: x")
     assert outcome is Outcome.INFO
     assert "measurement, not a failure" in said and "HW-26" in said
+    # R267: it never says a lock held; the rip's own row says whether one did.
+    assert (
+        "Tray lock: row" in said and "not held, and the lock is not the cause" in said
+    )
 
 
 def test_a_tray_that_opened_and_will_not_close_is_still_a_failure() -> None:

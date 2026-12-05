@@ -16,6 +16,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from platterpus import drive_media, drive_tray
 from platterpus.drive_tray import TrayCycle
@@ -27,6 +29,14 @@ from platterpus.uiscript.script import parse
 
 _LOCKED = ("cyanrip", "-N", "-d", "/dev/sr0", "--lock-tray", "-l", "1-3")
 _BUSY = "eject: unable to eject: Device or resource busy"
+#: cyanrip's banner row when the lock held, and (TASKS R267) the row every one of
+#: the 445 rips of the owner's Full acceptance run of 2026-12-04 printed, as the
+#: fork's round 44 lap 7 S7 quotes it and the filed run shows.
+_HELD = "Tray lock:      held by cyanrip (--lock-tray)"
+_NOT_HELD = (
+    'Tray lock:      not held: libcdio returned "driver operation not permitted", '
+    "with no sense data"
+)
 
 
 # --- The rules and the words --------------------------------------------------
@@ -96,9 +106,15 @@ def test_the_request_is_the_cdrom_method_only(monkeypatch: pytest.MonkeyPatch) -
 class _Runner:
     """Just enough of `ScriptRunner`: a window, a recorder, the deadline, a signal."""
 
-    def __init__(self, argv: tuple[str, ...], *, own: bool = True) -> None:
+    def __init__(
+        self,
+        argv: tuple[str, ...],
+        *,
+        own: bool = True,
+        lines: tuple[str, ...] = ("cyanrip 0.6.37", _HELD),
+    ) -> None:
         self.mixin: Any = type("R", (lev.LockedEjectVerbsMixin,), {})()
-        worker = SimpleNamespace(_ripper_argv=argv)
+        worker = SimpleNamespace(_ripper_argv=argv, _stdout_lines=list(lines))
         status = SimpleNamespace(current_status=lambda: "Done — all 3 tracks")
         self.mixin._window = SimpleNamespace(_rip_worker=worker, _rip_progress=status)
         self.mixin._ripper_build_tag = "v0.6.37"
@@ -210,14 +226,16 @@ def test_a_pressed_button_with_the_tray_shut_is_the_lock_holding(
     monkeypatch.setattr(drive_tray, "close_and_wait", lambda d: closed.append(d))
     run = _Runner(_LOCKED)
     run.mixin._do_press_eject_button(_step("press-eject-button", "60"))
-    assert run.announced and "should NOT open" in run.announced[0]
-    assert run.mixin.hand_prompt_line() == le.PRESS_PROMPT
+    prompts: list[str] = []
 
     def person(tick: int) -> None:
-        if tick == 2:
+        if run.announced and not prompts:  # asked once the row said held
+            prompts.append(run.mixin.hand_prompt_line())
             run.mixin.answer_hand_prompt()  # the console's button
 
     outcome, detail = run.settle(end_rip_after=20, on_tick=person)
+    assert "should NOT open" in run.announced[0]
+    assert prompts == [le.PRESS_PROMPT]
     assert outcome is Outcome.INFO
     assert detail.startswith(
         "the drive's eject button was pressed and the tray stayed SHUT"
@@ -247,8 +265,12 @@ def test_a_tray_found_open_after_the_press_is_said_and_closed(
     )
     run = _Runner(_LOCKED)
     run.mixin._do_press_eject_button(_step("press-eject-button", "30"))
-    run.mixin.answer_hand_prompt()
-    outcome, detail = run.settle(end_rip_after=5)
+
+    def person(tick: int) -> None:
+        if run.announced:
+            run.mixin.answer_hand_prompt()
+
+    outcome, detail = run.settle(end_rip_after=5, on_tick=person)
     assert outcome is Outcome.INFO
     assert detail.startswith("THE TRAY OPENED after the button was pressed")
     assert "disc back after 5.0s" in detail
@@ -304,3 +326,98 @@ def test_read_speed_cap_asks_both_under_its_own_rip_and_records_the_rip() -> Non
             "record-accuracy",
             "pick-release",
         ], name
+
+
+# --- R267: only a lock the rip's own banner says is HELD lets either step ask ----
+
+
+def test_only_a_held_row_lets_a_step_ask() -> None:
+    assert le.lock_gate(_HELD, rip_reading=True) == (True, "")
+    go, why = le.lock_gate(_NOT_HELD, rip_reading=True)
+    assert not go
+    assert why == f"not measured: the drive's lock was not held ({_NOT_HELD})"
+    go, why = le.lock_gate("Tray lock:      clamped shut", rip_reading=True)
+    assert not go and "a wording this build does not read" in why
+    assert "within 300 s" in le.lock_gate(None, rip_reading=True)[1]
+    assert "the rip ended before" in le.lock_gate(None, rip_reading=False)[1]
+
+
+def test_the_row_is_found_in_the_rips_output() -> None:
+    assert le.lock_line(["Opening drive...", _NOT_HELD + "\r\n", _HELD]) == _NOT_HELD
+    assert le.lock_line(["Opening drive...", "Track 1"]) is None
+    assert le.lock_line([None, 3, _HELD]) == _HELD
+
+
+@settings(max_examples=300, deadline=None)
+@given(
+    st.lists(
+        st.one_of(
+            st.text(max_size=120),
+            st.text(max_size=80).map(lambda t: "Tray lock:      " + t),
+            st.none(),
+            st.integers(),
+        ),
+        max_size=12,
+    ),
+    st.booleans(),
+)
+def test_reading_any_output_for_the_row_never_raises(
+    lines: list[object], reading: bool
+) -> None:
+    line = le.lock_line(lines)
+    go, why = le.lock_gate(line, rip_reading=reading)
+    assert go is (line is not None and why == "")
+    assert go or why.startswith("not measured:")
+
+
+@pytest.mark.parametrize("verb", ["press-eject-button", "eject-while-ripping"])
+def test_the_forks_not_held_row_asks_nobody_and_sends_nothing(
+    verb: str, lockable: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The owner's 2026-12-04 run: the lock never held, so the button would have
+    opened the tray and ended the rip. Neither step may prompt or eject then."""
+    asked: list[str] = []
+    monkeypatch.setattr(drive_tray, "request_eject", lambda d: asked.append(d))
+    run = _Runner(_LOCKED, lines=("cyanrip 0.6.37", _NOT_HELD))
+    getattr(run.mixin, f"_do_{verb.replace('-', '_')}")(_step(verb))
+    outcome, detail = run.settle(end_rip_after=10**6)
+    assert outcome is Outcome.INFO
+    assert detail.startswith(
+        f"not measured: the drive's lock was not held ({_NOT_HELD})"
+    )
+    assert detail.endswith("nothing was sent and nobody was asked")
+    assert asked == [] and run.announced == []
+    assert run.mixin.hand_prompt_line() == ""
+    assert run.mixin._window._rip_worker is not None  # the rip runs on
+
+
+def test_a_step_waits_for_the_row_then_asks_once_it_says_held(
+    lockable: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = _Runner(_LOCKED, lines=("cyanrip 0.6.37", "Opening drive..."))
+    run.mixin._do_press_eject_button(_step("press-eject-button", "30"))
+    worker = run.mixin._window._rip_worker
+    seen: list[int] = []
+
+    def tick(n: int) -> None:
+        if n == 5:
+            worker._stdout_lines.append(_HELD)  # the header reaches the row
+        if run.announced and not seen:
+            seen.append(n)
+            run.mixin.answer_hand_prompt()
+
+    monkeypatch.setattr(drive_media, "probe_disc_status", lambda d: drive_media.DISC)
+    outcome, detail = run.settle(end_rip_after=40, on_tick=tick)
+    assert seen and seen[0] > 5, "the person was asked before the row said held"
+    assert "the drive's lock held" in detail
+
+
+def test_no_row_within_the_bound_is_not_measured(
+    lockable: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(le, "LOCK_LINE_WAIT_S", 0.0)
+    run = _Runner(_LOCKED, lines=("cyanrip 0.6.37",))
+    run.mixin._do_press_eject_button(_step("press-eject-button"))
+    outcome, detail = run.settle(end_rip_after=10**6)
+    assert outcome is Outcome.INFO and "printed no Tray lock: line" in detail
+    assert run.announced == []

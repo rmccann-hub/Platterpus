@@ -60,10 +60,14 @@ def tray_held_outcome(cycles: list[TrayCycle], said: str) -> tuple[Outcome, str]
     if any(c.opened and not c.closed for c in cycles):
         return Outcome.FAIL, said
     if any(not c.opened for c in cycles):
+        # R267: asking for the lock is not holding it (every rip of the owner's
+        # 2026-12-04 run printed `Tray lock: not held: ...`), so the line names
+        # where to read whether it held, and never says it did.
         return Outcome.INFO, (
             f"{said}. The tray stayed shut: recorded as a measurement, not a "
-            "failure (a --lock-tray rip was SIGKILLed before this, and SIGKILL "
-            "sends no release; the fork's HW-26)"
+            "failure. Whether a lock is the cause is in the SIGKILLed rip's own "
+            "Tray lock: row: held, and SIGKILL sent no release (the fork's HW-26); "
+            "not held, and the lock is not the cause"
         )
     return Outcome.INFO, said
 
