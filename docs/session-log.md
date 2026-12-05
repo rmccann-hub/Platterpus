@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-05 — round 44 lap 8 written, held: the fork's lap 7 filed, v12 landed
+
+- **Asked.** Write our round 44 lap 8 to the fork's lap 7 on a branch from `r45-lockgate` (`r44-lap08`), committed, not pushed, not announced; the owner's words of 2026-12-05: *"Carry it to round 45 (Recommended)"* (HW-26) and *"Run all three now (Recommended)"* (the Drive cap tests and `drivespeed.txt` on 0.7.133 with `.37`).
+- **Built.** Their lap 7 filed byte for byte (14,678 bytes, `730313d9…`) with v12's `PROTOCOL.md` (`091e3863…`, from `cyanrip@5fe8b803`) and their `seam-commands.md` (`7a3e1912…`) landed in the same commit; our gate stays at 11 by v12 §20, with `_BOOTSTRAP_REASON` set. Our cells filled in `seam-commands.md` (`10fad76d…`, the three rows moved to §1, `--read-c2` and `--no-progress` in §1b, §1's counts). Lap 8 (`OPEN`, held): their S6 agreed from our filed copies (672/0/1; 36 FUN512, 27 footers and 104 embedded logs re-verified), S7 confirmed, S14 answered from R267, our census's 14x-then-40x on the reference disc, HR-2.2's reader answered "not yet" (TASKS R269), HW-26 carried (TASKS R268), round 45's asks.
+- **Found.** R267's record said 445 `Tray lock:` lines; the filed files give 132 rows at a line start (34 files) and 711 with the copies reports embed, never 445. The TASKS row is corrected; the commit message stays. Our manifest reader reads five fields only, and it reads the fork's manifest too, so a six-field manifest on either side would refuse every evidence citation. Our lap checker refuses six of their lap 7's citations, evidence files named by 8-character commits; asked of them for round 45 (lap 8 S22).
+- **Open.** The lap checker refuses the lap's DID on `e3403068` until `r44-lap08` is pushed (it is well formed with `--at HEAD`); the owner's three runs; their lap 9.
+- **Learned.** Nothing new to graduate: the 445 is `docs/testing.md` §5.bw's *a number that does not reproduce*, met again, and was caught by re-counting before the lap quoted it.
+
 ## 2026-12-04 (R267) — X7 waits for a tray lock that holds
 
 - **Asked.** The fork's round 44 lap 7 S7 and S14, relayed: in the owner's Full acceptance run of 2026-12-04 no rip's `--lock-tray` held (all 445 rows `Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`), so `press-eject-button`'s "the tray should NOT open; pressing it is safe" was false there.
