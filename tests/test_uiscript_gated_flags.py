@@ -65,12 +65,15 @@ def test_a_typed_read_c2_with_no_record_is_refused_by_the_sanitiser() -> None:
 
 
 def test_the_preflight_judges_the_line_as_for_the_production_build() -> None:
-    """FORK_PIN (`.35`) lists neither, so the preflight sees neither flag and
-    the line still passes the sanitiser."""
+    """FORK_PIN is `.37` from round 44's close (2026-12-07), which lists both, so
+    the preflight sees both flags, with `--diagnostics` beside `--read-c2`, and the
+    line still passes the sanitiser. (Until then FORK_PIN was `.35`, which lists
+    neither, and the preflight saw neither.)"""
     args = args_as_preflight_sees_them(
         [*_RIP, "(diagnostics)", "(read-c2)", "(lock-tray)"]
     )
-    assert "--read-c2" not in args and "(read-c2)" not in args
+    assert "--read-c2" in args and "--lock-tray" in args and "--diagnostics" in args
+    assert "(read-c2)" not in args and "(lock-tray)" not in args
     assert sanitise_cyanrip_args(args) is None
 
 

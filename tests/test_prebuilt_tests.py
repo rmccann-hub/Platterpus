@@ -87,9 +87,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned 2026-12-07 when R277 met R270 on one branch (both above): the
 #: merged blocks, regenerated, 1123 steps (1373 expanded); Q's DONE lines
 #: name the folder of files to send (R270) and the unknown disc (R277).
+#: Re-pinned 2026-12-07 at round 44's close: `.37` became the approved build while
+#: still the build under test, so the A/B comparison sections skip and the
+#: header's figure reads 16 to 25 hours (17 to 27 while a newer build is tested);
+#: a comment only, no step changed.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "98aacf0edc23dfe7ad19c291a5ed2fa6e708ebddda8fd2e9f4d74decf00f2a22",
+        "f5ffb27afc162eec59e9846313302205adca5a1d8524db39b8fdd094892acf54",
         1123,
     ),
     "quickcheck.txt": (

@@ -158,16 +158,16 @@ def test_only_27_to_37_are_listed() -> None:
             _TAG_37,
         }
     )
-    # Non-triviality: the production pin IS `.35` from round 42's close
-    # (2026-11-25), approved again by round 43, `.36` was under review for
-    # round 44 from 2026-11-30 and `.37`, its closing pin, from 2026-12-03, so a
-    # rig on any of them sends
-    # the flag; `.34`, the pin before it, `.33`, under review before `.34`,
-    # `.27`, `.28`, `.30`, `.31` and `.32`, the pins before those, and `.29`,
-    # under review before `.30`, still run on rigs that installed them and still
-    # take the flag.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_35
+    # Non-triviality: the production pin IS `.37` from round 44's close
+    # (2026-12-07), which was also the build under review, so a rig on it sends
+    # the flag; `.35`, the pin before it (round 42, approved again by round 43),
+    # `.36`, under review for round 44 before `.37`, `.34`, `.33`, under review
+    # before `.34`, `.27`, `.28`, `.30`, `.31` and `.32`, the pins before those,
+    # and `.29`, under review before `.30`, still run on rigs that installed them
+    # and still take the flag.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_37
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_37
+    assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_34)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_33)
