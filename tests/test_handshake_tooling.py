@@ -2239,10 +2239,8 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # Round 44, 2026-12-05: their lap 7 declares seam-commands=7a3e1912…, the text
     # its S3 sends with our cells open; our lap 8 fills our cells (its S3) and
     # declares seam-commands=10fad76d…, for them to land byte for byte. Their lap
-    # 9, declaring that hash, retires this entry.
-    "round-44-lap-07.md": (
-        "our lap 8 S3 fills our cells in the seam-commands.md their lap 7 S3 sent"
-    ),
+    # 9, declaring that hash, retired this entry on 2026-12-07: it declares
+    # seam-commands=10fad76d…, landed in their tree at `3b63ccc0`.
 }
 
 
