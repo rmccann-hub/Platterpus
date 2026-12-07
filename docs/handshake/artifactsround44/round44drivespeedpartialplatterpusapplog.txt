@@ -1,0 +1,204 @@
+──── Platterpus 0.7.133 (build ca25767) ────
+2026-12-05 15:23:08,459-0500 INFO platterpus.app: platterpus 0.7.133 (build ca25767) starting; args: (none — GUI launch)
+2026-12-05 15:23:08,462-0500 INFO platterpus.container_scope: removed INVOCATION_ID from our environment, so a container one of our tools starts gets its own scope instead of belonging to this window (podman keeps its monitor in the caller's unit while the variable is set)
+2026-12-05 15:23:08,508-0500 INFO platterpus.logging_setup: debug logging disabled
+2026-12-05 15:23:08,682-0500 INFO platterpus.app: Wayland session detected — preferring XWayland (QT_QPA_PLATFORM=xcb;wayland) to avoid the Plasma 6 black-window repaint bug; set QT_QPA_PLATFORM=wayland to force native Wayland.
+2026-12-05 15:23:09,154-0500 INFO platterpus.composition: using cyanrip backend (~/.local/bin/cyanrip)
+2026-12-05 15:23:09,286-0500 INFO platterpus.app: termination-signal handlers installed for [<Signals.SIGTERM: 15>, <Signals.SIGINT: 2>]
+2026-12-05 15:23:09,310-0500 INFO platterpus.ui.main_window: drive changed: /dev/sr0
+2026-12-05 15:23:09,568-0500 INFO platterpus.container_gate: ripper info probe waits for the first container command of this session to finish, so the container is not started twice at once
+2026-12-05 15:23:10,652-0500 INFO platterpus.deps.manager: dependency cyanrip build: the Platterpus fork (ok=True)
+2026-12-05 15:23:17,488-0500 INFO platterpus.ui.main_window_update: automatic cyanrip update check: up_to_date (nothing to offer silently)
+2026-12-05 15:23:25,920-0500 INFO platterpus.ui.hold_for_user: release picker for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-': held until the main window is in use, because a dialog is open ('Add to your applications menu?')
+2026-12-05 15:23:35,789-0500 INFO platterpus.appimage_integration: integrated AppImage: wrote ~/.local/share/applications/io.github.rmccann_hub.Platterpus.desktop
+2026-12-05 15:23:35,789-0500 INFO platterpus.appimage_integration: wrote uninstaller menu entry ~/.local/share/applications/platterpus-uninstall.desktop
+2026-12-05 15:23:35,790-0500 INFO platterpus.appimage_integration: wrote desktop shortcut ~/Desktop/io.github.rmccann_hub.Platterpus.desktop
+2026-12-05 15:23:38,361-0500 INFO platterpus.ui.main_window_drive: known AccurateRip offset for PIONEER BD-RW   BDR-209D: +667
+2026-12-05 15:23:38,370-0500 INFO platterpus.ui.dialogs.centering: dialog presented: DriveSetupDialog ('Set up drive') — the app now waits for the user
+2026-12-05 15:23:38,370-0500 INFO platterpus.ui.drive_setup_auto_check: automatic cache check for /dev/sr0: nothing (verdict measured, disc True, drive busy False)
+2026-12-05 15:23:59,708-0500 INFO platterpus.ui.main_window_settings: setting override_read_offset = True (saved from its own control)
+2026-12-05 15:24:03,517-0500 INFO platterpus.ui.dialogs.centering: dialog closed: DriveSetupDialog ('Set up drive') — rejected or closed
+2026-12-05 15:24:03,937-0500 INFO platterpus.ui.hold_for_user: release picker for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-': the main window is free again, opening it now
+2026-12-05 15:24:03,937-0500 INFO platterpus.ui.main_window_picker: MusicBrainz returned 4 candidates for disc 'pNtImOkdBm9RMBIalzx0w9cfsYY-' — opening the release picker; the app will WAIT here until the user chooses (this is not a hang)
+2026-12-05 15:24:03,944-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ReleasePickerDialog ('Pick a MusicBrainz release') — the app now waits for the user
+2026-12-05 15:24:07,901-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ReleasePickerDialog ('Pick a MusicBrainz release') — accepted
+2026-12-05 15:24:07,903-0500 INFO platterpus.ui.main_window_picker: release picker: user chose d14a7546-815b-43c6-8af6-35cff6cee1d0 after 4.0s
+2026-12-05 15:24:11,969-0500 INFO platterpus.ui.dialogs.centering: dialog presented: SetupCenterDialog ('Setup & Updates') — the app now waits for the user
+2026-12-05 15:24:14,762-0500 INFO platterpus.ui.dialogs.setup_center: Setup & Updates: running app_update
+2026-12-05 15:24:15,093-0500 INFO platterpus.ui.dialogs.stacking: dialog 'Check for updates' stacked above 'Setup & Updates', the window it blocks
+2026-12-05 15:24:16,998-0500 INFO platterpus.ui.dialogs.setup_center: Setup & Updates: running ripper_update
+2026-12-05 15:24:21,553-0500 INFO platterpus.ui.dialogs.setup_center: Setup & Updates: running drive_setup
+2026-12-05 15:24:21,553-0500 INFO platterpus.ui.main_window_drive: known AccurateRip offset for PIONEER BD-RW   BDR-209D: +667
+2026-12-05 15:24:21,560-0500 INFO platterpus.ui.dialogs.stacking: dialog 'Set up drive' stacked above 'Setup & Updates', the window it blocks
+2026-12-05 15:24:21,560-0500 INFO platterpus.ui.dialogs.centering: dialog presented: DriveSetupDialog ('Set up drive') — the app now waits for the user
+2026-12-05 15:24:21,561-0500 INFO platterpus.ui.drive_setup_auto_check: automatic cache check for /dev/sr0: nothing (verdict measured, disc True, drive busy False)
+2026-12-05 15:24:33,839-0500 INFO platterpus.ui.main_window_drive: manual read offset saved: +667
+2026-12-05 15:24:41,709-0500 INFO platterpus.ui.dialogs.centering: dialog closed: DriveSetupDialog ('Set up drive') — rejected or closed
+2026-12-05 15:24:46,612-0500 INFO platterpus.ui.dialogs.centering: dialog closed: SetupCenterDialog ('Setup & Updates') — rejected or closed
+2026-12-05 15:24:57,407-0500 INFO platterpus.ui.dialogs.centering: dialog presented: RunTestsDialog ('Run tests') — the app now waits for the user
+2026-12-05 15:25:04,345-0500 INFO platterpus.ui.main_window_settings: setting test_script_path = '/tmp/.mount_platteJPgmdj/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt' (saved from its own control)
+2026-12-05 15:25:12,915-0500 INFO platterpus.ui.main_window_settings: setting test_script_path = '' (saved from its own control)
+2026-12-05 15:25:31,819-0500 INFO platterpus.ui.dialogs.run_tests_dialog: run tests: starting file:drivespeedthencap.txt (drivespeedthencap.txt)
+2026-12-05 15:25:31,819-0500 INFO platterpus.ui.main_window_run_tests: run tests: file:drivespeedthencap.txt chosen (drivespeedthencap.txt, full)
+2026-12-05 15:25:31,837-0500 INFO platterpus.test_session: acceptance session workspace ready: ~/platterpus-rig/platterpustestsession20261205t202531z
+2026-12-05 15:25:31,837-0500 INFO platterpus.ui.main_window_provision: acceptance session 20261205T202531Z starting: script=~/Downloads/drivespeedthencap.txt folder=~/platterpus-rig/platterpustestsession20261205t202531z deliverable=~/platterpus-rig/platterpustestsession20261205t202531z/platterpusbundle20261205t202531z.tar.gz
+2026-12-05 15:25:31,842-0500 INFO platterpus.ui.dialogs.centering: dialog closed: RunTestsDialog ('Run tests') — accepted
+2026-12-05 15:25:31,846-0500 INFO platterpus.screen_inhibit: screen inhibitor: held — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 15:25:31,846-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+2026-12-05 15:25:31,883-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: held — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 15:25:31,883-0500 INFO platterpus.ui.main_window_provision: acceptance session: ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+2026-12-05 15:25:31,895-0500 INFO platterpus.ui.dialogs.centering: dialog presented: ScriptConsoleDialog ('Run test script') — the app now waits for the user
+2026-12-05 15:25:31,897-0500 INFO platterpus.ui.main_window_provision: acceptance session: starting the batch (~/Downloads/drivespeedthencap.txt)
+2026-12-05 15:25:31,905-0500 INFO platterpus.uiscript.runner: ui script run starting: 197 step(s)
+2026-12-05 15:25:31,906-0500 INFO platterpus.uiscript.runner: ui script Run estimate (full): about 1h 20m, up to 6h 35m if reads disagree and tracks need re-reading at the retry ceiling: 1 rip(s) about 1h 5m at 1.0x (the speed the project's rig measured for this drive model), and the other steps 18m (measured on the 2026-10-05 Full run, plus this script's waits); NOT counted, so add them to it: section(s) E2, F2, never measured on a filed run.
+2026-12-05 15:25:31,906-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open without taking focus or coming to the front (a scripted run)
+2026-12-05 15:25:34,902-0500 WARNING platterpus.uiscript.runner: ui script L145 info: each later cyanrip step may take 1800s before it is killed
+2026-12-05 15:27:27,177-0500 WARNING platterpus.uiscript.runner: ui script L155 info: accuracy nospeed1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 7A2ED98F, 3.00x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.7 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.4 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsnospeed1/Unknown disc (PNTI).log
+2026-12-05 15:27:27,303-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed nospeed: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:27:27,303-0500 WARNING platterpus.uiscript.runner: ui script L156 info: nospeed: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:29:19,652-0500 WARNING platterpus.uiscript.runner: ui script L159 info: accuracy nospeed2: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 3D8FCF0C, 3.00x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.7 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsnospeed2/Unknown disc (PNTI).log
+2026-12-05 15:31:12,977-0500 WARNING platterpus.uiscript.runner: ui script L162 info: accuracy nospeed3: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: verified (200 of 200), CRC32 59D352DD, 2.90x, FIXUP_ATOM 6
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.3 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsnospeed3/Unknown disc (PNTI).log
+2026-12-05 15:32:37,252-0500 WARNING platterpus.uiscript.runner: ui script L165 info: accuracy fivenospeed1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.40x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 342.9 ms, cached read 1.6 ms, 3 re-reads after a 256-sector run took 58.2 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivenospeed1/Unknown disc (PNTI).log
+2026-12-05 15:34:03,777-0500 WARNING platterpus.uiscript.runner: ui script L168 info: accuracy fivenospeed2: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.30x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.3 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivenospeed2/Unknown disc (PNTI).log
+2026-12-05 15:35:57,278-0500 WARNING platterpus.uiscript.runner: ui script L176 info: accuracy speedfour1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: verified (200 of 200), CRC32 59D352DD, 2.90x, FIXUP_ATOM 52
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.3 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedfour1/Unknown disc (PNTI).log
+2026-12-05 15:35:57,403-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed speedfour: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:35:57,404-0500 WARNING platterpus.uiscript.runner: ui script L177 info: speedfour: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:37:48,652-0500 WARNING platterpus.uiscript.runner: ui script L180 info: accuracy speedfour2: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: verified (200 of 200), CRC32 59D352DD, 3.00x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.4 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedfour2/Unknown disc (PNTI).log
+2026-12-05 15:39:40,252-0500 WARNING platterpus.uiscript.runner: ui script L183 info: accuracy speedfour3: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 3D8FCF0C, 3.00x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.4 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedfour3/Unknown disc (PNTI).log
+2026-12-05 15:41:04,002-0500 WARNING platterpus.uiscript.runner: ui script L186 info: accuracy fivespeedfour1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.40x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.4 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.5 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivespeedfour1/Unknown disc (PNTI).log
+2026-12-05 15:42:30,027-0500 WARNING platterpus.uiscript.runner: ui script L189 info: accuracy fivespeedfour2: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.30x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.7 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivespeedfour2/Unknown disc (PNTI).log
+2026-12-05 15:43:53,877-0500 WARNING platterpus.uiscript.runner: ui script L192 info: accuracy fivespeedfour3: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.40x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.5 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.7 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivespeedfour3/Unknown disc (PNTI).log
+2026-12-05 15:45:47,652-0500 WARNING platterpus.uiscript.runner: ui script L200 info: accuracy speedtwentyfour1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 3D8FCF0C, 2.90x, FIXUP_ATOM 8
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.9 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedtwentyfour1/Unknown disc (PNTI).log
+2026-12-05 15:45:47,777-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed speedtwentyfour: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:45:47,778-0500 WARNING platterpus.uiscript.runner: ui script L201 info: speedtwentyfour: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:47:39,052-0500 WARNING platterpus.uiscript.runner: ui script L204 info: accuracy speedtwentyfour2: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: verified (200 of 200), CRC32 59D352DD, 3.00x, FIXUP_ATOM 14
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.7 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.3 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedtwentyfour2/Unknown disc (PNTI).log
+2026-12-05 15:49:31,052-0500 WARNING platterpus.uiscript.runner: ui script L207 info: accuracy speedtwentyfour3: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 ABA37F02, 3.00x, FIXUP_ATOM 6
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.4 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedtwentyfour3/Unknown disc (PNTI).log
+2026-12-05 15:50:58,627-0500 WARNING platterpus.uiscript.runner: ui script L210 info: accuracy fivespeedtwentyfour1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 6902BCF0, 3.30x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivespeedtwentyfour1/Unknown disc (PNTI).log
+2026-12-05 15:52:50,102-0500 WARNING platterpus.uiscript.runner: ui script L238 info: accuracy speedfortyeight1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 3D8FCF0C, 3.00x, FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 382.8 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 59.4 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsspeedfortyeight1/Unknown disc (PNTI).log
+2026-12-05 15:52:50,228-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed speedfortyeight: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:52:50,228-0500 WARNING platterpus.uiscript.runner: ui script L239 info: speedfortyeight: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:53:03,752-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed afterspeedfortyeight: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:53:03,753-0500 WARNING platterpus.uiscript.runner: ui script L241 info: afterspeedfortyeight: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:54:54,777-0500 WARNING platterpus.uiscript.runner: ui script L249 info: accuracy nospeedafter1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 3: frame 450 only (200 of 200), CRC32 3D8FCF0C, 3.00x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsnospeedafter1/Unknown disc (PNTI).log
+2026-12-05 15:54:54,903-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed nospeedafter: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 15:54:54,903-0500 WARNING platterpus.uiscript.runner: ui script L250 info: nospeedafter: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 16:01:11,927-0500 WARNING platterpus.uiscript.runner: ui script L259 info: accuracy fivemanyreads1: build platterpus-fork-ga815ed3; 1 audio track(s)
+  track 5: frame 450 only (200 of 200), CRC32 E0036697, 3.40x
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 363.0 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more)
+  from ~/platterpus-rig/platterpustestsession20261205t202531z/rips/dsfivemanyreads1/Unknown disc (PNTI).log
+2026-12-05 16:01:12,302-0500 WARNING platterpus.uiscript.runner: ui script L264 info: drivespeed: 33 kernel line(s) about ata2 and /dev/sr0 since the run began: 2026-12-05T20:27:52+00:00 ata2.00: exception Emask 0x10 SAct 0x0 SErr 0xc0000 action 0x6 frozen; 2026-12-05T20:27:52+00:00 ata2.00: irq_stat 0x09000000, interface fatal error; 2026-12-05T20:27:52+00:00 ata2: SError: { CommWake 10B8B }; 2026-12-05T20:27:52+00:00 ata2.00: cmd a0/01:00:00:60:a5/00:00:00:00:00/a0 tag 2 dma 42336 in
+         Volume set (in), Read cd be 04 00 00 7a bd 00 00 10 12 00 00res 50/00:03:00:00:00/00:00:00:00:00/a0 Emask 0x10 (ATA bus error); 2026-12-05T20:27:52+00:00 ata2.00: status: { DRDY }; 2026-12-05T20:27:52+00:00 ata2: hard resetting link; [21 line(s) not shown]; 2026-12-05T20:48:04+00:00 ata2.00: cmd a0/01:00:00:60:a5/00:00:00:00:00/a0 tag 19 dma 42336 in
+         Volume set (in), Read cd be 04 00 00 7a bd 00 00 10 12 00 00res 50/00:03:00:00:00/00:00:00:00:00/a0 Emask 0x10 (ATA bus error); 2026-12-05T20:48:04+00:00 ata2.00: status: { DRDY }; 2026-12-05T20:48:04+00:00 ata2: hard resetting link; 2026-12-05T20:48:05+00:00 ata2: SATA link up 1.5 Gbps (SStatus 113 SControl 300); 2026-12-05T20:48:05+00:00 ata2.00: configured for UDMA/100; 2026-12-05T20:48:05+00:00 ata2: EH complete
+2026-12-05 16:01:12,436-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed comparison: this run read the drive's cap 25 time(s): 14.0x; the cap did not change within the run; no earlier run's probe to compare the start with
+2026-12-05 16:01:12,436-0500 WARNING platterpus.uiscript.runner: ui script L265 info: this run read the drive's cap 25 time(s): 14.0x; the cap did not change within the run; no earlier run's probe to compare the start with
+2026-12-05 16:01:12,552-0500 WARNING platterpus.uiscript.runner: ui script L266 info: build platterpus-fork-ga815ed3; conditions in the order first named
+track 3, nospeed: right in 1 of 3 rip(s) (nospeed1, nospeed2, nospeed3); frame 450 only 2, verified 1
+  3 distinct CRC32: 3D8FCF0C x1; 59D352DD x1; 7A2ED98F x1
+  per rip: nospeed1 frame 450 only 7A2ED98F FIXUP_ATOM 4; nospeed2 frame 450 only 3D8FCF0C; nospeed3 verified 59D352DD FIXUP_ATOM 6
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.7 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.4 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.3 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.7 ms or more) x1
+track 3, speedfour: right in 2 of 3 rip(s) (speedfour1, speedfour2, speedfour3); frame 450 only 1, verified 2
+  2 distinct CRC32: 3D8FCF0C x1; 59D352DD x2
+  per rip: speedfour1 verified 59D352DD FIXUP_ATOM 52; speedfour2 verified 59D352DD; speedfour3 frame 450 only 3D8FCF0C FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.3 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.4 ms or more) x2
+track 3, speedtwentyfour: right in 1 of 3 rip(s) (speedtwentyfour1, speedtwentyfour2, speedtwentyfour3); frame 450 only 2, verified 1
+  3 distinct CRC32: 3D8FCF0C x1; 59D352DD x1; ABA37F02 x1
+  per rip: speedtwentyfour1 frame 450 only 3D8FCF0C FIXUP_ATOM 8; speedtwentyfour2 verified 59D352DD FIXUP_ATOM 14; speedtwentyfour3 frame 450 only ABA37F02 FIXUP_ATOM 6
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.9 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.7 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.3 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.4 ms or more) x1
+track 3, speedfortyeight: right in 0 of 1 rip(s) (speedfortyeight1); frame 450 only 1
+  1 distinct CRC32: 3D8FCF0C x1
+  per rip: speedfortyeight1 frame 450 only 3D8FCF0C FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 382.8 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 59.4 ms or more) x1
+track 3, nospeedafter: right in 0 of 1 rip(s) (nospeedafter1); frame 450 only 1
+  1 distinct CRC32: 3D8FCF0C x1
+  per rip: nospeedafter1 frame 450 only 3D8FCF0C
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.9 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more) x1
+track 3: CRC32 read under more than one condition: 3D8FCF0C, 59D352DD
+2026-12-05 16:01:12,678-0500 WARNING platterpus.uiscript.runner: ui script L267 info: build platterpus-fork-ga815ed3; conditions in the order first named
+track 5, fivenospeed: right in 0 of 2 rip(s) (fivenospeed1, fivenospeed2); frame 450 only 2
+  1 distinct CRC32: E0036697 x2
+  per rip: fivenospeed1 frame 450 only E0036697; fivenospeed2 frame 450 only E0036697 FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 342.9 ms, cached read 1.6 ms, 3 re-reads after a 256-sector run took 58.2 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.3 ms or more) x1
+track 5, fivespeedfour: right in 0 of 3 rip(s) (fivespeedfour1, fivespeedfour2, fivespeedfour3); frame 450 only 3
+  1 distinct CRC32: E0036697 x3
+  per rip: fivespeedfour1 frame 450 only E0036697; fivespeedfour2 frame 450 only E0036697 FIXUP_ATOM 4; fivespeedfour3 frame 450 only E0036697
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.4 ms, cached read 1.4 ms, 3 re-reads after a 256-sector run took 58.5 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.5 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.7 ms or more) x1; 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.6 ms, cached read 1.3 ms, 3 re-reads after a 256-sector run took 58.7 ms or more) x1
+track 5, fivespeedtwentyfour: right in 0 of 1 rip(s) (fivespeedtwentyfour1); frame 450 only 1
+  1 distinct CRC32: 6902BCF0 x1
+  per rip: fivespeedtwentyfour1 frame 450 only 6902BCF0 FIXUP_ATOM 4
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 362.8 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more) x1
+track 5, fivemanyreads: right in 0 of 1 rip(s) (fivemanyreads1); frame 450 only 1
+  1 distinct CRC32: E0036697 x1
+  per rip: fivemanyreads1 frame 450 only E0036697
+  cache probe: 128 to 255 sectors (294.0 to 585.7 KiB, uncached read 363.0 ms, cached read 1.2 ms, 3 re-reads after a 256-sector run took 58.8 ms or more) x1
+track 5: CRC32 read under more than one condition: E0036697
+2026-12-05 16:01:16,552-0500 WARNING platterpus.uiscript.runner: ui script L361 info: each later cyanrip step may take 900s before it is killed
+2026-12-05 16:01:30,553-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed start: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 16:01:30,553-0500 WARNING platterpus.uiscript.runner: ui script L368 info: start: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 16:06:45,378-0500 INFO platterpus.uiscript.drive_speed_verbs: drive speed idle1: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 16:06:45,378-0500 WARNING platterpus.uiscript.runner: ui script L371 info: idle1: cap 14.0x (page 2Ah max 14.0x, current 14.0x; GET PERFORMANCE 5.7x to 14.0x); Pioneer settings FFFF0202FFFFFF00000000FFFFFFFF0000FFFF00FFFFFFFFFFFFFFFF000000FFFFFFFFFFFFFFFF00FFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; ata2: link 1.5 Gbps, transfer mode XFER_UDMA_5, speed-downs 0; boot 477035fa; disc pNtImOkdBm9RMBIalzx0w9cfsYY-
+2026-12-05 16:09:27,234-0500 INFO platterpus.ui.dialogs.script_console: script console closing with a run in flight (the console was closed; from outside the app)
+2026-12-05 16:09:27,234-0500 INFO platterpus.uiscript.runner: ui script run ended: the console was closed
+2026-12-05 16:09:27,234-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open normally, in front and focused
+2026-12-05 16:09:27,239-0500 INFO platterpus.uiscript.runner: ui script run saved to ~/platterpus-rig/platterpustestsession20261205t202531z/evidence/run
+2026-12-05 16:09:27,250-0500 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
+2026-12-05 16:09:27,252-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
+2026-12-05 16:09:27,252-0500 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
+2026-12-05 16:09:27,252-0500 INFO platterpus.logging_setup: debug logging disabled
+2026-12-05 16:09:27,259-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir, debug_logging)
+2026-12-05 16:09:27,260-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored output_dir: the run had '~/platterpus-rig/platterpustestsession20261205t202531z/rips', yours is '~/Music/rips'
+2026-12-05 16:09:27,260-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored debug_logging: the run had True, yours is False
+2026-12-05 16:09:27,264-0500 INFO platterpus.ui.dialogs.stacking: dialog 'The acceptance run stopped early — nothing to send' stacked above 'Run test script', the window it blocks
+2026-12-05 16:09:28,999-0500 INFO platterpus.ui.dialogs.centering: dialog closed: ScriptConsoleDialog ('Run test script') — rejected or closed
+2026-12-05 16:09:31,016-0500 INFO platterpus.ui.main_window: window close requested (from outside the app); tearing down workers (rip active=False)
+2026-12-05 16:09:31,174-0500 INFO platterpus.exit_work: exit check: nothing holds /dev/sr0; no ripper process is running, as the host sees them — Platterpus left nothing behind
