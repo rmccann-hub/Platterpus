@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.134] — 2026-12-07
+
 ### Added
 
 - **Tools → Check an old rip…: AccurateRip and CTDB on a rip already on disk, and a wrong read offset corrected** (the owner's word of 2026-12-05, TASKS R204; parity with CUETools, XLD and a Linux ripper's `image verify`). Choose a folder of FLAC files (or one whole-disc FLAC and its cue sheet) from any ripper, and the check says per track whether it is verified (at what confidence), wrong (rip it again) or not in either database. The disc's AccurateRip ID is computed from the files' table of contents; every track's checksums are measured at every offset AccurateRip allows in one pass, so a rip made with the wrong read offset is named with the number of samples it is off, and **Write corrected copies…** writes fixed FLACs, tags and cover art kept, into a new folder, each decoded back and checked against the database before it is called done. When CTDB can repair damaged samples, **Repair into a new folder…** runs the existing repair on copies. The originals are never written to. Everything heavy runs on a worker with a time-left line and a Stop that kills its child; the findings are saved as a small text file in the folder of files to send, `~/platterpus-rig/bundles/`. The bill of materials names the two new modules that import numpy (`bom.cdx.json`, `DEPENDENCIES.md`).
@@ -20301,7 +20303,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...HEAD
+[0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
 [0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
 [0.7.132]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...v0.7.132
 [0.7.131]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.130...v0.7.131
@@ -20405,4 +20408,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.133.*
+*Last updated for Platterpus v0.7.134.*
