@@ -175,7 +175,20 @@ into a new folder (non-destructive — your originals are untouched):
 
 ## Unknown discs
 
-If MusicBrainz has no match (or you're offline), rip it anyway with
+If MusicBrainz does not match the disc by its ID, it may still have the
+release. **Rip → Find the release by hand…** (also on the disc panel's
+right-click menu) searches MusicBrainz three ways: **By words** (artist,
+album, or both), **By link** (paste the address of the release's MusicBrainz
+page, or its ID), or **By barcode** (the 12 or 13 digits under the bars on the
+case; a mistyped digit is caught by its check digit). Each release found says
+in its **Fit with this disc** column how its track count and track lengths
+compare with your disc: ✓ fits, ⚠ close or does not fit (another pressing,
+perhaps), ⓘ not checked yet. **Use this release** loads it into the track list
+as a match would, every cell still editable; one that does not fit asks first,
+and the disc panel keeps saying so. The rip report records how the release was
+found.
+
+If MusicBrainz has no match at all (or you're offline), rip it anyway with
 **Rip → Rip as unknown album…**, which fills the track list with placeholders
 you can edit; the folder is named from the album artist/title you type.
 
