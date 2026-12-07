@@ -682,6 +682,19 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   — the documented `"-"` placeholder disc ID when only `toc=` is meaningful.
 - `get_release_by_id(mbid, includes=[…])` — full release detail (tracks, ISRCs,
   tags for genre).
+- **Find the release by hand (TASKS R207):** `search_releases(limit=N,
+  artist=…, release=…)` — field search; musicbrainzngs escapes Lucene's special
+  characters in each value and lower-cases it, an empty field is left out; and
+  `search_releases(query="barcode:<digits> OR barcode:<digits>", limit=N)` for a
+  barcode, the one raw query, built only from 8 to 14 ASCII digits and refused at
+  the call otherwise (`_BARCODE_FORM`). `N` is held to 1..`MAX_SEARCH_RESULTS`
+  (25). The answer is `{"release-list": [...]}`, read by the same coercing reader
+  as a disc-ID answer; a release with no id is dropped and logged. What is typed
+  is checked before any of this in `release_query.py`.
+- **One call at a time:** every call above runs under `_MB_CALL_LOCK`, because
+  two threads now call (the window's lookup worker and the find window's
+  worker), the socket timeout below is process-wide, and the library's 1-request-
+  a-second limiter keeps no lock.
 - All wrapped so `musicbrainzngs.WebServiceError`/`ResponseError` surface as our
   own error type; the adapter is the seam for this unmaintained dependency
   (Critical rule #1).
@@ -701,7 +714,8 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   - XML entity expansion is refused, not expanded (expat's amplification limit,
     expat 2.6.1 measured with Python 3.12), and reaches us as
     `MusicBrainzQueryError`;
-  - every call runs on the MusicBrainz worker thread, never the GUI thread.
+  - every call runs on a MusicBrainz worker thread (the lookup worker's or the
+    find window's), never the GUI thread.
 
   **What is NOT bounded, said rather than implied:** the body's size in memory,
   and the call's total time. `_MB_TIMEOUT_S` (30 s) is a *per-read* socket

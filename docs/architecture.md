@@ -1269,10 +1269,31 @@ library. Two of those files were each logged as "SEND THIS ONE FILE".
   script's relative `-D` lands here, and the album scan finds such a folder by
   the log cyanrip wrote in it (`test_session.RIPPER_LOG_GLOB`), since no app rip
   wrote a report there;
-- the one bundle, built from there.
+- the working files the one bundle is built from.
 
 The runner is contained with `ScriptRunner.contain_in`, which makes it write
 into that folder and build no bundle of its own.
+
+**The one file to send is in the ONE folder of files to send** (the owner,
+2026-12-05: *"make it so everything, all logs and files are all in the same
+locatoin to get here, i dont want to need to look around"*; TASKS R270). The
+session's bundle had sat inside its session folder while a `--run-script` run's
+and every report bundle went to the hidden `~/.local/share/platterpus/bundles/`,
+and the Disc census script's closing lines named that one. Every bundle of every
+kind now goes to `paths.SEND_DIR` (`~/platterpus-rig/bundles/`, beside the
+session folders), named for what it is and when by `send_folder.bundle_kind`
+(`platterpusDisccensus20261205t161014z.tar.gz`, `platterpusReportbundle…`); the
+closing dialog opens that folder, Help → *Open the folder of files to send*
+opens it at any time, and every rig script's DONE lines name it in the same
+words (`tests/test_send_folder.py`). During a test run a rip's report bundle
+stays in the session's `ripbundles/`: the test bundle carries the same, and a
+Full acceptance run's sixty would bury the one file. Pruning counts each kind on
+its own, so a day's report bundles never prune a test bundle. **Extending it:** a
+new route that writes a bundle passes `dest_dir=paths.SEND_DIR` (read when it
+writes, so the suite's `conftest.py` can move it) and a `kind` from
+`send_folder.bundle_kind`; a new kind of file the bundle must carry goes on
+`evidence_bundle.ALLOWED_SUFFIXES` only if it is text, and gets a filed name in
+`scripts/evidence_names.py`.
 
 **The rips are a sibling of `evidence`, never inside it**, and the stager
 refuses them by name. `evidence` is archived under the allowlist that admits

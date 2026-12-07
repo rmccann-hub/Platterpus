@@ -19,6 +19,9 @@ FIXED: dict[str, str] = {
     "SOURCES.txt": "sources.txt",
     # The drive report every bundle carries from 0.7.133 (first filed 2026-12-04).
     "drive-report.txt": "drivereport.txt",
+    # A `--run-script` run's own bundle carries the settings file at its top
+    # level from R270 (2026-12-05), as a session's does under its artifacts.
+    "config.toml": "config.toml",
     "session/run/report.json": "scriptreport.json",
     "session/run/transcript.txt": "transcript.txt",
     "session/run/rig-check/MANIFEST.txt": "rigcheckmanifest.txt",
@@ -105,6 +108,8 @@ def _as_session_member(rel: str) -> str:
         return "session/artifacts/0platterpus/log.txt"
     if m := re.fullmatch(r"applog/log\.txt\.(\d)", rel):
         return f"session/zz-applog-rotations/0platterpus/log.txt.{m[1]}"
+    if rel == "applog/drive-speed-history.jsonl":
+        return "session/artifacts/0platterpus/drive-speed-history.jsonl"
     for prefix, session in RUN_SCRIPT_LAYOUT:
         if rel.startswith(prefix):
             return session + rel[len(prefix) :]
@@ -153,6 +158,10 @@ def staged_name(rel: str) -> str | None:
         return f"platterpusapplog{m[1]}.txt"
     if m := re.fullmatch(r"session/artifacts/\d+platterpus/config\.toml", rel):
         return "config.toml"
+    # The drive-speed history beside the app log, in every bundle from R270
+    # (2026-12-05); the owner uploaded it by hand until then.
+    if re.fullmatch(r"session/artifacts/\d+platterpus/drive-speed-history\.jsonl", rel):
+        return "drivespeedhistory.jsonl"
     if m := re.fullmatch(r"session/run/cacheprobe\d*\.txt", rel):
         return "cacheprobe.txt"
     # cd-paranoia's own `cdparanoia.log` from the same step, kept since 0.7.116

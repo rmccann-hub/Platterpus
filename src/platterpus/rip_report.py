@@ -902,11 +902,16 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-#      Also v49, still unreleased, additions only (TASKS R210):
+# v50 (TASKS R207, after 0.7.133 shipped v49): `disc.release_found_by`, how the
+#      release the rip is tagged from was found, read at Start: `text_search`,
+#      `pasted_link` or `barcode` (Rip → Find the release by hand…),
+#      `disc_id_lookup` (MusicBrainz matched the disc's ID, the picker included)
+#      or `no_release` (an unknown-album rip); null when Start did not read it.
+#      Also v50, still unreleased, additions only (TASKS R210):
 #      `cover_art.embed_resized`, the embedded copy's resize under Settings' size
 #      limit (`"3000×3000 to 1000×1000"`), null when embedded as found; the saved
 #      cover file is never resized.
-REPORT_SCHEMA_VERSION: int = 49
+REPORT_SCHEMA_VERSION: int = 50
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -3238,7 +3243,7 @@ def _cover_art(result: object | None) -> dict | None:
         "format": getattr(result, "format", "") or None,
         "error": getattr(result, "error", "") or None,
         "additional_saved": list(getattr(result, "additional_saved", []) or []) or None,
-        # v49, still unreleased (TASKS R210): the embedded copy's resize under the
+        # v50, still unreleased (TASKS R210): the embedded copy's resize under the
         # size limit, "3000×3000 to 1000×1000"; null when embedded as found.
         "embed_resized": getattr(result, "embed_resized", "") or None,
     }

@@ -451,6 +451,9 @@ class MainWindowShared(_SeamBase):
         ) -> None: ...
         def _is_stale_mb_result(self, context: str) -> bool: ...
         def _fetch_release_detail(self, mbid: str, context: str) -> None: ...
+        def _on_mb_release_detail(
+            self, context: str, detail: ReleaseDetail
+        ) -> None: ...
 
         # Defined in DiscReturnMixin (main_window_disc_return.py):
         def _park_disc(self) -> None: ...
@@ -484,6 +487,9 @@ class MainWindowShared(_SeamBase):
         def _post_rip_still_running(self) -> str: ...
         def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
         def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin
+        def _release_found_by_now(
+            self, unknown: bool, release_id: str
+        ) -> str: ...  # R207
 
         # WorkTimeMixin (main_window_work_time.py): the post-rip jobs' time-left
         # lines, begun and ended by RipMixin and CtdbRepairMixin (TASKS R263).
