@@ -1150,7 +1150,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **406 -> 447** (2026-10-26, TASKS R43, the CTDB localisation): the result carries `localisation`, and the verify makes the second, lazy decode pass that feeds it and hangs each track's located samples on the track before the sentence is worded. The arithmetic lives in `ctdb/localise.py`, `ctdb/verify_parity.py`, `ctdb/syndromes.py` and `ctdb/rs_decode.py`; this is where the verify meets it.
     # **447 -> 461** (2026-11-04, TASKS R43, the CTDB repair): the result keeps the lookup's `entries`, every measured whole-disc CRC by offset (`disc_crcs`) and the `repair` record, which is what a repair reads and the report writes. The repair itself is `ctdb/repair*.py`.
     # **461 -> 468** (2026-11-05, TASKS R133, the automatic CTDB repair): `after_repair`, the verify run again on the repaired files, beside the read's verdict.
-    "ctdb/verify.py": 468,
+    # **468 -> 478** (2026-12-05, TASKS R204, Check an old rip): `verify_rip` takes a known TOC and a PCM factory, so a whole-disc image's tracks are checked without a TOC built from one file per track; the check itself lives in `old_rip/`.
+    "ctdb/verify.py": 478,
     # 299 -> 306 on 2026-10-20, crossing the heuristic. **One job, kept as one
     # module**: replacing home paths at export. The 2026-10-20 Full run left the
     # owner's username in a filed bundle, because a JSON ``\n`` escape sits
@@ -2118,7 +2119,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
     # **771 -> 802** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): the Guide says Full asks for an unknown disc and re-reads the damaged one, how to skip the unknown disc, the run's by-hand moments as one recipe (gap G23, R296: R1's quiet half hour, X7's prompt, Z1's empty tray, the after-run suspend, restart and power-off), and what the Full acceptance run cannot do.
     # Merged 2026-12-07: R277 on top of R270 and R207; the real count after the merge.
-    "help_content.py": 826,
+    # **-> 809** (2026-12-07): r45-checkrip merged; R204's *Checking an old rip* section (771 -> 785 on its branch) beside the above.
+    # Merged 2026-12-07: R204 on top of R277; the real count after the merge.
+    "help_content.py": 840,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2866,7 +2869,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1976 -> 1986** (2026-12-05, TASKS R207): `FindReleaseMixin` in the class list, Rip → Find the release by hand… (also shown in the album menu, and locked during a rip), the closing window closing an open search, and `_on_mb_release_detail` asking whether a hand pick stands; the logic is `ui/main_window_find_release.py`, the window `ui/find_release_dialog.py`.
     # R270 (2026-12-05) 1976 -> 2004: every bundle in the one folder of files to send, named for what it is
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
-    "ui/main_window.py": 2014,
+    # **-> 2042** (2026-12-07): r45-checkrip merged; R204's Tools → Check an old rip… entry, `open_old_rip_check` (deleted on close) and the close that stops its worker (1976 -> 2004 on its branch) beside the above.
+    "ui/main_window.py": 2042,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most

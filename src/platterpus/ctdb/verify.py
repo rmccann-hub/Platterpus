@@ -33,7 +33,7 @@ import dataclasses
 import enum
 import logging
 import subprocess
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -61,7 +61,7 @@ from platterpus.ctdb.sweep import (
     disc_frames,
     sweep_disc,
 )
-from platterpus.ctdb.toc import SamplesProbe, disc_toc_from_files
+from platterpus.ctdb.toc import DiscToc, SamplesProbe, disc_toc_from_files
 from platterpus.ctdb.track_wording import per_track_sentence
 
 log = logging.getLogger(__name__)
@@ -229,6 +229,8 @@ def verify_rip(
     data_tracks: Sequence[int] = (),
     decoder: PcmDecoder | None = None,
     samples_probe: SamplesProbe | None = None,
+    toc: DiscToc | None = None,
+    pcm_chunks: Callable[[], Iterable[bytes]] | None = None,
 ) -> CtdbVerifyResult:
     """Verify the rip in `flac_paths` against CTDB. Never raises for expected
     failure modes — returns a verdict instead.
@@ -243,7 +245,11 @@ def verify_rip(
     :func:`not_whole_disc_result`.
 
     `decoder`/`samples_probe` are injected in tests; production defaults use
-    the host `flac`/`metaflac`.
+    the host `flac`/`metaflac`. ``toc`` and ``pcm_chunks`` are for a caller that
+    already knows the disc (Check an old rip, TASKS R204, ``old_rip/check.py``,
+    whose files may be one whole-disc image): the TOC to look up, and a factory
+    of the disc's PCM in order, called once per pass, in place of decoding
+    ``flac_paths`` one file per track.
     """
     decoder = decoder or decode.decode_flac_to_pcm
     samples_probe = samples_probe or decode.total_samples
@@ -261,8 +267,14 @@ def verify_rip(
         return not_whole_disc_result(len(flac_paths), disc_tracks, data_tracks)
 
     # 1) TOC → 2) lookup.
+    def chunks() -> Iterable[bytes]:
+        if pcm_chunks is not None:
+            return pcm_chunks()
+        return (decoder(Path(p)) for p in flac_paths)
+
     try:
-        toc = disc_toc_from_files(flac_paths, samples_probe)
+        if toc is None:
+            toc = disc_toc_from_files(flac_paths, samples_probe)
     except decode.DecoderUnavailable as exc:
         return CtdbVerifyResult(Verdict.DECODER_UNAVAILABLE, message=str(exc))
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
@@ -288,9 +300,7 @@ def verify_rip(
     #    frame count and track starts up front (the back trim is length-dependent),
     #    which the TOC gives us before decoding.
     try:
-        measured = sweep_disc(
-            (decoder(Path(p)) for p in flac_paths), toc, disc_range=DISC_OFFSET_RANGE
-        )
+        measured = sweep_disc(chunks(), toc, disc_range=DISC_OFFSET_RANGE)
     except decode.DecoderUnavailable as exc:
         return _db_only_result(result, Verdict.DECODER_UNAVAILABLE, str(exc))
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
@@ -311,7 +321,7 @@ def verify_rip(
         result.entries,
         measured.disc,
         measured.tracks,
-        (decoder(Path(p)) for p in flac_paths),
+        chunks(),
         total_frames,
         client,
     )
