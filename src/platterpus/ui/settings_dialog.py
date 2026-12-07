@@ -76,12 +76,14 @@ from platterpus import (
     option_labels,
     settings_validation,
 )
+from platterpus.adapters.transcode import FORMAT_LOSSES
 from platterpus.config import Config
 from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
 from platterpus.ui.setting_homes import (
@@ -281,6 +283,12 @@ class SettingsDialog(CenteredDialog):
             ("WavPack (.wv) — lossless, keeps tags and cover art", "wavpack"),
             ("MP3 — lossy, best-quality VBR, keeps tags and cover art", "mp3"),
             ("WAV — raw PCM, basic tags only, no cover art", "wav"),
+            # TASKS R217 (the owner's word of 2026-11-25, KDD-48): each made from
+            # the FLAC by ffmpeg's own encoder, through the one transcode adapter.
+            ("ALAC (.m4a) — lossless, keeps common tags and cover art", "alac"),
+            ("AIFF — lossless PCM, keeps tags and cover art", "aiff"),
+            ("Opus — lossy, small, keeps tags; cover beside the files", "opus"),
+            ("Vorbis (.ogg) — lossy, keeps tags; cover beside the files", "vorbis"),
         ):
             self._format_combo.addItem(label, value)
         format_index = self._format_combo.findData(config.output_format)
@@ -291,7 +299,10 @@ class SettingsDialog(CenteredDialog):
             "creates the selected format alongside it (a post-rip transcode). "
             "FLAC and WavPack are lossless; MP3 is high-quality lossy (VBR ~245 "
             "kbps) for portability; WAV is raw PCM with basic tags only (no album "
-            "artist, no cover art)."
+            "artist, no cover art). ALAC and AIFF are lossless too; Opus (160 "
+            "kbps) and Vorbis (quality 6) are lossy, smaller than MP3 for the "
+            "same quality. A line under this box says what the chosen format "
+            "cannot keep."
         )
         form.addRow("Output format:", self._format_combo)
 
@@ -299,18 +310,45 @@ class SettingsDialog(CenteredDialog):
         # chunk holds only the basic ones (`WAV_KEPT_TAGS`). Surface exactly
         # what is lost the moment WAV is picked, so it's never a silent
         # surprise — WavPack is the lossless-with-tags alternative.
-        self._wav_warning_label: QLabel = QLabel(
+        self._wav_warning_text: str = (
             f"⚠ WAV keeps only basic tags: {WAV_KEPT_TAGS}. Album artist, disc "
             "number, the MusicBrainz IDs, any other tags and the cover art are "
             "lost. For lossless audio that keeps all your metadata, choose "
-            "WavPack instead.",
-            self,
+            "WavPack instead."
         )
+        self._wav_warning_label: QLabel = QLabel(self._wav_warning_text, self)
         self._wav_warning_label.setTextFormat(Qt.TextFormat.PlainText)
         self._wav_warning_label.setWordWrap(True)
         form.addRow("", self._wav_warning_label)
         self._format_combo.currentIndexChanged.connect(self._update_wav_warning)
         self._update_wav_warning()
+
+        # More formats in the same rip (TASKS R216): one tick-box per derived
+        # format, stored as one setting (`ui/format_ticks.py`). Each ticked
+        # format is made from the FLAC and checked against it, like the Output
+        # format's copy; the Output format's own box is greyed out.
+        self._extra_formats_ticks: FormatTicks = FormatTicks(
+            config.extra_output_formats, self
+        )
+        self._extra_formats_ticks.setToolTip(
+            "Also make these formats in the same rip, beside the Output format. "
+            "Each is made from the FLAC master after the rip and checked against "
+            "it (lossless ones sample for sample, lossy ones by decoding them "
+            "whole), so the disc is read once however many you tick. Each takes "
+            "its own disk space and a little time: tick 'Opus', say, for a small "
+            "copy for a phone beside a lossless Output format. None are ticked by "
+            "default."
+        )
+        form.addRow("Also make:", self._extra_formats_ticks)
+        # What the ticked formats cannot keep, worded once in the transcode
+        # adapter (`FORMAT_LOSSES`), the same words the line above uses.
+        self._extra_formats_warning_label: QLabel = QLabel("", self)
+        self._extra_formats_warning_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._extra_formats_warning_label.setWordWrap(True)
+        form.addRow("", self._extra_formats_warning_label)
+        self._format_combo.currentIndexChanged.connect(self._update_extra_formats)
+        self._extra_formats_ticks.changed.connect(self._update_extra_formats)
+        self._update_extra_formats()
 
         # MP3 encoder quality (ffmpeg -q:a N == lame -V N). 0 is the
         # best-practice VBR (~245 kbps — HydrogenAudio's recommendation, and
@@ -332,6 +370,37 @@ class SettingsDialog(CenteredDialog):
         )
         form.addRow("MP3 VBR quality:", self._mp3_quality_spin)
         self._format_combo.currentIndexChanged.connect(self._update_mp3_quality_enabled)
+        self._extra_formats_ticks.changed.connect(self._update_mp3_quality_enabled)
+
+        # Opus's bitrate and Vorbis's quality (the owner's "Do all" of
+        # 2026-12-05): the same shape as MP3's knob, live while that format is
+        # made (as the Output format or under Also make), and not goal-driven.
+        # Bounds from the validator, which takes them from the transcode adapter.
+        self._opus_bitrate_spin: QSpinBox = QSpinBox(self)
+        self._opus_bitrate_spin.setRange(
+            settings_validation.OPUS_BITRATE_MIN, settings_validation.OPUS_BITRATE_MAX
+        )
+        self._opus_bitrate_spin.setSingleStep(16)
+        self._opus_bitrate_spin.setSuffix(" kbps")
+        self._opus_bitrate_spin.setValue(config.opus_bitrate_kbps)
+        self._opus_bitrate_spin.setToolTip(
+            "Opus encoder bitrate (VBR), in kbps: 160 is the default, a generous "
+            "listening copy; 64 is the smallest allowed, 256 the largest. Only "
+            "affects Opus copies; the FLAC master is always lossless."
+        )
+        form.addRow("Opus bitrate:", self._opus_bitrate_spin)
+        self._vorbis_quality_spin: QSpinBox = QSpinBox(self)
+        self._vorbis_quality_spin.setRange(
+            settings_validation.VORBIS_QUALITY_MIN,
+            settings_validation.VORBIS_QUALITY_MAX,
+        )
+        self._vorbis_quality_spin.setValue(config.vorbis_quality)
+        self._vorbis_quality_spin.setToolTip(
+            "Vorbis encoder quality: 0 = smallest files, 10 = best; 6 is the "
+            "default (about 192 kbps). Only affects Vorbis copies; the FLAC "
+            "master is always lossless."
+        )
+        form.addRow("Vorbis quality:", self._vorbis_quality_spin)
         self._update_mp3_quality_enabled()
 
         # --- Made from the kept FLACs after a rip (TASKS R201-R203) ---
@@ -382,6 +451,20 @@ class SettingsDialog(CenteredDialog):
             "verify against AccurateRip and CTDB."
         )
         form.addRow("HDCD:", self._hdcd_check)
+        # An M3U playlist beside the tracks (TASKS R218, `playlist.py`).
+        self._m3u_playlist_check: QCheckBox = QCheckBox(
+            "Write an M3U playlist beside the tracks", self
+        )
+        self._m3u_playlist_check.setChecked(config.m3u_playlist)
+        self._m3u_playlist_check.setToolTip(
+            "ON: after the rip, a playlist listing the album's tracks in order is "
+            "written in the album folder, named after it ('Album (1995).m3u'), so "
+            "a player can open the album as one item; and one more for each other "
+            "format the rip made ('Album (1995) (MP3).m3u'). OFF (default): no "
+            "playlist, because a music library imports each one as a playlist of "
+            "its own."
+        )
+        form.addRow("Playlist:", self._m3u_playlist_check)
 
         # --- EAC bit-perfect parity gaps (KDD-13) ---
         # Cover art: "" = don't fetch. With cyanrip the GUI fetches the front
@@ -1317,9 +1400,13 @@ class SettingsDialog(CenteredDialog):
             "disc_image": self._disc_image_combo.currentData(),
             "deemphasised_copy": self._deemphasised_copy_check.isChecked(),
             "hdcd_check_after_rip": self._hdcd_check.isChecked(),
+            "m3u_playlist": self._m3u_playlist_check.isChecked(),
             "output_format": self._format_combo.currentData(),
+            "extra_output_formats": self._extra_formats_ticks.value(),
             "rip_goal": self._goal_combo.currentData(),
             "mp3_vbr_quality": self._mp3_quality_spin.value(),
+            "opus_bitrate_kbps": self._opus_bitrate_spin.value(),
+            "vorbis_quality": self._vorbis_quality_spin.value(),
         }
 
     def has_unapplied_edits(self) -> bool:
@@ -1384,6 +1471,8 @@ class SettingsDialog(CenteredDialog):
                 widget.currentIndexChanged.connect(self._update_apply_enabled)
             elif isinstance(widget, QLineEdit):
                 widget.textChanged.connect(self._update_apply_enabled)
+            elif isinstance(widget, FormatTicks):
+                widget.changed.connect(self._update_apply_enabled)
         self._update_apply_enabled()
 
     def _update_apply_enabled(self) -> None:
@@ -1398,13 +1487,41 @@ class SettingsDialog(CenteredDialog):
 
     # --- Internals ---------------------------------------------------------
 
+    def _update_extra_formats(self) -> None:
+        """Grey out the Output format's own box; say what the ticked ones lose."""
+        fmt = self._format_combo.currentData()
+        self._extra_formats_ticks.set_primary(fmt if isinstance(fmt, str) else "")
+        losses = [
+            f"⚠ {FORMAT_LOSSES[f]}."
+            for f in self._extra_formats_ticks.ticked()
+            if f in FORMAT_LOSSES
+        ]
+        self._extra_formats_warning_label.setText("\n".join(losses))
+        self._extra_formats_warning_label.setVisible(bool(losses))
+
     def _update_wav_warning(self) -> None:
-        """Show the lost-tags/art warning only when WAV is the selected format."""
-        self._wav_warning_label.setVisible(self._format_combo.currentData() == "wav")
+        """Say what the chosen format loses; hidden for a format that keeps all.
+
+        WAV keeps its own, longer sentence (it names what a WAV still holds and
+        the format to choose instead). Since TASKS R217 the same line warns for
+        the other formats that cannot carry everything, worded in
+        ``transcode.FORMAT_LOSSES`` beside the encodes it describes.
+        """
+        fmt = self._format_combo.currentData()
+        loss = FORMAT_LOSSES.get(fmt, "") if isinstance(fmt, str) else ""
+        if fmt == "wav":
+            self._wav_warning_label.setText(self._wav_warning_text)
+        elif loss:
+            self._wav_warning_label.setText(f"⚠ {loss}.")
+        self._wav_warning_label.setVisible(bool(loss))
 
     def _update_mp3_quality_enabled(self) -> None:
-        """The MP3 quality knob only applies when MP3 is the chosen format."""
-        self._mp3_quality_spin.setEnabled(self._format_combo.currentData() == "mp3")
+        """Each encoder knob is live only while its format is made: as the
+        Output format, or ticked under Also make (MP3, Opus, Vorbis)."""
+        made = {self._format_combo.currentData(), *self._extra_formats_ticks.ticked()}
+        self._mp3_quality_spin.setEnabled("mp3" in made)
+        self._opus_bitrate_spin.setEnabled("opus" in made)
+        self._vorbis_quality_spin.setEnabled("vorbis" in made)
 
     def _update_read_speed_enabled(self) -> None:
         """The fixed-speed spinner only applies in Fixed mode; in Adaptive-ladder
@@ -1753,5 +1870,7 @@ def _set_widget_value(widget: QWidget, value: object) -> None:
             log.warning("settings: no option carries %r; left as it was", value)
     elif isinstance(widget, QLineEdit):
         widget.setText(str(value))
+    elif isinstance(widget, FormatTicks):
+        widget.set_value(str(value))
     else:
         log.error("settings: cannot set a %s", type(widget).__name__)

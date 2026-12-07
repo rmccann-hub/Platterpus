@@ -100,6 +100,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: baseline sets the two new settings to their shipped defaults (`set
 #: rip_on_insert off`, `set cover_art_max_px 0`), so a run never borrows the
 #: operator's; 1069 to 1071 (1270 expanded).
+#: Re-pinned 2026-12-05 for TASKS R216-R218 (merged after R270 on 2026-12-07):
+#: K5 to K8, a one-track rip in each of the four formats added that day (ALAC,
+#: AIFF, Opus, Vorbis), so the run rips in every format the program offers, and
+#: the baseline's two new settings (no extra formats, no playlist): 1069 steps to
+#: 1143 (1342 expanded). Then the owner's "Do all" of 2026-12-05: the baseline
+#: sets Opus bitrate and Vorbis quality to their defaults, and the header counts
+#: K5 to K8 in the main run's length: 1145 (1344 expanded).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
         "f5ffb27afc162eec59e9846313302205adca5a1d8524db39b8fdd094892acf54",

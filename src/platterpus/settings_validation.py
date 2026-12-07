@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from platterpus import goal_presets
+from platterpus.adapters import transcode
+from platterpus.adapters.transcode import SUPPORTED_FORMATS
 from platterpus.config import Config
 from platterpus.cyanrip_cli import (
     DEFAULT_MAX_RETRIES,
@@ -95,6 +97,12 @@ MAX_RETRIES_LABEL: str = "Max retries"
 SECURE_REREP_LABEL: str = "Extra matching reads to trust a track"
 MP3_QUALITY_MIN: int = 0
 MP3_QUALITY_MAX: int = 9
+# Opus's bitrate and Vorbis's quality: the transcode adapter's bounds, the one
+# copy (the argv chokepoint refuses outside them too, `transcode.quality_problem`).
+OPUS_BITRATE_MIN: int = transcode.OPUS_BITRATE_KBPS_MIN
+OPUS_BITRATE_MAX: int = transcode.OPUS_BITRATE_KBPS_MAX
+VORBIS_QUALITY_MIN: int = transcode.VORBIS_QUALITY_MIN
+VORBIS_QUALITY_MAX: int = transcode.VORBIS_QUALITY_MAX
 
 # Windows/NTFS/exFAT portability hazards in a naming template's LITERAL text
 # (maintainer-approved warning, 2026-07-21 — see docs/dependency-contracts.md
@@ -114,7 +122,9 @@ _WINDOWS_RESERVED_NAMES: frozenset[str] = frozenset(
 
 # Enum-valued fields → their allowed values (must match the Settings combos and
 # the consumers downstream). Kept here so the validator rejects a bad hand-edit.
-_ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset({"flac", "wavpack", "mp3", "wav"})
+#: FLAC (the master itself) and every format the one transcode adapter derives
+#: from it: one list, so a format added there (TASKS R217) is allowed here.
+_ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset({"flac"}) | SUPPORTED_FORMATS
 _ALLOWED_COVER_ART: frozenset[str] = frozenset({"", "embed", "file", "complete"})
 #: The whole-disc image's cue styles (TASKS R201); "off" makes no image. The one
 #: list is `disc_image_cue.CUE_STYLES`, so the two cannot drift.
@@ -236,6 +246,8 @@ def validate_config(config: Config) -> list[ValidationIssue]:
         ),
         ("read_speed", READ_SPEED_MIN, READ_SPEED_MAX, "Fixed read speed"),
         ("mp3_vbr_quality", MP3_QUALITY_MIN, MP3_QUALITY_MAX, "MP3 VBR quality"),
+        ("opus_bitrate_kbps", OPUS_BITRATE_MIN, OPUS_BITRATE_MAX, "Opus bitrate"),
+        ("vorbis_quality", VORBIS_QUALITY_MIN, VORBIS_QUALITY_MAX, "Vorbis quality"),
     ):
         run(
             field_name,
@@ -277,6 +289,15 @@ def validate_config(config: Config) -> list[ValidationIssue]:
             allowed,
             label,
         )
+
+    # More formats in the same rip (TASKS R216): each name, then the pair with
+    # the Output format (a name the Output format already makes is a warning).
+    run(
+        "extra_output_formats",
+        validate_extra_output_formats,
+        config.extra_output_formats,
+        config.output_format,
+    )
 
     # Every remaining field is a boolean toggle or bookkeeping value. We validate
     # their TYPE too (a hand-edited config.toml could put a string where a
@@ -402,6 +423,7 @@ _BOOL_FIELDS: tuple[str, ...] = (
     "save_additional_art",
     "deemphasised_copy",
     "hdcd_check_after_rip",
+    "m3u_playlist",
     "test_script_autorun",
 )
 
@@ -426,7 +448,10 @@ def validated_field_names() -> frozenset[str]:
             "secure_rerip_matches",
             "read_speed",
             "mp3_vbr_quality",
+            "opus_bitrate_kbps",
+            "vorbis_quality",
             "output_format",
+            "extra_output_formats",
             "cover_art",
             "cover_art_max_px",
             "disc_image",
@@ -1156,6 +1181,93 @@ def _validate_choice(
         shown = ", ".join(sorted(repr(a) for a in allowed))
         return [ValidationIssue(field, f"{label} must be one of: {shown}.")]
     return []
+
+
+#: The longest ``extra_output_formats`` text accepted: every derived format's
+#: name with its comma is well under it, so anything longer is not a list of them.
+EXTRA_FORMATS_MAX_CHARS: int = 120
+#: The Settings row's label, as the messages name it.
+EXTRA_FORMATS_LABEL: str = "Also make"
+#: The only characters the list may hold: ASCII lowercase letters and digits
+#: (every format name, "mp3" included), the comma between names and spaces.
+_EXTRA_FORMATS_CHARS: frozenset[str] = frozenset(
+    "abcdefghijklmnopqrstuvwxyz0123456789, "
+)
+
+
+def validate_extra_output_formats(
+    value: object, output_format: object = "flac"
+) -> list[ValidationIssue]:
+    """The formats made beside the Output format (TASKS R216). Pure.
+
+    Checked for type, length, character set and format, in that order, each
+    with its own message: a comma-separated list of derived format names
+    (``"opus,alac"``), each one the transcode adapter makes, none twice, and
+    never ``flac`` (the master is always made). ``""`` is none. A name that is
+    also the Output format is a WARNING, not an error: it is made once, by the
+    Output format's step, so nothing is lost by saving it.
+    """
+    field = "extra_output_formats"
+    if not isinstance(value, str):
+        return [ValidationIssue(field, f"{EXTRA_FORMATS_LABEL} must be text.")]
+    if len(value) > EXTRA_FORMATS_MAX_CHARS:
+        return [
+            ValidationIssue(
+                field,
+                f"{EXTRA_FORMATS_LABEL} is {len(value)} characters; a list of "
+                f"formats is at most {EXTRA_FORMATS_MAX_CHARS}.",
+            )
+        ]
+    bad_chars = sorted({c for c in value if c not in _EXTRA_FORMATS_CHARS})
+    if bad_chars:
+        return [
+            ValidationIssue(
+                field,
+                f"{EXTRA_FORMATS_LABEL} may hold only lowercase format names and "
+                f"commas, not {', '.join(repr(c) for c in bad_chars)}.",
+            )
+        ]
+    if not value.strip():
+        return []
+    names = [part.strip() for part in value.split(",")]
+    issues: list[ValidationIssue] = []
+    allowed = ", ".join(sorted(SUPPORTED_FORMATS))
+    seen: set[str] = set()
+    for name in names:
+        if not name:
+            issues.append(
+                ValidationIssue(field, f"{EXTRA_FORMATS_LABEL} has an empty entry.")
+            )
+        elif name == "flac":
+            issues.append(
+                ValidationIssue(
+                    field,
+                    f"{EXTRA_FORMATS_LABEL} cannot list flac: the FLAC master is "
+                    "always made.",
+                )
+            )
+        elif name not in SUPPORTED_FORMATS:
+            issues.append(
+                ValidationIssue(
+                    field,
+                    f"{EXTRA_FORMATS_LABEL}: {name!r} is not a format; choose from "
+                    f"{allowed}.",
+                )
+            )
+        elif name in seen:
+            issues.append(
+                ValidationIssue(field, f"{EXTRA_FORMATS_LABEL} lists {name} twice.")
+            )
+        elif name == output_format:
+            issues.append(
+                ValidationIssue(
+                    field,
+                    f"{name} is already the Output format, so it is made once.",
+                    SEVERITY_WARNING,
+                )
+            )
+        seen.add(name)
+    return issues
 
 
 def _validate_bool(field: str, value: object) -> list[ValidationIssue]:

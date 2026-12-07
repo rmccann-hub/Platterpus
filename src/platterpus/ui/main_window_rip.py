@@ -2501,15 +2501,23 @@ class RipMixin(MainWindowShared):
                 ripper_fetches_art=False,
                 release_id=self._current_release_id,
             )
+            # HDCD, the copies, the image and the extra formats (TASKS R201-R203,
+            # R216), frozen now with what this rip told cyanrip about emphasis
+            # (`-W`/`-E`). Planned BEFORE the cover, because an extra format that
+            # cannot embed a cover needs the folder copy too (just below).
+            extras_plan = derived_extras.plan_from_config(
+                self._config, self._rip_emphasis_handling()
+            )
             # WavPack/WAV can't carry an embedded cover (the transcode drops it —
             # FLAC/MP3 keep theirs), so for those formats make sure the front
             # cover still lands in the album folder as cover.<ext> — the only way
             # they get a visible cover. Force the folder save whenever art is
             # wanted (cover_art mode set) and the disc was identified, so a
-            # folder copy always exists alongside any embedded one.
+            # folder copy always exists alongside any embedded one. The formats
+            # ticked under Also make count too (R216): an Opus copy needs it.
+            made_formats = [f for f in (transcode_fmt, *extras_plan.formats) if f]
             if (
-                transcode_fmt
-                and transcode_fmt not in EMBEDS_COVER_ART
+                any(f not in EMBEDS_COVER_ART for f in made_formats)
                 and self._config.cover_art
                 and (self._current_release_id or "").strip()
             ):
@@ -2526,11 +2534,6 @@ class RipMixin(MainWindowShared):
             local_cover = getattr(self, "_manual_cover_path", None)
             if local_cover and not (embed or save_file):
                 embed = True
-            # HDCD, the de-emphasised copy and the image (TASKS R201-R203), frozen
-            # now with what this rip told cyanrip about emphasis (`-W`/`-E`).
-            extras_plan = derived_extras.plan_from_config(
-                self._config, self._rip_emphasis_handling()
-            )
             if (
                 tag
                 or embed
@@ -2549,6 +2552,8 @@ class RipMixin(MainWindowShared):
                     save_file=save_file,
                     transcode_fmt=transcode_fmt,
                     mp3_vbr_quality=self._config.mp3_vbr_quality,
+                    opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                    vorbis_quality=self._config.vorbis_quality,
                     restore_colons=restore_colons,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
@@ -2587,6 +2592,8 @@ class RipMixin(MainWindowShared):
                         ),
                         transcode_fmt=transcode_fmt,
                         mp3_vbr_quality=self._config.mp3_vbr_quality,
+                        opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                        vorbis_quality=self._config.vorbis_quality,
                         extras_plan=extras_plan,
                         log_file=Path(log_path),
                         flac_verify=bool(
@@ -2769,6 +2776,8 @@ class RipMixin(MainWindowShared):
         save_file: bool,
         transcode_fmt: str = "",
         mp3_vbr_quality: int = 0,
+        opus_bitrate_kbps: int = 160,
+        vorbis_quality: int = 6,
         restore_colons: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
@@ -2992,6 +3001,8 @@ class RipMixin(MainWindowShared):
                         masters,
                         fmt=transcode_fmt,
                         mp3_vbr_quality=mp3_vbr_quality,
+                        opus_bitrate_kbps=opus_bitrate_kbps,
+                        vorbis_quality=vorbis_quality,
                         runner=transcode_counter.counting(TRANSCODE_RUNNER),
                     )
                 except Exception:  # noqa: BLE001 — must never crash the GUI

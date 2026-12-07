@@ -243,7 +243,7 @@ SPECS: list[DependencySpec] = [
     ),
     DependencySpec(
         dep_id="ffmpeg",
-        display_name="ffmpeg (WavPack/MP3/WAV transcoder)",
+        display_name="ffmpeg (transcoder for every format but FLAC)",
         probe=_probe_ffmpeg,
         min_version=(4, 0),
         tier=Tier.MANUAL,
@@ -251,9 +251,11 @@ SPECS: list[DependencySpec] = [
         search_string="install ffmpeg Bazzite Fedora host export Distrobox",
         description=(
             "Optional. The encoder for the Output-format feature (KDD-22): "
-            "transcodes the FLAC master to WavPack, MP3, or WAV when a non-FLAC "
-            "output is selected, AND verifies those derived files afterward "
-            "(decode-to-PCM bit-compare for lossless, decode-clean for MP3). "
+            "transcodes the FLAC master to WavPack, MP3, WAV, ALAC, AIFF, Opus or "
+            "Vorbis when a non-FLAC output is selected, AND verifies those derived "
+            "files afterward (decode-to-PCM bit-compare for lossless, decode-clean "
+            "for the lossy ones). MP3, Opus and Vorbis need the libmp3lame, libopus "
+            "and libvorbis encoders, which distribution builds of ffmpeg carry. "
             "It also makes the whole-disc image, the de-emphasised copy of a "
             "pre-emphasised disc and the excerpts of unsure positions, and asks "
             "the tracks whether the disc carries HDCD. "

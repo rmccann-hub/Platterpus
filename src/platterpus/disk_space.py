@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import logging
 import shutil
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -44,13 +44,19 @@ PCM_BYTES_PER_SECOND: Final[int] = 44_100 * 2 * 2
 FLAC_FLOOR: Final[float] = 0.3
 
 #: Each derived format's floor, as a fraction of PCM, kept beside the FLAC
-#: master (Critical rule #4). WAV is PCM itself; WavPack is lossless like FLAC;
-#: MP3 VBR's smallest setting (``-V 9``) averages about 65 kbit/s, 4.6 % of PCM.
+#: master (Critical rule #4). WAV and AIFF are PCM itself; WavPack and ALAC are
+#: lossless like FLAC; MP3 VBR's smallest setting (``-V 9``) averages about 65
+#: kbit/s, 4.6 % of PCM, and Opus at 160 kbit/s and Vorbis at quality 6 are well
+#: above that on music, so MP3's floor stands for all three (TASKS R217).
 DERIVED_FLOOR: Final[dict[str, float]] = {
     "flac": 0.0,
     "wavpack": 0.3,
     "mp3": 0.04,
     "wav": 1.0,
+    "alac": 0.3,
+    "aiff": 1.0,
+    "opus": 0.04,
+    "vorbis": 0.04,
 }
 
 
@@ -80,15 +86,20 @@ def audio_seconds(tracks: Iterable[object], wanted: Iterable[int] = ()) -> float
     return sum(ms for ms in lengths if isinstance(ms, int)) / 1000
 
 
-def bytes_needed(seconds: float | None, output_format: str) -> int | None:
-    """The floor of what the rip writes: the FLAC master plus the derived format.
+def bytes_needed(
+    seconds: float | None, output_format: str, extra_formats: Sequence[str] = ()
+) -> int | None:
+    """The floor of what the rip writes: the FLAC master plus each derived format.
 
-    None when the audio's length is unknown. A format not in
-    :data:`DERIVED_FLOOR` adds nothing, so the figure stays a floor.
+    ``extra_formats`` are the formats made beside the Output format in the same
+    rip (TASKS R216), each adding its own floor. None when the audio's length is
+    unknown. A format not in :data:`DERIVED_FLOOR` adds nothing, so the figure
+    stays a floor.
     """
     if seconds is None or seconds <= 0:
         return None
-    ratio = FLAC_FLOOR + DERIVED_FLOOR.get(output_format, 0.0)
+    formats = {output_format, *extra_formats}
+    ratio = FLAC_FLOOR + sum(DERIVED_FLOOR.get(fmt, 0.0) for fmt in formats)
     return int(seconds * PCM_BYTES_PER_SECOND * ratio)
 
 
@@ -116,7 +127,11 @@ def _size(count: int) -> str:
 
 
 def check(
-    needed: int | None, free: int | None, folder: Path, output_format: str
+    needed: int | None,
+    free: int | None,
+    folder: Path,
+    output_format: str,
+    extra_formats: Sequence[str] = (),
 ) -> SpaceCheck:
     """Refuse only when ``free`` is below the floor ``needed``. Pure."""
     if needed is None:
@@ -130,7 +145,8 @@ def check(
             None,
             f"free space not checked: the filesystem under {folder} gave no answer",
         )
-    formats = "FLAC" if output_format in ("flac", "") else f"FLAC + {output_format}"
+    derived = [f for f in (output_format, *extra_formats) if f not in ("flac", "")]
+    formats = " + ".join(["FLAC", *dict.fromkeys(derived)])
     if free < needed:
         return SpaceCheck(
             True,
@@ -151,12 +167,19 @@ def check_output_space(
     tracks: Iterable[object],
     wanted: Iterable[int],
     output_format: str,
+    extra_formats: Sequence[str] = (),
 ) -> SpaceCheck:
     """:func:`check` for a rip, asking the filesystem once, and logged. Never raises."""
     try:
-        needed = bytes_needed(audio_seconds(tracks, wanted), output_format)
+        needed = bytes_needed(
+            audio_seconds(tracks, wanted), output_format, extra_formats
+        )
         result = check(
-            needed, free_bytes(folder) if needed else None, folder, output_format
+            needed,
+            free_bytes(folder) if needed else None,
+            folder,
+            output_format,
+            extra_formats,
         )
     except Exception as exc:  # noqa: BLE001 — a check must never stop a rip by crashing
         log.exception("the free-space check failed")

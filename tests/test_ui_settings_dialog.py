@@ -516,6 +516,27 @@ def test_wav_warning_only_visible_for_wav(qapp: QApplication) -> None:
     assert dialog._wav_warning_label.isVisibleTo(dialog) is True
 
 
+def test_the_format_warning_says_what_each_new_format_cannot_keep(
+    qapp: QApplication,
+) -> None:
+    """TASKS R217: the line that warned about WAV warns about every format that
+    cannot carry everything, in the transcode adapter's words, and hides for
+    one that keeps it all."""
+    from platterpus.adapters.transcode import FORMAT_LOSSES
+
+    dialog = SettingsDialog(Config())
+    for fmt in ("alac", "opus", "vorbis"):
+        dialog._format_combo.setCurrentIndex(dialog._format_combo.findData(fmt))
+        assert dialog._wav_warning_label.isVisibleTo(dialog) is True, fmt
+        assert FORMAT_LOSSES[fmt] in dialog._wav_warning_label.text(), fmt
+        assert dialog._wav_warning_label.textFormat() == Qt.TextFormat.PlainText
+    dialog._format_combo.setCurrentIndex(dialog._format_combo.findData("aiff"))
+    assert dialog._wav_warning_label.isVisibleTo(dialog) is False
+    # Back to WAV: its own sentence returns, not the last format's.
+    dialog._format_combo.setCurrentIndex(dialog._format_combo.findData("wav"))
+    assert "choose WavPack instead" in dialog._wav_warning_label.text()
+
+
 def test_the_wav_warning_says_what_a_wav_keeps_and_what_it_loses(
     qapp: QApplication,
 ) -> None:
@@ -834,6 +855,10 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         metaflac_path="/opt/metaflac",
         output_format="mp3",
         mp3_vbr_quality=4,
+        extra_output_formats="opus,alac",
+        opus_bitrate_kbps=96,
+        vorbis_quality=3,
+        m3u_playlist=not shipped.m3u_playlist,
         auto_launch_picard=not shipped.auto_launch_picard,
         auto_eject_after_rip=not shipped.auto_eject_after_rip,
         notify_on_completion=not shipped.notify_on_completion,

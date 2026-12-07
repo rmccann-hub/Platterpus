@@ -734,7 +734,14 @@ def test_the_derived_copies_are_made_again_from_the_repaired_flac(
     transcoded: list[tuple[list[Path], str]] = []
 
     def _fake_transcode(
-        paths: Sequence[Path], *, fmt: str, mp3_vbr_quality: int
+        paths: Sequence[Path],
+        *,
+        fmt: str,
+        mp3_vbr_quality: int,
+        # Required, so the re-make must pass the settings the rip made its copies
+        # with (the owner's "Do all" of 2026-12-05), never fall back to defaults.
+        opus_bitrate_kbps: int,
+        vorbis_quality: int,
     ) -> TranscodeResult:
         transcoded.append((list(paths), fmt))
         return TranscodeResult(transcoded=len(paths))

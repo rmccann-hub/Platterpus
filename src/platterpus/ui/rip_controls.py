@@ -339,6 +339,7 @@ class RipControls(QWidget):
             # reach cyanrip's -s by this route.
             read_offset_override=None,
             output_format=self._config.output_format,
+            extra_output_formats=self._config.extra_output_formats,
         )
         self.rip_requested.emit(params)
 

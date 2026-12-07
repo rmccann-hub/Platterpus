@@ -60,7 +60,9 @@ log = logging.getLogger(__name__)
 
 # Audio extensions a rip can produce: the FLAC master (always) plus every format
 # the transcode adapter derives from it. Lower-cased; compared case-insensitively.
-AUDIO_SUFFIXES: frozenset[str] = frozenset({".flac", ".mp3", ".wav", ".wv", ".m4a"})
+AUDIO_SUFFIXES: frozenset[str] = frozenset(
+    {".flac", ".mp3", ".wav", ".wv", ".m4a", ".aiff", ".opus", ".ogg"}
+)
 
 # The archival master's extension. FLAC is always written first and kept, so the
 # master list is the spine every other list hangs off (CLAUDE.md rule #4).

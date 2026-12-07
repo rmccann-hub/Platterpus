@@ -79,6 +79,10 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "metaflac_path": SettingHome(SETTINGS, "_metaflac_path_edit"),
     "output_format": SettingHome(SETTINGS, "_format_combo"),
     "mp3_vbr_quality": SettingHome(SETTINGS, "_mp3_quality_spin"),
+    # One control made of tick-boxes, one per format (`ui/format_ticks.py`).
+    "extra_output_formats": SettingHome(SETTINGS, "_extra_formats_ticks"),
+    "opus_bitrate_kbps": SettingHome(SETTINGS, "_opus_bitrate_spin"),
+    "vorbis_quality": SettingHome(SETTINGS, "_vorbis_quality_spin"),
     "auto_launch_picard": SettingHome(SETTINGS, "_auto_picard_check"),
     "auto_eject_after_rip": SettingHome(SETTINGS, "_auto_eject_check"),
     "notify_on_completion": SettingHome(SETTINGS, "_notify_check"),
@@ -90,6 +94,7 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "disc_image": SettingHome(SETTINGS, "_disc_image_combo"),
     "deemphasised_copy": SettingHome(SETTINGS, "_deemphasised_copy_check"),
     "hdcd_check_after_rip": SettingHome(SETTINGS, "_hdcd_check"),
+    "m3u_playlist": SettingHome(SETTINGS, "_m3u_playlist_check"),
     "max_retries": SettingHome(SETTINGS, "_max_retries_spin"),
     "force_overread": SettingHome(SETTINGS, "_force_overread_check"),
     "prefer_disc_isrc": SettingHome(SETTINGS, "_prefer_disc_isrc_check"),

@@ -450,6 +450,25 @@ class Config:
     # unaffected (docs/archive/mp3-wav-support-2026-06.md §3). Ignored unless
     # MP3 is selected.
     mp3_vbr_quality: int = 0
+    # More formats made in the same rip (TASKS R216, Settings → "Also make"):
+    # a comma-separated list of the derived formats above (``"opus,alac"``), each
+    # made from the FLAC master and checked against it, beside the Output format.
+    # "" (the default) makes none. Text rather than a TOML list so every tool
+    # that sets one setting (the script verb ``set``, the Settings reset) handles
+    # it like any other; ``settings_validation`` checks each name.
+    extra_output_formats: str = ""
+    # Opus's bitrate in kbit/s and Vorbis's quality (libvorbis -q:a), for every
+    # Opus or Vorbis copy, the Output format's or one under Also make (the
+    # owner's "Do all" of 2026-12-05). Ranges and defaults are the transcode
+    # adapter's (`OPUS_BITRATE_KBPS_*`, `VORBIS_QUALITY_*`): 64 to 256, 160; 0 to
+    # 10, 6.
+    opus_bitrate_kbps: int = 160
+    vorbis_quality: int = 6
+    # An M3U playlist beside the tracks, one for the FLACs and one for each other
+    # format the rip made (TASKS R218, `playlist.py`). Off by default: it is a
+    # file in every album folder nobody asked for, and a music library imports
+    # each one as a playlist of its own.
+    m3u_playlist: bool = False
 
     # --- Goal preset (Settings → Goal) ---
     # Which goal preset the rip settings correspond to: "fast_verified"

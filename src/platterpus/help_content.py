@@ -35,8 +35,9 @@ USER_GUIDE: str = """\
 A friendly front-end for the **cyanrip** CD-ripping tool. It rips audio CDs at
 archival quality (EAC-equivalent), naming and tagging tracks from
 **MusicBrainz** and verifying the result against AccurateRip and CTDB. Every rip
-produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**, or
-**WAV** derived from it (see *Output format* in Settings).
+produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
+**WAV**, **ALAC**, **AIFF**, **Opus** or **Vorbis** derived from it (see *Output
+format* in Settings).
 
 **New here?** **Help → Getting started…** walks through a first rip, step by step.
 
@@ -250,8 +251,32 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Output format** — *FLAC* (the lossless archival master, always produced),
   *WavPack* (also lossless, with tags), *MP3* (best-quality VBR for phones), or
   *WAV* (raw PCM — basic tags only: title, artist, album, track number, year and
-  genre; no album artist and no cover art). Non-FLAC formats are derived from the
-  FLAC master, which is always kept, so you never lose the archival copy.
+  genre; no album artist and no cover art), *ALAC* (Apple's lossless, for iTunes
+  and iPhones: the common tags and the cover, but not ISRC, the MusicBrainz IDs or
+  ReplayGain), *AIFF* (lossless PCM with every tag and the cover), *Opus* or
+  *Vorbis* (small lossy copies with every tag; their cover is the image beside
+  the files, and their ReplayGain is measured on the copy itself, as an MP3's
+  is). A line under the box says what the chosen format
+  cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
+  kept, so you never lose the archival copy, and each one is checked against it.
+  ffmpeg's encoders make them, Opus and Vorbis at the settings below.
+- **Opus bitrate** and **Vorbis quality** — the encoder settings for Opus and
+  Vorbis copies, live while that format is made (as the Output format or under
+  *Also make*): Opus from 64 to 256 kbps (160, the default, is a generous
+  listening copy), Vorbis from 0 (smallest) to 10 (best; 6, the default, is
+  about 192 kbps).
+- **Also make** — tick more formats to make in the same rip, beside the Output
+  format: for example ALAC for the computer and Opus for the phone. The disc is
+  read once; each ticked format is made from the FLAC master afterwards and
+  checked against it like the Output format's copy, and each takes its own disk
+  space. The Output format's own box is greyed out (it is made already), and a
+  line under the boxes says what any ticked format cannot keep. None are ticked
+  by default.
+- **Playlist** — *Write an M3U playlist beside the tracks*: after the rip, a
+  playlist of the album's tracks in order, named after the album folder, so a
+  player can open the album as one item; and one for each other format the rip
+  made (named with the format, so an MP3 player gets the MP3 list). Off by
+  default, because music libraries import each playlist as one of their own.
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.

@@ -250,6 +250,10 @@ than the UI it stands in for.
 | `hdcd_check_after_rip` | boolean (on/off) |
 | `output_format` | text |
 | `mp3_vbr_quality` | integer |
+| `extra_output_formats` | text |
+| `opus_bitrate_kbps` | integer |
+| `vorbis_quality` | integer |
+| `m3u_playlist` | boolean (on/off) |
 | `rip_goal` | text |
 | `update_channel` | text |
 | `ripper_channel` | text |
@@ -1407,6 +1411,22 @@ found nothing wrong*.
     {
       "field": "mp3_vbr_quality",
       "type": "integer"
+    },
+    {
+      "field": "extra_output_formats",
+      "type": "text"
+    },
+    {
+      "field": "opus_bitrate_kbps",
+      "type": "integer"
+    },
+    {
+      "field": "vorbis_quality",
+      "type": "integer"
+    },
+    {
+      "field": "m3u_playlist",
+      "type": "boolean (on/off)"
     },
     {
       "field": "rip_goal",

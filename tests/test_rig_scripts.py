@@ -2795,7 +2795,13 @@ def _baseline() -> tuple[dict[str, str], list[str], list[str]]:
     for raw in preamble:
         parts = raw.strip().split(maxsplit=2)
         if len(parts) == 3 and parts[0] == "set":
-            sets[parts[1]] = parts[2]
+            # The script's own reading of the value, so `set x ""` is the empty
+            # text the runner writes (TASKS R216's `extra_output_formats`), not
+            # two quote marks.
+            from platterpus.uiscript.script import _tokenise
+
+            tokens, _problem = _tokenise(parts[2])
+            sets[parts[1]] = " ".join(tokens)
         elif len(parts) == 2 and parts[0] == "keep":
             kept.append(parts[1])
     return sets, kept, preamble
@@ -3175,3 +3181,21 @@ def test_the_quick_check_is_quick_on_the_reference_disc() -> None:
     assert estimate.rips_high_s <= float(wait.args[0]), (
         f"worst case {estimate.rips_high_s:.0f}s exceeds wait-for-rip {wait.args[0]}s"
     )
+
+
+def test_the_four_new_format_sections_are_in_the_full_runs_estimate() -> None:
+    """K5 to K8 (TASKS R217) are priced in the run estimate the Run tests list,
+    the console and the header's figure come from, each a rip of its own: a
+    section the estimate left at nothing would make every stated length short."""
+    from platterpus import rip_estimate
+    from platterpus.uiscript import run_estimate, run_lengths
+
+    text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    rate = rip_estimate.seed_for(run_lengths.RIG_MODEL)
+    est = run_lengths.estimate_text(text, "full", rate)
+    priced = {s.name: s.seconds for s in est.sections}
+    for letter in ("K5", "K6", "K7", "K8"):
+        assert priced.get(letter, 0.0) > 60.0, (letter, priced.get(letter))
+    low, high = run_estimate.figure_range(est)
+    without = sum(priced[k] for k in ("K5", "K6", "K7", "K8"))
+    assert without > 10 * 60 and low > without, (low, high, without)
