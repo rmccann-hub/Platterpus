@@ -281,6 +281,16 @@ class Config:
     # front-cover fetching is on (cover_art set) and the disc was identified.
     # These can't be embedded in FLAC, so they're saved as files.
     save_additional_art: bool = True
+    # The most pixels on either side of the cover art EMBEDDED in each track
+    # (TASKS R210); 0, the default, embeds it as found. A larger image's embedded
+    # copy is scaled down (`cover_resize.py`); the saved cover file never is.
+    # 0 or COVER_ART_MAX_PX_MIN..COVER_ART_MAX_PX_MAX (`settings_validation`).
+    cover_art_max_px: int = 0
+    # Rip on insert (TASKS R214): start the rip by itself, after a 10 s countdown
+    # with a Cancel button, when a disc goes in while the app is open and
+    # MusicBrainz matches it. OFF by default: a rip that starts unasked is the
+    # person's choice to make (`ui/main_window_rip_on_insert.py`).
+    rip_on_insert: bool = False
     # cyanrip's `-r`: per-frame retries AND the most whole-track reads a `-Z`
     # secure re-read may take, so it must be more than `secure_rerip_matches`.
     max_retries: int = 5
@@ -440,6 +450,25 @@ class Config:
     # unaffected (docs/archive/mp3-wav-support-2026-06.md §3). Ignored unless
     # MP3 is selected.
     mp3_vbr_quality: int = 0
+    # More formats made in the same rip (TASKS R216, Settings → "Also make"):
+    # a comma-separated list of the derived formats above (``"opus,alac"``), each
+    # made from the FLAC master and checked against it, beside the Output format.
+    # "" (the default) makes none. Text rather than a TOML list so every tool
+    # that sets one setting (the script verb ``set``, the Settings reset) handles
+    # it like any other; ``settings_validation`` checks each name.
+    extra_output_formats: str = ""
+    # Opus's bitrate in kbit/s and Vorbis's quality (libvorbis -q:a), for every
+    # Opus or Vorbis copy, the Output format's or one under Also make (the
+    # owner's "Do all" of 2026-12-05). Ranges and defaults are the transcode
+    # adapter's (`OPUS_BITRATE_KBPS_*`, `VORBIS_QUALITY_*`): 64 to 256, 160; 0 to
+    # 10, 6.
+    opus_bitrate_kbps: int = 160
+    vorbis_quality: int = 6
+    # An M3U playlist beside the tracks, one for the FLACs and one for each other
+    # format the rip made (TASKS R218, `playlist.py`). Off by default: it is a
+    # file in every album folder nobody asked for, and a music library imports
+    # each one as a playlist of its own.
+    m3u_playlist: bool = False
 
     # --- Goal preset (Settings → Goal) ---
     # Which goal preset the rip settings correspond to: "fast_verified"

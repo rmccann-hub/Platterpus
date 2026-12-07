@@ -1,4 +1,14 @@
-"""Screen-reader announcements for live status surfaces (UX gap #4).
+"""Accessibility helpers: screen-reader announcements, and the target sizes.
+
+**The target sizes (WCAG 2.2 AA 2.5.8; TASKS R224).** :data:`COMMIT_HEIGHT_PX`
+and :data:`TARGET_FLOOR_PX` are the two numbers `CLAUDE.md`'s accessibility
+convention names: 24 px for any control we size, 44 px for anything that
+commits. They live here, once, because three windows each kept their own copy
+of the 44 and the main window's Start rip, Cancel and Force stop had none at
+all (`ui/rip_controls.py` set no height). `tests/test_accessibility_standards.py`
+holds every committing button to this one constant.
+
+**Screen-reader announcements for live status surfaces (UX gap #4).**
 
 A sighted user watches the status line / verdict banner change; a screen-reader
 user hears nothing unless the widget takes keyboard focus — and stealing focus
@@ -29,11 +39,24 @@ succeeds and is a no-op, so the calls are cheap and safe everywhere.
 from __future__ import annotations
 
 import logging
+from typing import Final
 
 from PySide6 import QtGui
 from PySide6.QtCore import QObject
 
 log = logging.getLogger(__name__)
+
+#: The height, in pixels, of every button that commits an action: starts,
+#: stops, installs or runs something the moment it is pressed (WCAG 2.2 AA
+#: 2.5.8, the project's 44 px; `CLAUDE.md` accessibility rule 3). Set as a
+#: MINIMUM height, so a larger font can still grow the button. A button that
+#: only opens a window which asks first is not a commit, and stays at the floor.
+COMMIT_HEIGHT_PX: Final[int] = 44
+
+#: The floor, in pixels, for any control we size explicitly that does not
+#: commit (the same rule's 24 px). Qt's own default size is the platform's
+#: business; the moment we set one, it is ours.
+TARGET_FLOOR_PX: Final[int] = 24
 
 # Log the missing-API case once per process, not once per status line — a
 # pre-6.8 Qt would otherwise write the same debug line thousands of times a rip.

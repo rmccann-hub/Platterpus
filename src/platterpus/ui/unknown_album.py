@@ -6,7 +6,10 @@ placeholder tags (cyanrip has no `--unknown` flag, so the GUI does it):
 - `UnknownAlbumDialog` — modal confirmation. Lets the user toggle
   "auto-launch Picard" before committing, and, when the disc carries CD-TEXT,
   shows what it says and offers to fill the track list from it (TASKS R206;
-  the proposal is `cd_text_offer.py`'s, the decision the user's).
+  the proposal is `cd_text_offer.py`'s, the decision the user's). When the
+  ripper printed a MusicBrainz submit address, it also offers **Submit this
+  disc ID to MusicBrainz**, which opens that page in the browser on a click
+  and never otherwise (TASKS R211).
 - `apply_track_tags(metaflac, flac_files, album, tracks)` — writes the
   (possibly user-edited) album + per-track fields from the track table
   to the FLACs, falling back to the "Track NN" / "Unknown Album" /
@@ -33,12 +36,14 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialogButtonBox,
     QLabel,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.external_open import OpenUrlFn, open_web_url
 
 if TYPE_CHECKING:  # avoid importing Qt-heavy track_table at runtime
     from platterpus.adapters.musicbrainz_client import TrackSummary
@@ -55,6 +60,21 @@ _PICARD_FLATPAK_ID: str = "org.musicbrainz.Picard"
 #: The one wording of the Rip menu's item (plus "…"), this dialog's title and its
 #: button, which differed until the owner's audit of 2026-12-04 (TASKS R262).
 UNKNOWN_ALBUM_ACTION: str = "Rip as unknown album"
+
+#: The button that opens the disc's MusicBrainz submit page (TASKS R211; the
+#: wording Sound Juicer and Picard use for the same offer). No "…": it opens the
+#: browser, not a window of ours that asks for something.
+SUBMIT_DISC_ID_ACTION: str = "Submit this disc ID to MusicBrainz"
+
+#: What the button does, said beside it, so nobody has to press it to find out.
+SUBMIT_DISC_ID_EXPLAINED: str = (
+    "Submit this disc ID to MusicBrainz opens the MusicBrainz website in your "
+    "browser with this disc's ID and track layout filled in. There you can add "
+    "the ID to the album if MusicBrainz already lists it, or add the album; after "
+    "that, this disc is recognised the next time it is read. You need a "
+    "MusicBrainz account, and nothing is sent until you submit it on their site. "
+    "You can still rip now either way."
+)
 
 
 class UnknownAlbumDialog(CenteredDialog):
@@ -73,8 +93,17 @@ class UnknownAlbumDialog(CenteredDialog):
         auto_launch_picard_default: bool = False,
         parent: QWidget | None = None,
         cd_text_offer: CdTextOffer | None = None,
+        submit_url: str = "",
+        open_url: OpenUrlFn | None = None,
     ) -> None:
         super().__init__(parent)
+        # The disc's MusicBrainz submit page (R211), already checked by
+        # `parsers.cd_info.submittable_url`; "" offers no button. `open_url` is
+        # QDesktopServices.openUrl unless a test injects one, so no test opens
+        # a real browser.
+        self._submit_url: str = submit_url
+        self._open_url: OpenUrlFn | None = open_url
+        self._submit_button: QPushButton | None = None
         self.setWindowTitle(UNKNOWN_ALBUM_ACTION)
         self.setModal(True)
 
@@ -107,6 +136,27 @@ class UnknownAlbumDialog(CenteredDialog):
             self._cd_text_check.setChecked(True)
             root.addWidget(self._cd_text_check)
 
+        # SUBMIT THE DISC ID (R211). Only when the ripper printed an address and
+        # it passed the check, and the page opens only when this button is
+        # pressed: nothing is opened, sent or looked up on its own. The browser
+        # opens through `open_web_url`, which hands the address to the desktop
+        # (QDesktopServices) and returns at once, so the window never waits on
+        # the browser; a desktop with no browser set up shows the address to
+        # copy instead of doing nothing.
+        if submit_url:
+            explained = QLabel(SUBMIT_DISC_ID_EXPLAINED, self)
+            explained.setTextFormat(Qt.TextFormat.PlainText)
+            explained.setWordWrap(True)
+            explained.setObjectName("submitDiscIdExplained")
+            root.addWidget(explained)
+            self._submit_button = QPushButton(SUBMIT_DISC_ID_ACTION, self)
+            self._submit_button.setAccessibleName(SUBMIT_DISC_ID_ACTION)
+            self._submit_button.setAccessibleDescription(SUBMIT_DISC_ID_EXPLAINED)
+            # Never the dialog's default: Enter must still mean the rip button.
+            self._submit_button.setAutoDefault(False)
+            self._submit_button.clicked.connect(self._on_submit_disc_id)
+            root.addWidget(self._submit_button)
+
         self._picard_check: QCheckBox = QCheckBox(
             "Launch MusicBrainz Picard when the rip finishes", self
         )
@@ -133,6 +183,27 @@ class UnknownAlbumDialog(CenteredDialog):
     def use_cd_text(self) -> bool:
         """Whether the user chose the disc's CD-TEXT; False when none was offered."""
         return self._cd_text_check is not None and self._cd_text_check.isChecked()
+
+    def offers_submit(self) -> bool:
+        """Whether the window offers to submit the disc ID (R211)."""
+        return self._submit_button is not None
+
+    def _on_submit_disc_id(self) -> None:
+        """The person pressed Submit: open the disc's MusicBrainz page (R211).
+
+        Logged both ways, so a report of "the button did nothing" has a line to
+        point at; the dialog stays open, so they can still rip once they have
+        submitted (or not).
+        """
+        log.info("opening the MusicBrainz disc-ID submit page at the user's click")
+        opened = open_web_url(
+            self._submit_url,
+            parent=self,
+            open_url=self._open_url,
+            what="MusicBrainz submit page",
+        )
+        if opened:
+            log.info("the desktop accepted the MusicBrainz submit page")
 
 
 # --- Helper functions -------------------------------------------------------

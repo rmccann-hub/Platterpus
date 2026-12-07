@@ -64,6 +64,7 @@ from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
 from platterpus.ui.main_window_drive_report import DriveReportMixin
+from platterpus.ui.main_window_drive_review import DriveReviewMixin
 from platterpus.ui.main_window_find_release import FindReleaseMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
@@ -82,6 +83,7 @@ from platterpus.ui.main_window_helpers import (  # noqa: F401
 from platterpus.ui.main_window_picker import ReleasePickerMixin
 from platterpus.ui.main_window_provision import ProvisioningMixin
 from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
+from platterpus.ui.main_window_rip_on_insert import RipOnInsertMixin
 from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_update import UpdateMixin
@@ -278,10 +280,12 @@ class MainWindow(
     RunTestsMixin,
     DriveMixin,
     CacheCheckMixin,
+    DriveReviewMixin,
     DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
     FindReleaseMixin,
+    RipOnInsertMixin,
     DependencyMixin,
     SettingsMixin,
 ):
@@ -1114,6 +1118,11 @@ class MainWindow(
         if self._script_console is not None:
             self._script_console.close_for("the main window was closed")
             self._script_console = None
+        # A Set up drive the drive review opened without blocking (TASKS R310)
+        # owns a worker thread; its own reject() cancels and stops it.
+        if self._drive_setup_dialog is not None:
+            self._drive_setup_dialog.reject()
+            self._drive_setup_dialog = None
         self._close_find_release("the main window was closed")  # its thread (R207)
         # Check an old rip (TASKS R204) owns a worker thread; closing the window
         # stops it (its `done` cancels the job and waits, bounded).
@@ -1131,6 +1140,7 @@ class MainWindow(
         # five seconds of Cancel left the drive reading with nothing left to stop
         # it. See `_stop_rip_on_shutdown`.
         self._rip_liveness_timer.stop()  # disarm the stall watchdog
+        self.cancel_rip_on_insert("the window is closing")  # never a rip at close
         self._disc_retry_timer.stop()  # no disc re-read may start during teardown
         # Disarm a pending library move — the folder simply stays in the output
         # directory (safe default); moving during teardown would race close.
@@ -1599,6 +1609,9 @@ class MainWindow(
         # An open Set up drive waiting for a CD starts its cache check now
         # (TASKS R53) — the read that delivered this has finished with the drive.
         self._tell_drive_setup_disc_ready(device, info.num_tracks)
+        # A drive measured with an older setup is re-checked now that an audio
+        # CD is in and the read has let go of the drive (TASKS R310).
+        self._maybe_start_drive_review(device, info.num_tracks)
         # The same disc back after a removal or a flicker keeps its release and
         # edits, with no lookup (main_window_disc_return.py).
         if self._restore_parked_disc(info):
@@ -1850,6 +1863,7 @@ class MainWindow(
         self._disc_info_panel.set_mb_applied(
             detail.summary.artist_credit, detail.summary.title
         )
+        self._maybe_start_rip_on_insert()  # a disc that went in, now known (R214)
 
     def _on_mb_error(self, context: str, message: str) -> None:
         """A LOOKUP failed. A failed fetch is `_on_mb_release_fetch_failed`."""

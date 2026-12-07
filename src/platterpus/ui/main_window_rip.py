@@ -70,6 +70,7 @@ from platterpus import (
     tag_hygiene,
 )
 from platterpus.adapters import cover_art
+from platterpus.adapters.cache_probe import active_probe_groups
 from platterpus.adapters.cyanrip_name_lengths import RipNaming
 from platterpus.adapters.derived_verify import DerivedVerifyResult
 from platterpus.adapters.flac_verify import DEFAULT_RUNNER as FLAC_RUNNER
@@ -874,7 +875,11 @@ class RipMixin(MainWindowShared):
         from platterpus import rip_report as _rr
 
         self._rip_settings_snapshot = _rr.build_settings(
-            self._config, read_offset_configured=params.read_offset_override
+            self._config,
+            read_offset_configured=params.read_offset_override,
+            # Were this drive's measurements taken with what is installed now?
+            # A stale profile never blocks the rip; its report says so (R310).
+            drive_setup=self._drive_setup_report_block(),
         )
         self._rip_gate_inputs = {
             "ctdb_enabled": self._config.ctdb_verify_after_rip,
@@ -1480,6 +1485,21 @@ class RipMixin(MainWindowShared):
         drive_control.free_drive for the user-approved Rule #3 exception.
         """
         device = self._drive_picker.current_device() or ""
+        # NOT WHILE SET UP DRIVE'S CHECK READS THIS DRIVE (TASKS R245). The check
+        # is a reader we started on purpose, and behind the Distrobox wrapper its
+        # cd-paranoia is not in any process group of ours, so the kill below
+        # could not tell it from a wedged scan. The insert path already waits
+        # for the check (`_disc_read_waits_for_setup_check`); this is the belt
+        # for any path that reaches a free while it runs.
+        dialog = getattr(self, "_drive_setup_dialog", None)
+        if dialog is not None and device and dialog.check_holds_drive() == device:
+            log.info(
+                "not freeing %s after the scan (%s trigger): drive setup's check "
+                "is reading it",
+                device,
+                trigger,
+            )
+            return
         log.info(
             "freeing drive after scan (%s trigger), device=%s",
             trigger,
@@ -1487,7 +1507,9 @@ class RipMixin(MainWindowShared):
         )
         thread = threading.Thread(
             target=drive_control.free_drive,
-            kwargs={"device": device},
+            # A cache check's own process group is spared and named, never killed
+            # (`drive_control.kill_holders_by_name`).
+            kwargs={"device": device, "spare_groups": active_probe_groups()},
             daemon=True,
         )
         self._force_stop_thread = thread
@@ -2479,15 +2501,23 @@ class RipMixin(MainWindowShared):
                 ripper_fetches_art=False,
                 release_id=self._current_release_id,
             )
+            # HDCD, the copies, the image and the extra formats (TASKS R201-R203,
+            # R216), frozen now with what this rip told cyanrip about emphasis
+            # (`-W`/`-E`). Planned BEFORE the cover, because an extra format that
+            # cannot embed a cover needs the folder copy too (just below).
+            extras_plan = derived_extras.plan_from_config(
+                self._config, self._rip_emphasis_handling()
+            )
             # WavPack/WAV can't carry an embedded cover (the transcode drops it —
             # FLAC/MP3 keep theirs), so for those formats make sure the front
             # cover still lands in the album folder as cover.<ext> — the only way
             # they get a visible cover. Force the folder save whenever art is
             # wanted (cover_art mode set) and the disc was identified, so a
-            # folder copy always exists alongside any embedded one.
+            # folder copy always exists alongside any embedded one. The formats
+            # ticked under Also make count too (R216): an Opus copy needs it.
+            made_formats = [f for f in (transcode_fmt, *extras_plan.formats) if f]
             if (
-                transcode_fmt
-                and transcode_fmt not in EMBEDS_COVER_ART
+                any(f not in EMBEDS_COVER_ART for f in made_formats)
                 and self._config.cover_art
                 and (self._current_release_id or "").strip()
             ):
@@ -2504,11 +2534,6 @@ class RipMixin(MainWindowShared):
             local_cover = getattr(self, "_manual_cover_path", None)
             if local_cover and not (embed or save_file):
                 embed = True
-            # HDCD, the de-emphasised copy and the image (TASKS R201-R203), frozen
-            # now with what this rip told cyanrip about emphasis (`-W`/`-E`).
-            extras_plan = derived_extras.plan_from_config(
-                self._config, self._rip_emphasis_handling()
-            )
             if (
                 tag
                 or embed
@@ -2527,6 +2552,8 @@ class RipMixin(MainWindowShared):
                     save_file=save_file,
                     transcode_fmt=transcode_fmt,
                     mp3_vbr_quality=self._config.mp3_vbr_quality,
+                    opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                    vorbis_quality=self._config.vorbis_quality,
                     restore_colons=restore_colons,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
@@ -2565,6 +2592,8 @@ class RipMixin(MainWindowShared):
                         ),
                         transcode_fmt=transcode_fmt,
                         mp3_vbr_quality=self._config.mp3_vbr_quality,
+                        opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                        vorbis_quality=self._config.vorbis_quality,
                         extras_plan=extras_plan,
                         log_file=Path(log_path),
                         flac_verify=bool(
@@ -2747,6 +2776,8 @@ class RipMixin(MainWindowShared):
         save_file: bool,
         transcode_fmt: str = "",
         mp3_vbr_quality: int = 0,
+        opus_bitrate_kbps: int = 160,
+        vorbis_quality: int = 6,
         restore_colons: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
@@ -2804,6 +2835,9 @@ class RipMixin(MainWindowShared):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The embedded cover's size limit (R210), read here on the GUI thread so
+        # a Settings save during the post-rip work cannot change it halfway.
+        max_embed_px = self._config.cover_art_max_px
         # The format copy's time left: each file ffmpeg finishes, counted on the
         # daemon (TASKS R263). Shown from when this thread starts.
         transcode_counter = WorkCounter("Format copy", "file")
@@ -2907,6 +2941,7 @@ class RipMixin(MainWindowShared):
                             # album's cover (and isn't counted in "embedded in
                             # N track(s)").
                             rip_log=rip_log,
+                            max_embed_px=max_embed_px,
                         )
                     else:
                         art_result = cover_art.apply_cover_art(
@@ -2920,6 +2955,7 @@ class RipMixin(MainWindowShared):
                             # art was *requested* (a plain attribute read — no Qt).
                             mode=self._config.cover_art,
                             rip_log=rip_log,  # this rip's files only
+                            max_embed_px=max_embed_px,
                         )
                 except Exception:  # noqa: BLE001 — art must never crash the GUI
                     log.exception("cover art post-processing failed")
@@ -2965,6 +3001,8 @@ class RipMixin(MainWindowShared):
                         masters,
                         fmt=transcode_fmt,
                         mp3_vbr_quality=mp3_vbr_quality,
+                        opus_bitrate_kbps=opus_bitrate_kbps,
+                        vorbis_quality=vorbis_quality,
                         runner=transcode_counter.counting(TRANSCODE_RUNNER),
                     )
                 except Exception:  # noqa: BLE001 — must never crash the GUI

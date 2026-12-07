@@ -124,7 +124,7 @@ text is taken verbatim as one value.
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
 | `record-drive-declared` | 1 | ready | record-drive-declared <label> — what the drive declares in the -j record the cyanrip step before wrote: its firmware revision, features and mode pages, with its read retry count, read cache switch, spin-down and standby timers, tray lock and read speed (info) |
 | `compare-drive-declared` | 2 | ready | compare-drive-declared <before> <after> — what the drive declares that changed between two record-drive-declared labels, by feature and by mode page byte; `first` is this run's earliest other reading (info; fails if either was not read) |
-| `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
+| `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics> — one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; (info only) whether the drive's measurements were taken with what is installed now and when its last drive review ran; this launch logged no traceback; or (info only) what the app recorded as errors and warnings |
 | `app-log` | 1+ (rest of line) | ready | app-log <text> — record every line this launch's log holds containing <text> (case-insensitive), as info; never fails, and says how much of the launch the log kept |
 | `sigterm-world` | 0 | ready | sigterm-world — after a cancel-rip: record whether the cancel's own SIGTERM reached the ripper in the container, from the post-cancel rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails) |
 | `run-estimate` | 0 | ready | run-estimate — record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full acceptance run; anything unknown is named, never counted as zero (info) |
@@ -230,6 +230,8 @@ than the UI it stands in for.
 | `debug_logging` | boolean (on/off) |
 | `cover_art` | text |
 | `save_additional_art` | boolean (on/off) |
+| `cover_art_max_px` | integer |
+| `rip_on_insert` | boolean (on/off) |
 | `max_retries` | integer |
 | `force_overread` | boolean (on/off) |
 | `prefer_disc_isrc` | boolean (on/off) |
@@ -248,6 +250,10 @@ than the UI it stands in for.
 | `hdcd_check_after_rip` | boolean (on/off) |
 | `output_format` | text |
 | `mp3_vbr_quality` | integer |
+| `extra_output_formats` | text |
+| `opus_bitrate_kbps` | integer |
+| `vorbis_quality` | integer |
+| `m3u_playlist` | boolean (on/off) |
 | `rip_goal` | text |
 | `update_channel` | text |
 | `ripper_channel` | text |
@@ -1040,7 +1046,7 @@ found nothing wrong*.
       "max_args": 1,
       "takes_paths": false,
       "implemented": true,
-      "help": "expect-installed <shortcuts|tools|drive|log|diagnostics> \u2014 one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; this launch logged no traceback; or (info only) what the app recorded as errors and warnings"
+      "help": "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics> \u2014 one fact about the installation: the menu entry, uninstaller entry and Desktop icon launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; (info only) whether the drive's measurements were taken with what is installed now and when its last drive review ran; this launch logged no traceback; or (info only) what the app recorded as errors and warnings"
     },
     {
       "name": "app-log",
@@ -1327,6 +1333,14 @@ found nothing wrong*.
       "type": "boolean (on/off)"
     },
     {
+      "field": "cover_art_max_px",
+      "type": "integer"
+    },
+    {
+      "field": "rip_on_insert",
+      "type": "boolean (on/off)"
+    },
+    {
       "field": "max_retries",
       "type": "integer"
     },
@@ -1397,6 +1411,22 @@ found nothing wrong*.
     {
       "field": "mp3_vbr_quality",
       "type": "integer"
+    },
+    {
+      "field": "extra_output_formats",
+      "type": "text"
+    },
+    {
+      "field": "opus_bitrate_kbps",
+      "type": "integer"
+    },
+    {
+      "field": "vorbis_quality",
+      "type": "integer"
+    },
+    {
+      "field": "m3u_playlist",
+      "type": "boolean (on/off)"
     },
     {
       "field": "rip_goal",

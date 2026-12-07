@@ -443,6 +443,9 @@ class DependencyMixin(MainWindowShared):
             except Exception:  # noqa: BLE001 — one listener must not stop the rest
                 log.exception("a dependency-check listener raised")
         self._on_dependency_check_landed(report, show_summary=show_summary)
+        # The ripper's banner and the container are in this report: a drive
+        # measured with another of either is stale now (TASKS R310).
+        self._refresh_drive_staleness()
         # `show_summary` is True for the user-clicked Tools/Settings check and
         # False for the silent launch check; resolver dialogs surface for
         # genuinely-missing deps regardless.

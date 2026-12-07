@@ -18,7 +18,8 @@
 #                               run", and R277, "test for everything it
 #                               can"): the main run below,
 #                               about 2 to 2.5 hours on a healthy disc in the
-#                               rig's drive while a round compares two builds
+#                               rig's drive, and about 16 minutes more for
+#                               K5 to K8 (TASKS R217), while a round compares two builds
 #                               (P5 and P6 run), under 2 hours when it does
 #                               not, and up to 6 on a slow drive; then every
 #                               other pre-built test that uses the reference
@@ -43,8 +44,9 @@
 #                               and after section E (run-estimate), and the
 #                               real time of each run is in its script report.
 #                   Full rips the whole disc TWICE (once fast, once with every
-#                   track read at least three times) plus seven short partial
-#                   rips, four more of tracks 1-3 for P5's timed rip, and eight
+#                   track read at least three times) plus eleven short partial
+#                   rips (four of them K5 to K8, one track in each format added
+#                   2026-12-05), four more of tracks 1-3 for P5's timed rip, and eight
 #                   of track 3 alone for P6's paired rips; P5 and P6 switch the
 #                   ripper between two builds (each says how long it takes).
 #                   P5 and P6 run only while a round reviews a build other than
@@ -258,9 +260,11 @@ set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
 set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
 set auto_launch_picard off
 set auto_eject_after_rip off
+set rip_on_insert off
 set notify_on_completion on
 set cover_art embed
 set save_additional_art on
+set cover_art_max_px 0
 set disc_image off
 set deemphasised_copy on
 set hdcd_check_after_rip on
@@ -282,6 +286,11 @@ set verify_flac_after_rip on
 set write_eac_log_after_rip on
 set output_format flac
 set mp3_vbr_quality 0
+# No extra formats and no playlist (TASKS R216, R218): the shipped defaults.
+set extra_output_formats ""
+set m3u_playlist off
+set opus_bitrate_kbps 160
+set vorbis_quality 6
 set update_channel stable
 set ripper_channel stable
 # The session points this at its own rips folder, inside the session folder.
@@ -345,6 +354,16 @@ expect-cyanrip platterpus-fork
 expect-ripper-under-test
 expect-newest-pair
 snapshot identity
+
+# A5 (TASKS R310, the owner's word of 2026-12-05): were the drive's measurements
+# taken with what is installed now? Its profile records the Platterpus version,
+# the cyanrip build, the ripping container, the drive's firmware and the kernel
+# they were taken with; a change to any makes drive setup re-check the drive by
+# itself and save a drive review. Recorded here (info, never a failure) so this
+# run's evidence says which setup the drive's measurements came from, and when
+# the last review ran.
+log A5 (TASKS R310): is the drive's setup current, and when did its last drive review run?
+expect-installed drive-setup
 
 # A4, TASKS "Cold-container start: two container entries at launch". The first
 # container command of a launch now runs alone (container_gate.FIRST_ENTRY), and
@@ -1291,6 +1310,97 @@ expect-tags
 expect-cover-art
 rig-check
 
+# --- K5-K8. THE FOUR FORMATS ADDED 2026-12-05 (TASKS R217, KDD-48) ---------
+# ALAC, AIFF, Opus and Vorbis, each made from the FLAC master by the one
+# transcode adapter. `tests/test_rig_scripts.py` holds this run to ripping in
+# every format the program offers, because a format nobody rips in is a format no
+# hardware run has ever produced. One track each: the transcode is per file, and
+# the claim each section makes is that the format's file exists and passed its
+# check against the master (`expect-derived-output` waits for both). Their own
+# files are not opened yet: `expect-derived-files` reads MP3, WavPack and WAV
+# only (`derived_metadata.py` has no MP4, Ogg or AIFF reader). A different album
+# title each, so each lands in its own folder.
+
+log --- K5. ALAC: the lossless .m4a, its cover inside ---
+# alac: a lossless copy, so it is proved sample for sample against its FLAC.
+run-size full
+set output_format alac
+expect output_format alac
+select-tracks 1
+album derived alac (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteralac
+expect-rip-complete
+expect-derived-output alac
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K6. AIFF: lossless PCM with an ID3 tag and its cover ---
+# aiff: a lossless copy, so it is proved sample for sample against its FLAC.
+run-size full
+set output_format aiff
+expect output_format aiff
+select-tracks 1
+album derived aiff (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteraiff
+expect-rip-complete
+expect-derived-output aiff
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K7. Opus: the small lossy copy, its cover beside it ---
+# opus: lossy, so it is proved to decode whole.
+run-size full
+set output_format opus
+expect output_format opus
+select-tracks 1
+album derived opus (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteropus
+expect-rip-complete
+expect-derived-output opus
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K8. Vorbis: the lossy Ogg copy, its cover beside it ---
+# vorbis: lossy, so it is proved to decode whole.
+run-size full
+set output_format vorbis
+expect output_format vorbis
+select-tracks 1
+album derived vorbis (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot aftervorbis
+expect-rip-complete
+expect-derived-output vorbis
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
 # --- K4. RESTORE THE FORMAT K1-K3 CHANGED ----------------------------------
 # **A restore step, and graded UX accordingly** (regraded 2026-09-14). It was
 # titled "back to FLAC, the archival master" and graded ARCHIVAL, which read as
@@ -1308,7 +1418,7 @@ rig-check
 # FLAC with `verify_flac_after_rip on`, and section N rips it again under the
 # archival preset. Two whole-disc rips are the evidence; a fourth two-track rip
 # here would spend six minutes of drive time re-proving them.
-log --- K4. restore the output format K1-K3 changed ---
+log --- K4. restore the output format K1-K3 and K5-K8 changed ---
 run-size quick
 set output_format flac
 expect output_format flac

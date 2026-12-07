@@ -8,4 +8,6 @@ set-drive-offset
 expect-drive-offset
 expect override_read_offset on
 abort-if-failed the read offset for this drive is not known; set the drive up once (Tools, Setup and Updates, Set up drive), then run again
-
+# Whether the drive's measurements were taken with what is installed now, and
+# when its last drive review ran (TASKS R310): recorded, never a failure.
+expect-installed drive-setup

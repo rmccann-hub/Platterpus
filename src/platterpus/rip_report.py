@@ -38,6 +38,7 @@ from platterpus.atomic_write import atomic_write_text
 from platterpus.cancel_cause import outcome_block as cancel_outcome_block
 from platterpus.cancel_cause import sentence_from_outcome
 from platterpus.ctdb.coverage import NOT_WHOLE_DISC_VERDICT
+from platterpus.derived_extras_blocks import extra_format_findings
 from platterpus.diagnostics_scope import scoped_to_rip
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.error_positions import ISSUE_REPORTED as ERROR_POSITIONS_REPORTED
@@ -907,6 +908,40 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `pasted_link` or `barcode` (Rip → Find the release by hand…),
 #      `disc_id_lookup` (MusicBrainz matched the disc's ID, the picker included)
 #      or `no_release` (an unknown-album rip); null when Start did not read it.
+#      Also v50, still unreleased, additions only (TASKS R310):
+#      `settings.drive_setup`, frozen at Start like
+#      the rest of `settings`: whether the drive's measurements (its
+#      declarations, cache verdict and offset search) were taken with what is
+#      installed now. `state` (`current`, `stale`, `not_stamped` for a profile
+#      measured before stamps existed, `nothing_measured`, `not_determined`),
+#      `measured_with_older_setup` (true, false, or null when not determined),
+#      `changes` (`what`, `before`, `now` per field that differs: Platterpus,
+#      the cyanrip build, the ripping container, the drive's firmware, the Linux
+#      kernel), `not_compared` (fields one side did not know), `measured_at` and
+#      `last_review_at` (`drive_review.report_block`). A stale profile never
+#      blocks a rip; this is how its report says so. Null for a report written
+#      outside a rip with no drive (the `--compare` CLI, a test).
+#      Also v50, still unreleased, additions only (TASKS R210):
+#      `cover_art.embed_resized`, the embedded copy's resize under Settings' size
+#      limit (`"3000×3000 to 1000×1000"`), null when embedded as found; the saved
+#      cover file is never resized.
+#      Also v50, unreleased, additions only: `derived_extras.formats` (TASKS
+#      R216), one row per format made beside the Output format's in the same
+#      rip: `format`, `extension`,
+#      `transcoded`, `error`, `failures` (ffmpeg's words), `encoder_argv`,
+#      `lossless`, `verify_checked`, `verify_expected`, `verify_failures`,
+#      `verify_mismatches`, `verify_error`, `ok`; null when none was asked
+#      for (`extra_formats.py`). A row's failures raise the same `issues` codes the
+#      Output format's copy does (`derived_mismatch`,
+#      `derived_verify_failed`, `transcode_failed`), naming the format. Each
+#      row's `replaygain` (MP3, Opus, Vorbis; null otherwise) and
+#      `verification.transcode.replaygain` gain `container` and `tag_set`
+#      (`REPLAYGAIN_*`, or `R128_*` for Opus): an Opus or Vorbis copy's
+#      loudness is measured on itself since the owner's "Do all" of 2026-12-05.
+#      Also v50, unreleased, additions only: `derived_extras.playlists` (TASKS
+#      R218), each M3U written beside the tracks: `format` (`flac` or the
+#      derived format it lists), `path`, `entries`, `missing` (tracks with no
+#      file in that format), `error`; null when not asked for (`playlist.py`).
 REPORT_SCHEMA_VERSION: int = 50
 
 
@@ -1623,6 +1658,7 @@ def build_settings(
     *,
     read_offset_effective: int | None = None,
     read_offset_configured: int | None | _FromConfig = _FROM_CONFIG,
+    drive_setup: dict[str, object] | None = None,
 ) -> dict:
     """Build the ``settings`` block: what the GUI *asked the ripper for*.
 
@@ -1639,6 +1675,9 @@ def build_settings(
     by the window. Left out, ``configured`` falls back to ``config.read_offset``,
     which is only the value most recently saved for any drive — right for a
     caller with no drive, and the reason the window always passes it.
+
+    ``drive_setup`` (v50, TASKS R310) is `drive_review.report_block` for the
+    rip's drive, taken at Start; ``None`` records null.
     """
     fmt = getattr(config, "output_format", None)
     configured_offset = (
@@ -1692,6 +1731,8 @@ def build_settings(
         # shape, interpreted; this is the whole configuration, verbatim, so a
         # reader never has to ask which settings a rip ran under.
         "every_setting": user_settings(config),
+        # v50: were the drive's measurements taken with what is installed now?
+        "drive_setup": drive_setup,
     }
     # MP3's VBR quality is only meaningful when MP3 is the chosen output.
     if fmt == "mp3":
@@ -2184,7 +2225,12 @@ def _build(
         read_speed=read_speed_block,
         heavy_reread_tracks=tracks_needing_heavy_reread(rip_log),
         heavy_reread_first_pass=first_pass_sentences(rip_log),
-        health_findings=health_findings(rip_log) + written_whole.findings(rip_log),
+        health_findings=(
+            health_findings(rip_log)
+            + written_whole.findings(rip_log)
+            # A second format's failure is as visible as the first's (R216).
+            + extra_format_findings(_derived_extras(derived_extras_result))
+        ),
         log_truncated=bool(getattr(rip_log, "log_truncated", False)),
         log_parse=log_parse_block,
         completeness=completeness,
@@ -3239,6 +3285,9 @@ def _cover_art(result: object | None) -> dict | None:
         "format": getattr(result, "format", "") or None,
         "error": getattr(result, "error", "") or None,
         "additional_saved": list(getattr(result, "additional_saved", []) or []) or None,
+        # v50, still unreleased (TASKS R210): the embedded copy's resize under the
+        # size limit, "3000×3000 to 1000×1000"; null when embedded as found.
+        "embed_resized": getattr(result, "embed_resized", "") or None,
     }
 
 

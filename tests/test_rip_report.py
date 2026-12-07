@@ -1430,6 +1430,10 @@ def test_schema_version_is_27() -> None:
     # (TASKS R201-R203; `tests/test_derived_extras.py`).
     # v50 added `disc.release_found_by`, how the release was found (TASKS R207;
     # `tests/test_ui_find_release.py`). v49 had shipped in 0.7.133.
+    # Also v50, unreleased, additions only: `settings.drive_setup` (TASKS R310;
+    # `tests/test_drive_review.py`).
+    # v50 added `derived_extras.formats`, the formats made beside the Output
+    # format's (TASKS R216; `tests/test_extra_formats.py`). v49 shipped in 0.7.133.
     assert REPORT_SCHEMA_VERSION == 50
 
 

@@ -180,6 +180,17 @@ class KillableCommand:
         with self._lock:
             return len(self._live)
 
+    def live_process_groups(self) -> tuple[int, ...]:
+        """The process group of each live child: the reader we started on purpose.
+
+        Each child is started with ``start_new_session=True``, so it leads its own
+        group and its PID is the group's ID; anything it spawns on the host stays
+        in that group. Freeing a drive asks this so it can spare a reader of ours
+        (``drive_control.free_drive``, TASKS R245). A snapshot, under the lock.
+        """
+        with self._lock:
+            return tuple(proc.pid for proc in self._live.values())
+
     def cancel(self) -> None:
         """SIGKILL the process group of every covered live child. Thread-safe.
 

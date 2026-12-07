@@ -326,6 +326,49 @@ def test_an_unknown_aspect_is_an_error_and_diagnostics_is_info() -> None:
     assert [r[0] for r in runner.records] == [Outcome.ERROR, Outcome.INFO]
 
 
+def test_the_drive_setup_aspect_records_stale_or_current_as_info() -> None:
+    """TASKS R310: the run records the drive's setup at its start, never a verdict."""
+    from dataclasses import replace
+
+    from platterpus.drive_profiles import DriveProfile
+    from platterpus.drive_setup_stamp import SetupStamp
+
+    class _Drive:
+        vendor = "PIONEER"
+        model = "BDR-209D"
+        release = "1.31"
+
+    then = SetupStamp(app_version="0.7.132", firmware="1.31", taken_at="2026-12-01")
+    profile = DriveProfile(
+        fingerprint="vm:x",
+        vendor="PIONEER",
+        model="BDR-209D",
+        cache_defeat=True,
+        measured_with=then,
+    )
+
+    class _Window:
+        def __init__(self, now: SetupStamp) -> None:
+            self.now = now
+
+        def _selected_drive_setup_facts(self) -> install_health.DriveSetupFacts:
+            return install_health.drive_setup_facts(_Drive(), profile, self.now)
+
+    runner = _Runner([])
+    runner._window = _Window(replace(then, app_version="0.7.133"))
+    runner._do_expect_installed(_Step("drive-setup"))  # type: ignore[arg-type]  # a minimal step
+    runner._window = _Window(then)
+    runner._do_expect_installed(_Step("drive-setup"))  # type: ignore[arg-type]  # a minimal step
+    runner._window = object()  # no drive profiles at all
+    runner._do_expect_installed(_Step("drive-setup"))  # type: ignore[arg-type]  # a minimal step
+    assert [r[0] for r in runner.records] == [Outcome.INFO] * 3
+    assert runner.records[0][1].startswith("drive-setup: stale:")
+    assert "Platterpus 0.7.132 → 0.7.133" in runner.records[0][1]
+    assert runner.records[1][1].startswith("drive-setup: current:")
+    assert "no drive review has run" in runner.records[1][1]
+    assert "no drive is selected" in runner.records[2][1]
+
+
 def test_the_shortcuts_aspect_follows_a_moved_appimage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

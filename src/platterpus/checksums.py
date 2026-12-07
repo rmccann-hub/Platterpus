@@ -25,7 +25,9 @@ from platterpus import rip_files
 
 # Audio extensions we fingerprint — the FLAC master plus every format the
 # transcode adapter can derive. Lower-cased; matched case-insensitively.
-_AUDIO_SUFFIXES: frozenset[str] = frozenset({".flac", ".mp3", ".wav", ".wv", ".m4a"})
+_AUDIO_SUFFIXES: frozenset[str] = frozenset(
+    {".flac", ".mp3", ".wav", ".wv", ".m4a", ".aiff", ".opus", ".ogg"}
+)
 
 # Read files in 1 MiB chunks so a long album never loads a whole track into RAM.
 _CHUNK: int = 1024 * 1024

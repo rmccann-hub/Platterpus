@@ -38,6 +38,7 @@ from platterpus import (
     diagnostics_record,
     disk_space,
     drive_control,
+    extra_formats,
     inbound_text,
     kept_read,
     output_writable,
@@ -212,6 +213,9 @@ class RipParameters:
     lookup_disc_id: str = ""
     # Settings' output format, for the free-space floor before the rip (C10).
     output_format: str = "flac"
+    # Settings' Also make (TASKS R216), the formats made beside it: their copies
+    # take space too, so the floor counts them.
+    extra_output_formats: str = ""
     # The person's consent to replace the rip already in this album's folder: True
     # only when they (or a script's `answer-dialog`) pressed Replace in the
     # overwrite guard (`_confirm_known_overwrite`). Sent as cyanrip `.37`'s
@@ -1171,6 +1175,9 @@ class RipWorker(QObject):
             params.metadata.tracks if params.metadata is not None else (),
             params.only_tracks,
             params.output_format,
+            extra_formats.formats_to_make(
+                params.output_format, params.extra_output_formats
+            ),
         )
         self.log_line.emit(f"[plan]   {result.message}")
         return result.message if result.refuse else ""

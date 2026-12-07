@@ -526,8 +526,14 @@ _BAD_VALUES: dict[str, object] = {
     "secure_rerip_matches": 9999,  # out of range
     "read_speed": 9999,  # out of range
     "mp3_vbr_quality": 42,  # out of range
+    "extra_output_formats": "mp3,flac",  # the master is not an extra format
+    "opus_bitrate_kbps": 512,  # past the 256 cap
+    "vorbis_quality": -1,  # libvorbis's speech grade, below the 0 floor
+    "m3u_playlist": "yes",  # a string where a bool belongs
     "output_format": "ogg",  # bad enum
     "cover_art": "sometimes",  # bad enum
+    "cover_art_max_px": 50,  # below the 100 px floor, and not 0 (TASKS R210)
+    "rip_on_insert": "yes",  # a string where a bool belongs (TASKS R214)
     "disc_image": "cuesheet",  # bad enum
     "read_speed_mode": "turbo",  # bad enum
     "rip_goal": "nonsense",  # bad enum
@@ -1275,3 +1281,43 @@ def test_a_hand_edited_impossible_pair_is_reset_whole_and_said_so(
     resets = {r.field for r in config_module.take_load_resets()}
     assert {"max_retries", "secure_rerip_matches"} <= resets
     assert "max_retries" in caplog.text and "must be more than" in caplog.text
+
+
+# --- Several formats in one rip (TASKS R216) --------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "says"),
+    [
+        (["opus"], "must be text"),
+        ("x" * 121, "at most 120"),
+        ("Opus", "lowercase"),
+        ("opus;alac", "lowercase"),
+        ("opus,,alac", "empty entry"),
+        ("flac", "always made"),
+        ("aac", "is not a format"),
+        ("opus,opus", "twice"),
+    ],
+)
+def test_the_extra_formats_list_is_refused_with_its_own_reason(
+    value: object, says: str
+) -> None:
+    """Type, length, character set and format, each with a message naming it."""
+    issues = sv.validate_extra_output_formats(value, "flac")
+    assert issues and all(i.field == "extra_output_formats" for i in issues)
+    assert any(says in i.message and i.is_error() for i in issues), issues
+
+
+def test_a_good_extra_formats_list_passes_and_the_output_format_is_a_warning() -> None:
+    assert sv.validate_extra_output_formats("", "flac") == []
+    assert sv.validate_extra_output_formats("opus,alac", "flac") == []
+    assert sv.validate_extra_output_formats("opus, alac", "flac") == []
+    # Already the Output format: made once, so saving it loses nothing.
+    issues = sv.validate_extra_output_formats("mp3,opus", "mp3")
+    assert [i.severity for i in issues] == [sv.SEVERITY_WARNING]
+    # Through the whole validator, the pair is read from the config itself.
+    whole = sv.validate_config(Config(output_format="mp3", extra_output_formats="mp3"))
+    assert [i.field for i in whole if i.field == "extra_output_formats"] == [
+        "extra_output_formats"
+    ]
+    assert not sv.errors_only(whole)

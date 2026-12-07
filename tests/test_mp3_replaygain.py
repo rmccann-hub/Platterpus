@@ -298,6 +298,8 @@ def test_the_report_carries_the_replaygain_block(tmp_path: Path) -> None:
     assert block is not None
     assert block["replaygain"] == {
         "measured_on": "the MP3 itself (ffmpeg ebur128, true peak)",
+        "container": "mp3",
+        "tag_set": "REPLAYGAIN_*",
         "tracks_tagged": 1,
         "tracks_total": 1,
         "album_tagged": True,
@@ -355,3 +357,121 @@ def test_real_mp3_carries_its_own_figures_not_the_flacs(tmp_path: Path) -> None:
     assert (
         tags["REPLAYGAIN_TRACK_GAIN"] == track_tags(measured)["REPLAYGAIN_TRACK_GAIN"]
     )
+
+
+# --- Opus and Vorbis copies (the owner's "Do all" of 2026-12-05) ---------------
+
+
+def _stream_metadata(argv: list[str]) -> dict[str, str]:
+    pairs = [argv[i + 1] for i, a in enumerate(argv) if a == "-metadata:s:a:0"]
+    return dict(pair.split("=", 1) for pair in pairs)
+
+
+def test_the_opus_gain_is_q78_relative_to_minus_23_lufs() -> None:
+    """RFC 7845 §5.2.1: 1/256 dB to bring the track to EBU R128's -23 LUFS."""
+    quiet = Loudness(integrated_lufs=-25.0, range_lu=5.0, true_peak_dbfs=-3.0)
+    loud = Loudness(integrated_lufs=-10.5, range_lu=5.0, true_peak_dbfs=-0.1)
+    assert mp3_replaygain.r128_track_tags(quiet) == {"R128_TRACK_GAIN": "512"}
+    assert mp3_replaygain.r128_album_tags(loud) == {"R128_ALBUM_GAIN": "-3200"}
+    extreme = Loudness(integrated_lufs=-300.0, range_lu=0.0, true_peak_dbfs=-90.0)
+    assert mp3_replaygain.r128_track_tags(extreme) == {"R128_TRACK_GAIN": "32767"}
+
+
+@pytest.mark.parametrize(
+    ("container", "muxer", "track_key", "album_key"),
+    [
+        ("opus", "opus", "R128_TRACK_GAIN", "R128_ALBUM_GAIN"),
+        ("vorbis", "ogg", "REPLAYGAIN_TRACK_GAIN", "REPLAYGAIN_ALBUM_GAIN"),
+    ],
+)
+def test_ogg_copies_are_retagged_on_their_stream_in_their_own_tags(
+    tmp_path: Path, container: str, muxer: str, track_key: str, album_key: str
+) -> None:
+    ext = "opus" if container == "opus" else "ogg"
+    a, b = (tmp_path / f"0{n}.{ext}" for n in (1, 2))
+    for path in (a, b):
+        path.write_bytes(b"ogg")
+    fake = _FakeFfmpeg(
+        {
+            a.name: _summary(-12.0, 5.0, "-0.5"),
+            b.name: _summary(-14.0, 7.0, "0.3"),
+            f"{a.name}+{b.name}": _summary(-13.0, 6.0, "0.3"),
+        }
+    )
+
+    outcome = apply(
+        [a, b], whole_album=True, binary="ffmpeg", runner=fake, container=container
+    )
+
+    assert outcome.tracks_tagged == 2 and outcome.album_tagged, outcome.reasons
+    assert outcome.to_json()["container"] == container
+    for argv in fake.retags():
+        assert argv[argv.index("-f") + 1] == muxer
+        assert "-id3v2_version" not in argv
+        assert _metadata(argv) == {}  # never a global tag: Ogg keeps them per stream
+        tags = _stream_metadata(argv)
+        assert track_key in tags and album_key in tags
+        # An Opus copy carries no REPLAYGAIN_* (RFC 7845 says not to).
+        if container == "opus":
+            assert not [k for k in tags if k.startswith("REPLAYGAIN")]
+
+
+def test_opus_and_vorbis_copies_are_remeasured_by_the_transcode(tmp_path: Path) -> None:
+    flac = tmp_path / "01.flac"
+    flac.write_bytes(b"FLAC")
+    for fmt in ("opus", "vorbis"):
+        fake = _FakeFfmpeg({})  # every measurement fails: honest, untagged
+        result = transcode_files([flac], fmt=fmt, binary="ffmpeg", runner=fake)
+        assert result.replaygain is not None, fmt
+        assert result.replaygain.container == fmt
+        assert result.replaygain.tracks_tagged == 0 and result.replaygain.reasons
+
+
+@pytest.mark.skipif(_FFMPEG is None, reason="needs a real ffmpeg")
+@pytest.mark.parametrize(("fmt", "ext"), [("opus", "opus"), ("vorbis", "ogg")])
+def test_real_ogg_copies_carry_their_own_measured_gain(
+    tmp_path: Path, fmt: str, ext: str
+) -> None:
+    """Through the shipped adapter and a real ffmpeg: the master's wrong figures
+    are gone and the copy's own measurement is on its stream."""
+    assert _FFMPEG is not None
+    flac = tmp_path / "01.flac"
+    subprocess.run(
+        [_FFMPEG, "-v", "error", "-f", "lavfi", "-i",
+         "sine=frequency=440:duration=2", "-ac", "2", "-ar", "44100",
+         "-metadata", "TITLE=Song", "-metadata", "REPLAYGAIN_TRACK_GAIN=9.99 dB",
+         "-metadata", "R128_TRACK_GAIN=1234", str(flac)],
+        check=True,
+    )  # fmt: skip
+
+    result = transcode_files([flac], fmt=fmt, binary=_FFMPEG)
+
+    assert result.ok and result.replaygain is not None
+    assert result.replaygain.tracks_tagged == 1, result.replaygain.reasons
+    out = tmp_path / f"01.{ext}"
+    probe = subprocess.run(
+        [_FFMPEG.replace("ffmpeg", "ffprobe"), "-v", "error", "-show_entries",
+         "stream_tags", "-of", "default=nw=1", str(out)],
+        capture_output=True, text=True, check=True,
+    ).stdout  # fmt: skip
+    tags = {
+        k.removeprefix("TAG:").upper(): v
+        for k, v in (line.split("=", 1) for line in probe.splitlines() if "=" in line)
+    }
+    assert tags["TITLE"] == "Song"
+    run = subprocess.run(
+        mp3_replaygain.measure_argv(_FFMPEG, [out]),
+        capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    measured = parse_summary(run.stderr)
+    assert measured is not None
+    if fmt == "opus":
+        assert tags["R128_TRACK_GAIN"] == mp3_replaygain._q78(measured)
+        assert tags["R128_TRACK_GAIN"] != "1234"
+        assert "REPLAYGAIN_TRACK_GAIN" not in tags
+    else:
+        assert (
+            tags["REPLAYGAIN_TRACK_GAIN"]
+            == track_tags(measured)["REPLAYGAIN_TRACK_GAIN"]
+        )
+        assert "R128_TRACK_GAIN" not in tags

@@ -63,7 +63,7 @@ from PySide6.QtWidgets import (
 from platterpus import cache_check_plan, drive_report
 from platterpus.adapters.rip_backend import RipBackend
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.drive_setup_auto_check import AutoCacheCheckMixin
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -119,6 +119,14 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
     # so a disc read the window held back can start (TASKS R245).
     drive_released = Signal(str)
 
+    # Emitted with the DriveSetupResult when a DRIVE REVIEW run finishes without
+    # being stopped (TASKS R310): the window was opened because the drive's
+    # measurements were taken with an older setup, and the automatic run re-ran
+    # everything. The main window builds the review, saves it with the profile
+    # and stamps what the new measurements were taken with. Emitted after
+    # `detection_recorded`, so the profile already holds the new facts.
+    review_completed = Signal(object)
+
     def __init__(
         self,
         backend: RipBackend,
@@ -134,6 +142,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         drive_busy_now: Callable[[], bool] | None = None,
         offset_saved: bool | None = None,
         declarations_saved: bool | None = None,
+        review_reasons: tuple[str, ...] = (),
     ) -> None:
         """`known_offset`, when provided, is the AccurateRip read offset
         looked up by drive model (the primary, disc-free path). We prefill
@@ -156,6 +165,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
 
         ``declarations_saved`` is whether the drive's declarations are saved
         (R152): ``False`` reads them once, by itself, with an audio CD in.
+
+        ``review_reasons`` (TASKS R310) is what changed since this drive was
+        measured (``"Platterpus 0.7.132 → 0.7.133"``), from
+        `drive_setup_stamp.Staleness.reasons`. Non-empty makes this opening a
+        DRIVE REVIEW: the automatic run re-measures everything (declarations,
+        cache, and the offset against the disc, the saved offset kept), and
+        `review_completed` reports it.
         """
         super().__init__(parent)
         self._backend: RipBackend = backend
@@ -172,8 +188,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._device: str = device
         self._known_offset: int | None = known_offset
         self._offset_saved: bool | None = offset_saved
-        # The drive's declarations are read once, then saved (R152).
-        self._declarations_due: bool = declarations_saved is False
+        # The drive's declarations are read once, then saved (R152); a review
+        # reads them again (R310).
+        self._review_reasons: tuple[str, ...] = tuple(review_reasons)
+        self._run_is_review: bool = False
+        self._declarations_due: bool = declarations_saved is False or bool(
+            self._review_reasons
+        )
         # What the next run measures (`_start_calibration`): set by the button
         # pressed, or by the automatic check from `cache_check_plan.auto_parts`.
         self._run_cache: bool = True
@@ -183,8 +204,12 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         # Set true once the dialog is closing, so a late worker result
         # doesn't poke widgets that are being torn down.
         self._closing: bool = False
+        # A review re-measures the cache whatever the saved verdict says.
         self._init_auto_check(
-            cache_verdict, audio_disc_present, drive_busy, drive_busy_now
+            cache_check_plan.REVIEW_DUE if self._review_reasons else cache_verdict,
+            audio_disc_present,
+            drive_busy,
+            drive_busy_now,
         )
 
         self.setWindowTitle("Set up drive")
@@ -428,6 +453,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         manual_row.addWidget(self._offset_spin)
         self._save_offset_button: QPushButton = QPushButton("&Save offset", self)
         self._save_offset_button.clicked.connect(self._on_save_offset_clicked)
+        # It writes the drive's offset: a commit, so 44 px (TASKS R307).
+        self._save_offset_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         # THE DEFAULT BUTTON: saving the offset is what this window is for, so
         # Enter in the offset field saves it (UX review of 0.7.127, F5). Before,
         # the default fell to whichever push button Qt picked.
@@ -698,6 +725,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             or result.declarations is not None
         ):
             self.detection_recorded.emit(result)
+        if self._run_is_review and not skipped:
+            # The review run ended by itself (not Skip check, not a close, which
+            # returns above): report it, once. A stopped review leaves the drive
+            # stale, so it comes back on the next start (R310).
+            self._review_reasons = ()
+            self.review_completed.emit(result)
+        self._run_is_review = False
         self.drive_released.emit(self._device)
 
     def show_offset_outcome(self, line: str) -> None:

@@ -20,7 +20,7 @@ import json
 import logging
 from pathlib import Path
 
-from platterpus import drive_declarations, paths
+from platterpus import drive_declarations, drive_review, drive_setup_stamp, paths
 from platterpus.atomic_write import atomic_write_text
 from platterpus.drive_profiles import (
     Confidence,
@@ -51,7 +51,12 @@ def _default_path() -> Path:
 # single global offset of older versions has been handed to the drive it was
 # set up on (``offset_config.plan_global_offset_move``). A v1 file has no flag,
 # which reads as "not moved yet" — exactly the state such a file is in.
-SCHEMA_VERSION: int = 2
+#
+# v3 (2026-12-05, TASKS R310): each profile's optional ``measured_with`` (what its
+# measurements were taken with) and ``last_review`` (the last drive review). A
+# v2 profile has neither: no stamp reads as "measured before stamps existed",
+# which `drive_setup_stamp.compare_stamps` treats as stale, the owner's rule.
+SCHEMA_VERSION: int = 3
 
 
 # --- (de)serialization helpers (never raise) --------------------------------
@@ -111,6 +116,12 @@ def _profile_to_dict(profile: DriveProfile) -> dict[str, object]:
         "last_seen_device": profile.last_seen_device,
         "last_seen_at": profile.last_seen_at,
         "read_rate": _rate_to_dict(profile.read_rate),
+        "measured_with": drive_setup_stamp.stamp_to_dict(profile.measured_with)
+        if profile.measured_with
+        else None,
+        "last_review": drive_review.review_to_dict(profile.last_review)
+        if profile.last_review
+        else None,
     }
 
 
@@ -168,6 +179,10 @@ def _profile_from_dict(fingerprint: str, raw: object) -> DriveProfile | None:
         last_seen_device=str(raw.get("last_seen_device", "")),
         last_seen_at=str(raw.get("last_seen_at", "")),
         read_rate=_rate_from_dict(raw.get("read_rate")),
+        # Validated at the boundary by pure functions (R310): a hand-edited value
+        # is dropped field by field, never trusted and never a crash.
+        measured_with=drive_setup_stamp.validate_stamp(raw.get("measured_with")),
+        last_review=drive_review.validate_review(raw.get("last_review")),
     )
 
 
@@ -281,7 +296,8 @@ def _migrate(raw: dict[str, object]) -> dict[str, object]:
     """Upgrade an older on-disk shape to the current one. Returns `raw`.
 
     v1 → v2 needs no rewrite: v2 only adds the optional ``global_offset_moved``
-    flag, whose absence already means the right thing. The seam exists from day one — schema
+    flag, whose absence already means the right thing. v2 → v3 adds two optional
+    per-profile fields whose absence means "not recorded" (R310). The seam exists from day one — schema
     migrations are cheap to add now and impossible to retrofit. A file claiming
     a *newer* version is treated as current with a warning, never a crash.
 

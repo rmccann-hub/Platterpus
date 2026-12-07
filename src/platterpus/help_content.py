@@ -35,8 +35,9 @@ USER_GUIDE: str = """\
 A friendly front-end for the **cyanrip** CD-ripping tool. It rips audio CDs at
 archival quality (EAC-equivalent), naming and tagging tracks from
 **MusicBrainz** and verifying the result against AccurateRip and CTDB. Every rip
-produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**, or
-**WAV** derived from it (see *Output format* in Settings).
+produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
+**WAV**, **ALAC**, **AIFF**, **Opus** or **Vorbis** derived from it (see *Output
+format* in Settings).
 
 **New here?** **Help → Getting started…** walks through a first rip, step by step.
 
@@ -192,6 +193,13 @@ If MusicBrainz has no match at all (or you're offline), rip it anyway with
 **Rip → Rip as unknown album…**, which fills the track list with placeholders
 you can edit; the folder is named from the album artist/title you type.
 
+When MusicBrainz answered that it has no release for the disc, that window also
+offers **Submit this disc ID to MusicBrainz**. It opens the MusicBrainz website
+in your browser with the disc's ID and track layout filled in, where you can add
+the ID to the album if MusicBrainz already lists it, or add the album, so the
+disc is recognised the next time. It needs a MusicBrainz account; nothing is sent
+until you submit it on their site, and you can still rip either way.
+
 ## Stopping a rip
 
 - **Cancel** stops the current rip. Because the reader runs inside the
@@ -207,7 +215,9 @@ you can edit; the folder is named from the album artist/title you type.
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read
   holding the drive). **Force stop** is available during a scan as well — it
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
-  A scan that times out frees the drive on its own.
+  A scan that times out frees the drive on its own. Freeing stops only what holds
+  that drive, never Platterpus itself or a drive check it started, and the log
+  names each process it stopped.
 
 ## Settings (Tools → Settings…)
 
@@ -241,8 +251,32 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Output format** — *FLAC* (the lossless archival master, always produced),
   *WavPack* (also lossless, with tags), *MP3* (best-quality VBR for phones), or
   *WAV* (raw PCM — basic tags only: title, artist, album, track number, year and
-  genre; no album artist and no cover art). Non-FLAC formats are derived from the
-  FLAC master, which is always kept, so you never lose the archival copy.
+  genre; no album artist and no cover art), *ALAC* (Apple's lossless, for iTunes
+  and iPhones: the common tags and the cover, but not ISRC, the MusicBrainz IDs or
+  ReplayGain), *AIFF* (lossless PCM with every tag and the cover), *Opus* or
+  *Vorbis* (small lossy copies with every tag; their cover is the image beside
+  the files, and their ReplayGain is measured on the copy itself, as an MP3's
+  is). A line under the box says what the chosen format
+  cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
+  kept, so you never lose the archival copy, and each one is checked against it.
+  ffmpeg's encoders make them, Opus and Vorbis at the settings below.
+- **Opus bitrate** and **Vorbis quality** — the encoder settings for Opus and
+  Vorbis copies, live while that format is made (as the Output format or under
+  *Also make*): Opus from 64 to 256 kbps (160, the default, is a generous
+  listening copy), Vorbis from 0 (smallest) to 10 (best; 6, the default, is
+  about 192 kbps).
+- **Also make** — tick more formats to make in the same rip, beside the Output
+  format: for example ALAC for the computer and Opus for the phone. The disc is
+  read once; each ticked format is made from the FLAC master afterwards and
+  checked against it like the Output format's copy, and each takes its own disk
+  space. The Output format's own box is greyed out (it is made already), and a
+  line under the boxes says what any ticked format cannot keep. None are ticked
+  by default.
+- **Playlist** — *Write an M3U playlist beside the tracks*: after the rip, a
+  playlist of the album's tracks in order, named after the album folder, so a
+  player can open the album as one item; and one for each other format the rip
+  made (named with the format, so an MP3 player gets the MP3 list). Off by
+  default, because music libraries import each playlist as one of their own.
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.
@@ -262,6 +296,12 @@ nearest goal, for example "Output format differs from Fast verified".
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
+- **Embedded cover art size** — *As found* by default. Pick a size (500 to
+  2000 pixels) and a larger cover is scaled down, keeping its shape, for the
+  copy inside each track only, for players and car stereos that show nothing
+  for a very large picture. The cover file saved beside the tracks always keeps
+  the full-size original, and the rip report says when the embedded copy was
+  resized.
 - **Disc image** — off by default. Also joins the finished tracks into one FLAC
   of the whole disc, with its cue sheet beside it, inside it, or both, in a
   *Disc image* folder; checked sample for sample against the tracks, which stay.
@@ -363,6 +403,13 @@ nearest goal, for example "Output format differs from Fast verified".
   your drive's read offset, for example *+667 samples, applied to every rip*. It
   is a property of the drive rather than of the rip, so it is set in **Tools →
   Setup & Updates… → Set up drive…** (see *Drive setup* below).
+- **Start the rip by itself when a disc MusicBrainz knows goes in** (*When a disc
+  goes in*, off by default) — put a disc in while Platterpus is open, and once
+  MusicBrainz has matched it a line at the bottom of the window counts down ten
+  seconds, with a **Cancel automatic rip** button, then the rip starts as Start rip
+  would. It never starts for a disc MusicBrainz does not know, while a rip or a
+  test run is going, or for the disc that was already in when Platterpus started;
+  a disc with several matches starts once you pick one.
 - **Eject the disc after a successful rip** — automatically eject the disc when a rip
   finishes (off by default). You can always eject by hand with the **Eject**
   button next to the drive picker.
@@ -535,6 +582,23 @@ verification. The measured Yes/No is saved per drive, shown in the disc panel's
 give a clear answer it stays "not measured" — Platterpus never claims a result it
 didn't measure. (This uses `cd-paranoia`, installed for you by *Set up Platterpus*;
 without it, ripping is unaffected — only this verdict stays unmeasured.)
+
+**After a change, the drive is checked again.** Each drive's saved
+measurements remember what they were taken with: the Platterpus version, the
+cyanrip build, the ripping container, the drive's firmware and the Linux
+kernel. When any of those changes (a new install, a reinstall, an update, a
+different cyanrip build, a container rebuilt by setup, a firmware or kernel
+update), the main window says so once at the bottom, and Setup & Updates' drive
+line says the same. The next time an audio CD is in and nothing else is reading
+the drive, **Set up drive** opens by itself and checks everything again: what
+the drive declares, the audio cache, and the read offset against the CD. Your
+saved offset is kept: if the CD shows a different one, both are shown side by
+side and you decide whether to save the other. **Later** (or closing the
+window) puts it off until Platterpus next starts. When it finishes, a short
+**drive review** says what was checked, what changed and what stayed the same;
+it is saved with the drive and written to the log. A rip started before then is
+not held back; its report notes that the drive's measurements were taken with an
+older setup.
 
 ## Troubleshooting
 

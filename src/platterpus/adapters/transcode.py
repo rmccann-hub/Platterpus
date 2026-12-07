@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Post-rip transcode of the rip's FLAC output to MP3, WavPack, or WAV.
+"""Post-rip transcode of the rip's FLAC output to the derived formats.
 
 The ripper always rips to FLAC (cyanrip is invoked with ``-o flac``). When the
 user picks a different output format, the GUI keeps that FLAC as the archival
@@ -36,6 +36,32 @@ docs/archive/mp3-wav-support-2026-06.md §3):
     art are lost. The GUI warns about that separately (WavPack is the
     lossless-with-tags answer instead).
 
+Four more, approved by the owner on 2026-11-25 (TASKS R217, PLANNING KDD-48),
+each with ffmpeg's own encoder and measured on ffmpeg 6.1.1 (2026-12-05):
+  * **ALAC** (``.m4a``, lossless) — ``-c:a alac`` in the ``ipod`` muxer. The
+    cover rides along as the iTunes ``covr`` picture. ffmpeg's MP4 muxer writes
+    only the iTunes tags it knows (title, artist, album, album artist, year,
+    genre, track and disc number), so ISRC, the MusicBrainz IDs and the
+    ReplayGain figures are lost: :data:`FORMAT_LOSSES` says so to the user.
+  * **AIFF** (``.aiff``, lossless) — 16-bit big-endian PCM with an ID3v2 tag
+    (``-write_id3v2 1``): every tag and the cover carry over.
+  * **Opus** (``.opus``, lossy) — libopus at the *Opus bitrate* setting (VBR,
+    160 kbit/s by default), which decodes at 48 kHz, as every Opus file does.
+  * **Vorbis** (``.ogg``, lossy) — libvorbis at the *Vorbis quality* setting
+    (6 by default).
+    Both Ogg formats carry every tag as a Vorbis comment, but ffmpeg's Ogg
+    muxer cannot hold a picture stream ("Unsupported codec id in stream 1"), so
+    the cover goes in the album folder, as for WavPack. Both drop the master's
+    loudness tags, as MP3 does (a figure measured before a lossy encode
+    describes another signal), and since the owner's "Do all" of 2026-12-05
+    both are measured again on the finished copy, as MP3 is
+    (``mp3_replaygain``): Vorbis gets the ``REPLAYGAIN_*`` set, Opus the
+    ``R128_*`` gains its specification asks for (RFC 7845 §5.2.1).
+
+**Each encoder setting is checked here, at the argv** (:func:`quality_problem`):
+a value outside its range is refused before ffmpeg runs, whatever the caller
+validated, because this is the one place every encode passes.
+
 Each file is encoded to a sibling temp and then **atomically renamed in**, so a
 failure (or a crash) never leaves a half-written output. Best-effort; **never
 raises**.
@@ -63,7 +89,17 @@ _FFMPEG_BINARY: str = resolve_tool("ffmpeg")
 # Anything else (e.g. "flac") is a no-op — the rip already produced the FLAC,
 # there's nothing to transcode. Note WavPack's extension is ".wv", not
 # "wavpack", so we can't derive the suffix from the format name alone.
-_FORMAT_EXT: dict[str, str] = {"mp3": "mp3", "wavpack": "wv", "wav": "wav"}
+_FORMAT_EXT: dict[str, str] = {
+    "mp3": "mp3",
+    "wavpack": "wv",
+    "wav": "wav",
+    # TASKS R217 (KDD-48). ALAC lives in an MP4 container, whose usual audio
+    # extension is ".m4a"; Vorbis lives in Ogg, whose usual one is ".ogg".
+    "alac": "m4a",
+    "aiff": "aiff",
+    "opus": "opus",
+    "vorbis": "ogg",
+}
 # Public so the GUI can tell whether a chosen output_format needs a transcode
 # (anything here) or is the native rip format ("flac" → no-op).
 SUPPORTED_FORMATS: frozenset[str] = frozenset(_FORMAT_EXT)
@@ -85,7 +121,84 @@ def extension_for(fmt: str) -> str | None:
 # keep the front cover in the album folder as cover.<ext> instead (the only way
 # those formats get a visible cover). The GUI consults this to force a folder
 # save. (FLAC, the always-kept master, embeds its own cover and isn't here.)
-EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3"})
+EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3", "alac", "aiff"})
+#: The derived formats that hold exactly the master's audio, so the verifier
+#: proves each one bit-identical to its FLAC (``adapters/derived_verify.py``).
+#: The rest are lossy, and are proved to decode whole instead.
+LOSSLESS_FORMATS: frozenset[str] = frozenset({"wavpack", "wav", "alac", "aiff"})
+#: What each derived format cannot carry from the master, in the user's words
+#: (measured on ffmpeg 6.1.1, 2026-12-05). The Settings window shows the line
+#: for each format chosen, the way it always warned about WAV; a format that
+#: keeps everything has no line. The folder copy of the cover
+#: (``cover.<ext>``) is saved whenever a chosen format cannot embed it, which is
+#: why WavPack has no line: its tags all carry, and its Settings label already
+#: says the cover is kept (beside the files).
+FORMAT_LOSSES: dict[str, str] = {
+    "wav": (
+        "WAV keeps only basic tags (title, artist, album, track number, year and "
+        "genre) and no cover art"
+    ),
+    "alac": (
+        "ALAC keeps the common tags and the cover, but not ISRC, the MusicBrainz "
+        "IDs or ReplayGain"
+    ),
+    "opus": "Opus keeps every tag; its cover goes in the album folder only",
+    "vorbis": "Vorbis keeps every tag; its cover goes in the album folder only",
+}
+#: libopus's target bitrate in kbit/s (VBR), Settings' *Opus bitrate*. 160 is the
+#: default: a generous listening copy, about a ninth of the CD's 1411 kbit/s.
+#: The range keeps to what makes sense for stereo music: libopus accepts 6 to
+#: 510, but below 64 stereo music audibly suffers and above 256 Opus gains
+#: nothing a lossless format would not give better. Settings' spin box and the
+#: validator read these bounds (``settings_validation``), so they cannot drift.
+OPUS_BITRATE_KBPS_DEFAULT: Final[int] = 160
+OPUS_BITRATE_KBPS_MIN: Final[int] = 64
+OPUS_BITRATE_KBPS_MAX: Final[int] = 256
+#: libvorbis's quality (``-q:a``), Settings' *Vorbis quality*: 6 by default
+#: (libvorbis aims it near 192 kbit/s). libvorbis's own scale runs -1 to 10;
+#: -1 is a speech-grade setting, so the range here starts at 0.
+VORBIS_QUALITY_DEFAULT: Final[int] = 6
+VORBIS_QUALITY_MIN: Final[int] = 0
+VORBIS_QUALITY_MAX: Final[int] = 10
+#: MP3's VBR quality range (``-q:a``, == lame ``-V``): 0 best, 9 smallest.
+MP3_QUALITY_MIN: Final[int] = 0
+MP3_QUALITY_MAX: Final[int] = 9
+#: The derived formats whose copies get ReplayGain measured on themselves: the
+#: lossy ones, whose master's figures were dropped at the encode.
+REMEASURED_FORMATS: Final[frozenset[str]] = frozenset({"mp3", "opus", "vorbis"})
+
+
+def quality_problem(
+    fmt: str, mp3_vbr_quality: int, opus_bitrate_kbps: int, vorbis_quality: int
+) -> str:
+    """Why ``fmt``'s encoder setting cannot reach ffmpeg, or ``""``. Pure.
+
+    The argv chokepoint (CLAUDE.md: a dependency's input satisfies its contract,
+    range as well as syntax, enforced by code where the argv is built). Only the
+    setting the format uses is asked about; a bool is not a number here.
+    """
+    checks = {
+        "mp3": ("MP3 VBR quality", mp3_vbr_quality, MP3_QUALITY_MIN, MP3_QUALITY_MAX),
+        "opus": (
+            "Opus bitrate (kbit/s)", opus_bitrate_kbps,
+            OPUS_BITRATE_KBPS_MIN, OPUS_BITRATE_KBPS_MAX,
+        ),
+        "vorbis": (
+            "Vorbis quality", vorbis_quality, VORBIS_QUALITY_MIN, VORBIS_QUALITY_MAX,
+        ),
+    }  # fmt: skip
+    if fmt not in checks:
+        return ""
+    label, value, low, high = checks[fmt]
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or not low <= value <= high
+    ):
+        return f"{label} {value!r} is outside {low} to {high}; nothing was encoded"
+    return ""
+
+
 # Transcoding one CD track is quick (seconds), but give a generous per-file
 # bound for slow hardware / long tracks.
 _TIMEOUT_S: float = 300.0
@@ -181,7 +294,13 @@ def _safe_unlink(path: Path) -> None:
 
 
 def _build_argv(
-    binary: str, src: Path, tmp: Path, fmt: str, mp3_vbr_quality: int
+    binary: str,
+    src: Path,
+    tmp: Path,
+    fmt: str,
+    mp3_vbr_quality: int,
+    opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
+    vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
 ) -> list[str]:
     """Build the ffmpeg argv for ``src`` → ``tmp`` in ``fmt``.
 
@@ -230,6 +349,36 @@ def _build_argv(
             "wv",
             str(tmp),
         ]
+    if fmt in ("alac", "aiff"):
+        # Lossless, and both containers hold the cover: `-map 0:v?` takes it when
+        # the FLAC has one (the `?` makes a FLAC without art fine too), copied as
+        # it is and marked as the attached picture. AIFF's tags go in an ID3v2
+        # chunk, which ffmpeg writes only when asked (`-write_id3v2 1`).
+        encoder = (
+            ["-c:a", "alac", "-f", "ipod"]  # the MP4 flavour iTunes expects
+            if fmt == "alac"
+            else [
+                "-c:a", "pcm_s16be",  # AIFF is big-endian PCM
+                "-write_id3v2", "1", "-id3v2_version", "3", "-f", "aiff",
+            ]
+        )  # fmt: skip
+        return base + [
+            "-map", "0:a", "-map", "0:v?", "-map_metadata", "0",
+            "-c:v", "copy", "-disposition:v", "attached_pic", *encoder, str(tmp),
+        ]  # fmt: skip
+    if fmt in ("opus", "vorbis"):
+        # Lossy, in Ogg: every tag becomes a Vorbis comment, the cover cannot
+        # ride along (`-map 0:a`), and the master's loudness figures are
+        # dropped, as for MP3, because they describe the audio before the encode.
+        quality = (
+            ["-c:a", "libopus", "-b:a", f"{opus_bitrate_kbps}k", "-f", "opus"]
+            if fmt == "opus"
+            else ["-c:a", "libvorbis", "-q:a", str(vorbis_quality), "-f", "ogg"]
+        )
+        return base + [
+            "-map", "0:a", "-map_metadata", "0", *mp3_replaygain.drop_args(),
+            *quality, str(tmp),
+        ]  # fmt: skip
     # WAV: 16-bit LE PCM (CD format). `-map 0:a` = audio only — explicitly
     # excludes any embedded cover (RIFF can't carry it), so a FLAC with art
     # transcodes cleanly. No `-map_metadata`, but ffmpeg copies the global tags
@@ -243,6 +392,8 @@ def transcode_files(
     *,
     fmt: str,
     mp3_vbr_quality: int = 0,
+    opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
+    vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
     binary: str = _FFMPEG_BINARY,
     runner: Runner | None = None,
 ) -> TranscodeResult:
@@ -259,6 +410,10 @@ def transcode_files(
     if fmt not in SUPPORTED_FORMATS:
         # "flac" or anything we don't transcode → nothing to do, cleanly.
         return TranscodeResult()
+    refused = quality_problem(fmt, mp3_vbr_quality, opus_bitrate_kbps, vorbis_quality)
+    if refused:
+        log.error("transcode to %s refused: %s", fmt, refused)
+        return TranscodeResult(error=refused)
 
     run_cmd = runner or _default_runner
     failures: list[Path] = []
@@ -270,7 +425,9 @@ def transcode_files(
     for src in paths:
         dest = src.with_suffix(f".{ext}")
         tmp = dest.with_name(transcode_temp_name(dest.name))
-        argv = _build_argv(binary, src, tmp, fmt, mp3_vbr_quality)
+        argv = _build_argv(
+            binary, src, tmp, fmt, mp3_vbr_quality, opus_bitrate_kbps, vorbis_quality
+        )
         run = run_cmd(argv)
         if not run.started:
             # ffmpeg is missing: a problem with the whole pass. `started`, not `ran`
@@ -328,11 +485,16 @@ def transcode_files(
         written.append(dest)
         encoder_argv = encoder_argv or tuple(run.argv) or tuple(argv)
     replaygain = None
-    if fmt == "mp3" and written:
-        # Album figures only when every FLAC of the rip became an MP3: an album
-        # loudness over part of the album describes a different album.
+    if fmt in REMEASURED_FORMATS and written:
+        # Album figures only when every FLAC of the rip became a copy: an album
+        # loudness over part of the album describes a different album. Opus and
+        # Vorbis since the owner's "Do all" of 2026-12-05, each in its own tags.
         replaygain = mp3_replaygain.apply(
-            written, whole_album=not failures, binary=binary, runner=runner
+            written,
+            whole_album=not failures,
+            binary=binary,
+            runner=runner,
+            container=fmt,
         )
     return TranscodeResult(
         transcoded=transcoded,
@@ -340,6 +502,40 @@ def transcode_files(
         failure_details=tuple(details),
         replaygain=replaygain,
         encoder_argv=encoder_argv,
+    )
+
+
+def transcode_formats(
+    paths: Sequence[Path],
+    *,
+    fmts: Sequence[str],
+    mp3_vbr_quality: int = 0,
+    opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
+    vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
+    binary: str = _FFMPEG_BINARY,
+    runner: Runner | None = None,
+) -> tuple[tuple[str, TranscodeResult], ...]:
+    """Several formats in one rip (TASKS R216): each of ``fmts``, in turn.
+
+    Every format is made from the same FLAC masters by :func:`transcode_files`,
+    one after another (never two ffmpeg encodes of one album at once), and each
+    keeps its own result, so one format failing says so without hiding the
+    others. Never raises; an unknown name is its own clean no-op.
+    """
+    return tuple(
+        (
+            fmt,
+            transcode_files(
+                paths,
+                fmt=fmt,
+                mp3_vbr_quality=mp3_vbr_quality,
+                opus_bitrate_kbps=opus_bitrate_kbps,
+                vorbis_quality=vorbis_quality,
+                binary=binary,
+                runner=runner,
+            ),
+        )
+        for fmt in fmts
     )
 
 

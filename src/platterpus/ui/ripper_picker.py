@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
 from platterpus.deps import fork_source, published_builds
 from platterpus.deps.ripper_manifest import CHANNEL_BETA, CHANNEL_STABLE
 from platterpus.deps.ripper_offer import RipperOffer
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 
@@ -48,9 +48,6 @@ if TYPE_CHECKING:
 #: The window's title, and the Setup & Updates button that opens it, less its
 #: "…" and mnemonic: one name for one thing (TASKS R262).
 TITLE: str = "Change cyanrip build"
-
-#: 44 px for anything that commits, per `CLAUDE.md`'s accessibility convention.
-_COMMIT_HEIGHT: int = 44
 
 #: The published section's line while the online check runs.
 CHECKING: str = "ⓘ Checking which builds the cyanrip fork has published…"
@@ -168,7 +165,7 @@ class RipperPickerDialog(CenteredDialog):
         )
         install = box.button(QDialogButtonBox.StandardButton.Ok)
         install.setText("&Install")
-        install.setMinimumHeight(_COMMIT_HEIGHT)
+        install.setMinimumHeight(COMMIT_HEIGHT_PX)
         install.setAccessibleName("Install the selected cyanrip build")
         box.accepted.connect(self._accept_choice)
         box.rejected.connect(self.reject)
@@ -196,7 +193,7 @@ class RipperPickerDialog(CenteredDialog):
         """One choice: its radio button and, indented under it, its reason."""
         layout = into if into is not None else self._layout
         button = QRadioButton(label, parent)
-        button.setMinimumHeight(_COMMIT_HEIGHT)
+        button.setMinimumHeight(COMMIT_HEIGHT_PX)
         # The reason too: the identity alone has none of the standing, and the
         # standing is the whole decision for a screen-reader user.
         button.setAccessibleName(f"{label} — {why}")
