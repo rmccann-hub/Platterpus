@@ -27,7 +27,7 @@ log --- R1. Thermal: a cold start, after the drive sat idle ---
 run-size full
 cyanrip-timeout 1800
 expect-drive-free 60
-log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong
+log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong (the User Guide, Running the full acceptance test, By hand)
 wait 600
 wait 600
 wait 600

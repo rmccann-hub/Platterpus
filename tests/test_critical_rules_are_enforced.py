@@ -1067,7 +1067,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
     "uiscript/run_timing.py": 384,
     # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
-    "uiscript/disc_swap_verbs.py": 322,
+    # **322 -> 355** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `swap-disc optional` and `swap-disc back` (the disc the run began with, answered before the tray opens, and another disc reopening it), and the optional swap's own words when the person skips the part. The grammar and the decisions are `disc_swap.py`'s; this is the half that touches the window.
+    "uiscript/disc_swap_verbs.py": 355,
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
     # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
     "rip_estimate.py": 375,
@@ -2115,7 +2116,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **771 -> 784** (2026-12-05, TASKS R207): *Unknown discs* describes Rip → Find the release by hand…, its three ways to ask, the fit column's marks and the question before a misfit.
     # R270 (2026-12-05) 780 -> 782: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
-    "help_content.py": 795,
+    # **771 -> 802** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): the Guide says Full asks for an unknown disc and re-reads the damaged one, how to skip the unknown disc, the run's by-hand moments as one recipe (gap G23, R296: R1's quiet half hour, X7's prompt, Z1's empty tray, the after-run suspend, restart and power-off), and what the Full acceptance run cannot do.
+    # Merged 2026-12-07: R277 on top of R270 and R207; the real count after the merge.
+    "help_content.py": 826,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -3500,13 +3503,16 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
-    "uiscript/run_estimate.py": 562,
+    # **562 -> 568** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `swap-disc back` is not counted as a disc change: it asks only after a swap that was counted, and nothing in a run that swaps nothing.
+    "uiscript/run_estimate.py": 568,
     # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
     # **388 -> 390** (2026-12-04, TASKS R263): each test's length is worked out (`duration_at`), with a hand note only for what the estimate cannot count (`uncounted`).
-    "uiscript/prebuilt.py": 390,
+    # **390 -> 392** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): Full's line and the docstring name the damaged disc's re-read and the unknown disc.
+    "uiscript/prebuilt.py": 392,
     # 311 on 2026-12-04 (TASKS R260), a new module just past the heuristic. **Kept as one module deliberately**: one small cutting function and the table of every cut it makes, each row with its reason beside it; splitting the table from the function it feeds would leave each reason a file away from the code that applies it.
     # **311 -> 312** (2026-12-04, TASKS R265's decision 2): Read-speed cap's G2 cut as the Full acceptance run's X7, one line of the table.
-    "uiscript/derived_blocks.py": 312,
+    # **312 -> 415** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): two rows of the table, each with its reason beside it: the damaged disc's secure re-read cut as Full's N2 to N5 (its stop, wait, album and labels made Full's), and Unknown-disc acceptance's E, F and G cut as Z11 to Z13 with what asks for the disc and declines on a known one; and Z9's `swap-disc back`. Still one cutting function and its table.
+    "uiscript/derived_blocks.py": 415,
     # **4757 -> 4765** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb expands the identity placeholders and records what one could not send beside the argv (`_CyanripJob.note`, `_job_invocation`).
     # **318 -> 339** (2026-09-24): `(offset)` and the one preflight view of it, shared by the runner and the committed-script sweeps.
     # **339 -> 345** (2026-09-25): the passthrough sanitiser refuses every line break, via the shared definition.
@@ -3579,7 +3585,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1332 -> 1349** (2026-12-04, R265's decision 2): `eject-while-ripping`, one entry of the verb table, and the docstring's third argued exception.
     # **1349 -> 1360** (2026-12-04, R265's X7): `press-eject-button`, one entry of the verb table, and the docstring's third exception naming both verbs.
     # **1360 -> 1362** (2026-12-04, TASKS R267): both X7 verbs' help says they wait for the rip's own Tray lock: row to say held.
-    "uiscript/verbs.py": 1362,
+    # **1362 -> 1377** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `decline-if-known`, one entry of the verb table, and `swap-disc`'s help naming `optional` and `back`.
+    "uiscript/verbs.py": 1377,
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

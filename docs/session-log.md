@@ -19,6 +19,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Open.** The round closes only when the lap is released: our gate does not let a held lap close a round. Releasing it flips the gate to CLOSED, so that commit also moves the approval record (and `tests/test_fork_source.py` will hold `FORK_PIN` to `a815ed3`, a published build); 0.7.134 installs `.37`.
 - **Learned.** Nothing new to graduate: the 7-of-8 count is the 445's lesson again (`docs/testing.md` §5.bw), caught by reading the log before the lap repeated it.
 
+## 2026-12-05 (R277) — the Full acceptance run tests everything it can
+
+- **Asked.** The owner: *"make the full acceptance run test for everything it can. if there are other things you need then spell them out and why the full acceptance run will not do it"*. Branch `r45-fulleverything`, committed, not pushed.
+- **Built.** The damaged disc's secure re-read in Full as N2 to N5, straight after Z6 (fewer swaps than after the census); Z10, an optional swap for a disc MusicBrainz does not know and Unknown-disc acceptance's E, F and G in one `run-block`, declined (never failed) when skipped or on a known disc; Z9's `swap-disc back`. Two swap modes and `decline-if-known`. `docs/test-plan.md` F14: what Full cannot do and why, and the section each 0.7.134 feature should get. The Guide's by-hand recipe closes gap G23 (R296). Full: 17 to 27 hours at the rig's speed.
+- **Found.** `securereread.txt`'s rip folder had no `(run)`, so the Damaged disc bundle met the overwrite prompt on a second run (fixed in the cut); the unknown-disc sections declare Quick size, which inside Full would have run them in a Standard run (each made Full-size in the cut); `docs/testing.md`'s X7 row still quoted 445 rows (corrected).
+- **Learned.** Nothing new to graduate: a cut section's own `run-size` line overrides the cut's, which `docs/testing.md` §5.bj (a section's property asserted at the section) already covers, and the cut now replaces it.
+
 ## 2026-12-05 — round 44 lap 8 written, held: the fork's lap 7 filed, v12 landed
 
 - **Asked.** Write our round 44 lap 8 to the fork's lap 7 on a branch from `r45-lockgate` (`r44-lap08`), committed, not pushed, not announced; the owner's words of 2026-12-05: *"Carry it to round 45 (Recommended)"* (HW-26) and *"Run all three now (Recommended)"* (the Drive cap tests and `drivespeed.txt` on 0.7.133 with `.37`).

@@ -31,8 +31,12 @@ from platterpus import test_session
 from platterpus.uiscript import find_script
 from platterpus.uiscript.report import Outcome
 from platterpus.uiscript.unknown_disc_verbs import (
+    KNOWN,
+    NOT_DETERMINED,
+    UNKNOWN,
     grade_unidentified,
     grade_unknown_record,
+    known_disc,
 )
 
 _REPO = Path(__file__).resolve().parent.parent
@@ -207,6 +211,35 @@ def test_the_baseline_is_the_full_runs_line_for_line() -> None:
     full = _preamble_decisions(_FULL)
     assert len(full) >= 30, "floor: the full baseline was not read"
     assert _preamble_decisions(_UNKNOWN) == full
+
+
+@pytest.mark.parametrize(
+    ("seen", "answer", "said"),
+    [
+        ({"picker_releases": 3}, KNOWN, "offers 3 release(s)"),
+        ({"picker_releases": 0}, KNOWN, "release picker is open"),
+        ({"release_id": _MBID}, KNOWN, _MBID),
+        ({"unknown_offer_open": True}, UNKNOWN, "does not know"),
+        ({"rows": 0}, NOT_DETERMINED, "never asked"),
+        ({}, NOT_DETERMINED, "gave no answer"),
+    ],
+)
+def test_decline_if_known_runs_the_part_only_on_a_disc_musicbrainz_does_not_know(
+    seen: dict[str, Any], answer: str, said: str
+) -> None:
+    """TASKS R277: what the Full acceptance run's unknown-disc part asks before it
+    runs. Only MusicBrainz's own "does not know" lets it run; a disc it knows, or
+    one nobody asked it about, declines it (the handler's half is in
+    `tests/test_disc_swap.py`)."""
+    fields: dict[str, Any] = {
+        "picker_releases": None,
+        "release_id": "",
+        "unknown_offer_open": False,
+        "rows": 16,
+    }
+    fields.update(seen)
+    got, words = known_disc(**fields)
+    assert got == answer and said in words
 
 
 def test_the_header_says_which_disc_it_needs() -> None:

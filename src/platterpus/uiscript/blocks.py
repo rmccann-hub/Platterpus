@@ -168,10 +168,12 @@ BLOCKS: Final[tuple[Block, ...]] = (
     ),
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
     # After Q: the parts that need another disc, each asked for in the console
-    # (`swap-disc`). Never on the Combination tab: each waits for a person.
+    # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
     Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
+    Block("damagedsecure", "Secure re-read of the damaged disc", KIND_EXTRA, _DAMAGED),
     Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
+    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     # Read-speed cap's last section, LAST of all: closing the console ends the run.
     Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------
@@ -183,15 +185,13 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("quickrip", "Quick check: one track", KIND_QUICK),
     Block("quicknotcovered", "Quick check: what it does not cover", KIND_QUICK),
     Block("quickdefaults", "Quick check: back to defaults", KIND_QUICK),
-    # --- For `run-block repeatrip ×N as <label>` ---------------------------
+    # --- For `run-block <name> ×N as <label>`; then the bundles' own parts ---
     Block("repeatrip", "One repeat rip", KIND_REPEAT, _ALL),
-    # --- For `run-block censusdisc ×N as census` (TASKS R260) --------------
     Block("censusdisc", "One more census disc", KIND_REPEAT, (NEED_RIPPER,)),
-    # --- The bundles' own parts (TASKS R260), on no tab ----------------------
+    Block("unknowndisc", "An unknown disc, as an unknown album", KIND_REPEAT, _RO),
     Block(
         "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
     ),
-    Block("damagedsecure", "Secure re-read of the damaged disc", KIND_PART, _DAMAGED),
 )
 
 #: Name → block.

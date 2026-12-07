@@ -10,7 +10,7 @@ one, and carries on. Runs stay unattended until a swap.
 
 **The grammar**, read by :func:`parse_swap`::
 
-    swap-disc [minutes] [until-none] <what to put in, in words>
+    swap-disc [minutes] [until-none | optional | back] <what to put in, in words>
 
 * ``minutes`` (a whole number, first): how long to wait, 1 to
   :data:`MAX_MINUTES`; :data:`DEFAULT_MINUTES` when left out.
@@ -19,6 +19,16 @@ one, and carries on. Runs stay unattended until a swap.
   read put back, or no new disc within the time. Without it the swap is
   REQUIRED: only a disc other than the one taken out ends it, and running out of
   time is a FAIL.
+* ``optional`` (TASKS R277, the owner's word of 2026-12-05 to make the Full
+  acceptance run test everything it can): a section that needs a disc the person
+  may not have (one MusicBrainz does not know). It ends as a census ends, and
+  then the rest of its ``run-block`` is DECLINED, not failed; the console says
+  how to skip it, not how to finish.
+* ``back`` (R277): put back the disc the run began with (the disc taken out at
+  its first swap). Already in, it passes at once and the tray stays shut; only
+  that disc ends the wait, and running out of time is a FAIL, as for a required
+  swap. So the Full acceptance run's last step finds the reference disc however
+  the swaps before it ended.
 * the words: what the person reads, after "Put in". Required: a swap that does
   not say what to put in cannot be followed.
 
@@ -43,6 +53,10 @@ from platterpus import drive_media
 
 #: The word that makes a swap the census's form.
 UNTIL_NONE: Final[str] = "until-none"
+#: The word that makes a swap one the person may decline (TASKS R277).
+OPTIONAL: Final[str] = "optional"
+#: The word that asks for the disc the run began with (TASKS R277).
+BACK: Final[str] = "back"
 #: How long a swap waits when the script names no time: four hours.
 DEFAULT_MINUTES: Final[int] = 240
 #: The longest a swap may wait: a day. Longer is a typing mistake.
@@ -64,6 +78,15 @@ class SwapRequest:
     minutes: int
     until_none: bool
     words: str
+    #: ``optional``: may end without a new disc, and the rest is declined.
+    optional: bool = False
+    #: ``back``: only the disc the run began with ends it.
+    back: bool = False
+
+    @property
+    def may_end_without_disc(self) -> bool:
+        """A census or an optional swap: an empty tray or a disc read before ends it."""
+        return self.until_none or self.optional
 
     def limit_text(self) -> str:
         """``"4 hours"``, ``"30 minutes"``: the wait, as a person reads it."""
@@ -76,10 +99,19 @@ class SwapRequest:
 
     def announcement(self) -> str:
         """What the console shows when the tray opens: the whole instruction."""
+        verb = "put back" if self.back else "put in"
         said = (
-            f"NOW: put in {self.words}, and close the tray. The run carries on by "
+            f"NOW: {verb} {self.words}, and close the tray. The run carries on by "
             f"itself once the drive has read it (it waits up to {self.limit_text()})."
         )
+        if self.back:
+            said += " Only that disc ends the wait; another opens the tray again."
+        if self.optional:
+            said += (
+                " To skip this part, put back a disc this run has already read, or "
+                "close the tray with no disc in it; with no new disc in that time it "
+                "is skipped. A skipped part is declined, not failed."
+            )
         if self.until_none:
             said += (
                 " To finish, close the tray with no disc in it, or put back a disc "
@@ -97,15 +129,47 @@ def parse_swap(args: tuple[str, ...] | list[str]) -> tuple[SwapRequest | None, s
         minutes = int(words.pop(0))
         if not 1 <= minutes <= MAX_MINUTES:
             return None, f"wait 1 to {MAX_MINUTES} minutes, not {minutes}"
-    until_none = bool(words) and words[0].lower() == UNTIL_NONE
-    if until_none:
+    mode = words[0].lower() if words else ""
+    if mode in (UNTIL_NONE, OPTIONAL, BACK):
         words.pop(0)
+    else:
+        mode = ""
     text = " ".join(words).strip()
     if not text:
         return None, (
-            "say what to put in: swap-disc [minutes] [until-none] <which disc, in words>"
+            "say what to put in: swap-disc [minutes] [until-none | optional | back] "
+            "<which disc, in words>"
         )
-    return SwapRequest(minutes, until_none, text), ""
+    return (
+        SwapRequest(minutes, mode == UNTIL_NONE, text, mode == OPTIONAL, mode == BACK),
+        "",
+    )
+
+
+def back_check(swapped: bool, first: str, current: str) -> tuple[str, str]:
+    """``(answer, words)`` for ``swap-disc back`` before the tray opens. Pure.
+
+    ``swapped``: a swap ran earlier in this run; ``first``: the disc it took out
+    (``""`` when none was identified); ``current``: the disc in the drive now.
+    The answer is ``"in"`` (nothing to do), ``"unknown"`` (which disc to ask for
+    cannot be said, so nothing is asked) or ``"swap"`` (open the tray and wait).
+    """
+    if not swapped:
+        return "in", (
+            "no disc was swapped in this run, so the disc it began with is still "
+            "in; the tray stays shut"
+        )
+    if not first:
+        return "unknown", (
+            "the disc this run began with was not identified when it was taken "
+            "out, so which disc to put back cannot be checked; nothing is asked"
+        )
+    if current == first:
+        return (
+            "in",
+            f"the disc this run began with ({first}) is in; the tray stays shut",
+        )
+    return "swap", ""
 
 
 @dataclass(frozen=True)
@@ -134,6 +198,8 @@ class Verdict(Enum):
     DONE_REPEAT = "done: a disc already read"
     #: A census ends: the tray was closed with no disc in it.
     DONE_EMPTY = "done: the tray closed empty"
+    #: ``back``: a disc other than the one asked for: the tray opens again.
+    WRONG = "wrong disc"
 
 
 #: Readings that say no disc is in: the tray is open, empty, or still loading.
@@ -148,12 +214,15 @@ class SwapWatch:
 
     ``taken_out`` is the disc in the drive when the tray opened (``""`` if none
     was identified); ``seen`` every disc this run's swaps have already met, which
-    a census will not count twice.
+    a census will not count twice; ``until_none`` is True for a census and for an
+    optional swap, which end the same way; ``wanted``, for ``back``, the only disc
+    that ends the wait.
     """
 
     taken_out: str
     seen: frozenset[str]
     until_none: bool
+    wanted: str = ""
     #: The disc that was in has been seen to leave (the window cleared it, the
     #: drive reported the tray open or empty, or another disc ID showed).
     left: bool = False
@@ -214,4 +283,8 @@ class SwapWatch:
         if disc and self.until_none and disc in self.seen:
             self.refused.append(disc)
             return Verdict.DONE_REPEAT, disc
+        if self.wanted and disc != self.wanted:
+            self.left = self.fresh = False
+            self.refused.append(disc)
+            return Verdict.WRONG, disc
         return Verdict.NEW, disc

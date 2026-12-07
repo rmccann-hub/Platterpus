@@ -77,10 +77,20 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: around": the DONE lines of both (the defaults and quickdefaults blocks) name
 #: the one folder of files to send, `~/platterpus-rig/bundles/`, and the Help
 #: item that opens it; log lines only, 1068 to 1069 (1268 expanded) and 78 to 81.
+#: Re-pinned 2026-12-05 for TASKS R277, the owner's "make the full acceptance
+#: run test for everything it can": the damaged disc's secure re-read (N2 to
+#: N5) after Z6, the unknown-disc part (Z10, one `run-block` of Unknown-disc
+#: acceptance's E, F and G) after the census, Z9's `swap-disc back`, and the
+#: header's and Q's words saying so; 1068 steps to 1122 (1372 expanded), the
+#: header's figure 17 to 27 hours; and Z1's and R1's by-hand lines name the
+#: User Guide's By hand recipe (gap G23, TASKS R296), no step added.
+#: Re-pinned 2026-12-07 when R277 met R270 on one branch (both above): the
+#: merged blocks, regenerated, 1123 steps (1373 expanded); Q's DONE lines
+#: name the folder of files to send (R270) and the unknown disc (R277).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "de2989dadd770aed7f5d9d8b24910c045e2cfbe1ffa400930b42c1c81e78e7a4",
-        1069,
+        "98aacf0edc23dfe7ad19c291a5ed2fa6e708ebddda8fd2e9f4d74decf00f2a22",
+        1123,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -132,7 +142,11 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "defaults",
         "damagedswap",
         "damagedtests",
+        # TASKS R277: the damaged disc's secure re-read while it is in, and an
+        # unknown disc after the census.
+        "damagedsecure",
         "censusloop",
+        "unknownswap",
         "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
@@ -259,7 +273,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1268), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1373), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

@@ -404,6 +404,12 @@ def _count_step(
         walk.add(waited)
         return
     if verb == "swap-disc":
+        if any(a.lower() == "back" for a in args[:2]):
+            # Back to the disc the run began with (TASKS R277): it asks only
+            # when an earlier swap changed the disc, which that swap counted,
+            # and it passes at once in a run that swaps nothing (Drive tests).
+            counted.add(section)
+            return
         walk.swaps += 1
         if walk.sections:
             walk.sections[-1].waits_on_a_person = True
