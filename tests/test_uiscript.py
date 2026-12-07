@@ -1109,7 +1109,10 @@ def test_the_pin_role_phrase_never_claims_an_open_round_between_rounds() -> None
     phrase = _pin_role_phrase()
     closed = fork_source.same_commit(fork_source.PIN_UNDER_REVIEW, fork_source.FORK_PIN)
     if closed:
-        assert "APPROVED production pin" in phrase, phrase
+        # The glossary's word since R261 (2026-12-04): "approved build". This branch
+        # first ran at round 44's close (2026-12-07), when the pin under review
+        # became the approved build, and caught the old wording here.
+        assert "APPROVED build" in phrase, phrase
         assert "open" not in phrase.replace("no handshake round is open", ""), (
             f"claims a round is open while the pin equals the production pin: {phrase}"
         )

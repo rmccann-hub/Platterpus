@@ -80,13 +80,14 @@ def test_only_31_to_37_are_listed_each_on_its_own_contracts_p1() -> None:
     assert row not in (
         _ARTIFACTS / "round-38-lap-12-provider-contract-g0c276fc.md"
     ).read_text(encoding="utf-8")
-    # `.35` is FORK_PIN from round 42's close (2026-11-25), approved again by
-    # round 43, `.36` was under review for round 44 from 2026-11-30 and `.37`,
-    # its closing pin, is from 2026-12-03; `.34`,
-    # `.31` and `.32`, the pins before it, and `.33`, under review before `.34`,
-    # still run on rigs that installed them: all seven send the option.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_35
+    # `.37` is FORK_PIN from round 44's close (2026-12-07), and still the build
+    # under review; `.35`, FORK_PIN from round 42's close until then, `.36`, under
+    # review for round 44 before `.37`, `.34`, `.31` and `.32`, the pins before
+    # those, and `.33`, under review before `.34`, still run on rigs that
+    # installed them: all seven send the option.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_37
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_37
+    assert _TAG_35 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_34 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
 

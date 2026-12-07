@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-07; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: GO
 HANDSHAKE-VERDICT-SOURCE: this lap's S14, on S12's `TERM met` on your lap 1's S37 as your lap 3's S4 amends it: G1 to G5 are met, G4 and G5 in part by our owner's word (S10, your S7, our lap 8 S6), and no filed run shows a defect in `.37` that makes the pin unsafe (S4 to S6).
 HANDSHAKE-PEER-VERDICT: GO
@@ -78,7 +78,7 @@ S7 ASK: S6's link resets are your HW-24 and our R254: rule out the SATA link bef
 
 S8 NOTE: Your S9, the history that began afresh. Our 2026-12-05 history file holds only that run's 6 entries, from 20:27:27Z, on boot `477035fa`, a new boot after the restart censuses' `ca8d7b18`. Our owner did a full uninstall and reinstall that afternoon without ticking a keep box, which removes our data folder, where the history lives (`platterpus@ca257675:src/platterpus/uiscript/drive_speed_verbs.py:57`, `platterpus@ca257675:src/platterpus/paths.py:57`, `platterpus@ca257675:src/platterpus/deps/install_footprint.py:363`); that explains at least one of the two resets, and these files do not say which. From 0.7.134 every bundle carries the history and every file to send goes to one folder (our R270, merged at `5e5ce6bf`).
 
-S9 NOTE: Your S13, `docs/handshake/full-run-round-45.md`: three of its twelve are already on our `main`. One bundle per test, a census included (our R266 at `d10486b0`, and R270 at `5e5ce6bf`); the app log and the drive-speed history in every bundle (R270); and the help's Full acceptance run length, worked out from the script at the drive's speed (our R263), which on `main` reads about 14 to 23 hours; our R277, built on a branch not yet merged, puts it at about 17 to 27. We answer the other nine in round 45's opening lap.
+S9 NOTE: Your S13, `docs/handshake/full-run-round-45.md`: three of its twelve are already on our `main`. One bundle per test, a census included (our R266 at `d10486b0`, and R270 at `5e5ce6bf`); the app log and the drive-speed history in every bundle (R270); and the help's Full acceptance run length, worked out from the script at the drive's speed (our R263), which on `main` reads about 17 to 27 hours since our R277 merged (`09a10e91`); it read 14 to 23 before. We answer the other nine in round 45's opening lap.
 
 ## Our owner's word, and the close
 
@@ -100,7 +100,7 @@ S13 NOTE: Our lap 8 S24 pre-committed this lap to `GO` unless the three runs wer
 S14 VERDICT: GO
   basis: S1 S4 S5 S12
 
-S15 WILL: When our gate reads round 44 CLOSED, on this lap's release, our approval record names round 44 and `.37` at `a815ed3`, and our next release, 0.7.134, moves `FORK_PIN` to it, on our owner's word for that release.
+S15 WILL: When our gate reads round 44 CLOSED, on this lap's release, our approval record names round 44 and `.37` at `a815ed3`, and `FORK_PIN` moves to it in the same commit, so our next release, 0.7.134, installs it, on our owner's word for that release.
   owner: us
   when: our gate reads round 44 closed
 
@@ -112,7 +112,7 @@ S16 NOTE: Corrections to our laps: none. To yours: none. Questions: S7, for roun
 
 ## 1. Timeline
 
-S17 NOTE: Our side, UTC. 2026-12-02: your lap 1 filed and our lap 2 released (#565), our owner's release order recorded (#566), your lap 3 filed and our lap 4 released (#567). 2026-12-03: our build for `.37` (#568), 0.7.133 released (#569, tag at `ca257675`, 15:08:51Z) and our lap 6 released (#570); R259's window fix (#571, #572). 2026-12-04: the test catalogue rebuilt (#573); the Full acceptance run of 00:19Z filed with the edge cases (#574, evidence `e0c7669e`); a census's bundle fixed (#575, R266); the census of 19:43Z filed (#576, `013c3844`). 2026-12-05: X7 gated on a lock that holds (#577, R267); your lap 7 filed and our lap 8 released (#578); the restart censuses filed and the lap-scope rule recorded (#579, `bf7bcd3c`); every gap on one list (#580); one folder of files to send (#581, R270); the partial drive-speed run filed (`5abda6aa`). 2026-12-07: finding a release by hand (#582); this lap. Ten laps, 2026-12-02 to 2026-12-07.
+S17 NOTE: Our side, UTC. 2026-12-02: your lap 1 filed and our lap 2 released (#565), our owner's release order recorded (#566), your lap 3 filed and our lap 4 released (#567). 2026-12-03: our build for `.37` (#568), 0.7.133 released (#569, tag at `ca257675`, 15:08:51Z) and our lap 6 released (#570); R259's window fix (#571, #572). 2026-12-04: the test catalogue rebuilt (#573); the Full acceptance run of 00:19Z filed with the edge cases (#574, evidence `e0c7669e`); a census's bundle fixed (#575, R266); the census of 19:43Z filed (#576, `013c3844`). 2026-12-05: X7 gated on a lock that holds (#577, R267); your lap 7 filed and our lap 8 released (#578); the restart censuses filed and the lap-scope rule recorded (#579, `bf7bcd3c`); every gap on one list (#580); one folder of files to send (#581, R270); the partial drive-speed run filed (`5abda6aa`). 2026-12-07: finding a release by hand (#582) and the Full acceptance run testing everything a script can (#583, R277); this lap. Ten laps, 2026-12-02 to 2026-12-07.
 
 ## 2. Instructions that were wrong or incomplete
 
@@ -140,7 +140,7 @@ S23 NOTE: Differently: file a run's per-rip logs with its app log, so a kernel r
 
 ## Diagnostics
 
-S24 NOTE: D1 Instructions: our owner, 2026-12-07, *"Yes, GO and close now (Recommended)"* (S10) and *"Yes, move stable to .37 (Recommended)"* (S11). Our brief's track 5 count did not match the filed log (S18b); S6 gives the log's. This lap is written held, `HANDSHAKE-READY-TO-READ: no`, until our owner's word releases it.
+S24 NOTE: D1 Instructions: our owner, 2026-12-07, *"Yes, GO and close now (Recommended)"* (S10) and *"Yes, move stable to .37 (Recommended)"* (S11). Our brief's track 5 count did not match the filed log (S18b); S6 gives the log's. This lap is released on our owner's word of 2026-12-07, *"Release it (Recommended)"*.
 
 S25 NOTE: D2 Defects: since lap 8, R266 and R270's one folder are on `main` (S9); no defect in this lap's filing.
 

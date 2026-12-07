@@ -1718,7 +1718,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4060 -> 4077** (2026-12-04, TASKS R261, a screen audit): the build picker named its rows by the program's `kind` keys and showed a lap path and a rule number; `_CHOICE_NAMES` gives each row the glossary's name, and `ForkTarget.record` keeps the approval's lap path for its test, off the menu. Both belong to the class whose label and target they describe.
     # **4060 -> 4061** (2026-12-04, TASKS R262): `ripper_choices` names Change cyanrip build…, which lists the published builds too.
     # **-> 4078** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
-    "deps/fork_source.py": 4078,
+    # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
+    "deps/fork_source.py": 4099,
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -2041,7 +2042,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **804 -> 813** (2026-10-20): round 35's approval record (0.7.110, round 35), recorded beside its constants, as each round's is.
     # **822 -> 830** (2026-10-28): round 36's approval record (0.7.114, round 36), recorded beside its constants, as each round's is.
     # **883 -> 912** (2026-11-26, TASKS R249 follow-up, the owner's word: offer to rebuild an approved cyanrip compiled without the release option): `rebuild_offer`, the pure decision.
-    "handshake_approval.py": 908,  # -4 2026-11-30: round 43's approval recorded, rounds 36 to 38's entries folded into one  # +9 2026-11-25: the approval record moves to round 42, 0.7.129, with its record  # +9 2026-11-18: the approval record moves to round 41, 0.7.127, with its record  # +8 2026-11-16: the approval record moves to round 40, 0.7.125, with its record  # +9 2026-11-13: the approval record moves to round 39, 0.7.123, with its record  # 838 -> 848 (2026-11-11): round 38's approval, recorded beside the two constants it moves, as every round's was; 830 -> 838 (2026-11-03): round 37's approval, recorded beside the two constants it moves, as every round's was; 813 -> 822 (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): a `-dirty` tag gets its own reason in the unapproved verdict instead of being described as the clean build it names; 783 -> 795 (2026-10-15): round 33's approval, recorded beside the two constants it moves, as every round's was; 770 -> 783 (2026-10-14): round 32's approval, recorded beside the two constants it moves, as every round's was; was 638: +19 for round 23's approval, and WHY the pin stands still while the round and app version move
+    "handshake_approval.py": 915,  # +7 2026-12-07: round 44's approval recorded, 0.7.133 and `.37`  # -4 2026-11-30: round 43's approval recorded, rounds 36 to 38's entries folded into one  # +9 2026-11-25: the approval record moves to round 42, 0.7.129, with its record  # +9 2026-11-18: the approval record moves to round 41, 0.7.127, with its record  # +8 2026-11-16: the approval record moves to round 40, 0.7.125, with its record  # +9 2026-11-13: the approval record moves to round 39, 0.7.123, with its record  # 838 -> 848 (2026-11-11): round 38's approval, recorded beside the two constants it moves, as every round's was; 830 -> 838 (2026-11-03): round 37's approval, recorded beside the two constants it moves, as every round's was; 813 -> 822 (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): a `-dirty` tag gets its own reason in the unapproved verdict instead of being described as the clean build it names; 783 -> 795 (2026-10-15): round 33's approval, recorded beside the two constants it moves, as every round's was; 770 -> 783 (2026-10-14): round 32's approval, recorded beside the two constants it moves, as every round's was; was 638: +19 for round 23's approval, and WHY the pin stands still while the round and app version move
     # **323 lines on 2026-10-05**, crossing the ~300 heuristic with the first-entry
     # gate. Kept as one module: it is one class, the killable child slot, and the
     # growth is `run()` claiming the gate and the body it wraps (`_spawn_and_wait`);
@@ -2118,7 +2119,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
     # **771 -> 802** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): the Guide says Full asks for an unknown disc and re-reads the damaged one, how to skip the unknown disc, the run's by-hand moments as one recipe (gap G23, R296: R1's quiet half hour, X7's prompt, Z1's empty tray, the after-run suspend, restart and power-off), and what the Full acceptance run cannot do.
     # Merged 2026-12-07: R277 on top of R270 and R207; the real count after the merge.
-    "help_content.py": 826,
+    # **826 -> 827** (2026-12-07, round 44's close): with `.37` approved and still the build under test, the Full run's A/B comparison sections skip, so the Guide gives both figures, 16 to 25 hours and 17 to 27 while a newer build is tested.
+    "help_content.py": 827,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a

@@ -1589,9 +1589,15 @@ def test_the_approved_pin_is_built_as_the_fork_publishes_it() -> None:
     # it: empty the two `*_MESON_OPTIONS` constants and drop the options from the
     # offer path in the same change, so the paths still agree.
     #
+    # **ASKED AGAIN ON THE ROLL TO `a815ed3` (round 44 close, 2026-12-07), AND THE
+    # ANSWER DID NOT CHANGE.** `git diff --stat 1280aa4 a815ed3 -- meson_options.txt`
+    # in the fork's tree is empty (sha256 `f93d5dfb5a761a2f…`, 1,318 bytes), and the
+    # fork's manifest names `.37`'s build line with `-Ddeclare_released=true`, the
+    # option `PIN_UNDER_REVIEW_MESON_OPTIONS` already carried for it.
+    #
     # Keyed on the CURRENT production pin so the next roll asks the question again.
     assert fork_source.PRODUCTION_TARGET.pin == fork_source.FORK_PIN
-    assert fork_source.PRODUCTION_TARGET.pin == "1280aa4", (
+    assert fork_source.PRODUCTION_TARGET.pin == "a815ed3", (
         "the pin moved — re-check meson_options.txt and the manifest's build line "
         "at the new pin, and move FORK_PIN_MESON_OPTIONS with it"
     )
