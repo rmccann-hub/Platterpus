@@ -18,8 +18,10 @@ Design rules:
 - **Best-effort, never fatal.** A rip without art is still a perfect rip;
   every failure path here returns None / a human-readable outcome string,
   never an exception to the caller.
-- **Stdlib only.** The CAA API is one stable GET endpoint; no client
-  library needed (and so nothing new for DEPENDENCIES.md).
+- **Stdlib only for the fetch.** The CAA API is one stable GET endpoint; no
+  client library needed (and so nothing new for DEPENDENCIES.md). The optional
+  size limit on the embedded copy (TASKS R210) is ``platterpus.cover_resize``,
+  on Qt's ``QImage``, which is already a dependency.
 - **Injectable fetcher** so tests never touch the network — the same
   hard-learned rule as the update downloader.
 """
@@ -36,7 +38,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from platterpus import diagnostics, rip_files
+from platterpus import cover_resize, diagnostics, rip_files
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
 
 log = logging.getLogger(__name__)
@@ -94,6 +96,10 @@ class CoverArtResult:
     # the caller from :func:`save_additional_covers` so the report records the
     # whole cover-art package, not just the front.
     additional_saved: list[str] = field(default_factory=list)
+    # The embedded copy's resize under Settings' size limit (TASKS R210), as
+    # "3000×3000 to 1000×1000"; "" when it was embedded as found. The saved
+    # cover file is never resized.
+    embed_resized: str = ""
 
 
 # `/front` redirects to the original full-resolution "front" image the
@@ -419,6 +425,7 @@ def apply_local_cover_art(
     save_file: bool,
     metaflac: MetaflacAdapter,
     rip_log: object | None = None,
+    max_embed_px: int = 0,
 ) -> CoverArtResult:
     """Embed/save a user-supplied local image as the cover for ``rip_dir``.
 
@@ -431,6 +438,7 @@ def apply_local_cover_art(
 
     ``rip_log`` is this rip's already-parsed log when the caller has one; it scopes
     the embed to the files THIS rip wrote (see :func:`_tracks_to_embed_in`).
+    ``max_embed_px`` is Settings' limit on the embedded copy (0: none; R210).
     """
     result = CoverArtResult(mode="local")
     try:
@@ -465,14 +473,19 @@ def apply_local_cover_art(
 
     embedded = 0
     if embed:
+        # The embedded copy honours the size limit (R210); `target` stays full size.
+        source, result.embed_resized = cover_resize.embed_source(
+            target, data, max_embed_px
+        )
         # Scoped to this rip's own masters, never a raw folder glob — see
         # _tracks_to_embed_in for the leftover-file hazard that motivates it.
         for flac_path in _tracks_to_embed_in(rip_dir, rip_log):
             try:
-                metaflac.embed_picture(flac_path, target)
+                metaflac.embed_picture(flac_path, source)
                 embedded += 1
             except MetaflacError as exc:
                 log.warning("cover embed failed for %s: %s", flac_path, exc)
+        cover_resize.discard_embed_source(source, target)
     result.embedded_count = embedded
     if not save_file:
         try:
@@ -485,7 +498,7 @@ def apply_local_cover_art(
     parts: list[str] = []
     if embed:
         parts.append(
-            f"embedded in {embedded} track(s)"
+            f"embedded in {embedded} track(s){_resized_note(result)}"
             if embedded
             else "chosen, but embedding failed (see the app log)"
         )
@@ -497,6 +510,11 @@ def apply_local_cover_art(
         else "Cover art: set from file."
     )
     return result
+
+
+def _resized_note(result: CoverArtResult) -> str:
+    """`` (resized from 3000×3000 to 1000×1000)`` after a resize; ``""`` without."""
+    return f" (resized from {result.embed_resized})" if result.embed_resized else ""
 
 
 def plan_actions(
@@ -530,6 +548,7 @@ def apply_cover_art(
     fetcher: Fetcher | None = None,
     mode: str = "",
     rip_log: object | None = None,
+    max_embed_px: int = 0,
 ) -> CoverArtResult:
     """Fetch the front cover and embed/save it in `rip_dir`'s FLACs.
 
@@ -539,7 +558,8 @@ def apply_cover_art(
     verdict — this goes to the log instead). ``mode`` is the Config.cover_art
     value, recorded so the report knows art was *requested*. ``rip_log`` is this
     rip's already-parsed log when the caller has one; it scopes the embed to the
-    files THIS rip wrote (see :func:`_tracks_to_embed_in`). Never raises:
+    files THIS rip wrote (see :func:`_tracks_to_embed_in`). ``max_embed_px`` is
+    Settings' limit on the embedded copy (0: none; R210). Never raises:
     per-file embed failures are logged and counted, everything else degrades to
     a populated result.
     """
@@ -604,12 +624,17 @@ def apply_cover_art(
     # _tracks_to_embed_in for the leftover-file hazard that motivates it.
     flac_files = _tracks_to_embed_in(rip_dir, rip_log)
     if embed:
+        # The embedded copy honours the size limit (R210); the saved file does not.
+        source, result.embed_resized = cover_resize.embed_source(
+            image_path, data, max_embed_px
+        )
         for flac_path in flac_files:
             try:
-                metaflac.embed_picture(flac_path, image_path)
+                metaflac.embed_picture(flac_path, source)
                 embedded += 1
             except MetaflacError as exc:
                 log.warning("cover embed failed for %s: %s", flac_path, exc)
+        cover_resize.discard_embed_source(source, image_path)
     result.embedded_count = embedded
 
     if not save_file:
@@ -624,7 +649,7 @@ def apply_cover_art(
     parts: list[str] = []
     if embed:
         if embedded:
-            parts.append(f"embedded in {embedded} track(s)")
+            parts.append(f"embedded in {embedded} track(s){_resized_note(result)}")
         else:
             parts.append("found, but embedding failed (see the app log)")
     if save_file:

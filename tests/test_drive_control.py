@@ -193,19 +193,119 @@ def test_force_stop_kills_before_ejecting() -> None:
 # --- free_drive (scan-stall recovery: kill the reader, do NOT eject) ------
 
 
+def _free(drive: _Drive, **kw: object) -> str:
+    """`free_drive` on the stand-in host, each holder named by its PID."""
+    return drive_control.free_drive(
+        "/dev/sr0",
+        runner=drive.run,  # type: ignore[arg-type]  # a fake runner
+        kill=drive.kill,
+        pgid_of=drive.pgid_of,
+        describe=lambda pid: f"reader{pid} (pid {pid})",
+        **kw,  # type: ignore[arg-type]  # test kwargs
+    )
+
+
 def test_free_drive_kills_but_never_ejects() -> None:
     """A wedged disc *scan* frees the drive without ejecting, so the disc stays
     in for a Rescan — the (device-scoped) kill runs but `eject` never does."""
-    rec = _Recorder(returncode=0)
-    msg = drive_control.free_drive("/dev/sr0", runner=rec)
-    cmds = [os.path.basename(c[0]) for c in rec.calls]
+    reader = _Proc(_READER, _READER)
+    drive = _Drive(reader)
+    msg = _free(drive)
+    cmds = [os.path.basename(c[0]) for c in drive.calls]
     assert "eject" not in cmds
     assert cmds == ["fuser"]  # device-scoped kill succeeded; no broad pkill
+    assert reader.signals == ["KILL"]
     assert "free" in msg.lower()
 
 
+# --- free_drive names what it kills, and spares ours (TASKS R245) ----------
+
+
+def test_free_drive_names_each_process_it_killed() -> None:
+    """The row's ask: say which it killed. In the message and in the log."""
+    first, second = _Proc(901, 901), _Proc(902, 902)
+    msg = _free(_Drive(first, second))
+    assert first.signals == ["KILL"] and second.signals == ["KILL"]
+    assert "reader901 (pid 901)" in msg and "reader902 (pid 902)" in msg
+
+
+def test_free_drive_never_signals_this_app() -> None:
+    """Our own PID holding the node (the media poll's open) is never killed, and
+    the broad name-matched kill is not run in its place."""
+    me = _Proc(os.getpid(), os.getpgrp())
+    drive = _Drive(me)
+    msg = _free(drive)
+    assert me.signals == []
+    assert [os.path.basename(c[0]) for c in drive.calls] == ["fuser"]
+    assert drive_control.REFUSED_OWN_PROCESS in msg
+
+
+def test_free_drive_spares_a_reader_platterpus_started() -> None:
+    """A cache check's group is spared and named; a stranger beside it is not."""
+    check = _Proc(950, 950)  # the cache probe leads its own group
+    stray = _Proc(_READER, _READER)
+    drive = _Drive(check, stray)
+    msg = _free(drive, spare_groups=(950,))
+    assert check.signals == [] and stray.signals == ["KILL"]
+    assert f"reader{_READER} (pid {_READER})" in msg
+
+
+def test_free_drive_with_only_our_reader_holding_kills_nothing_by_name() -> None:
+    """Every holder spared: no pkill or in-container kill, which would reach a
+    spared cd-paranoia by its name, and the message says what was left."""
+    check = _Proc(951, 950)  # a child of the probe, in its group
+    drive = _Drive(check)
+    msg = _free(drive, spare_groups=(950,))
+    assert check.signals == []
+    assert [os.path.basename(c[0]) for c in drive.calls] == ["fuser"]
+    assert drive_control.SPARED_OURS in msg and "Did not stop" in msg
+
+
+def test_free_drive_that_cannot_list_holders_spares_a_running_check() -> None:
+    """fuser has no answer while a reader of ours runs: nothing is killed."""
+    rec = _Recorder(returncode=124)
+    msg = drive_control.free_drive("/dev/sr0", runner=rec, spare_groups=(950,))
+    assert [os.path.basename(c[0]) for c in rec.calls] == ["fuser"]
+    assert "could not tell" in msg
+
+
+def test_free_drive_that_cannot_list_holders_falls_back_by_name() -> None:
+    """With nothing of ours running, an unanswered listing frees the drive by
+    the reader names as before, and says the process was not determined."""
+    rec = _Recorder(returncode=124)
+    msg = drive_control.free_drive("/dev/sr0", runner=_KillsByName(rec))
+    assert [os.path.basename(c[0]) for c in rec.calls] == ["fuser", "pkill"]
+    assert "not determined" in msg
+
+
+class _KillsByName:
+    """fuser answers nothing usable; the host pkill kills something."""
+
+    def __init__(self, rec: _Recorder) -> None:
+        self.rec = rec
+
+    def __call__(self, argv: list[str]) -> SimpleNamespace:
+        self.rec.calls.append(argv)
+        rc = 0 if os.path.basename(argv[0]) == "pkill" else 124
+        return SimpleNamespace(returncode=rc)
+
+
+def test_describe_process_reads_the_kernels_name(tmp_path: object) -> None:
+    from pathlib import Path
+
+    root = Path(str(tmp_path))
+    (root / "4321").mkdir()
+    (root / "4321" / "comm").write_text("cd-paranoia\x1b[2J\n", encoding="utf-8")
+    assert drive_control.describe_process(4321, proc_root=root) == (
+        "cd-paranoia[2J (pid 4321)"
+    )
+    assert drive_control.describe_process(99, proc_root=root) == (
+        "pid 99 (name not read)"
+    )
+
+
 def test_free_drive_falls_back_to_container_when_host_misses() -> None:
-    # rc 1 everywhere → fuser catches nothing → broad host pkill → distrobox
+    # rc 1 everywhere → fuser lists no holder → broad host pkill → distrobox
     # fallback, still without any eject.
     rec = _Recorder(returncode=1)
     drive_control.free_drive("/dev/sr0", runner=rec)

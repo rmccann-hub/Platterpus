@@ -83,6 +83,7 @@ from platterpus.ui.main_window_helpers import (  # noqa: F401
 from platterpus.ui.main_window_picker import ReleasePickerMixin
 from platterpus.ui.main_window_provision import ProvisioningMixin
 from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
+from platterpus.ui.main_window_rip_on_insert import RipOnInsertMixin
 from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_update import UpdateMixin
@@ -284,6 +285,7 @@ class MainWindow(
     DiscReturnMixin,
     ReleasePickerMixin,
     FindReleaseMixin,
+    RipOnInsertMixin,
     DependencyMixin,
     SettingsMixin,
 ):
@@ -1138,6 +1140,7 @@ class MainWindow(
         # five seconds of Cancel left the drive reading with nothing left to stop
         # it. See `_stop_rip_on_shutdown`.
         self._rip_liveness_timer.stop()  # disarm the stall watchdog
+        self.cancel_rip_on_insert("the window is closing")  # never a rip at close
         self._disc_retry_timer.stop()  # no disc re-read may start during teardown
         # Disarm a pending library move — the folder simply stays in the output
         # directory (safe default); moving during teardown would race close.
@@ -1860,6 +1863,7 @@ class MainWindow(
         self._disc_info_panel.set_mb_applied(
             detail.summary.artist_credit, detail.summary.title
         )
+        self._maybe_start_rip_on_insert()  # a disc that went in, now known (R214)
 
     def _on_mb_error(self, context: str, message: str) -> None:
         """A LOOKUP failed. A failed fetch is `_on_mb_release_fetch_failed`."""

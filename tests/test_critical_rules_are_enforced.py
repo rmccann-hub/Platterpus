@@ -1243,10 +1243,12 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **409 -> 446** (2026-11-25, the owner's log): a probe killed from outside
     # (exit 137, SIGKILL through the wrapper) says it was stopped, not that its
     # report was unrecognised; `_killing_signal` and its wording.
-    "adapters/cache_probe.py": 446,
+    # **446 -> 458** (2026-12-05, TASKS R245): `active_probe_groups`, the running check's process groups, which freeing a drive spares.
+    "adapters/cache_probe.py": 458,
     # **566 -> 567** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **567 -> 635** (2026-10-26, peer review 2.8): the manifest is a server's answer: `_manifest_images` (any shape is no images, never an exception), `image_url_is_ours` (only the archive's own http(s) hosts are fetched) and `MAX_EXTRA_IMAGES`; all three belong beside the one function that reads the manifest.
-    "adapters/cover_art.py": 635,
+    # **635 -> 660** (2026-12-05, TASKS R210): each embed takes its picture from `cover_resize.embed_source` under the size limit and removes the resized copy after; `CoverArtResult.embed_resized` and the message's note. The resize itself is `cover_resize.py`.
+    "adapters/cover_art.py": 660,
     # **332 -> 339** (2026-09-28, the Full run's five 2-of-14 rips that said "not in CTDB"): comment only. The 404 note said partial-track rips reach this lookup; they no longer do, and it now says where they stop and why.
     # **339 -> 358** (2026-10-21, TASKS R43): `parse_track_crcs`, all-or-nothing, so one unreadable token no longer slides later per-track CRCs onto the wrong track; parsing the response belongs in the adapter.
     # **358 -> 395** (2026-10-26, TASKS R43, the CTDB localisation): `CtdbEntry` keeps the parity URL, the `syndrome` words and the stride the lookup publishes, and the client gains `fetch_parity` (a concrete default on the ABC, so no test fake reaches the network). Fetching and validating the record is `adapters/ctdb_parity.py`; the entry and the client seam belong here.
@@ -1436,7 +1438,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **883 -> 891** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined`, the saved No, with its comment.
     # **891 -> 888** (2026-11-23, TASKS R190): down: the default rips folder moved to `paths.DEFAULT_OUTPUT_DIR`, where the uninstaller reads it without the TOML writer, and the paths import fits on one line.
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
-    "config.py": 903,
+    # **903 -> 908** (2026-12-05, TASKS R210): `cover_art_max_px`, the embedded cover's size limit, beside `save_additional_art`.
+    # **908 -> 913** (2026-12-05): `rip_on_insert`, off by default, with why (TASKS R214).
+    "config.py": 913,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -1771,7 +1775,14 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # worker scan and the re-scan's result. One dialog, one flow; the wording it
     # shares with the command line (`uninstall_plan.preview_lines`, `summary`)
     # already lives outside it.
-    "ui/uninstall_dialog.py": 376,
+    # **376 -> 379** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    "ui/uninstall_dialog.py": 379,
+    # **new at 371** (2026-12-05, TASKS R211): crossed 300 when the unknown-album
+    # window gained Submit this disc ID to MusicBrainz, its sentence saying what it
+    # does, and the click handler that opens the page. Still the one flow a disc
+    # MusicBrainz does not know goes through: the window that offers the rip, and
+    # the helpers that tag it afterwards; the address check is in `parsers/cd_info.py`.
+    "ui/unknown_album.py": 371,
     # **new at 343** (2026-09-28, the same report): `CHECK_DEADLINE_S`, the report's
     # `unchecked` / `unchecked_reason` fields, the deadline in `check_all`, and
     # `describe_unchecked` — the ONE wording of an incomplete check that five surfaces read.
@@ -1819,7 +1830,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **834 -> 838** (2026-10-06, TASKS A4 "Fold the hardware-only checks into the closing run"): the one `term_unsignalled_holders` arm that returned with no line (no holder, after a cancel that reached a process) now logs its outcome, because `sigterm-world` reads the outcome from the log and a silent arm reads as no rescue.
     # **838 -> 839** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     # **839 -> 842** (2026-11-03, review B9): the rescue's docstring says its SIGTERM reaches every holder of the node and points to where that is argued, with the precondition that this app is never one.
-    "drive_control.py": 842,
+    # **842 -> 1002** (2026-12-05, TASKS R245): `free_drive`'s device-scoped step asks fuser who holds the drive and SIGKILLs each holder by `kill(2)`, naming it (`describe_process`, `kill_holders_by_name`, `FreedHolders`), and never this app or a reader Platterpus started (`spare_groups`); the broad name-matched kill no longer runs over a spared reader. Rule #3's one scoped exception lives here, so its narrowing does too.
+    "drive_control.py": 1002,
     # **488 -> 447** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **447 -> 452** (2026-10-05): `DriveProfile.read_rate`, the drive's measured reading speed the up-front rip estimate rests on (operator, 2026-10-05).
     # **452 -> 458** (2026-11-12, TASKS R53, the cache check once per drive): `cache_defeat_release`, the firmware a verdict was measured under, beside the verdict it qualifies; `release` is rewritten on every sighting, so it cannot say the firmware changed since.
@@ -2059,7 +2071,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **323 -> 324** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     # **324 -> 518** (2026-11-05, TASKS R133, the automatic CTDB repair): `run_bytes` (binary children) and `KillableJob` (a cancel that ends a job of several runs) for the CTDB repair; the one killable implementation, so they belong beside it rather than in a second.
     # **518 -> 588** (2026-11-05, the rig's overlapping `cyanrip -I`): the slot tracks EVERY live child (`_live`, keyed by sequence number) so `cancel()` kills each one its watermark covers, and says so in the log when there is none; one implementation of `_deregister` for both run shapes. One class, the killable child slot, so it stays here.
-    "killable.py": 588,
+    # **588 -> 599** (2026-12-05, TASKS R245): `live_process_groups`, the groups a slot's live children lead, so freeing a drive can spare a reader we started; beside `live_count`, from the same registry.
+    "killable.py": 599,
     # **561 -> 582 (2026-09-21).** The User Guide section for the consolidated
     # Setup & Updates window. The guide is prose by definition, and a menu item
     # a user cannot find described in the app is the defect
@@ -2133,6 +2146,11 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **826 -> 827** (2026-12-07, round 44's close): with `.37` approved and still the build under test, the Full run's A/B comparison sections skip, so the Guide gives both figures, 16 to 25 hours and 17 to 27 while a newer build is tested.
     # Merged 2026-12-07: round 44's close on top of R204; the real count after the merge.
     # (r45-resetup) merged 2026-12-07 with TASKS R310: +17, the User Guide on the drive review
+    # **771 -> 778** (2026-12-05, TASKS R211): the Guide says what Submit this disc ID to MusicBrainz does, and that nothing is sent until you submit it.
+    # **778 -> 780** (2026-12-05, TASKS R245): the Guide says freeing a drive stops only what holds it, never Platterpus or its own drive check, and the log names what it stopped.
+    # **-> 786** (2026-12-05, TASKS R210): the Guide's Settings list says what Embedded cover art size does, and that the saved cover file keeps the original.
+    # **786 -> 793** (2026-12-05): the Guide's Settings list says what rip on insert does and when it never starts (TASKS R214).
+    # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     "help_content.py": 841,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
@@ -2580,6 +2598,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 4257** (2026-12-03): `r44-sends` merged with the integration branch (R223 and R201-R203 both grew it).
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **4259 -> 4264** (2026-12-05, TASKS R207): schema v50's note for `disc.release_found_by`.
+    # **4259 -> 4266** (2026-12-05, TASKS R210): `cover_art.embed_resized` (v50, additions only) and its schema note.
+    # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     "rip_report.py": 4283,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
@@ -2651,7 +2671,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1223 -> 1224** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair switch in `_BOOL_FIELDS`.
     # **1224 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `host_setup_declined` in `_BOOL_FIELDS`.
     # **1225 -> 1233** (2026-12-03, TASKS R201-R203): the image's cue styles as a choice, from `disc_image_cue.CUE_STYLES`, and the two new booleans.
-    "settings_validation.py": 1233,
+    # **1233 -> 1266** (2026-12-05, TASKS R210): `cover_art_limit_issues` (0, or 100 to 10000 px) and its bounds, the input boundary for the new setting.
+    # **1266 -> 1267** (2026-12-05): `rip_on_insert` joins the boolean rules (TASKS R214).
+    "settings_validation.py": 1267,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -2762,7 +2784,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **413 -> 419** (2026-12-03, TASKS R256): the Combination tab's tick-boxes go into a `ColumnFlowLayout` (its import, the attribute a test reads, a two-line why), and a second refit once a tab change has updated the summary box (`CurrentPageTabWidget.refit_window`); the layout itself is its own module, `ui/dialogs/tick_box_columns.py`.
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
     # **426 -> 429** (2026-12-04, TASKS R263): Qt's standard Close instead of a hand-made one (tests/test_screen_consistency.py).
-    "ui/dialogs/run_tests_dialog.py": 429,
+    # **429 -> 427** (2026-12-05, TASKS R224): down: its private commit height is the shared one now.
+    "ui/dialogs/run_tests_dialog.py": 427,
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
     "ui/dialogs/fit_scroll_area.py": 339,
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
@@ -2791,6 +2814,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **821 -> 832** (2026-11-26, the fork's round 43 lap 1 S39: the owner's log showed the probe's end and not its start): each run logs its start and what it measures.
     # **new at 529** (2026-12-05, TASKS R207): one window, Find the release by hand: three ways to ask, the candidates and their fit, the question before a release that does not fit, and its own search thread's teardown. The input checks, the fit and the worker are already their own modules (`release_query.py`, `release_fit.py`, `workers/mb_search_worker.py`); what is left is the one dialog.
     "ui/find_release_dialog.py": 529,
+    # **867 -> 869** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    # (r45-quickwins) +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
     "ui/drive_setup_dialog.py": 899,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
@@ -2883,6 +2908,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
     # **-> 2042** (2026-12-07): r45-checkrip merged; R204's Tools → Check an old rip… entry, `open_old_rip_check` (deleted on close) and the close that stops its worker (1976 -> 2004 on its branch) beside the above.
     # (r45-resetup) Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
+    # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     "ui/main_window.py": 2042,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
@@ -2938,6 +2965,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1034 -> 1050** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): `_selected_drive_setup_facts`, the one reader Setup & Updates' drive line and `expect-installed drive` both ask.
     # **1050 -> 1053** (2026-11-25, TASKS R245, the owner's log: a disc read must not start beside Set up drive's check): the dialog's release is wired, and a close reads a held-back disc.
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
+    # **1112 -> 1115** (2026-12-05): the media watcher's insertion arms rip on insert for the read it started (TASKS R214).
+    # (r45-quickwins) +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
     "ui/main_window_drive.py": 1159,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence; +43 2026-12-05: Set up drive opens as a drive review, without blocking when automatic; a review keeps the saved offset; a save stamps the profile (R310); +4 2026-12-05: an automatically opened Set up drive deletes itself when it closes (R310)
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
@@ -3162,6 +3191,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5604 -> 5611** (2026-12-05, TASKS R207): `release_found_by` read at Start onto the record and written into `disc` (v50).
     # R270 (2026-12-05) 5604 -> 5622: every bundle in the one folder of files to send, named for what it is
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
+    # R245 (2026-12-05): freeing a drive after a scan declines while Set up drive's check reads it; R210: the embedded cover's limit handed to the post-rip daemon.
+    # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     "ui/main_window_rip.py": 5633,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
@@ -3212,6 +3243,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **594 -> 601** (2026-12-04, TASKS R263): declares the `WorkTimeMixin` methods the other mixins call.
     # **-> 605** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
     # **605 -> 611** (2026-12-05, TASKS R207): `_on_mb_release_detail` and `_release_found_by_now` declared, which `FindReleaseMixin` and `RipMixin` call.
+    # **605 -> 608** (2026-12-05): the rip-on-insert arm declared for DriveMixin (TASKS R214).
+    # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
+    # (r45-quickwins) +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     "ui/main_window_shared.py": 624,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
@@ -3273,7 +3307,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "ui/rip_progress.py": 1932,
     # **230 -> 301** (2026-11-17, UX review of 0.7.127 A2, TASKS R183): the Rip menu's Start rip is bound here, beside the button it stands for, so the action's enabled state comes from the button's one computation and its trigger presses the button (focus first, so a track title being typed is committed). Still one job: the rip buttons and what they hand the window.
     # **301 -> 337** (2026-11-17, UX review of 0.7.127, TASKS R182), M4: Force stop is shown during a rip only once a cancel was asked for (`set_cancel_requested`), and for the whole of a disc scan, where it is the only way out; the reasoning is beside the one line that decides it.
-    "ui/rip_controls.py": 337,
+    # **337 -> 352** (2026-12-05, TASKS R224): Start rip, Cancel and Force stop take the shared 44 px commit height, with why beside the loop that sets it.
+    # **352 -> 363** (2026-12-05): `press_start`, rip on insert's door to the one Start handler (TASKS R214).
+    "ui/rip_controls.py": 363,
     # **1303 -> 1304 on 2026-09-18**: one line: the new field preserved alongside its sibling, since Settings not modelling a field is exactly how it would get silently reset.
     # **1304 -> 1319 (2026-09-21).** Corrected the secure-re-read label and
     # tooltip, which called an AGREEMENT COUNT a ceiling, and the Picard checkbox,
@@ -3320,7 +3356,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1468 -> 1485** (2026-11-17, UX review L1): `changeEvent` re-chooses the validation banner's colour when the desktop's palette or theme changes with the dialog open.
     # **1485 -> 1629** (2026-11-23, TASKS R180, UX review S1, S2 and L3): the rows regrouped under Output, Accuracy, After a rip and Advanced, each with a comment heading; the line under the Goal and its refresh; `_goal_set_controls`, read off `GoalPreset` through the home table; the read offset row's **Set up drive…** button and `set_drive_offset`, which greys it with a reason when no drive is selected; a refused save scrolling to its field; and the module docstring saying why this door is not the 2026-09-23 one. The layout itself went to `settings_groups.py` rather than here.
     # **1649 -> 1701** (2026-12-03, TASKS R201-R203): the three new rows (the image's cue style, the de-emphasised copy, the HDCD check), built inline because every Settings sweep reads this file's source (labels, tooltips, scroll guard, option wording).
-    "ui/settings_dialog.py": 1703,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
+    # **1731 -> 1748** (2026-12-05): the When a disc goes in row (TASKS R214).
+    # **1748 -> 1757** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
+    "ui/settings_dialog.py": 1757,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

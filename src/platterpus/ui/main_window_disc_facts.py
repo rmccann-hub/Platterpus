@@ -29,6 +29,10 @@ answers the disc's MCN only for the disc a picker is about: the facts' MusicBrai
 disc ID must be the picker's. Otherwise it is "not read", and the list stays in
 MusicBrainz's order.
 
+**The disc-ID submission (TASKS R211)** is offered under the same three
+conditions (:meth:`DiscFactsMixin._mb_submit_url`), and only for an address
+that passes ``parsers.cd_info.submittable_url``.
+
 The offer is shown, never applied unasked: the unknown-album dialog carries it,
 and :meth:`DiscFactsMixin._apply_cd_text_offer` runs only for an accepted dialog
 with its box ticked.
@@ -40,7 +44,7 @@ import logging
 
 from platterpus.cd_text_offer import CdTextOffer, offer_from_cd_text
 from platterpus.disc_mcn import DiscMcn
-from platterpus.parsers.cd_info import DiscInfo
+from platterpus.parsers.cd_info import DiscInfo, submittable_url
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.track_table import AlbumMetadata
 
@@ -89,6 +93,24 @@ class DiscFactsMixin(MainWindowShared):
         if info is None:
             return None
         return offer_from_cd_text(info.cd_text, info.num_tracks)
+
+    def _mb_submit_url(self) -> str:
+        """The disc's MusicBrainz submit address, when it may be offered (R211).
+
+        The same conditions as the CD-TEXT offer: MusicBrainz was asked and
+        found no release for THIS scan, none is loaded, and the facts are this
+        scan's. A lookup that FAILED proves nothing about the disc, so it offers
+        none. The address itself must pass `parsers.cd_info.submittable_url`,
+        because it is the ripper's output and a click hands it to the browser.
+        """
+        if self._current_release_id:
+            return ""
+        if self._mb_found_no_release_for != self._disc_retries.request:
+            return ""
+        info = self._disc_facts_now()
+        if info is None:
+            return ""
+        return submittable_url(info.musicbrainz_submit_url)
 
     def _apply_cd_text_offer(self, offer: CdTextOffer) -> None:
         """Fill the track list from the disc's CD-TEXT, keeping the ticks and year.

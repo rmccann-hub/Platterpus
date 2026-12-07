@@ -790,6 +790,9 @@ class DriveMixin(MainWindowShared):
                 # what an app that saw nothing looks like (Rescan does the same).
                 self._disc_info_panel.set_disc_info_loading()
                 self._start_disc_info(device)
+                # Rip on insert remembers this read; it starts nothing unless the
+                # setting is on and MusicBrainz matches the disc (R214).
+                self._arm_rip_on_insert(device)
             elif event == drive_media.RETURNED:
                 # Empty for less than the removal bound, then a disc: kept, and
                 # re-read to learn whether it is the same disc (disc_return).

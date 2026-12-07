@@ -77,9 +77,10 @@ from platterpus import (
     settings_validation,
 )
 from platterpus.config import Config
+from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -406,6 +407,32 @@ class SettingsDialog(CenteredDialog):
             "fetched if the release has no art in the archive."
         )
         form.addRow("Cover art:", self._cover_art_combo)
+
+        # The embedded copy's size limit (TASKS R210). A drop-down of sizes
+        # rather than a spin box, so it can only hold a valid value; a value
+        # hand-edited into config.toml that is not in the list is shown as its
+        # own entry rather than silently replaced (`settings_validation`
+        # `cover_art_limit_issues` still holds the file).
+        self._cover_art_size_combo: QComboBox = QComboBox(self)
+        for size_label, size_px in COVER_ART_SIZE_CHOICES:
+            self._cover_art_size_combo.addItem(size_label, size_px)
+        size_index = self._cover_art_size_combo.findData(config.cover_art_max_px)
+        if size_index < 0:
+            self._cover_art_size_combo.addItem(
+                f"{config.cover_art_max_px} pixels — set in config.toml",
+                config.cover_art_max_px,
+            )
+            size_index = self._cover_art_size_combo.count() - 1
+        self._cover_art_size_combo.setCurrentIndex(size_index)
+        self._cover_art_size_combo.setToolTip(
+            "The largest the cover art embedded in each track may be, on its "
+            "longer side. A larger image is scaled down, keeping its shape, for "
+            "the copy inside the tracks only: some players and car stereos show "
+            "nothing for a very large picture, and a smaller one keeps every track "
+            "smaller. The cover file saved beside the tracks always keeps the "
+            "full-size original. 'As found' (default) embeds the image unchanged."
+        )
+        form.addRow("Embedded cover art size:", self._cover_art_size_combo)
 
         # Also save back cover + booklet scans (as files — they can't be embedded).
         # "and", not "&": Qt eats a lone "&" in a widget label as a mnemonic
@@ -746,6 +773,22 @@ class SettingsDialog(CenteredDialog):
         # ===== After a rip: what happens once the disc is read =====
         form = self._groups.form(AFTER_RIP)
 
+        # Rip on insert (TASKS R214), OFF by default. Said as what happens and
+        # when it never does, because a rip that starts unasked must not surprise.
+        self._rip_on_insert_check: QCheckBox = QCheckBox(
+            "Start the rip by itself when a disc MusicBrainz knows goes in", self
+        )
+        self._rip_on_insert_check.setChecked(config.rip_on_insert)
+        self._rip_on_insert_check.setToolTip(
+            "ON: when you put a disc in while Platterpus is open and MusicBrainz "
+            "matches it, a line counts down 10 seconds with a Cancel automatic rip "
+            "button, then the rip starts as Start rip would. Never for a disc "
+            "MusicBrainz does not know, never while a rip or a test run is going, "
+            "and never for the disc that was already in when Platterpus started. "
+            "OFF (default): a rip starts only when you press Start rip."
+        )
+        form.addRow("When a disc goes in:", self._rip_on_insert_check)
+
         # Library folder (optional — empty leaves rips in the output directory).
         # When set, a finished rip's album folder is moved here AFTER every
         # post-rip check settles (see main_window_rip._maybe_schedule_library_move).
@@ -1045,6 +1088,15 @@ class SettingsDialog(CenteredDialog):
         )
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
+        # OK and Apply save the settings: commits, so 44 px (TASKS R307). Cancel
+        # and Restore Defaults save nothing (Restore only fills the controls).
+        for saving in (
+            QDialogButtonBox.StandardButton.Ok,
+            QDialogButtonBox.StandardButton.Apply,
+        ):
+            commit_button = button_box.button(saving)
+            if commit_button is not None:
+                commit_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._apply_button: QPushButton | None = button_box.button(
             QDialogButtonBox.StandardButton.Apply
         )
@@ -1240,9 +1292,11 @@ class SettingsDialog(CenteredDialog):
             "metaflac_path": self._metaflac_path_edit.text(),
             "auto_launch_picard": self._auto_picard_check.isChecked(),
             "auto_eject_after_rip": self._auto_eject_check.isChecked(),
+            "rip_on_insert": self._rip_on_insert_check.isChecked(),
             "notify_on_completion": self._notify_check.isChecked(),
             "debug_logging": self._debug_logging_check.isChecked(),
             "cover_art": self._cover_art_combo.currentData(),
+            "cover_art_max_px": self._cover_art_size_combo.currentData(),
             "max_retries": self._max_retries_spin.value(),
             "force_overread": self._force_overread_check.isChecked(),
             "prefer_disc_isrc": self._prefer_disc_isrc_check.isChecked(),

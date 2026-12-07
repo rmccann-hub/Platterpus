@@ -144,9 +144,9 @@ and important settings were scattered across many dialogs.
 | G34 | UX | Change cyanrip build… and About describe builds in the handshake's words ("handshake round 43", "+platterpus.34", "the fork's release 47", "pregap") | A user choosing a build needs one plain sentence first; the record can follow | `deps/fork_source.py:3065`; `ui/ripper_picker.py`; `ui/help_dialogs.py` | M | needs the owner (how much of the record users see first) | R306 |
 | G35 | UX | Whether Setup & Updates replaces the first-run chain of modal questions | A new user meets several questions in a row before the main window | `ui/main_window_provision.py` | M | needs the owner | R167 |
 | G36 | UX | Dialogs that hide behind other windows, or stay in front of the wrong ones, on KDE | A question behind a window that waits on it locks the app | `ui/hold_for_user.py` | S | hardware-gated (built; the owner's KWin desktop confirms) | R96 |
-| G37 | accessibility | Start rip, Cancel and Force stop are left to the style's height, not 44 px | WCAG 2.5.8 and our convention: anything that commits is 44 px | `ui/rip_controls.py:84-92` | S | open | R224 |
+| G37 | accessibility | Start rip, Cancel and Force stop are left to the style's height, not 44 px | WCAG 2.5.8 and our convention: anything that commits is 44 px | `ui/rip_controls.py:84-92` | S | fixed 2026-12-05 (branch `r45-quickwins`: one shared `COMMIT_HEIGHT_PX`, the three measured on the built widget) | R224 |
 | G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | open | R225 |
-| G39 | accessibility | Other committing buttons are 24 px: Uninstall… (destructive), Save offset and Settings' OK | The 44 px rule is applied to the buttons it names, not to every button that commits | `ui/uninstall_dialog.py:168`; `ui/drive_setup_dialog.py:429` | S | needs the owner (which buttons count as committing) | R307 |
+| G39 | accessibility | Other committing buttons are 24 px: Uninstall… (destructive), Save offset and Settings' OK | The 44 px rule is applied to the buttons it names, not to every button that commits | `ui/uninstall_dialog.py:168`; `ui/drive_setup_dialog.py:429` | S | fixed 2026-12-05 (branch `r45-quickwins`, the owner's "Every committing button": each measured on the built window) | R307 |
 | G40 | accessibility | No live screen-reader (Orca) session has run on the real desktop | Names and announcements are proven headless only (G4's remainder) | `ui/accessibility.py` | S | hardware-gated | R308 |
 | G41 | packaging | The AppStream metainfo in `data/` is used by no build, so software centres show nothing for the AppImage | Discovery and the app's description outside the README | `data/` | S | open | R240 |
 
@@ -220,12 +220,14 @@ first time someone reaches for `setShortcut("R")`.
 3. **Forced-colors / High Contrast** — status carried by a background colour
    vanishes under it. `_banner_style` sets `color:`, which survives; the
    validation-error border (`border: 1px solid …`) needs checking.
-4. **Committing actions measured against 44 px** rather than left to the style.
-   *Partly done:* the commit-sized buttons in the ripper picker and Setup &
-   Updates are held at ≥ 44 px (`_COMMIT_HEIGHT`, swept by
-   `tests/test_accessibility_standards.py::…::test_a_COMMIT_size_is_at_least_44px`).
-   **Start rip**, **Cancel** and **Force stop** (`ui/rip_controls.py`) are still
-   left to the style. Tracked as TASKS R224 (2026-11-25), gap G37.
+4. ~~**Committing actions measured against 44 px**~~ — **closed 2026-12-05**
+   (TASKS R224). One shared constant, `ui.accessibility.COMMIT_HEIGHT_PX`, sizes
+   every button that commits: **Start rip**, **Cancel** and **Force stop**
+   (`ui/rip_controls.py`), the ripper picker's install buttons and Run tests'
+   **Run**. `tests/test_accessibility_standards.py` sweeps every use of it
+   (`test_a_COMMIT_size_is_at_least_44px`), refuses a window that keeps its own
+   copy (`test_no_window_keeps_its_own_commit_height`) and measures the three
+   rip buttons on the built widget (`test_the_rip_buttons_are_44px_tall`). Gap G37. On the owner's "Every committing button (Recommended)" of 2026-12-05 (R307, gap G39) Uninstall…, Save offset and Settings' OK and Apply joined them (`test_every_committing_button_is_44px_tall`).
 
 Items 1 to 3 are tracked together as TASKS R225 (2026-11-25), gap G38.
 5. ~~**The remaining scroll areas**~~ — **closed 2026-08-14.** Both rules are now

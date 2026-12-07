@@ -336,6 +336,8 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **Goal** preset — *Fast verified* / *Archival exact* / *Portable* snaps the format/verification/quality controls to your intent; editing any of them switches the goal to *Custom*
 - **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, or WAV
 - Cover art — fetch + embed in FLAC, save next to it, or both (defaults to *embed*)
+- Embedded cover art size — embed the cover as found (default) or scale the embedded copy down to 500–2000 px; the saved cover file keeps the original
+- Rip on insert — off by default; when on, a disc MusicBrainz knows starts ripping by itself after a 10-second countdown you can cancel (never an unknown disc, never during a rip or a test run)
 - **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
 - **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.
 - Verify with CTDB after a rip (a second, whole-disc verification path alongside AccurateRip; the CRC is hardware-validated — a match means verified)
@@ -854,7 +856,7 @@ Verify:
 flatpak run org.musicbrainz.Picard --version
 ```
 
-In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked.
+In **Rip → Rip as unknown album…**, tick **Launch MusicBrainz Picard when the rip finishes** to have Platterpus open Picard on the rip folder. The Settings option only decides whether that box starts ticked. When MusicBrainz has no release for the disc, the same window offers **Submit this disc ID to MusicBrainz**, which opens the MusicBrainz page for adding the disc in your browser (you need a MusicBrainz account; nothing is sent until you submit it there).
 
 ### Step 7 — Install Platterpus
 

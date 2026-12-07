@@ -54,6 +54,17 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R211 and R214 (2026-12-05): each list is literal, built with an
+    # expression per case; each has a floor test counting its cases.
+    "test_disc_id_submit.py::test_every_other_address_is_refused": (
+        "test_the_refusal_table_is_complete"
+    ),
+    "test_disc_id_submit.py::test_no_offer_unless_musicbrainz_said_no_for_this_disc": (
+        "test_the_spoil_table_is_complete"
+    ),
+    "test_rip_on_insert.py::test_a_change_during_the_countdown_cancels_it": (
+        "test_the_countdown_spoil_table_is_complete"
+    ),
     # Peer review 2.4 (2026-10-26): the six forged verdict rows, and the eleven
     # -a/-t values end to end.
     "test_echoed_field_forgery.py::test_a_CDTEXT_echo_cannot_forge_a_track_verdict_row": (

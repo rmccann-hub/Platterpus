@@ -192,6 +192,13 @@ If MusicBrainz has no match at all (or you're offline), rip it anyway with
 **Rip → Rip as unknown album…**, which fills the track list with placeholders
 you can edit; the folder is named from the album artist/title you type.
 
+When MusicBrainz answered that it has no release for the disc, that window also
+offers **Submit this disc ID to MusicBrainz**. It opens the MusicBrainz website
+in your browser with the disc's ID and track layout filled in, where you can add
+the ID to the album if MusicBrainz already lists it, or add the album, so the
+disc is recognised the next time. It needs a MusicBrainz account; nothing is sent
+until you submit it on their site, and you can still rip either way.
+
 ## Stopping a rip
 
 - **Cancel** stops the current rip. Because the reader runs inside the
@@ -207,7 +214,9 @@ you can edit; the folder is named from the album artist/title you type.
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read
   holding the drive). **Force stop** is available during a scan as well — it
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.
-  A scan that times out frees the drive on its own.
+  A scan that times out frees the drive on its own. Freeing stops only what holds
+  that drive, never Platterpus itself or a drive check it started, and the log
+  names each process it stopped.
 
 ## Settings (Tools → Settings…)
 
@@ -262,6 +271,12 @@ nearest goal, for example "Output format differs from Fast verified".
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
+- **Embedded cover art size** — *As found* by default. Pick a size (500 to
+  2000 pixels) and a larger cover is scaled down, keeping its shape, for the
+  copy inside each track only, for players and car stereos that show nothing
+  for a very large picture. The cover file saved beside the tracks always keeps
+  the full-size original, and the rip report says when the embedded copy was
+  resized.
 - **Disc image** — off by default. Also joins the finished tracks into one FLAC
   of the whole disc, with its cue sheet beside it, inside it, or both, in a
   *Disc image* folder; checked sample for sample against the tracks, which stay.
@@ -363,6 +378,13 @@ nearest goal, for example "Output format differs from Fast verified".
   your drive's read offset, for example *+667 samples, applied to every rip*. It
   is a property of the drive rather than of the rip, so it is set in **Tools →
   Setup & Updates… → Set up drive…** (see *Drive setup* below).
+- **Start the rip by itself when a disc MusicBrainz knows goes in** (*When a disc
+  goes in*, off by default) — put a disc in while Platterpus is open, and once
+  MusicBrainz has matched it a line at the bottom of the window counts down ten
+  seconds, with a **Cancel automatic rip** button, then the rip starts as Start rip
+  would. It never starts for a disc MusicBrainz does not know, while a rip or a
+  test run is going, or for the disc that was already in when Platterpus started;
+  a disc with several matches starts once you pick one.
 - **Eject the disc after a successful rip** — automatically eject the disc when a rip
   finishes (off by default). You can always eject by hand with the **Eject**
   button next to the drive picker.

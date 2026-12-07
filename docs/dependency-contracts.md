@@ -904,8 +904,17 @@ launcher):
 Ordered sequence (device-scoped first since 0.4.9 — a multi-drive box must
 never have a rip on another drive killed by a broad name match, #23):
 
-1. **`fuser -s -k <device>`** — device-scoped: kill whatever holds the drive
-   node (never the GUI, which doesn't open the device).
+1. **Device-scoped**: `force_stop_drive` runs **`fuser -s -k <device>`**, killing
+   whatever holds the drive node. `free_drive` (a stuck scan, and the shutdown
+   stop's escalation) instead lists the holders with **`fuser <device>`** and
+   `kill(2)`s each one with SIGKILL, naming it in the log from
+   `/proc/<pid>/comm` (TASKS R245, 2026-12-05). It never signals this app's own
+   PID, nor a holder in a process group of a reader Platterpus started on purpose
+   (the cache check's, `cache_probe.active_probe_groups`), and the window does
+   not free a drive the Set up drive check is reading at all. If every holder
+   was spared, steps 2 and 3 do not run (they match by name and would reach it);
+   if fuser cannot list the holders while a check of ours runs, nothing is
+   killed and the log says NOT DETERMINED.
 2. **Only if that caught nothing**, the name-matched host pkill:
    `pkill -KILL 'cdparanoia|cd-paranoia|cdrdao|cyanrip'` — the readers, by
    process **name** (never `-f` — that would self-match). **cyanrip is its own

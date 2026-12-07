@@ -23,12 +23,25 @@ happen if this log format changed, which we'd notice immediately.
 
 from __future__ import annotations
 
+import logging
 import re
+import urllib.parse
 from dataclasses import dataclass, field
 
 from platterpus.disc_mcn import DiscMcn
 from platterpus.parsers.cyanrip_cd_text import CdText
 from platterpus.safe_int import int_or_none
+
+log = logging.getLogger(__name__)
+
+#: The only host a disc-ID submission may be opened on (TASKS R211). cyanrip
+#: prints ``https://musicbrainz.org/cdtoc/attach?id=…&tracks=…&toc=…``
+#: (``parsers/cyanrip_info.py``); MusicBrainz's beta site is a subdomain.
+SUBMIT_HOST: str = "musicbrainz.org"
+#: The page on that host that attaches a disc ID to a release, or adds one.
+SUBMIT_PATH: str = "/cdtoc/attach"
+#: Longer than any real one: a 99-track TOC is under 900 characters.
+_SUBMIT_URL_MAX: int = 2048
 
 _CDDB_DISC_ID = re.compile(r"^CDDB disc id:\s*(?P<value>\S+)\s*$")
 _MB_DISC_ID = re.compile(r"^MusicBrainz disc id\s+(?P<value>\S+)\s*$")
@@ -68,6 +81,56 @@ class DiscInfo:
     #: (``parsers/cyanrip_cd_text.py``, TASKS R206); ``not_present`` in the legacy
     #: format, which has none. Offered as tags for a disc MusicBrainz does not know.
     cd_text: CdText = field(default_factory=CdText)
+
+
+def submittable_url(url: str) -> str:
+    """``url`` if it is safe to hand to the browser as a disc-ID submission, else "".
+
+    **Why a check at all (TASKS R211).** The address comes from the ripper's
+    output, which is external input (Critical rule 12), and the person's click
+    hands it to their browser. So it is opened only when it is exactly what
+    cyanrip prints: ``https`` on MusicBrainz (or a subdomain of it, such as the
+    beta site), on the disc-ID page (:data:`SUBMIT_PATH`), with no credentials,
+    no port, no whitespace or control character, and a bounded length. Anything
+    else is refused with a log line naming why, and the window then offers no
+    button rather than a button to somewhere unknown.
+
+    Pure and never raises: ``urllib.parse`` raises ``ValueError`` on a malformed
+    port or address, which is caught and read as a refusal.
+    """
+    if not url:
+        return ""
+    reason = ""
+    if len(url) > _SUBMIT_URL_MAX:
+        reason = f"longer than {_SUBMIT_URL_MAX} characters"
+    elif any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
+        reason = "it holds a space or control character"
+    else:
+        try:
+            parts = urllib.parse.urlsplit(url)
+            host = (parts.hostname or "").lower()
+            port = parts.port
+        except ValueError as exc:
+            reason = f"it is not a well-formed address ({exc})"
+        else:
+            if parts.scheme != "https":
+                reason = "it is not https"
+            elif parts.username is not None or parts.password is not None:
+                reason = "it carries credentials"
+            elif port is not None:
+                reason = "it names a port"
+            elif host != SUBMIT_HOST and not host.endswith("." + SUBMIT_HOST):
+                reason = f"its host is {host or 'missing'}, not {SUBMIT_HOST}"
+            elif parts.path != SUBMIT_PATH:
+                reason = f"its page is {parts.path or '/'}, not {SUBMIT_PATH}"
+    if reason:
+        log.warning(
+            "not offering the ripper's MusicBrainz submit address: %s (%.120r)",
+            reason,
+            url,
+        )
+        return ""
+    return url
 
 
 def parse_cd_info(stdout: str) -> DiscInfo:

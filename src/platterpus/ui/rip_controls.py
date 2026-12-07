@@ -29,6 +29,7 @@ from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from platterpus.config import Config
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.workers.rip_worker import RipParameters
 
@@ -94,6 +95,20 @@ class RipControls(QWidget):
             "Stop the drive if it keeps spinning — after Cancel during a rip, "
             "or if a disc scan gets stuck."
         )
+
+        # ALL THREE COMMIT, so all three are 44 px tall (WCAG 2.2 AA 2.5.8;
+        # `CLAUDE.md` accessibility rule 3; TASKS R224). Start begins a rip the
+        # moment it is pressed, Cancel stops one, and Force stop kills the
+        # reader: none of them asks first. They had no height at all until
+        # 2026-12-05, so they were the platform's default (about 30 px under
+        # Breeze), the smallest targets for the biggest actions in the window. A
+        # MINIMUM, not a fixed size, so a larger system font still grows them.
+        for commit_button in (
+            self._start_button,
+            self._cancel_button,
+            self._force_stop_button,
+        ):
+            commit_button.setMinimumHeight(COMMIT_HEIGHT_PX)
 
         self._start_button.clicked.connect(self._on_start)
         self._cancel_button.clicked.connect(self._on_cancel)
@@ -194,6 +209,17 @@ class RipControls(QWidget):
     def can_start(self) -> bool:
         """Return whether the Start button is currently enabled."""
         return self._start_button.isEnabled()
+
+    def press_start(self) -> bool:
+        """Press Start rip as a person would; True when it was enabled.
+
+        Rip on insert's door (TASKS R214): the same handler as a click, Alt+S and
+        Ctrl+R, so an automatic rip is the rip Start would have started, with
+        the same settings and the same checks.
+        """
+        enabled = self.can_start()
+        self._on_start_action()
+        return enabled
 
     def is_unknown_mode(self) -> bool:
         """Whether unknown-album mode is currently set.

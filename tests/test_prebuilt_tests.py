@@ -96,6 +96,10 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `expect-installed drive-setup` in section A, recording whether the drive's
 #: measurements were taken with what is installed now and when its last drive
 #: review ran; then merged 2026-12-07 with R277 and R270 above: two steps on main's count.
+#: Re-pinned 2026-12-05 for TASKS R210 and R214 (merged with R270's pin): the
+#: baseline sets the two new settings to their shipped defaults (`set
+#: rip_on_insert off`, `set cover_art_max_px 0`), so a run never borrows the
+#: operator's; 1069 to 1071 (1270 expanded).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
         "f5ffb27afc162eec59e9846313302205adca5a1d8524db39b8fdd094892acf54",

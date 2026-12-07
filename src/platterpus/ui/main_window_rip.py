@@ -70,6 +70,7 @@ from platterpus import (
     tag_hygiene,
 )
 from platterpus.adapters import cover_art
+from platterpus.adapters.cache_probe import active_probe_groups
 from platterpus.adapters.cyanrip_name_lengths import RipNaming
 from platterpus.adapters.derived_verify import DerivedVerifyResult
 from platterpus.adapters.flac_verify import DEFAULT_RUNNER as FLAC_RUNNER
@@ -1484,6 +1485,21 @@ class RipMixin(MainWindowShared):
         drive_control.free_drive for the user-approved Rule #3 exception.
         """
         device = self._drive_picker.current_device() or ""
+        # NOT WHILE SET UP DRIVE'S CHECK READS THIS DRIVE (TASKS R245). The check
+        # is a reader we started on purpose, and behind the Distrobox wrapper its
+        # cd-paranoia is not in any process group of ours, so the kill below
+        # could not tell it from a wedged scan. The insert path already waits
+        # for the check (`_disc_read_waits_for_setup_check`); this is the belt
+        # for any path that reaches a free while it runs.
+        dialog = getattr(self, "_drive_setup_dialog", None)
+        if dialog is not None and device and dialog.check_holds_drive() == device:
+            log.info(
+                "not freeing %s after the scan (%s trigger): drive setup's check "
+                "is reading it",
+                device,
+                trigger,
+            )
+            return
         log.info(
             "freeing drive after scan (%s trigger), device=%s",
             trigger,
@@ -1491,7 +1507,9 @@ class RipMixin(MainWindowShared):
         )
         thread = threading.Thread(
             target=drive_control.free_drive,
-            kwargs={"device": device},
+            # A cache check's own process group is spared and named, never killed
+            # (`drive_control.kill_holders_by_name`).
+            kwargs={"device": device, "spare_groups": active_probe_groups()},
             daemon=True,
         )
         self._force_stop_thread = thread
@@ -2808,6 +2826,9 @@ class RipMixin(MainWindowShared):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The embedded cover's size limit (R210), read here on the GUI thread so
+        # a Settings save during the post-rip work cannot change it halfway.
+        max_embed_px = self._config.cover_art_max_px
         # The format copy's time left: each file ffmpeg finishes, counted on the
         # daemon (TASKS R263). Shown from when this thread starts.
         transcode_counter = WorkCounter("Format copy", "file")
@@ -2911,6 +2932,7 @@ class RipMixin(MainWindowShared):
                             # album's cover (and isn't counted in "embedded in
                             # N track(s)").
                             rip_log=rip_log,
+                            max_embed_px=max_embed_px,
                         )
                     else:
                         art_result = cover_art.apply_cover_art(
@@ -2924,6 +2946,7 @@ class RipMixin(MainWindowShared):
                             # art was *requested* (a plain attribute read — no Qt).
                             mode=self._config.cover_art,
                             rip_log=rip_log,  # this rip's files only
+                            max_embed_px=max_embed_px,
                         )
                 except Exception:  # noqa: BLE001 — art must never crash the GUI
                     log.exception("cover art post-processing failed")

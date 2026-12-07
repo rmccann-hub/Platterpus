@@ -78,6 +78,8 @@ class ReleasePickerMixin(DiscFactsMixin):
             auto_launch_picard_default=self._config.auto_launch_picard,
             cd_text_offer=offer,
             parent=self,
+            # The disc's MusicBrainz submit page (R211); "" offers no button.
+            submit_url=self._mb_submit_url(),
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
