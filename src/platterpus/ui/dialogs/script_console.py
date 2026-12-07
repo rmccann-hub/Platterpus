@@ -504,6 +504,10 @@ class ScriptConsoleDialog(CenteredDialog):
         if self._name_next_run is not None:
             runner.name_test(*self._name_next_run)
             self._name_next_run = None
+        # The loaded file's name, so a run's own bundle says which test it was
+        # (`platterpusQuickcheck<stamp>.tar.gz`, TASKS R270).
+        if self._script_path:
+            runner.name_script_file(Path(self._script_path).name)
         runner.step_recorded.connect(self._on_step)
         # `swap-disc` says which disc to put in WHILE it waits (TASKS R260).
         runner.announced.connect(self._append)

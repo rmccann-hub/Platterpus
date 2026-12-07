@@ -48,6 +48,17 @@ from platterpus.ui import message_boxes
 #: The per-process folder standing in for the user's config and data homes.
 TEST_HOME: Path = Path(os.environ["PLATTERPUS_TEST_HOME"])
 
+# **The folder of files to send is in the HOME folder, not an XDG one** (TASKS
+# R270: `~/platterpus-rig/bundles/`, so a file manager shows it), so the
+# variables above do not move it, and the first run of R270's change wrote three
+# test bundles into the real one. Pointed into the per-process folder here, for
+# every test; the app reads `paths.SEND_DIR` when it writes, never a copy taken
+# at import, so this one assignment reaches every writer.
+# `tests/test_send_folder.py::test_no_test_writes_to_the_real_send_folder` holds it.
+from platterpus import paths as _paths  # noqa: E402 — after TEST_HOME, on purpose
+
+_paths.SEND_DIR = _paths.send_dir(TEST_HOME / "home")
+
 #: ``QTimer.singleShot`` as Qt supplies it, taken before any test can replace it.
 #: Several tests monkeypatch ``QTimer.singleShot`` to capture what a window
 #: schedules, and the teardown helper :func:`drain_mb_queue` must still reach

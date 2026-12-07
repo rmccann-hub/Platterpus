@@ -14,6 +14,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 from test_old_rip_check import EmptyCtdb, FakeAccurateRip, raw_decode, rip_at, write_rip
 from test_old_rip_fix import RawRewriter
 
+from platterpus import paths
 from platterpus.ctdb import decode
 from platterpus.old_rip import report_file
 from platterpus.old_rip.check import CD_SHAPE, OldRipCheck
@@ -155,7 +157,8 @@ def test_a_fix_into_an_existing_folder_is_refused_on_the_worker(
 def dialog(
     qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> OldRipDialog:
-    monkeypatch.setattr(report_file, "reports_dir", lambda: tmp_path / "reports")
+    # The report goes to the one folder of files to send (R270); a test's own.
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "reports")
     window = OldRipDialog(None, ctdb=EmptyCtdb(), accuraterip=FakeAccurateRip())
     yield window  # type: ignore[misc]
     window.done(0)
@@ -231,3 +234,16 @@ def test_closing_the_window_stops_its_thread(
     dialog.done(0)  # the funnel every close goes through
     assert not thread.isRunning()
     assert abandoned_thread_count() == before
+
+
+def test_the_report_goes_to_the_folder_of_files_to_send(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R270's one folder, read when the report is written, never the logs folder."""
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
+    assert report_file.reports_dir() == tmp_path / "send"
+    assert report_file.reports_dir() != paths.LOG_DIR
+    name = report_file.report_name(datetime(2026, 12, 7, 1, 2, 3, tzinfo=UTC))
+    assert name == "oldripcheck20261207t010203z.txt"
+    assert report_file.write_report("text\n", tmp_path / "send" / name) is None
+    assert (tmp_path / "send" / name).read_text(encoding="utf-8") == "text\n"

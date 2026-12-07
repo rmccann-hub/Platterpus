@@ -180,6 +180,7 @@ MEASURED: frozenset[str] = frozenset(
         "DiagnosticsDialog",
         "DriveSetupDialog",
         "FileViewerDialog",
+        "FindReleaseDialog",
         "GettingStartedDialog",
         "HelpDialog",
         "HostSetupDialog",
@@ -210,6 +211,7 @@ def _factories() -> dict[str, object]:
     from PySide6.QtWidgets import QWidget
     from test_ui_drive_setup_dialog import _StubBackend
     from test_ui_host_setup_dialog import _FakeHost
+    from test_ui_main_window import _FakeMb as _NeverAsked
     from test_ui_manual_install_dialog import _absent_probe, _spec
     from test_ui_pending_installs_dialog import _item
     from test_ui_release_picker import _release
@@ -225,6 +227,7 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.dialogs.setup_center import SetupCenterDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+    from platterpus.ui.find_release_dialog import FindReleaseDialog
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
     from platterpus.ui.help_dialogs import AboutDialog, HelpDialog
     from platterpus.ui.host_setup_dialog import HostSetupDialog
@@ -246,6 +249,10 @@ def _factories() -> dict[str, object]:
         "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
         "FileViewerDialog": lambda: FileViewerDialog(
             text_file, reader=lambda _p: "a line"
+        ),
+        # No search is made, so no thread starts and no client is called.
+        "FindReleaseDialog": lambda: FindReleaseDialog(
+            _NeverAsked(), disc_id="d", disc_track_count=14, disc_toc=None
         ),
         "GettingStartedDialog": lambda: GettingStartedDialog(),
         "HelpDialog": lambda: HelpDialog(),

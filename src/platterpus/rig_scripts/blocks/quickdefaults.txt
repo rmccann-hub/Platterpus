@@ -7,9 +7,12 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log DONE. Send the ONE .tar.gz named on the "SEND THIS ONE FILE"
-log line in the app log - it is under
-log ~/.local/share/platterpus/bundles/
-log It carries this transcript (every result above), the
-log screenshot and the app log. No audio.
+log DONE. Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
 log =============================================================

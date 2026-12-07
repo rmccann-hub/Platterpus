@@ -76,7 +76,10 @@ EXPECT_BUILD="${DRIVETEST_EXPECT_BUILD:-platterpus.35}"
 # 2026-11-05) reaches a test without waiting for a release.
 REF="${DRIVETEST_REF:-main}"
 RAW="https://raw.githubusercontent.com/rmccann-hub/Platterpus/$REF/src/platterpus/rig_scripts"
-BUNDLES="$HOME/.local/share/platterpus/bundles"
+# The folder of files to send, where every bundle goes from TASKS R270
+# (2026-12-05), then the folder a release before it wrote to; both are read.
+BUNDLES="$HOME/platterpus-rig/bundles"
+OLD_BUNDLES="$HOME/.local/share/platterpus/bundles"
 UISCRIPT="$HOME/.local/share/platterpus/uiscript"
 # The same audio list as platterpuscollect.sh and .githooks/audio-extensions.txt:
 # nothing with one of these endings may enter an upload.
@@ -505,7 +508,7 @@ make_upload() {
   find "$UISCRIPT" -mindepth 1 -maxdepth 1 -type d -newer "$since" -exec cp -r -t "$stage/scriptruns/" {} + 2>/dev/null || true
   find "$DM" -maxdepth 1 -name 'leftover-*.tar.gz' -exec cp -t "$stage/" {} +
   [ -f "$DM/notes.txt" ] && cp "$DM/notes.txt" "$stage/"
-  find "$BUNDLES" -maxdepth 1 -name '*.tar.gz' -newer "$since" -exec cp -t "$stage/bundles/" {} + 2>/dev/null || true
+  find "$BUNDLES" "$OLD_BUNDLES" -maxdepth 1 -name '*.tar.gz' -newer "$since" -exec cp -t "$stage/bundles/" {} + 2>/dev/null || true
   copy_records "$since" "$stage/records"
   # Listed into a file outside the folder, then moved in, so the manifest never
   # lists itself half-written.

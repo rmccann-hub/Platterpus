@@ -391,8 +391,12 @@ expect-rip-complete
 # program could do. Pass a path only to point at a DIFFERENT rip than the last.
 rig-check
 
-log ROUND 8 JOINT SCRIPT — complete. Send the folder named at the top of this
-log transcript, nothing else. From 0.6.12b2 the run writes itself into that
-log folder when it ends — transcript.txt, report.json and any screenshots — so
-log there is nothing to copy out of a window by hand.
-log Folder: ~/.local/share/platterpus/uiscript/<timestamp>/
+log ROUND 8 JOINT SCRIPT — complete.
+log DONE. Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.

@@ -125,6 +125,12 @@ Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
 If more than one release matches, **Pick a MusicBrainz release** asks which one is
 yours. Choose the one whose country, year and barcode match your copy.
 
+If MusicBrainz does not match the disc, it may still have the release: use
+**Rip → Find the release by hand…** to search by artist and album, paste the link
+to the release's MusicBrainz page, or type the barcode from the case. Each release
+found says how well its track count and lengths fit your disc, and one that does not
+fit is asked about before it is used.
+
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
 
@@ -370,7 +376,7 @@ When you launch Platterpus for the first time:
 
 7. **View the log.** When the rip finishes, **View log** opens the rip log in a read-only viewer inside the app; its **Open externally…** button hands it to your editor. If **Move finished rips to** is set in Settings, the album folder is filed into your library once every post-rip check has settled — the View log / report / folder buttons follow it to its new home.
 
-For discs MusicBrainz doesn't recognize, use the Unknown Album flow from the menu — the GUI rips with placeholder `Track NN` tags and optionally launches Picard for you to fix them up.
+For discs MusicBrainz doesn't recognize, try **Rip → Find the release by hand…** first (a text search, a pasted release link or the barcode, each candidate checked against the disc's track lengths); if it is not there, use the Unknown Album flow from the menu — the GUI rips with placeholder `Track NN` tags and optionally launches Picard for you to fix them up.
 
 ---
 

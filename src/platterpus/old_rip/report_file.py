@@ -6,10 +6,11 @@ The owner's design (2026-12-05): the outcome is kept as a short text report
 to, not even a report beside them), but in the one folder the person sends
 things from.
 
-TODO(R-row "one folder", branch r45-onefolder): another helper is building that
-one folder now. Until it merges, the report goes in the app's logs folder
-(``paths.LOG_DIR``, Help → Open logs folder), in a ``checks`` subfolder. When
-"one folder" lands, point :func:`reports_dir` at it and delete this TODO.
+It goes in the one folder of files to send, ``paths.SEND_DIR``
+(``~/platterpus-rig/bundles/``, TASKS R270), which Help → Open the folder of files
+to send opens, beside the test and report bundles. The bundle pruning there
+reads only bundle names (``evidence_bundle.prune_bundles``), so a report is never
+pruned with them.
 
 **The name** is ASCII letters and digits only, the convention for an artifact a
 person handles by hand (``CLAUDE.md``, *Artifact filenames that cross machines*):
@@ -33,8 +34,12 @@ log = logging.getLogger(__name__)
 
 
 def reports_dir() -> Path:
-    """Where the report goes. See the module's TODO: "one folder" replaces this."""
-    return paths.LOG_DIR / "checks"
+    """Where the report goes: the one folder of files to send (R270).
+
+    Read at call time, not import time, so a test that points ``paths.SEND_DIR``
+    at a temporary folder is obeyed.
+    """
+    return paths.SEND_DIR
 
 
 def report_name(when: datetime) -> str:
