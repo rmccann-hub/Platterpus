@@ -81,6 +81,8 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "mp3_vbr_quality": SettingHome(SETTINGS, "_mp3_quality_spin"),
     # One control made of tick-boxes, one per format (`ui/format_ticks.py`).
     "extra_output_formats": SettingHome(SETTINGS, "_extra_formats_ticks"),
+    "opus_bitrate_kbps": SettingHome(SETTINGS, "_opus_bitrate_spin"),
+    "vorbis_quality": SettingHome(SETTINGS, "_vorbis_quality_spin"),
     "auto_launch_picard": SettingHome(SETTINGS, "_auto_picard_check"),
     "auto_eject_after_rip": SettingHome(SETTINGS, "_auto_eject_check"),
     "notify_on_completion": SettingHome(SETTINGS, "_notify_check"),

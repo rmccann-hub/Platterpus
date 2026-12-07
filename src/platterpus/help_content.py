@@ -245,11 +245,17 @@ nearest goal, for example "Output format differs from Fast verified".
   genre; no album artist and no cover art), *ALAC* (Apple's lossless, for iTunes
   and iPhones: the common tags and the cover, but not ISRC, the MusicBrainz IDs or
   ReplayGain), *AIFF* (lossless PCM with every tag and the cover), *Opus* or
-  *Vorbis* (small lossy copies with every tag but ReplayGain; their cover is the
-  image beside the files). A line under the box says what the chosen format
+  *Vorbis* (small lossy copies with every tag; their cover is the image beside
+  the files, and their ReplayGain is measured on the copy itself, as an MP3's
+  is). A line under the box says what the chosen format
   cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
   kept, so you never lose the archival copy, and each one is checked against it.
-  ffmpeg's encoders make them: Opus at 160 kbps, Vorbis at quality 6.
+  ffmpeg's encoders make them, Opus and Vorbis at the settings below.
+- **Opus bitrate** and **Vorbis quality** — the encoder settings for Opus and
+  Vorbis copies, live while that format is made (as the Output format or under
+  *Also make*): Opus from 64 to 256 kbps (160, the default, is a generous
+  listening copy), Vorbis from 0 (smallest) to 10 (best; 6, the default, is
+  about 192 kbps).
 - **Also make** — tick more formats to make in the same rip, beside the Output
   format: for example ALAC for the computer and Opus for the phone. The disc is
   read once; each ticked format is made from the FLAC master afterwards and

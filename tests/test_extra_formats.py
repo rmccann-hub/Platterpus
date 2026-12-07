@@ -96,7 +96,8 @@ def test_each_format_is_made_from_the_masters_and_checked(tmp_path: Path) -> Non
     assert alac.sentence().startswith("✓ Also made ALAC: 2 file(s)")
     assert "sample for sample" in alac.sentence()
     assert "decoded whole" in opus.sentence()
-    assert len(seen) == 4  # two formats, two masters, one encode each
+    encodes = [argv for argv in seen if "-c:a" in argv]
+    assert len(encodes) == 4  # two formats, two masters, one encode each
 
 
 def test_a_lossless_copy_that_differs_is_an_error_naming_its_format(
@@ -267,3 +268,60 @@ def test_real_ffmpeg_makes_two_formats_and_proves_each(tmp_path: Path) -> None:
     assert all(r.ok for r in results), [r.sentence() for r in results]
     assert master.with_suffix(".aiff").is_file()
     assert master.with_suffix(".ogg").is_file()
+
+
+# --- Opus bitrate and Vorbis quality (the owner's "Do all" of 2026-12-05) -------
+
+
+def test_the_plan_carries_opus_and_vorbis_settings_to_the_encode(
+    tmp_path: Path,
+) -> None:
+    config = SimpleNamespace(
+        disc_image="off",
+        deemphasised_copy=False,
+        hdcd_check_after_rip=False,
+        output_format="flac",
+        extra_output_formats="opus,vorbis",
+        mp3_vbr_quality=0,
+        opus_bitrate_kbps=96,
+        vorbis_quality=4,
+    )
+    plan = derived_extras.plan_from_config(config, cue_emphasis.KEPT)
+    assert (plan.opus_bitrate_kbps, plan.vorbis_quality) == (96, 4)
+    seen: list[list[str]] = []
+    derived_extras.run_extras(
+        plan, _masters(tmp_path, 1), None, None, runner=_writing_runner(seen)
+    )
+    opus = next(a for a in seen if "libopus" in a)
+    vorbis = next(a for a in seen if "libvorbis" in a)
+    assert opus[opus.index("-b:a") + 1] == "96k"
+    assert vorbis[vorbis.index("-q:a") + 1] == "4"
+
+
+def test_the_opus_and_vorbis_knobs_are_live_only_while_made(qapp: object) -> None:
+    from platterpus.config import Config
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    dialog = SettingsDialog(Config(opus_bitrate_kbps=128, vorbis_quality=5))
+    assert not dialog._opus_bitrate_spin.isEnabled()
+    assert not dialog._vorbis_quality_spin.isEnabled()
+    dialog._format_combo.setCurrentIndex(dialog._format_combo.findData("opus"))
+    assert dialog._opus_bitrate_spin.isEnabled()
+    dialog._extra_formats_ticks.checks["vorbis"].setChecked(True)
+    assert dialog._vorbis_quality_spin.isEnabled()
+    config = dialog.to_config()
+    assert (config.opus_bitrate_kbps, config.vorbis_quality) == (128, 5)
+    # The spin boxes hold the validator's (and the adapter's) range, no wider.
+    assert dialog._opus_bitrate_spin.minimum() == transcode.OPUS_BITRATE_KBPS_MIN
+    assert dialog._opus_bitrate_spin.maximum() == transcode.OPUS_BITRATE_KBPS_MAX
+    assert dialog._vorbis_quality_spin.maximum() == transcode.VORBIS_QUALITY_MAX
+
+
+def test_an_extra_opus_rows_replaygain_reaches_the_report(tmp_path: Path) -> None:
+    (result,) = extra_formats.make_extra_formats(
+        ("opus",), _masters(tmp_path, 1), runner=_writing_runner([])
+    )
+    row = result.to_json()
+    assert row["replaygain"] is not None
+    assert row["replaygain"]["container"] == "opus"
+    assert row["replaygain"]["tag_set"] == "R128_*"

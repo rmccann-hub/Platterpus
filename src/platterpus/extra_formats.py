@@ -151,6 +151,11 @@ class ExtraFormatResult:
             ),
             "verify_error": (verify.error or None) if verify else None,
             "ok": self.ok,
+            "replaygain": (
+                self.transcode.replaygain.to_json()
+                if self.transcode.replaygain is not None
+                else None
+            ),
         }
 
 
@@ -159,6 +164,8 @@ def make_extra_formats(
     masters: Sequence[Path],
     *,
     mp3_vbr_quality: int = 0,
+    opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT,
+    vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT,
     runner: transcode.Runner | None = None,
     hasher: derived_verify.PcmHasher | None = None,
 ) -> tuple[ExtraFormatResult, ...]:
@@ -170,7 +177,12 @@ def make_extra_formats(
     """
     results: list[ExtraFormatResult] = []
     for fmt, made in transcode.transcode_formats(
-        masters, fmts=formats, mp3_vbr_quality=mp3_vbr_quality, runner=runner
+        masters,
+        fmts=formats,
+        mp3_vbr_quality=mp3_vbr_quality,
+        opus_bitrate_kbps=opus_bitrate_kbps,
+        vorbis_quality=vorbis_quality,
+        runner=runner,
     ):
         # Only the copies THIS pass wrote: a file left by an earlier rip beside a
         # master whose encode failed now must not be checked as if it were new.

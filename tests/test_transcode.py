@@ -596,3 +596,57 @@ def test_every_derived_extension_is_an_audio_file_to_the_rip_and_its_manifest() 
         suffix = f".{transcode.extension_for(fmt)}"
         assert suffix in rip_files.AUDIO_SUFFIXES, fmt
         assert suffix in checksums._AUDIO_SUFFIXES, fmt
+
+
+def test_opus_bitrate_and_vorbis_quality_reach_the_argv(tmp_path: Path) -> None:
+    """The owner's "Do all" of 2026-12-05: the two settings are what encodes."""
+    master = _make_flac(tmp_path / "01 - A.flac")
+    seen: list[list[str]] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        seen.append(argv)
+        if "null" not in argv:
+            Path(argv[-1]).write_bytes(b"encoded")
+        return ToolRun.of(0)
+
+    transcode_files([master], fmt="opus", opus_bitrate_kbps=96, runner=runner)
+    transcode_files([master], fmt="vorbis", vorbis_quality=3, runner=runner)
+    opus = next(a for a in seen if "libopus" in a)
+    vorbis = next(a for a in seen if "libvorbis" in a)
+    assert opus[opus.index("-b:a") + 1] == "96k"
+    assert vorbis[vorbis.index("-q:a") + 1] == "3"
+
+
+@pytest.mark.parametrize(
+    ("fmt", "setting", "value"),
+    [
+        ("opus", "opus_bitrate_kbps", 32),
+        ("opus", "opus_bitrate_kbps", 300),
+        ("vorbis", "vorbis_quality", 11),
+        ("vorbis", "vorbis_quality", -1),
+        ("mp3", "mp3_vbr_quality", 10),
+    ],
+)
+def test_an_out_of_range_encoder_setting_is_refused_at_the_argv(
+    tmp_path: Path, fmt: str, setting: str, value: int
+) -> None:
+    """The chokepoint refuses before ffmpeg runs, whatever the caller checked."""
+    master = _make_flac(tmp_path / "01 - A.flac")
+    calls: list[list[str]] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        calls.append(argv)
+        return ToolRun.of(0)
+
+    settings = {"mp3_vbr_quality": 0, "opus_bitrate_kbps": 160, "vorbis_quality": 6}
+    settings[setting] = value
+    result = transcode_files(
+        [master],
+        fmt=fmt,
+        runner=runner,
+        mp3_vbr_quality=settings["mp3_vbr_quality"],
+        opus_bitrate_kbps=settings["opus_bitrate_kbps"],
+        vorbis_quality=settings["vorbis_quality"],
+    )
+    assert calls == [] and not result.ran and "outside" in result.error
+    assert transcode.quality_problem("wavpack", 99, 999, 99) == ""

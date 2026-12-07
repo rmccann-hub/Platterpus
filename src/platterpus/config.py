@@ -447,6 +447,13 @@ class Config:
     # that sets one setting (the script verb ``set``, the Settings reset) handles
     # it like any other; ``settings_validation`` checks each name.
     extra_output_formats: str = ""
+    # Opus's bitrate in kbit/s and Vorbis's quality (libvorbis -q:a), for every
+    # Opus or Vorbis copy, the Output format's or one under Also make (the
+    # owner's "Do all" of 2026-12-05). Ranges and defaults are the transcode
+    # adapter's (`OPUS_BITRATE_KBPS_*`, `VORBIS_QUALITY_*`): 64 to 256, 160; 0 to
+    # 10, 6.
+    opus_bitrate_kbps: int = 160
+    vorbis_quality: int = 6
     # An M3U playlist beside the tracks, one for the FLACs and one for each other
     # format the rip made (TASKS R218, `playlist.py`). Off by default: it is a
     # file in every album folder nobody asked for, and a music library imports

@@ -81,11 +81,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: K5 to K8, a one-track rip in each of the four formats added that day (ALAC,
 #: AIFF, Opus, Vorbis), so the run rips in every format the program offers, and
 #: the baseline's two new settings (no extra formats, no playlist): 1069 steps to
-#: 1143 (1342 expanded).
+#: 1143 (1342 expanded). Then the owner's "Do all" of 2026-12-05: the baseline
+#: sets Opus bitrate and Vorbis quality to their defaults, and the header counts
+#: K5 to K8 in the main run's length: 1145 (1344 expanded).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "edd7fb3ff15aefca01175c94f04f7f876dfe0304f6464f6b990eb116f490487d",
-        1143,
+        "5940e52964e38cb4bf207607a51d6e6e26c970fe57b8df0a1838fd7939ca38ed",
+        1145,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -264,7 +266,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1342), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1344), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

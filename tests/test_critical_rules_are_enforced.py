@@ -1063,7 +1063,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Joined 2026-12-05 (TASKS R216, R218): the post-rip step after the format copy gains the extra formats and the playlists; each is its own module (`extra_formats.py`, `playlist.py`) and only the plan fields, the result fields and the two calls are here, so the step keeps one plan and one result.
-    "derived_extras.py": 315,
+    # **315 -> 328** (2026-12-07, TASKS R217: the plan carries Opus bitrate and Vorbis quality)
+    "derived_extras.py": 328,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
     "workers/drive_setup_worker.py": 306,
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
@@ -1102,7 +1103,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **441 -> 475** (2026-11-23, R181 follow-up): `_refresh_finished_line`, which rebuilds the finished status line once a repair is confirmed, only while that line is still on screen.
     # **475 -> 519** (2026-12-03, TASKS R201-R203): `_start_reextras`: a repair rewrites the FLACs, so the image and the de-emphasised copy are made again from them, beside the re-made format copy.
     # **519 -> 527** (2026-12-04, TASKS R263): the repair's line says it has no basis for a time left while it runs, and goes when its thread stops.
-    "ui/main_window_ctdb_repair.py": 527,
+    # **527 -> 536** (2026-12-07, TASKS R217: the repair's context carries Opus bitrate and Vorbis quality so a re-made copy matches)
+    "ui/main_window_ctdb_repair.py": 536,
     "adapters/flac_rewrite.py": 329,
     # 318 (2026-12-03, TASKS R201-R203): born over 300 by `pcm_digest_of_files` (TASKS R201), the whole-disc image's proof: the tracks' PCM hashed end to end as one stream through the same decoder `_default_hasher` already is, so it lives beside it.
     # **318 -> 322** (2026-12-05, TASKS R217: the lossless list is the transcode adapter's, so ALAC and AIFF are proved bit-identical the day they are made)
@@ -1361,10 +1363,12 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **527 -> 531** (2026-12-04, TASKS R263): `DEFAULT_RUNNER`, the runner the window wraps to count each file the format copy finishes.
     # **531 -> 624** (2026-12-05, TASKS R217: ALAC, AIFF, Opus and Vorbis, each with its argv, the one lossless list `LOSSLESS_FORMATS` and what each format cannot keep (`FORMAT_LOSSES`); Critical rule #4 sends every derived encode through this one adapter)
     # **624 -> 654** (2026-12-05, TASKS R216: `transcode_formats`, several formats in one rip, each from the same masters in turn through this one adapter)
-    "adapters/transcode.py": 654,
+    # **654 -> 727** (2026-12-07, the owner's "Do all" of 2026-12-05, TASKS R217: Opus bitrate and Vorbis quality as arguments with their bounds, `quality_problem` refusing an out-of-range setting at the argv, and Opus and Vorbis copies measured for ReplayGain)
+    "adapters/transcode.py": 727,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
-    "adapters/mp3_replaygain.py": 346,
+    # **346 -> 413** (2026-12-07, the owner's "Do all", TASKS R217: Opus and Vorbis copies measured too, the R128 gains for Opus, and the retag on the Ogg stream)
+    "adapters/mp3_replaygain.py": 413,
     # **1349 -> 1356 on 2026-09-12** (+7): `--rig-session`'s default output
     # directory moved out of `$HOME` and under the one deletable parent, and the
     # growth is the paragraph saying why plus the import of the shared helper.
@@ -1434,7 +1438,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **888 -> 903** (2026-12-03, TASKS R201-R203): `disc_image`, `deemphasised_copy` and `hdcd_check_after_rip`, each with what it does and its default.
     # **903 -> 910** (2026-12-05, TASKS R216: `extra_output_formats`, the formats Settings' Also make adds to a rip, with why it is text)
     # **910 -> 915** (2026-12-05, TASKS R218: `m3u_playlist`, off by default, with why)
-    "config.py": 915,
+    # **915 -> 922** (2026-12-07, TASKS R217: `opus_bitrate_kbps` and `vorbis_quality`)
+    "config.py": 922,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2125,7 +2130,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # R270 (2026-12-05) 780 -> 782: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
-    "help_content.py": 814,
+    # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
+    "help_content.py": 820,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2574,7 +2580,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4257 -> 4259** (2026-12-03, R206, round 44): schema v49's note for `disc.tags_from_cd_text`: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **4259 -> 4264** (2026-12-05, TASKS R207): schema v50's note for `disc.release_found_by`.
     # **4264 -> 4283** (merged 2026-12-07: TASKS R216 and R218's v50 notes and the extra formats' findings, under R207's one v50)
-    "rip_report.py": 4283,
+    # **4283 -> 4287** (2026-12-07, TASKS R217: schema 50's note for the copies' `replaygain` `container` and `tag_set`)
+    "rip_report.py": 4287,
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2648,7 +2655,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1233 -> 1236** (2026-12-05, TASKS R217: the allowed output formats are FLAC plus the transcode adapter's, one list)
     # **1236 -> 1333** (2026-12-05, TASKS R216: `validate_extra_output_formats`, the list checked for type, length, character set and format, and the pair with the Output format)
     # **1333 -> 1334** (2026-12-05, TASKS R218: `m3u_playlist` in `_BOOL_FIELDS`)
-    "settings_validation.py": 1334,
+    # **1334 -> 1345** (2026-12-07, TASKS R217: the Opus and Vorbis bounds, from the transcode adapter, and their two range rules)
+    "settings_validation.py": 1345,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -3158,7 +3166,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # R270 (2026-12-05) 5604 -> 5622: every bundle in the one folder of files to send, named for what it is
     # Merged 2026-12-05: R270 and R207 both grew it; the real count after the merge.
     # **5629 -> 5632** (merged 2026-12-07: TASKS R216's extras plan made before the cover, with R207 and R270)
-    "ui/main_window_rip.py": 5632,
+    # **5632 -> 5640** (2026-12-07, TASKS R217: the two settings passed to the post-rip encode and the CTDB repair's context)
+    "ui/main_window_rip.py": 5640,
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3320,7 +3329,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1703 -> 1725** (2026-12-05, TASKS R217: the four new formats in Output format, and the format warning says what each cannot keep)
     # **1725 -> 1774** (2026-12-05, TASKS R216: the Also make row, what its ticked formats cannot keep, and its reads, resets and change wiring)
     # **1774 -> 1789** (2026-12-05, TASKS R218: the Playlist box and its read)
-    "ui/settings_dialog.py": 1789,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
+    # **1789 -> 1822** (2026-12-07, TASKS R217: the Opus bitrate and Vorbis quality spin boxes, live while their format is made)
+    "ui/settings_dialog.py": 1822,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

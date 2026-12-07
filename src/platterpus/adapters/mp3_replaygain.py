@@ -1,5 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""ReplayGain for a derived MP3, measured on the MP3 itself.
+"""ReplayGain for a derived lossy copy (MP3, Opus, Vorbis), measured on the copy.
+
+**Opus and Vorbis too** (the owner's "Do all" of 2026-12-05, TASKS R217). The
+same measurement and the same honest-failure rules, written in each container's
+own tags: a Vorbis copy gets the ``REPLAYGAIN_*`` set below, exactly as an MP3
+does; an Opus copy gets ``R128_TRACK_GAIN`` and ``R128_ALBUM_GAIN``, because the
+Ogg Opus specification asks players to read those and says ``REPLAYGAIN_*``
+should not be used (RFC 7845 §5.2.1): a Q7.8 whole number, the gain in 1/256 dB
+that brings the track to EBU R128's -23 LUFS. Both are retagged by a stream
+copy with the tag on the audio stream (``-metadata:s:a:0``), because Ogg keeps
+its comments on the stream: measured 2026-12-05 on ffmpeg 6.1.1, a global
+``-metadata`` did not replace a stream's existing value, and the copy decodes
+to the same PCM, sample for sample. The module keeps its first name; it is the
+one place every derived copy's loudness is measured.
 
 **Why this exists.** cyanrip writes ``REPLAYGAIN_*`` tags into each FLAC from its
 own EBU R128 measurement of the audio it read (``cyanrip@eca33dc:src/
@@ -99,6 +112,19 @@ _TRACK_TIMEOUT_S: Final[float] = 300.0
 _ALBUM_TIMEOUT_S: Final[float] = 1800.0
 
 
+#: EBU R128's reference loudness, which Opus's ``R128_*`` gains are relative to
+#: (RFC 7845 §5.2.1).
+R128_REFERENCE_LUFS: Final[float] = -23.0
+#: The containers :func:`apply` retags, and the ffmpeg muxer each is written by.
+MUXERS: Final[dict[str, str]] = {"mp3": "mp3", "vorbis": "ogg", "opus": "opus"}
+#: The person's name for each, in the report and the log.
+CONTAINER_NAMES: Final[dict[str, str]] = {
+    "mp3": "MP3",
+    "vorbis": "Vorbis",
+    "opus": "Opus",
+}
+
+
 @dataclass(frozen=True)
 class Loudness:
     """One R128 measurement: integrated loudness, loudness range, true peak."""
@@ -122,10 +148,15 @@ class Mp3ReplayGain:
     album_tagged: bool
     #: Why anything was left untagged, one line each, with ffmpeg's own words.
     reasons: tuple[str, ...] = ()
+    #: Which copies these are (:data:`MUXERS`): ``mp3``, ``vorbis`` or ``opus``.
+    container: str = "mp3"
 
     def to_json(self) -> dict[str, object]:
+        name = CONTAINER_NAMES.get(self.container, self.container)
         return {
-            "measured_on": "the MP3 itself (ffmpeg ebur128, true peak)",
+            "measured_on": f"the {name} itself (ffmpeg ebur128, true peak)",
+            "container": self.container,
+            "tag_set": "R128_*" if self.container == "opus" else "REPLAYGAIN_*",
             "tracks_tagged": self.tracks_tagged,
             "tracks_total": self.tracks_total,
             "album_tagged": self.album_tagged,
@@ -203,6 +234,22 @@ def album_tags(measured: Loudness) -> dict[str, str]:
     }
 
 
+def _q78(measured: Loudness) -> str:
+    """The Opus gain to reach -23 LUFS, in 1/256 dB, as RFC 7845 writes it."""
+    value = round((R128_REFERENCE_LUFS - measured.integrated_lufs) * 256)
+    return str(max(-32768, min(32767, value)))
+
+
+def r128_track_tags(measured: Loudness) -> dict[str, str]:
+    """An Opus copy's track gain (``R128_TRACK_GAIN``, RFC 7845 §5.2.1)."""
+    return {"R128_TRACK_GAIN": _q78(measured)}
+
+
+def r128_album_tags(measured: Loudness) -> dict[str, str]:
+    """An Opus copy's album gain (``R128_ALBUM_GAIN``, RFC 7845 §5.2.1)."""
+    return {"R128_ALBUM_GAIN": _q78(measured)}
+
+
 def measure_argv(binary: str, paths: Sequence[Path]) -> list[str]:
     """The ffmpeg argv that measures ``paths`` played end to end.
 
@@ -223,16 +270,23 @@ def measure_argv(binary: str, paths: Sequence[Path]) -> list[str]:
     return argv + ["-f", "null", os.devnull]
 
 
-def retag_argv(binary: str, src: Path, tmp: Path, tags: dict[str, str]) -> list[str]:
+def retag_argv(
+    binary: str, src: Path, tmp: Path, tags: dict[str, str], container: str = "mp3"
+) -> list[str]:
     """Stream-copy ``src`` to ``tmp`` with ``tags`` set: no re-encode.
 
     Measured 2026-10-21 on ffmpeg 6.1 (Lavf60.16.100): the copy decodes to the same
-    PCM, sample count included, so the LAME gapless header survives."""
+    PCM, sample count included, so the LAME gapless header survives. An Ogg copy
+    (``vorbis``, ``opus``) takes its tags on the audio stream, where Ogg keeps
+    them (the module docstring)."""
     argv = [binary, "-nostdin", "-y", "-i", str(src)]
-    argv += ["-map", "0", "-c", "copy", "-map_metadata", "0", "-id3v2_version", "3"]
+    argv += ["-map", "0", "-c", "copy", "-map_metadata", "0"]
+    if container == "mp3":
+        argv += ["-id3v2_version", "3"]
+    flag = "-metadata" if container == "mp3" else "-metadata:s:a:0"
     for key, value in tags.items():
-        argv += ["-metadata", f"{key}={value}"]
-    return argv + ["-f", "mp3", str(tmp)]
+        argv += [flag, f"{key}={value}"]
+    return argv + ["-f", MUXERS.get(container, "mp3"), str(tmp)]
 
 
 def _measure(
@@ -247,10 +301,16 @@ def _measure(
     return measured, ""
 
 
-def _retag(binary: str, path: Path, tags: dict[str, str], run: ToolRunner) -> str:
+def _retag(
+    binary: str,
+    path: Path,
+    tags: dict[str, str],
+    run: ToolRunner,
+    container: str = "mp3",
+) -> str:
     """Write ``tags`` into ``path`` atomically; return ``""`` or why it failed."""
     tmp = path.with_name(replaygain_temp_name(path.name))
-    result = run(retag_argv(binary, path, tmp, tags))
+    result = run(retag_argv(binary, path, tmp, tags, container))
     if not result.ok or not tmp.exists():
         try:
             tmp.unlink()
@@ -274,13 +334,18 @@ def apply(
     whole_album: bool,
     binary: str,
     runner: ToolRunner | None = None,
+    container: str = "mp3",
 ) -> Mp3ReplayGain:
-    """Measure each MP3, and the album when ``whole_album``, and write the tags.
+    """Measure each copy, and the album when ``whole_album``, and write the tags.
 
     ``whole_album`` is the caller's statement that ``mp3s`` is every track of the
-    rip; without it no album figures are written. ``runner`` is injectable for
-    tests; by default each step gets a runner bounded for its own size. Never
-    raises."""
+    rip; without it no album figures are written. ``container`` (:data:`MUXERS`)
+    says which copies these are and so which tags they take. ``runner`` is
+    injectable for tests; by default each step gets a runner bounded for its own
+    size. Never raises."""
+    name = CONTAINER_NAMES.get(container, container)
+    track_set = r128_track_tags if container == "opus" else track_tags
+    album_set = r128_album_tags if container == "opus" else album_tags
     track_run = runner or make_runner(
         timeout_s=_TRACK_TIMEOUT_S,
         tool="ffmpeg",
@@ -301,14 +366,14 @@ def apply(
             if measured is None:
                 reasons.append(f"{path.name}: not measured, left untagged: {why}")
             else:
-                per_track[path] = track_tags(measured)
+                per_track[path] = track_set(measured)
 
         album: dict[str, str] = {}
         if not mp3s:
             pass
         elif not whole_album:
             reasons.append(
-                "album figures not written: not every track of the rip has an MP3"
+                f"album figures not written: not every track of the rip has an {name}"
             )
         elif len(per_track) != len(mp3s):
             reasons.append("album figures not written: a track could not be measured")
@@ -317,30 +382,32 @@ def apply(
             if measured is None:
                 reasons.append(f"album figures not written: {why}")
             else:
-                album = album_tags(measured)
+                album = album_set(measured)
 
         tagged = 0
         album_written = bool(album)
         for path, tags in per_track.items():
-            why = _retag(binary, path, {**tags, **album}, track_run)
+            why = _retag(binary, path, {**tags, **album}, track_run, container)
             if why:
                 reasons.append(f"{path.name}: measured but not tagged: {why}")
                 album_written = False
             else:
                 tagged += 1
         for line in reasons:
-            log.warning("MP3 ReplayGain: %s", line)
+            log.warning("%s ReplayGain: %s", name, line)
         return Mp3ReplayGain(
             tracks_tagged=tagged,
             tracks_total=len(mp3s),
             album_tagged=album_written and tagged == len(mp3s),
             reasons=tuple(reasons),
+            container=container,
         )
     except Exception as exc:  # noqa: BLE001 — a tagging extra must never sink a rip
-        log.exception("MP3 ReplayGain step failed unexpectedly")
+        log.exception("%s ReplayGain step failed unexpectedly", name)
         return Mp3ReplayGain(
             tracks_tagged=0,
             tracks_total=len(mp3s),
             album_tagged=False,
             reasons=(*reasons, f"failed unexpectedly: {exc}"),
+            container=container,
         )

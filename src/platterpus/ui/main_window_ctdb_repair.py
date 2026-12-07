@@ -54,6 +54,7 @@ from typing import TYPE_CHECKING, Final
 from PySide6.QtCore import QThread
 
 from platterpus import derived_extras, diagnostics, rip_files
+from platterpus.adapters import transcode
 from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
 from platterpus.adapters.transcode import TranscodeResult, transcode_files
 from platterpus.ctdb.repair_run import differs_from_strongest
@@ -108,6 +109,10 @@ class CtdbRepairContext:
     transcode_fmt: str
     mp3_vbr_quality: int
     flac_verify: bool
+    #: Opus's bitrate and Vorbis's quality as this rip made them (the owner's
+    #: "Do all" of 2026-12-05), so a re-made copy matches the first.
+    opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT
+    vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT
     #: The image and the de-emphasised copy are made from the FLACs too, so a
     #: repair makes them again (TASKS R201, R203); None when none was asked.
     extras_plan: derived_extras.ExtrasPlan | None = None
@@ -452,7 +457,11 @@ class CtdbRepairMixin(MainWindowShared):
             )
             try:
                 return transcode_files(
-                    paths, fmt=fmt, mp3_vbr_quality=context.mp3_vbr_quality
+                    paths,
+                    fmt=fmt,
+                    mp3_vbr_quality=context.mp3_vbr_quality,
+                    opus_bitrate_kbps=context.opus_bitrate_kbps,
+                    vorbis_quality=context.vorbis_quality,
                 )
             except Exception:  # noqa: BLE001 — must never crash the GUI
                 log.exception("re-deriving after the CTDB repair failed unexpectedly")

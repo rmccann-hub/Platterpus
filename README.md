@@ -271,8 +271,8 @@ same rip: ALAC for the computer and Opus for the phone, say, from one read of th
 | **WAV** | ✅ | ❌ | ❌ | Raw PCM interchange only (the GUI warns) |
 | **ALAC** (`.m4a`) | ✅ | common tags² | ✅ embedded | iTunes, Apple Music, iPhones |
 | **AIFF** | ✅ | ✅ (ID3) | ✅ embedded | Mac tools that want PCM with tags |
-| **Opus** | ❌ 160 kbps VBR | ✅ but ReplayGain³ | folder `cover.jpg`¹ | The smallest good copy |
-| **Vorbis** (`.ogg`) | ❌ quality 6 | ✅ but ReplayGain³ | folder `cover.jpg`¹ | Players that read Ogg, not Opus |
+| **Opus** | ❌ 160 kbps VBR (a setting) | ✅ (R128 gain³) | folder `cover.jpg`¹ | The smallest good copy |
+| **Vorbis** (`.ogg`) | ❌ quality 6 (a setting) | ✅ (ReplayGain³) | folder `cover.jpg`¹ | Players that read Ogg, not Opus |
 
 ¹ The front cover always lands in the album folder as an image file; ffmpeg can't embed
 art *inside* a `.wv` (a known limitation — see `docs/archive/mp3-wav-support-2026-06.md`). For embedded
@@ -281,7 +281,8 @@ writer cannot hold a picture.
 ² ffmpeg's MP4 writer keeps title, artist, album, album artist, year, genre, track and
 disc number; ISRC, the MusicBrainz IDs and ReplayGain are lost, and Settings says so.
 ³ A lossy file drops the master's loudness figures, which describe the audio before the
-encode; MP3's are measured again on the MP3, Opus's and Vorbis's not yet.
+encode; each lossy copy is measured again on itself (Opus in the `R128_*` gains its
+specification asks for, MP3 and Vorbis in `REPLAYGAIN_*`).
 
 The flag-by-flag detail below is about how each format is encoded.
 
@@ -322,7 +323,8 @@ ffmpeg -i <file>.flac -map 0:a -map 0:v? -map_metadata 0 -c:a alac -c:v copy \
 ffmpeg -i <file>.flac -map 0:a -map 0:v? -map_metadata 0 -c:a pcm_s16be -c:v copy \
        -disposition:v attached_pic -write_id3v2 1 -id3v2_version 3 <file>.aiff
 
-# Opus and Vorbis — lossy, every tag but the master's loudness figures
+# Opus and Vorbis — lossy, every tag but the master's loudness figures (each copy is
+# then measured itself); 160k and 6 are the defaults of Opus bitrate and Vorbis quality
 ffmpeg -i <file>.flac -map 0:a -map_metadata 0 -c:a libopus -b:a 160k <file>.opus
 ffmpeg -i <file>.flac -map 0:a -map_metadata 0 -c:a libvorbis -q:a 6 <file>.ogg
 ```
@@ -338,7 +340,8 @@ elsewhere install your distribution's package. It is detected through the same
 dependency self-management subsystem as everything else — no bespoke install code. MP3
 quality is a setting (**MP3 VBR quality**, 0–9); the default, 0, is
 [HydrogenAudio's Recommended LAME](https://wiki.hydrogenaudio.org/index.php/LAME)
-VBR `-V0` (joint-stereo on), the highest-quality VBR. Design + the full encoder-argument
+VBR `-V0` (joint-stereo on), the highest-quality VBR. **Opus bitrate** (64–256 kbps, default
+160) and **Vorbis quality** (0–10, default 6) are settings too. Design + the full encoder-argument
 rationale: [docs/archive/mp3-wav-support-2026-06.md](docs/archive/mp3-wav-support-2026-06.md).
 
 ### Compared to EAC's bit-perfect settings

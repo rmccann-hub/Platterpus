@@ -3181,3 +3181,21 @@ def test_the_quick_check_is_quick_on_the_reference_disc() -> None:
     assert estimate.rips_high_s <= float(wait.args[0]), (
         f"worst case {estimate.rips_high_s:.0f}s exceeds wait-for-rip {wait.args[0]}s"
     )
+
+
+def test_the_four_new_format_sections_are_in_the_full_runs_estimate() -> None:
+    """K5 to K8 (TASKS R217) are priced in the run estimate the Run tests list,
+    the console and the header's figure come from, each a rip of its own: a
+    section the estimate left at nothing would make every stated length short."""
+    from platterpus import rip_estimate
+    from platterpus.uiscript import run_estimate, run_lengths
+
+    text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    rate = rip_estimate.seed_for(run_lengths.RIG_MODEL)
+    est = run_lengths.estimate_text(text, "full", rate)
+    priced = {s.name: s.seconds for s in est.sections}
+    for letter in ("K5", "K6", "K7", "K8"):
+        assert priced.get(letter, 0.0) > 60.0, (letter, priced.get(letter))
+    low, high = run_estimate.figure_range(est)
+    without = sum(priced[k] for k in ("K5", "K6", "K7", "K8"))
+    assert without > 10 * 60 and low > without, (low, high, without)

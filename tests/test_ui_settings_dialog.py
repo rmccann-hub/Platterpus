@@ -856,6 +856,8 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         output_format="mp3",
         mp3_vbr_quality=4,
         extra_output_formats="opus,alac",
+        opus_bitrate_kbps=96,
+        vorbis_quality=3,
         m3u_playlist=not shipped.m3u_playlist,
         auto_launch_picard=not shipped.auto_launch_picard,
         auto_eject_after_rip=not shipped.auto_eject_after_rip,

@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from platterpus import goal_presets
+from platterpus.adapters import transcode
 from platterpus.adapters.transcode import SUPPORTED_FORMATS
 from platterpus.config import Config
 from platterpus.cyanrip_cli import (
@@ -90,6 +91,12 @@ MAX_RETRIES_LABEL: str = "Max retries"
 SECURE_REREP_LABEL: str = "Extra matching reads to trust a track"
 MP3_QUALITY_MIN: int = 0
 MP3_QUALITY_MAX: int = 9
+# Opus's bitrate and Vorbis's quality: the transcode adapter's bounds, the one
+# copy (the argv chokepoint refuses outside them too, `transcode.quality_problem`).
+OPUS_BITRATE_MIN: int = transcode.OPUS_BITRATE_KBPS_MIN
+OPUS_BITRATE_MAX: int = transcode.OPUS_BITRATE_KBPS_MAX
+VORBIS_QUALITY_MIN: int = transcode.VORBIS_QUALITY_MIN
+VORBIS_QUALITY_MAX: int = transcode.VORBIS_QUALITY_MAX
 
 # Windows/NTFS/exFAT portability hazards in a naming template's LITERAL text
 # (maintainer-approved warning, 2026-07-21 — see docs/dependency-contracts.md
@@ -233,6 +240,8 @@ def validate_config(config: Config) -> list[ValidationIssue]:
         ),
         ("read_speed", READ_SPEED_MIN, READ_SPEED_MAX, "Fixed read speed"),
         ("mp3_vbr_quality", MP3_QUALITY_MIN, MP3_QUALITY_MAX, "MP3 VBR quality"),
+        ("opus_bitrate_kbps", OPUS_BITRATE_MIN, OPUS_BITRATE_MAX, "Opus bitrate"),
+        ("vorbis_quality", VORBIS_QUALITY_MIN, VORBIS_QUALITY_MAX, "Vorbis quality"),
     ):
         run(
             field_name,
@@ -429,6 +438,8 @@ def validated_field_names() -> frozenset[str]:
             "secure_rerip_matches",
             "read_speed",
             "mp3_vbr_quality",
+            "opus_bitrate_kbps",
+            "vorbis_quality",
             "output_format",
             "extra_output_formats",
             "cover_art",

@@ -106,6 +106,9 @@ class ExtraFormatBlock(TypedDict):
     verify_mismatches: list[str]
     verify_error: str | None
     ok: bool
+    #: MP3, Opus and Vorbis: the loudness measured on the copies themselves
+    #: (``mp3_replaygain.Mp3ReplayGain.to_json``); null for the lossless formats.
+    replaygain: dict[str, object] | None
 
 
 class PlaylistBlock(TypedDict):

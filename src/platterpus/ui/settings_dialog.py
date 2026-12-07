@@ -370,6 +370,36 @@ class SettingsDialog(CenteredDialog):
         form.addRow("MP3 VBR quality:", self._mp3_quality_spin)
         self._format_combo.currentIndexChanged.connect(self._update_mp3_quality_enabled)
         self._extra_formats_ticks.changed.connect(self._update_mp3_quality_enabled)
+
+        # Opus's bitrate and Vorbis's quality (the owner's "Do all" of
+        # 2026-12-05): the same shape as MP3's knob, live while that format is
+        # made (as the Output format or under Also make), and not goal-driven.
+        # Bounds from the validator, which takes them from the transcode adapter.
+        self._opus_bitrate_spin: QSpinBox = QSpinBox(self)
+        self._opus_bitrate_spin.setRange(
+            settings_validation.OPUS_BITRATE_MIN, settings_validation.OPUS_BITRATE_MAX
+        )
+        self._opus_bitrate_spin.setSingleStep(16)
+        self._opus_bitrate_spin.setSuffix(" kbps")
+        self._opus_bitrate_spin.setValue(config.opus_bitrate_kbps)
+        self._opus_bitrate_spin.setToolTip(
+            "Opus encoder bitrate (VBR), in kbps: 160 is the default, a generous "
+            "listening copy; 64 is the smallest allowed, 256 the largest. Only "
+            "affects Opus copies; the FLAC master is always lossless."
+        )
+        form.addRow("Opus bitrate:", self._opus_bitrate_spin)
+        self._vorbis_quality_spin: QSpinBox = QSpinBox(self)
+        self._vorbis_quality_spin.setRange(
+            settings_validation.VORBIS_QUALITY_MIN,
+            settings_validation.VORBIS_QUALITY_MAX,
+        )
+        self._vorbis_quality_spin.setValue(config.vorbis_quality)
+        self._vorbis_quality_spin.setToolTip(
+            "Vorbis encoder quality: 0 = smallest files, 10 = best; 6 is the "
+            "default (about 192 kbps). Only affects Vorbis copies; the FLAC "
+            "master is always lossless."
+        )
+        form.addRow("Vorbis quality:", self._vorbis_quality_spin)
         self._update_mp3_quality_enabled()
 
         # --- Made from the kept FLACs after a rip (TASKS R201-R203) ---
@@ -1321,6 +1351,8 @@ class SettingsDialog(CenteredDialog):
             "extra_output_formats": self._extra_formats_ticks.value(),
             "rip_goal": self._goal_combo.currentData(),
             "mp3_vbr_quality": self._mp3_quality_spin.value(),
+            "opus_bitrate_kbps": self._opus_bitrate_spin.value(),
+            "vorbis_quality": self._vorbis_quality_spin.value(),
         }
 
     def has_unapplied_edits(self) -> bool:
@@ -1430,11 +1462,12 @@ class SettingsDialog(CenteredDialog):
         self._wav_warning_label.setVisible(bool(loss))
 
     def _update_mp3_quality_enabled(self) -> None:
-        """The MP3 quality knob only applies when MP3 is the chosen format."""
-        self._mp3_quality_spin.setEnabled(
-            self._format_combo.currentData() == "mp3"
-            or "mp3" in self._extra_formats_ticks.ticked()
-        )
+        """Each encoder knob is live only while its format is made: as the
+        Output format, or ticked under Also make (MP3, Opus, Vorbis)."""
+        made = {self._format_combo.currentData(), *self._extra_formats_ticks.ticked()}
+        self._mp3_quality_spin.setEnabled("mp3" in made)
+        self._opus_bitrate_spin.setEnabled("opus" in made)
+        self._vorbis_quality_spin.setEnabled("vorbis" in made)
 
     def _update_read_speed_enabled(self) -> None:
         """The fixed-speed spinner only applies in Fixed mode; in Adaptive-ladder

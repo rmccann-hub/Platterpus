@@ -916,7 +916,11 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `verify_mismatches`, `verify_error`, `ok`; null when none was asked
 #      for (`extra_formats.py`). A row's failures raise the same `issues` codes the
 #      Output format's copy does (`derived_mismatch`,
-#      `derived_verify_failed`, `transcode_failed`), naming the format.
+#      `derived_verify_failed`, `transcode_failed`), naming the format. Each
+#      row's `replaygain` (MP3, Opus, Vorbis; null otherwise) and
+#      `verification.transcode.replaygain` gain `container` and `tag_set`
+#      (`REPLAYGAIN_*`, or `R128_*` for Opus): an Opus or Vorbis copy's
+#      loudness is measured on itself since the owner's "Do all" of 2026-12-05.
 #      Also v50, unreleased, additions only: `derived_extras.playlists` (TASKS
 #      R218), each M3U written beside the tracks: `format` (`flac` or the
 #      derived format it lists), `path`, `entries`, `missing` (tracks with no
