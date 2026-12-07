@@ -23,7 +23,9 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import re
 import socket
+import threading
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -49,20 +51,42 @@ _MB_TIMEOUT_S: float = 30.0
 MB_HOST: Final[str] = "musicbrainz.org"
 
 
+#: One MusicBrainz call at a time, from whichever thread asks (TASKS R207).
+#:
+#: **Why a lock, now that there are two callers.** The disc lookup runs on the
+#: window's MusicBrainz worker thread, and *Find the release by hand* runs its
+#: searches on a worker of its own (``workers/mb_search_worker.py``). Two threads
+#: calling at once would break two things this module relies on:
+#:
+#: * the socket timeout below is PROCESS-WIDE: one call restoring the old value
+#:   while the other is about to open its socket would leave that second request
+#:   with no timeout at all;
+#: * MusicBrainz asks a client for at most one request a second, and the
+#:   library's own rate limiter (musicbrainzngs 0.7.1, ``_rate_limit``) keeps no
+#:   lock, so two threads could both pass it at once.
+#:
+#: Holding this for the whole call serialises every MusicBrainz request the app
+#: makes, which is what the old one-thread design gave for free. A call waits at
+#: most for the one in front of it, and that one is bounded by the timeout.
+_MB_CALL_LOCK: Final[threading.Lock] = threading.Lock()
+
+
 @contextlib.contextmanager
 def _socket_timeout(seconds: float) -> Iterator[None]:
-    """Temporarily bound the default socket timeout for a MusicBrainz call.
+    """Run one MusicBrainz call alone, with the default socket timeout bounded.
 
-    The MB worker serializes its queries on one thread, and every other network
+    Takes :data:`_MB_CALL_LOCK` first, so no other MusicBrainz call can change or
+    restore the timeout while this one opens its socket. Every other network
     caller in the app (cover art, CTDB, self-update) passes an explicit per-call
-    timeout to ``urlopen`` — so save/restore here can't strand another request.
+    timeout to ``urlopen``, so the save/restore here cannot strand one of them.
     """
-    previous = socket.getdefaulttimeout()
-    socket.setdefaulttimeout(seconds)
-    try:
-        yield
-    finally:
-        socket.setdefaulttimeout(previous)
+    with _MB_CALL_LOCK:
+        previous = socket.getdefaulttimeout()
+        socket.setdefaulttimeout(seconds)
+        try:
+            yield
+        finally:
+            socket.setdefaulttimeout(previous)
 
 
 class MusicBrainzQueryError(Exception):
@@ -188,6 +212,47 @@ class MusicBrainzClient(ABC):
     @abstractmethod
     def set_user_agent(self, app: str, version: str, contact: str) -> None:
         """Re-identify the client (e.g., after a version bump)."""
+
+    # --- Finding a release by hand (TASKS R207) ---------------------------
+    #
+    # Not abstract, on purpose: a client that cannot search (the test doubles,
+    # or a future backend that has not built it yet) still constructs and still
+    # looks discs up; asking it to search raises the documented error, which the
+    # search window shows in words. A backend that CAN search overrides both.
+
+    def search_releases(
+        self, *, artist: str, title: str, limit: int
+    ) -> list[ReleaseSummary]:
+        """Releases whose artist and title match the words given, best first.
+
+        ``artist`` and ``title`` are the user's words, already checked by
+        ``release_query.read_text_search``; either may be empty, not both. At
+        most ``limit`` summaries, each describing its release's FIRST medium (a
+        search answer has no disc to resolve a medium against). Empty when
+        nothing matches. Raises :class:`MusicBrainzQueryError` on failure.
+        """
+        raise MusicBrainzQueryError(
+            _record_mb_failure(
+                "MB search is not available", NotImplementedError(type(self).__name__)
+            )
+        )
+
+    def releases_by_barcode(
+        self, barcodes: tuple[str, ...], *, limit: int
+    ) -> list[ReleaseSummary]:
+        """Releases whose barcode is any of ``barcodes`` (one code's forms).
+
+        ``barcodes`` are ASCII digits, as ``release_query.read_barcode`` gives
+        them (a UPC-A and its EAN-13 form, for one). Empty when nothing matches.
+        Raises :class:`MusicBrainzQueryError` on failure, and on a value that is
+        not digits, which would otherwise reach MusicBrainz as query syntax.
+        """
+        raise MusicBrainzQueryError(
+            _record_mb_failure(
+                "MB barcode search is not available",
+                NotImplementedError(type(self).__name__),
+            )
+        )
 
 
 # --- v1 concrete implementation --------------------------------------------
@@ -324,6 +389,68 @@ class MusicBrainzNgsImpl(MusicBrainzClient):
                 _record_mb_failure("MB release answer was malformed", exc, mbid)
             ) from exc
 
+    def search_releases(
+        self, *, artist: str, title: str, limit: int
+    ) -> list[ReleaseSummary]:
+        # Field searches, not a hand-built query string: musicbrainzngs escapes
+        # Lucene's special characters in each field's value (`_do_mb_search`,
+        # LUCENE_SPECIAL) and lower-cases it, so a typed AND or OR is a word, not
+        # an operator. An empty field is left out.
+        fields = {
+            key: value
+            for key, value in (("artist", artist), ("release", title))
+            if value
+        }
+        detail = f"artist={artist!r} release={title!r}"
+        try:
+            with _socket_timeout(_MB_TIMEOUT_S):
+                response = musicbrainzngs.search_releases(
+                    limit=_bounded_limit(limit), **fields
+                )
+        except musicbrainzngs.WebServiceError as exc:
+            raise MusicBrainzQueryError(
+                _record_mb_failure("MB release search failed", exc, detail)
+            ) from exc
+        except ValueError as exc:
+            # musicbrainzngs raises ValueError for a search with no terms at all.
+            # The boundary refuses that first, so reaching here is our defect.
+            raise MusicBrainzQueryError(
+                _record_mb_failure("MB release search had no words", exc, detail)
+            ) from exc
+        return _parsed_search("MB search answer was malformed", detail, response)
+
+    def releases_by_barcode(
+        self, barcodes: tuple[str, ...], *, limit: int
+    ) -> list[ReleaseSummary]:
+        # THE QUERY IS BUILT FROM DIGITS ONLY, and checked here, at the call,
+        # because it goes to MusicBrainz as raw Lucene syntax (an OR of the code's
+        # forms, which the library's field search cannot say). A value with
+        # anything else in it would be query syntax we did not mean, so it is
+        # refused rather than escaped (CLAUDE.md: an output to a dependency
+        # satisfies its contract, enforced by code at the chokepoint).
+        forms = tuple(barcodes)
+        if not forms or not all(
+            isinstance(form, str) and _BARCODE_FORM.fullmatch(form) for form in forms
+        ):
+            raise MusicBrainzQueryError(
+                _record_mb_failure(
+                    "MB barcode search refused",
+                    ValueError("a barcode form is not 8 to 14 ASCII digits"),
+                    repr(forms)[:200],
+                )
+            )
+        query = " OR ".join(f"barcode:{form}" for form in forms)
+        try:
+            with _socket_timeout(_MB_TIMEOUT_S):
+                response = musicbrainzngs.search_releases(
+                    query=query, limit=_bounded_limit(limit)
+                )
+        except musicbrainzngs.WebServiceError as exc:
+            raise MusicBrainzQueryError(
+                _record_mb_failure("MB barcode search failed", exc, query)
+            ) from exc
+        return _parsed_search("MB barcode answer was malformed", query, response)
+
 
 #: What a payload of the wrong SHAPE raises inside the helpers below: a list where
 #: an object belongs (`AttributeError`), a number where a list belongs
@@ -347,6 +474,44 @@ def _parsed(what: str, detail: str, response: object) -> list[ReleaseSummary]:
         return _summaries_from_disc_response(_as_dict(response))
     except _MALFORMED as exc:
         raise MusicBrainzQueryError(_record_mb_failure(what, exc, detail)) from exc
+
+
+#: What one barcode form sent to MusicBrainz may be: 8 to 14 ASCII digits (an
+#: EAN-8 up to a GTIN-14). ``re.ASCII``, so a digit from another script, which
+#: ``str.isdigit`` would accept, is refused.
+_BARCODE_FORM: Final[re.Pattern[str]] = re.compile(r"[0-9]{8,14}", re.ASCII)
+
+#: The most results one search asks for. MusicBrainz's own ceiling is 100; a
+#: person reads a short list, and asking again with better words costs nothing.
+MAX_SEARCH_RESULTS: Final[int] = 25
+
+
+def _bounded_limit(limit: int) -> int:
+    """``limit`` held to 1..:data:`MAX_SEARCH_RESULTS`: a range check at the call."""
+    return max(1, min(int(limit), MAX_SEARCH_RESULTS))
+
+
+def _parsed_search(what: str, detail: str, response: object) -> list[ReleaseSummary]:
+    """The summaries in a search answer, or :class:`MusicBrainzQueryError`.
+
+    A search answer is ``{"release-list": [release, ...]}``, each release shaped
+    as in a disc-ID answer, so the same reader takes it. A release with no id is
+    dropped (it could be neither fetched nor chosen), and the drop is logged.
+    """
+    try:
+        releases = _as_list(_as_dict(response).get("release-list"))
+        summaries = [
+            _summary_from_release_dict(r) for r in releases if isinstance(r, dict)
+        ]
+    except _MALFORMED as exc:
+        raise MusicBrainzQueryError(_record_mb_failure(what, exc, detail)) from exc
+    kept = [summary for summary in summaries if summary.mbid]
+    if len(kept) != len(summaries):
+        log.warning(
+            "MB search answer held %d release(s) with no id; not offered",
+            len(summaries) - len(kept),
+        )
+    return kept
 
 
 def _release_detail(

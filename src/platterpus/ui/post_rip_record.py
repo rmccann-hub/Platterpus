@@ -165,6 +165,9 @@ class PostRipRecord:
     #: Whether this unknown rip's track list was filled from the disc's CD-TEXT
     #: at the user's choice (R206), read at Start; None when never set.
     tags_from_cd_text: bool | None = None
+    #: How the release this rip is tagged from was found (R207), read at Start:
+    #: `text_search`, `pasted_link`, `barcode`, `disc_id_lookup` or `no_release`.
+    release_found_by: str | None = None
 
     # --- captured at finish: what the rip DID -------------------------------
     outcome: dict[str, object] | None = None

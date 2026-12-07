@@ -62,23 +62,25 @@ def _sha(name: str) -> str:
 SINGLE_TESTS: Final[dict[str, str]] = {
     # R267: F's and G2's comments, asking for the lock is not holding it.
     # Was a619549b….
-    "drivecap.txt": "770585a6ae768a86179c4e677cf1cb326d770190a5469826f919cc650ccd644b",
-    "drivespeed.txt": "ebd4839406a2f58a3bc70c6dec918f03bf0fc81e5a23f33b3ff91c42980f6d53",
-    "drivemode.txt": "4565b9a93f12877dc4a36e5d38bafb1a8b5c00ef4be313d511efd020556c14a2",
+    "drivecap.txt": "c5c7b0c769b16ddc037c27df8badf44c1ef130d096675d3e736471516389bb1b",
+    "drivespeed.txt": "24ed1eca16c5e1e23bf05d026e30d071fc755801d5dc6c541ac9cfada2fde7a5",
+    "drivemode.txt": "2776ac5041d24cc1e9742ede2bc4054b6662a6112dee3726c871aaa2c6d26ca0",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
     "overreadprobe.txt": "545e88d542713808783d9442a2576256e6327c863981acfb70df920fec524cb7",
     "rigcancelandoverread.txt": (
-        "40e3f679f0ba40bbec0fa48a8bb335089ac98aac8b6be20356f3209eed85ed33"
+        "577798d3c292d89a643a39bda2b59e17b7fcbda2f1bfdbe93bde40e1654ceffc"
     ),
-    "securereread.txt": "d71edee999ac7f36e06b23da8433c6f272736da0b007ba37c0de945b4d6ed949",
-    "disccensus.txt": "c2ffea79e3e76444242bc3ac95fcbc018e2ece5ea74ee26f06d4dd44535849b2",
+    "securereread.txt": "48bfb9489d88c69f698257229598182aaad1e2fecc0d0f026757ae8e3c523ed2",
+    "disccensus.txt": "8c6f05647616f69dd7461070d270684d47208f2171e65ee3208c47b46a6c026f",
     "drivecapdamaged.txt": (
-        "dc05dd2ce450cd382b3f6ea118e1f7e4e3dbb9e8c7e745c40ba3386501bdbced"
+        "7ddc5f447ba8841cbd872cb1ff314d2f78a39a2ed22eae7ce32fd93072a3916e"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
-    # pinned as it stood at origin/main c051cb1b, never changed by the cut.
+    # never changed by the cut. R270 changed its closing DONE lines (the one
+    # folder of files to send), after its last section, so no cut moved. Was
+    # a17070fa… at origin/main c051cb1b.
     "unknowndiscacceptance.txt": (
-        "a17070fa829e609f2f7b886408d98e4eb0634dcf2e5d5d2fa7e19d580b8db663"
+        "c22eb5b55e66016fbcdf0967c42533b1c46da56e539145464e78607640495028"
     ),
 }
 

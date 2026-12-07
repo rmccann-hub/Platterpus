@@ -7116,6 +7116,8 @@ def test_report_records_v7_process_blocks(teardown_threads, tmp_path: Path) -> N
         # v49 (R206): read at Start by `_start_rip_worker`, which this fixture
         # does not run, so the record holds no answer: null, not false.
         "tags_from_cd_text": None,
+        # v50 (R207): also read at Start, so null here for the same reason.
+        "release_found_by": None,
         "musicbrainz_release_id": "release-xyz",
         "lookup_disc_id": None,
         "catalog_number": None,
@@ -15362,11 +15364,11 @@ def test_a_rips_own_bundle_lands_in_the_acceptance_session_folder(
 
     On the 2026-09-24 run each rip's own evidence bundle went to the app's data
     directory (`~/.local/share/platterpus/bundles/`), one day after the
-    maintainer's *"keep this all contained to 1 folder"*. Outside a session it
-    still goes there; inside one it goes to the session's `ripbundles/`.
+    maintainer's *"keep this all contained to 1 folder"*. Inside a session it
+    goes to the session's `ripbundles/`; outside one, from R270 (2026-12-05), to
+    the one folder of files to send, never the app's hidden data folder.
     """
-    from platterpus import evidence_bundle
-    from platterpus.paths import LOG_DIR
+    from platterpus import evidence_bundle, paths
     from platterpus.test_session import plan_session
     from platterpus.ui.main_window_rip import _PendingBundle
 
@@ -15390,7 +15392,9 @@ def test_a_rips_own_bundle_lands_in_the_acceptance_session_folder(
     )
     window._launch_evidence_bundle(pending, {})
     assert process_until(lambda: len(destinations) == 1)
-    assert destinations[0] == LOG_DIR / "bundles", "outside a session: unchanged"
+    assert destinations[0] == paths.SEND_DIR, (
+        "outside a session: the folder of files to send"
+    )
 
     layout = plan_session(home=tmp_path, stamp="20260924T011421Z")
     window._acceptance_layout = layout

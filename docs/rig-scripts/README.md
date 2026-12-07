@@ -213,7 +213,9 @@ between app launches.
 ## Which collector gathers what
 
 Four things can pack a session into a file, and **only one of them gathers every
-rip**. Worth stating because the others look as if they do.
+rip**. Worth stating because the others look as if they do. The first two write
+their file to the one folder of files to send, `~/platterpus-rig/bundles/`, from
+TASKS R270 (2026-12-05).
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|

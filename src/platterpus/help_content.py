@@ -175,7 +175,20 @@ into a new folder (non-destructive — your originals are untouched):
 
 ## Unknown discs
 
-If MusicBrainz has no match (or you're offline), rip it anyway with
+If MusicBrainz does not match the disc by its ID, it may still have the
+release. **Rip → Find the release by hand…** (also on the disc panel's
+right-click menu) searches MusicBrainz three ways: **By words** (artist,
+album, or both), **By link** (paste the address of the release's MusicBrainz
+page, or its ID), or **By barcode** (the 12 or 13 digits under the bars on the
+case; a mistyped digit is caught by its check digit). Each release found says
+in its **Fit with this disc** column how its track count and track lengths
+compare with your disc: ✓ fits, ⚠ close or does not fit (another pressing,
+perhaps), ⓘ not checked yet. **Use this release** loads it into the track list
+as a match would, every cell still editable; one that does not fit asks first,
+and the disc panel keeps saying so. The rip report records how the release was
+found.
+
+If MusicBrainz has no match at all (or you're offline), rip it anyway with
 **Rip → Rip as unknown album…**, which fills the track list with placeholders
 you can edit; the folder is named from the album artist/title you type.
 
@@ -529,10 +542,15 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
-- **If you would rather attach a file** → **Help → Open logs folder** opens the
-  folder containing `log.txt` in your file manager. For a *verbose* log, turn on
-  **Debug logging** in Settings, reproduce the problem, then attach that file —
-  it records every step (off by default to keep the log light).
+- **If you would rather attach a file** → **Help → Open the folder of files to
+  send** opens `~/platterpus-rig/bundles/`, the one folder where every file
+  Platterpus makes for you to send goes: each rip's **report bundle** and each
+  test run's **test bundle**, every one named for what it is and when
+  (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
+  the app log, so one file is all you attach. **Help → Open logs folder** opens
+  the folder containing `log.txt` itself. For a *verbose* log, turn on
+  **Debug logging** in Settings, reproduce the problem, then send the next
+  bundle — the log records every step (off by default to keep the log light).
 - **If a rip failed** → the album folder also holds a `.platterpus.json`. On a
   rip that broke badly enough to produce no rip log, that file is named
   `platterpus-rip-failure.platterpus.json` and it embeds the ripper's own output
@@ -543,12 +561,16 @@ without it, ripping is unaffected — only this verdict stays unmeasured.)
 **Tools → Advanced → Run tests…** is the whole thing in one click. Choose a test
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
-packs everything into **one** `.tar.gz`. **Everything the run makes stays in
-that one session folder** under `~/platterpus-rig/`: the test rips (not your
-music library, and your folder settings come back afterwards), the transcript,
-the screenshots and the bundle. When it finishes it names the file and offers to
-open the folder. There is nothing to download and nothing to run afterwards;
-send that one file.
+packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
+folder of files to send, `~/platterpus-rig/bundles/`, named for the test and
+the time (`platterpusDisccensus20261205t161014z.tar.gz`): every test, and every
+rip's report bundle, puts its file in that same folder. The run's working files
+stay in its own session folder beside it, under `~/platterpus-rig/`: the test
+rips (not your music library, and your folder settings come back afterwards),
+the transcript and the screenshots. When it finishes it names the file and
+offers to open the folder of files to send, and **Help → Open the folder of
+files to send** opens it at any time. There is nothing to download and nothing
+to run afterwards; send that one file.
 
 **Three ways to choose**, one tab each:
 
@@ -651,9 +673,11 @@ If the sleep lock cannot be taken — no session bus, or no permission for it �
 the run still goes ahead and says so rather than stopping. A run that happens and
 might get suspended beats a run that did not happen.
 
-The archive carries the transcript, this app's log, your settings, the
-screenshots the run took, and every rip folder's text artifacts: rip logs, cue
-sheets, reports, checksums. **No audio, ever** — the filter is a list of what may
+The archive carries everything, so it is the only file you send: the
+transcript and the run's report, this app's log, the drive-speed history, your
+settings, the version of every component, the drive report, the screenshots
+the run took, cyanrip's own record of every read it made, and every rip
+folder's text artifacts: rip logs, cue sheets, reports, checksums. **No audio, ever** — the filter is a list of what may
 go in, not a list of what may not, and anything excluded is named in the
 archive's `MANIFEST.txt` rather than dropped quietly. That file also gives every
 included file's SHA-256, so whoever receives the archive can check each file

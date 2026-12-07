@@ -64,6 +64,7 @@ from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
 from platterpus.ui.main_window_drive_report import DriveReportMixin
+from platterpus.ui.main_window_find_release import FindReleaseMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
 # fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
@@ -279,6 +280,7 @@ class MainWindow(
     DriveReportMixin,
     DiscReturnMixin,
     ReleasePickerMixin,
+    FindReleaseMixin,
     DependencyMixin,
     SettingsMixin,
 ):
@@ -1108,6 +1110,7 @@ class MainWindow(
         if self._script_console is not None:
             self._script_console.close_for("the main window was closed")
             self._script_console = None
+        self._close_find_release("the main window was closed")  # its thread (R207)
 
         # One budget for the whole close, not one per worker — see the docstring.
         deadline = ShutdownDeadline()
@@ -1244,6 +1247,10 @@ class MainWindow(
         # place to look. One wording for the item, its window and its button.
         unknown_action = rip_menu.addAction("Rip as &unknown album…")
         unknown_action.triggered.connect(self._on_rip_as_unknown)
+        # For a disc MusicBrainz did not match by its ID (TASKS R207); also in the
+        # album menu, as one action. A lambda: `triggered` passes a `checked` bool.
+        find_action = rip_menu.addAction("Find the &release by hand…")
+        find_action.triggered.connect(lambda: self.open_find_release())
 
         tools_menu = menubar.addMenu("&Tools")
         settings_action = tools_menu.addAction("&Settings…")
@@ -1288,7 +1295,7 @@ class MainWindow(
         # disc panel's two album menus.
         cover_from_file_action = QAction("Set cover art from &file…", self)
         cover_from_file_action.triggered.connect(self._on_set_cover_art_from_file)
-        self._disc_info_panel.set_album_actions([cover_from_file_action])
+        self._disc_info_panel.set_album_actions([cover_from_file_action, find_action])
 
         # Diagnose drive access… lives in Setup & Updates → Drive, beside Set up
         # drive… (2026-09-24): one place for the drive, not one item per menu.
@@ -1342,8 +1349,16 @@ class MainWindow(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
         guide_action.triggered.connect(self._on_show_help)
-        # The three ways to send us information, one group (TASKS R262).
+        # The ways to send us information, one group (TASKS R262), led by the
+        # one folder every test bundle and report bundle goes to (TASKS R270).
         help_menu.addSeparator()
+        # No "…": it opens a folder and asks nothing. Alt+F is the one letter of
+        # its words the Help menu has not taken. The words are
+        # `send_folder.OPEN_SEND_FOLDER_LABEL`, which the closing dialogs'
+        # button uses too (a test holds the two equal).
+        help_menu.addAction("Open the &folder of files to send").triggered.connect(
+            self._on_open_send_folder
+        )
         # No "…": it opens the folder and asks nothing (TASKS R264).
         logs_action = help_menu.addAction("Open &logs folder")
         logs_action.triggered.connect(self._on_open_logs_folder)
@@ -1364,6 +1379,7 @@ class MainWindow(
         # the rip on the way out — see closeEvent).
         self._rip_locked_actions = [
             unknown_action,
+            find_action,
             settings_action,
             # ONE action now covers what were five entries in this list: setup,
             # the app shortcut, drive setup and both update checks are sections
@@ -1809,6 +1825,8 @@ class MainWindow(
             if context and context == self._mb_release_chosen_for:
                 self._mb_release_chosen_for = ""
             return
+        if self._release_pick_overrules(context, detail):  # found by hand (R207)
+            return
         self._current_release_detail = detail
         self._current_release_id = detail.summary.mbid
         self._track_table.set_release(detail)
@@ -1951,6 +1969,26 @@ class MainWindow(
         from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
 
         DiagnosticsDialog(parent=self).exec()
+
+    def _on_open_send_folder(self) -> None:
+        """Help → Open the folder of files to send (the owner, 2026-12-05, R270).
+
+        Every test bundle and report bundle is written to ``paths.SEND_DIR``;
+        this is the way back to it at any time. Created first, so the file
+        manager opens an empty folder rather than an error before the first
+        bundle; opening hands off to the desktop and returns at once.
+        """
+        from platterpus import paths
+        from platterpus.ui.external_open import open_path_externally
+
+        folder = paths.SEND_DIR
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            log.warning(
+                "could not create the folder of files to send %s: %s", folder, exc
+            )
+        open_path_externally(folder, parent=self, what="folder of files to send")
 
     def _on_open_logs_folder(self) -> None:
         """Help → Open logs folder: reveal the app's log directory.
