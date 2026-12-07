@@ -1453,7 +1453,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **903 -> 910** (2026-12-05, TASKS R216: `extra_output_formats`, the formats Settings' Also make adds to a rip, with why it is text)
     # **910 -> 915** (2026-12-05, TASKS R218: `m3u_playlist`, off by default, with why)
     # **915 -> 922** (2026-12-07, TASKS R217: `opus_bitrate_kbps` and `vorbis_quality`)
-    "config.py": 913,
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 913 -> 932.
+    "config.py": 932,
     # **1257 -> 1264** (2026-10-06, the lead-in sweep's finding, TASKS *Found while integrating* item 4): the REM, TITLE and
     # PERFORMER values read greedily (`\S(?:.*\S)?`), with the note saying why;
     # one pattern wrapped by the formatter.
@@ -2167,7 +2168,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
-    "help_content.py": 841,
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
+    "help_content.py": 905,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2619,7 +2621,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # **4264 -> 4283** (merged 2026-12-07: TASKS R216 and R218's v50 notes and the extra formats' findings, under R207's one v50)
     # **4283 -> 4287** (2026-12-07, TASKS R217: schema 50's note for the copies' `replaygain` `container` and `tag_set`)
-    "rip_report.py": 4283,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 4283 -> 4313.
+    "rip_report.py": 4313,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2696,7 +2699,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1236 -> 1333** (2026-12-05, TASKS R216: `validate_extra_output_formats`, the list checked for type, length, character set and format, and the pair with the Output format)
     # **1333 -> 1334** (2026-12-05, TASKS R218: `m3u_playlist` in `_BOOL_FIELDS`)
     # **1334 -> 1345** (2026-12-07, TASKS R217: the Opus and Vorbis bounds, from the transcode adapter, and their two range rules)
-    "settings_validation.py": 1267,
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 1267 -> 1379.
+    "settings_validation.py": 1379,
     # 2026-09-25: errors="replace" on the text-mode pipe (a byte that was not UTF-8 raised and ended the read); tests/test_inbound_text.py sweeps it.
     # **600 -> 601** (2026-10-27, external review item 3.3): `encoding="utf-8"` on each text-mode subprocess pipe, so the child's bytes are decoded as UTF-8 under any locale; one keyword per call, swept by `tests/test_inbound_text.py`.
     "sleep_inhibit.py": 601,
@@ -2839,7 +2843,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "ui/find_release_dialog.py": 529,
     # **867 -> 869** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
     # (r45-quickwins) +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
-    "ui/drive_setup_dialog.py": 899,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 899 -> 901.
+    "ui/drive_setup_dialog.py": 901,  # +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
     # **353 -> 384** (2026-10-05, the setup wizard's intro shows its list as a list): the intro's line breaks are `<br>` (markup reads a `\n` as a space, so its list showed as one paragraph), and `ripper_update_copy`, the update's words moved here from `main_window_update.py` so they are built beside the `SetupCopy` contract and can be tested without a main window.
@@ -2933,7 +2938,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # (r45-resetup) Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
-    "ui/main_window.py": 2042,
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 2042 -> 2056.
+    "ui/main_window.py": 2056,
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -2990,7 +2996,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1053 -> 1059** (2026-11-25, TASKS R150, PLANNING KDD-50: Set up drive measures the offset with cyanrip's `-f`): the dialog is told whether the drive has an offset from anywhere.
     # **1112 -> 1115** (2026-12-05): the media watcher's insertion arms rip on insert for the read it started (TASKS R214).
     # (r45-quickwins) +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence
-    "ui/main_window_drive.py": 1159,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence; +43 2026-12-05: Set up drive opens as a drive review, without blocking when automatic; a review keeps the saved offset; a save stamps the profile (R310); +4 2026-12-05: an automatically opened Set up drive deletes itself when it closes (R310)
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 1159 -> 1162.
+    "ui/main_window_drive.py": 1162,  # +4 2026-11-13: the first-run offer says what setup does (R150); +1 2026-11-25: hands the dialog `drive_busy_now`; +48 2026-12-03: the setup result's declarations, cache probe and offset disc reach the ledger, and the window is told what the drive keeps (R152, R163, R250); R264 (2026-12-04) 1107 -> 1110: one title for each situation a message box reports; R264 (2026-12-04) 1110 -> 1112: an ellipsis means a window that asks, and never ends a sentence; +43 2026-12-05: Set up drive opens as a drive review, without blocking when automatic; a review keeps the saved offset; a save stamps the profile (R310); +4 2026-12-05: an automatically opened Set up drive deletes itself when it closes (R310)
     # **508 -> 512** (2026-09-24): Accurip 450 is ONE frame, not a pressing. The status note's docstring said the audio was 'almost certainly correct'.
     # **512 -> 515** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **515 -> 521** (2026-09-25, the property-test batches): `safe_path_segment` refuses `.`/`..` after the byte cap, and survives a lone surrogate.
@@ -3218,7 +3225,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # **5629 -> 5632** (merged 2026-12-07: TASKS R216's extras plan made before the cover, with R207 and R270)
     # **5632 -> 5640** (2026-12-07, TASKS R217: the two settings passed to the post-rip encode and the CTDB repair's context)
-    "ui/main_window_rip.py": 5633,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 5633 -> 5667.
+    "ui/main_window_rip.py": 5667,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3271,7 +3279,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **605 -> 608** (2026-12-05): the rip-on-insert arm declared for DriveMixin (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # (r45-quickwins) +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
-    "ui/main_window_shared.py": 624,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 624 -> 627.
+    "ui/main_window_shared.py": 627,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3335,7 +3344,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **337 -> 352** (2026-12-05, TASKS R224): Start rip, Cancel and Force stop take the shared 44 px commit height, with why beside the loop that sets it.
     # **352 -> 363** (2026-12-05): `press_start`, rip on insert's door to the one Start handler (TASKS R214).
     # **337 -> 338** (2026-12-05, TASKS R216: the ticked formats carried to the rip's parameters)
-    "ui/rip_controls.py": 363,
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 363 -> 364.
+    "ui/rip_controls.py": 364,
     # **1303 -> 1304 on 2026-09-18**: one line: the new field preserved alongside its sibling, since Settings not modelling a field is exactly how it would get silently reset.
     # **1304 -> 1319 (2026-09-21).** Corrected the secure-re-read label and
     # tooltip, which called an AGREEMENT COUNT a ceiling, and the Picard checkbox,
@@ -3389,7 +3399,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1774 -> 1789** (2026-12-05, TASKS R218: the Playlist box and its read)
     # **1789 -> 1822** (2026-12-07, TASKS R217: the Opus bitrate and Vorbis quality spin boxes, live while their format is made)
     # (r45-outputs) +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker
-    "ui/settings_dialog.py": 1757,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
+    # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 1757 -> 1876.
+    "ui/settings_dialog.py": 1876,  # +20 2026-11-23: dropdowns shrink in a narrow window (DejaVu Sans measured 13 px of sideways scroll in CI), with why; R264 (2026-12-04) 1701 -> 1703: one label on a button that opens a file picker; R210 (2026-12-05) 1703 -> 1731: the Embedded cover art size row, a drop-down that keeps a hand-edited size as its own entry
     # **802 -> 832** (2026-09-25, TASKS `stateful:table-immutable-during-rip`): the belt, a locked table refuses a rewrite from code as well as an edit from the user, plus a corrected docstring.
     # **832 -> 852** (2026-09-30): `edit_track_title`, the script's `track-title`, through the model's own flags/setData so a locked table refuses it as it refuses a user.
     # **852 -> 867** (2026-10-05, TASKS C6): `designed_column_widths`, the one composition of the column widths, which the table applies and the conformance matrix reads as the design, so the two cannot disagree about which cut-off cells the design chose. Beside the parts it composes.

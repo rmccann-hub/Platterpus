@@ -79,8 +79,13 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # never changed by the cut. R270 changed its closing DONE lines (the one
     # folder of files to send), after its last section, so no cut moved. Was
     # a17070fa… at origin/main c051cb1b.
+    # Re-pinned 2026-12-07 on r45-batch: its baseline gains the settings
+    # R210, R214 and R216-R218 added (rip on insert, the cover size limit, the
+    # extra formats, the playlist, Opus bitrate, Vorbis quality), line for line
+    # with the Full acceptance run's, before its first section, so no cut moved.
+    # Was c22eb5b5….
     "unknowndiscacceptance.txt": (
-        "c22eb5b55e66016fbcdf0967c42533b1c46da56e539145464e78607640495028"
+        "4199113f4a98cf4daf1e8d4cee0ea0a79a2ecf8a88ef5cb14fe0ea2ea0090320"
     ),
 }
 

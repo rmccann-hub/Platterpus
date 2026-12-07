@@ -107,10 +107,14 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: 1143 (1342 expanded). Then the owner's "Do all" of 2026-12-05: the baseline
 #: sets Opus bitrate and Vorbis quality to their defaults, and the header counts
 #: K5 to K8 in the main run's length: 1145 (1344 expanded).
+#: Re-pinned 2026-12-07 on r45-batch, where R310 (the drive review, A5),
+#: R210 and R214 (two baseline settings), R216 to R218 and the owner's "Do
+#: all" (four baseline settings, K5 to K8) met round 44's close: the merged
+#: blocks, regenerated, 1203 steps (1453 expanded); Quick 81 (81).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "f5ffb27afc162eec59e9846313302205adca5a1d8524db39b8fdd094892acf54",
-        1123,
+        "27bf47e19ea63455ce8daa87320101098d6d5d784f7b74859bad6f2a317b4ec7",
+        1203,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -293,7 +297,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1375), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1453), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
