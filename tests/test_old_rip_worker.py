@@ -10,12 +10,14 @@ thread on every way of closing.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Final
 
 import pytest
 from PySide6.QtWidgets import QApplication, QFileDialog
@@ -30,6 +32,10 @@ from platterpus.ui.old_rip_dialog import OldRipDialog
 from platterpus.workers import abandoned_thread_count
 from platterpus.workers import old_rip_worker as module
 from platterpus.workers.old_rip_worker import CHECK, FIX, OldRipWorker
+
+#: This test's own child: unique per test process, so a check for leftovers
+#: cannot be failed by another suite's `sleep 30` running beside it.
+_OWN_SLEEP: Final[str] = f"30.{os.getpid() % 100000:05d}"
 
 
 def _wait(
@@ -104,7 +110,9 @@ def test_cancel_kills_the_child_the_worker_is_blocked_in(
         path: Path, skip: int, until: int, runner: decode.Runner | None = None
     ) -> bytes:
         assert runner is not None
-        proc = runner(["sleep", "30"])
+        # A duration no other test uses, so the leftover check below finds
+        # only THIS child, not another run's `sleep 30` on a shared machine.
+        proc = runner(["sleep", _OWN_SLEEP])
         if proc.returncode != 0:
             raise RuntimeError(f"killed ({proc.returncode})")
         return b""
@@ -126,7 +134,7 @@ def test_cancel_kills_the_child_the_worker_is_blocked_in(
     _wait(qapp, lambda: bool(got))  # emitted on another thread: delivered queued
     assert isinstance(got[0], OldRipCheck) and got[0].cancelled
     leftover = subprocess.run(
-        ["pgrep", "-f", "^sleep 30$"], capture_output=True, check=False
+        ["pgrep", "-f", f"^sleep {_OWN_SLEEP}$"], capture_output=True, check=False
     )
     assert leftover.returncode != 0 or not leftover.stdout.strip()
 
