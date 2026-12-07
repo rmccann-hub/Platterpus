@@ -106,6 +106,17 @@ class DriveMixin(MainWindowShared):
         Targets the currently-selected drive (the ripper auto-detects a single
         drive anyway, but passing the device is correct for multi-drive).
         """
+        self._open_drive_setup(automatic=False)
+
+    def _open_drive_setup(self, *, automatic: bool) -> None:
+        """Open Set up drive; a stale profile opens it as a drive review (R310).
+
+        ``automatic`` is the drive review opening it by itself
+        (`main_window_drive_review._maybe_start_drive_review`): then the window
+        opens without blocking (``open()``, window-modal), so nothing waits on
+        it, and closing it postpones the review. Pressed for, it runs modally
+        as it always has (``exec()``).
+        """
         device = self._drive_picker.current_device()
         if not device:
             message_boxes.warning(self, NO_DRIVE_TITLE, "Select a drive first.")
@@ -140,6 +151,9 @@ class DriveMixin(MainWindowShared):
         # This drive's own saved offset prefills the form (else 0); another
         # drive's value must never appear here as if it were this one's.
         saved = self._selected_drive_offset().record
+        # A stale profile makes this opening a drive review (TASKS R310): what
+        # changed since the drive was measured, () when it is current.
+        review_reasons = self._drive_review_reasons_now()
         dialog = DriveSetupDialog(
             self._backend,
             device,
@@ -164,6 +178,7 @@ class DriveMixin(MainWindowShared):
                 if drive is None
                 else profile is not None and profile.declared is not None
             ),
+            review_reasons=review_reasons,
         )
         dialog.manual_offset_saved.connect(self._on_manual_offset_saved)
         # The Apply tick-box moved here from Settings (2026-09-24): the offset
@@ -174,13 +189,29 @@ class DriveMixin(MainWindowShared):
         # Platterpus config by the manual-save path.
         dialog.detection_recorded.connect(self._on_detection_recorded)
         dialog.drive_released.connect(self._on_setup_check_released)
+        dialog.review_completed.connect(self._on_drive_review_completed)
+        self._begin_drive_review(review_reasons)
         self._drive_setup_dialog = dialog
+        if automatic:
+            # Opened without waiting, so nothing deletes it when it closes unless
+            # it deletes itself: otherwise each one stays behind as a hidden
+            # child of the window (`tests/test_dialogs_opened_without_waiting_are_deleted.py`).
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.finished.connect(lambda _code: self._drive_setup_closed(dialog))
+            dialog.open()
+            return
         try:
             dialog.exec()
         finally:
+            self._drive_setup_closed(dialog)
+
+    def _drive_setup_closed(self, dialog: DriveSetupDialog) -> None:
+        """Set up drive closed: forget it, and read a disc it held back."""
+        if self._drive_setup_dialog is dialog:
             self._drive_setup_dialog = None
-            # Closed mid-check: no result arrives, so read a disc held back now.
-            self._on_setup_check_released("")
+        self._end_drive_review_window()
+        # Closed mid-check: no result arrives, so read a disc held back now.
+        self._on_setup_check_released("")
 
     def _should_offer_drive_setup(self) -> bool:
         """True when we should auto-offer calibration on first run.
@@ -250,7 +281,15 @@ class DriveMixin(MainWindowShared):
         disc = str(getattr(result, "disc_accuraterip_id", "") or "")
         if isinstance(declared, DriveDeclarations):
             self._record_drive_fact(drive, declarations=declared)  # R152
-        if isinstance(offset, int):
+        if isinstance(offset, int) and self._review_keeps_saved_offset(offset):
+            # A drive review found a different offset: the saved one is kept and
+            # the review shows both (R310); the user saves the other by hand.
+            log.warning(
+                "drive review found read offset %+d on this disc; the saved offset "
+                "is kept (it is the user's to change)",
+                offset,
+            )
+        elif isinstance(offset, int):
             # Save it for this drive (cyanrip's -s for its rips), with the disc it
             # was measured on, and say in the window what the drive now keeps (R250).
             before = self._selected_drive_offset().record
@@ -271,6 +310,9 @@ class DriveMixin(MainWindowShared):
                 cache_defeat=cache,
                 cache_probe=str(getattr(result, "cache_probe", "") or ""),
             )
+        # What these measurements were taken with (R310); a review stamps when
+        # it completes instead, so a stopped review stays stale.
+        self._stamp_measurements(drive)
         self._refresh_drive_profile_display()
 
     def _set_read_offset_override(
@@ -396,7 +438,10 @@ class DriveMixin(MainWindowShared):
             return None
         self._selected_drive_offset()
         profile = self._drive_profiles.get(self._fingerprint_for(drive)[0])
-        return drive_setup_facts(drive, profile)
+        # With what is installed now, so the facts say whether it is stale (R310).
+        from platterpus.ui.main_window_drive_review import current_setup_stamp
+
+        return drive_setup_facts(drive, profile, current_setup_stamp(drive))
 
     def _move_global_offset_once(self, fingerprint: str) -> None:
         """Hand the single global offset of older versions to its drive, once.
@@ -925,6 +970,8 @@ class DriveMixin(MainWindowShared):
         self._disc_info_panel.set_drive_cache_defeat(_format_cache_defeat(existing))
         # Setup & Updates shows THIS drive's offset; a drive change changes it.
         self._refresh_setting_views()
+        # Measured with an older setup? Said once (TASKS R310).
+        self._refresh_drive_staleness()
 
     # --- Slots: drive-access diagnostics -----------------------------------
 

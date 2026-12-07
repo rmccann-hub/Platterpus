@@ -27,6 +27,10 @@ from dataclasses import dataclass, field
 
 from platterpus.deps.build_notes import BuildNote
 from platterpus.deps.checks import ProbeResult, probe_deadline
+from platterpus.deps.container_identity import (
+    ContainerIdentity,
+    read_container_identity,
+)
 from platterpus.deps.registry import SPECS, DependencySpec
 from platterpus.deps.resolvers import InstallResult, MissingItem
 from platterpus.deps.version import meets_minimum
@@ -100,6 +104,12 @@ class DependencyReport:
     #: Why `unchecked` is non-empty, as a clause for a person ("the check stopped
     #: after 120 s because…"). ``""`` when nothing was skipped.
     unchecked_reason: str = ""
+    #: The ripping container's identity (TASKS R310), read from podman's own
+    #: container list after the probes, on the same worker thread. ``None`` for a
+    #: report that never ran a check; a ContainerIdentity whose ``known`` is False
+    #: when the check ran and could not tell. A drive's profile records it beside
+    #: its measurements, so a rebuilt container re-checks the drive.
+    ripping_container: ContainerIdentity | None = None
 
     @property
     def complete(self) -> bool:
@@ -216,6 +226,8 @@ class DependencyManager:
                     self._stop_early(report, index, reason)
                     break
                 report.missing.append(MissingItem(spec=spec, probe=probe))
+        # One file read, no process (`container_identity`); never raises.
+        report.ripping_container = read_container_identity()
         report.measured_at = _now_iso()
         return report
 

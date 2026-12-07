@@ -27,6 +27,7 @@ it never starts a multi-minute probe on its own before a rip.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -44,6 +45,11 @@ NOT_MEASURED: Final[str] = "not_measured"
 #: A verdict exists, but it was measured under different firmware than the
 #: drive now reports, so it may no longer describe the drive.
 FIRMWARE_CHANGED: Final[str] = "firmware_changed"
+#: The drive's measurements were taken with an older setup (TASKS R310,
+#: `drive_setup_stamp`): a new Platterpus, cyanrip build, container, firmware or
+#: kernel. Set by the dialog for a drive review, never by `verdict_state`, which
+#: only reads the verdict and its firmware.
+REVIEW_DUE: Final[str] = "review_due"
 
 
 def verdict_state(profile: DriveProfile | None, current_release: str) -> str:
@@ -107,6 +113,7 @@ def decide_auto_check(
     already_attempted: bool,
     offset_due: bool = False,
     declarations_due: bool = False,
+    review_reasons: Sequence[str] = (),
 ) -> AutoCheckDecision:
     """Decide whether the setup dialog starts the drive check by itself.
 
@@ -122,6 +129,12 @@ def decide_auto_check(
     future second opener) keeps the old button-only behaviour rather than
     starting a disc read nobody asked for.
 
+    ``review_reasons`` (TASKS R310): the drive's measurements were taken with an
+    older setup, each reason one change (``"Platterpus 0.7.132 → 0.7.133"``).
+    The caller then asks for everything (``verdict`` REVIEW_DUE, the offset and
+    the declarations due), and the sentence says why in one place instead of
+    three reasons that each sound like a first measurement.
+
     The order of the checks is the order that decides the outcome: a backend that
     cannot measure, or a verdict already saved, means nothing to do whatever the
     disc; only then does the disc, and then the drive, matter.
@@ -132,19 +145,32 @@ def decide_auto_check(
     if not (cache_due or offset_due or declarations_due) or already_attempted:
         return AutoCheckDecision(NOTHING, "")
     reasons: list[str] = []
-    if declarations_due:
+    if review_reasons:
+        parts = ["its declarations"]
+        if cache_due:
+            parts.append("the audio cache")
+        if offset_due:
+            parts.append("the read offset against the CD (the saved one is kept)")
+        reasons.append(
+            "This drive's setup was measured with an older setup ("
+            + "; ".join(review_reasons)
+            + "), so drive setup re-checks everything it measures: "
+            + ", ".join(parts)
+            + "."
+        )
+    elif declarations_due:
         reasons.append(
             "What this drive declares about itself (accurate stream, C2, its "
             "read-speed cap and tray lock) has not been read yet."
         )
-    if cache_due:
+    if cache_due and not review_reasons:
         reasons.append(
             "This drive's firmware changed since its audio-cache check, so the "
             "check needs to run again."
             if verdict == FIRMWARE_CHANGED
             else "This drive's audio-cache check has not run yet."
         )
-    if offset_due:
+    if offset_due and not review_reasons:
         reasons.append(
             "This drive has no read offset saved, so the check also measures it "
             "from the CD, which works when the CD is in AccurateRip."

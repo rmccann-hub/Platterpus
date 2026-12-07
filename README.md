@@ -102,6 +102,12 @@ For most drives the offset is already known from AccurateRip's list of drives an
 filled in for you: press **Save offset**. No disc is needed. If your drive is not in
 that list, type its offset into **Read offset (samples):** by hand.
 
+After any change (a new install, a reinstall, an update of Platterpus or cyanrip, a
+rebuilt ripping container, a firmware or kernel update) Platterpus checks the drive
+again by itself the next time an audio CD is in: Set up drive opens, measures
+everything again, keeps your saved offset, and saves a short drive review of what
+changed. **Later** puts it off until the next start.
+
 ### 4. Look at the settings
 
 Open **Tools → Settings…**: the defaults are already the archival ones, so for your

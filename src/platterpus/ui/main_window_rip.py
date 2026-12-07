@@ -874,7 +874,11 @@ class RipMixin(MainWindowShared):
         from platterpus import rip_report as _rr
 
         self._rip_settings_snapshot = _rr.build_settings(
-            self._config, read_offset_configured=params.read_offset_override
+            self._config,
+            read_offset_configured=params.read_offset_override,
+            # Were this drive's measurements taken with what is installed now?
+            # A stale profile never blocks the rip; its report says so (R310).
+            drive_setup=self._drive_setup_report_block(),
         )
         self._rip_gate_inputs = {
             "ctdb_enabled": self._config.ctdb_verify_after_rip,

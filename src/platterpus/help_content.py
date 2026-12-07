@@ -536,6 +536,23 @@ give a clear answer it stays "not measured" — Platterpus never claims a result
 didn't measure. (This uses `cd-paranoia`, installed for you by *Set up Platterpus*;
 without it, ripping is unaffected — only this verdict stays unmeasured.)
 
+**After a change, the drive is checked again.** Each drive's saved
+measurements remember what they were taken with: the Platterpus version, the
+cyanrip build, the ripping container, the drive's firmware and the Linux
+kernel. When any of those changes (a new install, a reinstall, an update, a
+different cyanrip build, a container rebuilt by setup, a firmware or kernel
+update), the main window says so once at the bottom, and Setup & Updates' drive
+line says the same. The next time an audio CD is in and nothing else is reading
+the drive, **Set up drive** opens by itself and checks everything again: what
+the drive declares, the audio cache, and the read offset against the CD. Your
+saved offset is kept: if the CD shows a different one, both are shown side by
+side and you decide whether to save the other. **Later** (or closing the
+window) puts it off until Platterpus next starts. When it finishes, a short
+**drive review** says what was checked, what changed and what stayed the same;
+it is saved with the drive and written to the log. A rip started before then is
+not held back; its report notes that the drive's measurements were taken with an
+older setup.
+
 ## Troubleshooting
 
 - **Disc not detected, or the first scan failed** → click **Rescan disc**

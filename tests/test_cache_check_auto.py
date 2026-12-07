@@ -516,6 +516,7 @@ class _RecordingDialog:
             "offset_applied_changed",
             "detection_recorded",
             "drive_released",
+            "review_completed",
         ):
             setattr(self, name, _Signal())
         #: The device the stand-in's check reads; "" when none runs.

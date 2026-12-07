@@ -91,6 +91,11 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: still the build under test, so the A/B comparison sections skip and the
 #: header's figure reads 16 to 25 hours (17 to 27 while a newer build is tested);
 #: a comment only, no step changed.
+#: Re-pinned 2026-12-05 for TASKS R310 (the owner's "everything where there is
+#: a change, makes a new drive setup and review"): A5, `log` and
+#: `expect-installed drive-setup` in section A, recording whether the drive's
+#: measurements were taken with what is installed now and when its last drive
+#: review ran; then merged 2026-12-07 with R277 and R270 above: two steps on main's count.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
         "f5ffb27afc162eec59e9846313302205adca5a1d8524db39b8fdd094892acf54",
@@ -277,7 +282,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1373), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1375), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

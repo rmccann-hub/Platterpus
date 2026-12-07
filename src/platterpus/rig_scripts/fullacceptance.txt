@@ -346,6 +346,16 @@ expect-ripper-under-test
 expect-newest-pair
 snapshot identity
 
+# A5 (TASKS R310, the owner's word of 2026-12-05): were the drive's measurements
+# taken with what is installed now? Its profile records the Platterpus version,
+# the cyanrip build, the ripping container, the drive's firmware and the kernel
+# they were taken with; a change to any makes drive setup re-check the drive by
+# itself and save a drive review. Recorded here (info, never a failure) so this
+# run's evidence says which setup the drive's measurements came from, and when
+# the last review ran.
+log A5 (TASKS R310): is the drive's setup current, and when did its last drive review run?
+expect-installed drive-setup
+
 # A4, TASKS "Cold-container start: two container entries at launch". The first
 # container command of a launch now runs alone (container_gate.FIRST_ENTRY), and
 # a probe that had to wait for it logs a line saying so. Whether it did is in
