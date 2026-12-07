@@ -378,8 +378,12 @@ snapshot atend
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log DONE. Everything from this run is now in ONE .tar.gz under
-log ~/.local/share/platterpus/bundles/ - transcript, report, screenshots,
-log app log. Its path is the "SEND THIS ONE FILE" line in the app log.
-log Then run:  ./platterpus-x86_64.AppImage --rig-session
+log DONE. Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
 log =============================================================

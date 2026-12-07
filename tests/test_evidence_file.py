@@ -437,3 +437,19 @@ def test_the_overwrite_steps_second_folder_is_named_either_way() -> None:
     assert album_key(base) == "wholedisc"
     assert album_key(base + " (2)") == "overwrite"
     assert album_key(base + "_2_") == "overwrite"
+
+
+def test_every_member_r270_added_to_a_bundle_has_a_filed_name() -> None:
+    """TASKS R270 (2026-12-05): every bundle carries the drive-speed history, and
+    a ``--run-script`` run's bundle the settings file, which the owner had to
+    send by hand. Each, in both bundle layouts, files under one name, so the
+    filing tool does not refuse the first bundle that carries them."""
+    from evidence_names import staged_name
+
+    from platterpus.drive_speed_compare import HISTORY_FILE_NAME
+
+    session = f"session/artifacts/04platterpus/{HISTORY_FILE_NAME}"
+    assert staged_name(session) == "drivespeedhistory.jsonl"
+    assert staged_name(f"applog/{HISTORY_FILE_NAME}") == "drivespeedhistory.jsonl"
+    assert staged_name("config.toml") == "config.toml"
+    assert staged_name("session/artifacts/05platterpus/config.toml") == "config.toml"

@@ -108,7 +108,7 @@ def test_a_log_that_prints_the_row_carries_it_on_track_1() -> None:
     assert all(track.pregap_peak is None for track in log.tracks[1:])
 
     report = build_report(log)
-    assert report["schema_version"] == REPORT_SCHEMA_VERSION == 50
+    assert report["schema_version"] == REPORT_SCHEMA_VERSION >= 49  # since v49
     block = report["tracks"][0]["pregap_peak"]
     assert block["state"] == "read" and block["dbfs"] == -18.2
     assert block["note"] == "not ripped"

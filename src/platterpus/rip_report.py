@@ -903,13 +903,18 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-# v50: `derived_extras.formats` (TASKS R216), one row per format made beside
-#      the Output format's in the same rip: `format`, `extension`,
+# v50 (TASKS R207, after 0.7.133 shipped v49): `disc.release_found_by`, how the
+#      release the rip is tagged from was found, read at Start: `text_search`,
+#      `pasted_link` or `barcode` (Rip → Find the release by hand…),
+#      `disc_id_lookup` (MusicBrainz matched the disc's ID, the picker included)
+#      or `no_release` (an unknown-album rip); null when Start did not read it.
+#      Also v50, unreleased, additions only: `derived_extras.formats` (TASKS
+#      R216), one row per format made beside the Output format's in the same
+#      rip: `format`, `extension`,
 #      `transcoded`, `error`, `failures` (ffmpeg's words), `encoder_argv`,
 #      `lossless`, `verify_checked`, `verify_expected`, `verify_failures`,
 #      `verify_mismatches`, `verify_error`, `ok`; null when none was asked
-#      for (`extra_formats.py`). v49 shipped in 0.7.133, so a new number.
-#      Additions only. A row's failures raise the same `issues` codes the
+#      for (`extra_formats.py`). A row's failures raise the same `issues` codes the
 #      Output format's copy does (`derived_mismatch`,
 #      `derived_verify_failed`, `transcode_failed`), naming the format.
 #      Also v50, unreleased, additions only: `derived_extras.playlists` (TASKS
