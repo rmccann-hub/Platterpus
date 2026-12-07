@@ -185,7 +185,8 @@ def test_no_block_runs_another_block() -> None:
                 target, _ = blocks.block_text(step.args[0])
                 assert target is not None
                 assert not any(t.verb == "run-block" for t in parse(target))
-    assert holding == ["censusloop"]
+    # TASKS R277: Z10 runs the unknown-disc block once, as the census runs its own.
+    assert holding == ["censusloop", "unknownswap"]
     refused = run_block.expand_run_blocks(parse("run-block censusloop ×2 as x")).steps
     assert refused[0].error == "a block may not run another block"
 

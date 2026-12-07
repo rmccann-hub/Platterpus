@@ -1,4 +1,4 @@
-"""The unknown-disc acceptance script's two verbs: the path MusicBrainz cannot answer.
+"""The unknown-disc verbs: the path MusicBrainz cannot answer.
 
 A mixin :class:`~platterpus.uiscript.runner.ScriptRunner` inherits, like
 :mod:`platterpus.uiscript.offset_verbs`, so the runner file does not grow.
@@ -18,8 +18,11 @@ own record says what happened:
   must not start an external application (``verbs.py``: nothing launches one).
 * ``expect-unknown-record`` — the last rip's report records an unknown-album rip
   with no release id, and its placeholder tagging pass did not fail.
+* ``decline-if-known`` (TASKS R277) — the Full acceptance run's unknown-disc
+  part met a disc MusicBrainz knows: that is the disc, not a defect, so the
+  rest of the part is DECLINED, as a census the person ended is, never failed.
 
-The decisions are the two pure functions; the handlers only read the window or
+The decisions are the three pure functions; the handlers only read the window or
 wait for the report, through the runner's own helpers. Nothing here blocks.
 """
 
@@ -27,7 +30,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 from platterpus.uiscript.artifact_grading import Grade
 from platterpus.uiscript.report import Outcome
@@ -95,6 +98,51 @@ def grade_unidentified(
     )
 
 
+#: What :func:`known_disc` answers.
+KNOWN: Final[str] = "known"
+UNKNOWN: Final[str] = "unknown"
+NOT_DETERMINED: Final[str] = "not determined"
+
+
+def known_disc(
+    *,
+    picker_releases: int | None,
+    release_id: str,
+    unknown_offer_open: bool,
+    rows: int,
+) -> tuple[str, str]:
+    """``(answer, words)``: does MusicBrainz know the disc in the drive? Pure.
+
+    Read after a ``rescan``, which waits for its scan's outcome: the release
+    picker open (``picker_releases`` is its count, ``None`` when it is shut) or a
+    release held means MusicBrainz knows the disc; the "Rip as unknown album"
+    offer open means it does not. Anything else is NOT DETERMINED (no rows: the
+    disc read did not finish; rows and no answer: MusicBrainz said nothing),
+    never "unknown": a section about a disc MusicBrainz does not know must not
+    run on a disc nobody asked MusicBrainz about.
+    """
+    if picker_releases is not None:
+        return KNOWN, (
+            f"MusicBrainz knows this disc: it offers {picker_releases} release(s) "
+            "for it (the release picker is open)"
+        )
+    if release_id:
+        return KNOWN, f"MusicBrainz knows this disc (release {release_id})"
+    if unknown_offer_open:
+        return UNKNOWN, (
+            "MusicBrainz does not know this disc ('Rip as unknown album' is open)"
+        )
+    if rows < 1:
+        return NOT_DETERMINED, (
+            "no track rows are loaded, so the disc read did not finish and "
+            "MusicBrainz was never asked"
+        )
+    return NOT_DETERMINED, (
+        f"the disc was read ({rows} track(s)) and MusicBrainz gave no answer, so "
+        "whether it knows this disc is not known"
+    )
+
+
 def grade_unknown_record(report: Mapping[str, Any]) -> Grade:
     """The rip's own report says it was an unknown-album rip, tagged. Pure.
 
@@ -144,6 +192,10 @@ class UnknownDiscVerbsMixin:
 
     if TYPE_CHECKING:
         _window: QWidget
+        # `StepHoldsMixin`'s, which declines what `decline-if-known` declines.
+        _swap_done_line: int | None
+        _swap_done_why: str
+        _section_declined: str
 
         def _record(
             self,
@@ -195,6 +247,48 @@ class UnknownDiscVerbsMixin:
             picard_pending=bool(getattr(window, "_pending_picard_launch", False)),
         )
         self._record(step, Outcome.PASS if grade.passed else Outcome.FAIL, grade.detail)
+
+    def _do_decline_if_known(self, step: Step) -> None:
+        """Decline the rest of this part unless MusicBrainz does not know the disc.
+
+        Whatever MusicBrainz opened is closed with Cancel, the answer that
+        chooses nothing: the picker of a disc it knows, and the unknown-album
+        offer too, which the part's own ``rescan`` asks again. Known or not
+        determined: the rest of the run-block (outside one, of the section) is
+        declined and the row is INFO; unknown: PASS, and the part runs.
+        """
+        from platterpus.uiscript.runner import (
+            _held_release_id,
+            _release_picker,
+            _unknown_album_dialog,
+        )
+
+        picker = _release_picker()
+        offer = _unknown_album_dialog()
+        table = getattr(self._window, "_track_table", None)
+        answer, words = known_disc(
+            picker_releases=(
+                len(getattr(picker, "_releases", []) or []) if picker else None
+            ),
+            release_id=_held_release_id(self._window),
+            unknown_offer_open=offer is not None,
+            rows=len(table.tracks()) if table is not None else 0,
+        )
+        for dialog in (picker, offer):
+            if dialog is not None:
+                dialog.reject()
+        if answer == UNKNOWN:
+            self._record(step, Outcome.PASS, f"{words}: the unknown-album path runs")
+            return
+        reason = step.joined() or "this part needs a disc MusicBrainz does not know"
+        why = f"declined: {words}; {reason}"
+        self._swap_done_line = step.line_no
+        self._swap_done_why = self._section_declined = why
+        self._record(
+            step,
+            Outcome.INFO,
+            f"{why}. The rest of this part is declined, not failed.",
+        )
 
     def _do_expect_unknown_record(self, step: Step) -> None:
         """The last rip's report records the unknown-album path. Waits to settle."""

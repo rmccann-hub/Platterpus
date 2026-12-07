@@ -13,11 +13,11 @@
 # does — uniform secure re-read and offset-variant matches re-read. Asserting the
 # two fields afterwards is the check that the label means what it says.
 
-log --- B. Secure re-read: settings for a uniform secure re-read ---
+log --- N2. Secure re-read, damaged disc B: settings for a uniform secure re-read ---
 run-size full
 set-drive-offset
 expect-drive-offset
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+skip-rest-if-failed the read offset for this drive is not known, so these settings are not trusted; the run carries on at the next section
 set output_format flac
 expect output_format flac
 set force_overread off
@@ -31,7 +31,7 @@ expect secure_rerip_matches 2
 set ctdb_verify_after_rip on
 set verify_flac_after_rip on
 set write_eac_log_after_rip on
-snapshot settingsdone
+snapshot damagedsettingsdone
 
 
 
@@ -60,14 +60,17 @@ snapshot settingsdone
 # is an unattended run finishing early; the cost of under-budgeting was four
 # cascading failures and an ARCHIVAL section that produced no evidence at all.
 
-log --- D. Secure re-read: the rip: every track, read at least twice ---
+log --- N3. Secure re-read, damaged disc D: the rip: every track, read at least twice ---
 run-size full
+set rip_goal archival
+expect rip_goal archival
+expect output_format flac
 select-tracks all
-album secure reread (ripper)
+album damaged secure reread (run) (ripper)
 rip
-wait-for-rip 21600
-snapshot afterrip
-screenshot afterrip
+wait-for-rip 36000
+snapshot damagedafterrip
+screenshot damagedafterrip
 # `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE
 # script most likely to meet the disc that disproves it. The status line after a
 # rip whose re-reads disagreed carries the read-stability warning, not "Done" --
@@ -76,6 +79,7 @@ screenshot afterrip
 # the disc a chance to produce such a track, so asserting "Done" here was asking
 # the run to fail when it succeeded at its own purpose.
 expect-rip-complete
+expect-verification
 
 
 
@@ -84,10 +88,10 @@ expect-rip-complete
 # total, whether `Scope:` was present, and whether the inequality held. That row
 # is the evidence the handshake round is waiting for.
 
-log --- E. Secure re-read: rig-check: the paranoia relationship ---
+log --- N4. Secure re-read, damaged disc E: rig-check: the paranoia relationship ---
 run-size full
 rig-check
-snapshot afterrigcheck
+snapshot damagedafterrigcheck
 
 
 
@@ -96,7 +100,7 @@ snapshot afterrigcheck
 # back. The read offset is NOT restored: it is this drive's own offset and
 # putting it back to 0 would be the mis-configuration.
 
-log --- F. Secure re-read: restoring ---
+log --- N5. Secure re-read, damaged disc F: restoring ---
 run-size full
 set rip_goal fast_verified
 expect rip_goal fast_verified
@@ -106,4 +110,4 @@ set debug_logging off
 expect force_overread off
 expect-drive-offset
 expect-dialog none
-snapshot atend
+snapshot damagedatend

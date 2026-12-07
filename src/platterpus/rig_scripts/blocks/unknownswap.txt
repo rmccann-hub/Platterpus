@@ -1,0 +1,28 @@
+# --- Z10. AN UNKNOWN DISC: THE RUN ASKS FOR ONE, AND RIPS IT AS UNKNOWN -----
+# TASKS R277, the owner's word of 2026-12-05: "make the full acceptance run test
+# for everything it can". The unknown-album path (Unknown-disc acceptance, its
+# own pre-built test) needs a disc MusicBrainz does not know, so the run asks for
+# one here, after the census, with the person already at the drive. The census
+# of 2026-12-04 found one: a 16-track disc that neither MusicBrainz nor
+# AccurateRip knows. A CD-R of your own recordings is the reliable kind.
+#
+# YOU CAN SKIP IT: put back a disc this run has already read (the reference disc,
+# which the last step needs), or close the tray with no disc in it. With no new
+# disc in twelve hours it is skipped by itself. A disc MusicBrainz DOES know is
+# said so and skipped too. Each way, the part is DECLINED, not failed, as the
+# census's unused runs are.
+#
+# WHAT RUNS on a disc MusicBrainz does not know: Unknown-disc acceptance's
+# sections E, F and G, cut from unknowndiscacceptance.txt (Z11 to Z13): the
+# "Rip as unknown album" confirmation, two tracks ripped and graded as unknown
+# (the placeholder tags, the report recording the path, the accuracy checks),
+# and a cancel during the securing pass, which needs a disc AccurateRip does not
+# know either. Its A and B are the run's own A and B; its Q is the run's Q.
+#
+# AFTER IT, the last step (Z9) asks for the reference disc back if it is not in.
+log --- Z10. an unknown disc: the run asks for one, and rips it as an unknown album ---
+run-size full
+log the tray opens for a disc MusicBrainz does not know; put the reference disc back to skip this part
+run-block unknowndisc ×1 as unknown
+
+

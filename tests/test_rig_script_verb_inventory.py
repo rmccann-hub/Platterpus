@@ -75,12 +75,16 @@ def _verbs_used_by_rig_scripts() -> dict[str, set[str]]:
     # The pre-built tests are committed scripts too (TASKS R188): each is an
     # ordered list of committed blocks plus, for a repeat, its `run-block` and
     # `expect-repeats` lines, which no single file carries.
+    # Expanded as the runner expands them: a block a `run-block` runs is
+    # committed and run too (TASKS R277: `decline-if-known` sits only in the
+    # unknown-disc block the Full acceptance run runs that way).
     from platterpus.uiscript.prebuilt import PREBUILT
+    from platterpus.uiscript.run_block import expand_run_blocks
 
     for test in PREBUILT:
         text, problem = test.text()
         assert not problem, problem
-        for step in parse(text):
+        for step in expand_run_blocks(parse(text)).steps:
             if step.verb:
                 used.setdefault(step.verb, set()).add(f"prebuilt:{test.name}")
     return used

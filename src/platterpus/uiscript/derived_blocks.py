@@ -156,6 +156,25 @@ CENSUS_SWAP: Final[str] = (
     "run's last step needs it)"
 )
 
+#: The Full acceptance run's unknown-disc part asks for its disc, then asks
+#: MusicBrainz again and declines on a disc it knows (TASKS R277). The disc the
+#: owner's census of 2026-12-04 found (16 tracks, unknown to MusicBrainz and to
+#: AccurateRip) is one; a CD-R of one's own recordings is the reliable kind.
+UNKNOWN_DISC_ASKED: Final[tuple[str, ...]] = (
+    "swap-disc 720 optional a disc MusicBrainz does not know, with at least two "
+    "tracks (for example, a CD-R of your own recordings)",
+    "rescan",
+    "decline-if-known this part needs a disc MusicBrainz does not know, such as a "
+    "CD-R of your own recordings",
+)
+
+#: Before each unknown-disc rip: E's question again, holding only that rip.
+UNKNOWN_DISC_READY: Final[tuple[str, ...]] = (
+    "expect-unidentified",
+    "skip-rest-if-failed the disc is not ready to rip as an unknown album (Z11 "
+    "says why), so nothing is ripped here; the run carries on at the next section",
+)
+
 #: Every derived block. Its source file is never changed by being cut.
 DERIVED: Final[tuple[Derived, ...]] = (
     # Drive mode: C, D and E. B set `cyanrip-timeout 1800`; C asks it again.
@@ -262,9 +281,12 @@ DERIVED: Final[tuple[Derived, ...]] = (
         ),
     ),
     # Read-speed cap's J, closing the console mid-rip (the fork's PP-13), last of
-    # all. After the census, it asks for the reference disc (ending the run
-    # without it), pins the goal and format as every whole-disc rip of Full
-    # does, and grades the rip's checks if the console stays open.
+    # all. After the census and the unknown disc it asks for the disc the run
+    # began with (`swap-disc back`, TASKS R277: passes at once if it is in, and
+    # in the Drive tests bundle, which swaps nothing), identifies the reference
+    # disc (ending the run without it), pins the goal and format as every
+    # whole-disc rip of Full does, and grades the rip's checks if the console
+    # stays open.
     Derived(
         "consoleclose",
         "drivecap.txt",
@@ -274,6 +296,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 "J",
                 "Z9",
                 (
+                    "swap-disc 720 back the reference disc, which this run began "
+                    "with, for its last step",
                     f"pick-release {REFERENCE_RELEASE} 600",
                     "expect-tracks 5+",
                     "abort-if-failed the reference disc is not in the drive, so "
@@ -288,13 +312,92 @@ DERIVED: Final[tuple[Derived, ...]] = (
         # every whole-disc wait in the Full acceptance run budgets for that (2026-09-03).
         (("wait-for-rip 3600", "wait-for-rip 21600"),),
     ),
-    # The secure re-read, for the Damaged disc bundle: B, D, E, F (A and C are
-    # the bundle's setup).
+    # The secure re-read of the damaged disc: B, D, E, F (A and C are setup), for
+    # the Damaged disc bundle and, since TASKS R277 (the owner's word of
+    # 2026-12-05, "make the full acceptance run test for everything it can"),
+    # the Full acceptance run, right after Z6 while that disc is still in: no
+    # swap of its own. Letters N2 to N5: N's test on the damaged disc. B's
+    # stop ends only the section; D pins its goal and format (B set them, but
+    # a section's distinguishing property is asserted at the section, §5.bj)
+    # and asserts its post-rip checks as every whole-disc rip of Full does; its
+    # wait EXPECTS the
+    # runner's 10-hour ceiling (`MAX_RIP_WAIT_S`, R253: only the ceiling
+    # cancels), since this disc's secure re-read adds 7 to 10 hours; its album
+    # carries `(run)` so a second run does not meet the overwrite prompt; its
+    # labels are its own (Full's Q already took `atend`).
     Derived(
         "damagedsecure",
         "securereread.txt",
-        "Secure re-read",
-        (Cut("B", "B"), Cut("D", "D"), Cut("E", "E"), Cut("F", "F")),
+        "Secure re-read, damaged disc",
+        (
+            Cut("B", "N2"),
+            Cut(
+                "D",
+                "N3",
+                (
+                    "set rip_goal archival",
+                    "expect rip_goal archival",
+                    "expect output_format flac",
+                ),
+                ("expect-verification",),
+            ),
+            Cut("E", "N4"),
+            Cut("F", "N5"),
+        ),
+        (
+            (
+                "abort-if-failed the read offset for this drive is not known — set "
+                "the drive up once (Tools, Setup and Updates, Set up drive), then "
+                "run again",
+                "skip-rest-if-failed the read offset for this drive is not known, so "
+                "these settings are not trusted; the run carries on at the next "
+                "section",
+            ),
+            ("wait-for-rip 21600", "wait-for-rip 36000"),
+            (
+                "album secure reread (ripper)",
+                "album damaged secure reread (run) (ripper)",
+            ),
+            ("snapshot settingsdone", "snapshot damagedsettingsdone"),
+            ("snapshot afterrip", "snapshot damagedafterrip"),
+            ("screenshot afterrip", "screenshot damagedafterrip"),
+            ("snapshot afterrigcheck", "snapshot damagedafterrigcheck"),
+            ("snapshot atend", "snapshot damagedatend"),
+        ),
+    ),
+    # Unknown-disc acceptance's E, F and G (TASKS R277), run once by the Full
+    # acceptance run's Z10 (`run-block unknowndisc ×1 as unknown`), so a part
+    # the person skips or a disc MusicBrainz knows declines all of it, as a
+    # census the person ends is declined. E first asks for the disc (`optional`:
+    # put back a disc already read, or close the tray empty, to skip), rescans,
+    # and declines on a disc MusicBrainz knows (`decline-if-known`). E's stop
+    # would end the whole run, so it becomes a line saying where the check is:
+    # F and G each ask E's question again and hold their own rip if it fails.
+    # A and B are Full's A and B; Q is Full's Q. After it, Z9 asks for the
+    # reference disc back (`swap-disc back`).
+    Derived(
+        "unknowndisc",
+        "unknowndiscacceptance.txt",
+        "Unknown-disc acceptance",
+        (
+            Cut("E", "Z11", UNKNOWN_DISC_ASKED),
+            Cut("F", "Z12", UNKNOWN_DISC_READY),
+            Cut("G", "Z13", UNKNOWN_DISC_READY),
+        ),
+        (
+            # Each source section declares Quick size; here every one is
+            # Full-size, so Standard and Quick decline the whole part.
+            ("run-size quick", "run-size full"),
+            # A block a run-block runs carries its run's label (`unknown1`).
+            ("snapshot discunidentified", "snapshot (label)"),
+            (
+                "abort-if-failed the disc was identified, or the unknown-album "
+                "confirmation was not accepted — this run needs a disc MusicBrainz "
+                "does not know, such as a CD-R of your own recordings",
+                "log Z12 and Z13 each ask again whether the disc is ready to rip as "
+                "an unknown album, and hold their own rip if it is not",
+            ),
+        ),
     ),
 )
 

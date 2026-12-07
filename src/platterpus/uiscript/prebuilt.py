@@ -12,8 +12,9 @@ tests, each defined once, here, as data.
   pre-built test that uses the reference disc, once, cut from its own file
   (``uiscript/derived_blocks.py``) less what Full already does, then the parts
   that need another disc, each asked for in the console (``swap-disc``): the
-  damaged disc, the Disc census of every other disc, and Read-speed cap's
-  console-close step, last of all. Each extra section is Full-size, so
+  damaged disc and its secure re-read, the Disc census of every other disc, a
+  disc MusicBrainz does not know (TASKS R277, which the person may skip), and
+  Read-speed cap's console-close step, last of all. Each extra section is Full-size, so
   Standard and Quick decline them (and never ask for a disc), and their lists
   leave them out, so a person reads only what those sizes run.
 * **Four bundles** (the owner's choice of all four, 2026-12-04): Drive tests,
@@ -212,7 +213,8 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         FULL_TEST,
         "Full acceptance",
         "Every test on the reference disc once, overnight; then it asks for the "
-        "damaged disc and each census disc. The one run that counts as evidence.",
+        "damaged disc, each census disc and a disc MusicBrainz does not know. The "
+        "one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
         uncounted="the damaged disc's hard tracks, which can add hours",

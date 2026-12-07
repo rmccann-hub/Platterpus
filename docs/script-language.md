@@ -102,6 +102,7 @@ text is taken verbatim as one value.
 | `expect-identified` | 0 | ready | expect-identified — assert the disc was identified against MusicBrainz (a well-formed release MBID is held), not merely that the track table has rows, which placeholder rows also satisfy |
 | `expect-unidentified` | 0 | ready | expect-unidentified — assert the disc was NOT identified and will rip as an unknown album: no release id, placeholder rows loaded, the 'Rip as unknown album' confirmation accepted, Picard not set to launch |
 | `expect-unknown-record` | 0 | ready | expect-unknown-record — the last rip's report records an unknown-album rip with no release id and no failed tagging pass (waits for it to settle) |
+| `decline-if-known` | 0+ (rest of line) | ready | decline-if-known [reason] — after a rescan: unless MusicBrainz does not know the disc in the drive, close what it opened with Cancel and decline the rest of this run-block (outside one, this section): not run, and not failed (INFO); a disc it does not know passes |
 | `expect-refused` | 2+ (rest of line) | ready | expect-refused <setting> <value> — assert the validator REFUSES this value and leaves the setting unchanged (the pass condition is a refusal) |
 | `keep` | 1 | ready | keep <config-field> — leave this setting as it is for the run, on purpose, and record its value (the baseline sets or keeps every setting) |
 | `expect-kept` | 1 | ready | expect-kept <config-field> — assert the setting still has the value the last `keep` of it recorded (fails when it changed; an error with no keep) |
@@ -117,7 +118,7 @@ text is taken verbatim as one value.
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
-| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run |
+| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none | optional | back] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait |
 | `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
@@ -428,6 +429,7 @@ found nothing wrong*.
       "wait-for-status",
       "expect-album-audit",
       "track-title",
+      "decline-if-known",
       "expect-refused",
       "swap-disc",
       "skip-rest-if-failed",
@@ -857,6 +859,14 @@ found nothing wrong*.
       "help": "expect-unknown-record \u2014 the last rip's report records an unknown-album rip with no release id and no failed tagging pass (waits for it to settle)"
     },
     {
+      "name": "decline-if-known",
+      "min_args": 0,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "decline-if-known [reason] \u2014 after a rescan: unless MusicBrainz does not know the disc in the drive, close what it opened with Cancel and decline the rest of this run-block (outside one, this section): not run, and not failed (INFO); a disc it does not know passes"
+    },
+    {
       "name": "expect-refused",
       "min_args": 2,
       "max_args": null,
@@ -982,7 +992,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": false,
       "implemented": true,
-      "help": "swap-disc [minutes] [until-none] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run"
+      "help": "swap-disc [minutes] [until-none | optional | back] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait"
     },
     {
       "name": "skip-rest-if-failed",
