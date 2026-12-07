@@ -344,7 +344,19 @@ FORK_BRANCH: Final[str] = "platterpus-fork"
 #: the fork's at `fa045e5` and `c55c217`), read by both sides against G1 to G4, and
 #: the C2 probe of 2026-11-24 (ours `ad4f7a33`, theirs `b263e0e`). Neither side
 #: names a defect of `.35` that makes the pin unsafe.
-FORK_PIN: Final[str] = "1280aa4"
+#: **Rolled to `a815ed3` (`+platterpus.37`, upstream rc3) on round 44's close
+#: (2026-12-07)**: our lap 10 `GO` (released on our owner's word *"Release it
+#: (Recommended)"*) against their lap 9 `GO` (`docs/handshake/inbound/round-44-lap-09.md`,
+#: sha256 `84d73a78…`, 17,734 bytes, on `platterpus-fork` at `cyanrip@f36fe52`);
+#: both gates read the round CLOSED. `a815ed3` is the pin round 44 closed on, named
+#: in their lap 5. Its evidence is the owner's Full acceptance run and Disc census
+#: of 2026-12-04 on 0.7.133 (our evidence `e0c7669e`, `013c3844`; theirs `c5b374e5`,
+#: `af171c0a`), the Drive cap test and restart censuses of 2026-12-05 (theirs
+#: `631ede1b`, `414197f1`; ours `bf7bcd3c`), read by both sides against G1 to G5;
+#: Drive cap on the damaged disc, `drivespeed.txt` and HW-26's tray lock are carried
+#: to round 45 on the owner's word. Neither side names a defect of `.37` that makes
+#: the pin unsafe.
+FORK_PIN: Final[str] = "a815ed3"
 
 #: The ``meson setup`` options the fork's release manifest names for
 #: :data:`FORK_PIN`, so the setup wizard builds the approved pin the way the fork
@@ -844,7 +856,9 @@ FORK_EXPECTED_BUILD_TAG: Final[str] = f"{FORK_BRANCH}-g{FORK_PIN}"
 #: `meson.build:21` at `fb28088`, which declares the same string.
 #: **Rolled to `0.9.4-rc3+platterpus.35` on 2026-11-25, with `FORK_PIN`**, read off
 #: `meson.build:21` at `1280aa4`, which declares the same string.
-FORK_EXPECTED_VERSION: Final[str] = "0.9.4-rc3+platterpus.35"
+#: **Rolled to `0.9.4-rc3+platterpus.37` on 2026-12-07, with `FORK_PIN`**, read off
+#: `meson.build:21` at `a815ed3`, which declares the same string.
+FORK_EXPECTED_VERSION: Final[str] = "0.9.4-rc3+platterpus.37"
 
 #: The exact first line the pinned build prints, assembled from the two above.
 FORK_EXPECTED_BANNER: Final[str] = (
@@ -2080,6 +2094,13 @@ BUILD_TAGS_ACCEPTING_VERIFY_LOG: Final[frozenset[str]] = frozenset(
         # 115. `.37` takes its place as `PIN_UNDER_REVIEW` (built at `g01fbb78`,
         # line 118).
         f"{FORK_BRANCH}-ged95bf2",
+        # `.35`, `FORK_PIN` from round 42's close (2026-11-25) until round 44's
+        # (2026-12-07), and on the fork's channels at `release_seq` 47, so on every
+        # rig 0.7.129 to 0.7.133 installed by default. It was in this set only as
+        # `FORK_EXPECTED_BUILD_TAG`, so the roll to `.37` would drop it: the
+        # 2026-08-25 defect, one build along. Its `PROVIDER-CONTRACT.md` (built at
+        # `g11c2d91`) carries `-Y` in P1 at line 114.
+        f"{FORK_BRANCH}-g1280aa4",
     }
 )
 
@@ -2640,7 +2661,7 @@ NEXT_VERSION_UNDER_REVIEW: Final[str] = "0.9.4-rc1+platterpus.4"
 # full commit fails the suite rather than silently weakening the build check.
 
 #: :data:`FORK_PIN` in full.
-FORK_PIN_FULL: Final[str] = "1280aa49bf11e2540258ee8757a352aac03381a2"
+FORK_PIN_FULL: Final[str] = "a815ed3d20bce90eeed3ced0e0890e5c62a3b314"
 #: :data:`PIN_UNDER_REVIEW` in full.
 PIN_UNDER_REVIEW_FULL: Final[str] = "a815ed3d20bce90eeed3ced0e0890e5c62a3b314"
 #: :data:`FORK_TEST_PIN` in full.
@@ -3062,19 +3083,19 @@ PRODUCTION_TARGET: Final[ForkTarget] = ForkTarget(
     pin=FORK_PIN,
     version=FORK_EXPECTED_VERSION,
     why=(
-        "the approved build: both projects approved it in handshake round 43, "
-        f"after round 42 approved it first (cyanrip {FORK_EXPECTED_VERSION}, the "
-        "fork's release 47, its version read from the fork's published release "
-        "list and checked against the build's own source). Over +platterpus.34 it "
-        "always says why a disc has no catalogue number, refuses a disc whose "
-        "pregap cannot be right, notes a session gap where it cannot measure it, "
-        "and uses the disc's own ISRCs by default; what a rip of a good disc "
-        "delivers is unchanged. Round 43's evidence on it is two more Full "
-        "acceptance runs on a drive, installed through Platterpus 0.7.130, every "
-        "whole-disc rip verifying 13 of 14 tracks from its own reads and the last "
-        "secured, and a run on a damaged disc that showed nothing unsafe."
+        "the approved build: both projects approved it in handshake round 44 "
+        f"(cyanrip {FORK_EXPECTED_VERSION}, the fork's release 52, its version read "
+        "from the fork's published release list and checked against the build's "
+        "own source). Over +platterpus.35 it asks the drive to hold its tray shut "
+        "while it reads, "
+        "refuses to overwrite a file it was not told to replace, records C2 error "
+        "pointers for the drive tests, and spells AccurateRip out in full; what a "
+        "rip of a good disc delivers is unchanged. Round 44's evidence on it is a "
+        "Full acceptance run on a drive, installed through Platterpus 0.7.133, with "
+        "no failure, a census of seven discs, a read-speed cap test and three "
+        "censuses after a suspend, a reboot and a power-off."
     ),
-    record="docs/handshake/inbound/round-43-lap-07.md",
+    record="docs/handshake/inbound/round-44-lap-09.md",
     # Built the way the fork publishes it, so its log says `released build`.
     meson_options=FORK_PIN_MESON_OPTIONS,
 )

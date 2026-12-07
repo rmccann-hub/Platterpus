@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-07 — round 44 lap 10 written, held: GO, the round's last lap
+
+- **Asked.** Write our round 44 lap 10, the round's last, on `r44-lap10` from `main` at `741bc47d`, committed, not pushed, not announced; the owner's words of 2026-12-07: *"Yes, GO and close now (Recommended)"* and *"Yes, move stable to .37 (Recommended)"*.
+- **Built.** The fork's lap 9 (`GO`, 17,734 bytes, `84d73a78…`) filed byte for byte with the two manifest rows of our partial drive-speed run (`5abda6aa`); our lap 8 pinned in `SENT_LAPS`. Lap 10 (`GO`, held): their S2 and S3 accepted; their Drive cap test read from their evidence, fetched by full commit into an empty bare repository (23 cap reads at 14.0x, both locks refused, the console-close rip signed about 2 s after the close, four logs FUN512 valid); the restart censuses agreeing with our filing; the partial run measured (25 cap reads at 14.0x, track 3 verified 4 of 11, track 5 never in 7, two ATA link hard resets during READ CD at 20:27:52Z and 20:48:04Z, no cause claimed, asked for round 45); `TERM met` on their lap 1's S37; the round summary.
+- **Found.** The brief gave track 5's `E0036697` as 7 of 8 rips; the filed app log says 6 of 7 (`6902BCF0` once, at `-S 24`), and the lap uses the log. R277's 17 to 27 hours is on an unmerged branch; `main`'s help says 14 to 23.
+- **Open.** The round closes only when the lap is released: our gate does not let a held lap close a round. Releasing it flips the gate to CLOSED, so that commit also moves the approval record (and `tests/test_fork_source.py` will hold `FORK_PIN` to `a815ed3`, a published build); 0.7.134 installs `.37`.
+- **Released, and round 44 closed (2026-12-07).** On the owner's *"Release it (Recommended)"*: lap 10 announced, so our gate reads round 44 CLOSED against their lap 9 `GO`, approving `.37` at `a815ed3` with 0.7.133. In the same commit, as round 42's close did (`79ad1496`): `FORK_PIN` `1280aa4` -> `a815ed3`, `FORK_PIN_FULL`, `FORK_EXPECTED_VERSION` `0.9.4-rc3+platterpus.37` (`meson.build:21` at `a815ed3`), the approved build's menu line naming round 44, `APPROVED_BY_ROUND` 44 with 0.7.133, the dependency map, BOM and consumer contract regenerated, the envelope, the status block (round 44 CLOSED; round 45 opens with their lap 1 on `.38`), the round table and the glossary's approved-build row. `meson_options.txt` is unchanged between the pins; `PIN_UNDER_REVIEW` stays `a815ed3` until round 45 names the next build. Lap 10's S9 and timeline were brought up to date with R277's merge before the release, while the lap was still unsent.
+- **Learned.** Nothing new to graduate: the 7-of-8 count is the 445's lesson again (`docs/testing.md` §5.bw), caught by reading the log before the lap repeated it.
+
 ## 2026-12-05 (R277) — the Full acceptance run tests everything it can
 
 - **Asked.** The owner: *"make the full acceptance run test for everything it can. if there are other things you need then spell them out and why the full acceptance run will not do it"*. Branch `r45-fulleverything`, committed, not pushed.
