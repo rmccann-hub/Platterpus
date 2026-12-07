@@ -744,6 +744,17 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-unknown-record — the last rip's report records an unknown-album "
         "rip with no release id and no failed tagging pass (waits for it to settle)",
     ),
+    # TASKS R277: the Full acceptance run's unknown-disc part, which a person may
+    # answer with a disc MusicBrainz knows; that declines the part, never fails it.
+    Verb(
+        "decline-if-known",
+        0,
+        None,
+        "decline-if-known [reason] — after a rescan: unless MusicBrainz does not "
+        "know the disc in the drive, close what it opened with Cancel and decline "
+        "the rest of this run-block (outside one, this section): not run, and not "
+        "failed (INFO); a disc it does not know passes",
+    ),
     Verb(
         # `expect-refused` — the ONLY way a script can assert that validation
         # WORKED. `set` reports FAIL when the pure validator refuses a value, and
@@ -969,13 +980,17 @@ _VERB_LIST: tuple[Verb, ...] = (
         "swap-disc",
         1,
         None,
-        "swap-disc [minutes] [until-none] <which disc, in words> — open the tray, "
+        "swap-disc [minutes] [until-none | optional | back] <which disc, in words> "
+        "— open the tray, "
         "say in the console which disc to put in, and wait (default 240 minutes, "
         "at most 1440) for the drive to read a disc other than the one taken out; "
         "fails when none comes, and every step to the next swap-disc is then "
         "prevented. With until-none (a census) it may instead end the census: the "
         "tray closed empty, a disc this run already read put back, or no new disc "
-        "in time; the rest of its run-block is then not run",
+        "in time; the rest of its run-block is then not run. With optional it ends "
+        "the same ways and the rest of its run-block (outside one, its section) is "
+        "declined, not failed. With back it asks for the disc the run began with, "
+        "passes at once if that disc is in, and only that disc ends the wait",
     ),
     Verb(
         "skip-rest-if-failed",

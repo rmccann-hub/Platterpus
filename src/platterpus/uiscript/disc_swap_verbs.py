@@ -16,7 +16,9 @@ and the app's one disc detector decides that a disc was put in.
 
 How a swap ends, each said in its row: a new disc is a PASS naming it and the
 disc taken out; a REQUIRED swap that runs out of time is a FAIL; a census
-(``until-none``) that ends is INFO. What each then holds back, and
+(``until-none``) that ends is INFO, and so is an ``optional`` swap the person
+skipped, whose part is then declined (TASKS R277); ``back`` passes at once when
+the disc the run began with is already in. What each then holds back, and
 ``skip-rest-if-failed``, are ``uiscript/step_holds.py``.
 """
 
@@ -34,6 +36,7 @@ from platterpus.uiscript.disc_swap import (
     SwapRequest,
     SwapWatch,
     Verdict,
+    back_check,
     parse_swap,
 )
 from platterpus.uiscript.report import Outcome
@@ -156,9 +159,22 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             return
         before = self._drive_view()
         taken_out = before.disc_id
+        wanted = ""
+        if request.back:
+            answer, said = back_check(self._swap_started, self._swap_first, taken_out)
+            if answer != "swap":
+                self._record(
+                    step, Outcome.PASS if answer == "in" else Outcome.INFO, said
+                )
+                return
+            wanted = self._swap_first
+        if not self._swap_started:  # the disc the run began with, for `back`
+            self._swap_started, self._swap_first = True, taken_out
         if taken_out and taken_out not in self._swap_seen:
             self._swap_seen.append(taken_out)
-        watch = SwapWatch(taken_out, frozenset(self._swap_seen), request.until_none)
+        watch = SwapWatch(
+            taken_out, frozenset(self._swap_seen), request.may_end_without_disc, wanted
+        )
         opened: dict[str, tuple[bool, str]] = {}
 
         def open_tray() -> None:  # on its own thread: no Qt here
@@ -203,7 +219,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             if verdict is Verdict.NEW:
                 if disc and disc not in self._swap_seen:
                     self._swap_seen.append(disc)
-                if request.until_none:
+                if request.may_end_without_disc:
                     # A census: let MusicBrainz answer first, so the picker or
                     # the unknown-album offer it opens is closed here.
                     state["settling_disc"] = disc
@@ -212,21 +228,24 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 return finish(
                     Outcome.PASS, self._new_disc_said(disc, taken_out, waited)
                 )
-            if verdict is Verdict.SAME_BACK:
+            if verdict in (Verdict.SAME_BACK, Verdict.WRONG):
                 log.warning(
-                    "ui script L%s: swap-disc: the disc taken out (%s) was put back; "
-                    "opening the tray again for %s",
+                    "ui script L%s: swap-disc: %s (%s) was put in; opening the tray "
+                    "again for %s",
                     step.line_no,
+                    "the disc taken out"
+                    if verdict is Verdict.SAME_BACK
+                    else "another disc",
                     disc,
                     request.words,
                 )
                 start_opening()
                 return False
             if verdict in (Verdict.DONE_REPEAT, Verdict.DONE_EMPTY):
-                return self._census_over(step, verdict, disc, waited, finish)
+                return self._census_over(step, request, verdict, disc, waited, finish)
             if waited >= limit_s:
-                if request.until_none:
-                    return self._census_over(step, None, "", waited, finish)
+                if request.may_end_without_disc:
+                    return self._census_over(step, request, None, "", waited, finish)
                 self._swap_missing = (
                     f"{request.words} was never put in (swap-disc L{step.line_no} "
                     f"waited {request.limit_text()}), and this step needs that disc"
@@ -300,23 +319,37 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
     def _census_over(
         self,
         step: Step,
+        request: SwapRequest,
         verdict: Verdict | None,
         disc: str,
         waited: float,
         finish: Callable[[Outcome, str], bool],
     ) -> bool:
-        """A census ends: say why, and skip the rest of its run-block."""
+        """A census ends, or an optional part is skipped: say why, skip the rest.
+
+        A census skips the rest of its run-block. An optional swap declines the
+        rest of its run-block and, outside one, the rest of its section (TASKS
+        R277): the person chose not to run that part, which is not a failure.
+        """
         if verdict is Verdict.DONE_EMPTY:
             why = "the tray was closed with no disc in it"
         elif verdict is Verdict.DONE_REPEAT:
             why = f"a disc this run had already read was put back ({disc})"
         else:
             why = f"no new disc was put in within {waited / 60:.0f} minutes"
+        met = ", ".join(self._swap_seen) or "none identified"
         self._swap_done_line = step.line_no
+        if request.optional:
+            self._swap_done_why = self._section_declined = f"skipped: {why}"
+            return finish(
+                Outcome.INFO,
+                f"skipped: {why}, so {request.words} was not put in. Discs met by "
+                f"this run's swaps: {met}. The rest of this part is declined, not "
+                "failed.",
+            )
         self._swap_done_why = f"the census ended: {why}"
         return finish(
             Outcome.INFO,
-            f"the census ended: {why}. Discs met by this run's swaps: "
-            f"{', '.join(self._swap_seen) or 'none identified'}. The rest of this "
-            "block's runs are not run.",
+            f"the census ended: {why}. Discs met by this run's swaps: {met}. The "
+            "rest of this block's runs are not run.",
         )

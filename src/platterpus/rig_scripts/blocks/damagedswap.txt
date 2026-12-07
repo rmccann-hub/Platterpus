@@ -27,7 +27,7 @@
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full
 log >>> BY HAND, NOW: when the tray opens, take the reference disc out, CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in.
-log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle.
+log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
 swap-disc 720 the damaged disc (the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
 pick-release 1 600
 expect-tracks 18+

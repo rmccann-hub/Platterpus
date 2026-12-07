@@ -77,15 +77,25 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: around": the DONE lines of both (the defaults and quickdefaults blocks) name
 #: the one folder of files to send, `~/platterpus-rig/bundles/`, and the Help
 #: item that opens it; log lines only, 1068 to 1069 (1268 expanded) and 78 to 81.
+#: Re-pinned 2026-12-05 for TASKS R277, the owner's "make the full acceptance
+#: run test for everything it can": the damaged disc's secure re-read (N2 to
+#: N5) after Z6, the unknown-disc part (Z10, one `run-block` of Unknown-disc
+#: acceptance's E, F and G) after the census, Z9's `swap-disc back`, and the
+#: header's and Q's words saying so; 1068 steps to 1122 (1372 expanded), the
+#: header's figure 17 to 27 hours; and Z1's and R1's by-hand lines name the
+#: User Guide's By hand recipe (gap G23, TASKS R296), no step added.
+#: Re-pinned 2026-12-07 when R277 met R270 on one branch (both above): the
+#: merged blocks, regenerated, 1123 steps (1373 expanded); Q's DONE lines
+#: name the folder of files to send (R270) and the unknown disc (R277).
 #: Re-pinned 2026-12-05 for TASKS R310 (the owner's "everything where there is
 #: a change, makes a new drive setup and review"): A5, `log` and
 #: `expect-installed drive-setup` in section A, recording whether the drive's
 #: measurements were taken with what is installed now and when its last drive
-#: review ran; 1069 to 1071 after the merge with R270.
+#: review ran; then merged 2026-12-07 with R277 and R270 above: two steps on main's count.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "e96752cfc12c9945f085c098d432644b6e5f2c3372a9e0061b3e054eb4cc3068",
-        1071,
+        "f010920da6388222c39efbb19137a8ad4463b2b663ce713602568d7ba40342a1",
+        1125,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -137,7 +147,11 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "defaults",
         "damagedswap",
         "damagedtests",
+        # TASKS R277: the damaged disc's secure re-read while it is in, and an
+        # unknown disc after the census.
+        "damagedsecure",
         "censusloop",
+        "unknownswap",
         "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
@@ -264,7 +278,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1270), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1375), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
