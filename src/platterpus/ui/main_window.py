@@ -86,6 +86,7 @@ from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_update import UpdateMixin
 from platterpus.ui.main_window_work_time import WorkTimeMixin
+from platterpus.ui.old_rip_dialog import OldRipDialog
 from platterpus.ui.post_rip_record import PostRipRecord
 from platterpus.ui.release_picker import ReleasePickerDialog
 from platterpus.ui.rip_controls import RipControls
@@ -430,6 +431,9 @@ class MainWindow(
         # Help → Getting started, kept while open: it is non-modal (read while you
         # work), so a second request raises this one instead of opening another.
         self._getting_started: GettingStartedDialog | None = None
+        # Tools → Check an old rip… (TASKS R204), kept and raised like the guide;
+        # closeEvent closes it, which stops its worker thread.
+        self._old_rip_dialog: OldRipDialog | None = None
         # The disc-id of the disc currently on screen. MB lookups echo the
         # disc-id they were fired for; a returned result whose context doesn't
         # match this is stale (from a disc the user already swapped away from)
@@ -1111,6 +1115,11 @@ class MainWindow(
             self._script_console.close_for("the main window was closed")
             self._script_console = None
         self._close_find_release("the main window was closed")  # its thread (R207)
+        # Check an old rip (TASKS R204) owns a worker thread; closing the window
+        # stops it (its `done` cancels the job and waits, bounded).
+        if self._old_rip_dialog is not None:
+            self._old_rip_dialog.close()
+            self._old_rip_dialog = None
 
         # One budget for the whole close, not one per worker — see the docstring.
         deadline = ShutdownDeadline()
@@ -1280,6 +1289,10 @@ class MainWindow(
         # no-argument lambda: `triggered` hands its slot a `checked` bool.
         unsure_action = tools_menu.addAction("Unsure &positions…")
         unsure_action.triggered.connect(lambda: self.open_unsure_positions())
+        # Verify, and fix, a rip already on disk (TASKS R204, the owner's word of
+        # 2026-12-05). Alt+C: no other Tools item uses it.
+        old_rip_action = tools_menu.addAction("&Check an old rip…")
+        old_rip_action.triggered.connect(lambda: self.open_old_rip_check())
 
         # SET COVER ART FROM FILE… ACTS ON THE ALBUM ON SCREEN, so its home is the
         # album's right-click menu on the disc panel (maintainer, 2026-09-27;
@@ -1949,6 +1962,21 @@ class MainWindow(
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         return dialog
+
+    def open_old_rip_check(self) -> OldRipDialog:
+        """Tools → Check an old rip… (TASKS R204): open the window, or raise the open one."""
+        if self._old_rip_dialog is None:
+            # The AccurateRip client is the dialog's default (the adapter's HTTP
+            # one); CTDB's is the window's, so a test's stand-in reaches it.
+            # Deleted when it closes (its `done` has stopped its thread by then),
+            # and the slot cleared, so the next open builds a fresh one.
+            dialog = OldRipDialog(self, ctdb=self._ctdb_client)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda: setattr(self, "_old_rip_dialog", None))
+            self._old_rip_dialog = dialog
+        self._old_rip_dialog.show()
+        bring_to_front(self._old_rip_dialog)
+        return self._old_rip_dialog
 
     def _on_show_about(self) -> None:
         """Help → About: version number and support-relevant info."""

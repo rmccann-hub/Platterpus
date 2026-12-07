@@ -212,6 +212,7 @@ _HOME_REFERENCES: dict[str, str] = {
     "ui/main_window_provision.py": "rig session folders under ~/platterpus-rig: rig",
     "ui/dialogs/run_tests_dialog.py": "reads: a file dialog's starting folder (it writes only under settings: the scripts folder)",
     "ui/dialogs/script_console.py": "reads: a file dialog's starting folder",
+    "ui/old_rip_dialog.py": "reads: a file dialog's starting folder (its report goes under logs, its copies where the person picks)",
     "app.py": "--rig-session's default folder under ~/platterpus-rig: rig",
     "ui/uninstall_dialog.py": "reads: the uninstaller itself",
     "deps/user_locations.py": "reads: the uninstaller's own locations",
