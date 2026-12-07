@@ -902,7 +902,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      of the drive, never a failure. And `disc.tags_from_cd_text` (R206): true
 #      when an unknown rip's track list was filled from the disc's CD-TEXT at the
 #      user's choice (cells stay editable); false otherwise; null when unknown.
-# v50 (TASKS R310, additions only): `settings.drive_setup`, frozen at Start like
+# v50 (TASKS R207, after 0.7.133 shipped v49): `disc.release_found_by`, how the
+#      release the rip is tagged from was found, read at Start: `text_search`,
+#      `pasted_link` or `barcode` (Rip → Find the release by hand…),
+#      `disc_id_lookup` (MusicBrainz matched the disc's ID, the picker included)
+#      or `no_release` (an unknown-album rip); null when Start did not read it.
+#      Also v50, still unreleased, additions only (TASKS R310):
+#      `settings.drive_setup`, frozen at Start like
 #      the rest of `settings`: whether the drive's measurements (its
 #      declarations, cache verdict and offset search) were taken with what is
 #      installed now. `state` (`current`, `stale`, `not_stamped` for a profile

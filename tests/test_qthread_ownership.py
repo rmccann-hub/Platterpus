@@ -359,6 +359,18 @@ _FLAG_ONLY_CANCELS: dict[str, str] = {
         "1800 s, so shutdown may abandon this thread — safe, because exit bypasses "
         "interpreter teardown (platterpus.hard_exit)."
     ),
+    "ReleaseSearchWorker": (
+        "Find the release by hand (TASKS R207). Its work is a queue of bounded "
+        "MusicBrainz requests (the adapter's 30 s socket timeout each), one per "
+        "turn of the thread's event loop: each fetch re-posts the next through a "
+        "queued signal, so between requests the thread sits in its event loop, "
+        "where quit() reaches it. cancel() empties the queue and sets the flag the "
+        "next step and every emit test, so no request starts and no result is "
+        "emitted after it. The one request in flight cannot be interrupted: "
+        "musicbrainzngs owns its socket and there is no child process to kill. A "
+        "shutdown that lands mid-request abandons the thread for at most that one "
+        "request (stop_thread), and exit takes the hard_exit path."
+    ),
     "UpdateInstallWorker": (
         "The blocking work is a chunked HTTP download whose loop tests the flag at "
         "the top of every iteration (update_install.download_and_install, verified "

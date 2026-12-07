@@ -1428,6 +1428,10 @@ def test_schema_version_is_27() -> None:
     # C2 keys (`tests/test_round44_dot37_lines.py`).
     # v49 also added `derived_extras`, HDCD, the de-emphasised copy and the disc image
     # (TASKS R201-R203; `tests/test_derived_extras.py`).
+    # v50 added `disc.release_found_by`, how the release was found (TASKS R207;
+    # `tests/test_ui_find_release.py`). v49 had shipped in 0.7.133.
+    # Also v50, unreleased, additions only: `settings.drive_setup` (TASKS R310;
+    # `tests/test_drive_review.py`).
     assert REPORT_SCHEMA_VERSION == 50
 
 

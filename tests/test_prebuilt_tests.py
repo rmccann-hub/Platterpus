@@ -73,19 +73,23 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned the same day for TASKS R267: comments in F and G2 saying that
 #: asking for the lock is not holding it, and that both X7 steps wait for the
 #: rip's own Tray lock: row to say held; no step added (1068).
+#: Re-pinned 2026-12-05 for TASKS R270, the owner's "i dont want to need to look
+#: around": the DONE lines of both (the defaults and quickdefaults blocks) name
+#: the one folder of files to send, `~/platterpus-rig/bundles/`, and the Help
+#: item that opens it; log lines only, 1068 to 1069 (1268 expanded) and 78 to 81.
 #: Re-pinned 2026-12-05 for TASKS R310 (the owner's "everything where there is
 #: a change, makes a new drive setup and review"): A5, `log` and
 #: `expect-installed drive-setup` in section A, recording whether the drive's
 #: measurements were taken with what is installed now and when its last drive
-#: review ran; 1068 to 1070.
+#: review ran; 1069 to 1071 after the merge with R270.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "0aec0b9ecbc06727d9ef029bb4b2ff6f49c3da8b3a239bf4d0e441e827e57878",
-        1070,
+        "e96752cfc12c9945f085c098d432644b6e5f2c3372a9e0061b3e054eb4cc3068",
+        1071,
     ),
     "quickcheck.txt": (
-        "ba5bccdad471c42f3669041b37924adf8cf7aaa94eabad8d72ae1bb036017cf2",
-        78,
+        "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
+        81,
     ),
 }
 
@@ -260,7 +264,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1269), ("quickcheck", "quickcheck.txt", 78)],
+    [("full", "fullacceptance.txt", 1270), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

@@ -1157,6 +1157,9 @@ class RipMixin(MainWindowShared):
         if started is not None:  # the tags it was handed, kept with its record
             started.metadata = params.metadata
             started.tags_from_cd_text = self._tags_came_from_cd_text(params.unknown)
+            started.release_found_by = self._release_found_by_now(
+                params.unknown, params.release_id
+            )
         self._rip_controls.set_rip_active(True)
         self._set_rip_lock(True)  # grey out everything that would conflict mid-rip
         # Keep the window repainting during the rip (Plasma 6 Wayland black-window
@@ -2078,6 +2081,10 @@ class RipMixin(MainWindowShared):
             # v49 (R206): the unknown rip's tags came from the disc's CD-TEXT.
             "tags_from_cd_text": getattr(
                 self._post_rip_record(), "tags_from_cd_text", None
+            ),
+            # v50 (R207): how the release was found, read at Start.
+            "release_found_by": getattr(
+                self._post_rip_record(), "release_found_by", None
             ),
             "musicbrainz_release_id": (self._current_release_id or None),
             # The disc ID the tags were looked up for (v34); the report compares
@@ -3608,7 +3615,7 @@ class RipMixin(MainWindowShared):
         guards its own emit, so it adds no ``closeEvent`` teardown obligation.
         """
         from platterpus import evidence_bundle
-        from platterpus.paths import LOG_DIR
+        from platterpus.paths import LOG_DIR, SEND_DIR
 
         album_dir = pending.album_dir
         stamp = pending.stamp
@@ -3616,11 +3623,15 @@ class RipMixin(MainWindowShared):
         outcome = pending.outcome
         diagnostics = pending.diagnostics
         diagnostics_files = dict(pending.diagnostics_files)
-        # Inside the acceptance session's folder while one runs — everything a
-        # session makes lives there (`test_session.SessionLayout`). Read on the GUI
-        # thread, before the daemon starts, because the session can end meanwhile.
+        # THE ONE FOLDER OF FILES TO SEND (the owner, 2026-12-05, TASKS R270):
+        # every report bundle goes there, beside every test bundle. Only while a
+        # test session runs does it stay among that session's working files
+        # (`test_session.SessionLayout.rip_bundles`): the test bundle carries the
+        # same, and a Full acceptance run's sixty-odd report bundles would bury
+        # the one file to send. Read on the GUI thread, before the daemon starts,
+        # because the session can end meanwhile.
         session = getattr(self, "_acceptance_layout", None)
-        dest_dir = getattr(session, "rip_bundles", None) or LOG_DIR / "bundles"
+        dest_dir = getattr(session, "rip_bundles", None) or SEND_DIR
 
         def work() -> None:
             result = evidence_bundle.build_bundle(
@@ -3659,10 +3670,24 @@ class RipMixin(MainWindowShared):
         if path is not None:
             included = len(getattr(result, "included", []) or [])
             excluded = len(getattr(result, "skipped", []) or [])
+            from platterpus.paths import SEND_DIR
+
+            # The folder is named with the file, the same way every route names
+            # it (TASKS R270), so the person never has to look for it. Inside a
+            # test run the report bundle is a working file of the run, and the
+            # line says the test bundle is the one to send instead.
+            what_to_send = (
+                "This is the one file to send if you are reporting a problem. It "
+                f"is in {path.parent}; Help → Open the folder of files to send "
+                "opens that folder at any time."
+                if path.parent == SEND_DIR
+                else "This rip is part of a test run, whose test bundle carries "
+                "the same: send that one when the run ends."
+            )
             self._rip_progress.append_log_line(
                 f"ⓘ Report bundle written — {path} "
                 f"({included} file(s) included, {excluded} excluded; no audio). "
-                "This is the one file to send if you are reporting a problem."
+                f"{what_to_send}"
             )
 
     # --- Post-rip CTDB verify (opt-in, KDD-14 Phase 1) ----------------------

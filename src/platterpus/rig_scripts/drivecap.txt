@@ -225,9 +225,14 @@ snapshot atend
 log =============================================================
 log ONE STEP LEFT, AND IT IS YOURS: section J below asks you to
 log close this console while a rip reads. Once it has stopped,
-log send the ONE .tar.gz named on the "SEND THIS ONE FILE"
-log line in the app log - it is under
-log ~/.local/share/platterpus/bundles/
+log send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
 log Then, by hand: suspend and wake the PC, run Disc census; reboot,
 log run Disc census; power it off fully, run Disc census. Send each.
 log =============================================================
