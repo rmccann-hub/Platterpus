@@ -685,6 +685,7 @@ jobs:
           python3 scripts/evidence_manifest.py branch
           python3 scripts/evidence_manifest.py tags
           python3 scripts/evidence_manifest.py laps
+          python3 scripts/evidence_manifest.py defaults --ref HEAD
           # HR-2.1 b: before the removal merges, each moved folder still on the
           # default branch must equal its tree at the evidence commit.
           python3 scripts/evidence_manifest.py unchanged --ref origin/main

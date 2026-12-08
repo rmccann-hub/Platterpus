@@ -429,3 +429,68 @@ def test_correcting_commit_may_be_filled_and_replaced_but_never_emptied(
     assert emptied and "emptied" in emptied[0], emptied
     changed = kept(five, _six(("a/README.md", _C3, "")))
     assert changed and "has been changed" in changed[0], changed
+
+
+def _git_repo(tmp_path: Path) -> Path:
+    root = tmp_path / "repo"
+    (root / "docs" / "run1").mkdir(parents=True)
+    for args in (
+        ["init", "-q", "-b", "main"],
+        ["config", "user.email", "t@example.invalid"],
+        ["config", "user.name", "t"],
+    ):
+        subprocess.run(["git", "-C", str(root), *args], check=True)
+    return root
+
+
+def _commit(root: Path, message: str) -> str:
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", message], check=True)
+    return subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _write_manifest(root: Path, readme: bytes, correcting: str) -> None:
+    from laplang.evidence import HEADER_SIX
+
+    digest = hashlib.sha256(readme).hexdigest()
+    row = (
+        f"docs/run1/README.md\t{len(readme)}\t{digest}\t{'a' * 40}\t{'b' * 40}"
+        f"\t{correcting}\n"
+    )
+    (root / "docs" / "evidence-manifest.tsv").write_text(HEADER_SIX + "\n" + row)
+
+
+def test_hr_2_2_d_reads_a_default_branch_copy_against_its_row(tmp_path: Path) -> None:
+    """HR-2.2 d (protocol v12): a README the default branch still holds is the
+    row's bytes while correcting_commit is empty; once corrected, it fails until
+    the row names the correcting commit, and then passes."""
+    import evidence_trees
+
+    root = _git_repo(tmp_path)
+    filed = b"# run 1\n"
+    (root / "docs" / "run1" / "README.md").write_bytes(filed)
+    _write_manifest(root, filed, "")
+    _commit(root, "file run 1")
+    problems, examined = evidence_trees.check_default_copies(root, "HEAD")
+    assert (problems, examined) == ([], 1)
+
+    (root / "docs" / "run1" / "README.md").write_bytes(b"# run 1, corrected\n")
+    fix = _commit(root, "correct the README")
+    problems, _ = evidence_trees.check_default_copies(root, "HEAD")
+    assert problems and "correcting_commit is empty" in problems[0], problems
+
+    _write_manifest(root, filed, fix)
+    _commit(root, "name the correcting commit")
+    problems, examined = evidence_trees.check_default_copies(root, "HEAD")
+    assert (problems, examined) == ([], 1), problems
+
+    _write_manifest(root, filed, "c" * 40)
+    _commit(root, "name a commit that is not there")
+    problems, _ = evidence_trees.check_default_copies(root, "HEAD")
+    assert problems and "not an ancestor" in problems[0], problems
+

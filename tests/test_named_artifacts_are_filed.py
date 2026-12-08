@@ -69,7 +69,9 @@ def _filed_as_evidence() -> dict[str, str]:
     rows: dict[str, str] = {}
     for line in MANIFEST.read_text(encoding="utf-8").splitlines()[1:]:
         cells = line.split("\t")
-        if len(cells) == 5:
+        # Five fields, or six from 2026-12-08 (HR-2.2 f: every reader of the
+        # manifest reads both shapes, `correcting_commit` being the sixth).
+        if len(cells) in (5, 6):
             rows[cells[0]] = cells[2]
     return rows
 

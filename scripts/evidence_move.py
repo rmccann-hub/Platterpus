@@ -45,7 +45,7 @@ from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_manifest  # needs the path line above
-from laplang.evidence import HEADER
+from laplang.evidence import HEADER_SIX
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 IDENTITY_NAME: Final[str] = "evidence"
@@ -164,7 +164,7 @@ def rows(clone: Path, commit: str, base: str, entries: Sequence[Entry]) -> str:
     """The manifest rows (§4), sha256 read from the blobs themselves."""
     import hashlib
 
-    lines = [HEADER]
+    lines = [HEADER_SIX]
     for e in entries:
         data = subprocess.run(
             ["git", "-C", str(clone), "cat-file", "blob", e.blob],
@@ -175,7 +175,8 @@ def rows(clone: Path, commit: str, base: str, entries: Sequence[Entry]) -> str:
         if len(data) != e.size:
             raise SystemExit(f"{e.path}: read {len(data)} bytes, ls-tree said {e.size}")
         digest = hashlib.sha256(data).hexdigest()
-        lines.append(f"{e.path}\t{e.size}\t{digest}\t{commit}\t{base}")
+        # Six fields (HR-2.2 a): a moved file's correcting_commit starts empty.
+        lines.append(f"{e.path}\t{e.size}\t{digest}\t{commit}\t{base}\t")
     return "\n".join(lines) + "\n"
 
 
