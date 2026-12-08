@@ -2241,6 +2241,11 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # declares seam-commands=10fad76d…, for them to land byte for byte. Their lap
     # 9, declaring that hash, retired this entry on 2026-12-07: it declares
     # seam-commands=10fad76d…, landed in their tree at `3b63ccc0`.
+    # Round 45, 2026-12-08: their lap 3 (S12) declares seam-commands=5eb0eccb…,
+    # `.38`'s text with our `--stop-disc-at-exit` cell open, landed here byte for
+    # byte; our lap 4 fills that cell (its S9) and declares seam-commands=0d2ae588…
+    # for them to land. Their next lap, declaring it, retires this entry.
+    "round-45-lap-03.md": "seam-commands, our cell for --stop-disc-at-exit",
 }
 
 
