@@ -30,7 +30,11 @@ from PySide6.QtCore import QEvent, QObject, QSize
 from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
-from platterpus.ui.dialogs.centering import CenteredDialog, center_on_anchor
+from platterpus.ui.dialogs.centering import (
+    CenteredDialog,
+    center_on_anchor,
+    placement_anchor,
+)
 from platterpus.ui.dialogs.fit_reassert import ask_back_if_shrunk
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX
 from platterpus.ui.dialogs.message_box_fit import fit_message_box
@@ -164,13 +168,12 @@ def fit_before_centring(dialog: QDialog) -> None:
     the user will actually see. Details: `message_box_fit.py`.
 
     The screen is the one :func:`center_on_anchor` will centre on — the anchor
-    window's — so the size and the place are decided against the same screen.
+    window's, from the same :func:`placement_anchor` — so the size and the place are decided against the same screen.
     Never raises: sizing is cosmetic, like placement, and an exception escaping a
     Qt event filter would reach the crash dialog for every box the app opens.
     """
     try:
-        parent = dialog.parentWidget()
-        anchor = parent.window() if parent is not None else QApplication.activeWindow()
+        anchor = placement_anchor(dialog)
         screen = (
             (anchor.screen() if anchor is not None else None)
             or dialog.screen()

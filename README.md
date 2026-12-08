@@ -79,10 +79,12 @@ tick the option that lets it run as a program. Then double-click it.
 The first time it opens, Platterpus may offer to add itself to your applications
 menu. Accept if you want it there.
 
-It then asks **Install the ripping tools?**: the ripping tool, cyanrip, runs in a small
-container so that it never touches the rest of your system, and Platterpus installs
-it for you. Answer **Yes**. The first time it takes up to twenty minutes and may ask
-for your password once. Nothing here needs a terminal.
+It then asks **Install the ripping tools and set up your drive?**, one question for
+both. The ripping tool, cyanrip, runs in a small container so that it never touches
+the rest of your system, and Platterpus installs it for you. Answer **Yes**. The first
+time it takes up to twenty minutes and may ask for your password once. When it is
+done, **Set up drive** opens by itself (section 3), with no second question. Nothing
+here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
@@ -95,7 +97,8 @@ Every drive starts reading a few samples early or late. The *read offset* correc
 that, and a rip is only bit-perfect, and only matches AccurateRip, when it is right.
 You set it once per drive.
 
-After setup, Platterpus offers to do this. You can also open it any time with
+If you answered **Yes** in section 2, this window opens by itself when setup is done.
+You can also open it any time with
 **Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is

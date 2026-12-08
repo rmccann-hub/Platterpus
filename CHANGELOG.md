@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Yes/no boxes open over the window you are using, on its monitor, and the first run asks one question for both setups** (the owner, 2026-12-08, TASKS R311). A question asked while the setup wizard, Setup & Updates or another window of ours was in use was stacked above that window but placed over the main window, so on a two-monitor desktop it opened on the other screen; it is now placed over the window it blocks, and the log says where every dialog opened. The first launch now asks *Install the ripping tools and set up your drive?* once: Yes installs the tools and then opens Set up drive by itself, with no second question. The Getting started guide (and README's copy of it) says so.
+
 ## [0.7.134] — 2026-12-07
 
 ### Added

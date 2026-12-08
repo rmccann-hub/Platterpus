@@ -69,6 +69,11 @@ SHORTCUT_TITLE: str = "Add app shortcut"
 SHORTCUT_ASK_TITLE: str = "Add app shortcut?"
 SHORTCUT_ADDED_TITLE: str = "App shortcut added"
 SHORTCUT_FAILED_TITLE: str = "Couldn't add the app shortcut"
+# The first-run question, one for both setups (the owner, 2026-12-08: "shouldn't
+# it ask to just do both?"): Yes installs the ripping tools, then opens Set up
+# drive. A question, and not the wizard's own title, so the two windows cannot be
+# mistaken for each other (UX review F4).
+FIRST_RUN_SETUP_TITLE: str = "Install the ripping tools and set up your drive?"
 
 
 class ProvisioningMixin(MainWindowShared):
@@ -108,6 +113,10 @@ class ProvisioningMixin(MainWindowShared):
     #: wizard closed without running is reported as "not installed yet", not as
     #: a failed install.
     _host_setup_runs: int = 0
+    #: The first-run question was answered Yes, so Set up drive opens by itself
+    #: once setup reports ready (`_on_host_setup_finished`), with no second
+    #: question. Cleared when it opens. See `_maybe_offer_host_setup`.
+    _drive_setup_after_host_setup: bool = False
     #: The drive whose disc read failed because the ripper was not installed yet
     #: (`_on_disc_info_failed`); read again when setup reports ready. "" if none.
     _disc_waits_for_ripper: str = ""
@@ -461,7 +470,7 @@ class ProvisioningMixin(MainWindowShared):
         return cyanrip_on_host()
 
     def _first_run_question_pending(self) -> bool:
-        """True while "Install the ripping tools?" is still to be asked this launch.
+        """True while the first-run setup question is still to be asked this launch.
 
         The launch report can arrive before it (a fresh install's probe finds no
         ripper at once); it then leaves the wizard to the question. The same
@@ -498,6 +507,15 @@ class ProvisioningMixin(MainWindowShared):
 
         The title is a question, and a different one from the wizard's ("Set up
         Platterpus"), so the two windows cannot be mistaken for each other (F4).
+
+        **One question for both setups (the owner, 2026-12-08:** *"shouldn't it
+        ask to just do both?"*). A first run needs the ripping tools AND the
+        drive's read offset, and they used to be two questions: this one, then
+        "Set up your drive" on a later launch or a disc, each its own yes/no box.
+        A Yes here now counts for both: the drive offer is marked as made, and Set
+        up drive opens by itself once setup reports ready
+        (`_open_drive_setup_after_host_setup`). A No still declines only the
+        tools, so the drive offer comes once the tools are installed.
         """
         if self._config.host_setup_prompted:
             return
@@ -505,10 +523,14 @@ class ProvisioningMixin(MainWindowShared):
         self._save_config_or_report("the host-setup offer was made")
         choice = message_boxes.question(
             self,
-            "Install the ripping tools?",
-            "Platterpus needs a one-time setup to install its ripping tool "
-            "(cyanrip) in a small container — no terminal required. Set it up "
-            "now?\n\nYou can also do this later: Tools → Setup & Updates… → Run setup…"
+            FIRST_RUN_SETUP_TITLE,
+            "Platterpus needs a one-time setup, in two parts, and Yes does both:\n\n"
+            "1. Install its ripping tool (cyanrip) in a small container — no "
+            "terminal required.\n"
+            "2. Then set up your drive: its read offset, which a bit-perfect rip "
+            "needs, and a check of its audio cache once an audio CD is in.\n\n"
+            "Do both now?\n\nYou can also do this later: Tools → Setup & Updates… "
+            "→ Run setup… and Set up drive…"
             "\n\nNew to Platterpus? Help → Getting started… walks through setup and "
             "a first rip.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -519,6 +541,11 @@ class ProvisioningMixin(MainWindowShared):
         # already know that the question was answered.
         self._record_first_run_setup_answer()
         if choice == QMessageBox.StandardButton.Yes:
+            # The Yes covers the drive too: never asked again, and opened by
+            # itself once setup is ready (see the docstring).
+            self._config.drive_setup_prompted = True
+            self._save_config_or_report("the drive-setup offer was made")
+            self._drive_setup_after_host_setup = True
             self.open_host_setup_dialog()
         else:
             log.info("first-run setup declined; showing the setup notice instead")
@@ -2061,3 +2088,40 @@ class ProvisioningMixin(MainWindowShared):
                     self._on_drive_changed(waiting)
             except Exception:  # noqa: BLE001 — best-effort refresh
                 log.exception("post-host-setup refresh failed")
+            if self._drive_setup_after_host_setup:
+                self._hold_drive_setup_after_host_setup()
+
+    def _hold_drive_setup_after_host_setup(self) -> None:
+        """Open Set up drive once the main window is free (the second half of Yes).
+
+        Held, not opened here: this slot runs while the setup wizard is still on
+        screen, and the dependency summary may follow it, so opening now would
+        stack a second modal on one the user has not closed. `hold_until_free`
+        waits for both.
+        """
+        from platterpus.ui.hold_for_user import hold_until_free
+
+        hold_until_free(
+            self,
+            self._open_drive_setup_after_host_setup,
+            still_wanted=lambda: (
+                self._drive_setup_after_host_setup and not self._unattended
+            ),
+            what="Set up drive after setup",
+        )
+
+    def _open_drive_setup_after_host_setup(self) -> None:
+        """Open Set up drive for the first-run Yes, once a drive is listed.
+
+        The drive list is read again after setup, off the GUI thread, so the
+        picker may still be empty: then the flag stays set and
+        `MainWindow._on_drive_list_ready` asks again when the list arrives.
+        """
+        if not self._drive_setup_after_host_setup:
+            return
+        if not self._drive_picker.current_device():
+            log.info("Set up drive after setup: waiting for the drive list")
+            return
+        self._drive_setup_after_host_setup = False
+        log.info("first-run Yes: opening Set up drive now that setup is ready")
+        self._open_drive_setup(automatic=False)

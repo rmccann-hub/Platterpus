@@ -38,6 +38,7 @@ from platterpus.deps.manager import DependencyReport
 from platterpus.deps.registry import DependencySpec, Tier
 from platterpus.deps.resolvers import MissingItem
 from platterpus.ui import main_window_deps, message_boxes
+from platterpus.ui.main_window_provision import FIRST_RUN_SETUP_TITLE
 
 _ABSENT = ProbeResult(present=False, version=None, location=None)
 
@@ -428,7 +429,7 @@ def test_the_question_and_the_wizard_have_different_titles(
     window._maybe_offer_host_setup()
 
     title, text = asked[0]
-    assert title == "Install the ripping tools?"
+    assert title == FIRST_RUN_SETUP_TITLE
     assert title != SetupCopy().title
     assert "…." not in text, text
 
@@ -609,8 +610,112 @@ def test_a_launch_report_that_lands_before_the_question_leaves_it_to_the_questio
     assert wizards == [], "the report opened the wizard before the question"
 
     _wait(0.3)  # the start-up timer fires and the first-run offers are made
-    assert asked == ["Install the ripping tools?"], asked
+    assert asked == [FIRST_RUN_SETUP_TITLE], asked
     expected = 1 if answer == QMessageBox.StandardButton.Yes else 0
     assert len(wizards) == expected, f"{len(wizards)} wizards after {answer}"
     assert boxes == [], f"the report was followed by {boxes}"
     assert not window._first_run_question_pending()
+
+
+def _yes_then_setup_ready(
+    window: Any, monkeypatch: pytest.MonkeyPatch, device: str
+) -> list[bool]:
+    """Answer the first-run question Yes, then report setup ready; return each
+    Set up drive opening (its ``automatic`` flag)."""
+    opened: list[bool] = []
+    monkeypatch.setattr(
+        message_boxes, "question", lambda *_a, **_k: QMessageBox.StandardButton.Yes
+    )
+    monkeypatch.setattr(window, "refresh_drives", lambda: None)
+    monkeypatch.setattr(window, "run_dependency_check_async", lambda **_k: None)
+    monkeypatch.setattr(window._drive_picker, "current_device", lambda: device)
+    monkeypatch.setattr(
+        window, "_open_drive_setup", lambda *, automatic: opened.append(automatic)
+    )
+    window._maybe_offer_host_setup()
+    window._on_host_setup_finished(True)
+    return opened
+
+
+def test_one_yes_installs_the_tools_then_opens_set_up_drive(
+    make_window: Callable[..., Any],
+    wizards: list[object],
+    no_ripper: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The owner, 2026-12-08: "shouldn't it ask to just do both?".
+
+    One question at first run: Yes opens the setup wizard and, once setup reports
+    ready, Set up drive, with no second yes/no box. The drive offer is marked as
+    made, so it is never asked as a question of its own.
+    """
+    window = make_window(config=Config(host_setup_prompted=False))
+    asked: list[str] = []
+    monkeypatch.setattr(window, "_maybe_offer_drive_setup", lambda: asked.append("q"))
+
+    opened = _yes_then_setup_ready(window, monkeypatch, "/dev/sr0")
+
+    assert len(wizards) == 1, "Yes did not open the setup wizard"
+    assert opened == [False], f"Set up drive opened {opened} after one Yes"
+    assert window._config.drive_setup_prompted, "the drive offer would be asked again"
+    assert not window._drive_setup_after_host_setup, "it would open a second time"
+    assert asked == []
+    assert not window._should_offer_drive_setup()
+
+
+def test_set_up_drive_waits_for_the_drive_list_after_setup(
+    make_window: Callable[..., Any],
+    wizards: list[object],
+    no_ripper: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Setup re-reads the drive list off the GUI thread, so no drive may be
+    listed when it reports ready: Set up drive opens when the list arrives."""
+    window = make_window(config=Config(host_setup_prompted=False))
+    opened = _yes_then_setup_ready(window, monkeypatch, "")
+    assert opened == [], "Set up drive opened with no drive to set up"
+    assert window._drive_setup_after_host_setup, "the Yes was forgotten"
+
+    monkeypatch.setattr(window._drive_picker, "current_device", lambda: "/dev/sr0")
+    monkeypatch.setattr(window._drive_picker, "populate", lambda _d: None)
+    window._on_drive_list_ready([])
+    assert opened == [False], "the drive list arrived and Set up drive did not open"
+    window._on_drive_list_ready([])
+    assert opened == [False], "a second drive list opened it again"
+
+
+def test_a_failed_setup_does_not_open_set_up_drive(
+    make_window: Callable[..., Any],
+    wizards: list[object],
+    no_ripper: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only a setup that made the tools usable goes on to the drive."""
+    window = make_window(config=Config(host_setup_prompted=False))
+    opened: list[bool] = []
+    monkeypatch.setattr(
+        message_boxes, "question", lambda *_a, **_k: QMessageBox.StandardButton.Yes
+    )
+    monkeypatch.setattr(window._drive_picker, "current_device", lambda: "/dev/sr0")
+    monkeypatch.setattr(
+        window, "_open_drive_setup", lambda *, automatic: opened.append(automatic)
+    )
+    window._maybe_offer_host_setup()
+    window._on_host_setup_finished(False)
+    assert opened == []
+
+
+def test_no_leaves_the_drive_offer_for_later(
+    make_window: Callable[..., Any],
+    wizards: list[object],
+    no_ripper: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """No declines the tools only: the drive offer comes once they are there."""
+    window = make_window(config=Config(host_setup_prompted=False))
+    monkeypatch.setattr(
+        message_boxes, "question", lambda *_a, **_k: QMessageBox.StandardButton.No
+    )
+    window._maybe_offer_host_setup()
+    assert not window._config.drive_setup_prompted
+    assert not window._drive_setup_after_host_setup

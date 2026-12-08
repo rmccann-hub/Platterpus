@@ -18,14 +18,17 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QRect, QSize
+from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
 from platterpus.ui.dialogs import fit_reassert as fit
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX, fit_dialog_to_screen
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
-from platterpus.ui.dialogs.stacking import stack_above_window_it_blocks
+from platterpus.ui.dialogs.stacking import (
+    stack_above_window_it_blocks,
+    window_it_blocks,
+)
 
 log = logging.getLogger(__name__)
 
@@ -68,11 +71,41 @@ def _clamp_to(frame: QRect, avail: QRect, side_margin: int = 0) -> QRect:
     return r
 
 
-def center_on_anchor(widget: QWidget) -> None:
-    """Place `widget` over its parent window, clamped on-screen, and raise it.
+def placement_anchor(widget: QWidget) -> QWidget | None:
+    """The window `widget` is centred over: the window it blocks, else its parent's.
 
-    Moves the dialog to the centre of its parent window (or the active window /
-    screen), clamps it fully onto the visible screen, then raises it to the front
+    **Why the window it blocks comes first (the owner's report, 2026-12-08:**
+    *"the windows asking yes or no show up on different monitor screens and are
+    out of order"*). An application-modal question freezes every window of ours
+    until it is answered, and `stacking.stack_above_window_it_blocks` already
+    stacks it above the window the user was in (TASKS R96). But it was still
+    CENTRED over its parent, the main window. With the main window on one monitor
+    and the window in use (the setup wizard, Setup & Updates, Run tests) on
+    another, the question opened on the far monitor while the window in front of
+    the user refused every click. Where a question is stacked and where it is
+    placed must be the same window, so both read `stacking.window_it_blocks`.
+
+    Only for an application-modal dialog, as for the stacking: a window-modal or
+    modeless one blocks nothing but its own window, so it stays over its parent.
+    ``None`` means there is no window to centre on (the caller centres on a
+    screen). Never raises; a dialog whose C++ object is gone has no anchor.
+    """
+    try:
+        if widget.windowModality() == Qt.WindowModality.ApplicationModal:
+            blocked = window_it_blocks(widget)
+            if blocked is not None:
+                return blocked
+        parent = widget.parentWidget()
+        return parent.window() if parent is not None else QApplication.activeWindow()
+    except RuntimeError:
+        return None
+
+
+def center_on_anchor(widget: QWidget) -> None:
+    """Place `widget` over the window it blocks, clamped on-screen, and raise it.
+
+    Moves the dialog to the centre of :func:`placement_anchor` (the window it
+    blocks, else its parent window, else the active window or the screen), clamps it fully onto the visible screen, then raises it to the front
     and gives it focus — so it opens where the user is looking, fully visible, and
     not buried behind other windows.
 
@@ -83,8 +116,7 @@ def center_on_anchor(widget: QWidget) -> None:
     catches ``QMessageBox`` and other dialogs that don't subclass this).
     """
     try:
-        parent = widget.parentWidget()
-        anchor = parent.window() if parent is not None else QApplication.activeWindow()
+        anchor = placement_anchor(widget)
         frame = widget.frameGeometry()
         if anchor is not None and anchor is not widget:
             frame.moveCenter(anchor.frameGeometry().center())
@@ -106,6 +138,15 @@ def center_on_anchor(widget: QWidget) -> None:
         if screen is not None:
             frame = _clamp_to(frame, screen.availableGeometry(), SIDE_MARGIN_PX)
         widget.move(frame.topLeft())
+        # Said in the log, so the order and the place of every question can be
+        # read back from a user's log.txt: the owner's report of 2026-12-08 could
+        # not be, because nothing recorded where a box opened.
+        log.info(
+            "dialog %r placed over %r on screen %r",
+            widget.windowTitle(),
+            anchor.windowTitle() if anchor is not None else None,
+            screen.name() if screen is not None else None,
+        )
         # Surface it to the FRONT and give it focus. Centring alone isn't enough:
         # a real-user report had the (correctly parented) prompt open on the main
         # window's monitor but BEHIND other windows, so it looked like nothing
