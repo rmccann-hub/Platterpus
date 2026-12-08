@@ -1345,7 +1345,10 @@ PIN_UNDER_REVIEW_MESON_OPTIONS: Final[tuple[str, ...]] = ("-Ddeclare_released=tr
 #: **Still 44 for `.37` from 2026-12-03**: published on beta inside round 44 while it
 #: is open (`release_seq` 52, `handshake_round` 44, `round_closed: false`), the
 #: round's closing pin under their owner's override (their lap 5's PIN-POLICY).
-PIN_UNDER_REVIEW_ROUND: Final[int] = 44
+#: **45 from 2026-12-08**: their lap 1 opens round 45 on `.37`, `FORK_PIN` since
+#: round 44 closed; `.38` is built inside it and published after our 0.7.135
+#: (their S4), under their owner's override of R8 point 3.
+PIN_UNDER_REVIEW_ROUND: Final[int] = 45
 
 #: Whether the fork has PUBLISHED :data:`PIN_UNDER_REVIEW` as a numbered release.
 #:

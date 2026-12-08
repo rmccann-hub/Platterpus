@@ -1747,7 +1747,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4060 -> 4061** (2026-12-04, TASKS R262): `ripper_choices` names Change cyanrip build…, which lists the published builds too.
     # **-> 4078** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
-    "deps/fork_source.py": 4099,
+    "deps/fork_source.py": 4102,  # R45 (2026-12-08): round 45 opens; PIN_UNDER_REVIEW_ROUND's history gains its line, 4099 -> 4102.
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -3863,13 +3863,13 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # types; splitting the turn line from the decision it phrases would put one
     # answer in two files.
     "scripts/lap_turn.py": 304,
-    "scripts/evidence_manifest.py": 351,  # +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
+    "scripts/evidence_manifest.py": 359,  # R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # 2026-10-14, HR-2 §6-§7: the manifest's parser and the by-hash fetcher a
     # checker reads evidence through. Splitting the fetcher from the parser
     # would leave each needing the other's types.
     # 348 from 333 (2026-11-17): the evidence-branch fetch keeps older
     # commits reachable after the tip is read; that fix is the fetcher's own.
-    "scripts/laplang/evidence.py": 348,
+    "scripts/laplang/evidence.py": 380,  # R269 (2026-12-08): the six-field manifest shape, read beside the five-field one (HR-2.2 f), 348 -> 380.
     # **632** (2026-10-12): joined at birth, recorded with its reason rather than
     # split. One job, judging one Bash call against Critical rule #8, run by Claude
     # Code as a single script; about half its lines are comments and docstrings for
@@ -3921,7 +3921,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **938 -> 945** (2026-10-12): `PARTS` moves to our round 32 lap 2, with the
     # dated "why it moved" note every move of it has carried.
     # **945 -> 952** (2026-10-14): `PARTS` moves to our round 33 lap 2, the same way.
-    "scripts/emit_envelope.py": 952,
+    "scripts/emit_envelope.py": 959,  # R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
     "scripts/evidence_file.py": 370,
@@ -3971,7 +3971,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **4602 -> 4623** (2026-11-23, protocol v10 §18): the gate implements 10 (`PROTOCOL_VERSION`) while our laps still declare 9 (`DECLARED_PROTOCOL`), each with the condition that moved it or holds it; the step is the constant, v10 adding no field and no row.
     # **4623 -> 4632** (2026-11-30): the gate implements protocol 11, with the record beside the constant of why it may (v11 byte-identical in both trees, §19), as each version step has carried.
     # **4632 -> 4635** (2026-12-02, round 44): our laps declare 11 (`DECLARED_PROTOCOL`), with the record beside the constant of why they may (our lap 2 S3, their lap 3 S7), as each declared step has carried.
-    "scripts/handshake.py": 4635,
+    "scripts/handshake.py": 4736,  # protocol 12 (2026-12-08): §5b step 5, rows C50 and C51, belongs beside steps 1 to 4, 4635 -> 4736.
     # 428 lines when TASKS recorded the gap, 433 by the time the ratchet reached it.
     # **433 -> 455** (2026-10-14, HR-2 §6d): B1 places the evidence a statement
     # cites at its own path in the re-run tree, before running the command.

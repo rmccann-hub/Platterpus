@@ -1491,7 +1491,7 @@ RETROSPECTIVE_ROUNDS: frozenset[int] = frozenset({1, 2, 3})
 OUR_REPO_URL: Final[str] = "https://github.com/rmccann-hub/Platterpus"
 FORK_REPO_URL: Final[str] = "https://github.com/rmccann-hub/cyanrip"
 
-CURRENT_ROUND: Final[int] = 44
+CURRENT_ROUND: Final[int] = 45
 
 
 # --- The shared wire format (protocol §8) -----------------------------------
@@ -1597,7 +1597,14 @@ def _fenced_lines(lines: list[str]) -> list[bool]:
 #: conformance row, so the step is this constant; every lap declaring 10 or 9 stays
 #: readable. Declaring 11 waits, as 10 did, on both sides' laps saying their gates
 #: implement it: see :data:`DECLARED_PROTOCOL`.
-PROTOCOL_VERSION: int = 11
+#:
+#: **12 from 2026-12-08** (v12 §20): v12 adds §5b step 5 and its rows C50 and C51
+#: (:func:`_step_five`, applied to a closing file declaring 12 or more), the
+#: six-field manifest of HR-2.2, which ``scripts/laplang/evidence.py`` reads in both
+#: shapes as HR-2.2 f orders, and wordings. Declaring 12 waits, as every step has, on
+#: both sides' laps saying their gates implement it (:data:`DECLARED_PROTOCOL`): the
+#: fork's round 45 lap 1 S25 says theirs does, and our round 45 lap 2 says ours does.
+PROTOCOL_VERSION: int = 12
 
 #: The protocol version OUR laps declare, which may trail :data:`PROTOCOL_VERSION`.
 #:
@@ -2970,14 +2977,86 @@ class PeerVerdictResolution:
     superseded: bool = False
 
 
+#: The protocol from which §5b step 5 applies (v12, rows C50 and C51): a gate
+#: implementing 12 checks the peer's transcription of its own verdict too. Applied
+#: to a closing file that declares 12 or more, so a record written under 11 is read
+#: under the rules its laps declared (§8: *"A gate implementing 11 must not be failed
+#: for missing them"*).
+STEP_FIVE_FROM_PROTOCOL: Final[int] = 12
+
+
+def _step_five(
+    candidate: Path,
+    own_files: Sequence[Path],
+    *,
+    own_from: str,
+    round_num: int,
+) -> tuple[str | None, str | None]:
+    """§5b step 5 (v12): the candidate's transcription of the closing side's verdict.
+
+    Returns ``(blocker, note)``. The blocker is set on a mismatch (row C50), naming
+    both values and both files; the note when the candidate's source names no lap
+    of the closing side this gate can place, which leaves the step unchecked and
+    is said so (row C51). Both ``None`` when the transcription agrees. The lap is
+    identified as step 2 identifies one: an enumerated lap of the closing side,
+    for this round, whose ``HANDSHAKE-LAP`` is the lap the source names.
+    """
+    cand_text = _safe_read(candidate)
+    cand_fields = wire_fields(cand_text)
+    cand_where = f"{candidate.parent.name}/{candidate.name}"
+    unchecked = (
+        f"{SOURCE_LINE_PREFIX}{cand_where}'s transcription of {own_from}'s verdict "
+        "was not checked: its "
+        f"{PEER_VERDICT_SOURCE_FIELD} names no lap of {own_from}'s this gate can "
+        "place (§5b step 5, row C51)"
+    )
+    source_value = cand_fields.get(PEER_VERDICT_SOURCE_FIELD)
+    if source_value is None or source_value == AMBIGUOUS:
+        return None, unchecked
+    source = parse_source(source_value)
+    if source.lap is None:
+        return None, unchecked
+    named: Path | None = None
+    for path in own_files:
+        text = _safe_read(path)
+        if not counts_as_one_lap(text):
+            continue
+        if wire_fields(text).get("HANDSHAKE-FROM") != own_from:
+            continue
+        if declared_round(text) != round_num or _lap_of(path) != source.lap:
+            continue
+        named = path
+    if named is None:
+        return None, unchecked
+    raw = cand_fields.get("HANDSHAKE-PEER-VERDICT") or ""
+    transcribed = raw.split()[0] if raw and raw != AMBIGUOUS and raw.split() else raw
+    own_verdict = wire_verdict(_safe_read(named))
+    if transcribed != own_verdict:
+        named_where = f"{named.parent.name}/{named.name}"
+        return (
+            f"the peer's transcription of {own_from}'s verdict disagrees with its "
+            f"source: {cand_where} declares HANDSHAKE-PEER-VERDICT: "
+            f"{transcribed or '(none)'} while {named_where} declares "
+            f"HANDSHAKE-VERDICT: {own_verdict} (§5b step 5, row C50)"
+        ), None
+    return None, None
+
+
 def resolve_peer_verdict(
     closing: Path,
     peer_files: Sequence[Path],
     *,
     peer_from: str,
     round_num: int,
+    own_files: Sequence[Path] = (),
+    own_from: str = "",
 ) -> PeerVerdictResolution:
-    """§5b's four steps, for one closing file against the peer's files for its round.
+    """§5b's five steps, for one closing file against the peer's files for its round.
+
+    ``own_files`` and ``own_from`` are the closing file's own side, which step 5
+    (v12) reads: the candidate's transcription of that side's verdict is checked
+    against the lap it names. Step 5 applies only to a closing file that declares
+    :data:`STEP_FIVE_FROM_PROTOCOL` or more.
 
     **"Enumerated" means enumerated by THIS gate when it decides**, and that reading is
     derived from the spec rather than chosen. Step 3 / row C40 allows a close on a peer
@@ -3094,13 +3173,25 @@ def resolve_peer_verdict(
             f"{cand_lap}) — the transcription's source is not in this record "
             "(§5b step 1)"
         )
+    # Step 5 (v12): step 2 from the other side. Without it, the peer's gate refuses
+    # this record under its step 2 while this gate closes it under step 3.
+    step_five_blocker: str | None = None
+    if own_from and (declared_protocol(text) or 0) >= STEP_FIVE_FROM_PROTOCOL:
+        step_five_blocker, step_five_note = _step_five(
+            candidate, own_files, own_from=own_from, round_num=round_num
+        )
+        if step_five_note is not None:
+            notes.append(step_five_note)
     notes.append(
         f"{SOURCE_LINE_PREFIX}peer verdict for {where} resolved from {cand_where} "
         f"({resolved}) (row C42)"
     )
     blockers: tuple[str, ...] = ()
+    if step_five_blocker is not None:
+        blockers = (step_five_blocker,)
     if resolved != AFFIRMATIVE:
         blockers = (
+            *blockers,
             f"peer verdict resolved from {cand_where} is {resolved}, not GO (§5)",
         )
     return PeerVerdictResolution(
@@ -3751,7 +3842,12 @@ def _grade_round(
             and wire_verdict(_safe_read(ours[-1])) == AFFIRMATIVE
         ):
             resolution = resolve_peer_verdict(
-                ours[-1], back, peer_from="cyanrip-fork", round_num=num
+                ours[-1],
+                back,
+                peer_from="cyanrip-fork",
+                round_num=num,
+                own_files=[*sent, *done],
+                own_from="platterpus",
             )
             our_blockers = [b for b in our_blockers if not _is_peer_verdict_blocker(b)]
             our_blockers += v5_field_problems(_safe_read(ours[-1]))
@@ -3765,7 +3861,12 @@ def _grade_round(
             and wire_verdict(_safe_read(back[-1])) == AFFIRMATIVE
         ):
             resolution = resolve_peer_verdict(
-                back[-1], [*sent, *done], peer_from="platterpus", round_num=num
+                back[-1],
+                [*sent, *done],
+                peer_from="platterpus",
+                round_num=num,
+                own_files=back,
+                own_from="cyanrip-fork",
             )
             their_blockers = [
                 b for b in their_blockers if not _is_peer_verdict_blocker(b)

@@ -2101,7 +2101,7 @@ def test_no_narrow_row_id_pattern_survives_anywhere_in_this_file() -> None:
 # --- v10 (§18): the gate implements 10 and still reads 9 -----------------------------
 
 
-def test_the_gate_implements_11_and_still_reads_the_laps_that_declare_10_and_9(
+def test_the_gate_implements_12_and_still_reads_the_laps_that_declare_11_10_and_9(
     hs: ModuleType,
 ) -> None:
     """v10 §18: neither gate implements 10 until the shared file is byte-identical
@@ -2115,12 +2115,15 @@ def test_the_gate_implements_11_and_still_reads_the_laps_that_declare_10_and_9(
     # governs from round 44, so the gate implements 11; 10 and 9 stay readable, and
     # 12, which no shared file defined until 2026-12-05 and which this gate does
     # not implement until round 45 (v12 §20), is refused.
-    assert hs.PROTOCOL_VERSION == 11
-    for version in (9, 10, 11):
+    # v12 §20 (2026-12-08, round 45): the gate implements 12, with C50 and C51
+    # built (`_step_five`); 11, 10 and 9 stay readable, and 13, which no shared
+    # file defines, is refused.
+    assert hs.PROTOCOL_VERSION == 12
+    for version in (9, 10, 11, 12):
         assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": str(version)})) is (
             None
         ), version
-    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "12"})) is not None
+    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "13"})) is not None
     # The shared file is v11 from 2026-11-30 (`31057b3c…`, landed from the fork's
     # `ed95bf2d`, their round 43 lap 5 S3), and the gate stays at 10 until round 44
     # by v11 §19: round 43 closes under v10. It was v10, `a8496960…`, until then.
@@ -2146,3 +2149,171 @@ def test_the_gate_implements_11_and_still_reads_the_laps_that_declare_10_and_9(
     assert hs.declared_protocol(fork_r44.read_text(encoding="utf-8")) == 11
     assert hs.DECLARED_PROTOCOL == 11
     assert hs.protocol_to_declare(44) == 11
+
+
+# --- C50-C51: protocol v12 (§5b step 5) ----------------------------------------
+
+
+def _v12_lap(hs: ModuleType, sender: str, lap: int, **overrides: str | None) -> str:
+    """A complete closing header declaring v12, for round 99."""
+    return _v5_lap(
+        hs,
+        sender,
+        lap,
+        **{"HANDSHAKE-PROTOCOL": str(hs.STEP_FIVE_FROM_PROTOCOL), **overrides},
+    )
+
+
+def _v12_world(
+    hs: ModuleType, root: Path, laps: list[tuple[str, int, dict[str, str | None]]]
+) -> Path:
+    """`_v5_world`, with every lap declaring 12."""
+    for sub in ("outbound", "inbound", "verified"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+    for direction, lap, overrides in laps:
+        sender = "cyanrip-fork" if direction == "inbound" else "platterpus"
+        (root / direction / f"round-99-lap-{lap:02d}.md").write_text(
+            _v12_lap(hs, sender, lap, **overrides), encoding="utf-8"
+        )
+    return root
+
+
+def _they_close_on_our_go(
+    hs: ModuleType, root: Path, *, transcribed: str, source: str
+) -> Path:
+    """Their lap 1 OPEN, our lap 2 GO, their lap 3 GO transcribing our verdict as
+    ``transcribed`` from ``source``."""
+    return _v12_world(
+        hs,
+        root,
+        [
+            (
+                "inbound",
+                1,
+                {"HANDSHAKE-VERDICT": "OPEN", "HANDSHAKE-PEER-VERDICT": "OPEN"},
+            ),
+            (
+                "outbound",
+                2,
+                {
+                    "HANDSHAKE-PEER-VERDICT": "OPEN",
+                    hs.PEER_VERDICT_SOURCE_FIELD: "round-99-lap-01.md at cyanrip@abc1234",
+                },
+            ),
+            (
+                "inbound",
+                3,
+                {
+                    "HANDSHAKE-PEER-VERDICT": transcribed,
+                    hs.PEER_VERDICT_SOURCE_FIELD: source,
+                },
+            ),
+        ],
+    )
+
+
+def test_C50_the_peers_transcription_of_our_verdict_must_match_our_lap(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C50 — *"the §5b candidate lap's own HANDSHAKE-PEER-VERDICT-SOURCE names a lap
+    of the gate's own side, and the candidate's HANDSHAKE-PEER-VERDICT disagrees with
+    that lap's HANDSHAKE-VERDICT → refuse, naming both values and both files (§5b
+    step 5), including where step 3 would close on the candidate."* Our close of
+    lap 2 rests, under step 3, on their newer lap 3; their lap 3 says we said HOLD
+    where our lap 2 says GO."""
+    root = _they_close_on_our_go(
+        hs,
+        tmp_path / "hs",
+        transcribed="HOLD",
+        source="round-99-lap-02.md at platterpus@def5678",
+    )
+    resolution = hs.resolve_peer_verdict(
+        root / "outbound" / "round-99-lap-02.md",
+        sorted((root / "inbound").glob("*.md")),
+        peer_from="cyanrip-fork",
+        round_num=99,
+        own_files=sorted((root / "outbound").glob("*.md")),
+        own_from="platterpus",
+    )
+    assert resolution.superseded, "the case is step 3's: a newer peer lap"
+    c50 = [b for b in resolution.blockers if "row C50" in b]
+    assert c50, resolution
+    assert "HANDSHAKE-PEER-VERDICT: HOLD" in c50[0]
+    assert "HANDSHAKE-VERDICT: GO" in c50[0]
+    assert "inbound/round-99-lap-03.md" in c50[0]
+    assert "outbound/round-99-lap-02.md" in c50[0]
+    # And on the gate path: `round_status` prints the refusal among its blockers.
+    assert any("row C50" in ln for ln in hs.round_status(root))
+
+
+def test_C50_an_agreeing_transcription_closes_and_a_v11_file_is_not_graded(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """The control that makes C50 mean something: the same record with their lap 3
+    transcribing our GO closes; and step 5 is not applied to a closing file that
+    declares 11 (§8: a gate implementing 11 must not be failed for missing it)."""
+    agree = _they_close_on_our_go(
+        hs,
+        tmp_path / "agree",
+        transcribed="GO",
+        source="round-99-lap-02.md at platterpus@def5678",
+    )
+    agreed = hs.resolve_peer_verdict(
+        agree / "outbound" / "round-99-lap-02.md",
+        sorted((agree / "inbound").glob("*.md")),
+        peer_from="cyanrip-fork",
+        round_num=99,
+        own_files=sorted((agree / "outbound").glob("*.md")),
+        own_from="platterpus",
+    )
+    assert agreed.verdict == "GO" and agreed.blockers == (), agreed
+    assert not any("row C51" in n for n in agreed.notes), "the lap was placed"
+
+    older = _they_close_on_our_go(
+        hs,
+        tmp_path / "v11",
+        transcribed="HOLD",
+        source="round-99-lap-02.md at platterpus@def5678",
+    )
+    ours = older / "outbound" / "round-99-lap-02.md"
+    ours.write_text(
+        ours.read_text(encoding="utf-8").replace(
+            f"HANDSHAKE-PROTOCOL: {hs.STEP_FIVE_FROM_PROTOCOL}",
+            f"HANDSHAKE-PROTOCOL: {hs.STEP_FIVE_FROM_PROTOCOL - 1}",
+        ),
+        encoding="utf-8",
+    )
+    resolution = hs.resolve_peer_verdict(
+        ours,
+        sorted((older / "inbound").glob("*.md")),
+        peer_from="cyanrip-fork",
+        round_num=99,
+        own_files=sorted((older / "outbound").glob("*.md")),
+        own_from="platterpus",
+    )
+    assert not [b for b in resolution.blockers if "row C50" in b], resolution
+
+
+def test_C51_a_source_naming_no_lap_of_ours_is_unchecked_and_said_so(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C51 — *"the candidate lap's own HANDSHAKE-PEER-VERDICT-SOURCE names no lap of
+    the gate's own side that the gate can place → step 5 does not refuse; the gate
+    prints that the peer's transcription of its verdict was not checked."*"""
+    root = _they_close_on_our_go(
+        hs,
+        tmp_path / "hs",
+        transcribed="HOLD",
+        source="round-99-lap-07.md at platterpus@def5678",
+    )
+    resolution = hs.resolve_peer_verdict(
+        root / "outbound" / "round-99-lap-02.md",
+        sorted((root / "inbound").glob("*.md")),
+        peer_from="cyanrip-fork",
+        round_num=99,
+        own_files=sorted((root / "outbound").glob("*.md")),
+        own_from="platterpus",
+    )
+    assert not [b for b in resolution.blockers if "row C50" in b], resolution
+    c51 = [n for n in resolution.notes if "row C51" in n]
+    assert c51 and "was not checked" in c51[0], resolution.notes

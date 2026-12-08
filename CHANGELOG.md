@@ -12,6 +12,11 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- **The handshake gate implements protocol 12** (round 45; the fork's lap 1 S25): it checks the other side's copy of our own verdict against the lap it names, and refuses a mismatch (§5b step 5, rows C50 and C51, for laps declaring 12), and the evidence-manifest reader reads both the five-field and the six-field shape, the new `correcting_commit` filled or replaced but never emptied (HR-2.2, TASKS R269). Our laps go on declaring 11 until both sides have said their gates implement 12.
+- **Round 45 is open** (the fork's lap 1, 2026-12-07): the gate and the build-under-review notice name round 45, which reviews cyanrip `.38`, built during it, and closes on a Full acceptance run of `.38` with our next release. Our lap 2 answers every question of their lap 1 and takes all ten of their Full-run additions into that release; it is held until our owner releases it.
+
 ### Fixed
 
 - **Yes/no boxes open over the window you are using, on its monitor, and the first run asks one question for both setups** (the owner, 2026-12-08, TASKS R311). A question asked while the setup wizard, Setup & Updates or another window of ours was in use was stacked above that window but placed over the main window, so on a two-monitor desktop it opened on the other screen; it is now placed over the window it blocks, and the log says where every dialog opened. The first launch now asks *Install the ripping tools and set up your drive?* once: Yes installs the tools and then opens Set up drive by itself, with no second question. The Getting started guide (and README's copy of it) says so.
