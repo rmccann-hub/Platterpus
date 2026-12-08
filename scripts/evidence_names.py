@@ -32,6 +32,16 @@ FIXED: dict[str, str] = {
 
 #: Album folders by how their names begin, longest first (the Full acceptance run's folders).
 ALBUMS: tuple[tuple[str, str], ...] = (
+    # 0.7.134's Full acceptance run (filed 2026-12-08): K5 to K8's four formats
+    # (TASKS R217), X7's locked-eject rip (R265) and the ISRC pair. "without"
+    # before "with", since folders are matched by how they begin.
+    ("derived alac", "derivedalac"),
+    ("derived aiff", "derivedaiff"),
+    ("derived opus", "derivedopus"),
+    ("derived vorbis", "derivedvorbis"),
+    ("drivecap locked eject", "drivecaplockedeject"),
+    ("isrc without the option", "isrcwithout"),
+    ("isrc with the option", "isrcwith"),
     ("derived wavpack", "derivedwavpack"),
     ("derived mp3", "derivedmp3"),
     ("derived wav", "derivedwav"),
@@ -162,12 +172,15 @@ def staged_name(rel: str) -> str | None:
     # (2026-12-05); the owner uploaded it by hand until then.
     if re.fullmatch(r"session/artifacts/\d+platterpus/drive-speed-history\.jsonl", rel):
         return "drivespeedhistory.jsonl"
-    if m := re.fullmatch(r"session/run/cacheprobe\d*\.txt", rel):
-        return "cacheprobe.txt"
+    # The number is the step's script line; 0.7.134's Full acceptance run probes
+    # twice, so two files need two names (filed 2026-12-08). Filings before
+    # then carry `cacheprobe.txt` and `cacheprobelog.txt`.
+    if m := re.fullmatch(r"session/run/cacheprobe(\d*)\.txt", rel):
+        return f"cacheprobe{m[1]}.txt" if m[1] else "cacheprobe.txt"
     # cd-paranoia's own `cdparanoia.log` from the same step, kept since 0.7.116
     # (`uiscript/probe_verbs.py`, TASKS R97); unnamed until the 2026-11-03 filing.
-    if m := re.fullmatch(r"session/run/cacheprobe\d*log\.txt", rel):
-        return "cacheprobelog.txt"
+    if m := re.fullmatch(r"session/run/cacheprobe(\d*)log\.txt", rel):
+        return f"cacheprobe{m[1]}log.txt" if m[1] else "cacheprobelog.txt"
     # `record-kernel-log <label>`'s capture of the kernel's drive messages
     # (R255, 0.7.131); first filed 2026-12-04 (`kernelfullrun.txt`).
     if m := re.fullmatch(r"session/run/kernel([a-z0-9]{1,40})\.txt", rel):
@@ -224,4 +237,9 @@ def album_key(folder: str) -> str | None:
     for start, key in ALBUMS:
         if folder.startswith(start):
             return key
+    # A bare `cyanrip` step's own folder (`-D dsspeedfour1`, `-D thheatfive`):
+    # the script names it in lowercase letters and digits, which is already a
+    # filed name, so it files under itself (0.7.134's cut-ins, filed 2026-12-08).
+    if re.fullmatch(r"[a-z0-9]{1,40}", folder):
+        return folder
     return None

@@ -279,8 +279,12 @@ def test_the_cache_probes_own_log_has_a_filed_name() -> None:
     assert 'f"cacheprobe{step.line_no:04d}log.txt"' in source.read_text(
         encoding="utf-8"
     )
-    assert staged_name(f"session/run/{producer}") == "cacheprobelog.txt"
-    assert staged_name("session/run/cacheprobe1364.txt") == "cacheprobe.txt"
+    # From 2026-12-08 the step's line stays in the name: 0.7.134's Full acceptance
+    # run probes twice, and two files cannot share one filed name. Filings before
+    # that date carry `cacheprobe.txt` and `cacheprobelog.txt`.
+    assert staged_name(f"session/run/{producer}") == "cacheprobe1364log.txt"
+    assert staged_name("session/run/cacheprobe1364.txt") == "cacheprobe1364.txt"
+    assert staged_name("session/run/cacheprobe2549.txt") == "cacheprobe2549.txt"
 
 
 def test_the_overread_probes_folders_have_filed_names() -> None:
@@ -453,3 +457,29 @@ def test_every_member_r270_added_to_a_bundle_has_a_filed_name() -> None:
     assert staged_name(f"applog/{HISTORY_FILE_NAME}") == "drivespeedhistory.jsonl"
     assert staged_name("config.toml") == "config.toml"
     assert staged_name("session/artifacts/05platterpus/config.toml") == "config.toml"
+
+
+def test_the_folders_of_0_7_134s_full_acceptance_run_have_filed_names() -> None:
+    """The owner's Full acceptance run of 2026-12-08 (0.7.134) was refused for a
+    bare `cyanrip` step's own folder (`-D dcfive`), the four formats K5 to K8
+    added, X7's locked-eject rip and the ISRC pair. A bare step's folder is
+    already letters and digits, so it files under itself."""
+    from evidence_names import staged_name
+
+    tag = " 20261208t011204 platterpus-fork-ga815ed3"
+    assert staged_name("album/dcfive/Unknown disc (PNTI).cue") == "dcfive.cue"
+    assert staged_name("album/dsspeedfour1/Unknown disc (PNTI).log") == (
+        "dsspeedfour1.log"
+    )
+    assert staged_name(f"album/isrc without the option{tag}/x.platterpus.json") == (
+        "isrcwithoutreport.json"
+    )
+    assert staged_name(f"album/isrc with the option{tag}/x.platterpus.json") == (
+        "isrcwithreport.json"
+    )
+    assert staged_name(f"album/drivecap locked eject{tag}/x.cue") == (
+        "drivecaplockedeject.cue"
+    )
+    assert staged_name(f"album/derived opus{tag}/x.log") == "derivedopus.log"
+    # A folder with anything but lowercase letters and digits is not guessed at.
+    assert staged_name("album/Some Album/x.log") is None
