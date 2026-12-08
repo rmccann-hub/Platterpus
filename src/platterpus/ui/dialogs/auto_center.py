@@ -30,16 +30,15 @@ from PySide6.QtCore import QEvent, QObject, QSize
 from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
-from platterpus.ui.dialogs.centering import (
-    CenteredDialog,
-    center_on_anchor,
-    placement_anchor,
-)
+from platterpus.ui.dialogs.centering import CenteredDialog, center_on_anchor
 from platterpus.ui.dialogs.fit_reassert import ask_back_if_shrunk
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX
 from platterpus.ui.dialogs.message_box_fit import fit_message_box
 from platterpus.ui.dialogs.quiet_presentation import mark_show_without_activating
-from platterpus.ui.dialogs.stacking import stack_above_window_it_blocks
+from platterpus.ui.dialogs.stacking import (
+    placement_anchor,
+    stack_above_window_it_blocks,
+)
 
 log = logging.getLogger(__name__)
 

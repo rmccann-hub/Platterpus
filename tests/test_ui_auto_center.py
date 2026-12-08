@@ -254,7 +254,8 @@ def test_a_question_is_placed_over_the_window_it_blocks_not_its_parent(
     screen. It must be placed over the window it blocks: the same window it is
     stacked above (`stacking.window_it_blocks`).
     """
-    from platterpus.ui.dialogs.centering import center_on_anchor, placement_anchor
+    from platterpus.ui.dialogs.centering import center_on_anchor
+    from platterpus.ui.dialogs.stacking import placement_anchor
 
     screen = qapp.primaryScreen()
     assert screen is not None
@@ -296,7 +297,7 @@ def test_a_question_is_placed_over_the_window_it_blocks_not_its_parent(
 def test_a_modeless_dialog_stays_over_its_parent(qapp: QApplication) -> None:
     """Only an application-modal question moves: a modeless window blocks nothing,
     so it is placed over the window it belongs to, as before."""
-    from platterpus.ui.dialogs.centering import placement_anchor
+    from platterpus.ui.dialogs.stacking import placement_anchor
 
     main = _shown_window(QWidget(), QRect(0, 0, 300, 200))
     other = _shown_window(QDialog(main), QRect(320, 0, 200, 150))
