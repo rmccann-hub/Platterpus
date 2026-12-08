@@ -433,7 +433,8 @@ def test_correcting_commit_may_be_filled_and_replaced_but_never_emptied(
 
 def _git_repo(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
-    (root / "docs" / "run1").mkdir(parents=True)
+    (root / "runs" / "run1").mkdir(parents=True)
+    (root / "docs").mkdir()
     for args in (
         ["init", "-q", "-b", "main"],
         ["config", "user.email", "t@example.invalid"],
@@ -459,7 +460,7 @@ def _write_manifest(root: Path, readme: bytes, correcting: str) -> None:
 
     digest = hashlib.sha256(readme).hexdigest()
     row = (
-        f"docs/run1/README.md\t{len(readme)}\t{digest}\t{'a' * 40}\t{'b' * 40}"
+        f"runs/run1/README.md\t{len(readme)}\t{digest}\t{'a' * 40}\t{'b' * 40}"
         f"\t{correcting}\n"
     )
     (root / "docs" / "evidence-manifest.tsv").write_text(HEADER_SIX + "\n" + row)
@@ -473,13 +474,13 @@ def test_hr_2_2_d_reads_a_default_branch_copy_against_its_row(tmp_path: Path) ->
 
     root = _git_repo(tmp_path)
     filed = b"# run 1\n"
-    (root / "docs" / "run1" / "README.md").write_bytes(filed)
+    (root / "runs" / "run1" / "README.md").write_bytes(filed)
     _write_manifest(root, filed, "")
     _commit(root, "file run 1")
     problems, examined = evidence_trees.check_default_copies(root, "HEAD")
     assert (problems, examined) == ([], 1)
 
-    (root / "docs" / "run1" / "README.md").write_bytes(b"# run 1, corrected\n")
+    (root / "runs" / "run1" / "README.md").write_bytes(b"# run 1, corrected\n")
     fix = _commit(root, "correct the README")
     problems, _ = evidence_trees.check_default_copies(root, "HEAD")
     assert problems and "correcting_commit is empty" in problems[0], problems
