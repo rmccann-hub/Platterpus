@@ -14,7 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
-- **The handshake gate implements protocol 12** (round 45; the fork's lap 1 S25): it checks the other side's copy of our own verdict against the lap it names, and refuses a mismatch (§5b step 5, rows C50 and C51, for laps declaring 12), and the evidence-manifest reader reads both the five-field and the six-field shape, the new `correcting_commit` filled or replaced but never emptied (HR-2.2, TASKS R269). Our laps go on declaring 11 until both sides have said their gates implement 12.
+- **The handshake gate implements protocol 12** (round 45; the fork's lap 1 S25): it checks the other side's copy of our own verdict against the lap it names, and refuses a mismatch (§5b step 5, rows C50 and C51, for laps declaring 12), and the evidence-manifest reader reads both the five-field and the six-field shape, the new `correcting_commit` filled or replaced but never emptied (HR-2.2, TASKS R269). Our laps declare 12 from round 45 lap 4, now that both sides have said their gates implement it.
 - **Round 45 is open** (the fork's lap 1, 2026-12-07): the gate and the build-under-review notice name round 45, which reviews cyanrip `.38`, built during it, and closes on a Full acceptance run of `.38` with our next release. Our lap 2 answers every question of their lap 1 and takes all ten of their Full-run additions into that release; it is held until our owner releases it.
 
 ### Fixed
