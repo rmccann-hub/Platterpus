@@ -111,10 +111,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: R210 and R214 (two baseline settings), R216 to R218 and the owner's "Do
 #: all" (four baseline settings, K5 to K8) met round 44's close: the merged
 #: blocks, regenerated, 1203 steps (1453 expanded); Quick 81 (81).
+#: Re-pinned 2026-12-08 for TASKS R312: X7 waits for its rip (`wait-for-rip
+#: 3600`) before `record-accuracy`, after the owner's Full run of that day went on
+#: without it and every later step found the rip still reading: 1204 (1454).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "27bf47e19ea63455ce8daa87320101098d6d5d784f7b74859bad6f2a317b4ec7",
-        1203,
+        "6ad9564094b435eab438d141366470d722bb2c77c556d40dae850238c64ae4ef",
+        1204,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -297,7 +300,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1453), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1454), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
