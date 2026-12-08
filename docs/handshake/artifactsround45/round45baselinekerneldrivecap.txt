@@ -1,0 +1,12 @@
+# /usr/bin/journalctl -k -o json --no-pager --since=@1796692324
+# exit: 0
+# problem: none
+2026-12-08T09:30:59+00:00 ata2.00: exception Emask 0x10 SAct 0x0 SErr 0x0 action 0x6 frozen
+2026-12-08T09:30:59+00:00 ata2.00: irq_stat 0x09000000, interface fatal error
+2026-12-08T09:30:59+00:00 ata2.00: cmd a0/01:00:00:60:a5/00:00:00:00:00/a0 tag 7 dma 42336 in
+         Volume set (in), Read cd be 04 00 00 7a a4 00 00 10 12 00 00res 50/00:03:00:00:00/00:00:00:00:00/a0 Emask 0x10 (ATA bus error)
+2026-12-08T09:30:59+00:00 ata2.00: status: { DRDY }
+2026-12-08T09:30:59+00:00 ata2: hard resetting link
+2026-12-08T09:31:00+00:00 ata2: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+2026-12-08T09:31:00+00:00 ata2.00: configured for UDMA/100
+2026-12-08T09:31:00+00:00 ata2: EH complete

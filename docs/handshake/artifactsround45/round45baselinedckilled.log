@@ -1,0 +1,93 @@
+cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)
+Invoked as:     /usr/local/bin/cyanrip -N -U -W -d /dev/sr0 -s 667 -o flac -r 5 -l 5 -D dckilled --consumer platterpus/0.7.134 --diagnostics cyanrip-diagnostics-20261208T102149Z.json --lock-tray --read-c2
+Handshake:      round 44 lap 3 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.134
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      read with each sector (--read-c2); positions in the --diagnostics record
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      not held: libcdio returned "driver operation not permitted", with no sense data
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (PNTI)
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 156 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 24 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 106 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 48 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+
+Stopping, ripping incomplete!
+Album integrated loudness (R128): unknown (no audio track finished)
+Album loudness range (R128):      unknown (no audio track finished)
+Album sample peak level:          unknown (no audio track finished)
+Album true peak level:            unknown (no audio track finished)
+Tracks ripped accurately: 0/1
+
+Paranoia status counts:
+  READ:          530
+  VERIFY:        32
+  OVERLAP:       3
+
+Ripping errors: 0
+Encoder errors: not applicable; no whole track was encoded
+Partial files:  1 track (5), read not completed; encoder failures: none
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (interrupted by SIGTERM, 0 of 14 tracks)
+Interrupted at: track 5, mid-read
+Output folder:  dckilled
+Ripping finished at 2026-12-08T05:22:22-05:00
+Log FUN512: xIyax5wUEc6_N33wOMpfFcnyigNxjDIf8l7aFlPRlrg10wnVc8QEduTCG2xKfqrq4xjqupcPBOWjo44uOsbHXA
