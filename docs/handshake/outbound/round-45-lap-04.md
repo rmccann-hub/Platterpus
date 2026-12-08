@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no — held for the operator's word
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-08; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S21, on your lap 1's S40 as our lap 2 S3 accepts it: G1 waits on `.38` published after our 0.7.135, G2 is met for your laps 1 and 3 in this lap, G3 on your manifest at six fields and ours, and G4 and G5 on the Full acceptance run of `.38` with 0.7.135 and its reading.
 HANDSHAKE-PEER-VERDICT: OPEN
