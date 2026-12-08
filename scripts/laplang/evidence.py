@@ -43,6 +43,12 @@ from .gitio import run_git, run_git_bytes
 
 MANIFEST_PATH: Final[str] = "docs/evidence-manifest.tsv"
 HEADER: Final[str] = "path\tbytes\tsha256\tevidence_commit\tlast_default_commit"
+#: HR-2.2 a (protocol v12): the six-field shape, which adds ``correcting_commit``.
+#: HR-2.2 f: every reader of either side's manifest reads BOTH shapes before either
+#: side changes its own, so a manifest at a commit from before the change (five
+#: fields) and one after (six) parse alike; a five-field row's correcting_commit is
+#: empty. Every row has as many fields as the header line names.
+HEADER_SIX: Final[str] = HEADER + "\tcorrecting_commit"
 EVIDENCE_BRANCH: Final[str] = "evidence"
 STRICT_ENV: Final[str] = "HR2_EVIDENCE_STRICT"
 #: The bound on anything that talks to a remote: a fetch, and a `show` in a
@@ -68,6 +74,26 @@ class Row:
     sha256: str
     evidence_commit: str
     last_default_commit: str
+    #: HR-2.2 a: empty, or the full commit that corrected the default branch's copy
+    #: of a run folder's README since it was filed. Always empty in a five-field
+    #: manifest (HR-2.2 f).
+    correcting_commit: str = ""
+
+    def same_but_correcting(self, other: Row) -> bool:
+        """Every field but ``correcting_commit`` equal (HR-2.2 b's one exception)."""
+        return (
+            self.path,
+            self.size,
+            self.sha256,
+            self.evidence_commit,
+            self.last_default_commit,
+        ) == (
+            other.path,
+            other.size,
+            other.sha256,
+            other.evidence_commit,
+            other.last_default_commit,
+        )
 
 
 @dataclass(frozen=True)
@@ -98,16 +124,20 @@ def parse_manifest(text: str) -> tuple[dict[str, Row], list[str]]:
         lines.pop()
     else:
         problems.append("the manifest does not end with a newline")
-    if not lines or lines[0] != HEADER:
-        problems.append(f"the first line is not the header {HEADER!r}")
+    if not lines or lines[0] not in (HEADER, HEADER_SIX):
+        problems.append(
+            f"the first line is not the header {HEADER!r} or {HEADER_SIX!r} (HR-2.2 f)"
+        )
         return rows, problems
+    width = 6 if lines[0] == HEADER_SIX else 5
     previous = ""
     for number, line in enumerate(lines[1:], start=2):
         cells = line.split("\t")
-        if len(cells) != 5:
-            problems.append(f"line {number}: {len(cells)} cells, not 5")
+        if len(cells) != width:
+            problems.append(f"line {number}: {len(cells)} cells, not {width}")
             continue
-        path, size, sha, commit, last = cells
+        path, size, sha, commit, last = cells[:5]
+        correcting = cells[5] if width == 6 else ""
         bad = []
         if not path or path.startswith("/") or ".." in path.split("/"):
             bad.append("path is not a plain repository path")
@@ -119,6 +149,8 @@ def parse_manifest(text: str) -> tuple[dict[str, Row], list[str]]:
             bad.append("evidence_commit is not a full 40-character commit")
         if last and not _SHA40.match(last):
             bad.append("last_default_commit is neither empty nor a full commit")
+        if correcting and not _SHA40.match(correcting):
+            bad.append("correcting_commit is neither empty nor a full commit")
         if bad:
             problems.append(f"line {number} ({path}): " + "; ".join(bad))
             continue
@@ -128,7 +160,7 @@ def parse_manifest(text: str) -> tuple[dict[str, Row], list[str]]:
         if path < previous:
             problems.append(f"line {number}: {path} is out of order (sorted by path)")
         previous = path
-        rows[path] = Row(path, int(size), sha, commit, last)
+        rows[path] = Row(path, int(size), sha, commit, last, correcting)
     return rows, problems
 
 

@@ -156,8 +156,16 @@ def _base_rows_kept(root: Path, base: str, rows: dict[str, Row]) -> list[str]:
     for path, row in old.items():
         if path not in rows:
             problems.append(f"{path}: its row at {base} has been removed")
-        elif rows[path] != row:
+            continue
+        now = rows[path]
+        if not now.same_but_correcting(row):
             problems.append(f"{path}: its row at {base} has been changed")
+        elif row.correcting_commit and not now.correcting_commit:
+            # HR-2.2 b: correcting_commit may be filled, and later replaced by a
+            # further correction's commit, but "It is never emptied".
+            problems.append(
+                f"{path}: its correcting_commit at {base} has been emptied (HR-2.2 b)"
+            )
     return problems
 
 

@@ -353,3 +353,79 @@ def test_the_committed_manifest_is_well_formed_and_sorted() -> None:
     rows, problems = parse_manifest(text)
     assert len(rows) >= 1800, "the manifest was not read"
     assert problems == [], problems[:5]
+
+
+# --- HR-2.2 (protocol v12): the six-field manifest, read in both shapes ----------
+
+_C1 = "a" * 40
+_C2 = "b" * 40
+_C3 = "c" * 40
+_SHA = "d" * 64
+
+
+def _five(*rows: tuple[str, str]) -> str:
+    from laplang.evidence import HEADER
+
+    body = "".join(f"{p}\t10\t{_SHA}\t{_C1}\t{last}\n" for p, last in rows)
+    return HEADER + "\n" + body
+
+
+def _six(*rows: tuple[str, str, str]) -> str:
+    from laplang.evidence import HEADER_SIX
+
+    body = "".join(f"{p}\t10\t{_SHA}\t{_C1}\t{last}\t{fix}\n" for p, last, fix in rows)
+    return HEADER_SIX + "\n" + body
+
+
+def test_a_five_field_and_a_six_field_manifest_read_alike() -> None:
+    """HR-2.2 f: every reader reads both shapes before either side changes its
+    own; a five-field row's correcting_commit is empty."""
+    from laplang.evidence import parse_manifest
+
+    five, p5 = parse_manifest(_five(("a/README.md", ""), ("a/x.txt", "")))
+    six, p6 = parse_manifest(_six(("a/README.md", "", _C2), ("a/x.txt", "", "")))
+    assert p5 == [] and p6 == [], (p5, p6)
+    assert five["a/README.md"].correcting_commit == ""
+    assert six["a/README.md"].correcting_commit == _C2
+    assert six["a/x.txt"].same_but_correcting(five["a/x.txt"])
+    assert six["a/x.txt"] == five["a/x.txt"]
+
+
+def test_a_row_must_have_as_many_fields_as_its_header() -> None:
+    """A five-field row under the six-field header, and the reverse, are refused,
+    as is a correcting_commit that is not a full commit."""
+    from laplang.evidence import HEADER, HEADER_SIX, parse_manifest
+
+    short = HEADER_SIX + f"\na/x.txt\t10\t{_SHA}\t{_C1}\t\n"
+    long = HEADER + f"\na/x.txt\t10\t{_SHA}\t{_C1}\t\t{_C2}\n"
+    bad = HEADER_SIX + f"\na/x.txt\t10\t{_SHA}\t{_C1}\t\tabc123\n"
+    assert any("not 6" in p for p in parse_manifest(short)[1])
+    assert any("not 5" in p for p in parse_manifest(long)[1])
+    assert any("correcting_commit" in p for p in parse_manifest(bad)[1])
+
+
+def test_correcting_commit_may_be_filled_and_replaced_but_never_emptied(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """HR-2.2 b: the manifest stays append-only but for one field, which may be
+    filled and later replaced, never emptied; every other field still may not
+    change. Read through `_base_rows_kept`, the append-only check CI runs."""
+    import evidence_manifest as em
+
+    texts: dict[str | None, str] = {}
+    monkeypatch.setattr(em, "manifest_text", lambda _root, ref: texts.get(ref))
+    from laplang.evidence import parse_manifest
+
+    def kept(before: str, after: str) -> list[str]:
+        texts["base"] = before
+        return em._base_rows_kept(tmp_path, "base", parse_manifest(after)[0])
+
+    five = _five(("a/README.md", ""))
+    assert kept(five, _six(("a/README.md", "", ""))) == [], "the shape change"
+    assert kept(five, _six(("a/README.md", "", _C2))) == [], "filled"
+    filled = _six(("a/README.md", "", _C2))
+    assert kept(filled, _six(("a/README.md", "", _C3))) == [], "replaced"
+    emptied = kept(filled, _six(("a/README.md", "", "")))
+    assert emptied and "emptied" in emptied[0], emptied
+    changed = kept(five, _six(("a/README.md", _C3, "")))
+    assert changed and "has been changed" in changed[0], changed
