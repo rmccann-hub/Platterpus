@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-07 to 12-08 — 0.7.134 released; R311; round 45 lap 2 written, held
+
+- **Asked.** Release 0.7.134 on the owner's *"Release 0.7.134 (Recommended)"*; then, from the owner's fresh install of it (2026-12-08): *"the windows, asking yes or no, they show up on different monitor screens and are out of order"* and *"shouldn't it ask to just do both?"*; then round 45's lap 2, the fork's lap 1 having opened the round.
+- **Built.** 0.7.134 published 2026-12-07T18:37Z (release run on `main`'s merge commit `4faaa0e1`, attested). R311 (#590): an application-modal box is placed over the window it blocks, the window it was already stacked above, and every placement is logged; the first run asks one question for the tools and the drive. Protocol 12 in our gate (§5b step 5, C50 and C51) and both HR-2.2 manifest shapes read (R269), `0dc6915e`. The fork's lap 1 filed byte for byte (`5d5644ac`); our lap 2 (`OPEN`, held) answers its ten ASKs and takes all ten of their Full-run additions plus their S19 step into 0.7.135.
+- **Found.** The status block's newest release went stale the moment 0.7.134 was tagged, and our own gate refused the next pull request on it (fixed at `833718bb`): a release is not finished until the status block names it. In this container, an `rm`-refusing wrapper first on `PATH` makes `tests/test_install_script.py` fail locally; CI is unaffected. I told the owner an estimated merge time once instead of reading the clock, and corrected it.
+- **Open.** Lap 2 is released only on the owner's word. 0.7.135 must build S14 and S19 to S27 (the ten Full-run additions, the kernel lines whole, `lsof`), read `.38`'s wordings in both forms, regenerate the inventory from `.38`'s contract, and change our manifest to six fields. "Out of order" is explained, not reproduced: the new log line is how the next report will show the order.
+- **Learned.** Where a dialog is stacked and where it is placed must be the same window; both now read `stacking.window_it_blocks` (recorded in R311 and in `stacking.placement_anchor`'s docstring). That a release leaves the status block stale is already caught by `tests/test_standing_status_is_current.py`, which turned the next pull request red; the test is the enforcement, so no new prose.
+
 ## 2026-12-07 — round 44 lap 10 written, held: GO, the round's last lap
 
 - **Asked.** Write our round 44 lap 10, the round's last, on `r44-lap10` from `main` at `741bc47d`, committed, not pushed, not announced; the owner's words of 2026-12-07: *"Yes, GO and close now (Recommended)"* and *"Yes, move stable to .37 (Recommended)"*.
