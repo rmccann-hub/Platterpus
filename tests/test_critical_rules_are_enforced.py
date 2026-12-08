@@ -3921,7 +3921,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **938 -> 945** (2026-10-12): `PARTS` moves to our round 32 lap 2, with the
     # dated "why it moved" note every move of it has carried.
     # **945 -> 952** (2026-10-14): `PARTS` moves to our round 33 lap 2, the same way.
-    "scripts/emit_envelope.py": 959,  # R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
+    "scripts/emit_envelope.py": 965,  # R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
     "scripts/evidence_file.py": 370,
@@ -3971,7 +3971,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **4602 -> 4623** (2026-11-23, protocol v10 §18): the gate implements 10 (`PROTOCOL_VERSION`) while our laps still declare 9 (`DECLARED_PROTOCOL`), each with the condition that moved it or holds it; the step is the constant, v10 adding no field and no row.
     # **4623 -> 4632** (2026-11-30): the gate implements protocol 11, with the record beside the constant of why it may (v11 byte-identical in both trees, §19), as each version step has carried.
     # **4632 -> 4635** (2026-12-02, round 44): our laps declare 11 (`DECLARED_PROTOCOL`), with the record beside the constant of why they may (our lap 2 S3, their lap 3 S7), as each declared step has carried.
-    "scripts/handshake.py": 4736,  # protocol 12 (2026-12-08): §5b step 5, rows C50 and C51, belongs beside steps 1 to 4, 4635 -> 4736.
+    "scripts/handshake.py": 4740,  # R45 lap 4 (2026-12-08): DECLARED_PROTOCOL 12, with why, 4736 -> 4740. protocol 12 (2026-12-08): §5b step 5, rows C50 and C51, belongs beside steps 1 to 4, 4635 -> 4736.
     # 428 lines when TASKS recorded the gap, 433 by the time the ratchet reached it.
     # **433 -> 455** (2026-10-14, HR-2 §6d): B1 places the evidence a statement
     # cites at its own path in the re-run tree, before running the command.
