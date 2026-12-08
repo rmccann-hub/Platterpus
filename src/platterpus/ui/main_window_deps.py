@@ -174,7 +174,7 @@ class DependencyMixin(MainWindowShared):
     #: another window is dropped once a newer check has started.
     _dep_check_generation: int = 0
     #: The newest check that had started when the user answered the first-run
-    #: "Install the ripping tools?" question, or None when it was not asked this
+    #: first-run setup question, or None when it was not asked this
     #: launch. A silent report from that check or an older one does not offer the
     #: container tools again; a check started after the answer resolves as usual.
     _setup_answered_at_check: int | None = None
@@ -602,7 +602,7 @@ class DependencyMixin(MainWindowShared):
         elif self._setup_is_the_users_call(
             report_generation, show_summary=show_summary, launch=launch
         ):
-            # The user answers "Install the ripping tools?", not this report
+            # The user answers the first-run setup question, not this report
             # (UX review F1, 2026-11-17): its container tools are set aside, the
             # setup wizard stays shut and no summary lists them. Read here, where
             # the report is delivered, because the answer usually comes while the

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import QEvent, QRect
+from PySide6.QtCore import QEvent, QRect, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
 from platterpus.ui.dialogs import auto_center
@@ -233,3 +233,83 @@ def test_center_on_anchor_raises_and_activates(qapp: QApplication) -> None:
     dlg = _SpyDialog()
     center_on_anchor(dlg)
     assert dlg.raised and dlg.activated
+
+
+def _shown_window(widget: QWidget, rect: QRect) -> QWidget:
+    """Show ``widget`` at ``rect`` and let Qt map it."""
+    widget.setGeometry(rect)
+    widget.show()
+    QApplication.processEvents()
+    return widget
+
+
+def test_a_question_is_placed_over_the_window_it_blocks_not_its_parent(
+    qapp: QApplication,
+) -> None:
+    """The owner's report of 2026-12-08: yes/no boxes opened on another monitor.
+
+    A box parented to the main window, asked while another modal window of ours
+    (the setup wizard, say) is the one in use, was stacked above that window but
+    CENTRED over the main window, so on a two-monitor desktop it opened on the far
+    screen. It must be placed over the window it blocks: the same window it is
+    stacked above (`stacking.window_it_blocks`).
+    """
+    from platterpus.ui.dialogs.centering import center_on_anchor
+    from platterpus.ui.dialogs.stacking import placement_anchor
+
+    screen = qapp.primaryScreen()
+    assert screen is not None
+    avail = screen.availableGeometry()
+    main = _shown_window(
+        QWidget(), QRect(avail.left(), avail.top(), avail.width() // 3, 200)
+    )
+    in_use = QDialog(main)
+    in_use.setWindowTitle("in use")
+    in_use.setWindowModality(Qt.WindowModality.ApplicationModal)
+    _shown_window(
+        in_use,
+        QRect(
+            avail.right() - avail.width() // 3,
+            avail.bottom() - 220,
+            avail.width() // 3,
+            200,
+        ),
+    )
+    box = QMessageBox(main)
+    box.setWindowModality(Qt.WindowModality.ApplicationModal)
+    try:
+        assert QApplication.activeModalWidget() is in_use
+        assert placement_anchor(box) is in_use
+        center_on_anchor(box)
+        centre = box.frameGeometry().center()
+        to_in_use = (centre - in_use.frameGeometry().center()).manhattanLength()
+        to_main = (centre - main.frameGeometry().center()).manhattanLength()
+        assert to_in_use < to_main, (centre, in_use.geometry(), main.geometry())
+    finally:
+        box.deleteLater()
+        in_use.close()
+        main.close()
+        in_use.deleteLater()
+        main.deleteLater()
+        QApplication.processEvents()
+
+
+def test_a_modeless_dialog_stays_over_its_parent(qapp: QApplication) -> None:
+    """Only an application-modal question moves: a modeless window blocks nothing,
+    so it is placed over the window it belongs to, as before."""
+    from platterpus.ui.dialogs.stacking import placement_anchor
+
+    main = _shown_window(QWidget(), QRect(0, 0, 300, 200))
+    other = _shown_window(QDialog(main), QRect(320, 0, 200, 150))
+    other.setWindowModality(Qt.WindowModality.ApplicationModal)
+    child = QDialog(main)
+    try:
+        assert child.windowModality() == Qt.WindowModality.NonModal
+        assert placement_anchor(child) is main
+    finally:
+        other.close()
+        main.close()
+        child.deleteLater()
+        other.deleteLater()
+        main.deleteLater()
+        QApplication.processEvents()

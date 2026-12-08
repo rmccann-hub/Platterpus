@@ -2,7 +2,7 @@
 
 Why this exists
 ---------------
-On a fresh install the first launch asks **"Install the ripping tools?"**. Until
+On a fresh install the first launch asks **"Install the ripping tools and set up your drive?"**. Until
 2026-11-17 a **No** did not mean no: the launch dependency check (held while the
 question was open) was delivered the moment it closed and opened the setup
 wizard anyway, then a "Dependency check complete" box listing an install

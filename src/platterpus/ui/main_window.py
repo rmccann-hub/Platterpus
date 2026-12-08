@@ -955,6 +955,10 @@ class MainWindow(
         self._drive_list_worker = None
         self._drive_list_thread = None
         self._drive_picker.populate(drives)  # type: ignore[arg-type]
+        # The first-run Yes covers Set up drive, which waits for a drive to be
+        # listed (`_open_drive_setup_after_host_setup`).
+        if self._drive_setup_after_host_setup:
+            self._hold_drive_setup_after_host_setup()
 
     def _on_drive_list_failed(self, message: str) -> None:
         self._drive_list_worker = None

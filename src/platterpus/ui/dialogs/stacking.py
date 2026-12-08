@@ -70,6 +70,36 @@ def window_it_blocks(dialog: QWidget) -> QWidget | None:
     return target
 
 
+def placement_anchor(widget: QWidget) -> QWidget | None:
+    """The window `widget` is centred over: the window it blocks, else its parent's.
+
+    **Why the window it blocks comes first (the owner's report, 2026-12-08:**
+    *"the windows asking yes or no show up on different monitor screens and are
+    out of order"*). An application-modal question freezes every window of ours
+    until it is answered, and :func:`stack_above_window_it_blocks` already
+    stacks it above the window the user was in (TASKS R96). But it was still
+    CENTRED over its parent, the main window. With the main window on one monitor
+    and the window in use (the setup wizard, Setup & Updates, Run tests) on
+    another, the question opened on the far monitor while the window in front of
+    the user refused every click. Where a question is stacked and where it is
+    placed must be the same window, so both read :func:`window_it_blocks`.
+
+    Only for an application-modal dialog, as for the stacking: a window-modal or
+    modeless one blocks nothing but its own window, so it stays over its parent.
+    ``None`` means there is no window to centre on (the caller centres on a
+    screen). Never raises; a dialog whose C++ object is gone has no anchor.
+    """
+    try:
+        if widget.windowModality() == Qt.WindowModality.ApplicationModal:
+            blocked = window_it_blocks(widget)
+            if blocked is not None:
+                return blocked
+        parent = widget.parentWidget()
+        return parent.window() if parent is not None else QApplication.activeWindow()
+    except RuntimeError:
+        return None
+
+
 def _chain_contains(start: QWindow | None, wanted: QWindow) -> bool:
     """True when ``wanted`` is ``start`` or one of its transient ancestors."""
     seen: set[int] = set()
