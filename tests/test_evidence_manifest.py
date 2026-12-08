@@ -494,3 +494,16 @@ def test_hr_2_2_d_reads_a_default_branch_copy_against_its_row(tmp_path: Path) ->
     problems, _ = evidence_trees.check_default_copies(root, "HEAD")
     assert problems and "not an ancestor" in problems[0], problems
 
+
+def test_the_committed_manifest_has_six_fields_and_its_default_copies_match() -> None:
+    """Our manifest is at six fields from 2026-12-08 (HR-2.2 f's last step), and
+    every row the default branch holds matches its copy there."""
+    import evidence_trees
+    from laplang.evidence import HEADER_SIX
+
+    root = Path(__file__).resolve().parents[1]
+    first = (root / "docs" / "evidence-manifest.tsv").read_text().split("\n", 1)[0]
+    assert first == HEADER_SIX
+    problems, examined = evidence_trees.check_default_copies(root, "HEAD")
+    assert examined >= 10, f"only {examined} row(s) on the default branch were read"
+    assert problems == [], problems
