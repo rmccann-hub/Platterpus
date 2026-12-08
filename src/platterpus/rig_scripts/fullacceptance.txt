@@ -2662,6 +2662,11 @@ rip
 wait 60
 eject-while-ripping
 press-eject-button 120
+# The rip runs on after both steps whether the lock held or not, so wait for it
+# before anything reads its result or the drive (TASKS R312: on 2026-12-08 the
+# owner's Full acceptance run went on without this wait, every later step found
+# the rip still reading, the damaged disc was never asked for, and it stopped).
+wait-for-rip 3600
 record-accuracy lockedeject
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)

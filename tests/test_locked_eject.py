@@ -321,8 +321,11 @@ def test_read_speed_cap_asks_both_under_its_own_rip_and_records_the_rip() -> Non
         assert verbs.count("eject-while-ripping") == 1, name
         assert verbs.count("press-eject-button") == 1, name
         assert verbs[at - 2 : at] == ["rip", "wait"], name
-        assert verbs[at + 1 : at + 4] == [
+        # R312: the rip is waited for before its result is read; on the
+        # not-measured path both eject steps return at once.
+        assert verbs[at + 1 : at + 5] == [
             "press-eject-button",
+            "wait-for-rip",
             "record-accuracy",
             "pick-release",
         ], name

@@ -107,6 +107,74 @@ def test_every_step_names_a_verb_that_exists_and_is_built(path: Path) -> None:
     assert not problems, f"{path.name}\n" + "\n".join(problems)
 
 
+#: Steps that end a `rip` the script started: it finished, it was cancelled, or
+#: the dialog in front of it stopped it before it began.
+_RIP_ENDERS: Final[frozenset[str]] = frozenset(
+    {"wait-for-rip", "cancel-rip", "expect-no-rip"}
+)
+#: Steps that read the rip's result or need the drive to themselves, so must
+#: never run while a `rip` of the script's own is still reading.
+_NEEDS_THE_RIP_ENDED: Final[frozenset[str]] = frozenset(
+    {"record-accuracy", "cyanrip", "swap-disc", "expect-drive-free", "select-tracks"}
+)
+
+
+@pytest.mark.parametrize("path", _scripts(), ids=lambda p: p.name)
+def test_no_step_reads_the_drive_or_the_result_while_a_rip_still_reads(
+    path: Path,
+) -> None:
+    """Every `rip` is ended (`wait-for-rip`, `cancel-rip`, `expect-no-rip`) before
+    a step that reads its result or needs the drive.
+
+    The owner's Full acceptance run of 2026-12-08 (0.7.134) went 9 to 10 hours
+    and stopped: X7 started a rip, its two eject steps returned at once (the
+    lock was not held), and `record-accuracy` ran with the rip still reading.
+    Every step after found it still reading and refused, the damaged disc was
+    never asked for, and Z4 aborted the run. Nothing here checked that a `rip`
+    is waited for before what depends on it.
+    """
+    pending: int | None = None
+    problems: list[str] = []
+    steps = uiscript.parse(path.read_text(encoding="utf-8"))
+    for step in steps:
+        if step.verb == "rip":
+            if pending is not None:
+                problems.append(
+                    f"line {step.line_no}: a second rip while line {pending}'s "
+                    "rip was never ended"
+                )
+            pending = step.line_no
+        elif step.verb in _RIP_ENDERS:
+            pending = None
+        elif pending is not None and step.verb in _NEEDS_THE_RIP_ENDED:
+            problems.append(
+                f"line {step.line_no}: {step.verb!r} while line {pending}'s rip "
+                "has not been waited for"
+            )
+            pending = None
+    assert not problems, f"{path.name}\n" + "\n".join(problems)
+
+
+def test_the_rip_ended_check_finds_the_x7_shape() -> None:
+    """The check above can fail: X7 as it shipped in 0.7.134, with no wait."""
+    text = (
+        "select-tracks 1-3\nrip\nwait 60\neject-while-ripping\n"
+        "press-eject-button 120\nrecord-accuracy lockedeject\n"
+    )
+    steps = uiscript.parse(text)
+    assert [s.verb for s in steps][-1] == "record-accuracy"
+    pending = None
+    found = False
+    for step in steps:
+        if step.verb == "rip":
+            pending = step.line_no
+        elif step.verb in _RIP_ENDERS:
+            pending = None
+        elif pending is not None and step.verb in _NEEDS_THE_RIP_ENDED:
+            found = True
+    assert found
+
+
 @pytest.mark.parametrize("path", _scripts(), ids=lambda p: p.name)
 def test_every_setting_named_is_a_real_config_field(path: Path) -> None:
     """**The regression test for the defect that prompted this file.**
@@ -2095,6 +2163,33 @@ def _rip_wait_sites() -> list[tuple[Path, int, list[str]]]:
     return sites
 
 
+#: `wait-for-rip` sites whose rip is a MEASUREMENT declared in advance in
+#: `docs/testing.md`'s acceptance-severity table, where every outcome is info, so
+#: an `expect-rip-complete` (which can FAIL) would contradict the declaration.
+#: Each is named by the result its `record-accuracy` records, which says how the
+#: rip ended. X7 (the tray asked to open under a locked rip): its `wait-for-rip`
+#: was added on 2026-12-08 after the owner's Full run went on without it (TASKS
+#: R312); the rip is ended there, and what it read is recorded, never graded.
+_DECLARED_MEASUREMENT_RIPS: Final[frozenset[str]] = frozenset({"lockedeject"})
+
+
+def _is_a_declared_measurement(path: Path, line_no: int) -> bool:
+    """True when the step after this `wait-for-rip` is a `record-accuracy` of a
+    rip named in :data:`_DECLARED_MEASUREMENT_RIPS`."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for later in lines[line_no:]:
+        stripped = later.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        parts = stripped.split()
+        return (
+            parts[0] == "record-accuracy"
+            and len(parts) > 1
+            and parts[1] in _DECLARED_MEASUREMENT_RIPS
+        )
+    return False
+
+
 def test_every_rip_asserts_that_it_actually_finished() -> None:
     """**Five of seven rips in the acceptance script asserted nothing about
     completion, and every one of those five sections is ARCHIVAL.**
@@ -2126,6 +2221,7 @@ def test_every_rip_asserts_that_it_actually_finished() -> None:
         f"{path.name}:{line_no} (steps after it: {window or ['<none>']})"
         for path, line_no, window in sites
         if "expect-rip-complete" not in window
+        and not _is_a_declared_measurement(path, line_no)
     ]
     assert not gaps, (
         "these rips assert nothing about whether they finished, so a rip that "

@@ -60,9 +60,9 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    # R267: F's and G2's comments, asking for the lock is not holding it.
-    # Was a619549b….
-    "drivecap.txt": "c5c7b0c769b16ddc037c27df8badf44c1ef130d096675d3e736471516389bb1b",
+    # R312 (2026-12-08): G2 waits for its rip before `record-accuracy`. Was
+    # c5c7b0c7…; before R267's comments, a619549b….
+    "drivecap.txt": "6c32bae61c739a73a5170beef3005c9366db981c47210426c3d5462bb2f30120",
     "drivespeed.txt": "24ed1eca16c5e1e23bf05d026e30d071fc755801d5dc6c541ac9cfada2fde7a5",
     "drivemode.txt": "2776ac5041d24cc1e9742ede2bc4054b6662a6112dee3726c871aaa2c6d26ca0",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",

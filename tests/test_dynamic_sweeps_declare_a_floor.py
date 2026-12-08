@@ -228,6 +228,11 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
     "test_rig_scripts.py::test_no_step_failed_to_parse": (
         "test_there_are_scripts_to_check"
     ),
+    # TASKS R312: every `rip` ended before what reads its result or the drive.
+    "test_rig_scripts.py::"
+    "test_no_step_reads_the_drive_or_the_result_while_a_rip_still_reads": (
+        "test_there_are_scripts_to_check"
+    ),
     "test_rig_scripts.py::"
     "test_a_probe_step_never_falls_through_into_a_whole_disc_rip": (
         "test_there_are_scripts_to_check"
