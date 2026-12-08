@@ -3863,7 +3863,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # types; splitting the turn line from the decision it phrases would put one
     # answer in two files.
     "scripts/lap_turn.py": 304,
-    "scripts/evidence_manifest.py": 359,  # R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
+    "scripts/evidence_manifest.py": 365,  # HR-2.2 d (2026-12-08): the `defaults` command, run in CI, 359 -> 365. R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # 2026-10-14, HR-2 §6-§7: the manifest's parser and the by-hash fetcher a
     # checker reads evidence through. Splitting the fetcher from the parser
     # would leave each needing the other's types.
@@ -3921,10 +3921,10 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **938 -> 945** (2026-10-12): `PARTS` moves to our round 32 lap 2, with the
     # dated "why it moved" note every move of it has carried.
     # **945 -> 952** (2026-10-14): `PARTS` moves to our round 33 lap 2, the same way.
-    "scripts/emit_envelope.py": 965,  # R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
+    "scripts/emit_envelope.py": 971,  # R45 lap 6 (2026-12-08): the envelope leads with lap 6, with why it moved, 965 -> 971. R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
-    "scripts/evidence_file.py": 370,
+    "scripts/evidence_file.py": 372,  # HR-2.2 a (2026-12-08): six-field rows, with why, 370 -> 372.
     "scripts/emit_ripper_inventory.py": 316,
     "scripts/emit_script_language.py": 504,
     # **4365 -> 4368** (2026-10-05): `_WIRE_FIELD` rewritten greedy (linear in a

@@ -283,7 +283,9 @@ def commit(clone: Path, out: Path, folder: str, parent: str, date: str) -> str:
     message = f"Evidence: {folder}, {len(list(out.iterdir()))} files\n".encode()
     sha = git("commit-tree", tree, "-p", parent, "-F", "-", data=message)
     rows = [
-        f"{folder}/{p.name}\t{p.stat().st_size}\t{hashlib.sha256(p.read_bytes()).hexdigest()}\t{sha}\t"
+        # Six fields (HR-2.2 a, from 2026-12-08): last_default_commit and
+        # correcting_commit are both empty for a file filed, never moved.
+        f"{folder}/{p.name}\t{p.stat().st_size}\t{hashlib.sha256(p.read_bytes()).hexdigest()}\t{sha}\t\t"
         for p in sorted(out.iterdir())
     ]
     (out.parent / f"{out.name}-manifest-rows.tsv").write_text(

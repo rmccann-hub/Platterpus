@@ -161,7 +161,8 @@ def evidence_commits(root: Path) -> set[str]:
     if manifest.is_file():
         for line in manifest.read_text(encoding="utf-8").splitlines()[1:]:
             cells = line.split("\t")
-            if len(cells) == 5 and len(cells[3]) == 40:
+            # Five fields, or six with `correcting_commit` (HR-2.2 f).
+            if len(cells) in (5, 6) and len(cells[3]) == 40:
                 found.add(cells[3])
     refs = _git(
         root,

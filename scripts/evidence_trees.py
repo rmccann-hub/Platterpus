@@ -12,6 +12,9 @@ the default branch and on `evidence` and compare them:
 * ``check_move``      -- HR-2 §5d, AFTER the removal commit: each moved folder's
   tree at the last default commit is its tree at the evidence commit, and every
   path the removal deletes has a manifest row and is not one that stays.
+* ``check_default_copies`` -- HR-2.2 d (protocol v12): every row whose path the
+  default branch holds, read with nothing fetched: the copy there is the row's
+  bytes, or, where ``correcting_commit`` is set, the file at that commit.
 
 They are run through ``evidence_manifest.py unchanged`` and ``... move``, so the
 command line CI and the move procedure use is one script; this module builds on
@@ -145,5 +148,73 @@ def check_unchanged(root: Path, ref: str) -> tuple[list[str], int]:
                 f"{folder}: its tree on {ref} is {held.stdout.strip()[:12]}, at the "
                 f"evidence commit {evidence[:12]} it is {(theirs or '(none)')[:12]}: "
                 "a file changed after the build, so the removal waits (HR-2.1 b)"
+            )
+    return problems, examined
+
+
+def check_default_copies(root: Path, ref: str) -> tuple[list[str], int]:
+    """HR-2.2 d: every row whose path `ref` (the default branch) holds, with
+    nothing fetched. With ``correcting_commit`` empty, `ref`'s copy is the row's
+    bytes and SHA-256. With it set, the path is a run folder's README, the commit
+    is an ancestor of `ref` and changes that path, and `ref`'s copy is the file at
+    that commit. (problems, examined)"""
+    import hashlib
+
+    from laplang.gitio import run_git_bytes
+
+    text = manifest_text(root, None)
+    if text is None:
+        return [], 0
+    rows, problems = parse_manifest(text)
+    if problems:
+        return [f"the manifest is malformed: {p}" for p in problems], 0
+    examined = 0
+    for row in rows.values():
+        shown = run_git_bytes(root, "show", f"{ref}:{row.path}")
+        if shown is None or shown.returncode != 0:
+            continue  # not on the default branch: the rows check reads it on evidence
+        examined += 1
+        data = shown.stdout
+        fix = row.correcting_commit
+        if not fix:
+            got = hashlib.sha256(data).hexdigest()
+            if got != row.sha256 or len(data) != row.size:
+                problems.append(
+                    f"{row.path}: on {ref} it is {len(data)} bytes hashing {got[:12]}, "
+                    f"its row says {row.size} bytes, {row.sha256[:12]}, and its "
+                    "correcting_commit is empty (HR-2.2 d)"
+                )
+            continue
+        if not row.path.endswith("/README.md"):
+            problems.append(
+                f"{row.path}: correcting_commit is set on a row that is not a run "
+                "folder's README (HR-2.2 a)"
+            )
+            continue
+        if git(root, "merge-base", "--is-ancestor", fix, ref).returncode != 0:
+            problems.append(
+                f"{row.path}: correcting_commit {fix[:12]} is not an ancestor of {ref}"
+            )
+            continue
+        touched = git(
+            root,
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            fix,
+            "--",
+            row.path,
+        )
+        if touched.stdout.strip() != row.path:
+            problems.append(
+                f"{row.path}: correcting_commit {fix[:12]} does not change it"
+            )
+            continue
+        at_fix = run_git_bytes(root, "show", f"{fix}:{row.path}")
+        if at_fix is None or at_fix.returncode != 0 or at_fix.stdout != data:
+            problems.append(
+                f"{row.path}: its copy on {ref} is not the file at correcting_commit "
+                f"{fix[:12]} (HR-2.2 d)"
             )
     return problems, examined

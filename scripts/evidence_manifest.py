@@ -22,6 +22,8 @@ promise every later lap leans on. These checks are what keep it one:
   cannot be fetched fails instead of going unchecked (§6b).
 * ``unchanged`` -- HR-2.1 b, before the removal merges: every moved folder the
   default branch still holds has the same tree there as at its evidence commit.
+* ``defaults`` -- HR-2.2 d: every row whose path the default branch holds,
+  against the copy there, or the file at its ``correcting_commit``.
 * ``move``     -- HR-2 §5d, after a move: for every moved folder, its tree at the
   last default commit is the tree at the evidence commit, and every path the
   removal commit deletes has exactly one manifest row.
@@ -324,6 +326,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("laps")
     unchanged = sub.add_parser("unchanged")
     unchanged.add_argument("--ref", default="origin/main")
+    defaults = sub.add_parser("defaults")
+    defaults.add_argument("--ref", default="HEAD")
     move = sub.add_parser("move")
     move.add_argument("--removal", required=True)
     move.add_argument("folders", nargs="*")
@@ -346,6 +350,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         problems, examined = check_laps(root)
     elif args.mode == "unchanged":
         problems, examined = evidence_trees.check_unchanged(root, args.ref)
+    elif args.mode == "defaults":
+        problems, examined = evidence_trees.check_default_copies(root, args.ref)
     else:
         problems = evidence_trees.check_move(root, args.removal, args.folders)
     for problem in problems:
