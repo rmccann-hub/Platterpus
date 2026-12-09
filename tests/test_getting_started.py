@@ -461,3 +461,48 @@ def test_a_missing_loop_is_logged_and_shows_its_alt_text(
         assert "missing.gif" in caplog.text
     finally:
         dialog.deleteLater()
+
+
+def test_the_release_history_points_at_about_and_keeps_no_running_tally() -> None:
+    """Gap G27 (TASKS R299): the README's release history ended "through 0.7.125
+    and round 40" while 0.7.133 was out and round 44 open. A tally goes stale
+    with each release, so the section points at Help → About Platterpus and the
+    releases page instead, and names no "through" version."""
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    start = readme.index("## Testing status and release history")
+    section = readme[start : readme.index("\n---", start)]
+    assert "Help → About Platterpus" in section
+    assert "https://github.com/rmccann-hub/Platterpus/releases" in section
+    assert not re.search(r"through \d+\.\d+\.\d+", section), section
+
+
+#: Settings rows the README's *Rip settings at a glance* leaves out on purpose,
+#: each with why. Kept small: a row missing from the list is how gap G29 began.
+_SETTINGS_ROWS_NOT_LISTED: dict[str, str] = {
+    "Example": "a live preview of the Naming scheme, not a setting; named in its bullet",
+}
+
+
+def test_rip_settings_at_a_glance_names_every_settings_row() -> None:
+    """Gap G29 (TASKS R301): the README's list had about half the Settings
+    window (no Disc image, HDCD, Disc ISRC, Read speed, Picard integration...).
+    Every labelled row of the Settings dialog is named in the list, read from
+    the dialog's own ``form.addRow("Label:", ...)`` calls."""
+    dialog = (REPO_ROOT / "src/platterpus/ui/settings_dialog.py").read_text(
+        encoding="utf-8"
+    )
+    rows = {
+        label.rstrip(":")
+        for label in re.findall(r'form\.addRow\(\s*"([^"]+)"', dialog)
+        if label
+    }
+    assert len(rows) >= 35, f"only {len(rows)} rows found: the scan broke"
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    start = readme.index("### Rip settings at a glance")
+    section = readme[start : readme.index("### How ripping works", start)]
+    missing = sorted(
+        row for row in rows - set(_SETTINGS_ROWS_NOT_LISTED) if row not in section
+    )
+    assert not missing, f"README's Rip settings at a glance does not name: {missing}"
+    stale = sorted(set(_SETTINGS_ROWS_NOT_LISTED) - rows)
+    assert not stale, f"exclusions for rows the dialog no longer has: {stale}"

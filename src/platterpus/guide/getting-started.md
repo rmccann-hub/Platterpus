@@ -47,8 +47,12 @@ You can also open it any time with
 **Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
-filled in for you: press **Save offset**. No disc is needed. If your drive is not in
-that list, type its offset into **Read offset (samples):** by hand.
+filled in for you: press **Save offset**. No disc is needed. If your drive has no
+offset from anywhere, the window searches for it by itself when an audio CD that
+AccurateRip knows is in the drive, or press **Find offset from this disc**. A value
+found this way is saved only when two or more of the disc's tracks agree on it. Once
+the drive has an offset, the same button reads **Check the offset with this disc**.
+You can always type an offset into **Read offset (samples):** by hand.
 
 After any change (a new install, a reinstall, an update of Platterpus or cyanrip, a
 rebuilt ripping container, a firmware or kernel update) Platterpus checks the drive
@@ -130,7 +134,7 @@ Two results deserve a second look:
 - A track that needed heavy re-reading, or whose reads never agreed: the drive could
   not read it the same way twice.
 
-Clean the disc and rip it again. **Help → User Guide…** explains every result in
+Clean the disc and rip it again. **Help → User Guide** explains every result in
 full, and how to compare the new rip with the last one.
 
 *Last updated for Platterpus v0.7.134.*

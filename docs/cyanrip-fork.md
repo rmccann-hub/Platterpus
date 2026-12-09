@@ -2387,7 +2387,7 @@ never fake provenance — the signed EAC checksum stays permanently out of scope
 > (`docs/handshake/inbound/round-09-lap-01.md:207-220`) — and the pin has moved
 > many times since; every later pin carries those three fixes. The current pin is
 > not repeated here: it is `FORK_PIN` in `src/platterpus/deps/fork_source.py`, and
-> Help → About Platterpus… shows it. The
+> Help → About Platterpus shows it. The
 > round-8 disposition table and the round-9 asks are in
 > `docs/handshake/verified/round-08-lap-10.md` §C and §O. **§8 is also now
 > detected on our side** (`platterpus.cue_validate`, finding

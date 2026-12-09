@@ -454,8 +454,8 @@ def track_accuraterip_state(track: object) -> str:
     The per-column classifier is :func:`accuraterip_state`; this is the one
     summary of a whole track, for a caller that reports a track rather than a
     column (the paired rips of section P6, ``uiscript/accuracy_grading.py``).
-    ``uiscript/artifact_grading._track_ar_state`` computes the same ranking and
-    ``tests/test_uiscript_accuracy_verbs.py`` holds the two equal. Pure; never
+    ``uiscript/artifact_grading._track_ar_state`` delegates here (TASKS R73),
+    so ``expect-accuraterip`` grades a track by this same ranking. Pure; never
     raises (an unexpected shape reads as ``not-checked``).
     """
     try:

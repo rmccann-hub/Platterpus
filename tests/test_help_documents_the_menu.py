@@ -320,9 +320,8 @@ RUN_TESTS: Final[Path] = (
 #: edit in their `fullstart` and `quickstart` blocks that re-pins both hashes,
 #: a change of its own. Each entry must still match something, or it goes.
 _PINNED_STALE_PATHS: Final[dict[str, tuple[str, ...]]] = {
-    "src/platterpus/rig_scripts/fullacceptance.txt": (
-        "'Tools → advanced → run acceptance test…",
-    ),
+    # EMPTY since 2026-12-09 (TASKS R298, gap G25): `fullstart`'s header names
+    # Run tests…, and fullacceptance.txt was re-pinned with it.
 }
 
 #: User-facing documents scanned in full. The chronological records (the session
@@ -623,7 +622,7 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
         "Tools -> Setup & Updates... -> Change cyanrip build...",
         "Tools → Setup & Updates… → Change cyanrip build… → Install",
-        "Help → About Platterpus…",
+        "Help → About Platterpus",
         # The Rip menu (2026-11-17): its own two items.
         "**Rip → Start rip**",
         "Rip → Rip as unknown album…",
@@ -813,3 +812,47 @@ def test_the_help_names_the_real_buttons_and_does_not_promise_rips_are_safe() ->
     assert 'f"Delete my rips in {' in uninstall
     assert "Your rips are kept unless you tick Delete my rips" in guide
     assert "never touched" not in guide
+
+
+def test_the_drive_setup_help_names_the_offset_button_the_window_has() -> None:
+    """The Guide said cyanrip "cannot measure" the offset, "so there is no Detect
+    button": false since KDD-50 (2026-11-25), when the drive setup window gained
+    an offset search that runs by itself and a button for it. The help must name
+    the button by the window's own words, read from the dialog's code, and say
+    the rule that decides whether a searched value is kept.
+    """
+    from platterpus.help_content import user_guide
+    from platterpus.parsers.cyanrip_offset_search import MIN_AGREEING_TRACKS
+    from platterpus.ui.drive_setup_dialog import _offset_button_label
+
+    guide = re.sub(r"\s+", " ", user_guide().replace("*", ""))
+    assert "no Detect button" not in guide
+    assert "cannot measure it" not in guide
+    # The button's two labels, with the Qt mnemonic ampersand removed.
+    for saved in (False, True):
+        label = _offset_button_label(saved).replace("&", "")
+        assert label in guide, label
+    assert MIN_AGREEING_TRACKS == 2  # the help's "two or more" is this number
+    assert "two or more of the disc's tracks agree" in guide
+
+
+def test_the_guide_has_one_section_on_reporting_a_problem() -> None:
+    """Gap G24 (TASKS R297): the issue address was only in About and the drive
+    report's box, and *Report bundle* was not in the Guide's troubleshooting.
+    One *Reporting a problem* section says what to copy, what to attach and
+    where, with each button by the words its window shows."""
+    from platterpus.help_content import ISSUES_URL, user_guide
+
+    guide = user_guide()
+    start = guide.index("## Reporting a problem")
+    section = guide[start : guide.index("\n## ", start + 1)]
+    plain = re.sub(r"\s+", " ", section.replace("*", ""))
+    assert "Help → Copy diagnostics" in plain
+    assert ISSUES_URL in plain
+    assert "Report bundle" in plain
+    ui = REPO_ROOT / "src" / "platterpus" / "ui"
+    rip_progress = (ui / "rip_progress.py").read_text(encoding="utf-8")
+    assert 'QPushButton("Report &bundle"' in rip_progress
+    diagnostics = (ui / "dialogs" / "diagnostics_dialog.py").read_text(encoding="utf-8")
+    assert 'QPushButton("Copy to clipboard"' in diagnostics
+    assert "Copy to clipboard" in plain

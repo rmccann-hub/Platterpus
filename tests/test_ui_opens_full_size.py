@@ -387,3 +387,30 @@ def test_a_window_that_widens_to_fit_gives_back_the_height_it_no_longer_needs(
     assert dialog.height() < _cap(screen) - 1, (
         f"it widened to fit and still sits at the cap ({dialog.height()} of {_cap(screen)})"
     )
+
+
+def test_about_opens_sized_to_its_content_with_nothing_scrolled(
+    qapp: QApplication, pinned_font: None, shown: list[QWidget]
+) -> None:
+    """Gap G10 (TASKS R283): About was hard-sized 560 x 460, its text in a
+    300 px box, and the Ripper section scrolled. Sized from its content through
+    the shared fit, it opens with its whole text in view on a 1,100 px screen;
+    on a screen too short for it, it stops at the cap and the text scrolls."""
+    from platterpus.ui.help_dialogs import ABOUT_WIDTH_PX, AboutDialog
+
+    screen = QSize(1920, 1100)
+    dialog = AboutDialog()
+    dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
+    _show(shown, dialog)
+    viewer = dialog._viewer
+    assert "Ripper" in viewer.toPlainText()  # floor: the section is there
+    assert dialog.width() >= ABOUT_WIDTH_PX
+    assert dialog.height() > 460, "still the old hard-coded size"
+    assert dialog.height() < _cap(screen) - 1, f"at the cap ({dialog.height()} px)"
+    assert viewer.verticalScrollBar().maximum() == 0, "About opened scrolled"
+
+    short = QSize(1920, 500)
+    small = AboutDialog()
+    small.available_screen_size = lambda: short  # type: ignore[method-assign]  # test seam
+    _show(shown, small)
+    assert small.height() <= _cap(short), "About outgrew a short screen"

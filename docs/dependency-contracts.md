@@ -216,18 +216,20 @@ output (`preflight.version_banner`, which reuses the dependency subsystem's
 check exists to prove the chain reaches cyanrip and any-string-accepted is not
 proof. It scans for the versioned **line** rather than line 1: a cold Distrobox
 container prints its own startup chatter first, and stderr is folded into stdout
-by `run_capture`. **cyanrip's offset-finder is
-deliberately unused** — its `-f` IS a "find drive offset" mode (verified
-against 0.9.3.1 + master getopt/help, 2026-07-21: `-f  Find drive offset
-(requires a disc with an AccuRip DB entry)`), but an earlier build that ran it
-regex-scraped "offset…N", read a default 0, and silently overrode the correct
-list value — so it was removed and `find_offset` stays unimplemented (inherits
-`NotImplementedError`). The read offset comes from the bundled AccurateRip
-drive-model list (`adapters/accuraterip_offsets.py`) or manual entry, never
-from a cyanrip probe. *(This corrects an earlier version of this paragraph
+by `run_capture`. **cyanrip's offset-finder is used
+from 2026-11-25** (TASKS R150, `PLANNING.md` KDD-50): its `-f` is a "find drive
+offset" mode (verified against 0.9.3.1 + master getopt/help, 2026-07-21: `-f
+Find drive offset (requires a disc with an AccuRip DB entry)`). An earlier build
+that ran it regex-scraped "offset…N", read a default 0, and silently overrode the
+correct list value, so it was removed until the re-vetted integration described
+under *The offset search* below: `CyanripImpl.find_offset` reads cyanrip's own
+summary line only (`parsers/cyanrip_offset_search.py`), keeps a value only when
+two or more of the disc's tracks agreed, and the drive ledger never lets it
+replace an offset the user typed or one already confirmed. The bundled
+AccurateRip drive-model list (`adapters/accuraterip_offsets.py`) and manual entry
+remain the first sources. *(This corrects an earlier version of this paragraph
 that mis-described `-f` as "force-overread" — overread is `-O`, now the
-Settings "Overread" toggle. A re-vetted `-f` wizard integration is a tracked
-maintainer call — see the TASKS feature backlog.)*
+Settings "Overread" toggle.)*
 
 **Expected output we parse** (`parsers/cyanrip_log.py`, `parsers/cyanrip_info.py`):
 the finish log's banner (`Drive:`, `Disc tracks: N`, `Speed: default
@@ -495,8 +497,7 @@ its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setu
   A run that declares nothing is reported with cyanrip's own sentence. Timeout
   300 s, the disc probe's. These flags are in the generated consumer contract §3.
 - **The offset search** (TASKS R150, `CyanripImpl.find_offset`): **`cyanrip -N
-  -d <dev> -f`**, read by `parsers/cyanrip_offset_search.py`. This supersedes the
-  "deliberately unused" note on `-f` above, which predates 2026-11-25 (KDD-50).
+  -d <dev> -f`**, read by `parsers/cyanrip_offset_search.py` (KDD-50, 2026-11-25).
 
 ### `cd-paranoia` — drive cache-defeat probe (optional; KDD-29)
 

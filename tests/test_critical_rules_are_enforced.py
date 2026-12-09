@@ -1146,7 +1146,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **359 -> 364** (2026-11-03, TASKS R66): `grade_accuraterip` words each AccurateRip state through `accuracy_grading.STATE_WORDS`, so a frame-450-only match reads "frame 450 only", not `offset-variant`.
     # **364 -> 328** (2026-11-03, review A3/C1 of the 0.7.117 Full run): lowered: `grade_ctdb` moved to `uiscript/record_grading.py`, beside the other graders that read a verdict the report computed; `derived_verification_refusal` refuses a derived gate that ran and FAILED.
     # **328 -> 345** (2026-11-16, TASKS R59 (a), the owner's word "4. a"): `grade_album_audit` excuses the completion check's ripping-error warning when it is that check's only finding and `expected_warnings.expected_ripping_error_warning` places the tally on replaced reads; the rule lives there, only the excusing is here.
-    "uiscript/artifact_grading.py": 345,
+    "uiscript/artifact_grading.py": 338,  # 2026-12-09 (R73): -7, `_track_ar_state` delegates to `verdict.track_accuraterip_state`.
     # **296 -> 310** (2026-11-04, TASKS R123, the track-3 script): crossed the heuristic by a FIXUP_ATOM count on each track record and the log's `Cache probe:` value on each rip record, the two facts the fork's round 37 lap 7 S11 asks every track-3 rip to carry. They belong to the record this module defines; the per-condition comparison is its own module, `condition_grading.py`.
     "uiscript/accuracy_grading.py": 310,
     # 285 -> 336 on 2026-10-19, crossing the heuristic with P1 of the
@@ -1419,7 +1419,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1490 -> 1495** (2026-10-27, external review item 3.4): the default `--rig-session` folder is stamped in UTC, with the reason (ruff DTZ005).
     # **1495 -> 1532** (2026-11-04, TASKS R128 (a)): `_fatal_dialog_parent`, which refuses a hidden `activeWindow()` (activation is asynchronous, so a dialog hidden in one go becomes active after it is hidden, and the box died with it), and the `finally` surviving a box destroyed with its window, with the warning that says so. Both sit beside the box and the `finally` they change.
     # **1532 -> 1545** (same day): `_qt_object_alive`, the liveness check the `finally` asks, in place of `shiboken6.isValid` (not a declared dependency, `tests/test_imports_are_declared.py`).
-    "app.py": 1550,  # R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
+    "app.py": 1554,  # 2026-12-09: 1550 -> 1554, R304: the fatal box ends with the next step. R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
     # **326 -> 349 (2026-09-22)** (+23): `StartupWMClass` in the generated
     # entry, and the comment recording the measured WM_CLASS it has to match
     # (`"__main__.py", "platterpus"`) plus why the value is APP_NAME and not the
@@ -2169,7 +2169,10 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
-    "help_content.py": 923,  # 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    "help_content.py": 951,  # 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
+    # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
+    "ui/help_dialogs.py": 311,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2812,9 +2815,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
     # **426 -> 429** (2026-12-04, TASKS R263): Qt's standard Close instead of a hand-made one (tests/test_screen_consistency.py).
     # **429 -> 427** (2026-12-05, TASKS R224): down: its private commit height is the shared one now.
-    "ui/dialogs/run_tests_dialog.py": 425,  # R324 (2026-12-09): -2, the scripts-folder sentence moved to the Script file tab.
+    "ui/dialogs/run_tests_dialog.py": 434,  # 2026-12-09: 425 -> 434, R303: the C2 line is a developer's tool with its GitHub address, selectable. R324 (2026-12-09): -2, the scripts-folder sentence moved to the Script file tab.
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
-    "ui/dialogs/fit_scroll_area.py": 339,
+    "ui/dialogs/fit_scroll_area.py": 384,  # 2026-12-09: 339 -> 384, R283: DocumentSizedBrowser, a text view that asks the fit for its document's height.
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **320 -> 366** (2026-09-27, cover art moves to the album): the panel owns its right-click menu's wiring — the album actions it is handed, the background and per-value connections, and why. Building the menu (Copy, Select All, the popup) is its own module, `ui/album_menu.py`, so what grew here is only what the panel must hold.
     # 366 -> 377 on 2026-09-28: `set_disc_info_retrying`, the panel's "trying again automatically" state beside the error state it precedes (a failed disc read is now retried; disc_probe_retry).
@@ -2970,7 +2973,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1184 -> 1225** (2026-11-17, follow-up to UX review F1: No holds on later launches): `_setup_is_the_users_call` also covers the launch check after a saved No and before the first-run question is asked; `_setup_tools_found` clears the saved No when a complete check finds the tools.
     # **merged 1251** (2026-11-17): both UX-review branches grew this file; the count is the merged file's `wc -l`.
     # **1251 -> 1258** (2026-11-17, UX review of 0.7.127, TASKS R182), E3: `_setup_notice_shown`, which the empty-state line asks before it shows, and a re-decision of that line when the setup strip comes or goes, so the two never say one thing twice.
-    "ui/main_window_deps.py": 1261,  # **1058 -> 1184** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): a silent report the first-run answer covers sets its setup-wizard tools aside and shows the in-window notice instead of the wizard; the notice is hidden once a complete check finds them; and a wizard closed without running is summarised as "Not installed yet", not as an install failure.  # 692 -> 693 (2026-09-23): two dead menu paths corrected;  # +6: the write-through that puts a finished dependency probe where the Diagnostics dialog can read it,; +3 2026-12-05: a landed dependency check re-compares the drive's setup (R310)
+    "ui/main_window_deps.py": 1265,  # 2026-12-09: 1261 -> 1265, R304: the crashed-check box ends with the next step. **1058 -> 1184** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): a silent report the first-run answer covers sets its setup-wizard tools aside and shows the in-window notice instead of the wizard; the notice is hidden once a complete check finds them; and a wizard closed without running is summarised as "Not installed yet", not as an install failure.  # 692 -> 693 (2026-09-23): two dead menu paths corrected;  # +6: the write-through that puts a finished dependency probe where the Diagnostics dialog can read it,; +3 2026-12-05: a landed dependency check re-compares the drive's setup (R310)
     # **555 -> 561** (2026-09-24, #37 one home per setting): the wizard's Apply tick-box is wired, and a saved offset refreshes an open Setup & Updates.
     # **561 -> 543** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # 543 -> 549 on 2026-09-25: an insert resets the old disc's identity before scanning (a probe glitch skipped the removal).
@@ -3079,7 +3082,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
     # **-> 2036** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_provision.py": 2127,  # R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    "ui/main_window_provision.py": 2186,  # 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME
@@ -3416,7 +3419,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # one module**: every cell the one track list shows about a ripped track. About half is the
     # AccurateRip and EAC CRC renderers and their tooltips, moved unchanged from `ui/rip_progress.py`
     # whose results table they rendered; the rest is the Status and Verified cells built on them.
-    "ui/track_results.py": 600,
+    "ui/track_results.py": 618,  # 2026-12-09 (R141): +18, the EAC cell says the log's words over disagreeing reads
     # +184 on 2026-09-04: `_do_expect_rip_complete`, plus the freshness marker
     # in `_do_rip` and the sentinel beside `MAX_RIP_WAIT_S`. Mostly comment, and
     # the comment is the load-bearing part twice over: the verb replaces

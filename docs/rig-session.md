@@ -3,7 +3,7 @@
 > **Which builds this run is for is not written here.** The Platterpus release, the
 > cyanrip build it installs by default and the build a handshake round is testing all
 > move with each release, so they are read where the code states them:
-> **Help → About Platterpus…** (its *Ripper* section names the approved build and any
+> **Help → About Platterpus** (its *Ripper* section names the approved build and any
 > *Build under test*), `src/platterpus/deps/fork_source.py`, and the generated map in
 > [`DEPENDENCIES.md`](../DEPENDENCIES.md#the-full-map-machine-readable-bomcdxjson). What
 > the open round asks a run to show is in its laps under
@@ -26,7 +26,7 @@ the build under test. The round closes on G1 to G4 (the fork's lap 3 S10, our la
 S5); the run supplies G1 to G3, and G4 is protocol v10 landing in both trees.
 
 1. **Update to 0.7.127 and install `.34`** (*A Full acceptance run, in general* below):
-   **Help → About Platterpus…** must show `commit fb28088` on its *Installed* line.
+   **Help → About Platterpus** must show `commit fb28088` on its *Installed* line.
 2. **Tools → Advanced → Run tests…**, **Full acceptance**, on the reference disc in
    the BDR-209D. Its default whole-disc rip is the round's rip: G1 reads
    `drive_declared.read_performance` from its record, G2 its AccurateRip verdicts.
@@ -88,7 +88,7 @@ settle*.
 
 When a handshake round asks for a Full acceptance run (phase 4 above is one), the steps are phase
 4's: update, install the build under test if the round names one (**Tools → Setup &
-Updates… → Change cyanrip build…**, then check **Help → About Platterpus…** shows the same
+Updates… → Change cyanrip build…**, then check **Help → About Platterpus** shows the same
 commit on its *Installed* line as on its *Build under test* line), then **Tools →
 Advanced → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows

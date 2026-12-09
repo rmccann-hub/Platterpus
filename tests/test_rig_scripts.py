@@ -1625,7 +1625,10 @@ def _live_text_files() -> list[tuple[str, Path]]:
 _RAW_URL_PREFIX: Final[re.Pattern[str]] = re.compile(
     # Anchored at the start: the mention regex captures a link from its `//`
     # (`https:` is outside its character class), so nothing may come before it.
-    r"^/*raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/"
+    r"^/*(?:raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/"
+    # Or a page link, `https://github.com/<owner>/<repo>/blob/<ref>/` (the Run
+    # tests screen's C2 line, gap G31): it names a repo path the same way.
+    r"|github\.com/[^/]+/[^/]+/blob/[^/]+/)"
 )
 
 
@@ -1653,6 +1656,11 @@ def test_a_raw_download_link_is_judged_by_the_path_it_names() -> None:
     assert (root / _repo_path_of(live[0])).is_file()
     assert [_repo_path_of(m) for m in dead] == ["docs/rig-scripts/gone.sh"]
     assert not (root / _repo_path_of(dead[0])).is_file()
+    page = "https://github.com/rmccann-hub/Platterpus/blob/main/"
+    for name, exists in (("drivetest.sh", True), ("gone.sh", False)):
+        found = _rig_script_path_mentions(f"see {page}docs/rig-scripts/{name}")
+        assert [_repo_path_of(m) for m in found] == [f"docs/rig-scripts/{name}"]
+        assert (root / _repo_path_of(found[0])).is_file() is exists
 
 
 def test_no_live_doc_names_a_rig_script_path_that_does_not_exist() -> None:

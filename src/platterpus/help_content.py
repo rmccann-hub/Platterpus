@@ -16,6 +16,14 @@ ISSUES_URL: str = f"{REPO_URL}/issues"
 LICENSE_NAME: str = "GPL-3.0-only"
 TAGLINE: str = "EAC-equivalent archival-quality audio-CD ripping for Linux."
 
+#: What an error box tells a person to do next, after naming the log (gap G32,
+#: TASKS R304): copy the diagnostics, then open an issue. One sentence, shared by
+#: every box that ends on the log, so none of them stops at "see the log".
+REPORT_NEXT_STEP: str = (
+    "To report it: choose Help → Copy diagnostics, then open an issue at "
+    f"{ISSUES_URL} and paste what was copied."
+)
+
 #: The token every command example in the guide uses in place of a hardcoded
 #: program name. Substituted at render time by :func:`user_guide` — see there for
 #: why a literal ``platterpus`` was a real, operator-blocking bug and not a
@@ -567,10 +575,16 @@ Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
 For most drives the wizard already knows the right value (from
 the bundled AccurateRip drive list) and pre-fills it, so it's a single
-**Save offset** click — no disc needed. If your drive isn't in the list, type
-its offset into **Read offset (samples)** by hand: cyanrip cannot measure it from
-a disc, so there is no Detect button. The value is saved to the app's own settings
-and applied to every rip (cyanrip's read-offset option). Do this once per drive.
+**Save offset** click — no disc needed. If your drive has no offset from
+anywhere, the window searches for it by itself when an audio CD that AccurateRip
+knows is in the drive (cyanrip's offset search), or press **Find offset from
+this disc**. Once the drive has an offset, that button reads **Check the offset
+with this disc** and checks the saved value against the disc. A searched value
+is saved only when two or more of the disc's tracks agree on it, and it never
+replaces an offset you typed or one a rip has already confirmed. You can always
+type an offset into **Read offset (samples)** by hand. The value is saved to the
+app's own settings and applied to every rip (cyanrip's read-offset option). Do
+this once per drive.
 
 This window is the one place the offset is changed; Settings only shows it. Below
 the number is **Apply this read offset to every rip**, which saving an offset
@@ -630,7 +644,7 @@ older setup.
   instead, launch with `QT_QPA_PLATFORM=wayland`.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
-- **Something else** → **Help → Copy diagnostics…** is the fastest answer. It
+- **Something else** → **Help → Copy diagnostics** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
@@ -648,6 +662,20 @@ older setup.
   rip that broke badly enough to produce no rip log, that file is named
   `platterpus-rip-failure.platterpus.json` and it embeds the ripper's own output
   plus this session's full debug log — it is the single most useful thing to send.
+
+## Reporting a problem
+
+Three steps, in this order:
+
+1. **Copy** — choose **Help → Copy diagnostics** and press **Copy to
+   clipboard**. The block names your versions and every problem the app
+   noticed this session, with the exact command that failed and what it printed.
+2. **Attach, if it was a rip** — press **Report bundle** under the finished
+   rip's results. It packs the rip's log, its report and the app's log into one
+   file in the folder of files to send (**Help → Open the folder of files to
+   send**). A test run packs its own test bundle there by itself.
+3. **Send** — open an issue at https://github.com/rmccann-hub/Platterpus/issues,
+   paste what you copied, and attach the bundle. Nothing is sent for you.
 
 ## Running the full acceptance test
 
@@ -885,7 +913,7 @@ an older commit is rebuilt rather than accepted.
 
 ## More
 
-- Project & issues: see **Help → About Platterpus…** for links.
+- Project & issues: see **Help → About Platterpus** for links.
 - Dependencies (cyanrip, MusicBrainz Picard, etc.) are checked automatically at
   launch and from Tools → Setup & Updates… → Check dependencies.
 

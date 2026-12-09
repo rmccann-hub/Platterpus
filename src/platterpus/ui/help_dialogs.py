@@ -33,10 +33,17 @@ from platterpus.paths import (
 )
 from platterpus.report_types import ComponentInventory
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
+
+#: About's width; its height comes from the content, through the fit (R283).
+ABOUT_WIDTH_PX: int = 560
 
 
 def _markdown_viewer(
-    parent: QWidget | None, markdown: str, accessible_name: str
+    parent: QWidget | None,
+    markdown: str,
+    accessible_name: str,
+    view_class: type[QTextBrowser] = QTextBrowser,
 ) -> QTextBrowser:
     """A read-only, link-clickable Markdown view.
 
@@ -44,8 +51,9 @@ def _markdown_viewer(
     QTextBrowser reads as just "text"). Links are keyboard-followable out of
     the box — QTextBrowser's default interaction flags include
     LinksAccessibleByKeyboard (Tab cycles the links, Enter opens).
+    ``view_class`` is the view to build (About's asks for its height, R283).
     """
-    view = QTextBrowser(parent)
+    view = view_class(parent)
     view.setOpenExternalLinks(True)  # open repo/issue links in the browser
     view.setAccessibleName(accessible_name)
     view.setMarkdown(markdown)
@@ -88,7 +96,8 @@ class AboutDialog(CenteredDialog):
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("About Platterpus")
-        self.resize(560, 460)
+        # The width only: the fit sizes the height from the content (R283).
+        self.resize(ABOUT_WIDTH_PX, 1)
 
         layout = QVBoxLayout(self)
         # Put the logo forward: a centered header image above the version text.
@@ -110,7 +119,10 @@ class AboutDialog(CenteredDialog):
             logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(logo)
         self._viewer: QTextBrowser = _markdown_viewer(
-            self, self._build_markdown(), "About Platterpus details"
+            self,
+            self._build_markdown(),
+            "About Platterpus details",
+            DocumentSizedBrowser,
         )
         layout.addWidget(self._viewer)
 

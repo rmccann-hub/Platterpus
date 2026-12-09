@@ -39,6 +39,7 @@ from PySide6.QtWidgets import QMessageBox
 from platterpus.ui import message_boxes
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.uiscript.chosen_test import run_words
 
 if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
     from collections.abc import Callable
@@ -170,6 +171,11 @@ class ProvisioningMixin(MainWindowShared):
     #: The test this session runs, and its blocks (TASKS R188): "" for the menu's
     #: old full-run path, which the report reads as the Full test it always was.
     _acceptance_test_name: str = ""
+    #: The chosen test's title as the Run tests screen shows it ("Disc census",
+    #: "Full acceptance run"), for every message about the run (gap G33, TASKS
+    #: R305): those messages said "acceptance" whatever test ran. Empty when a
+    #: caller named no title; `chosen_test.run_words` then keeps the old wording.
+    _acceptance_test_title: str = ""
     _acceptance_blocks: tuple[str, ...] = ()
     #: **The user's own settings, as they were when the session was armed.** The
     #: script writes settings as it tests them, and it used to end by resetting
@@ -795,6 +801,7 @@ class ProvisioningMixin(MainWindowShared):
         script_text: str = "",
         test_name: str = "",
         blocks: tuple[str, ...] = (),
+        test_title: str = "",
     ) -> bool:
         """Run the whole overnight acceptance session. Returns whether it started.
 
@@ -835,7 +842,8 @@ class ProvisioningMixin(MainWindowShared):
         The Run tests screen (TASKS R188) passes the test it chose: a file
         (``script_path``) or, for a test made of blocks, its text
         (``script_text``, written into the session folder so the run reads a
-        file like every other), with the test's name and blocks for the report.
+        file like every other), with the test's name and blocks for the report,
+        and its title (``test_title``) for every message about the run.
         """
         from datetime import UTC, datetime
         from pathlib import Path
@@ -850,8 +858,12 @@ class ProvisioningMixin(MainWindowShared):
         if self._acceptance_layout is not None:
             self._acceptance_message(
                 QMessageBox.Icon.Information,
-                "An acceptance run is already going",
-                "An acceptance session is already running in this window. Let it "
+                run_words(
+                    self._acceptance_test_title,
+                    "{test} is already running",
+                    "An acceptance run is already going",
+                ),
+                "A test session is already running in this window. Let it "
                 "finish, or close the test-script console to stop it.\n\n"
                 f"Its session folder is:\n{self._acceptance_root}",
                 open_path=self._acceptance_root,
@@ -885,7 +897,9 @@ class ProvisioningMixin(MainWindowShared):
             log.error("acceptance session refused: %s", explanation)
             self._acceptance_message(
                 QMessageBox.Icon.Critical,
-                "The acceptance test cannot run",
+                run_words(
+                    test_title, "{test} cannot run", "The acceptance test cannot run"
+                ),
                 f"⚠ Nothing was started.\n\n{explanation}",
             )
             return False
@@ -908,7 +922,9 @@ class ProvisioningMixin(MainWindowShared):
             log.error("acceptance session could not create %s: %r", layout.root, exc)
             self._acceptance_message(
                 QMessageBox.Icon.Critical,
-                "The acceptance test cannot run",
+                run_words(
+                    test_title, "{test} cannot run", "The acceptance test cannot run"
+                ),
                 "⚠ Nothing was started — the session folder could not be "
                 f"created.\n\n{layout.root}\n\n{type(exc).__name__}: {exc}",
             )
@@ -920,6 +936,7 @@ class ProvisioningMixin(MainWindowShared):
         self._acceptance_script = script
         self._acceptance_run_size = chosen
         self._acceptance_test_name = test_name
+        self._acceptance_test_title = test_title
         self._acceptance_blocks = blocks
         self._acceptance_user_config = dataclasses.replace(self._config)
         # THE RIPS STAY IN THE SESSION FOLDER TOO, and out of the user's library.
@@ -1114,7 +1131,11 @@ class ProvisioningMixin(MainWindowShared):
             self._end_acceptance_session("the acceptance script would not load")
             self._acceptance_message(
                 QMessageBox.Icon.Critical,
-                "The acceptance test did not start",
+                run_words(
+                    self._acceptance_test_title,
+                    "{test} did not start",
+                    "The acceptance test did not start",
+                ),
                 "⚠ Nothing was run.\n\nThe acceptance script that ships inside "
                 f"Platterpus could not be read:\n{script}\n\nThe sleep lock has "
                 "been released.",
@@ -1185,11 +1206,20 @@ class ProvisioningMixin(MainWindowShared):
                 "tests… → Edit script… opens it), then start the test again."
             )
         log.error("acceptance session: the batch did not start — %s", reason)
-        self._show_acceptance_notice(f"⚠ The acceptance test did not start — {reason}")
+        did_not_start = run_words(
+            self._acceptance_test_title,
+            "{test} did not start",
+            "The acceptance test did not start",
+        )
+        self._show_acceptance_notice(f"⚠ {did_not_start} — {reason}")
         self._end_acceptance_session("the batch would not start")
         self._acceptance_message(
             QMessageBox.Icon.Critical,
-            "The acceptance test did not start",
+            run_words(
+                self._acceptance_test_title,
+                "{test} did not start",
+                "The acceptance test did not start",
+            ),
             f"⚠ Nothing was run — {reason}\n\n{what_to_do}\n\n"
             f"The script that would have run:\n{script}\n\n"
             "The sleep lock has been released.",
@@ -1462,7 +1492,14 @@ class ProvisioningMixin(MainWindowShared):
         nothing was added to the folder of files to send, the one place every
         test bundle goes, so the person knows not to look for one. After R266
         this dialog is reached only by a true precondition abort.
+
+        **But it says the session folder was kept, and how to send it by hand**
+        (gap G22, TASKS R295): a run that did read the drive before it stopped (a
+        census on 0.7.133, R266) has something worth sending, and the box gave
+        no way to it. The folder is named as the by-hand route, still with no
+        button, so it does not read as "there is a file here for you".
         """
+        from platterpus.help_content import ISSUES_URL
         from platterpus.paths import SEND_DIR
 
         # Where the attempt's transcript stays goes to the app log, for whoever
@@ -1487,6 +1524,16 @@ class ProvisioningMixin(MainWindowShared):
             f"to the folder of files to send ({SEND_DIR}); the next run's test "
             "bundle will be there."
             + (
+                "\n\nThis run's session folder is kept:\n"
+                f"{self._acceptance_root}\n"
+                "If the run read the drive before it stopped and you want to send "
+                "what it has, compress that folder (in the file manager, "
+                "right-click it, then Compress) and attach the archive to an issue "
+                f"at {ISSUES_URL}."
+                if self._acceptance_root is not None
+                else ""
+            )
+            + (
                 f"\n\n{self._acceptance_overread_note}"
                 if self._acceptance_overread_note
                 else ""
@@ -1494,7 +1541,11 @@ class ProvisioningMixin(MainWindowShared):
         )
         self._acceptance_message(
             QMessageBox.Icon.Warning,
-            "The acceptance run stopped early — nothing to send",
+            run_words(
+                self._acceptance_test_title,
+                "{test} stopped early — nothing to send",
+                "The acceptance run stopped early — nothing to send",
+            ),
             body,
         )
 
@@ -1835,7 +1886,11 @@ class ProvisioningMixin(MainWindowShared):
             log.error("acceptance session: the test bundle failed: %s", reason)
             self._acceptance_message(
                 QMessageBox.Icon.Warning,
-                "The acceptance run finished — the bundle did not",
+                run_words(
+                    self._acceptance_test_title,
+                    "{test} finished — the bundle did not",
+                    "The acceptance run finished — the bundle did not",
+                ),
                 # The run's own outcome belongs here too: "the bundle failed" is
                 # not an answer to "did the run pass", and the operator needs
                 # both before deciding what to do with the session folder.
@@ -1872,7 +1927,11 @@ class ProvisioningMixin(MainWindowShared):
         # (`send_folder_lines`): the dialog opens that folder, never the session's.
         self._acceptance_message(
             QMessageBox.Icon.Information,
-            "Acceptance run finished",
+            run_words(
+                self._acceptance_test_title,
+                "{test} finished",
+                "Acceptance run finished",
+            ),
             f"{verdict}\n\n"
             f"{send_folder_lines(path)}\n\n"
             f"{included} file(s) included, {excluded} excluded; no audio.\n\n"

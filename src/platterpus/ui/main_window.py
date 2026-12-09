@@ -1371,7 +1371,7 @@ class MainWindow(
         # First, because it is where a new user starts (KDD-42 W6). Alt+G.
         started_action = help_menu.addAction("&Getting started…")
         started_action.triggered.connect(self._on_show_getting_started)
-        guide_action = help_menu.addAction("&User Guide…")
+        guide_action = help_menu.addAction("&User Guide")
         guide_action.setShortcut(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
@@ -1391,7 +1391,7 @@ class MainWindow(
         logs_action.triggered.connect(self._on_open_logs_folder)
         # The copyable half of "how do I report this?": something to paste, for
         # a chat window or an issue form, where the folder needs an attachment.
-        diagnostics_action = help_menu.addAction("Copy &diagnostics…")
+        diagnostics_action = help_menu.addAction("Copy &diagnostics")
         diagnostics_action.triggered.connect(self._on_show_diagnostics)
         # The drive report, copied for the user to send if they choose (R137).
         # No "…": it copies at once and opens no window to finish in (R262).
@@ -1421,7 +1421,7 @@ class MainWindow(
             # sessions driving one drive.
             run_tests_action,
         ]
-        about_action = help_menu.addAction("&About Platterpus…")
+        about_action = help_menu.addAction("&About Platterpus")
         about_action.triggered.connect(self._on_show_about)
 
     def _set_rip_lock(self, active: bool) -> None:
@@ -2045,7 +2045,7 @@ class MainWindow(
         non-blocking: it spawns the file manager and returns). Falls back to a
         dialog showing the path if no file manager is wired up — that fallback
         now lives in `ui/external_open.py` so the rip pane's two buttons and the
-        viewer's "Open externally…" get it too; they were written without it and
+        viewer's "Open externally" get it too; they were written without it and
         were silently dead on a desktop with no handler.
         """
         from platterpus.paths import LOG_DIR

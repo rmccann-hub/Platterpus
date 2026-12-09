@@ -16,7 +16,7 @@ was (see :meth:`RipProgress.begin_rip`).
 The window's Help → Open logs folder already did the right thing: check the
 bool, and if the desktop declined, show the path so the user can paste it into
 Dolphin. It did it *inline*, so the two buttons in the rip pane and the
-viewer's own "Open externally…" never got it. This module is that one
+viewer's own "Open externally" never got it. This module is that one
 behaviour, in one place, for every caller — the same "enforce a rule across the
 codebase, not at the place it was learned" lesson as the QThread sweep
 (``docs/testing.md`` §5.o).

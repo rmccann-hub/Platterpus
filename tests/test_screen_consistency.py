@@ -366,3 +366,21 @@ def test_opening_a_folder_has_no_ellipsis() -> None:
     assert {"Open logs folder", "Open rip folder"} <= shown, shown
     with_ellipsis = sorted(s for s in shown if s.endswith("…"))
     assert not with_ellipsis, with_ellipsis
+
+
+def test_items_that_ask_nothing_have_no_ellipsis() -> None:
+    """Gap G7 (TASKS R280): Help's User Guide, About Platterpus and Copy
+    diagnostics, and the file viewer's Open externally, opened a window or handed
+    off to another program with nothing asked, yet carried a "…". The ellipsis
+    promises a question before anything happens, so these four have none.
+    """
+    shown = {
+        _shown(text)
+        for path in sorted(UI.rglob("*.py"))
+        for text in _strings_shown(path)
+    }
+    for label in ("User Guide", "About Platterpus", "Copy diagnostics"):
+        assert label in shown, label  # floor: the item is still found
+        assert f"{label}…" not in shown, label
+    assert "Open externally" in shown
+    assert "Open externally…" not in shown

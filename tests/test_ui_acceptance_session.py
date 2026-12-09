@@ -2347,3 +2347,66 @@ def test_the_closing_message_says_the_per_rip_bundles_are_not_the_file_to_send(
     text = shown_boxes[-1].text()
     assert "Send this one file" in text, text
     assert RIP_BUNDLES_DIR in text and "no need to send those" in text, text
+
+
+def test_run_messages_name_the_test_that_ran_not_acceptance(
+    window, session, shown_boxes, tmp_path: Path
+) -> None:
+    """Gap G33 (TASKS R305): a Disc census or Drive tests run was told "The
+    acceptance test cannot run" or "Acceptance run finished". Through the Run
+    tests screen's own entry point, a census whose file is gone is refused in a
+    box whose title names the census."""
+    from platterpus.uiscript import run_sizes
+    from platterpus.uiscript.chosen_test import ChosenTest
+
+    win = window()
+    choice = ChosenTest(
+        name="census",
+        title="Disc census",
+        size=run_sizes.QUICK,
+        text="log census\n",
+        path=tmp_path / "gone.txt",
+    )
+    assert win.run_chosen_test(choice) is False
+    assert shown_boxes, "the refusal said nothing"
+    title = shown_boxes[-1].windowTitle()
+    assert "Disc census" in title, title
+    assert "acceptance" not in title.casefold(), title
+
+
+def test_a_finished_census_is_called_a_census(
+    window, session, shown_boxes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gap G33: the end of a run names the test too, here on the nothing-to-send
+    path a census that stops early reaches."""
+    monkeypatch.setattr(
+        type(window()), "_launch_acceptance_bundle", lambda self, *a, **k: None
+    )
+    win = window()
+    win._acceptance_layout = object()  # type: ignore[assignment]  # armed enough
+    win._acceptance_test_title = "Disc census"
+    win._on_acceptance_run_finished(_report_with(("expect-disc", "fail")))
+    title = shown_boxes[-1].windowTitle()
+    assert title == "“Disc census” stopped early — nothing to send", title
+
+
+def test_nothing_to_send_names_the_kept_session_folder_and_the_by_hand_step(
+    window, session, shown_boxes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gap G22 (TASKS R295): the "nothing to send" box said to fix the step and
+    start again, and never that the session folder was kept or how a run that
+    read the drive is sent by hand. It now names the folder and the step."""
+    from platterpus.help_content import ISSUES_URL
+
+    monkeypatch.setattr(
+        type(window()), "_launch_acceptance_bundle", lambda self, *a, **k: None
+    )
+    win = window()
+    win._acceptance_layout = object()  # type: ignore[assignment]  # armed enough
+    root = tmp_path / "session-20261209"
+    win._acceptance_root = root
+    win._on_acceptance_run_finished(_report_with(("expect-disc", "fail")))
+    said = shown_boxes[-1].text()
+    assert "nothing to send" in shown_boxes[-1].windowTitle().casefold()
+    assert str(root) in said, said
+    assert "Compress" in said and ISSUES_URL in said, said

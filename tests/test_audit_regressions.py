@@ -1370,7 +1370,7 @@ def test_open_logs_folder_still_reports_a_refusal_through_the_shared_helper(
 
     Help → Open logs folder had always checked the bool and shown the path when
     the desktop declined. That behaviour lived inline, which is why the rip
-    pane's two buttons and the viewer's "Open externally…" never got it — the
+    pane's two buttons and the viewer's "Open externally" never got it — the
     §5.o shape again: a rule enforced where it was learned and nowhere else. It
     is now `ui/external_open.open_path_externally`, shared by all four. This
     pins the original site's behaviour across that move; the other three are in

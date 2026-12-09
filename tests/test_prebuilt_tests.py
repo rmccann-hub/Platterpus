@@ -116,9 +116,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: without it and every later step found the rip still reading: 1204 (1454).
 #: Re-pinned 2026-12-09 for TASKS R313: X4\'s `cyanrip-timeout 30 planned`, so its
 #: deliberate kill is recorded as info: still 1204 (1454).
+#: Re-pinned 2026-12-09 for TASKS R298 (gap G25): the header named Tools ->
+#: Advanced -> Run acceptance test..., removed by R188; it now names Run tests...;
+#: a comment only, still 1204. The one-disc file's header is its own, unchanged.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "021df3b0ba4880dcf53f92fdfb1e79cf8d3faa4ba4b7cfb3fd2236fa9a06bdf7",
+        "21c098e418f5e3354aed531fc91962eea9a6de41ba6d6f430a7ed06346497ed8",
         1204,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.

@@ -47,9 +47,11 @@ from platterpus.ctdb_disagreement import (
     ctdb_note_sentence,
 )
 from platterpus.data_tracks import is_data_track
+from platterpus.eac_track_verdict import DISAGREED_VERIFIED_VERDICT
 from platterpus.parsers.rip_log import accuraterip_is_match, track_accuraterip_verified
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.track_proof import contradiction_sentence
+from platterpus.track_record_reads import reads_disagree
 from platterpus.verdict import (
     AR_CONTRADICTION_WRONG,
     AR_STATE_ABSENT,
@@ -155,7 +157,9 @@ def eac_cell(track: object) -> tuple[str, str]:
 
     * ``✓`` — the track is AccurateRip-verified *and* its copy is OK. The rip as
       a whole is read-offset-corrected with no read errors, so a verified track
-      meets the archival bar we can actually check.
+      meets the archival bar we can actually check. When the track's reads
+      disagreed (``track_record_reads.reads_disagree``), the tooltip says so in
+      the log's own words and never "copy OK" (R141).
     * ``~`` — only one frame (frame 450) matched AccurateRip; the rest of the
       track is unverified (never a false ✓).
     * (no glyph) — a real CRC we recorded but can't externally verify (not in
@@ -168,6 +172,20 @@ def eac_cell(track: object) -> tuple[str, str]:
         return "—", "No per-track EAC CRC32 was recorded for this track."
     status = getattr(track, "status", "") or ""
     if track_accuraterip_verified(track) and copy_is_ok(status):
+        if reads_disagree(track) is True:
+            # R141: the drive gave more than one value for this track (a Test CRC
+            # unlike the Copy CRC, a re-read that did not converge, a chase). The
+            # EAC-layout log's status line says "Copy finished", never "Copy OK",
+            # over such a track (`eac_track_verdict.DISAGREED_VERIFIED_VERDICT`),
+            # so this tooltip says the same thing rather than "copy OK". The ✓
+            # still stands: AccurateRip does verify the read that was kept.
+            return (
+                f"{crc}  {_EAC_VERIFIED}",
+                "EAC-format CRC32. ✓ = AccurateRip verifies the read kept, but "
+                "this track's reads disagreed, so its log says: "
+                f'"{DISAGREED_VERIFIED_VERDICT}". NOT a claim of EAC-checksum '
+                "equivalence — Platterpus never signs an EAC log.",
+            )
         return (
             f"{crc}  {_EAC_VERIFIED}",
             "EAC-format CRC32. ✓ = AccurateRip-verified and copy OK; the rip is "

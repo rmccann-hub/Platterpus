@@ -2003,3 +2003,28 @@ def test_the_bundle_wait_is_still_bounded_by_the_budget(qapp) -> None:
         "budget — the guard became a hang"
     )
     timer.stop()
+
+
+def test_the_fatal_dialog_ends_with_the_next_step(qapp) -> None:
+    """Gap G32 (TASKS R304): the box named the log and stopped. It now says what
+    to do: Help → Copy diagnostics, then the project's issue page."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from platterpus import app as app_module
+    from platterpus.help_content import ISSUES_URL
+
+    seen: list[str] = []
+
+    def _fake_exec(self: QMessageBox) -> int:
+        seen.append(self.informativeText())
+        return 0
+
+    original = QMessageBox.exec
+    try:
+        QMessageBox.exec = _fake_exec  # type: ignore[method-assign]  # read the box
+        app_module._show_fatal_dialog("crash", ValueError("boom"))
+    finally:
+        QMessageBox.exec = original  # type: ignore[method-assign]
+    assert len(seen) == 1
+    assert "Copy diagnostics" in seen[0]
+    assert ISSUES_URL in seen[0]

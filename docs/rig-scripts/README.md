@@ -18,7 +18,7 @@ product's gap invisible.
 > this note got backwards until v0.6.35.
 >
 > * **No round open.** Take the offer only if it is a plain one-click install.
-> * **A round IS open** (Help → About Platterpus… shows a *Build under test* line while
+> * **A round IS open** (Help → About Platterpus shows a *Build under test* line while
 >   one is; the round's lap 1 names any trial build). Section A asserts the
 >   installed build is the **build under test**, and a build under test is by
 >   definition one no closed round has approved — so its offer is the *warned*

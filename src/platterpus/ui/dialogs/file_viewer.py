@@ -5,7 +5,7 @@ has no registered default application on a fresh KDE, so
 ``QDesktopServices.openUrl`` pops the "Open With" app-chooser — the "weird option
 for picking an app" the maintainer hit, and a jarring break from the
 zero-terminal bar. Showing the file in a self-contained, read-only pane avoids
-the chooser entirely, while an "Open externally…" button still defers to the OS
+the chooser entirely, while an "Open externally" button still defers to the OS
 for anyone who prefers their own editor.
 
 Self-contained and testable: the file read is a pure, injectable function (no
@@ -36,7 +36,7 @@ log = logging.getLogger(__name__)
 
 # Cap the in-app read so a pathologically large file (a marathon debug log)
 # can't hang the GUI laying it out. The full file is always one click away via
-# "Open externally…". A few MiB comfortably holds any real rip log/report.
+# "Open externally". A few MiB comfortably holds any real rip log/report.
 _MAX_VIEW_BYTES: int = 8 * 1024 * 1024
 
 # A reader takes a path and returns its text (best-effort, never raises).
@@ -58,7 +58,7 @@ def read_text_bounded(path: Path) -> str:
     text = data[:_MAX_VIEW_BYTES].decode("utf-8", errors="replace")
     if over_cap:
         text += (
-            "\n\n… (truncated for display — use “Open externally…” for the full file)"
+            "\n\n… (truncated for display — use “Open externally” for the full file)"
         )
     return text
 
@@ -96,9 +96,9 @@ class FileViewerDialog(CenteredDialog):
         layout.addWidget(self._view)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
-        # "Open externally…" is the escape hatch to the OS for those who want it
+        # "Open externally" is the escape hatch to the OS for those who want it
         # — but it's no longer the ONLY way to read the file.
-        self._open_external_button = QPushButton("Open &externally…", self)
+        self._open_external_button = QPushButton("Open &externally", self)
         buttons.addButton(
             self._open_external_button, QDialogButtonBox.ButtonRole.ActionRole
         )

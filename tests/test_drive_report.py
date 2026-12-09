@@ -244,7 +244,7 @@ def test_the_ways_to_send_us_information_are_one_group(window: Any) -> None:
     group = [
         "Open the &folder of files to send",
         "Open &logs folder",
-        "Copy &diagnostics…",
+        "Copy &diagnostics",
         "&Report this drive",
     ]
     start = labels.index(group[0])

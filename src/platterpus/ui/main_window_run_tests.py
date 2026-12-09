@@ -56,6 +56,7 @@ class RunTestsMixin(MainWindowShared):
             script_text: str = "",
             test_name: str = "",
             blocks: tuple[str, ...] = (),
+            test_title: str = "",
         ) -> bool: ...
 
         def open_script_console(
@@ -108,6 +109,7 @@ class RunTestsMixin(MainWindowShared):
             script_text="" if choice.path is not None else choice.text,
             test_name=choice.name,
             blocks=choice.blocks,
+            test_title=choice.title,
         )
 
     def edit_chosen_test(self, choice: ChosenTest) -> None:

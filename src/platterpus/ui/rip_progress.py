@@ -1590,7 +1590,7 @@ class RipProgress(QWidget):
 
     def _default_view_file(self, path: Path, title: str) -> None:
         """Open ``path`` in the in-app read-only viewer (IMP-1), passing along the
-        same injected ``open_url`` so the viewer's "Open externally…" button still
+        same injected ``open_url`` so the viewer's "Open externally" button still
         defers to the OS. Import is local so the dialog module isn't pulled in
         until the first view."""
         from platterpus.ui.dialogs.file_viewer import FileViewerDialog

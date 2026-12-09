@@ -201,7 +201,7 @@ _FOOTER: Final[re.Pattern[str]] = re.compile(
 FALLBACK_MARKDOWN: Final[str] = (
     "# Getting started\n\n"
     "This copy of Platterpus is missing its getting-started guide. The same guide "
-    "is in the project's README on GitHub, and **Help → User Guide…** covers every "
+    "is in the project's README on GitHub, and **Help → User Guide** covers every "
     "step in more detail.\n"
 )
 

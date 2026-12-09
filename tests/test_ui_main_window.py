@@ -15969,3 +15969,26 @@ def test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out(
     window._disc_retry_conditions("/dev/sr0", 0)
     assert opened == ["/dev/sr0", "/dev/sr0"], opened
     window._force_stop_thread = None
+
+
+def test_a_crashed_dependency_check_box_ends_with_the_next_step(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gap G32 (TASKS R304): "The dependency check stopped with an unexpected
+    error" named the traceback's file and stopped. It now ends with what to do:
+    Help → Copy diagnostics, then the project's issue page."""
+    from platterpus.help_content import ISSUES_URL
+
+    window = teardown_threads()
+    warnings: list[tuple[str, str]] = []
+
+    def fake_warning(parent: Any, title: str, text: str) -> Any:
+        warnings.append((title, text))
+        return QMessageBox.StandardButton.Ok
+
+    monkeypatch.setattr("platterpus.ui.message_boxes.warning", fake_warning)
+    window._apply_dependency_report(object(), None, True)
+    assert len(warnings) == 1
+    _title, text = warnings[0]
+    assert "Copy diagnostics" in text
+    assert ISSUES_URL in text
