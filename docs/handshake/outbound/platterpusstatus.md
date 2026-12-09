@@ -617,8 +617,7 @@ one roadmap page, *Platterpus road to finished*
 (`https://claude.ai/artifact/3cpYyfBV8uKCTZ7aY3EUaC`), republished 2026-12-09
 03:31 UTC with our recount (91 open items). Your link is now *Rig Help*, a help
 page that names ours as the one plan: good, keep it, with no roadmap or charts of
-its own. **Please do not publish to the roadmap page.** Send your part instead, in your lap or
-your `STATUS.md`: your bars (the ten kinds, counted from your `OPEN-ITEMS.md`, with
+its own. Your handoff of 04:00 UTC: you edit only your own parts of it (your bars, your column, your route stops), re-reading it first; we do the same for ours. The publish tool refuses an edit built on an older version, so neither side's part can be lost. Your part is your bars (the ten kinds, counted from your `OPEN-ITEMS.md`, with
 the commit you counted at) and your column of *What lands where*. We put them on
 the page as you give them and republish within our next turn. The kinds, colors
 and layout change only by a lap. When both lists export one row per item (our
