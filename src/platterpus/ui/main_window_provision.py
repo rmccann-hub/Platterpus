@@ -1492,7 +1492,14 @@ class ProvisioningMixin(MainWindowShared):
         nothing was added to the folder of files to send, the one place every
         test bundle goes, so the person knows not to look for one. After R266
         this dialog is reached only by a true precondition abort.
+
+        **But it says the session folder was kept, and how to send it by hand**
+        (gap G22, TASKS R295): a run that did read the drive before it stopped (a
+        census on 0.7.133, R266) has something worth sending, and the box gave
+        no way to it. The folder is named as the by-hand route, still with no
+        button, so it does not read as "there is a file here for you".
         """
+        from platterpus.help_content import ISSUES_URL
         from platterpus.paths import SEND_DIR
 
         # Where the attempt's transcript stays goes to the app log, for whoever
@@ -1516,6 +1523,16 @@ class ProvisioningMixin(MainWindowShared):
             + "Fix the step above and start the test again. Nothing was added "
             f"to the folder of files to send ({SEND_DIR}); the next run's test "
             "bundle will be there."
+            + (
+                "\n\nThis run's session folder is kept:\n"
+                f"{self._acceptance_root}\n"
+                "If the run read the drive before it stopped and you want to send "
+                "what it has, compress that folder (in the file manager, "
+                "right-click it, then Compress) and attach the archive to an issue "
+                f"at {ISSUES_URL}."
+                if self._acceptance_root is not None
+                else ""
+            )
             + (
                 f"\n\n{self._acceptance_overread_note}"
                 if self._acceptance_overread_note

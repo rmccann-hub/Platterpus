@@ -3079,7 +3079,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
     # **-> 2036** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_provision.py": 2169,  # 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    "ui/main_window_provision.py": 2186,  # 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME

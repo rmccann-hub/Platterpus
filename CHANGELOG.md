@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **A run with nothing to send says its session folder was kept, and how to send it by hand** (TASKS R295): the box names the folder and says to compress it and attach it to an issue when the run read the drive before it stopped.
 - **Run tests' messages name the test that ran** (TASKS R305). A Disc census or a Drive tests run was told "The acceptance test did not start" or "Acceptance run finished"; each message now names the chosen test, for example “Disc census” finished.
 - **Run tests no longer sends an AppImage user to a source-checkout file** (TASKS R303). The C2 probe line says it is a developer's tool and gives the script's address on GitHub, which can be selected and copied.
 - **The unexpected-error box and the crashed dependency check box say what to do next** (TASKS R304): choose Help → Copy diagnostics, then open an issue on the project page and paste it. Both used to stop at "see the log".
