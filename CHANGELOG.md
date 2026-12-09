@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **The results table no longer calls a track "copy OK" when its reads disagreed** (TASKS R141). The EAC cell's tooltip now says what the track's log says, "Copy finished — the reads disagreed, and AccurateRip verifies the read kept".
 - **The version ladder: "ready for people who are not us" is now 0.9.0, not 1.0.0** (the owner, 2026-12-09). The same bar as before, more than one person, machine and Linux distribution on top of 0.8.1's two green passes, now unlocks 0.9.0; 1.0.0 has no bar until the owner names one, and the version gate refuses it until then (`docs/testing.md` §5B, `PLANNING.md` KDD-35).
 - **A one-disc Full acceptance run** (TASKS R324). Run tests now offers *Full acceptance, one disc*: every test of the Full acceptance run on the reference disc, with no disc to swap, so it can run with nobody there until its last step. The Full acceptance run itself, with its swaps, is unchanged and stays the one that counts as evidence.
 - **Platterpus no longer takes the keyboard from the program you are using** (TASKS R323). A question that opens while you work in another program, in a scripted run or not, appears without taking focus or jumping to the front; the Platterpus window behind it waits until you answer, and switching back to Platterpus puts you in the question. Before this, Qt asked the desktop to focus every such question, and the scripted runs' quiet mode could not stop it.

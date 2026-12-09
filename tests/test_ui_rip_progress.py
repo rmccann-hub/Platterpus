@@ -74,6 +74,25 @@ def test_eac_cell_verified_shows_crc_and_check() -> None:
     assert "never signs an EAC log" in tip
 
 
+def test_eac_cell_disagreeing_reads_never_say_copy_ok() -> None:
+    """R141: a verified track whose reads disagreed (Test CRC unlike Copy CRC)
+    is not called "copy OK"; the tooltip uses the EAC-layout log's own wording."""
+    from platterpus.eac_track_verdict import DISAGREED_VERIFIED_VERDICT
+
+    track = TrackResult(
+        number=1,
+        copy_crc="b0d122e7",
+        test_crc="11111111",
+        status="ripped successfully",
+        accuraterip_v2=AccurateRipResult(version=2, confidence=200),
+    )
+    text, tip = _eac_cell(track)
+    assert text.startswith("B0D122E7")
+    assert "copy OK" not in tip
+    assert "reads disagreed" in tip
+    assert DISAGREED_VERIFIED_VERDICT in tip
+
+
 def test_eac_cell_offset_variant_is_partial_not_a_check() -> None:
     """An offset-variant-only match is partial (~), never a false ✓."""
     track = TrackResult(

@@ -3416,7 +3416,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # one module**: every cell the one track list shows about a ripped track. About half is the
     # AccurateRip and EAC CRC renderers and their tooltips, moved unchanged from `ui/rip_progress.py`
     # whose results table they rendered; the rest is the Status and Verified cells built on them.
-    "ui/track_results.py": 600,
+    "ui/track_results.py": 618,  # 2026-12-09 (R141): +18, the EAC cell says the log's words over disagreeing reads
     # +184 on 2026-09-04: `_do_expect_rip_complete`, plus the freshness marker
     # in `_do_rip` and the sentinel beside `MAX_RIP_WAIT_S`. Mostly comment, and
     # the comment is the load-bearing part twice over: the verb replaces
