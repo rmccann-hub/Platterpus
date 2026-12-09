@@ -1,4 +1,4 @@
-# Handshake protocol v12
+# Handshake protocol v13
 
 **This file is the shared language. Both projects implement it; neither owns
 it.** cyanrip and Platterpus each have a gate that reads round files and decides
@@ -230,7 +230,7 @@ gate grades it (C46).
 **A handshake file may travel between more than two repositories, and a reader
 must be able to confirm it is the intended recipient without being told out of
 band.** Until v3 a file said only `HANDSHAKE-FROM: platterpus` — a project
-nickname, not an address — and named the pin under review but never the tree the
+nickname, not an address — and named the build under test but never the tree the
 lap itself was written from. Those are different commits and conflating them
 means a lap's claims cannot be located in any repository.
 
@@ -747,7 +747,7 @@ indistinguishable from a matching one, which is the failure again.
 
 ## 6a-bis. Convergence — a round must be able to end (v3)
 
-**Round 7 ran 37 laps, 10 test pins and 8 pre-releases without producing a
+**Round 7 ran 37 laps, 10 trial builds and 8 pre-releases without producing a
 release. Nothing in it was bad work.** The round failed because it had no
 closing condition that could not be extended, and the properties that made the
 work good — thoroughness, adversarial reading, finding one more thing — are
@@ -757,7 +757,7 @@ should refuse or warn on each.
 **R1 — Close conditions are fixed when lap 1 is sent, and change only by both
 sides' word.** Until lap 1 is sent they change like any of its text (§4a).
 After it, a criterion found later belongs to the *next* round, unless it is a
-regression in the pin under review, or one side's lap proposes it as a change to
+regression in the build under test, or one side's lap proposes it as a change to
 the close and the other side's next lap accepts it by name (v11). Otherwise the
 finish line moves every time either side is thorough.
 
@@ -985,20 +985,20 @@ The fault is conflating two different pins:
 | | what it is | who installs it | closes a round? |
 |---|---|---|---|
 | **production pin** (`HANDSHAKE-PIN`) | the agreed build | everything | it *is* the agreement |
-| **test pin** (`HANDSHAKE-TEST-PIN`) | a build designated to gather the evidence a close needs | the rig, deliberately, for a session | **never** |
+| **trial build** (`HANDSHAKE-TEST-PIN`) | a build designated to gather the evidence a close needs | the rig, deliberately, for a session | **never** |
 
-**A test pin is not a release and must never be treated as one.** Declaring it
+**A trial build is not a release and must never be treated as one.** Declaring it
 does not close a round and does not move `HANDSHAKE-PIN`. A gate must assert
-that a file declaring only a test pin still refuses. From v8 a released build
-can be a round's pin directly (§6b, R8 point 3), so a test pin is needed only
+that a file declaring only a trial build still refuses. From v8 a released build
+can be a round's pin directly (§6b, R8 point 3), so a trial build is needed only
 for a build nobody has released.
 
-Both sides declare the same test pin, in writing, before the session. Logs it
+Both sides declare the same trial build, in writing, before the session. Logs it
 produces say `NOT a released build`, which is correct and is the point — the
 artifact records that it came from a build under review rather than an agreed
 one. Those logs are what `HANDSHAKE-TESTED` then cites.
 
-**Sequence:** agree the test pin → both install it → run the session → both file
+**Sequence:** agree the trial build → both install it → run the session → both file
 the results → *then* the round can close on that evidence, moving
 `HANDSHAKE-PIN` to what was tested.
 
@@ -1200,8 +1200,8 @@ this table rather than asserted alongside it.
 | C14 | no round files at all | refuse; an empty record is not agreement |
 | C15 | `HANDSHAKE-PROTOCOL` higher than implemented | refuse rather than guess |
 | C16 | complete two-sided tested round | **allow** — a gate that can never say yes is a wall, not a gate |
-| C17 | a file declaring `HANDSHAKE-TEST-PIN` and otherwise complete, but verdict `HOLD` | refuse; a test pin is not a release |
-| C18 | `HANDSHAKE-TEST-PIN` present alongside a valid close | **allow**, and the test pin must not be mistaken for `HANDSHAKE-PIN` |
+| C17 | a file declaring `HANDSHAKE-TEST-PIN` and otherwise complete, but verdict `HOLD` | refuse; a trial build is not a release |
+| C18 | `HANDSHAKE-TEST-PIN` present alongside a valid close | **allow**, and the trial build must not be mistaken for `HANDSHAKE-PIN` |
 | C19 | a **stable** release requested with any round open | **v8**: **allow**, and print every open round first (§6b, E1); **v3 to v7**: refuse |
 | C20 | a **pre-release** requested with a round open | **allow**, and print every open round first — a beta claims no joint verification, and refusing it guarantees the round can never close |
 
@@ -2065,3 +2065,39 @@ v12 governs from round 45. HR-2.2's own order is its clause f.
   `HANDSHAKE-PEER-VERDICT-SOURCE` names no lap it can place (step 2), where
   the two gates differ today: one refuses and one falls back to the
   transcription.
+
+## 21. Changes in v13
+
+**v13 is v12 with two names corrected, and nothing else.** *Pin under review*
+becomes **build under test**, and *test pin*, where it means
+`HANDSHAKE-TEST-PIN`, becomes **trial build**; every field name is unchanged.
+Platterpus's round 44 lap 8 S16 asked for one name per thing in both trees;
+cyanrip's round 45 lap 3 proposed this list, S18, and Platterpus's lap 4
+accepted it as given, S16; cyanrip's lap 5 sent this text.
+
+- **Build under test** (S18 (a)): §3a and R1. A round's pin is the build
+  `HANDSHAKE-PIN` names, which does not move within the round (R4) and which
+  a close moves to what was tested (§6a); the build a round reviews is
+  another until then, so *pin under review* named one thing by the other's
+  word.
+- **Trial build** (S18 (b)): §6a-bis, §6a, C17 and C18. The field keeps its
+  name, `HANDSHAKE-TEST-PIN`; the prose names the build the field holds.
+
+**The versions v13 names**: `seam-rules.md` v11 and `OWNERSHIP.md` v5, which
+make the same corrections, S-15's heading among them, and `seam-commands.md`
+as both trees hold it at sha256 `0d2ae58846d850e4…`, which declares no
+version and is named by its hash.
+
+**Declaring 13.** As for 12: neither side declares 13 until both have said,
+in a lap, that their gate implements it, and **neither gate implements 13
+until this file is byte-identical in both trees.** Round 45 closes under v12;
+v13 governs from round 46.
+
+### What v13 does not do
+
+- It changes no rule and no check, adds no `HANDSHAKE-*` field and no row to
+  §8, and edits no file already sent and no word of §10 to §20.
+- It leaves *build under review* where v12 has it, in R8 point 1 and §6a.
+  Platterpus's round 44 lap 8 S16 retires it among the terms both projects
+  use, and names only the two terms above for the shared files, which this
+  text changes.

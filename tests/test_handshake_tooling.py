@@ -1905,6 +1905,10 @@ _SHARED_FILE_PATHS: dict[str, str] = {
     # declared as `protocol(v12)` from their lap 7 on, while both gates stay at 11
     # (v12 §20: round 44 closes under v11, v12 governs from round 45).
     "protocol(v12)": "docs/handshake-protocol.md",
+    # v13, landed 2026-12-09 (the fork's round 45 lap 7 S5, `cyanrip@0d31782c`; ours
+    # in the commit that files that lap): declared as `protocol(v13)` from their
+    # lap 7 on, while both gates stay at 12 (v13 §21: round 45 closes under v12).
+    "protocol(v13)": "docs/handshake-protocol.md",
     "seam-rules": "docs/seam-rules.md",
     "seam-commands": "docs/seam-commands.md",
     # Adopted round 14 lap 17. Same mechanism as the three above: a file NEITHER

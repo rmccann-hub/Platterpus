@@ -113,6 +113,13 @@ _CODE: Final[re.Pattern[str]] = re.compile(r"`[^`\n]*`")
 _FENCE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*```[^\n]*$", re.MULTILINE)
 #: The same across one line break, never across a blank line (a paragraph).
 _CODE_SPAN: Final[re.Pattern[str]] = re.compile(r"`(?:[^`\n]|\n(?![ \t]*\n))*`")
+#: A span opened by two backticks, as CommonMark lets one quote a backtick inside
+#: it (``grep `x` file``). Blanked BEFORE the one-backtick pattern, which would
+#: read the opening pair as an empty span and the words after it as prose: the
+#: fork's round 45 lap 7 S8 found this here, and in their own test first.
+_DOUBLE_SPAN: Final[re.Pattern[str]] = re.compile(
+    r"``(?:[^`\n]|`(?!`)|\n(?![ \t]*\n))+?``"
+)
 #: Words in double quotes in a document: someone's words, quoted as said.
 _QUOTED: Final[re.Pattern[str]] = re.compile(r"[\"“][^\"”\n]*[\"”]")
 #: In a string, only curly quotes mark a quotation (a straight one is syntax).
@@ -235,6 +242,7 @@ def readable_texts(*, include_held: bool = False) -> list[tuple[str, int, str]]:
         # code span may wrap onto the next line; blank it out, keeping the line
         # breaks so every line keeps its number.
         text = _FENCE.sub("", text)
+        text = _DOUBLE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
         text = _CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
         kept = [text for text, _why in _QUOTES.get(path, ())]
         for number, line in enumerate(text.splitlines(), start=1 + offset):
@@ -308,3 +316,27 @@ def test_every_quote_is_still_on_its_line() -> None:
         for text, why in entries:
             assert len(why) >= 20, f"{path}: the reason is not a reason"
             assert text in content, f"{path}: {text!r} is gone; drop the entry"
+
+
+def test_a_two_backtick_span_is_code_as_a_whole() -> None:
+    """The fork's round 45 lap 7 S8: ``grep `test pin` file`` is one code span.
+    Read with the one-backtick pattern alone, the opening and closing pairs are
+    empty spans and `grep` and `file` are prose; blanked first, nothing is left."""
+
+    def blank(text: str) -> str:
+        text = _DOUBLE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+        return _CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+
+    assert blank("run ``grep `test pin` file`` here").split() == ["run", "here"]
+    # The one-backtick pattern alone leaves the words between the pairs as prose,
+    # which is the gap this closes.
+    alone = _CODE_SPAN.sub(" ", "``grep `test pin` file``")
+    assert "grep" in alone and "file" in alone
+    # A plain span and a word after it are read as before.
+    assert blank("the `HANDSHAKE-TEST-PIN` field, a test pin").split() == [
+        "the",
+        "field,",
+        "a",
+        "test",
+        "pin",
+    ]
