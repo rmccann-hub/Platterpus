@@ -90,12 +90,6 @@ _QUOTES: Final[dict[str, tuple[tuple[str, str], ...]]] = {
             "gave through it",
         ),
     ),
-    "TASKS.md": (
-        (
-            "silently rebuilds the production pin over a test pin",
-            "the title of a duplicate row, merged verbatim on 2026-09-30",
-        ),
-    ),
 }
 
 #: Modules whose strings are the words a ripper build prints, kept as printed.
