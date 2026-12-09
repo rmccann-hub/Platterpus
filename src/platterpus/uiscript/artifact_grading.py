@@ -258,6 +258,8 @@ def grade_album_audit(
 _AR_DETERMINED: Final[frozenset[str]] = frozenset(
     {"verified", "offset-variant", "no-match", "absent"}
 )
+
+
 def _track_ar_state(track: object) -> str:
     """A track's AccurateRip state, the best of its v1 and v2 columns.
 

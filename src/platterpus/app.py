@@ -335,8 +335,7 @@ def _show_fatal_dialog(
         # The next step, not just "see the log" (gap G32, TASKS R304): a person
         # who meets this box needs to know what to send and where.
         informative = (
-            f"Details were written to:\n{LOG_PATH}\n\n"
-            f"{help_content.REPORT_NEXT_STEP}"
+            f"Details were written to:\n{LOG_PATH}\n\n{help_content.REPORT_NEXT_STEP}"
         )
         # Empty unless unattended: a person driving gets no timers at all, so
         # nothing exists that could close the dialog on them.

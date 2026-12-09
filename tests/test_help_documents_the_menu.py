@@ -853,8 +853,6 @@ def test_the_guide_has_one_section_on_reporting_a_problem() -> None:
     ui = REPO_ROOT / "src" / "platterpus" / "ui"
     rip_progress = (ui / "rip_progress.py").read_text(encoding="utf-8")
     assert 'QPushButton("Report &bundle"' in rip_progress
-    diagnostics = (ui / "dialogs" / "diagnostics_dialog.py").read_text(
-        encoding="utf-8"
-    )
+    diagnostics = (ui / "dialogs" / "diagnostics_dialog.py").read_text(encoding="utf-8")
     assert 'QPushButton("Copy to clipboard"' in diagnostics
     assert "Copy to clipboard" in plain
