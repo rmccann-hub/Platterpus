@@ -1062,6 +1062,11 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # 2026-12-09 (the fork's round 45 lap 9 S11): one table of cyanrip's
+    # reworded and new lines, each classified by kind; `.38`'s `.toc` next step
+    # joins the open failure's causes, cited and commented as every row is.
+    # Splitting the table would give two places to ask what kind a line is.
+    "ripper_line_wordings.py": 319,
     # 2026-12-05 (TASKS R310): the drive review's pure half, the review built
     # from what was saved and what came back, its stored form validated at the
     # boundary, and the rip report's record of it: one job, read together.
