@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **Help → User Guide, About Platterpus and Copy diagnostics, and the file viewer's Open externally, lose their "…"** (TASKS R280). An ellipsis promises a question before anything happens, and these four ask nothing.
 - **The Guide and the README describe drive setup's offset search** (KDD-50). They still said cyanrip cannot measure a read offset from a disc and that there is no Detect button; since 2026-11-25 the window searches by itself for a drive with no offset, offers *Find offset from this disc* (or *Check the offset with this disc* once one is saved), and keeps a found value only when two or more tracks agree. The contributor contract's stale "deliberately unused" paragraph now says the same.
 - **The results table no longer calls a track "copy OK" when its reads disagreed** (TASKS R141). The EAC cell's tooltip now says what the track's log says, "Copy finished — the reads disagreed, and AccurateRip verifies the read kept".
 - **The version ladder: "ready for people who are not us" is now 0.9.0, not 1.0.0** (the owner, 2026-12-09). The same bar as before, more than one person, machine and Linux distribution on top of 0.8.1's two green passes, now unlocks 0.9.0; 1.0.0 has no bar until the owner names one, and the version gate refuses it until then (`docs/testing.md` §5B, `PLANNING.md` KDD-35).

@@ -59,7 +59,7 @@ Desktop          : (KDE Plasma 6 / GNOME 46 / …)
 CPU arch         : x86_64   (the only supported arch today)
 Drive            : (vendor + model, e.g. PIONEER BD-RW BDR-209D)
 Install method   : AppImage  (or pipx / source)
-App version      : (Help → About Platterpus…, or `platterpus --version`)
+App version      : (Help → About Platterpus, or `platterpus --version`)
 Container backend: podman ___  / docker ___  (distrobox list)
 ```
 
@@ -148,7 +148,7 @@ GUI thread). On a FUSE-less host, run with `APPIMAGE_EXTRACT_AND_RUN=1`.
 *Expected, in order:* (1) "Add app shortcut?" — say **Yes**; the
 file moves to `~/Applications` and a menu entry appears. (2) The **host-setup
 wizard** — say Yes; it builds the `ripping` container, installs cyanrip/flac
-(and metaflac), then builds the pinned fork (`FORK_PIN`; Help → About Platterpus… names it) over the stock
+(and metaflac), then builds the pinned fork (`FORK_PIN`; Help → About Platterpus names it) over the stock
 cyanrip and exports it, plus cd-paranoia. **~20–40 min** the
 first time (≈600 MB image pull); one polkit password prompt only if podman/
 distrobox needs installing (none on Bazzite/Silverblue). (3) Picard offer — your
@@ -1196,7 +1196,7 @@ runs, and Full-size unless said):
 > written for the **v0.6.0** sheet and is kept as its record — its "this release" means
 > v0.6.0, and its list of recent releases stops at v0.5.21. Which Platterpus you have,
 > which cyanrip build it installs by default, and any build a handshake round is testing
-> are shown in **Help → About Platterpus…**; they are not repeated here because they move
+> are shown in **Help → About Platterpus**; they are not repeated here because they move
 > with every release. The primary hardware route is the in-app acceptance run named at
 > the top of this document (**Tools → Advanced → Run tests…**, one session
 > folder under `~/platterpus-rig/`; `docs/rig-scripts/README.md`, `docs/rig-session.md`).
@@ -1276,7 +1276,7 @@ runs, and Full-size unless said):
 | Drive | `PIONEER  BD-RW   BDR-209D 1.51` on `/dev/sr0` |
 | Read offset | **+667** — confirmed, two independent sources agree |
 | Cache defeat | **Yes** — measured (`cd-paranoia -A`: 140-sector cache, backseek flushes) |
-| Tools | cyanrip: the Platterpus fork — for the next run, the build a handshake round is testing when there is one (Help → About Platterpus… names it under *Build under test*, and the installed one under *Installed*). Not stock 0.9.3; the build tag (`platterpus-fork-g<commit>`) identifies the build, the version cannot (KDD-33) · flac/metaflac 1.5.0 · ffmpeg 8.1.2 · cd-paranoia 10.2 · Picard 2.13.3 |
+| Tools | cyanrip: the Platterpus fork — for the next run, the build a handshake round is testing when there is one (Help → About Platterpus names it under *Build under test*, and the installed one under *Installed*). Not stock 0.9.3; the build tag (`platterpus-fork-g<commit>`) identifies the build, the version cannot (KDD-33) · flac/metaflac 1.5.0 · ffmpeg 8.1.2 · cd-paranoia 10.2 · Picard 2.13.3 |
 | Settings | Overread **off** · offset-variant re-read **on** · verify-every-track **off** · max reads 2 · max retries 5 · adaptive ladder · EAC log **on** · debug log **on** |
 
 **Test disc:** *The Police — Every Breath You Take: The Classics* — 14 tracks,
@@ -1329,7 +1329,7 @@ one CRC over the whole disc, so one differing track changes it. Either outcome i
   See A24 — a two-minute file check, not a rip.
 * **The EAC-layout log can no longer say `All tracks accurately ripped` about a rip that was
   cancelled.** It used to measure against its own track list, which a cancel shrinks. See A28.
-* **"Open externally…" and "Open rip folder" may now pop a dialog giving you the path**
+* **"Open externally" and "Open rip folder" may now pop a dialog giving you the path**
   instead of doing nothing. That dialog is the *fix*, not a fault — it appears only when the
   desktop refuses the file. See A26.
 
@@ -1337,7 +1337,7 @@ one CRC over the whole disc, so one differing track changes it. Either outcome i
 
 ### 0 — [ ] Update to the release under test
 
-*Tools → Setup & Updates… → Check for updates* → download → verify → restart. *Help → About Platterpus…* names the version —
+*Tools → Setup & Updates… → Check for updates* → download → verify → restart. *Help → About Platterpus* names the version —
 write it into the **App version tested** blank at the top of this sheet, because every result
 below is about that build.
 Nothing else to set up — your settings are already right (see above).
@@ -1835,7 +1835,7 @@ system is registered to open that kind of file. Three of our four buttons **thre
 away**: the click produced no window, no error, and — the part that made it unreportable —
 no line in the log.
 
-The worst one is the viewer's own **Open externally…**, which exists *because* a bare `.log`
+The worst one is the viewer's own **Open externally**, which exists *because* a bare `.log`
 usually has no default app on KDE. That is exactly when the call fails, so the escape hatch
 was dead on precisely the machines it was written for.
 
@@ -1850,7 +1850,7 @@ that is the new behaviour.
 |---|---|---|---|
 | 1 | Rip pane, **during** a rip | **View log** | The in-app viewer opens showing `log.txt`, live |
 | 2 | Rip pane, **after** a rip | **View log** | The in-app viewer opens showing **cyanrip's** `.log` |
-| 3 | In that viewer | **Open externally…** | Either your editor opens **or** a dialog appears giving the full path |
+| 3 | In that viewer | **Open externally** | Either your editor opens **or** a dialog appears giving the full path |
 | 4 | Rip pane | **Open rip folder** | Either Dolphin opens **or** a dialog appears giving the full path |
 
 Then check whether the old failure ever happened on your machine:
@@ -2191,7 +2191,7 @@ cache-defeat **Yes** measurement.
       CTDB verification is **on by default**
 - [ ] Every Settings control shows a tooltip on hover; the CTDB tooltip also says "on by
       default"
-- [ ] *Help → About Platterpus…* shows the version you recorded in this section's step 0, and correct Qt/Python info
+- [ ] *Help → About Platterpus* shows the version you recorded in this section's step 0, and correct Qt/Python info
 - [ ] Disc-panel values can be selected and copied with the mouse. Selecting a MusicBrainz
       ID and pasting must still give the whole ID.
 - [ ] Force-stop a disc scan: the message says *"click Rescan disc to try again"* and does
@@ -2455,7 +2455,7 @@ Failures    : (step/case ID + what happened, verbatim)
 Logs        : ~/.local/share/platterpus/log.txt  +  the rip .log
 ```
 
-File issues at the repo's Issues page (Help → About Platterpus… has the link). Keep one
+File issues at the repo's Issues page (Help → About Platterpus has the link). Keep one
 issue per distinct failure.
 
 ## After a test passes

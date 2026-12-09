@@ -867,7 +867,7 @@ the one most likely to let the same bug back in somewhere else.
 **A behaviour travels only if it is a callable** (added 2026-08-01). `openUrl` returns
 False when no application claims a URL; the window's Help → Open logs folder checked
 that bool and showed the path instead, correctly, **inline**. The rip pane's two open
-buttons and the file viewer's "Open externally…" were written later, without it, and
+buttons and the file viewer's "Open externally" were written later, without it, and
 were silently inert on any desktop with no handler for a bare `.log` — which is the
 same desktop the in-app viewer exists to serve. Nobody violated a rule: the rule was a
 seven-line block inside one method, and there was nothing to reuse. When the thing you

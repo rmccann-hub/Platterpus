@@ -786,7 +786,7 @@ the raw results, so it can never disagree with what the report shows. `issues[]`
 being empty means **"nothing reported a problem"**, which is *not* "everything was
 verified". Every surface that renders it says so.
 
-**`Help → Copy diagnostics…` — the surface for failures outside a rip.** The
+**`Help → Copy diagnostics` — the surface for failures outside a rip.** The
 per-rip JSON is the richer bundle, but it exists only for a rip and is reachable
 only from the rip pane. A setup failure, a dependency-check crash, a failed update
 or a drive probe had no copyable surface at all. This one renders the version

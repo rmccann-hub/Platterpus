@@ -623,7 +623,7 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
         "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
         "Tools -> Setup & Updates... -> Change cyanrip build...",
         "Tools → Setup & Updates… → Change cyanrip build… → Install",
-        "Help → About Platterpus…",
+        "Help → About Platterpus",
         # The Rip menu (2026-11-17): its own two items.
         "**Rip → Start rip**",
         "Rip → Rip as unknown album…",

@@ -636,7 +636,7 @@ older setup.
   instead, launch with `QT_QPA_PLATFORM=wayland`.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
-- **Something else** → **Help → Copy diagnostics…** is the fastest answer. It
+- **Something else** → **Help → Copy diagnostics** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
@@ -891,7 +891,7 @@ an older commit is rebuilt rather than accepted.
 
 ## More
 
-- Project & issues: see **Help → About Platterpus…** for links.
+- Project & issues: see **Help → About Platterpus** for links.
 - Dependencies (cyanrip, MusicBrainz Picard, etc.) are checked automatically at
   launch and from Tools → Setup & Updates… → Check dependencies.
 

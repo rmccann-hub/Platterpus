@@ -189,7 +189,7 @@ Two results deserve a second look:
 - A track that needed heavy re-reading, or whose reads never agreed: the drive could
   not read it the same way twice.
 
-Clean the disc and rip it again. **Help → User Guide…** explains every result in
+Clean the disc and rip it again. **Help → User Guide** explains every result in
 full, and how to compare the new rip with the last one.
 <!-- getting-started:end -->
 
@@ -419,7 +419,7 @@ When you launch Platterpus for the first time:
 
 6. **Click "Start rip."** Overall progress, a live progress bar on the track currently ripping, and per-track AccurateRip confidence appear as the rip runs. You can cancel mid-rip.
 
-7. **View the log.** When the rip finishes, **View log** opens the rip log in a read-only viewer inside the app; its **Open externally…** button hands it to your editor. If **Move finished rips to** is set in Settings, the album folder is filed into your library once every post-rip check has settled — the View log / report / folder buttons follow it to its new home.
+7. **View the log.** When the rip finishes, **View log** opens the rip log in a read-only viewer inside the app; its **Open externally** button hands it to your editor. If **Move finished rips to** is set in Settings, the album folder is filed into your library once every post-rip check has settled — the View log / report / folder buttons follow it to its new home.
 
 For discs MusicBrainz doesn't recognize, try **Rip → Find the release by hand…** first (a text search, a pasted release link or the barcode, each candidate checked against the disc's track lengths); if it is not there, use the Unknown Album flow from the menu — the GUI rips with placeholder `Track NN` tags and optionally launches Picard for you to fix them up.
 
@@ -737,7 +737,7 @@ You're now inside the container. The prompt should change to show you're in the 
 > **Neither the script nor the manual steps below install the ripper Platterpus
 > is verified against.** Both add the `barsnick/non-fed` COPR, which ships
 > **stock cyanrip 0.9.3.1**. Platterpus pins one build of its *fork*
-> (**Help → About Platterpus…** names it in its *Ripper* section, and so does the
+> (**Help → About Platterpus** names it in its *Ripper* section, and so does the
 > generated map in
 > [`DEPENDENCIES.md`](DEPENDENCIES.md#the-full-map-machine-readable-bomcdxjson)),
 > and a rip made with any other build is recorded as **`unapproved`** in its rip report
@@ -788,7 +788,7 @@ On the fork, `cyanrip --version` prints a version followed by a parenthetical th
 starts `platterpus-fork-g` and ends with the commit it was built from. The
 parenthetical is the part that matters: it names the **fork**, which is the build
 Platterpus is verified against — and it is what `approved` versus `unapproved` in
-every rip report is keyed on. Help → About Platterpus… shows whether the build you
+every rip report is keyed on. Help → About Platterpus shows whether the build you
 have is the one this release pins.
 
 **If you got here straight from the COPR step above, this command will fail**, and
@@ -1199,7 +1199,7 @@ Your music at `~/Music/rips/` (or wherever Settings points) is never touched by 
 
 ## Testing status and release history
 
-Platterpus installs one approved build of its own fork of cyanrip, and a new build becomes the default only after a *handshake round*: both projects check each other's work and both declare `GO`. Which build that is, and which round approved it, is shown in **Help → About Platterpus…** (the *Ripper* section) and in the generated map in [`DEPENDENCIES.md`](DEPENDENCIES.md#the-full-map-machine-readable-bomcdxjson). 0.7.100 is the first release with a full-green hardware acceptance run behind it (2026-10-07), made on 0.6.66 with the fork build `.21`; round 31 approved that pair, and 0.7.103 is the first release that installs `.21` by default, and passed its own full-green run with it on 2026-10-12; 0.7.104 passed one on 2026-10-13 with `.22`, round 32 approved that pair on 2026-10-14, and 0.7.105 is the first release that installs `.22` by default; round 33 approved `.22` again with 0.7.105, on 2026-10-15, from that release's own Full acceptance run of 2026-10-14 (425 passed, none failed; not yet graded in the ledger); round 34 approved the fork's `.23` (upstream cyanrip 0.9.4-rc3) with 0.7.106 on 2026-10-16, from that release's own Full acceptance run (426 passed, none failed; not yet graded in the ledger), and 0.7.107 is the first release that installs `.23` by default; 0.7.108 reads the disc's own ISRC from the fork's `.24`, which round 35 reviewed first, and 0.7.109 also reads the shape the fork's `.25` prints for a code it refuses; 0.7.110 reviewed `.25`, to which round 35 moved and which it approved on 2026-10-20, and stops a CTDB match against a minority entry showing as verified. Each round since has reviewed and approved the fork's next build the same way, through 0.7.125 and round 40 (closed 2026-11-16); the build installed by default and any build under test are named in **Help → About Platterpus…** (the *Ripper* section). 0.8.1 needs a second full-green pass on another machine and distro ([`docs/testing.md` §5B](docs/testing.md)). What changed in each release: [`CHANGELOG.md`](CHANGELOG.md).
+Platterpus installs one approved build of its own fork of cyanrip, and a new build becomes the default only after a *handshake round*: both projects check each other's work and both declare `GO`. Which build that is, and which round approved it, is shown in **Help → About Platterpus** (the *Ripper* section) and in the generated map in [`DEPENDENCIES.md`](DEPENDENCIES.md#the-full-map-machine-readable-bomcdxjson). 0.7.100 is the first release with a full-green hardware acceptance run behind it (2026-10-07), made on 0.6.66 with the fork build `.21`; round 31 approved that pair, and 0.7.103 is the first release that installs `.21` by default, and passed its own full-green run with it on 2026-10-12; 0.7.104 passed one on 2026-10-13 with `.22`, round 32 approved that pair on 2026-10-14, and 0.7.105 is the first release that installs `.22` by default; round 33 approved `.22` again with 0.7.105, on 2026-10-15, from that release's own Full acceptance run of 2026-10-14 (425 passed, none failed; not yet graded in the ledger); round 34 approved the fork's `.23` (upstream cyanrip 0.9.4-rc3) with 0.7.106 on 2026-10-16, from that release's own Full acceptance run (426 passed, none failed; not yet graded in the ledger), and 0.7.107 is the first release that installs `.23` by default; 0.7.108 reads the disc's own ISRC from the fork's `.24`, which round 35 reviewed first, and 0.7.109 also reads the shape the fork's `.25` prints for a code it refuses; 0.7.110 reviewed `.25`, to which round 35 moved and which it approved on 2026-10-20, and stops a CTDB match against a minority entry showing as verified. Each round since has reviewed and approved the fork's next build the same way, through 0.7.125 and round 40 (closed 2026-11-16); the build installed by default and any build under test are named in **Help → About Platterpus** (the *Ripper* section). 0.8.1 needs a second full-green pass on another machine and distro ([`docs/testing.md` §5B](docs/testing.md)). What changed in each release: [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
