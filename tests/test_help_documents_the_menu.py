@@ -320,9 +320,8 @@ RUN_TESTS: Final[Path] = (
 #: edit in their `fullstart` and `quickstart` blocks that re-pins both hashes,
 #: a change of its own. Each entry must still match something, or it goes.
 _PINNED_STALE_PATHS: Final[dict[str, tuple[str, ...]]] = {
-    "src/platterpus/rig_scripts/fullacceptance.txt": (
-        "'Tools → advanced → run acceptance test…",
-    ),
+    # EMPTY since 2026-12-09 (TASKS R298, gap G25): `fullstart`'s header names
+    # Run tests…, and fullacceptance.txt was re-pinned with it.
 }
 
 #: User-facing documents scanned in full. The chronological records (the session
