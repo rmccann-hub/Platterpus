@@ -21,8 +21,10 @@ from test_argv_surface_agreement import contract_flags
 
 from platterpus.adapters.drive_flags_args import (
     LOCK_TRAY_FLAG,
+    MEASURE_ACCURATE_STREAM_FLAG,
     OVERWRITE_EXISTING_FLAG,
     READ_C2_FLAG,
+    assert_no_measure_accurate_stream,
     assert_no_read_c2,
     lock_tray_args,
     lock_tray_args_for_build,
@@ -174,3 +176,14 @@ def test_the_chokepoint_refuses_read_c2_in_an_app_rip() -> None:
     assert_no_read_c2(["cyanrip", "-N", LOCK_TRAY_FLAG])
     with pytest.raises(RipError, match="never from a rip"):
         assert_no_read_c2(["cyanrip", "-N", READ_C2_FLAG])
+
+
+def test_the_chokepoint_refuses_measure_accurate_stream_in_an_app_rip() -> None:
+    """`.38`'s `--measure-accurate-stream` (the fork's round 45 lap 9 S10) is
+    never an app rip's: the chokepoint refuses it, and lets every other argv by."""
+    assert MEASURE_ACCURATE_STREAM_FLAG == "--measure-accurate-stream"
+    assert_no_measure_accurate_stream(["cyanrip", "-N", LOCK_TRAY_FLAG])
+    with pytest.raises(RipError, match="do not measure accurate stream"):
+        assert_no_measure_accurate_stream(
+            ["cyanrip", "-N", MEASURE_ACCURATE_STREAM_FLAG]
+        )

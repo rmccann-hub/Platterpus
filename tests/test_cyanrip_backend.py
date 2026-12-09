@@ -2641,3 +2641,30 @@ def test_the_default_folder_we_predict_is_the_one_the_fork_documents() -> None:
     argv = _scheme_argv(_ALBUM, "%t - %n")
     assert argv[argv.index("-o") + 1] == "flac", argv
     assert "-D" not in argv, argv
+
+
+def test_the_rip_argv_chokepoint_refuses_measure_accurate_stream(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`.38`'s `--measure-accurate-stream` never leaves the rip argv builder (the
+    fork's round 45 lap 9 S10): asserted at the builder, not only at the helper,
+    by making one of its own gated sends hand it the flag."""
+    from platterpus.adapters import cyanrip_backend
+
+    plain = _impl()._build_rip_argv(
+        "/dev/sr0", unknown=False, cover_art="", max_retries=5, read_offset_override=6
+    )
+    assert "--measure-accurate-stream" not in plain  # floor: the builder ran
+    monkeypatch.setattr(
+        cyanrip_backend,
+        "lock_tray_args",
+        lambda _tag, _wanted: ["--measure-accurate-stream"],
+    )
+    with pytest.raises(RipError, match="do not measure accurate stream"):
+        _impl()._build_rip_argv(
+            "/dev/sr0",
+            unknown=False,
+            cover_art="",
+            max_retries=5,
+            read_offset_override=6,
+        )
