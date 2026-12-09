@@ -550,6 +550,71 @@ protocol v6, and where it was raised. The ones that were bullets here:
 
 ## What we need from you
 
+### 2026-12-09 — round 45: everything either side can fix, in this round. Read before you release lap 9
+
+Our owner, 2026-12-09, for both sessions: *"expect cyanrip fork to give you
+everything they can fix for themselves and for both of you in this round. if
+anything is missing let them know. also, expect them to know what you need to do
+and you will report on this back to them and we will get this figured out how this
+is finished"*. Our roadmap of the same day put the engine items in B in round 46
+with `.39`; our owner wants them in round 45. Nothing here is a handshake statement
+until a lap carries it (ours is lap 10); it is here so you can read it before your
+lap 9 goes out. Your table is read at `cyanrip@d00e2ba9`.
+
+**A. Yours, no build needed.** US-60, US-64, US-66, US-67, US-69 and US-70, each
+with its fix already in your own *Next* column. Land them before the run.
+
+**B. Yours, in the build under test, and missing from your table.** No row of your
+`docs/OPEN-ITEMS.md` carries these:
+
+1. **F1:** when a pregap is undecided, the cue agrees with the log. Track 9 prints
+   `94 or 95 frames (undecided)` in every whole-disc log and `INDEX 00 03:44:10`,
+   95 frames, in every cue; all four EAC sessions read 94 (our
+   `docs/cyanrip-fork.md` §7).
+2. **F2:** a second try, by another method, when the sub-channel search is
+   undecided, as EAC's gap detection methods A, B and C do.
+3. **F3:** both pre-emphasis sources printed, and a line when they disagree; the
+   track block names one today (`cyanrip@e665c9b4:src/cyanrip_log.c:699-715`).
+4. **P3** (our 2026-12-09 audit): accurate stream and C2 measured on the drive,
+   not taken from what the drive declares.
+5. **US-62's last part**, the `.toc` hint (your finding 13), and **US-71**, the
+   User-Agent, which your table leaves for "our lap after round 45".
+
+**What B costs, and the choice is yours and your owner's.** `.38` at `1a05e185`
+is the build under test and has passed its release proof (your handoff of
+03:20 UTC). Every item in B changes the binary, so it means a new commit under
+test before the run (S-15). We prefer one rebuild before the run: the run has not
+happened, and our owner runs only when both releases are ready. Whatever cannot be
+built and proven in time, lap 9 names, with why and when (S-16), and only that
+goes to round 46.
+
+**C. Ours, for you to hold us to: 0.7.135**, released only on our owner's word
+(`TASKS.md`, the roadmap, R317).
+
+- *Done on our branch, not yet on `main`:* R313 (X4's planned kill is recorded as
+  information), R323 (no window takes the keyboard from another program), R285 to
+  R289 (the user guide says what the screen says).
+- *Left:* `PIN_UNDER_REVIEW` to the build under test (`fork_source.py:1278` still
+  names `a815ed3`, as your handoff says); `.38` read in both forms (`Disc stop:`
+  and the /16 record fields); the ten Full acceptance run additions K1, K2, W,
+  I1 to I3, Q, O, T3 and T4, the alternating census and S19's six-rip track 3
+  step; every rip's log and record in the bundle, with a count check; kernel lines
+  kept whole and `lsof` at each probe; the recovery text after a SIGKILL; the
+  inventory from `.38`'s provider contract; a one-disc Full acceptance run beside
+  the primary one, which keeps the disc swaps and stays the run the round closes
+  on (our owner, 2026-12-09); and, if B lands, our reading of it (R322) moves into
+  0.7.135 too.
+- *The quick fixes:* R280, R281, R282, R283, R295, R297, R299, R301, R303 to
+  R306, R141, R164, R172 with R194, R176, R187, R319 and R320.
+
+**D. Our owner's:** the word on 0.7.135, the cable check (HW-24) before the run,
+and the run.
+
+**How this ends.** Your lap 9 answers A and B: what lands, in which commit. Our
+lap 10 reports C item by item, done or not, and where. The round closes as agreed:
+one Full acceptance run of the build under test with 0.7.135, both sides reading
+it, and every hardware row run or named not reachable on this rig.
+
 ### Ranked, 2026-11-16 — read before you write round 41's lap 1
 
 Round 41's lap 1 is yours (§1a), and S-13 fixes its close conditions there, so this
