@@ -1470,7 +1470,7 @@ The brief lists "AccurateRip submission" and "CTDB verification" as confirmed Li
 
 - **CTDB verification (reading):** technically possible on Linux but unimplemented anywhere. The CueTools Database server is LGPL'd; the reference client is on GitHub (`gchudov/cuetools.net`). The protocol is derivable from that code. CueTools.net itself is Windows-only (.NET Framework 4.7, no Mono support documented), but the protocol it speaks isn't. **Moved from "out of scope" to P1 backlog** as a real but bounded engineering opportunity (~200-400 lines for a Python client + UI hookup).
 
-- **CTDB submission:** likely subject to the same trust-gate as AccurateRip submission. Stays out of scope.
+- **CTDB submission:** likely subject to the same trust-gate as AccurateRip submission. Stays out of scope. **Amended 2026-12-09 by KDD-51:** in scope, gated on the CTDB server accepting our client (*"If we can do we should"*).
 
 - **CTDB repair (parity):** confirmed **in scope** (user request, 2026-05-30). The unique capability beyond verification — reconstructing corrupted samples in a damaged rip from a downloaded recovery record. See **KDD-14** for the phased plan and the decision to *wrap* `ctdb-cli` rather than reimplement the erasure coding.
 
@@ -1569,7 +1569,7 @@ The CUETools Database adds two capabilities beyond AccurateRip: a second cryptog
 Implementation decisions (all 2026-05-30; vendoring revisited 2026-06-02):
 - **Repair needs no optical device** — it operates on the already-ripped files plus the downloaded parity, so it does not require the Distrobox container and is not gated by drive permissions. It is reached through a thin `CTDBRepair` adapter (mandatory per the unmaintained-dependency rule) so a future replacement is a one-file swap. **How to ship `ctdb-cli` — DECIDED (maintainer, 2026-07-21): neither now.** The path is **"D → B"**: (D) ship *nothing* in the near term — the documented manual power-user workflow (the former `manual-ctdb-repair.md`, since 2026-11-16 `docs/ctdb-crc-algorithm.md` → Part 2) covers the rare recovery case; (B) when a real user actually hits an uncorrectable-error rip that CTDB could repair, wire `ctdb-cli` as an **optional user-installed tool** through the dependency subsystem (the Picard model), *not* by bundling a self-contained .NET publish into the AppImage. Rationale: repair only fires when a rip finishes with uncorrectable errors *and* CTDB has parity — a rare tail after cyanrip secure re-rip + AccurateRip/CTDB verify — so bundling ~70–100 MB of .NET runtime into every download (the AppImage is already ~237 MB) is the wrong trade against the lean-download / zero-terminal goals. Option A (bundle) is explicitly off the table; Option C (pure-Python parity port) stays rejected (must bit-match CUETools' Galois-field RS; high risk, no gain).
 - **Explicit trigger first.** v1 surfaces an "Attempt CTDB repair" action only when a rip finishes with uncorrectable errors — transparent and testable. The fully-automatic "silently repair on error" model is a later refinement, not v1.
-- **Submission shelved.** Contributing parity back to CTDB is opt-in power-user territory and likely subject to the same trust-gate as AccurateRip submission (KDD-12). Out of scope for now.
+- **Submission shelved.** Contributing parity back to CTDB is opt-in power-user territory and likely subject to the same trust-gate as AccurateRip submission (KDD-12). Out of scope for now. **Amended 2026-12-09 by KDD-51:** submission is in scope, gated on the CTDB server accepting our client (TASKS R43).
 
 Net effect: the project becomes a superset of EAC's workflow — EAC needs CUETools as a *separate* application for parity repair; we integrate it.
 
@@ -2898,6 +2898,31 @@ ledger records the source, not the disc, so two searches of one disc would look 
 discs. And a found offset that loses to a saved one is said in the log, not on screen.
 Hardware: `-f` has been graded on one drive (the reference BDR-209D, +667, 14 of 14 tracks
 agreeing in 32 s on 2026-11-25).
+
+
+### KDD-51 — CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09)
+
+**Context.** KDD-12 kept CTDB submission out of scope as "likely subject to the same trust-gate
+as AccurateRip submission", and KDD-14 shelved it as "opt-in power-user territory". Neither
+cited a source for the trust gate. The parity audit of 2026-11-25 (`docs/eac-parity.md`
+Part H.6 item 3) relabelled it **parity**, since EAC's CTDB plugin submits, and recorded the
+one unknown: whether the CTDB server accepts a submission from a client it does not list.
+The owner was asked on 2026-12-09 (the roadmap's question Q2).
+
+**Decision (the owner, 2026-12-09: *"If we can do we should"*).** CTDB submission is **in
+scope** (TASKS R43, which stays open). The gate is the server, not a policy we assume: the
+work is built only once the CTDB server is shown to accept our client's submission, and if it
+does not, the row says so with the server's own answer and the feature is not built.
+CUETools' rule binds whatever is built: submit only with AccurateRip confidence above 1, and
+never a track AccurateRip rejects (EAC's plugin submitted one, Part H.3).
+
+**What it amends.** KDD-12's *CTDB submission* bullet ("Stays out of scope") and KDD-14's
+*Submission shelved* bullet: both are superseded by this decision and stay as the record of
+what was believed. AccurateRip submission is unchanged: it stays deferred (R52; KDD-48).
+`TASKS.md`'s out-of-scope list no longer names CTDB submission.
+
+**How to change it later.** If the server refuses, record its answer on R43 and move CTDB
+submission back to the out-of-scope list in `TASKS.md` with a pointer here.
 
 
 ## 9. Working with the maintainer, and the deviation policy — moved from `CLAUDE.md` (2026-11-16)
