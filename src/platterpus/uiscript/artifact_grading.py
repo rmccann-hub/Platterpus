@@ -258,27 +258,18 @@ def grade_album_audit(
 _AR_DETERMINED: Final[frozenset[str]] = frozenset(
     {"verified", "offset-variant", "no-match", "absent"}
 )
-#: Which of two columns (v1, v2) a track is summarised by: the best one.
-_AR_RANK: Final[tuple[str, ...]] = (
-    "verified",
-    "offset-variant",
-    "no-match",
-    "absent",
-    "no-data",
-    "not-checked",
-)
-
-
 def _track_ar_state(track: object) -> str:
-    from platterpus.verdict import accuraterip_state
+    """A track's AccurateRip state, the best of its v1 and v2 columns.
 
-    offset = getattr(track, "accuraterip_offset", None)
-    lookup = getattr(track, "accuraterip_lookup", None)
-    states = [
-        accuraterip_state(getattr(track, column, None), offset, lookup)
-        for column in ("accuraterip_v1", "accuraterip_v2")
-    ]
-    return min(states, key=lambda s: _AR_RANK.index(s) if s in _AR_RANK else 99)
+    Delegates to :func:`platterpus.verdict.track_accuraterip_state`, the one
+    summary of a whole track (TASKS R73): this module used to rank the two
+    columns itself, a second copy of the same rule that could drift from the
+    one the paired-rip verbs read. Kept as a name because the grade below and
+    ``tests/test_uiscript_accuracy_verbs.py`` call it.
+    """
+    from platterpus.verdict import track_accuraterip_state
+
+    return track_accuraterip_state(track)
 
 
 def grade_accuraterip(rip_log: object, report: Mapping[str, Any]) -> Grade:

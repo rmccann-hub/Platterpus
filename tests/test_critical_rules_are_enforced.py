@@ -1146,7 +1146,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **359 -> 364** (2026-11-03, TASKS R66): `grade_accuraterip` words each AccurateRip state through `accuracy_grading.STATE_WORDS`, so a frame-450-only match reads "frame 450 only", not `offset-variant`.
     # **364 -> 328** (2026-11-03, review A3/C1 of the 0.7.117 Full run): lowered: `grade_ctdb` moved to `uiscript/record_grading.py`, beside the other graders that read a verdict the report computed; `derived_verification_refusal` refuses a derived gate that ran and FAILED.
     # **328 -> 345** (2026-11-16, TASKS R59 (a), the owner's word "4. a"): `grade_album_audit` excuses the completion check's ripping-error warning when it is that check's only finding and `expected_warnings.expected_ripping_error_warning` places the tally on replaced reads; the rule lives there, only the excusing is here.
-    "uiscript/artifact_grading.py": 345,
+    "uiscript/artifact_grading.py": 336,  # 2026-12-09 (R73): -9, `_track_ar_state` delegates to `verdict.track_accuraterip_state`.
     # **296 -> 310** (2026-11-04, TASKS R123, the track-3 script): crossed the heuristic by a FIXUP_ATOM count on each track record and the log's `Cache probe:` value on each rip record, the two facts the fork's round 37 lap 7 S11 asks every track-3 rip to carry. They belong to the record this module defines; the per-condition comparison is its own module, `condition_grading.py`.
     "uiscript/accuracy_grading.py": 310,
     # 285 -> 336 on 2026-10-19, crossing the heuristic with P1 of the

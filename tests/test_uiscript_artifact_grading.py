@@ -566,11 +566,15 @@ def test_accuraterip_passes_a_real_rip_and_names_the_one_frame_tracks() -> None:
 
 
 def test_every_accuraterip_state_the_grade_can_print_has_a_transcript_word() -> None:
-    """The relation: each state in the grade's rank order is worded by the one
-    map the accuracy transcript uses, so no raw verdict key reaches a row."""
+    """The relation: each state the grade can print is worded by the one map
+    the accuracy transcript uses, so no raw verdict key reaches a row. The grade
+    reads `verdict.track_accuraterip_state` (TASKS R73), whose states are
+    `verdict.AR_STATES`."""
     from platterpus.uiscript.accuracy_grading import STATE_WORDS
+    from platterpus.verdict import AR_STATES
 
-    assert set(g._AR_RANK) <= set(STATE_WORDS), set(g._AR_RANK) - set(STATE_WORDS)
+    assert len(AR_STATES) >= 6  # floor: the six states, not an empty set
+    assert set(AR_STATES) <= set(STATE_WORDS), set(AR_STATES) - set(STATE_WORDS)
 
 
 def test_accuraterip_fails_when_the_report_disagrees_with_the_log() -> None:

@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **`expect-accuraterip` grades a track by the verdict's own AccurateRip summary** (contributor-facing; TASKS R73): the grading module's second copy of the v1/v2 ranking is gone, so the two cannot drift.
 - **Two tests that only searched source text now test behaviour** (contributor-facing; TASKS §5). The Settings wheel-guard test sends a wheel event to an unfocused spin box and checks its value held; the close test checks a pending report write finished before the window's close returned. Each fails with its fix reverted (`scripts/revert_probe.py`: detected).
 - **The User Guide has one section on reporting a problem** (TASKS R297): copy with Help → Copy diagnostics, attach the rip's Report bundle, and open an issue on the project's issue page.
 - **The README's Rip settings at a glance names every Settings row** (TASKS R301): Disc image, Pre-emphasis, HDCD, Disc ISRC, the second read without AccurateRip, CTDB repair, EAC-style log, Naming scheme, Read speed, the notification, Picard integration and the rest, in the Settings window's own words.
