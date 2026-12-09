@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (99)
+## 1. Log lines we parse (100)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -61,6 +61,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `album_artist` | disc | `^Album artist:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `c2_errors` | disc | `^C2 errors:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `accurate_stream` **(fork-only)** | disc | `^Accurate stream:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `accurate_stream_measured` **(fork-only)** | disc | `^Accurate stream measured:[ \\t]+(?P<value>\\S[^\\n]{0,1999})$` |
 | `recordable` **(fork-only)** | disc | `^Recordable:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `tray_lock` | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `naming_warning` | disc | `^Naming scheme: \\{` |
@@ -152,11 +153,12 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **35 exist only in the fork** and match nothing in
+Of these, **36 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
 - `accurate_stream`
+- `accurate_stream_measured`
 - `recordable`
 - `encoder`
 - `reread_time_limit`

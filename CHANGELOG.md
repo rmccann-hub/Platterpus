@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **The report records cyanrip's measured accurate stream, where a run asks for it** (the fork's round 45 lap 9 S10). cyanrip `.38` can read one span of the disc five times and say how many re-reads lined up byte for byte with the first, under a flag (`--measure-accurate-stream`) the app's rips do not send. Its `Accurate stream measured:` header line is now read into the `.platterpus.json` report as `rip.accurate_stream_measured`, beside the drive's own declaration: the count that lined up, of how many, cyanrip's clauses about the rest, or its reason for not measuring. A rip without the flag reads `not_present`.
 - **The report records cyanrip's second read of an undecided pre-gap sector** (the fork's round 45 lap 9 S9). Where cyanrip `.38`'s pre-gap search narrows a track's pre-gap to one sector without deciding it, it reads that sector again by another method and prints a `Pregap re-read:` line; that line used to be skipped unread. It is now read into the `.platterpus.json` report (schema 51, per track `pregap_reread`: the sector, the reads, how many failed the CRC or named another sector, and whether it decided the sector), and the EAC-style log's unknown pre-gap row, the library audit and the pre-gap grader say what it came to. A wording this version does not know is kept and logged, never dropped.
 
 ### Changed

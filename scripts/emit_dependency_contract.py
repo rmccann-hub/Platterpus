@@ -191,6 +191,10 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # Fork-only: the re-read is theirs (their US-72), and upstream's search
         # prints nothing of what it saw.
         "track_pregap_reread",
+        # `.38`'s header line under `--measure-accurate-stream` (round 45 lap 9
+        # S10), `cyanrip@6366c078:src/cyanrip_log.c:1549`. Fork-only: the flag
+        # and the measurement are theirs (their US-73).
+        "accurate_stream_measured",
         # The fork's PROPOSED `-Z` time limit's disc header line, `Re-read limit:
         # 600 s a track, checked between whole-track reads` (round 36 lap 10 S11,
         # `cyanrip@52501ed:docs/handshake/round-36-lap-10.md`), read before any

@@ -2290,7 +2290,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5142 -> 5150** (2026-12-09, the fork's round 45 lap 9 S18): `_OFFSET` reads the singular `sample` of an offset of one, with the comment citing the source line that inflects it.
     # **5150 -> 5181** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the track field, its hand-over, its rule in the track loop with the unrecognised-wording warning, and its place in the enumerated track patterns.
     # **5181 -> 5207** (2026-12-09, the fork's round 45 lap 9 S9 and S16): the two-search `Pregap source:` pattern admits `.38`'s raw P-W re-read clause before its counts, with the comment quoting both new forms from the source, and its handler keeps that clause in the provenance.
-    "parsers/cyanrip_log.py": 5207,
+    # **5207 -> 5233** (2026-12-09, the fork's round 45 lap 9 S10): `.38`'s `Accurate stream measured:` header row, read by `accurate_stream_measured.py`; the disc rule beside `Accurate stream:` with why that anchored pattern never takes it, its handler, `_Disc`'s field and the hand-over.
+    "parsers/cyanrip_log.py": 5233,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2339,7 +2340,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 1337 -> 1342 (2026-12-03, TASKS R44): `TrackResult.read_start_sector`, with the comment saying what it is counted from.
     # **1333 -> 1341** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `RipLog.output_folders`, `tray_lock` and `naming_scheme_warnings`, read by `parsers/cyanrip_run_notes.py`.
     # **-> 1353** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "parsers/rip_log.py": 1363,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`; +3 2026-12-09: the `.38` re-read form of the two-search line, in `pregap_search_frames`' comment
+    "parsers/rip_log.py": 1372,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`; +3 2026-12-09: the `.38` re-read form of the two-search line, in `pregap_search_frames`' comment; +9 2026-12-09: `RippingInfo.accurate_stream_measured`, `.38`'s measured accurate stream (round 45 lap 9 S10)
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -2448,7 +2449,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1399 -> 1401** (2026-12-03, R206, round 44): `DiscBlock.tags_from_cd_text` (v49): an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **1401 -> 1404** (2026-12-05, TASKS R207): `DiscBlock.release_found_by` (v50), how the release was found.
     # **1404 -> 1409** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the per-track `pregap_reread` block's field.
-    "report_types.py": 1409,
+    # **1409 -> 1413** (2026-12-09, the fork's round 45 lap 9 S10): `.38`'s `Accurate stream measured:` header row, read by `accurate_stream_measured.py`; its field beside `accurate_stream`.
+    "report_types.py": 1413,
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2634,7 +2636,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4264 -> 4283** (merged 2026-12-07: TASKS R216 and R218's v50 notes and the extra formats' findings, under R207's one v50)
     # **4283 -> 4287** (2026-12-07, TASKS R217: schema 50's note for the copies' `replaygain` `container` and `tag_set`)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 4283 -> 4313.
-    "rip_report.py": 4329,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`
+    "rip_report.py": 4349,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`; +18 2026-12-09: schema v51's note for `rip.accurate_stream_measured` and its block (round 45 lap 9 S10) (+2 with the import wrapped by ruff format)
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -3923,7 +3925,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **616 -> 620** (2026-12-03, TASKS R220): `encoder` declared fork-only, with its source line; upstream's `master` prints no `Encoder:` row.
     # **-> 624** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **624 -> 640** (2026-12-03, round 44): section 3 gains the offset search (`-f`, from `offset_search_args`; it was missing), `.37`'s two app-rip sends in the maximal argv, and the drive scripts' `--read-c2`, each from its own gate.
-    "scripts/emit_dependency_contract.py": 645,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152); +5 2026-12-09: `track_pregap_reread` joins the fork-only rules (round 45 lap 9 S9)
+    "scripts/emit_dependency_contract.py": 649,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152); +5 2026-12-09: `track_pregap_reread` joins the fork-only rules (round 45 lap 9 S9); +4 2026-12-09: `accurate_stream_measured` joins the fork-only rules (round 45 lap 9 S10)
     # **849 -> 908** (2026-10-06): the emitter stops writing into the repository.
     # `OUT`, a path into `docs/handshake/outbound/`, became `OUT_NAME` plus a
     # required `--out DIR` that `refusal_for_destination` refuses inside the

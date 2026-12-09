@@ -34,6 +34,9 @@ from platterpus import (
 )
 from platterpus import other_reads as other_reads_line
 from platterpus import ripper_track_notes as track_notes
+from platterpus.accurate_stream_measured import (
+    report_block as accurate_stream_measured_block,
+)
 from platterpus.atomic_write import atomic_write_text
 from platterpus.cancel_cause import outcome_block as cancel_outcome_block
 from platterpus.cancel_cause import sentence_from_outcome
@@ -954,6 +957,16 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      value, bounded and screened, for a wording this build does not read)
 #      and `summary`. Null when the log printed no line: an older build, or a
 #      search that decided by itself. Additions only.
+#      Also v51, still unreleased, additions only (the fork's round 45 lap 9
+#      S10): `rip.accurate_stream_measured`, `.38`'s `Accurate stream measured:`
+#      header line, printed only under `--measure-accurate-stream`, which the
+#      app's rips do not send (`accurate_stream_measured.py`): `state`
+#      (`measured`, `not_measured`, `unrecognised`, `not_present`), `lined_up`
+#      and `total` (re-reads that lined up byte for byte with the first, of
+#      those compared), `clauses` (cyanrip's own clauses after that sentence:
+#      shifts, no match, cannot be placed, cached), `reason` (after `not
+#      measured:`), `span_lsn`, `flush_sectors`, `flush_lsn` (from the closing
+#      parenthesis), `unrecognised` and `sentence`.
 REPORT_SCHEMA_VERSION: int = 51
 
 
@@ -2572,6 +2585,13 @@ def _rip_block(
         # (`capabilities page, not measured`, `drive's current profile`, `image`).
         "accurate_stream": getattr(info, "accurate_stream", DRIVE_FACT_NOT_PRESENT),
         "accurate_stream_reason": getattr(info, "accurate_stream_reason", "") or None,
+        # v51: `.38`'s `Accurate stream measured:` line, under
+        # `--measure-accurate-stream` only: what re-reading one span found,
+        # beside the declaration above (`accurate_stream_measured.py`);
+        # `not_present` for every app rip, which does not send the flag.
+        "accurate_stream_measured": accurate_stream_measured_block(
+            getattr(info, "accurate_stream_measured", None)
+        ),
         "recordable": getattr(info, "recordable", DRIVE_FACT_NOT_PRESENT),
         "recordable_reason": getattr(info, "recordable_reason", "") or None,
         # v41: the fork's proposed `Re-read limit:` header line (round 36 lap 10

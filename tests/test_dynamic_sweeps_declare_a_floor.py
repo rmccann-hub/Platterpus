@@ -106,6 +106,11 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
     "test_pregap_reread.py::test_each_shape_is_read_on_the_track_it_follows": (
         "test_the_case_table_is_populated"
     ),
+    # `.38`'s `Accurate stream measured:` line (2026-12-09, round 45 lap 9 S10):
+    # the forms are filled from the source's format strings.
+    "test_accurate_stream_measured.py::test_each_measured_form_is_read_into_the_header": (
+        "test_the_case_tables_are_populated"
+    ),
     # Added 2026-10-06 with the greedy rewrites (TASKS *Found while integrating*
     # item 4), the CommonMark fence reader (C6), and ruling C1's securing gate.
     # The first four populations are built from tables (a filter over

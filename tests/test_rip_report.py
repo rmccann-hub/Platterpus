@@ -1437,6 +1437,9 @@ def test_schema_version_is_27() -> None:
     # v51 added per track `pregap_reread`, `.38`'s raw P-W re-read of the sector
     # the pre-gap search left undecided (the fork's round 45 lap 9 S9;
     # `tests/test_pregap_reread.py`). v50 had shipped in 0.7.134.
+    # Also v51, additions only: `rip.accurate_stream_measured`, `.38`'s line
+    # under `--measure-accurate-stream` (their S10;
+    # `tests/test_accurate_stream_measured.py`).
     assert REPORT_SCHEMA_VERSION == 51
 
 

@@ -72,6 +72,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 from platterpus import (
+    accurate_stream_measured,
     c2_declaration,
     diagnostics,
     disc_mcn,
@@ -2091,6 +2092,11 @@ class _Disc:
     # `accurate_stream_state` / `recordable_state` and the constants in rip_log.
     accurate_stream: str = DRIVE_FACT_NOT_PRESENT
     accurate_stream_reason: str = ""
+    # `.38`'s `Accurate stream measured:` line, under `--measure-accurate-stream`
+    # only (`accurate_stream_measured.py`); `not_present` without one.
+    accurate_stream_measured: accurate_stream_measured.AccurateStreamMeasured = field(
+        default_factory=accurate_stream_measured.AccurateStreamMeasured
+    )
     recordable: str = DRIVE_FACT_NOT_PRESENT
     recordable_reason: str = ""
     # The fork's proposed `Re-read limit:` header line (`reread_limit.py`).
@@ -2717,6 +2723,14 @@ def _take_disc_mcn(disc: _Disc, match: re.Match[str]) -> bool:
     return True
 
 
+def _take_accurate_stream_measured(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.38`'s `Accurate stream measured:` header row (`accurate_stream_measured`)."""
+    disc.accurate_stream_measured = accurate_stream_measured.read_measured(
+        match.group("value")
+    )
+    return True
+
+
 def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
     """`.37`'s `Tray lock:` header row, read in `cyanrip_run_notes`."""
     disc.tray_lock = _run_notes.read_tray_lock(match.group("value"))
@@ -3336,6 +3350,17 @@ _RULES_BEFORE_GAPS: tuple[_LineRule, ...] = (
         "accurate_stream",
         _ACCURATE_STREAM,
         _take_accurate_stream,
+        disc_level_only=True,
+        echo_latch=_BEFORE_CDTEXT,
+    ),
+    # `.38`, under `--measure-accurate-stream` only, directly below `Accurate
+    # stream:` (the fork's round 45 lap 9 S10): what reading the disc found,
+    # beside what the drive declares. `_ACCURATE_STREAM` is anchored on
+    # `Accurate stream:` and never takes this line.
+    _LineRule(
+        "accurate_stream_measured",
+        accurate_stream_measured.LINE,
+        _take_accurate_stream_measured,
         disc_level_only=True,
         echo_latch=_BEFORE_CDTEXT,
     ),
@@ -5150,6 +5175,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             encoder=disc.encoder,
             accurate_stream=disc.accurate_stream,
             accurate_stream_reason=disc.accurate_stream_reason,
+            accurate_stream_measured=disc.accurate_stream_measured,
             recordable=disc.recordable,
             recordable_reason=disc.recordable_reason,
             reread_time_limit_seconds=disc.reread_time_limit_seconds,

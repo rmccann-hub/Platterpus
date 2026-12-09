@@ -82,6 +82,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Final
 
+from platterpus.accurate_stream_measured import AccurateStreamMeasured
 from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.other_reads import OtherRead
@@ -258,6 +259,14 @@ class RippingInfo:
     # disc" (round 36 lap 1 S5). Two facts, two slots.
     accurate_stream: str = DRIVE_FACT_NOT_PRESENT
     accurate_stream_reason: str = ""
+    # `.38`'s `Accurate stream measured:` line (the fork's round 45 lap 9 S10),
+    # printed only under `--measure-accurate-stream`, which the app's rips do not
+    # send: what re-reading one span found, beside the declaration above. Its
+    # own module reads it (`accurate_stream_measured.py`); `not_present` when no
+    # line was printed, never "the drive failed".
+    accurate_stream_measured: AccurateStreamMeasured = field(
+        default_factory=AccurateStreamMeasured
+    )
     recordable: str = DRIVE_FACT_NOT_PRESENT
     recordable_reason: str = ""
     # The fork's PROPOSED disc-header line `Re-read limit:  600 s a track, checked
