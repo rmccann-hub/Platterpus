@@ -369,12 +369,14 @@ def test_the_release_facing_docs_are_stamped_current() -> None:
 _LEDGER_START = "<!-- FIELD-EVIDENCE-TABLE:"
 _LEDGER_END = "<!-- END-FIELD-EVIDENCE-TABLE -->"
 
-#: Distinct people / machines / distros a 1.0.0 claim needs. A floor, not a
-#: target — raise it freely; it may not be lowered without the maintainer, since
-#: lowering it is how a coverage bar becomes a formality.
-MIN_PEOPLE_FOR_1_0: int = 2
-MIN_MACHINES_FOR_1_0: int = 3
-MIN_DISTROS_FOR_1_0: int = 3
+#: Distinct people / machines / distros a 0.9.0 claim needs ("ready for people who
+#: are not us"; 1.0.0's bar until 2026-12-09, the owner: *"we sould probably move
+#: the 1.0.0 goal to make it 0.9.0 since its still pretty unfinished"*). A floor,
+#: not a target — raise it freely; it may not be lowered without the maintainer,
+#: since lowering it is how a coverage bar becomes a formality.
+MIN_PEOPLE_FOR_0_9: int = 2
+MIN_MACHINES_FOR_0_9: int = 3
+MIN_DISTROS_FOR_0_9: int = 3
 
 #: Complete hardware passes a 0.8.1 claim needs. Two, because one is a data point
 #: and two is the first evidence it was not luck.
@@ -397,7 +399,7 @@ MIN_FULL_GREEN_FOR_0_8_1: int = 2
 #: they are evidence against luck, which is what the count was for, and no
 #: evidence at all against *"green because of something true only of this rig"*.
 #:
-#: Deliberately BELOW the 1.0.0 floors (2 people / 3 machines / 3 distros) so the
+#: Deliberately BELOW the 0.9.0 floors (2 people / 3 machines / 3 distros) so the
 #: two bars stay distinct. Collapsing them would delete the intermediate
 #: milestone, which is the failure mode of tightening a gate by copying the next
 #: one up.
@@ -516,29 +518,54 @@ def test_an_0_8_1_claim_needs_two_complete_hardware_passes() -> None:
     )
 
 
-def test_a_1_0_claim_needs_evidence_from_beyond_the_maintainers_rig() -> None:
-    """1.0.0 asserts "ready for people who are not us", and that is a COVERAGE bar.
+#: Whether 1.0.0 has a bar. False from 2026-12-09, when the field-evidence bar
+#: moved down to 0.9.0 and the owner had not yet named what 1.0.0 claims; set True
+#: only in the commit that writes that bar into `docs/testing.md` §5B and a gate
+#: for it here.
+ONE_POINT_OH_HAS_A_BAR: bool = False
+
+
+def test_no_version_claims_1_0_until_its_bar_is_named() -> None:
+    """1.0.0 claims something not yet written down, so nothing can earn it.
+
+    The owner, 2026-12-09, chose *"0.9.0 takes 1.0's bar (Recommended)"*, which
+    left 1.0.0 without one. A version with no bar is the claim §5B exists to
+    stop, so the gate refuses it outright rather than letting it pass by having
+    nothing to check.
+    """
+    if ONE_POINT_OH_HAS_A_BAR:
+        pytest.skip("1.0.0 has a bar; its own gate holds it")
+    assert _version_tuple(__version__) < (1, 0, 0), (
+        f"v{__version__} claims 1.0.0, which has no bar yet (docs/testing.md §5B, "
+        "amended 2026-12-09): the owner names what 1.0.0 claims first, and this "
+        "file gains a gate for it in the same commit."
+    )
+
+
+def test_a_0_9_claim_needs_evidence_from_beyond_the_maintainers_rig() -> None:
+    """0.9.0 asserts "ready for people who are not us", and that is a COVERAGE bar.
 
     It is the one threshold that more diligence here cannot clear: the maintainer's
     rig is one configuration out of every configuration a user might have. Written
     down rather than left to release-time judgement precisely because the
-    temptation at 0.9.9 will be to reason that things seem fine.
+    temptation at 0.8.9 will be to reason that things seem fine. 1.0.0's bar until
+    2026-12-09.
     """
-    if _version_tuple(__version__) < (1, 0, 0):
-        pytest.skip(f"v{__version__} makes no 1.0 claim yet")
+    if _version_tuple(__version__) < (0, 9, 0):
+        pytest.skip(f"v{__version__} makes no 0.9 claim yet")
     rows = _read_ledger()
     people = {r["person"].lower() for r in rows}
     machines = {r["machine"].lower() for r in rows}
     distros = {r["distro"].lower() for r in rows}
     shortfalls = []
-    if len(people) < MIN_PEOPLE_FOR_1_0:
-        shortfalls.append(f"{len(people)} person/people (need {MIN_PEOPLE_FOR_1_0})")
-    if len(machines) < MIN_MACHINES_FOR_1_0:
-        shortfalls.append(f"{len(machines)} machine(s) (need {MIN_MACHINES_FOR_1_0})")
-    if len(distros) < MIN_DISTROS_FOR_1_0:
-        shortfalls.append(f"{len(distros)} distro(s) (need {MIN_DISTROS_FOR_1_0})")
+    if len(people) < MIN_PEOPLE_FOR_0_9:
+        shortfalls.append(f"{len(people)} person/people (need {MIN_PEOPLE_FOR_0_9})")
+    if len(machines) < MIN_MACHINES_FOR_0_9:
+        shortfalls.append(f"{len(machines)} machine(s) (need {MIN_MACHINES_FOR_0_9})")
+    if len(distros) < MIN_DISTROS_FOR_0_9:
+        shortfalls.append(f"{len(distros)} distro(s) (need {MIN_DISTROS_FOR_0_9})")
     assert not shortfalls, (
-        f"v{__version__} claims 1.0.0 — 'ready for people who are not us' — on "
+        f"v{__version__} claims 0.9.0 — 'ready for people who are not us' — on "
         + ", ".join(shortfalls)
         + ". That is a coverage bar, not a quality bar: it moves only with other "
         "people's hardware. Record real runs in docs/testing.md §5B."
@@ -571,14 +598,14 @@ def test_the_version_gates_can_actually_fail() -> None:
         "fail and is not testing anything. Either the bar needs raising or the "
         "version needs bumping — but it must not sit satisfied and skipped."
     )
-    assert len({r["machine"] for r in empty}) < MIN_MACHINES_FOR_1_0, (
-        "an empty ledger must not satisfy the 1.0.0 coverage bar"
+    assert len({r["machine"] for r in empty}) < MIN_MACHINES_FOR_0_9, (
+        "an empty ledger must not satisfy the 0.9.0 coverage bar"
     )
-    # And the real ledger must not *already* satisfy 1.0 — if it did, the gate
+    # And the real ledger must not *already* satisfy 0.9 — if it did, the gate
     # would be decorative today and nobody would notice until it mattered.
     rows = _read_ledger()
-    assert len({r["machine"].lower() for r in rows}) < MIN_MACHINES_FOR_1_0, (
-        "the ledger already meets the 1.0 machine bar; either that is real (in "
+    assert len({r["machine"].lower() for r in rows}) < MIN_MACHINES_FOR_0_9, (
+        "the ledger already meets the 0.9 machine bar; either that is real (in "
         "which case raise the floor or delete this assertion deliberately) or a "
         "row is fabricated"
     )

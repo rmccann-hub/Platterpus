@@ -1893,9 +1893,11 @@ Three consequences, now standing:
 **Decision.** Version thresholds are gated on *evidence from hardware in people's
 hands*, not on a green suite. **0.8.1** (0.9.1 until 2026-10-12) requires a complete hardware pass — every
 test green in one run — achieved **at least twice, on at least TWO machines and
-TWO distros**, counted over the full-green rows only. **1.0.0** additionally
-requires independent field evidence: more than one **person**, machine and Linux
-distribution — a *coverage* bar no amount of diligence on one rig can clear. The
+TWO distros**, counted over the full-green rows only. **0.9.0** (1.0.0 until
+2026-12-09) additionally requires independent field evidence: more than one
+**person**, machine and Linux distribution — a *coverage* bar no amount of
+diligence on one rig can clear. **1.0.0 has no bar yet**, so no version may claim
+it until the owner names one. The
 full statement, the reasoning and the evidence ledger are `docs/testing.md` §5B;
 `tests/test_no_stale_version_claims.py` §3 refuses a bump the ledger does not
 support.
@@ -1956,15 +1958,25 @@ On 2026-08-19 those five all descended from **one** defect nobody knew existed
 (the rescan cancel-scoping bug, KDD-none, fixed same day) — so a rule that
 accepted "understood failures" would have accepted five symptoms of a live bug.
 
-**Why 1.0.0 cannot be earned by working harder.** It is a *coverage* bar, not a
-quality bar. No amount of diligence on one rig turns one configuration into many,
-so the requirement is written down rather than left to release-time judgement —
-the temptation at 0.9.9 will be to reason that things seem fine.
+**Why the field-evidence bar cannot be earned by working harder.** It is a
+*coverage* bar, not a quality bar. No amount of diligence on one rig turns one
+configuration into many, so the requirement is written down rather than left to
+release-time judgement — the temptation at 0.8.9 will be to reason that things
+seem fine.
 
-**Consequence accepted.** 1.0.0 is now blocked on something outside the
-maintainer's sole control: other people running it. That is the point. A 1.0 that
-only its author has ever run is a claim the evidence cannot carry, and shipping it
-would make the number meaningless for the users it is aimed at.
+**Consequence accepted.** 0.9.0 (1.0.0 until 2026-12-09) is blocked on something
+outside the maintainer's sole control: other people running it. That is the
+point. A release called ready that only its author has ever run is a claim the
+evidence cannot carry, and shipping it would make the number meaningless for the
+users it is aimed at.
+
+**Amended 2026-12-09 (the owner): the field-evidence bar moves to 0.9.0, and
+1.0.0 is left without one.** *"we sould probably move the 1.0.0 goal to make it
+0.9.0 since its still pretty unfinished"*; chosen: *"0.9.0 takes 1.0's bar
+(Recommended)"*. The bar itself is unchanged. 1.0.0 now claims something not yet
+written down, so `tests/test_no_stale_version_claims.py` refuses every version
+from 1.0.0 up (`ONE_POINT_OH_HAS_A_BAR`) until the owner names its bar and
+`docs/testing.md` §5B states it. Nothing became easier to reach.
 
 
 ### KDD-36 — Our log is the long-term goal; the EAC log is a faithful, unforged compatibility artifact (decided 2026-09-21)
