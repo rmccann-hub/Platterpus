@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **Run tests' messages name the test that ran** (TASKS R305). A Disc census or a Drive tests run was told "The acceptance test did not start" or "Acceptance run finished"; each message now names the chosen test, for example “Disc census” finished.
 - **Run tests no longer sends an AppImage user to a source-checkout file** (TASKS R303). The C2 probe line says it is a developer's tool and gives the script's address on GitHub, which can be selected and copied.
 - **The unexpected-error box and the crashed dependency check box say what to do next** (TASKS R304): choose Help → Copy diagnostics, then open an issue on the project page and paste it. Both used to stop at "see the log".
 - **Help → User Guide, About Platterpus and Copy diagnostics, and the file viewer's Open externally, lose their "…"** (TASKS R280). An ellipsis promises a question before anything happens, and these four ask nothing.

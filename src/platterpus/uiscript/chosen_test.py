@@ -148,3 +148,18 @@ def summary(choice: ChosenTest, estimate: str = "") -> str:
         lines.append(estimate)
     lines.append(evidence_sentence(choice.size, choice.name))
     return "\n".join(lines)
+
+
+def run_words(title: str, named: str, fallback: str) -> str:
+    """A message's words about a test run, naming the test when it is known.
+
+    Gap G33 (TASKS R305): a Disc census or a Drive tests run was told "The
+    acceptance test did not start" or "Acceptance run finished". ``named`` holds
+    ``{test}``, filled with the chosen test's title in quotes, so a census reads
+    “Disc census” finished; ``fallback`` is the old wording, kept for a caller
+    that named no title. Pure; ``str.replace``, so a brace in a title is safe.
+    """
+    title = title.strip()
+    if not title:
+        return fallback
+    return named.replace("{test}", f"\u201c{title}\u201d")
