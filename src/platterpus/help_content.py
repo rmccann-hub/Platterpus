@@ -16,6 +16,14 @@ ISSUES_URL: str = f"{REPO_URL}/issues"
 LICENSE_NAME: str = "GPL-3.0-only"
 TAGLINE: str = "EAC-equivalent archival-quality audio-CD ripping for Linux."
 
+#: What an error box tells a person to do next, after naming the log (gap G32,
+#: TASKS R304): copy the diagnostics, then open an issue. One sentence, shared by
+#: every box that ends on the log, so none of them stops at "see the log".
+REPORT_NEXT_STEP: str = (
+    "To report it: choose Help → Copy diagnostics, then open an issue at "
+    f"{ISSUES_URL} and paste what was copied."
+)
+
 #: The token every command example in the guide uses in place of a hardcoded
 #: program name. Substituted at render time by :func:`user_guide` — see there for
 #: why a literal ``platterpus`` was a real, operator-blocking bug and not a

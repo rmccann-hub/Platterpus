@@ -31,7 +31,7 @@ import traceback
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from platterpus import __version__, exit_work, hard_exit
+from platterpus import __version__, exit_work, hard_exit, help_content
 from platterpus.paths import APP_ID, APP_NAME
 
 if TYPE_CHECKING:
@@ -332,7 +332,12 @@ def _show_fatal_dialog(
         box.setDetailedText(
             "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
         )
-        informative = f"Details were written to:\n{LOG_PATH}"
+        # The next step, not just "see the log" (gap G32, TASKS R304): a person
+        # who meets this box needs to know what to send and where.
+        informative = (
+            f"Details were written to:\n{LOG_PATH}\n\n"
+            f"{help_content.REPORT_NEXT_STEP}"
+        )
         # Empty unless unattended: a person driving gets no timers at all, so
         # nothing exists that could close the dialog on them.
         timers: tuple[QTimer, ...] = ()

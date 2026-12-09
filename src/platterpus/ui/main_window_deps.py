@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import QLabel, QMainWindow, QMessageBox, QStatusBar
 
+from platterpus import help_content
 from platterpus.deps import manager as dep_manager
 from platterpus.deps.resolvers import (
     AutoInstaller,
@@ -529,7 +530,10 @@ class DependencyMixin(MainWindowShared):
                     "nothing could be reported about the tools Platterpus needs.\n\n"
                     "This does not mean a tool is missing — it means the check "
                     "itself failed.\n\n"
-                    f"The error and its traceback are in:\n{LOG_PATH}",
+                    f"The error and its traceback are in:\n{LOG_PATH}\n\n"
+                    # The next step (gap G32, TASKS R304), shared with the
+                    # unexpected-error box so the two cannot drift apart.
+                    f"{help_content.REPORT_NEXT_STEP}",
                 )
             return
         # Optional deps (e.g. Picard) shouldn't nag at launch or count as a
