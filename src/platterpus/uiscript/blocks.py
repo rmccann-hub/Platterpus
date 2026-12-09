@@ -121,7 +121,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(NEED_DAMAGED, "Setup: the damaged disc", KIND_SETUP),
     Block("drivesetup", "Drive setup check", KIND_DRIVE, _RD, combinable=True),
     # --- The Full acceptance run, cut at its section headers --------------
-    Block("fullstart", "Full acceptance run: header", KIND_FULL),
+    Block("fullstart", "Full acceptance run: header and settings baseline", KIND_FULL),
+    # The second half of that header, cut off so the one-disc run can carry its
+    # own first half (R324); named once, by the half before it (`UNTITLED`).
     Block("fullbaseline", "Full acceptance run: settings baseline", KIND_FULL),
     Block("identity", "Identity: which ripper build", KIND_FULL, combinable=True),
     Block("settingsdialogs", "Settings and dialogs", KIND_FULL, combinable=True),
@@ -195,7 +197,11 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(
         "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
     ),
-    Block("onediscstart", "Full acceptance run, one disc: header", KIND_ONE_DISC),
+    Block(
+        "onediscstart",
+        "Full acceptance run, one disc: header and settings baseline",
+        KIND_ONE_DISC,
+    ),
 )
 
 #: Name → block.
@@ -220,6 +226,11 @@ EXTRAS: Final[frozenset[str]] = frozenset(
 MULTI_DISC: Final[frozenset[str]] = frozenset(
     {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
 )
+
+#: Blocks a test's "Runs, in order" line does not name: each is the second half
+#: of a header the block before it already names (R324). Naming it too made the
+#: line one entry longer and Run tests one line taller, at its height cap.
+UNTITLED: Final[frozenset[str]] = frozenset({"fullbaseline"})
 
 #: The one-disc Full acceptance run, in order: its own header, then every block
 #: of the Full acceptance run after the Full run's header except

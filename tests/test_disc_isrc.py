@@ -360,7 +360,8 @@ def test_no_other_packaged_script_sends_o() -> None:
         if line.startswith("cyanrip ") and "-O" in line.split()
     }
     assert len(probe) == 2, "floor: the probe's two reads"
-    carriers = {"fullacceptance.txt", "overreadtests.txt"}
+    # The one-disc run is joined from the same blocks (R324).
+    carriers = {"fullacceptance.txt", "fullacceptanceonedisc.txt", "overreadtests.txt"}
     seen: set[str] = set()
     for script in sorted([*_RIG.glob("*.txt"), *(_RIG / "blocks").glob("*.txt")]):
         if script.name == "overreadprobe.txt":

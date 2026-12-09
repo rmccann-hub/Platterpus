@@ -260,6 +260,8 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
         for line in (folder / name).read_text(encoding="utf-8").splitlines()
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
+    # R324: the one-disc run is joined from the same blocks, so its lines are theirs.
+    carriers.add("fullacceptanceonedisc.txt")
     # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
     # hi ... odd hardware edge cases"): the cold and hot reads (R1, R2) and the
     # speed ends (Y8) record C2 the same way, a measurement in a `cyanrip` step,

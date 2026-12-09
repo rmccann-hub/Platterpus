@@ -131,7 +131,8 @@ class PrebuiltTest:
             blocks.title_of(name)
             for name in self.blocks
             # A smaller size declines the Full acceptance run's extras: not what it runs.
-            if self.size == run_sizes.FULL or name not in blocks.EXTRAS
+            if (self.size == run_sizes.FULL or name not in blocks.EXTRAS)
+            and name not in blocks.UNTITLED
         ]
         for repeat in self.repeats:
             titles.append(f"{blocks.title_of(repeat.block)} ×{repeat.count}")
