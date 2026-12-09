@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **The README's release history no longer stops at 0.7.125** (TASKS R299): it keeps no running tally and points at Help → About Platterpus and the releases page.
 - **The Full acceptance script's header names the real menu item** (TASKS R298): Tools → Advanced → Run tests…, not the removed Run acceptance test….
 - **About opens big enough to show everything** (TASKS R283). It was a fixed 560 x 460 with its text in a small box and the Ripper section scrolled; it now takes its height from its content, up to the screen.
 - **A run with nothing to send says its session folder was kept, and how to send it by hand** (TASKS R295): the box names the folder and says to compress it and attach it to an issue when the run read the drive before it stopped.

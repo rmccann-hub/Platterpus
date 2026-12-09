@@ -461,3 +461,16 @@ def test_a_missing_loop_is_logged_and_shows_its_alt_text(
         assert "missing.gif" in caplog.text
     finally:
         dialog.deleteLater()
+
+
+def test_the_release_history_points_at_about_and_keeps_no_running_tally() -> None:
+    """Gap G27 (TASKS R299): the README's release history ended "through 0.7.125
+    and round 40" while 0.7.133 was out and round 44 open. A tally goes stale
+    with each release, so the section points at Help → About Platterpus and the
+    releases page instead, and names no "through" version."""
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    start = readme.index("## Testing status and release history")
+    section = readme[start : readme.index("\n---", start)]
+    assert "Help → About Platterpus" in section
+    assert "https://github.com/rmccann-hub/Platterpus/releases" in section
+    assert not re.search(r"through \d+\.\d+\.\d+", section), section
