@@ -688,7 +688,10 @@ to run afterwards; send that one file.
   project test rig's recorded speed the Full acceptance run is about 16 to 25
   hours (17 to 27 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one), plus the time you take to swap
-  discs and the damaged disc's hard tracks. **Standard acceptance**, an hour or two, answers
+  discs and the damaged disc's hard tracks. **Full acceptance, one disc** is the
+  same run on the reference disc alone, with no disc to swap, so it can run with
+  nobody there until its last step; it is not evidence, only the whole run is.
+  **Standard acceptance**, an hour or two, answers
   "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
   reference disc only: they never ask for another disc. **Four bundles** put

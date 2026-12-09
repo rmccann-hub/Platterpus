@@ -2169,7 +2169,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
-    "help_content.py": 920,  # 2026-12-09 (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    "help_content.py": 923,  # 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -3605,7 +3605,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 295 -> 388 on 2026-12-04, crossing the heuristic with TASKS R260: four bundles beside the single tests, each a row with its blocks named. **Kept as one module deliberately**: it is one list of pre-built tests as data, and the list is what a reader comes here to see; the blocks they cut from single tests are `derived_blocks.py`.
     # **388 -> 390** (2026-12-04, TASKS R263): each test's length is worked out (`duration_at`), with a hand note only for what the estimate cannot count (`uncounted`).
     # **390 -> 392** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): Full's line and the docstring name the damaged disc's re-read and the unknown disc.
-    "uiscript/prebuilt.py": 392,
+    "uiscript/blocks.py": 320,  # R324 (2026-12-09): crossed with the one-disc Full acceptance run's order. One job: the catalogue of blocks and the orders joined from them; a second file would split one list from the orders read off it.
+    "uiscript/prebuilt.py": 401,  # R324 (2026-12-09): +9, the one-disc Full acceptance run on the list. Was 392.
     # 311 on 2026-12-04 (TASKS R260), a new module just past the heuristic. **Kept as one module deliberately**: one small cutting function and the table of every cut it makes, each row with its reason beside it; splitting the table from the function it feeds would leave each reason a file away from the code that applies it.
     # **311 -> 312** (2026-12-04, TASKS R265's decision 2): Read-speed cap's G2 cut as the Full acceptance run's X7, one line of the table.
     # **312 -> 415** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): two rows of the table, each with its reason beside it: the damaged disc's secure re-read cut as Full's N2 to N5 (its stop, wait, album and labels made Full's), and Unknown-disc acceptance's E, F and G cut as Z11 to Z13 with what asks for the disc and declines on a known one; and Z9's `swap-disc back`. Still one cutting function and its table.

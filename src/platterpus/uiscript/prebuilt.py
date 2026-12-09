@@ -220,6 +220,15 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         uncounted="the damaged disc's hard tracks, which can add hours",
     ),
     PrebuiltTest(
+        "fullonedisc",
+        "Full acceptance, one disc",
+        "Every test on the reference disc once, overnight, with no disc to swap: "
+        "the Full acceptance run without the damaged, census and unknown discs. "
+        "Its last step is yours.",
+        run_sizes.FULL,
+        blocks.ONE_DISC_ORDER,
+    ),
+    PrebuiltTest(
         "standard",
         "Standard acceptance",
         "The Full acceptance run's sections that say whether a normal rip is right.",

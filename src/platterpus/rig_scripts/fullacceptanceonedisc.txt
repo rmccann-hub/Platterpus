@@ -1,0 +1,2733 @@
+# =============================================================================
+# FULL ACCEPTANCE RUN, ONE DISC — the Full acceptance run with no disc swaps
+# =============================================================================
+#
+#   The owner, 2026-12-09: "split up full acceptance into the primary which will
+#   be multiple disks and such, and one that is 1 disk at a time".
+#
+#   What it is: every section of the Full acceptance run that needs only the
+#   reference disc, in the same order, with the same baseline and the same
+#   checks. What it leaves out: the five parts that ask for another disc (the
+#   damaged disc's Read-speed cap and secure re-read, the Disc census of every
+#   other disc, and an unknown disc), so nobody needs to be there to swap one.
+#   The last section, closing the console mid-rip, is still yours by hand.
+#
+#   Not evidence: only the whole Full acceptance run, with its swaps, counts
+#   toward a version or a handshake close (`uiscript/run_sizes.py`).
+#
+#   Generated from the same blocks as the Full acceptance run
+#   (`uiscript/blocks.py`, ONE_DISC_ORDER), so the two cannot drift: edit a
+#   block, then run `python3 scripts/emit_rig_scripts.py`.
+# -----------------------------------------------------------------------------
+
+log =============================================================
+log FULL ACCEPTANCE RUN, ONE DISC - the reference disc only, no swaps
+log order: cheapest and least likely to fail first
+log the first rip is section F; the long one is section N
+log then every other reference-disc test (W1 to X6), and the console's
+log close by hand last; the damaged, census and unknown discs are left out
+log =============================================================
+
+# THE BASELINE: every user setting, SET to its shipped default or KEPT on purpose.
+# Before this, the run borrowed whatever you had: thirteen of your settings rode
+# along into every rip, including the read speed and "Move finished rips to",
+# which change what a rip does. Your own settings come back when the session ends
+# (the app restores them, on every exit). `tests/test_rig_scripts.py` fails if a
+# user setting is missing from this block, so a setting added tomorrow has to be
+# decided here rather than inherited from the operator. Every size runs this.
+set rip_goal fast_verified
+set track_template %A/%d/%t - %n
+set disc_template %A/%d/%d
+set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
+set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
+set auto_launch_picard off
+set auto_eject_after_rip off
+set rip_on_insert off
+set notify_on_completion on
+set cover_art embed
+set save_additional_art on
+set cover_art_max_px 0
+set disc_image off
+set deemphasised_copy on
+set hdcd_check_after_rip on
+set max_retries 5
+set force_overread off
+set prefer_disc_isrc on
+set secure_rerip_matches 2
+set secure_rerip_dynamic on
+set rerip_offset_variant on
+set second_read_without_accuraterip on
+set read_speed_mode auto_ladder
+set read_speed 0
+set ctdb_verify_after_rip on
+# The shipped default (TASKS R133, no button): a rip that differs from CTDB's
+# strongest entry is repaired after the read. `expect-ctdb` grades the READ either
+# way and names the repair as information, so this changes no step's grade.
+set ctdb_repair_after_rip on
+set verify_flac_after_rip on
+set write_eac_log_after_rip on
+set output_format flac
+set mp3_vbr_quality 0
+# No extra formats and no playlist (TASKS R216, R218): the shipped defaults.
+set extra_output_formats ""
+set m3u_playlist off
+set opus_bitrate_kbps 160
+set vorbis_quality 6
+set update_channel stable
+set ripper_channel stable
+# The session points this at its own rips folder, inside the session folder.
+keep output_dir
+# The session turns this off, so no test album is moved into your library.
+keep library_dir
+# `set-drive-offset` in section B owns these two: the drive's offset, not a typed one.
+keep read_offset
+keep override_read_offset
+# This machine's own tool path, not a test value.
+keep metaflac_path
+# The run's own machinery: the script that is running, and how it was started.
+keep test_script_path
+keep test_script_autorun
+
+# Debug logging ON for the whole run: the one baseline value that is not the
+# shipped default, on purpose. A defect found at 4am is only as diagnosable as
+# the log, and this is the one setting that changes how much of the run is
+# recoverable afterwards. Restored in section Q.
+set debug_logging on
+expect debug_logging on
+snapshot atstart
+
+# --- A. IDENTITY: which binary is about to be graded -----------------------
+# FIRST, always. Every claim below is about a specific build, and a result that
+# looks wrong must be attributable rather than guessed at. A build tag we do not
+# recognise reads as "not determined", never as a pass.
+#
+# This also arms the `(ripper)` placeholder used by the album titles further
+# down: it expands to the installed build tag, read from the banner captured
+# here. If this step is removed, those `album` steps FAIL and say so rather than
+# writing the literal text — an unexpanded placeholder would give two rips the
+# same folder while looking like it worked.
+#
+# `expect-ripper-under-test` TAKES NO ARGUMENT, and that is the fix for a
+# defect that recurred three times in two days. This file used to name an exact
+# build tag; the fork then published two more betas on the channel our own
+# installer resolves, so an operator who followed our instructions installed the
+# build we sent them to and was told here that it was wrong. The verb now reads
+# the constant the handshake record derives, so a pin move fails in CI instead
+# of at 2am on your rig.
+
+# AND THE PAIR MUST BE THE NEWEST ONE. Round 30's D3, agreed with the fork and
+# ruled by our operator (O1, option A): a run tests only the newest pair. The
+# step above proves the installed ripper is the build this app reviews; it
+# cannot see that the fork has since released a newer build, or that we have
+# released a newer app, and a run on either stale pair passes it and then spends
+# a night producing evidence about a pair nobody will ship (the fork's round 30
+# lap 3 S4). `expect-newest-pair` reads both projects' releases NOW, the fork's
+# manifest across both channels (a new build goes to beta until its run passes,
+# O3) and ours on the beta channel, where every `v0.*` tag of ours is.
+#
+# A pair it CANNOT show is newest fails too, and that is deliberate: the reads
+# need the network, and so does every MusicBrainz and AccurateRip step after
+# this, so a run that could not make them would not be evidence either.
+log --- A. identity: which ripper is installed ---
+run-size quick
+cyanrip --version
+expect-exit 0
+expect-cyanrip platterpus-fork
+expect-ripper-under-test
+expect-newest-pair
+snapshot identity
+
+# A5 (TASKS R310, the owner's word of 2026-12-05): were the drive's measurements
+# taken with what is installed now? Its profile records the Platterpus version,
+# the cyanrip build, the ripping container, the drive's firmware and the kernel
+# they were taken with; a change to any makes drive setup re-check the drive by
+# itself and save a drive review. Recorded here (info, never a failure) so this
+# run's evidence says which setup the drive's measurements came from, and when
+# the last review ran.
+log A5 (TASKS R310): is the drive's setup current, and when did its last drive review run?
+expect-installed drive-setup
+
+# A4, TASKS "Cold-container start: two container entries at launch". The first
+# container command of a launch now runs alone (container_gate.FIRST_ENTRY), and
+# a probe that had to wait for it logs a line saying so. Whether it did is in
+# this launch's own log, from before this script started; `app-log` copies the
+# lines into the transcript (info, never a failure). No line means no probe
+# waited: the container was warm, or one command ran at a time.
+log A4 (TASKS "Cold-container start"): did a probe at launch wait for the first container command, and did one run anyway after the wait?
+app-log for the first container command
+
+# WHICH LINK IN THE RIPPER CHAIN FAILS TO EXIT — gathered, never asserted.
+#
+# Two consecutive rig mornings (2026-08-26, 2026-08-27) produced ZERO rips and
+# neither failed at ripping: both ended mid-probe with `cyanrip --version`
+# printing its banner in full and then not returning, until a 60s timeout killed
+# it. The cyanrip fork showed three independent ways the hang is not cyanrip and
+# asked for three shell commands to be run by hand. This is those commands.
+#
+# It records `info` and moves on. A wrapper that hangs from an interactive shell
+# does not affect this run — the app pipes its I/O — so failing here would abort
+# a six-hour pass over something that changes no rip.
+probe-ripper-wrapper
+
+# THE FIRST OF THREE PLACES THIS FILE MAY STOP, and the distinction is the point.
+#
+# The rule above — "a failing step does NOT stop the batch" — is about FINDINGS,
+# and it is right: a run that halts on the first problem hides every problem
+# behind it. It is the wrong rule for a PRECONDITION. A wrong ripper does not
+# make the next six hours partially useful; it makes them evidence about a
+# different subject, which is exactly what the handshake exists to prevent
+# (two artifacts from the same ripper under different app versions are not
+# interchangeable evidence).
+#
+# So: preconditions abort, findings do not. The other two: B's offset, E's disc.
+abort-if-failed the installed ripper is not the build the handshake record names, or the pair is not the newest — fix that first, the failing step above says which
+
+# --- B. SETTINGS VALIDATION: the cheapest real check in the program --------
+# Pure round-trips through the REAL validator, which is the source of truth — a
+# spin box's own range is a convenience, not the validation (CLAUDE.md: validate
+# every input, visibly and to the log).
+#
+# Every `set` here is a value we then read back. A silent coercion would show up
+# as an `expect` failure rather than as a wrong rip hours later.
+#
+# THE READ OFFSET IS THE DRIVE'S, not an arbitrary test value — so it is a guard
+# and section Q is right not to restore it. `set-drive-offset` keeps the offset
+# this machine is already set to, or takes the AccurateRip drive list's, and fails
+# if neither is known. On the maintainer's Pioneer BDR-209D that is +667, from
+# three independent places: the bundled AccurateRip drive table (whose
+# regeneration script REFUSES to write unless the BDR-209D=+667 sentinel still
+# passes), `docs/test-plan.md` -> Hardware test checklist (*"confirmed, two independent
+# sources agree"*), and a rip verified byte-identical against the EAC baseline on
+# 12 of 14 tracks. Said out loud because the cyanrip fork asked (round 14 lap 3
+# §C6) and could not tell a guard from a mistake by reading it.
+#
+# This used to say "ON ANY OTHER DRIVE, change this to that drive's offset
+# before running" — an edit by hand, which a second machine's operator would not
+# know to make. The verb makes it unnecessary.
+
+# AND THE VALUE ALONE IS NOT THE SETTING. `read_offset` is inert until
+# `override_read_offset` is on: `is_offset_configured()` reads ONLY that flag,
+# because cyanrip reads no config file and the number reaches it solely as `-s`,
+# emitted solely when the override is set. So a `set read_offset` on its own
+# both passes and changes nothing about the rip — the classic shape this file
+# already carries three scars from (§5.bj: *a section's distinguishing property
+# is asserted at the section, never inherited*), arriving on the one value that
+# is pure drive calibration.
+#
+# What it costs to leave unasserted is not a wrong number, it is a DETOUR: with
+# the override off, `_on_rip_requested` calls `_auto_apply_known_offset()`, which
+# applies the AccurateRip table's offset and opens an information modal saying
+# so. This runner's timer fires inside a modal's nested event loop — that is the
+# property that lets a script dismiss dialogs at all — so the batch does not
+# deadlock, it keeps walking past a rip that has not started yet. Every accuracy
+# section after it would then be about the wrong thing, with the transcript
+# green. Two lines are cheaper than that.
+log --- B. settings: validated round-trips ---
+run-size quick
+# THE DRIVE'S OFFSET, NOT A TYPED ONE. This read `set read_offset 667`, which is
+# the Pioneer BDR-209D's offset and wrong on every other drive: a second machine
+# would have ripped the whole run at the wrong offset, every AccurateRip check
+# failing for our reason rather than the disc's. `set-drive-offset` keeps the
+# offset this machine is already set to, or takes the AccurateRip drive list's,
+# and fails naming the fix if neither is known — so the abort below it holds.
+set-drive-offset
+expect-drive-offset
+expect override_read_offset on
+abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+set max_retries 3
+expect max_retries 3
+# AND PUT IT BACK before anything rips. `max_retries` is cyanrip's `-r`, and
+# `-r` is also the ceiling on a secure re-read's whole-track reads: `-Z 2`
+# needs three identical reads, so at `-r 3` a single read that disagrees
+# leaves the track unverified (the fork's src/cyanrip_main.c:997-1012 at
+# faec4a8). Until 2026-09-28 the 3 above rode into every rip until section Q,
+# so that day's Full acceptance run did every secure re-read in F and N, and their
+# automatic re-reads, at `-r 3 -Z 2` with no room for one bad read, instead
+# of the shipped `-r 5`. The accuracy sections test what a user gets, so they
+# run on the user's default. The round trip above is still the test; this is
+# the restore, and `tests/test_rig_scripts.py` checks every rip's ceiling.
+set max_retries 5
+expect max_retries 5
+set output_format flac
+expect output_format flac
+set force_overread off
+expect force_overread off
+set prefer_disc_isrc on
+expect prefer_disc_isrc on
+# THREE SETTINGS NO RIP HERE CAN USE, so each is only round-tripped through the
+# validator and goes straight back (TASKS "Permutations the acceptance test
+# still does not run"). That proves the value is accepted and stored, and
+# nothing about what the setting does: `update_channel` decides only which
+# releases Check for updates offers, and no step runs that check (section A's
+# `expect-newest-pair` reads the beta channel itself); auto-eject would eject
+# the disc every later section needs; and Picard is offered only on the
+# unknown-album path, which section E stops the run rather than reach.
+set auto_eject_after_rip on
+expect auto_eject_after_rip on
+set auto_eject_after_rip off
+expect auto_eject_after_rip off
+set auto_launch_picard on
+expect auto_launch_picard on
+set auto_launch_picard off
+expect auto_launch_picard off
+set update_channel beta
+expect update_channel beta
+set update_channel stable
+expect update_channel stable
+set ripper_channel beta
+expect ripper_channel beta
+snapshot settingsafter
+
+# --- C. VALIDATION REFUSALS: proving the guards actually fire ---------------
+# The half of validation nothing has ever tested on hardware. `expect-refused`
+# asserts the pure validator REJECTS a value **and leaves the setting
+# unchanged** — both halves, because a guard that reports a refusal and writes
+# the value anyway is worse than no guard: the log says the input was rejected
+# while the setting still reaches cyanrip's argv.
+#
+# These are the numbers that become command-line arguments. A read offset out of
+# range rips every subsequent disc wrong with a clean-looking log, which is
+# exactly why the range exists and why it is worth one second to prove it holds.
+
+log --- C. validation: every guard must refuse and not write ---
+run-size quick
+expect-refused read_offset 99999
+expect-refused read_offset -99999
+expect-refused max_retries 101
+expect-refused secure_rerip_matches 11
+expect-refused mp3_vbr_quality 10
+# A PAIR, not a range: 2 is inside Max retries' own range, and beside the
+# default 2 extra matching reads it can never let a secure re-read succeed
+# (three identical reads needed, two allowed). The validator refuses the
+# pair (since 2026-09-28); this proves it does on the rig, not only in tests.
+expect-refused max_retries 2
+# And the floor: the guards must not refuse everything. If these were also
+# refused, every assertion above would pass for the wrong reason.
+expect-drive-offset
+expect max_retries 5
+snapshot validationdone
+
+# --- D. DIALOGS: everything that can be opened, opened and closed ----------
+# Not assertions about text — assertions that opening and closing a dialog does
+# not crash, hang, or leave one on screen. `expect-dialog none` at the end is the
+# one that catches a dialog that failed to close, which is how a modal comes to
+# swallow every later step.
+#
+# Screenshots for the dense ones (maintainer: "it is a lot"). Every dialog is
+# still OPENED — that is the part that can crash.
+
+log --- D. dialogs: open, close, and prove none is left up ---
+run-size quick
+open drive
+screenshot dialogdrive
+cancel
+open settings
+screenshot dialogsettings
+cancel
+open dependencies
+screenshot dialogdependencies
+cancel
+open about
+cancel
+open diagnostics
+screenshot dialogdiagnostics
+cancel
+open guide
+cancel
+open setup
+cancel
+snapshot dialogsdone
+
+# NO `expect-dialog none` HERE, and the omission is the fix rather than a gap.
+#
+# **Measured, 2026-08-25 (run 3).** With a disc in the drive, the app identifies
+# it at launch and OPENS THE RELEASE PICKER BY ITSELF — before this script
+# reaches section D at all. So the picker sits underneath the whole dialog
+# section, and an `expect-dialog none` here reported it, correctly, as a
+# failure: *"a dialog is open: 'Pick a MusicBrainz release'"*. The assertion was
+# true; the expectation was wrong.
+#
+# The script cannot assert an empty screen before it has answered the picker,
+# because having a disc in the drive is a PRECONDITION of this whole run. So the
+# assertion moves to just after `pick-release`, where it says something real:
+# the picker we answered is gone and nothing else was left behind it.
+
+# --- D2. SETTINGS OK: the dialog's OK saves the settings as they stand ------
+# Section D cancels every dialog, so until 2026-11-03 nothing pressed Settings'
+# OK, the button every user who opens Settings presses (the review of the
+# 2026-11-03 Full acceptance run, C9). OK applies only what the user changed and then
+# saves the whole config, so with nothing changed it must save exactly what is
+# running, and change no setting it was not asked to.
+#
+# THE STEP CAN FAIL, AND THAT IS WHY IT IS SHAPED LIKE THIS. `set` saves too, so
+# a check that the file matches the app would pass whether OK saved or not. The
+# `set` here writes the file, the `wait 3` puts it more than two seconds in the
+# past, and `expect-config-saved 2` then needs the file written within the last
+# two seconds: only OK can have done that. The value is the baseline's own, so
+# nothing about the run changes. The `expect` lines after it are the other half:
+# OK must not have changed a setting nobody touched, the drive's offset least.
+log --- D2. settings: OK saves the settings as they stand ---
+run-size quick
+set notify_on_completion on
+wait 3
+open settings
+screenshot dialogsettingsok
+ok
+wait 1
+expect-config-saved 2
+expect notify_on_completion on
+expect max_retries 5
+expect output_format flac
+expect-drive-offset
+expect override_read_offset on
+
+# --- E. DISC IDENTIFICATION -------------------------------------------------
+# The last cheap section. If this fails, nothing after it can mean anything, and
+# you have spent five minutes rather than a night finding out.
+
+log --- E. disc: scan and identify ---
+run-size quick
+rescan
+# The BMG club release, by MBID: the owner's choice for this disc (2026-11-05:
+# "make sure you are choosing the correct album"); row 1 is the 2003 GB release,
+# and MusicBrainz's row order is not stable. The read does not depend on it.
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+expect-dialog none
+expect-tracks 2+
+# AND THE GATE THAT COUNTING COULD NOT BE. `expect-tracks` is satisfied by
+# PLACEHOLDER rows: a disc MusicBrainz cannot identify still fills the table with
+# "Track 01".."Track NN" / "Unknown Artist" (track_table.set_placeholder_tracks),
+# so the count passed, the abort below never fired, and every rip for the rest of
+# the night would have been evidence about a release nobody chose. This asserts
+# the fact instead of a symptom of it: a well-formed MusicBrainz release MBID is
+# actually held.
+expect-identified
+snapshot discidentified
+
+# STOP HERE IF THE DISC WAS NOT IDENTIFIED. The section header above has said
+# "if this fails, nothing after it can mean anything" since the file was written,
+# and until 2026-08-26 it said so and then carried on for six hours — a comment
+# where a check belongs, which is the failure `CLAUDE.md` names by that phrase.
+#
+# What it costs when the check is absent, measured on the rig the same night: the
+# release picker was still open at section F's `rip`, the guard correctly refused
+# to press Start behind a modal, and the operator had to answer the picker BY HAND
+# to unblock a run whose entire purpose is being unattended. Every rip after that
+# point is evidence about a release nobody scripted.
+#
+# `pick-release` already refuses to pass on a picker that never appeared unless
+# tracks are loaded, so a FAIL here is a real one: either the picker did not
+# resolve inside its 120 s, or the disc loaded no tracks. Both mean the night is
+# already lost — five minutes in, which is the whole point of putting the cheap
+# sections first.
+abort-if-failed the disc was never identified — the picker did not resolve or no tracks loaded, so every rip after this would be about an unknown release
+
+# HOW LONG THE REST WILL TAKE (TASKS "The acceptance run's overall estimate").
+# The run states its estimate when it starts, but it usually starts before the
+# disc is identified, so no track had a length and the rips had no figure. Now
+# they do: each rip from this drive's measured reading speed and the tracks it
+# selects, the other steps as measured on a filed Full acceptance run. Anything it cannot
+# count is named, never added in as zero. Info, never a failure.
+run-estimate
+
+# --- E2. THE OFFSET OVERRIDE OFF: a drive nobody knows must be refused ------
+# TASKS "Permutations the acceptance test still does not run", (a); ruled
+# 2026-10-05 (PLANNING.md KDD-41, C4). With the override off, Start goes one of
+# two ways. A drive in AccurateRip's drive list gets the list's offset and rips;
+# any other drive is REFUSED ("Set up your drive first"), so no rip starts at an
+# offset nobody chose. No one line holds on both, and on a listed drive the
+# first branch would rewrite the offset section B set, for every rip after it.
+#
+# So the verb asks the drive list first. ON A LISTED DRIVE (the Pioneer rig is
+# one, +667) it records N/A, `unreachable`, and changes nothing: the refusal
+# cannot happen on this equipment. That is NOT a pass, and it does not fail the
+# run either: the transcript's RESULT line and the closing dialog both count it
+# as a step this equipment could not run. ON ANY OTHER DRIVE it turns the
+# override off, presses Start, answers the refusal with No (the drive wizard
+# must not open in an unattended run), checks no rip started, and puts the
+# override back on every path. Seconds, no drive time.
+#
+# Here, after E, because the refusal is reached only from Start and Start needs
+# an identified disc; before F, so the two lines below prove every rip in this
+# run reads at the offset section B set.
+log --- E2. offset override off: a drive the AccurateRip list does not carry is refused ---
+run-size quick
+expect-offset-refusal
+expect-drive-offset
+expect override_read_offset on
+
+# --- U. THE DRIVE'S OWN READ-SPEED CAP, BEFORE THE FIRST RIP (TASKS R255) ---
+# The owner, 2026-12-01: "nothing changed on the rig, if read speed is changing,
+# it is either hardware or your software related. can you make a test to
+# determine how this happens?" The drive declares a read-speed cap of its own (MODE
+# SENSE page 2Ah, GET PERFORMANCE): 14x in every filed record to 2026-11-24 and
+# on 2026-12-01, 40x from 2026-11-25 to 2026-11-30, and the reference disc read
+# at about 3.5x and 7x to match. It never changed within a run.
+#
+# THIS PROBE RIPS NOTHING. `-I` reads the disc's table and prints; the -j record
+# carries what the drive declared, and `--read-vendor-settings` adds Pioneer's
+# own settings reply (a read, READ BUFFER; nothing is written to the drive; the
+# owner's word of 2026-11-05, TASKS R137), which may name the speed policy.
+# `record-drive-speed` adds this boot's ID, the disc and the SATA link. Every
+# rip after it writes its own record, so the run is watched rip by rip; U2 at
+# the end compares them all and the previous run's end.
+#
+# THE DRIVE'S OWN SETTINGS TOO (TASKS R265): `record-drive-declared start`
+# decodes what the same record holds about the drive's firmware: its revision,
+# its features, and its mode pages (its own read retry count, read cache switch,
+# idle and standby timers, tray lock, read speed). U2 reads them again at the
+# end and says what moved over the night. Nothing more is sent to the drive:
+# these are the answers cyanrip asks for before every read.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U): a measurement,
+# not a claim about a disc. It runs before the first rip, so it sees the drive as
+# the run found it.
+log --- U. the drive's own read-speed cap at the start ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed start
+record-drive-declared start
+# --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
+# ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
+# whose artifacts matter most.
+#
+# THE TITLE CARRIES A COLON AND A '<', BOTH DELIBERATE — this is §T2.
+#
+#   * The COLON is the only thing that exercises the tag escape.
+#     `_escape_meta_value` sends a literal ':' to cyanrip as '\:'. A safety net
+#     reverses any leftover '∶' (U+2236 RATIO) in the written tags, armed ONLY
+#     when the metadata actually contains a colon — so before 2026-08-20 that
+#     gate was False on every scripted rig rip and the escape had never once run
+#     on hardware.
+#     WHAT TO LOOK FOR: this album's tag must read with a REAL colon. A '∶'
+#     means the escape did not survive. The FOLDER name is expected to differ —
+#     we now pass `-T unicode` and the fork's measured table says the folder
+#     becomes `full acceptance∶ angle‹bracket`.
+#
+#   * The '<' exercises the PlainText fix. Three QMessageBox surfaces rendered
+#     external text as HTML, so a '<' in an album-derived string was parsed as an
+#     unknown tag and EVERYTHING AFTER IT WAS SILENTLY DROPPED. The surface that
+#     names this folder is the overwrite prompt in section H.
+#
+# Cover art, CTDB verify, FLAC verify and the EAC-compatible log are all turned
+# ON for this rip. They are the post-rip subsystem and nothing else in this file
+# reaches all four at once.
+#
+# THE TIMEOUT COVERS A SECURE RE-READ, because this rip can do one.
+#
+# It said three hours, reasoning that "a full disc on this hardware is 50-70
+# minutes and one real session measured 2h45m". Both figures are real and the
+# conclusion was wrong: they describe a rip WITHOUT the secure re-read. F runs
+# `fast_verified`, DYNAMIC mode: pass 1 has no `-Z`, and only tracks AccurateRip
+# does not confirm are re-read, at `-Z 2 -r 5` (`-r 3` until section B stopped
+# leaving 3 behind, 2026-09-28). Section N re-reads EVERY track that way, so F's
+# worst case — a disc AccurateRip does not know — is N's workload.
+#
+# Measured 2026-09-03: it timed out at 10800.1s with the status reading
+# "Re-ripping track 5 to secure it - 43% - about 1m 50s left in re-read 2".
+# Roughly three hours and two minutes for work budgeted at three hours, and the
+# four failures that followed were all this one cap: the status was not 'Done'
+# because the rip was still running, the next `rip` collided with it, and the
+# overwrite dialog never came.
+#
+# So it matches section N's budget, because its worst case is N's workload.
+
+# **SECTION F PINS ITS GOAL, and until 2026-09-15 it inherited one.** F is the
+# FAST whole-disc rip and section N is the UNIFORM SECURE RE-READ of the same
+# disc; the run's value is that they are two different tests. N sets
+# `rip_goal archival` explicitly. F set nothing and took whatever the config
+# happened to hold — so on the 2026-09-15 12:01 run, which began with the config
+# already on `archival`, **F and N ran the identical test**: both whole-disc,
+# both uniform secure re-read, both 14/14 with the same 13-converged/1-not, both
+# 3h10m. The run spent **six hours and twenty-one minutes proving one thing
+# twice**, and the `fast_verified` whole-disc path — the DEFAULT most users have
+# — got no hardware coverage at all. Every section still passed, because nothing
+# asked.
+#
+# This is the third time the same shape has cost this file, and the first two are
+# one screen apart in `docs/testing.md` §5.bi: section N inherited its
+# `output_format` from a preset (fixed 2026-09-14), sections K1/K2 inherited
+# their only real assertion from a witness that could not see it (fixed
+# 2026-09-15). **A section's distinguishing property is asserted AT the section,
+# never inherited** — a run cannot tell you two things differ if nothing pinned
+# the difference.
+#
+# `fast_verified` is also the correct restore target for section Q, so this line
+# and that one now agree about what the rig's resting state is.
+
+log --- F. the main event: full-disc rip, all tracks, every post-rip check on ---
+run-size standard
+set rip_goal fast_verified
+expect rip_goal fast_verified
+expect secure_rerip_dynamic on
+set cover_art embed
+expect cover_art embed
+set save_additional_art on
+set ctdb_verify_after_rip on
+set verify_flac_after_rip on
+set write_eac_log_after_rip on
+expect write_eac_log_after_rip on
+# The format this rip writes in, asserted where the rip happens. Section B pins
+# it 150 lines up and nothing between changes it, so this is the low-risk twin
+# of the same assertion in N — where the chain was genuinely broken. Cheap, and
+# it means a whole-disc rip never takes its format on trust.
+expect output_format flac
+select-tracks all
+album full acceptance: angle<bracket (run) (ripper)
+album-artist Platterpus Acceptance
+rip
+wait-for-rip 21600
+snapshot afterfullrip
+log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+screenshot afterfullrip
+# ASSERT THE RIPPER'S RECORD, NOT THE LABEL ON SCREEN.
+#
+# This was `expect-status Done` for most of this file's life, under a comment
+# claiming that "matching one disc-agnostic word keeps this working on any CD".
+# Every word of that was wrong in the way that is hardest to see: the WORD is
+# disc-agnostic, and the LINE is not. "Done - all N tracks ripped cleanly" is
+# what the status reads after a CLEAN rip. On a disc holding one track whose
+# re-reads disagree, `ui/rip_progress.py` deliberately overwrites that line with
+# the read-stability warning -- because a 2026-07-28 audit found the unattended
+# user, the notification's whole audience, being told "all tracks ripped
+# cleanly" while the window said a track never read reproducibly.
+#
+# So the app is right and the assertion was wrong, and it cost section N -- an
+# ARCHIVAL section -- on 2026-09-03, on a rip that wrote all 14 tracks with
+# `Ripping errors: 0` and an intact completion footer.
+#
+# The replacement is NOT a looser match. `expect-rip-complete` asserts a
+# different and stronger proposition against a different witness: the parsed
+# rip log's own completion footer, track tally and truncation flags. Tri-state,
+# so a missing footer reports NOT DETERMINED and fails. Read instability is
+# counted and reported by that verb and deliberately not graded -- it is a fact
+# about the disc, which `rig-check` and the EAC-compatible log both carry.
+expect-rip-complete
+# F switches ctdb_verify_after_rip and verify_flac_after_rip ON above and then
+# asserts that those SETTINGS round-tripped, which is a setting checked against
+# itself -- the vacuity K4 was demoted to UX for. On 2026-09-22 both checks were
+# dropped unfinished: section G below is one 0.7s rig-check and a snapshot, then
+# H starts a rip, so CTDB over 14 tracks had about one second. F's own record
+# said so (gates.ctdb superseded, ctdb null, and the issue text 'an absent
+# result is not a passed one') and the run still reported 247 of 247, because
+# nothing read it. This step waits for the checks and grades what they left, so
+# the section can fail over its own title.
+expect-verification
+# THE DISC'S OWN ISRC (TASKS R20, round 35). `prefer_disc_isrc` is on from the
+# baseline, so a build whose contract lists `--prefer-disc-isrc` gets it on this
+# rip; J2 turns it off. Whether the disc carries ISRCs is a fact about the disc:
+# the report records the disc's value and MusicBrainz's either way.
+expect-rip-argv with --prefer-disc-isrc
+# GRADE WHAT THE RIP LEFT, not only that it finished and its checks left A
+# result (2026-09-30). Until these steps no line of this file opened a report's
+# verdicts, its self-audit, the cue, the EAC-style log or a FLAC: a run could go
+# green over a rip whose tags had lost this album title's colon, or whose CTDB
+# lookup had failed. Each verb waits for the record to settle and grades the
+# artifact, delegating to the product's own predicate for the question:
+#   expect-album-audit  the report's self-checks (all of them), re-run against the
+#                       files on disk: cyanrip's own -Y on its log, the cue
+#                       (titles, ISRCs, pre-gaps), the EAC log's checksum AND its
+#                       CRCs against the ripper's, the argv, the audio files.
+#   expect-accuraterip  every track has an AccurateRip ANSWER. Any disc passes:
+#                       one frame, a mismatch or "not in the database" are all
+#                       answers. What fails is no lookup, or the report and the
+#                       log on disk disagreeing about which tracks verified.
+#   expect-ctdb whole   looked up and compared; `partial` after a subset rip
+#                       asserts the lookup was DECLINED, which is correct there.
+#                       A match CTDB's own database outvotes FAILS (2026-11-03).
+#   expect-read-offset  the offset the rip applied is the drive list's, or
+#                       AccurateRip confirmed it on this disc, and the -s we sent
+#                       is the one the log applied. Not determined never passes.
+#   expect-tags         the FLACs say exactly what the track table says, the
+#                       `:` and `<` in this album title included (that was a
+#                       "WHAT TO LOOK FOR" for a person until now).
+#   expect-cover-art    the cover the cover_art setting asks for, in the files.
+expect-album-audit
+expect-accuraterip
+expect-ctdb whole
+# Round 39's G3 (2026-11-11): every track's record says how it was verified,
+# and none says Accurately ripped over a repair or OK over disagreeing reads.
+expect-track-records
+expect-read-offset
+expect-tags
+expect-cover-art
+
+# --- G. POST-RIP VERIFICATION ----------------------------------------------
+# `rig-check` is the seam check the cyanrip fork asked for, reachable both as a
+# script verb and as `--rig-check` so both projects append to one manifest. With
+# no argument it DISCOVERS the album folder, which is why it can run here without
+# this file knowing a path.
+#
+# It composes a real rip's argv, runs it against a device that cannot open, reads
+# `invocation` back out of cyanrip's own `-j` record, parses the rip's log, reads
+# the handshake note, and reports the paranoia counters and any `Interrupted at:`
+# line. SKIP means "did not run" and is not a pass — that distinction is the
+# whole point of its status vocabulary.
+#
+# It also exercises a non-zero exit with a column-0 diagnostic and a complete
+# `-j` record, which the fork's lap 3 §C4 pointed out is a real path this
+# already covers.
+
+log --- G. post-rip: the seam check, and the rip's own log ---
+run-size standard
+rig-check
+snapshot afterrigcheck
+
+# --- H. RE-RIP ONTO THE SAME FOLDER: the overwrite prompt ------------------
+# The title is BYTE-FOR-BYTE section F's, on purpose. Same string in, same folder
+# out, so this rip collides and the "Album already ripped" prompt actually fires
+# — which is the only way the PlainText fix gets exercised on hardware, and the
+# only test of the guard that resolves the predicted folder against what is on
+# disk. That guard exists because a two-track rip once silently overwrote a
+# finished 14-track archival rip.
+#
+# WHAT TO LOOK FOR if you are watching: the prompt must name the folder IN FULL.
+# The word after the '<' is the part that used to vanish.
+#
+# `click=new`, NOT `ok`. `ok` calls accept(), and accept() on a QMessageBox built
+# with addButton leaves clickedButton() as None — so the caller falls through to
+# its Cancel branch and the rip is CANCELLED while the transcript says
+# "accepted". "Rip to a new folder" rather than "Replace" so section F's audio
+# survives; it also exercises free_album_folder_templates, which nothing else
+# here reaches.
+
+# EVERY RIP IN THIS FILE NOW ASSERTS THAT IT FINISHED, and until 0.6.37 five of
+# the seven did not. H, J, K1, K2 and K3 ripped a disc and then asserted nothing
+# about completion at all: they snapshot, screenshot and run `rig-check`, whose
+# only completion-adjacent row (`parser/interrupted`) is INFO and deliberately
+# not graded. So a rip that stopped halfway through would have been recorded as
+# a passing ARCHIVAL section -- the same failure as section F's timeout, which
+# graded a still-running rip as a finished one, one section earlier in this same
+# file. `expect-rip-complete` reads the log's own tally, so it holds on these
+# two-track rips exactly as on a whole-disc one.
+log --- H. re-rip the same title: the overwrite prompt must fire ---
+run-size standard
+select-tracks 1-2
+album full acceptance: angle<bracket (run) (ripper)
+# THE PER-TRACK ESCAPING PERMUTATION (2026-09-30). The album title above has
+# carried a `:` and a `<` since round 16; no TRACK title ever carried the four
+# characters `-t` escaping exists for (`\ = ' :`, `cyanrip_backend` escapes
+# them). Real titles have them ("E=MC²", "Rock 'n' Roll", "Part 1: …"). The edit
+# goes through the table as a typed one would; `expect-tags` and the audit's
+# cue-title check below read it back out of the FLAC and the cue. J rescans, so
+# the edit does not follow this section.
+track-title 1 E=MC2: Rock 'n' Roll \ Part 2
+rip
+answer-dialog click=new 120 Album already ripped
+wait-for-rip 3600
+snapshot afteroverwrite
+log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+screenshot afteroverwrite
+expect-rip-complete
+# Same shape as F: section I starts a rip, so H's post-rip checks are dropped
+# unless something waits for them. H's rip was one of the three the 2026-09-22
+# run lost.
+expect-verification
+expect-album-audit
+expect-ctdb partial
+expect-tags
+
+# --- H2. THE OVERWRITE PROMPT'S OTHER TWO ANSWERS: Cancel and Replace -------
+# Section H answers "Rip to a new folder", so a person's other two answers had
+# never been pressed by a run (the review of the 2026-11-03 Full acceptance run, C9).
+# Cancel must start nothing; Replace must rip into the existing folder and leave
+# a complete, consistent album there.
+#
+# ITS OWN ALBUM, not F's or H's: Replace overwrites the folder it is offered,
+# and F's and H's folders are evidence this run's bundle still has to carry.
+# One track, so the collision costs one short rip first. `click=cancel` presses
+# the Cancel button itself rather than closing the box, which is a different
+# path (a closed box is also read as Cancel, and is tested in the unit suite).
+#
+# NOT SCRIPTED HERE, and why (the same review): Force stop during a rip ejects
+# the disc, and no verb ejects (the vocabulary's own boundary, `uiscript/
+# verbs.py`), so everything after it would run on an empty tray; ejecting and
+# re-inserting a disc needs a person, and the language has no step that waits
+# for one; an unwritable rips folder needs the session's own rips folder put
+# back afterwards, which no verb can name, so it would strand every later rip.
+# Cancelling DURING THE SECURING PASS is scripted in `unknowndiscacceptance.txt`,
+# where a disc AccurateRip does not know is read twice every time; this disc
+# verifies on its first read, so its securing pass runs only by chance.
+log --- H2. the overwrite prompt: Cancel starts nothing, Replace rips in place ---
+run-size standard
+select-tracks 1
+album overwrite answers (run) (ripper)
+rip
+wait-for-rip 3600
+expect-rip-complete
+expect-verification
+log the same title again: Cancel must start nothing
+rip
+answer-dialog click=cancel 120 Album already ripped
+expect-no-rip
+log and again: Replace must rip into the same folder
+rip
+answer-dialog click=replace 120 Album already ripped
+wait-for-rip 3600
+expect-rip-complete
+expect-verification
+expect-album-audit
+expect-tags
+
+# --- I. THE CANCEL PATH, AND THE ONLY HONEST PROOF OF IT — §T4 -------------
+# Cancel mid-track, not at a boundary — 90 seconds of reading gets us inside one.
+# Then give the escalation its full SIGTERM-to-SIGKILL window before asking
+# anything.
+#
+# A different album title here on purpose: this section is about the drive, and a
+# collision would add a dialog that has nothing to do with what is being tested.
+#
+# The `rig-check` after it is taken HERE and not later, because `rig-check` reads
+# the NEWEST rip and section J is about to make a newer one. `parser/interrupted`
+# reports cyanrip's own `Interrupted at:` line — the field the fork added at our
+# round-12 ask, which we parsed for a round and never put in an artifact anyone
+# sends. It is an INFO row, not a pass/fail: a cancel that lands between tracks
+# legitimately produces "between tracks, no read in progress", and grading that
+# would turn drive timing into a verdict.
+
+log --- I. cancel a rip in flight ---
+run-size standard
+select-tracks 1-3
+album cancel me (run) (ripper)
+rip
+log reading for 90s so the cancel lands mid-track
+wait 90
+snapshot beforecancel
+cancel-rip
+log cancel issued; giving the escalation its full window
+# The full window is the one the app itself waits for a cancelled rip's log:
+# the 5 s rescue, the read in hand when its SIGTERM lands (the grace, twice the
+# 54 s read the 2026-10-04 damaged disc took), and cyanrip's flush. 30 s ended
+# before a reader in such a read could sign its log, and the checks below would
+# then grade a log still being written. A healthy disc is done in seconds; the
+# wait is fixed so it never races the rip's own finish.
+wait 135
+# The cancelled line reads 'Rip cancelled by user. Partial files may remain.'
+expect-status cancelled
+# THE SECTION'S ACTUAL CLAIM, and until 2026-09-05 nothing asserted it.
+# This section is ARCHIVAL for "the log's completion footer" -- a cancel once
+# destroyed it (round 14 lap 10) -- and its only graded step was the substring
+# match above, on a widget label. `expect-rip-complete` cannot state the claim
+# either: measured from the 2026-09-03 bundle, this rip's log reads
+# `completed=True, 3 of 14`, so cyanrip signs off a cancelled rip with a
+# COMPLETED footer and that verb would pass while checking nothing §I is about.
+# What §I needs is that the RECORD survived: footer present with either verdict,
+# not truncated, and the FUN512 signature -- written from atexit, so a hard kill
+# destroys it -- present and the right shape.
+# A4, TASKS "S25 on hardware". The two steps below are the cancel half of S25:
+# cyanrip's footer, and its own -Y verdict (`ripper_log_integrity`) on the log
+# a cancel left, on the container path. The rescue and the window-close stop
+# signal the ripper through the same call with the same grace
+# (drive_control.term_unsignalled_holders, READER_TERM_GRACE_S). The other half,
+# closing the main window mid-rip, cannot be a step: closing the window ends the
+# app and this script with it, so no later step could run -Y on what it left.
+log A4 (TASKS "S25 on hardware"): the next two steps grade the footer and cyanrip -Y on a cancelled rip's log; the window-close trigger itself is not scriptable
+expect-log-well-formed
+# The fork's own verdict on the record a cancel left: `ripper_log_integrity` is
+# cyanrip -Y on this log. A cancelled rip's other checks are about a rip that
+# was not meant to finish, so only these two questions are asked here.
+expect-album-audit ripper_log_integrity argv_agreement
+# A4, TASKS "If a podman ever forwards the wrapper's SIGTERM into the container".
+# Nothing measured which world a rig is in. This cancel does: if the rescue,
+# 5 s after Cancel, still found the ripper holding the drive and the log was
+# signed afterwards, the cancel's own SIGTERM never reached it (one signal). If
+# the drive was already free, something stopped it sooner (forwarded). If the
+# rescue found it holding and the log has no footer, that is the second-signal
+# hazard. Recorded as info, never a failure, with the log lines it read.
+log A4 (TASKS "If a podman ever forwards the wrapper's SIGTERM"): which SIGTERM world this rig is in
+sigterm-world
+snapshot aftercancel
+screenshot aftercancel
+rig-check
+snapshot aftercancelrigcheck
+
+# --- J. THE DRIVE-OPEN PROOF: can we rip again? ----------------------------
+# If this succeeds, the cancel released the reader. If it hangs or cannot
+# identify the disc, it did not — and THAT is the finding, recorded here rather
+# than in somebody's memory of a session.
+#
+# THE TRAY SHOULD STILL BE CLOSED. Before v0.6.16 a cancel left a 5-second rescue
+# timer armed even when the reader had already stopped, so the drive was
+# force-ejected seconds after every successful cancel — which made this section
+# unanswerable in both directions. If the tray is open when you look, you are on
+# an older build and this section proves nothing.
+
+log --- J. drive-open proof: identify and rip again after the cancel ---
+run-size standard
+# ASKED DIRECTLY FIRST (TASKS R165, R251): does anything still hold the drive?
+# The rip below proves the drive reopens, but a rescan that waits out a reader
+# still finishing its read passes that too. `fuser -s`, as the cancel path asks;
+# PASS free, FAIL still held after 30 s, INFO when fuser cannot answer.
+expect-drive-free 30
+rescan
+pick-release 1 120
+expect-tracks 2+
+select-tracks 1-2
+album after cancel (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afterrecovery
+log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+screenshot afterrecovery
+expect-rip-complete
+# Same shape as F: K1 starts a rip. J's rip was the third of the three whose
+# CTDB and FLAC-integrity results the 2026-09-22 run dropped.
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+# --- J2. PERMUTATIONS: settings no other rip here uses, and a library move -
+# Every other rip in this file runs on the shipped retry ceiling and secure
+# re-read, and none is filed into a library, so three real paths had no
+# hardware evidence (TASKS "Permutations the acceptance test still does not
+# run", 2026-09-30). This one short rip takes them all, then puts every setting
+# back before K1, because the rips after it test what a user gets:
+#
+#   * NO `-r`. Max retries 0 sends no `-r`, and cyanrip then uses its own
+#     default of 10 (`cyanrip_cli.retries_flag_value`). Every other rip here
+#     sends `-r 5`.
+#   * NO `-Z`, the secure re-read off. UNIFORM mode first, and that is the
+#     point: in the default dynamic mode the first pass never carries `-Z`, so
+#     "no `-Z`" would hold whatever the setting said. In uniform mode a setting
+#     of 2 sends `-Z 2` on that pass (section N's rip does), so a builder that
+#     ignored the 0 is caught here.
+#   * A FIXED READ SPEED of 0, the drive's own maximum: no `-S`. This one cannot
+#     tell fixed from the ladder on a healthy disc, whose first rung sends no
+#     `-S` either. What fixed changes is that a read error is not stepped down,
+#     and only a disc with read errors shows that. A NON-ZERO fixed speed is not
+#     run: it sends `-S`, and a drive that reports its speed unchangeable makes
+#     cyanrip abort the rip on it (the BDR-209D, 2026-07-01), so it cannot be one
+#     line that holds on every drive.
+#   * A LIBRARY MOVE. `set-library-scratch` points "Move finished rips to" at a
+#     folder inside this run's rips folder, so the album never reaches your
+#     library and the session still puts it in the bundle. The window files a
+#     rip only once every post-rip check has finished; `expect-library-move`
+#     waits for that and reads the folder on disk.
+#
+# The argv is read from both ends: `expect-rip-argv` reads what we spawned (the
+# report), and `expect-album-audit argv_agreement` checks that cyanrip's own
+# `Invoked as:` line carries the same flags.
+#
+# One track, so a minute or two of drive time. Every grading step comes AFTER
+# `expect-library-move`, so each reads the album where it ended up; a step
+# before it could race the move.
+log --- J2. permutations: no -r, no -Z, a fixed speed, filed into a library ---
+run-size standard
+set secure_rerip_dynamic off
+expect secure_rerip_dynamic off
+set secure_rerip_matches 0
+expect secure_rerip_matches 0
+set max_retries 0
+expect max_retries 0
+set read_speed_mode fixed
+expect read_speed_mode fixed
+expect read_speed 0
+set prefer_disc_isrc off
+expect prefer_disc_isrc off
+set-library-scratch
+expect-contains library_dir libraryscratch
+select-tracks 1
+album permutations (run) (ripper)
+rip
+wait-for-rip 3600
+expect-library-move
+expect-rip-complete
+expect-verification
+expect-rip-argv without -r
+expect-rip-argv without -Z
+expect-rip-argv without -S
+expect-rip-argv without --prefer-disc-isrc
+expect-album-audit argv_agreement
+# AND EVERY ONE GOES BACK, the library first: K1's rip must not be filed.
+set library_dir ""
+expect library_dir ""
+set read_speed_mode auto_ladder
+expect read_speed_mode auto_ladder
+set max_retries 5
+expect max_retries 5
+set secure_rerip_matches 2
+expect secure_rerip_matches 2
+set secure_rerip_dynamic on
+expect secure_rerip_dynamic on
+set prefer_disc_isrc on
+expect prefer_disc_isrc on
+
+# --- K. THE DERIVED FORMATS — the whole of Critical rule #4 ----------------
+# **Nothing has ever tested this on hardware.** FLAC is the archival master and
+# MP3, WavPack and WAV are DERIVED from it by the single post-rip transcode
+# adapter. Every rip still produces FLAC first; selecting another format keeps
+# that FLAC and derives the chosen one from it.
+#
+# So each of these three sections proves a different thing:
+#
+#   * MP3      — lossy by design, best-practice VBR, and the ONLY one with a
+#                quality knob. `mp3_vbr_quality 2` is a real VBR setting, not the
+#                default, so a knob that reaches nothing would show up.
+#   * WavPack  — the second lossless format. Tags and art survive.
+#   * WAV      — raw PCM and NO embedded art. Its title says only what K3
+#                checks (2026-11-03, review C4): the Settings warning is not
+#                graded here, and ffmpeg copies title, artist, album and track
+#                into RIFF INFO, which `expect-derived-files wav` reports.
+#
+# `expect-derived-files` OPENS each derived file (review C4, 2026-11-03): its
+# length against its master's, its own tags and cover (MP3, WavPack), and the
+# encoder and MP3 `-q:a` that ran, read from the report's `encoder_argv`. Until
+# then K1-K3's `expect-tags` and `expect-cover-art` graded the FLAC masters.
+#
+# Two tracks each. The transcode path is per-file and a third track adds a row,
+# not a discriminator.
+#
+# A DIFFERENT ALBUM TITLE PER FORMAT, so the three land in three folders and
+# none of them collides with section F's archival master.
+
+# --- K1-K3. THE DERIVED FORMATS, AND THE ASSERTION THEY DID NOT HAVE -------
+# **Added 2026-09-15, after this run passed while producing nothing.** K1 and K2
+# are graded ARCHIVAL -- K1's reason in `docs/testing.md` is *"when a user selects
+# MP3 the MP3 IS their library entry"* -- and between them they asserted the
+# setting round-trip, `expect-rip-complete`, and `rig-check`. None of the three
+# can see a derived file:
+#
+#   * `expect-rip-complete` grades **cyanrip's own log**, and cyanrip is always
+#     invoked `-o flac` -- FLAC is the archival master and every other format is
+#     derived from it afterwards by our transcode adapter (Critical rule #4),
+#     which that log knows nothing about. The witness is identical whether the
+#     transcode ran or never happened.
+#   * `rig_check.py` contains **zero** mentions of mp3, wavpack, or any derived
+#     format. Derived by grep, not assumed.
+#   * `set`/`expect output_format mp3` checks a setting against itself.
+#
+# So on the 2026-09-15 run both sections were green and the folders held **no
+# `.mp3` and no `.wv` at all**: each transcode was dropped about three seconds
+# after its rip finished, by the next section's Start. Two ARCHIVAL sections
+# cannot fail is not a detail of those two sections -- the maintainer's bar is
+# *zero failures in the ARCHIVAL sections*, and that sentence means nothing over
+# a section with no way to fail.
+#
+# `expect-derived-output` names the format rather than reading it back from
+# Settings, for the reason in the third bullet above.
+
+log --- K1. MP3: the lossy derived output, with a real VBR quality ---
+run-size quick
+set output_format mp3
+expect output_format mp3
+set mp3_vbr_quality 2
+expect mp3_vbr_quality 2
+select-tracks 1-2
+album derived mp3 (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot aftermp3
+screenshot aftermp3
+expect-rip-complete
+expect-derived-output mp3
+expect-derived-files mp3 2
+# The derived gate is graded by the line above; CTDB and FLAC integrity ran
+# on this rip too and are graded here, so every ripping section states the
+# same claim in the same words.
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K2. WavPack: the second lossless format ---
+run-size full
+set output_format wavpack
+expect output_format wavpack
+# A SECOND cover_art MODE (2026-09-30). Every rip here used `embed`, so `file`
+# and `complete` had never run on hardware. `file` saves a folder copy and
+# embeds nothing; `expect-cover-art` asks the FLACs themselves.
+set cover_art file
+expect cover_art file
+select-tracks 1-2
+album derived wavpack (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afterwavpack
+expect-rip-complete
+expect-derived-output wavpack
+expect-derived-files wavpack
+# The derived gate is graded by the line above; CTDB and FLAC integrity ran
+# on this rip too and are graded here, so every ripping section states the
+# same claim in the same words.
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K3. WAV: raw PCM, its master's length, no embedded art ---
+run-size full
+set output_format wav
+expect output_format wav
+# The third mode: `complete` embeds AND saves the folder copy.
+set cover_art complete
+expect cover_art complete
+select-tracks 1-2
+album derived wav (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afterwav
+log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+screenshot afterwav
+expect-rip-complete
+expect-derived-output wav
+expect-derived-files wav
+# The derived gate is graded by the line above; CTDB and FLAC integrity ran
+# on this rip too and are graded here, so every ripping section states the
+# same claim in the same words.
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+# --- K5-K8. THE FOUR FORMATS ADDED 2026-12-05 (TASKS R217, KDD-48) ---------
+# ALAC, AIFF, Opus and Vorbis, each made from the FLAC master by the one
+# transcode adapter. `tests/test_rig_scripts.py` holds this run to ripping in
+# every format the program offers, because a format nobody rips in is a format no
+# hardware run has ever produced. One track each: the transcode is per file, and
+# the claim each section makes is that the format's file exists and passed its
+# check against the master (`expect-derived-output` waits for both). Their own
+# files are not opened yet: `expect-derived-files` reads MP3, WavPack and WAV
+# only (`derived_metadata.py` has no MP4, Ogg or AIFF reader). A different album
+# title each, so each lands in its own folder.
+
+log --- K5. ALAC: the lossless .m4a, its cover inside ---
+# alac: a lossless copy, so it is proved sample for sample against its FLAC.
+run-size full
+set output_format alac
+expect output_format alac
+select-tracks 1
+album derived alac (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteralac
+expect-rip-complete
+expect-derived-output alac
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K6. AIFF: lossless PCM with an ID3 tag and its cover ---
+# aiff: a lossless copy, so it is proved sample for sample against its FLAC.
+run-size full
+set output_format aiff
+expect output_format aiff
+select-tracks 1
+album derived aiff (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteraiff
+expect-rip-complete
+expect-derived-output aiff
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K7. Opus: the small lossy copy, its cover beside it ---
+# opus: lossy, so it is proved to decode whole.
+run-size full
+set output_format opus
+expect output_format opus
+select-tracks 1
+album derived opus (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteropus
+expect-rip-complete
+expect-derived-output opus
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+log --- K8. Vorbis: the lossy Ogg copy, its cover beside it ---
+# vorbis: lossy, so it is proved to decode whole.
+run-size full
+set output_format vorbis
+expect output_format vorbis
+select-tracks 1
+album derived vorbis (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot aftervorbis
+expect-rip-complete
+expect-derived-output vorbis
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+# --- K4. RESTORE THE FORMAT K1-K3 CHANGED ----------------------------------
+# **A restore step, and graded UX accordingly** (regraded 2026-09-14). It was
+# titled "back to FLAC, the archival master" and graded ARCHIVAL, which read as
+# a check on the archival format and is not one: it sets a setting and reads it
+# back, which section B already does verbatim at the top of this file and
+# section Q does verbatim at the bottom.
+#
+# **And its effect does not survive to protect anything** — section L reassigns
+# `output_format` twice within twenty lines (`portable` -> mp3, then
+# `fast_verified` -> flac), so nothing downstream rests on this restore. The
+# protection it appeared to provide is now asserted where it is actually needed,
+# in L and in N.
+#
+# FLAC output is not unverified by the regrade: section F rips the whole disc in
+# FLAC with `verify_flac_after_rip on`, and section N rips it again under the
+# archival preset. Two whole-disc rips are the evidence; a fourth two-track rip
+# here would spend six minutes of drive time re-proving them.
+log --- K4. restore the output format K1-K3 and K5-K8 changed ---
+run-size quick
+set output_format flac
+expect output_format flac
+# ...and the cover_art mode K2 and K3 changed, back to what every later rip
+# (N) and F's baseline use.
+set cover_art embed
+expect cover_art embed
+
+# --- L. THE GOAL PRESETS: a label must mean what it says -------------------
+# A goal is not a setting; it is a NAME for a set of them. Selecting one applies
+# the whole preset, and this section proves the label and the settings agree —
+# because a goal that wrote only its own name would leave the app ripping with
+# exactly the settings the user was trying not to use, under a label promising
+# otherwise. "Archival Exact" was byte-identical to "Fast Verified" until
+# v0.6.24 for a related reason.
+#
+# No drive time: pure settings round-trips through the real preset code.
+
+log --- L. goal presets: selecting a goal applies all of it ---
+run-size quick
+set rip_goal archival
+expect rip_goal archival
+expect secure_rerip_dynamic off
+expect rerip_offset_variant on
+# One of three preset rows was missing its format assertion, and it was the row
+# section N depends on — `portable` and `fast_verified` below both had theirs.
+expect output_format flac
+set rip_goal portable
+expect rip_goal portable
+expect output_format mp3
+# Every goal re-reads offset-variant tracks since the release after 0.6.56: the
+# match rests on a one-frame checksum and passed wrong audio twice while off.
+expect rerip_offset_variant on
+set rip_goal fast_verified
+expect rip_goal fast_verified
+expect secure_rerip_dynamic on
+expect rerip_offset_variant on
+expect output_format flac
+snapshot goalsdone
+
+# --- M. NAMING TEMPLATES ----------------------------------------------------
+# The templates decide where every file lands, so a template that silently fails
+# to round-trip is a library-wide defect. Pure validation, no drive time — the
+# rip in section N runs on the restored default.
+
+log --- M. naming templates round-trip through the validator ---
+run-size quick
+set track_template %A/%d/%t - %n
+expect track_template %A/%d/%t - %n
+set disc_template %A/%d/%d
+expect disc_template %A/%d/%d
+snapshot templatesdone
+
+# --- N. §T1: A SECURE RE-READ THAT GENUINELY RE-READS — THE LONG ONE -------
+# The fork's most-wanted test, and the one the whole round-13 paranoia argument
+# turned on. **This is the section to leave running overnight.**
+#
+# WHY IT NEEDS ITS OWN SECTION. Under `-Z`, a track's own paranoia counter is the
+# LAST pass while the disc block sums EVERY pass, so the two are equal exactly
+# when each track was read once — and a clean disc in DYNAMIC mode converges on
+# the first read, which is what every other rip in this file does. Every artifact
+# either project has ever checked that claim against had that property, which is
+# why a false invariant survived five handshake rounds: it is arithmetically
+# forced in the only case anyone ever measured.
+#
+# `secure_rerip_dynamic off` is UNIFORM mode — EAC-style Test & Copy, every track
+# read until three reads are identical (`-Z 2`), not only the tracks AccurateRip
+# could not confirm.
+# So `total_repeats > 1` on every track regardless of how clean the disc is, and
+# the fork's `Scope:` line is printed.
+#
+# WHAT THE INVARIANT IS, AND WHAT IT IS NOT. The property is an INEQUALITY:
+#
+#     sum(per-track counters)  <=  disc-level total
+#
+# with equality exactly when every track was read once. The tempting form —
+# `disc == passes x sum` — holds on the fork's synthetic fixture BY CONSTRUCTION,
+# because every pass there does identical work, and it will NOT hold on media,
+# where re-reads exist precisely when passes differ. `rig-check` grades the `<=`
+# and reports the multiple as an observation. Nothing here asserts the ratio.
+#
+# THE WHOLE DISC, not two tracks. The fork said two tracks is sufficient for the
+# inequality and they are right — but they also said the interesting case is *a
+# track that needed three or more reads*, and that is a property of the disc, not
+# of the selection. Ripping every track is the only way to give the disc a
+# chance to produce one. It costs about two hours and this run has all night.
+#
+# Six hours of timeout because uniform mode roughly doubles the read and this
+# rig has measured 2h45m for a single dynamic pass.
+
+log --- N. T1: uniform secure re-read, WHOLE DISC, so the counters actually move ---
+run-size full
+set rip_goal archival
+expect secure_rerip_dynamic off
+expect rerip_offset_variant on
+# THE FORMAT THIS RIP WRITES IN, ASSERTED HERE RATHER THAN ASSUMED UPSTREAM.
+# This is the accuracy claim itself, and until 2026-09-14 nothing in this file
+# pinned the format it lands in: the section inherits it from `rip_goal
+# archival`, section L checked that preset's effect on two OTHER settings and
+# skipped this one, and section M's comment asserted the protection in prose
+# ("the rip in section N runs on the restored default"). Section K4 looked like
+# the guard and is not — L reassigns the format twice after it. So the archival
+# accuracy test's output format rested on a preset field with no assertion
+# anywhere in the chain. Check the precondition where the thing HAPPENS.
+expect output_format flac
+set secure_rerip_matches 2
+expect secure_rerip_matches 2
+rescan
+pick-release 1 120
+expect-tracks 2+
+select-tracks all
+album secure reread (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot aftersecurereread
+log A4 (TASKS "Three screenshot steps found no window on screen"): the next screenshot records info, not fail, if the display has stopped showing the app
+screenshot aftersecurereread
+# Same verb as section F, for the same reason, and THIS is the section that paid
+# for it: on 2026-09-03 `expect-status Done` failed here on a rip that had
+# completed cleanly, because three tracks on the disc will not converge and the
+# status line says so instead of saying "Done". See section F's note.
+#
+# T1's own pass criterion is `rig-check`'s paranoia row reporting "secure
+# re-read genuinely exercised: YES" -- which that run DID report. The section
+# substantively passed and failed on the wrong assertion.
+expect-rip-complete
+# AND THE CRITERION IS NOW GRADED. Until 2026-09-05 the sentence above named a
+# pass criterion that lives in an INFO row, and INFO never fails a run -- so a
+# rip in which -Z did nothing at all passed the section whose whole subject is
+# that -Z worked. This asserts it, off the same predicate the rig-check row
+# renders from. It grades whether the re-read RAN, never whether it converged:
+# convergence is a property of the disc and grading it here would fail the run
+# on an ordinary scratched CD, which is the mistake this section already paid
+# for once with `expect-status Done`.
+expect-secure-rerip
+# N is the accuracy claim itself, and its post-rip checks survived the
+# 2026-09-22 run only because nothing ripped after it. That is the same luck
+# K3 had on 2026-09-15, written down in its severity row and never turned into
+# an assertion. Graded here so it stops being luck.
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb whole
+# Round 39's G3 (2026-11-11): every track's record says how it was verified,
+# and none says Accurately ripped over a repair or OK over disagreeing reads.
+expect-track-records
+expect-read-offset
+expect-tags
+expect-cover-art
+rig-check
+
+# --- O. S24: CYANRIP'S OWN OFFSET FINDER, AGAINST A KNOWN OFFSET -----------
+# The fork asked for it (round 30 lap 3 S24) and the reason is ground truth:
+# this rig's drive is +667 by three independent sources (section B says which),
+# and nothing had ever run `cyanrip -f`, cyanrip's own offset finder, against
+# it. `-f` reads a few frames around sector 450 of each track AccurateRip knows,
+# searches them for AccurateRip's checksum, and rips nothing
+# (`cyanrip@174a134:src/cyanrip_main.c:594-692`).
+#
+# `-d (device)` IN O, P, P2 AND P3: the drive the window has selected, the one
+# `set-drive-offset` read the offset for and the app's own rips pass as `-d`.
+# Without it cyanrip opens its default drive, which on a machine with two drives
+# need not be that one. With no drive selected the step is refused, not guessed.
+#
+# NO `-s`, AND THAT IS RIGHT, not the refusal section P2 provokes: `-f` sets the
+# offset to 0 itself and is exempt from the unset-offset refusal (lines 2089-2096
+# and 2115-2116). `-N` for the sanitiser, as everywhere.
+#
+# `expect-found-offset` grades cyanrip's own summary line, `Drive offset of ±N
+# found (confidence: C)!`, against what `set-drive-offset` set in section B. Only
+# a FINISHED search passes: one stopped part-way, or one with no summary, has
+# not answered, whatever its last candidate was. The confidence is recorded,
+# not graded; cyanrip counts the tracks that agreed, so 1 means found once and
+# never confirmed.
+log --- O. S24: cyanrip -f, its own offset finder, against the known offset ---
+run-size standard
+cyanrip -N -d (device) -f
+expect-exit 0
+expect-found-offset
+
+# --- P. §T3: THE CACHE PROBE, PROBE-ONLY ------------------------------------
+# LAST OF THE DRIVE WORK, DELIBERATELY. `-x` alone has form: measured once on
+# this rig (32 sectors, 73.5 KiB, uncached read 362.6 ms, 2026-08-19) and then it
+# ripped the whole disc, ETA 1h 3m, leaving the drive held. `-x` is a MODIFIER;
+# `-x -I` is the probe-only invocation and writes no audio — the fork states that
+# in their round-13 lap 5 and round-14 lap 1 §T3, and their lap 3 §C3 confirms
+# they CANNOT promise it returns the drive, because nothing in their suite has
+# ever executed a single timed read (on an image the probe refuses before doing
+# anything).
+#
+# So it is real, it is theirs to be right about, they asked for it, and it goes
+# after every rip in this file: if it does hold the drive, it costs the tail of
+# the run and not the rip evidence. A hang here is the finding.
+#
+# `-N` is present because the script sanitiser requires it of any non-probe
+# invocation and it is right to — without it cyanrip runs its own MusicBrainz
+# lookup and can block on a prompt with no terminal attached, which is the
+# unattended hang this whole feature exists to prevent.
+#
+# ASSERT THE FIELD NAME, NOT THE VALUE, AND THAT IS DELIBERATE. The build under
+# review REMOVED the old `%i sectors measured (…)` wording — it claimed a
+# precision the method does not have. The value is now one of five forms, and
+# exactly ONE is ever emitted (they are arms of a switch, each writing the whole
+# buffer):
+#
+#     Cache probe:    %i to %i sectors (…)                    a range
+#     Cache probe:    at least %i sectors, upper bound unknown (…)
+#     Cache probe:    no readback cache measured (…)          measured, found none
+#     Cache probe:    unknown (read failed at %i sectors, …)  could not measure
+#     Cache probe:    unknown (read could not be timed …)     could not measure
+#
+# `no readback cache measured` and `unknown (…)` are NOT the same claim — the
+# first is a measurement that found nothing, the second a measurement that could
+# not be taken. On an image the line reads `not run (disc image has no drive
+# cache)`, so its ABSENCE here is the first sign the probe really ran on metal.
+# A script asserting any one value would fail on a correct probe.
+#
+# WHERE THIS EVIDENCE LANDS: the script report and the transcript, NOT the
+# rig-check manifest. `-x` is not in the rip argv builder at all, so no
+# Platterpus rip ever probes and no rip log can carry the line. The `cyanrip`
+# verb records the exact argv, the exit code and the complete output for this
+# step, which is a stronger record than a manifest row would be.
+
+# AND `cd-paranoia -A` BESIDE IT, EVERY RUN (the fork's round 30 lap 3 S24).
+# Their figure has read `at least 2048 sectors` sixteen times against
+# cd-paranoia's 137 to 140, and their lap 3 S25 says why: the calibration seeks
+# full-stroke and the test read seeks back a short way, so every test read
+# scores as a hit. A fix to that has to be measured against something, and
+# `cd-paranoia -A` is it. `cache-probe` runs it through the same adapter the
+# drive setup uses, records INFO whatever it finds (it gathers, it does not
+# judge), and saves its whole output as `cacheprobe<line>.txt` in the run
+# folder, so the figure travels with the text it was read from.
+log --- P. T3: the fork's cache probe, probe-only ---
+run-size standard
+cyanrip -N -d (device) --cache-probe -I
+expect-exit 0
+expect-cyanrip Cache probe
+cache-probe
+snapshot aftercacheprobe
+
+# --- P2. C1: THE THIRTY-MINUTE HANG, DETECTED (NOT DIAGNOSED) ---------------
+# The fork asked for this in round 14 lap 11 §K2, and the split of labour is the
+# point: THIS STEP DETECTS, the fork EXPLAINS (their former probe script retired
+# in their round 38); if this step hangs, send the run to both sessions; if it
+# does not hang, that is itself worth knowing —
+# it says the hang is not unconditional, which no disc-image fixture could ever
+# establish.
+#
+# WHAT IT PROVOKES. With no `-s`, cyanrip reads the TOC and refuses for want of
+# a read offset. On the 2026-08-25 rig session that refusal wrote its `-j`
+# diagnostics record fourteen seconds in — so the process decided to fail and ran
+# its exit path all the way to completion — and then stayed alive for roughly
+# THIRTY MORE MINUTES holding the drive, needing SIGKILL. Cause not determined,
+# by either project. The branch is gated on a DRIVE CAPABILITY that image drivers
+# do not report, so it is unreachable from every fixture either side has: it
+# needs a real drive, and this is the cheapest place to put one in that state.
+#
+# WHY IT IS SAFE TO HAVE IN AN UNATTENDED RUN. The `cyanrip` verb is bounded —
+# 300 s, then the child is killed, then a further 20 s before the runner stops
+# waiting and reports an UNREAPABLE CHILD with a null exit code rather than 0.
+# A hang here therefore costs five minutes and is recorded as a finding; it
+# cannot eat the night. That bound is the answer to the fork's §J6, which asked
+# before agreeing this step should exist at all.
+#
+# LAST OF THE DRIVE WORK, on §P's reasoning exactly: if it holds the drive it
+# costs the tail of the run and not the rip evidence.
+#
+# `-l 1` is insurance, not intent. If the refusal does NOT fire on this drive,
+# cyanrip would otherwise start ripping; limiting it to one track bounds the
+# damage to something the verb timeout can end. In that case `expect-exit refused`
+# fails and says so, which is the correct result — "it did not refuse" is a real
+# finding about the rig, not a broken step.
+#
+# `refused`, not `1`: from `.25` a refusal exits 64, the class our round 35 lap 8
+# S9 asked for. The 2026-10-20 Full acceptance run failed here on `expect-exit 1` against a
+# correct `.25`, so the code is now asked of the build (`ripper_exit.
+# refusal_exit_code`): 1 before `.25`, 64 from it.
+#
+# NO `-j` HERE, and the reason is worth recording rather than leaving as an
+# omission. The fork's §K2 suggested one, to get cyanrip's own record as a
+# channel independent of the capture. Our script language has no path
+# placeholder, so a `-j` would need a hard-coded absolute path in a file whose
+# whole promise is that nothing in it needs editing. It is also less necessary
+# here than in their probe: this verb captures through `run_capture` — a pipe we
+# drain — and not through the shell redirect whose contents went missing in
+# `rig_session.sh` step 5b. Different channel, so an empty capture here would be
+# a NEW finding rather than a repeat of that one.
+
+log --- P2. C1: does a no-offset refusal hang the drive? ---
+run-size standard
+cyanrip -N -d (device) -l 1
+expect-exit refused
+expect-cyanrip Offset is unset
+snapshot afterc1
+
+# --- V. CYANRIP'S OWN REFUSALS, RECORDED (test-plan F3, G10) -----------------
+# The owner, 2026-12-01: round 44 tests everything open that a run can settle.
+# The forced-error corpus (docs/test-plan.md F3) was never captured on the rig:
+# what cyanrip prints, and exits with, when it refuses. Two cases are safe in an
+# unattended run, and each writes its -j record (the one record a refused run
+# leaves, provider contract P4):
+#
+# * a device that does not exist (`/dev/sr99`): nothing is opened;
+# * a track number the disc does not have (`-t 99=…`): the drive opens and
+#   reads the disc's table only (`-I`), as the cache probe does.
+#
+# LEFT OUT ON PURPOSE: `-t 99=` with no value, which our own sanitiser refuses
+# before cyanrip sees it (that refusal is ours, and tested in CI); a run with no
+# offset, which is P2 and is known to hold the drive; an empty tray, which needs
+# the owner to take the disc out; and any `-S`, which sends the drive a speed
+# command and could move the very cap U and U2 measure (TASKS R255).
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, V): each step
+# records the invocation, the exit code and what cyanrip said; nothing is graded.
+log --- V. cyanrip's own refusals: a missing device, a track the disc lacks ---
+run-size standard
+cyanrip -N -d /dev/sr99 -I (consumer) (diagnostics)
+cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)
+# --- P3. ROUND 16 CLOSE CONDITION, CLAUSE 2: -H WITH DE-EMPHASIS -----------
+# Round 16's close condition is fixed at their lap 1 under S-13 and cannot grow.
+# Clause 2 is *"`-H` together with de-emphasis produces correct de-emphasised
+# audio"*, and this is the only clause no fixture on either side can reach.
+#
+# WHY IT NEEDS A RIG AND WHY IT NEEDS BOTH FLAGS. Their held item 2 was a filter
+# string built as a ternary CASCADE, so `hdcd` matched first and `aemphasis` was
+# never reached: `-H`, `-H -W` and `-H -E` produced BYTE-IDENTICAL audio, both
+# the disable and the force flag inert. The log still printed
+# `(deemphasis applied)` and the cue still omitted `FLAGS PRE`, because both read
+# the SETTING rather than the audio — so **audio, log and cue were
+# self-consistently wrong** and checking any one against another found agreement.
+# That is why the grade below reads no SETTING the log echoes (`deemphasis
+# applied`, `FLAGS PRE`): only two MEASUREMENTS, the read's CRC and the
+# delivered audio's loudness.
+#
+# THE SEPARATING INPUT IS BOTH FLAGS AT ONCE, which their suite had never used.
+# With only one of the two set, selecting and composing are byte-identical, so a
+# single run proves nothing whichever way it comes out.
+#
+# `-E` FORCES DE-EMPHASIS, so this works on ANY disc — it does not need a
+# pre-emphasised one, and forcing it is the same graph the TOC flag takes (their
+# lap 1 §0 note 1). If the rig disc happens to carry pre-emphasis, plain `-H` is
+# the stronger evidence and worth adding; on an ordinary disc `-H -E` against
+# `-H -W` is the same code path and not a weaker substitute.
+#
+# BOUNDED ON PURPOSE. `-l 1` is one track each, so this costs minutes rather than
+# a second full rip, and the `cyanrip` verb's own timeout bounds a hang exactly as
+# it does in P2. `-s (offset)` is this drive's offset, set in section B; without it
+# cyanrip refuses for want of one, which is P2's subject and not this one.
+# `-D` takes a RELATIVE naming scheme — confirmed from their source at the pin,
+# `cyanrip_main.c:1603`, `folder_scheme`, *"Directory naming scheme"* — so these
+# two land beside the run's other output rather than anywhere absolute.
+#
+# THIS SECTION DECIDES THE CLAUSE, with `expect-deemphasis-pair` after the two
+# arms, and until 2026-11-03 this comment said it could not. Two values, read
+# from each arm's own log, and neither alone settles it:
+#
+#   * THE CHECKSUMS ARE TAKEN ON THE READ, before the filter graph: EAC CRC32
+#     and both AccurateRip sums (`crip_process_checksums` at
+#     `cyanrip@239adda:src/cyanrip_main.c:1680`, before
+#     `cyanrip_send_pcm_to_encoders` at `:1685`). So the two arms MUST print the
+#     same CRC whatever de-emphasis did. Equal CRCs say both arms read the same
+#     samples, which is what makes a difference after the filter attributable to
+#     it.
+#   * THE LOUDNESS IS MEASURED ON THE DELIVERED AUDIO, after de-emphasis, since
+#     the fork's .20 (`measure_frame`, `cyanrip@239adda:src/cyanrip_encode.c:818`,
+#     fed the filter graph's output at `:909`; absent at .19's `174a134`). The
+#     2026-09-22 session's P3 is what found it measured before the filter.
+#
+# So the grade is: every CRC agrees AND the integrated loudness differs by at
+# least 0.3 LU (three times the 0.1 LU the log prints; identical delivered audio
+# prints the same figure twice). The 2026-11-03 Full acceptance run on .28 read B0D122E7 for
+# both arms and -20.7 LUFS forced against -19.9 disabled: 0.8 LU. A missing log,
+# CRC or loudness line, or a build that measures before the filter, is BLOCKED
+# (not determined), never a pass. The fork confirmed the measurement point
+# (their round 37 lap 7 S4 (d), answering our lap 6 S12 (d)): loudness on what
+# the encoders receive, after the filter, since .20, the checksums on the read
+# buffer; the grade's answer names it.
+#
+# WHAT THIS COMMENT USED TO SAY, AND WHY IT WAS WRONG. Before 2026-09-11 it said
+# the two arms' printed checksums MUST DIFFER, identical ones meaning the fork's
+# `b866900` cascade defect was still present. They are taken before the filter,
+# so they agree on every run: that rule reported a defect against the fork on a
+# run where the filter worked. Then it said nothing here could decide the clause,
+# which stopped being true with the fork's .20 and is what the verb now does.
+#
+# NEITHER OF THE TWO NEAREST READINGS WORKS, which is why the verb reads these
+# two values and nothing else. `md5sum *.flac` differs for byte-identical audio,
+# because a FLAC carries a creation timestamp: a false pass, from an input that
+# cannot confirm. The printed CRCs agree whatever the filter did: a false
+# failure, from an input that cannot refute. The fork's former round 16 rig
+# script, retired in their round 38, compared decoded samples (`ffmpeg -f md5`) and
+# was the stronger evidence where it was run.
+#
+# EVERY LOG OF A RUN NAMES ITS CALLER AND HAS A RECORD (the fork's round 32
+# lap 9 S9, their data register's X8). These two rips call cyanrip directly, so
+# on 2026-10-13 their logs read `Consumer: not identified (no --consumer
+# given)` and they wrote no `--diagnostics` record, unlike every app rip.
+# `(consumer)` and `(diagnostics)` expand to the words an app rip sends, from
+# the functions its argv builder calls (`expand_identity`): `--consumer
+# platterpus/<this version>` on a build known to accept it, and `--diagnostics
+# cyanrip-diagnostics-<stamp>.json`, written in the rips folder where the
+# test bundle collects every record.
+
+log --- P3. R16 CC2: -H -E (forced de-emphasis) ---
+run-size full
+cyanrip -N -d (device) -s (offset) -l 1 -H -E -D r16deemphon (consumer) (diagnostics)
+expect-exit 0
+snapshot afterdeemphon
+
+log --- P3. R16 CC2: -H -W (de-emphasis disabled), the control ---
+run-size full
+cyanrip -N -d (device) -s (offset) -l 1 -H -W -D r16deemphoff (consumer) (diagnostics)
+expect-exit 0
+snapshot afterdeemphoff
+expect-deemphasis-pair r16deemphon r16deemphoff
+
+# --- P5. S15: A TIMED RIP, THE APPROVED BUILD AGAINST THE BUILD UNDER TEST
+# The owner asked for it, and the fork's round 36 lap 1 S15 proposed the method
+# (docs/handshake/inbound/round-36-lap-01.md): the same tracks of the reference
+# disc, ripped with the same settings on the approved build (FORK_PIN) and on
+# the build under test, ALTERNATING twice (approved, review, approved,
+# review) so drive warm-up favours neither, each track's `Elapsed:` line read
+# from its own log. Done when the two pairs agree: the ratio of the review
+# build's summed `Elapsed:` to the approved build's over the same tracks, once
+# per pair, within 0.05 of each other.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, P5): every
+# timing and ratio is `info`. A slower build is a finding for the fork, not a
+# defect of this rip. What can go red is a comparison that cannot be made: an
+# untimed track, differing tracks or read counts, a log naming no build or both
+# logs naming one build, or an install that failed.
+#
+# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under test IS the
+# approved build, `skip-if-same-build` says so (info) and every step below is
+# marked N/A rather than timing a build against itself. No build tag is named
+# here: `(fork-pin)`, `(under-test)` and `(pin)` read the handshake record,
+# for the reason this file's header gives.
+#
+# FIXED SETTINGS, so it measures plain read speed: tracks 1 to 3, the offset
+# as section B set it, NO securing pass (`-Z` off: no dynamic re-read, no
+# second read without AccurateRip), a fixed read speed (0: no `-S`, the
+# drive's own), the shipped retry ceiling. `expect-verification` after each rip
+# lets its post-rip checks finish BEFORE the next install replaces the binary
+# they call. Every setting goes back at the end.
+#
+# TIME: four builds (two of each, switching every time) plus four rips of three
+# tracks, and a last `install-ripper (pin)` that finds the build under test
+# already there. NOT YET MEASURED on the rig: expect roughly 25 to 40 minutes
+# (each rebuild a few minutes, each rip a minute or two). Bounded at 5 x 45
+# minutes of install and 4 x 30 minutes of rip; past a bound the step fails and
+# the batch continues. The last line puts back the build section A accepted,
+# so section Q and the next run are on it.
+log --- P5. S15: timed rip, the approved build against the build under test ---
+run-size full
+skip-if-same-build (fork-pin) (under-test)
+log P5 rips tracks 1-3, offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries: it measures plain read speed
+set secure_rerip_dynamic off
+expect secure_rerip_dynamic off
+set secure_rerip_matches 0
+expect secure_rerip_matches 0
+set second_read_without_accuraterip off
+expect second_read_without_accuraterip off
+set read_speed_mode fixed
+expect read_speed_mode fixed
+expect read_speed 0
+expect max_retries 5
+expect output_format flac
+select-tracks 1-3
+install-ripper (fork-pin)
+album timing A1 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-timing A1
+install-ripper (under-test)
+album timing B1 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-timing B1
+install-ripper (fork-pin)
+album timing A2 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-timing A2
+install-ripper (under-test)
+album timing B2 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-timing B2
+compare-timings A1 B1 A2 B2
+install-ripper (pin)
+set read_speed_mode auto_ladder
+expect read_speed_mode auto_ladder
+set second_read_without_accuraterip on
+expect second_read_without_accuraterip on
+set secure_rerip_matches 2
+expect secure_rerip_matches 2
+set secure_rerip_dynamic on
+expect secure_rerip_dynamic on
+
+# --- P6. PAIRED RIPS OF TRACK 3: DOES THE BUILD DECIDE ITS ACCURACY? -------
+# The owner's word (2026-10-26): "add paired .25/.26 rips of track 3 to the
+# Full acceptance run." On the 2026-10-21 Full acceptance run, track 3 of the reference disc verified
+# with AccurateRip in both of P5's `.25` rips and in neither `.26` rip (one
+# frame only), though P5 already alternated the builds; `.25` had also misread
+# track 3 in earlier whole-disc rips. The fork's round 36 lap 8 S8: "Two rips a
+# side cannot separate the build from the disc." So this section rips track 3
+# ALONE, four times on each build, and counts how many of each build's rips
+# AccurateRip verified.
+#
+# ABBA ORDER, over four pairs: A B B A A B B A, where A is the approved build
+# (FORK_PIN) and B the build under test. Each build sits at the same mean
+# position in the run, so a drift that grows steadily through the section (the
+# drive warming, the disc heating) favours neither. P5's plain alternation
+# (A B A B) puts every B after its A, which is the one order a drift can
+# exploit. The build switches only between rips of different builds: five
+# installs, not eight.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, P6): each
+# rip's per-track result, CRC32 and speed are `info`, and so is the tally,
+# "right in N of M rips" per build with every distinct CRC32 it read. A build
+# that misreads track 3 is a finding for the fork, not a defect of this rip.
+# What can go red is a comparison that cannot be made: a log naming no build,
+# rips over different tracks, only one build among them, a rip AccurateRip
+# gave no answer about (counting an unknown as wrong would score it a
+# failure), or an install that failed. "Verified" is the verdict's own word
+# (`verdict.track_accuraterip_state`), not restated here.
+#
+# NOTHING TO COMPARE BETWEEN ROUNDS. When the build under test IS the
+# approved build, `skip-if-same-build` says so (info) and every step below is
+# marked N/A. No build tag is named here: `(fork-pin)`, `(under-test)` and
+# `(pin)` read the handshake record, for the reason this file's header gives.
+#
+# FIXED SETTINGS, P5's: track 3 only, the offset as section B set it, NO
+# securing pass (`-Z` off: no dynamic re-read, no second read without
+# AccurateRip, so no rip can replace the read being graded), a fixed read speed
+# (0: no `-S`, the drive's own), the shipped retry ceiling. P5 put every one of
+# these back, so they are set again here, and put back again at the end.
+# `expect-verification` after each rip lets its post-rip checks finish BEFORE
+# the next install replaces the binary they call.
+#
+# TIME: measured on 2026-10-21 (the bundle's app log and transcript, P5): each
+# install of an already-built commit took 6 to 8 s (2 s when nothing changed),
+# and each P5 cycle spent about 14 s outside the rip (install plus the post-rip
+# checks); track 3's `Elapsed:` was 303 s on `.25` and 104 to 105 s on `.26`,
+# and each rip waited 6 to 12 s beyond its tracks' `Elapsed:` sum. So about
+# 4 x 325 s + 4 x 130 s, roughly 30 minutes, ESTIMATED from P5's three-track
+# rips: track 3 has not been ripped alone on this rig, and a misread may read
+# slower. Bounded at 6 x 45 minutes of install and 8 x 30 minutes of rip; past
+# a bound the step fails and the batch continues. The last line puts back the
+# build section A accepted, so section Q and the next run are on it.
+log --- P6. paired rips of track 3: does the build decide its accuracy? ---
+run-size full
+skip-if-same-build (fork-pin) (under-test)
+log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under test), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
+set secure_rerip_dynamic off
+expect secure_rerip_dynamic off
+set secure_rerip_matches 0
+expect secure_rerip_matches 0
+set second_read_without_accuraterip off
+expect second_read_without_accuraterip off
+set read_speed_mode fixed
+expect read_speed_mode fixed
+expect read_speed 0
+expect max_retries 5
+expect output_format flac
+select-tracks 3
+install-ripper (fork-pin)
+album accuracy A1 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy A1
+install-ripper (under-test)
+album accuracy B1 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy B1
+album accuracy B2 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy B2
+install-ripper (fork-pin)
+album accuracy A2 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy A2
+album accuracy A3 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy A3
+install-ripper (under-test)
+album accuracy B3 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy B3
+album accuracy B4 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy B4
+install-ripper (fork-pin)
+album accuracy A4 (run) (ripper)
+rip
+wait-for-rip 1800
+expect-rip-complete
+expect-verification
+record-accuracy A4
+compare-accuracy A1 B1 B2 A2 A3 B3 B4 A4
+install-ripper (pin)
+set read_speed_mode auto_ladder
+expect read_speed_mode auto_ladder
+set second_read_without_accuraterip on
+expect second_read_without_accuraterip on
+set secure_rerip_matches 2
+expect secure_rerip_matches 2
+set secure_rerip_dynamic on
+expect secure_rerip_dynamic on
+
+# --- R1. THERMAL: A COLD START (TASKS R265) --------------------------------
+# The owner, 2026-12-04: "get every test, edge case, cool down, heat up, speed
+# low hi, locking, unlocking, everything". A drive reads differently cold and
+# hot: its laser, its motor and the disc's own flatness all move with
+# temperature, and the reference disc's tracks 3 and 5 already read right in
+# some sessions and wrong in others (the fork's HW-25). R1 and R2 read the
+# same two tracks the same way, once from cold and once straight after R's five
+# back-to-back whole-disc rips, and compare.
+#
+# THE COLD IS THE DRIVE'S OWN. Nothing is sent to spin the drive down: the run
+# leaves it alone for thirty minutes, and the drive's own timers stop it. The
+# BDR-209D declares (MODE SENSE page 1Ah, read from its filed -j records)
+# an idle timer of 20 s and a standby timer of 8 minutes, both enabled, so
+# thirty minutes is nearly four times its standby. `record-drive-declared cold`
+# reads those timers from this rip's own record, so a drive that declares
+# longer ones shows it. Nothing else of ours opens the drive meanwhile; the
+# `expect-drive-free` either side records anything that did.
+#
+# NO CACHE PROBE, NO PROBE FIRST. The first read after the wait is track 3
+# itself, so the cold read is the one measured; `--cache-probe` and `-I` would
+# both spin the disc up before it.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R1):
+# each rip's AccurateRip result is recorded (info); what can go red is a rip
+# that did not finish.
+log --- R1. Thermal: a cold start, after the drive sat idle ---
+run-size full
+cyanrip-timeout 1800
+expect-drive-free 60
+log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong (the User Guide, Running the full acceptance test, By hand)
+wait 600
+wait 600
+wait 600
+expect-drive-free 60
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thcoldthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldthree thcoldthree
+record-drive-speed cold
+record-drive-declared cold
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thcoldfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy coldfive thcoldfive
+
+
+# --- R. FIVE DEFAULT WHOLE-DISC RIPS IN A ROW (G1, G2, G3) ---------------
+# The section and its rips carry no round number (2026-11-14): round 40's run
+# filed five rips named `round 39 repeat rip N`, a wrong statement about the run
+# in every record it wrote. The goal below is round 39's, where it began; round
+# 40's (the fork's lap 1 S10) grades the same five rips.
+# Round 39's goal (agreed in round 38, our lap 17 S7 and the fork's lap 16
+# S12): on the reference disc and the BDR-209D, five default whole-disc rips in
+# a row, each ending with all 14 tracks AccurateRip-verified and every track's
+# record saying how. G1: track 3 = 59D352DD from a drive read, no repair (parity:
+# EAC read it right in one session of three). G2: track 5 = C96464AB from the
+# drive or the labelled CTDB repair, AccurateRip v2 verifying it (the win: EAC
+# never has). G3: every track says how it was verified, and nothing says OK over
+# reads that disagree. Graded only on these five rips, because that is what a
+# user gets: the shipped settings, re-asserted below, with nothing canceled.
+#
+# Each rip gets its own album name so the five do not stop at the overwrite
+# prompt (section H tests that prompt); the name changes the folder and the
+# tags, never the read. `expect-track-records` grades G3 on every rip, and G2
+# where the record carries AccurateRip's answer for a repaired track (TASKS
+# R138). G1 is each record's line for track 3: a read verified by AccurateRip,
+# first read, re-read, chase attempt k, or, from `.31` on (these five run on the
+# round's pin: section P6 ends on `(pin)`), `re-read: matched
+# AccurateRip at confidence C after N reads, overruling an agreement on X`, its
+# --reread-until-accuraterip ending the securing pass's reads; both sides read it
+# from the bundle, which carries every rip's --diagnostics record for G4.
+# `expect-ctdb whole` is not repeated here: it grades the read of track 5, which
+# sections F and N already grade, and five more of the same failure would hide
+# the repair's result rather than show it.
+
+log --- R. five default whole-disc rips in a row ---
+run-size full
+set rip_goal fast_verified
+set max_retries 5
+set force_overread off
+set ctdb_verify_after_rip on
+set ctdb_repair_after_rip on
+set verify_flac_after_rip on
+# The EAC-layout log, so `expect-track-records` grades its track blocks too
+# (it says so when the log is absent, and grades less). The shipped default
+# since 2026-11-12; set anyway, so this section does not depend on it.
+set write_eac_log_after_rip on
+set output_format flac
+expect output_format flac
+
+select-tracks all
+album repeat rip 1 (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot repeatrip1
+expect-rip-complete
+expect-verification
+expect-accuraterip
+expect-track-records
+
+select-tracks all
+album repeat rip 2 (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot repeatrip2
+expect-rip-complete
+expect-verification
+expect-accuraterip
+expect-track-records
+
+select-tracks all
+album repeat rip 3 (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot repeatrip3
+expect-rip-complete
+expect-verification
+expect-accuraterip
+expect-track-records
+
+select-tracks all
+album repeat rip 4 (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot repeatrip4
+expect-rip-complete
+expect-verification
+expect-accuraterip
+expect-track-records
+
+select-tracks all
+album repeat rip 5 (run) (ripper)
+rip
+wait-for-rip 21600
+snapshot repeatrip5
+expect-rip-complete
+expect-verification
+expect-accuraterip
+expect-track-records
+
+# --- R2. THERMAL: THE SAME TWO TRACKS AFTER A HEAT SOAK (TASKS R265) -------
+# Straight after R: five whole-disc rips in a row with their securing passes,
+# hours of continuous reading with no gap, which is as hot as this drive gets
+# in a normal day's ripping. R2 reads tracks 3 and 5 exactly as R1 did, with
+# no wait first, then compares each with its cold read (`compare-conditions`),
+# and the drive's own declared settings cold against hot
+# (`compare-drive-declared`): its read speed, its timers, its retry count.
+# The kernel's lines about the drive since the run began show a SATA link that
+# stepped down or reset while it was hot, observed, never caused.
+#
+# NO TEMPERATURE IS READ. An optical drive has no standard command that reports
+# its temperature (MMC has none); a drive that answers SPC's LOG SENSE
+# temperature page would need cyanrip to ask it, which is asked of the fork in
+# our round 45 lap 1. Until then hot and cold mean "after hours of reading" and
+# "after thirty minutes of nothing".
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R2):
+# info, except a rip that did not finish, or a comparison that could not be
+# made because one of its readings is missing.
+log --- R2. Thermal: the same two tracks after a heat soak ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thheatthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatthree thheatthree
+record-drive-speed heat
+record-drive-declared heat
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thheatfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy heatfive thheatfive
+compare-conditions 3 coldthree heatthree
+compare-conditions 5 coldfive heatfive
+compare-drive-declared cold heat
+record-kernel-log thermal
+
+
+# GENERATED by scripts/emit_rig_scripts.py from drivemode.txt, sections C, D, E (TASKS R260).
+# Edit drivemode.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- C. EARLY IN THE SESSION: track 5, track 3, three times ----------------
+
+log --- W1. Drive mode C: early: track 5 then track 3, three times ---
+run-size full
+cyanrip-timeout 1800
+# The first rip also asks the drive for its own settings (read-only; see the
+# header): its -j record then carries the drive's PureRead answer.
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfiveearly1 --read-vendor-settings (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fiveearly1 dmfiveearly1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreeearly1 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threeearly1 dmthreeearly1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfiveearly2 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fiveearly2 dmfiveearly2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreeearly2 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threeearly2 dmthreeearly2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfiveearly3 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fiveearly3 dmfiveearly3
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreeearly3 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threeearly3 dmthreeearly3
+snapshot afterearly
+
+
+
+# --- D. LATE IN THE SESSION: the same six again, the drive now warm --------
+
+log --- W2. Drive mode D: late: track 5 then track 3, three times ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfivelate1 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fivelate1 dmfivelate1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreelate1 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threelate1 dmthreelate1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfivelate2 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fivelate2 dmfivelate2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreelate2 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threelate2 dmthreelate2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfivelate3 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy fivelate3 dmfivelate3
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dmthreelate3 (consumer) (diagnostics)
+expect-exit 0
+record-accuracy threelate3 dmthreelate3
+snapshot afterlate
+
+
+
+# --- E. THE COMPARISONS ----------------------------------------------------
+# Per track, early against late: right in N of M, with each rip's CRC32,
+# FIXUP_ATOM and cache probe.
+
+log --- W3. Drive mode E: early against late, per track ---
+run-size full
+compare-conditions 5 fiveearly1 fiveearly2 fiveearly3 fivelate1 fivelate2 fivelate3
+compare-conditions 3 threeearly1 threeearly2 threeearly3 threelate1 threelate2 threelate3
+# GENERATED by scripts/emit_rig_scripts.py from isrcdisc.txt, sections 3, 4, 5 (TASKS R260).
+# Edit isrcdisc.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+log --- T1. Disc ISRC 3: with --prefer-disc-isrc: the files carry the disc's code ---
+run-size full
+select-tracks 1-2
+set prefer_disc_isrc on
+expect prefer_disc_isrc on
+album isrc with the option (run) (ripper)
+rip
+wait-for-rip 3600
+expect-rip-complete
+expect-rip-argv with --prefer-disc-isrc
+expect-verification
+
+
+
+log --- T2. Disc ISRC 4: without it: the files carry MusicBrainz's code ---
+run-size full
+set prefer_disc_isrc off
+expect prefer_disc_isrc off
+album isrc without the option (run) (ripper)
+rip
+wait-for-rip 3600
+expect-rip-complete
+expect-rip-argv without --prefer-disc-isrc
+expect-verification
+
+
+
+log --- T3. Disc ISRC 5: back to the shipped default ---
+run-size full
+set prefer_disc_isrc on
+expect prefer_disc_isrc on
+# GENERATED by scripts/emit_rig_scripts.py from overreadprobe.txt, sections 3, 4, 5 (TASKS R260).
+# Edit overreadprobe.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+log --- T4. Over-read probe 3: the read: last track only, -O, killed at the step's fixed limit ---
+run-size full
+cyanrip --version
+expect-exit 0
+expect-ripper-bounds-overread
+skip-rest-if-failed the installed ripper is not one whose -O is bounded, so this read could hold the drive; the run carries on at the next section
+# Your Overread setting as it is now, so step 5 can check nothing changed it.
+keep force_overread
+cyanrip -N -d (device) -s (offset) -l (lasttrack) -O -D overreadleadout (consumer) (diagnostics)
+expect-exit 0
+expect-cyanrip Beyond disc:
+snapshot afteroverread
+
+
+
+log --- T5. Over-read probe 4: the lead-in side: track 1 at a deliberately wrong -667, the same limit ---
+run-size full
+expect-ripper-bounds-overread
+skip-rest-if-failed the installed ripper is not one whose -O is bounded, so this read could hold the drive; the run carries on at the next section
+# The lead-in side of the same bound, asked for by the fork as the optional
+# second read: the reference disc's track 1 starts at LSN 0, so -667 reads two
+# frames BEFORE the disc through the same bounded branch. Typed, not (offset),
+# because a wrong offset is the point; it reaches only this argv, never the
+# drive's setting. Its audio is not kept. If step 3 hit the limit, this one will
+# tell nothing new.
+cyanrip -N -d (device) -s -667 -l 1 -O -D overreadleadin (consumer) (diagnostics)
+expect-exit 0
+expect-cyanrip Beyond disc:
+
+
+
+log --- T6. Over-read probe 5: your Overread setting is what it was before the first read ---
+run-size full
+expect-ripper-bounds-overread
+skip-rest-if-failed the installed ripper is not one whose -O is bounded, so this read could hold the drive; the run carries on at the next section
+expect-kept force_overread
+# GENERATED by scripts/emit_rig_scripts.py from drivespeed.txt, sections C, D, E, E2, F, F2, G (TASKS R260).
+# Edit drivespeed.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- C. THE DRIVE'S OWN SPEED (no -S), as every rip so far ------------------
+
+log --- Y1. Drive speed C: no speed set ---
+run-size full
+cyanrip-timeout 1800
+# The first rip also asks the drive for its own settings (read-only; see the
+# header): its -j record then carries the drive's PureRead answer.
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed1 --read-vendor-settings (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeed1 dsnospeed1
+record-drive-speed nospeed
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeed2 dsnospeed2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeed3 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeed3 dsnospeed3
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivenospeed1 dsfivenospeed1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dsfivenospeed2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivenospeed2 dsfivenospeed2
+snapshot afternospeed
+
+
+
+# --- D. FIXED AT 4x. The first rip also asks: does the drive take -S? ---
+
+log --- Y2. Drive speed D: speed 4 ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedfour1 dsspeedfour1
+record-drive-speed speedfour
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedfour2 dsspeedfour2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour3 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedfour3 dsspeedfour3
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivespeedfour1 dsfivespeedfour1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivespeedfour2 dsfivespeedfour2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 5 -D dsfivespeedfour3 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivespeedfour3 dsfivespeedfour3
+snapshot afterspeedfour
+
+
+
+# --- E. FIXED AT 24x ------------------------------------------------------
+
+log --- Y3. Drive speed E: speed 24 ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedtwentyfour1 dsspeedtwentyfour1
+record-drive-speed speedtwentyfour
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedtwentyfour2 dsspeedtwentyfour2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour3 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy speedtwentyfour3 dsspeedtwentyfour3
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 5 -D dsfivespeedtwentyfour1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivespeedtwentyfour1 dsfivespeedtwentyfour1
+snapshot afterspeedtwentyfour
+
+
+
+# --- E2. ASKED FOR MORE THAN THE DRIVE CAN DO: 48x (the fork's HW-9) ---------
+# Does the drive refuse a speed it cannot do? `-S 4` and `-S 24` are both within
+# what this drive declares (a maximum read speed of 40x when its cap is high, on
+# MODE SENSE page 2Ah), and it accepted both in round 38. 48 is inside cyanrip's
+# own range for -S (0 to INT32_MAX, cyanrip@ce0be45:src/cyanrip_main.c:4152) and
+# our own read-speed limit (72x, settings_validation.READ_SPEED_MAX), and above
+# the drive's 40x. A MEASUREMENT: no `expect-exit`, so no answer turns the run
+# red. One rip of track 3, then a probe that rips nothing, then F unsets it.
+# What each answer means, read from this rip's log header (`Speed:`) and -j
+# record, and from the probe after it:
+#   REFUSES  the header's `Speed:` says the setting failed (the fork reads at
+#            the drive's own speed rather than stopping the rip), and the cap
+#            after it is the cap before it: the drive turns down what it
+#            cannot do, which is what HW-9 hopes to see.
+#   CLAMPS   the setting is reported as made, and the record's current read
+#            speed is the drive's maximum (40x or the cap in force), not 48x:
+#            the drive took the request and gave what it could.
+#   IGNORES  the setting is reported as made, and the record and the read
+#            speed are those of the no-speed rips: the drive accepts a speed
+#            command and acts on none, as round 38 found for 4x and 24x.
+# And if the cap itself moves here and stays in F, a speed command can set the
+# drive's state (R255's question), which compare-drive-speed says.
+
+log --- Y4. Drive speed E2: speed 48, above the drive's declared 40x (HW-9) ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedfortyeight1 dsspeedfortyeight1
+record-drive-speed speedfortyeight
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterspeedfortyeight
+snapshot afterspeedfortyeight
+
+
+
+# --- F. UNSET AGAIN: did a set speed stay set? ------------------------------
+
+log --- Y5. Drive speed F: no speed set, after ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeedafter1 dsnospeedafter1
+record-drive-speed nospeedafter
+
+
+
+# --- F2. TRACK 5, UP TO TWELVE READS IN ONE RIP (the fork's round 38 lap 8 S11) ---
+# The drive has given the AccurateRip-verified read of track 5 (C96464AB) in three
+# earlier sessions; one rip with -Z 4 and twelve retries logs every read it makes.
+
+log --- Y6. Drive speed F2: track 5, -Z 4 -r 12 ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 12 -Z 4 --cache-probe -l 5 -D dsfivemanyreads1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy fivemanyreads1 dsfivemanyreads1
+
+
+
+# --- G. THE COMPARISONS ----------------------------------------------------
+
+log --- Y7. Drive speed G: per speed, per track, and the drive's own cap ---
+run-size full
+record-kernel-log drivespeed
+compare-drive-speed
+compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 speedfortyeight1 nospeedafter1
+compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fivespeedfour3 fivespeedtwentyfour1 fivemanyreads1
+# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections C, D, E, F, G, G2, H (TASKS R260).
+# Edit drivecap.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- C. THE CAP AS FOUND, THEN WITH NOTHING RUNNING ------------------------
+
+log --- X1. Read-speed cap C: the cap as found, then twice more with nothing running ---
+run-size full
+cyanrip-timeout 900
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed capstart
+wait 300
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed idle1
+wait 300
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed idle2
+
+
+
+# --- D. THE CACHE PROBE -----------------------------------------------------
+
+log --- X2. Read-speed cap D: cd-paranoia -A, then the cap ---
+run-size full
+cache-probe
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftercacheprobe
+
+
+
+# --- E. THE HARD TRACKS, ALONE ----------------------------------------------
+
+log --- X3. Read-speed cap E: track 3 alone, then track 5 alone, each followed by the cap ---
+run-size full
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics) (read-c2)
+record-accuracy capthree dcthree
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterthree
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dcfive (consumer) (diagnostics) (read-c2)
+record-accuracy capfive dcfive
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterfive
+
+
+
+# --- F. A RIP KILLED MID-READ ----------------------------------------------
+# The rip asks to hold the tray with `(lock-tray)` (the fork's HW-26). cyanrip
+# releases the lock on every exit it runs, but a SIGKILL runs none, so what the
+# drive and the kernel do with the lock then is theirs: section G's first open
+# shows it. ASKING IS NOT HOLDING (TASKS R267): the rip's own `Tray lock:` row
+# says whether it held, and on 2026-12-04 every rip's said `not held` (libcdio
+# opens the drive read-only, the fork's reading); then G measures no lock at all.
+
+log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
+run-size full
+cyanrip-timeout 30 planned
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
+cyanrip-timeout 900
+wait 30
+expect-drive-free 60
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterkill
+
+
+
+# --- G. THE TRAY, THREE TIMES ----------------------------------------------
+# `held-is-measured`: if F's SIGKILL left the tray locked, a tray that will not
+# OPEN here is recorded as info, a measurement of HW-26, not a FAIL; each later
+# probe still runs and records the cap. A tray that opens and will not CLOSE is
+# still a FAIL: the disc is out, and nothing after it measures what this script
+# set up. Locked through all three cycles, G cannot test a reload; that is said.
+
+log --- X5. Read-speed cap G: the tray opened and closed with the disc in, three times ---
+run-size full
+cycle-tray 1 held-is-measured
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray1
+cycle-tray 1 held-is-measured
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray2
+cycle-tray 1 held-is-measured
+wait 120
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftertray3
+
+
+
+# --- G2. THE TRAY ASKED TO OPEN WHILE A RIP HOLDS IT LOCKED (TASKS R265) ----
+# A PERSON IS NEEDED FOR ITS SECOND STEP: pressing the drive's own eject button
+# within two minutes. Nobody there is recorded as "not measured", never a fail.
+#
+# The owner, 2026-12-04, R265's decision 2: "Allow, as a measurement
+# (Recommended)". The lock's whole point is to refuse an eject while cyanrip
+# reads, and F and G only show what a lock left by a SIGKILL does. Here an app
+# rip of tracks 1 to 3 reads with `--lock-tray` (every app rip asks for it on a
+# build that lists it), and 60 s in `eject-while-ripping` asks the tray to open
+# once, by eject's CD-ROM request alone (never the SCSI method, which allows
+# removal before it ejects and so would lift any lock).
+#
+# THAT REQUEST MEASURES THE KERNEL, NOT THE LOCK. As we read the Linux cdrom
+# driver (drivers/cdrom/cdrom.c, cdrom_ioctl_eject; not re-read here), CDROMEJECT
+# is refused with EBUSY while another program has the drive open, before the
+# drive is asked; the line then says the drive's lock was not reached. What
+# PREVENT MEDIUM REMOVAL guards is the drive's own front-panel button, so
+# `press-eject-button 120` asks YOU, in this console, to press it once while the
+# same rip reads: the tray should NOT open, and pressing it is safe. Click
+# "I pressed the eject button" when you have; with nobody there it records
+# "not measured" after two minutes and the run goes on.
+#
+# BOTH WAIT FOR A LOCK THAT HOLDS (TASKS R267). Each first waits, up to five
+# minutes, for this rip's own `Tray lock:` row and goes on only if it says
+# `held by cyanrip (--lock-tray)`. On 2026-12-04 every rip's row said `not held:
+# libcdio returned "driver operation not permitted", with no sense data` (the
+# fork's round 44 lap 7 S7); then neither sends anything or asks anyone, each
+# records "not measured" in that line's words, and the rip runs on.
+#
+# THE ONE EXCEPTION. `cycle-tray` still refuses under a rip; this verb runs only
+# while a rip this script started reads, on a build that lists --lock-tray, with
+# --lock-tray in that rip's argv, or it records "not measured" and why.
+#
+# A MEASUREMENT, NEVER A FAIL (docs/testing.md, Acceptance severity, X7). It
+# records whether the eject was refused, whether the tray moved, and how the rip
+# ended; `record-accuracy` then records the rip's CRCs and AccurateRip results
+# (the reference), and H's kernel log covers the moment. IF THE TRAY OPENED, the
+# step says so, waits for the rip to end, closes the tray and waits for the disc,
+# and the run goes on: the disc is asked for again below.
+
+log --- X7. Read-speed cap G2: the tray asked to open while a rip holds it locked (HW-26, live; BY HAND: press the drive's eject button) ---
+run-size full
+select-tracks 1-3
+album drivecap locked eject (run) (ripper)
+rip
+wait 60
+eject-while-ripping
+press-eject-button 120
+# The rip runs on after both steps whether the lock held or not, so wait for it
+# before anything reads its result or the drive (TASKS R312: on 2026-12-08 the
+# owner's Full acceptance run went on without this wait, every later step found
+# the rip still reading, the damaged disc was never asked for, and it stopped).
+wait-for-rip 3600
+record-accuracy lockedeject
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterlockedeject
+
+
+
+# --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
+
+log --- X6. Read-speed cap H: the kernel's messages about the drive, and where the cap changed ---
+run-size full
+record-kernel-log drivecap
+compare-drive-speed
+# --- Y8. THE SPEED ENDS: THE LOWEST AND THE DRIVE'S OWN 40x (TASKS R265) ----
+# Drive speed (Y1 to Y7) reads track 3 at the drive's choice, -S 4, -S 24 and
+# -S 48. This adds the two ends it left: -S 1, the slowest a drive can be asked
+# for, and -S 40, the fastest the BDR-209D declares (GET PERFORMANCE, 2469 to
+# 7056 kB/s). If every speed reads the track's AccurateRip CRC, the offset did
+# not move with speed: AccurateRip checks the read at this drive's offset, so a
+# shift of even one sample would miss. If the drive ignores -S (round 38 found
+# every rip read at about the same multiple whatever was asked), the record's
+# `Speed:` line and the cap after each rip say so.
+#
+# WHY AFTER READ-SPEED CAP (X1 to X6): its question is what moves the cap, and
+# a set speed may (R255), so these come after its measurements, never before;
+# U2's comparison at the end then names these steps if the cap moved.
+#
+# NO SPEED IS LEFT SET: cyanrip sends SET CD SPEED once per run of it, and the
+# drive's own policy takes over at its next disc load or power cycle. Nothing
+# here is a persistent drive setting.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Y8):
+# every result is info; what can go red is a comparison with a reading missing.
+log --- Y8. Speed ends: track 3 at -S 1 and at -S 40 ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 1 -l 3 -D despeedone1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedone1 despeedone1
+record-drive-speed speedone
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 40 -l 3 -D despeedforty1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedforty1 despeedforty1
+record-drive-speed speedforty
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D despeedunset1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedunset1 despeedunset1
+record-drive-speed speedunset
+compare-conditions 3 speedone1 speedforty1 speedunset1
+
+
+# --- U2. THE DRIVE'S READ-SPEED CAP AT THE END, AND WHERE IT CHANGED (TASKS R255) ---
+# The same probe as U, after the last rip, then the comparison: every rip's -j
+# record this run wrote, in start order, with both probes, and the previous
+# run's last probe from the history kept in the app's data folder. It says where
+# the cap changed: within the run after a named step (ours, or the drive
+# reacting to it), or between runs: across a restart, with another disc, a SATA
+# link that stepped down, or with nothing in between that we can see (the drive
+# itself, or another program). `record-kernel-log` keeps this boot's kernel
+# messages about the drive since the run began (journalctl, read-only; the
+# owner's word of 2026-12-02), so a SATA reset between probes shows. This run's probes then go into the history, so
+# the next run compares its start with this end.
+#
+# WHY HERE, AFTER THE LAST RIP AND BEFORE P4: its probe opens the drive, so it
+# comes after every rip, and P4's pregap comparison must stay after every step
+# that reads the disc.
+#
+# THEN THE DRIVE'S OWN SETTINGS, START AGAINST END (TASKS R265):
+# `compare-drive-declared first end` compares the run's first reading (U's)
+# with this one: any feature or mode page byte that changed since U, and a
+# firmware revision that changed would show there too. Ticked alone on the
+# Combination tab, with no earlier reading, it says it had nothing to compare.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with two
+# floors: a run that read the cap fewer than twice compared nothing, and fails;
+# so does a declarations comparison that is missing one of its two readings.
+log --- U2. the drive's read-speed cap at the end, and where it changed ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed end
+record-drive-declared end
+record-kernel-log fullrun
+compare-drive-speed
+compare-drive-declared first end
+# --- P4. EVERY RIP OF THIS DISC: DO THEIR PREGAP LISTS AGREE? (TASKS R10) ---
+# Every section above reads ONE rip. This one reads every cyanrip log the run
+# wrote - each album's, each securing pass's, P3's, P5's and P6's - and compares
+# their Gaps: lists, disc by disc, naming each track where two rips of one disc
+# disagree.
+#
+# On the 2026-10-13 Full acceptance run the secure re-read (N) left out track 4's
+# 158-frame pregap that the whole-disc rip (F) listed, and track 9 read 94
+# frames in some rips and 95 in others; the fork found it, and nothing of ours
+# could have, because nothing compared two rips.
+#
+# WHY IT RUNS HERE, AFTER P6 AND NOT BEFORE P5 (TASKS R60, the plan of record,
+# Appendix I §2, defect 4). It used to run before P5, so it never saw the rips
+# P5 and P6 make on the approved build and the build under test: on the
+# plan's disc 4 both of P5's `.25` logs left out track 5's 175-frame
+# pregap that all 13 `.26` logs listed, and nothing compared them. Its label
+# stays P4, because the severity table and the tier table key on it.
+#
+# INFO EITHER WAY, BY DECLARATION (docs/testing.md, Acceptance severity, P4).
+# A disagreement is the fork's known detector variance, it moves no sample (a
+# merged pregap stays at the end of the previous track), and no log can say
+# which reading is right; it is gathered for the fork with every track named.
+# BLOCKED when fewer than two logs of one disc could be compared: a check that
+# passed on finding nothing would be decoration, and a run whose rips left no
+# two comparable logs has lost its provenance record. `standard`, because a
+# Quick run rips once and could only ever be blocked here.
+log --- P4. every rip of this disc: do their pregap lists agree? ---
+run-size standard
+expect-pregaps-agree
+
+# --- S. THE INSTALLATION AND THE APP'S OWN HEALTH ---------------------------
+# The owner, 2026-11-25: the run "should include everything, not just how the
+# rip runs. now the priority might not be same, but it should be reported."
+# That day's reinstall left the menu entry and the Desktop icon pointing at a
+# file that had moved, and the uninstaller logged a traceback on close; no step
+# above could have seen either.
+#
+# WHY IT RUNS HERE, LAST BEFORE Q: the log step reads everything this launch
+# logged, so it comes after every rip, cancel and probe the run makes.
+#
+# UX, BY DECLARATION (docs/testing.md, Acceptance severity, S): a broken
+# shortcut or a traceback is a defect to fix and is reported, but it is not a
+# claim about a disc, so it does not block a version. Which ripper build made
+# the rips is section A's question and is not asked again here. `diagnostics`
+# is info only: the run provokes errors on purpose (a refused rip, a cancel).
+log --- S. the installation and the app's own health ---
+run-size quick
+expect-installed shortcuts
+expect-installed tools
+expect-installed drive
+expect-installed log
+expect-installed diagnostics
+
+# --- Q. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
+# Restoring is not tidiness. Uniform secure re-read doubles every future rip on
+# this machine, MP3 would make the next rip lossy, and a setting a test left
+# behind is a setting nobody chose.
+#
+# The overread assertion is a GUARD, not a restore: this script never enables it,
+# so if `force_overread` is on here something else turned it on, and that is
+# worth knowing before the next disc — it reaches cyanrip's argv and on this
+# drive it hangs the read.
+#
+# The read offset is NOT restored, because it is this drive's offset (see
+# section B) and putting it back to 0 would be the mis-configuration.
+
+# WHAT THIS SECTION CAN AND CANNOT PROMISE. It used to be headed "restoring
+# what this run changed", which is a promise of completeness and was not one it
+# could keep: a script that writes a setting never captured the value it
+# overwrote, so there is nothing to put back. What it can do is end on the
+# SHIPPED DEFAULTS, which is a state it can name.
+#
+# Said out loud because the heading read as the stronger claim and two fields
+# quietly fell out of it -- `max_retries` (set to 3 in section B, left there)
+# and `ripper_channel` (switched to beta in section B, left there). Neither is
+# dangerous ON `.15` AND LATER, and that qualifier is the correction: on `.14`
+# a `-r` that is not a multiple of 5 could hang the read of an unreadable
+# sector (the fork's round 25 lap 2 §B1), and from `.15` it returns at the
+# paranoia level we run. Both are exactly the kind of thing nobody reviews a
+# file for, because a map is only ever wrong by omission. `tests/test_rig_scripts.py`
+# now derives the end state rather than trusting this list, with `read_offset`
+# and its override the two documented exceptions -- the offset is this drive's
+# calibration and resetting it to 0 would be the misconfiguration.
+#
+# YOUR OWN SETTINGS COME BACK AFTER THIS SECTION, and the script is not what
+# does it. From 0.6.55 the APP snapshots your settings when the session is armed
+# and restores them on every way it ends — finished, aborted, or the window
+# closed (`ProvisioningMixin._restore_settings_after_acceptance`). That is the
+# half this script could never do, for the reason above, and the half an aborted
+# run never reached at all: a run stopped in section K would have left you
+# ripping WAV. This section still ends on the shipped defaults, because its
+# `expect` lines are what prove each preset applies all of itself; the restore
+# runs after it. (0.6.54 and earlier left you on the defaults.)
+log --- Q. leaving the rig on the shipped defaults ---
+run-size quick
+set rip_goal fast_verified
+expect rip_goal fast_verified
+expect secure_rerip_dynamic on
+set output_format flac
+expect output_format flac
+set mp3_vbr_quality 0
+set write_eac_log_after_rip on
+# The two section B changed and this section used to walk past. Section B now
+# puts `max_retries` back itself, so F and N rip on the shipped ceiling; the
+# pair below stays as the guard that the run still ENDS there.
+set max_retries 5
+expect max_retries 5
+set ripper_channel stable
+expect ripper_channel stable
+set debug_logging off
+expect debug_logging off
+expect force_overread off
+expect-drive-offset
+# Both halves, for the reason section B gives: the number is inert without the
+# flag, so a run that ended with the override off would leave this rig set up to
+# rip the NEXT disc at offset 0 while this line reported the offset intact.
+expect override_read_offset on
+expect-dialog none
+snapshot atend
+
+log =============================================================
+log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
+log asks in this console for the damaged disc, then for each disc
+log of the census and for a disc MusicBrainz does not know, and its
+log last step is yours (Z9). Either way:
+log Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the app log, the drive-speed history, the settings and every
+log rip's text and -j record. No audio.
+log If the dialog is gone, the same path is on the SEND THIS ONE FILE
+log line in the app log.
+log =============================================================
+# WHY THIS NAMES ONE FOLDER, AND THE SAME ONE AS EVERY SCRIPT. It used to say the
+# bundle was under `~/.local/share/platterpus/bundles/` and to then run
+# `--rig-session`. Both were wrong after v0.6.32 moved the session into the app,
+# and wrong again when everything a run makes moved into its one session folder
+# (maintainer, 2026-09-24) — there is no second command either. From TASKS R270
+# (the owner, 2026-12-05: "i dont want to need to look around") every bundle of
+# every kind goes to ONE folder, `paths.SEND_DIR`, and every script's DONE lines
+# name it in the same words (`tests/test_send_folder.py` holds them). Two surfaces
+# answering "where is my file?" with different answers is `docs/testing.md`
+# §5.al, and the one a tired operator reads at 7am was the stale one. So the
+# folder is one constant that a test holds this text to, and the file's own name
+# comes from the dialog, which cannot drift from the path it was handed.
+# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections J (TASKS R260).
+# Edit drivecap.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- J. BY HAND: CLOSE THIS CONSOLE WHILE A RIP READS (the fork's PP-13) ----
+# The fork's footer is to be written within 8 s of the script console closing
+# mid-rip (our round 44 lap 2 S26): we read the time the console closed from the
+# app log ("script console closing with a run in flight") and the footer from the
+# rip's own log in the bundle. Closing the console ends the script, so this is
+# the LAST section: nothing after it could run.
+#
+# WHAT CLOSING THE CONSOLE DOES (read from the code, 2026-12-03). The window's
+# close button stops the run (`ScriptConsoleDialog.closeEvent` ->
+# `ScriptRunner.stop`); Esc does not (`reject` ignores it while a run is in
+# flight). Every step not reached is recorded as skipped. A rip the `rip` step
+# started is cancelled through the window's own Cancel
+# (`ScriptRunner._cancel_own_rip`), so it gets what every Cancel gets: the
+# wrapper's SIGTERM, the device-scoped rescue 5 s later, and the wait for the
+# rip's log; and the session waits for that rip to stop before it puts the
+# settings back and packs the bundle (`_acceptance_rip_at_end`).
+#
+# WHY AN APP RIP, AND NOT ONE OF SECTION E'S `cyanrip` STEPS (lap 2 S26 said
+# "the track-3 rip"). Closing the console during a `cyanrip` step SIGKILLs the
+# step's host process group and SIGTERMs the reader in the container as exit
+# work (`_free_the_jobs_drive`), but the session does not wait for that reader:
+# it packs at once, so the bundle could hold the log before its footer, and the
+# check would read our packing, not the fork's footer. The app rip is the path
+# the session waits for. A whole-disc rip gives you minutes to close it in.
+#
+# IF YOU DO NOT CLOSE IT, the rip finishes, the line after it says PP-13 did not
+# run, and the run ends as any other: nothing is lost but this one check.
+
+log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
+run-size full
+swap-disc 720 back the reference disc, which this run began with, for its last step
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+expect-tracks 5+
+abort-if-failed the reference disc is not in the drive, so there is no rip for you to stop; the run ends here
+set rip_goal fast_verified
+expect output_format flac
+select-tracks all
+album drivecap console close (run) (ripper)
+rip
+wait 30
+log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
+log >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
+wait-for-rip 21600
+# Reached only if the console stayed open: the rip then ran to its end, and
+# like every rip a script waits for, it must have finished whole.
+expect-rip-complete
+log PP-13 NOT RUN: the rip finished with the console still open. Nothing else is lost; send the bundle as above.
+expect-verification

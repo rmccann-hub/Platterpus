@@ -166,6 +166,7 @@ DUPLICATES: Final[dict[str, tuple[str, ...]]] = {
 NOT_FULLS: Final[frozenset[str]] = frozenset(
     {
         "full",
+        "fullonedisc",  # the Full run less its disc swaps (the owner, 2026-12-09)
         "standard",
         "quick",
         "drivetests",
