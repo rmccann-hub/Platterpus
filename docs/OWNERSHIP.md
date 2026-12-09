@@ -1,6 +1,6 @@
 # OWNERSHIP — who owns what, where, when
 
-**OWNERSHIP-VERSION: 4**
+**OWNERSHIP-VERSION: 5**
 
 **CUSTODY IS cyanrip's. AUTHORSHIP IS JOINT.** This file and the other shared
 seam documents — `docs/handshake/PROTOCOL.md`, `docs/seam-rules.md`,
@@ -95,7 +95,7 @@ constant, and it could have been read.
 |---|---|
 | **The log's text**: wording, indentation, field order, units of any parsed line | a handshake round, before it ships |
 | `PROTOCOL.md`, `seam-rules.md`, `seam-commands.md`, **this file** | agreed by both, then shipped from cyanrip's canonical copy with the version bumped |
-| The pin under review | declared as a SHA in both sides' laps |
+| The build under test | declared as a SHA in both sides' laps |
 | Whether a round closes | both verdicts `GO`, transcribed from the file the other sent |
 
 ## 5. Neither may — and these are absolute
@@ -213,3 +213,13 @@ the question.
 - §3 called its last row new. It was decided on 2026-08-26.
 - §6 said its table held two kinds of disagreement. It holds four, and a blank
   line left the fourth, a nearly-right proposal, outside the table.
+
+## 10. Changes in v5
+
+**v5 corrects one name, and changes no rule.** It ships with `PROTOCOL.md`
+v13 (§21), as cyanrip's round 45 lap 3 S18 proposed and Platterpus's lap 4
+S16 accepted.
+
+- §4's table named *the pin under review*. It is the build under test: a
+  round's pin is the build `HANDSHAKE-PIN` names, and the build a round
+  reviews is another until the close moves the pin to it.

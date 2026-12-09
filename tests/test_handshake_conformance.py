@@ -2132,7 +2132,10 @@ def test_the_gate_implements_12_and_still_reads_the_laps_that_declare_11_10_and_
     # round 44 closes under v11, and C50 and C51 are built in round 45. 12 is
     # still refused above until then.
     shared = hs.PROTOCOL_SPEC.read_bytes()
-    assert hashlib.sha256(shared).hexdigest().startswith("091e3863")
+    # The shared file is v13 from 2026-12-09 (`130557b9…`, landed byte for byte
+    # from the fork's `0d31782c`, their round 45 lap 7 S5), and the gate stays at
+    # 12 by v13 §21: round 45 closes under v12, and v13 governs from round 46.
+    assert hashlib.sha256(shared).hexdigest().startswith("130557b9")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and
     # our lap 4 does (our lap 2 S6), DECLARED_PROTOCOL is 10.

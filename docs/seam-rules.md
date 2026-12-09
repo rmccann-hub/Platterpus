@@ -18,7 +18,7 @@ it is free.
 | **`[PLATTERPUS]`** | the GUI only | cyanrip, so they know what we promise |
 | **`[CYANRIP]`** | the ripper only | Platterpus, so we know what to expect |
 
-Format version: **10** (`SEAM-RULES-VERSION: 10`). Cite it when you claim
+Format version: **11** (`SEAM-RULES-VERSION: 11`). Cite it when you claim
 conformance.
 
 ---
@@ -199,7 +199,7 @@ S-11's test asserts on it, so it cannot be reworded freely.
 ### `[BOTH]` S-13 — A round's close conditions are fixed at its lap 1 and cannot grow
 
 A criterion discovered later belongs to the **next** round, unless it is a
-regression in the pin under review.
+regression in the build under test.
 
 Measured from round 7's own record, which is the only reason this is a rule and
 not a preference:
@@ -207,7 +207,7 @@ not a preference:
 | | round 5 | round 6 | round 7 |
 |---|---|---|---|
 | laps to close | 1 | 1 | **39** |
-| test pins declared | 1 | 1 | **10** |
+| trial builds declared | 1 | 1 | **10** |
 | pre-releases shipped inside it | 0 | 0 | **8** |
 | releases produced | 1 | 1 | **1**, `+platterpus.5`, after the round closed |
 
@@ -237,13 +237,14 @@ None of round 7's findings made the reviewed pin unsafe; they made the *next*
 build better. Every one was promoted to a blocker by reflex. That is what the
 second half stops, and it is why the first half could change without it.
 
-### `[BOTH]` S-15 — An agreed test pin does not move for the rest of the round
+### `[BOTH]` S-15 — The agreed build under test does not move for the rest of the round
 
 Unless it is found unsafe. Fixes land past the pin within the round (R3, S-14)
-and ship in that side's next release (v8); the next round reviews them.
+and ship in that side's next release (v8); the next round reviews them. A trial
+build, when one is agreed, is named apart from it, in `HANDSHAKE-TEST-PIN`.
 
 A pin that moves whenever something is fixed guarantees that the hardware
-evidence is always about a build nobody is reviewing any more — ten test pins
+evidence is always about a build nobody is reviewing any more — ten trial builds
 in one round, each invalidating the evidence gathered against the last.
 
 ### `[BOTH]` S-16 — Questions carry a target, and a questions section may be empty
@@ -437,5 +438,14 @@ Their numbers are new in v10, so, as for S-18, cite them by number only once
 both sides ship it. Proposed with `PROTOCOL.md` v11 in cyanrip's round 43
 lap 1 S18. Round 43's laps declare SEAM-RULES-VERSION 9; v10 binds from
 round 44, as PROTOCOL v11 §19 says.
+
+**v11 corrects two names and S-15's heading, and changes no rule.** S-13's
+*pin under review* is the build under test; its table's and S-15's *test
+pins* are trial builds, the builds `HANDSHAKE-TEST-PIN` names; S-15's heading
+names the agreed build under test, and its rule says a trial build is named
+apart from it. Platterpus's round 44 lap 8 S16 asked for one name per thing;
+cyanrip's round 45 lap 3 S18 proposed the list with `PROTOCOL.md` v13, and
+Platterpus's lap 4 S16 accepted it. Round 45's laps declare
+SEAM-RULES-VERSION 10; v11 binds from round 46, as PROTOCOL v13 §21 says.
 
 ---
