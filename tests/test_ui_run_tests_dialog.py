@@ -91,6 +91,7 @@ def test_the_combination_tab_names_what_each_block_needs_and_the_c2_probe(
     assert whole == "Whole-disc rip and its checks (needs ripper, offset, disc)"
     assert C2_NOTE in _labels(screen)
     assert "docs/rig-scripts/drivetest.sh" in C2_NOTE
+    assert "developer's tool" in C2_NOTE
     screen._tabs.setCurrentIndex(TAB_COMBINATION)
     assert not screen._run_button.isEnabled(), "nothing ticked, yet Run is on"
     assert "Tick at least one test." in screen.summary_text()
@@ -195,3 +196,25 @@ def test_the_combination_tab_offers_the_drive_tests_and_the_over_read_probe(
     screen._block_checks["overreadtests"].setChecked(True)
     names = blocks.combination(["overreadtests"])
     assert names[-1] == "overreadtests" and len(names) > 1, names
+
+
+def test_no_text_on_the_screen_gives_a_source_checkout_path(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """Gap G31 (TASKS R303): the C2 line sent an AppImage user to
+    ``docs/rig-scripts/drivetest.sh``, a path only a source checkout has. Any
+    mention of the rig scripts on this screen is the file's GitHub address."""
+    from PySide6.QtWidgets import QAbstractButton
+
+    from platterpus.help_content import REPO_URL
+
+    screen = _screen(tmp_path)
+    texts = _labels(screen) + [
+        widget.text() for widget in screen.findChildren(QAbstractButton)
+    ]
+    mentions = [text for text in texts if "docs/rig-scripts/" in text]
+    assert mentions, "the C2 line is gone; this check would pass on nothing"
+    prefix = f"{REPO_URL}/blob/main/docs/rig-scripts/"
+    for text in mentions:
+        # Every occurrence must be inside the GitHub address, never bare.
+        assert text.count("docs/rig-scripts/") == text.count(prefix), text

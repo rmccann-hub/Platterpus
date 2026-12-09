@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **Run tests no longer sends an AppImage user to a source-checkout file** (TASKS R303). The C2 probe line says it is a developer's tool and gives the script's address on GitHub, which can be selected and copied.
 - **The unexpected-error box and the crashed dependency check box say what to do next** (TASKS R304): choose Help → Copy diagnostics, then open an issue on the project page and paste it. Both used to stop at "see the log".
 - **Help → User Guide, About Platterpus and Copy diagnostics, and the file viewer's Open externally, lose their "…"** (TASKS R280). An ellipsis promises a question before anything happens, and these four ask nothing.
 - **The Guide and the README describe drive setup's offset search** (KDD-50). They still said cyanrip cannot measure a read offset from a disc and that there is no Detect button; since 2026-11-25 the window searches by itself for a drive with no offset, offers *Find offset from this disc* (or *Check the offset with this disc* once one is saved), and keeps a found value only when two or more tracks agree. The contributor contract's stale "deliberately unused" paragraph now says the same.

@@ -2812,7 +2812,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **419 -> 426** (2026-12-04, TASKS R263): takes the drive's reading speed, so each test's length in the list is worked out at it.
     # **426 -> 429** (2026-12-04, TASKS R263): Qt's standard Close instead of a hand-made one (tests/test_screen_consistency.py).
     # **429 -> 427** (2026-12-05, TASKS R224): down: its private commit height is the shared one now.
-    "ui/dialogs/run_tests_dialog.py": 425,  # R324 (2026-12-09): -2, the scripts-folder sentence moved to the Script file tab.
+    "ui/dialogs/run_tests_dialog.py": 434,  # 2026-12-09: 425 -> 434, R303: the C2 line is a developer's tool with its GitHub address, selectable. R324 (2026-12-09): -2, the scripts-folder sentence moved to the Script file tab.
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
     "ui/dialogs/fit_scroll_area.py": 339,
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.

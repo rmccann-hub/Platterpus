@@ -79,8 +79,15 @@ INTRO: Final[str] = (
 
 #: The one line pointing at the C2 probe (the owner, 2026-11-23: it stays a rig
 #: script run by hand, because it reads raw sectors inside the container).
+#: Gap G31 (TASKS R303): it used to give a source-checkout path, which an
+#: AppImage user does not have. It is a developer's tool, so the line says so and
+#: gives the file's address on GitHub, which every user can open.
 C2_NOTE: Final[str] = (
-    "The C2 probe is a rig script you run by hand: docs/rig-scripts/drivetest.sh"
+    "The C2 probe is a developer's tool, run by hand from a source checkout: "
+    # Written out whole, not built from `help_content.REPO_URL`, so the rig-script
+    # path sweep (`tests/test_rig_scripts.py`) reads the address it links to; the
+    # dialog's test holds it to REPO_URL.
+    "https://github.com/rmccann-hub/Platterpus/blob/main/docs/rig-scripts/drivetest.sh"
 )
 
 #: The tab indexes.
@@ -267,6 +274,8 @@ class RunTestsDialog(CenteredDialog):
         c2 = QLabel(C2_NOTE, page)
         c2.setWordWrap(True)
         c2.setTextFormat(Qt.TextFormat.PlainText)
+        # Selectable, so the address can be copied into a browser.
+        c2.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         outer.addWidget(c2)
         return page
 
