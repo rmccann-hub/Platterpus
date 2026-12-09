@@ -841,7 +841,7 @@ copy it out of the window.
 There is also **`--run-script FILE`** to run one batch for a single launch
 without changing your settings, and **`--rig-session FOLDER`**, which runs the
 whole unattended hardware-session harness — both versions, `--doctor`, the
-ripper's own `-x` and `-j` probes (a rip never sends those), pre-gap screening,
+ripper's own `--cache-probe` probe (a rip never sends it) and its `--diagnostics` record, pre-gap screening,
 a library audit and the handshake status — writing one artifact per step into
 FOLDER. Neither needs a source checkout; they work from the AppImage.
 

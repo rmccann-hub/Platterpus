@@ -280,8 +280,8 @@ def describe_rip_plan(
     # sentence that a later change made false, in a surface whose job is
     # agreement.
     #
-    # `-x` is still never sent — that half was and is correct — so the two are
-    # split rather than lumped, which is what let one of them go stale unnoticed.
+    # `--cache-probe` (`-x` until `.23`) is still never sent — that half was and is
+    # correct — so the two are split, which is what let one of them go stale.
     # "Beside the rip's output" was the wish, not the fact: cyanrip writes it in
     # the rips folder, and it stays there (`diagnostics_record`). The sentence
     # now says where it is and how it reaches a report bundle.
@@ -293,7 +293,7 @@ def describe_rip_plan(
         "rip's report bundle collects it from there."
     )
     lines.append(
-        f"{PLAN_PREFIX}   Cache probe (-x): NEVER sent by a rip. Not part of our "
+        f"{PLAN_PREFIX}   Cache probe (--cache-probe): NEVER sent by a rip. Not part of our "
         "argv surface; run it directly against the ripper (Tools → Advanced → Run "
         "tests…, or the rig-session harness) if you need that measurement."
     )

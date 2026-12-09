@@ -18,6 +18,8 @@ decoration.
 
 from __future__ import annotations
 
+import re
+
 from platterpus.rip_plan import (
     MODE_DYNAMIC,
     MODE_OFF,
@@ -143,9 +145,11 @@ class TestTheFlagsWeNeverSend:
         assert "-N" in _plan()
         assert "ALWAYS disabled" in _plan()
 
-    def test_minus_j_and_minus_x_are_named_as_never_sent(self) -> None:
+    def test_minus_j_and_the_cache_probe_are_named(self) -> None:
+        # The cache probe is named by its long option since 2026-12-09: `-x`
+        # was retired in `.23` (TestRetiredLetterIsNeverShown below).
         text = _plan()
-        assert "-j" in text and "-x" in text
+        assert "-j" in text and "--cache-probe" in text
         assert "NEVER sent" in text
 
 
@@ -216,3 +220,30 @@ class TestThePlanNamesEveryLongOptionTheArgvSends:
         from platterpus.adapters.cyanrip_backend import consumer_tag
 
         assert f"--consumer {consumer_tag()}" in _plan()
+
+
+class TestRetiredLetterIsNeverShown:
+    """No user-visible text names the cache probe by its retired letter, `-x`.
+
+    **Why.** cyanrip retired `-x` in `.23`; the option is `--cache-probe`. The
+    plan still printed `Cache probe (-x)` until 2026-12-09, when the fork's
+    round 45 lap 9 S19 caught it: a user who looked the letter up in the
+    ripper's `--help` would find nothing, or, on a later build, another option.
+    The User Guide named it too. Both surfaces are read here, so the letter
+    cannot come back in either.
+    """
+
+    _LETTER: re.Pattern[str] = re.compile(r"(?<![\w./-])-x\b")
+
+    def test_the_plan_names_the_long_option(self) -> None:
+        text = _plan()
+        # The floor: the line is there, so the absence below is not vacuous.
+        assert "Cache probe (--cache-probe)" in text
+        assert not self._LETTER.search(text), text
+
+    def test_the_user_guide_does_not_name_the_letter(self) -> None:
+        from platterpus.help_content import user_guide
+
+        guide = user_guide()
+        assert "--cache-probe" in guide
+        assert not self._LETTER.search(guide), self._LETTER.findall(guide)
