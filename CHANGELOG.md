@@ -24,6 +24,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **A sub-channel pre-gap that cyanrip's two searches disagreed on keeps both counts when a second read decided it** (the fork's round 45 lap 9 S9 and S16). cyanrip `.38` names the sector a raw P-W re-read decided in the `Pregap source:` line, and where its two searches also disagreed the line's two frame counts went unread, so the report's `pregap_search_frames` was empty. Both counts now read, the new clause stays in the pre-gap's source, and both new forms count as a sub-channel pre-gap in the library audit; the older forms read as before.
 - **A drive whose read offset is one sample is no longer recorded with no offset** (the fork's round 45 lap 9 S18). cyanrip prints `Offset:         +1 sample` (or `-1 sample`) for an offset of one, and the log reader required `samples`, so the report's read offset came out empty, silently. Both forms now read, as every other offset does.
 - **Every lap of ours is held to `handshake.py --check` from its first commit** (contributor-facing; TASKS R199). A test runs the outbound check on every lap under `docs/handshake/outbound/`, held or sent, as one already does for the fork's laps; the 15 sent laps it refuses today are pinned by their bytes, with why.
 - **`expect-accuraterip` grades a track by the verdict's own AccurateRip summary** (contributor-facing; TASKS R73): the grading module's second copy of the v1/v2 ranking is gone, so the two cannot drift.

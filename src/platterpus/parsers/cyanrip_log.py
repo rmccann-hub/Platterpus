@@ -1075,8 +1075,29 @@ _PREGAP_SOURCE = re.compile(
 # and falls through to `_PREGAP_SOURCE`, where it is kept verbatim instead of being
 # read as "the first is used". `-?`: the counts are `%i` of an LSN difference, and
 # a sign the ripper prints is read, not refused.
+#
+# **`.38` adds a clause between the two (the fork's round 45 lap 9 S9).** Where the
+# formatted-Q search left one sector undecided and a raw P-W re-read decided it
+# (`pregap_reread.py`), the provenance names that sector, in two forms
+# (`cyanrip@6366c078:src/cyanrip_log.c:697-710`):
+#
+#     sub-channel (not signalled by TOC; formatted Q left LSN %i undecided, a raw
+#     P-W re-read decided it)
+#     sub-channel (not signalled by TOC; formatted Q left LSN %i undecided, a raw
+#     P-W re-read decided it; two searches read %i and %i frames, the first is used)
+#
+# The first has no counts and is read by `_PREGAP_SOURCE` below, whole, as a source
+# starting `sub-channel`, which is what every reader of a sub-channel pre-gap keys
+# on (`rip_audit.render`). The second has the two counts after the new clause, so
+# the optional `rawpw` group admits that clause here: without it the line fell
+# through to `_PREGAP_SOURCE`, kept whole, its two counts not read (their S16).
+# `provenance` is everything before the counts; with `)` added it is the agreeing
+# form's whole value, so a two-search line and the matching one-search line give
+# the same `pregap_source`, and only the pair differs.
 _PREGAP_SOURCE_TWO_SEARCHES = re.compile(
-    r"^\s{1,8}Pregap source:\s+sub-channel \(not signalled by TOC; two searches "
+    r"^\s{1,8}Pregap source:\s+(?P<provenance>sub-channel \(not signalled by TOC"
+    r"(?P<rawpw>; formatted Q left LSN -?\d{1,9} undecided, a raw P-W re-read "
+    r"decided it)?); two searches "
     r"read (?P<first>-?\d{1,9}) and (?P<second>-?\d{1,9}) frames, the first is "
     r"used\)\s*$"
 )
@@ -1099,6 +1120,8 @@ _PREGAP_SEARCH = re.compile(r"^\s{1,8}Pregap search:\s{1,8}(?P<value>\S.*)$")
 #: What `TrackResult.pregap_source` reads when the two-search form was printed:
 #: the provenance part of the line, which is the agreeing form's whole value
 #: (`cyanrip@cef0f629:src/cyanrip_log.c:443`). The counts go to their own field.
+#: (The `.38` form with a raw P-W re-read keeps that clause in the provenance; see
+#: `_PREGAP_SOURCE_TWO_SEARCHES`.)
 PREGAP_SOURCE_SUB_CHANNEL: Final[str] = "sub-channel (not signalled by TOC)"
 
 
@@ -4635,7 +4658,10 @@ def parse_cyanrip_log(text: str) -> RipLog:
             # its whole value as a source name.
             match = _PREGAP_SOURCE_TWO_SEARCHES.match(line)
             if match:
-                current.pregap_source = PREGAP_SOURCE_SUB_CHANNEL
+                # The provenance before the counts, closed: the plain form gives
+                # `PREGAP_SOURCE_SUB_CHANNEL`; `.38`'s re-read form keeps its
+                # clause, as its one-search line does whole.
+                current.pregap_source = match.group("provenance") + ")"
                 current.pregap_search_frames = _pregap_search_pair(match)
                 continue
 

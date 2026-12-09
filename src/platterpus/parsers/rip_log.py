@@ -497,7 +497,10 @@ class TrackResult:
     # (`cyanrip@cef0f629:src/cyanrip_log.c:432-440`). First search first; the
     # first is the one ripped, cued and listed in `Gaps:`. `pregap_source` then
     # still reads `sub-channel (not signalled by TOC)`, because the provenance is
-    # the same and the disagreement is a second fact in its own slot.
+    # the same and the disagreement is a second fact in its own slot. (`.38`'s
+    # form with `formatted Q left LSN N undecided, a raw P-W re-read decided it`
+    # before the counts keeps that clause in `pregap_source`, as its one-search
+    # line does; the counts come here the same way.)
     #
     # None is "the ripper printed no disagreement", which is three cases the log
     # cannot tell apart and we must not either: an older build that searched

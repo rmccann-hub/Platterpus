@@ -2289,7 +2289,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5142** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **5142 -> 5150** (2026-12-09, the fork's round 45 lap 9 S18): `_OFFSET` reads the singular `sample` of an offset of one, with the comment citing the source line that inflects it.
     # **5150 -> 5181** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the track field, its hand-over, its rule in the track loop with the unrecognised-wording warning, and its place in the enumerated track patterns.
-    "parsers/cyanrip_log.py": 5181,
+    # **5181 -> 5207** (2026-12-09, the fork's round 45 lap 9 S9 and S16): the two-search `Pregap source:` pattern admits `.38`'s raw P-W re-read clause before its counts, with the comment quoting both new forms from the source, and its handler keeps that clause in the provenance.
+    "parsers/cyanrip_log.py": 5207,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2338,7 +2339,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 1337 -> 1342 (2026-12-03, TASKS R44): `TrackResult.read_start_sector`, with the comment saying what it is counted from.
     # **1333 -> 1341** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `RipLog.output_folders`, `tray_lock` and `naming_scheme_warnings`, read by `parsers/cyanrip_run_notes.py`.
     # **-> 1353** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "parsers/rip_log.py": 1360,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`
+    "parsers/rip_log.py": 1363,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`; +3 2026-12-09: the `.38` re-read form of the two-search line, in `pregap_search_frames`' comment
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
