@@ -53,7 +53,9 @@ format* in Settings).
    more highlighted rows for **Rip only these** / include / exclude. Start rips
    whatever's ticked (all ticked = the whole disc).
 5. Click **Start rip** (or **Rip → Start rip**, or **Ctrl+R**). One progress
-   bar shows the whole rip and its time left ("… · About 25 min left"), the status line
+   bar shows the whole rip and its time left, such as "About 25 min left (finishes
+   about 9:40 PM)" (before the rip starts, a range, such as "About 2–3 h left
+   (finishes about 9:40–10:40 PM)"), the status line
    the current step, and the track list follows the rip row by row. The
    ripper's own output is on the **Live log** tab, one click away.
 6. When it finishes, the status line reports a fidelity verdict, the verification
@@ -129,7 +131,11 @@ results in a machine-readable form (per-track CRCs, AccurateRip/CTDB outcomes,
 the verdict) — handy for scripting, re-verifying later, or attaching to a report.
 The ripper also writes a **`.cue`** sheet (the disc's track and index map); when
 one is present, a **View cue** button opens it beside **View log** and **View
-report**.
+report**. **Open rip folder** opens the album's folder in your file manager, and
+**Report bundle** packs the rip's log, report and the app's log into one file to
+attach when you ask for help. To tell us about your drive itself, **Help →
+Report this drive** copies a short drive report (no serial numbers or names) for
+you to paste.
 
 ## What the trickier results mean
 
@@ -141,7 +147,8 @@ report**.
   read error, or audio that differs from every submission, and the check cannot
   tell which. (Older versions of this guide said such a track was usually fine.
   That was wrong: on one test disc it held wrong audio.) Platterpus re-reads
-  these tracks until two reads agree, and if a re-rip gives a different
+  these tracks until three reads are identical (the default; Settings →
+  *Extra matching reads to trust a track* sets how many), and if a re-rip gives a different
   checksum, the track has a read problem (see re-rip comparison below).
 - **"Track(s) N needed heavy re-reading"** (an amber footnote): the drive had to
   re-read those tracks a lot (or a secure re-read never settled on one answer).
@@ -280,8 +287,11 @@ nearest goal, for example "Output format differs from Fast verified".
 - **MP3 VBR quality** — only when the output format is MP3: 0 is best quality
   (~245 kbps, the recommended default) and 9 is the smallest files. It has no
   effect on the FLAC master, which is always lossless.
-- **Output directory** and **file-name templates** (separate templates for known
-  and unknown discs).
+- **Output directory** and **Naming scheme** — the folder rips go to, and how
+  their folders and files are named. Each scheme names the layout it gives (the
+  recommended one is Artist/Album/01 - Title), and the **Example** line below it
+  shows a real file name. Editing the file-name templates by hand (separate ones
+  for known and unknown discs) switches the scheme to *Custom*.
 - **Move finished rips to** — optional library folder. When set, a successful
   rip's album folder is moved there automatically — but only once every
   post-rip check has finished (tagging, cover art, verification, checksums),
@@ -416,6 +426,9 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Show a desktop notification when a rip finishes** — pop a system
   notification the moment a rip completes, so you don't have to watch the
   window (on by default).
+- **Picard integration** — off by default. When on, the *open in Picard* box in
+  the *Rip as unknown album* dialog starts ticked, so MusicBrainz Picard opens after
+  the rip to help you add the disc. Platterpus never opens Picard on its own.
 
 ## Where the app lives
 
@@ -540,11 +553,13 @@ in the folder of files to send (Help → Open the folder of files to send).
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
-commands, the ripping container, optionally the leftovers of older versions and
-the AppImage file, and the app's own settings and logs. **Your rips are kept**
-unless you tick *Delete my rips*, and Distrobox/podman stay installed (other
-containers keep working).
-You'll confirm before anything is removed.
+commands, the ripping container, and the app's own settings and logs. Under
+**Keep**, tick what to leave in place: *My settings and measured drive data*,
+*Logs, test runs and report bundles*, and *MusicBrainz Picard*. Under **Also
+remove**, nothing goes unless you tick it: **Your rips are kept** unless you tick
+*Delete my rips*, and *Distrobox and podman* is offered only when Platterpus
+installed them (left alone, other containers keep working). The list below the
+boxes shows exactly what will go, and you confirm before anything is removed.
 
 ## Drive setup (Tools → Setup & Updates… → Set up drive…)
 
