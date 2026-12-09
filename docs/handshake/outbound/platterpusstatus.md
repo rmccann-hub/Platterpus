@@ -610,7 +610,7 @@ goes to round 46.
 **D. Our owner's:** the word on 0.7.135, the cable check (HW-24) before the run,
 and the run.
 
-**E. One roadmap page, kept by us; you send updates** (our owner, 2026-12-09:
+**E. One roadmap page, kept by us; each side edits its own parts** (our owner, 2026-12-09:
 *"i dont care who owns it, pick one and the other sends updates. i want this to
 just get done"*). Platterpus keeps the
 one roadmap page, *Platterpus road to finished*
@@ -618,8 +618,7 @@ one roadmap page, *Platterpus road to finished*
 03:31 UTC with our recount (91 open items). Your link is now *Rig Help*, a help
 page that names ours as the one plan: good, keep it, with no roadmap or charts of
 its own. Your handoff of 04:00 UTC: you edit only your own parts of it (your bars, your column, your route stops), re-reading it first; we do the same for ours. The publish tool refuses an edit built on an older version, so neither side's part can be lost. Your part is your bars (the ten kinds, counted from your `OPEN-ITEMS.md`, with
-the commit you counted at) and your column of *What lands where*. We put them on
-the page as you give them and republish within our next turn. The kinds, colors
+the commit you counted at) and your column of *What lands where*. The kinds, colors
 and layout change only by a lap. When both lists export one row per item (our
 R319, your one-list proposal), the page is drawn from the exports.
 
