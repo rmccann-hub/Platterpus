@@ -412,3 +412,58 @@ def test_the_bound_is_lifted_before_the_first_rip_and_the_header_says_how_long()
     for _, args in _rips():
         folder = args[args.index("-D") + 1]
         assert folder.isascii() and folder.isalnum(), folder
+
+
+def _timed_out_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: str) -> Any:
+    """A run whose every `cyanrip` call times out, as `run_capture` reports it."""
+    from test_uiscript_cyanrip_verb import _pump, _window_with_rips_folder
+
+    from platterpus.adapters.rip_backend import RipError
+    from platterpus.uiscript import runner as runner_mod
+
+    def timed_out(*_a: object, timeout: float, **_k: object) -> tuple[int, str]:
+        raise RipError(f"cyanrip timed out after {timeout:.0f}s")
+
+    monkeypatch.setattr("platterpus.adapters.rip_backend.run_capture", timed_out)
+    run = runner_mod.ScriptRunner(_window_with_rips_folder(str(tmp_path)))
+    monkeypatch.setattr(run, "_free_reader", lambda *_a, **_k: None)
+    run.start(parse(script))
+    _pump(run)
+    return run
+
+
+def test_a_planned_kill_is_info_and_an_unplanned_timeout_stays_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R313: X4 kills a rip 30 s in on purpose, and the owner's run of
+    2026-12-08 recorded that as an ERROR, `exit: null (never reaped)`, though the
+    reader stopped in order and recorded its own exit 143 (the fork's round 45
+    lap 3 S17). `planned` makes the kill the test: info, naming the reader's own
+    record. It is consumed by that one step, so the next timeout is an error."""
+    run = _timed_out_run(
+        tmp_path,
+        monkeypatch,
+        "cyanrip-timeout 30 planned\ncyanrip -N --version\ncyanrip -N --version",
+    )
+    first, killed, later = run._report.steps[:3]
+    assert first.outcome is Outcome.INFO and "kill is the test" in first.detail
+    assert killed.outcome is Outcome.INFO, killed.detail
+    assert "the kill is the test" in killed.detail
+    assert "--diagnostics record" in killed.detail
+    assert later.outcome is Outcome.ERROR, "a planned kill covers one step only"
+    assert "never reaped" in later.detail
+
+
+def test_cyanrip_timeout_refuses_a_second_word_that_is_not_planned(
+    tmp_path: Path,
+) -> None:
+    from test_uiscript_cyanrip_verb import _pump, _window_with_rips_folder
+
+    from platterpus.uiscript import runner as runner_mod
+
+    run = runner_mod.ScriptRunner(_window_with_rips_folder(str(tmp_path)))
+    run.start(parse("cyanrip-timeout 30 maybe"))
+    _pump(run)
+    step = run._report.steps[0]
+    assert step.outcome is Outcome.ERROR and "is not `planned`" in step.detail
+    assert not run._cyanrip_kill_planned

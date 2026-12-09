@@ -141,7 +141,7 @@ text is taken verbatim as one value.
 | `run-block` | 4 | ready | run-block <name> ×<N> as <label> — run the built-in block <name> N times (1 to 20), the runs labelled <label>1 to <label>N; expanded when the run starts, so the estimate counts every step (xN is accepted for ×N) |
 | `expect-repeats` | 2–5 | ready | expect-repeats <label> same-crc|verified|at-least K of N — across the runs of <label>: every track's CRC32 the same, every track verified in every run, or verified in at least K of the N; a fail names the run and the track, and a run with no record is not determined |
 | `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray) and (read-c2) to --lock-tray and --read-c2 for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
-| `cyanrip-timeout` | 1 | ready | cyanrip-timeout <seconds> — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe |
+| `cyanrip-timeout` | 1–2 | ready | cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
 | `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter |
@@ -1179,10 +1179,10 @@ found nothing wrong*.
     {
       "name": "cyanrip-timeout",
       "min_args": 1,
-      "max_args": 1,
+      "max_args": 2,
       "takes_paths": false,
       "implemented": true,
-      "help": "cyanrip-timeout <seconds> \u2014 how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe"
+      "help": "cyanrip-timeout <seconds> [planned] \u2014 how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error"
     },
     {
       "name": "expect-cyanrip",

@@ -1,0 +1,30 @@
+# =============================================================================
+# FULL ACCEPTANCE RUN, ONE DISC — the Full acceptance run with no disc swaps
+# =============================================================================
+#
+#   The owner, 2026-12-09: "split up full acceptance into the primary which will
+#   be multiple disks and such, and one that is 1 disk at a time".
+#
+#   What it is: every section of the Full acceptance run that needs only the
+#   reference disc, in the same order, with the same baseline and the same
+#   checks. What it leaves out: the five parts that ask for another disc (the
+#   damaged disc's Read-speed cap and secure re-read, the Disc census of every
+#   other disc, and an unknown disc), so nobody needs to be there to swap one.
+#   The last section, closing the console mid-rip, is still yours by hand.
+#
+#   Not evidence: only the whole Full acceptance run, with its swaps, counts
+#   toward a version or a handshake close (`uiscript/run_sizes.py`).
+#
+#   Generated from the same blocks as the Full acceptance run
+#   (`uiscript/blocks.py`, ONE_DISC_ORDER), so the two cannot drift: edit a
+#   block, then run `python3 scripts/emit_rig_scripts.py`.
+# -----------------------------------------------------------------------------
+
+log =============================================================
+log FULL ACCEPTANCE RUN, ONE DISC - the reference disc only, no swaps
+log order: cheapest and least likely to fail first
+log the first rip is section F; the long one is section N
+log then every other reference-disc test (W1 to X6), and the console's
+log close by hand last; the damaged, census and unknown discs are left out
+log =============================================================
+

@@ -131,7 +131,8 @@ class PrebuiltTest:
             blocks.title_of(name)
             for name in self.blocks
             # A smaller size declines the Full acceptance run's extras: not what it runs.
-            if self.size == run_sizes.FULL or name not in blocks.EXTRAS
+            if (self.size == run_sizes.FULL or name not in blocks.EXTRAS)
+            and name not in blocks.UNTITLED
         ]
         for repeat in self.repeats:
             titles.append(f"{blocks.title_of(repeat.block)} ×{repeat.count}")
@@ -218,6 +219,15 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         blocks.FULL_ORDER,
         uncounted="the damaged disc's hard tracks, which can add hours",
+    ),
+    PrebuiltTest(
+        "fullonedisc",
+        "Full acceptance, one disc",
+        "Every test on the reference disc once, overnight, with no disc to swap: "
+        "the Full acceptance run without the damaged, census and unknown discs. "
+        "Its last step is yours.",
+        run_sizes.FULL,
+        blocks.ONE_DISC_ORDER,
     ),
     PrebuiltTest(
         "standard",

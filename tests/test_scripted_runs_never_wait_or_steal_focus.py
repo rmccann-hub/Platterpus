@@ -20,7 +20,16 @@ import pytest
 pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from platterpus.ui.dialogs import quiet_presentation as centering
 from platterpus.ui.dialogs.auto_center import DialogCenterFilter
@@ -33,10 +42,16 @@ _SRC: Final[Path] = Path(__file__).resolve().parents[1] / "src" / "platterpus"
 
 
 @pytest.fixture(autouse=True)
-def _loud_presentation_after(qapp: object) -> Generator[None, None, None]:
-    """Every test here leaves windows presenting normally, as it found them."""
+def _loud_presentation_after(
+    qapp: object, monkeypatch: pytest.MonkeyPatch
+) -> Generator[None, None, None]:
+    """Every test here starts with Platterpus in front and leaves windows
+    presenting normally, as it found them: who is in front is pinned, never
+    read off the test machine's window system (`docs/testing.md` §5.ah)."""
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: False)
     yield
     centering.present_quietly(False)
+    centering._held.clear()
 
 
 class _Window(QWidget):
@@ -228,3 +243,128 @@ def test_the_app_asks_for_the_front_in_one_place() -> None:
         if ".activateWindow()" in text:
             offenders.append(path.name)
     assert not offenders, f"raise and focus outside bring_to_front: {offenders}"
+
+
+# --- Another program in front (the owner, 2026-12-09) -------------------------
+#
+# *"stop it from stealing focus from other windows ... stop all from doing
+# that"*. Qt's X11 plugin asks the window manager to activate every window it
+# maps while `QGuiApplication.modalWindow()` is that window
+# (`quiet_presentation`'s docstring has the line). These tests hold what makes
+# that check false: Qt never registers the window as modal.
+
+
+def _main_with_button() -> tuple[QWidget, QPushButton, list[int]]:
+    main = QWidget()
+    main.setWindowTitle("main")
+    button = QPushButton("behind", main)
+    QVBoxLayout(main).addWidget(button)
+    clicks: list[int] = []
+    button.clicked.connect(lambda: clicks.append(1))
+    main.show()
+    QApplication.processEvents()
+    return main, button, clicks
+
+
+@pytest.mark.parametrize("in_front", [True, False])
+def test_a_modal_window_is_never_registered_modal_while_another_program_is_in_front(
+    in_front: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: in_front)
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    main, _button, _clicks = _main_with_button()
+    try:
+        box = _box(main, "question", "Is this held?")
+        handle = box.windowHandle()
+        assert handle is not None
+        # Qt's own list: the xcb plugin asks for focus only when this is the box.
+        assert (QGuiApplication.modalWindow() is handle) is not in_front
+        assert (handle.modality() == Qt.WindowModality.NonModal) is in_front
+        box.done(0)
+        QApplication.processEvents()
+        # Put back on hide, so the next show is decided afresh.
+        assert handle.modality() == Qt.WindowModality.ApplicationModal
+        assert not centering._held
+    finally:
+        app.removeEventFilter(flt)
+        main.hide()
+        main.deleteLater()
+
+
+def test_the_window_behind_a_held_question_refuses_clicks_until_it_closes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: True)
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    main, button, clicks = _main_with_button()
+    try:
+        box = _box(main, "question", "Is this held?")
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+        assert clicks == [], "a click reached the window behind an open question"
+        ok = box.button(QMessageBox.StandardButton.Ok)
+        assert ok is not None
+        QTest.mouseClick(ok, Qt.MouseButton.LeftButton)
+        QApplication.processEvents()
+        assert not box.isVisible(), "the question itself must take clicks"
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+        assert clicks == [1], "the window behind stayed blocked after the question"
+    finally:
+        app.removeEventFilter(flt)
+        main.hide()
+        main.deleteLater()
+
+
+def test_coming_back_to_platterpus_hands_the_keyboard_to_the_held_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: True)
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    main, _button, _clicks = _main_with_button()
+    raised: list[QWidget] = []
+    try:
+        box = _box(main, "question", "Is this held?")
+        monkeypatch.setattr(centering, "another_program_is_in_front", lambda: False)
+        monkeypatch.setattr(centering, "bring_to_front", raised.append)
+        centering.note_application_state(Qt.ApplicationState.ApplicationInactive)
+        assert raised == []
+        centering.note_application_state(Qt.ApplicationState.ApplicationActive)
+        assert raised == [box]
+        box.done(0)
+    finally:
+        app.removeEventFilter(flt)
+        main.hide()
+        main.deleteLater()
+
+
+def test_bring_to_front_does_nothing_while_another_program_is_in_front(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    widget = _Raisable()
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: True)
+    centering.bring_to_front(widget)  # type: ignore[arg-type]  # a stand-in
+    assert (widget.raised, widget.activated) == (0, 0)
+
+
+def test_a_just_launched_app_is_not_treated_as_behind_another_program(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Before the app was ever in front, its first window may take focus: the
+    person just started it. The real function, not the fixture's stand-in."""
+    monkeypatch.undo()
+    monkeypatch.setattr(centering, "_been_in_front", False)
+    assert centering.another_program_is_in_front() is False
+
+
+def test_the_app_follows_who_is_in_front() -> None:
+    source = (_SRC / "app.py").read_text(encoding="utf-8")
+    assert "applicationStateChanged.connect(" in source
+    assert "quiet_presentation.note_application_state" in source

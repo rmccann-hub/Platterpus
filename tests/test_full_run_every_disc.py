@@ -60,9 +60,10 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
-    # R312 (2026-12-08): G2 waits for its rip before `record-accuracy`. Was
+    # R313 (2026-12-09): F's kill is `planned`. R312 (2026-12-08): G2 waits for
+    # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
-    "drivecap.txt": "6c32bae61c739a73a5170beef3005c9366db981c47210426c3d5462bb2f30120",
+    "drivecap.txt": "3546368ec9d7de57d0b7688573566fd058a5e9eef351f7747c7eb8f61b585450",
     "drivespeed.txt": "24ed1eca16c5e1e23bf05d026e30d071fc755801d5dc6c541ac9cfada2fde7a5",
     "drivemode.txt": "2776ac5041d24cc1e9742ede2bc4054b6662a6112dee3726c871aaa2c6d26ca0",
     "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
@@ -165,6 +166,7 @@ DUPLICATES: Final[dict[str, tuple[str, ...]]] = {
 NOT_FULLS: Final[frozenset[str]] = frozenset(
     {
         "full",
+        "fullonedisc",  # the Full run less its disc swaps (the owner, 2026-12-09)
         "standard",
         "quick",
         "drivetests",

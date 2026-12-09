@@ -900,7 +900,11 @@ has happened here:
    steps are recorded as prevented; nothing before it is lost. The single tests
    (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
    screen as they were, and four bundles join them: Drive tests, All discs
-   census, Damaged disc and Short checks.
+   census, Damaged disc and Short checks. **Full acceptance, one disc** (the
+   owner, 2026-12-09) is this run on the reference disc alone: every section but
+   the damaged disc's (Z1 to Z6, N2 to N5), the census (Z7) and the unknown disc
+   (Z10), so no swap asks for a disc and only Z9's close is by hand.
+   It is not evidence; the run a round closes on is the whole one.
 4. **Upload the test bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
    answer), the exact argv as spawned, and complete output with stderr merged and

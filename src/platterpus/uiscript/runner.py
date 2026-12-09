@@ -597,6 +597,9 @@ class ScriptRunner(
         #: How long a `cyanrip` step may run before it is killed; the
         #: `cyanrip-timeout` verb sets it for the rest of a run (TASKS R123).
         self._cyanrip_timeout_s: float = CYANRIP_VERB_TIMEOUT_S
+        #: The next `cyanrip` step's kill is the test (``cyanrip-timeout N
+        #: planned``, X4; TASKS R313). Consumed by that step, whatever its end.
+        self._cyanrip_kill_planned: bool = False
         #: The folders this run's `cyanrip -D` steps wrote, in order, so the run's
         #: bundle carries each rip's own log, cue and record
         #: (`uiscript/scripted_rip_dirs.py`, 2026-11-04).
@@ -646,6 +649,7 @@ class ScriptRunner(
         self._deadline = None
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
+        self._cyanrip_kill_planned = False
         self._scripted_rip_dirs = []
         self._readers_to_release = []
         # A new run starts with no tier, no dependency and an empty ledger. Reset
@@ -1887,6 +1891,15 @@ class ScriptRunner(
         is not a whole number of seconds from 1 is refused at the boundary.
         """
         text = step.args[0]
+        planned = len(step.args) > 1
+        if planned and step.args[1] != "planned":
+            self._record(
+                step,
+                Outcome.ERROR,
+                f"{step.args[1]!r} is not `planned`, the one word this verb takes "
+                f"after the seconds; the bound stays {self._cyanrip_timeout_s:.0f}s",
+            )
+            return
         if not text.isdigit() or int(text) < 1:
             self._record(
                 step,
@@ -1897,6 +1910,7 @@ class ScriptRunner(
             return
         asked = float(int(text))
         self._cyanrip_timeout_s = min(asked, MAX_RIP_WAIT_S)
+        self._cyanrip_kill_planned = planned
         clamp = (
             f" [CLAMPED: asked for {asked:.0f}s, the cap is {MAX_RIP_WAIT_S:.0f}s]"
             if asked > MAX_RIP_WAIT_S
@@ -1906,7 +1920,10 @@ class ScriptRunner(
             step,
             Outcome.INFO,
             f"each later cyanrip step may take {self._cyanrip_timeout_s:.0f}s "
-            f"before it is killed{clamp}",
+            f"before it is killed{clamp}"
+            + (
+                "; the next one's kill is the test, recorded as info" if planned else ""
+            ),
         )
 
     def _do_cyanrip(self, step: Step) -> None:
@@ -2129,10 +2146,31 @@ class ScriptRunner(
             )
             return
         self._pending_cyanrip = None
+        planned = self._cyanrip_kill_planned
+        self._cyanrip_kill_planned = False
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
             # the container reads on unless its drive is freed.
             self._free_reader(job, "a cyanrip verb timed out")
+            if planned:
+                # X4 (TASKS R313): the kill is the test. What our step can see is
+                # the host side, killed; the reader in the container stops in
+                # order and records its own exit (143 and `interrupted_by` on the
+                # owner's 2026-12-08 run, the fork's round 45 lap 3 S17), so the
+                # line names that record instead of claiming an exit it never saw.
+                self._last_cyanrip_exit = None
+                self._last_cyanrip_output = job.error
+                self._latch_ripper_identity(job.error)
+                self._record(
+                    job.step,
+                    Outcome.INFO,
+                    f"{_job_invocation(job)}\nexit: not seen here (the kill is the "
+                    f"test): the host side was killed after {elapsed:.0f}s as "
+                    "planned and the reader freed; the reader's own exit and how "
+                    f"it stopped are in its --diagnostics record and log\n{job.error}",
+                    elapsed=elapsed,
+                )
+                return
         if job.result is None:
             # Tri-state, always: nothing was reaped, so the exit code is None and
             # must never be written as 0.

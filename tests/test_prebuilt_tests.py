@@ -114,10 +114,17 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned 2026-12-08 for TASKS R312: X7 waits for its rip (`wait-for-rip
 #: 3600`) before `record-accuracy`, after the owner's Full run of that day went on
 #: without it and every later step found the rip still reading: 1204 (1454).
+#: Re-pinned 2026-12-09 for TASKS R313: X4\'s `cyanrip-timeout 30 planned`, so its
+#: deliberate kill is recorded as info: still 1204 (1454).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "6ad9564094b435eab438d141366470d722bb2c77c556d40dae850238c64ae4ef",
+        "021df3b0ba4880dcf53f92fdfb1e79cf8d3faa4ba4b7cfb3fd2236fa9a06bdf7",
         1204,
+    ),
+    # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
+    "fullacceptanceonedisc.txt": (
+        "d1151628f4bb27b9ed981b5e7d98375b7536483d4cc8b4d6f3da02ae696fc784",
+        1099,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -133,6 +140,7 @@ def _sha(text: str) -> str:
 def test_the_full_run_has_its_blocks_in_order() -> None:
     assert blocks.FULL_ORDER == (
         "fullstart",
+        "fullbaseline",
         "identity",
         "settingsdialogs",
         "disc",
@@ -183,6 +191,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         == set(blocks.GENERATED_FILES)
         == {
             "fullacceptance.txt",
+            "fullacceptanceonedisc.txt",
             "quickcheck.txt",
         }
     )
@@ -283,8 +292,9 @@ def test_the_generator_check_passes_and_catches_a_hand_edit(
 
 def test_the_prebuilt_list_has_its_tests_in_order() -> None:
     names = [test.name for test in prebuilt.PREBUILT]
-    assert names[:10] == [
+    assert names[:11] == [
         "full",
+        "fullonedisc",
         "standard",
         "quick",
         "drivetests",
@@ -463,3 +473,53 @@ def test_the_scripts_folder_lists_files_by_name_and_skips_the_rest(
     (tmp_path / "folder").mkdir()
     assert [p.name for p in script_files.user_scripts(tmp_path)] == ["A run", "b.txt"]
     assert script_files.user_scripts(tmp_path / "absent") == ()
+
+
+# --- The one-disc Full acceptance run (the owner, 2026-12-09) -----------------
+
+
+def test_the_one_disc_run_is_the_full_run_less_its_swaps_and_asks_for_no_disc() -> None:
+    """*"split up full acceptance into the primary which will be mutiple disks
+    and such, and one that is 1 disk at a time"*: every block of the Full run
+    but its header and the five that ask for another disc, in the Full run's
+    order, and not one `swap-disc` that could ask for a disc."""
+    order = blocks.ONE_DISC_ORDER
+    assert order[0] == "onediscstart"
+    assert order[1:] == tuple(
+        name
+        for name in blocks.FULL_ORDER
+        if name != "fullstart" and name not in blocks.MULTI_DISC
+    )
+    # A floor, so the check cannot pass by leaving everything out.
+    assert len(order) >= len(blocks.FULL_ORDER) - len(blocks.MULTI_DISC)
+    assert blocks.MULTI_DISC <= set(blocks.FULL_ORDER)
+    text, problem = blocks.joined_text(order)
+    assert not problem
+    swaps = [
+        line.split() for line in text.splitlines() if line.startswith("swap-disc ")
+    ]
+    # The console-close section's `swap-disc ... back` passes at once when the
+    # disc the run began with is still in, so it asks for nothing.
+    assert all("back" in words for words in swaps), swaps
+    assert "the damaged disc" not in "\n".join(
+        line for line in text.splitlines() if line.startswith("log ---")
+    )
+
+
+def test_the_one_disc_run_is_offered_and_is_not_evidence() -> None:
+    test = prebuilt.PREBUILT_BY_NAME["fullonedisc"]
+    assert test.blocks == blocks.ONE_DISC_ORDER
+    assert prebuilt.evidence_sentence(test.size, test.name) == prebuilt.EVIDENCE_NO
+    full = prebuilt.PREBUILT_BY_NAME[prebuilt.FULL_TEST]
+    assert prebuilt.evidence_sentence(full.size, full.name) == prebuilt.EVIDENCE_YES
+
+
+def test_splitting_the_header_left_the_full_run_byte_for_byte() -> None:
+    """The header was cut in two so the one-disc run could have its own; the
+    Full run joined from the two halves is the file the pins above hold."""
+    text, problem = blocks.joined_text(blocks.FULL_ORDER)
+    assert not problem
+    packaged = (blocks.blocks_dir().parent / "fullacceptance.txt").read_text(
+        encoding="utf-8"
+    )
+    assert text == packaged

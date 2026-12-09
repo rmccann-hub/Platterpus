@@ -230,14 +230,10 @@ class RunTestsDialog(CenteredDialog):
             rows * row_height + 2 * self._prebuilt_list.frameWidth() + 4
         )
         box.addWidget(self._prebuilt_list)
-        where = QLabel(
-            f"Your own scripts are read from {self._scripts_dir} when this screen "
-            "opens; each is marked (yours).",
-            page,
-        )
-        where.setWordWrap(True)
-        where.setTextFormat(Qt.TextFormat.PlainText)
-        box.addWidget(where)
+        # Where your own scripts come from is said on the Script file tab, not
+        # here: the screen opens at the height of its tallest page, which is
+        # this one, and at a 1,100 px screen's cap that sentence's two lines
+        # were the room the one-disc Full acceptance run's row needed (R324).
         # Keeps the list at the top of a page taller than its rows.
         box.addStretch(1)
         return page
@@ -293,7 +289,9 @@ class RunTestsDialog(CenteredDialog):
         explain = QLabel(
             "Any file name. It is checked before Run is enabled: plain UTF-8 text, "
             f"at most {script_files.MAX_SCRIPT_BYTES // 1024} KB, and every line a "
-            "step the script language knows.",
+            "step the script language knows. Your own scripts are also read from "
+            f"{self._scripts_dir} when this screen opens, and listed on the first "
+            "tab, each marked (yours).",
             page,
         )
         explain.setWordWrap(True)

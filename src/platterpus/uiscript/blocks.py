@@ -78,6 +78,8 @@ KIND_DRIVE: Final[str] = "drive"
 KIND_REPEAT: Final[str] = "repeat"
 #: A part only a pre-built bundle runs (TASKS R260).
 KIND_PART: Final[str] = "part"
+#: The one-disc Full acceptance run's own opening (the owner, 2026-12-09).
+KIND_ONE_DISC: Final[str] = "onedisc"
 
 #: The placeholder a repeatable block carries, replaced with each run's label.
 LABEL_PLACEHOLDER: Final[str] = "(label)"
@@ -120,6 +122,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("drivesetup", "Drive setup check", KIND_DRIVE, _RD, combinable=True),
     # --- The Full acceptance run, cut at its section headers --------------
     Block("fullstart", "Full acceptance run: header and settings baseline", KIND_FULL),
+    # The second half of that header, cut off so the one-disc run can carry its
+    # own first half (R324); named once, by the half before it (`UNTITLED`).
+    Block("fullbaseline", "Full acceptance run: settings baseline", KIND_FULL),
     Block("identity", "Identity: which ripper build", KIND_FULL, combinable=True),
     Block("settingsdialogs", "Settings and dialogs", KIND_FULL, combinable=True),
     Block("disc", "Disc identification", KIND_FULL, _OFFSET, combinable=True),
@@ -192,6 +197,11 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(
         "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
     ),
+    Block(
+        "onediscstart",
+        "Full acceptance run, one disc: header and settings baseline",
+        KIND_ONE_DISC,
+    ),
 )
 
 #: Name → block.
@@ -209,6 +219,26 @@ EXTRAS: Final[frozenset[str]] = frozenset(
     block.name for block in BLOCKS if block.kind == KIND_EXTRA
 )
 
+#: The parts of the Full acceptance run that ask for another disc: the one-disc
+#: run leaves them out (the owner, 2026-12-09: *"split up full acceptance into the
+#: primary which will be mutiple disks and such, and one that is 1 disk at a
+#: time"*). Read by the test that holds the one-disc run to "no swap".
+MULTI_DISC: Final[frozenset[str]] = frozenset(
+    {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
+)
+
+#: Blocks a test's "Runs, in order" line does not name: each is the second half
+#: of a header the block before it already names (R324). Naming it too made the
+#: line one entry longer and Run tests one line taller, at its height cap.
+UNTITLED: Final[frozenset[str]] = frozenset({"fullbaseline"})
+
+#: The one-disc Full acceptance run, in order: its own header, then every block
+#: of the Full acceptance run after the Full run's header except
+#: :data:`MULTI_DISC`. Joined, these ARE ``fullacceptanceonedisc.txt``.
+ONE_DISC_ORDER: Final[tuple[str, ...]] = ("onediscstart",) + tuple(
+    name for name in FULL_ORDER if name != "fullstart" and name not in MULTI_DISC
+)
+
 #: The Quick check, in order: joined, these ARE ``quickcheck.txt``.
 QUICK_ORDER: Final[tuple[str, ...]] = tuple(
     block.name for block in BLOCKS if block.kind == KIND_QUICK
@@ -217,6 +247,7 @@ QUICK_ORDER: Final[tuple[str, ...]] = tuple(
 #: The generated files and the blocks each is joined from.
 GENERATED_FILES: Final[dict[str, tuple[str, ...]]] = {
     "fullacceptance.txt": FULL_ORDER,
+    "fullacceptanceonedisc.txt": ONE_DISC_ORDER,
     "quickcheck.txt": QUICK_ORDER,
 }
 

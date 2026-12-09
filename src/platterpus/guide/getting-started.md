@@ -63,7 +63,7 @@ first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.
 - The rip is checked against AccurateRip, and **Verify with CTDB after a rip** is on.
-- A track AccurateRip cannot confirm is read again until two reads agree.
+- A track AccurateRip cannot confirm is read again until three reads are identical (the default).
 - **Cover art:** is embedded in every file.
 - **Write an EAC-compatible log beside each rip** is on: a log in the layout Exact
   Audio Copy users know, written beside every rip as EAC writes its own. Platterpus

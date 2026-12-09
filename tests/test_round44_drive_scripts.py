@@ -260,6 +260,8 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
         for line in (folder / name).read_text(encoding="utf-8").splitlines()
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
+    # R324: the one-disc run is joined from the same blocks, so its lines are theirs.
+    carriers.add("fullacceptanceonedisc.txt")
     # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
     # hi ... odd hardware edge cases"): the cold and hot reads (R1, R2) and the
     # speed ends (Y8) record C2 the same way, a measurement in a `cyanrip` step,
@@ -299,7 +301,8 @@ def test_drivecaps_killed_rip_locks_the_tray_and_g_measures_what_is_left() -> No
     assert "(lock-tray)" in killed[0].args
     at = steps.index(killed[0])
     limits = [s for s in steps[:at] if s.verb == "cyanrip-timeout"]
-    assert limits[-1].args == ("30",), "the step's limit is what SIGKILLs it"
+    # R313: `planned` says the kill is the test, so it is recorded as info.
+    assert limits[-1].args == ("30", "planned"), "the step's limit is what kills it"
     cycles = [s for s in steps if s.verb == "cycle-tray"]
     assert len(cycles) == 3
     for cycle in cycles:
