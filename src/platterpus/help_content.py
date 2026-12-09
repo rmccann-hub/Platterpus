@@ -663,6 +663,20 @@ older setup.
   `platterpus-rip-failure.platterpus.json` and it embeds the ripper's own output
   plus this session's full debug log — it is the single most useful thing to send.
 
+## Reporting a problem
+
+Three steps, in this order:
+
+1. **Copy** — choose **Help → Copy diagnostics** and press **Copy to
+   clipboard**. The block names your versions and every problem the app
+   noticed this session, with the exact command that failed and what it printed.
+2. **Attach, if it was a rip** — press **Report bundle** under the finished
+   rip's results. It packs the rip's log, its report and the app's log into one
+   file in the folder of files to send (**Help → Open the folder of files to
+   send**). A test run packs its own test bundle there by itself.
+3. **Send** — open an issue at https://github.com/rmccann-hub/Platterpus/issues,
+   paste what you copied, and attach the bundle. Nothing is sent for you.
+
 ## Running the full acceptance test
 
 **Tools → Advanced → Run tests…** is the whole thing in one click. Choose a test

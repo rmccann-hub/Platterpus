@@ -834,3 +834,27 @@ def test_the_drive_setup_help_names_the_offset_button_the_window_has() -> None:
         assert label in guide, label
     assert MIN_AGREEING_TRACKS == 2  # the help's "two or more" is this number
     assert "two or more of the disc's tracks agree" in guide
+
+
+def test_the_guide_has_one_section_on_reporting_a_problem() -> None:
+    """Gap G24 (TASKS R297): the issue address was only in About and the drive
+    report's box, and *Report bundle* was not in the Guide's troubleshooting.
+    One *Reporting a problem* section says what to copy, what to attach and
+    where, with each button by the words its window shows."""
+    from platterpus.help_content import ISSUES_URL, user_guide
+
+    guide = user_guide()
+    start = guide.index("## Reporting a problem")
+    section = guide[start : guide.index("\n## ", start + 1)]
+    plain = re.sub(r"\s+", " ", section.replace("*", ""))
+    assert "Help → Copy diagnostics" in plain
+    assert ISSUES_URL in plain
+    assert "Report bundle" in plain
+    ui = REPO_ROOT / "src" / "platterpus" / "ui"
+    rip_progress = (ui / "rip_progress.py").read_text(encoding="utf-8")
+    assert 'QPushButton("Report &bundle"' in rip_progress
+    diagnostics = (ui / "dialogs" / "diagnostics_dialog.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'QPushButton("Copy to clipboard"' in diagnostics
+    assert "Copy to clipboard" in plain

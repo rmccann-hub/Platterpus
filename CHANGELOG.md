@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **The User Guide has one section on reporting a problem** (TASKS R297): copy with Help → Copy diagnostics, attach the rip's Report bundle, and open an issue on the project's issue page.
 - **The README's Rip settings at a glance names every Settings row** (TASKS R301): Disc image, Pre-emphasis, HDCD, Disc ISRC, the second read without AccurateRip, CTDB repair, EAC-style log, Naming scheme, Read speed, the notification, Picard integration and the rest, in the Settings window's own words.
 - **The README's release history no longer stops at 0.7.125** (TASKS R299): it keeps no running tally and points at Help → About Platterpus and the releases page.
 - **The Full acceptance script's header names the real menu item** (TASKS R298): Tools → Advanced → Run tests…, not the removed Run acceptance test….
