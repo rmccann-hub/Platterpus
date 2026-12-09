@@ -2577,7 +2577,7 @@ record-drive-speed afterfive
 
 log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
 run-size full
-cyanrip-timeout 30
+cyanrip-timeout 30 planned
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
 cyanrip-timeout 900
 wait 30

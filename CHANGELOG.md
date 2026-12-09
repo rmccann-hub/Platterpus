@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **A test step that kills a rip on purpose is recorded as information, not an error** (TASKS R313). The Full acceptance run's X4 and the Read-speed cap test stop a rip 30 seconds in to see what the drive does next, and the owner's run of 2026-12-08 marked that an error, though cyanrip stopped in order. Script writers: `cyanrip-timeout <seconds> planned`.
 - **The glossary test reads a span quoted with two backticks as code** (contributor-facing; the cyanrip fork's round 45 lap 7 S8). It read the opening pair as an empty span and the words inside as prose, so a quoted shell line could be refused for a word it only quotes.
 - **The Full acceptance run no longer stops after the tray-lock test** (TASKS R312). Its step X7 started a rip and, when the tray lock was not held, went straight on without waiting for that rip to finish, so every step after it found a rip still reading and refused, and the run stopped before the damaged disc (the owner's run of 2026-12-08, 0.7.134). It now waits for the rip, as does the Read-speed cap test; a new check refuses any script that reads a rip's result or the drive before the rip has ended.
 - **The evidence filing tool names every file of 0.7.134's Full acceptance run** (contributor-facing): a bare `cyanrip` step's own folder files under its name, the four new formats, X7's rip and the ISRC pair have names, and two cache probes in one run keep their step numbers apart. The owner's baseline run of 2026-12-08 is filed with it.

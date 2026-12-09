@@ -1223,10 +1223,13 @@ _VERB_LIST: tuple[Verb, ...] = (
     Verb(
         "cyanrip-timeout",
         1,
-        1,
-        "cyanrip-timeout <seconds> — how long each later `cyanrip` step in this run "
-        "may take before it is killed (default 300; over the rip cap of 36000 is "
-        "clamped to it and said); for a scripted rip, not a probe",
+        2,
+        "cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in "
+        "this run may take before it is killed (default 300; over the rip cap of "
+        "36000 is clamped to it and said); for a scripted rip, not a probe. "
+        "`planned` says the next `cyanrip` step's kill IS the test (X4): it is "
+        "recorded as info, naming the ripper's own record, where an unplanned "
+        "timeout is an error",
     ),
     Verb(
         "expect-cyanrip",

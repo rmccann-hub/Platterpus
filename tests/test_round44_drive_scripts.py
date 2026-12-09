@@ -299,7 +299,8 @@ def test_drivecaps_killed_rip_locks_the_tray_and_g_measures_what_is_left() -> No
     assert "(lock-tray)" in killed[0].args
     at = steps.index(killed[0])
     limits = [s for s in steps[:at] if s.verb == "cyanrip-timeout"]
-    assert limits[-1].args == ("30",), "the step's limit is what SIGKILLs it"
+    # R313: `planned` says the kill is the test, so it is recorded as info.
+    assert limits[-1].args == ("30", "planned"), "the step's limit is what kills it"
     cycles = [s for s in steps if s.verb == "cycle-tray"]
     assert len(cycles) == 3
     for cycle in cycles:

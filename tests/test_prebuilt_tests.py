@@ -114,9 +114,11 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned 2026-12-08 for TASKS R312: X7 waits for its rip (`wait-for-rip
 #: 3600`) before `record-accuracy`, after the owner's Full run of that day went on
 #: without it and every later step found the rip still reading: 1204 (1454).
+#: Re-pinned 2026-12-09 for TASKS R313: X4\'s `cyanrip-timeout 30 planned`, so its
+#: deliberate kill is recorded as info: still 1204 (1454).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "6ad9564094b435eab438d141366470d722bb2c77c556d40dae850238c64ae4ef",
+        "021df3b0ba4880dcf53f92fdfb1e79cf8d3faa4ba4b7cfb3fd2236fa9a06bdf7",
         1204,
     ),
     "quickcheck.txt": (
