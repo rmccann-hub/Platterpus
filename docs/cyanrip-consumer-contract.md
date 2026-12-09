@@ -55,7 +55,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `version_banner` | disc | `^cyanrip\\s+(?P<version>\\S+)(?:\\s+\\((?P<build>[^)]*)\\))?` |
 | `invoked_as` **(fork-only)** | disc | `^Invoked as:\\s+(?P<argv>\\S(?:.{0,3999}\\S)?)\\s*$` |
 | `drive` | disc | `^(?:Drive used\|Device model):\\s+(?P<drive>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `read_offset` | disc | `^Offset:\\s+(?P<sign>[+-])(?P<value>\\d+)\\s+samples` |
+| `read_offset` | disc | `^Offset:\\s+(?P<sign>[+-])(?P<value>\\d+)\\s+samples?\\b` |
 | `overread_mode` | disc | `^(?:Over\|Under)read mode:\\s+(?P<mode>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `album` | disc | `^Album:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `album_artist` | disc | `^Album artist:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |

@@ -2285,7 +2285,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5054 -> 5066** (2026-12-03, TASKS R44): `_START_LSN` keeps its `(with offset: N)` as `read_start_sector`, the read's own first sector an error position is counted from (the fork's round 36 lap 5 S7), with the builder field and its hand-over.
     # **5037 -> 5113** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): both spellings of the per-track AccurateRip rows, `is_ripper_error_line` asking `ripper_line_wordings` first (the new stop notice opens with a fatal prefix), the documented-list rows for the reworded lookup, cover-art and overwrite-refusal lines, and the rules, `_Disc` slots, handlers and hand-over for `Tray lock:`, `Output folder:` and the naming warning. Every reading lives in `ripper_line_wordings.py` and `parsers/cyanrip_run_notes.py`; the rules must sit in this file's tables.
     # **-> 5142** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "parsers/cyanrip_log.py": 5142,
+    # **5142 -> 5150** (2026-12-09, the fork's round 45 lap 9 S18): `_OFFSET` reads the singular `sample` of an offset of one, with the comment citing the source line that inflects it.
+    "parsers/cyanrip_log.py": 5150,
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one

@@ -194,7 +194,15 @@ _DRIVE = re.compile(
     r"^(?:Drive used|Device model):\s+(?P<drive>\S(?:.*\S)?|[^\S\n])\s*$"
 )
 # "Offset:         +667 samples" (sign printed explicitly by cyanrip).
-_OFFSET = re.compile(r"^Offset:\s+(?P<sign>[+-])(?P<value>\d+)\s+samples")
+#
+# **`samples?`, not `samples`: cyanrip inflects the unit.** An offset of one
+# sample either way prints `Offset:         +1 sample` / `-1 sample`
+# (`cyanrip@6366c078:src/cyanrip_log.c:1509-1511`, `offs_mag == 1 ? "sample" :
+# "samples"`, since the fork's `14bb6a2d` of 2026-08-06). The old pattern
+# required the plural, so such a drive's offset came out null, silently, in an
+# archival record (the fork's round 45 lap 9 S18). `\b` keeps the singular
+# from matching the start of some other word.
+_OFFSET = re.compile(r"^Offset:\s+(?P<sign>[+-])(?P<value>\d+)\s+samples?\b")
 # "Overread mode:  read in lead-in/lead-out"              → cyanrip `-O` ON  → EAC "Yes"
 # "Overread mode:  fill with silence in lead-in/lead-out" → default (no -O)  → EAC "No"
 #

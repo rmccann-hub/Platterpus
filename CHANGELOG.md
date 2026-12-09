@@ -20,6 +20,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **A drive whose read offset is one sample is no longer recorded with no offset** (the fork's round 45 lap 9 S18). cyanrip prints `Offset:         +1 sample` (or `-1 sample`) for an offset of one, and the log reader required `samples`, so the report's read offset came out empty, silently. Both forms now read, as every other offset does.
 - **Every lap of ours is held to `handshake.py --check` from its first commit** (contributor-facing; TASKS R199). A test runs the outbound check on every lap under `docs/handshake/outbound/`, held or sent, as one already does for the fork's laps; the 15 sent laps it refuses today are pinned by their bytes, with why.
 - **`expect-accuraterip` grades a track by the verdict's own AccurateRip summary** (contributor-facing; TASKS R73): the grading module's second copy of the v1/v2 ranking is gone, so the two cannot drift.
 - **Two tests that only searched source text now test behaviour** (contributor-facing; TASKS §5). The Settings wheel-guard test sends a wheel event to an unfocused spin box and checks its value held; the close test checks a pending report write finished before the window's close returned. Each fails with its fix reverted (`scripts/revert_probe.py`: detected).
