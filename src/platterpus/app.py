@@ -1317,10 +1317,17 @@ def main(argv: list[str] | None = None) -> int:
     # user is looking at, so a prompt never opens on a different monitor and
     # looks frozen. Parented to `app` so it lives for the whole session. No-op
     # under native Wayland (clients can't self-position). See auto_center.
+    from platterpus.ui.dialogs import quiet_presentation
     from platterpus.ui.dialogs.auto_center import DialogCenterFilter
 
     _dialog_center_filter = DialogCenterFilter(app)
     app.installEventFilter(_dialog_center_filter)
+    # Who is in front decides whether a window may take focus: none may while
+    # the person works in another program (the owner, 2026-12-09), and coming
+    # back hands the keyboard to a question that opened meanwhile.
+    cast("QApplication", app).applicationStateChanged.connect(
+        quiet_presentation.note_application_state
+    )
 
     # From here on, any uncaught exception (including ones raised inside a
     # Qt slot during the event loop) goes to the log + an on-screen dialog
@@ -1365,7 +1372,6 @@ def main(argv: list[str] | None = None) -> int:
         from platterpus import composition
         from platterpus.adapters.ctdb_client import CtdbHttpImpl
         from platterpus.deps.manager import DependencyManager
-        from platterpus.ui.dialogs import quiet_presentation
         from platterpus.ui.main_window import MainWindow
 
         backend, _backend_name = composition.build_backend(cfg)

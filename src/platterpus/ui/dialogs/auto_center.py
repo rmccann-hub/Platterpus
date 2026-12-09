@@ -34,7 +34,12 @@ from platterpus.ui.dialogs.centering import CenteredDialog, center_on_anchor
 from platterpus.ui.dialogs.fit_reassert import ask_back_if_shrunk
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX
 from platterpus.ui.dialogs.message_box_fit import fit_message_box
-from platterpus.ui.dialogs.quiet_presentation import mark_show_without_activating
+from platterpus.ui.dialogs.quiet_presentation import (
+    hold_modality,
+    input_is_blocked,
+    mark_show_without_activating,
+    release_modality,
+)
 from platterpus.ui.dialogs.stacking import (
     placement_anchor,
     stack_above_window_it_blocks,
@@ -214,6 +219,16 @@ class DialogCenterFilter(QObject):
         # This is also what makes marking free: the DynamicPropertyChange event
         # that mark_as_centered triggers is rejected right here.
         kind = event.type()
+        # A modal window shown while another program is in front is mapped
+        # without Qt's modality, so it cannot ask for focus; its windows behind
+        # refuse the person's input here instead (`quiet_presentation`, the
+        # owner's word of 2026-12-09). Free while no such window is open.
+        if input_is_blocked(obj, event):
+            return True
+        if kind == QEvent.Type.Hide:
+            if isinstance(obj, QWidget) and obj.isWindow():
+                release_modality(obj)
+            return False
         if kind == QEvent.Type.Resize:
             # Any top-level window the window system shrank below its minimum is
             # asked back (R259); a `CenteredDialog` does it in its resizeEvent.
@@ -227,11 +242,13 @@ class DialogCenterFilter(QObject):
             return False
         if kind != QEvent.Type.Show:
             return False
-        # Any window, dialog or not, in a scripted run: shown without taking
-        # focus (`quiet_presentation.mark_show_without_activating`; a no-op otherwise).
-        # A child widget has no window of its own to mark.
+        # Any window, dialog or not, in a scripted run or while another program
+        # is in front: shown without taking focus, and a modal one without the
+        # modality that makes Qt ask for focus (`quiet_presentation`; both are
+        # no-ops otherwise). A child widget has no window of its own to mark.
         if isinstance(obj, QWidget) and obj.isWindow():
             mark_show_without_activating(obj)
+            hold_modality(obj)
         if isinstance(obj, QDialog):
             # Every dialog, every show: a question opened over another window
             # of ours is stacked above that window, not only above its parent

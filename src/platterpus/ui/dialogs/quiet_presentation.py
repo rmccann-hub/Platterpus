@@ -13,14 +13,39 @@ shown without activating (the app-wide filter in ``auto_center.py`` calls
 :func:`mark_show_without_activating`), and :func:`bring_to_front`, the one place
 the app asks for the front, does nothing.
 
+**And whenever another program is in front** (the owner, 2026-12-09: *"stop it
+from stealing focus from other windows ... stop all from doing that"*). The same
+treatment applies to every window the app shows while the person is working in
+another program, scripted run or not (:func:`another_program_is_in_front`).
+
+**Why a modal window needs more than the flag.** Qt's X11 plugin, which the app
+uses on Plasma (XWayland, `app.py`), asks the window manager to activate every
+*modal* window it maps, whatever the flag says: ``QXcbWindow::show()`` ends with
+``if (QGuiApplication::modalWindow() == window()) requestActivateWindow();``
+(qtbase 6.11, ``src/plugins/platforms/xcb/qxcbwindow.cpp:755``). That request
+carries a fresh timestamp, and KWin grants it whenever the window in front
+belongs to a native Wayland program, whose user time it holds as 0
+(``X11Window::allowWindowActivation``, kwin ``src/x11window.cpp:4366``, Plasma
+6.5). So the owner's other window lost the keyboard to each question of a run.
+Qt decides "modal" from the window's modality at the moment it maps it, which is
+after the widget's Show event (qtbase 6.11 ``qwidget.cpp:8129-8132``, then
+``qwindow.cpp:409``). So :func:`hold_modality` clears the window's own
+modality in that event, Qt maps it as an ordinary window that does not ask for
+focus, and :func:`input_is_blocked` does what modality would have done: it
+refuses the person's clicks and keys to the windows behind it until it closes.
+Coming back to Platterpus hands the keyboard to the newest such window, as Qt's
+modality would (:func:`note_application_state`).
+
 Split out of ``centering.py`` to keep that module about placing dialogs.
 """
 
 from __future__ import annotations
 
 import logging
+from typing import Final
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtGui import QGuiApplication, QWindow
 from PySide6.QtWidgets import QWidget
 
 log = logging.getLogger(__name__)
@@ -42,6 +67,38 @@ _present_quietly: bool = False
 #: native window is created, and a dialog shown a second time already has one.
 SHOW_WITHOUT_ACTIVATING_PROPERTY: str = "_q_showWithoutActivating"
 
+#: True once the app has been the one in front at least once. Before that, at
+#: launch, the app is "inactive" only because its first window has not appeared
+#: yet: the person just started it and expects it in front, so a window shown
+#: then is not treated as interrupting another program. Set by
+#: :func:`note_application_state`, GUI thread only.
+_been_in_front: bool = False
+
+#: Windows shown modal while not taking focus, oldest first, each with the
+#: modality :func:`hold_modality` took off its window and puts back on hide.
+#: A list, not a set: the newest is the one that gets the keyboard back, and the
+#: one whose modality decides first, as Qt's own list does. GUI thread only.
+_held: list[tuple[QWidget, Qt.WindowModality]] = []
+
+#: The person's input that modality refuses to a window behind a modal one: a
+#: click, a key, the wheel, a right-click menu, a touch, and the title bar's
+#: close button (Qt ignores a close for a blocked window too). Only SPONTANEOUS
+#: events, ones that came from the window system, are refused, as Qt refuses
+#: them; code that calls a widget directly is not input.
+_REFUSED_INPUT: Final[frozenset[QEvent.Type]] = frozenset(
+    {
+        QEvent.Type.MouseButtonPress,
+        QEvent.Type.MouseButtonRelease,
+        QEvent.Type.MouseButtonDblClick,
+        QEvent.Type.Wheel,
+        QEvent.Type.KeyPress,
+        QEvent.Type.KeyRelease,
+        QEvent.Type.ContextMenu,
+        QEvent.Type.TouchBegin,
+        QEvent.Type.Close,
+    }
+)
+
 
 def present_quietly(enabled: bool) -> None:
     """Turn quiet presentation on or off for every window shown from now on."""
@@ -57,8 +114,51 @@ def present_quietly(enabled: bool) -> None:
 
 
 def presenting_quietly() -> bool:
-    """Whether windows are being shown without taking focus (see the flag)."""
+    """Whether a scripted run has asked for quiet windows (the flag alone).
+
+    A run saves and puts back exactly this, so it is not
+    :func:`should_not_take_focus`, which also asks who is in front.
+    """
     return _present_quietly
+
+
+def another_program_is_in_front() -> bool:
+    """Whether the person is working in another program right now.
+
+    Qt's application state: ``ApplicationActive`` while one of our windows has
+    the keyboard. False before the app has ever been in front (see
+    :data:`_been_in_front`), and False with no application at all.
+    """
+    if not _been_in_front or QGuiApplication.instance() is None:
+        return False
+    return QGuiApplication.applicationState() != Qt.ApplicationState.ApplicationActive
+
+
+def should_not_take_focus() -> bool:
+    """Whether a window shown now must appear without focus or coming to the front.
+
+    In a scripted run (R195), and whenever another program is in front (the
+    owner, 2026-12-09). While the person is using Platterpus, windows open in
+    front and focused as usual: focus moving between our own windows is no theft.
+    """
+    return _present_quietly or another_program_is_in_front()
+
+
+def note_application_state(state: Qt.ApplicationState) -> None:
+    """Follow Qt's application state (connected in `app.py`). Never raises.
+
+    The first ``ApplicationActive`` sets :data:`_been_in_front`. Each one, while
+    a window is held (:func:`hold_modality`), hands the keyboard to the newest
+    held window, as Qt's modality sends focus to the modal window: the person
+    has come back to Platterpus, so taking it is no longer theft.
+    """
+    global _been_in_front  # one process-wide fact, GUI thread only
+    if state != Qt.ApplicationState.ApplicationActive:
+        return
+    _been_in_front = True
+    _forget_gone_windows()
+    if _held and not _present_quietly:
+        bring_to_front(_held[-1][0])
 
 
 def mark_show_without_activating(widget: QWidget) -> None:
@@ -66,9 +166,9 @@ def mark_show_without_activating(widget: QWidget) -> None:
 
     Called from the window's Show event, which Qt delivers before it maps the
     window, so the window manager hears it in time (`stacking.py` relies on the
-    same ordering). Does nothing outside quiet mode.
+    same ordering). Does nothing unless :func:`should_not_take_focus`.
     """
-    if not _present_quietly:
+    if not should_not_take_focus():
         return
     try:
         widget.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
@@ -81,17 +181,119 @@ def mark_show_without_activating(widget: QWidget) -> None:
 
 
 def bring_to_front(widget: QWidget) -> None:
-    """Raise ``widget`` and give it focus, except in quiet mode. Never raises.
+    """Raise ``widget`` and give it focus, unless that would steal it. Never raises.
 
-    The one place the app asks for the front. In quiet mode it does nothing:
-    the window is already shown (and stacked above the window it blocks, by
-    `stacking.py`), and taking the keyboard from another program is exactly
-    what a scripted run must not do.
+    The one place the app asks for the front. In a scripted run, or while
+    another program is in front, it does nothing: the window is already shown
+    (and stacked above the window it blocks, by `stacking.py`), and taking the
+    keyboard from another program is exactly what must not happen.
     """
-    if _present_quietly:
+    if should_not_take_focus():
         return
     try:
         widget.raise_()
         widget.activateWindow()
     except RuntimeError:
         log.debug("could not raise a window whose C++ side is already gone")
+
+
+def hold_modality(widget: QWidget) -> None:
+    """Show a modal window without Qt asking for focus. Never raises.
+
+    Called from the window's Show event, before Qt maps it (the module
+    docstring has the order and the line in Qt that asks). Only while
+    :func:`should_not_take_focus`, and only for a window that is modal: its
+    window's modality is taken off, kept in :data:`_held`, and put back by
+    :func:`release_modality` when it hides. Meanwhile :func:`input_is_blocked`
+    refuses the person's input to the windows modality would have blocked.
+    """
+    if not should_not_take_focus():
+        return
+    try:
+        handle = widget.windowHandle()
+        if handle is None or handle.modality() == Qt.WindowModality.NonModal:
+            return
+        _held.append((widget, handle.modality()))
+        handle.setModality(Qt.WindowModality.NonModal)
+        log.info(
+            "window %r shown without taking focus; its windows behind refuse input "
+            "until it closes",
+            widget.windowTitle(),
+        )
+    except RuntimeError:
+        log.debug("could not hold the modality of a window already gone")
+
+
+def release_modality(widget: QWidget) -> None:
+    """Put back the modality :func:`hold_modality` took. Never raises.
+
+    Called from the window's Hide event, which Qt sends after it unmaps the
+    window, so Qt never sees a modal window leave that it did not see arrive.
+    A window shown again is held again, or not, by who is in front then.
+    """
+    for index, (held, modality) in enumerate(_held):
+        if held is widget:
+            del _held[index]
+            try:
+                handle = widget.windowHandle()
+                if handle is not None:
+                    handle.setModality(modality)
+            except RuntimeError:
+                log.debug("could not restore the modality of a window already gone")
+            return
+
+
+def input_is_blocked(obj: QObject, event: QEvent) -> bool:
+    """Whether modality would refuse this event, for a window held without it.
+
+    Cheap when nothing is held, which is almost always: the app-wide filter in
+    ``auto_center.py`` asks on every event. Mirrors Qt's own rule
+    (``QGuiApplicationPrivate::isWindowBlocked``): a window is not blocked by a
+    modal window it is, or that is its ancestor through parents or transients;
+    an application-modal window blocks every other window; a window-modal one
+    blocks only the windows it sits on. Popups and tooltips are never refused:
+    one can only be open from a window that was not blocked.
+    """
+    if not _held or event.type() not in _REFUSED_INPUT or not event.spontaneous():
+        return False
+    target = _window_of(obj)
+    if target is None or target.type() in (Qt.WindowType.Popup, Qt.WindowType.ToolTip):
+        return False
+    _forget_gone_windows()
+    for widget, modality in reversed(_held):
+        handle = widget.windowHandle()
+        if handle is None:
+            continue
+        if target is handle or handle.isAncestorOf(
+            target, QWindow.AncestorMode.IncludeTransients
+        ):
+            return False
+        if modality == Qt.WindowModality.ApplicationModal:
+            return True
+        if target.isAncestorOf(handle, QWindow.AncestorMode.IncludeTransients):
+            return True
+    return False
+
+
+def _window_of(obj: QObject) -> QWindow | None:
+    """The top-level window an event's receiver belongs to, if it has one."""
+    if isinstance(obj, QWidget):
+        return obj.window().windowHandle()
+    if isinstance(obj, QWindow):
+        top = obj
+        while top.parent() is not None:
+            top = top.parent()
+        return top
+    return None
+
+
+def _forget_gone_windows() -> None:
+    """Drop held windows whose C++ side is gone (deleted without a Hide event)."""
+    kept: list[tuple[QWidget, Qt.WindowModality]] = []
+    for widget, modality in _held:
+        try:
+            widget.isVisible()
+        except RuntimeError:
+            continue
+        kept.append((widget, modality))
+    _held[:] = kept

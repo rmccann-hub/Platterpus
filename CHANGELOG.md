@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- **Platterpus no longer takes the keyboard from the program you are using** (TASKS R323). A question that opens while you work in another program, in a scripted run or not, appears without taking focus or jumping to the front; the Platterpus window behind it waits until you answer, and switching back to Platterpus puts you in the question. Before this, Qt asked the desktop to focus every such question, and the scripted runs' quiet mode could not stop it.
 - **The Guide now says what the screen says** (TASKS R285 to R289): the time-left words on the progress bar, three identical reads at the default (not two), Naming scheme and Picard integration in Settings, the Uninstall window's real Keep and Also remove boxes, and the Open rip folder, Report bundle and Report this drive buttons.
 - **A test step that kills a rip on purpose is recorded as information, not an error** (TASKS R313). The Full acceptance run's X4 and the Read-speed cap test stop a rip 30 seconds in to see what the drive does next, and the owner's run of 2026-12-08 marked that an error, though cyanrip stopped in order. Script writers: `cyanrip-timeout <seconds> planned`.
 - **The glossary test reads a span quoted with two backticks as code** (contributor-facing; the cyanrip fork's round 45 lap 7 S8). It read the opening pair as an empty span and the words inside as prose, so a quoted shell line could be refused for a word it only quotes.
