@@ -567,10 +567,16 @@ Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
 For most drives the wizard already knows the right value (from
 the bundled AccurateRip drive list) and pre-fills it, so it's a single
-**Save offset** click — no disc needed. If your drive isn't in the list, type
-its offset into **Read offset (samples)** by hand: cyanrip cannot measure it from
-a disc, so there is no Detect button. The value is saved to the app's own settings
-and applied to every rip (cyanrip's read-offset option). Do this once per drive.
+**Save offset** click — no disc needed. If your drive has no offset from
+anywhere, the window searches for it by itself when an audio CD that AccurateRip
+knows is in the drive (cyanrip's offset search), or press **Find offset from
+this disc**. Once the drive has an offset, that button reads **Check the offset
+with this disc** and checks the saved value against the disc. A searched value
+is saved only when two or more of the disc's tracks agree on it, and it never
+replaces an offset you typed or one a rip has already confirmed. You can always
+type an offset into **Read offset (samples)** by hand. The value is saved to the
+app's own settings and applied to every rip (cyanrip's read-offset option). Do
+this once per drive.
 
 This window is the one place the offset is changed; Settings only shows it. Below
 the number is **Apply this read offset to every rip**, which saving an offset
