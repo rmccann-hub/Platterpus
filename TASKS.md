@@ -1126,12 +1126,14 @@ more than the 54 that genuinely work, so section 5 below outranks the rest.
 
 - [ ] **`vacuity:tests/test_handshake_protocol.py::test_the_cyanrip_return_spec_enumerates_every_section`** (partial, medium) — Nine markers checked anywhere in a 29 KB doc, none tied to the return spec
   - **Triaged 2026-11-16 (open, ours):** still nine substrings anywhere in the doc (`tests/test_handshake_protocol.py:80-96`).
-- [ ] **`vacuity:tests/test_report_writer.py::test_close_waits_for_the_pending_write`** (partial, medium) — The final-report-survives-close guard is a substring match on closeEvent's text
+- [x] **`vacuity:tests/test_report_writer.py::test_close_waits_for_the_pending_write`** (partial, medium) — The final-report-survives-close guard is a substring match on closeEvent's text
   - **Triaged 2026-11-16 (open, ours):** still a substring match on `closeEvent`'s source (`tests/test_report_writer.py:181-193`).
+  - **Done 2026-12-09:** now queues a 0.3 s write on the real writer, closes the real window and asserts the write finished before `close()` returned; `scripts/revert_probe.py` with `wait=False`: detected.
 - [ ] **`vacuity:tests/test_scroll_guards.py::test_every_module_with_a_value_widget_installs_the_guard`** (partial, medium) — The wheel-guard sweep tests for a name in the file, not a call in the constructor
   - **Triaged 2026-11-16 (open, ours):** still a name search (`tests/test_scroll_guards.py:237-260`).
-- [ ] **`vacuity:tests/test_scroll_guards.py::test_the_settings_dialog_installs_the_wheel_guard`** (partial, medium) — A class literally named TestItIsActuallyWiredIn verifies a MENTION, not a call
+- [x] **`vacuity:tests/test_scroll_guards.py::test_the_settings_dialog_installs_the_wheel_guard`** (partial, medium) — A class literally named TestItIsActuallyWiredIn verifies a MENTION, not a call
   - **Triaged 2026-11-16 (open, ours):** still a source search (`tests/test_scroll_guards.py:317-329`).
+  - **Done 2026-12-09:** now sends a mouse-shaped wheel event to the real dialog's unfocused Max retries box and asserts the value did not move; `scripts/revert_probe.py` with the guard installed on a detached widget: detected.
 - [ ] **`vacuity:tests/test_dynamic_sweeps_declare_a_floor.py::test_every_computed_parametrize_is_registered`** (partial, large) — The anti-vacuity meta-gate polices parametrize only — plain rglob loops are unpoliced
   - **Triaged 2026-11-16 (open, ours):** unchanged; the plain `glob` loops (`tests/test_dynamic_sweeps_declare_a_floor.py:370`, `:454`) are not policed.
 

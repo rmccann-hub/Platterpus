@@ -315,18 +315,35 @@ class TestItIsActuallyWiredIn:
     times (`CLAUDE.md`). Both call sites are checked, not assumed."""
 
     def test_the_settings_dialog_installs_the_wheel_guard(self, qapp) -> None:
-        import inspect
+        """A wheel over an unfocused Settings spin box changes nothing.
 
+        Was a search of `SettingsDialog.__init__`'s source for the guard's name
+        (TASKS §5, "satisfiable by finding nothing"): a mention passed whether or
+        not the guard ran. This drives the event Qt delivers from a real mouse at
+        the real dialog's Max retries box; with the guard's install removed the
+        value moves (`test_without_the_guard_the_value_does_move` proves Qt
+        steals the wheel here), so the test fails. A guard whose last Python
+        reference is dropped stops filtering too, which the event would also
+        show once collected; the reference is checked as well.
+        """
+        import gc
+
+        from platterpus.config import Config
         from platterpus.ui.settings_dialog import SettingsDialog
 
-        src = inspect.getsource(SettingsDialog.__init__)
-        assert "protect_value_widgets" in src, (
-            "Settings does not install the wheel guard — the reported bug is back"
+        dialog = SettingsDialog(Config())
+        gc.collect()  # an unretained guard would be gone by now
+        spin = dialog._max_retries_spin
+        assert not spin.hasFocus()
+        before = spin.value()
+        # Not at the bottom of its range, so a wheel-down has room to move it.
+        assert before > spin.minimum(), "pick a widget the wheel could change"
+        QApplication.sendEvent(spin, _wheel(spin))
+        assert spin.value() == before, (
+            "scrolling past Max retries in Settings changed it: the wheel guard "
+            "is not installed, or not retained"
         )
-        assert "self._wheel_guard" in src, (
-            "the guard is not retained; an event filter whose last Python "
-            "reference is dropped stops filtering, silently"
-        )
+        dialog.deleteLater()
 
     def test_the_script_console_appends_stickily(self, qapp) -> None:
         import inspect

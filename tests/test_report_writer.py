@@ -178,20 +178,39 @@ class TestWiredIntoTheWindow:
         )
         assert "partial(" in src, "the payload must be snapshotted eagerly"
 
-    def test_close_waits_for_the_pending_write(self) -> None:
-        """`closeEvent` must pass wait=True, or the last report dies with the
-        process now that the write is asynchronous; and the close's shared
-        deadline, or the wait is a bound of its own past the budget (TASKS R128
-        (b); `tests/test_close_never_raises.py` measures that one)."""
-        import inspect
+    def test_close_waits_for_the_pending_write(self, qapp) -> None:
+        """Closing the window waits for a report write already in flight.
 
-        from platterpus.ui.main_window import MainWindow
+        Was a search of `closeEvent`'s source for the call's text (TASKS §5,
+        "satisfiable by finding nothing"). Now behaviour: a write that takes
+        0.3 s is queued on the real writer, the real window is closed, and the
+        write must have FINISHED by the time `close()` returns. With
+        ``wait=False`` the close returns at once and the write is still running,
+        so the last report would die with the process. The close's shared
+        deadline bounding that wait is measured by `tests/test_close_never_raises.py`.
+        """
+        from conftest import stop_window_threads
+        from test_ui_main_window import _make_window
 
-        src = inspect.getsource(MainWindow.closeEvent)
-        assert "_flush_rip_report(wait=True, deadline=deadline)" in src, (
-            "close no longer waits for the report within the shared deadline; "
-            "either the final revision is lost or the close outlasts its budget"
-        )
+        finished = threading.Event()
+
+        def slow_write() -> Path | None:
+            time.sleep(0.3)
+            finished.set()
+            return None
+
+        window = _make_window(qapp)
+        try:
+            report_writer.writer().submit(slow_write)
+            window.close()
+            assert finished.is_set(), (
+                "close() returned before the pending report write finished: the "
+                "final revision of the rip report would be lost to process exit"
+            )
+        finally:
+            stop_window_threads(window)
+            report_writer.writer().stop(5.0)
+            window.deleteLater()
 
     def test_flush_without_wait_does_not_block(self) -> None:
         """The debounce-timer slot runs on the GUI thread and must stay
