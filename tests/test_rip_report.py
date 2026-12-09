@@ -1434,7 +1434,10 @@ def test_schema_version_is_27() -> None:
     # `tests/test_drive_review.py`).
     # v50 added `derived_extras.formats`, the formats made beside the Output
     # format's (TASKS R216; `tests/test_extra_formats.py`). v49 shipped in 0.7.133.
-    assert REPORT_SCHEMA_VERSION == 50
+    # v51 added per track `pregap_reread`, `.38`'s raw P-W re-read of the sector
+    # the pre-gap search left undecided (the fork's round 45 lap 9 S9;
+    # `tests/test_pregap_reread.py`). v50 had shipped in 0.7.134.
+    assert REPORT_SCHEMA_VERSION == 51
 
 
 def _issue_codes(report: dict) -> set[str]:

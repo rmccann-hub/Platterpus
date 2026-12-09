@@ -88,6 +88,7 @@ from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
 from platterpus.parsers.cyanrip_run_notes import TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
+from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
 from platterpus.reread_ar_overrule import AccurateRipOverrule
 from platterpus.reread_limit import TIME_LIMIT_NOT_PRESENT, RereadLimitStop
@@ -511,6 +512,12 @@ class TrackResult:
     # apart. None is NO LINE: an older build, an image rip, a pre-gap the TOC or
     # the lead-in gave; never "no search", and never "the search was clean".
     pregap_search: PregapSearch | None = None
+    # What `.38`'s raw P-W re-read of the one sector that search left undecided
+    # came to (`pregap_reread.py`; the fork's round 45 lap 9 S9): the LSN, the
+    # reads, how many failed the CRC or named another sector, and whether it
+    # decided the sector. None is NO LINE: an older build, or a search that
+    # decided by itself; never "no re-read was needed" as a measured fact.
+    pregap_reread: PregapReread | None = None
     # `.29`'s proposed lines (their round 38 lap 1; `ripper_track_notes`), each
     # None when not printed. `pregap_undecided_frames` is `Pregap length: A or B
     # frames (undecided)` as (shorter, longer): a RANGE, so `pregap_state` stays

@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (98)
+## 1. Log lines we parse (99)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -126,6 +126,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+sub-channel \\(not signalled by TOC; two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
 | `track_pregap_source` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<source>\\S(?:.{0,198}\\S)?)\\s*$` |
 | `track_pregap_search` **(fork-only)** | indented | `^\\s{1,8}Pregap search:\\s{1,8}(?P<value>\\S.*)$` |
+| `track_pregap_reread` **(fork-only)** | indented | `^\\s{1,8}Pregap re-read:\\s{1,8}(?P<value>\\S.*)$` |
 | `track_pregap_length_undecided` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<shorter>\\d{1,9})\\s+or\\s+(?P<longer>\\d{1,9})\\s+frames\\s+\\(undecided\\)\\s*$` |
 | `track_filtered` **(fork-only)** | indented | `^\\s{1,8}Filtered:\\s+(?P<value>\\S(?:.{0,398}\\S)?)\\s*$` |
 | `track_embedded_cover_art` | indented | `^\\s{1,8}Embedded cover art:(?:\\s+(?P<value>\\S(?:.{0,598}\\S)?))?\\s*$` |
@@ -151,7 +152,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **34 exist only in the fork** and match nothing in
+Of these, **35 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -178,6 +179,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `track_pregap_source_two_searches`
 - `track_pregap_source`
 - `track_pregap_search`
+- `track_pregap_reread`
 - `track_pregap_length_undecided`
 - `track_filtered`
 - `track_peak_kind_header`

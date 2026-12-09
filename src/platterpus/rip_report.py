@@ -62,6 +62,7 @@ from platterpus.parsers.rip_log import (
     track_accuraterip_verified,
     tracks_needing_heavy_reread,
 )
+from platterpus.pregap_reread import report_block as pregap_reread_block
 from platterpus.pregap_search import read_search as read_pregap_search
 from platterpus.pregap_search import report_block as pregap_search_block
 from platterpus.read_offset_check import OffsetLookup, check_read_offset
@@ -942,7 +943,18 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      R218), each M3U written beside the tracks: `format` (`flac` or the
 #      derived format it lists), `path`, `entries`, `missing` (tracks with no
 #      file in that format), `error`; null when not asked for (`playlist.py`).
-REPORT_SCHEMA_VERSION: int = 50
+# v51 (after 0.7.134 shipped v50; the fork's round 45 lap 9 S9): per track
+#      `pregap_reread`, `.38`'s `Pregap re-read:` line, printed directly below
+#      `Pregap search:` where the formatted-Q search narrowed the pre-gap to
+#      one sector without deciding it and cyanrip read that sector again as
+#      raw P-W (`pregap_reread.py`): `state` (`read` or `unrecognised`),
+#      `lsn`, `reads`, `crc_failed`, `other_sector` (frames that passed the CRC
+#      and named another sector), `outcome` (`decided`, `undecided` or
+#      `refused`, the drive having refused a read), `unrecognised` (the line's
+#      value, bounded and screened, for a wording this build does not read)
+#      and `summary`. Null when the log printed no line: an older build, or a
+#      search that decided by itself. Additions only.
+REPORT_SCHEMA_VERSION: int = 51
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2838,6 +2850,10 @@ def _track(
         # of an `unknown` pre-gap can tell reads that failed the CRC from frames
         # that answered for another sector; null when the log printed no line.
         "pregap_search": pregap_search_block(getattr(track, "pregap_search", None)),
+        # v51: what `.38`'s raw P-W re-read of the sector that search left
+        # undecided came to (`Pregap re-read:`, `pregap_reread.py`); null when
+        # the log printed no line, never "no re-read was needed".
+        "pregap_reread": pregap_reread_block(getattr(track, "pregap_reread", None)),
         # v43: `.29`'s proposed lines (`ripper_track_notes`), each null unless
         # printed: an undecided pre-gap's two bounds, the filters that changed
         # the audio after its checksums, and what the ripper says the file holds.

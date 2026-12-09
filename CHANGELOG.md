@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **The report records cyanrip's second read of an undecided pre-gap sector** (the fork's round 45 lap 9 S9). Where cyanrip `.38`'s pre-gap search narrows a track's pre-gap to one sector without deciding it, it reads that sector again by another method and prints a `Pregap re-read:` line; that line used to be skipped unread. It is now read into the `.platterpus.json` report (schema 51, per track `pregap_reread`: the sector, the reads, how many failed the CRC or named another sector, and whether it decided the sector), and the EAC-style log's unknown pre-gap row, the library audit and the pre-gap grader say what it came to. A wording this version does not know is kept and logged, never dropped.
+
 ### Changed
 
 - **`.38` is the cyanrip build under test, the build round 45 closes on** (user-facing in the ripper offer and Diagnostics; the fork rebuilt it at `6366c078` on 2026-12-09 and names it in their round 45 lap 9; it is not yet published, and goes on beta after this release reads it). The app offers it as the build being tested, sends it every option its own provider contract lists (`--consumer`, `--prefer-disc-isrc`, `--prefer-accuraterip-match`, `--reread-time-limit`, `--reread-until-accuraterip`, `--overwrite-existing`, `--lock-tray`, `--read-c2`, bounded `-O`), reads its AccurateRip-guided and kept-read lines, reads its exit classes although it has no release number yet (its contract's P4), and knows its two reworded refusals, keeping `.37`'s wording for rigs on the approved build.

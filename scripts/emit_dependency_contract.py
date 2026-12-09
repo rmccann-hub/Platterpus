@@ -186,6 +186,11 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # `cyanrip@b2ffd42:PROVIDER-CONTRACT.md:300`. Fork-only: upstream's
         # search prints nothing of what it saw.
         "track_pregap_search",
+        # `.38`'s raw P-W re-read of the sector that search left undecided
+        # (round 45 lap 9 S9), `cyanrip@6366c078:src/cyanrip_log.c:769-781`.
+        # Fork-only: the re-read is theirs (their US-72), and upstream's search
+        # prints nothing of what it saw.
+        "track_pregap_reread",
         # The fork's PROPOSED `-Z` time limit's disc header line, `Re-read limit:
         # 600 s a track, checked between whole-track reads` (round 36 lap 10 S11,
         # `cyanrip@52501ed:docs/handshake/round-36-lap-10.md`), read before any

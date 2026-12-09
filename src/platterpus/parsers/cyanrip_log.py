@@ -77,6 +77,7 @@ from platterpus import (
     disc_mcn,
     inbound_text,
     kept_read,
+    pregap_reread,
     pregap_search,
     reread_limit,
     ripper_error_lines,
@@ -112,6 +113,7 @@ from platterpus.parsers.rip_log import (
     RippingInfo,
     TrackResult,
 )
+from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
 from platterpus.reread_limit import RereadLimitStop
 
@@ -2319,6 +2321,8 @@ class _TrackAcc:
     pregap_search_frames: tuple[int, int] | None = None
     # `.27`'s `Pregap search:` line, read (see TrackResult.pregap_search).
     pregap_search: PregapSearch | None = None
+    # `.38`'s `Pregap re-read:` line, read (see TrackResult.pregap_reread).
+    pregap_reread: PregapReread | None = None
     # `.29`'s proposed lines (`ripper_track_notes`, round 38 lap 1 S7 to S9).
     pregap_undecided_frames: tuple[int, int] | None = None
     filtered: _notes.TrackFilter | None = None
@@ -3586,6 +3590,9 @@ _INDENTED_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("track_pregap_source", _PREGAP_SOURCE),
     # `.27`: what the sub-channel search saw, below `Pregap source:`.
     ("track_pregap_search", _PREGAP_SEARCH),
+    # `.38`: the raw P-W re-read of the sector that search left undecided,
+    # directly below `Pregap search:` (`pregap_reread.py`).
+    ("track_pregap_reread", pregap_reread.LINE),
     # `.29`, proposed in round 38 lap 1 (S8, S7, S9; `ripper_track_notes`).
     ("track_pregap_length_undecided", _notes.PREGAP_LENGTH_UNDECIDED),
     ("track_filtered", _notes.FILTERED_LINE),
@@ -4191,6 +4198,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 pregap_source=current.pregap_source,
                 pregap_search_frames=current.pregap_search_frames,
                 pregap_search=current.pregap_search,
+                pregap_reread=current.pregap_reread,
                 pregap_undecided_frames=current.pregap_undecided_frames,
                 filtered=current.filtered,
                 ripper_cover_art=current.ripper_cover_art,
@@ -4647,6 +4655,29 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 if search.unrecognised:
                     log.warning(
                         "cyanrip log: track %s: unrecognised Pregap search: %r",
+                        current.number,
+                        diagnostics.bounded_chars(
+                            match.group("value"),
+                            head=_UNRECOGNISED_VALUE_HEAD,
+                            tail=_UNRECOGNISED_VALUE_TAIL,
+                        ),
+                    )
+                continue
+
+            # `.38`'s raw P-W re-read of the one sector the formatted-Q search
+            # left undecided (the fork's round 45 lap 9 S9,
+            # `cyanrip@6366c078:src/cyanrip_log.c:768-783`). Read and kept the
+            # same way as `Pregap search:` above: a wording we do not know is
+            # kept, bounded and screened, as `unrecognised`, and logged; no
+            # count is invented for it (`pregap_reread.py`). Before `.38` this
+            # line fell into the skimmed residue unread.
+            match = pregap_reread.LINE.match(line)
+            if match:
+                reread = pregap_reread.read_reread(match.group("value"))
+                current.pregap_reread = reread
+                if reread.unrecognised:
+                    log.warning(
+                        "cyanrip log: track %s: unrecognised Pregap re-read: %r",
                         current.number,
                         diagnostics.bounded_chars(
                             match.group("value"),
