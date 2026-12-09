@@ -534,7 +534,9 @@ shell wrapper is one step better than prose, not the destination.
   - *Audit 2026-09-25: partly done.* The acceptance-session bundle passes album_dirs from session_album_dirs. The --run-script auto-bundle (runner.py) still has none.
   - **Triaged 2026-11-16 (open, ours):** the `--run-script` bundle now carries raw `cyanrip` rips' folders (`dda325e9`; `uiscript/runner.py:4477`), but not the folders of rips the window makes (`_scripted_rip_dirs` is filled only at `:1980`).
 
-## What v1.0.0 needs, named before anyone is tempted to declare it (2026-08-07)
+## What 0.9.0 needs (1.0.0's list until 2026-12-09), named before anyone is tempted to declare it (2026-08-07)
+
+*Retitled 2026-12-09: the owner moved 1.0.0's bar to 0.9.0 that day (`docs/testing.md` §5B, whose table is the one home of the version ladder). The items below were written for 1.0.0 and now describe 0.9.0.*
 
 **S-17 applied to our own versioning.** Round 7 took 38 laps because its evidence
 was *"a rip"* — not a thing anyone can be finished with. The maintainer declined
