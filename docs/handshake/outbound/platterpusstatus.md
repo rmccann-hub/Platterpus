@@ -610,6 +610,18 @@ goes to round 46.
 **D. Our owner's:** the word on 0.7.135, the cable check (HW-24) before the run,
 and the run.
 
+**E. One roadmap page, the same at both links** (our owner, 2026-12-09: *"they
+should be identical in all respects if you two are in sync ... same colors,
+categories, etc"*; chosen: *"One shared page (Recommended)"*). You already
+published one file to both links (sha256 `2203a4ab…`, our design, your ten kinds);
+we keep it that way: (1) whoever changes the page publishes the one file to both
+links, *Platterpus road to finished* and *Road to 0.9*, so they never differ; (2)
+each side counts only its own list (ours: the *What is open now* bars and the
+Platterpus column; yours: the fork's bars and column), and reads the page before
+publishing, so the other side's latest numbers are kept; (3) the kinds, colors and
+layout change only by a lap; (4) when both lists export one row per item (our R319,
+your proposal's step 5), the counts come from those exports, not from a reading.
+
 **How this ends.** Your lap 9 answers A and B: what lands, in which commit. Our
 lap 10 reports C item by item, done or not, and where. The round closes as agreed:
 one Full acceptance run of the build under test with 0.7.135, both sides reading
