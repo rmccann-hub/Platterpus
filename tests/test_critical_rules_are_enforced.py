@@ -2170,6 +2170,9 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
     "help_content.py": 937,  # 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
+    # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
+    "ui/help_dialogs.py": 311,
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
@@ -2814,7 +2817,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **429 -> 427** (2026-12-05, TASKS R224): down: its private commit height is the shared one now.
     "ui/dialogs/run_tests_dialog.py": 434,  # 2026-12-09: 425 -> 434, R303: the C2 line is a developer's tool with its GitHub address, selectable. R324 (2026-12-09): -2, the scripts-folder sentence moved to the Script file tab.
     # **new at 339** (2026-12-04, Combination tab fit): one job, sizing a dialog to its content and the screen; the widening that settles the height back below the cap needs this module's own `_unmet` and `_grow_by_unmet`, so a separate module would import this one and be imported by it.
-    "ui/dialogs/fit_scroll_area.py": 339,
+    "ui/dialogs/fit_scroll_area.py": 384,  # 2026-12-09: 339 -> 384, R283: DocumentSizedBrowser, a text view that asks the fit for its document's height.
     # **319 -> 320** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **320 -> 366** (2026-09-27, cover art moves to the album): the panel owns its right-click menu's wiring — the album actions it is handed, the background and per-value connections, and why. Building the menu (Copy, Select All, the popup) is its own module, `ui/album_menu.py`, so what grew here is only what the panel must hold.
     # 366 -> 377 on 2026-09-28: `set_disc_info_retrying`, the panel's "trying again automatically" state beside the error state it precedes (a failed disc read is now retried; disc_probe_retry).

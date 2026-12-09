@@ -11,10 +11,18 @@ dialog this tall?" finds the whole answer in one file.
 
 from __future__ import annotations
 
+import math
 from typing import Final
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QDialog, QFrame, QLayout, QScrollArea, QWidget
+from PySide6.QtWidgets import (
+    QDialog,
+    QFrame,
+    QLayout,
+    QScrollArea,
+    QTextBrowser,
+    QWidget,
+)
 
 #: How many times :func:`fit_dialog_to_screen` re-measures a scrolling body after
 #: growing the window. More than one because a scrollbar appearing or going changes
@@ -337,3 +345,40 @@ def _widen_until_it_fits(
     else:  # no width within the limit was enough
         dialog.resize(chosen, max_h)
     _unmet(dialog, layout)
+
+
+class DocumentSizedBrowser(QTextBrowser):
+    """A text view that asks for the height its document needs at a given width.
+
+    A plain ``QTextBrowser`` asks for the same small size whatever it holds, so
+    the shared fit (`fit_dialog_to_screen`, which every
+    `CenteredDialog` runs: R259) had nothing to grow About for, and About, hard
+    sized at 560 x 460, showed its text in a 300 px box with the Ripper section
+    scrolled out of view (gap G10, TASKS R283). Answering height-for-width with
+    the document's own height lets the fit size the window from its content; on
+    a screen too short for it, the fit stops at the screen and this view scrolls.
+    """
+
+    def __init__(self, parent: QWidget | None) -> None:
+        super().__init__(parent)
+        policy = self.sizePolicy()
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 — Qt override
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 — Qt override
+        # Measured on a copy, so asking never re-lays-out the document on screen.
+        # At the width left beside a scroll bar: a bar shown before the window
+        # grew narrows the text, which then wraps taller than the full width's
+        # measure (14 px short of About's text, measured), so the bar would stay.
+        frame = 2 * self.frameWidth()
+        bar = self.verticalScrollBar().sizeHint().width()
+        document = self.document().clone()
+        document.setTextWidth(max(width - frame - bar, 1))
+        return math.ceil(document.size().height()) + frame
+
+    def sizeHint(self) -> QSize:  # noqa: N802 — Qt override
+        width = super().sizeHint().width()
+        return QSize(width, self.heightForWidth(width))
