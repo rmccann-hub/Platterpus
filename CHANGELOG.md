@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.135] — 2026-12-10
+
 ### Added
 
 - **The report records cyanrip's measured accurate stream, where a run asks for it** (the fork's round 45 lap 9 S10). cyanrip `.38` can read one span of the disc five times and say how many re-reads lined up byte for byte with the first, under a flag (`--measure-accurate-stream`) the app's rips do not send. Its `Accurate stream measured:` header line is now read into the `.platterpus.json` report as `rip.accurate_stream_measured`, beside the drive's own declaration: the count that lined up, of how many, cyanrip's clauses about the rest, or its reason for not measuring. A rip without the flag reads `not_present`.
@@ -20346,7 +20348,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...HEAD
+[0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
 [0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
 [0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
 [0.7.132]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...v0.7.132
@@ -20451,4 +20454,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.134.*
+*Last updated for Platterpus v0.7.135.*
