@@ -625,15 +625,18 @@ the integration branch `platterpus` until 2026-09-30.)
   what keeps re-merge trivial.
 - **One topic branch per contribution**, branched off `master`, holding **one
   focused commit**. That branch is what becomes the upstream PR.
-- **`platterpus-fork` integration branch** = `master` + each topic branch,
-  rebased whenever `master` advances. This is the tree the `ripping` container
-  builds so we get a fix *before* upstream releases (see §4). Keep it a pure
-  rebase of the topic branches — no unique work — so it stays a no-op to
-  reconstruct.
+- **`platterpus-fork` integration branch.** **It only moves forward:** upstream's
+  changes are merged into it, never rebased under it, and a ruleset on the fork's
+  repository refuses a force-push (the fork's round 45 lap 9 S19, corrected
+  2026-12-09; laps and `FORK_PIN` cite its commits, so a rewrite would strand them).
+  This is the tree the `ripping` container builds so we get a fix *before* upstream
+  releases (see §4). *The plan as first written, never how the branch was run:*
+  `master` plus each topic branch, rebased whenever `master` advances, a pure
+  rebase with no unique work.
 
 **Staying current:** `git fetch upstream && git switch master && git merge
---ff-only upstream/master`, then `git rebase master fix/meta-colon` (etc.), then
-rebuild `platterpus-fork`. When a topic branch's PR merges upstream, **delete the
+--ff-only upstream/master`, then `git rebase master fix/meta-colon` (etc.) for a topic
+branch, and merge upstream into `platterpus-fork` (never rebase it). When a topic branch's PR merges upstream, **delete the
 branch and drop it from `platterpus-fork`** — it's now in `master`.
 
 ---
