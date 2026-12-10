@@ -36,7 +36,10 @@ from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 
 #: About's width; its height comes from the content, through the fit (R283).
-ABOUT_WIDTH_PX: int = 560
+#: 720, not the old 560: with every dependency found and its path shown, the
+#: text at 560 px wrapped to 999 px and scrolled on a 1,100 px screen; at 720 px
+#: it is 801 px and opens whole (measured 2026-12-10, CI's Python 3.12 job).
+ABOUT_WIDTH_PX: int = 720
 
 
 def _markdown_viewer(

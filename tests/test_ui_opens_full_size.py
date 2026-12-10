@@ -390,14 +390,51 @@ def test_a_window_that_widens_to_fit_gives_back_the_height_it_no_longer_needs(
 
 
 def test_about_opens_sized_to_its_content_with_nothing_scrolled(
-    qapp: QApplication, pinned_font: None, shown: list[QWidget]
+    qapp: QApplication,
+    pinned_font: None,
+    shown: list[QWidget],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Gap G10 (TASKS R283): About was hard-sized 560 x 460, its text in a
     300 px box, and the Ripper section scrolled. Sized from its content through
     the shared fit, it opens with its whole text in view on a 1,100 px screen;
     on a screen too short for it, it stops at the cap and the text scrolls."""
+    from platterpus import build_info
     from platterpus.ui.help_dialogs import ABOUT_WIDTH_PX, AboutDialog
 
+    # WHAT PINS THE INPUT (docs/testing.md §5.ah): About's text grows with the
+    # dependency report other tests leave in the shared store, so unpinned this
+    # passed or failed by test order (CI, Python 3.12, PR #604 and main). Pinned
+    # here to the long case a real install shows: every dependency found, each
+    # with a version text and a path.
+    real = build_info.component_inventory
+
+    def full_inventory(report: object) -> object:
+        inventory = dict(real(report))  # type: ignore[arg-type]  # the real shape, extended
+        names = [
+            "cyanrip",
+            "distrobox",
+            "ffmpeg",
+            "flac",
+            "metaflac",
+            "numpy",
+            "picard",
+            "podman",
+        ]
+        inventory["dependencies"] = {
+            name: {
+                "present": True,
+                "min_version_met": True,
+                "version": "1.2.3",
+                "version_text": "1.2.3-long-version-text+build",
+                "location": f"/home/someuser/.local/bin/{name}",
+            }
+            for name in names
+        }
+        inventory["dependencies_measured_at"] = "2026-12-09T12:00:00+00:00"
+        return inventory
+
+    monkeypatch.setattr(build_info, "component_inventory", full_inventory)
     screen = QSize(1920, 1100)
     dialog = AboutDialog()
     dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
