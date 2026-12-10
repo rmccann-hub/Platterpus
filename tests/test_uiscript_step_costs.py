@@ -208,9 +208,20 @@ def test_the_help_and_the_glossary_carry_the_lists_full_figure() -> None:
     span = words.removeprefix("about ").split(" h", 1)[0]  # "13–21"
     low, high = span.split("–")
     said = f"about {low} to {high} hours"
+    # While a round tests a build other than the approved one (`.38` at `6366c07`
+    # from 2026-12-09), the list adds the comparison sections, and both documents
+    # give that figure in the parenthesis beside the approved build's one.
+    during = f"({low} to {high} while"
     glossary = (
         Path(__file__).resolve().parent.parent / "docs" / "ux-design-principles.md"
     ).read_text(encoding="utf-8")
-    assert said in glossary, (said, "docs/ux-design-principles.md")
-    guide = " ".join(str(v) for v in vars(help_content).values() if isinstance(v, str))
-    assert said in " ".join(guide.split()), (said, "help_content.py")
+    assert said in glossary or during in glossary, (
+        said,
+        "docs/ux-design-principles.md",
+    )
+    guide = " ".join(
+        " ".join(
+            str(v) for v in vars(help_content).values() if isinstance(v, str)
+        ).split()
+    )
+    assert said in guide or during in guide, (said, "help_content.py")

@@ -146,7 +146,7 @@ _LITERALS: Final[dict[str, tuple[int, str]]] = {
         "the KDD decision log, plus exact leftover paths in the module map",
     ),
     # 142 until 2026-11-16, when the closed sections moved to docs/archive/.
-    "TASKS.md": (5, "completed rows and dated history; live rows were swept"),
+    "TASKS.md": (3, "completed rows and dated history; live rows were swept"),
     "DEPENDENCIES.md": (
         31,
         "struck-through rows, the HISTORICAL section and the dated review log",

@@ -256,7 +256,7 @@ origin** (triggers CI).
 | **Squash and merge** | Combines the branch into one commit on `main` | Pristine, linear, readable `main` | Loses granular per-commit history |
 | **Rebase and merge** | Replays commits atop `main` (new hashes) | Linear, no merge nodes | Painful with conflicts; rewrites hashes |
 
-**Squash and merge is favored** for feature branches (each `main` node = one
+**In Platterpus squash and rebase merging are off** (the repository allows only a merge commit; `CLAUDE.md` → *Commit & PR hygiene*), so read what follows as the generic advice it was. **Squash and merge is favored** for feature branches (each `main` node = one
 complete, deployable change). *(Platterpus did this for all PRs into `main` until 2026-09-26 and now uses a **merge commit** instead: its handshake laps cite branch commits by SHA, and a squash leaves those commits on no branch once the branch is deleted. `git log --first-parent main` keeps the one-node-per-change view. `CLAUDE.md` → *Commit & PR hygiene* lists this as deliberate divergence (6).)* Merge in the web UI → pick the strategy → **Confirm merge** → **Delete
 branch** (in Platterpus GitHub does this automatically since 2026-09-30; start the next
 change with `git switch -C <branch> origin/main`). "Merge when ready" / auto-merge merges
@@ -313,4 +313,4 @@ what order.*
 
 ---
 
-*Last updated for Platterpus v0.7.134.*
+*Last updated for Platterpus v0.7.135.*

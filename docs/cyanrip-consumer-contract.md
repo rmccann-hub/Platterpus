@@ -24,7 +24,7 @@ Every row in this document is derived from the Platterpus source at the
 version named below, and describes what **that** app version parses and
 sends. It is not a claim about any other version of either side.
 
-- **Platterpus:** `0.7.134` — the build that
+- **Platterpus:** `0.7.135` — the build that
   generated this file. A row can only have changed with our code, so this
   version *is* the range on our half.
 - **Verified against ripper build:** `cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3)` — the build a
@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (98)
+## 1. Log lines we parse (100)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -55,12 +55,13 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `version_banner` | disc | `^cyanrip\\s+(?P<version>\\S+)(?:\\s+\\((?P<build>[^)]*)\\))?` |
 | `invoked_as` **(fork-only)** | disc | `^Invoked as:\\s+(?P<argv>\\S(?:.{0,3999}\\S)?)\\s*$` |
 | `drive` | disc | `^(?:Drive used\|Device model):\\s+(?P<drive>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `read_offset` | disc | `^Offset:\\s+(?P<sign>[+-])(?P<value>\\d+)\\s+samples` |
+| `read_offset` | disc | `^Offset:\\s+(?P<sign>[+-])(?P<value>\\d+)\\s+samples?\\b` |
 | `overread_mode` | disc | `^(?:Over\|Under)read mode:\\s+(?P<mode>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `album` | disc | `^Album:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `album_artist` | disc | `^Album artist:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `c2_errors` | disc | `^C2 errors:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `accurate_stream` **(fork-only)** | disc | `^Accurate stream:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `accurate_stream_measured` **(fork-only)** | disc | `^Accurate stream measured:[ \\t]+(?P<value>\\S[^\\n]{0,1999})$` |
 | `recordable` **(fork-only)** | disc | `^Recordable:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `tray_lock` | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `naming_warning` | disc | `^Naming scheme: \\{` |
@@ -123,9 +124,10 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |
-| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+sub-channel \\(not signalled by TOC; two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
+| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<provenance>sub-channel \\(not signalled by TOC(?P<rawpw>; formatted Q left LSN -?\\d{1,9} undecided, a raw P-W re-read decided it)?); two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
 | `track_pregap_source` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<source>\\S(?:.{0,198}\\S)?)\\s*$` |
 | `track_pregap_search` **(fork-only)** | indented | `^\\s{1,8}Pregap search:\\s{1,8}(?P<value>\\S.*)$` |
+| `track_pregap_reread` **(fork-only)** | indented | `^\\s{1,8}Pregap re-read:\\s{1,8}(?P<value>\\S.*)$` |
 | `track_pregap_length_undecided` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<shorter>\\d{1,9})\\s+or\\s+(?P<longer>\\d{1,9})\\s+frames\\s+\\(undecided\\)\\s*$` |
 | `track_filtered` **(fork-only)** | indented | `^\\s{1,8}Filtered:\\s+(?P<value>\\S(?:.{0,398}\\S)?)\\s*$` |
 | `track_embedded_cover_art` | indented | `^\\s{1,8}Embedded cover art:(?:\\s+(?P<value>\\S(?:.{0,598}\\S)?))?\\s*$` |
@@ -151,11 +153,12 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **34 exist only in the fork** and match nothing in
+Of these, **36 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
 - `accurate_stream`
+- `accurate_stream_measured`
 - `recordable`
 - `encoder`
 - `reread_time_limit`
@@ -178,6 +181,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `track_pregap_source_two_searches`
 - `track_pregap_source`
 - `track_pregap_search`
+- `track_pregap_reread`
 - `track_pregap_length_undecided`
 - `track_filtered`
 - `track_peak_kind_header`

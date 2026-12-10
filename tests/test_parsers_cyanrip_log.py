@@ -857,6 +857,33 @@ def test_negative_offset_and_clean_finish() -> None:
     assert log.health_status == "No errors occurred"
 
 
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        # cyanrip prints the singular for an offset of one sample either way
+        # (`cyanrip@6366c078:src/cyanrip_log.c:1509-1511`). The old pattern
+        # required `samples`, so both of these came out None, silently (the
+        # fork's round 45 lap 9 S18).
+        ("Offset:         +1 sample", 1),
+        ("Offset:         -1 sample", -1),
+        # The plural, which every other offset prints, still reads.
+        ("Offset:         +6 samples", 6),
+        ("Offset:         +0 samples", 0),
+    ],
+)
+def test_read_offset_of_one_sample_is_read(line: str, expected: int) -> None:
+    log = parse_cyanrip_log(f"cyanrip 0.9.4-rc3+platterpus.38 (release)\n{line}\n")
+    assert log.ripping_info.read_offset_correction == expected
+
+
+def test_read_offset_unit_must_be_a_whole_word() -> None:
+    # `samples?\b`: the singular is a word, not the start of one. A line whose
+    # unit is some other word is not an offset line, so the field stays None
+    # (not stated) rather than reading a number the line does not attach to it.
+    log = parse_cyanrip_log("cyanrip 0.9.3 (release)\nOffset:         +1 sampler\n")
+    assert log.ripping_info.read_offset_correction is None
+
+
 def test_data_track_recorded_not_crashed() -> None:
     log = parse_cyanrip_log("cyanrip 0.9.3.1 (x)\nTrack 9 is data:\n  Frames: 1\n")
     assert log.tracks[0].number == 9

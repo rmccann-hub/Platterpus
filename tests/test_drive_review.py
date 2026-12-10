@@ -399,7 +399,7 @@ def test_the_rip_report_carries_the_field_under_settings() -> None:
     from platterpus.config import Config
     from platterpus.rip_report import REPORT_SCHEMA_VERSION, build_settings
 
-    assert REPORT_SCHEMA_VERSION == 50
+    assert REPORT_SCHEMA_VERSION >= 50  # `settings.drive_setup` since v50
     block = drive_review.report_block(None, None, None)
     assert build_settings(Config(), drive_setup=block)["drive_setup"] == block
     assert build_settings(Config())["drive_setup"] is None

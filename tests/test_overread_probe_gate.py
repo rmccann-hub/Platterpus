@@ -137,11 +137,25 @@ def test_bounds_overread_is_tri_state() -> None:
 
 def test_every_bounding_build_is_a_placed_release_from_24() -> None:
     """The set and the release sequence agree: each listed build is a numbered
-    release at or after `.24`'s, and `.24` is the first."""
+    release at or after `.24`'s, and `.24` is the first.
+
+    One exception, and only while it holds: the build under review when the fork
+    has not published it (`PIN_UNDER_REVIEW_IS_PUBLISHED` False; `.38` at
+    `6366c07` from 2026-12-09, their round 45 lap 9 S8). It has no release
+    sequence yet, its contract's P1 lists `-O` bounded, and it must have NO
+    sequence, so the exemption expires the day the fork publishes it."""
     seqs = []
+    unpublished = (
+        None
+        if fork_source.PIN_UNDER_REVIEW_IS_PUBLISHED
+        else f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}"
+    )
     for tag in fork_source.BUILD_TAGS_BOUNDING_OVERREAD:
         commit = tag.removeprefix(f"{fork_source.FORK_BRANCH}-g")
         seq = fork_source.release_seq_for_commit(commit)
+        if tag == unpublished:
+            assert seq is None, tag
+            continue
         assert seq is not None, tag
         seqs.append(seq)
     assert min(seqs) == fork_source.FIRST_RELEASE_BOUNDING_OVERREAD

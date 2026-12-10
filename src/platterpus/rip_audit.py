@@ -651,11 +651,21 @@ def _audit_pregaps(report: dict[str, Any], album: AlbumAudit) -> None:
             # source set, which counts kinds rather than tracks.
             search = track.get("pregap_search")
             summary = search.get("summary") if isinstance(search, dict) else None
+            # `.38`'s raw P-W re-read of the sector that search left undecided
+            # (report v51, `pregap_reread.py`): what it came to, in the same
+            # finding, since it is the second half of the same search.
+            reread = track.get("pregap_reread")
+            reread_summary = reread.get("summary") if isinstance(reread, dict) else None
             if isinstance(summary, str) and summary:
+                then = (
+                    f"; then {reread_summary}"
+                    if isinstance(reread_summary, str) and reread_summary
+                    else ""
+                )
                 album.add(
                     LEVEL_NOTE,
                     f"track {track.get('number', '?')}: pre-gap unknown ({reason}); "
-                    f"the sub-channel search: {summary}",
+                    f"the sub-channel search: {summary}{then}",
                 )
 
     # Say something either way. This check used to feed only the library-wide

@@ -81,6 +81,7 @@ from platterpus.parsers.rip_log import (
     TrackResult,
     accuraterip_is_match,
 )
+from platterpus.pregap_reread import describe as describe_pregap_reread
 from platterpus.pregap_search import describe as describe_pregap_search
 from platterpus.replaced_read_errors import ErrorsInReplacedReads, count_line
 from platterpus.report_types import SecureReripBlock
@@ -936,6 +937,12 @@ def _pregap_line(track: TrackResult) -> list[str]:
         seen = describe_pregap_search(getattr(track, "pregap_search", None))
         if seen:
             reason = f"{reason}; the search saw: {seen}"
+        # `.38` (the fork's round 45 lap 9 S9): the raw P-W re-read of the one
+        # sector that search left undecided, and what it came to. A pre-gap it
+        # decided is not unknown, so here it says why the sector stayed open.
+        reread = describe_pregap_reread(getattr(track, "pregap_reread", None))
+        if reread:
+            reason = f"{reason}; then {reread}"
         return [f"     Pre-gap length  (not determined by the ripper — {reason})", ""]
     sectors = track.pregap_sectors
     if not isinstance(sectors, int) or sectors <= 0:

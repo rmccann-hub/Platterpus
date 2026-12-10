@@ -36,6 +36,16 @@ placeholder (``uiscript/script.py``). It needs ``--diagnostics`` (exit 64 withou
 it, ``cyanrip@a815ed3:src/cyanrip_main.c:4432``), which
 :func:`read_c2_problem` checks on any argv.
 
+**``--measure-accurate-stream``** (the fork's round 45 lap 9 S10, ``.38``, their
+US-73 and our P3). NEVER from an app rip, either: it re-reads one span of the
+disc five times before the rip and prints ``Accurate stream measured:``
+(``accurate_stream_measured.py`` reads it), seconds of extra drive I/O that a
+rip does not need. The rip argv chokepoint refuses it
+(:func:`assert_no_measure_accurate_stream`). No script sends it yet: a
+``(measure-accurate-stream)`` placeholder would need ``.38`` in a gate set held
+to the build's filed provider contract, as ``(read-c2)``'s is, and ``.38``'s is
+not filed with us yet.
+
 Pure apart from the import of the gates; never raises except a caller's error.
 """
 
@@ -51,6 +61,10 @@ from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 OVERWRITE_EXISTING_FLAG: Final[str] = "--overwrite-existing"
 LOCK_TRAY_FLAG: Final[str] = "--lock-tray"
 READ_C2_FLAG: Final[str] = "--read-c2"
+#: `.38`'s measurement of accurate stream, long-only, no value: P1 line 58 of the
+#: fork's provider contract at `cyanrip@6366c078:PROVIDER-CONTRACT.md:58`
+#: (`GEN_OPT_ONE` at `cyanrip@6366c078:src/cyanrip_main.c:4467`).
+MEASURE_ACCURATE_STREAM_FLAG: Final[str] = "--measure-accurate-stream"
 
 
 def _refuse_non_bool(name: str, value: object) -> None:
@@ -148,4 +162,18 @@ def assert_no_read_c2(argv: list[str]) -> None:
         raise RipError(
             f"refusing an app rip with {READ_C2_FLAG}: it is sent only from the "
             "drive scripts (drivecap.txt, drivespeed.txt), never from a rip"
+        )
+
+
+def assert_no_measure_accurate_stream(argv: list[str]) -> None:
+    """Refuse ``--measure-accurate-stream`` in an app rip's argv (round 45 lap 9 S10).
+
+    Called by the rip argv chokepoint. The measurement adds drive reads before
+    every rip that a rip does not need, so the app's rips do not send it; a run
+    that wants the measurement asks for it outside the rip path.
+    """
+    if MEASURE_ACCURATE_STREAM_FLAG in argv:
+        raise RipError(
+            f"refusing an app rip with {MEASURE_ACCURATE_STREAM_FLAG}: the app's "
+            "rips do not measure accurate stream; only a drive test may ask for it"
         )

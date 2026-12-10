@@ -8179,6 +8179,858 @@ approved build). These are what the same reading left open.
   offered as one.
   - **Triaged 2026-11-16 (hardware):** unverified still. The track 3 investigation is R134 and R135; this puzzle's AccurateRip-skip explanation has not been tested there.
 
+
+## Moved 2026-12-09 (the owner's Q8)
+
+The owner, 2026-12-09, Q8: *"Do recommended"*, the recommendation being to archive the done rows now and sort the older bullet sections below the R table (part of R319, one list per project). Moved from `TASKS.md`: 22 closed rows of the R table, each with a first line saying why it closed, and three groups of sections, unchanged except for their headings: the 2026-11-25 order of work, which the roadmap of 2026-12-09 replaced; the closed round sections (rounds 30, 29, 25 and 16); and the two historical plans, of 2026-07-21 and 2026-06-09, with the P1 features listed under the second.
+
+**Every open fragment in the moved sections was read on 2026-12-09, and each one either became a row in `TASKS.md` or is closed here for the reason given.** Where a fragment below still shows `[ ]`, `[~]`, 🟡 or ⬜, this table is its current state.
+
+| Fragment (section) | Where it went |
+|---|---|
+| S25 on hardware: close the window mid-rip, then `cyanrip -Y` (round 30) | R325 |
+| Permutations the acceptance test still does not run (round 30) | R326, for the hardware evidence of (a) and (b) |
+| What other rippers have that we lack, our side (round 30) | Closed: the offset from a disc is R150 (done), CD-TEXT fallback tags R206 (done), the MusicBrainz submit link R211 (done 2026-12-05), rip on insert R214 (done 2026-12-05) |
+| A lap writer that refuses a v6 `GO` without the ledger (round 30) | R327 |
+| No row for `round-07-lap-25-as-second-sent.md` (round 30) | R328 |
+| Found while integrating, for later, (4a) and (6) (round 29) | R329 |
+| B4, an optional seam rule; E18, long-standing optional asks (round 25) | R330 |
+| C12, two meta-sweeps; G13, the audit we owe ourselves (round 25) | R331 |
+| E11, the inbound half's two-way test (round 25) | R332 |
+| E13, `seam-commands` structural work (round 25) | R333 |
+| E14, fork lines we do not consume (round 25) | Closed as an umbrella: its four items keep their own rows in `TASKS.md` (*T14(c)*, *per-track paranoia counts*, *`, errors - %i`*; `Cache model:` is read deliberately as an ignored line, `parsers/cyanrip_log.py`) |
+| E15, D13 A, a cancelled rip's kept tracks (round 25) | R334 |
+| F5, the approval's provenance chain as a structure (round 25) | R335 |
+| F6, the ripper install surface (round 25) | R336 |
+| F8, the `release/*` markers (round 25) | Closed for us: the fork's own item (their F8 list of 2026-10-12); the beta-expiry half was answered in our round 28 lap 6 S34 |
+| G7, the dependency dialog only screenshotted (round 25) | R337 |
+| G9, rig hygiene (round 25) | R338 |
+| G10, the never-exercised list (round 25) | R339 |
+| G11, version-gate evidence (round 25) | Closed as a duplicate of R321, the 0.8.1 gate, and `docs/testing.md` §5B's ledger |
+| §J's drive-open proof satisfiable by the wrong thing (round 16) | Closed, done: section J asserts `expect-drive-free 30` after the cancel (`rig_scripts/blocks/cancelrecovery.txt:90`; the verb is `uiscript/drive_free_verbs.py`) |
+| The 2026-07-21 plan's open items: the hardware-gated proof queue, the round 5 follow-ups (historical) | Closed as history: the plan was marked historical on 2026-09-30, the rig runs it waited for have happened, and the round 5 items were swept by the 2026-11-16 triage and the 2026-11-25 audit (the paranoia counts keep their own row) |
+| The 2026-06-09 plan's open items: hardware-gated doc items, the EAC parity follow-up, the UX trust-first gaps (historical) | Closed as history; Gap 3 is gap G3, carried by R44 |
+| Multi-disc queue (the 2026-06-09 plan's P1 features) | R340, deferred to after 0.9.0 (the owner's Q3, 2026-12-09) |
+| Multi-drive support (the same list) | Closed as declined: one drive at a time (the owner, 2026-11-25, `PLANNING.md` KDD-48; R215) |
+
+### The R table's closed rows, moved 2026-12-09
+
+| # | What | Ours to | Their item |
+|---|---|---|---|
+| R6 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): out of scope: hidden tracks stay out (the owner, 2026-12-09, R317); only an EAC rip of a hidden-track disc would have settled it.** **Triaged 2026-11-16 (OWNER, HARDWARE): unchanged: only an EAC rip of a hidden-track disc settles it, and none is filed under `output_reference/`.** Their round 32 lap 3 S10: our lap 2 S10 said EAC's additive track-1 convention (lead-in plus a span before track 1) is derived from a real EAC log. Only the lead-in arm is: our one EAC log has no such span. The test docstring and the parser comment now say so (2026-10-12) **Swept 2026-11-26 (round 43 lap 2 S28): HARDWARE.** Only the owner's EAC rip of a hidden-track disc settles EAC's additive track-1 convention; none is filed under output_reference/. | Answer S10 in our lap 4 (no such log; the additive arm is sector arithmetic). Ripping a hidden-track disc with EAC would settle it, and only the operator can do that | `eac-htoa-log` |
+| R104 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): closed by its own rule: no recurrence of the py3.14 `QLineEdit` hang is recorded in this file or the session log since 2026-11-03.** **Triaged 2026-11-16 (OPEN-OURS, watch): no recurrence is recorded in TASKS or the session log since 2026-11-03; by its own rule it closes if none appears, which a search of CI logs would confirm.** **[x] A native hang constructing a `QLineEdit` on CI's py3.14 leg (2026-11-03, once). A mechanism that fits the dump is fixed; the hang was not reproduced, so this closes if it does not recur.** *Found 2026-11-03:* the `uiscript-bundle` thread's frame, `threading.py:1028`, is the `del self._target, self._args, self._kwargs` that ends `Thread.run()` (Python 3.14.6; line 1082 of the dump matches the same file). The bundle closure in `ScriptRunner._write_run_bundle` captured `self`, and the accused test makes its runner as a temporary (`_run(win, ...)` in `tests/test_uiscript_permutation_verbs.py`), so that `del` dropped the LAST reference to a `QObject` and ran its destructor on the bundle thread, while the GUI thread built the next stand-in window's `QLineEdit`: destroying a `QObject` off its own thread is undefined in Qt. *Fixed:* the closure takes plain values read on the GUI thread (`src/platterpus/uiscript/runner.py`), held by `tests/test_uiscript_rip_verbs.py::test_the_bundle_thread_does_not_keep_the_runner_alive` (revert probe: detected). *Tried to reproduce:* a stress script of the same shape (a `QObject` with a child `QTimer`, its last reference dropped on a thread while the GUI thread builds `QLineEdit`s), 3,000 iterations on Python 3.14 with PySide6 6.11: no hang. *Was:* PR #425's run 41557841640, job 125660971230, at `e75a3d13`: `test_uiscript_permutation_verbs.py::test_expect_rip_argv_reads_the_report_on_disk` hit the 300 s `faulthandler_timeout` with the main thread at `tests/test_uiscript_rip_verbs.py:68` (`QLineEdit()` in the `_TrackTable` stub), below it `File "__init__", line ???` and `<invalid frame>`, so inside PySide6's C++ constructor; the other Python threads were a `uiscript-bundle` daemon thread (`runner.py:4358`, building a tar of the log folder, which touches no Qt) in native code with no Python frame, and execnet's reader. The same test passed on the run before at `da3d1d98` (one commit earlier, a footer the only change). Not reproduced locally: those three uiscript test files, five runs with `-n 4` on Python 3.12, all passed. `docs/testing.md` §5.ar's lesson applies: the accused test may be innocent, armed by an earlier test on the same worker. Next: if it recurs, compare the tests that ran on that worker before it (from the run's `-v` order), and check whether a test leaves a Qt thread or the bundle thread running into the next; a 3.14 venv locally to rerun the whole file order. **Swept 2026-11-26 (round 43 lap 2 S28): CLOSE.** The one py3.14 QLineEdit hang (2026-11-03) has not recurred in 23 days; it closes by its own rule. |
+| R125 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): retired as an umbrella on 2026-11-25; its items are R49, R43 and R137 (open) and R134 (closed).** **Audit 2026-11-25: retired as an umbrella: its items are R49, R134, R137 and R43, and the other rippers' features are R201 to R223.** **Triaged 2026-11-16 (STALE-BUT-OPEN): CTDB repair (R133) and the per-track time limit (R49, `securing_time_limit.py`) are done, and the parity-plan corrections are in `docs/eac-parity.md` (AcoustID, line 1648); the other features are unplanned.** **[x] Features after 0.7.118 is out and a Full acceptance run on it is green (the review's F, and the owner's word of 2026-11-03).** Correctness first: CTDB repair; C2 pointers as evidence after a per-drive trust test; a per-track re-read limit as a multiple of real time, which is `.28`'s `--reread-time-limit` (the owner: *"Do 1 and 3"*, 3 being "add it after this release", with a default they choose; R49); the tray lock during a rip; HTOA; lead-in and lead-out overread per drive; the sub-channel as a second source for pre-emphasis; data tracks and Enhanced CD, image + cue, CTDB submission, CD-Text, re-verifying a library. And three corrections to the EAC parity plan of record: reading changed after 1.0 beta 3 (run EAC 1.8, the newest, 2024-07-15); EAC's log checksum is public (OPS's logchecker); EAC 1.x submits AcoustID fingerprints by default **Swept 2026-11-26 (round 43 lap 2 S28): CLOSE.** Retired as an umbrella by the 2026-11-25 audit; its items live in R43, R49, R134, R137 and R201 to R223. | Plan them after 0.7.118; correct `docs/eac-parity.md` now | ours |
+| R131 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done 2026-12-03 (the report half; the log half is R44's).** **[x] Done 2026-12-03 (report half; the log half is R44's):** each `disc.error_positions` row carries `reread_by_later_pass` and `kept_read` (schema 49), so track 3 of the 2026-11-14 repeat rip (`round40fullrepeatrip1report.json`) says its block CRCs are the album pass's and its file holds the securing pass's read (`error_positions.kept_reads_by_track`, `tests/test_eac_error_positions.py`). **Triaged 2026-11-16 (OPEN-OURS): unchanged; the same family as R155.** **Say, on the error-positions row of a track a later pass re-ripped, that its block CRCs describe the album pass and not the shipped read.** Found reading the 2026-11-04 run: in the whole-disc rip the block CRCs of tracks 3 and 5 combine to `3D8FCF0C` and `6902BCF0`, the album pass's reads, beside copy CRCs `59D352DD` and `E0036697` from the app's later pass. The block says `describes: album pass`, so nothing is false, but a reader comparing a row's block CRCs with its copy CRC is comparing two reads. Add the per-track fact (re-ripped by a later pass, or not) beside the row, with a test on that run's report. **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** Add the per-track "re-ripped by a later pass" fact beside the error-positions row, with a test on the 2026-11-04 run's report. |
+| R134 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): closed for round 44 (decided 2026-12-02, our round 44 lap 2 S25); the fork's US-13, re-reading only the sectors in doubt, closed in round 44 as not built.** **Decided 2026-12-02 (our round 44 lap 2 S25, accepted in the fork's lap 3 S42): closed for round 44, because the fork's round 44 lap 1 S13 shows tracks 3 and 5 read right far more often at 40x, so the round's Full acceptance run tests the drive state first; if `.37`'s run reads them wrong at 40x too, it reopens as a new row.** **Triaged 2026-11-16 (STALE-BUT-OPEN, WIN): the hold is lifted: round 39 closed GO/GO on 2026-11-13 (R153) with G1 met, so by this row's own words it is a WIN, not a parity gap; EAC's 2026-11-12 re-rip did not verify track 3 either (`docs/eac-parity.md` G.7).** **[ ] HELD (2026-11-11, our round 39 lap 2 S11) until the five-rip run is read by both sides: the seconds where track 3's reads differ come from G4's `block_crcs` comparison, whose records now come only from the five-rip run (the owner removed the rips of 2026-11-09 and 2026-11-10), and if the chase and `.31`'s rule give `59D352DD` from a drive read in all five rips (G1), this row is a WIN, not a parity gap.** PARITY for track 3 (EAC reads it right on this drive; we do not reliably), and a WIN beyond it. Rebuild a disputed second from several reads, accepted only on AccurateRip v1 and v2** (Part G.4 item 2). Keep each read (the fork asked, in our round 38 lap 8, to keep every `-Z` read's audio and block CRCs); find the differing seconds by block CRC; candidates from per-sample majority and each observed variant, every sample one the drive returned; accept only on AccurateRip v1 and v2 (and the CTDB track CRC where present); cap and record the number of candidates tried. No ripper found automates this; two open requests on the ripper older versions used (its issues #667 and #679) ask for it. **2026-11-11:** the five-rip run ran (the owner's Full acceptance run on 0.7.122 with `.31`, from 12:34:47 UTC) and is filed on `evidence` at `ac0a5133`: in section R's five rips track 3 was `59D352DD` from a drive read, AccurateRip v1 128 and v2 200 (rip 3 by `.31`'s AccurateRip-guided rule). Still held until both sides have read it. **Swept 2026-11-26 (round 43 lap 2 S28): LATER.** Round 39 closed with track 3 verified from drive reads, so this is a WIN feature: rebuild a disputed second from several reads. |
+| R140 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): won't fix: `FORK_PIN` is past `.30`, so only logs from older builds read a floor.** **Audit 2026-11-25: `FORK_PIN` is `.35`, past `.30`, so only old logs are affected; a won't-fix candidate.** **Triaged 2026-11-16 (OPEN-OURS, low): exact on `.30` and later; with `FORK_PIN` at `.32` the floor reaches only logs from older builds.** **[x] The record's "n agreeing of m" is a floor before `.30`**: keep the ripper's converged `-Z` match count in the parser so the count is exact on older builds. **2026-11-12, our round 39 lap 2 S16:** on `.30` and `.31`, which print an `Other read:` line for every `-Z` read not kept, a converged track with none now reads the exact count (`3 agreeing of 3`, round 39's track 3, was `at least 2 agreeing of 3`): `track_record_sources.OTHER_READS_COMPLETE_BUILDS`, `tests/test_track_record_exact_agreement.py`. Left: the older builds, which still say the floor **Swept 2026-11-26 (round 43 lap 2 S28): CLOSE.** Exact on .30 and later and FORK_PIN is .35; the floor affects only old builds' logs, a won't-fix. | Parser change with property test | ours |
+| R150 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done: Set up drive measures the offset with `-f` (KDD-50); hardware on one drive (+667).** **Triaged 2026-11-16 (OPEN-OURS, parity): unchanged: `supports_offset_detection` still returns False (`adapters/rip_backend.py:735-748`).** **[x] PARITY (EAC's key-disc calibration): measure the read offset from a disc for a drive AccurateRip does not list.** The audit of 2026-11-12 against the owner's EAC guide found cyanrip's `-f` offset finder wrapped but not wired in (`adapters/rip_backend.py:735-748`, graded against +667). Needs a disc AccurateRip knows; run at drive setup, saved per drive, under the owner's rule *test the drive once, up front* (CLAUDE.md) **Swept 2026-11-26 (round 43 lap 2 S28): DONE-CLOSE.** Done 2026-11-25 (10fd51bd, CyanripImpl.find_offset, parsers/cyanrip_offset_search); follow-ups are R250. | Wire `-f` into the drive-setup dialog on a worker, with its result recorded as the drive's offset provenance. **2026-11-25:** the fork's `-f` defects are fixed in `.34` and `.35`, so it can go ahead, but it waits on the owner: the drive-setup dialog applies a found offset by itself (`_on_detection_recorded` → `_set_read_offset_override`), so turning the finder on changes first-run setup for every drive. Two choices for the owner: whether the finder runs in the automatic check or only on a button, and the least confidence cyanrip's summary must give before the value is saved. **Done 2026-11-25 on the owner's word** (PLANNING KDD-50): `CyanripImpl.find_offset` runs `cyanrip -N -d <dev> -f` in its own killable slot; `parsers/cyanrip_offset_search.accept` saves a finished search with two or more tracks agreeing; Set up drive runs it by itself only for a drive with no offset from anywhere, and otherwise on *Check the offset with this disc*. Follow-ups in R250 | ours **2026-12-03 (round 44, branch `r44-sends`):** the generated consumer contract omitted `-f`; the search's argv is now `cyanrip_backend.offset_search_args`, read by `find_offset` and the generator, and `tests/test_dependency_contract_emitted.py` registers the shape. |
+| R151 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **Triaged 2026-11-16 (STALE-BUT-OPEN): the fork answered: both probes agreed in 17 runs on this drive, and which one setup keeps is ours (their round 40 lap 1 S7 and S8, lap 3 S5); left: our decision and the log row naming its source.** **Done 2026-12-03 (branch `r44-drivesetup`): decided, setup keeps `cd-paranoia -A` (`CyanripImpl.cache_analysis_probe`), and the profile and the EAC-layout row name it with when it ran (R163); `tests/test_cache_defeat_provenance.py`.** **[x] Two cache-defeat sources, reconciled.** Our *Analyze cache* runs `cd-paranoia -A` (`cache_probe.py:13-15`, which calls it the rip's own engine), and the fork's `--cache-probe` with `-I` is a second, different probe (their provider contract, "costs seconds"). Say which one the log's `Defeat audio cache` row reports, and whether setup should use the fork's (asked in our round 39 lap 6) **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** The fork answered (both probes agreed 17 times); decide which probe setup keeps and name it in the log row, together with R163. | A decision and one source of record | both |
+| R152 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **Triaged 2026-11-16 (STALE-BUT-OPEN, parity): the fork answered yes: `-I` prints both lines without ripping, from the same capability queries a rip runs (their round 39 lap 7 S6, `cyanrip@e501a060:src/cyanrip_main.c:435-466`); left: our setup probe on a worker, saved per drive.** **Done 2026-12-03 (branch `r44-drivesetup`, our round 44 lap 2 S24): Set up drive runs `cyanrip -N -I -d <dev> --read-vendor-settings --consumer --diagnostics` once per drive on its worker (`adapters/drive_declarations_probe.py`, its own killable slot), reads `Accurate stream:`, `C2 errors:`, the cap (`drive_speed_state.cap_from_record`) and page 2Ah byte 6's lock bits (`drive_declarations.py`), and saves them in the profile's `declared`; tests in `tests/test_drive_declarations.py`. Left: hardware only, a real drive answering the probe.** **[x] PARITY: read the drive's declarations (accurate stream, C2) once at drive setup and save them per drive** (the owner's rule of 2026-11-12; part of R137). Today they are read only during a rip. Asked of the fork in our round 39 lap 6: does `-I` with an audio disc print `Accurate stream:` and `C2 errors:`, and does their read path depend on accurate stream (`docs/eac-parity.md` Part F row 16) **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** The fork confirmed -I prints both declarations; add a setup probe on a worker saving accurate stream and C2 per drive. | Their answer, then a setup probe on a worker | both |
+| R160 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **[x] Embed the whole `-j` record in `.platterpus.json`, and read `encode_failures`** (line 5096 with old E5, line 3655; the fork's `diagnostics.c:647`): the record still lands in the rips root; our status row `j-record-embedded` (triaged 2026-11-16 from the old sections; the line is TASKS.md's at `34d20333`) **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** Embed the -j record in .platterpus.json and read encode_failures; nothing in src/ does either yet. **Done 2026-12-03** (report schema 49): `record_embed.py` reads the album pass's record and the securing pass's kept copy whole on the rip worker's thread, and the report carries them as `ripper_diagnostics` with what a reader may rely on; `record_encode_failures.py` reads `encode_failures` into `rip.encode_failures` and each track's `encode_failures`, compared with the log's `Encoder errors:` count (`tests/test_record_embed.py`). The files stay in the rips root for the bundle; the chase reads' records are not embedded. | Report and parser | ours |
+| R163 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done 2026-12-03.** **Done 2026-12-03 (branch `r44-drivesetup`): `DriveProfile.cache_defeat_probe` and `cache_defeat_at`, written with each verdict and carried into the EAC-layout row as `RippingInfo.defeat_audio_cache_source`; `tests/test_cache_defeat_provenance.py`.** **[x] A provenance field for `defeat_audio_cache`** (line 5435): which probe and when, per drive (triaged 2026-11-16 from the old sections; the line is TASKS.md's at `34d20333`) **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** Add a defeat_audio_cache provenance field (which probe, when, per drive); decide alongside R151. | Record field | ours |
+| R168 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done 2026-11-26.** **[x] A UTC offset on app-log timestamps** (line 4794) (triaged 2026-11-16 from the old sections; the line is TASKS.md's at `34d20333`) **Swept 2026-11-26 (round 43 lap 2 S28): DONE-CLOSE.** Done 2026-11-26: logging_setup._OffsetFormatter (src/platterpus/logging_setup.py:89) gives app-log times their offset; answer the fork's S37 in lap 2. | Logging | ours **Done 2026-11-26** (`logging_setup._OffsetFormatter`; the fork had to infer UTC−5, its round 43 lap 1 S37) |
+| R189 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done; its remainder is R188's drive setup check verb.** **Audit 2026-11-25: its remainder is R188's drive setup check verb.** **[x] `overreadprobe.txt`'s last check and its header** (the over-read probe of 2026-11-17, filed at `977d78fa`; our round 41 lap 6 S11). Its step `expect force_overread off` read the owner's own Overread setting, which was on before the run, and failed the probe for a thing it neither set nor changed: it should read the setting before the first `-O` step and check the same value after the last. Its header says "the bundle the run ends with carries both" logs, but a console run makes no bundle; say where the logs are (the two folders in the rips folder) and that the transcript carries each read's whole output. Then the drive setup check of R188 records the answer the probe gave on this drive, *beyond-disc frames refused at both edges*, so `-O` is offered only on a drive that returns them. **Done 2026-11-23:** `keep force_overread` before the first `-O` read and the new verb `expect-kept force_overread` as the last step; the header says the two logs are in `overreadleadout` and `overreadleadin` in the rips folder and the transcript carries each read's whole output. **Left:** the drive setup check recording the probe's answer, which needs a verb (R188's drive setup item). **Swept 2026-11-26 (round 43 lap 2 S28): CLOSE.** Done 2026-11-23 except the drive-setup check verb, which is R188's item; fold into R188. |
+| R192 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **[x] Show `.35`'s `Session gap: not determined (…)` where a track's end is shown** (the fork's round 42 lap 1 S7; read and kept on the track as `TrackResult.session_gap` since 2026-11-23, `session_gap.py`). Nothing renders it: the report's per-track rows, the EAC-layout log's status lines and the track record still present that track's `End LSN:` as measured. Needs a report field (a schema bump) and a sentence saying the session layout was not determined and how many frames were cut by assumption. Only an image or a drive that fails the last-session query prints it; no drive has yet **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** Render TrackResult.session_gap in the report (schema bump) and the EAC-layout log; no drive has printed it yet. **Done 2026-12-03** (report schema 49): `session_gap.end_sentence` says the session layout was not determined and how many frames were cut by assumption, in the report's `tracks[].session_gap` with a `track_end_assumed` info issue, at the end of the track's record (so the EAC-layout log's `Record:` row) and in a note under the EAC-layout log's TOC (`tests/test_session_gap_render.py`, from the fork's exact wording). Only an image, or a drive whose last-session query fails, prints the line: no drive has. | Report field, EAC-log sentence | ours |
+| R193 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): shipped in 0.7.131.** **[x] Shipped in 0.7.131 (the 2026-12-03 self-review).** **[~] The readers are built 2026-11-25** (`tests/test_r193_readers.py`, 11 of its tests failing with them set aside): every `Ripping errors:` part and `frame reads with errors`; `Encoder errors:` on a failed partial track (already read); the album rows' `unknown (…)`; the progress line's `rest of rip read once`; `Drive speed:`; and `drive_read_errors` no longer counts the parts no drive read caused. **Left:** they ship in our release after 0.7.130 (0.7.131), and that release's lap tells the fork which forms it may print; S21's `--overwrite-existing`, once a fork build accepts it; the `Drive speed:` row's echo latch, once a `.36` log is committed. *Was:* **[ ] Read what `.36` will print, before it prints it** (our round 42 lap 2 S19, answering the fork's lap 1): the complete `Ripping errors:` list with its eight new part names (S12) and `frame reads with errors` beside `frame reads failed` (S14); `Encoder errors:` counting a failed partial track (S15, check `_ENCODER_FAILED_COUNT` reads `1 track failed (1), read not completed; no whole track was encoded`); the album loudness rows' `unknown (no audio track finished)` with no `Album Loudness` block (S23, and the completeness sweep must not flag it); the progress line's `rest of rip read once - …` clause beside `ETA - …` (S25); and `Drive speed:` after `Speed:` (S29). Each for the form the fork gives and the form it prints today, each with a never-raises property test; then the lap carrying that release tells the fork which forms it may print. Also, for S21: send `--overwrite-existing` with Replace, and wherever a rip goes into a folder that already holds files, for a build that takes it, once the fork's first build accepts it. **Swept 2026-11-26 (round 43 lap 2 S28): OWNER.** Readers built and the Drive speed latch landed (42d37b81); shipping them needs the owner's word for 0.7.131 (round 43 G3); --overwrite-existing waits on a fork build. |
+| R197 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **[x] A `--run-script` launch's bundle leaves out the album folders** (found filing round 42's second Full acceptance run, 2026-11-25): the runner's own bundle (`uiscript/runner.py`, `evidence_bundle.build_bundle`) packs the run folder (`scriptrun/`), the script's own rip folders (`scriptrips/`) and the app log, but not the album folders of the rips it made, nor their `-j` records; an acceptance session's bundle (`test_session.py`) packs them, so round 41's had 201 members and round 42's 63, with 2 of its 28 rips' cyanrip logs. The rips' output survived only because the app log carries it at DEBUG. Fix: give the `--run-script` bundle the session's album and record channels (strict allowlist, `album_dirs=`), with a test that a script's `rip` lands its album folder's logs in the bundle. **Done 2026-11-26**: `scripted_rip_dirs.run_albums_and_records`, handed to `build_bundle` as `album_dirs=` and `files=`; `tests/test_scripted_rip_dirs.py`. **Swept 2026-11-26 (round 43 lap 2 S28): DONE-CLOSE.** Done 2026-11-26 (7baec69c): uiscript/scripted_rip_dirs.py hands album folders and records to the bundle. |
+| R200 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done (marked `[x]`).** **[x] Keep the bundle a run names until it is sent** (the fork's round 42 lap 5 S6, accepted in our lap 6 S6): `evidence_bundle.prune_bundles` keeps the newest 20 bundles by modification time and protects only the one just written (`evidence_bundle.py:1118`, `:1135` at `a964e3bd`), so the bundle a run names in `SEND THIS ONE FILE` is deleted once 20 more are written; every rip writes one, so the first round 42 Full acceptance run's bundle was gone before the second run ended. Fix: never prune the newest run's named bundle (a run's test bundle) by count; prune it only when the next run's replaces it. Test: a test bundle followed by 25 rip bundles is still there. **Done 2026-11-26**: `evidence_bundle.RUN_BUNDLE_MARKER`, set by the session's and the script run's bundles; `tests/test_evidence_bundle.py` (removing the protection fails it). **Swept 2026-11-26 (round 43 lap 2 S28): DONE-CLOSE.** Done 2026-11-26: evidence_bundle.RUN_BUNDLE_MARKER (src/platterpus/evidence_bundle.py:1144) protects a run's named bundle from count pruning. |
+| R221 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): decided 2026-12-02: keep `(not reported by the ripper)`.** **[x] Decided 2026-12-02 (our round 44 lap 2 S25): keep `(not reported by the ripper)`, since a number derived from paranoia's counts would read as EAC's measurement and is not one.** [ ] **EAC's `Track quality` row: a substitute from paranoia's counts, or keep `(not reported by the ripper)`** (EAC's 99.8 % flagged its own wrong track 3 on 2026-11-12). Decide, then render. Small, low. Planned (the 2026-11-25 audit; decisions and sources in `docs/eac-parity.md` Part H) **Swept 2026-11-26 (round 43 lap 2 S28): LATER.** Decide whether EAC's Track quality row gets a paranoia-based substitute or stays "not reported"; low. |
+| R228 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done in protocol v11.** **[x] Done in protocol v11: no `?` is left in §2a (the fork's PP-12, their round 44 lap 1 S30).** [ ] **Fill our `?` cell at `docs/seam-commands.md:261`** (the fork's PP-12), with the next shared-document version. Small. Round 43 (the audit) **Swept 2026-11-26 (round 43 lap 2 S28): ROUND43.** Fill our ? cell at docs/seam-commands.md:261 (track numbering) in the fork's S18 version, byte-identical for G4. |
+| R229 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): landed as S-19 and S-20 in seam-rules v10.** **[x] Landed as S-19 and S-20 in seam-rules v10 (the fork's round 44 lap 3 S38).** [ ] **Write the two proposed seam rules:** a close condition that names a filing names its repository and path, and a test or rig script names no round, release or build it does not read from the run (STATUS-OPEN `rules-proposed`; adopted in our round 40 lap 4 S21(b)). Into `docs/seam-rules.md` on both sides, with the next version. Small. Round 43 (the audit) **Swept 2026-11-26 (round 43 lap 2 S28): ROUND43.** Write the two adopted seam rules into docs/seam-rules.md with the fork's S18 version, alongside their S58/S59 proposals. **2026-11-30 (the fork's round 43 lap 3 S7):** the two rules are S-19 and S-20, not S-17 and S-18 (v9 already has both), in the words both sides agreed in rounds 39 to 41; they land in `seam-rules.md` v10 with `.36`. |
+| R239 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done 2026-11-25 on the owner's word.** **[x] Done 2026-11-25 on the owner's word** (*"R239 ... do it"*, with the code left to our call; held for some hours on the owner's choice, *"hold until tests grow"*, because removing its tests took CI below the collected-test floor, and landed once that day's new tests had lifted the count): §6.2's ritual moved unchanged to `docs/archive/release-signing-ritual-2026-11-25.md`, §6.2 now says what protects an update; `update_signing.py`, the updater's dormant gate and their tests removed (one test kept: the updater never requests a `.minisig`); `cryptography` kept as a pinned constraint because `sigstore` runs on it (DEPENDENCIES.md log, 2026-11-25); KDD-26 and KDD-37 D9 amended. *Was:* [?] Archive §6.2, the release-signing ritual, for signing that is never armed (KDD-37 D9) (the 2026-11-25 organization review) **Swept 2026-11-26 (round 43 lap 2 S28): DONE-CLOSE.** Done 2026-11-25: update_signing.py removed (97f2e6ad), ritual archived to docs/archive/release-signing-ritual-2026-11-25.md. |
+| R250 | [x] **Archived 2026-12-09 (the owner's Q8, *"Do recommended"*): done 2026-12-03.** **Done 2026-12-03 (branch `r44-drivesetup`): `OffsetRecord.disc_id` and `confirmed_by_disc` (the disc's AccurateRip ID, read by the same `-I` probe as R152); two different discs agreeing promote to CONFIRMED (`reconcile_offset`); the window shows a losing value (`offset_search_outcome.py`, `DriveSetupDialog.show_offset_outcome`); `tests/test_offset_second_disc.py`. Left: hardware only, the `.36` rerun below and a second disc on the rig.** [x] **Set up drive's offset search: a second disc confirms, and a losing value is shown** (KDD-50's two open ends). (1) A second disc that agrees should confirm the found offset (HIGH): the drive ledger records the source, not the disc, so `OffsetRecord` needs the disc's identity (its AccurateRip disc ID) before two searches can be told from two discs. (2) A found offset that loses to a saved one is said in the log only (`_set_read_offset_override`); say it in the window. Also hardware: `-f` graded on one drive so far. Next **Swept 2026-11-26 (round 43 lap 2 S28): NEXT.** Add the AccurateRip disc ID to OffsetRecord so a second disc can confirm an offset, and show a losing found offset in the window. **2026-11-30 (the fork's round 43 lap 3 S4, their US-55):** `.35`'s `-f` scan reads up to 2,348 bytes past its buffer for an offset above (radius − 1) × 588 samples (`cyanrip@1280aa4:src/cyanrip_main.c:1074-1086`); `.36` stops each scan at the buffer's edge. Our R150 runs `-f` on `.35` from 0.7.131: rerun Set up drive's offset search on `.36` and compare. |
+
+### Sections moved 2026-12-09
+
+Headings demoted one level; text otherwise unchanged.
+
+### 2026-11-25 — the audit: EAC parity, every open task, other rippers; what's next
+
+The owner, 2026-11-25: *"another EAC parity audit, and open tasks audit ... expand beyond just
+EAC, look for other flagship, common, open sourced, and community liked/preferred CD rippers
+... see what is feasible ... keep all as a record even if we decide not to do it ... move
+forward things we have planned but not yet done so we can see what is next."*
+
+**State.** 0.7.130 released 2026-11-25, the first to install `.35`; round 42 closed GO/GO the
+same day and `FORK_PIN` is `1280aa4`. Round 43 is the fork's to open, on `.36` part 1.
+
+**What the audit did.** Every open row here and in the fork's lists was read against both
+trees; 8 R rows closed as done or stale (R5, R12, R24, R31, R93, R129, R177, R191), 31 older
+rows closed as duplicates of the R157 to R170 rows that carry them or as stale (each says
+which), and R201 to R243 added (R232 to R243 from the review of the file layout). EAC parity was re-read against round 42's logs, and 17 other
+rippers were surveyed; every feature found, done, planned or skipped, is recorded with its
+reason and sources in `docs/eac-parity.md` Part H. What we ask of the fork is in
+`docs/cyanrip-fork.md` → *Asks from the 2026-11-25 audit*. The 2026-11-16 lists this order
+replaced are in the archive (R233).
+
+#### Waiting on the owner
+
+*Answered 2026-11-25 (PLANNING KDD-48): R217 yes, more derived formats; R215 no, one drive at
+a time; R52 stays deferred.*
+
+*R236 and R239, answered 2026-11-25: "do it" to both; both done.*
+
+1. **Rig time, one short session**: the fork's HW-20 (a trace of the lone `cyanrip -I -N` read
+   that hangs after `Opening drive...`), R53 (the automatic cache check), R96 (KWin dialog
+   stacking); later, a drive AccurateRip does not list for R150 and R151, and a second
+   machine and distro for 0.8.1's gate.
+
+#### Ours, next, in this order (parity first, then wins, then convenience)
+
+1. **Evidence the next round depends on:** R200 (keep the run's named bundle), R197 (album
+   folders and records in a `--run-script` bundle).
+2. **Gates the fork's `.36` part 2:** R193 (the readers, each with a never-raises test).
+3. **Record and log correctness:** R219 (`Gap handling` names the undecided track), R220 (the
+   encoder the header names), R141 (the EAC cell's tooltip), R131 (a re-ripped track's block
+   CRCs), R226 (the addendum's time), R227 (`Pregap sample peak:`).
+4. **Trust:** R194 with R172 (one estimate from one source).
+5. **A convention the code breaks:** R224 (44 px commit buttons).
+6. **Parity, small:** R206 (CD-TEXT fallback, done 2026-12-03), R211 (submit the disc ID), R208 (MCN ranks
+   the picker, done 2026-12-03), R207 (search by hand, done 2026-12-05), R218 (M3U), R216 (several formats in one rip) with R217 (more derived formats, approved).
+7. **Parity, larger:** R152 with R188's drive setup verbs; R150 (offset from a disc); R49's
+   remainder (an *unreadable on this drive* verdict); R44 (error positions in the log, a
+   proposal in round 43's first lap); R201 (image plus single-file cue); R43's CTDB
+   submission (parity: EAC's plugin submits; it was listed as a win before, and Part H
+   settles the label).
+8. **Housekeeping:** R199 (the outbound check on held laps), R231 (carry #512 and #529),
+   round 43's lap items (R86, R166, R27's clause, R228, R229, the beta-expiry owner).
+9. **Wins:** R134 (rebuild a disputed second), R204 (check and fix an
+   old rip), R202 (say HDCD), R203 (a de-emphasised playback copy), R205 (hear the unsure
+   positions).
+10. **File organization (the 2026-11-25 review):** R243 next; R233, R234, R235, R237, R238,
+    R240, R241, R232 planned, smallest first; R236 and R239 done on the owner's word; R242 only if
+    touched anyway. Safe fixes already made: the index's stale facts, the KDD-47 banners, a
+    duplicated list here, `build/.gitkeep` removed, `tests/data/` folded into `tests/fixtures/`,
+    the layer table in `docs/architecture.md` §2.
+11. **Planned, later:** R209, R210, R212, R213, R214, R221, R222, R223, R225; and the
+    rest of the R table as each row orders itself.
+12. **The gap list (the owner, 2026-12-05):** every user-facing gap is a row of
+    `docs/ux-design-principles.md` → *Gap backlog* (G3, G7 to G44), held to this file by
+    `tests/test_gap_list_is_current.py`. Phase 2, smallest and most visible first, after the
+    five branches open that day merge: the words (R285, R286, R287, R288, R289, R303, R304,
+    R305, R299), then R280 and R298, then the procedures (R292, R295, R297, R296), then the
+    layouts (R283, R284, R224), then the larger Guide and README work (R290, R291, R300, R301,
+    R302, R170); the owner's decisions (R281, R282, R294, R306, R307, R167) as each is answered;
+    R293, R308 and R96 on the rig.
+
+### Round 30 — CLOSED on both gates 2026-10-07 at seventeen laps (opened on `174a134`, `+platterpus.19`): the Full acceptance run on 0.6.65 with `.19`, and the operator's release-cycle question
+
+Their lap 1 (`cyanrip@171bcf9`, platterpus-fork tip `0ae873c`, sha256 `6db0ed0d…`, 15,546
+bytes, `OPEN`, LSL 3) opens round 30 on `.19`, `release_seq` 29 on both channels,
+released by their operator on 2026-09-30 before the run, by a recorded override of R8
+point 3 (*"update all, include my override if needed. we are getting this started."*).
+The operator had first chosen to hold it until the run existed; the fork then measured
+that our section A could not accept `.19` until a lap named it (their S22–S24), so the
+lap went first, as in rounds 26 to 29. Its close conditions (S9–S11): the proposal's D1
+to D10 settled by both sides with the text in both trees; the Full acceptance run on `.19` from our
+first release naming `174a134` as its build under test, its bundle in both trees and
+each side's reading; and the closing releases named.
+
+- [ ] **Triaged 2026-11-16 (HARDWARE): unchanged; a by-hand close mid-rip on the rig.** **S25 on hardware: close the window mid-rip on the rig, then `cyanrip -Y` on that
+  rip's log must exit 0.** The hardware half of the fix above (split out 2026-09-30, so
+  the code fix can stay `[x]`): only a drive run shows cyanrip writes its footer and
+  `Log FUN512:` inside `drive_control.READER_TERM_GRACE_S` (8 s) on the container path.
+  - *2026-09-30: the grace is 40 s* (the fork's round 30 lap 5 S17: 8 s is shorter than
+    one read). The rig's drive has done a single read of 20 s
+    (`docs/handshake/outbound/artifacts/round-15-lap-13-cancelled-rip-g978f9b0.log:311`),
+    so the grace is twice that, derived by a test from the filed logs. It no longer holds
+    the window: the stop runs as exit work (`exit_work`), joined by `app.main` before the
+    process exits. The hardware half stays open.
+  - *2026-09-30: 42 s.* The fork's round 30 lap 7 S16 found this test read only our tree;
+    theirs, searched whole, has two reads of 21 s on the same drive. One is filed here
+    (`docs/handshake/inbound/artifacts/round-30-lap-07-accurip-gddc1e8c.log`), and the floor
+    follows it.
+  - *2026-10-05: 108 s.* The 2026-10-04 rig run's damaged disc took 54 s over one read
+    (`docs/handshake/artifactsround30/round30oct04full.log:1501`); filed, and the floor
+    follows it again.
+  - *2026-10-06 (A4, cec0a55b): the cancel half is in the closing run; the close
+    trigger cannot be a step.* Section I now names this row beside its
+    `expect-log-well-formed` and `expect-album-audit ripper_log_integrity` (cyanrip
+    `-Y` on the kept log), which grade a cancelled rip's footer on the container
+    path. The post-cancel rescue and the window-close stop both reach the ripper
+    through `drive_control.term_unsignalled_holders` with `READER_TERM_GRACE_S`, so
+    that is the same signal and the same grace. What it cannot show is the close
+    trigger: closing the main window ends the app and the script with it, so no
+    later step can run `-Y` on what it left. That half stays a by-hand check on the
+    rig (close mid-rip, then `cyanrip -Y` on the log).
+- [~] **Triaged 2026-11-16 (HARDWARE): (a) to (d) are in the scripts and (e) stays by design; (a) needs a drive the AccurateRip list does not carry (E2 is N/A on the rig) and (b) a disc MusicBrainz does not know.** **Permutations the acceptance test still does not run** (found 2026-09-30,
+  with the row above). (a) **Offset override off**: a drive in AccurateRip's list
+  auto-applies the list offset and rips, an unknown drive is refused with a
+  dialog, so no one script line holds on every drive, and on the rig the
+  auto-apply could move the offset mid-run; it needs the script to branch on the
+  drive, or a drive-independent verb. (b) The **unknown-album** path (section E
+  aborts the run before any unidentified rip). (c) A **library move**
+  (`library_dir` is kept, never set). (d) **`max_retries 0`** (no `-r` sent) and
+  **`-Z 0`**. (e) `read_speed_mode fixed`, `update_channel beta`, auto-eject and
+  Picard on. Each is a real path with no hardware evidence.
+  - *2026-10-05: (c) and (d) DONE in script lines, (e) in part; no hardware
+    evidence yet.* New section **J2** (Standard size, one track) rips with
+    `max_retries 0`, `secure_rerip_matches 0` in UNIFORM mode, `read_speed_mode
+    fixed` at speed 0, and `library_dir` set by the new verb `set-library-scratch`
+    to `<rips folder>/libraryscratch` (inside the session folder, so the bundle
+    still collects the album). Uniform, because dynamic mode's first pass never
+    sends `-Z`, so "no `-Z`" there would hold whatever the setting said. It then
+    grades `expect-library-move` (the window's own pointer moved into the library,
+    log and report with it, nothing left behind), `expect-rip-argv without
+    -r|-Z|-S` (the argv as spawned) and `expect-album-audit argv_agreement` (as
+    received), and puts every setting back before K1 (`set library_dir ""` turns
+    the move off). Section B round-trips `update_channel beta`, auto-eject on and
+    Picard on, each straight back. Tested against the stand-in window and round
+    29's committed reports, with J2's own lines run from the shipped file; 14
+    reverts were each caught (`scripts/revert_probe.py`). The next Standard or
+    Full acceptance run is the first on hardware.
+  - *(a) still needs a design decision.* A drive in AccurateRip's list
+    auto-applies the list offset (`_auto_apply_known_offset`, behind an
+    information modal) and rips; a drive not in it is refused with a dialog. So
+    one line passes on one rig and fails on another, and on the rig the
+    auto-apply rewrites the offset `set-drive-offset` set, for every later
+    section. It needs a verb that branches on whether the drive is in the list,
+    or a way to exercise the path that does not depend on the drive. Which one is
+    the maintainer's call.
+  - *(b) still needs a design decision.* Section E stops the run when the disc is
+    not identified, because every later rip would be evidence about a release
+    nobody chose, so no unidentified rip is reached by design. Exercising the path
+    needs either a disc MusicBrainz does not know (the run promises "any ordinary
+    audio CD", so that is media-dependent), or ripping a known disc as unknown
+    (File → Rip as Unknown Album), which the script cannot drive yet: that dialog
+    is not in `open`'s table, and accepting it puts the rip controls in unknown
+    mode for every rip after it. Which route, and where it can sit without
+    affecting the rips after it, is a design decision.
+  - *2026-10-06: (a) DONE in script lines, as ruled (KDD-41 C4); Done in
+    688f0cee; no hardware evidence yet.* New section **E2** (Quick size, after E, before F) runs the
+    new verb `expect-offset-refusal`: on a drive the AccurateRip list carries it
+    records **`unreachable`** (N/A) and changes nothing; on any other it turns the
+    override off, presses Start, answers the real *"Set up your drive first"*
+    refusal with No, checks no rip started and puts the override back on every
+    path (answered, a rip that started, the wait running out, the run stopped).
+    `expect-drive-offset` and `expect override_read_offset on` follow it. The
+    rig's BDR-209D is listed, so **on the rig this step records N/A**: only a run
+    on a drive the list does not carry can grade the refusal. `RunReport.ok`
+    forgives `unreachable` as it forgives a size's declines, and the RESULT line,
+    `unreachable_lines` and the closing dialog name it, so it neither fails the
+    run nor reads as a pass. Tested against the real gate
+    (`RipMixin._on_rip_requested` with its real blocking box); 6 reverts each
+    caught (`scripts/revert_probe.py`).
+  - *2026-10-06: (b) DONE as a second script, as ruled (KDD-41 C4); Done in
+    61f92ef8; no hardware evidence yet.* `rig_scripts/unknowndiscacceptance.txt`, run by the new menu
+    item **Tools → Advanced → Run acceptance test with an unknown disc…** through
+    the same session as the Full acceptance run (no size question), and by `--run-script
+    unknowndiscacceptance`. Its header says which disc it needs: one MusicBrainz
+    does not know, with at least two tracks (a CD-R of your own recordings). It
+    starts from the Full acceptance run's baseline line for line (a test holds the two
+    equal), checks the ripper and the offset, rescans, accepts *Rip as unknown
+    album* with Picard unticked, asserts **`expect-unidentified`** (no release id,
+    placeholder rows, unknown mode on, Picard not set to launch, no picker open),
+    aborts on a disc MusicBrainz knows, rips tracks 1-2 and grades them with the
+    Full acceptance run's verbs plus **`expect-unknown-record`** (the report's `disc` block
+    says `unknown: true` with no release id, and no `tagging_failed`). Its five
+    sections are classified in advance in `docs/testing.md` (a second severity
+    table, swept). 5 reverts each caught. **Needs a run with such a disc**, which
+    the rig's usual disc is not.
+  - *(e), what stays open and why.* A NON-ZERO fixed read speed sends `-S`, and a
+    drive that reports its speed unchangeable makes cyanrip abort the rip on it
+    (the BDR-209D, 2026-07-01): the same shape as (a). Fixed at 0 cannot tell
+    fixed from the ladder on a healthy disc, whose first rung sends no `-S` either;
+    only read errors show the difference. `update_channel` acts only on Check for
+    updates, which no verb runs and whose answer is a modal (section A's
+    `expect-newest-pair` reads the beta channel itself on every run). Auto-eject
+    would eject the disc every later section needs, nothing records whether the
+    tray opened, and the vocabulary excludes ejecting (`uiscript/verbs.py`).
+    Picard on acts only on the unknown-album path, which is (b), and launching
+    Picard is an external program the vocabulary excludes. So B's round-trips
+    prove each value is accepted and stored, and nothing about what it does.
+  - *Ruled 2026-10-05, "Do all recommendations" (`PLANNING.md` KDD-41):* (a) a verb that turns the offset override off and skips, saying why, on a
+    drive AccurateRip lists; (b) a second acceptance script for a disc MusicBrainz does not
+    know. In progress.
+- [x] **Closed 2026-11-25 (audit): duplicate of the permutations row above it (E2 (a), a drive the AccurateRip list does not carry); tracked there.** **Triaged 2026-11-16 (HARDWARE): unchanged; needs a drive the list does not carry.** **E2 on a drive the AccurateRip list does not carry**: owed before 0.9.1, which
+  also needs a second machine and distro.
+- [ ] **Triaged 2026-11-16 (OPEN-OURS): the offset from a disc is now R150; CD-Text fallback tags, a MusicBrainz attach link (parsed as `cd_info.musicbrainz_submit_url`, `parsers/cd_info.py:60`, with no caller outside the parser) and rip-on-insert are not built.** **What other rippers have that we lack, our side** (the maintainer, 2026-10-07:
+  *"anything in the instructions framework that seems like we are missing something
+  that other rippers have or makes the workflow easier?"*). Checked against the code
+  before listing; the parts that need the fork are asked in our round 31 lap 3 S5, S8
+  to S12. Ours, most useful first:
+  - **Find the offset from a disc** in Set up drive, for a drive AccurateRip's list
+    does not carry (EAC, dBpoweramp and XLD all have it). The fork's `-f`
+    found +667 on the rig (`round31fulltranscript.txt:1132-1160`); waits on S8 for a
+    stable result to read. The guide's step 3 then gains a second route.
+  - **CD-Text as fallback tags** when MusicBrainz has no match: the fork's header
+    already prints the fields, and our `-I` info run already happens before the rip;
+    the parser lists `CD-TEXT:` as a candidate only (`parsers/cyanrip_log.py:2574`).
+  - **A link to add an unknown disc's ID to MusicBrainz** from the no-match flow, the
+    way other rippers and Picard offer it; today we offer Rip as Unknown Album and Picard.
+  - **Rip on insert** (optional, off by default), as dBpoweramp and EAC can.
+  - Already present, so not gaps: a desktop notification when a rip ends
+    (`notify_on_completion`, on by default), auto-eject, Test & Copy, CTDB verify.
+- [ ] **Triaged 2026-11-16 (OPEN-OURS): not found built: `announce_lap` (`scripts/handshake.py:2058`) checks the lap number and a held body, not the ledger; both gates still refuse at close.** **Round 31: a lap writer that refuses a v6 `GO` without the ledger, on both
+  sides** (our lap 16 S14). Both gates refuse it once sent; neither side's writer stops
+  it being sent.
+- [ ] **Triaged 2026-11-16 (OPEN-OURS): still no row in `docs/handshake/inbound/superseded/README.md`.** **`inbound/superseded/README.md` has no row for `round-07-lap-25-as-second-sent.md`**
+  (noticed by the envelope helper, 2026-10-06).
+
+### Round 29 — CLOSED on both gates on `51cc789` (`+platterpus.18`), 2026-09-29: the Full acceptance run on 0.6.63 + `.18`, and the tag change
+
+Their lap 1 (`cyanrip@566d3fa`, sha256 `2e275d2f…`, 19,353 bytes, `OPEN`, LSL 3, released
+by their operator 2026-09-28) opens on `.18`, `release_seq` 28 on both channels. Its
+close conditions (S6–S9): our **Full** acceptance run with `.18` installed through our
+app from a release whose `PIN_UNDER_REVIEW` is `51cc789`, with the bundle in both repos;
+each side's reading of it; the tag change our operator ruled, and our reading of it; and
+both closing releases (ours rolls `FORK_PIN` to `51cc789`, theirs is `+platterpus.19`).
+Their gate reads round 28 closed on our lap 9, so round 28 is closed on both gates.
+
+- [~] **Triaged 2026-11-16 (OPEN-OURS, low): (4a)'s lead-in debt still holds three patterns (`tests/test_regex_bounded_time.py:836`) and (6) `tests/` is still outside the size ratchet; neither blocks anything.** **Found while integrating, for later.** None of these blocks round 29.
+  - *2026-10-05: re-sorted.* Merging the agents' branches had left (1)'s and (3)'s
+    done notes under (2) and (6), and (2) written twice. Each note is now under its
+    own item, and the only text removed is the second copy of (2). Open: (4), (5)
+    and (6). (4) and (5) are in the 2026-10-05 ranked list at the top of this file.
+  - (1) ~~The EAC-compatible log still says "re-reads did NOT agree" for a track whose
+    re-reads hit the limit (`eac_log_export.py`). That overstates it for a track like
+    round 28's track 5, where two reads agreed. Changing rendered EAC text has parity
+    consequences, so this needs its own change.~~
+    - [x] *Done in ce04e1fe:* the caveat follows what the log proves. "did NOT agree"
+      stays only where no two reads agreed (the fork's `at most 1 read agreed`; round
+      30's 10-05 track 3); an exact count reads "re-reads did not converge; at most 2
+      of 3 reads agreed" (round 28 and round 26, track 5); a floor reads "at least";
+      a log that does not say reads "re-reads did not converge" (round 27, track 3).
+      The verdict line says "re-reads did not converge" for all of them. The count is
+      parsed from the fork's line or from the `Repeating ripping` lines, now off the
+      ignore list (consumer contract regenerated), and travels with the verdict through
+      the auto-fix merge. Parity reasoning: `docs/eac-parity.md`, Part B, *The
+      repeat-limit caveat*. **Still owed:** a NOTE in our next lap. Our round 29 lap 2
+      S18 told the fork we skip the `Repeating ripping` line entirely; we now read its
+      match count (not its checksum), and the rendered sentence changed (round 7 H4).
+      *Sent 2026-10-05:* our round 30 lap 10 S20 says we read the count from your
+      `Done;` line, or from the `Repeating ripping` lines before it.
+  - (2) ~~The size ratchet, the regex-time sweep and the mypy gate cover
+    `src/platterpus` only, not `scripts/`. `scripts/laplang/lsl3.py` is 428 lines, and
+    `mypy --strict scripts/laplang` reports 3 errors in `scratch.py`.~~
+    (`scripts-outside-gates`)
+    - *Done in 4bd6d23c, 408981d2, 16838ec0, f8692ca1, 1beff95d, d5b489dc:* all three
+      gates read `scripts/**/*.py` and `build/*.py`, one population defined once in
+      `tests/conftest.py` (`maintained_tooling_modules`; `build/` not recursive,
+      because `build/lib/` holds a package copy after a wheel build). Size: 19 tooling
+      modules ledgered at their real counts (`lsl3.py` was 433 by then), floors of 40
+      tooling and 35 `scripts/` modules, and the population checked against
+      `git ls-files`. Regex: 88 literal patterns timed, all linear; the 15 computed
+      ones (2 in `src/`, 13 in the tooling) ledgered per file. mypy: `files` is
+      `src/platterpus`, `scripts`, `build/*.py`, with no opt-out; `scratch.py` was
+      already clean, and the 12 errors found (9 in 5 scripts, 3 in `make_icon.py`)
+      were fixed, one of them a crash in `scripts/check.py`. Two quadratic patterns
+      the sweep could not see were fixed by hand (`bommap._REQUIREMENT`,
+      `handshake._WIRE_FIELD`); see (4).
+  - (3) ~~Nothing yet acts on `eac_log_producer`. The parity tool does not warn when its
+    "baseline" is one of our own exports.~~
+    - *Done in 67a86d06 (its tests' parametrize made literal in c369cfb9):*
+      `scripts/eac_parity.py` names the baseline's producer and
+      quotes its first line before any table. One of our exports (either banner) is
+      refused, exit 2, with that line on stderr and in the log, and no table is
+      printed. Before the fix, the committed export against its own rip printed
+      "14/14 PARITY ✓" and exited 0. Refused rather than warned: a false pass gets
+      cited, and a false refusal would need a real EAC log to begin with one of our
+      banners. A baseline it cannot attribute is compared, but the output says the
+      match is not parity with EAC. `parity.ParityReport.ok` now refuses a baseline
+      that is ours, and rip_audit's `eac_log_agreement` (the other caller of
+      `compare_logs`) gives that case a "not determined" WARN naming the line. Both
+      read `identify_baseline`, which delegates to `eac_log_producer` and to the new
+      `eac_log_producer_line`. revert_probe: 10 of 10 reverts behaved as expected.
+      Not changed: `verify_log_surface.py::_is_ours_by_text` still uses its own,
+      broader head-of-file rule. It is not a baseline consumer.
+  - (4) **The regex-time sweep cannot see a pattern that only backtracks behind a
+    literal prefix**, because it feeds runs of one character. Found 2026-10-05 while
+    extending it to `scripts/`. The two in the tooling are fixed; the same shape, a
+    lazy capture before trailing whitespace (`\S.*?\s*$`), is in eight
+    `parsers/cyanrip_log.py` patterns (`_GAPS_VALUE`, `_READ_STALLS`,
+    `_TRACK_ACCURIP_STATUS`, `_ENCODER_ERRORS`, `_INTERRUPTED_AT`, `_TRACKS_TO_RIP`,
+    `_TRACK_PARANOIA_SCOPE`, `_TRACK_SECURE_VERDICT`). Measured on one line with
+    8,000 spaces inside the value: `_READ_STALLS` 344 ms, `_GAPS_VALUE` 393 ms,
+    quadratic. `inbound_text.MAX_LINE_CHARS` lets a line reach 65,536 characters,
+    which would be tens of seconds per line. Two parts: rewrite them greedily, as
+    `\S(?:.*\S)?`, with an equivalence test against the old form (they are published
+    in `docs/cyanrip-consumer-contract.md`, so this regenerates it); and give the
+    sweep inputs that pass a pattern's literal prefix, so it can find the next one.
+    - [x] *Part one done 2026-10-06 in 5b32edfd:* the eight, and thirteen more of the same
+      shape in the same file, rewritten greedily. The thirteen are eleven
+      `(?P<v>.+?)\s*$` (`_DRIVE`, `_OVERREAD_MODE`, `_ALBUM`, `_ALBUM_ARTIST`, `_C2`,
+      `_PARANOIA_LEVEL`, `_OUTPUTS`, `_SPEED_CAP`, `_PREEMPHASIS`, `_FINISHED_AT`,
+      `_REPLAYGAIN`), which the lead-in inputs of part two measured equally
+      quadratic, and the two bounded ones, `_INVOKED_AS` (`\S.{0,4000}?`, quadratic
+      up to its bound) and `_PREGAP_SOURCE` (`\S.{0,63}?`, linear, rewritten so the
+      file has one shape). `\S.*?` became `\S(?:.*\S)?`; `.+?` became
+      `\S(?:.*\S)?|[^\S\n]`, whose second branch keeps `.+?`'s answer for a value
+      that is all blanks (one blank); a bound `{0,N}?` became `{0,N-1}` between two
+      `\S`. `tests/test_cyanrip_log_reads_values_greedily.py` keeps the 21 old
+      forms and holds each rewrite to them with Hypothesis over generated lines
+      (blank runs inside and after the value, every Unicode blank class, and a
+      newline): same match, span and groups by `match`, `search` and `fullmatch`.
+      Also hand-written lines with a match floor, the two bounds at N-1..N+2, and a
+      timing pin per pattern on a 20,000-space line (not `_PREGAP_SOURCE`, whose
+      old form was linear). The property was shown to catch four wrong rewrites
+      (`|\s`, no blank branch, `.*\S`, `\S.*`). Contract regenerated.
+    - [x] *Part two done 2026-10-06 in a408ca79:* `tests/test_regex_bounded_time.py` also times every
+      literal pattern on runs that start INSIDE it. For each repeat that can hold a
+      run (count varies, maximum at least 500), the shortest text in front of it,
+      alone and plus one character the repeat accepts, then a run of each fill the
+      repeat accepts, then no tail or `x`; derived by `re._parser` from the pattern,
+      with every group opened and every alternative laid out. Two new sweeps (3,248
+      inputs over 133 package patterns, 2,174 over 67 tooling ones; floors 66 and
+      33), one timing round in the screen and the full three to confirm. A proof
+      test holds the blind spot both ways (the old `_READ_STALLS` linear to the old
+      inputs, quadratic to the new). Besides the cyanrip_log patterns (part one)
+      it found nine more; six are fixed, each held to its old form by Hypothesis in
+      `tests/test_regex_rewrites_read_the_same.py` and pinned by name:
+      `cue_validate._RE_REM`, `_RE_TITLE`, `_RE_PERFORMER` (`.*\S` → `\S(?:.*\S)?`),
+      `rip_log._FIELD` (lazy value → `(?:\S(?:.*\S)?)?`),
+      `rip_worker._CYANRIP_ETA_VALUE` (the blanks after `m` inside its group), and
+      `handshake._SOURCE_NAMED_LAP` (`round-0*\d+-` → `round-\d+-`). Three are
+      ledgered in `_LEAD_IN_DEBT`, item (4a). revert_probe: 9 of 9 as expected,
+      including reverting `_READ_STALLS` to its lazy form (the lead-in sweep fails;
+      the old sweep passes, which is the blind spot, now asserted).
+  - (4a) **The lead-in debt** (`tests/test_regex_bounded_time.py::_LEAD_IN_DEBT`, may
+    shrink, never grow): three patterns the lead-in sweep finds super-linear and
+    that are not fixed. `drive_list._DRIVE_LINE` (the legacy drive list; no caller
+    outside tests; 320 ms on 2,000 spaces), `emit_ripper_inventory._ROW` (hand-run
+    over the fork's provider-contract rows; cubic, 3.7 s on one 2,000-character
+    row), and `round_digest._LAP_NAME` (file names only, NAME_MAX-bounded: 0.3 ms
+    at 255). Each needs its own equivalence proof; a fixed one's entry goes stale
+    and `test_every_lead_in_debt_entry_still_names_a_real_pattern` asks for it.
+  - (5) ~~`lint` (`ruff check`, `ruff format --check`) still reads `src tests` only.
+    `scripts/` and `build/` were clean under both on 2026-10-05 (0 findings, 51 files
+    formatted), so adding them is a CI and `scripts/check.py` change with no fixes.~~
+    - *Done 2026-10-05 (this commit), C3 lifted for it by KDD-41:* CI and `scripts/check.py`
+      lint and format-check `src tests scripts build`, and
+      `tests/test_check_script.py::test_the_local_lint_paths_match_ci` holds the two to the
+      same paths (two reverts probed, both detected).
+  - (6) `tests/` is outside the size ratchet: 139 of its 280 modules are over 300 lines
+    (2026-10-05). Whether a test module should be split is its own question.
+
+### Round 25 — the complete known-issue agenda (compiled 2026-09-23)
+
+**Maintainer ruling, 2026-09-23:** *"if round 24 is closed … fix the problem, and if
+[it] needs to keep closed how we fix this for the next round … include everything,
+the next round needs to fix everything known."* So this is not a wish list. It is the
+round's scope, and its close conditions should be chosen from it in lap 1 (S-13).
+**Round 25 cannot close on all of it** — 80-odd items would reproduce round 7 — so lap
+1 should name the subset that closes the round and move the rest to NEXT-ROUND by name
+(S-14). What this section guarantees is that **nothing known is missing** from the
+table the fork and we choose from.
+
+**How it was compiled.** Every open `[ ]`/`[~]` row in this file; every NEXT-ROUND
+item, question and correction in rounds 22–24 from both sides; `platterpusstatus.md`;
+the challenge ledger; the fork's `KNOWN-ISSUES.md` (`KI:`), `handshake/STATUS.md` and round plans
+(all under their `docs/`, at `origin/platterpus-fork@c884c4e`); and a field-by-field grep of the
+four shared documents. Rows marked *derived* were found by that compilation and were
+never recorded before; the four spot-checked (A6, C9, D6, G12) held. Line numbers
+`@b8f89a2` are this file at that commit. **Owner**: ours / theirs / both / shared.
+**v6**: whether it needs a protocol bump.
+
+#### A — Protocol v6 (shared docs; needs the bump)
+
+- [x] **Closed 2026-11-25 (audit): duplicate of R157; tracked there.** **A6. Eight wire fields every current lap carries and no shared doc defines** —
+  `INBOUND-OBSERVED`, `NEXT-LAP`, `VERDICT-SOURCE`, `PEER-PIN-SOURCE`,
+  `FROM-COMMIT-SOURCE`, `PIN-POLICY`, `BREAKING`, `SHARED-HASHES`/`-SOURCE`: 0
+  occurrences each in `handshake-protocol.md`, `seam-rules.md`, `seam-commands.md`
+  (re-counted 2026-09-23). *Derived.*
+  - *Audit 2026-09-25: partly done.* INBOUND-OBSERVED and FROM-COMMIT-SOURCE are defined in v6. NEXT-LAP, VERDICT-SOURCE, PEER-PIN-SOURCE, PIN-POLICY, BREAKING and SHARED-HASHES are deferred to v7.
+  - **Triaged 2026-11-16 (open, joint):** `HANDSHAKE-NEXT-LAP` was defined in v7 (`docs/handshake-protocol.md:212`) and `HANDSHAKE-INBOUND-OBSERVED` made required in v8 (E11). The other five fields are still on the shared deferred list (`docs/handshake-protocol.md:1573-1578`), which v8 and v9 took nothing from; fork list F7 of 2026-10-12.
+- [x] **Closed 2026-11-25 (audit): duplicate of R157; tracked there.** **A10. The evidence-transport proposal** — adopt or formally retire 5b.1–5b.8
+  (ours: 5b.2/4/5/6 as written, 5b.1 as an end-state obligation, 5b.3 gating both
+  sides); pull transport with `main` as ref of record, practised but unwritten; the
+  filename convention as a §5c; the envelope (§4b "exactly once", and whether it is
+  needed now that laps travel by git — we still emit one). Cite: fork
+  `PROTOCOL-v5-PROPOSAL-evidence-transport.md`; TASKS@b8f89a2:581, 1705–1729.
+  - **Triaged 2026-11-16 (open, joint):** still on the shared deferred list (`docs/handshake-protocol.md:1577`). HR-2 (v9 §17) now governs evidence on the `evidence` branch, so what is left is formally retiring 5b.1 to 5b.8 and the envelope (`scripts/emit_envelope.py` still exists); fork list F7.
+- [x] **Closed 2026-11-25 (audit): duplicate of R157; tracked there.** **A11. `HANDSHAKE-CONCURRENT-WITH`** — proposed round 7 laps 32–33, never built;
+  adopt or retire (K1 may subsume it). TASKS@b8f89a2:2928.
+  - **Triaged 2026-11-16 (open, joint):** still deferred and never built (`docs/handshake-protocol.md:1577`); retiring it jointly is the fork list's F4 of 2026-10-12, not yet done.
+- [x] **Closed 2026-11-25 (audit): duplicate of R157; tracked there.** **A12. A `SEAM-COMMANDS: audited @ N` close field** — prototyped, reverted for
+  want of the shared file; the round-8 bump never happened. TASKS@b8f89a2:3734.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Propose the protocol version bump in round 8" (P0, 2026-08-06) (it was `[ ]`):* **Propose the protocol version bump in round 8**, with the four-row table above as the specified behavior, and land the gate change **in the round where both sides adopt it** — not before.
+  - **Triaged 2026-11-16 (open, joint):** still deferred (`docs/handshake-protocol.md:1578`); fork list F7.
+- [x] **Closed 2026-11-25 (audit): duplicate of R157; tracked there.** **A13. A semantic-change marker** — a derived contract diff cannot see a change
+  of meaning (round 21's `Ripping errors:` recount changed no format string); pairs with
+  defining `BREAKING`. KI:1364.
+  - **Triaged 2026-11-16 (open, joint):** still deferred beside a definition of `HANDSHAKE-BREAKING` (`docs/handshake-protocol.md:1578`); fork list F7.
+
+#### B — Shared-doc defects that bump only that doc's own version
+
+- [x] **Closed 2026-11-25 (audit): stale: fixed by its own triage; the rest is the fork's US-10 and US-11.** **B3. `seam-commands.md` — five known-wrong statements**: §7's summary (48 of 68
+  "accepted" rows never observed to take effect); line 504 `-p '99=drop'` published as
+  accepted, refused by the binary; line 97 `-D` is `folder_scheme`, not an output dir;
+  §1's provenance warning (0 of 17 rows are `?`); §4 NEED 4 vs §1's `-a` row (our
+  `_COLON_SUBSTITUTE` is safety-net only). Plus stale §6. Needs their D5 first. KI:763.
+  - **Triaged 2026-11-16 (stale but open):** the five statements are fixed (`docs/seam-commands.md:98` names `-D` `folder_scheme`, `:578` shows `-p '99=drop'` refused, §4 NEED 4 is answered). Still stale in the shared file: §6 *What we owe next* (`:331-339`) describes the round-8 outbound, and §7's exit-code grading (`:622-632`) says every refusal exits `1` while the generated table above it shows `64`. Fits R127's housekeeping.
+- [ ] **B4. (Optional) name one shape as a seam rule** — *"a key whose lifetime does not
+  change when the thing it suppresses does"*, four instances in round 22; offered as a
+  round-23 item, never raised. Our r22 lap 4 §H.
+  - **Triaged 2026-11-16 (open, ours, optional):** never raised with the fork; the shape lives on our side as the §5.aq question in `CLAUDE.md` (*What else WRITES to the field I'm reading*).
+
+#### C — Our gate and tooling
+
+- [x] **Closed 2026-11-25 (audit): duplicate of R159; tracked there.** **C10. The challenge ledger stops at round 21 lap 4** — unrecorded: r22 C1 (our
+  circular `GO`, they were right), r22 lap 5 (our withdrawn `handshake_round` claim),
+  r22 lap 3 §H1, r23 §A (tracks 3 and 5, we were right), r23 lap 1 §H6, r24 §B3 (the
+  §5b reading, we were right). `docs/cyanrip-handshake.md` §9. *Derived.*
+  - **Triaged 2026-11-16 (open, ours):** still missing. The ledger (`docs/cyanrip-handshake.md` §9) goes from row 19 (round 21) to row 20 (round 26 lap 4) and ends at row 22 (round 29), so rounds 22 to 24 and 30 to 40 are unrecorded.
+- [x] **Closed 2026-11-25 (audit): duplicate of R169; tracked there.** **C11. Handshake-gate test quality** — the vacuity and rule rows at
+  TASKS@b8f89a2:1882, 1883, 1895, 1913, 1923, 1951; and the weekly mutation sweep omits
+  `handshake_approval.py`, `deps/fork_source.py`, `ripper_identity.py`,
+  `adapters/cyanrip_backend.py`, `rig_check.py` (:1970–1980).
+  - *Audit 2026-09-30: partly done.* `.github/workflows/mutation.yml` now has legs for
+    `handshake_approval.py`, `ripper_identity.py`, `adapters/cyanrip_backend.py` and
+    `rig_check.py`; `deps/fork_source.py` still has none. The vacuity and rule rows were
+    not re-checked here.
+  - **Triaged 2026-11-16 (open, ours):** `deps/fork_source.py` still has no leg (`.github/workflows/mutation.yml:80-145` lists 15 targets), and the vacuity rows it names are still open below.
+- [ ] **C12. Two meta-sweeps never run** — "a check that agrees for the wrong reason",
+  and status questions #5 (a bound reached every run) and #8 (right direction, wrong
+  magnitude). TASKS@b8f89a2:1429.
+  - **Triaged 2026-11-16 (open, ours):** no such sweep in `tests/`; unchanged.
+
+#### D — Their gate and tooling (theirs; listed so nothing is lost)
+
+- [x] **Closed 2026-11-25 (audit): stale for us: it is the fork's US-4.** **D9. Their tools hygiene (low)** — `tools/mutate.py` `EXCLUDED_TESTS` premise
+  (KI:97); "lap commit list names its range" timeout (KI:244); flaky "interrupted sample
+  freshness" (KI:153).
+  - *Audit 2026-09-25: not ours to verify.* The fork's; still open.
+  - **Triaged 2026-11-16 (open, fork):** the `EXCLUDED_TESTS` premise is now derived and named (`cyanrip@6b5b9dc7:docs/KNOWN-ISSUES.md:60-69`); the *lap commit list names its range* timeout is still open there (`:487`); no freshness entry was found in that file.
+
+#### E — Contract, argv and log surface
+
+- [x] **Closed 2026-11-25 (audit): stale: `File(s):` stays the request by agreement (the fork's ROUND-22-PLAN banner), and `.27` prints a `not written whole:` line for the rest.** **E2. `File(s):` lists what was requested, not what was written.** Theirs. KI:1213.
+  - *Audit 2026-09-25: not ours to verify.* The fork's; their KNOWN-ISSUES says STILL OPEN.
+  - **Triaged 2026-11-16 (open, fork):** still marked STILL OPEN at `cyanrip@6b5b9dc7:docs/KNOWN-ISSUES.md:1259`. `.27` added a `not written whole: <path>` footer line under a failing `Encoder errors:`, but `File(s):` stays the request; fork list F8.
+- [x] **Closed 2026-11-25 (audit): duplicate of R160; tracked there.** **E5.** ~~**The `-j` diagnostics record goes nowhere** — lands in the rips root, nothing
+  reads it, the auto-bundle does not collect it;~~ and **`Encoder errors:` has no `-j`
+  field in P8 at `3e01bb3`** (*derived*), leaving half of TASKS@b8f89a2:805 open. Both.
+  - *2026-09-30:* the struck `-j` half is merged into **Embed the `-j` record in
+    `.platterpus.json`**, where its stale clause is corrected (`09636001` collects the
+    record into each rip's bundle). The `Encoder errors:` half stays open here.
+  - **Triaged 2026-11-16 (stale but open, ours now):** the fork's record carries a per-track `encode_failures` (`cyanrip@6b5b9dc7:src/diagnostics.c:647`) and nothing in `src/` reads it, so this half belongs beside *Embed the `-j` record in `.platterpus.json`*.
+- [~] **E11. The inbound half of the seam is unguarded** — no return-path sanitiser; 13
+  `QLabel(<non-literal>)` sites outside the PlainText sweep; no test that what reaches
+  the user is what cyanrip said. TASKS@b8f89a2:3818–3821.
+  - *2026-09-25:* **Sanitiser done** (`inbound_text`, and `errors="replace"` on every text-mode read). ~~The 13 `QLabel(<non-literal>)` sites are still unswept.~~
+  - *Audit 2026-09-30:* the `QLabel(<non-literal>)` sites are swept: `98b3a8c3` added
+    `tests/test_labels_state_their_text_format.py` (it found 17, not 13). **Still open:**
+    labels given their value later by `setText(...)`, which that sweep does not cover, and
+    a two-way test that what reaches the user is what cyanrip said.
+  - *2026-10-05:* the `setText(...)` half is done in adc04a08
+    (`tests/test_labels_given_text_later_state_their_format.py`; 14 labels pinned, see
+    the row *"Labels given their text by `setText` after they are built"*). **Still
+    open:** a two-way test that what reaches the user is what cyanrip said.
+  - **Triaged 2026-11-16 (open, ours):** the two-way test that what reaches the user is what cyanrip said is still absent from `tests/`.
+- [ ] **E13. `seam-commands` structural work** — rows for all 41 flags, generated types
+  and ranges, string/path probes, reasons for the `-I`/`-J` and `-F` exclusions,
+  NEED 1–3 / WANT 1–3. TASKS@b8f89a2:3704–3709, 3766.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Rows for all 41 of their flags" (P0, 2026-08-06) (it was `[ ]`):* **Rows for all 41 of their flags, not our 17.** For every flag we do not send, the row must say `NO: <reason>` or `?`. Today nothing distinguishes *"we decline it"* from *"we never noticed it"* — and those are different facts about the same blank cell.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Extend the emitter to carry types + ranges" (P0, 2026-08-06) (it was `[~]`):* **Extend the emitter to carry types + ranges; build the merge; add the both-sides-audited gate; propose the shared file in the round-8 outbound alongside `docs/seam-rules.md`.**
+    - *Audit 2026-09-25: partly done.* docs/seam-commands.md is byte-identical in both repos, but the emitter carries no types, and there is no merge tool or audited gate.
+  - **Triaged 2026-11-16 (stale but open):** rows for every flag landed in round 35 (`docs/seam-commands.md` §1b, `:118-127`, held by the fork's `probe-argv-surface.py --check`). Still open: the emitter does not generate the type and range columns, there is no merge or both-sides-audited gate, and `-F` and `-I` still say *needs confirming* (`:109-110`) although §7 records the `-I -J` refusal (`:604`).
+- [ ] **E14. Fork lines we do not consume** — the progress line's `, errors - %i`;
+  `Cache model:`; per-track paranoia counts in the read-effort flag; `Duration:` vs
+  `Samples:` (T14(c)). TASKS@b8f89a2:4483, 4479, 4461, 4502, 4371.
+  - **Triaged 2026-11-16 (open, ours):** none of the four is consumed yet; each keeps its own open row below (*T14(c)*, *per-track paranoia counts*, *`Cache model:`*, *`, errors - %i`*).
+- [~] **E15. A cancelled-rip log addendum (J2) and the tag-casing ruling (J7).**
+  - *2026-09-25:* **Decided:** D13 A (a cancelled rip's kept tracks and their checksums go in the JSON report only; cyanrip's log is untouched and no sidecar is written; ready to build) and D2 B (the fork writes every tag key in capitals, plus both `DISCTOTAL` and `TOTALDISCS`; asked in our next lap).
+  - *Audit 2026-09-30: the tag-casing half landed in round 29.* The fork's tag change
+    (`bf50705`) writes every key in capitals plus both `DISCTOTAL` and `TOTALDISCS`, our
+    operator accepted the key set as landed (round 29's S8 row), and it ships in `.19`
+    (round 30 lap 1's `HANDSHAKE-BREAKING`). The D13 A half (a cancelled rip's kept
+    tracks in the JSON report) is not built.
+  - **Triaged 2026-11-16 (undecided):** could not settle whether D13 A is already met: a report is written for a cancelled rip whenever its log parses (`ui/main_window_rip.py:2221`, success or not), but no code names a cancelled rip's kept tracks. Needs a filed cancelled-rip report read against D13 A.
+- [ ] **E18. Long-standing optional asks** — a severity column on the message inventory
+  (:1842); the C2-pointers row (:4674); their H3 sanitiser question (:2966); `-f` in the
+  wizard (:3545); upstream PR asks (:3918–3921); their eight unfiled upstream defect
+  reports; the cache-probe calibration (KI:516).
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Answer the fork's H3 question" (it was `[ ]`):* **Answer the fork's H3 question about a Platterpus-side sanitiser blind spot.** They
+    found ASAN and UBSAN both blind to their argv overread. Our nearest equivalent of that false
+    comfort is *"the parsers have a `hypothesis` never-raises property test, so malformed input is
+    covered"* — which proves survival, not correctness of the value returned. Worth a real audit
+    rather than the one example we volunteered.
+  - **Triaged 2026-11-16 (stale but open):** the cache-probe calibration is fixed for `.20` (`cyanrip@6b5b9dc7:docs/KNOWN-ISSUES.md:735`); C2 pointers as evidence is in R125; `-f` in the wizard is R150. The H3 sanitiser audit and the fork's unfiled upstream reports remain.
+
+#### F — Pin, approval and release ordering
+
+- [x] **Closed 2026-11-25 (audit): duplicate of R162; tracked there.** **F3. `a_round_is_reviewing_a_build()` answers from pin coincidence, not from the
+  round record** — after our roll it returns False while round 24 is still OPEN on their
+  gate (round 21 showed the same fault). One predicate derived from the record.
+  - **Triaged 2026-11-16 (open, ours):** unchanged: `deps/fork_source.py:2260-2276` still answers `not same_commit(PIN_UNDER_REVIEW, FORK_PIN)`.
+- [ ] **F5. The approval's app half is never the build that carries the roll** (0.6.53
+  approves; 0.6.54 ships). By design, but the stale-claim guard re-arms on every bump;
+  make the provenance chain a structure. TASKS@b8f89a2:2055.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "handshake_approval.py's provenance chain wants to be a structure" (it was `[ ]`):* **`handshake_approval.py`'s provenance chain wants to be a structure, not
+    consecutive comment blocks.** It has grown by ~8 lines on each of the last three
+    round closes (547 → 563 → 571) and will do so again every round, because what it
+    stores is a *table* — `(round, pin, app version, why)` — written as prose. The
+    module is ~40% provenance by line count. Making it iterable would let the tests
+    assert the chain rather than the endpoint, and would let a rip report cite the
+    round that approved its pin without a constant per round. **Deliberately not
+    done during a round close** — the constants are load-bearing at exactly the
+    moment a round closes — so this is queued for a quiet commit between rounds.
+    Promoted from a comment in `tests/test_critical_rules_are_enforced.py` after the
+    same note was written three times.
+  - **Triaged 2026-11-16 (open, ours):** still prose: `handshake_approval.py` is 865 lines, and the chain is constants (`APPROVED_BY_ROUND` at `:390`).
+- [~] **F6. The ripper install surface** — the wizard silently rebuilds the approved build
+  over a trial build (:2669); verify the binary before installing (:2795);
+  `--install-ripper` prints its shell scripts (:2810); `latest`/`latest-beta` (:2857);
+  `target_for_commit` version lookup (:917); the launch-time notice gap (:812).
+  - *Audit 2026-09-25: partly done.* The wizard/offer over the build under test was fixed in c36efa4 (is_the_build_under_review). Binary verification, script printing, latest/latest-beta, target_for_commit and the notice gap are not evidenced.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "The setup wizard silently rebuilds the production pin" (round 8) (it was `[~]`):* **The setup wizard silently rebuilds the production pin over a test pin.**
+    Found while answering the fork's J10 (*"what reverts our binary?"*) from source
+    rather than from memory: nothing reverts it at launch, and the only code running
+    `git checkout --force --detach <pin>` is the setup wizard and `--install-ripper`,
+    both explicit. But the wizard builds `WIZARD_TARGET` (= `PRODUCTION_TARGET`), so
+    an operator running a trial build who opens the wizard for any other reason —
+    a missing encoder, a drive question — gets it **downgraded with no warning**,
+    which is exactly the shape of every revert in their reflog landing on `ddf7ac3`.
+    The wizard should say *"this will replace cyanrip <trial build> with <production
+    pin>"* and let the operator decline. Deliberately **not** fixed mid-round
+    (S-14: a real defect that does not break the artifact under review).
+    - *Audit 2026-09-25: partly done.* c36efa4: the default target keeps the build under test. Other installed trial builds are still replaced with no "will replace X with Y" prompt.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "The launch-time notice gap" (round 16) (it was `[ ]`):* **The launch-time notice gap.** The app knew the wrong cyanrip build was
+        installed and said nothing: the deferred automatic ripper check is a bare
+        `return` with no retry, so a condition that refuses at arming time is never
+        re-asked. Same shape as the *"did I check the preconditions where the thing
+        HAPPENS"* rule — make the guards a named function that reports **which** one
+        refused, and call it at every point that can interrupt.
+  - **Triaged 2026-11-16 (open, ours):** `latest` and `latest-beta` exist (`app.py:908`), and the launch check's guards return a named reason (`ui/main_window_update.py:232-266`, R96). Still missing: a *will replace X with Y* prompt, a check of the binary before install, and a retry for a check skipped during a rip (it waits for the next launch).
+- [~] **F8. Their two channel questions** — "should a beta expire?" (asked of us, never
+  answered) and `release/*` markers (planned, relates to A5). Fork `CLAUDE.md:2076-2104`.
+  - *2026-09-25:* **Decided (D15 B):** a beta stops being offered when its round closes or a newer beta appears. The answer goes to the fork in our next lap. The `release/*` half stays open.
+  - *Audit 2026-09-30:* the D15 answer was sent, in our round 28 lap 6 S34. The `release/*` half is still open.
+  - **Triaged 2026-11-16 (open, fork):** the `release/*` half is theirs (fork list F8 of 2026-10-12); not re-read in their tree for this triage.
+
+#### G — Evidence, rig and acceptance the seam depends on
+
+- [ ] **G7. Two verification-leg gaps** — the dependency dialog is screenshotted, never
+  asserted; an absent checker graded `ran` is untested (r23 lap 1 §H2/§H3).
+  - *2026-10-21:* the second half is done: an absent `flac` now grades the gate
+    `not run — <reason>`, tested through the real runner
+    (`tests/test_verification_gates.py`). The dependency-dialog half stays open.
+  - **Triaged 2026-11-16 (open, ours):** the dependency dialog is still screenshotted only (`rig_scripts/fullacceptance.txt:497-498`).
+- [ ] **G9. Rig hygiene** — an unattended run blocks on its first fatal dialog (:2397);
+  ~~the rig is left on `max_retries 3` and beta (:230);~~ exact-match script paths (:2681);
+  ~~rewrite `hardware-test-checklist.md` (:126, 2358);~~ the colon safety net on
+  hardware (:2325).
+  - *2026-09-30:* the `max_retries`/beta item is closed, superseded (the app restores the
+    user's settings when an acceptance session ends; its row is `[x]`). The checklist
+    rewrite is a duplicate of **Rewrite `hardware-test-checklist.md` rather than
+    patch it again**, merged 2026-09-30.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "A filesystem path inside a script is still an exact-match string" (round 8) (it was `[ ]`):* **A filesystem path inside a script is still an exact-match string.** Fixed
+    for `--run-script` itself (`uiscript/find_script.py` matches names with case and
+    ASCII separators removed), and *not* for paths the script hands to a tool. C6 of
+    the round-8 joint script named the EAC log as
+    `…Every Breath You Take-The Classics.log`; the file on disk is
+    `…Every Breath You Take- The Classics.log`. One space. `--verify-log` would have
+    exited non-zero because the file could not be **opened**, and `expect-exit 1`
+    would have **passed** — on the one test whose entire purpose is telling that
+    apart from "the log was refused". Satisfied by the wrong thing, again, and it
+    survived because the path was checked by eye rather than against the filesystem.
+    The fix is a glob or a normalising resolve for `takes_paths` arguments, plus a
+    parse-time warning when a literal path does not exist. **Not done mid-round
+    (S-14):** the corrected literal works and does not make the reviewed pin unsafe.
+    Found 2026-08-13 by asking the operator to `ls` the path before the run — which
+    is the cheap check that should have existed the first time the path was written.
+  - **Triaged 2026-11-16 (open, ours):** `takes_paths` arguments get only `~` expanded (`uiscript/script.py:211-216`), with no normalising resolve and no warning for a missing path. The fatal-dialog block and the colon check on hardware were not re-checked.
+- [ ] **G10. Our never-exercised list is stale** — the fork retired the diagnosed abort and
+  a non-zero `Read stalls:` (KI:829-848); still open: `-x` correctness (wrong in all ten
+  sessions), C2 (unreachable here), `-f` at another offset, damaged media, physical
+  CD-TEXT, the forced-error corpus, H9, H10.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "The never-exercised list, which is joint with the fork" (what v1.0.0 needs) (it was `[ ]`):* **The never-exercised list, which is joint with the fork and has not moved
+    in four rounds:** `-x` on a real drive, C2 error reporting, `-f`, damaged media,
+    CD-TEXT from a physical disc, a diagnosed abort, a non-zero `Read stalls:`.
+    Nobody on either project has touched any of them, on any build.
+    - *Audit 2026-09-25: not ours to verify.* Hardware, joint with the fork (-x is blocked on the BDR-209D).
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Run the rig session: H9, H10, H12, T9, T12, T13" (round 7) (it was `[ ]`):* **Run the rig session: H9, H10, H12, T9, T12, T13.** Capture **stdout for every
+        invocation** — seven of the ripper's refusal paths fire before its logfile exists,
+        so nothing in the archived log can show them, and its heartbeat lines are
+        stdout-only too. Send the artifacts to **both** repositories. Their lap 8 adds one
+        cheap step worth taking: run `-x` on a rip you can afford to lose first, since it
+        is the least-exercised code in the binary.
+    - *Audit 2026-09-25: not ours to verify.* The maintainer's hardware run; H9 open and H10 blocked (the BDR-209D rejects -O).
+    - *Reconciled 2026-09-30 with the v0.6.4 plan's blocker 1, which is `[x]`:* that
+      tick means superseded as a v0.6.4 blocker, not run in full. The session did run
+      on 2026-08-04 (`c5fb909`), and its results table
+      (`platterpus@4b793199:docs/handshake/artifacts-round-07/rig-session-results-c5fb909.md`) records H10/`-O`,
+      the `-x` probe, `-j` and the mid-rip cancel as NOT RUN; what is still owed is
+      listed in this row.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Send the A7/G2/H12 forced-error corpus" (round 7) (it was `[ ]`):* **Send the A7/G2/H12 forced-error corpus.** Hardware-gated and deliberately not
+        hand-assembled: a corpus built from my reading of their control flow is a fixture
+        carrying my assumptions about their control flow. **Now runnable without re-derivation:
+        `hardware-test-checklist.md` §F3** gives the five states as five one-line commands
+        with exactly what to record for each. Case 1 needs no disc and nothing is written.
+  - **Triaged 2026-11-16 (hardware, joint):** partly carried elsewhere: the bounded `-O` read is R24's `overreadprobe`, the C2 and accurate-stream declarations R152, `-f` R150; a damaged disc was read once (*Roots Music* disc 1, 2026-10-21, R49). `-x` correctness, physical CD-TEXT and the forced-error corpus remain.
+- [ ] **G11. Version-gate evidence** — zero full-green rows; a second drive, machine and
+  distro missing. `docs/testing.md` §5B.
+  - *Audit 2026-09-25: not ours to verify.* Needs hardware runs and the maintainer: every ledger row so far is partial, none full-green.
+  - *2026-10-12:* the premise is out of date. The ledger has two `full-green` rows (2026-10-07 on 0.6.66, 2026-10-12 on 0.7.103), both on the BDR-209D on Bazzite with the maintainer.
+  - *2026-10-13:* a third `full-green` row (0.7.104 with `.22`), on the same rig, so nothing changes for 0.8.1. What 0.9.1 still needs: a second machine and distro, and E2 on a drive the AccurateRip list does not carry.
+  - *2026-10-19:* a fourth `full-green` row (2026-10-16, 0.7.106 with `.23`), on the same rig again; the 2026-10-14 run is `partial`. 0.8.1 still needs a `full-green` row from a second machine and distro (`docs/testing.md` §5B, whose table is the authority).
+  - *Merged 2026-09-30, verbatim, from the duplicate row "Run fullacceptance.txt overnight" (round 14) (it was `[~]`):* **Run `fullacceptance.txt` overnight** — now **0.6.30** against `d9c058c`.
+    No longer a round-14 close condition (the round closed on T1); it is the
+    **0.7.100 gate** run: zero failures in the ARCHIVAL sections, UX failures
+    recorded and non-blocking (`docs/testing.md` → *Acceptance severity*). The
+    2026-08-27 attempt aborted correctly in two seconds on a wrong-ripper
+    precondition — see the round-state fix below.
+    - *Audit 2026-09-25: not ours to verify.* The maintainer's hardware run. The 0.6.30 pairing is stale; the ledger has only `partial` rows, so the 0.7.100 gate run is still owed.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "More than one drive" (what v1.0.0 needs) (it was `[ ]`):* **More than one drive.** Every hardware result this project has is from one
+    Pioneer BDR-209D 1.51 at offset +667. A read-offset bug, a speed-lock quirk or
+    a cache behavior that is drive-specific is invisible in a sample of one, and
+    the offset path is the single most correctness-critical thing we do.
+    - *Audit 2026-09-25: not ours to verify.* Hardware coverage: every ledger row is the BDR-209D.
+  - *Merged 2026-09-30, verbatim, from the duplicate row "More than one machine" (what v1.0.0 needs) (it was `[ ]`):* **More than one machine.** Bazzite + KDE Plasma 6 is the primary target and
+    the only one anyone has run. Fedora/Arch/Ubuntu are claimed in the README and
+    unverified by a person.
+    - *Audit 2026-09-25: not ours to verify.* Hardware coverage: every ledger row is one machine (Bazzite).
+  - **Triaged 2026-11-16 (hardware, owner):** eight `full-green` rows now (`docs/testing.md:4118-4131`), every one the maintainer's BDR-209D on Bazzite; 0.8.1 still needs a second machine and distro.
+- [x] **Closed 2026-11-25 (audit): duplicate of R166; tracked there.** **G12. The leaving-beta objective has dropped out of our laps** — the rule says it
+  *"must appear in every lap we write"*; round 20–24 outbound laps mention it once
+  (round 23 lap 4). *Derived; rule text re-read 2026-09-23.* Carry it in our round-25 lap.
+  - *2026-09-27:* `scripts/handshake.py` `LEAVING_BETA_WORDS` / `LEAVING_BETA_OBJECTIVE`,
+    stated in `--emit`'s skeleton under *The objective*, and checked word for word against
+    `docs/handshake/verified/round-08-lap-10.md` §A by
+    `tests/test_handshake_tooling.py::test_the_skeleton_states_the_maintainers_objective_in_their_words`
+    (revert-probed 2 of 2). ~~Our round 28 lap 5 carries it. Closes when that lap is released.~~
+  - *Corrected 2026-09-30:* it was our round 28 **lap 6** (S38) that carried it; lap 5 is
+    the fork's. And the objective has appeared in none of our laps since: round 28 laps 7
+    and 9, round 29 laps 2 and 4 and round 30 lap 2 do not state it, so the skeleton's
+    text is not reaching the released laps. Still open.
+  - **Triaged 2026-11-16 (open, ours):** still not reaching laps: the newest outbound lap that states it is round 35 lap 14; none of our round 38 to 40 laps does (grep of `docs/handshake/outbound/`).
+- [ ] **G13. The audit we owe ourselves** — *"a file you declined to file is a file you
+  will reason about without opening"*; we said we had not audited our side. r23 lap 4 §A.
+  - **Triaged 2026-11-16 (open, ours):** no record of the audit since; unchanged.
+
+### Round 16 — CLOSED `GO`/`GO` 2026-09-12 (written 2026-09-07 as *"ROUND 16 IS OPEN — their lap 1 filed, runbook run, everything verified"*)
+
+> **Header corrected by the 2026-09-22 document audit**, which found it still announcing an open round ten days and seven rounds after the close. Items below that are still `[ ]` carry forward as ordinary backlog; the three plainly overtaken by later rounds are now marked.
+
+**Their lap 1 arrived and the rehearsed runbook was run end to end.** Filed at
+`docs/handshake/inbound/round-16-lap-01.md`, byte-identical to their committed
+copy at `origin/platterpus-fork` (checked, not assumed). `CURRENT_ROUND` → 16,
+`PIN_UNDER_REVIEW` → `a9aedf0`, the round-16 row is in `docs/handshake/README.md`,
+and round 15's row — which still read OPEN — now reads its real verdict.
+
+**What was verified rather than accepted, all of it derived here:**
+
+- **All four shared-artifact hashes match byte for byte** — protocol v4,
+  `seam-rules.md`, `seam-commands.md`, `OWNERSHIP.md`.
+- **Both round digests re-derive exactly.** Our lap 16's declared
+  `696b8ada8b203d21 over 15` and their round-16 `01ba4719c80b6fe9 over 0`, from
+  our own implementation, which was built from their written spec rather than
+  their code. Tenth consecutive agreement.
+- **Their §D2 footer parses clean, and I nearly reported a defect against a line
+  they do not print.** Their lap says the new path reads ``no (aborted…)``; I
+  expanded the ellipsis myself, fed `no (aborted before any track was ripped)` to
+  the parser, and watched it drop the reason and log two `unusable integer`
+  warnings. **Their source says otherwise**: `src/cyanrip_log.c:907` at `a9aedf0`
+  is `"Rip completed:  no (aborted, %i of %i tracks)\n"` — counts present, comma
+  present, which is exactly the shape `_RIP_COMPLETED` expects. Measured:
+  `completed=False reason='aborted' tracks=0/0`, no warnings. **An ellipsis in a
+  peer's prose is not their output**; the rule is the one this repo keeps paying
+  for — answer from the artifact.
+- **Their §D1 timestamp is RFC 3339 at the pin**, `src/utils.h:213`
+  (`%Y-%m-%dT%H:%M:%S%z` with `+HHMM` rewritten to `+HH:MM`). The empty-`%z` case
+  degrades to a naive stamp, which our `_eac_date` already handles by omitting the
+  `(UTC±HH:MM)` marker rather than inventing one.
+- **§D3 is unreachable for us** — `-H` only, and we never pass it.
+
+- [ ] **§J's drive-open proof is satisfiable by the wrong thing, and the 2026-09-07
+      rig run proved it.** §J rips again after a cancel, on the reasoning quoted in
+      `main_window_rip.py`: *"the only honest test of 'did cancelling release the
+      drive?' is ripping again afterwards"*. It **passed** on a run where the drive
+      was never released at all — the cancelled reader kept it for another 15 minutes
+      and the second rip simply ran concurrently. A check that passes both when the
+      drive was freed AND when it was never taken away is measuring nothing;
+      `CLAUDE.md`'s *can it be satisfied by the wrong thing?* asked of the very check
+      written to answer this question.
+      **What it needs:** an assertion that nothing holds the device at that point —
+      `fuser -s <device>` with no `-k`, tri-state, where "could not check" is not a
+      pass. That is a new non-destructive probe in `drive_control` plus a script verb,
+      so it is a change to the rig surface rather than a comment fix.
+      NEXT-ROUND: the cancel defect itself is fixed, so §J is no longer *actively*
+      misleading; it is still not evidence.
+  - *2026-09-30: the probe half exists.* `drive_control.device_is_held` (`b9ac0974`) is
+    `fuser -s <device>` with no signal, tri-state (`None` when fuser cannot answer, never
+    read as "released"). What is missing is the script verb that asks it at §J's
+    point, and §J's assertion on it.
+  - **Triaged 2026-11-16 (open, ours):** still no verb: `device_is_held` is called only at `drive_control.py:787` and `exit_work.py:324`, and §J (`rig_scripts/fullacceptance.txt:983`) asserts nothing about the device.
+
+- [x] **Closed 2026-11-25 (audit): duplicate of R160; tracked there.** **Embed the `-j` record in `.platterpus.json`.** *(Retitled 2026-09-30 from
+      ~~**Move the `-j` diagnostics record into the album folder after the rip.**~~,
+      which the maintainer ruled out on 2026-09-27: the album folder holds only `.log`,
+      `.cue` and `.platterpus.json`, per the `DIAGNOSTICS_RECORD_PREFIX` comment in
+      `adapters/cyanrip_backend.py`.)* Its
+      name is now per-rip (2026-09-07), which fixes the overwrite and the concurrency
+      race, but it still lands in `output_dir` — the rips root — so the evidence
+      bundle does not collect it and it litters the user's music library one file per
+      rip. The album folder is only knowable AFTER the rip (cyanrip derives it from
+      `-D`), and predicting it is what cost a finished 14-track rip over one
+      character, so the fix is a post-rip move from the known log path's parent, not a
+      cleverer argv. Small, and deliberately not done in the same change as the cancel
+      fix: that one touches a destructive path and wanted its own commit.
+  - *2026-09-27: not done, deferred, the maintainer's choice that day:* a move into the album
+    folder was built and withdrawn, because a rip leaves only its `.log`, `.cue` and
+    `.platterpus.json` there (the one-debug-file rule). The record is to be EMBEDDED in
+    `.platterpus.json` instead, which moves the report schema, so it waits for the next
+    round and is announced to the fork in a lap first. Until then the record stays in the
+    rips root, one file per rip, and the row above sends it in each rip's bundle.
+  - *Merged 2026-09-30, from row E5 (its `-j` half):* "The `-j` diagnostics record goes
+    nowhere — lands in the rips root, nothing reads it, the auto-bundle does not collect
+    it". The last clause is stale: `09636001` (2026-09-28) collects each album pass's
+    record into that rip's report bundle, by name from the rips root. The rest holds:
+    it still lands in the rips root and nothing parses it. E5's other half (`Encoder
+    errors:` has no `-j` field) stays in E5.
+  - **Triaged 2026-11-16 (stale but open):** the record is read into the report in parts (`outcome.ripper_record` v32, `disc.isrc_provenance` v35, `disc.error_positions` v39) but not embedded whole, and it still lands in the rips root (`adapters/cyanrip_backend.py:840-843`: *embedding it in the report is next*).
+
+#### ⭐ Current plan & priorities (re-ranked 2026-07-21 — HISTORICAL since 2026-09-30)
+
+> **Historical, not the live queue** (2026-09-30 audit). This was START HERE in July
+> 2026; the live queue is the newest dated section at the top of this file. Kept for
+> its numbering, which other text cites.
+
+The live, ordered work queue — what to pick up next. Difficulty: **S** = a focused session, **M** = 1–2 sessions (may need upstream-source research), **L** = multi-session. **HW** = hardware-gated (needs the user's machine/drive/disc — code-side prep can still be done first). Each entry is deliberately just the queue line; the linked section carries the full context. *(Originally set 2026-06-09; re-ranked 2026-07-21 per the docs-audit consolidation plan, because 11 of the original 15 items were ✅ and the genuinely live workstreams sat in later sections a START-HERE reader never reached. The original numbered list — still cited elsewhere as "current-plan item N" — is preserved with its numbering as ranked history just below.)*
+
+3. **🟡 Hardware-gated proof queue — HW (user), S each.** *(2026-09-30 audit: the hardware runs this queue waited for have happened — the in-app acceptance run, rounds 26–29 — and the current run sheet is [`docs/rig-session.md`](docs/rig-session.md); `hardware-test-checklist.md` is kept as the full reference. The "Still open" items below were not re-checked one by one.)* Everything only the Bazzite + BDR-209D rig can prove, consolidated. **The run sheet is `hardware-test-checklist.md` (the former `hardware-test-checklist.md`, now [`docs/test-plan.md` → *Hardware test checklist*](docs/test-plan.md))** — as of 2026-07-30 it is *consolidated*: it carries **every** outstanding hardware test rather than only the newest release's, grouped by why each is still open, with stable test IDs that are retired once they pass. Work that sheet first; it, not this bullet, is the live list. **First run done 2026-07-26 (partial):** the log checksum verified end-to-end (test 3 ✅, recomputed independently from the real artifact + tamper detected), force-stop/post-cancel recovery held (test 15 ✅), the wizard's `dnf install /usr/bin/cd-paranoia` provides-install + export **succeeded on a real Fedora container** (previously flagged unverified — now proven), and the real `cd-paranoia -A` output was captured and committed as a fixture (the KDD-29 gate is CLOSED). That run also surfaced **five defects, all fixed** (see CHANGELOG `[Unreleased]`): the 90 s probe timeout, the undiagnosable unknown verdict, "Finished with issues." on a successful cache-only run, the EAC log calling offset-variant tracks absent from AccurateRip, and overread rendering "(unknown)". **Second run done 2026-07-26 (v0.5.9, Overread OFF — a complete 14-track rip):** all eight v0.5.9 fixes confirmed on the rig — the cache probe finishes and reaches both the panel and the log as a measured `Yes`, the wizard reports "Done.", the offset trust line reached **"confirmed — two independent sources agree"** (KDD-31 earned on hardware), overread renders `No`, and offset-variant tracks are described correctly — so **tests 2, 5, 14 are ✅**. **⭐ Test 17 is ANSWERED:** the `.cue` carried 14 × `INDEX 01`, no `PREGAP` — the pre-gap gap is real on the deployed cyanrip 0.9.3, so KDD-32's build-cyanrip-from-source step is now **required** and is the run sheet's final part. That run also surfaced **two new honesty defects, both fixed in v0.5.10**: a re-read track's Test & Copy proof never reached the log, and a track whose re-reads *disagreed* rendered as clean. **Third run done 2026-07-26 (v0.5.10, step 1 only):** the Test & Copy rendering fired but paired the convergence proof with the **first pass's** CRC on both swapped tracks (log `52DFDF7D`/`6902BCF0`; files `3D8FCF0C`/`E0036697`) — the swapped-in read's own record now replaces the first pass's (fixed in v0.5.11, regression-pinned). Both problem tracks converged for the first time (`unresolved: false`). **Still open** — the run sheet's own §A–§E are authoritative and the old flat test numbers below were superseded by them on 2026-07-30; everything *not* on the sheet: the `-Z` convergence re-rip (history item 14); the from-scratch wizard/`setup-host.sh` run + drive-setup success screens + README screenshots + Picard UX (history item 10; test-plan Tests 3/5/6); cyanrip WAV parity (proof matrix below); the new test-plan Tests 12–14; a real in-app uninstall run (history item 4); UX gap #3 (timestamp-localized anomalies — needs real anomaly-bearing output); and a live screen-reader (e.g. Orca) session over the announced surfaces (UX gap #4's last fraction, 2026-07-21). *(The EAC gap-handling check was removed from this queue 2026-07-21 — closed as already-satisfied; cyanrip's default matches EAC, verified upstream, no hardware run needed.)*
+
+11. **⬜ Round-5 follow-ups the verification surfaced (S–M each, not blocking the round).** Ranked:
+   - **RESOLVED — not a defect, a decision.** The line was RENAMED in round 6 and is
+     now `Cache model:`, carried deliberately on the parser's ignore-list
+     (`parsers/cyanrip_log.py`); an honest `(unknown)` in an unprobed EAC-style
+     export is the correct rendering, not a dropped fact. Original text:
+   - ~~**HIGH — `Cache defeat:` is captured and discarded.**~~ The fork now prints it; our parser drops it, so the EAC-style log renders `Defeat audio cache : (unknown)` for a fact stated on the line above. A diagnostic-completeness violation in the archival artifact.
+   - **HIGH — keep BOTH golden references.** The round-5 log *narrows* coverage vs the round-4 one already committed: no `-Z` secure-read path (so the F1 `Done;`-misattribution class stops being exercised), no over-full-scale `REPLAYGAIN_TRACK_PEAK` > 1.0 (the case the whole sample-peak trap comment exists for), and no custom `-D/-F/-L/-M/-P`. Commit round 5 as a *second* fixture, and ask them to generate future references with `-Z` and a clipping track.
+   - **MEDIUM — `Encoder:` and `CD-TEXT:` fall through unrecognised.** `Encoder:` names which libavformat/libavcodec actually encoded the archival FLAC, which is squarely under the say-which-build-produced-an-artifact rule.
+   - **MEDIUM — per-track paranoia counters: we asked for W1, they built it, we read none of it.** `TrackResult` has no field. Either graduate it or record the decision.
+   - **DONE 2026-08-03** — `rip_timing.py:72` parses `MM:SS.FF`, alias at `:126`.
+     Already recorded as done later in this same file, which is why this row is a
+     duplicate rather than a gap. Original text:
+   - ~~**MEDIUM — `Total time:` / `Duration:` are `MM:SS.FF` in CD frames.**~~ `rip_timing.parse_hms_to_seconds` requires `HH:MM:SS`, so it returns `None` for every fork value and `_enrich_timing_with_disc_duration` is a silent no-op on every fork log. No wrong number is produced; the fact is dropped.
+   - **LOW — the status report says "3 track(s) could not be verified as accurate" on a disc where AccurateRip was never queried**, while the per-track rows correctly say "Not checked against the AccurateRip database". The summary is less honest than the rows it summarises.
+   - **LOW — `True peak level:` has no field** and falls through silently.
+   - **HIGH — the auto-fix addendum invalidates cyanrip's own log checksum, and the naive fix is worse.** We append the supersession block to the ripper's `.log`, after its `Log FUN512:` line; cyanrip has a dedicated `CRIP_LOG_TRAILING_DATA` state, so `cyanrip -Y` reports the file as modified and exits 1 (fork round 5 Q5, measured). But simply moving it to a sidecar **regresses bug #19**: `parse_cyanrip_log` reads `shipped_crcs` *from that appended text* and its own comment calls it "the only statement in the file about which bytes actually shipped", so the EAC-style log would go back to printing the **discarded** first-pass CRC. Attempted and reverted rather than shipped half-done. The real fix is to apply the supersession structurally from the worker's `retried_tracks` (which already reaches the report) *before* rendering, keep the parser's addendum rule for legacy logs, and only then write the sidecar. Needs the whole chain re-verified end to end.
+   - **[x] MEDIUM — the album-loudness block is gated on FFmpeg's wording — FIXED 2026-08-21.** Two halves, fixed in two steps. The *header* half was done earlier: `cyanrip_log.py` keyed on `^Album Loudness Summary:$` when the fork's stable string is only `Album Loudness` (their P2), so one FFmpeg rewording emptied `album_loudness` entirely — the pattern is now `^Album Loudness\b`. The *values* half was the one this entry said had "**no** stable provider source at all", and that stopped being true at round 8 without anyone here noticing: the fork now prints four column-0 rows it owns — `Album integrated loudness (R128):`, `Album loudness range (R128):`, `Album sample peak level:`, `Album true peak level:` (their P2, `cyanrip_encode.c:847-853`) — and we were **silently dropping all four** while still scraping the `I:` / `LRA:` / `Peak:` lines their P3 disclaims. Measured on the round-12 artifacts: 4 of the 8-9 unclaimed column-0 lines per log were these rows, with no `_IGNORED_DISC_LINES` entry either. Now: the owned rows are the source, the `ebur128` scrape is a documented fallback for the deployed stock 0.9.3 and every pre-round-8 fork build (both cases are committed logs), precedence is recorded rather than positional, and the report's "say the source is libavfilter and unpinned" alternative is moot for a build that prints the owned rows. Pinned by `tests/test_fork_album_loudness_r12.py` against both committed round-12 artifacts. **Not yet done, and named so it is not mistaken for closed:** the same migration at the **per-track** level (task #80 — `True peak level:` / `Integrated loudness (R128):` / `Loudness range (R128):` per track still come off the sub-header block), and `_FORK_ONLY_RULES` in `scripts/emit_dependency_contract.py` does not yet list the four new rule names, so the generated contract's fork-only count under-reports by 4.
+
+#### 2026-06-09 plan — ranked history (numbering preserved; cited elsewhere as "current-plan item N")
+
+The queue as set 2026-06-09 and worked down through 2026-07 — 11 of its 15 items shipped. Kept with its original numbering as the historical record (same pattern as the 2026-05-30 "Ranked execution order" further down) because other text cites "current-plan item N"; the still-open fractions of items 10/14/15 are ranked in the live queue above.
+
+10. **⬜ Remaining hardware-gated doc items — HW (user), S each.** Real-run confirmations: `setup-host.sh` / host wizard from scratch, the drive-setup wizard's "what success looks like" screens (the previous backend's `drive analyze`/`offset find` strings are gone — test-plan Tests 3–4 need re-scoping, see the Documentation backlog), README screenshots (Test 5), Picard UX (Test 6). *(PyPI Trusted-Publisher setup — Test 7 — is **DONE**: the package publishes automatically on every tagged release.)*
+
+14. **🟡 EAC-parity follow-up (audio-trust focus) — code SHIPPED 2026-06-28; convergence HW-gated.** Continuing the EAC-parity brief ([docs/eac-parity.md](docs/eac-parity.md), [docs/eac-parity.md](docs/eac-parity.md)). **(a) ✅ cyanrip `-Z N` "re-rip until reads match"** — `Config.secure_rerip_matches` (0=off) → `RipParameters` → backend ABC → cyanrip argv; whipper ignores it; Settings spin box greyed for whipper. The lighter, no-new-dep answer to a Track-3-class near-miss. *HW-gated:* convergence effect needs a real marginal-disc run on the BDR-209D (re-rip with it on, re-run `scripts/eac_parity.py` vs the EAC baseline). **(b) ✅ Verification verdict banner** — colour-coded at-a-glance trust headline above the results table, plus one shared `confidence ≥ 1` rule (`parsers/rip_log.track_accuraterip_verified`) across the banner, disc panel, status line, and EAC renderer (fixed a real bug: the disc panel string-matched "exact match" and under-counted cyanrip rips). **(c) ✅ Parity made routine** — `tests/test_parity.py` pins the committed cyanrip-vs-EAC result (12/14, T3+T5) as a no-hardware regression guard. **(d) ✅ Honest EAC-layout log renderer** — `eac_log_export.py` + `scripts/render_eac_log.py` render our rip into EAC's layout, clearly attributed and **never signed** (an EAC-signed log = provenance forgery; not pursued). **Decisions for the maintainer (in the feasibility doc):** tracker-accepted EAC logs (recommend no — forgery), in-app CTDB repair (defer — heavy .NET/Mono dep + blocked on CRC hardware-validation).
+
+15. **🟡 UX trust-first improvements (from the EAC-UX deep-research, 2026-06-28).** The ranked gap table — each gap's rationale, size, and shipped detail — lives **canonically in [docs/ux-design-principles.md](docs/ux-design-principles.md)** (code comments cite its gap numbering; this entry drifted from it once, which is why it is now only the tracking checklist):
+    - [x] Gap 1 — Goal presets (shipped 2026-06-28, 0.4.0)
+    - [x] Gap 2 — Machine-readable `.platterpus.json` log (shipped 2026-06-28)
+    - [ ] Gap 3 — Timestamp-localized anomalies + one-click playback (hardware-gated)
+      - **Triaged 2026-11-16 (stale but open):** positions now reach the report from `.25` (R44, `disc.error_positions`); there is no UI for them and no playback (no player in `src/`).
+    - [x] Gap 4 — Accessibility (names pass 0.4.4; keyboard-reachability sweep + focus-safe live announcements DONE 2026-07-21; a live screen-reader session on the rig is the one hardware-gated confirmation still owed — queued in live item 3)
+    - [x] Gap 5 — Outcome-oriented wording (shipped 2026-06-29)
+    - [x] Gap 6 — Drive profiles keyed by stable fingerprint (record/display/guard ledger shipped 2026-06-29; per-drive offset *application* shipped 2026-11-13, each drive's own record deciding its `-s`, KDD-23 as amended; proven in the suite with two simulated drives, and still to be seen on a real two-drive rig)
+
+- **[ ]** Multi-disc queue
+  - **Triaged 2026-11-16 (owner):** not built; the maintainer's feature call.
+  - **Deferred 2026-12-09 (the owner, Q3: *"Do recommended"*): an enhancement for after 0.9.0, not part of the road to finished.** The brief lists it as P1 (`docs/platterpus-research-brief-v2.1.md`, *Features (P1)*); one disc at a time is what every round and the 0.8.1 and 0.9.0 gates are run on, so a queue adds nothing they need.
+- **[ ]** Multi-drive support
+  - **Triaged 2026-11-16 (owner):** not built as concurrent rips; each drive's own offset shipped 2026-11-13 (Gap 6), which this would build on.
+
 ---
 
-*Last updated for Platterpus v0.7.131.*
+*Last updated for Platterpus v0.7.135.*

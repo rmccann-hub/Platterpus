@@ -344,6 +344,17 @@ def test_a_ripper_killed_from_outside_quotes_dot37s_notice(
         ["Unable to open device: /dev/sr0",
          "open(2) of /dev/sr0: succeeded, so the refusal is libcdio's (any lines "
          "above are its own)"],
+        # `.38` (the fork's round 45 lap 9 S11): a `.toc` refused from another
+        # folder, then its next step, `cyanrip@6366c078:src/cyanrip_main.c:1003`,
+        # `:490-491`, then `:704-706`, filled in. Before the next step's row in
+        # `ripper_line_wordings`, it matched no fatal pattern and was dropped
+        # from the hint the person reads.
+        ["Unable to open device: /home/me/images/disc.toc",
+         "open(2) of /home/me/images/disc.toc: succeeded, so the refusal is "
+         "libcdio's (any lines above are its own)",
+         "libcdio opens the files a .toc names relative to the current folder, not "
+         "the .toc's own: change to /home/me/images, then run cyanrip again with "
+         "-d disc.toc."],
     ],
 )  # fmt: skip
 def test_the_open_failure_is_shown_in_cyanrips_own_sentences(
@@ -374,6 +385,25 @@ def test_the_open_failure_alone_reads_as_before(
     worker = RipWorker(_FakeBackend(handle=handle), _params(tmp_path))
     worker.start_rip()
     assert worker.failure_hint.startswith("Unable to open device: /dev/sr0 — The disc")
+
+
+def test_the_toc_next_step_is_a_diagnostic_kept_whole() -> None:
+    """`.38`'s `.toc` hint (round 45 lap 9 S11) is an open failure's cause, read
+    whole whatever the folder and name hold, and nothing else is taken for it."""
+    line = (
+        "libcdio opens the files a .toc names relative to the current folder, not "
+        "the .toc's own: change to /media/a b, c/x, then run cyanrip again with "
+        "-d my disc.toc."
+    )
+    assert ripper_line_wordings.is_open_failure_cause(line)
+    assert (
+        ripper_line_wordings.kind_of(line + "\n")
+        == ripper_line_wordings.KIND_DIAGNOSTIC
+    )
+    assert is_ripper_error_line(line)
+    # Indented (an echoed copy) and a reworded tail are not this line.
+    assert not ripper_line_wordings.is_open_failure_cause("  " + line)
+    assert not ripper_line_wordings.is_open_failure_cause(line.removesuffix("."))
 
 
 # --- S33 and lap 5 S6: the overwrite refusal, exit 64 ---------------------------------

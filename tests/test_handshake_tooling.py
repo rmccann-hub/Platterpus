@@ -2047,6 +2047,17 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # their lap 7 (our lap 6 S9). Our lap 8 declares protocol(v12)=091e3863… and
     # seam-commands=10fad76d… (their text with our cells filled, its S3), which
     # retired both entries on 2026-12-05.
+    # Round 45, 2026-12-09: our lap 8 and the fork's lap 7 both declare
+    # seam-commands=0d2ae588…. The fork's lap 9 (S13) sends the rebuilt `.38`'s
+    # text by its hash, b873fac4…, 76,996 bytes, at `cyanrip@6366c078` (one new
+    # §1b row, `--measure-accurate-stream`, our cell `?`), and our copy of it,
+    # landed byte for byte from that commit before their lap 9 is filed, hashes
+    # the same. Our lap 10, declaring the hash our tree then holds, retires our
+    # lap 8's entry. Their lap 7's entry left on 2026-12-09 with the filing of
+    # their lap 9, which declares seam-commands=b873fac4… and is their newest.
+    ("round-45-lap-08.md", "seam-commands"): (
+        "b873fac47485eba1484e66e7f13df42d3dc48cb9780bcaf71f6b95e0f739d391"
+    ),
 }
 
 

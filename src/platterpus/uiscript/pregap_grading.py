@@ -71,6 +71,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from platterpus.parsers.cyanrip_log import looks_like_cyanrip_log, parse_cyanrip_log
+from platterpus.pregap_reread import describe as describe_reread
 from platterpus.pregap_search import describe as describe_search
 from platterpus.ripper_track_notes import undecided_text
 from platterpus.safe_int import int_or_none
@@ -269,6 +270,12 @@ def read_gap_list(text: str, label: str) -> GapReading:
         getattr(t, "number", None): getattr(t, "pregap_search", None)
         for t in parsed.tracks
     }
+    # `.38`'s raw P-W re-read of the sector that search left undecided, where
+    # one ran (`pregap_reread.py`): what it came to goes in the same note.
+    rereads = {
+        getattr(t, "number", None): getattr(t, "pregap_reread", None)
+        for t in parsed.tracks
+    }
     # `.29`'s `Pregap length: A or B frames (undecided)`: still unknown here, a
     # range and never a number to compare, so it goes in the note (S8).
     ranges = {
@@ -284,6 +291,7 @@ def read_gap_list(text: str, label: str) -> GapReading:
                 reason,
                 ranges.get(track, ""),
                 describe_search(searches.get(track)),
+                describe_reread(rereads.get(track)),
             )
             if part
         )

@@ -67,6 +67,20 @@ _P2_TWO_SEARCHES = (
     "%i frames, the first is used)"
 )
 
+# `.38`'s two new forms, where a raw P-W re-read decided the sector the
+# formatted-Q search left undecided (the fork's round 45 lap 9 S9), copied from
+# their source's format strings (`cyanrip@6366c078:src/cyanrip_log.c:697-700` and
+# `:708-709`), not built from our patterns.
+_SRC_REREAD_DECIDED = (
+    "Pregap source: sub-channel (not signalled by TOC; "
+    "formatted Q left LSN %i undecided, a raw P-W re-read decided it)"
+)
+_SRC_REREAD_DECIDED_TWO_SEARCHES = (
+    "Pregap source: sub-channel (not signalled by TOC; "
+    "formatted Q left LSN %i undecided, a raw P-W re-read decided it; "
+    "two searches read %i and %i frames, the first is used)"
+)
+
 # Track 2's pre-gap rows in the golden reference (lines 159-160); the two-search
 # line replaces its `Pregap source:` row.
 _TRACK2_PREGAP = "    Pregap length: 75 frames\n    Pregap source: TOC\n"
@@ -318,6 +332,111 @@ def test_a_reworded_trailer_is_kept_verbatim_not_read_as_the_first_used() -> Non
     ).tracks[1]
     assert track.pregap_source == value
     assert track.pregap_search_frames is None
+
+
+# --- Pregap source: `.38`'s raw P-W re-read forms (round 45 lap 9 S9) -------------
+
+
+def test_the_reread_form_is_a_sub_channel_pregap_kept_whole() -> None:
+    """The first form has no counts: kept whole, as a source starting
+    `sub-channel`, which is what the audit counts as a sub-channel pre-gap."""
+    value = _SRC_REREAD_DECIDED.removeprefix("Pregap source: ") % 145_567
+    track = parse_cyanrip_log(
+        _with_pregap_line("    " + _SRC_REREAD_DECIDED % 145_567 + "\n")
+    ).tracks[1]
+    assert track.pregap_source == value
+    assert track.pregap_source.startswith("sub-channel")
+    assert track.pregap_search_frames is None
+    assert track.pregap_length_frames == 75  # floor: the block was read
+
+
+def test_the_reread_form_with_two_searches_reads_both_counts() -> None:
+    """Before this change the line missed the two-search pattern, fell through to
+    the general row, and its two counts were not read (their S16)."""
+    line = "    " + _SRC_REREAD_DECIDED_TWO_SEARCHES % (145_567, 94, 95) + "\n"
+    track = parse_cyanrip_log(_with_pregap_line(line)).tracks[1]
+    assert track.pregap_search_frames == (94, 95)
+    # The provenance is the one-search form's whole value: same source, and the
+    # disagreement is the second fact in its own field.
+    assert track.pregap_source == (
+        _SRC_REREAD_DECIDED.removeprefix("Pregap source: ") % 145_567
+    )
+    claimed = [
+        name
+        for name, pattern in cyanrip_log._INDENTED_LINE_PATTERNS
+        if name != "gaps_value"  # "any indented line": it would claim everything
+        and pattern.match(line.rstrip("\n"))
+    ]
+    # Claimed first by the two-search row (the general row would also match
+    # it, which is why the loop asks the two-search row first).
+    assert claimed[0] == "track_pregap_source_two_searches"
+
+
+def test_the_old_forms_read_as_before_beside_the_new_ones() -> None:
+    plain = parse_cyanrip_log(
+        _with_pregap_line("    " + _P2_TWO_SEARCHES % (94, 95) + "\n")
+    ).tracks[1]
+    assert (plain.pregap_source, plain.pregap_search_frames) == (
+        PREGAP_SOURCE_SUB_CHANNEL,
+        (94, 95),
+    )
+    agreeing = parse_cyanrip_log(
+        _with_pregap_line("    Pregap source: sub-channel (not signalled by TOC)\n")
+    ).tracks[1]
+    assert (agreeing.pregap_source, agreeing.pregap_search_frames) == (
+        PREGAP_SOURCE_SUB_CHANNEL,
+        None,
+    )
+
+
+def test_a_reworded_reread_trailer_is_kept_verbatim_with_no_pair() -> None:
+    value = (
+        "sub-channel (not signalled by TOC; formatted Q left LSN 5 undecided, a raw "
+        "P-W re-read decided it; two searches read 94 and 95 frames, the second is used)"
+    )
+    track = parse_cyanrip_log(
+        _with_pregap_line(f"    Pregap source: {value}\n")
+    ).tracks[1]
+    assert track.pregap_source == value
+    assert track.pregap_search_frames is None
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        _SRC_REREAD_DECIDED % 145_567,
+        _SRC_REREAD_DECIDED_TWO_SEARCHES % (145_567, 94, 95),
+    ],
+    ids=["reread", "reread-two-searches"],
+)
+def test_the_audit_counts_both_new_forms_as_a_sub_channel_pregap(
+    line: str, tmp_path: Path
+) -> None:
+    import json
+
+    from platterpus.rip_audit import audit_album, render
+
+    report = build_report(parse_cyanrip_log(_with_pregap_line("    " + line + "\n")))
+    folder = tmp_path / "album"
+    folder.mkdir()
+    path = folder / "Album.platterpus.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    text = render([audit_album(path)], tmp_path)
+    assert "SUB-CHANNEL pre-gap read SUCCEEDED on 1 album(s)" in text
+
+
+@given(
+    st.integers(-(10**9) + 1, 10**9 - 1),
+    st.integers(-(10**9) + 1, 10**9 - 1),
+    st.integers(-(10**9) + 1, 10**9 - 1),
+)
+def test_any_reread_pair_the_ripper_can_print_is_read_exactly(
+    lsn: int, first: int, second: int
+) -> None:
+    line = "    " + _SRC_REREAD_DECIDED_TWO_SEARCHES % (lsn, first, second) + "\n"
+    track = parse_cyanrip_log(_with_pregap_line(line)).tracks[1]
+    assert track.pregap_search_frames == (first, second)
+    assert f"LSN {lsn} undecided" in track.pregap_source
 
 
 # --- never raises -------------------------------------------------------------------

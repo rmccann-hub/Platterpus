@@ -225,6 +225,9 @@ class UnderReviewSource:
     declares_test_pin: bool | None  # None: read it from the lap
     lap: Path | None  # the lap, when a lap is the source
     manifest: str | None  # the filed manifest's name, when it is the source
+    # The `+platterpus.N` of a build under test the lap names in its PIN-POLICY
+    # (round 45's (A)), whose version the lap's banner does not carry.
+    under_test_number: int | None = None
 
 
 def _newest_manifest() -> dict[str, object] | None:
@@ -308,6 +311,42 @@ def _choose_source(
     return UnderReviewSource(commit, reviewing, version, False, None, name)
 
 
+#: **Round 45's (A)** (the fork's round 45 lap 5 S12, our lap 6 S6): from their
+#: lap 7, ``HANDSHAKE-PIN`` names the approved pin and ``HANDSHAKE-TEST-PIN`` says
+#: ``none``, and the build under test is named in ``HANDSHAKE-PIN-POLICY`` as
+#: ``build under test is `.N` at `<40 hex>```, the form both sides' laps 6 to 9
+#: use. Read only where the lap's TEST-PIN is ``none``, so a trial build in that
+#: field is never shadowed. Until 2026-12-09 this file read ``HANDSHAKE-PIN``
+#: alone, so the fork's lap 7 naming `.38` at `1a05e185` turned nothing red.
+_BUILD_UNDER_TEST: Final[re.Pattern[str]] = re.compile(
+    r"^HANDSHAKE-PIN-POLICY:.*?build under test is `\.(?P<n>\d+)` at "
+    r"`(?P<sha>[0-9a-f]{40})`",
+    re.MULTILINE,
+)
+_TEST_PIN_NONE: Final[re.Pattern[str]] = re.compile(
+    r"^HANDSHAKE-TEST-PIN:[ \t]*none\b", re.MULTILINE
+)
+
+
+def _with_build_under_test(source: UnderReviewSource) -> UnderReviewSource:
+    """``source``, or the build under test its lap names in the pin policy."""
+    if source.lap is None:
+        return source
+    text = source.lap.read_text(encoding="utf-8")
+    named = _BUILD_UNDER_TEST.search(text)
+    if named is None or not _TEST_PIN_NONE.search(text):
+        return source
+    return UnderReviewSource(
+        named.group("sha")[:7],
+        source.round,
+        None,
+        False,
+        source.lap,
+        None,
+        int(named.group("n")),
+    )
+
+
 def _under_review_source() -> UnderReviewSource:
     laps = [
         (_round_of(path), match.group(1), path)
@@ -324,7 +363,9 @@ def _under_review_source() -> UnderReviewSource:
         ),
         "",
     )
-    return _choose_source(laps, manifest, name, _closed_rounds())
+    return _with_build_under_test(
+        _choose_source(laps, manifest, name, _closed_rounds())
+    )
 
 
 def _closed_rounds() -> frozenset[int]:
@@ -709,6 +750,19 @@ def test_the_under_review_pin_and_version_are_one_pairing_from_one_lap() -> None
             f"pairs {source.pin} with {source.version!r}. The two fields name ONE "
             "build; a version rendered against a different commit is the "
             "mis-pairing this test exists to refuse."
+        )
+        return
+    if source.under_test_number is not None:
+        # Round 45's (A): the lap names the build under test in its pin policy,
+        # and its banner names the approved pin, so the pairing is the policy's
+        # commit with its `+platterpus.N`.
+        assert target.pin.casefold() == source.pin.casefold(), (
+            f"UNDER_REVIEW_TARGET.pin is {target.pin!r} but {source.lap} names "
+            f"{source.pin!r} the build under test"
+        )
+        assert target.version.endswith(f"+platterpus.{source.under_test_number}"), (
+            f"UNDER_REVIEW_TARGET.version is {target.version!r} but {source.lap} "
+            f"names `.{source.under_test_number}` the build under test"
         )
         return
     newest = source.lap

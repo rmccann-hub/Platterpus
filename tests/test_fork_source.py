@@ -1627,6 +1627,18 @@ def test_the_wizard_builds_each_pin_with_the_options_the_manifest_names() -> Non
     the wizard's targets carry the same, read off the filed manifest."""
     for target in (fork_source.PRODUCTION_TARGET, fork_source.UNDER_REVIEW_TARGET):
         rows = _manifest_rows_for(target.pin)
+        if (
+            target is fork_source.UNDER_REVIEW_TARGET
+            and not fork_source.PIN_UNDER_REVIEW_IS_PUBLISHED
+        ):
+            # An unpublished build under review (`.38` at `6366c07` from
+            # 2026-12-09) has no manifest row, and must have none; until it
+            # does, its options are those the fork states it was built with
+            # (their round 45 lap 9 S8, `-Ddeclare_released=true`), which are
+            # the approved pin's, so the wizard still builds both one way.
+            assert rows == [], f"{target.pin} is declared unpublished but is filed"
+            assert target.meson_options == fork_source.PRODUCTION_TARGET.meson_options
+            continue
         assert rows, f"no filed manifest names {target.pin}: file the one that does"
         for row in rows:
             assert tuple(row.meson_options) == target.meson_options, (
@@ -2101,7 +2113,11 @@ def test_the_same_program_flag_is_redeclared_whenever_either_pin_moves() -> None
     # `git diff --shortstat 3952c03 a815ed3 -- src meson.build` in a clone of the
     # fork is 43 files, 11101 insertions, 1299 deletions. Different programs, so
     # False.
-    DECLARED_FOR: tuple[str, str, bool] = ("a815ed3", "3952c03", False)
+    # Re-derived 2026-12-09 when `.38` (`6366c07`) became round 45's build under
+    # test: `git diff --shortstat 3952c03 6366c078 -- src meson.build` in a clone of
+    # the fork is 43 files, 12615 insertions, 1327 deletions. Different programs,
+    # so False.
+    DECLARED_FOR: tuple[str, str, bool] = ("6366c07", "3952c03", False)
 
     reviewed, test_pin, flag = DECLARED_FOR
     assert (fork_source.PIN_UNDER_REVIEW, fork_source.FORK_TEST_PIN) == (

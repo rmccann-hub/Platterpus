@@ -211,6 +211,25 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
             r"in it\.\s*$"
         ),
     ),
+    # --- `.38` (round 45 lap 9 S11, their US-62): after a `.toc`'s refusal and
+    # `open(2) of <path>: succeeded, so the refusal is libcdio's ...`, the next
+    # step, for a `.toc` outside the current folder with libcdio 2.4.0 or older
+    # (`cyanrip@6366c078:src/cyanrip_main.c:704-706`). A diagnostic like the
+    # lines above it, so the rip worker appends it to the failure hint whole,
+    # in cyanrip's own words; before this row it matched no fatal pattern and
+    # the person never saw the step that fixes the refusal.
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        # A literal, not built from `_VALUE`, so `tests/test_regex_bounded_time.py`
+        # times it: two bounded values between fixed text, anchored at both ends.
+        re.compile(
+            r"^libcdio opens the files a \.toc names relative to the current folder, "
+            r"not the \.toc's own: change to [^\n]{1,400}, then run cyanrip again with "
+            r"-d [^\n]{1,400}\.\s*$"
+        ),
+    ),
     # --- S33 / lap 5 S6: the overwrite refusal, a refusal at exit 64
     Wording("overwrite_refusal", KIND_DIAGNOSTIC, "new", _OVERWRITE_REFUSAL),
     # --- S30: the second Ctrl-C quits at once (parity with `Force quitting`,

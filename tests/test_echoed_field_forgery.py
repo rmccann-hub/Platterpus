@@ -345,6 +345,15 @@ _HEADER_ROWS: Final[dict[str, tuple[str, object, object]]] = {
     ),
     # `.37`, under `--lock-tray` only (the fork's round 44 lap 3 S18, lap 5 S5).
     "tray_lock": ("Tray lock:      held by cyanrip (--lock-tray)", "tray_lock", None),
+    # The rebuilt `.38`'s row under `--measure-accurate-stream`
+    # (`cyanrip@6366c078:src/cyanrip_log.c:1549`, values `src/drive_caps.c:420-475`).
+    "accurate_stream_measured": (
+        "Accurate stream measured: 4 of 4 re-reads lined up byte for byte with the "
+        "first read (5 reads of 25 sectors, starting 0 to 4 sectors before LSN 1000, "
+        "each after reading 1200 sectors from LSN 2000)",
+        "ri.accurate_stream_measured",
+        None,
+    ),
 }
 
 #: Guarded rows the base log does not print, with the line cyanrip prints in their
@@ -365,6 +374,12 @@ _INSERTED_INTO_THE_BASE: Final[dict[str, tuple[str, str]]] = {
     # `.37`'s row under `--lock-tray`, after `Recordable:`
     # (`cyanrip@a815ed3:src/cyanrip_log.c:1503-1511`), in its image form.
     "tray_lock": ("Recordable:", "Tray lock:      not held: a disc image has no tray"),
+    # `.38`'s row, directly below `Accurate stream:`, in its image form
+    # (the fork's round 45 lap 9 S10; `cyanrip@6366c078:src/drive_caps.c:420-475`).
+    "accurate_stream_measured": (
+        "Accurate stream:",
+        "Accurate stream measured: not measured: a disc image has no drive to measure",
+    ),
 }
 
 
@@ -566,6 +581,13 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
         "sent; its place, in the header after `Recordable:` at column 0, read "
         "from `cyanrip@a815ed3:src/cyanrip_log.c:1503-1511` (our round 44 lap 4 "
         "S9). The first committed `.37` rip with `--lock-tray` retires this"
+    ),
+    "accurate_stream_measured": (
+        "the rebuilt `.38`'s row, printed only under `--measure-accurate-stream`, "
+        "which no committed rip sent; its place, in the header directly below "
+        "`Accurate stream:` at column 0, read from `cyanrip@6366c078:src/"
+        "cyanrip_log.c:1549` (the fork's round 45 lap 9 S10). The first committed "
+        "`.38` rip with the flag retires this"
     ),
 }
 

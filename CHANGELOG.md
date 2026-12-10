@@ -12,13 +12,26 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.135] — 2026-12-10
+
+### Added
+
+- **The report records cyanrip's measured accurate stream, where a run asks for it** (the fork's round 45 lap 9 S10). cyanrip `.38` can read one span of the disc five times and say how many re-reads lined up byte for byte with the first, under a flag (`--measure-accurate-stream`) the app's rips do not send. Its `Accurate stream measured:` header line is now read into the `.platterpus.json` report as `rip.accurate_stream_measured`, beside the drive's own declaration: the count that lined up, of how many, cyanrip's clauses about the rest, or its reason for not measuring. A rip without the flag reads `not_present`.
+- **The report records cyanrip's second read of an undecided pre-gap sector** (the fork's round 45 lap 9 S9). Where cyanrip `.38`'s pre-gap search narrows a track's pre-gap to one sector without deciding it, it reads that sector again by another method and prints a `Pregap re-read:` line; that line used to be skipped unread. It is now read into the `.platterpus.json` report (schema 51, per track `pregap_reread`: the sector, the reads, how many failed the CRC or named another sector, and whether it decided the sector), and the EAC-style log's unknown pre-gap row, the library audit and the pre-gap grader say what it came to. A wording this version does not know is kept and logged, never dropped.
+
 ### Changed
 
+- **`.38` is the cyanrip build under test, the build round 45 closes on** (user-facing in the ripper offer and Diagnostics; the fork rebuilt it at `6366c078` on 2026-12-09 and names it in their round 45 lap 9; it is not yet published, and goes on beta after this release reads it). The app offers it as the build being tested, sends it every option its own provider contract lists (`--consumer`, `--prefer-disc-isrc`, `--prefer-accuraterip-match`, `--reread-time-limit`, `--reread-until-accuraterip`, `--overwrite-existing`, `--lock-tray`, `--read-c2`, bounded `-O`), reads its AccurateRip-guided and kept-read lines, reads its exit classes although it has no release number yet (its contract's P4), and knows its two reworded refusals, keeping `.37`'s wording for rigs on the approved build.
+- **Platterpus's rips never ask cyanrip to measure accurate stream** (the fork's round 45 lap 9 S10). cyanrip `.38` adds `--measure-accurate-stream`, which re-reads part of the disc before a rip; the rip command builder now refuses it, so no rip can send it by accident. No drive test sends it yet either: that waits on `.38`'s provider contract being filed with us, so the flag can be gated to the builds that list it, as `--read-c2` is.
 - **The handshake gate implements protocol 12** (round 45; the fork's lap 1 S25): it checks the other side's copy of our own verdict against the lap it names, and refuses a mismatch (§5b step 5, rows C50 and C51, for laps declaring 12), and the evidence-manifest reader reads both the five-field and the six-field shape, the new `correcting_commit` filled or replaced but never emptied (HR-2.2, TASKS R269). Our manifest is at six fields from 2026-12-08, and a new check (`evidence_manifest.py defaults`, run in CI) reads every filed file still on the default branch against its row, or against the commit that corrected it (HR-2.2 d). Our laps declare 12 from round 45 lap 4, now that both sides have said their gates implement it.
 - **Round 45 is open** (the fork's lap 1, 2026-12-07): the gate and the build-under-review notice name round 45, which reviews cyanrip `.38`, built during it, and closes on a Full acceptance run of `.38` with our next release. Our lap 2 answers every question of their lap 1 and takes all ten of their Full-run additions into that release; it is held until our owner releases it.
 
 ### Fixed
 
+- **A disc image cyanrip refuses from another folder now shows cyanrip's next step** (the fork's round 45 lap 9 S11). For a `.toc` opened from outside its own folder, cyanrip `.38` follows the refusal's cause with the step that fixes it: `libcdio opens the files a .toc names relative to the current folder, not the .toc's own: change to <folder>, then run cyanrip again with -d <name>.` That sentence matched nothing we read as a diagnosis, so the failure message dropped it; it is now shown whole, in cyanrip's own words, after the lines it follows.
+- **A sub-channel pre-gap that cyanrip's two searches disagreed on keeps both counts when a second read decided it** (the fork's round 45 lap 9 S9 and S16). cyanrip `.38` names the sector a raw P-W re-read decided in the `Pregap source:` line, and where its two searches also disagreed the line's two frame counts went unread, so the report's `pregap_search_frames` was empty. Both counts now read, the new clause stays in the pre-gap's source, and both new forms count as a sub-channel pre-gap in the library audit; the older forms read as before.
+- **A drive whose read offset is one sample is no longer recorded with no offset** (the fork's round 45 lap 9 S18). cyanrip prints `Offset:         +1 sample` (or `-1 sample`) for an offset of one, and the log reader required `samples`, so the report's read offset came out empty, silently. Both forms now read, as every other offset does.
+- **The rip plan and the User Guide name the cache probe `--cache-probe`, not `-x`** (the fork's round 45 lap 9 S19): cyanrip retired the letter in `.23`, so a user looking up `Cache probe (-x)` in the ripper's help found nothing. The Guide's `--rig-session` paragraph now names `--cache-probe` and `--diagnostics`; a test reads both surfaces and refuses the letter (`tests/test_rip_plan.py`).
 - **Every lap of ours is held to `handshake.py --check` from its first commit** (contributor-facing; TASKS R199). A test runs the outbound check on every lap under `docs/handshake/outbound/`, held or sent, as one already does for the fork's laps; the 15 sent laps it refuses today are pinned by their bytes, with why.
 - **`expect-accuraterip` grades a track by the verdict's own AccurateRip summary** (contributor-facing; TASKS R73): the grading module's second copy of the v1/v2 ranking is gone, so the two cannot drift.
 - **Two tests that only searched source text now test behaviour** (contributor-facing; TASKS §5). The Settings wheel-guard test sends a wheel event to an unfocused spin box and checks its value held; the close test checks a pending report write finished before the window's close returned. Each fails with its fix reverted (`scripts/revert_probe.py`: detected).
@@ -26,7 +39,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 - **The README's Rip settings at a glance names every Settings row** (TASKS R301): Disc image, Pre-emphasis, HDCD, Disc ISRC, the second read without AccurateRip, CTDB repair, EAC-style log, Naming scheme, Read speed, the notification, Picard integration and the rest, in the Settings window's own words.
 - **The README's release history no longer stops at 0.7.125** (TASKS R299): it keeps no running tally and points at Help → About Platterpus and the releases page.
 - **The Full acceptance script's header names the real menu item** (TASKS R298): Tools → Advanced → Run tests…, not the removed Run acceptance test….
-- **About opens big enough to show everything** (TASKS R283). It was a fixed 560 x 460 with its text in a small box and the Ripper section scrolled; it now takes its height from its content, up to the screen.
+- **About opens big enough to show everything** (TASKS R283). It was a fixed 560 x 460 with its text in a small box and the Ripper section scrolled; it now takes its height from its content, up to the screen. Its text is measured at the window's real width, so it never jumps to the screen's full height when asked early.
 - **A run with nothing to send says its session folder was kept, and how to send it by hand** (TASKS R295): the box names the folder and says to compress it and attach it to an issue when the run read the drive before it stopped.
 - **Run tests' messages name the test that ran** (TASKS R305). A Disc census or a Drive tests run was told "The acceptance test did not start" or "Acceptance run finished"; each message now names the chosen test, for example “Disc census” finished.
 - **Run tests no longer sends an AppImage user to a source-checkout file** (TASKS R303). The C2 probe line says it is a developer's tool and gives the script's address on GitHub, which can be selected and copied.
@@ -20335,7 +20348,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...HEAD
+[0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
 [0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
 [0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
 [0.7.132]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.131...v0.7.132
@@ -20440,4 +20454,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.134.*
+*Last updated for Platterpus v0.7.135.*

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import NotRequired, TypedDict
 
+from platterpus.accurate_stream_measured import AccurateStreamMeasuredBlock
 from platterpus.cancel_cause import CancelledByBlock
 from platterpus.derived_extras_blocks import DerivedExtrasBlock
 from platterpus.disc_identity import DiscIdentityBlock
@@ -15,6 +16,7 @@ from platterpus.disc_mcn import DiscMcnBlock
 from platterpus.failed_reads_report import TrackDriveReadsFields
 from platterpus.other_reads import OtherReadsBlock
 from platterpus.parsers.pregap_peak import PregapPeakBlock
+from platterpus.pregap_reread import PregapRereadBlock
 from platterpus.pregap_search import PregapSearchBlock
 from platterpus.read_offset_check import ReadOffsetCheckBlock
 from platterpus.record_drive_declared import DriveDeclaredBlock
@@ -89,6 +91,9 @@ class RipBlock(TypedDict):
     #: `"not_present"` when the line was not printed) and the ripper's reason.
     accurate_stream: str
     accurate_stream_reason: str | None
+    #: v51: `.38`'s `Accurate stream measured:` line under
+    #: `--measure-accurate-stream` (`accurate_stream_measured.py`).
+    accurate_stream_measured: AccurateStreamMeasuredBlock
     recordable: str
     recordable_reason: str | None
     #: v41: the fork's proposed `Re-read limit:` line (round 36 lap 10 S11): the
@@ -891,6 +896,10 @@ class TrackBlock(TypedDict):
     #: when the log printed none: an older build, an image rip, a TOC or
     #: lead-in pre-gap (`pregap_search.py`).
     pregap_search: PregapSearchBlock | None
+    #: v51: `.38`'s `Pregap re-read:` line, the raw P-W re-read of the one
+    #: sector that search left undecided (`pregap_reread.py`); None when the log
+    #: printed none.
+    pregap_reread: PregapRereadBlock | None
     pregap_state: str | None
     pregap_unknown_reason: str | None
     #: v43: `.29`'s proposed `Pregap length: A or B frames (undecided)`, as

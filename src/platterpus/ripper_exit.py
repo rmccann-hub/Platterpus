@@ -178,7 +178,18 @@ def refusal_exit_code(build_tag: str) -> int | None:
     ``1`` for an earlier fork release or stock cyanrip, and ``None`` when the build
     is not one we can place (an unknown tag, a fork commit outside the release
     list): not determined, never a guess in either direction. Never raises.
+
+    **One build is placed without a release number: the build under review
+    while the fork has not published it** (``.38`` at ``6366c07`` from
+    2026-12-09, the fork's round 45 lap 9 S8). It has no release sequence, so
+    without this every refusal on the build the round's Full acceptance run
+    tests would read "not determined". Its own filed contract answers instead:
+    P4 of ``round-45-lap-09-provider-contract-g43349d5.md`` gives ``64``
+    (``CRIP_EXIT_USAGE``, 59 sites) and the classes "from round 35". Read off
+    the declaration, so the arm closes by itself when the build is published
+    and its release row places it.
     """
+    from platterpus.deps import fork_source
     from platterpus.deps.fork_source import release_seq_for_commit
     from platterpus.ripper_identity import identify_ripper
 
@@ -192,6 +203,12 @@ def refusal_exit_code(build_tag: str) -> int | None:
         return None
     commit = tag.casefold().removesuffix("-dirty").rsplit("-g", 1)[-1]
     seq = release_seq_for_commit(commit)
+    if (
+        seq is None
+        and not fork_source.PIN_UNDER_REVIEW_IS_PUBLISHED
+        and fork_source.same_commit(commit, fork_source.PIN_UNDER_REVIEW)
+    ):
+        return REFUSED_EXIT_WITH_CLASSES
     if seq is None:
         return None
     if seq >= FIRST_RELEASE_WITH_EXIT_CLASSES:

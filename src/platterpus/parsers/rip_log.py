@@ -82,12 +82,14 @@ import re
 from dataclasses import dataclass, field
 from typing import Final
 
+from platterpus.accurate_stream_measured import AccurateStreamMeasured
 from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
 from platterpus.parsers.cyanrip_run_notes import TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
+from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
 from platterpus.reread_ar_overrule import AccurateRipOverrule
 from platterpus.reread_limit import TIME_LIMIT_NOT_PRESENT, RereadLimitStop
@@ -257,6 +259,14 @@ class RippingInfo:
     # disc" (round 36 lap 1 S5). Two facts, two slots.
     accurate_stream: str = DRIVE_FACT_NOT_PRESENT
     accurate_stream_reason: str = ""
+    # `.38`'s `Accurate stream measured:` line (the fork's round 45 lap 9 S10),
+    # printed only under `--measure-accurate-stream`, which the app's rips do not
+    # send: what re-reading one span found, beside the declaration above. Its
+    # own module reads it (`accurate_stream_measured.py`); `not_present` when no
+    # line was printed, never "the drive failed".
+    accurate_stream_measured: AccurateStreamMeasured = field(
+        default_factory=AccurateStreamMeasured
+    )
     recordable: str = DRIVE_FACT_NOT_PRESENT
     recordable_reason: str = ""
     # The fork's PROPOSED disc-header line `Re-read limit:  600 s a track, checked
@@ -496,7 +506,10 @@ class TrackResult:
     # (`cyanrip@cef0f629:src/cyanrip_log.c:432-440`). First search first; the
     # first is the one ripped, cued and listed in `Gaps:`. `pregap_source` then
     # still reads `sub-channel (not signalled by TOC)`, because the provenance is
-    # the same and the disagreement is a second fact in its own slot.
+    # the same and the disagreement is a second fact in its own slot. (`.38`'s
+    # form with `formatted Q left LSN N undecided, a raw P-W re-read decided it`
+    # before the counts keeps that clause in `pregap_source`, as its one-search
+    # line does; the counts come here the same way.)
     #
     # None is "the ripper printed no disagreement", which is three cases the log
     # cannot tell apart and we must not either: an older build that searched
@@ -511,6 +524,12 @@ class TrackResult:
     # apart. None is NO LINE: an older build, an image rip, a pre-gap the TOC or
     # the lead-in gave; never "no search", and never "the search was clean".
     pregap_search: PregapSearch | None = None
+    # What `.38`'s raw P-W re-read of the one sector that search left undecided
+    # came to (`pregap_reread.py`; the fork's round 45 lap 9 S9): the LSN, the
+    # reads, how many failed the CRC or named another sector, and whether it
+    # decided the sector. None is NO LINE: an older build, or a search that
+    # decided by itself; never "no re-read was needed" as a measured fact.
+    pregap_reread: PregapReread | None = None
     # `.29`'s proposed lines (their round 38 lap 1; `ripper_track_notes`), each
     # None when not printed. `pregap_undecided_frames` is `Pregap length: A or B
     # frames (undecided)` as (shorter, longer): a RANGE, so `pregap_state` stays
