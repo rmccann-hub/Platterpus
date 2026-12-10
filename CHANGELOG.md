@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- The evidence filing tool names the one-disc run's console-close rip folder, so that run's bundle files without a refusal (round 45's one-disc run of 2026-12-10, on evidence at `917714a0`).
+
 ## [0.7.135] — 2026-12-10
 
 ### Added

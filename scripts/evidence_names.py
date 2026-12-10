@@ -40,6 +40,9 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     ("derived opus", "derivedopus"),
     ("derived vorbis", "derivedvorbis"),
     ("drivecap locked eject", "drivecaplockedeject"),
+    # 0.7.135's one-disc run (filed 2026-12-10): the console-close rip, the
+    # last section, closed by hand (TASKS R324).
+    ("drivecap console close", "drivecapconsoleclose"),
     ("isrc without the option", "isrcwithout"),
     ("isrc with the option", "isrcwith"),
     ("derived wavpack", "derivedwavpack"),
