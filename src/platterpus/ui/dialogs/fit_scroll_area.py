@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from typing import Final
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QMargins, QSize, Qt
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
@@ -380,5 +380,16 @@ class DocumentSizedBrowser(QTextBrowser):
         return math.ceil(document.size().height()) + frame
 
     def sizeHint(self) -> QSize:  # noqa: N802 — Qt override
-        width = super().sizeHint().width()
+        # Measured at the width this view will really have, never only at
+        # QTextBrowser's default hint (about 256 px). The fit can ask before the
+        # layout has given the view its width; at 256 px About's text wraps so
+        # tall that the window jumped to the screen's cap, in one CI job of three
+        # (PR #604, Python 3.12). The window's own width, less its layout's
+        # margins, is set before it is shown (About resizes to its width first).
+        width = max(super().sizeHint().width(), self.width())
+        window = self.window()
+        if window is not self:
+            layout = window.layout()
+            margins = layout.contentsMargins() if layout is not None else QMargins()
+            width = max(width, window.width() - margins.left() - margins.right())
         return QSize(width, self.heightForWidth(width))
