@@ -1,0 +1,132 @@
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 22001; the disc block totals 22001. Scope: line present on 0 of 14 track(s); the securing pass (full acceptance∶ angle‹bracket 20261210t015701 platterpus-fork-g6366c07.platterpus-securing-pass.txt, track(s) 3, 5, 12), its own ripper run: per-track 5190, its disc block 22202, Scope: line on 3 of 3 track(s) — secure re-read genuinely exercised: YES. Also bound-checked, not summed in: FIXUP_ATOM, OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 14 track(s) from full acceptance∶ angle‹bracket 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/Platterpus Acceptance/cancel me 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 1250; the disc block totals 1347. Scope: line present on 0 of 1 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes) (disc total is 1.08x the sum on this rip)
+INFO  parser/interrupted  the ripper recorded where it stopped: 'track 2, mid-read' (rip_completed=False)
+OK    parser/log  parsed 1 track(s) from cancel me 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/after cancel 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 2355; the disc block totals 2355. Scope: line present on 0 of 2 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 2 track(s) from after cancel 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived mp3 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 2355; the disc block totals 2355. Scope: line present on 0 of 2 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 2 track(s) from derived mp3 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived wavpack 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 2355; the disc block totals 2355. Scope: line present on 0 of 2 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 2 track(s) from derived wavpack 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived wav 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 2355; the disc block totals 2355. Scope: line present on 0 of 2 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 2 track(s) from derived wav 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived alac 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 1250; the disc block totals 1250. Scope: line present on 0 of 1 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 1 track(s) from derived alac 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived aiff 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 1250; the disc block totals 1250. Scope: line present on 0 of 1 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 1 track(s) from derived aiff 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived opus 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 1250; the disc block totals 1250. Scope: line present on 0 of 1 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 1 track(s) from derived opus 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/derived vorbis 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 1250; the disc block totals 1250. Scope: line present on 0 of 1 track(s) — secure re-read genuinely exercised: no. Also bound-checked, not summed in: OVERLAP, VERIFY (they do not scale with the passes)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 1 track(s) from derived vorbis 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
+INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261210t015701z/rips/The Police/secure reread 20261210t015701 platterpus-fork-g6366c07
+INFO  platterpus/version  0.7.135 (build e2d048a)
+INFO  ripper/version  cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)  [ripper-version.txt]
+INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g6366c07 is NOT the build this Platterpus was verified against (platterpus-fork-ga815ed3, approved by handshake round 44). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 6366c07 is the build handshake round 45 reviews; no handshake round has approved it yet.
+INFO  ripper/pin  this Platterpus pins a815ed3, and accepts 6366c07, the build under test (round 45); the installed banner is above.
+OK    argv/integrity  all 19 flag token(s) we composed arrived intact (--consumer --diagnostics --prefer-accuraterip-match -F -G -N -T -U -W -Z -a -c -d -l -o -r -s -t) in the binary's own record of the 33 args we sent. Flag tokens are compared, not values: a value may be re-quoted in their rendering, a flag may not change  [argv-probe-output.txt]
+INFO  handshake/note  OPEN: Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+INFO  parser/paranoia  READ (the re-read witness): per-track counters sum to 21679; the disc block totals 72086. Scope: line present on 14 of 14 track(s); the securing pass (secure reread 20261210t015701 platterpus-fork-g6366c07.platterpus-securing-pass.txt, track(s) 5), its own ripper run: per-track 1538, its disc block 7738, Scope: line on 1 of 1 track(s) — secure re-read genuinely exercised: YES. Also bound-checked, not summed in: FIXUP_ATOM, OVERLAP, VERIFY (they do not scale with the passes) (disc total is 3.33x the sum on this rip)
+INFO  parser/interrupted  no 'Interrupted at:' line in this log (rip_completed=True) — expected for a rip that ran to the end; only a cancelled or killed rip produces one
+OK    parser/log  parsed 14 track(s) from secure reread 20261210t015701 platterpus-fork-g6366c07.log
+INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
+SKIP  device  no --device given
