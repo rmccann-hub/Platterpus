@@ -1,0 +1,464 @@
+=== Platterpus diagnostics ===
+
+Approved pair: Platterpus 0.7.133 + cyanrip 0.9.4-rc3+platterpus.37 (platterpus-fork-ga815ed3) — verified by handshake round 44. This app is Platterpus 0.7.135, which that round did NOT approve — it verified this ripper build with Platterpus 0.7.133 and never saw this app. The pair is what the record APPROVES, not what is installed — the ripper build that produced a given rip is named in that rip's own log and report.
+Installed ripper: cyanrip 0.9.4-rc3+platterpus.38 (commit 6366c07), the Platterpus fork of cyanrip. ⓘ Being tested, not approved yet: handshake round 45 is testing this build now, and the Full acceptance run needs it. Until a handshake round approves it, every rip records its ripper as unapproved in its rip report. The audio is unaffected: a rip whose own checks pass is still bit-perfect. Keep it until the round closes.
+
+--- Environment ---
+install_channel: appimage
+platform: Linux-7.3.6-ogc4.1.fc45.x86_64-x86_64-with-glibc2.44
+pyside6: 6.11.3
+python: 3.14.9
+
+--- Dependencies ---
+measured 11 hours ago (01:57 UTC)
+cdparanoia: installed: yes, version: 10.2, minimum met: yes
+cyanrip: installed: yes, version: 0.9.4, build: 0.9.4-rc3+platterpus.38, minimum met: yes
+ffmpeg: installed: yes, version: 9.0.2, minimum met: yes
+flac: installed: yes, version: 1.5.0, minimum met: yes
+metaflac: installed: yes, version: 1.5.0, minimum met: yes
+musicbrainzngs: installed: yes, version: 0.7.1, minimum met: yes
+numpy: installed: yes, version: 2.5.5, minimum met: yes
+picard: installed: yes, version: 3.0.6, minimum met: yes
+
+--- Diagnostics ---
+errors: 1  warnings: 17  info: 24
+worst: error
+scope: process session (not only this rip)
+
+[warning] deps.command_failed @ 2026-12-10T01:26:03+00:00
+  cyanrip exited 74: Invalid number of tracks: 255!
+  tool: cyanrip
+  exit code: 74
+  argv: ~/.local/bin/cyanrip -I -N -d /dev/sr0
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    libcdio warning: error in ioctl CDROMREADTOCHDR: No medium found<U+000A>
+    Invalid number of tracks: 255!
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T02:25:57+00:00
+  Done; (repeat limit of 5 reads reached; at most 3 reads agreed; agreement on 3D8FCF0C overruled by AccurateRip)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T02:32:10+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T02:35:47+00:00
+  Done; (2 out of 2 matches for current checksum D78CEAEF)
+  tool: cyanrip
+  track: 12
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T03:02:30+00:00
+  CTDB repair repaired: track(s) 3, 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T03:36:05+00:00
+  Done; (2 out of 2 matches for current checksum B0D122E7)
+  tool: cyanrip
+  track: 1
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T03:39:23+00:00
+  Done; (2 out of 2 matches for current checksum 985AAE32)
+  tool: cyanrip
+  track: 2
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T03:47:33+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T03:52:14+00:00
+  Done; (2 out of 2 matches for current checksum 60D796AE)
+  tool: cyanrip
+  track: 4
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T03:58:25+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:01:52+00:00
+  Done; (2 out of 2 matches for current checksum B32769D6)
+  tool: cyanrip
+  track: 6
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:05:24+00:00
+  Done; (2 out of 2 matches for current checksum CCBFF669)
+  tool: cyanrip
+  track: 7
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:08:25+00:00
+  Done; (2 out of 2 matches for current checksum D723C1B0)
+  tool: cyanrip
+  track: 8
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:10:43+00:00
+  Done; (2 out of 2 matches for current checksum 6F6E4A5F)
+  tool: cyanrip
+  track: 9
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:13:51+00:00
+  Done; (2 out of 2 matches for current checksum 3A33519F)
+  tool: cyanrip
+  track: 10
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:17:26+00:00
+  Done; (2 out of 2 matches for current checksum 56BFC63D)
+  tool: cyanrip
+  track: 11
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:21:05+00:00
+  Done; (2 out of 2 matches for current checksum D78CEAEF)
+  tool: cyanrip
+  track: 12
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:24:25+00:00
+  Done; (2 out of 2 matches for current checksum DA6A4DAF)
+  tool: cyanrip
+  track: 13
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T04:27:41+00:00
+  Done; (2 out of 2 matches for current checksum 787BA2D6)
+  tool: cyanrip
+  track: 14
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T04:34:01+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T04:55:53+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[warning] deps.command_failed @ 2026-12-10T04:59:45+00:00
+  cyanrip exited 64: Offset is unset! To continue with an offset of 0, run with -s 0!
+  tool: cyanrip
+  exit code: 64
+  argv: ~/.local/bin/cyanrip -N -d /dev/sr0 -l 1
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    Offset is unset! To continue with an offset of 0, run with -s 0!
+    Find this drive's offset with -f, on a disc AccurateRip knows, then pass it with -s.
+    Paranoia status counts:
+      none
+    
+    Ripping errors: 0
+    Encoder errors: not applicable; no track was encoded
+    Read stalls:    none (no read exceeded 10s)
+    Rip completed:  no (aborted, 0 of 14 tracks)
+    Ripping finished at 2026-12-09T23:59:45-05:00
+
+[warning] deps.command_failed @ 2026-12-10T04:59:47+00:00
+  cyanrip exited 74: Unable to open device: /dev/sr99
+  tool: cyanrip
+  exit code: 74
+  argv: ~/.local/bin/cyanrip -N -d /dev/sr99 -I --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T045946Z.json
+  where: adapters.rip_backend.run_capture
+  detail:
+    libcdio warning: Can't get file status for /dev/sr99:<U+000A>No such file or directory
+    libcdio warning: could not retrieve file info for `/dev/sr99': No such file or directory
+    libcdio warning: can't open nrg image file /dev/sr99 for reading
+    Unable to open device: /dev/sr99
+    open(2) of /dev/sr99: No such file or directory
+
+[warning] deps.command_failed @ 2026-12-10T04:59:58+00:00
+  cyanrip exited 64: Invalid track number 99, list has 14 tracks!
+  tool: cyanrip
+  exit code: 64
+  argv: ~/.local/bin/cyanrip -N -d /dev/sr0 -t 99=title=forced -I --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T045947Z.json
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    MusicBrainz URL:
+    https://musicbrainz.org/cdtoc/attach?toc=1+14+268857+150+14637+28217+50070+72720+90792+109325+128907+145812+159387+178482+201012+224660+246677&tracks=14&id=pNtImOkdBm9RMBIalzx0w9cfsYY-
+    Cover art not looked up: no MusicBrainz release ID.
+    Log(s) will be written to:
+        Unknown disc (PNTI) [FLAC]/Unknown disc (PNTI).log
+    CUE files will be written to:
+        Unknown disc (PNTI) [FLAC]/Unknown disc (PNTI).cue
+    cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+    Invoked as:     /usr/local/bin/cyanrip -N -d /dev/sr0 -t 99=title=forced -I --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T045947Z.json
+    Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                    (declared at build time, not verified by cyanrip)
+    Consumer:       platterpus/0.7.135
+                    (reported by the caller, not verified by cyanrip)
+    Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+    System device:  /dev/sr0
+    Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    Offset:         +0 samples
+    Overread:       +0 frames
+    Overread mode:  fill with silence in lead-in/lead-out
+    Speed:          default (drive not asked whether it can change speed)
+    Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+    C2 errors:      not declared by drive (capabilities page, not measured)
+    Accurate stream: declared supported by drive (capabilities page, not measured)
+    Recordable:     no, CD-ROM (drive's current profile)
+    CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+    Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+    Paranoia level: max
+    Retry limit:    10 (per frame, and per whole-track re-read)
+    Cache model:    1200 sectors (drive cache size not probed)
+    HDCD decoding:  disabled
+    Album Art:      none
+    Outputs:        flac
+    Disc tracks:    14
+    Tracks to rip:  all
+    DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB ID:        E20DFE0E
+    Disc MCN:       none (libcdio returned none)
+    Album:          Unknown disc (PNTI)
+    AccurateRip ID: 001d420f-013bb370-e20dfe0e
+    AccurateRip:    found
+    AcoustID:       unsupported (built without libchromaprint)
+    Total time:     59:42.57
+    
+    Gaps:
+        160 frame pregap in track 2, merging into track 1
+        158 frame pregap in track 4, merging into track 3
+        115 frame pregap in track 5, merging into track 4
+        105 frame pregap in track 7, merging into track 6
+        85 frame pregap in track 8, merging into track 7
+        pregap of track 9: 94 or 95 frames (undecided)
+        147 frame pregap in track 10, merging into track 9
+        90 frame pregap in track 13, merging into track 12
+        117 frame pregap in track 14, merging into track 13
+    
+    Pregap searches:
+        track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 9: 246 sectors asked; 279 reads failed the CRC; 1 sectors gave no frame passing it; 188 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+        track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    
+    Invalid track number 99, list has 14 tracks!
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T06:33:48+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip; last read 6902BCF0, not kept)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T06:55:39+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T07:21:12+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on 3D8FCF0C overruled by AccurateRip)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T07:27:20+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T07:49:21+00:00
+  CTDB repair repaired: track(s) 3, 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T08:11:37+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T08:17:42+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip; last read 6902BCF0, not kept)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T08:39:46+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[info] ripper.secure_rerip_verdict @ 2026-12-10T09:02:05+00:00
+  Done; (2 out of 2 matches for current checksum 59D352DD)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T09:08:08+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on 6902BCF0 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T09:30:00+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T09:55:30+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on 3D8FCF0C overruled by AccurateRip; last read 4C88B732, not kept)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T10:01:35+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T10:49:10+00:00
+  CTDB repair repaired: track(s) 3, 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+[error] deps.command_failed @ 2026-12-10T12:16:49+00:00
+  cyanrip timed out after 30s and was killed — it never reported an exit status
+  tool: cyanrip
+  exit code: none (no child was reaped)
+  argv: ~/.local/bin/cyanrip -N -U -W -d /dev/sr0 -s 667 -o flac -r 5 -l 5 -D dckilled --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T121619Z.json --lock-tray --read-c2
+  where: adapters.rip_backend.run_capture
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+    Invoked as:     /usr/local/bin/cyanrip -N -U -W -d /dev/sr0 -s 667 -o flac -r 5 -l 5 -D dckilled --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T121619Z.json --lock-tray --read-c2
+    Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                    (declared at build time, not verified by cyanrip)
+    Consumer:       platterpus/0.7.135
+                    (reported by the caller, not verified by cyanrip)
+    Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+    System device:  /dev/sr0
+    Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    Offset:         +667 samples
+    Overread:       +2 frames
+    Overread mode:  fill with silence in lead-in/lead-out
+    Speed:          default (drive not asked whether it can change speed)
+    Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+    C2 errors:      read with each sector (--read-c2); positions in the --diagnostics record
+    Accurate stream: declared supported by drive (capabilities page, not measured)
+    Recordable:     no, CD-ROM (drive's current profile)
+    Tray lock:      held by cyanrip (--lock-tray)
+    CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+    Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+    Paranoia level: max
+    Retry limit:    5 (per frame, and per whole-track re-read)
+    Cache model:    1200 sectors (drive cache size not probed)
+    HDCD decoding:  disabled
+    Album Art:      none
+    Outputs:        flac
+    Disc tracks:    14
+    Tracks to rip:  5
+    DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB ID:        E20DFE0E
+    Disc MCN:       none (libcdio returned none)
+    Album:          Unknown disc (PNTI)
+    AccurateRip ID: 001d420f-013bb370-e20dfe0e
+    AccurateRip:    found
+    AcoustID:       unsupported (built without libchromaprint)
+    Total time:     59:42.57
+    
+    Gaps:
+        160 frame pregap in track 2, merging into track 1
+        158 frame pregap in track 4, merging into track 3
+        115 frame pregap in track 5, merging into track 4
+        105 frame pregap in track 7, merging into track 6
+        85 frame pregap in track 8, merging into track 7
+        pregap of track 9: 94 or 95 frames (undecided)
+        147 frame pregap in track 10, merging into track 9
+        90 frame pregap in track 13, merging into track 12
+        117 frame pregap in track 14, merging into track 13
+    
+    Pregap searches:
+        track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 9: 267 sectors asked; 76 reads failed the CRC; 0 sectors gave no frame passing it; 210 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+        track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    
+    Tracks:
+    Ripping and encoding track 5, progress - 0.01%, rest of rip read once - 19h 52m
+    Ripping and encoding track 5, progress - 6.47%, rest of rip read once - 1m     
+    Ripping and encoding track 5, progress - 12.86%, rest of rip read once - 1m    
+    Ripping and encoding track 5, progress - 12.86%, rest of rip read once - 1m    
+    Ripping and encoding track 5, progress - 19.31%, rest of rip read once - 1m    
+    Ripping and encoding track 5, progress - 19.48%, rest of rip read once - 1m    
+    Ripping and encoding track 5, progress - 25.29%, rest of rip read once - 49s   
+    Ripping and encoding track 5, progress - 25.93%, rest of rip read once - 53s   
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T12:38:04+00:00
+  Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on 3D8FCF0C overruled by AccurateRip; last read 4C88B732, not kept)
+  tool: cyanrip
+  track: 3
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.secure_rerip_verdict @ 2026-12-10T13:27:46+00:00
+  Done; (repeat limit of 5 reads reached; at most 5 reads agreed; agreement on E0036697 overruled by AccurateRip)
+  tool: cyanrip
+  track: 5
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ctdb_repair.repaired @ 2026-12-10T13:28:58+00:00
+  CTDB repair repaired: track(s) 5 rewritten toward entry 32115 (1,443 submissions)
+  where: ui.main_window_ctdb_repair
+
+--- Where the rest lives ---
+app log: ~/.local/share/platterpus/log.txt
+per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.

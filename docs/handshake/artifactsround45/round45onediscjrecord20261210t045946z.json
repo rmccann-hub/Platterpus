@@ -1,0 +1,44 @@
+{
+  "schema": "cyanrip-diagnostics/16",
+  "cyanrip": {
+    "version": "0.9.4-rc3+platterpus.38",
+    "fork_id": "platterpus-fork",
+    "vcs": "6366c07",
+    "handshake": "round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading)",
+    "released_build_declared": true
+  },
+  "invocation": "/usr/local/bin/cyanrip -N -d /dev/sr99 -I --consumer platterpus/0.7.135 --diagnostics cyanrip-diagnostics-20261210T045946Z.json",
+  "started_at": "2026-12-09T23:59:47-05:00",
+  "finished_at": "2026-12-09T23:59:47-05:00",
+  "exit_code": 74,
+  "cache_probe": {
+    "ran": false
+  },
+  "read_stalls": {
+    "watched": true,
+    "threshold_seconds": 10,
+    "count": 0,
+    "longest_seconds": 0,
+    "longest_track": null, "longest_lsn": null
+  },
+  "rip": null,
+  "cdtext": null,
+  "offset_search": null,
+  "drive_declared": null,
+  "drive_opened_at": null,
+  "first_cdda_read": null,
+  "stop_disc_at_exit": null,
+  "messages_are_classified": false,
+  "messages_note": "cyanrip_log() carries no severity, so no severity is asserted here. Progress lines that were overwritten on the terminal are collapsed to the final state of each line.",
+  "messages_dropped": 0,
+  "messages_scope": "cyanrip_log() only. Output libavfilter writes directly -- the ebur128 loudness blocks -- reaches the logfile and not this array, and is not counted in messages_dropped because it was never seen here.",
+  "messages_complete_within_scope": true,
+  "messages": [
+    "libcdio warning: Can't get file status for /dev/sr99:<U+000A>No such file or directory",
+    "libcdio warning: could not retrieve file info for `/dev/sr99': No such file or directory",
+    "libcdio warning: can't open nrg image file /dev/sr99 for reading",
+    "Unable to open device: /dev/sr99",
+    "open(2) of /dev/sr99: No such file or directory"
+  ],
+  "messages_tail": []
+}
