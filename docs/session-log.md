@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-09 to 12-10 — the audit worksheet; fork lap 9 read; 0.7.135 released; round 45 lap 10
+
+- **Asked.** A full audit in one review document, which is not a new list (the Claude Doc *audit worksheet*; `TASKS.md` stays the one list), answered by the owner question by question. The 1.0.0 bar moved to 0.9.0 (*"0.9.0 takes 1.0's bar (Recommended)"*). One shared roadmap page, ours, with the fork editing its own parts. After the fork's lap 9: *"Cut tonight, run tonight (Recommended)"*, the word that released 0.7.135, with the run's ten added steps moved to 0.7.136.
+- **Built.** #600: the audit's fifteen fixes. #604: the rebuilt `.38` (`6366c078`) read (`Pregap re-read:`, both new `Pregap source:` forms, `Accurate stream measured:`, the `.toc` next step; report schema 51), the fork's off-by-one-sample offset defect fixed, the owner's worksheet answers recorded (KDD-51 CTDB submission gated; 22 rows archived; R325 to R343), and the 0.7.135 bump. #605: About 720 px wide. 0.7.135 published 2026-12-10T01:10Z, tagged on `e2d048ad`. #606: round 45 lap 10, released, `OPEN`, with our cell for `--measure-accurate-stream` (`seam-commands` `a2d01a0d…`) and R344.
+- **Found.** The About size test went red on `main` after passing on its PR's rerun. Its input was not pinned: About's text grows with the dependency report other tests leave in the shared store, so test order decided it. With every dependency found, the text scrolled 117 px at 560 px wide.
+- **Open.** `.38` published on beta, then the owner's Full acceptance run of `.38` with 0.7.135 (G1, G4, G5). The cable's motherboard end is not yet reseated (HW-24). 0.7.136: R342 and the run's ten steps, plus the owner's worksheet UI items R281, R282 and R306. R324's any-disc half.
+- **Learned.** Nothing new to graduate: the About failure is `docs/testing.md` §5.ah's question (*what pins my input?*), and a rerun that turns green is not a fix. The incident is recorded beside `ABOUT_WIDTH_PX` and in the 0.7.135 changelog.
+
 ## 2026-12-08 to 12-09 — round 45 laps 4, 6 and 8; the roadmap; R313, R323, R324, the Guide; the round-45 list for the fork
 
 - **Asked.** Laps 4, 6 and 8 of round 45, each released on the owner's word; a roadmap to finished in one or two rounds (*"lets get to the point where we are 90 percent looking at bugs or enhancements"*), with *"Split it"*, *"Yes, in round 45"* and *"Keep all three"*; pictures where they help; then, after *"tonight is a wash"*: plan the next Full acceptance run, *"expect cyanrip fork to give you everything they can fix for themselves and for both of you in this round"*, *"split up full acceptance into the primary ... and one that is 1 disk at a time"* (chosen: *"Primary + one-disc (Recommended)"*), *"stop it from stealing focus ... stop all from doing that"*, and *"double check before proceeding"*.
