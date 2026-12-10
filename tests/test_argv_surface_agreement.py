@@ -1166,6 +1166,9 @@ def test_the_provider_contract_resolver_is_lap_aware() -> None:
 
 #: `.37`'s contract, the first filed with its `.json` (our round 44 lap 2 S15).
 _DOT37_CONTRACT: Path = _ARTIFACTS / "round-44-lap-05-provider-contract-g01fbb78.md"
+#: The newest round's contract, with its `.json`: `.38`'s from 2026-12-09, round
+#: 45's build under test (the fork's round 45 lap 9).
+_NEWEST_CONTRACT: Path = _ARTIFACTS / "round-45-lap-09-provider-contract-g43349d5.md"
 
 
 def _dot37_json() -> dict[str, object]:
@@ -1191,17 +1194,18 @@ def _step(cursor: object, key: str | int) -> object:
 
 
 def test_the_newest_contract_is_read_from_its_json() -> None:
-    """The promise, as a test: the newest round's flags come from `.37`'s JSON, which
-    is clean under format 1, and an option only the JSON names reaches the set."""
+    """The promise, as a test: the newest round's flags come from its JSON (`.38`'s
+    from 2026-12-09, `.37`'s before), which is clean under format 1, and an option
+    only the JSON names reaches the set."""
     files = _newest_round_files()
-    assert _DOT37_CONTRACT in files, [p.name for p in files]
-    assert contract_json_of(_DOT37_CONTRACT) is not None
+    assert _NEWEST_CONTRACT in files, [p.name for p in files]
+    assert contract_json_of(_NEWEST_CONTRACT) is not None
     data, problems = parse_provider_contract_json(
-        _DOT37_CONTRACT.with_suffix(".json").read_text(encoding="utf-8")
+        _NEWEST_CONTRACT.with_suffix(".json").read_text(encoding="utf-8")
     )
     assert problems == []
-    assert isinstance(data, dict) and len(_options(data)) >= 40  # floor: 55 today
-    flags = contract_flags(_DOT37_CONTRACT)
+    assert isinstance(data, dict) and len(_options(data)) >= 40  # floor: 57 today
+    flags = contract_flags(_NEWEST_CONTRACT)
     assert len(flags) >= _MIN_PUBLISHED_FLAGS
     assert flags <= _newest_inbound_flags()
     extra = _dot37_json()

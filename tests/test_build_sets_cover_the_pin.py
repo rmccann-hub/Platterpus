@@ -165,14 +165,18 @@ def test_the_old_names_still_import_from_track_record_sources() -> None:
 
 def test_the_builds_read_are_exactly_those_cited() -> None:
     """Enumerated, never a range: the sets are exactly the builds whose source
-    their comments cite (``.31`` to ``.37`` for the rule; ``.30`` to ``.37`` for
+    their comments cite (``.31`` to ``.38`` for the rule; ``.30`` to ``.38`` for
     the lines), and every one is a build that can apply the rule. ``.35`` joined
     on 2026-11-23, its ``cyanrip_rip_track`` and ``crip_keep_reads`` read line
     for line against ``.34``'s (``fork_source``); ``.36`` on 2026-11-30, the same
     rule's lines and ``crip_keep_reads`` read at ``ed95bf2``; ``.37`` on 2026-12-03,
-    read the same way at ``a815ed3``."""
-    assert AR_GUIDED_CONVERGENCE_BUILDS == frozenset({31, 32, 33, 34, 35, 36, 37})
-    assert OTHER_READS_COMPLETE_BUILDS == frozenset({30, 31, 32, 33, 34, 35, 36, 37})
+    read the same way at ``a815ed3``; ``.38`` on 2026-12-09, read the same way at
+    ``6366c078`` (``cyanrip_rip_track`` and ``crip_keep_reads`` ``.37``'s line for
+    line)."""
+    assert AR_GUIDED_CONVERGENCE_BUILDS == frozenset({31, 32, 33, 34, 35, 36, 37, 38})
+    assert OTHER_READS_COMPLETE_BUILDS == frozenset(
+        {30, 31, 32, 33, 34, 35, 36, 37, 38}
+    )
     assert min(AR_GUIDED_CONVERGENCE_BUILDS) >= AR_GUIDED_FIRST_BUILD
 
 

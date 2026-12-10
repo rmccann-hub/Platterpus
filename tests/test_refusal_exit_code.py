@@ -55,8 +55,18 @@ def test_the_codes_are_the_ones_the_contract_states() -> None:
     # `>=`, not `== 36`: the pin under review moves every round (`.26`, release
     # 37, from 2026-10-21; `.27`, release 38, from 2026-10-26), and what this
     # asserts is that it has the classes.
+    # An UNPUBLISHED build under review (`.38` at `6366c07` from 2026-12-09) has no
+    # release number; its own contract's P4 places it, and it must still speak
+    # the classes, which a fork commit we cannot place does not.
     seq = fork_source.release_seq_for_commit(fork_source.PIN_UNDER_REVIEW)
-    assert seq is not None and seq >= FIRST_RELEASE_WITH_EXIT_CLASSES == 36
+    tag = f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}"
+    if fork_source.PIN_UNDER_REVIEW_IS_PUBLISHED:
+        assert seq is not None and seq >= FIRST_RELEASE_WITH_EXIT_CLASSES == 36
+    else:
+        assert seq is None
+        assert refusal_exit_code(tag) == REFUSED_EXIT_WITH_CLASSES
+        assert refusal_exit_code(tag + "-dirty") == REFUSED_EXIT_WITH_CLASSES
+        assert refusal_exit_code("platterpus-fork-g0000000") is None
 
 
 def _runner(tag: str, exit_code: int | None) -> tuple[ScriptRunner, list]:
