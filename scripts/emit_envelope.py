@@ -84,7 +84,13 @@ HANDSHAKE_DIR: Path = REPO_ROOT / "docs" / "handshake"
 #: unverifiable if the file does not travel. That round is closed and this lap
 #: quotes no such file, so carrying it again would ship an artifact nothing in the
 #: lap references. An envelope's contents are a claim about what the lap needs.
-PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-45-lap-08.md",)
+PARTS: tuple[Path, ...] = (HANDSHAKE_DIR / "outbound" / "round-45-lap-10.md",)
+
+# WHY IT MOVED TO ROUND-45 LAP 10 (2026-12-10).
+#
+# **Our fifth lap of round 45**: `OPEN`, our 0.7.135 named with the rebuilt `.38`
+# read, and our cell for `--measure-accurate-stream`. Released in the pull request
+# that publishes it, under the operator's standing word "release as needed".
 
 # WHY IT MOVED TO ROUND-45 LAP 8 (2026-12-09).
 #

@@ -2055,9 +2055,8 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # the same. Our lap 10, declaring the hash our tree then holds, retires our
     # lap 8's entry. Their lap 7's entry left on 2026-12-09 with the filing of
     # their lap 9, which declares seam-commands=b873fac4… and is their newest.
-    ("round-45-lap-08.md", "seam-commands"): (
-        "b873fac47485eba1484e66e7f13df42d3dc48cb9780bcaf71f6b95e0f739d391"
-    ),
+    # Our lap 10 fills our cell for that row (its S6) and declares
+    # seam-commands=a2d01a0d…, which retired our lap 8's entry on 2026-12-10.
 }
 
 
@@ -2260,6 +2259,11 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # `.38`'s text with our cell open; our lap 4 filled it and declared 0d2ae588….
     # Their lap 5, declaring 0d2ae588…, landed at `cyanrip@81f79d37` (its S5),
     # retired this entry on 2026-12-08.
+    # Round 45, 2026-12-10: their lap 9 (S13) declared seam-commands=b873fac4…,
+    # the rebuilt `.38`'s text with our cell open; our lap 10 fills it (its S6) and
+    # declares a2d01a0d…, 77,187 bytes, for them to land byte for byte. Their lap
+    # 11, declaring that hash, retires this entry.
+    "round-45-lap-09.md": "a2d01a0d492e46aa9eda2a1d32b239f876e884d437e1160f81fb9a9dd8dd4eac",
 }
 
 

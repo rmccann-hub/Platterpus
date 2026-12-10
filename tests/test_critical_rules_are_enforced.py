@@ -3942,7 +3942,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **938 -> 945** (2026-10-12): `PARTS` moves to our round 32 lap 2, with the
     # dated "why it moved" note every move of it has carried.
     # **945 -> 952** (2026-10-14): `PARTS` moves to our round 33 lap 2, the same way.
-    "scripts/emit_envelope.py": 976,  # R45 lap 8 (2026-12-09): the envelope leads with lap 8, with why it moved, 971 -> 976. R45 lap 6 (2026-12-08): the envelope leads with lap 6, with why it moved, 965 -> 971. R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
+    "scripts/emit_envelope.py": 982,  # R45 lap 10 (2026-12-10): the envelope leads with lap 10, with why it moved, 976 -> 982. R45 lap 8 (2026-12-09): the envelope leads with lap 8, with why it moved, 971 -> 976. R45 lap 6 (2026-12-08): the envelope leads with lap 6, with why it moved, 965 -> 971. R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
     "scripts/evidence_file.py": 372,  # HR-2.2 a (2026-12-08): six-field rows, with why, 370 -> 372.

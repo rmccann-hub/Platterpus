@@ -136,7 +136,7 @@ has no row in §1, §1b or §2.
 | `-h`, `--help` | Print this text | NO: we never print help; our probes read --version (§2) | HAVE |
 | `--stall-secs` | Report a frame read stalled this many seconds (0 disables) (default: 10) | NO: your default is kept | HAVE |
 | `--cache-probe` | Measure the drive's cache first (-I to measure without ripping) | NO: not in a rip; our acceptance script's section P and --rig-check send it with -I, probe-only | HAVE |
-| `--measure-accurate-stream` | Measure accurate stream first, by reading one span from several starts | ? | HAVE from `.38` |
+| `--measure-accurate-stream` | Measure accurate stream first, by reading one span from several starts | NO from the rip path and from every app rip. YES from the Full acceptance run only (from our 0.7.136, our R342): one drive step sends it, to a build that lists it, the read your HW-30 asks for | HAVE from `.38` |
 | `--keep-every-read` | Save each distinct -Z read, the kept one too, as WAV here | NO: not sent yet; our rebuild of a disputed second from several reads (TASKS R134) is what will send it; your `.30` and later carry it | HAVE |
 | `--read-vendor-settings` | Read a Pioneer drive's settings into the --diagnostics record | YES: our round 38 drive-test scripts send it on their first rip (`drivemode.txt`, `drivespeed.txt`); no app rip sends it yet (TASKS R137) | HAVE |
 | `--encoder-option` | Pass key=value to every encoder, in FFmpeg's names (repeatable) | NO: our rips write FLAC at your encoder's defaults; other formats are derived from the FLAC master by our own transcoder | HAVE |
