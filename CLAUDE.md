@@ -245,7 +245,7 @@ This section wins wherever the generic SOP differs; the full text as it stood on
 - **Changelog in the same commit** (rule #7); the `[skip changelog]` exemption is strictly for a commit that changes nothing but the record itself — type annotations, CI config, dev tooling and refactors are **not** exempt.
 - **Branch:** commit only to the session's `claude/…` branch; never push to `main`. GitHub deletes a merged head branch, so start the next change with `git switch -C <branch> origin/main`.
 - **Every PR merges with a merge commit, never a squash** (squash and rebase are off): laps cite branch SHAs, and `tests/test_cited_commits_are_reachable.py` turns `main` red if one is stranded. A Dependabot bump is carried on a session branch with the regenerated files, and Dependabot's PR closed. Don't open a PR unless asked.
-- **The agent git proxy is fast-forward-only**: no force-push, no branch delete, no tag push. `main`, `v*` tags and `evidence` are protected by repository rulesets (`PLANNING.md` KDD-43; read their live state from `gh api repos/rmccann-hub/Platterpus/rulesets`).
+- **The agent git proxy is fast-forward-only**: no force-push, no branch delete, no tag push. `main`, `v*` tags, `evidence` and `checkpoint/*` (KDD-52) are protected by repository rulesets (`PLANNING.md` KDD-43; read their live state from `gh api repos/rmccann-hub/Platterpus/rulesets`).
 
 ### Run commands
 
