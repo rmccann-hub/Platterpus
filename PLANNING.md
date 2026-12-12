@@ -2927,6 +2927,28 @@ what was believed. AccurateRip submission is unchanged: it stays deferred (R52; 
 submission back to the out-of-scope list in `TASKS.md` with a pointer here.
 
 
+### KDD-52 — Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12)
+
+**Context.** The owner, 2026-12-12: *"at every major checkpoint we need to make a fork that will
+just live there as a baseline of a previous version, no deleted, no changed, its just there, and
+if needed we can rebuild from there ... a fully working checkpoint, the rules may change, but no
+bugs ... on major releases with no bugs known."* Release tags (`v*`) were already locked by a
+ruleset with no bypass (KDD-43), and a published release's AppImage cannot be edited, so every
+release's code and build already survive. What was missing: which releases are *proven good*,
+the fork's half of the pair, and a branch to start a fix from.
+
+**Decision (the owner, 2026-12-12: *"Lock rule + record now (Recommended)"*).** A **checkpoint**
+is a release that meets the four criteria in `docs/architecture.md` §6.3a, frozen as the branch
+`checkpoint/vX.Y.Z` at its release commit, under the ruleset *Checkpoint branches* (no update, no
+deletion, no force-push, no bypass), with the fork's pinned commit frozen the same way in its
+repository and one row in §6.3a's record. A separate repository was rejected: it can be deleted
+and its settings drift, where a locked branch in this repository cannot be changed by anyone. A
+checkpoint records version X as it was: a rule written later does not reopen it. The first
+candidate is 0.8.1 (KDD-35's ladder); no release before it qualifies, each having known bugs.
+
+**How to change it later.** The criteria are the owner's to change, here and in §6.3a; a
+checkpoint already made stays, since removing the ruleset is the only way to touch one.
+
 ## 9. Working with the maintainer, and the deviation policy — moved from `CLAUDE.md` (2026-11-16)
 
 `CLAUDE.md` keeps one line per item of both lists (`TASKS.md` R32); their full text, with the owner's words each one quotes, is kept here.

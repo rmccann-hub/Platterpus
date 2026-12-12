@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- Checkpoints: a release proven good (its primary Full acceptance run clean, its handshake round closed GO, no open bug, and the owner's word) is frozen on a locked `checkpoint/vX.Y.Z` branch, with the fork's matching build, and recorded with a test that holds each row's shape (`docs/architecture.md` §6.3a, KDD-52). The first candidate is 0.8.1.
+
 ### Changed
 
 - The evidence filing tool names the one-disc run's console-close rip folder, so that run's bundle files without a refusal (round 45's one-disc run of 2026-12-10, on evidence at `917714a0`).
