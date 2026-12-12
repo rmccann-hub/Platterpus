@@ -20,6 +20,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 - The evidence filing tool names the one-disc run's console-close rip folder, so that run's bundle files without a refusal (round 45's one-disc run of 2026-12-10, on evidence at `917714a0`).
 
+### Fixed
+
+- Set up drive no longer says a drive was "measured with an older setup" after you set it up again. During a drive review only the automatic check counted, so when it had not run, *Re-detect* or *Check the offset* measured part of the drive and the warning never cleared (the owner, 2026-12-12, after setting the drive up on cyanrip `.38`). Either button now re-measures everything the review needs and ends it.
+
 ## [0.7.135] — 2026-12-10
 
 ### Added

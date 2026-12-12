@@ -375,6 +375,37 @@ def test_a_review_re_measures_everything_and_reports_once(
     assert len(reviewed) == 1
 
 
+@pytest.mark.parametrize("button", ["offset", "detect"])
+def test_a_pressed_run_during_a_review_measures_everything_and_ends_it(
+    dialogs: Callable[..., DriveSetupDialog], process_until: Any, button: str
+) -> None:
+    """The owner, 2026-12-12: set up the drive on `.38`, and it still said "older
+    setup". With no disc in at opening the automatic review never starts, so the
+    press is the only run; it must re-measure what a review does and end it."""
+    backend = _FinderBackend()
+    dialog = dialogs(
+        backend,
+        cache_verdict="measured",
+        audio_disc_present=False,
+        offset_saved=True,
+        declarations_saved=True,
+        review_reasons=("cyanrip .37 → .38",),
+    )
+    reviewed: list[DriveSetupResult] = []
+    dialog.review_completed.connect(reviewed.append)
+    dialog.show()
+    assert dialog._thread is None, "no disc at opening: the automatic run waits"
+    if button == "offset":
+        dialog._on_offset_clicked()
+    else:
+        dialog._on_detect_clicked()
+    assert process_until(lambda: bool(reviewed), timeout=5.0)
+    # Both re-measured, whichever button was pressed.
+    assert backend.devices == ["/dev/sr0"] and backend.searched == ["/dev/sr0"]
+    assert process_until(lambda: dialog._thread is None, timeout=5.0)
+    assert len(reviewed) == 1
+
+
 def test_a_stopped_review_reports_nothing(
     dialogs: Callable[..., DriveSetupDialog], process_until: Any, tmp_path: Any
 ) -> None:
