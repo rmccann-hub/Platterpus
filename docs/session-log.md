@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-10 to 12-12 — the one-disc run filed; R345 to R349; checkpoints; the drive review that never ended
+
+- **Asked.** Read the owner's one-disc run of `.38` with 0.7.135; find which windows take the keyboard (*"do not change, ask curent"*; *"my default settings should be assumed default for everyone"*); a picture of the menus and windows before any change (*"Picture first (Recommended)"*); frozen checkpoints of proven-good releases (*"Lock rule + record now (Recommended)"*); why Set up drive kept saying "older setup".
+- **Built.** #608: R345, R346 and the default-settings rule (PLANNING §9.2). #609: the one-disc run on evidence at `917714a0` (973 pass, 1 fail, 1 blocked; no `.38` defect, no link reset), R347. #610: R348 and the review page *Menus and windows review*. #611: KDD-52, `docs/architecture.md` §6.3a, `tests/test_checkpoints.py`, R349. #612: a pressed run during a drive review ends it.
+- **Found.** The owner's `xprop` watcher: over the whole run no question box took the keyboard; Edit script did four times, so what the owner saw is windows stacked on top (R346). The drive review counted only the automatic run, and nothing renewed the stamp while a review was due, so a drive set up by hand stayed "older setup" for good. This session's GitHub proxy refuses ruleset writes (403), so the checkpoint ruleset is the owner's to create.
+- **Open.** The primary Full acceptance run of `.38` with 0.7.135 (round 45's G4, G5). The checkpoint ruleset (R349). The owner's five answers on the menus review (R348). 0.7.136: R342, R343, R345 to R348, the run's ten steps.
+- **Learned.** A mode the code enters automatically must be completable by hand too, or a person who does the same work by hand can never leave it; now in `_widen_to_the_review`'s docstring and its test. Nothing else new to graduate.
+
 ## 2026-12-09 to 12-10 — the audit worksheet; fork lap 9 read; 0.7.135 released; round 45 lap 10
 
 - **Asked.** A full audit in one review document, which is not a new list (the Claude Doc *audit worksheet*; `TASKS.md` stays the one list), answered by the owner question by question. The 1.0.0 bar moved to 0.9.0 (*"0.9.0 takes 1.0's bar (Recommended)"*). One shared roadmap page, ours, with the fork editing its own parts. After the fork's lap 9: *"Cut tonight, run tonight (Recommended)"*, the word that released 0.7.135, with the run's ten added steps moved to 0.7.136.
