@@ -605,12 +605,35 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             self._run_cache, self._run_offset = True, False
         else:
             self._run_cache, self._run_offset = True, None
+        self._widen_to_the_review()
         self._request_calibration()
 
     def _on_offset_clicked(self) -> None:
         """*Find offset* / *Check the offset*: the offset search alone (R150)."""
         self._run_cache, self._run_offset = False, True
+        self._widen_to_the_review()
         self._request_calibration()
+
+    def _widen_to_the_review(self) -> None:
+        """While a review is due, a pressed run measures all it asks, and ends it.
+
+        **Why (the owner, 2026-12-12).** Only the automatic run used to count as
+        the review (R310), and the drive's stamp is not renewed while a review is
+        due (``_stamp_measurements``). So when the automatic run did not start, or
+        was stopped, every press of *Re-detect* or *Check the offset* measured
+        part of the drive and left it "measured with an older setup" for good:
+        the owner set the drive up on `.38` and the main window still asked for
+        it. Now a press during a review re-measures the cache and the offset,
+        as the automatic run does (``cache_check_plan.auto_parts`` with a review
+        due), reads the declarations (``_declarations_due`` stays true until
+        they are read), and, if it ends by itself, completes the review.
+        """
+        if not self._review_reasons:
+            return
+        self._run_cache = self._run_cache or self._can_analyze
+        if self._can_detect:
+            self._run_offset = True
+        self._run_is_review = True
 
     def _start_calibration(self) -> None:
         """Start the worker: the button's run and the automatic one alike."""
