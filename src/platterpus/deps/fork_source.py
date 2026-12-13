@@ -428,6 +428,14 @@ FORK_RELEASE_SEQ_BY_PIN: Final[dict[str, int]] = {
     # override while round 44 is open), filed as
     # `tests/fixtures/fork_release_manifest_9b99446.json`.
     "a815ed3": 52,
+    # Round 45's build under test, the rebuilt `.38`: `release_seq` 54,
+    # `handshake_round` 45, `round_closed: false`, on BETA, read off their
+    # `release-manifest.json` at `7074c46` ("Publish 0.9.4-rc3+platterpus.38 at
+    # 6366c07, beta", 2026-12-10, after our 0.7.135 read it, their lap 9 S8),
+    # filed as `tests/fixtures/fork_release_manifest_7074c46.json` (TASKS R343).
+    # Without it the Full acceptance run of 2026-12-12 could not place `.38`,
+    # and its de-emphasis pair was BLOCKED (L1618).
+    "6366c07": 54,
     # Round 41's subject from its lap 3 (2026-11-16), on BETA only: `release_seq`
     # 46, `handshake_round` 41, `round_closed: false`, version
     # `0.9.4-rc3+platterpus.34`. Read off their `release-manifest.json` at
@@ -1416,8 +1424,10 @@ PIN_UNDER_REVIEW_ROUND: Final[int] = 45
 #: `6366c078` the build under test and says it goes on beta only after our 0.7.135
 #: reads it (their S8); their manifest at `6366c078` resolves both channels to `.37`
 #: at `release_seq` 53. When they publish it, this flips with its row, as round 17's
-#: did.
-PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = False
+#: did. **`True` from 2026-12-13** (TASKS R343): their `7074c46` published `.38` on
+#: beta at `release_seq` 54 on 2026-12-10, and its row is in
+#: :data:`FORK_RELEASE_SEQ_BY_PIN`.
+PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = True
 
 #: The fork's **test pin** — a build designated to gather the hardware evidence a
 #: close requires, which is *not* a release and never moves :data:`FORK_PIN`.

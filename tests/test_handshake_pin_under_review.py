@@ -55,6 +55,11 @@ _FIXTURES: Final[Path] = _REPO_ROOT / "tests" / "fixtures"
 #: Each filed fork manifest, by the sha256 of the bytes their tree held at the commit
 #: in its name. Filed byte-exact, so a hand edit to make a test pass is refused.
 _FILED_MANIFESTS: Final[dict[str, str]] = {
+    # `.38` on beta at `release_seq` 54, published inside round 45 while it is open
+    # (`round_closed: false`), 2026-12-10, after our 0.7.135 read it (TASKS R343).
+    "fork_release_manifest_7074c46.json": (
+        "b9c540a12c2c0fceac9eec265845fff7a9343b7a5347be86d9e6837349caa1ad"
+    ),
     # `.37` on beta at `release_seq` 52, published inside round 44 while it is open
     # (`round_closed: false`), 2026-12-02: the round's closing pin by their lap 5.
     "fork_release_manifest_9b99446.json": (

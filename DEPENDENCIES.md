@@ -167,7 +167,7 @@ Details for `cyanrip`:
 - `installed-at`: /usr/local/bin/cyanrip inside the ripping container
 - `host-export`: ~/.local/bin/cyanrip
 - `exported-from`: /usr/bin/cyanrip, /usr/local/bin/cyanrip (the last export wins)
-- `pin-under-review`: 6366c07 (0.9.4-rc3+platterpus.38, round 45, published: no)
+- `pin-under-review`: 6366c07 (0.9.4-rc3+platterpus.38, round 45, published: yes)
 - `test-pin`: 3952c03 (0.9.4-rc2+platterpus.12, nominated by round 21)
 - `handshake`: bidirectional release handshake: docs/cyanrip-handshake.md
 
@@ -175,7 +175,7 @@ Details for `cyanrip (build under test)`:
 
 - `pin`: 6366c07
 - `round`: 45
-- `published`: no
+- `published`: yes
 
 ### The ripping container (2)
 
