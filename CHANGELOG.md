@@ -23,6 +23,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- The Full acceptance run no longer ends early after cancelling the damaged disc's rip. The check that the drive was released ran a quarter of a second after the cancel, refused the still-ending rip and stopped the run, so the census, the unknown disc and the last step never ran (the owner's run of 2026-12-12). It now waits for a cancelled rip to end, inside its own limit, says how long that took, and then asks (TASKS R354).
+- The read-speed cap's eject-button step (X7) no longer leaves a failed wait behind it. It waits for its rip to end on every path, and the step after it now checks that no rip is left instead of waiting for one that had already ended (TASKS R347; failed in the runs of 2026-12-10 and 2026-12-12).
 - Set up drive no longer says a drive was "measured with an older setup" after you set it up again. During a drive review only the automatic check counted, so when it had not run, *Re-detect* or *Check the offset* measured part of the drive and the warning never cleared (the owner, 2026-12-12, after setting the drive up on cyanrip `.38`). Either button now re-measures everything the review needs and ends it.
 
 ## [0.7.135] — 2026-12-10

@@ -1085,6 +1085,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
     # **322 -> 355** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `swap-disc optional` and `swap-disc back` (the disc the run began with, answered before the tray opens, and another disc reopening it), and the optional swap's own words when the person skips the part. The grammar and the decisions are `disc_swap.py`'s; this is the half that touches the window.
     "uiscript/disc_swap_verbs.py": 355,
+    "uiscript/locked_eject_verbs.py": 314,  # 2026-12-13 (R347): crossed 300 by 14: the press step waits out its rip on every path, so the step after it never meets a rip; one engine, kept whole.
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
     # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
     "rip_estimate.py": 375,

@@ -53,7 +53,29 @@ def test_not_knowing_is_info_never_a_pass(
 
 def test_it_refuses_to_ask_while_a_rip_is_reading(qapp: Any) -> None:
     record, _runner = _run_one(_window(rip_worker=object()), "expect-drive-free")
-    assert record.outcome is Outcome.FAIL and "reading the disc now" in record.detail
+    assert record.outcome is Outcome.FAIL and "was not cancelled" in record.detail
+
+
+def test_after_a_cancel_it_waits_for_the_rip_to_end_then_asks(
+    qapp: Any, reader_release_answers: Any
+) -> None:
+    """R354: the Full acceptance run of 2026-12-12 ended at Z4 because this step
+    ran 0.25 s after `cancel-rip` and refused the still-ending rip. A cancelled rip
+    is now waited for, inside the step's bound, and only then is the host asked."""
+    reader_release_answers.answer = True
+    window = _window(rip_worker=object())
+    window._rip_cancelled = True
+    record, runner = _run_one(window, "expect-drive-free 30")
+    assert record is None, "a cancelled rip is waited for, not refused"
+    for _ in range(20):
+        runner._service_deadline()
+        time.sleep(0.01)
+    assert runner._deadline is not None, "it resolved while the rip was still ending"
+    assert not reader_release_answers.asked, "the host was asked before the rip ended"
+    window._rip_worker = None  # the cancelled rip has now ended
+    record = _settle(runner)
+    assert record.outcome is Outcome.PASS, record.detail
+    assert reader_release_answers.asked
 
 
 def test_a_nonsense_wait_is_an_error(qapp: Any) -> None:

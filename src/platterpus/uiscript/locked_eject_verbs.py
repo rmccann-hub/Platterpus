@@ -85,6 +85,9 @@ class _Run:
     probing: _Job | None = None
     tray_open: bool = False
     closing: _Job | None = None
+    #: Why a press step measured nothing ("" when it asked): it still waits for
+    #: its rip to end, so the step after it never meets a rip (TASKS R347).
+    not_measured: str = ""
 
 
 class LockedEjectVerbsMixin:
@@ -165,7 +168,15 @@ class LockedEjectVerbsMixin:
             return
         device, problem = self._locked_rip_problem()
         if problem:
-            self._record(step, Outcome.INFO, f"not measured: {problem}")
+            if getattr(self._window, "_rip_worker", None) is None:
+                self._record(step, Outcome.INFO, f"not measured: {problem}")
+                return
+            # Not measured, but a rip reads: this step waits for it to end on
+            # every path, so the step after it asks that no rip is left
+            # (`expect-no-rip`) instead of waiting for one (TASKS R347).
+            run = _Run(device, "press", time.monotonic(), "waiting", seconds=seconds)
+            run.not_measured = f"not measured: {problem}"
+            self._arm_x7(step, run, 0.0)
             return
         run = _Run(device, "press", time.monotonic(), "gating", seconds=seconds)
         self._arm_x7(step, run, float(seconds))
@@ -202,7 +213,9 @@ class LockedEjectVerbsMixin:
             run.phase = "pressing"
 
         def finish() -> bool:
-            if run.kind == "request":
+            if run.not_measured:
+                first = run.not_measured
+            elif run.kind == "request":
                 first = le.request_words(
                     run.opened_by_request or run.tray_open, run.said
                 )
@@ -228,6 +241,15 @@ class LockedEjectVerbsMixin:
                     return False
                 go, why = le.lock_gate(line, rip_reading=reading)
                 if not go:
+                    if run.kind == "press" and reading:
+                        # Nothing to ask, but the rip still reads: wait it out
+                        # like every other path, so the step after this one
+                        # never meets it (TASKS R347).
+                        run.not_measured = (
+                            f"{why}; nothing was sent and nobody was asked"
+                        )
+                        run.phase, run.since = "waiting", now
+                        return False
                     self._deadline_outcome = Outcome.INFO
                     self._deadline_detail = (
                         f"{why}; nothing was sent and nobody was asked"

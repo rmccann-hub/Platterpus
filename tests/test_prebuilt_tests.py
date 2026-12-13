@@ -119,14 +119,18 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned 2026-12-09 for TASKS R298 (gap G25): the header named Tools ->
 #: Advanced -> Run acceptance test..., removed by R188; it now names Run tests...;
 #: a comment only, still 1204. The one-disc file's header is its own, unchanged.
+#: Re-pinned 2026-12-13 for TASKS R347: X7's `wait-for-rip 3600` after
+#: `press-eject-button` becomes `expect-no-rip`, since the press step waits the
+#: rip out itself and the wait found none in both runs of 2026-12-10 and
+#: 2026-12-12: one step for one, still 1204; the one-disc file the same, 1099.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "21c098e418f5e3354aed531fc91962eea9a6de41ba6d6f430a7ed06346497ed8",
+        "70d10fbd7dbffa0f82e8f3eb2954ff432debaf969c35ba70aea92cdedc4d494e",
         1204,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "d1151628f4bb27b9ed981b5e7d98375b7536483d4cc8b4d6f3da02ae696fc784",
+        "4303eec6e1c0d131923d22ba4ddbfa47305f93813c13970e3b8be6f7542558a8",
         1099,
     ),
     "quickcheck.txt": (
