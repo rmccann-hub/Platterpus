@@ -484,6 +484,10 @@ def test_the_folders_of_0_7_134s_full_acceptance_run_have_filed_names() -> None:
     assert staged_name(f"album/drivecap console close{tag}/x (EAC-compatible).log") == (
         "drivecapconsolecloseeac.log"
     )
+    # 0.7.135's Full run (2026-12-13) reached Z4: its rip folder has a name too.
+    assert staged_name(f"album/damaged sigterm{tag}/x CD1 (EAC-compatible).log") == (
+        "damagedsigtermeac.log"
+    )
     assert staged_name(f"album/derived opus{tag}/x.log") == "derivedopus.log"
     # A folder with anything but lowercase letters and digits is not guessed at.
     assert staged_name("album/Some Album/x.log") is None

@@ -43,6 +43,9 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     # 0.7.135's one-disc run (filed 2026-12-10): the console-close rip, the
     # last section, closed by hand (TASKS R324).
     ("drivecap console close", "drivecapconsoleclose"),
+    # 0.7.135's Full acceptance run (filed 2026-12-13), the first to reach Z4:
+    # track 18 of the damaged disc, cancelled 60 s in.
+    ("damaged sigterm", "damagedsigterm"),
     ("isrc without the option", "isrcwithout"),
     ("isrc with the option", "isrcwith"),
     ("derived wavpack", "derivedwavpack"),
