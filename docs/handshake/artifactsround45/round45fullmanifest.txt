@@ -1,0 +1,977 @@
+PLATTERPUS BUNDLE
+=================
+
+created            20261212T192337Z
+platterpus         0.7.135
+build              e2d048a
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-g6366c07 ONLY — the build under test
+album folders      40, each archived under album/ unless marked otherwise:
+  damaged sigterm 20261212t192337 platterpus-fork-g6366c07 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/Various Artists/damaged sigterm 20261212t192337 platterpus-fork-g6366c07
+  drivecap locked eject 20261212t192337 platterpus-fork-g6366c07 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/The Police/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07
+  dcdamagedpzero       ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dcdamagedpzero
+  despeedunset1        ~/platterpus-rig/platterpustestsession20261212t192337z/rips/despeedunset1
+  despeedforty1        ~/platterpus-rig/platterpustestsession20261212t192337z/rips/despeedforty1
+  despeedone1          ~/platterpus-rig/platterpustestsession20261212t192337z/rips/despeedone1
+  isrc without the option 20261212t192337 platterpus-fork-g6366c07 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/The Police/isrc without the option 20261212t192337 platterpus-fork-g6366c07
+  dckilled             ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dckilled
+  dcfive               ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dcfive
+  dcthree              ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dcthree
+  dsfivemanyreads1     ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivemanyreads1
+  dsnospeedafter1      ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsnospeedafter1
+  dsspeedfortyeight1   ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedfortyeight1
+  dsfivespeedtwentyfour1 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivespeedtwentyfour1
+  dsspeedtwentyfour3   ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedtwentyfour3
+  dsspeedtwentyfour2   ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedtwentyfour2
+  dsspeedtwentyfour1   ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedtwentyfour1
+  dsfivespeedfour3     ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivespeedfour3
+  dsfivespeedfour2     ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivespeedfour2
+  dsfivespeedfour1     ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivespeedfour1
+  dsspeedfour3         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedfour3
+  dsspeedfour2         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedfour2
+  dsspeedfour1         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsspeedfour1
+  dsfivenospeed2       ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivenospeed2
+  dsfivenospeed1       ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsfivenospeed1
+  dsnospeed3           ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsnospeed3
+  dsnospeed2           ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsnospeed2
+  dsnospeed1           ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dsnospeed1
+  overreadleadin       ~/platterpus-rig/platterpustestsession20261212t192337z/rips/overreadleadin
+  overreadleadout      ~/platterpus-rig/platterpustestsession20261212t192337z/rips/overreadleadout
+  isrc with the option 20261212t192337 platterpus-fork-g6366c07 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/The Police/isrc with the option 20261212t192337 platterpus-fork-g6366c07
+  repeat rip 5 20261212t192337 platterpus-fork-g6366c07 ~/platterpus-rig/platterpustestsession20261212t192337z/rips/The Police/repeat rip 5 20261212t192337 platterpus-fork-g6366c07
+  dmthreelate3         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmthreelate3
+  dmfivelate3          ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmfivelate3
+  dmthreelate2         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmthreelate2
+  dmfivelate2          ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmfivelate2
+  dmthreelate1         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmthreelate1
+  dmfivelate1          ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmfivelate1
+  dmthreeearly3        ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmthreeearly3
+  dmfiveearly3         ~/platterpus-rig/platterpustestsession20261212t192337z/rips/dmfiveearly3
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      /tmp/.mount_platteOofGjh/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt
+  album folders          40
+  album folders dropped  40
+  album folders examined 80
+  overread after the run off
+  post-rip checks at packing the session waited 1s for the post-rip checks to finish before packing
+  rip at the end of the run a rip was still reading when the run ended; the session waited 133s for it to stop before packing
+  ripper -j records      217 found in the rips folders
+  ripper -j records missing 1 named by 5 rip report(s): damaged sigterm 20261212t192337 platterpus-fork-g6366c07: album pass: cyanrip's record was absent (~/platterpus-rig/platterpustestsession20261212t192337z/rips/cyanrip-diagnostics-20261213T071946Z.json); 35 folder(s) have no rip report (a script's cyanrip verb), so their invocations are not covered here
+  ripper processes when packed none
+  run ended              1 step(s) have failed in 'Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed'; the first was L2987 ('expect-drive-free 600': a rip is reading the disc now; this step asks after a rip has ended, so put it after the cancel's own wait). the reader still holds the drive after ten minutes (or the rip of track 18 did not start) — the probes below would share the drive with it; send the bundle as it is (1 earlier failure(s) outside this section are recorded and deliberately not grounds to abort — see the acceptance-severity rule)
+  run outcome            ⚠ The run DID NOT COMPLETE — 1 step(s) have failed in 'Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed'; the first was L2987 ('expect-drive-free 600': a rip is reading the disc now; this step asks after a rip has ended, so put it after the cancel's own wait). the reader still holds the drive after ten minutes (or the rip of track 18 did not start) — the probes below would share the drive with it; send the bundle as it is (1 earlier failure(s) outside this section are recorded and deliberately not grounds to abort — see the acceptance-severity rule). 984 of 1322 step(s) passed, 337 failed, 0 never ran. The steps after the stop measured nothing.
+  run size               full
+  run verdict            pass 984, fail 2, error 0, skipped 0, blocked 335, unreachable 1, info 132
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/platterpus-rig/platterpustestsession20261212t192337z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         0
+  sources collected      6
+  sources failed         0
+  sources older than the session 0
+  stopped cyanrip calls' readers at packing /dev/sr0: let go after 1s; packed after that, so its log is as cyanrip left it
+  test                   full
+  your settings          restored after the run; it had changed output_dir: the run had '~/platterpus-rig/platterpustestsession20261212t192337z/rips', yours is '~/Music/rips'; ripper_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (385 file(s))
+----------------------------------------
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1 (EAC-compatible).log       2456 B
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.cue        452 B
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.log       7446 B
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.platterpus.json     877680 B
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log       4449 B
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.cue        856 B
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.log      15263 B
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.platterpus.json    1059457 B
+  album/dcdamagedpzero/Unknown disc (ZXTB).cue                262 B
+  album/dcdamagedpzero/Unknown disc (ZXTB).log               9110 B
+  album/despeedunset1/Unknown disc (PNTI).cue                 284 B
+  album/despeedunset1/Unknown disc (PNTI).log                8205 B
+  album/despeedforty1/Unknown disc (PNTI).cue                 284 B
+  album/despeedforty1/Unknown disc (PNTI).log                8025 B
+  album/despeedone1/Unknown disc (PNTI).cue                   284 B
+  album/despeedone1/Unknown disc (PNTI).log                  8016 B
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log       3873 B
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.cue        696 B
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.log      12497 B
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json     956849 B
+  album/dckilled/Unknown disc (PNTI).cue                      161 B
+  album/dckilled/Unknown disc (PNTI).log                     5741 B
+  album/dcfive/Unknown disc (PNTI).cue                        284 B
+  album/dcfive/Unknown disc (PNTI).log                       8188 B
+  album/dcthree/Unknown disc (PNTI).cue                       284 B
+  album/dcthree/Unknown disc (PNTI).log                      8053 B
+  album/dsfivemanyreads1/Unknown disc (PNTI).cue              284 B
+  album/dsfivemanyreads1/Unknown disc (PNTI).log             9172 B
+  album/dsnospeedafter1/Unknown disc (PNTI).cue               284 B
+  album/dsnospeedafter1/Unknown disc (PNTI).log              8444 B
+  album/dsspeedfortyeight1/Unknown disc (PNTI).cue            284 B
+  album/dsspeedfortyeight1/Unknown disc (PNTI).log           8409 B
+  album/dsfivespeedtwentyfour1/Unknown disc (PNTI).cue        284 B
+  album/dsfivespeedtwentyfour1/Unknown disc (PNTI).log       8424 B
+  album/dsspeedtwentyfour3/Unknown disc (PNTI).cue            284 B
+  album/dsspeedtwentyfour3/Unknown disc (PNTI).log           8407 B
+  album/dsspeedtwentyfour2/Unknown disc (PNTI).cue            284 B
+  album/dsspeedtwentyfour2/Unknown disc (PNTI).log           8230 B
+  album/dsspeedtwentyfour1/Unknown disc (PNTI).cue            284 B
+  album/dsspeedtwentyfour1/Unknown disc (PNTI).log           8409 B
+  album/dsfivespeedfour3/Unknown disc (PNTI).cue              284 B
+  album/dsfivespeedfour3/Unknown disc (PNTI).log             8364 B
+  album/dsfivespeedfour2/Unknown disc (PNTI).cue              284 B
+  album/dsfivespeedfour2/Unknown disc (PNTI).log             8364 B
+  album/dsfivespeedfour1/Unknown disc (PNTI).cue              284 B
+  album/dsfivespeedfour1/Unknown disc (PNTI).log             8364 B
+  album/dsspeedfour3/Unknown disc (PNTI).cue                  284 B
+  album/dsspeedfour3/Unknown disc (PNTI).log                 8389 B
+  album/dsspeedfour2/Unknown disc (PNTI).cue                  284 B
+  album/dsspeedfour2/Unknown disc (PNTI).log                 8389 B
+  album/dsspeedfour1/Unknown disc (PNTI).cue                  284 B
+  album/dsspeedfour1/Unknown disc (PNTI).log                 8179 B
+  album/dsfivenospeed2/Unknown disc (PNTI).cue                284 B
+  album/dsfivenospeed2/Unknown disc (PNTI).log               8444 B
+  album/dsfivenospeed1/Unknown disc (PNTI).cue                284 B
+  album/dsfivenospeed1/Unknown disc (PNTI).log               8404 B
+  album/dsnospeed3/Unknown disc (PNTI).cue                    284 B
+  album/dsnospeed3/Unknown disc (PNTI).log                   8210 B
+  album/dsnospeed2/Unknown disc (PNTI).cue                    284 B
+  album/dsnospeed2/Unknown disc (PNTI).log                   8210 B
+  album/dsnospeed1/Unknown disc (PNTI).cue                    284 B
+  album/dsnospeed1/Unknown disc (PNTI).log                   8450 B
+  album/overreadleadin/Unknown disc (PNTI).cue                284 B
+  album/overreadleadin/Unknown disc (PNTI).log               7936 B
+  album/overreadleadout/Unknown disc (PNTI).cue               284 B
+  album/overreadleadout/Unknown disc (PNTI).log              8102 B
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log       3864 B
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.cue        693 B
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.log      12495 B
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json     880845 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log      13076 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.cue       2998 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.log      45581 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus-securing-pass.txt      14391 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus-verified-read.txt     164349 B
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus.json    2302090 B
+  album/dmthreelate3/Unknown disc (PNTI).cue                  284 B
+  album/dmthreelate3/Unknown disc (PNTI).log                 8231 B
+  album/dmfivelate3/Unknown disc (PNTI).cue                   284 B
+  album/dmfivelate3/Unknown disc (PNTI).log                  8368 B
+  album/dmthreelate2/Unknown disc (PNTI).cue                  284 B
+  album/dmthreelate2/Unknown disc (PNTI).log                 8190 B
+  album/dmfivelate2/Unknown disc (PNTI).cue                   284 B
+  album/dmfivelate2/Unknown disc (PNTI).log                  8409 B
+  album/dmthreelate1/Unknown disc (PNTI).cue                  284 B
+  album/dmthreelate1/Unknown disc (PNTI).log                 8231 B
+  album/dmfivelate1/Unknown disc (PNTI).cue                   284 B
+  album/dmfivelate1/Unknown disc (PNTI).log                  8408 B
+  album/dmthreeearly3/Unknown disc (PNTI).cue                 284 B
+  album/dmthreeearly3/Unknown disc (PNTI).log                8411 B
+  album/dmfiveearly3/Unknown disc (PNTI).cue                  284 B
+  album/dmfiveearly3/Unknown disc (PNTI).log                 8371 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T192456Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T192513Z.json     113153 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T194135Z-securingpass.json      57363 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T195602Z-chase-t03.json      33350 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T195748Z-chase-t03.json      33296 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T195935Z-chase-t03.json      33350 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T200122Z-chase-t03.json      33350 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T200311Z-chase-t03.json      33297 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T200458Z-chase-t03.json      33353 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T200645Z-chase-t03.json      33350 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T200831Z-chase-t03.json      33162 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201018Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201140Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201302Z-chase-t05.json      32758 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201422Z-chase-t05.json      32729 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201543Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201705Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201827Z-chase-t05.json      32758 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T201947Z-chase-t05.json      32758 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202107Z-chase-t05.json      32758 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202228Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202350Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202512Z-chase-t05.json      32815 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202634Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202756Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T202918Z-chase-t05.json      32812 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T203217Z.json      37214 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T203501Z.json      31758 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T203636Z.json      31800 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T203812Z.json      31590 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T204218Z.json      36163 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T204500Z.json      30965 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T204635Z.json      36155 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T204923Z.json      36187 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T205205Z.json      36155 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T205446Z.json      31011 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T205620Z.json      31011 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T205754Z.json      31011 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T205930Z.json      31023 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T210129Z.json     171858 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T215658Z-securingpass.json      52930 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221125Z-chase-t05.json      32042 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221245Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221407Z-chase-t05.json      32042 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221527Z-chase-t05.json      32042 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221647Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221809Z-chase-t05.json      32042 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T221929Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222050Z-chase-t05.json      32013 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222211Z-chase-t05.json      32067 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222334Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222456Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222618Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222740Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T222902Z-chase-t05.json      32042 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T223022Z-chase-t05.json      32096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T223654Z.json       1834 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T223655Z.json      22776 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T223705Z.json      27788 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T223830Z.json      27760 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T224009Z.json      41050 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T224440Z.json      42730 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T224908Z.json      40804 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T225336Z.json      42538 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T225808Z.json      30704 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T230013Z.json      32389 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T230209Z.json      32392 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T230414Z.json      30701 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T230609Z.json      30647 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T230810Z.json      32392 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T231003Z.json      32335 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T231204Z.json      30701 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T234409Z.json      29906 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T234557Z.json      28800 B
+  ripperdiagnostics/cyanrip-diagnostics-20261212T234720Z.json     109959 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T000425Z-securingpass.json      49015 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T001545Z-chase-t05.json      32035 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T001705Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T001825Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T001944Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002106Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002225Z-chase-t05.json      32035 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002345Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002507Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002629Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002748Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T002910Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T003030Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T003152Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T003313Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T003433Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T003716Z.json     109781 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T005417Z-securingpass.json      38833 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010029Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010151Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010313Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010432Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010554Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010714Z-chase-t05.json      31983 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010834Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T010956Z-chase-t05.json      32093 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011118Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011238Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011357Z-chase-t05.json      32038 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011518Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011637Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011759Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T011919Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T012159Z.json     109926 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T013859Z-securingpass.json      63263 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T015323Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T015445Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T015607Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T015727Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T015849Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020010Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020132Z-chase-t05.json      32093 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020253Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020413Z-chase-t05.json      32037 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020535Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020657Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020819Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T020941Z-chase-t05.json      32007 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T021102Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T021223Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T021507Z.json     109928 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T023207Z-securingpass.json      49016 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T024319Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T024440Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T024600Z-chase-t05.json      32037 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T024722Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T024843Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025005Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025125Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025246Z-chase-t05.json      32037 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025406Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025527Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025648Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025810Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T025932Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T030052Z-chase-t05.json      32036 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T030212Z-chase-t05.json      32090 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T030508Z.json     109921 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T032209Z-securingpass.json      50093 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T033625Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T033812Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034000Z-chase-t03.json      32631 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034147Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034334Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034523Z-chase-t03.json      32574 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034709Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T034856Z-chase-t03.json      32631 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035043Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035229Z-chase-t03.json      32628 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035416Z-chase-t03.json      32631 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035605Z-chase-t03.json      32602 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035752Z-chase-t03.json      32574 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T035939Z-chase-t03.json      32574 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T040249Z.json      28939 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T040437Z.json      29033 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T040600Z.json      30385 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T040725Z.json      30240 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T040916Z.json      29623 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041040Z.json      30237 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041231Z.json      29623 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041354Z.json      30240 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041546Z.json      29673 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041712Z.json      30045 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T041905Z.json      29674 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T042030Z.json      29989 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T042222Z.json      29619 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T042346Z.json      30045 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T042541Z.json      36227 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T042820Z.json      36213 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043059Z.json      29409 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043211Z.json      28069 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043337Z.json      31734 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043529Z.json      30007 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043719Z.json      30007 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T043910Z.json      29917 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044035Z.json      29989 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044201Z.json      30144 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044355Z.json      31343 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044548Z.json      30974 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044739Z.json      29884 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T044903Z.json      29884 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045027Z.json      30032 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045152Z.json      31290 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045346Z.json      30251 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045539Z.json      30896 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045730Z.json      30095 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T045856Z.json      31296 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T050047Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T050101Z.json      31533 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T050252Z.json      38848 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T051017Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T051532Z.json      41274 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052047Z.json      41274 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052309Z.json      41280 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052324Z.json      29261 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052511Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052526Z.json      28963 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052646Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052700Z.json      23069 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T052801Z.json      41274 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T053035Z.json      41278 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T053311Z.json      41276 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T053546Z.json      41278 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T053604Z.json      42661 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T054018Z.json      41280 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T054035Z.json      29212 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T054226Z.json      29294 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T054415Z.json      29521 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T054604Z.json      41280 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T071757Z.json      52170 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T071835Z.json      32064 B
+  ripperdiagnostics/cyanrip-diagnostics-20261213T071906Z.json      52170 B
+  session/artifacts/02platterpus/log.txt                  6952593 B
+  session/artifacts/03platterpus/drive-speed-history.jsonl      19686 B
+  session/artifacts/04platterpus/config.toml                 1397 B
+  session/run/aftercancel-1-Edit-script.png                133953 B
+  session/run/aftercancel.png                              153066 B
+  session/run/afterfullrip-1-Edit-script.png               142995 B
+  session/run/afterfullrip.png                             165832 B
+  session/run/aftermp3-1-Edit-script.png                   134410 B
+  session/run/aftermp3.png                                 133037 B
+  session/run/afteroverwrite-1-Edit-script.png             141835 B
+  session/run/afteroverwrite.png                           150947 B
+  session/run/afterrecovery-1-Edit-script.png              141999 B
+  session/run/afterrecovery.png                            137872 B
+  session/run/aftersecurereread-1-Edit-script.png          143315 B
+  session/run/aftersecurereread.png                        168227 B
+  session/run/afterwav-1-Edit-script.png                   141933 B
+  session/run/afterwav.png                                 137786 B
+  session/run/cacheprobe1659.txt                            16855 B
+  session/run/cacheprobe1659log.txt                         30849 B
+  session/run/cacheprobe2549.txt                            16421 B
+  session/run/cacheprobe2549log.txt                         30849 B
+  session/run/dialogdependencies-1-Edit-script.png         131974 B
+  session/run/dialogdependencies-2-Optional-components.png      29498 B
+  session/run/dialogdependencies.png                       118497 B
+  session/run/dialogdiagnostics-1-Edit-script.png          120167 B
+  session/run/dialogdiagnostics-2-Diagnostics.png           92746 B
+  session/run/dialogdiagnostics.png                        118497 B
+  session/run/dialogdrive-1-Edit-script.png                127467 B
+  session/run/dialogdrive-2-Set-up-drive.png               111240 B
+  session/run/dialogdrive.png                              115946 B
+  session/run/dialogsettings-1-Edit-script.png             128888 B
+  session/run/dialogsettings-2-Settings.png                163769 B
+  session/run/dialogsettings.png                           115946 B
+  session/run/dialogsettingsok-1-Edit-script.png           121879 B
+  session/run/dialogsettingsok-2-Settings.png              163769 B
+  session/run/dialogsettingsok.png                         118497 B
+  session/run/installripper1890.txt                         18146 B
+  session/run/installripper1897.txt                         18020 B
+  session/run/installripper1904.txt                         18031 B
+  session/run/installripper1911.txt                         18023 B
+  session/run/installripper1919.txt                           939 B
+  session/run/installripper1996.txt                         18032 B
+  session/run/installripper2003.txt                         18028 B
+  session/run/installripper2016.txt                         18023 B
+  session/run/installripper2029.txt                         18024 B
+  session/run/installripper2042.txt                         18029 B
+  session/run/installripper2050.txt                         18026 B
+  session/run/kerneldrivecap.txt                             1468 B
+  session/run/kerneldrivespeed.txt                           1468 B
+  session/run/kernelemptytray.txt                            1608 B
+  session/run/kernelfullrun.txt                              1468 B
+  session/run/kernelthermal.txt                                90 B
+  session/run/report.json                                 1556334 B
+  session/run/rig-check/MANIFEST.txt                        26302 B
+  session/run/rig-check/argv-probe-output.txt                 506 B
+  session/run/rig-check/argv-probe.json                      1856 B
+  session/run/rig-check/ripper-version.txt                     58 B
+  session/run/tags0870.txt                                    898 B
+  session/run/tags0946.txt                                    946 B
+  session/run/tags0988.txt                                    933 B
+  session/run/tags1097.txt                                    805 B
+  session/run/tags1253.txt                                    804 B
+  session/run/tags1281.txt                                    765 B
+  session/run/tags1309.txt                                    804 B
+  session/run/tags1340.txt                                    805 B
+  session/run/tags1360.txt                                    805 B
+  session/run/tags1380.txt                                    805 B
+  session/run/tags1400.txt                                    807 B
+  session/run/tags1569.txt                                    806 B
+  session/run/transcript.txt                               979681 B
+  session/transcript.txt                                   979681 B
+  COMPONENTS.json                                            1641 B
+  DIAGNOSTICS.txt                                           23775 B
+  SETTINGS.json                                              3126 B
+  SOURCES.txt                                                1511 B
+  drive-report.txt                                           1048 B
+
+NOT INCLUDED (59 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/18 - Streets of Laredo.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dcdamagedpzero/17 - Unknown track.flac         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/despeedunset1/03 - Unknown track.flac          excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/despeedforty1/03 - Unknown track.flac          excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/despeedone1/03 - Unknown track.flac            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dckilled/05 - Unknown track.flac               excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dcfive/05 - Unknown track.flac                 excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dcthree/03 - Unknown track.flac                excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivemanyreads1/05 - Unknown track.flac       excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsnospeedafter1/03 - Unknown track.flac        excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedfortyeight1/03 - Unknown track.flac     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivespeedtwentyfour1/05 - Unknown track.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedtwentyfour3/03 - Unknown track.flac     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedtwentyfour2/03 - Unknown track.flac     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedtwentyfour1/03 - Unknown track.flac     excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivespeedfour3/05 - Unknown track.flac       excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivespeedfour2/05 - Unknown track.flac       excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivespeedfour1/05 - Unknown track.flac       excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedfour3/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedfour2/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsspeedfour1/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivenospeed2/05 - Unknown track.flac         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsfivenospeed1/05 - Unknown track.flac         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsnospeed3/03 - Unknown track.flac             excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsnospeed2/03 - Unknown track.flac             excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dsnospeed1/03 - Unknown track.flac             excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/overreadleadin/01 - Unknown track.flac         excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/overreadleadout/14 - Unknown track.flac        excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/02 - Can’t Stand Losing You.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/03 - Message in a Bottle.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/03 - Message in a Bottle.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/04 - Walking on the Moon.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac.before-ctdb-repair excluded: '.before-ctdb-repair' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/06 - De Do Do Do, De Da Da Da.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/07 - Every Little Thing She Does Is Magic.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/08 - Invisible Sun.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/09 - Spirits in the Material World.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/10 - Every Breath You Take.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/11 - King of Pain.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/12 - Wrapped Around Your Finger.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/13 - Don’t Stand So Close to Me ’86.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/14 - Message in a Bottle (new classic rock mix).flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmthreelate3/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmfivelate3/05 - Unknown track.flac            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmthreelate2/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmfivelate2/05 - Unknown track.flac            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmthreelate1/03 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmfivelate1/05 - Unknown track.flac            excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmthreeearly3/03 - Unknown track.flac          excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/dmfiveearly3/05 - Unknown track.flac           excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+
+SHA-256 OF EVERY INCLUDED MEMBER (385), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+f7f4829bece1397cff0aecb779d8085711944341f6ae48c4d05bcf1a0d23ef02  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1 (EAC-compatible).log
+0db414871b0e4f7373ecde5bdee9f79e02f8a26eeaed43b5e6ceda1c106959bf  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.cue
+b79cfea90a686d51f2b098a153da72d1eacf9367bc34163c808699cd9f1da5ea  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.log
+a541a9b15066bc399f06f4f1ead819056a1898eac4025110afb98fa397203a49  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.platterpus.json
+9ed242ddee49f50fec1d5971865935bbe012d8a49b16044559c8fdf30331553b  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log
+0017fe01d93ace808654c61a7900bd7fd345ca722d74f070a7029ead45544e59  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.cue
+ed55e353c1d1d491702334023179e8c8128a999358bb2a26b60325982547f50b  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.log
+9ef32375633c8d67b28117c2bddcbd5b979dc65386f2cf0c31a0c8d8cba6af9c  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.platterpus.json
+8650978ce8ff0489efed59644abee43cabd179ae695436525803fdbeec3816f8  album/dcdamagedpzero/Unknown disc (ZXTB).cue
+ebe90fe908403b0c1af2f3615f1b50e391128263470c5ef055d6f5c0ead802b8  album/dcdamagedpzero/Unknown disc (ZXTB).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/despeedunset1/Unknown disc (PNTI).cue
+76edbe2e41075118fd9ccb8ca05a86db3b0fddde90eb7a4b04c6698fdbeecd79  album/despeedunset1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/despeedforty1/Unknown disc (PNTI).cue
+853f19989443bf3414b4f757debd27495a5efef7f816d009d8fa7fff1227bb33  album/despeedforty1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/despeedone1/Unknown disc (PNTI).cue
+cf0b104478cfa9a1ac92ebf96d55694e2a2780504220357515c06f09ead43ce9  album/despeedone1/Unknown disc (PNTI).log
+529ec78a3c2a8997337971e489c327c7066f6716b51cebb7f17c17ad869d3ada  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log
+95ffe083b901480fe6803a1aac66799aacee833a8d6c649a51a29bb8ac3cb12a  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.cue
+dbc479c4d1d55adcc8def047a4b1acfd17fc6c470ac469f1b0f00e82bec8397e  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.log
+d2ffa0bd13c95411e6d4114c38e4cdce686ad3b3bbddb7a763437f26e14bb086  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json
+a7744d39581afbed36481b52453f0879d0b653b719a5a7f0b6aef7d06cd218b2  album/dckilled/Unknown disc (PNTI).cue
+2061e16f7164f7c31758df4205de5059edee369703e29ee4b190d5fe4ac3d118  album/dckilled/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dcfive/Unknown disc (PNTI).cue
+f2cd1b3668567e205d5d3487396e5113779dda35d7470d9fa6065219e3eb22cf  album/dcfive/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dcthree/Unknown disc (PNTI).cue
+b81f7c6f165498e77c976dfd832e103a5806fdb6807bd69ab16489d190ad3862  album/dcthree/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivemanyreads1/Unknown disc (PNTI).cue
+a94427372fdbd75357f346da4223aa497a8f401a71842e4576b2ab812128b0d7  album/dsfivemanyreads1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsnospeedafter1/Unknown disc (PNTI).cue
+98e72ef7fc058cd27d089f6fd73ba3021d9ce24f3740421e79c1d68e6779d2b9  album/dsnospeedafter1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedfortyeight1/Unknown disc (PNTI).cue
+569935380ae5be3997cc47081c6bdc67d189c8403ee4d78a03dfbcf488e6ee0b  album/dsspeedfortyeight1/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivespeedtwentyfour1/Unknown disc (PNTI).cue
+5830c1dad5954c962e0534dfc9b4dfd3ac4258f3ba7b5b6530c6b1eb900fbe85  album/dsfivespeedtwentyfour1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedtwentyfour3/Unknown disc (PNTI).cue
+45d12a692316fa3c4a355ec6ac2dcdb61356c82f2687c01f43b37e5b266c9f9b  album/dsspeedtwentyfour3/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedtwentyfour2/Unknown disc (PNTI).cue
+80bcdb011717f9f449fc969b7547e09ffdb20f28a38c0473612f8586ec2c09ad  album/dsspeedtwentyfour2/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedtwentyfour1/Unknown disc (PNTI).cue
+33565aeb1384cf4ec5b539735a19cdd9c21103eea872af18e29ee95b2523cdc8  album/dsspeedtwentyfour1/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivespeedfour3/Unknown disc (PNTI).cue
+5263f30474f2eff2a5121c31c0e70882d776f1fd8fe5261425ac16c9dda1ea31  album/dsfivespeedfour3/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivespeedfour2/Unknown disc (PNTI).cue
+9538578862b2244083d9d6bea76c8773afc7e4cb544ae72159093fe754213e4c  album/dsfivespeedfour2/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivespeedfour1/Unknown disc (PNTI).cue
+b458925f170bcb80530542a3740ad085a0f5be29afbde97e4fb996e489c9381a  album/dsfivespeedfour1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedfour3/Unknown disc (PNTI).cue
+e2d8ab6f34253f1edd2c8d27e8c91e6a20d8ac1792a5ffa5ce3d178e85671b03  album/dsspeedfour3/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedfour2/Unknown disc (PNTI).cue
+6a48b3a0edfac65d1ec28314bfaeb2241784db6bbf4d4033b07cc1bf9130afaa  album/dsspeedfour2/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsspeedfour1/Unknown disc (PNTI).cue
+94eca8e2fd759ed4823a0bed0e3268639537289a4c639eed2db7141a2a4b88e5  album/dsspeedfour1/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivenospeed2/Unknown disc (PNTI).cue
+d479ced616874ba26b77f4b8803442461500105c154d89c4d19c67b0aecf3ded  album/dsfivenospeed2/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dsfivenospeed1/Unknown disc (PNTI).cue
+82c290b6dd9e14af550359eefae1ebe1a962eed4a9ff3dbeaa4c0d4ce1775316  album/dsfivenospeed1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsnospeed3/Unknown disc (PNTI).cue
+0a0f2807946abf19d52633777fd18d3175bb9d590d1aba654d1e69be6208b5fe  album/dsnospeed3/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsnospeed2/Unknown disc (PNTI).cue
+a93ee4f704cbd9d4e0d61f19788bf3c842e81173568b2ee70b72b9ea2ebf57de  album/dsnospeed2/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dsnospeed1/Unknown disc (PNTI).cue
+7ad0c58e14ad2663e5df242da7638bf788f93897375e7acb548c37edc992815c  album/dsnospeed1/Unknown disc (PNTI).log
+742c1746210054476d7f9a554ff9e52696eab473764cf516f781b0688c72f39b  album/overreadleadin/Unknown disc (PNTI).cue
+35eccdc665af9f659dbd26c43d9fba2d418cd4038b9c1bb94458751c7c1f12ce  album/overreadleadin/Unknown disc (PNTI).log
+7a7ff73a66fa43afdd62488f87ea47020db63f09e0d6f405ebf50ae9a60ae834  album/overreadleadout/Unknown disc (PNTI).cue
+6d65d0fc20f794a3741c181fa3886f237f050a25fcc5f2123fffb4e526df83dd  album/overreadleadout/Unknown disc (PNTI).log
+6a7d3c044c3af1d96865aa24a43bf30e92cfd7b7324a2204729f981a07c3ec9a  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log
+f9a84e93d6ac727383cf0374366efca8effd706a84bf6607f5cc973d134ddf8b  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.cue
+53f8f67cedf640233a051a19e7fab45ffcb601b1db973715dfe39e46249da8b1  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.log
+942a9e43d68ed8a058e6a12f7febcea39561ce3e28f410289c9f75f7a508a09d  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json
+cd3073e0fc341378283deb0d94871d37449ffa44c4d0fd5cfa2efe055051a21f  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07 (EAC-compatible).log
+9b2207805916fe6d4ad21c2448047492768cf575ea22370362cae12ffc860a6a  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.cue
+612b2e4ae0bfbb47a65a3576f8327ec8c09235580c23425127113bf5cbc90ddd  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.log
+60219557eb2491a08ed51b6b9348b2ccb3d372dbd350a46d16573e84501fcdba  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus-securing-pass.txt
+70cb15a1e641ccbf160464ae3626ecd8ec3f843482859f5939796bccbb60e588  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus-verified-read.txt
+bb9ccefdef644dc9e37f3779aca5ee3c43d300efdeb581a08cfd808b01333277  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus.json
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dmthreelate3/Unknown disc (PNTI).cue
+c8e0d70de01b922b5664165daf23013c177a8ab3004b2da65ee18b0c02605a85  album/dmthreelate3/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dmfivelate3/Unknown disc (PNTI).cue
+60cc89956caebae8781e234f2889dd120c0b7aae0fca48d042319ea5ed9d97e0  album/dmfivelate3/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dmthreelate2/Unknown disc (PNTI).cue
+211b6d26666e4f6be7f807aea569a0c254652522bcb5f383b45c026ab0a3383d  album/dmthreelate2/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dmfivelate2/Unknown disc (PNTI).cue
+8e2c3958d7452feccd78e6eb8f942802d2f89c0fa01a5e7ba2294a7fcaba354a  album/dmfivelate2/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dmthreelate1/Unknown disc (PNTI).cue
+7e895ef3caefae590f6e775d775ea13e22340b7f568ceb888e94053572b2d479  album/dmthreelate1/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dmfivelate1/Unknown disc (PNTI).cue
+f00571635e12cd0511e60dad8e7279f3aa1d11885b935e08bc81e07fae9245a2  album/dmfivelate1/Unknown disc (PNTI).log
+9c156eff9be750c1a8b6605dadcbb705c57d224fbaa845a3275e5cbed7b43f22  album/dmthreeearly3/Unknown disc (PNTI).cue
+665520cd5b7e4b211ef488deb188e120b1fe8dbf8e3c73070b249c817ab7fd66  album/dmthreeearly3/Unknown disc (PNTI).log
+669f9e985e0262e91fce479314b7f33675df529d4eebcb25b176564644040a14  album/dmfiveearly3/Unknown disc (PNTI).cue
+77762db8e11c948cb493fba18f6d1be58e8dce01c481a0594e6343428f14e5ec  album/dmfiveearly3/Unknown disc (PNTI).log
+ee9f70d74654502dbb75366a8670195ca3c9ead7dbf20320b5363ac8c4b3f05d  ripperdiagnostics/cyanrip-diagnostics-20261212T192456Z.json
+0d6cef67f79e5740859ea9d01ed2c7569c5a31c36dc62e235b730c8e8fe92e54  ripperdiagnostics/cyanrip-diagnostics-20261212T192513Z.json
+5522da69cb372e3ad60fd020055d3a6f950e7af73a6c67d978f7d9a10bba87cf  ripperdiagnostics/cyanrip-diagnostics-20261212T194135Z-securingpass.json
+6503e7293cd3c7a8191ef5a7b41e332123134373380b2efb8a1201641e644c5b  ripperdiagnostics/cyanrip-diagnostics-20261212T195602Z-chase-t03.json
+beaf03f652688de14fc4d4af6bb46d32b758a664cdadb021e1cbc31d400047f4  ripperdiagnostics/cyanrip-diagnostics-20261212T195748Z-chase-t03.json
+9174dc1b131652af127820769098fbe154bff3aef8f5dc5fb314ee26ba1ff3b8  ripperdiagnostics/cyanrip-diagnostics-20261212T195935Z-chase-t03.json
+aaf8918d0638e1478f739b3f9ef1555d860d7b08ffe545911d55cffa095cbc96  ripperdiagnostics/cyanrip-diagnostics-20261212T200122Z-chase-t03.json
+9dd9bae4842833ca419533fd1ec1bb61ca140db44698fecf2f42ba4308375932  ripperdiagnostics/cyanrip-diagnostics-20261212T200311Z-chase-t03.json
+b60953da3f4b1c18da98f8e6aa4cd5d5f38b9469aded12d1c24cc5e98bd61b79  ripperdiagnostics/cyanrip-diagnostics-20261212T200458Z-chase-t03.json
+552da17af05af7e3e9204776fe60a7b4b7aacc0e5177ee1897ddef0d57d719a3  ripperdiagnostics/cyanrip-diagnostics-20261212T200645Z-chase-t03.json
+347289af981909a60a24a290920b88e1e7996a59a8db28b2bee96ed72a6605b4  ripperdiagnostics/cyanrip-diagnostics-20261212T200831Z-chase-t03.json
+1b0d4b36be57bc0d208c7a8f5c318d46602f56661c1bf0e42cdedaa540f1ef05  ripperdiagnostics/cyanrip-diagnostics-20261212T201018Z-chase-t05.json
+0d527586b8f1db3154ba80e10ce32f5fb6791911769b3276dac67ad7603e5741  ripperdiagnostics/cyanrip-diagnostics-20261212T201140Z-chase-t05.json
+690df7810047f97bb86218648e832052b19e9f56fe6496bf3d9ffd1543a03920  ripperdiagnostics/cyanrip-diagnostics-20261212T201302Z-chase-t05.json
+0ad89d17fec2e0b5761fbf1291d386c8f94c2e231988ebe0874487097fe30f11  ripperdiagnostics/cyanrip-diagnostics-20261212T201422Z-chase-t05.json
+57d8b3403421f740acdb7b1ee9a56fed1abf4792629d2b25084ac8cc909ac95c  ripperdiagnostics/cyanrip-diagnostics-20261212T201543Z-chase-t05.json
+6997b336ba6d197054b91801ab3dd46f99e8e6a886fb7044ab6b975034743f3b  ripperdiagnostics/cyanrip-diagnostics-20261212T201705Z-chase-t05.json
+b1c0d6c1a1701c53f721c334e5003c2df7437a95d7dbdf21c749a5c52b38cf1a  ripperdiagnostics/cyanrip-diagnostics-20261212T201827Z-chase-t05.json
+5f0b60ec2e51d234b5123b9848eda1cfec6a6aae2e1d4516dea5fb812205fb1c  ripperdiagnostics/cyanrip-diagnostics-20261212T201947Z-chase-t05.json
+7af688cef8165e6dd35e6a2d5344f1e1997f9f68928aadcd14f297925f2c18e6  ripperdiagnostics/cyanrip-diagnostics-20261212T202107Z-chase-t05.json
+eddb9cc6deea1f96edcfb6419f71161a8fff99b08a0c37138cfa06e0930604e8  ripperdiagnostics/cyanrip-diagnostics-20261212T202228Z-chase-t05.json
+26d7888c1c45b68767a277273a614f3aa454d00212e60f23c5bf29cc9060ef3e  ripperdiagnostics/cyanrip-diagnostics-20261212T202350Z-chase-t05.json
+48fa68f9f3f44cc87ed3f82c84cbf4c160dd9586d8c74aeefa990d4526930f52  ripperdiagnostics/cyanrip-diagnostics-20261212T202512Z-chase-t05.json
+26203428f184518f1631072ab6c9b3fb8d7ba248049334ba961e774ff40fa3e7  ripperdiagnostics/cyanrip-diagnostics-20261212T202634Z-chase-t05.json
+ba3f07464def512c72358b3828a1e371b305c8bf8e76277a849f081ce7f490d7  ripperdiagnostics/cyanrip-diagnostics-20261212T202756Z-chase-t05.json
+b6a0f4826db185927d853c91d391ef10efd8dcf101a4abf3250c96b651126ff6  ripperdiagnostics/cyanrip-diagnostics-20261212T202918Z-chase-t05.json
+9a87719979c0ffa1f542d7489cab1668d54479a37e5d874c1b7f8b8096874ed5  ripperdiagnostics/cyanrip-diagnostics-20261212T203217Z.json
+e25e942bbe390521ecd9c5dab6b2eaa04e01e761e2371739771eb0418d120a34  ripperdiagnostics/cyanrip-diagnostics-20261212T203501Z.json
+665c015eb759e905dac86a5f1726b9fe219d28f828a5b68c8758f98a7701f3da  ripperdiagnostics/cyanrip-diagnostics-20261212T203636Z.json
+6541f17d601baf92223f45e841c2df677d3e334fcf71944439740169aeb37ab5  ripperdiagnostics/cyanrip-diagnostics-20261212T203812Z.json
+208ea33410a5351986591672278beaaa94b3fe736078055c83c6e2e5ec073d9b  ripperdiagnostics/cyanrip-diagnostics-20261212T204218Z.json
+f36e2877bd9c513c79b53bbd24bbd4e095202f588b2495bce681e5dc6eadc9d5  ripperdiagnostics/cyanrip-diagnostics-20261212T204500Z.json
+90e94545d638dc460c355488f50489145dd6d4b7ef54b98a4a05f6476dc2219d  ripperdiagnostics/cyanrip-diagnostics-20261212T204635Z.json
+be624e97489c76893297c5fc98325b83031728b09eea545ccecda57b17409a2b  ripperdiagnostics/cyanrip-diagnostics-20261212T204923Z.json
+d431acc33aa3ca1221e6b253dbbc00042edbb9277fbd85efee730d11185ec18c  ripperdiagnostics/cyanrip-diagnostics-20261212T205205Z.json
+62ceb99ac04e7eca14c44ae2699396732776cd0fcb007f38629cc6f4c4b80900  ripperdiagnostics/cyanrip-diagnostics-20261212T205446Z.json
+bc5e7de42bbf9787a42e1b0099fc8fb4a37b92310d61523cfb958888ab4d6a63  ripperdiagnostics/cyanrip-diagnostics-20261212T205620Z.json
+712eec4feb5116d1b1757520aec192bb443a2b271b49dea12fc367879f9be5be  ripperdiagnostics/cyanrip-diagnostics-20261212T205754Z.json
+96938304a6a79ae51e371ed75b89263ec41844b0ebf8cb1f433c008ff9253946  ripperdiagnostics/cyanrip-diagnostics-20261212T205930Z.json
+454ab4860184ef676b736914fae62c4e75dc88e8150861d0ab3f1b0f428e8b25  ripperdiagnostics/cyanrip-diagnostics-20261212T210129Z.json
+5e711851f4a7ce8bc318dace85d9e7c3c2e3ae569af52fc5317201e637c57804  ripperdiagnostics/cyanrip-diagnostics-20261212T215658Z-securingpass.json
+4be64796d469118ea83263bc6d521f1227b68219eacb40617f34f163ae5ddb39  ripperdiagnostics/cyanrip-diagnostics-20261212T221125Z-chase-t05.json
+4ecc361dbda1781a69e660963eae7ae3ddce3dc493e9020cf05937cedf522b09  ripperdiagnostics/cyanrip-diagnostics-20261212T221245Z-chase-t05.json
+1816afcd258e49710b60f994ef18026d54c127050e6184682c9052f38f2706d1  ripperdiagnostics/cyanrip-diagnostics-20261212T221407Z-chase-t05.json
+4bdae19e3770d5938db423f260d05a2144e480e9b6f1ee49ad7a8182d29d78e2  ripperdiagnostics/cyanrip-diagnostics-20261212T221527Z-chase-t05.json
+302127092519c80e1a865cf7749497da04e9da5efe970647fd3116f3949071e4  ripperdiagnostics/cyanrip-diagnostics-20261212T221647Z-chase-t05.json
+69a2c2d0d1500eafb6ee8f8b113788b5d29e61fd5e6fe6f3b836ad8147acb228  ripperdiagnostics/cyanrip-diagnostics-20261212T221809Z-chase-t05.json
+0a9b3ed5f91046013a7ebd5d7737fc75db4f95a6ba429511f044c09dc2271bb5  ripperdiagnostics/cyanrip-diagnostics-20261212T221929Z-chase-t05.json
+8f5c013c15d1445cec27159b58f7179b81682cf22dbf3ef91f0614688ad12415  ripperdiagnostics/cyanrip-diagnostics-20261212T222050Z-chase-t05.json
+42b44a820bd37672c6611f111a4a69c4f0b968ee442f0a62f2c64c993fa97a2c  ripperdiagnostics/cyanrip-diagnostics-20261212T222211Z-chase-t05.json
+9d989510e65f7680ef5da8b5cde6e0560e54b2e2bd58f83ce0c07eba8b528a61  ripperdiagnostics/cyanrip-diagnostics-20261212T222334Z-chase-t05.json
+3dac18a708218f0f1ce9f7d2245498740d8ed51749e69ad4082b0758bfd7a9a9  ripperdiagnostics/cyanrip-diagnostics-20261212T222456Z-chase-t05.json
+7d4d382dba2ac7f520fe883ec42ec9c319dbd67a234f312e90564f81ebbc496f  ripperdiagnostics/cyanrip-diagnostics-20261212T222618Z-chase-t05.json
+38b9291e78db05123f64bc3f7926efe41b447c0b231648c5beeaa9acace43e76  ripperdiagnostics/cyanrip-diagnostics-20261212T222740Z-chase-t05.json
+65431cfd59d4d52bc8493645983c898f10ad450e6f441030e6eebd8b81acc18b  ripperdiagnostics/cyanrip-diagnostics-20261212T222902Z-chase-t05.json
+ee9949e4dbed74d3116ef740f261c5dca3a1f56818c0d00642bbecd2321c7f6f  ripperdiagnostics/cyanrip-diagnostics-20261212T223022Z-chase-t05.json
+b69f97ae6600c366934a9cbb3020a1c7485f6d345f6728636b6530e6853fb628  ripperdiagnostics/cyanrip-diagnostics-20261212T223654Z.json
+f166ac3b9429c259bf443a1829c6ba64b4141ffe18af60d0484dbee80fbc6cd7  ripperdiagnostics/cyanrip-diagnostics-20261212T223655Z.json
+bb124db45aa56ce3cfa77abb498befff009e773028e6e08247a9300bd9a77036  ripperdiagnostics/cyanrip-diagnostics-20261212T223705Z.json
+044ad4140cdb001035b1af2a76ded7c075717cfcf7f2b68a77f8df6a3c65ba9b  ripperdiagnostics/cyanrip-diagnostics-20261212T223830Z.json
+586ac556037a42d15d44fa1608816b0bbe93dea08009439323a879271bd66725  ripperdiagnostics/cyanrip-diagnostics-20261212T224009Z.json
+81542aa2bbc71be3ec950892b6773dad864a2d92c80e6f75a4013d3fe0bf3ec8  ripperdiagnostics/cyanrip-diagnostics-20261212T224440Z.json
+c3e16033a5b0a843dacccf8d47840812bd4b7cda4d898b58ebb3641c4f05c221  ripperdiagnostics/cyanrip-diagnostics-20261212T224908Z.json
+2330334d4ebf5e9fccc6f9e39d423bf71ea0e6efe3631e4615313645ae7eb0fb  ripperdiagnostics/cyanrip-diagnostics-20261212T225336Z.json
+f7a8faef1f0becb8ada01b4283c1f12d462ed8d445bd6e8a9adbe922bd11e146  ripperdiagnostics/cyanrip-diagnostics-20261212T225808Z.json
+6e91f25e0e2a638a7c2d0df35885544c462000e6fcbe5948a580d490ee408e89  ripperdiagnostics/cyanrip-diagnostics-20261212T230013Z.json
+59eb05a6fc9e4aa77aaf397484ad7061ae3d7ed10d0b9fd3a7fd8d8b4800aa83  ripperdiagnostics/cyanrip-diagnostics-20261212T230209Z.json
+0f5befd76bcdf3ebcf8f3c1d9ddfc10318602cfc72bdebde4dd3515d64a49dd7  ripperdiagnostics/cyanrip-diagnostics-20261212T230414Z.json
+b0404fb3a0780903ee74ba18a0fc69c12ac95bec8e9e6da2561c467f8469f3c8  ripperdiagnostics/cyanrip-diagnostics-20261212T230609Z.json
+d17e6f36324ab47d8768857e322cc6f1c49406c94d818f000cceefdc462a9298  ripperdiagnostics/cyanrip-diagnostics-20261212T230810Z.json
+2fe46588df19fa07a0840ab3008895744ded7880284b43349870efd466a752a0  ripperdiagnostics/cyanrip-diagnostics-20261212T231003Z.json
+b8861f09d3e0c34de24bbd6e378ddc5904f3e21dc1cec3966efbd19e231dabee  ripperdiagnostics/cyanrip-diagnostics-20261212T231204Z.json
+e17785309077beede92c770618dbe9c202b2afaa61bbcfc5e66e5817d4a87638  ripperdiagnostics/cyanrip-diagnostics-20261212T234409Z.json
+7743173a7ac5f8ecaf8a6afdeabac6b4cdaf786c5d9e034b63f1684616b86f84  ripperdiagnostics/cyanrip-diagnostics-20261212T234557Z.json
+f6d0fc16bf346c5a336b2e1d7b7a61e861d93c88158db1310a0d83e1a6899d85  ripperdiagnostics/cyanrip-diagnostics-20261212T234720Z.json
+fe007aae6946c208315d4d01c512587a2ec2db1a0b8996a9563f02b90d51437c  ripperdiagnostics/cyanrip-diagnostics-20261213T000425Z-securingpass.json
+ed0f8b32c87a9eea9a7c761f539df14545687a3fdb490a805da117c32dfc8435  ripperdiagnostics/cyanrip-diagnostics-20261213T001545Z-chase-t05.json
+2979ceb1c62697341616f64b27abe1c189f9fcd5ea334121a6abda2f003e5dbb  ripperdiagnostics/cyanrip-diagnostics-20261213T001705Z-chase-t05.json
+7bf13e0a2a0e2dab61308ccd1ffdfaa9af661403b5739631978af2150945b59e  ripperdiagnostics/cyanrip-diagnostics-20261213T001825Z-chase-t05.json
+e918ca1ac9ac3b2ab3ba664c39f6bfa8e1ce6b72418a9ca9e5bc5385c8033c67  ripperdiagnostics/cyanrip-diagnostics-20261213T001944Z-chase-t05.json
+1643feff6ea507bc438d64b8dc71e90ba41eb7ba1223b5d49dd81789df66a07f  ripperdiagnostics/cyanrip-diagnostics-20261213T002106Z-chase-t05.json
+73f0e0bb87e2db9c3d92afa3335ed26cc750198a2daedf84da4d6196b649e422  ripperdiagnostics/cyanrip-diagnostics-20261213T002225Z-chase-t05.json
+a44b0fe0cf292ea52023703be4973600b0f1b3e5be77431cf87e8fa417c2d9dd  ripperdiagnostics/cyanrip-diagnostics-20261213T002345Z-chase-t05.json
+078ee89decb3e1d5a3bbcfd9b0438db2a5363b2fb695ed1332bae4dcd0d4982e  ripperdiagnostics/cyanrip-diagnostics-20261213T002507Z-chase-t05.json
+3a42a3cb239470b91bd2c3798f98bab0a35ef06de5e07f05f6c4b92124efba86  ripperdiagnostics/cyanrip-diagnostics-20261213T002629Z-chase-t05.json
+f81635222e0299950cbabe9f2d06b55c6929c2aeca12dd2fd93152499b985483  ripperdiagnostics/cyanrip-diagnostics-20261213T002748Z-chase-t05.json
+a3e88305962b3a76dbb909e014b924885eecac51d55256ecebdabf532f094825  ripperdiagnostics/cyanrip-diagnostics-20261213T002910Z-chase-t05.json
+a48a21532e73a7e4490f8f68e0bafdbf0bd84dd69905e2329e4c071ed30decff  ripperdiagnostics/cyanrip-diagnostics-20261213T003030Z-chase-t05.json
+75d1ad196618982b1674d25c7ea48622fe2c9f12a6b1ca6b0565efd99b763528  ripperdiagnostics/cyanrip-diagnostics-20261213T003152Z-chase-t05.json
+a71fa323deb7542ed7b2e4d0bcc2ad0234f3f8b6ee9811838e8d83c8ff297208  ripperdiagnostics/cyanrip-diagnostics-20261213T003313Z-chase-t05.json
+211b6f5c9b79614294bbcf6c089f33a8aa27a187e53b48b4d8c877625678f939  ripperdiagnostics/cyanrip-diagnostics-20261213T003433Z-chase-t05.json
+7bd2a94266b71b744eabda2711a47e372b107cec2e7db358ad48f63f8ebd5761  ripperdiagnostics/cyanrip-diagnostics-20261213T003716Z.json
+05b441150f37615cc7fc4a3938bd932612556a399f5f35643dcd900610eec4fc  ripperdiagnostics/cyanrip-diagnostics-20261213T005417Z-securingpass.json
+ea55286341b344110e54e15988174343593f5c6599d52cb27ae7771a8b693a5d  ripperdiagnostics/cyanrip-diagnostics-20261213T010029Z-chase-t05.json
+cd836ca8ae5e05b6acfd067f277dfb9eac3995eb802bb4cbb0692a5d6fe8360b  ripperdiagnostics/cyanrip-diagnostics-20261213T010151Z-chase-t05.json
+bbc2d598d75939b3e9f082dc7465796f7e3e7f7e6e99473ba64fb1b7bc0ec7a7  ripperdiagnostics/cyanrip-diagnostics-20261213T010313Z-chase-t05.json
+89f3a20593c8c559ac785fd1d8b3597bace4b5bbc6434fafaeb0f4cf8e7d0b9d  ripperdiagnostics/cyanrip-diagnostics-20261213T010432Z-chase-t05.json
+823c8d1bedc9cdb7c5e4cd4265b034af4700355099078637f1ec35f7f7bb64e6  ripperdiagnostics/cyanrip-diagnostics-20261213T010554Z-chase-t05.json
+416b4a53c245c1277a0c00712b987b65c1c5921b5c8c67eb958022db80022940  ripperdiagnostics/cyanrip-diagnostics-20261213T010714Z-chase-t05.json
+e78988c2b4669987fa01e5b3434380d8e7eb885b6f653f4370dbb88bacb92fd6  ripperdiagnostics/cyanrip-diagnostics-20261213T010834Z-chase-t05.json
+a5e8f8b7d7400e5bae48b41dea9dfe927ac2a4233491927f2ad421dc28007941  ripperdiagnostics/cyanrip-diagnostics-20261213T010956Z-chase-t05.json
+ddaa82ce9d440dcfb9d2836e70d4f9f0c91baec4a2a14ddfadc7fa4b7d3f908f  ripperdiagnostics/cyanrip-diagnostics-20261213T011118Z-chase-t05.json
+7247a42b42f969dde04260ac7e43ed387d79134fcf6127f5f301f40c824784da  ripperdiagnostics/cyanrip-diagnostics-20261213T011238Z-chase-t05.json
+590bd8ae57f9c8e26d20e6005b8a04e1fd4cb5a2b9e89ad863c787717f75db39  ripperdiagnostics/cyanrip-diagnostics-20261213T011357Z-chase-t05.json
+17995eaf333e6b8a4baa9d6c1ff510db9e8818fdd29258410a357292721c7caa  ripperdiagnostics/cyanrip-diagnostics-20261213T011518Z-chase-t05.json
+a008bbe75b7424f4a2a2fae79c362108a0333ed4f432bb8fa2cbd8d3a7725771  ripperdiagnostics/cyanrip-diagnostics-20261213T011637Z-chase-t05.json
+b6967839c21e1a8a03f9896df657e74e154361a3b09e7a6d7ad9ffe0928485b1  ripperdiagnostics/cyanrip-diagnostics-20261213T011759Z-chase-t05.json
+6c84f8323731d5aa6b928c19b4c571ca4ea9dcc5245fdab536c750a1caec6eb8  ripperdiagnostics/cyanrip-diagnostics-20261213T011919Z-chase-t05.json
+dff90e8bda2f375d298097115b2a9903c0bf30ee7bd9387eb7e815758e9bbb5f  ripperdiagnostics/cyanrip-diagnostics-20261213T012159Z.json
+f1f5880d3075cdd5eaddd0ef9167f44a5870e30a2a62662959e074350c3fbf9d  ripperdiagnostics/cyanrip-diagnostics-20261213T013859Z-securingpass.json
+267e05e7178f2891fddf7d1c89712ace216d3022606993ceac47f0d07a1a7ed6  ripperdiagnostics/cyanrip-diagnostics-20261213T015323Z-chase-t05.json
+780c5e5123767ed60d1470210791c43470cfb6dcba849b2048b0c96f97745781  ripperdiagnostics/cyanrip-diagnostics-20261213T015445Z-chase-t05.json
+84716bd7d4d7f18b06a715158a68dc03c80e4e25cfa07b79548f62242fda0bd0  ripperdiagnostics/cyanrip-diagnostics-20261213T015607Z-chase-t05.json
+5b7b842de0d799d57b3d775800d309fff16fb47ac2d9e2c591923c2ac1610508  ripperdiagnostics/cyanrip-diagnostics-20261213T015727Z-chase-t05.json
+634fc193488fe49cd1de9d36774e3989d158cbc8f6e0cd01941f98db5b52604b  ripperdiagnostics/cyanrip-diagnostics-20261213T015849Z-chase-t05.json
+bb251007fe32ba8480beda78825c41487c89e40aace9e73559e9d8f3e8694a4c  ripperdiagnostics/cyanrip-diagnostics-20261213T020010Z-chase-t05.json
+412e782df35421abaff82ae0bc05ffedac60cf27d7ada6115b43ae331624fb3d  ripperdiagnostics/cyanrip-diagnostics-20261213T020132Z-chase-t05.json
+78d19a94cac57912417ffdd7a896349f68b69e122421a4ecadb71df4d24cc334  ripperdiagnostics/cyanrip-diagnostics-20261213T020253Z-chase-t05.json
+b57ffe95eacdf91d05295a8cd0b33763659a5a8a05b8ff2b748995186434a96b  ripperdiagnostics/cyanrip-diagnostics-20261213T020413Z-chase-t05.json
+50b6e52229cefcab25c3ba94dd22bdf5ba6805e3ec6a42ce7c6b105462ee9e78  ripperdiagnostics/cyanrip-diagnostics-20261213T020535Z-chase-t05.json
+03a018fe33e15704c04452176270a7188f313226902871b04fb66d6ff26cbea9  ripperdiagnostics/cyanrip-diagnostics-20261213T020657Z-chase-t05.json
+034ad21ae2a9aa36e473e128ac604c6ad25a823cbe61724e03ee36af646ce2d0  ripperdiagnostics/cyanrip-diagnostics-20261213T020819Z-chase-t05.json
+e4e1cd33fb7d3842893146b139ffeee2c3a652bccd67affcb191fabd3be1f754  ripperdiagnostics/cyanrip-diagnostics-20261213T020941Z-chase-t05.json
+ebba02ac352b47891a3aa87670da06b38dfdad0e8d8c3d01978dadb78eb52ee6  ripperdiagnostics/cyanrip-diagnostics-20261213T021102Z-chase-t05.json
+14365e366573ad69fdeafe0ff11962ea2e046f7f3561e5c420a2a25b029193ec  ripperdiagnostics/cyanrip-diagnostics-20261213T021223Z-chase-t05.json
+cdf321fb2d4781fc8be7a8a3920e7d6bc35cbc8c3b95c7ca522cd29647fd0359  ripperdiagnostics/cyanrip-diagnostics-20261213T021507Z.json
+19a227988b232842fb84029a63870c47f6bdef83ae3c85b59cad8383e0f0b2c8  ripperdiagnostics/cyanrip-diagnostics-20261213T023207Z-securingpass.json
+dec68d9800e54a75c83738844eeb65ae817cbe58419563145c4b1c618a7a3ddf  ripperdiagnostics/cyanrip-diagnostics-20261213T024319Z-chase-t05.json
+cbdefe40233ad7c9a0a225d1d78e5dd00ba170a96642ab148a68cb25c0d7fe7e  ripperdiagnostics/cyanrip-diagnostics-20261213T024440Z-chase-t05.json
+9d47baa0c9d4bbfd1a71026c2237f99d6e630345a15bf0910aade17a010db7c4  ripperdiagnostics/cyanrip-diagnostics-20261213T024600Z-chase-t05.json
+ed89d5d660499a0b813fba092d736516167995fae6ea879faba9b3fe0e7a9298  ripperdiagnostics/cyanrip-diagnostics-20261213T024722Z-chase-t05.json
+37f1af6f738b3e891c49429501e42f78921979739f3f09083045e52af952e357  ripperdiagnostics/cyanrip-diagnostics-20261213T024843Z-chase-t05.json
+5a21a95b05cc50672e052471b93801f9a108194c6bc616d987ea6fe02387e40c  ripperdiagnostics/cyanrip-diagnostics-20261213T025005Z-chase-t05.json
+5996bdbe874cfa2f53614f4fe51ff57df318f96d6e6a3eb082d74e33a110c789  ripperdiagnostics/cyanrip-diagnostics-20261213T025125Z-chase-t05.json
+3728ff14da992b4d7c403fb008afd9a775e606faa8aaa863ca69f01d62f3efc3  ripperdiagnostics/cyanrip-diagnostics-20261213T025246Z-chase-t05.json
+0dcb6296baf92a9d4ed499076160983a93b8ceaf952aa29a5b829c097d409001  ripperdiagnostics/cyanrip-diagnostics-20261213T025406Z-chase-t05.json
+07de20b27dfc086591e45fa23337f9a39db5063506810906874e0305dfc6c75d  ripperdiagnostics/cyanrip-diagnostics-20261213T025527Z-chase-t05.json
+f19743e9aa539d0e99cbe21c9870052b5d2af190a193c0e296330d0efab5c983  ripperdiagnostics/cyanrip-diagnostics-20261213T025648Z-chase-t05.json
+ab073c5ed89865d00f53d9a0635ee2f6d0c59d91efe35ea788ae18650023e389  ripperdiagnostics/cyanrip-diagnostics-20261213T025810Z-chase-t05.json
+c3c999d222cdfdb1dad397056865fe13ccedb6ab7b05fb7f1e4405dbd8f296f8  ripperdiagnostics/cyanrip-diagnostics-20261213T025932Z-chase-t05.json
+f2362f4054064e98e0f40da6d94655773fb6ef8b08b4d49e0fd9d5cd5a397dc1  ripperdiagnostics/cyanrip-diagnostics-20261213T030052Z-chase-t05.json
+99401081b900bce748d0c59f0c94c0f383cb9b90f5b38ec67a353377512639c0  ripperdiagnostics/cyanrip-diagnostics-20261213T030212Z-chase-t05.json
+2801eb5052aa753823bace6eece57bb566ea61e2da72021a7361b9557c4626e3  ripperdiagnostics/cyanrip-diagnostics-20261213T030508Z.json
+a0770b7bc9368c7563dc3b0be9149f75e700c8c2cab7233b242921526f7c0401  ripperdiagnostics/cyanrip-diagnostics-20261213T032209Z-securingpass.json
+1a86d01f66cfc3248d654ef2554d639a1b8e2a96a9cec580c6da2a2a1eefd17b  ripperdiagnostics/cyanrip-diagnostics-20261213T033625Z-chase-t03.json
+1221567fa18107fcb68a54664abab044d1cc1628c2422d5541c2373c9cbf93c5  ripperdiagnostics/cyanrip-diagnostics-20261213T033812Z-chase-t03.json
+f965f3ab8f8798e1909740ee5d1e0b430d84fae5873ed32441ba0cac2ad006e2  ripperdiagnostics/cyanrip-diagnostics-20261213T034000Z-chase-t03.json
+4b6d80eb9e74bdeca805278f9d77fa82db31328d2d99ac545bdcdb79b45f88f7  ripperdiagnostics/cyanrip-diagnostics-20261213T034147Z-chase-t03.json
+84fb777f4868841342de6075c8c3afd80e4fd2a38dafa64d84e94c6dab77be40  ripperdiagnostics/cyanrip-diagnostics-20261213T034334Z-chase-t03.json
+de12d4a665a8fb1e73d02e3432d85ffa5edb679b45a1da4b509ab095ee2c0c47  ripperdiagnostics/cyanrip-diagnostics-20261213T034523Z-chase-t03.json
+2d273b4204df774d431b79cd9533827f5b0d61f7d714f0b4696a851abfffbf81  ripperdiagnostics/cyanrip-diagnostics-20261213T034709Z-chase-t03.json
+ffb5f13ffeb05c8cd6bcb9edf0b6783f67f19449a8a6bc8c133d06dd03338d9a  ripperdiagnostics/cyanrip-diagnostics-20261213T034856Z-chase-t03.json
+bdd0dcc2c139fc269bf3bc1e885dcf8e69f728f4a6deb247b06a0453a7edf560  ripperdiagnostics/cyanrip-diagnostics-20261213T035043Z-chase-t03.json
+199e783ff51d88f708fb50673aa9e3c06f4e476b246b0535f6d9eccd179973b0  ripperdiagnostics/cyanrip-diagnostics-20261213T035229Z-chase-t03.json
+646b54708e4636d6365b337ec1d62701a6e3f759b733ff4d99cbc16c2760a75b  ripperdiagnostics/cyanrip-diagnostics-20261213T035416Z-chase-t03.json
+b578a53df1f7dfa7033c475ad89f614c5a0352b2fd730a60218c548233dbdb44  ripperdiagnostics/cyanrip-diagnostics-20261213T035605Z-chase-t03.json
+8d71380d95afd059ac6a315025b3978fb07618494814b8b2fd035a47b62bc0c3  ripperdiagnostics/cyanrip-diagnostics-20261213T035752Z-chase-t03.json
+91adcc95206a2314789231269549b1369cbda84f870ee81b4f50284d44f774c8  ripperdiagnostics/cyanrip-diagnostics-20261213T035939Z-chase-t03.json
+2f6aa0f835944824c035feacb4787bc56e4b5a4e930150b86b22db3ab87c2442  ripperdiagnostics/cyanrip-diagnostics-20261213T040249Z.json
+e4d29463e281aace0565237172ce6a5af27bddcd227e2f4ba05f32ee2b0884ba  ripperdiagnostics/cyanrip-diagnostics-20261213T040437Z.json
+3354f6412286de1741095fcd89a50cd409a729e215549e2eb8df75b8a9fcc6f7  ripperdiagnostics/cyanrip-diagnostics-20261213T040600Z.json
+1e1108c9a11caa5c3251afb74c401f45a567e2f06a6654dca9a00096b2547d8e  ripperdiagnostics/cyanrip-diagnostics-20261213T040725Z.json
+2ec2b751e910f14fda46dbc1dd12a964b0d5642aa3d308ea6ff4fcfaaf3efc09  ripperdiagnostics/cyanrip-diagnostics-20261213T040916Z.json
+9d3692aa6b303839086f948f48d7bf442ba82ecf5ee9c9e55e4de87811757da6  ripperdiagnostics/cyanrip-diagnostics-20261213T041040Z.json
+cf6fac1bfd7ebe9ffc3c7678fbaee8e56435395f4e26763511afe4956b600286  ripperdiagnostics/cyanrip-diagnostics-20261213T041231Z.json
+34892769d966c976e0253d3226db27b35d6da007bc7a5596a1abe6b0c0f0a534  ripperdiagnostics/cyanrip-diagnostics-20261213T041354Z.json
+34c5f68a06ae0ad464d38d452841edaa5fd9488277ae22d90d27d6af58ae4c65  ripperdiagnostics/cyanrip-diagnostics-20261213T041546Z.json
+72cebd942d5319f1e5a2d278f9b59b69316f5dfb211df0ba8097685d550e794f  ripperdiagnostics/cyanrip-diagnostics-20261213T041712Z.json
+2e863c3d04fcdfdb48ffbca5476a19be4a343ca0a8e6a9e0bdd94868b0f404f9  ripperdiagnostics/cyanrip-diagnostics-20261213T041905Z.json
+ceaac4d3d4f8096f36142e82b451ca66d016375234d55afd92b2370b520e32b6  ripperdiagnostics/cyanrip-diagnostics-20261213T042030Z.json
+e1bc229a6ff92b24e4d6c7568d608d785000eaaec862088913f9cd0afcad471c  ripperdiagnostics/cyanrip-diagnostics-20261213T042222Z.json
+f24d29bc8e21a494797ef141d7d58fad545490f839e0c44b25a5ae11a195318b  ripperdiagnostics/cyanrip-diagnostics-20261213T042346Z.json
+eb7260a95a29667c2efbd3154a570897ce015c408d3966d5432f1a870401334f  ripperdiagnostics/cyanrip-diagnostics-20261213T042541Z.json
+30e0b6180448325d9557050886c783200f8b2ea8473eeb4c5de2b1ca04f4e5d7  ripperdiagnostics/cyanrip-diagnostics-20261213T042820Z.json
+deeef2a714198fc90824dd92530aefb5b65896efd1a846c9abf73ed09082273a  ripperdiagnostics/cyanrip-diagnostics-20261213T043059Z.json
+49f4f379d1d98173860c926327612adc8e9944b217a362a3f69e7fbf2b3154bc  ripperdiagnostics/cyanrip-diagnostics-20261213T043211Z.json
+7c78492d35cbfe73154cdc1496aaf4a51b842c1c9c30f51042bc8ff444b0418b  ripperdiagnostics/cyanrip-diagnostics-20261213T043337Z.json
+373cb5b73b89782f4c0a55e4a32b3c2b7955380174fe4bd5b7ba7695056ca408  ripperdiagnostics/cyanrip-diagnostics-20261213T043529Z.json
+4fcdb0d600d9d97c44a2c127db0b6a946d900848bb2c29765236ebc8c3b0e9a9  ripperdiagnostics/cyanrip-diagnostics-20261213T043719Z.json
+9425941f2de5cdbee167aa10195cb7adaa21e0c780d6e9262b60c6aaba17918e  ripperdiagnostics/cyanrip-diagnostics-20261213T043910Z.json
+f98916dcd725d53804bc23b8034091c6d18ee0a17bda92c2ac5b1d2baf0c1404  ripperdiagnostics/cyanrip-diagnostics-20261213T044035Z.json
+3da9bac43d1d749d1cb16af110f3ac706899ed9e6b1a2608660faa0158f87281  ripperdiagnostics/cyanrip-diagnostics-20261213T044201Z.json
+5ef8d21e2a60ad519d14a0c62de0ba8cc81d479e735da9cfa15b98e6297b7573  ripperdiagnostics/cyanrip-diagnostics-20261213T044355Z.json
+d081fa5004ab35bf85b3f6c7d4b52c8633ff8ba484c3107810de8da941aba748  ripperdiagnostics/cyanrip-diagnostics-20261213T044548Z.json
+a5db3ada93488f32a64b6845902c4d1b0e85f282aec670163ffb1995176fdc08  ripperdiagnostics/cyanrip-diagnostics-20261213T044739Z.json
+9c2c0e82e7417c4fe7ddc91d53f538f594561ba2036a36bd518206c66d0cc1b2  ripperdiagnostics/cyanrip-diagnostics-20261213T044903Z.json
+b8d2676d01580ae592250919ae97b3aa41dc424bea21156a6c851e76b33863a7  ripperdiagnostics/cyanrip-diagnostics-20261213T045027Z.json
+cc837bd17c74ed7aa541b843903ead76cb53c617beceff340ed2bebb3e556aa5  ripperdiagnostics/cyanrip-diagnostics-20261213T045152Z.json
+f8741deb7b4299500824763a1a5c408d5fc4dfd16e60e93046b7700b53aff00b  ripperdiagnostics/cyanrip-diagnostics-20261213T045346Z.json
+8c1d6b70f55bcdc3b6a5c4798e495b961eb863c462e74c333b4b813a03db6616  ripperdiagnostics/cyanrip-diagnostics-20261213T045539Z.json
+435c9ef461ccdf314f0e3a623eaeaab6a5057b63ae6f87d48dbd778076b9dc1d  ripperdiagnostics/cyanrip-diagnostics-20261213T045730Z.json
+ef1b5aaa8aac956233e62dd1c7c3007d326e20ef31ee53ee75386e16aa14c85f  ripperdiagnostics/cyanrip-diagnostics-20261213T045856Z.json
+461d5c23f9e65440fcca6ce8432c96d09f632112921fccdd078eeb46d13f219e  ripperdiagnostics/cyanrip-diagnostics-20261213T050047Z.json
+30718025544c420558503085bb8f3e8bfb64e08dd66d94a0a70d1928edb7607c  ripperdiagnostics/cyanrip-diagnostics-20261213T050101Z.json
+ea44834c637cf6678e10343434dbe6a1b03398918589a829f8c147e6c3f836f6  ripperdiagnostics/cyanrip-diagnostics-20261213T050252Z.json
+c37f7a05358ff6ea9dadbac9f9e288294aa898c5c636bdd7a776815f326b8b1b  ripperdiagnostics/cyanrip-diagnostics-20261213T051017Z.json
+5c5f1e4c1f07a5bb0d78ea416ced2906326c894062315f2a4ae54b4f1dab3ca9  ripperdiagnostics/cyanrip-diagnostics-20261213T051532Z.json
+d14dc042eb9671130873f26b27821a21682e3ea016931589c33af01c1b39dd42  ripperdiagnostics/cyanrip-diagnostics-20261213T052047Z.json
+de835e04376fc7ff5aa2c5ea6d3c2154161627ee8bba891ceea8c5c0c9cbb28a  ripperdiagnostics/cyanrip-diagnostics-20261213T052309Z.json
+f9411c3f467a28fc3723dc76af7363fa40324aa74b2aa866617589d0d7db3f8f  ripperdiagnostics/cyanrip-diagnostics-20261213T052324Z.json
+360a70a39a19c7ab5927e3c8d3819179d55502433ef2f3938d8da2a4d9015fea  ripperdiagnostics/cyanrip-diagnostics-20261213T052511Z.json
+0771dd8f39a48f88ac5e78265108de1e69e8debc8b583b1611abfa99aad45e49  ripperdiagnostics/cyanrip-diagnostics-20261213T052526Z.json
+d5b21927a1789aa8704d6e54660546e3656cffb792cbb130d4aa94353eef23f4  ripperdiagnostics/cyanrip-diagnostics-20261213T052646Z.json
+7cb1fa401f0db6c6d0dc3ba0125bfcd9581b08e157760d8ef65b2a575a0d98a1  ripperdiagnostics/cyanrip-diagnostics-20261213T052700Z.json
+de4e3a0ef42291bbf3183ad2b72174c4d14fa6fc3c0b5273f47d34cb48e6600d  ripperdiagnostics/cyanrip-diagnostics-20261213T052801Z.json
+2ae2569cc7be9148440c9a0e9c27e598a0aa72e9baa4d7f9c81b20759a4fd87a  ripperdiagnostics/cyanrip-diagnostics-20261213T053035Z.json
+eaf74921989c4b34604a54bfdf3613c4fde3e6b66441558c5d76da190c66dde1  ripperdiagnostics/cyanrip-diagnostics-20261213T053311Z.json
+96a177ca8667eb224dfb0adab2feec573b5db8840531facebe4cd3789b32b2fd  ripperdiagnostics/cyanrip-diagnostics-20261213T053546Z.json
+94463394e0fa91793767bcad24c4103eb10dba0b6e186f3d73b63d93501c75c5  ripperdiagnostics/cyanrip-diagnostics-20261213T053604Z.json
+2a0e59831176e45f172caaa970dde4f92c69c1351269c80981fc82972f9ca674  ripperdiagnostics/cyanrip-diagnostics-20261213T054018Z.json
+5924135ea3acda9c0f3a12ab41c460cd4ddc35efd592919675883df2f56ea791  ripperdiagnostics/cyanrip-diagnostics-20261213T054035Z.json
+c8f9962f48b9d57086fc682502bca7880064aa86b51ff7f8fa8ffa30080a2ad1  ripperdiagnostics/cyanrip-diagnostics-20261213T054226Z.json
+f120d495ad22098c83a21f72cdf19511c1b6c3d5e06d18e4e96311b7173183dc  ripperdiagnostics/cyanrip-diagnostics-20261213T054415Z.json
+b41f0ec105ce8a2b95dd98138c6db24b2dd81a8bfb6e2fd20c497859e8235f2a  ripperdiagnostics/cyanrip-diagnostics-20261213T054604Z.json
+ed0daef387f8218541288cea2c66e819066b7655b8e6cdc74251743b29da229f  ripperdiagnostics/cyanrip-diagnostics-20261213T071757Z.json
+b53c0a144e5cb82a7bfcbf18e586cbebc5d3ee585a7dcaef4d56a84c701cb00a  ripperdiagnostics/cyanrip-diagnostics-20261213T071835Z.json
+2bd7621bf54d60270ab3bb1ad34a209faaa424757b4fc7f709449b8ea7f98dbb  ripperdiagnostics/cyanrip-diagnostics-20261213T071906Z.json
+5b31c846605dfdcab0be2e04379f7b0e303a779b5b5ff1d17ec500d157e73af5  session/artifacts/02platterpus/log.txt
+4263cc41cbe85cf2f6bb60694846b0f519fb59bdd6b175abccf1c859aaba1a67  session/artifacts/03platterpus/drive-speed-history.jsonl
+e4765231a1061787799b15e35eb9a64b271702cdce007e727f7525526cca8c38  session/artifacts/04platterpus/config.toml
+5a4dd72be25394e0492a4fc39abed3d9b703988f397104ac2689354d05d9600b  session/run/aftercancel-1-Edit-script.png
+39d3b0b504afb7ba29caff2d048ec50d6e9c16a11f503c89ccb69cf7d0f1d2ed  session/run/aftercancel.png
+31c4606d0639a258d75b694a08d65e273feae3457bedca08d592723d7854b0ba  session/run/afterfullrip-1-Edit-script.png
+2ec9d8b590009dc37e93020d9ee1934d7ad0511a492708bea364d2801443a66f  session/run/afterfullrip.png
+439e9a8d8a10a04286986222b734114e9deff0aeb97a18477b8403f811b9fca0  session/run/aftermp3-1-Edit-script.png
+fa3428e91d9ae355d012a14ac728db940772f5b0c9e12c56e7bcaabafc954657  session/run/aftermp3.png
+def27bc4e8675dd2de8a28774b85a3b0a3a7b47d941f73cbe355c5045d7fb256  session/run/afteroverwrite-1-Edit-script.png
+26e0073c57e09407fd543db7549f6df4e037fa856b44d9dfd9ba07d762deb03d  session/run/afteroverwrite.png
+39012ce62711d4ffcc405d838759860320a983c0ee462ccc72710daa834ae9ac  session/run/afterrecovery-1-Edit-script.png
+f87ff5cdfee7004aeee9df24fe28205d1a9e3512c48eb6e1564d0e809f3370b7  session/run/afterrecovery.png
+206b196e81ab9b9a9e8a275977416b113f7217668b8f26d239e507ba73738820  session/run/aftersecurereread-1-Edit-script.png
+4c2e0b0d789237c8b15bc925c857d12eebf2b540b059073e6d70d068cc6d6b6a  session/run/aftersecurereread.png
+e334adb945c84cfa24a67e1c8b0f227afd14c7752ebeb0325f4d0f48242e4a68  session/run/afterwav-1-Edit-script.png
+22f869aa3701cf9e1ca64a8343b57e72a17d145b9b5b530d30abf09085c84ec9  session/run/afterwav.png
+21701aeeda9c3c8c25c46dbe3a665d329fb7af8742fe28a9c3c2d4373042ac43  session/run/cacheprobe1659.txt
+23f9d888d495d1eb6d1ce97e907e4849e4f276f8d01e02b0e8b12a10779e69c4  session/run/cacheprobe1659log.txt
+440a4979cf14d709da8494f98a78efb87b57eb5269d2b7f7d365232065249262  session/run/cacheprobe2549.txt
+69ce2c14af5f74fd4c4f55e60d5d2c9122f14261cfd57af384ae561c3051233e  session/run/cacheprobe2549log.txt
+bfe1e56170c49cd32c19a50a4a94c6a034135768b0dc1b65cf8c5f48d93d0106  session/run/dialogdependencies-1-Edit-script.png
+563952d953979ac1cf5e1fc0f010f90c3fa756cce2a0ab2da8434c7ab3fe3bd2  session/run/dialogdependencies-2-Optional-components.png
+c92febae2a4b8b0939795e39730e97c852fd98f47f3521a129dbd1fb11847b56  session/run/dialogdependencies.png
+2f120875f54c4c36706a690afa98da1b3f4a71d065681ebd562ef3ec2b20e21c  session/run/dialogdiagnostics-1-Edit-script.png
+03bc26de138c63096681c61ef4e4e024464d28ecf7d000a114b3e6c4458b65aa  session/run/dialogdiagnostics-2-Diagnostics.png
+c92febae2a4b8b0939795e39730e97c852fd98f47f3521a129dbd1fb11847b56  session/run/dialogdiagnostics.png
+17f90539a96ebf66987f8de2ba89cb3a971eae19edf2b2a7fc51942fed612530  session/run/dialogdrive-1-Edit-script.png
+f4a0dacf467bb116748cdfe8c7a45eb0937339ed8b250a019f624e18a4a9b6c8  session/run/dialogdrive-2-Set-up-drive.png
+bd342637075328e73a5812bcb05d68d310c84b2487ac2293c4483aab25c19cc8  session/run/dialogdrive.png
+d5aad9ec76e9330180280e85ed32143bdc27e7c365e0207772ec21a33161589d  session/run/dialogsettings-1-Edit-script.png
+43f62ceee8cc95cd47c69c691bb2f708f9a12b5e7ba6580c9882de543b9d8650  session/run/dialogsettings-2-Settings.png
+bd342637075328e73a5812bcb05d68d310c84b2487ac2293c4483aab25c19cc8  session/run/dialogsettings.png
+93ea4a5b4d70596b7119235576ad3ea969b411badcdc16e302f287be9edafd1c  session/run/dialogsettingsok-1-Edit-script.png
+43f62ceee8cc95cd47c69c691bb2f708f9a12b5e7ba6580c9882de543b9d8650  session/run/dialogsettingsok-2-Settings.png
+c92febae2a4b8b0939795e39730e97c852fd98f47f3521a129dbd1fb11847b56  session/run/dialogsettingsok.png
+d145c1b445c44a44af839e9810c2cfa33c7add0def7ceea2faffe09a3672bc7e  session/run/installripper1890.txt
+d37abf6223e243a5d15bd338805b0a09abd93827b60351c0a96f126bfafdffae  session/run/installripper1897.txt
+dd8c441c28fec9fe2286a2ae03f79d81614f3d40b03f80e7b4b1a221badb9af8  session/run/installripper1904.txt
+1810b9e1f53b8c34f31b24dcaf0d27234ed76f43d219f46794f9cee6cbf92fa0  session/run/installripper1911.txt
+5e9a47f8f39a9045a2ac42b843c50d8d653615c95a2bbf3e05c32599942a2a7a  session/run/installripper1919.txt
+44838e67c610bc78101eb7c2cba3c1c8f1f2f0c800f582eed6ba39207b166a3f  session/run/installripper1996.txt
+e1b2a01564fae73272b2750135e9c1cc56f1b4a76715614c0a2124b57c58287f  session/run/installripper2003.txt
+f5199f1f574091584f76840b939a248b3806494ac988e90472f453e02751ea44  session/run/installripper2016.txt
+03d1ce5e635185cec9c101666e081937cc7797032d6dc6e9e88de22cd36cdc59  session/run/installripper2029.txt
+7edabea94151a966ee8faf3c7a6959aa5294b3a38cca46a84f3cac33a0f111c6  session/run/installripper2042.txt
+e4c49f00e1e291cbc20477358c512eaac75e563d690a791778de13577b5b3116  session/run/installripper2050.txt
+28cfd9f7604cec072164c30965878193680db4906d45f6cb8165633ffe55af53  session/run/kerneldrivecap.txt
+28cfd9f7604cec072164c30965878193680db4906d45f6cb8165633ffe55af53  session/run/kerneldrivespeed.txt
+5b1e886494d0489551cbea89a29b21e10f5c64f502dd538b924972e6e710cb6f  session/run/kernelemptytray.txt
+28cfd9f7604cec072164c30965878193680db4906d45f6cb8165633ffe55af53  session/run/kernelfullrun.txt
+440d98c6c05d60d2a5471e9cb54e1f686eb84450cb0df9cfdb25ebc0f125959a  session/run/kernelthermal.txt
+02baeee7647f55435daab1e0d842593a56f0d2bf4918c11e17f37c86b53d8e53  session/run/report.json
+ffd51379909e51ba7b4639d7ad73e207b8e4279fe8685954568ae689b5dea47b  session/run/rig-check/MANIFEST.txt
+059e246459513f636ee844fdde1f2cc073c51406ef62789d640bd784af75ebad  session/run/rig-check/argv-probe-output.txt
+2d26e6bd278626ba3b5a7fdfd02a83c3d5f0df219813aef5442aac0076c918dd  session/run/rig-check/argv-probe.json
+ebf50d9e1d152ec6fbe6a2a9ac7ec77f781aff62ac252dc4c96f97e0074688b3  session/run/rig-check/ripper-version.txt
+a198302a54f38ca95090f4d9073ce6a3aac1dd77511b1a71105f70da6d7af6d5  session/run/tags0870.txt
+26a741516ef5c3a9a3cf013a6896b18dd98794f8fce1b543651de30826a27549  session/run/tags0946.txt
+b6b94e91920e4b0514b61fde5b3e86470466b41aabfaabe89c38747043d4a242  session/run/tags0988.txt
+9f41d6ca31634cbe4d435b67d4d9812593594160f17a49861c150e16d84c8958  session/run/tags1097.txt
+bd6b7494786d1e17df3f8cc824549ffa91d27ac786fecab0ffc8348221586e3e  session/run/tags1253.txt
+a71b164926fdda4160577e551ceea63346687d862db578cca9e9e2ff0519e108  session/run/tags1281.txt
+4cb25f58d1a5c57d45e68f5fa25f333d486d82ec4a732f7de551e25041cb6410  session/run/tags1309.txt
+bd6b10fead93c994f0bb775d6a9bc3a1b5b9b2cb3e3c1bd5ee26d0b78dfd4069  session/run/tags1340.txt
+37bb9d5421826ae17fae2bc3612d2fa8acb1ef23e64f0010a1d92f186bd5cd6e  session/run/tags1360.txt
+c000752e94fd2760fd22f632e0de049653c006088149726c68e7b38f3e8495f8  session/run/tags1380.txt
+eef5969598962241e3342e2047423ec6ebdf98229976f3a3ec6f48a7a3907a44  session/run/tags1400.txt
+ba92675c93c97b61b0707b9133e2e18b55666c4d8ebb7b77527cdda51f0a2432  session/run/tags1569.txt
+d8dea383b61c6d30a3a94050d8165d5bacc3c51738917f90e2c4fd75265f0513  session/run/transcript.txt
+d8dea383b61c6d30a3a94050d8165d5bacc3c51738917f90e2c4fd75265f0513  session/transcript.txt
+ccbe4b28aff0207bc56a33db7e7384c7f4ee580156260fe16f9ec3ff25227942  COMPONENTS.json
+7dc0ef669a9e4b4532ec99cde29eac5bc472905ee3342a0bafc43414bf43659b  DIAGNOSTICS.txt
+654f4bfbaaf0554fbdbe29afb6fa303bf60bf1499d6a030294985cb7b0d1afa1  SETTINGS.json
+4ea888e0b5e39eb81f9d9af4508bbab86967ea78942b136b9b9deba96f3d5bf7  SOURCES.txt
+c70533563876d5d8709eb4297863e51def7b0c1dcef376e0d2cc438c8a35607a  drive-report.txt
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 8376 home path(s), 0 hostname(s), names not checked (no list) in 28 member(s), and 44 in this manifest's own text
+  album/damaged sigterm 20261212t192337 platterpus-fork-g6366c07/damaged sigterm 20261212t192337 platterpus-fork-g6366c07 CD1.platterpus.json 1239 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 083081d56ec64c04612eaa20e29cfde8b8745ca76bf2a4f3187d97eb706eea82
+  album/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07/drivecap locked eject 20261212t192337 platterpus-fork-g6366c07.platterpus.json 1224 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 96deb83451430daedf65207bd61f2c701813ce0289ca7a5f8ddbbd9f05772180
+  album/isrc without the option 20261212t192337 platterpus-fork-g6366c07/isrc without the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json 1179 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 37069f39d27dd5472677423320c192c757c76057432f139a71e76a69f065ae40
+  album/isrc with the option 20261212t192337 platterpus-fork-g6366c07/isrc with the option 20261212t192337 platterpus-fork-g6366c07.platterpus.json 1060 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 85f8f127ec9cd4d3666ca7bf5f17d7daf212c2b5ee252b74ed11ef8341c4ffc1
+  album/repeat rip 5 20261212t192337 platterpus-fork-g6366c07/repeat rip 5 20261212t192337 platterpus-fork-g6366c07.platterpus.json 1081 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 328f21d5d1f4937e2de9f043855ed183276fbd34e6471d566908ceabac3cc9a2
+  session/artifacts/02platterpus/log.txt               1662 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e03270c591334ec23f81feb23e7e274e0ff75a585e1539ca379578a4166b3077
+  session/artifacts/04platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement b09925c5b9eacbd2efebfe751f69615fcb667bbf93d82de3d6596f86438f9b76
+  session/run/installripper1890.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 1d91df6cbb1cef78dd55cbd1cb391e5aee65676ae1f8cc96adeb94e690e76bc9
+  session/run/installripper1897.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e192a7b4b08a25c6568fe8ec80e64226e5e6e2af9956aac5e14688cd0310eebf
+  session/run/installripper1904.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 12fdbabd048f1b68a27f7b288c3752f75cf8b72239be6fa3607e30c97e4e048a
+  session/run/installripper1911.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 3e0eafda50c1b680dc7eaeb9e152e774479510cbfe4cf45daf19a39646a106d9
+  session/run/installripper1919.txt                    3 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 78ccfd0a8e14aa2b6d55b09b49cddbea522a2568bd1c5e4ccd057f160a7a6bde
+  session/run/installripper1996.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 50033e82bcae145d0ea51b2cdc5fea7848aef0bebd1747c9d72905c62c7549f4
+  session/run/installripper2003.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d883e35f517d0b1e2d745ff6667ac2fa5addfefeecb7913a1d7dfc27c39a7abc
+  session/run/installripper2016.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 4bcaf08052787df56ec83d6bbe967132a01ac16f31c8eebfd2856f16a64acf71
+  session/run/installripper2029.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e1172bf24e0408a4750921ea344ee8abd15b5e50add91396459876674e79c1d2
+  session/run/installripper2042.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 870f6b6c11cc85610dbea5b4b77e0240be763051dfdcad1b16db6098405ce2a7
+  session/run/installripper2050.txt                    11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 9a595a6f5e5fcccd7fb2f24f315efa06260c37d45a85c15f9b92aadce94f66ea
+  session/run/report.json                              260 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 43c2d67cf42ce64da0818166809d5e6b7c3a106b9fe6b9797d4157803c71737d
+  session/run/rig-check/MANIFEST.txt                   11 replaced, 0 hostname(s), 0 name(s); sha256 before replacement c97e5b3ada318119548c70018d7281c29a264ee068e1a28fd38a29f02cd1cddb
+  session/run/rig-check/argv-probe-output.txt          2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement ea45c25bda42e34c0adc0a974b58bbf1c617a7f1294b9433e7172c3f0ca93e3f
+  session/run/rig-check/argv-probe.json                1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 811b8a2e6215f5aec4d3fdf582fb5c5e1bffbeaffcb10df1c110dc1e72a3c823
+  session/run/transcript.txt                           260 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 1706bf631baf9f780525f726cc7456c7045bdb95c37353d8866c473c830cc7e0
+  session/transcript.txt                               260 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 1706bf631baf9f780525f726cc7456c7045bdb95c37353d8866c473c830cc7e0
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement ece3d1bd9d91d76af0384753a7db342cbf531128ca65b776679c01d5e6338691
+  DIAGNOSTICS.txt                                      9 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 9ff763f0e34663936208be3be00beebe2086576b8d92c051f771b6a63bc82499
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 2143f04995f91416e00eac7e0b8bfbc6afeb8542713aa014777f2ea9be7eb79d
+  SOURCES.txt                                          8 replaced, 0 hostname(s), 0 name(s); sha256 before replacement a9a782de1208540d1793e594c8ac354573642b5fa8557469ff48bed59dc852f7
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .jsonl .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 67108864 B across the whole payload, and the
+newest 20 bundles of each kind are kept in the folder
+of files to send.
