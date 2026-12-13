@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.136] — 2026-12-13
+
 ### Added
 
 - Checkpoints: a release proven good (its primary Full acceptance run clean, its handshake round closed GO, no open bug, and the owner's word) is frozen on a locked `checkpoint/vX.Y.Z` branch, with the fork's matching build, and recorded with a test that holds each row's shape (`docs/architecture.md` §6.3a, KDD-52). The first candidate is 0.8.1.
@@ -23,6 +25,9 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- The cyanrip build under test, `.38`, is now placed among the fork's published builds (on beta since 2026-12-10), so the Full acceptance run's de-emphasis check can say where that build measures loudness instead of being blocked (TASKS R343).
+- The Full acceptance run no longer ends early after cancelling the damaged disc's rip. The check that the drive was released ran a quarter of a second after the cancel, refused the still-ending rip and stopped the run, so the census, the unknown disc and the last step never ran (the owner's run of 2026-12-12). It now waits for a cancelled rip to end, inside its own limit, says how long that took, and then asks (TASKS R354).
+- The read-speed cap's eject-button step (X7) no longer leaves a failed wait behind it. It waits for its rip to end on every path, and the step after it now checks that no rip is left instead of waiting for one that had already ended (TASKS R347; failed in the runs of 2026-12-10 and 2026-12-12).
 - Set up drive no longer says a drive was "measured with an older setup" after you set it up again. During a drive review only the automatic check counted, so when it had not run, *Re-detect* or *Check the offset* measured part of the drive and the warning never cleared (the owner, 2026-12-12, after setting the drive up on cyanrip `.38`). Either button now re-measures everything the review needs and ends it.
 
 ## [0.7.135] — 2026-12-10
@@ -20361,7 +20366,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...HEAD
+[0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
 [0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
 [0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
 [0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
@@ -20467,4 +20473,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.135.*
+*Last updated for Platterpus v0.7.136.*

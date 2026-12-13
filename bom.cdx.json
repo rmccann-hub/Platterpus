@@ -15,7 +15,7 @@
           "type": "application",
           "group": "platterpus",
           "name": "scripts/emit_bom.py",
-          "version": "0.7.135"
+          "version": "0.7.136"
         }
       ]
     },
@@ -23,14 +23,14 @@
       "type": "application",
       "bom-ref": "platterpus",
       "name": "platterpus",
-      "version": "0.7.135",
+      "version": "0.7.136",
       "description": "A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)",
       "licenses": [
         {
           "expression": "GPL-3.0-only"
         }
       ],
-      "purl": "pkg:pypi/platterpus@0.7.135",
+      "purl": "pkg:pypi/platterpus@0.7.136",
       "externalReferences": [
         {
           "type": "vcs",
@@ -585,7 +585,7 @@
         },
         {
           "name": "platterpus:pin-under-review",
-          "value": "6366c07 (0.9.4-rc3+platterpus.38, round 45, published: no)"
+          "value": "6366c07 (0.9.4-rc3+platterpus.38, round 45, published: yes)"
         },
         {
           "name": "platterpus:test-pin",
@@ -647,7 +647,7 @@
         },
         {
           "name": "platterpus:published",
-          "value": "no"
+          "value": "yes"
         }
       ]
     },

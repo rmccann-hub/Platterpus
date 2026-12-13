@@ -311,3 +311,29 @@ def test_drivecaps_killed_rip_locks_the_tray_and_g_measures_what_is_left() -> No
     # Only F's rip locks the tray among the `cyanrip` steps; the app rip of
     # section J sends it as every app rip does.
     assert [s for s in _rips(steps) if "(lock-tray)" in s.args] == killed
+
+
+def test_nothing_waits_for_a_rip_the_press_step_already_waited_out() -> None:
+    """R347: `press-eject-button` waits for X7's rip to end itself, so a
+    `wait-for-rip` after it found no rip and FAILED, in the one-disc run of
+    2026-12-10 and the Full acceptance run of 2026-12-12. Every script that
+    presses asks that no rip is left instead."""
+    from pathlib import Path
+
+    scripts = Path(__file__).resolve().parents[1] / "src" / "platterpus" / "rig_scripts"
+    checked = 0
+    for path in sorted(scripts.rglob("*.txt")):
+        steps = [
+            line.strip()
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        for at, line in enumerate(steps[:-1]):
+            if line.startswith("press-eject-button"):
+                checked += 1
+                assert not steps[at + 1].startswith("wait-for-rip"), (
+                    f"{path.name}: {steps[at + 1]!r} after {line!r} waits for a rip "
+                    "the press step already waited out"
+                )
+                assert steps[at + 1] == "expect-no-rip", (path.name, steps[at + 1])
+    assert checked >= 4, f"only {checked} press step(s) found: the scan broke"

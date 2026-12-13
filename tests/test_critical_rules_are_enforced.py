@@ -1085,6 +1085,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
     # **322 -> 355** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `swap-disc optional` and `swap-disc back` (the disc the run began with, answered before the tray opens, and another disc reopening it), and the optional swap's own words when the person skips the part. The grammar and the decisions are `disc_swap.py`'s; this is the half that touches the window.
     "uiscript/disc_swap_verbs.py": 355,
+    "uiscript/locked_eject_verbs.py": 314,  # 2026-12-13 (R347): crossed 300 by 14: the press step waits out its rip on every path, so the step after it never meets a rip; one engine, kept whole.
     # Joined 2026-12-04 (TASKS R263): the up-front estimate gains the range it is shown as before a rip (`forecast_range`, `forecast_left`), beside the figure it is the range of.
     # **328 -> 375** (2026-12-04, TASKS R263): the securing pass's whole time left as a range (`securing_left`), the same model as the up-front estimate's re-reads: N+1 reads to the ceiling, at the reading multiple the running read measures.
     "rip_estimate.py": 375,
@@ -1755,7 +1756,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
     # R45 (2026-12-08): round 45 opens; PIN_UNDER_REVIEW_ROUND's history gains its line, 4099 -> 4102.
     # **4102 -> 4168** (2026-12-09, round 45's build under test): `.38` (`6366c07`, unpublished) named the build under review: the move beside the constant, `PIN_UNDER_REVIEW_IS_PUBLISHED` False with why, its tag in eight per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `6366c078`.
-    "deps/fork_source.py": 4168,
+    "deps/fork_source.py": 4178,  # 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the

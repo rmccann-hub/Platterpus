@@ -172,13 +172,19 @@ def test_without_a_locked_rip_neither_asks_anything(
     monkeypatch.setattr(drive_tray, "request_eject", lambda d: asked.append(d))
     run = _Runner(("cyanrip", "-l", "1-3"))
     run.mixin._do_eject_while_ripping(_step("eject-while-ripping"))
-    run.mixin._do_press_eject_button(_step("press-eject-button"))
-    assert [o for o, _ in run.records] == [Outcome.INFO, Outcome.INFO]
-    assert all(
-        d.startswith("not measured: the rip under it was not started")
-        for _, d in run.records
+    assert [o for o, _ in run.records] == [Outcome.INFO]
+    assert run.records[0][1].startswith(
+        "not measured: the rip under it was not started"
     )
-    assert asked == [] and run.announced == [] and run.predicate is None
+    assert run.predicate is None
+    # R347: the press step measures nothing either, but waits for the rip to end,
+    # so the step after it never meets that rip.
+    run.mixin._do_press_eject_button(_step("press-eject-button"))
+    outcome, detail = run.settle()
+    assert outcome is Outcome.INFO
+    assert detail.startswith("not measured: the rip under it was not started")
+    assert run.mixin._window._rip_worker is None
+    assert asked == [] and run.announced == []
     assert run.mixin.hand_prompt_line() == ""
 
 
@@ -321,11 +327,12 @@ def test_read_speed_cap_asks_both_under_its_own_rip_and_records_the_rip() -> Non
         assert verbs.count("eject-while-ripping") == 1, name
         assert verbs.count("press-eject-button") == 1, name
         assert verbs[at - 2 : at] == ["rip", "wait"], name
-        # R312: the rip is waited for before its result is read; on the
-        # not-measured path both eject steps return at once.
+        # R312: the rip has ended before its result is read. R347: the press
+        # step waits it out on every path, so the step after it asks that no
+        # rip is left rather than waiting for one.
         assert verbs[at + 1 : at + 5] == [
             "press-eject-button",
-            "wait-for-rip",
+            "expect-no-rip",
             "record-accuracy",
             "pick-release",
         ], name
@@ -383,15 +390,18 @@ def test_the_forks_not_held_row_asks_nobody_and_sends_nothing(
     monkeypatch.setattr(drive_tray, "request_eject", lambda d: asked.append(d))
     run = _Runner(_LOCKED, lines=("cyanrip 0.6.37", _NOT_HELD))
     getattr(run.mixin, f"_do_{verb.replace('-', '_')}")(_step(verb))
-    outcome, detail = run.settle(end_rip_after=10**6)
+    pressing = verb == "press-eject-button"
+    # The request step leaves the rip reading for the press step; the press step
+    # waits it out (R347), so here the rip ends a few ticks in.
+    outcome, detail = run.settle(end_rip_after=3 if pressing else 10**6)
     assert outcome is Outcome.INFO
     assert detail.startswith(
         f"not measured: the drive's lock was not held ({_NOT_HELD})"
     )
-    assert detail.endswith("nothing was sent and nobody was asked")
+    assert "nothing was sent and nobody was asked" in detail
     assert asked == [] and run.announced == []
     assert run.mixin.hand_prompt_line() == ""
-    assert run.mixin._window._rip_worker is not None  # the rip runs on
+    assert (run.mixin._window._rip_worker is None) is pressing
 
 
 def test_a_step_waits_for_the_row_then_asks_once_it_says_held(
@@ -421,6 +431,6 @@ def test_no_row_within_the_bound_is_not_measured(
     monkeypatch.setattr(le, "LOCK_LINE_WAIT_S", 0.0)
     run = _Runner(_LOCKED, lines=("cyanrip 0.6.37",))
     run.mixin._do_press_eject_button(_step("press-eject-button"))
-    outcome, detail = run.settle(end_rip_after=10**6)
+    outcome, detail = run.settle()
     assert outcome is Outcome.INFO and "printed no Tray lock: line" in detail
     assert run.announced == []
