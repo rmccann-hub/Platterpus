@@ -18,6 +18,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- The evidence filing tool names the damaged-disc cancel's rip folder, which the Full acceptance run of 2026-12-12 was the first to reach (on evidence at `d51918e2`).
 - The evidence filing tool names the one-disc run's console-close rip folder, so that run's bundle files without a refusal (round 45's one-disc run of 2026-12-10, on evidence at `917714a0`).
 
 ### Fixed
