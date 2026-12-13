@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.136] — 2026-12-13
+
 ### Added
 
 - Checkpoints: a release proven good (its primary Full acceptance run clean, its handshake round closed GO, no open bug, and the owner's word) is frozen on a locked `checkpoint/vX.Y.Z` branch, with the fork's matching build, and recorded with a test that holds each row's shape (`docs/architecture.md` §6.3a, KDD-52). The first candidate is 0.8.1.
@@ -20364,7 +20366,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...HEAD
+[0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
 [0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
 [0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
 [0.7.133]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.132...v0.7.133
@@ -20470,4 +20473,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.135.*
+*Last updated for Platterpus v0.7.136.*
