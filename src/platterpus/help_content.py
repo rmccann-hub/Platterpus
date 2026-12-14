@@ -43,10 +43,17 @@ WHERE_TO_SEND: str = (
 #: program name. Substituted at render time by :func:`user_guide` — see there for
 #: why a literal ``platterpus`` was a real, operator-blocking bug and not a
 #: cosmetic one. Chosen to be visibly not-a-command so a reader of the raw string
-#: cannot mistake it for one; the guide contains no other braces, but the
-#: substitution is a plain ``str.replace`` rather than ``.format`` so that adding
-#: some later cannot turn the whole guide into a formatting error.
+#: cannot mistake it for one; the guide's only other braces are
+#: :data:`TESTS_TOKEN`'s, and the substitution is a plain ``str.replace`` rather
+#: than ``.format`` so that adding some later cannot turn the whole guide into a
+#: formatting error.
 INVOCATION_TOKEN: str = "{cmd}"
+
+#: Where the list of pre-built tests goes in the guide, one line per test, built
+#: at render time by :func:`prebuilt_test_lines` from `uiscript/prebuilt.py`'s
+#: own words (TASKS R290, gap G17). Written out by hand, the list described five
+#: of the twenty-two tests and fell behind each time a test was added.
+TESTS_TOKEN: str = "{tests}"
 
 # The user guide, rendered as Markdown by HelpDialog. Keep it task-oriented and
 # in step with the actual UI — when a feature changes, update the relevant
@@ -767,6 +774,11 @@ The box under the choice says what will run, roughly how long it takes, and
 whether it counts as evidence. **Edit script…** opens the chosen test in the
 test-script console instead, to read or change it first.
 
+**What each test is for, and when to run it**, one line each, in the words
+Run tests uses:
+
+{tests}
+
 **A disc MusicBrainz does not know has a test of its own, and a part of Full.**
 The Full acceptance run stops when it cannot identify the reference disc,
 because every rip after that would be about a release nobody chose; its
@@ -970,4 +982,24 @@ def user_guide() -> str:
     """
     from platterpus.build_info import self_invocation
 
-    return USER_GUIDE.replace(INVOCATION_TOKEN, self_invocation())
+    return USER_GUIDE.replace(INVOCATION_TOKEN, self_invocation()).replace(
+        TESTS_TOKEN, prebuilt_test_lines()
+    )
+
+
+def prebuilt_test_lines() -> str:
+    """One Markdown line per pre-built test: its title, what it is for, and when.
+
+    Read from :data:`platterpus.uiscript.prebuilt.PREBUILT`, the list Run tests
+    shows, at render time, so a test added there is in the Guide the same day
+    (TASKS R290, gap G17). Imported inside the function for the reason
+    :func:`user_guide` gives: this module stays import-light. A test with no
+    *when* line still gets its title and purpose, never a blank.
+    """
+    from platterpus.uiscript.prebuilt import PREBUILT
+
+    return "\n".join(
+        f"- **{test.title}**: {test.about}"
+        + (f" *When:* {test.when}" if test.when else "")
+        for test in PREBUILT
+    )

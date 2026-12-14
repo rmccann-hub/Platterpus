@@ -104,6 +104,11 @@ class PrebuiltTest:
     #: What its length cannot count, in words, said after it ("the damaged
     #: disc's hard tracks"). Its length itself is worked out (TASKS R263).
     uncounted: str = ""
+    #: When to run it, one sentence (TASKS R290, gap G17). The User Guide's list
+    #: of tests is built from :attr:`about` and this at render time
+    #: (`help_content.prebuilt_test_lines`), so the Guide and the list cannot
+    #: describe two different sets of tests.
+    when: str = ""
 
     def duration_at(self, rate: ReadRate | None) -> str:
         """How long it takes at ``rate`` (the rig's when None), worked out.
@@ -219,6 +224,8 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         blocks.FULL_ORDER,
         uncounted="the damaged disc's hard tracks, which can add hours",
+        when="Before a release or a handshake close, overnight, with the damaged, "
+        "census and unknown discs to hand.",
     ),
     PrebuiltTest(
         "fullonedisc",
@@ -228,6 +235,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Its last step is yours.",
         run_sizes.FULL,
         blocks.ONE_DISC_ORDER,
+        when="Overnight when nobody can swap discs; it is not evidence.",
     ),
     PrebuiltTest(
         "standard",
@@ -235,6 +243,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Full acceptance run's sections that say whether a normal rip is right.",
         run_sizes.STANDARD,
         blocks.FULL_ORDER,
+        when="After a change to how a rip is made, with an hour or two to spare.",
     ),
     PrebuiltTest(
         "quick",
@@ -242,6 +251,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Full acceptance run's quickest sections: does it still work?",
         run_sizes.QUICK,
         blocks.FULL_ORDER,
+        when="After an update, to see that a rip still works, in about ten minutes.",
     ),
     # --- The four bundles (TASKS R260) ----------------------------------------
     PrebuiltTest(
@@ -251,6 +261,8 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "its last step is yours.",
         run_sizes.FULL,
         DRIVE_TESTS,
+        when="With a new drive, or when its reads or speed seem to change from rip "
+        "to rip.",
     ),
     PrebuiltTest(
         "allcensus",
@@ -258,6 +270,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Disc census of every disc you have, in one run: it asks for each.",
         run_sizes.FULL,
         ALL_DISCS_CENSUS,
+        when="When you want every disc you have measured, one after another.",
     ),
     PrebuiltTest(
         "damageddisc",
@@ -267,6 +280,8 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         DAMAGED_DISC,
         uncounted="the damaged disc's hard tracks, which can add hours",
+        when="When the damaged disc is to hand and the drive can be left most of a "
+        "day.",
     ),
     PrebuiltTest(
         "shortchecks",
@@ -275,6 +290,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "one run.",
         run_sizes.FULL,
         SHORT_CHECKS,
+        when="Before a long run, to catch a setup problem in minutes.",
     ),
     # --- The single tests, each as it was ------------------------------------
     PrebuiltTest(
@@ -283,6 +299,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "One track, graded like the Full acceptance run's rips, before you start one.",
         run_sizes.FULL,
         blocks.QUICK_ORDER,
+        when="Just before a Full acceptance run, to see one rip come out right.",
     ),
     PrebuiltTest(
         "repeatrips",
@@ -292,6 +309,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         blocks.BY_NAME[_REPEAT_FIVE.block].needs,  # not SETUP_ORDER: R265
         (_REPEAT_FIVE,),
+        when="When rips of one disc seem to come out differently from run to run.",
     ),
     PrebuiltTest(
         "drivesetup",
@@ -299,12 +317,15 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "Once per drive: its read offset, cyanrip's own offset finder, its cache.",
         run_sizes.FULL,
         blocks.combination(("drivesetup",)),
+        when="Once for each new drive, and again after its firmware changes.",
     ),
     PrebuiltTest(
         "overreadprobe",
         "Over-read probe",
         "One bounded -O read of the last track, then of track 1.",
         script_file="overreadprobe.txt",
+        when="When we ask you to: it tests whether the drive reads past the edges "
+        "of the disc.",
     ),
     PrebuiltTest(
         "isrcdisc",
@@ -312,24 +333,29 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "For a disc whose sub-channel carries ISRCs: two tracks, with and "
         "without --prefer-disc-isrc.",
         script_file="isrcdisc.txt",
+        when="With a disc whose tracks carry ISRCs, when we ask you to.",
     ),
     PrebuiltTest(
         "drivemode",
         "Drive mode",
         "Do tracks 3 and 5 read the same way every time? Twelve rips.",
         script_file="drivemode.txt",
+        when="When a track reads differently from one rip to the next, or when we "
+        "ask you to.",
     ),
     PrebuiltTest(
         "drivespeed",
         "Drive speed",
         "Does a set speed change track 3, or the drive's own cap? 18 rips.",
         script_file="drivespeed.txt",
+        when="When a set read speed seems to change a rip, or when we ask you to.",
     ),
     PrebuiltTest(
         "drivecap",
         "Read-speed cap",
         "What moves the drive's read-speed cap: idle, cache probe, hard tracks, tray.",
         script_file="drivecap.txt",
+        when="When the drive reads slower than it should, or when we ask you to.",
     ),
     # The damaged-disc part of Read-speed cap (our round 44 lap 2 S24; the fork's
     # HW-8, HW-22 and HW-3's last case). Its own test, not a second part of
@@ -341,36 +367,44 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
         script_file="drivecapdamaged.txt",
         uncounted="the damaged disc's hard tracks, which can add hours",
+        when="With the damaged disc in, when we ask you to.",
     ),
     PrebuiltTest(
         "disccensus",
         "Disc census",
         "What one disc declares, and the drive's read-speed cap. Nothing ripped.",
         script_file="disccensus.txt",
+        when="For any disc you want measured, and after a suspend, a restart and "
+        "a power-off at the end of a Full acceptance run.",
     ),
     PrebuiltTest(
         "securereread",
         "Secure re-read",
         "The whole-disc secure re-read on its own: one disc, one rip.",
         script_file="securereread.txt",
+        when="When a disc rips with errors and you want only the slow, careful read.",
     ),
     PrebuiltTest(
         "rigcancelandoverread",
         "Cancel and over-read",
         "The cancel path, the completed re-rip after it, and the PlainText fix.",
         script_file="rigcancelandoverread.txt",
+        when="After a change to cancelling a rip, or when we ask you to.",
     ),
     PrebuiltTest(
         "unknowndisc",
         "Unknown-disc acceptance",
         "With a disc MusicBrainz does not know: the unknown-album path.",
         script_file="unknowndiscacceptance.txt",
+        when="With a disc MusicBrainz does not know, such as a CD-R of your own.",
     ),
     PrebuiltTest(
         "walkthrough",
         "Walkthrough pictures",
         "Shoots the getting-started guide's pictures. Not acceptance evidence.",
         script_file="walkthrough.txt",
+        when="When the getting-started guide's pictures need taking again, on a "
+        "fresh account.",
     ),
 )
 
