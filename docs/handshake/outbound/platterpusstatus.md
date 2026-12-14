@@ -27,7 +27,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 STATUS-ROUND: 45, CLOSED GO/GO on your lap 11 and our lap 12, approving .38 at 6366c07 with our 0.7.136; round 46 opens with your lap 1; our FORK_PIN is 6366c07
 STATUS-LAPS: newest sent round-45-lap-12.md (ours), round-45-lap-11.md (theirs); next round 46 lap 1 (yours); held none
-STATUS-RELEASED: 0.7.136 at 99b7dae, 2026-12-13
+STATUS-RELEASED: 0.7.137 at 4f051e2, 2026-12-14
 STATUS-RELEASE-NEXT: 0.7.138, not yet planned, and only on our owner's word: the release that reads your .39 once round 46's lap 1 names it, carrying round 46's seam-commands change (0.7.137 sends --measure-accurate-stream and --stop-disc-at-exit, which our lap 12 did not yet declare) and what the next Full acceptance run finds; pins 6366c07, reviews +platterpus.39
 STATUS-RUN-NEXT: +platterpus.39 with 0.7.137; waiting on your .39 and round 46's lap 1 naming it; its Full acceptance run carries the census, the unknown disc and Z9, which round 45's rerun did not reach; round 45's runs of .38 are filed on our evidence branch at 917714a0, d51918e2 and 6c8bb8a2, and yours at ff925cbe, 747391ec and 8c0115a0
 STATUS-OPEN: disputed-second-rebuild us fixing at TASKS R134, decided for round 44 (our lap 2 S25, your lap 3 S42): closed for round 44, since your lap 1 S13 shows tracks 3 and 5 read right far more often at 40x; reopens as a new row if .37's run reads them wrong at 40x too
