@@ -50,6 +50,19 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 - A window Platterpus shows while you are working in another program is put under that program instead of over it, and every window that comes forward during a test run, or takes the keyboard without a click, is named in the log and in the run's bundle (`WINDOWS-TO-FRONT.txt`), so the next run says which ones did (TASKS R346; whether Plasma keeps them under is for the owner's next run to show).
 - Run tests shows every pre-built test's row whole: a long row (Full acceptance, Damaged disc) wraps inside the list instead of hiding behind a sideways scroll bar, and a shorter tab no longer sits above a large empty area, since the description of the chosen test takes that space (TASKS R284, gap G11).
 - Set up drive says what happened once a disc has checked a saved offset: the top line no longer asks you to click Save offset after the offset is saved (it says it is saved, and when a disc confirmed it), the measured line says what was measured instead of the rule for when a saved offset is kept, a first save gets its own line, and the results box is as tall as its text, with no empty area under it (TASKS R345, the owner's screenshot of 0.7.135).
+- The acceptance runs check the dependency window instead of only photographing it. Right after the window opens, a new step (`expect-installed dependencies`) fails when the check did not finish, left a dependency out, or found one missing or below its minimum, naming each; Picard, which no run starts, is only reported. A ripping container without `flac` used to show in that picture and then fail the verification on every track of the night; now the run says so before its first rip (TASKS R337).
+
+### Changed
+
+- The README walks through a first rip once instead of three times. *Installation* says how to get Platterpus and hands over to *Getting started*; the old *First run* section, which had drifted (a per-track progress bar and an "Unknown Album flow" the app no longer has), is gone. What only it said is now in *Getting started*, in the app and the README alike: the dependency check at each start and how a missing one is offered, AccurateRip's list of drive offsets, choosing among several drives, ripping a disc MusicBrainz does not have, **View log** and moving a finished rip into your library (TASKS R300).
+
+### Removed
+
+- The colon half of the cyanrip contribution kit in `scripts/cyanrip/`: the fork-setup and build scripts, the colon-fix patcher and its tests, the colon issue and pull-request bodies and the fix's proof harness. Upstream cyanrip fixed the colon bug before the issue was filed, Platterpus has sent an escaped colon since round 7, and the setup wizard builds the fork itself. The kit keeps the encoder-arguments issue, and the bill of materials now reads upstream cyanrip's address from `deps/fork_source.py` (TASKS R241).
+
+### Fixed
+
+- Three text patterns no longer slow down with the square of a long run of blanks or zeros (one with the cube), and read exactly what they read before: the old drive list's header line, the row of the fork's message table that the ripper message generator reads, and a lap file's name as the round digest reads it. Each is held to its old form by a test, so the list of slow patterns waiting for a fix is now empty (TASKS R329).
 
 ## [0.7.136] — 2026-12-13
 

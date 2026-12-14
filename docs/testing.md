@@ -4032,7 +4032,7 @@ defect, and two of those sections are archival.
 | A | ARCHIVAL | which binary produced the artifact — provenance, by definition |
 | B | ARCHIVAL | settings reach cyanrip's argv; a nudged read offset rips the next disc wrong with a clean-looking log |
 | C | ARCHIVAL | a guard that fails to refuse writes bad data |
-| D | UX | dialogs open and close; annoying when wrong, not a claim about a disc |
+| D | UX | dialogs open and close; annoying when wrong, not a claim about a disc. **Since 2026-12-14 the dependency check its dialog shows is asserted too** (`expect-installed dependencies`, TASKS R337): a missing tool fails D as UX on its own, and as ARCHIVAL when a later archival section fails for the same missing tool (the shared-root-cause rule above); declared before it first runs |
 | D2 | UX | Settings OK saves the running settings and changes none; a setting OK lost is wrong on the next launch, not in a rip already made |
 | E | ARCHIVAL | wrong release → wrong tags → a wrong archival record |
 | E2 | ARCHIVAL | the offset override off (C4, added 2026-10-06): a drive the AccurateRip list does not carry must be refused at Start, not ripped at an offset nobody chose. Archival on B's reasoning: the read offset is the calibration every rip's accuracy rests on, and a rip at no offset has a clean-looking log. On a listed drive the step is `unreachable` (N/A): not a pass and not a failure, counted as such in the RESULT line and the closing dialog |

@@ -178,15 +178,19 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Advanced submenu are retired), and the closing `log` line names Help -> Report
 #: a problem -> Open the folder of files to send: words only, the
 #: step counts unchanged (merged after the harness work above).
+#: Re-pinned 2026-12-14 for TASKS R337: section D asserts the dependency window
+#: it opens (`expect-installed dependencies` after `open dependencies`) instead
+#: of only photographing it: one step more in each Full run
+#: (merged after the work above): 1332 (1582 expanded); the one-disc file 1197.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "b09dcaa0723416df0225a1b273e51733bbda19ddbae84c9c1be7d4d5031a00a2",
-        1331,
+        "79327f9dc19100c22dd8dbb2a055658d1b8a39851dce8a5affaced3f650fde4e",
+        1332,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "fc640b01723fa04e84b282b216ee85ab580d51040a6e0e619f23d21783bb3fc6",
-        1196,
+        "5997b80e8db942f8a4c159cbd11b020a05b143a65a7886da131afae4b95a2ed4",
+        1197,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -375,7 +379,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1581), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1582), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

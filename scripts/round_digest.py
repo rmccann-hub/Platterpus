@@ -88,8 +88,10 @@ _FROM: Final[re.Pattern[str]] = re.compile(
 
 #: `round-NN-lap-LL.md`, the committed lap spelling (`CLAUDE.md` → *Artifact
 #: filenames*: the hand-carried envelope uses a different convention on purpose).
+#: Each number starts at a digit other than `0`, or is one `0`: the old `0*\d+`
+#: read the same, but tried every split of a run of zeros (TASKS R329).
 _LAP_NAME: Final[re.Pattern[str]] = re.compile(
-    r"^round-0*(?P<round>\d+)-lap-0*(?P<lap>\d+)\.md$"
+    r"^round-0*(?P<round>[^\D0]\d*|0)-lap-0*(?P<lap>[^\D0]\d*|0)\.md$"
 )
 
 

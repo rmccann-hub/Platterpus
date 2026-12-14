@@ -16,6 +16,10 @@ from typing import Any
 import pytest
 
 from platterpus import install_health
+from platterpus.deps.checks import ProbeResult
+from platterpus.deps.manager import DependencyReport
+from platterpus.deps.registry import SPECS
+from platterpus.deps.resolvers import MissingItem
 from platterpus.drive_profiles import (
     Confidence,
     DriveProfile,
@@ -383,3 +387,115 @@ def test_the_shortcuts_aspect_follows_a_moved_appimage(
 
     monkeypatch.delenv("APPIMAGE")
     assert health_verbs.installed_appimage() is None
+
+
+# --- The dependency dialog, asserted (TASKS R337) --------------------------------
+
+
+def _dep_report(
+    *,
+    missing: dict[str, ProbeResult] | None = None,
+    unchecked: tuple[str, ...] = (),
+    leave_out: tuple[str, ...] = (),
+) -> DependencyReport:
+    """A report over the real registry: every spec present at its minimum, except
+    the ones named missing (with their probe), unchecked, or left out entirely."""
+    missing = missing or {}
+    report = DependencyReport(measured_at="2026-12-14T10:00:00Z")
+    for spec in SPECS:
+        if spec.dep_id in leave_out:
+            continue
+        if spec.dep_id in missing:
+            report.missing.append(MissingItem(spec, missing[spec.dep_id]))
+        elif spec.dep_id in unchecked:
+            report.unchecked.append(spec)
+        else:
+            report.ok.append(spec)
+            report.ok_versions[spec.dep_id] = spec.min_version
+    if unchecked:
+        report.unchecked_reason = "the check stopped after 120 s"
+    return report
+
+
+def _graded(report: DependencyReport | None) -> tuple[Outcome, str]:
+    runner = _Runner([])
+    runner._window = SimpleNamespace(_last_dependency_report=report)
+    runner._do_expect_installed(_Step("dependencies"))  # type: ignore[arg-type]  # a minimal step
+    assert len(runner.records) == 1
+    return runner.records[0]
+
+
+def _name(dep_id: str) -> str:
+    return next(spec.display_name for spec in SPECS if spec.dep_id == dep_id)
+
+
+def test_the_dependencies_aspect_passes_only_on_a_whole_check_with_every_tool() -> None:
+    """The fork's round 23 lap 1 §H3: the run photographed the dependency dialog and
+    asserted nothing, so a container without `flac` cost a night. The step now FAILs
+    on that container, before the first rip, and passes on a whole one."""
+    outcome, detail = _graded(_dep_report())
+    assert outcome is Outcome.PASS, detail
+    # Floor: every dependency the app checks was judged, not some of them.
+    assert detail.count("✓ ") == len(SPECS) >= 8, detail
+
+    absent = ProbeResult(present=False, version=None, location=None)
+    outcome, detail = _graded(_dep_report(missing={"flac": absent}))
+    assert outcome is Outcome.FAIL
+    assert f"✖ {_name('flac')}: not found" in detail
+
+    old = ProbeResult(present=True, version=(0, 8), location="/usr/bin/cyanrip")
+    outcome, detail = _graded(_dep_report(missing={"cyanrip": old}))
+    assert outcome is Outcome.FAIL
+    assert "found (0.8), but not at its minimum 0.9.0" in detail
+
+
+def test_the_dependencies_aspect_reports_picard_and_fails_what_it_could_not_see() -> (
+    None
+):
+    """Picard is the one dependency no run starts, so its absence is reported, never
+    failed; a check that stopped, a report that names fewer tools than the app
+    checks, and no report at all each FAIL: none of them is evidence of a whole
+    installation."""
+    absent = ProbeResult(present=False, version=None, location=None)
+    outcome, detail = _graded(_dep_report(missing={"picard": absent}))
+    assert outcome is Outcome.PASS, detail
+    assert f"ⓘ {_name('picard')}: not found; no step of a run uses it" in detail
+
+    outcome, detail = _graded(_dep_report(unchecked=("ffmpeg",)))
+    assert outcome is Outcome.FAIL
+    assert f"{_name('ffmpeg')}: not checked, because the check stopped" in detail
+
+    outcome, detail = _graded(_dep_report(leave_out=("numpy",)))
+    assert outcome is Outcome.FAIL
+    assert f"{_name('numpy')}: the check's report does not name it" in detail
+
+    outcome, detail = _graded(None)
+    assert outcome is Outcome.FAIL
+    assert "no dependency check has finished" in detail
+
+
+def test_only_real_dependencies_are_spared_and_the_full_run_asserts_the_dialog() -> (
+    None
+):
+    """The one exemption names a dependency the registry has, and the Full run's
+    `open dependencies` is followed by its assertion, not only by a screenshot."""
+    from platterpus.uiscript import dependency_verbs
+
+    ids = {spec.dep_id for spec in SPECS}
+    assert dependency_verbs.NOT_USED_BY_A_RUN <= ids
+    assert "flac" not in dependency_verbs.NOT_USED_BY_A_RUN
+
+    scripts = Path(__file__).resolve().parents[1] / "src" / "platterpus" / "rig_scripts"
+    checked = 0
+    for name in ("fullacceptance.txt", "fullacceptanceonedisc.txt"):
+        steps = [
+            line.strip()
+            for line in (scripts / name).read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        opens = [i for i, line in enumerate(steps) if line == "open dependencies"]
+        assert opens, f"{name} no longer opens the dependency dialog"
+        for i in opens:
+            assert steps[i + 1] == "expect-installed dependencies", (name, steps[i + 1])
+            checked += 1
+    assert checked >= 2

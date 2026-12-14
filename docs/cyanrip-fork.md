@@ -585,17 +585,19 @@ which is the `ripping`-container / real-hardware environment, not the cloud
 session. Treat every patch here as **reviewed-but-unbuilt** until it compiles in
 that environment and passes a smoke rip.
 
-**Execution kit.** The mechanical steps below are packaged as run-anywhere
-helpers in [`scripts/cyanrip/`](../scripts/cyanrip/) so each is one command:
-`setup-fork.sh` (fork clone + branch layout), `apply-colon-fix.py` (a
-**verified, dry-run-first** patcher for the §2 fix — it checks the function's
-shape and aborts rather than write a wrong diff; unit-tested in
-`tests/test_cyanrip_colon_patcher.py`), `build.sh` (meson/ninja in the
-container), and copy-paste `issue-*.md` / `pr-*.md` bodies. This doc stays the
-*rationale + reference*; the kit is the *execution layer* — **the kit's
-`issue-*.md` / `pr-*.md` files are the canonical (and only) paste text**; since
-2026-07-21 this doc links to them instead of carrying copies (a one-word drift
-between the old duplicate copies is what forced the choice).
+**Execution kit.** [`scripts/cyanrip/`](../scripts/cyanrip/) holds the paste text
+for the one prepared contribution still open, §3's encoder arguments
+(`issue-encoder-opts.md`). This doc stays the *rationale + reference*; **the kit's
+`issue-*.md` file is the canonical (and only) paste text**; since 2026-07-21 this
+doc links to it instead of carrying a copy (a one-word drift between the old
+duplicate copies is what forced the choice). *Retired 2026-12-14 (TASKS R241):*
+the colon half of the kit, which upstream's own fix had superseded (§2) and the
+setup wizard's fork build had replaced: the fork-setup script (the former
+`setup-fork.sh`), the verified, dry-run-first colon patcher and its tests (the
+former `apply-colon-fix.py`), the meson/ninja build script (the former
+`build.sh`), the colon issue and pull-request bodies (the former `issue-colon.md`
+and `pr-colon.md`) and the proof harness (the former `verify-meta-colon.c`). All
+are in git history; the kit's README says why each went.
 
 ---
 
@@ -725,9 +727,10 @@ no reformatting. **Callers pass a literal colon as `\:`** (which
 mangles it.
 
 **Verified (2026-07-08) — the algorithm is proven before it goes upstream.**
-`scripts/cyanrip/verify-meta-colon.c` (moved into the kit 2026-07-21) transcribes the current function
+The proof harness (the former `verify-meta-colon.c`, in the kit from 2026-07-21
+until the colon kit was retired on 2026-12-14; it is in git history) transcribed the current function
 1:1 (FFmpeg helpers → libc: `av_mallocz`→`calloc`, `av_strtok`→`strtok_r`) and
-the fixed function, and asserts all four cases. Built ASan/UBSan-clean
+the fixed function, and asserted all four cases. Built ASan/UBSan-clean
 (`gcc -Wall -Wextra -fsanitize=address,undefined`) and run:
 
 ```
@@ -754,10 +757,11 @@ Case check:
 
 #### Upstream issue text
 
-The canonical, paste-ready issue body lives in the kit:
-**[`scripts/cyanrip/issue-colon.md`](../scripts/cyanrip/issue-colon.md)**
-(title on its first line, body below — paste from there, not from this doc).
-In brief: a literal `:` inside an explicit `-a`/`-t` value is corrupted because
+**Superseded; not filed, and the paste text is retired.** The issue and
+pull-request bodies (the former `issue-colon.md` and `pr-colon.md`) left the kit on
+2026-12-14 (TASKS R241), because upstream `master` had fixed the bug (the scope
+correction above). What they said, for the record:
+a literal `:` inside an explicit `-a`/`-t` value is corrupted because
 `append_missing_keys()` tokenises with `av_strtok(src, ":")` before
 `av_dict_parse_string()` runs; the proposed fix is the ~4-line skip-injection
 guard from §2 above, after which callers pass `\:`.
@@ -971,7 +975,7 @@ cyanrip built it.
 > |---|---|
 > | **Part D** (below) | The **process** — do you need collaborator access (no), who the maintainer is, upstream style/CI/responsiveness, and the ranked *PR* list as of 2026-07-07 |
 > | **Part B** (above) | The **runbook** — fork/branch layout, re-merge discipline, and the two already-prepared patches |
-> | [`scripts/cyanrip/`](../scripts/cyanrip/) | The **execution kit** — the canonical paste-ready issue/PR bodies, the verified patcher, the build script |
+> | [`scripts/cyanrip/`](../scripts/cyanrip/) | The **execution kit** — the canonical paste-ready issue body for the encoder-arguments ask (the colon half was retired 2026-12-14, TASKS R241) |
 > | **Part A** (above) | The **long-horizon options** — fork/combine feasibility, licensing, the §10 per-gap menu |
 > | This part (Part C) | The **ask list** — *what* we want changed in cyanrip, ranked, with first-party evidence and an honest audio-vs-record verdict per item |
 >
@@ -1577,19 +1581,21 @@ side first. Do not write code against this.
 
 #### 2.7 The two already-prepared asks — pointers, plus one correction
 
-Both are researched, patched and paste-ready; this file does not restate them.
+Both were researched, patched and paste-ready; this file does not restate them.
 Runbook: Part B §2 and §3. Paste text:
-[`scripts/cyanrip/issue-colon.md`](../scripts/cyanrip/issue-colon.md),
-[`scripts/cyanrip/pr-colon.md`](../scripts/cyanrip/pr-colon.md),
-[`scripts/cyanrip/issue-encoder-opts.md`](../scripts/cyanrip/issue-encoder-opts.md).
+[`scripts/cyanrip/issue-encoder-opts.md`](../scripts/cyanrip/issue-encoder-opts.md)
+(the colon fix's issue and pull-request bodies were retired on 2026-12-14, TASKS
+R241, with the rest of the colon kit).
 
-- **⭐ The `-a`/`-t` metadata colon fix** — a confirmed bug; `append_missing_keys()`
-  tokenises with `av_strtok(src, ":")` before `av_dict_parse_string()`, so a
-  literal `:` in an explicit value is corrupted. The ~4-line guard is verified
-  ASan/UBSan-clean by `scripts/cyanrip/verify-meta-colon.c`. It removes our
-  largest workaround (the U+2236 substitution + the metaflac restore pass).
-  **This remains the highest-readiness contribution of any in this document** —
-  it is a *bug fix* with a *proof*, and everything in §2 above is an enhancement.
+- **⭐ The `-a`/`-t` metadata colon fix** — a confirmed bug *at v0.9.3.1*;
+  `append_missing_keys()` tokenises with `av_strtok(src, ":")` before
+  `av_dict_parse_string()`, so a literal `:` in an explicit value is corrupted.
+  The ~4-line guard was verified ASan/UBSan-clean by its proof harness (the former
+  `verify-meta-colon.c`). *As written 2026-07-31, this called the colon fix the
+  highest-readiness contribution in this document.* **Superseded the same day:**
+  upstream `master` had already fixed the bug (Part B §2's scope correction), so it
+  was never filed, and Platterpus sends a backslash-escaped colon since round 7 lap
+  31.
 
 - **Full libavcodec encoder options.** Confirmed again this session (**read**,
   `src/cyanrip_encode.c`): `setup_out_avctx()` sets
@@ -1973,7 +1979,9 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 > **meta-colon parsing fix** (⭐ do first; verified patch + ASan/UBSan proof)
 > and **full libavcodec encoder options**. Runbook:
 > Part B of this file; one-command execution kit:
-> `scripts/cyanrip/` (paste-ready issue/PR bodies live there).
+> `scripts/cyanrip/` (paste-ready issue/PR bodies live there). *Since 2026-12-14
+> (TASKS R241) it holds only the encoder-options issue: the colon fix was
+> superseded upstream and its kit retired.*
 
 > **What this is.** The concrete, *ordered* answer to "which upstream pull
 > requests would close our remaining ripper-engine gaps, in what order, and how

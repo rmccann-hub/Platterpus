@@ -1443,8 +1443,9 @@ def test_the_mypy_opt_out_list_is_a_ratchet_that_only_shrinks() -> None:
     # reached `scripts/`, an opt-out for `handshake` would have been invisible here.
     def _top_level_name(path: _Path) -> str:
         # mypy names a module from the nearest directory WITHOUT an `__init__.py`:
-        # `scripts/laplang/` is a package, `scripts/cyanrip/` is not, so its file
-        # is the top-level module `apply-colon-fix`.
+        # `scripts/laplang/` is a package, so `scripts/laplang/check.py` is
+        # `laplang.check`; `scripts/` is not, so `scripts/handshake.py` is the
+        # top-level module `handshake`.
         base = path.parent
         while (base / "__init__.py").is_file():
             base = base.parent
