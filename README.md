@@ -12,30 +12,25 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 ## Installation
 
-### Easiest — download one file, no terminal (recommended)
+Two ways to get Platterpus. Either way it sets itself up the first time it opens, and
+[Getting started](#getting-started), just below, walks through that and your first rip.
 
-You don't need the command line. Download the GUI, double-click, and it sets
-itself up by asking a couple of questions.
+### Easiest — download one file, no terminal (recommended)
 
 1. **Download** `platterpus-x86_64.AppImage` from the **[Releases page](https://github.com/rmccann-hub/Platterpus/releases/latest)** (one file).
 2. **Allow it to run** (a one-time Linux step — a downloaded program isn't
    runnable until you say so):
    - **KDE (Dolphin):** right-click the file → **Properties** → **Permissions** → tick **Is executable** → OK.
    - **GNOME (Files):** right-click → **Properties** → **Permissions** → enable **Allow executing file as program**.
-3. **Double-click it.** On first launch it will offer to:
-   - **add Platterpus to your applications menu** (so next time you click it in the menu), and
-   - **set up the ripping tool** — a guided wizard installs everything ripping needs (it may ask for your password once). The first time takes up to twenty minutes: it creates the container and builds the ripper. No terminal.
-4. Then in the app: **Tools → Setup & Updates… → Set up drive…** — your drive's read offset is
-   filled in automatically; click **Save offset**. Insert a CD and **Start rip**.
+3. **Double-click it**, and carry on from step 2 of [Getting started](#getting-started).
 
-That's the whole thing: one download, a couple of clicks, answer the prompts.
-(Updating later: **Tools → Setup & Updates… → Check for updates** — the app updates itself.)
+Updating later: **Tools → Setup & Updates… → Check for updates** — the app updates itself.
 
 ### Easy second option — one command with pipx
 
 Comfortable with a terminal? A single copy-paste installs Platterpus from PyPI
-and puts it on your `PATH` (the GUI still runs the first-run wizard to set up the
-ripping stack):
+and puts it on your `PATH` (the GUI still runs the first-run setup of the
+ripping stack, as in Getting started):
 
 ```bash
 pipx install platterpus    # then run:  platterpus
@@ -45,10 +40,6 @@ Don't have pipx? `sudo dnf install pipx` (Fedora/Bazzite) or `sudo apt install
 pipx` (Ubuntu/Debian). Upgrade later with `pipx upgrade platterpus`. (To run
 unreleased/dev code from a checkout instead, see
 [Method B](#method-b--pipx-recommended-for-technical-users).)
-
-> **Why a wizard?** Ripping runs through `cyanrip` inside a small container so
-> it never touches your system ([why](PLANNING.md)). The first-run wizard sets
-> that container up for you — the same work the scripts below do by hand.
 
 Testing, developing, or setting up by hand? [Manual setup (for testers and developers)](#manual-setup-for-testers-and-developers) has the one-command installer, the supported distributions and the seven manual steps.
 
@@ -72,7 +63,8 @@ is one file: there is nothing to install.
 
 Before it can run, your system has to be told that the file is a program. In your
 file manager, right-click the file, open its properties, and on the permissions page
-tick the option that lets it run as a program. Then double-click it.
+tick the option that lets it run as a program: in KDE's Dolphin it is *Is executable*,
+in GNOME's Files *Allow executing file as program*. Then double-click it.
 
 ### 2. Let Platterpus set itself up
 
@@ -91,6 +83,13 @@ If you said no, the main window says the ripping tools are not installed yet, wi
 To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
 which opens the same window.
 
+From then on, each time it starts, Platterpus checks in the background the programs
+and libraries it uses (cyanrip, flac, metaflac, ffmpeg, cd-paranoia, Picard,
+musicbrainzngs and numpy) and interrupts only when one a rip needs is missing. Each
+missing one comes with a way to get it: Picard is installed for you after one OK, the
+ripping tools by running setup again, and anything else by a search string to copy into
+your system's package manager.
+
 ### 3. Set up your drive
 
 Every drive starts reading a few samples early or late. The *read offset* corrects
@@ -107,7 +106,9 @@ offset from anywhere, the window searches for it by itself when an audio CD that
 AccurateRip knows is in the drive, or press **Find offset from this disc**. A value
 found this way is saved only when two or more of the disc's tracks agree on it. Once
 the drive has an offset, the same button reads **Check the offset with this disc**.
-You can always type an offset into **Read offset (samples):** by hand.
+You can always type an offset into **Read offset (samples):** by hand, from
+AccurateRip's published list of drive offsets if Platterpus does not recognise your
+drive.
 
 After any change (a new install, a reinstall, an update of Platterpus or cyanrip, a
 rebuilt ripping container, a firmware or kernel update) Platterpus checks the drive
@@ -133,7 +134,9 @@ Your music goes under **Output directory:**, one folder per album.
 
 ### 5. Insert the disc
 
-Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
+Put the CD in the drive. If you have more than one drive, choose the one the disc is
+in from the drive list at the top of the window. Platterpus reads the disc and looks it
+up on MusicBrainz.
 
 If more than one release matches, **Pick a MusicBrainz release** asks which one is
 yours. Choose the one whose country, year and barcode match your copy.
@@ -142,7 +145,8 @@ If MusicBrainz does not match the disc, it may still have the release: use
 **Rip → Find the release by hand…** to search by artist and album, paste the link
 to the release's MusicBrainz page, or type the barcode from the case. Each release
 found says how well its track count and lengths fit your disc, and one that does not
-fit is asked about before it is used.
+fit is asked about before it is used. If MusicBrainz has no release for the disc at
+all, **Rip → Rip as unknown album…** rips it with placeholder names you can edit first.
 
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
@@ -179,6 +183,9 @@ In the album's folder:
 - the EAC-style log, unless you turned it off.
 
 Keep the logs and the report with the music. They are the proof of what was read.
+**View log** opens the log inside Platterpus. If you set **Move finished rips to:** in
+Settings, the album's folder moves into your library once every check after the rip
+has finished.
 
 ### 9. If a track is not fully verified
 
@@ -410,33 +417,6 @@ After a rip, the results pane shows an at-a-glance **verification verdict** (gre
 Platterpus rips the disc **once at full speed** and checks every track against AccurateRip. A track that matches the database on that first read is already proven bit-perfect, so it's left alone. Only the tracks that *didn't* match (and, by default, a track where AccurateRip matched only one frame) are then **secure-re-ripped** — re-read until enough reads are identical — *Extra matching reads to trust a track* plus one, so three at the default of 2 (cyanrip's `-Z`, on by default; *Max retries* caps how many reads that may take) — and the better read is kept. So a clean disc is a single fast pass (roughly real-time), and the careful, slow work happens only where it's actually needed. If read errors appear, an adaptive read-speed ladder also re-reads the disc more slowly. The FLAC master is always kept and, unless disabled, decode-verified against its stored MD5; any non-FLAC output is derived from that verified master.
 
 See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-closed-to-2026-11-16.md) for the history.
-
----
-
-## First run
-
-When you launch Platterpus for the first time:
-
-1. **Set up Platterpus.** The first launch offers to install the ripping tools (the container and the ripper). Answer Yes; the first time it takes up to twenty minutes.
-
-   **Dependency check.** The GUI checks its eight dependencies in the background — cyanrip, metaflac, flac, ffmpeg, cd-paranoia, Picard, and the `musicbrainzngs` and `numpy` libraries — and interrupts only if a required one is missing. **Tools → Setup & Updates… → Check dependencies** shows them all, with one of three resolutions for anything missing:
-   - **Auto-install** (Picard): one OK and it runs `flatpak install --user`.
-   - **Pending installs:** a checklist for items that need batching or confirmation.
-   - **Manual install:** a copyable search string for anything that needs root (or a reboot) to install.
-
-2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**, which opens the same wizard.
-
-3. **Pick a drive.** The dropdown at the top of the window lists the optical drives detected on your system. Click Refresh if you plug in a drive after launch.
-
-4. **Insert a CD.** The GUI fetches the disc's MusicBrainz ID, looks it up, and shows the match status. If multiple releases match, a picker dialog appears. (The GUI does the MusicBrainz lookup itself and runs cyanrip offline, so the ripper never prompts you for anything — this picker is where any disambiguation happens.)
-
-5. **Edit metadata.** The track table is editable. Fix any tags that look wrong before you rip.
-
-6. **Click "Start rip."** Overall progress, a live progress bar on the track currently ripping, and per-track AccurateRip confidence appear as the rip runs. You can cancel mid-rip.
-
-7. **View the log.** When the rip finishes, **View log** opens the rip log in a read-only viewer inside the app; its **Open externally** button hands it to your editor. If **Move finished rips to** is set in Settings, the album folder is filed into your library once every post-rip check has settled — the View log / report / folder buttons follow it to its new home.
-
-For discs MusicBrainz doesn't recognize, try **Rip → Find the release by hand…** first (a text search, a pasted release link or the barcode, each candidate checked against the disc's track lengths); if it is not there, use the Unknown Album flow from the menu — the GUI rips with placeholder `Track NN` tags and optionally launches Picard for you to fix them up.
 
 ---
 

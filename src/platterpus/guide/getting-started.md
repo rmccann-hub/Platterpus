@@ -17,7 +17,8 @@ is one file: there is nothing to install.
 
 Before it can run, your system has to be told that the file is a program. In your
 file manager, right-click the file, open its properties, and on the permissions page
-tick the option that lets it run as a program. Then double-click it.
+tick the option that lets it run as a program: in KDE's Dolphin it is *Is executable*,
+in GNOME's Files *Allow executing file as program*. Then double-click it.
 
 ## 2. Let Platterpus set itself up
 
@@ -36,6 +37,13 @@ If you said no, the main window says the ripping tools are not installed yet, wi
 To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
 which opens the same window.
 
+From then on, each time it starts, Platterpus checks in the background the programs
+and libraries it uses (cyanrip, flac, metaflac, ffmpeg, cd-paranoia, Picard,
+musicbrainzngs and numpy) and interrupts only when one a rip needs is missing. Each
+missing one comes with a way to get it: Picard is installed for you after one OK, the
+ripping tools by running setup again, and anything else by a search string to copy into
+your system's package manager.
+
 ## 3. Set up your drive
 
 Every drive starts reading a few samples early or late. The *read offset* corrects
@@ -52,7 +60,9 @@ offset from anywhere, the window searches for it by itself when an audio CD that
 AccurateRip knows is in the drive, or press **Find offset from this disc**. A value
 found this way is saved only when two or more of the disc's tracks agree on it. Once
 the drive has an offset, the same button reads **Check the offset with this disc**.
-You can always type an offset into **Read offset (samples):** by hand.
+You can always type an offset into **Read offset (samples):** by hand, from
+AccurateRip's published list of drive offsets if Platterpus does not recognise your
+drive.
 
 After any change (a new install, a reinstall, an update of Platterpus or cyanrip, a
 rebuilt ripping container, a firmware or kernel update) Platterpus checks the drive
@@ -78,7 +88,9 @@ Your music goes under **Output directory:**, one folder per album.
 
 ## 5. Insert the disc
 
-Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
+Put the CD in the drive. If you have more than one drive, choose the one the disc is
+in from the drive list at the top of the window. Platterpus reads the disc and looks it
+up on MusicBrainz.
 
 If more than one release matches, **Pick a MusicBrainz release** asks which one is
 yours. Choose the one whose country, year and barcode match your copy.
@@ -87,7 +99,8 @@ If MusicBrainz does not match the disc, it may still have the release: use
 **Rip → Find the release by hand…** to search by artist and album, paste the link
 to the release's MusicBrainz page, or type the barcode from the case. Each release
 found says how well its track count and lengths fit your disc, and one that does not
-fit is asked about before it is used.
+fit is asked about before it is used. If MusicBrainz has no release for the disc at
+all, **Rip → Rip as unknown album…** rips it with placeholder names you can edit first.
 
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
@@ -124,6 +137,9 @@ In the album's folder:
 - the EAC-style log, unless you turned it off.
 
 Keep the logs and the report with the music. They are the proof of what was read.
+**View log** opens the log inside Platterpus. If you set **Move finished rips to:** in
+Settings, the album's folder moves into your library once every check after the rip
+has finished.
 
 ## 9. If a track is not fully verified
 

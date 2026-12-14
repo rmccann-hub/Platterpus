@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- The README walks through a first rip once instead of three times. *Installation* says how to get Platterpus and hands over to *Getting started*; the old *First run* section, which had drifted (a per-track progress bar and an "Unknown Album flow" the app no longer has), is gone. What only it said is now in *Getting started*, in the app and the README alike: the dependency check at each start and how a missing one is offered, AccurateRip's list of drive offsets, choosing among several drives, ripping a disc MusicBrainz does not have, **View log** and moving a finished rip into your library (TASKS R300).
+
 ### Removed
 
 - The colon half of the cyanrip contribution kit in `scripts/cyanrip/`: the fork-setup and build scripts, the colon-fix patcher and its tests, the colon issue and pull-request bodies and the fix's proof harness. Upstream cyanrip fixed the colon bug before the issue was filed, Platterpus has sent an escaped colon since round 7, and the setup wizard builds the fork itself. The kit keeps the encoder-arguments issue, and the bill of materials now reads upstream cyanrip's address from `deps/fork_source.py` (TASKS R241).
