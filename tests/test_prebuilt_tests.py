@@ -123,15 +123,18 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `press-eject-button` becomes `expect-no-rip`, since the press step waits the
 #: rip out itself and the wait found none in both runs of 2026-12-10 and
 #: 2026-12-12: one step for one, still 1204; the one-disc file the same, 1099.
+#: Re-pinned 2026-12-14 for TASKS R337: section D asserts the dependency window
+#: it opens (`expect-installed dependencies` after `open dependencies`) instead
+#: of only photographing it: 1205 (1455); the one-disc file 1100.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "70d10fbd7dbffa0f82e8f3eb2954ff432debaf969c35ba70aea92cdedc4d494e",
-        1204,
+        "d3c0769f73f5dc7e7b0534bdf731dd82bcbaa3e5791a11fbd96e4143936df8fa",
+        1205,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4303eec6e1c0d131923d22ba4ddbfa47305f93813c13970e3b8be6f7542558a8",
-        1099,
+        "f0c340a21d5d79ef6f50d9eaabc062a9bce1af0c2d4dee5ef247a89595178c08",
+        1100,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -317,7 +320,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1454), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1455), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

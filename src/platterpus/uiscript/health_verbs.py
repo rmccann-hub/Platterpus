@@ -19,9 +19,15 @@ either. This verb asks, one aspect per step:
   it is a fact about the machine the run records at its start, not a verdict;
 * ``log`` — this launch's log holds no Python traceback;
 * ``diagnostics`` — what the app recorded as errors and warnings this launch,
-  reported as info (a run provokes some on purpose, so a count is not a verdict).
+  reported as info (a run provokes some on purpose, so a count is not a verdict);
+* ``dependencies`` — what the dependency dialog showed, judged rather than only
+  photographed (TASKS R337; the fork's round 23 lap 1 §H3): the check finished,
+  named every dependency the app checks, and found each one present at its
+  minimum. Asked right after ``open dependencies``, which waits for the check to
+  land, so it reads the report that dialog was built from.
 
-The checks are pure (`platterpus.install_health`); this mixin only reads the
+The checks are pure (`platterpus.install_health`, and for `dependencies`
+`dependency_verbs.dependency_findings`); this mixin only reads the
 window and records. Nothing here starts a process, so it runs on the GUI thread
 in microseconds. Its section's severity is declared before any run
 (`docs/testing.md` → *Acceptance severity*, section S).
@@ -41,6 +47,7 @@ from platterpus.uiscript.report import Outcome
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
+    from platterpus.deps.manager import DependencyReport
     from platterpus.uiscript.script import Step
 
 log = logging.getLogger(__name__)
@@ -53,6 +60,7 @@ ASPECTS: tuple[str, ...] = (
     "drive-setup",
     "log",
     "diagnostics",
+    "dependencies",
 )
 
 
@@ -112,6 +120,15 @@ class HealthVerbsMixin:
             return
         if aspect == "drive-setup":
             self._record_drive_setup(step)
+            return
+        if aspect == "dependencies":
+            from platterpus.deps.registry import SPECS
+            from platterpus.uiscript.dependency_verbs import dependency_findings
+
+            report: DependencyReport | None = getattr(
+                self._window, "_last_dependency_report", None
+            )
+            self._record_findings(step, aspect, dependency_findings(report, SPECS))
             return
         findings = self._findings(aspect)
         self._record_findings(step, aspect, findings)

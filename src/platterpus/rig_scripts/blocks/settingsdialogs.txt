@@ -141,6 +141,12 @@ open settings
 screenshot dialogsettings
 cancel
 open dependencies
+# The one dialog here whose CONTENT a later section depends on, so it is
+# asserted as well as photographed (TASKS R337; the fork's round 23 lap 1 §H3):
+# the check finished, named every dependency, and found each at its minimum. A
+# container without `flac` used to show here and then fail the verification leg
+# on every track of the night; now this step says so before the first rip.
+expect-installed dependencies
 screenshot dialogdependencies
 cancel
 open about

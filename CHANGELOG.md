@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- The acceptance runs check the dependency window instead of only photographing it. Right after the window opens, a new step (`expect-installed dependencies`) fails when the check did not finish, left a dependency out, or found one missing or below its minimum, naming each; Picard, which no run starts, is only reported. A ripping container without `flac` used to show in that picture and then fail the verification on every track of the night; now the run says so before its first rip (TASKS R337).
+
 ### Changed
 
 - The README walks through a first rip once instead of three times. *Installation* says how to get Platterpus and hands over to *Getting started*; the old *First run* section, which had drifted (a per-track progress bar and an "Unknown Album flow" the app no longer has), is gone. What only it said is now in *Getting started*, in the app and the README alike: the dependency check at each start and how a missing one is offered, AccurateRip's list of drive offsets, choosing among several drives, ripping a disc MusicBrainz does not have, **View log** and moving a finished rip into your library (TASKS R300).
