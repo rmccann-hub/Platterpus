@@ -50,6 +50,11 @@ from platterpus.cyanrip_cli import VERSION_BANNER_SNIPPET
 #: must not depend on the user having a key agent.
 FORK_REPO_URL: Final[str] = "https://github.com/rmccann-hub/cyanrip.git"
 
+#: Upstream cyanrip, the project the fork is a fork of. Nothing at run time
+#: clones it; the bill of materials names it as the fork's ancestor
+#: (`scripts/bommap/ripper_entries.py`), and this is where it reads it.
+UPSTREAM_REPO_URL: Final[str] = "https://github.com/cyanreg/cyanrip"
+
 #: The branch the fork's work lands on. Cloned by name, then detached onto the
 #: pin — the branch alone is a moving target and would silently install
 #: unverified work.

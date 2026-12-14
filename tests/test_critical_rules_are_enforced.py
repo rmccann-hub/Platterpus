@@ -1756,7 +1756,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
     # R45 (2026-12-08): round 45 opens; PIN_UNDER_REVIEW_ROUND's history gains its line, 4099 -> 4102.
     # **4102 -> 4168** (2026-12-09, round 45's build under test): `.38` (`6366c07`, unpublished) named the build under review: the move beside the constant, `PIN_UNDER_REVIEW_IS_PUBLISHED` False with why, its tag in eight per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `6366c078`.
-    "deps/fork_source.py": 4178,  # 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
+    "deps/fork_source.py": 4183,  # 2026-12-14 (R241): +5, `UPSTREAM_REPO_URL`, which the bill of materials read out of the retired colon kit's setup script, and why it lives beside the fork's URL. 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -3904,7 +3904,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # than quadratic on a run of spaces, with the five lines saying why it is shaped so.
     "scripts/bommap/reading.py": 326,
     "scripts/bommap/render.py": 359,
-    "scripts/bommap/ripper_entries.py": 340,
+    "scripts/bommap/ripper_entries.py": 333,  # 340 -> 333 (2026-12-14, TASKS R241): upstream's address is read from `deps/fork_source.py`, not parsed out of the retired colon kit's setup script.
     # **381 -> 387** (2026-12-02): `journalctl`, an optional read-only host tool on the owner's word that day, and `eject`'s second use, the drive-cap test's tray cycle; each tool's note lives in this one table.
     "scripts/bommap/tool_entries.py": 387,
     # **472** (2026-10-07, KDD-42 W4): joined at birth, recorded with its reason

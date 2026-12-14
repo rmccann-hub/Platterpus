@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Removed
+
+- The colon half of the cyanrip contribution kit in `scripts/cyanrip/`: the fork-setup and build scripts, the colon-fix patcher and its tests, the colon issue and pull-request bodies and the fix's proof harness. Upstream cyanrip fixed the colon bug before the issue was filed, Platterpus has sent an escaped colon since round 7, and the setup wizard builds the fork itself. The kit keeps the encoder-arguments issue, and the bill of materials now reads upstream cyanrip's address from `deps/fork_source.py` (TASKS R241).
+
 ### Fixed
 
 - Three text patterns no longer slow down with the square of a long run of blanks or zeros (one with the cube), and read exactly what they read before: the old drive list's header line, the row of the fork's message table that the ripper message generator reads, and a lap file's name as the round digest reads it. Each is held to its old form by a test, so the list of slow patterns waiting for a fix is now empty (TASKS R329).

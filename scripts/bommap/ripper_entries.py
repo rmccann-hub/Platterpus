@@ -35,16 +35,9 @@ def _ripper_entries() -> list[Entry]:
     repo = fs.FORK_REPO_URL.removesuffix(".git")
     slug = repo.removeprefix("https://github.com/")
     owner, project = slug.split("/", 1)
-    upstream_match = re.search(
-        r'^UPSTREAM_URL="(?P<url>[^"]+)"',
-        _text("scripts/cyanrip/setup-fork.sh"),
-        re.MULTILINE,
-    )
-    if upstream_match is None:
-        raise GeneratorError(
-            "scripts/cyanrip/setup-fork.sh no longer names UPSTREAM_URL"
-        )
-    upstream = upstream_match.group("url")
+    # Read from the fork's provenance module since 2026-12-14 (TASKS R241); it was
+    # read out of the colon kit's fork-setup script until that kit was retired.
+    upstream = fs.UPSTREAM_REPO_URL
     up_owner, up_project = upstream.removeprefix("https://github.com/").split("/", 1)
     host_export = _home_relative(CYANRIP_BINARY_DEFAULT)
     exports = _exports().get("cyanrip", ())
