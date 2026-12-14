@@ -264,6 +264,30 @@ def test_both_right_click_menus_open_the_tag_view(window: Any) -> None:
     assert NO_RIP_YET in view.text()
 
 
+def test_a_second_request_replaces_the_open_view_not_stacks_another(
+    window: Any, qapp: QApplication
+) -> None:
+    """The owner's window rule (TASKS R348): one of each reading window. Asking
+    for other tracks' tags while a view is open closes it and shows the new one,
+    so the view on screen is always the one asked for last."""
+    from platterpus.ui.dialogs.tag_view_dialog import TagViewDialog
+
+    window._current_disc_id = "disc-1"
+    window._on_mb_release_detail("disc-1", _detail())
+    window._track_table.tags_requested.emit([1])
+    first = window._tag_view
+    window._track_table.tags_requested.emit([2])
+    qapp.processEvents()
+    shown = [
+        w
+        for w in qapp.topLevelWidgets() + window.findChildren(TagViewDialog)
+        if isinstance(w, TagViewDialog) and w.isVisible()
+    ]
+    assert len({id(w) for w in shown}) == 1, shown
+    assert window._tag_view is not first
+    assert "Track 2:" in window._tag_view.text()
+
+
 def test_the_track_lists_menu_has_the_tags_item(qapp: QApplication) -> None:
     """Right-click a row: *Show the tags…* asks for the highlighted tracks, or
     every track when none is highlighted."""

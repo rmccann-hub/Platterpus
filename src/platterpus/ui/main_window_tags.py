@@ -116,6 +116,12 @@ class TagViewMixin(MainWindowShared):
             which = "every track"
         else:
             which = ", ".join(f"track {n}" for n in wanted)
+        # One of each (the owner's window rule, TASKS R348): a second request
+        # replaces the open view instead of stacking another beside it, so the
+        # view on screen is always the tracks asked for last. Its reading thread
+        # is a daemon `threading.Thread` whose late signal is guarded, so closing
+        # the old view mid-read is safe.
+        self._close_tag_view()
         dialog = TagViewDialog(
             f"Tags — {title} ({which})",
             planned,
@@ -132,6 +138,17 @@ class TagViewMixin(MainWindowShared):
         dialog.show()
         log.info("tag view opened for %s (%d file(s) to read)", which, len(files))
         return dialog
+
+    def _close_tag_view(self) -> None:
+        """Close the open tag view, if any; its C++ side may already be gone."""
+        view = self._tag_view
+        self._tag_view = None
+        if view is None:
+            return
+        try:
+            view.close()
+        except RuntimeError:
+            log.debug("the tag view's C++ side was already deleted")
 
     def _ripped_files_of_this_disc(self, numbers: Sequence[int]) -> dict[int, Path]:
         """The last rip's FLAC for each of ``numbers``, if that rip was of this disc."""

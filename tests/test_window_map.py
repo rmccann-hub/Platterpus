@@ -154,6 +154,16 @@ WINDOWS: Final[dict[str, tuple[str, str]]] = {
         "Pick a release: when MusicBrainz names more than one release for the "
         "disc, held until the main window is free (TASKS R96)",
     ),
+    "CoverViewer": (
+        READING,
+        "the disc panel's cover thumbnail, pressed (TASKS R350): one, brought "
+        "forward when pressed again",
+    ),
+    "TagViewDialog": (
+        READING,
+        "a right-click: the track list's Show the tags… or the disc panel's Show "
+        "every tag… (TASKS R351): one, a new request replaces it",
+    ),
     "ManualInstallDialog": (QUESTION, "Tools → Check dependencies, a tool missing"),
     "PendingInstallsDialog": (QUESTION, "Tools → Check dependencies, installs queued"),
 }
