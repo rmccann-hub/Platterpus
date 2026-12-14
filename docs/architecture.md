@@ -2421,7 +2421,9 @@ they're established. Keep entries terse.*
   as a **draft** carrying every file, then publishes it; its re-run branch finishes a leftover draft
   and **refuses** a release that is already published, because re-running cannot re-upload its files
   (`tests/test_release_uploads_while_draft.py`). A broken published release is fixed by a new
-  version, never by editing it. **CodeQL default setup** runs for Actions, C/C++ and Python, and
+  version, never by editing it. **CodeQL default setup** runs for Actions and Python (C/C++ was
+  dropped on 2026-12-14, when TASKS R241 retired the repository's last C file and the scan
+  failed with *No source files found*; add it back with the first C file), and
   **every action must be pinned to a full commit SHA** (the repository's Actions policy;
   `tests/test_workflow_permissions.py::test_every_action_is_pinned_to_a_full_commit_sha`).
 - **Releasing is automated** *(one copy, R236 2026-11-25: its 2026-11-16 wording now closes §6.3's *Releasing is automated*, beside the reason for the step.)*
