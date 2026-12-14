@@ -55,7 +55,7 @@ def test_the_container_tool_error_is_named_as_the_containers() -> None:
     """125 is podman's own error — the code the rig's post-rip probe returned."""
     text = ripper_exit.describe_unrequested_exit(125, we_stopped_it=False)
     assert "podman" in text and "exit 125" in text
-    assert "Setup & Updates" in text
+    assert "Tools → Check dependencies" in text
 
 
 def test_a_signal_number_python_cannot_name_still_reads() -> None:

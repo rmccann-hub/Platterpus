@@ -833,40 +833,15 @@ def test_every_compiled_regex_in_the_tooling_is_roughly_linear() -> None:
 #: and `test_every_lead_in_debt_entry_still_names_a_real_pattern` then asks for it
 #: to be removed. Ledgered patterns are not timed: they are known slow, and one of
 #: them takes seconds per input.
-_LEAD_IN_DEBT: dict[tuple[str, str], str] = {
-    (
-        "src/platterpus/parsers/drive_list.py",
-        r"^drive:\s*(?P<device>\S+),\s*"
-        r"vendor:\s*(?P<vendor>.+?),\s*"
-        r"model:\s*(?P<model>.+?),\s*"
-        r"release:\s*(?P<release>\S+)\s*$",
-    ): (
-        "the legacy ripper's drive-list format, and `parse_drive_list` has no "
-        "caller outside tests (the cyanrip backend enumerates /dev/sr* itself). "
-        "320 ms on `drive:a,vendor:` and 2,000 spaces (2026-10-06). The lazy "
-        "vendor and model cells may contain commas, so a greedy rewrite is not "
-        "the one-line change the others were. TASKS: the lead-in debt row."
-    ),
-    (
-        "scripts/emit_ripper_inventory.py",
-        r"^\|\s*`(?P<site>[^`]+)`\s*\|\s*`(?P<text>.*)`\s*\|"
-        r"\s*(?P<evidence>[^|]+?)\s*\|\s*(?P<logfile>[^|]+?)\s*\|\s*$",
-    ): (
-        "a maintainer tool, run by hand when a round ships a provider contract, "
-        "over the rows of the fork's committed table. Cubic, not quadratic: "
-        "3.7 s on one 2,000-character row of blanks (2026-10-06). Two lazy cells "
-        "and a greedy one between pipes need their own equivalence proof. "
-        "TASKS: the lead-in debt row."
-    ),
-    (
-        "scripts/round_digest.py",
-        r"^round-0*(?P<round>\d+)-lap-0*(?P<lap>\d+)\.md$",
-    ): (
-        "matched against file names only (`path.name`), which NAME_MAX bounds "
-        "at 255 bytes: 0.3 ms at 255 characters, 19 ms at 2,000 (2026-10-06). "
-        "TASKS: the lead-in debt row."
-    ),
-}
+#:
+#: **Empty since 2026-12-14 (TASKS R329).** It held three patterns from 2026-10-06:
+#: `parsers/drive_list._DRIVE_LINE` (320 ms on 2,000 blanks), the cubic
+#: `emit_ripper_inventory._ROW` (3.7 s on one 2,000-character row) and
+#: `round_digest._LAP_NAME` (19 ms at 2,000 zeros). Each was rewritten linear and is
+#: held to its old form by `tests/test_regex_rewrites_read_the_same.py`. The ledger
+#: stays, empty, so the next pattern a sweep finds and that cannot be fixed at once
+#: has a place to be recorded with its reason, instead of a sweep being switched off.
+_LEAD_IN_DEBT: dict[tuple[str, str], str] = {}
 
 
 def _not_ledgered(patterns: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:

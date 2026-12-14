@@ -85,6 +85,11 @@ def wizards(monkeypatch: pytest.MonkeyPatch) -> list[object]:
             built.append(self)
             self.setup_finished = _StubSignal()
 
+        # `window_modality.run_window_modal` reads the parent before `exec()`;
+        # the stand-in has none, so nothing about its modality is set (TASKS R348).
+        def parentWidget(self) -> None:  # Qt API
+            return None
+
         def exec(self) -> int:
             return 0
 

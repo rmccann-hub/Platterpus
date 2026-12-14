@@ -1467,6 +1467,7 @@ more than double. No disc AccurateRip lacks has yet been ripped this way on hard
 | Saying a wrong track is wrong (Part F row 8) | EAC prints `Copy OK` over a track AccurateRip rejects, and so do we. In the four Full acceptance runs of 2026-10-21 and 22, five wrong tracks carried `Copy OK` in the EAC-layout log, three of them beside `Test and Copy CRC identical — confirmed across N secure re-reads`: the reference disc's track 5 in the whole-disc rip, and tracks 3 and 5 in its secure re-read (`round36full1021awholedisceac.log:124-126`; `round36full1021asecurerereadeac.log:97-99`, `:127-129`; evidence `ab3b1395`). On the damaged disc cyanrip's log printed `read successfully!` over tracks 11, 12, 14 and 16, which failed AccurateRip (`round36full1021bwholedisc.log:846`, `:926`, `:1087`, `:1249`, evidence `08de9851`). No wrong track was ever called verified. **Built 2026-10-26** (TASKS R50): a track AccurateRip contradicts (`verdict.track_accuraterip_contradiction`: `wrong` when frame 450 matched and the whole track did not, `differs` when it was compared and nothing matched) gets no clean word on any surface. The secure re-read's track 3 now reads `Copy CRC 3D8FCF0C  (Test and Copy CRC identical — the re-reads agreed on this value, and AccurateRip contradicts it)`, `Proof: none — WRONG: frame 450 matches AccurateRip's entry for this pressing (confidence 200) and the whole track does not, so the audio differs from it`, then EAC's own `Copy finished`; a `differs` track reads `Proof: none — this copy differs from AccurateRip's entry (confidence N): most likely a misread`. The disc level reads EAC's `There were errors`, then `Ripper's own count  : Ripping errors: 0 — not counted: track(s) 3, 5, which AccurateRip contradicts` (the round-36 S11 shape). The report carries `tracks[].accuraterip_contradiction` (schema 40) and the results table's Status cell reads `⚠ Wrong (AccurateRip)` (`tests/test_wrong_track_never_reads_clean.py`). The new lines go to the fork in our next lap | **Better** from 2026-10-26 (was Equal, both bad): EAC prints `Copy OK` over a stable wrong read, ours names it wrong. `read successfully!` is the fork's |
 | The proof each track has (Part F row 9) | EAC: the Test & Copy CRC pair. Ours: AccurateRip at confidence N, a single re-read AccurateRip verifies, CTDB per track, or reads that agree. **Shown from 2026-10-26** (TASKS R51): every audio track block of the EAC-layout log carries a `Proof:` row (`AccurateRip v1 at confidence 129 and v2 at confidence 200`; `a single re-read that AccurateRip verifies (…), kept in place of a read it did not verify`; `the secure re-reads agreed (converged after 3 reads), and AccurateRip has no entry for this track, so this shows the drive read it the same way each time, not that the audio is right`; or `none — …` with the reason), and the report carries the same line as `tracks[].proof` with CTDB's per-track answer. From 2026-11-03 the log is written again when CTDB answers, so its row names CTDB too (`track_proof.py`, `tests/test_track_proof.py`) | **Better** from 2026-10-26 (was Better once shown); the log's row names CTDB from 2026-11-03 |
 | Verdict wording | A skipped or non-converged track reads `Copy NOT confirmed`, never `Copy OK`, and a read-stability line names it (Part B). EAC printed `Copy OK` over tracks whose Test and Copy CRCs differed (`EAC_mp3/…log`, tracks 3 and 4). Both tools print `Copy OK` over a stable read AccurateRip rejects: ours did over track 5 (`round32fullwholedisceac.log:123-125`). And both keep `No errors occurred` beneath such tracks, because in both it means no unrecoverable read errors: ours prints it under a track 3 marked `Copy NOT confirmed` (`round32fullwholedisceac.log:253`), with the read-stability line after it (`eac_log_export.py:1249-1258`). This audit first said our log "refuses to" print either; it prints both | Better where re-reads disagree; equal over a stable wrong read |
+| A SATA link fault during the rip (TASKS R254) | EAC has no such check: a read difference a cable, port or power fault caused reads as the disc's. Ours, from 0.7.137: after every rip the kernel's log for that rip's own window is read (`journalctl -k`, read-only, off the GUI thread; `kernel_link.py`), and the report's `kernel_link` and a `SATA link` line in the EAC-layout log's status report say how many link errors the kernel logged about the drive, or that it logged none, or that it could not be read (never a silent "none") | **Win** (ours alone; our row, worded as ours, forges nothing of EAC's) |
 | Integrity of finished files | `flac --test` decode of every file after tagging and cover art, SHA-256 per file, derived MP3, WavPack and WAV checked against the FLAC master (`workers/flac_verify_worker.py`, `checksums.py`). EAC's `flac -V` checks the encode only | Better |
 | Cue ISRCs | MusicBrainz's ISRC for each track, passed in with `-t`, not the disc's (TASKS R20): track 1 is `GBAAM0201086` in ours (`docs/handshake/artifactsround31/round31fullwholedisc.cue`) and `GBAAM7800003` in EAC's. Two codes for one recording can both be valid; a cue's ISRC should be the disc's. EAC can read cue ISRCs from the disc, but its log does not say where these came from, and `.23`'s own disc read has not been compared with them. `.24`'s `--prefer-disc-isrc` fixes ours; `.23` is still what users install | Worse today |
 | Log checksum | Fork `Log FUN512` plus our SHA-256 footer, open and checked on every rip. EAC's is obfuscated and has been reverse-engineered (`eac_logsigner`). Neither stops a determined forger | Equal in strength; only EAC's is recognised by others |
@@ -1958,6 +1959,17 @@ a single-file image with its cue, CTDB submission, metadata routes besides Music
 HDCD flagging, more output formats, and conveniences such as an M3U playlist. Every one is
 recorded below with a decision and its reason, including the ones we skip.
 
+**Since the survey (brought up to date 2026-12-14, TASKS R320).** Part H is the dated
+survey of 2026-11-25: H.1 to H.4 and H.8 say what was true that day and keep their
+text. H.5's Platterpus rows and H.6's decisions are kept current, each changed cell
+dated, because they are the comparison a reader comes here for. H.7 says where each
+item stands, and **every item still open is a row in `TASKS.md`'s R table**, the one
+list of open work (R319); this Part holds no to-do of its own. Of the features the
+survey found us without, eight are built: the offset from a disc (R150), the image and
+its cue (R201), HDCD flagged (R202), rip on insert (R214), several formats in one rip
+(R216), the playlist (R218), the old-rip check (R204) and hearing the positions a rip
+was unsure of (R205).
+
 The owner asked for it on 2026-11-25: *"another EAC parity audit, and open tasks audit ...
 expand beyond just EAC, look for other flagship, common, open sourced, and community
 liked/preferred CD rippers for Windows, Linux, and Mac ... see what is feasible for us to
@@ -2066,7 +2078,7 @@ sources disagree or say nothing.
 
 | Ripper | OS | Open | Last release | Re-read method | C2 | AR v1+v2 / other pressings | CTDB check / repair / submit | Offset from a disc | Gaps and index | HTOA | Image + cue | Pre-emphasis | HDCD | ISRC / MCN / CD-Text | Metadata | Test & Copy | Log checksum |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Platterpus** | Linux | Y | 0.7.130 (2026) | paranoia, then whole-track re-reads until verified | N (by choice) | Y / Y | Y / **Y (automatic)** / N | **N** (drive list only, R150) | Y (sub-channel) | N (scoped out) | **N** | TOC and sub-code, kept and flagged | **N** | Y / Y / Y | MusicBrainz (+ Picard) | Y (equivalent) | Y (SHA-256) |
+| **Platterpus** | Linux | Y | 0.7.136 (2026; 0.7.130 at the survey) | paranoia, then whole-track re-reads until verified | N (by choice) | Y / Y | Y / **Y (automatic)** / N (R43) | **Y** since 2026-11-25: Set up drive runs cyanrip's `-f` (R150; N at the survey) | Y (sub-channel) | N (scoped out) | **Y** since 2026-12-03, off by default, three cue styles (R201; N at the survey) | TOC and sub-code, kept and flagged | **Y** since 2026-12-03: flagged, never decoded (R202; N at the survey) | Y / Y / Y | MusicBrainz (+ Picard); CD-TEXT and a search by hand since 2026-12-03 and 12-05 (R206, R207) | Y (equivalent) | Y (SHA-256) |
 | EAC | Win | N | 1.8 (2024) | sector re-reads, 8 of 16 | optional | Y / plug | plug / N / plug | Y | Y (A/B/C) | Y | Y | TOC only | ? | Y / Y / Y | freedb, GD3, MusicBrainz; Discogs via CTDB | Y | Y (obfuscated) |
 | dBpoweramp | Win, mac | N | R2025 | passes and frame re-reads | Y | Y / Y | N | Y (auto) | Y | P | Y | ? + de-emphasis option | Y | Y / UPC / Y | PerfectMeta: six sources and barcode | multi-pass | ? |
 | CUERipper / CUETools | Win | Y | 2.2.6 (2024) | secure + C2 | Y | Y / Y | Y / Y (CUETools) / Y | ? (AR drive list) | Y | Y | Y (every cue style) | TOC and sub-code | Y (CUETools) | Y / ? / N | MusicBrainz, freedb, Discogs | ? | ? |
@@ -2084,9 +2096,13 @@ sources disagree or say nothing.
 | Sound Juicer | Linux | Y | 3.40 (2023) | paranoia (GStreamer) | N | N | N | N | N | N | N | N | N | ? / Y (MCN) / ? | MusicBrainz | N | N |
 | K3b | Linux | Y | 26.08.3 (2026) | paranoia + retries | N | N | N | N | ? | N | Y | ? | N | ? / ? / Y | CDDB, CD-TEXT | N | N |
 
+*Platterpus's cells marked "since" were brought up to date on 2026-12-14 (TASKS R320); every
+other cell is the survey's, read on 2026-11-25. Where a cell changed, the survey's value is
+named beside it.*
+
 | Ripper | Rip on insert | Several drives | Auto-eject | Several formats a rip | Playlist | ReplayGain | Fix an old rip's offset | Hear error positions |
 |---|---|---|---|---|---|---|---|---|
-| Platterpus | **N** | **N** | Y | P (FLAC + 1) | **N** | Y | **N** | **N** |
+| Platterpus | **Y** since 2026-12-05, off by default (R214) | **N** (declined, R215) | Y | **Y** since 2026-12-05: *Also make* (R216; P at the survey) | **Y** since 2026-12-05: M3U, off by default (R218) | Y | **Y** since 2026-12-05: Check an old rip, not yet run on a real old rip (R204) | **Y** since 2026-12-03: Unsure positions (R205) |
 | EAC | ? | N | ? | ? | ? | ? | N | **Y** |
 | dBpoweramp | Batch Ripper | **Y** | Y (only if secure) | **Y** | ? | Y | N | error bar shown |
 | CUETools | N | N | ? | N | ? | ? | **Y** | N |
@@ -2118,9 +2134,9 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 
 | # | Feature | Who has it | Kind | Decision | Why | Row |
 |---|---|---|---|---|---|---|
-| 1 | Offset from a disc for a drive AccurateRip does not list | EAC ([AR][h-eacorg-ar]), dBpoweramp ([advanced][h-dbp-adv]), whipper ([README][h-whip]), morituri ([README][h-mor]), cyanrip `-f` ([README][h-cy]), XLD ([notes][h-xld-rn]) | Parity | **Next** | Without it a user with an unlisted drive rips offset-wrong; `-f` is wrapped and not wired | R150 |
-| 2 | Single-file image with its cue, and a choice of cue style | EAC, CUERipper ([CUETools][h-cuet]), dBpoweramp ([advanced][h-dbp-adv]), XLD ([site][h-xld]), EZ CD ([ripper][h-ez-rip]), fre:ac, foobar2000 ([converter][h-fb-conv]), K3b, Rubyripper ([fork][h-rr]), abcde ([wiki][h-abcde]) | Parity | **Done** 2026-12-03, off by default | The standard archive layout; derived from the verified per-track FLACs through the transcode adapter, no second read. Cue styles: a separate cue, the cue inside the image (`CUESHEET`), or both; the per-track cue stays. The image's PCM is checked equal to the tracks', so their AccurateRip and CTDB results are its own; refused for a partial rip and an Enhanced CD | R201 |
-| 3 | CTDB submission | CUERipper, CUETools, EAC's plugin ([CTDB][h-ctdb]) | Parity | **Plan** | Gives back to the database; CUETools' rule: only with AccurateRip confidence above 1, never a track AccurateRip rejects. Unsure whether the server accepts an unlisted client | R43 |
+| 1 | Offset from a disc for a drive AccurateRip does not list | EAC ([AR][h-eacorg-ar]), dBpoweramp ([advanced][h-dbp-adv]), whipper ([README][h-whip]), morituri ([README][h-mor]), cyanrip `-f` ([README][h-cy]), XLD ([notes][h-xld-rn]) | Parity | **Done** 2026-11-25 (*Next* at the survey) | Without it a user with an unlisted drive rips offset-wrong. Set up drive runs cyanrip's `-f` on a worker and keeps a value only when two or more of the disc's tracks agree (`ui/drive_setup_dialog.py`, `parsers/cyanrip_offset_search.py`, PLANNING KDD-50); proven on one drive (+667). Since 2026-12-03 a second disc AccurateRip knows confirms it, each named by its AccurateRip ID (R250) | R150 |
+| 2 | Single-file image with its cue, and a choice of cue style | EAC, CUERipper ([CUETools][h-cuet]), dBpoweramp ([advanced][h-dbp-adv]), XLD ([site][h-xld]), EZ CD ([ripper][h-ez-rip]), fre:ac, foobar2000 ([converter][h-fb-conv]), K3b, Rubyripper ([fork][h-rr]), abcde ([wiki][h-abcde]) | Parity | **Done** 2026-12-03, off by default; open in R201: an Enhanced CD's audio (refused today) and a real disc on the rig | The standard archive layout; derived from the verified per-track FLACs through the transcode adapter, no second read. Cue styles: a separate cue, the cue inside the image (`CUESHEET`), or both; the per-track cue stays. The image's PCM is checked equal to the tracks', so their AccurateRip and CTDB results are its own; refused for a partial rip and an Enhanced CD | R201 |
+| 3 | CTDB submission | CUERipper, CUETools, EAC's plugin ([CTDB][h-ctdb]) | Parity | **Plan**; in scope since 2026-12-09 on the owner's word (PLANNING KDD-51), gated on the server accepting our client | Gives back to the database; CUETools' rule: only with AccurateRip confidence above 1, never a track AccurateRip rejects. Unsure whether the server accepts an unlisted client | R43 |
 | 4 | AccurateRip submission | EAC ([AR][h-eacorg-ar]), dBpoweramp ([help][h-dbp-help]) | Parity | **Deferred** on the owner's word ("not right now", 2026-11-16; "keep it deferred", 2026-11-25) | Proprietary; no public submission interface found | R52 |
 | 5 | Re-read only the frames in doubt, voted per sector or chunk | dBpoweramp ([advanced][h-dbp-adv]), EAC (G.3), Rubyripper ([fork][h-rr]), XLD ([notes][h-xld-rn]) | Win (speed on a damaged disc) | **Fork**, then ours | It lives in the read engine; our half is R134 (rebuild a disputed second) | R134 |
 | 6 | C2 pointers as evidence, after testing how far the drive's C2 can be trusted | dBpoweramp ([advanced][h-dbp-adv]), CUERipper, XLD, EAC (option) | Speed | **Skip** for now | It speeds a rip more than it makes one right, and drives often report C2 badly; the round 42 C2 probe is the record | — |
@@ -2154,15 +2170,39 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 Found by the EAC re-read rather than the survey, and decided in H.4: the `Track quality`
 row (R221), TOC manipulation (R222) and the tray lock (R223).
 
-### H.7 The order this gives
+### H.7 The order this gave, and where each item stands
 
-**Parity, by what a user meets:** the offset for an unlisted drive (R150); a damaged
-disc's *unreadable on this drive* verdict (R49); the pregap record (R219); image and
-single-file cue (R201); drive features measured at setup (R152, R137, R53); error
-positions in the log (R44); a metadata route when MusicBrainz lacks the disc (R206, R207);
-CTDB submission (R43); AccurateRip submission (R52, deferred). Then HTOA (out of scope),
-`Track quality`, more encoders, a second gap method, the tray lock, TOC manipulation and
-M3U.
+The survey's order, *as written on 2026-11-25*: **parity, by what a user meets:** the
+offset for an unlisted drive (R150); a damaged disc's *unreadable on this drive* verdict
+(R49); the pregap record (R219); image and single-file cue (R201); drive features measured
+at setup (R152, R137, R53); error positions in the log (R44); a metadata route when
+MusicBrainz lacks the disc (R206, R207); CTDB submission (R43); AccurateRip submission
+(R52, deferred). Then HTOA (out of scope), `Track quality`, more encoders, a second gap
+method, the tray lock, TOC manipulation and M3U.
+
+Where each stands on 2026-12-14 (TASKS R320). A row marked open is the item's home now;
+read its status there, not here.
+
+| Item | Row | Where it stands |
+|---|---|---|
+| Offset for a drive AccurateRip does not list | R150 | **Done** 2026-11-25; a second disc confirms it since 2026-12-03 (R250) |
+| *Unreadable on this drive* | R49 | **Open**: the time budgets are built (the chase and the securing pass); the verdict and a stop-this-track control are not |
+| The pregap record | R219, R322 | **Done** 2026-12-03 for the `Gap handling` row (R219); a second pregap method and a cue that agrees with the log on an undecided pregap are the fork's `.39`, read by our **open** R322 (round 46) |
+| Image and single-file cue | R201 | **Built** 2026-12-03; **open**: an Enhanced CD's audio, and a real disc on the rig |
+| Drive features measured at setup | R152, R137, R53 | R152 **done** 2026-12-03; R137 **open** (an any-drive rig script and a prefilled issue are left); R53 **open** (built 2026-11-12, a hardware run left) |
+| Error positions in the log | R44, R205 | The log lines **built** 2026-12-03 and the positions heard (R205, **done**); R44 **open** for the securing pass's own positions and the counts |
+| A metadata route when MusicBrainz lacks the disc | R206, R207, R209 | CD-TEXT (R206) and a search by hand (R207) **done**; CTDB's metadata as a second source is **open** (R209); Discogs itself is a new dependency and waits on the owner's word (R207's note) |
+| CTDB submission | R43 | **Open**, in scope since 2026-12-09 (KDD-51), gated on the server accepting our client |
+| AccurateRip submission | R52 | **Deferred** on the owner's word |
+| HTOA | — | Out of scope on the owner's word |
+| `Track quality` | R221 | **Decided** 2026-12-02: kept as `(not reported by the ripper)` |
+| More encoders | R217, R318 | ALAC, AIFF, Opus and Vorbis **done** 2026-12-05 (R217); AAC **open** (R318) |
+| The tray lock | R223 | **Built** 2026-12-03; **open** until the rig shows it |
+| TOC manipulation | R222 | **Closed** 2026-12-09: the 2026-12-04 census found no protected disc |
+| M3U playlist | R218 | **Done** 2026-12-05 |
+| H.6's other *Plan* items | R212, R213 | **Open**: whether Picard reads our log (R212); classical work and movement tags (R213) |
+| Check and fix an old rip | R204 | **Built** 2026-12-05; **open** until it is run on real old rips |
+| H.8's checks | R358 | **Open**: each needs a disc, a drive or a source this survey did not have |
 
 **Wins we have:** automatic CTDB repair, proven 14 of 14 in round 42; re-reading guided by
 AccurateRip, which overruled an agreeing wrong pair; honest verdicts; the finished files
@@ -2170,6 +2210,8 @@ checked after they are written; the offset checked every rip, with settings chos
 user, an open log, and drive facts EAC never logs.
 
 ### H.8 Not verified
+
+*As of 2026-11-25. Each item is held open by `TASKS.md` R358 (2026-12-14), which says how it can be checked.*
 
 - Rounds 40 and 41's rips were not staged; they are cited through the fork's own parity file.
 - Whether round 42's single-track `accuracy` and `timing` steps turn off the securing pass.

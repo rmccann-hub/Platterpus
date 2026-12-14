@@ -113,6 +113,10 @@ class SectionCost:
     waits_on_a_person: bool = False
     #: Why part of it has no figure ("" when every step has one).
     uncounted: str = ""
+    #: The real-time factor applied to its figure (``section_history``): 1.0
+    #: when none; ``seconds`` already carries it, so the model's own figure is
+    #: ``seconds / factor``.
+    factor: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -145,6 +149,10 @@ class RunEstimate:
     census: bool = False
     #: Every section the size runs, in order, with its own figure.
     sections: tuple[SectionCost, ...] = ()
+    #: Seconds added by real section times fed back (``section_history``), and
+    #: the sections and factors that added them, for the log.
+    learned_s: float = 0.0
+    learned: tuple[tuple[str, float], ...] = ()
 
     @property
     def complete(self) -> bool:
@@ -164,6 +172,7 @@ class RunEstimate:
             + self.measured_s
             + self.ticks_s
             + self.priced_low_s
+            + self.learned_s
         )
 
     @property
@@ -174,6 +183,7 @@ class RunEstimate:
             + self.measured_s
             + self.ticks_s
             + self.priced_high_s
+            + self.learned_s
         )
 
 
@@ -223,6 +233,8 @@ class _Tally:
     priced_high: float = 0.0
     #: Why part of it has no figure ("" when every step has one).
     uncounted: str = ""
+    #: The real-time factor its figure is multiplied by (1.0: none).
+    factor: float = 1.0
 
 
 @dataclass
@@ -245,6 +257,7 @@ class _Walk:
     census: bool = False
     unmeasured: list[str] = dataclasses.field(default_factory=list)
     sections: list[_Tally] = dataclasses.field(default_factory=list)
+    learned: float = 0.0
 
     def add(self, seconds: float) -> None:
         """Charge ``seconds`` to the section being walked."""
@@ -262,6 +275,7 @@ def estimate_run(
     tick_s: float,
     wait_cap_s: float,
     start_index: int = 0,
+    section_factors: Mapping[str, float] | None = None,
 ) -> RunEstimate:
     """The estimate for ``steps[start_index:]``, as the runner would run them.
 
@@ -269,6 +283,11 @@ def estimate_run(
     before ``start_index`` decides what the later steps do; only steps from
     ``start_index`` on are counted. A step the size declines does nothing, as in
     the runner, so its ``set`` lines do not apply either.
+
+    ``section_factors`` are real section times fed back
+    (``section_history.factors_for``): each named section's figure, once
+    settled, is multiplied by its factor, and the seconds that adds are counted
+    apart (:attr:`RunEstimate.learned_s`) so the log can say so.
     """
     declared: str | None = None
     section = ""
@@ -340,6 +359,7 @@ def estimate_run(
             wait_cap_s,
         )
     _settle_sections(walk)
+    _apply_factors(walk, section_factors or {})
     return RunEstimate(
         run_size,
         walk.rips,
@@ -360,10 +380,17 @@ def estimate_run(
         walk.census,
         tuple(
             SectionCost(
-                s.name, s.first_step, s.seconds, s.waits_on_a_person, s.uncounted
+                s.name,
+                s.first_step,
+                s.seconds,
+                s.waits_on_a_person,
+                s.uncounted,
+                s.factor,
             )
             for s in walk.sections
         ),
+        walk.learned,
+        tuple((s.name, s.factor) for s in walk.sections if s.factor != 1.0),
     )
 
 
@@ -463,6 +490,29 @@ def _settle_sections(walk: _Walk) -> None:
             walk.unmeasured.append(tally.name)
 
 
+def _apply_factors(walk: _Walk, factors: Mapping[str, float]) -> None:
+    """Multiply each named section's settled figure by its factor. Never raises.
+
+    The seconds a factor adds are counted apart (``walk.learned``), so the total
+    and the log both carry them; a section with no figure gains nothing.
+    """
+    for tally in walk.sections:
+        factor = factors.get(tally.name)
+        if (
+            not isinstance(factor, int | float)
+            or isinstance(factor, bool)
+            or not math.isfinite(factor)
+            or factor <= 0
+            or factor == 1.0
+            or tally.seconds <= 0
+        ):
+            continue
+        added = tally.seconds * (float(factor) - 1.0)
+        tally.seconds += added
+        tally.factor = float(factor)
+        walk.learned += added
+
+
 def _plural(count: int, word: str) -> str:
     return f"{count} {word}{'' if count == 1 else 's'}"
 
@@ -545,6 +595,14 @@ def detail(est: RunEstimate) -> str:
         f"measured steps and waits {rough(other)} (the {MEASURED_ON} Full "
         "acceptance run, plus this script's waits)",
     ]
+    if est.learned:
+        parts.append(
+            f"real section times fed back, {rough(est.learned_s)} added: "
+            + ", ".join(
+                f"{name or 'preamble'} x{factor:.2f}" for name, factor in est.learned
+            )
+            + " (what each took on the runs before, over the model's figure)"
+        )
     if est.unmeasured:
         parts.append(
             f"priced step by step, {rough(est.priced_low_s)}: section(s) "

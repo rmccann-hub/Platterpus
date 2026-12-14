@@ -222,11 +222,19 @@ def test_report_this_drive_copies_the_same_report_and_sends_nothing(
     assert told and told[0].startswith("✓") and "Nothing has been sent" in told[0]
 
 
-def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
+def _report_a_problem_menu(window: Any) -> Any:
+    """Help → Report a problem, the submenu the ways to send us information
+    moved into with the menu bar's redesign (TASKS R348)."""
     help_menu = next(
         a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
     )
-    labels = [a.text() for a in help_menu.actions()]
+    return next(
+        a.menu() for a in help_menu.actions() if a.text() == "Report a &problem"
+    )
+
+
+def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
+    labels = [a.text() for a in _report_a_problem_menu(window).actions()]
     # No ellipsis: it copies at once and opens no window to finish in (R262).
     assert "&Report this drive" in labels
     assert not any(label.startswith("&Report this drive…") for label in labels)
@@ -234,18 +242,17 @@ def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
 
 def test_the_ways_to_send_us_information_are_one_group(window: Any) -> None:
     """TASKS R262 (the owner, 2026-12-04): the logs folder, Copy diagnostics and
-    Report this drive sit together, a separator before and after them, and
-    nothing else is in that group. From TASKS R270 (2026-12-05) the folder of
-    files to send leads it: it is the first way to send us anything."""
-    help_menu = next(
-        a.menu() for a in window.menuBar().actions() if a.text() == "&Help"
-    )
-    labels = ["---" if a.isSeparator() else a.text() for a in help_menu.actions()]
-    group = [
-        "Open the &folder of files to send",
-        "Open &logs folder",
+    Report this drive sit together, and nothing else is in that group. From TASKS
+    R348 (the owner's approved menu bar, 2026-12-12) the group is its own
+    submenu, Help → Report a problem, in the order the owner wrote it; R270's
+    "the folder leads" was for the flat Help menu it replaced."""
+    labels = [
+        "---" if a.isSeparator() else a.text()
+        for a in _report_a_problem_menu(window).actions()
+    ]
+    assert labels == [
         "Copy &diagnostics",
         "&Report this drive",
-    ]
-    start = labels.index(group[0])
-    assert labels[start - 1 : start + len(group) + 1] == ["---", *group, "---"], labels
+        "Open the &folder of files to send",
+        "Open &logs folder",
+    ], labels

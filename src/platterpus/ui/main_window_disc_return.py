@@ -143,6 +143,7 @@ class DiscReturnMixin(MainWindowShared):
         self._rip_controls.set_release_id(parked.release_id)
         summary = parked.release_detail.summary
         self._disc_info_panel.set_mb_applied(summary.artist_credit, summary.title)
+        self._refresh_cover_preview()  # its cover, or its chosen file, back too
         log.info(
             "the disc back in the drive is the one shown (disc ID %r): keeping "
             "release %s and the edits made to it; no new MusicBrainz lookup",

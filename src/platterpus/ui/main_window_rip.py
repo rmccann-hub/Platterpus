@@ -60,6 +60,7 @@ if TYPE_CHECKING:
 # needs no file system on the way out.
 from platterpus import (
     cancel_cause,
+    cancel_rescue,
     cue_emphasis,
     derived_extras,
     drive_control,
@@ -139,6 +140,7 @@ from platterpus.ui.unknown_album import (
     apply_track_tags,
     launch_picard_for,
 )
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.verdict import expected_track_total, recount_accuraterip_summary
 from platterpus.verified_read_chase import (
     KEPT_FIRST_READ,
@@ -642,7 +644,7 @@ class RipMixin(MainWindowShared):
                 "start — an accurate read offset is what makes the rip "
                 "bit-perfect, and each drive has its own.\n\n"
                 "Your drive is not in AccurateRip's drive list, so its offset is not "
-                "known. Open Tools → Setup & Updates… → Set up drive…, type the "
+                "known. Open Settings → Set up drive…, type the "
                 "offset into Read offset (samples), and click Save offset.\n\n"
                 "Open the drive-setup wizard now?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -1008,7 +1010,7 @@ class RipMixin(MainWindowShared):
         )
         cancel_btn = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel_btn)  # safest default: do nothing
-        box.exec()
+        run_window_modal(box)
         clicked = box.clickedButton()
         # `is not None` FIRST: a dismissed box reports no clicked button (None), and
         # with Replace withheld `None is replace_btn` would be True — a closed prompt
@@ -1376,15 +1378,26 @@ class RipMixin(MainWindowShared):
             return
         # SIGTERM, NOT SIGKILL, and this is the half of the fix that is easy to
         # get backwards. `fuser -k` defaults to SIGKILL, which cannot be caught,
-        # so cyanrip would run no `atexit` — and `atexit` is where the log's
-        # completion footer and `Log FUN512:` signature are written. Stopping the
-        # drive by destroying the archival record trades §I's failure for a worse
-        # one. cyanrip handles SIGTERM, so its handler runs and the footer
-        # survives.
+        # so cyanrip never reaches the end of its normal path, which is where it
+        # writes the log's completion footer and `Log FUN512:` signature after a
+        # first SIGTERM (its `atexit` only unlocks the tray: cyanrip@6366c078:
+        # src/cyanrip_main.c:291 and :6083). Stopping the drive by destroying the
+        # archival record trades §I's failure for a worse one.
+        #
+        # AND NOT AT ONCE (TASKS R357, the fork's round 45 lap 11 S10 and S12):
+        # the cancel's own SIGTERM reaches the in-container reader through the
+        # wrapper, and on a damaged disc the read in hand can last 81 s; a SIGTERM
+        # here, 5 s after the cancel, was its SECOND, which `.38` dies of before
+        # its footer. So the rescue waits for the drive to be let go of first
+        # (`cancel_rescue.rescue_after_cancel`, up to RESCUE_READ_WAIT_S) and
+        # signals only a reader still holding it after that, saying which.
         log.info(
-            "post-cancel rescue: device-scoped SIGTERM to whatever holds %s "
-            "(no eject, no SIGKILL — the log's footer is written from atexit)",
+            "post-cancel rescue: device-scoped SIGTERM to whatever holds %s, only "
+            "if it still holds it after %.0fs (no eject, no SIGKILL: a reader the "
+            "cancel reached signs its log once the read in hand returns, and a "
+            "second signal inside that read would end it first)",
             device,
+            cancel_rescue.RESCUE_READ_WAIT_S,
         )
         # The countdown the status promised has run out, and on a damaged disc the
         # ripper can take a minute or two more to finish the read in hand and sign
@@ -1405,7 +1418,7 @@ class RipMixin(MainWindowShared):
             else None
         )
         thread = threading.Thread(
-            target=drive_control.term_unsignalled_holders,
+            target=cancel_rescue.rescue_after_cancel,
             kwargs={"device": device, "reached": reached},
             daemon=True,
         )
@@ -1782,6 +1795,7 @@ class RipMixin(MainWindowShared):
             )
             return
         self._manual_cover_path = path_str
+        self._refresh_cover_preview()  # the panel's thumbnail shows it (R350)
         self._rip_progress.set_status(
             f"Cover art set from “{Path(path_str).name}” — it will be used on the "
             "next rip of this disc."
@@ -2385,6 +2399,9 @@ class RipMixin(MainWindowShared):
                     self._start_rip_comparison(log_file)
                 # EAC-layout companion log beside the JSON report (on by default).
                 self._write_eac_log(rip_log, log_file)
+                # The kernel's SATA link errors during this rip, off-thread; the
+                # report and the EAC-layout log say so when it lands (R254).
+                self._start_kernel_link_check(self._rip_device_for_link_check())
                 # An approved build compiled without the release option (R249).
                 self._offer_ripper_rebuild(rip_log)
                 # Surface the adaptive read-speed ladder's outcome in the results
@@ -3704,16 +3721,18 @@ class RipMixin(MainWindowShared):
         if path is not None:
             included = len(getattr(result, "included", []) or [])
             excluded = len(getattr(result, "skipped", []) or [])
+            from platterpus.help_content import WHERE_TO_SEND
             from platterpus.paths import SEND_DIR
 
             # The folder is named with the file, the same way every route names
-            # it (TASKS R270), so the person never has to look for it. Inside a
-            # test run the report bundle is a working file of the run, and the
-            # line says the test bundle is the one to send instead.
+            # it (TASKS R270), so the person never has to look for it, and then
+            # where it goes (R294). Inside a test run the report bundle is a
+            # working file of the run, and the line says the test bundle is the
+            # one to send instead.
             what_to_send = (
                 "This is the one file to send if you are reporting a problem. It "
-                f"is in {path.parent}; Help → Open the folder of files to send "
-                "opens that folder at any time."
+                f"is in {path.parent}; Help → Report a problem → Open the folder of files to send "
+                f"opens that folder at any time. {WHERE_TO_SEND}"
                 if path.parent == SEND_DIR
                 else "This rip is part of a test run, whose test bundle carries "
                 "the same: send that one when the run ends."
@@ -3841,7 +3860,9 @@ class RipMixin(MainWindowShared):
             return
         target = record.log_file.with_name(eac_log_name(record.log_file.name))
         try:
-            text, _defused = render.render(ctdb_result=result)
+            text, _defused = render.render(
+                ctdb_result=result, kernel_link=record.kernel_link
+            )
             if not target.is_file() or target.read_text(encoding="utf-8") == text:
                 return
             target.write_text(text, encoding="utf-8")
@@ -4982,6 +5003,8 @@ class RipMixin(MainWindowShared):
             ripper_log_verification=record.ripper_log_verification,
             # cyanrip's own records, whole (v49, TASKS R160), read by the worker.
             ripper_diagnostics=record.ripper_diagnostics,
+            # The kernel's SATA link errors during the rip (v52, TASKS R254).
+            kernel_link=record.kernel_link,
             # The AccurateRip drive list, read-only, so the report can check the
             # applied offset against it (v39, `read_offset_check`).
             offset_lookup=getattr(self, "_offset_db", None),

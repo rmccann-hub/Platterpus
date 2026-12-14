@@ -52,9 +52,9 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QHBoxLayout,
     QLabel,
-    QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -65,6 +65,7 @@ from platterpus.adapters.rip_backend import RipBackend
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 from platterpus.ui.drive_setup_auto_check import AutoCacheCheckMixin
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
 from platterpus.workers import start_worker_thread
@@ -143,6 +144,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         offset_saved: bool | None = None,
         declarations_saved: bool | None = None,
         review_reasons: tuple[str, ...] = (),
+        saved_offset: int | None = None,
     ) -> None:
         """`known_offset`, when provided, is the AccurateRip read offset
         looked up by drive model (the primary, disc-free path). We prefill
@@ -172,6 +174,12 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         DRIVE REVIEW: the automatic run re-measures everything (declarations,
         cache, and the offset against the disc, the saved offset kept), and
         `review_completed` reports it.
+
+        ``saved_offset`` is the read offset this drive has SAVED, or ``None``
+        when it has none (TASKS R345). ``offset_saved`` cannot say it: that one
+        is also True for a drive the AccurateRip list knows, so the automatic
+        search stays off. The top line reads this to say "saved" instead of
+        asking for a click on Save offset that has already happened.
         """
         super().__init__(parent)
         self._backend: RipBackend = backend
@@ -188,6 +196,12 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._device: str = device
         self._known_offset: int | None = known_offset
         self._offset_saved: bool | None = offset_saved
+        # The value this drive keeps, and whether a second source confirmed it:
+        # what the known-offset line says, kept true as saves happen while the
+        # window is open (`_render_known_offset_line`, TASKS R345).
+        self._saved_offset: int | None = saved_offset
+        self._saved_offset_confirmed: bool = False
+        self._drive_name: str = drive_label or "this drive"
         # The drive's declarations are read once, then saved (R152); a review
         # reads them again (R310).
         self._review_reasons: tuple[str, ...] = tuple(review_reasons)
@@ -304,30 +318,14 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         # AccurateRip drive list (looked up by model), say so prominently —
         # the user can save it in one click below without inserting a disc.
         # This sidesteps cyanrip's disc-based offset detection entirely.
-        if known_offset is not None:
-            # Escaped: the name is the drive's own vendor/model string, which the
-            # drive reports and we only pass on. It goes into markup below.
-            name = html.escape(drive_label or "this drive")
-            verify_clause = (
-                " Check the offset with this disc, below, is optional verification."
-                if self._can_detect and self._can_analyze
-                else " Auto-detect (Detect) is optional verification."
-                if self._can_detect
-                else ""
-            )
-            suggestion = QLabel(
-                f"✓ Known read offset for {name}: <b>{known_offset:+d}</b> "
-                "(from the AccurateRip drive list). It's pre-filled below — "
-                'click "Save offset" to use it. No disc needed.' + verify_clause,
-                self,
-            )
-            # RichText on purpose: the sentence, the <b>…</b> around the offset
-            # (an int) and `verify_clause` are ours; the drive name is escaped
-            # above. Left to AutoText, a drive named "TSST <corp>" made Qt read
-            # the whole label as plain text and show the <b> tags literally.
-            suggestion.setTextFormat(Qt.TextFormat.RichText)
-            suggestion.setWordWrap(True)
-            root.addWidget(suggestion)
+        # The known-offset line (TASKS R345). Built here, worded by
+        # `_render_known_offset_line`, which is called again whenever the drive's
+        # saved offset changes while the window is open: after a disc confirmed a
+        # saved offset, the old line still said 'click "Save offset" to use it'.
+        self._known_offset_label: QLabel | None = None
+        self._render_known_offset_line()
+        if self._known_offset_label is not None:
+            root.addWidget(self._known_offset_label)
 
         # The "Detect" action + its busy bar only exist when the backend can
         # actually measure an offset from a disc. cyanrip can't, so we don't show
@@ -384,10 +382,21 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
 
         # Read-only, scrollable: detection output can be several lines and
         # the offset-find guidance is long, so a label clipped it.
-        self._results_label: QPlainTextEdit = QPlainTextEdit("", self)
+        #
+        # SIZED TO ITS TEXT (TASKS R345, the owner's screenshot of 0.7.135): it
+        # was a `QPlainTextEdit` given the window's spare height, so three lines
+        # of result sat at the top of a box with a large empty area under them.
+        # It is now the view About uses (R283's fit): it asks for the height its
+        # text needs at its width, and its size policy stops it growing past
+        # that, so the window ends under the last line. On a screen too short for
+        # the text it is still the one scroll surface (`_RESULTS_MIN_HEIGHT_PX`).
+        self._results_label: DocumentSizedBrowser = DocumentSizedBrowser(self)
         self._results_label.setReadOnly(True)
         self._results_label.setAccessibleName("Drive setup results")
-        root.addWidget(self._results_label, stretch=1)
+        results_policy = self._results_label.sizePolicy()
+        results_policy.setVerticalPolicy(QSizePolicy.Policy.Maximum)
+        self._results_label.setSizePolicy(results_policy)
+        root.addWidget(self._results_label)
         # HIDDEN UNTIL IT HAS SOMETHING TO SAY, when no offset finder exists. The
         # box holds a detection's or a cache check's outcome; with no offset
         # finder (cyanrip) it sat empty, ~200 px of white between the
@@ -523,6 +532,71 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             # mind; otherwise Qt spreads the spare height as gaps between rows.
             self.resize(self.width(), self.minimumHeight())
 
+    def _render_known_offset_line(self) -> None:
+        """Word the known-offset line for what the drive keeps NOW (TASKS R345).
+
+        Three states, each said once: not saved yet (the list's value is
+        pre-filled; Save offset uses it), saved (nothing to click; a disc can
+        confirm it, or has), or saved with a different value (Save offset puts
+        the list's value in its place). The owner's screenshot of 0.7.135 showed
+        the first state's "click Save offset" after a disc had confirmed the
+        saved offset, because the line was written once, at open.
+        """
+        known = self._known_offset
+        if known is None:
+            return
+        # Escaped: the name is the drive's own vendor/model string, which the
+        # drive reports and we only pass on. It goes into markup below.
+        name = html.escape(self._drive_name)
+        lead = (
+            f"Known read offset for {name}: <b>{known:+d}</b> (from the "
+            "AccurateRip drive list)."
+        )
+        saved = self._saved_offset
+        if saved is None:
+            verify_clause = (
+                " Check the offset with this disc, below, is optional verification."
+                if self._can_detect and self._can_analyze
+                else " Auto-detect (Detect) is optional verification."
+                if self._can_detect
+                else ""
+            )
+            text = (
+                f'✓ {lead} It\'s pre-filled below — click "Save offset" to use '
+                "it. No disc needed." + verify_clause
+            )
+        elif saved == known:
+            confirmed = (
+                " A disc has confirmed it." if self._saved_offset_confirmed else ""
+            )
+            text = f"✓ {lead} It is saved for this drive.{confirmed}"
+        else:
+            text = (
+                f"ⓘ {lead} This drive keeps {saved:+d} instead; the list's value "
+                "is pre-filled below, and Save offset would use it."
+            )
+        if self._known_offset_label is not None:
+            self._known_offset_label.setText(text)
+            return
+        # Built on the first call, from the text above, so the label and the
+        # markup it renders are made in one function (the label-format sweep
+        # judges each value it puts in markup where the label is built).
+        suggestion = QLabel(text, self)
+        # RichText on purpose: the sentence, the <b>…</b> around the offset (an
+        # int) and the clauses are ours; the drive name is escaped above. Left to
+        # AutoText, a drive named "TSST <corp>" made Qt read the whole label as
+        # plain text and show the <b> tags literally.
+        suggestion.setTextFormat(Qt.TextFormat.RichText)
+        suggestion.setWordWrap(True)
+        suggestion.setAccessibleName("Known read offset")
+        self._known_offset_label = suggestion
+
+    def _note_saved_offset(self, value: int, *, confirmed: bool = False) -> None:
+        """The drive now keeps ``value``: re-word the known-offset line."""
+        self._saved_offset = value
+        self._saved_offset_confirmed = confirmed
+        self._render_known_offset_line()
+
     def _show_results(self, summary: str) -> None:
         """Put ``summary`` in the results box, revealing the box if it was hidden.
 
@@ -561,7 +635,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
 
         **Why a minimum size rather than a scroll area.** Wrapping the whole dialog
         in a `QScrollArea` is what the rip pane does, and here it would be the
-        v0.5.15 mistake repeated: `_results_label` is a `QPlainTextEdit`, which *is*
+        v0.5.15 mistake repeated: `_results_label` is a text view, which *is*
         a scroll area, so it would become nested — and a nested scroll surface with
         nothing left to scroll swallows the wheel instead of passing it up. The rip
         pane needs a scroll area because it competes for space with a track table and
@@ -757,13 +831,20 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._run_is_review = False
         self.drive_released.emit(self._device)
 
-    def show_offset_outcome(self, line: str) -> None:
+    def show_offset_outcome(
+        self, line: str, *, kept: int | None = None, confirmed: bool = False
+    ) -> None:
         """Add what the drive now keeps after an offset search (R250), and say it.
 
         Called by the main window once the found offset has been through the
         ledger, so a value that lost to a saved one is shown here, not only in
-        the log.
+        the log. ``kept`` is the offset the drive keeps afterwards and
+        ``confirmed`` whether a second source agreed: the known-offset line at
+        the top is re-worded from them (TASKS R345), so it no longer asks for a
+        Save offset click the search already made.
         """
+        if kept is not None:
+            self._note_saved_offset(kept, confirmed=confirmed)
         current = self._results_label.toPlainText()
         self._show_results(f"{current}\n{line}" if current else line)
         announce(self._status_label, line)
@@ -797,6 +878,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._apply_offset_check.setChecked(True)
         self._apply_offset_check.blockSignals(False)
         self._saved_label.setText("✓ Offset applied")
+        self._note_saved_offset(value)
         confirmation = f"Saved read offset {value:+d} — it will be used for rips."
         self._status_label.setText(confirmation)
         # The save confirmation lands in a passive label — announce it so a
@@ -864,12 +946,14 @@ def _format_result(result: DriveSetupResult) -> str:
 
     if result.offset is not None:
         agreed = f" ({result.offset_detail})" if result.offset_detail else ""
+        # What was measured, and nothing about the save: the line after it
+        # (`offset_search_outcome.outcome_line`, added once the ledger has
+        # decided) says what the drive now keeps. This line used to state the
+        # agreement RULE, "saved, unless an offset already saved disagrees",
+        # directly above the line saying the two agreed (TASKS R345).
         lines.append(
             f"✓ Read offset measured from this disc: {result.offset:+d} "
-            f"samples{agreed}. Saved for this drive, unless an offset already "
-            "saved for it disagrees: that one is then kept, and the log says so. "
-            "Measured from one disc; AccurateRip's drive list or an offset you "
-            "enter that agrees with it confirms it."
+            f"samples{agreed}."
         )
     elif result.offset_error is not None:
         # An offset finder ran and failed. (A cache-only run leaves offset_error

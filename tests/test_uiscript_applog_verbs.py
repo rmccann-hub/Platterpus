@@ -130,6 +130,8 @@ def test_matching_lines_keeps_head_and_tail_and_counts_the_gap() -> None:
     ("rescue", "footer", "says"),
     [
         (av.SIGNALLED, True, "ONE SIGNAL"),
+        (av.RELEASED_ON_ITS_OWN, True, "FORWARDED (the cancel's own"),
+        (av.RELEASED_ON_ITS_OWN, False, "FORWARDED, YET UNSIGNED"),
         (av.SIGNALLED, False, "SECOND SIGNAL"),
         (av.NOTHING_HELD, True, "FORWARDED"),
         (av.REFUSED, True, "NOT THE CONTAINER PATH"),
@@ -197,6 +199,39 @@ def test_sigterm_world_reads_a_cancel_and_the_logs_footer(
     assert record.outcome is Outcome.INFO
     assert record.detail.startswith("ONE SIGNAL"), record.detail
     assert "fuser -k TERM /dev/sr0 rc=0" in record.detail
+
+
+def test_sigterm_world_reads_past_the_app_log_step_that_echoed_the_cancel(
+    qapp: Any, session_buffer: log_buffer.SessionLogBuffer
+) -> None:
+    """The fork's round 45 lap 11 S18, the 2026-12-13 rerun's L2994: Z4 runs
+    `app-log rip cancel requested by` straight before `sigterm-world`. That step's
+    INFO detail copies the cancel line, and the runner logs every non-PASS step
+    into the app log, so the LAST line holding the cancel mark was the script's
+    echo: everything after it was the script's, and the rescue's SIGTERM, logged
+    before it, read as "no rescue". Reproduced through the real runner and the real
+    buffer, in the run's own order."""
+    from platterpus.uiscript.runner import ScriptRunner
+    from platterpus.uiscript.script import parse
+
+    log = logging.getLogger("platterpus.ui.main_window_rip")
+    log.info("%s the user; arming the 5s force-stop rescue", av.CANCEL_MARK)
+    log.info("%s to whatever holds /dev/sr0", av.RESCUE_MARK)
+    logging.getLogger("platterpus.drive_control").info("fuser -k TERM /dev/sr0 rc=0")
+    parsed = parse_cyanrip_log(_CANCELLED.read_text(encoding="utf-8"))
+    win = _window(last_rip_log=parsed, last_rip_log_file=_CANCELLED)
+    runner = ScriptRunner(win)
+    runner._report.steps.clear()
+    for line in ("app-log rip cancel requested by", "sigterm-world"):
+        runner._execute(parse(line)[0])
+    echo, world = runner._report.steps[-2:]
+    assert av.CANCEL_MARK in echo.detail, "floor: the echo the defect needs happened"
+    assert any(
+        av.RUNNER_ECHO in line and av.CANCEL_MARK in line
+        for line in session_buffer.snapshot_excluding([]).lines
+    ), "floor: the runner logged the echo into the app log"
+    assert world.detail.startswith("ONE SIGNAL"), world.detail
+    assert "Rescue: signalled" in world.detail
 
 
 def test_sigterm_world_with_no_cancel_is_not_determined(

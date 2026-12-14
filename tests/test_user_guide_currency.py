@@ -51,7 +51,7 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "notify_on_completion": "desktop notification",
     "library_dir": "Move finished rips to",
     "debug_logging": "Debug logging",
-    "update_channel": "Offer beta (pre-release) updates",
+    "update_channel": "Updates offered",
     "ripper_channel": "cyanrip update channel",
     "cover_art": "Cover art",
     "save_additional_art": "back cover and booklet",
@@ -230,7 +230,7 @@ def test_every_option_the_guide_names_exists_on_screen() -> None:
         "extractor has stopped working, not the dialog"
     )
 
-    section = USER_GUIDE.split("## Settings (Tools → Settings…)", 1)[1]
+    section = USER_GUIDE.split("## Settings (Settings → Configure Platterpus…)", 1)[1]
     section = section.split("\n## ", 1)[0]
     named = [
         part

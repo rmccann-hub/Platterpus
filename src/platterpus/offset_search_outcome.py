@@ -30,12 +30,18 @@ def outcome_line(
     held: OffsetRecord | None,
     before: OffsetRecord | None = None,
 ) -> str:
-    """The sentence for the window, or ``""`` when the plain result says it all.
+    """The sentence for the window: what the drive keeps after the search.
 
     ``found`` is the offset the search measured on the disc whose AccurateRip ID
     is ``disc_id`` (``""`` unread); ``held`` is what the drive keeps afterwards,
     ``before`` what it kept before the search was saved.
     Every non-empty line starts with a status mark, never colour alone.
+
+    ``""`` only when nothing was saved (``held`` is None). **The plain save has
+    a line of its own since TASKS R345**: the measured line above it used to
+    carry "saved, unless an offset already saved disagrees", the rule rather
+    than the outcome, and now says only what was measured, so this line is the
+    one place that says what happened.
     """
     if held is None:
         return ""
@@ -62,4 +68,21 @@ def outcome_line(
             "ⓘ Measured on the same disc as before, so it does not confirm the "
             "offset: a different disc in AccurateRip that agrees would."
         )
-    return ""
+    return (
+        f"✓ Saved for this drive: {found:+d}. It was measured on one disc; a "
+        "second disc in AccurateRip, or the AccurateRip drive list, that agrees "
+        "will confirm it."
+    )
+
+
+def is_confirmed(found: int, disc_id: str, held: OffsetRecord | None) -> bool:
+    """Whether the line :func:`outcome_line` gives says the offset is confirmed.
+
+    Set up drive's known-offset line reads it (TASKS R345), so the two lines
+    cannot disagree: it is true exactly for the two "✓ Confirmed" branches.
+    """
+    if held is None or held.value != found:
+        return False
+    if held.confirmed_by_disc and disc_id and held.confirmed_by_disc == disc_id:
+        return True
+    return held.source is OffsetSource.CONFIRMED

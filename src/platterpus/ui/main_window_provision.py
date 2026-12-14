@@ -39,6 +39,7 @@ from PySide6.QtWidgets import QMessageBox
 from platterpus.ui import message_boxes
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript.chosen_test import run_words
 
 if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
@@ -49,13 +50,11 @@ if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
 
     from platterpus.config import Config
     from platterpus.deps.host_setup import HostSetup
+    from platterpus.rip_log_tally import RipCount
     from platterpus.screen_inhibit import ScreenInhibitor
     from platterpus.sleep_inhibit import SleepInhibitor
     from platterpus.test_session import SessionLayout
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
-    from platterpus.ui.dialogs.setup_center import (
-        SetupCenterDialog as SetupCenterDialogT,
-    )
     from platterpus.ui.host_setup_dialog import HostSetupDialog as HostSetupDialogT
     from platterpus.user_settings import RestoredSetting
 
@@ -101,13 +100,6 @@ class ProvisioningMixin(MainWindowShared):
     #: `_begin_ripper_install` (UpdateMixin) is the other creator — one flag, one
     #: meaning. Two flags would be two answers to "is an install running?".
     _host_setup_dialog: HostSetupDialogT | None = None
-
-    #: The modeless Setup & Updates window, once opened. Held for the same reason
-    #: `_script_console` is: `show()` alone would let Qt collect it as soon as the
-    #: opening call returns, and re-opening must raise the existing one rather
-    #: than stack a second copy of a window whose whole purpose is to be the one
-    #: place these answers live.
-    _setup_center: SetupCenterDialogT | None = None
 
     #: How many setup runs have FINISHED this launch (`_on_host_setup_finished`).
     #: The dependency resolver compares it before and after the wizard, so a
@@ -260,7 +252,7 @@ class ProvisioningMixin(MainWindowShared):
         # **They wait for the main window (TASKS R96).** Nothing is stopped on
         # these answers, so they are dialogs that *can hold*: if another window
         # of ours is in use when the launch gets here (the launch dependency
-        # report, or Setup & Updates), they open once the main window is free.
+        # report, or the User Guide), they open once the main window is free.
         # The unattended flag is asked again before each try, where they open.
         from platterpus.ui.hold_for_user import hold_until_free
 
@@ -324,7 +316,7 @@ class ProvisioningMixin(MainWindowShared):
     def _ask_to_add_app_shortcut(self) -> bool:
         """Ask the app shortcut's one question; True on Yes.
 
-        Both routes ask it: the first-run offer, and Setup & Updates' button, which
+        Both routes ask it: the first-run offer, and the Settings menu item, which
         used to act at once. Acting moves the AppImage into ~/Applications, which a
         person should agree to, and asking lets the button be a normal-size button
         like its neighbours, the commit being this question's Yes (CLAUDE.md, 44 px
@@ -343,7 +335,7 @@ class ProvisioningMixin(MainWindowShared):
         return choice == QMessageBox.StandardButton.Yes
 
     def _on_add_app_shortcut(self) -> None:
-        """Tools → Setup & Updates… → Add app shortcut…: ask, then (re)create the menu entry.
+        """Settings → Add app shortcut…: ask, then (re)create the menu entry.
 
         Always available, so a user who dismissed the first-run offer (or whose
         menu cache went stale) can redo it. Only meaningful for the AppImage —
@@ -535,8 +527,8 @@ class ProvisioningMixin(MainWindowShared):
             "terminal required.\n"
             "2. Then set up your drive: its read offset, which a bit-perfect rip "
             "needs, and a check of its audio cache once an audio CD is in.\n\n"
-            "Do both now?\n\nYou can also do this later: Tools → Setup & Updates… "
-            "→ Run setup… and Set up drive…"
+            "Do both now?\n\nYou can also do this later: Settings → Run setup again… "
+            "and Settings → Set up drive…"
             "\n\nNew to Platterpus? Help → Getting started… walks through setup and "
             "a first rip.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -614,7 +606,7 @@ class ProvisioningMixin(MainWindowShared):
         dialog = build()
         self._host_setup_dialog = dialog
         try:
-            dialog.exec()
+            run_window_modal(dialog)
         finally:
             # `finally`, not after `exec()`: the dialog runs a nested event loop, so
             # anything delivered into it can raise — and a flag left set would make
@@ -627,7 +619,7 @@ class ProvisioningMixin(MainWindowShared):
             self._held_ripper_offer = None
 
     def open_host_setup_dialog(self) -> None:
-        """Open the host-setup wizard (Tools → Setup & Updates… → Run setup…)."""
+        """Open the host-setup wizard (Settings → Run setup again…)."""
         from platterpus.ui.host_setup_dialog import HostSetupDialog
 
         def build() -> HostSetupDialogT:
@@ -637,65 +629,36 @@ class ProvisioningMixin(MainWindowShared):
 
         self.run_setup_wizard(build)
 
-    def open_setup_center(self) -> SetupCenterDialogT:
-        """Open Tools → Setup & Updates… — one window for six old menu items.
+    def _setup_standing_rows(self) -> list[tuple[str, str]]:
+        """About's status lines: the dependency check, setup and the drive (R348).
 
-        **Modeless, and re-opening raises rather than stacks.** Its buttons open
-        modal dialogs, so this window must not be modal itself: an `exec()` here
-        would nest every one of them inside this window's event loop, which is the
-        stacking `run_setup_wizard` exists to stop. Same shape as
-        `open_script_console` below, for the same two reasons.
-
-        The dialog is handed callables rather than the window, so what it may do
-        is visible here in one list instead of being discoverable only by reading
-        the dialog. Everything it calls already existed — this method adds a
-        place, not a behaviour.
+        Setup & Updates showed these beside its buttons; it is retired, the
+        buttons are menu items, and the lines are About's, so "is my install
+        healthy?" has one place to look. Read from what the window already
+        holds (the last dependency report, the files setup exports, the drive's
+        saved facts): nothing here enters the container, so About opens at once.
+        Each line starts with ✓, ⚠ or ⓘ, never colour alone.
         """
-        from platterpus.ui.dialogs.setup_center import SetupCenterDialog
-
-        existing = self._setup_center
-        if existing is not None and existing.isVisible():
-            bring_to_front(existing)
-            return existing
-
         from pathlib import Path
 
-        from platterpus import __version__, install_health, tool_paths
-        from platterpus.deps import fork_source
-        from platterpus.handshake_approval import APPROVED_BY_ROUND
+        from platterpus import install_health, tool_paths
+        from platterpus.ui.dependency_check_status import dependency_summary_line
 
-        dialog = SetupCenterDialog(
-            self,
-            app_version=__version__,
-            ripper_pin=fork_source.FORK_PIN,
-            ripper_version=fork_source.FORK_EXPECTED_VERSION,
-            approved_by_round=APPROVED_BY_ROUND,
-            dependency_report=getattr(self, "_last_dependency_report", None),
-            actions={
-                "app_update": self._on_check_updates,
-                "ripper_pick": self._on_pick_ripper_build,
-                "dep_check": self._on_check_dependencies,
-                "host_setup": self.open_host_setup_dialog,
-                "shortcut": self._on_add_app_shortcut,
-                "drive_setup": self._on_drive_setup,
-                "drive_diagnose": self._show_drive_access_diagnosis,
-            },
-            config=self._config,
-            save_setting=self._save_user_setting,
-            drive_offset=self._selected_drive_offset,
-            drive_standing=lambda: install_health.drive_setup_line(
-                self._selected_drive_setup_facts()
+        report = getattr(self, "_last_dependency_report", None)
+        return [
+            ("Dependencies", dependency_summary_line(report)),
+            (
+                "Setup",
+                install_health.host_setup_line(
+                    report,
+                    install_health.check_tools(Path(tool_paths.exported_tools_dir())),
+                ),
             ),
-            setup_standing=lambda report: install_health.host_setup_line(
-                report,
-                install_health.check_tools(Path(tool_paths.exported_tools_dir())),
+            (
+                "Drive",
+                install_health.drive_setup_line(self._selected_drive_setup_facts()),
             ),
-        )
-        self._setup_center = dialog
-        # A check already in flight is shown as running, not as the last result.
-        self._show_dependency_check_in_setup_center()
-        dialog.show()
-        return dialog
+        ]
 
     def open_script_console(self, *, autorun: bool = False) -> ScriptConsoleDialog:
         """Open the test-script console (Run tests → Edit script…, ``--run-script``).
@@ -750,7 +713,7 @@ class ProvisioningMixin(MainWindowShared):
         return console
 
     # ----------------------------------------------------------------------
-    # The overnight acceptance session — Tools → Advanced → Run tests…
+    # The overnight acceptance session — Tools → Run tests…
     # ----------------------------------------------------------------------
     #
     # **What this replaces, and why it is in the app.** Running an acceptance
@@ -1202,8 +1165,8 @@ class ProvisioningMixin(MainWindowShared):
             # cannot place. Say so rather than inventing one.
             reason = "the test-script console declined to start it, for a reason this window could not read."
             what_to_do = (
-                "Read what the test-script console says (Tools → Advanced → Run "
-                "tests… → Edit script… opens it), then start the test again."
+                "Read what the test-script console says (Tools → Run tests… → "
+                "Edit script… opens it), then start the test again."
             )
         log.error("acceptance session: the batch did not start — %s", reason)
         did_not_start = run_words(
@@ -1273,6 +1236,7 @@ class ProvisioningMixin(MainWindowShared):
         settings_record = ""
         album_roots: list[Path] = []
         readers: tuple[str, ...] = ()
+        rips: RipCount | None = None
         facts["rip at the end of the run"] = rip_note
         facts["post-rip checks at packing"] = post_rip_note
         try:
@@ -1297,6 +1261,11 @@ class ProvisioningMixin(MainWindowShared):
                     log.warning("the acceptance transcript could not be read back")
                     facts["transcript"] = "NOT CAPTURED — the console was destroyed"
             facts.update(self._acceptance_run_facts(report))
+            # The rips the run made, by its own record, for the bundle to set
+            # against the logs it carries (TASKS R355). Pure, on the report.
+            from platterpus import rip_log_tally
+
+            rips = rip_log_tally.rips_made(list(getattr(report, "steps", ()) or ()))
             # The same report, rendered for the morning dialog. Read HERE, while
             # the report is in hand: the bundle finishes seconds-to-minutes later
             # and the payload is not carried through the daemon.
@@ -1368,6 +1337,7 @@ class ProvisioningMixin(MainWindowShared):
             settings_record=settings_record,
             album_roots=album_roots,
             readers=readers,
+            rips=rips,
         )
 
     def _acceptance_rip_at_end(self) -> str | None:
@@ -1734,6 +1704,7 @@ class ProvisioningMixin(MainWindowShared):
         settings_record: str = "",
         album_roots: list[Path] | None = None,
         readers: tuple[str, ...] = (),
+        rips: RipCount | None = None,
     ) -> None:
         """Pack the session into ONE file, on a daemon thread.
 
@@ -1837,6 +1808,7 @@ class ProvisioningMixin(MainWindowShared):
                     album_dirs=albums,
                     record_files=records,
                     records_dropped=records_dropped,
+                    rips_made=rips,
                     embedded_text={
                         "DIAGNOSTICS.txt": diagnostics,
                         # Every user setting before and at the end of the run —
@@ -2072,7 +2044,7 @@ class ProvisioningMixin(MainWindowShared):
             else None
         )
         box.addButton(QMessageBox.StandardButton.Close)
-        box.exec()
+        run_window_modal(box)
         if open_path is not None and box.clickedButton() is open_button:
             from platterpus.ui.external_open import open_path_externally
 
@@ -2089,7 +2061,7 @@ class ProvisioningMixin(MainWindowShared):
 
         dialog = UninstallDialog(self)
         dialog.uninstall_finished.connect(self._on_uninstall_finished)
-        dialog.exec()
+        run_window_modal(dialog)
 
     def _on_uninstall_finished(self, complete: bool) -> None:
         """After a successful uninstall, offer to close the app right away.

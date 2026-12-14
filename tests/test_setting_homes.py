@@ -49,7 +49,6 @@ from platterpus.ui.setting_homes import (
     RUN_TESTS,
     SETTING_HOMES,
     SETTINGS,
-    SETUP_CENTER,
     WINDOW_PATHS,
     fields_homed_in,
     home_path,
@@ -82,7 +81,6 @@ _NOT_A_SETTING: Final[dict[str, dict[str, str]]] = {
         ),
     },
     DRIVE_SETUP: {},
-    SETUP_CENTER: {},
     RIPPER_PICKER: {
         "_build_radios": (
             "one radio button per cyanrip build, built in or published: they "
@@ -109,7 +107,6 @@ def _windows(
     from test_ui_drive_setup_dialog import _StubBackend
 
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
-    from platterpus.ui.dialogs.setup_center import SetupCenterDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.ripper_picker import RipperPickerDialog
     from platterpus.ui.settings_dialog import SettingsDialog
@@ -117,17 +114,6 @@ def _windows(
     return {
         SETTINGS: lambda: SettingsDialog(Config()),
         DRIVE_SETUP: lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
-        SETUP_CENTER: lambda: SetupCenterDialog(
-            None,
-            app_version="0.0.0",
-            ripper_pin="0000000",
-            ripper_version="0.0.0",
-            approved_by_round=0,
-            dependency_report=None,
-            actions={},
-            config=Config(),
-            save_setting=lambda _f, _v: SettingWrite(True),
-        ),
         RIPPER_PICKER: lambda: RipperPickerDialog(
             save_setting=lambda _f, _v: SettingWrite(True)
         ),
@@ -188,7 +174,6 @@ def test_the_window_sweep_has_the_four_homes_to_sweep() -> None:
     assert set(WINDOW_PATHS) == {
         SETTINGS,
         DRIVE_SETUP,
-        SETUP_CENTER,
         RIPPER_PICKER,
         RUN_TESTS,
     }
@@ -204,14 +189,16 @@ def test_each_window_is_home_to_something_and_the_sets_partition() -> None:
 def test_the_moved_settings_live_beside_what_they_steer() -> None:
     """The placements this change made, pinned so a revert fails by name."""
     assert fields_homed_in(DRIVE_SETUP) == {"read_offset", "override_read_offset"}
-    assert fields_homed_in(SETUP_CENTER) == {"update_channel"}
+    # In Settings since TASKS R348 retired Setup & Updates (Advanced tab).
+    assert "update_channel" in fields_homed_in(SETTINGS)
     # Beside the list it decides, in Change cyanrip build… (TASKS R262).
     assert fields_homed_in(RIPPER_PICKER) == {"ripper_channel"}
     assert fields_homed_in(RUN_TESTS) == {
         "test_script_path",
         "test_script_autorun",
     }
-    assert home_path("read_offset") == "Tools → Setup & Updates… → Set up drive…"
+    assert home_path("read_offset") == "Settings → Set up drive…"
+    assert home_path("update_channel") == "Settings → Configure Platterpus…"
     assert home_path("no_such_setting") == ""
 
 
@@ -370,7 +357,10 @@ def test_every_home_tick_box_says_what_both_states_do(qapp: QApplication) -> Non
         tip = control.toolTip().lower()
         if not (re.search(r"\bon\b", tip) and re.search(r"\boff\b", tip)):
             offenders.append(field)
-    assert checked >= 4, f"only {checked} moved tick-box(es) examined"
+    # 4 -> 3 (2026-12-14, TASKS R348): the Platterpus update channel moved back
+    # into Settings, as a drop-down, when Setup & Updates was retired; the
+    # source-reading sweep holds Settings' own tooltips.
+    assert checked >= 3, f"only {checked} moved tick-box(es) examined"
     assert not offenders, (
         f"these tick-boxes do not say what BOTH states do: {offenders}"
     )

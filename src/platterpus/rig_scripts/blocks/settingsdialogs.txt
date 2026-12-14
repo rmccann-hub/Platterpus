@@ -49,7 +49,7 @@ run-size quick
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 set max_retries 3
 expect max_retries 3
 # AND PUT IT BACK before anything rips. `max_retries` is cyanrip's `-r`, and
@@ -141,6 +141,12 @@ open settings
 screenshot dialogsettings
 cancel
 open dependencies
+# The one dialog here whose CONTENT a later section depends on, so it is
+# asserted as well as photographed (TASKS R337; the fork's round 23 lap 1 §H3):
+# the check finished, named every dependency, and found each at its minimum. A
+# container without `flac` used to show here and then fail the verification leg
+# on every track of the night; now this step says so before the first rip.
+expect-installed dependencies
 screenshot dialogdependencies
 cancel
 open about

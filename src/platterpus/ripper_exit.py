@@ -149,7 +149,7 @@ def describe_unrequested_exit(
             f"Distrobox container never got to work. The disc and the drive are "
             f"not the cause. Its own message is in the rip log view; if it says "
             f"the container could not be started, start the rip again — if it "
-            f"keeps happening, Tools → Setup & Updates checks the container."
+            f"keeps happening, Tools → Check dependencies checks the container."
         )
     return ""
 

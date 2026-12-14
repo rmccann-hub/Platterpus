@@ -85,6 +85,8 @@ def _limits() -> dict[str, Any]:
         "max_line_characters": script.MAX_LINE_CHARS,
         "max_wait_seconds": runner.MAX_WAIT_S,
         "max_wait_for_rip_seconds": runner.MAX_RIP_WAIT_S,
+        # R356: one step's own ceiling, asked for by `wait-for-rip <s> overnight`.
+        "max_overnight_wait_for_rip_seconds": runner.MAX_OVERNIGHT_RIP_WAIT_S,
         "cyanrip_timeout_seconds": runner.CYANRIP_VERB_TIMEOUT_S,
         "cyanrip_unreapable_grace_seconds": runner.CYANRIP_VERB_GRACE_S,
         "max_captured_output_characters": runner.MAX_TOOL_OUTPUT_CHARS,

@@ -233,7 +233,7 @@ run-size quick
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 set max_retries 3
 expect max_retries 3
 # AND PUT IT BACK before anything rips. `max_retries` is cyanrip's `-r`, and
@@ -325,6 +325,12 @@ open settings
 screenshot dialogsettings
 cancel
 open dependencies
+# The one dialog here whose CONTENT a later section depends on, so it is
+# asserted as well as photographed (TASKS R337; the fork's round 23 lap 1 §H3):
+# the check finished, named every dependency, and found each at its minimum. A
+# container without `flac` used to show here and then fail the verification leg
+# on every track of the night; now this step says so before the first rip.
+expect-installed dependencies
 screenshot dialogdependencies
 cancel
 open about
@@ -487,6 +493,34 @@ run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start
 record-drive-declared start
+
+
+# --- U3. THE DRIVE'S ACCURATE STREAM, MEASURED, NOT ONLY DECLARED (TASKS R342) ---
+# The fork's HW-30, our P3, and our cell in the shared commands table
+# (docs/seam-commands.md, `--measure-accurate-stream`): one drive step in the
+# Full acceptance run sends the flag, to a build whose provider contract lists
+# it. Every log's `Accurate stream:` row is what the drive's capabilities page
+# DECLARES; under this flag `.38` READS one 25-sector span of the longest audio
+# track five times, each from a sector earlier and each after reading past the
+# span so the drive's cache cannot answer, and prints how many re-reads lined up
+# byte for byte with the first (`Accurate stream measured:`).
+#
+# THE ROUTE THE CHOKEPOINT ALLOWS. The app's rips never send the flag (the rip
+# argv chokepoint refuses it). This line sends it through the
+# `(measure-accurate-stream)` placeholder, which expands only for a build that
+# lists it and to nothing otherwise, said beside the step; the line then passes
+# the same sanitiser every scripted argv passes. `-I` rips nothing: the reads
+# are the measurement's own, after U's probe has seen the drive as the run found
+# it.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U3): a measurement
+# for the fork. `record-accurate-stream` fails only when the flag WAS sent and no
+# line came back, which the build's contract says cannot happen.
+log --- U3. the drive's accurate stream, measured by reading, not only declared (HW-30) ---
+run-size full
+cyanrip -N -d (device) -I (measure-accurate-stream) (consumer) (diagnostics)
+expect-exit 0
+record-accurate-stream start
 # --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
 # ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
 # whose artifacts matter most.
@@ -769,6 +803,34 @@ expect-verification
 expect-album-audit
 expect-tags
 
+# --- H3. CYANRIP'S OWN OVERWRITE REFUSAL, AND --overwrite-existing (the fork's O)
+# The fork's round 45 lap 1 S28 (O; our lap 2 S24). H and H2 test OUR prompt;
+# this tests cyanrip's own refusal underneath it, on the rig: one track ripped
+# three times into one folder by `cyanrip` steps. The first writes the folder;
+# the second must be refused (`expect-exit refused`: 64 from `.25`) and write
+# NOTHING; the third, with `(overwrite-existing)` (sent only to a build that
+# lists it), must replace every file. Each is judged by the files' own SHA-256
+# and modification time (`record-folder-files`, `compare-folder-files`), not by
+# the log, as the fork asked: the log is one of the files.
+#
+# Its own folder, `owrefusal`, so no other section's evidence is replaced. The
+# `-j` records land beside the rips folder's others, outside it, so the
+# comparison sees only what the rip itself writes.
+log --- H3. cyanrip's own overwrite refusal, then --overwrite-existing ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics)
+expect-exit 0
+record-folder-files owfirst owrefusal
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics)
+expect-exit refused
+expect-cyanrip already exists and this rip would overwrite it
+record-folder-files owsecond owrefusal
+compare-folder-files owfirst owsecond same
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics) (overwrite-existing)
+expect-exit 0
+record-folder-files owthird owrefusal
+compare-folder-files owfirst owthird replaced
 # --- I. THE CANCEL PATH, AND THE ONLY HONEST PROOF OF IT — §T4 -------------
 # Cancel mid-track, not at a boundary — 90 seconds of reading gets us inside one.
 # Then give the escalation its full SIGTERM-to-SIGKILL window before asking
@@ -796,12 +858,14 @@ snapshot beforecancel
 cancel-rip
 log cancel issued; giving the escalation its full window
 # The full window is the one the app itself waits for a cancelled rip's log:
-# the 5 s rescue, the read in hand when its SIGTERM lands (the grace, twice the
-# 54 s read the 2026-10-04 damaged disc took), and cyanrip's flush. 30 s ended
-# before a reader in such a read could sign its log, and the checks below would
-# then grade a log still being written. A healthy disc is done in seconds; the
-# wait is fixed so it never races the rip's own finish.
-wait 135
+# the 5 s countdown, the rescue's wait for a reader the cancel reached to let go
+# by itself (120 s, TASKS R357), the read in hand when the rescue's SIGTERM lands
+# on a reader the cancel never reached (the grace, twice the 54 s read the
+# 2026-10-04 damaged disc took), and cyanrip's flush. 30 s ended before a reader
+# in such a read could sign its log, and the checks below would then grade a log
+# still being written. A healthy disc is done in seconds; the wait is fixed so it
+# never races the rip's own finish.
+wait 250
 # The cancelled line reads 'Rip cancelled by user. Partial files may remain.'
 expect-status cancelled
 # THE SECTION'S ACTUAL CLAIM, and until 2026-09-05 nothing asserted it.
@@ -880,6 +944,80 @@ expect-tags
 expect-cover-art
 rig-check
 
+# --- I1, I2, I3. ONE SIGTERM AT THREE MOMENTS (the fork's I1 to I3) ---------
+# The fork's round 45 lap 1 S28 (I1 to I3; our lap 2 S22). Section I cancels a
+# rip 90 s into a read; these three cancel at the moments a stop has never been
+# measured at: while the drive opens, straight after a track's read, and during
+# a `-Z 2` re-read. Each is the app's own Cancel, the route a person's Cancel
+# takes (one SIGTERM to the wrapper's group, then the rescue's to the reader:
+# drivecapdamaged.txt's header says why a `cyanrip` step cannot send it). Each
+# keeps the log it left (the bundle carries every rip's log) and says whether it
+# still ends signed (`sigterm-world` reads the footer and the rescue).
+#
+# THE MOMENTS ARE WHAT THE WINDOW CAN SEE, said as such. I1 cancels two seconds
+# after the rip starts, while cyanrip opens the drive; I2 the moment the status
+# line says track 1 is done, so cyanrip is past the read and finishing that
+# track; I3 sixty seconds into track 3 read with `-Z 2` (Settings' "verify
+# every track with a second read"), most likely its second read on this rig.
+# The log's own `Interrupted at:` line says where each one landed.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, I1 to
+# I3): info, except a drive a cancel did not free within ten minutes.
+log --- I1. one SIGTERM while the drive opens ---
+run-size full
+select-tracks 1
+album sigterm opening (run) (ripper)
+rip
+log cancelling two seconds in, while cyanrip opens the drive
+wait 2
+cancel-rip
+expect-drive-free 600
+sigterm-world
+
+log --- I2. one SIGTERM straight after a track's read ---
+run-size full
+select-tracks 1-2
+album sigterm after read (run) (ripper)
+rip
+wait-for-status 1800 track 1 done
+cancel-rip
+expect-drive-free 600
+sigterm-world
+
+log --- I3. one SIGTERM during a -Z 2 re-read of track 3 ---
+run-size full
+set secure_rerip_dynamic off
+expect secure_rerip_dynamic off
+select-tracks 3
+album sigterm reread (run) (ripper)
+rip
+wait-for-status 600 ripping track 3
+log cancelling sixty seconds into track 3, most likely during its second read
+wait 60
+cancel-rip
+expect-drive-free 600
+sigterm-world
+set secure_rerip_dynamic on
+expect secure_rerip_dynamic on
+
+# --- J3. A SECOND READER: ONE `cyanrip -I` WHILE A RIP READS (the fork's Q) --
+# The fork's round 45 lap 1 S28 (Q; our lap 2 S23). Two readers of one drive is
+# the case being measured: a one-track app rip of track 3, and ten seconds into
+# its read one probe-only `cyanrip -I` on the same drive (`cyanrip-alongside`,
+# the one step that may run beside a rip, and only a `-I` line). The probe's exit
+# and whole output say how the second reader fared; the rip's AccurateRip result
+# afterwards (`record-accuracy`) says whether the first one's changed. GRADED AS
+# INFORMATION, NEVER AS A FAILURE OF EITHER BUILD (our lap 2 S23).
+log --- J3. a second reader: one cyanrip -I while a rip reads ---
+run-size full
+select-tracks 3
+album second reader (run) (ripper)
+rip
+wait-for-status 600 ripping track 3
+wait 10
+cyanrip-alongside -N -d (device) -I (consumer) (diagnostics)
+wait-for-rip 3600
+record-accuracy secondreader
 # --- J2. PERMUTATIONS: settings no other rip here uses, and a library move -
 # Every other rip in this file runs on the shipped retry ceiling and secure
 # re-read, and none is filed into a library, so three real paths had no
@@ -2013,6 +2151,63 @@ compare-drive-declared cold heat
 record-kernel-log thermal
 
 
+# --- R3. THERMAL: THE CACHE PROBE WHILE THE DRIVE IS HOT (the fork's T4) ----
+# The fork's round 45 lap 1 S28 (T4; our lap 2 S25). P measures the drive's
+# readback cache early in the run, on a drive that has read for an hour; R3
+# measures it again straight after R2, after hours of reading, so a cache figure
+# that moves with heat shows. Probe-only (`--cache-probe -I`, nothing ripped),
+# with `cd-paranoia -A` beside it, exactly as P runs it. A measurement.
+log --- R3. Thermal: the cache probe while the drive is hot ---
+run-size full
+cyanrip -N -d (device) --cache-probe -I
+expect-exit 0
+expect-cyanrip Cache probe
+cache-probe
+
+# --- R4. THERMAL: AN HOUR TO COOL, THEN THE SAME TWO TRACKS (the fork's T3) -
+# The fork's round 45 lap 1 S16 and S28 (T3; our lap 2 S25): what moves the
+# read-speed cap is a change of disc or heat; the alternating census (Z14) takes
+# the disc, and this takes the heat. After R2 and R3 the drive is as hot as a
+# day's ripping makes it. It then sits for sixty minutes AWAKE with nothing
+# reading: the hour opens with one `cyanrip -I` that sends
+# `(stop-disc-at-exit)`, so the disc stops spinning at a known moment where a
+# build lists it (`.38`, the fork's S11; on another build the line sends nothing
+# and says so, and the drive's own timers stop the disc instead). Then a cap
+# probe, and tracks 3 and 5 read exactly as R1 and R2 read them, compared with
+# the hot reads (`compare-conditions`) and the drive's declared settings hot
+# against cooled (`compare-drive-declared`).
+#
+# ABOUT SEVENTY MINUTES: the hour's wait, the probes and two one-track rips.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R4), as
+# R1 and R2 are: info, except a rip that did not finish.
+log --- R4. Thermal: an hour awake with nothing reading, then the same two tracks ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -d (device) -I (stop-disc-at-exit) (consumer) (diagnostics)
+expect-exit 0
+expect-drive-free 60
+log the drive now sits for an hour with nothing reading, so it cools; nothing is wrong (the User Guide, Running the full acceptance test, By hand)
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+expect-drive-free 60
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed cooled
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thcooledthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy cooledthree thcooledthree
+record-drive-declared cooled
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thcooledfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy cooledfive thcooledfive
+compare-conditions 3 coldthree heatthree cooledthree
+compare-conditions 5 coldfive heatfive cooledfive
+compare-drive-declared heat cooled
+record-kernel-log thermalcool
 # GENERATED by scripts/emit_rig_scripts.py from drivemode.txt, sections C, D, E (TASKS R260).
 # Edit drivemode.txt, never this file, then regenerate. What a cut changes
 # and why: uiscript/derived_blocks.py.
@@ -2663,7 +2858,7 @@ log Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
-log Help → Open the folder of files to send
+log Help → Report a problem → Open the folder of files to send
 log opens it at any time. It carries everything: this transcript,
 log the app log, the drive-speed history, the settings and every
 log rip's text and -j record. No audio.
@@ -2717,7 +2912,7 @@ log =============================================================
 
 log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
 run-size full
-swap-disc 720 back the reference disc, which this run began with, for its last step
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), which this run began with, for its last step
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 expect-tracks 5+
 abort-if-failed the reference disc is not in the drive, so there is no rip for you to stop; the run ends here

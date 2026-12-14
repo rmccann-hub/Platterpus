@@ -1,0 +1,57 @@
+# --- R3. THERMAL: THE CACHE PROBE WHILE THE DRIVE IS HOT (the fork's T4) ----
+# The fork's round 45 lap 1 S28 (T4; our lap 2 S25). P measures the drive's
+# readback cache early in the run, on a drive that has read for an hour; R3
+# measures it again straight after R2, after hours of reading, so a cache figure
+# that moves with heat shows. Probe-only (`--cache-probe -I`, nothing ripped),
+# with `cd-paranoia -A` beside it, exactly as P runs it. A measurement.
+log --- R3. Thermal: the cache probe while the drive is hot ---
+run-size full
+cyanrip -N -d (device) --cache-probe -I
+expect-exit 0
+expect-cyanrip Cache probe
+cache-probe
+
+# --- R4. THERMAL: AN HOUR TO COOL, THEN THE SAME TWO TRACKS (the fork's T3) -
+# The fork's round 45 lap 1 S16 and S28 (T3; our lap 2 S25): what moves the
+# read-speed cap is a change of disc or heat; the alternating census (Z14) takes
+# the disc, and this takes the heat. After R2 and R3 the drive is as hot as a
+# day's ripping makes it. It then sits for sixty minutes AWAKE with nothing
+# reading: the hour opens with one `cyanrip -I` that sends
+# `(stop-disc-at-exit)`, so the disc stops spinning at a known moment where a
+# build lists it (`.38`, the fork's S11; on another build the line sends nothing
+# and says so, and the drive's own timers stop the disc instead). Then a cap
+# probe, and tracks 3 and 5 read exactly as R1 and R2 read them, compared with
+# the hot reads (`compare-conditions`) and the drive's declared settings hot
+# against cooled (`compare-drive-declared`).
+#
+# ABOUT SEVENTY MINUTES: the hour's wait, the probes and two one-track rips.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R4), as
+# R1 and R2 are: info, except a rip that did not finish.
+log --- R4. Thermal: an hour awake with nothing reading, then the same two tracks ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -d (device) -I (stop-disc-at-exit) (consumer) (diagnostics)
+expect-exit 0
+expect-drive-free 60
+log the drive now sits for an hour with nothing reading, so it cools; nothing is wrong (the User Guide, Running the full acceptance test, By hand)
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+expect-drive-free 60
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed cooled
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thcooledthree (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy cooledthree thcooledthree
+record-drive-declared cooled
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D thcooledfive (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy cooledfive thcooledfive
+compare-conditions 3 coldthree heatthree cooledthree
+compare-conditions 5 coldfive heatfive cooledfive
+compare-drive-declared heat cooled
+record-kernel-log thermalcool

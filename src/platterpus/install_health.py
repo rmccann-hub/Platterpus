@@ -162,7 +162,7 @@ class DriveSetupFacts:
     """What drive setup saved for the selected drive, and whether it still holds.
 
     Built by `drive_setup_facts` from the drive's saved profile, so the acceptance
-    run (`check_drive_facts`) and Setup & Updates (`drive_setup_line`) read one
+    run (`check_drive_facts`) and About's Setup (`drive_setup_line`) read one
     answer from one key rather than two answers from two (TASKS R248).
     """
 
@@ -317,7 +317,7 @@ def check_drive_facts(facts: DriveSetupFacts | None) -> list[Finding]:
 
 
 def drive_setup_line(facts: DriveSetupFacts | None) -> str:
-    """Setup & Updates' line: is there anything for drive setup to do?
+    """About's Setup line: is there anything for drive setup to do?
 
     **Why (the owner, 2026-11-25, after reinstalling):** *"let users know if the
     hardware is the same as the last setup not need to run (and check if it
@@ -367,7 +367,7 @@ def drive_setup_line(facts: DriveSetupFacts | None) -> str:
 
 
 def host_setup_line(report: object | None, tools: list[Finding]) -> str:
-    """Setup & Updates' line: is there anything for setup to do?
+    """About's Setup line: is there anything for setup to do?
 
     ``report`` is the last dependency check (`deps.manager.DependencyReport`, or
     ``None`` when none ran this session); ``tools`` is `check_tools`, which reads

@@ -1,14 +1,20 @@
 # --- Z1. THE DAMAGED DISC: THE RUN ASKS FOR IT, AND WAITS -------------------
 # TASKS R260, the owner's choices of 2026-12-04: "Everything, one run" and
-# "Yes, add a swap step". Everything above ran on the reference disc, overnight
-# and unattended. From here the run needs other discs, so it asks: the tray
-# opens, the console says which disc to put in, and the run waits up to twelve
-# hours (overnight, until morning) for the drive to read a different disc.
-# Putting the reference disc back does not count; the tray opens again.
+# "Yes, add a swap step". The run asks: the tray opens, the console says which
+# disc to put in, and the run waits up to twelve hours for the drive to read a
+# different disc. Putting the disc taken out back does not count; the tray
+# opens again.
+#
+# LAST OF THE SWAPS (TASKS R356, the owner's "Reorder, longer wait" of
+# 2026-12-14). The census (Z7) and the unknown disc (Z10) now come before it, so
+# every disc change you attend falls in one evening, and this one is the last:
+# its secure re-read (N2 to N5) then runs overnight, up to sixteen hours, and in
+# the morning Z9 asks for the reference disc back. On 2026-12-13 the re-read
+# was cancelled at the old ten-hour ceiling, at 96 % of track 18's fourth pass,
+# and the census, the unknown disc and Z9 never ran.
 #
 # IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
-# the census's first swap is recorded as prevented (they need the damaged disc);
-# the census still asks for its discs after them.
+# the next swap (Z9's) is recorded as prevented: they need the damaged disc.
 #
 # THE PERSON IS HERE, SO THE BY-HAND EDGE CASES ARE HERE TOO (TASKS R265),
 # grouped so nobody is called back for them:
@@ -26,9 +32,9 @@
 # C to F, cut from drivecapdamaged.txt.
 log --- Z1. the damaged disc: the run asks for it and waits ---
 run-size full
-log >>> BY HAND, NOW: when the tray opens, take the reference disc out, CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in.
+log >>> BY HAND, NOW: when the tray opens, take out the disc in it (the reference disc, or the unknown disc if Z10 ripped one), CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in. That is the last disc change until morning.
 log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
-swap-disc 720 the damaged disc (the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
+swap-disc 720 the damaged disc (Roots Music: An American Journey, disc 1: the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
 pick-release 1 600
 expect-tracks 18+
 record-kernel-log emptytray

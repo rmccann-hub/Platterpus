@@ -103,11 +103,14 @@ class EacLogRender:
     #: ``Suspicious position`` lines (TASKS R44).
     error_positions: object | None = None
 
-    def render(self, ctdb_result: object | None = None) -> tuple[str, list[str]]:
+    def render(
+        self, ctdb_result: object | None = None, kernel_link: object | None = None
+    ) -> tuple[str, list[str]]:
         """The log text and its defused lines, naming CTDB per track if it answered.
 
         ``ctdb_result`` carries the CTDB repair once it has landed, so a render
         after the repair names it in each repaired track's ``Record:`` row (G3).
+        ``kernel_link`` is the SATA link check once it has landed (TASKS R254).
         """
         from platterpus.eac_log_export import render_eac_style_log_and_defused
 
@@ -124,6 +127,7 @@ class EacLogRender:
             ctdb_result=ctdb_result,
             retried_tracks=self.retried_tracks,
             error_positions=self.error_positions,
+            kernel_link=kernel_link,
         )
 
 
@@ -201,6 +205,9 @@ class PostRipRecord:
     checksums: dict[str, str] | None = None
     audio_md5: dict[str, str] | None = None
     eac_log: EacLogRender | None = None  # set by the log's first write (R51)
+    #: The kernel's SATA link errors during this rip (TASKS R254), a
+    #: ``kernel_link.LinkCheck`` once its post-rip check lands; feeds no gate.
+    kernel_link: object | None = None
 
     # --- the post-rip ledger ------------------------------------------------
     #: Checks launched for this album and not yet back, by gate key. Registered

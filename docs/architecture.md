@@ -355,9 +355,10 @@ Worker mechanics, all demonstrated in `workers/`:
   which is how Settings once wrote a stale read offset over the one the drive
   wizard had just saved. `ui/setting_homes.py` names each setting's one window
   and control, and a setting lives **beside what it steers**: the read offset
-  and its Apply tick-box in *Set up drive…*, the update channels above their
-  checks in Setup & Updates, the startup script in the script console,
-  everything that shapes the rip itself in Settings. A window that only needs
+  and its Apply tick-box in *Set up drive…*, the cyanrip channel in *Change
+  cyanrip build…*, the start-up script on *Run tests…*, everything else (the
+  Platterpus update channel among it since TASKS R348 retired Setup & Updates)
+  in Settings. A window that only needs
   to SHOW a setting homed elsewhere shows it read-only and names the home.
   **The read offset's value belongs to a DRIVE, not to the program**
   (2026-11-13, the owner's rule of 2026-11-12: *test the drive once, up front,
@@ -365,7 +366,7 @@ Worker mechanics, all demonstrated in `workers/`:
   (`drive_profile_store.py`), and one pure function,
   `offset_config.offset_for_drive`, decides what a rip on that drive applies.
   The window asks it through `DriveMixin._selected_drive_offset`, and the Start
-  gate, cyanrip's `-s`, Settings, Setup & Updates, `--doctor`, the report and
+  gate, cyanrip's `-s`, Settings, About, `--doctor`, the report and
   the script verbs all delegate there. `Config.override_read_offset` stays the
   master switch; `Config.read_offset` is no longer read to decide a rip, except
   once, by `offset_config.plan_global_offset_move`, to hand an existing user's
@@ -558,12 +559,15 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
 | The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
+| A finished rip's SATA link check: the kernel's link errors about the drive during the rip's own window, read on a post-rip daemon and written into that album's report (`kernel_link`) and EAC-layout log (a `SATA link` line); the reading and the words are `kernel_link.py` (TASKS R254) | `main_window_kernel_link.py` (`KernelLinkMixin`) |
+| The disc panel's front cover before the rip: what to show for the release and file on screen, loaded off the GUI thread, a late one dropped (TASKS R350) | `main_window_cover.py` (`CoverPreviewMixin`) |
+| The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, KernelLinkMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04, `CoverPreviewMixin` and `TagViewMixin` on 2026-12-14). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -786,7 +790,7 @@ the raw results, so it can never disagree with what the report shows. `issues[]`
 being empty means **"nothing reported a problem"**, which is *not* "everything was
 verified". Every surface that renders it says so.
 
-**`Help → Copy diagnostics` — the surface for failures outside a rip.** The
+**`Help → Report a problem → Copy diagnostics` — the surface for failures outside a rip.** The
 per-rip JSON is the richer bundle, but it exists only for a rip and is reachable
 only from the rip pane. A setup failure, a dependency-check crash, a failed update
 or a drive probe had no copyable surface at all. This one renders the version
@@ -1218,7 +1222,7 @@ test's file, never the derived block. A part that needs another disc is asked fo
 with `swap-disc` (`uiscript/disc_swap.py`): every step after it, to the next
 swap, belongs to the disc it asked for.
 
-Three entry points, **one method**: the Tools → Advanced menu item, `--run-script FILE`, and
+Three entry points, **one method**: Tools → Run tests… → Edit script…, `--run-script FILE`, and
 the config's `test_script_autorun` all call
 `MainWindow.open_script_console(autorun=...)`. Adding a fourth (a D-Bus hook, a
 hotkey) means calling that method, never re-describing how a batch starts.
@@ -1861,14 +1865,26 @@ New adapter behind a small interface (mirror `MusicBrainzClient` /
 release, never the ripper's interactive prompt).
 
 ### Add a menu action
-- **An action on the album on screen** goes in the disc panel's right-click
-  menu, not a global one (2026-09-27, when *Set cover art from file…* moved
-  there). Create the `QAction` in `MainWindow._build_menus`, connect it, and add
-  it to the list passed to `DiscInfoPanel.set_album_actions`. The panel shows
-  that **same object** (`ui/album_menu.py`), so its slot and enabled state are
-  one thing wherever it appears; do not build a second `QAction` for the same
-  slot. `tests/test_help_documents_the_menu.py` requires the Guide to name it.
-- **A tool only a tester needs** goes under **Tools → Advanced ▸** (D4 A).
+- **One home, in KDE's menu order** (TASKS R348, the owner's layout of
+  2026-12-12): *File* (the files Platterpus made, Quit), *Rip* (the disc in
+  the drive), *Tools* (checks and tests), *Settings* (*Configure Platterpus…*,
+  the drive, the ripper, setup), *Help* (the Guide, updates, *Report a problem
+  ▸*, About). Add it to `MainWindow._build_menus` and to the expected layout
+  in `tests/test_window_map.py`, which refuses one action in two homes and a
+  window the map does not classify.
+- **An action on the album on screen** has its home in the Rip menu and a
+  shortcut on the disc panel's right-click menu (2026-09-27, when *Set cover art
+  from file…* moved there). Create the `QAction` in `MainWindow._build_menus`,
+  connect it, and add it to the list passed to `DiscInfoPanel.set_album_actions`.
+  The panel shows that **same object** (`ui/album_menu.py`), so its slot, its
+  words and its enabled state are one thing wherever it appears; do not build a
+  second `QAction` for the same slot. `tests/test_help_documents_the_menu.py`
+  requires the Guide to name it.
+- **A window it opens follows the window rule** (R348): a question runs
+  through `window_modality.run_window_modal` (it holds only the window that
+  asked); a window to read or work in opens with
+  `MainWindow._show_single_window` (modeless, one of each, parented to the main
+  window); nothing opens unasked.
 - **Either way:** an Alt-letter unique within the menu it opens in (the album
   menu opens with *&Copy* and *Select &All*), no single-character shortcut, and
   a mention in `help_content.py`. `tests/test_ui_conformance.py` checks the
@@ -2377,8 +2393,7 @@ withdrawn. Every step below works from a browser. Two facts decide the order:
    <https://api.github.com/repos/rmccann-hub/Platterpus/releases?per_page=5> in a
    private browser window. That is the exact list the updater reads, and the bad tag
    must not be in it. On <https://pypi.org/project/platterpus/#history> the version
-   carries a *yanked* label. Then, on a machine running an older version, **Tools →
-   Setup & Updates… → Check for updates** must not offer the bad one.
+   carries a *yanked* label. Then, on a machine running an older version, **Help → Check for updates…** must not offer the bad one.
 
 ### 6.5 `CLAUDE.md` *Project operations* in full — moved 2026-11-16
 

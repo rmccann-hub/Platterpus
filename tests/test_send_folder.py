@@ -29,6 +29,7 @@ from platterpus import evidence_bundle, paths
 from platterpus.evidence_bundle import build_bundle, bundle_filename, prune_bundles
 from platterpus.send_folder import (
     OPEN_SEND_FOLDER_LABEL,
+    OPEN_SEND_FOLDER_PATH,
     REPORT_BUNDLE_KIND,
     bundle_kind,
     send_folder_lines,
@@ -234,13 +235,82 @@ def test_every_route_names_the_file_and_its_folder_the_same_way() -> None:
     assert str(bundle) in lines
     assert str(bundle.parent) in lines
     # Spelled out for the menu test to read; held equal to the constant here.
-    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in lines
+    assert OPEN_SEND_FOLDER_PATH in " ".join(lines.split())
+    assert OPEN_SEND_FOLDER_PATH.endswith(f"→ {OPEN_SEND_FOLDER_LABEL}")
+
+
+# --- Where the one file goes (TASKS R294, gap G21) ----------------------------
+
+
+def _flat(text: str) -> str:
+    """``text`` with every run of whitespace as one space: the Guide wraps lines."""
+    return " ".join(text.split())
+
+
+def test_the_finish_box_says_where_the_file_goes() -> None:
+    """REGRESSION (R294): "send this one file" named no place to send it.
+
+    The owner's decision of 2026-12-09: a new GitHub issue with the bundle
+    attached, and a file-share link in the issue when it is too large.
+    """
+    from platterpus.help_content import NEW_ISSUE_URL, REPO_URL, WHERE_TO_SEND
+
+    lines = send_folder_lines(Path("/h/platterpus-rig/bundles/x.tar.gz"))
+    assert WHERE_TO_SEND in lines
+    assert NEW_ISSUE_URL == f"{REPO_URL}/issues/new"
+    assert NEW_ISSUE_URL in WHERE_TO_SEND
+    assert "attach the file" in WHERE_TO_SEND
+    assert "too large" in WHERE_TO_SEND and "link in the issue" in WHERE_TO_SEND
+
+
+def test_the_guide_names_the_same_route_where_it_says_to_send() -> None:
+    """Both Guide sections that tell a person to send a bundle say where.
+
+    Read per section, so one section saying it cannot cover for the other.
+    """
+    from platterpus.help_content import NEW_ISSUE_URL, USER_GUIDE
+
+    sections = {
+        heading: _flat(USER_GUIDE.split(heading, 1)[1].split("\n## ", 1)[0])
+        for heading in (
+            "## Reporting a problem",
+            "## Running the full acceptance test",
+        )
+    }
+    for heading, body in sections.items():
+        assert NEW_ISSUE_URL in body, heading
+        assert "too large to attach" in body, heading
+        assert "file-sharing service" in body, heading
+
+
+def test_run_tests_says_where_the_file_goes() -> None:
+    """Run tests' opening line names the route; its finish box gives the address."""
+    from platterpus.ui.dialogs.run_tests_dialog import INTRO
+
+    assert "new GitHub issue" in INTRO
+
+
+def test_the_rip_panes_report_bundle_line_says_where_it_goes(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The line a finished rip writes about its report bundle (R294), read off
+    the pane after the real handler ran, not off its source."""
+    from platterpus.help_content import WHERE_TO_SEND
+
+    written: list[str] = []
+    monkeypatch.setattr(window._rip_progress, "append_log_line", written.append)
+    bundle = paths.SEND_DIR / "platterpusReportbundle1.tar.gz"
+    window._on_evidence_bundle_done(evidence_bundle.BundleResult(path=bundle))
+    assert len(written) == 1, written
+    assert str(bundle) in written[0]
+    assert WHERE_TO_SEND in written[0]
 
 
 def test_the_help_menu_opens_the_send_folder(
     window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Help → Open the folder of files to send: there, made, and opened."""
+    """Help → Report a problem → Open the folder of files to send: there, made,
+    and opened."""
     from PySide6.QtWidgets import QMenu
 
     opened: list[Path] = []
@@ -249,10 +319,13 @@ def test_the_help_menu_opens_the_send_folder(
         "platterpus.ui.external_open.open_path_externally",
         lambda path, **_kw: opened.append(path),
     )
-    help_menu = next(
-        m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Help"
+    # Help → Report a problem, the submenu it moved into (TASKS R348).
+    problem_menu = next(
+        m
+        for m in window.menuBar().findChildren(QMenu)
+        if m.title() == "Report a &problem"
     )
-    actions = {a.text().replace("&", ""): a for a in help_menu.actions()}
+    actions = {a.text().replace("&", ""): a for a in problem_menu.actions()}
     assert OPEN_SEND_FOLDER_LABEL in actions, sorted(actions)
     actions[OPEN_SEND_FOLDER_LABEL].trigger()
     assert opened == [tmp_path / "send"]
@@ -420,7 +493,7 @@ def test_every_rig_script_names_the_one_folder_in_the_same_words() -> None:
             checked.append(script.name)
             flat = " ".join(ln.removeprefix("log ") for ln in banner.splitlines())
             assert folder in flat, (script.name, banner)
-            assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in flat, (script.name, banner)
+            assert OPEN_SEND_FOLDER_PATH in flat, (script.name, banner)
     # Floor: the scripts that end by naming their file were all reached.
     for name in (
         "disccensus.txt",
@@ -470,7 +543,7 @@ def test_the_user_guide_names_the_folder_and_the_menu_item() -> None:
 
     guide = user_guide()
     assert f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/" in guide
-    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in " ".join(guide.split())
+    assert OPEN_SEND_FOLDER_PATH in " ".join(guide.split())
     assert "drive-speed history" in guide
 
 

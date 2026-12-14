@@ -207,7 +207,7 @@ def run_check(plan: FolderPlan, tools: CheckTools) -> OldRipCheck:
         return OldRipCheck(
             plan.folder,
             plan,
-            problem=f"{exc}. Install flac and metaflac (Tools → Setup & Updates…).",
+            problem=f"{exc}. Install flac and metaflac (Settings → Run setup again…).",
             notes=plan.notes,
         )
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:

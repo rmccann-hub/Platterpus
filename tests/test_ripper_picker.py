@@ -332,17 +332,20 @@ def test_setup_and_updates_has_one_cyanrip_button_that_opens_the_picker(
     the picker's title, and the window's cyanrip check lands in the open picker
     instead of a message box."""
     from conftest import stop_window_threads
-    from PySide6.QtWidgets import QDialog
+    from PySide6.QtWidgets import QDialog, QMenu
     from test_ui_main_window import _make_window
 
     from platterpus.ui.ripper_picker import TITLE
 
     window = _make_window(qapp)
-    center = window.open_setup_center()
     try:
-        assert "ripper_update" not in center._buttons
-        label = center._buttons["ripper_pick"].text().replace("&", "")
-        assert label == TITLE + "…"
+        # Its one menu home since TASKS R348: Settings → Change cyanrip build….
+        labels = [
+            action.text().replace("&", "")
+            for menu in window.menuBar().findChildren(QMenu)
+            for action in menu.actions()
+        ]
+        assert labels.count(TITLE + "…") == 1, labels
         checks: list[bool] = []
         monkeypatch.setattr(
             type(window),
@@ -364,8 +367,6 @@ def test_setup_and_updates_has_one_cyanrip_button_that_opens_the_picker(
         assert seen == ["7654321"]
         assert window._ripper_picker is None
     finally:
-        center.close()
-        window._setup_center = None
         stop_window_threads(window)
         window.deleteLater()
 
@@ -382,3 +383,81 @@ def test_the_cyanrip_checks_answers_have_one_title() -> None:
     assert source.count("setWindowTitle(RIPPER_ANSWER_TITLE)") == 2
     assert 'setWindowTitle("Check for cyanrip updates")' not in source
     assert 'setWindowTitle("cyanrip update")' not in source
+
+
+# --- One plain first sentence per build, the record under Details (R306) ------
+#
+# The owner's word of 2026-12-09 (*"Do recommended"*, option a): Change cyanrip
+# build… and About described a build in the handshake's record, "both projects
+# approved it in handshake round 44 … Over +platterpus.35 …". Each build now
+# opens with one plain sentence, and the record sits under a Details line.
+
+#: Words of the record that must not reach a build's first sentence.
+_RECORD_WORDS: tuple[str, ...] = ("handshake", "round", "+platterpus", "release ")
+
+
+def test_each_built_in_row_says_one_plain_sentence_then_its_details(
+    picker: RipperPickerDialog,
+) -> None:
+    labels = [label.text() for label in picker.findChildren(QLabel)]
+    choices = fork_source.ripper_choices()
+    assert choices, "floor: the picker has built-in rows"
+    for choice in choices:
+        assert choice.plain in labels, f"{choice.kind}: no plain line {labels}"
+        assert f"Details: {choice.why}" in labels, f"{choice.kind}: no Details line"
+        index = labels.index(choice.plain)
+        assert labels[index + 1] == f"Details: {choice.why}", (
+            "the record must sit directly under the plain sentence"
+        )
+        for word in _RECORD_WORDS:
+            assert word not in choice.plain.lower(), (choice.kind, word)
+
+
+@pytest.mark.parametrize("kind", ["approved", "under-review", "test-pin"])
+def test_every_kind_has_its_own_plain_sentence(kind: str) -> None:
+    sentence = fork_source.plain_build_sentence(kind)
+    assert sentence and sentence.endswith(".")
+    others = {
+        fork_source.plain_build_sentence(k)
+        for k in ("approved", "under-review", "test-pin")
+        if k != kind
+    }
+    assert sentence not in others
+    for word in _RECORD_WORDS:
+        assert word not in sentence.lower(), word
+
+
+def test_a_published_row_says_one_plain_sentence_then_its_details(
+    qapp: QApplication,
+) -> None:
+    from platterpus.deps import published_builds
+    from platterpus.deps.ripper_manifest import CHANNEL_BETA, RipperRelease
+    from platterpus.deps.ripper_offer import OFFER_AVAILABLE, RipperOffer
+
+    row = RipperRelease(
+        channel=CHANNEL_BETA,
+        commit="abc1234",
+        version="0.9.4-rc3+platterpus.39",
+        release_seq=60,
+        handshake_round=46,
+        round_closed=False,
+        install_url="https://example.invalid/cyanrip",
+    )
+    offer = RipperOffer(
+        verdict=OFFER_AVAILABLE,
+        channel=CHANNEL_BETA,
+        release=row,
+        published=(row,),
+        detail="x",
+    )
+    dialog = RipperPickerDialog(None, channel=CHANNEL_BETA)
+    try:
+        dialog.show_published(offer)
+        labels = [label.text() for label in dialog.findChildren(QLabel)]
+        plain = published_builds.row_plain(row)
+        assert plain in labels and "round" not in plain
+        assert labels[labels.index(plain) + 1] == (
+            f"Details: {published_builds.row_why(row)}"
+        )
+    finally:
+        dialog.deleteLater()

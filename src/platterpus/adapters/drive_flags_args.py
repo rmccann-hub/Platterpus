@@ -41,10 +41,14 @@ US-73 and our P3). NEVER from an app rip, either: it re-reads one span of the
 disc five times before the rip and prints ``Accurate stream measured:``
 (``accurate_stream_measured.py`` reads it), seconds of extra drive I/O that a
 rip does not need. The rip argv chokepoint refuses it
-(:func:`assert_no_measure_accurate_stream`). No script sends it yet: a
-``(measure-accurate-stream)`` placeholder would need ``.38`` in a gate set held
-to the build's filed provider contract, as ``(read-c2)``'s is, and ``.38``'s is
-not filed with us yet.
+(:func:`assert_no_measure_accurate_stream`). One script step sends it (TASKS
+R342, the fork's HW-30): the Full acceptance run's U3, through the
+``(measure-accurate-stream)`` placeholder, which expands only for a build in
+``fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`` (held to each
+filed provider contract, as ``(read-c2)``'s set is), and whose line then passes
+the same chokepoint every scripted argv passes (``sanitise_cyanrip_args`` ->
+``assert_metadata_lookup_disabled``), so it is the route the chokepoint allows,
+not one around it.
 
 Pure apart from the import of the gates; never raises except a caller's error.
 """
@@ -65,6 +69,9 @@ READ_C2_FLAG: Final[str] = "--read-c2"
 #: fork's provider contract at `cyanrip@6366c078:PROVIDER-CONTRACT.md:58`
 #: (`GEN_OPT_ONE` at `cyanrip@6366c078:src/cyanrip_main.c:4467`).
 MEASURE_ACCURATE_STREAM_FLAG: Final[str] = "--measure-accurate-stream"
+#: `.38`'s START STOP UNIT at exit, long-only, no value: P1 line 69 of the fork's
+#: provider contract (`round-45-lap-09-provider-contract-g43349d5.md`), HW-27.
+STOP_DISC_AT_EXIT_FLAG: Final[str] = "--stop-disc-at-exit"
 
 
 def _refuse_non_bool(name: str, value: object) -> None:
@@ -132,6 +139,43 @@ def read_c2_args_for_build(build_tag: str) -> list[str]:
     return [READ_C2_FLAG] if fork_source.accepts_read_c2(build_tag) else []
 
 
+def measure_accurate_stream_args_for_build(build_tag: str) -> list[str]:
+    """``["--measure-accurate-stream"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(measure-accurate-stream)`` (TASKS R342). Never called by the
+    rip argv builder: :func:`assert_no_measure_accurate_stream` refuses the flag
+    there.
+    """
+    from platterpus.deps import fork_source
+
+    if fork_source.accepts_measure_accurate_stream(build_tag):
+        return [MEASURE_ACCURATE_STREAM_FLAG]
+    return []
+
+
+def stop_disc_at_exit_args_for_build(build_tag: str) -> list[str]:
+    """``["--stop-disc-at-exit"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(stop-disc-at-exit)`` (the Full acceptance run's R4, the fork's
+    T3). Never an app rip's: :func:`assert_no_stop_disc_at_exit` refuses it there.
+    """
+    from platterpus.deps import fork_source
+
+    if fork_source.accepts_stop_disc_at_exit(build_tag):
+        return [STOP_DISC_AT_EXIT_FLAG]
+    return []
+
+
+def overwrite_existing_args_for_build(build_tag: str) -> list[str]:
+    """``["--overwrite-existing"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(overwrite-existing)`` (the Full acceptance run's H3, the fork's
+    O): the step itself is the consent, so this is :func:`overwrite_existing_args`
+    with it given, under the same gate the app's Replace uses.
+    """
+    return overwrite_existing_args(build_tag, True)
+
+
 def read_c2_problem(argv: list[str]) -> str:
     """Why ``argv`` must not run because of ``--read-c2``, or ``""``. Never raises.
 
@@ -176,4 +220,18 @@ def assert_no_measure_accurate_stream(argv: list[str]) -> None:
         raise RipError(
             f"refusing an app rip with {MEASURE_ACCURATE_STREAM_FLAG}: the app's "
             "rips do not measure accurate stream; only a drive test may ask for it"
+        )
+
+
+def assert_no_stop_disc_at_exit(argv: list[str]) -> None:
+    """Refuse ``--stop-disc-at-exit`` in an app rip's argv (our round 45 lap 2 S25).
+
+    Called by the rip argv chokepoint. Stopping the disc as cyanrip exits is a
+    measurement's start line (an hour's cooling), never something a rip does;
+    the next rip would spin the disc up again for nothing.
+    """
+    if STOP_DISC_AT_EXIT_FLAG in argv:
+        raise RipError(
+            f"refusing an app rip with {STOP_DISC_AT_EXIT_FLAG}: the app's rips "
+            "do not stop the disc; only a drive test may ask for it"
         )

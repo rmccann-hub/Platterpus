@@ -1089,6 +1089,23 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
+    "I1": (
+        "the fork's I1 (round 45): the rip is cancelled on purpose two seconds in, "
+        "so no post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "I2": (
+        "the fork's I2: cancelled on purpose the moment track 1 is done, so no "
+        "post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "I3": (
+        "the fork's I3: cancelled on purpose during a `-Z 2` re-read of track 3, "
+        "so no post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "J3": (
+        "the fork's Q (round 45): a second reader runs beside this rip on purpose, "
+        "and the rip's result is recorded as information (`record-accuracy`), "
+        "never graded: our lap 2 S23 declared it never a failure of either build."
+    ),
     "X7": (
         "TASKS R265's decision 2, the owner's \"Allow, as a measurement\": the tray "
         "is asked to open under the rip, and if the lock does not hold the rip "
@@ -1263,11 +1280,11 @@ def test_the_header_names_no_build_and_routes_to_the_app_instead() -> None:
             f"operator reads cannot be updated when the pin moves, and every "
             f"version of this sentence has gone stale — a channel name by "
             f"2026-08-28, a build tag by 2026-09-01. Send them to "
-            f"'Setup & Updates... -> Check for updates' instead."
+            f"'Help -> Check for updates...' instead."
         )
     # "Check for cyanrip updates" until TASKS R262 (2026-12-04): Check for
     # updates now answers for Platterpus and cyanrip together.
-    assert "Check for updates works too" in header, (
+    assert "Help -> Check for updates... works too" in header, (
         "the header no longer routes the operator to the in-app ripper check. "
         "Having removed the build tag, that route is the ONLY answer left — "
         "without it the header says what not to do and nothing else."
@@ -1493,11 +1510,21 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
     offenders: list[str] = []
     examined = 0
     for path in _scripts():
-        for line_no, seconds in _wait_requests(path.read_text(encoding="utf-8"), verb):
+        text = path.read_text(encoding="utf-8")
+        # TASKS R356: a `wait-for-rip` that says `overnight` has its own ceiling,
+        # read from the runner as the step would read it; every other step is
+        # held to the ordinary one.
+        own_cap = {
+            step.line_no: runner.rip_wait_ceiling(step.args[1:])[0]
+            for step in uiscript.parse(text)
+            if verb == "wait-for-rip" and step.verb == verb
+        }
+        for line_no, seconds in _wait_requests(text, verb):
             examined += 1
-            if seconds > cap:
+            step_cap = own_cap.get(line_no, cap)
+            if seconds > step_cap:
                 offenders.append(
-                    f"{path.name}:{line_no} asks {seconds:.0f}s, cap is {cap:.0f}s"
+                    f"{path.name}:{line_no} asks {seconds:.0f}s, cap is {step_cap:.0f}s"
                 )
     # The floor. If the parse stopped yielding these steps this test would pass
     # having compared nothing — the shape this file's own header refuses.
@@ -1511,6 +1538,31 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
         f"measures a state the script does not think it is in:\n  "
         + "\n  ".join(offenders)
     )
+
+
+def test_the_overnight_ceiling_is_asked_for_by_the_damaged_discs_reread_alone() -> None:
+    """TASKS R356: sixteen hours for ONE step, never the global cap.
+
+    The owner chose a longer wait for the damaged disc's whole-disc secure
+    re-read (N3), after the run was reordered so it is the night's last
+    unattended work. A second step quietly using the word would be the global
+    cap raised by another name, so every committed script is swept: the word
+    appears on N3's wait in the Full acceptance run alone (the Damaged disc
+    bundle runs the same block, which is not a file of its own here).
+    """
+    from platterpus.uiscript import runner
+
+    assert runner.MAX_OVERNIGHT_RIP_WAIT_S == 16 * 60 * 60, "the owner's number"
+    assert runner.MAX_RIP_WAIT_S == 10 * 60 * 60, "the global ceiling did not move"
+    users: list[str] = []
+    for path in _scripts():
+        section = ""
+        for step in uiscript.parse(path.read_text(encoding="utf-8")):
+            if step.verb == "log" and step.joined().startswith("--- "):
+                section = step.joined().split(".")[0].removeprefix("--- ")
+            if step.verb == "wait-for-rip" and runner.OVERNIGHT_WORD in step.args:
+                users.append(f"{path.name}:{section}")
+    assert users == ["fullacceptance.txt:N3"], users
 
 
 def test_the_clamp_check_can_actually_fail() -> None:
@@ -2178,7 +2230,14 @@ def _rip_wait_sites() -> list[tuple[Path, int, list[str]]]:
 #: rip ended. X7 (the tray asked to open under a locked rip): its `wait-for-rip`
 #: was added on 2026-12-08 after the owner's Full run went on without it (TASKS
 #: R312); the rip is ended there, and what it read is recorded, never graded.
-_DECLARED_MEASUREMENT_RIPS: Final[frozenset[str]] = frozenset({"lockedeject"})
+_DECLARED_MEASUREMENT_RIPS: Final[frozenset[str]] = frozenset(
+    {
+        "lockedeject",
+        # J3 (the fork's Q, round 45): a second reader beside this rip is the
+        # case measured, graded as information, never as either build's failure.
+        "secondreader",
+    }
+)
 
 
 def _is_a_declared_measurement(path: Path, line_no: int) -> bool:

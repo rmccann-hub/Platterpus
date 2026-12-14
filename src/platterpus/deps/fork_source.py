@@ -50,6 +50,11 @@ from platterpus.cyanrip_cli import VERSION_BANNER_SNIPPET
 #: must not depend on the user having a key agent.
 FORK_REPO_URL: Final[str] = "https://github.com/rmccann-hub/cyanrip.git"
 
+#: Upstream cyanrip, the project the fork is a fork of. Nothing at run time
+#: clones it; the bill of materials names it as the fork's ancestor
+#: (`scripts/bommap/ripper_entries.py`), and this is where it reads it.
+UPSTREAM_REPO_URL: Final[str] = "https://github.com/cyanreg/cyanrip"
+
 #: The branch the fork's work lands on. Cloned by name, then detached onto the
 #: pin — the branch alone is a moving target and would silently install
 #: unverified work.
@@ -2503,6 +2508,29 @@ BUILD_TAGS_ACCEPTING_READ_C2: Final[frozenset[str]] = frozenset(
 )
 
 
+#: Builds whose provider contract lists ``--measure-accurate-stream`` in P1:
+#: ``.38`` only (``6366c07``, round 45's build under test, P1 line 58 of
+#: ``round-45-lap-09-provider-contract-g43349d5.md``; ``GEN_OPT_ONE`` at
+#: ``cyanrip@6366c078:src/cyanrip_main.c:4467``; the fork's round 45 lap 9 S10,
+#: their HW-30, our P3). Never an app rip's (``assert_no_measure_accurate_stream``
+#: at the rip argv chokepoint); the Full acceptance run's U3 sends it through the
+#: ``(measure-accurate-stream)`` placeholder (TASKS R342).
+BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM: Final[frozenset[str]] = frozenset(
+    {"platterpus-fork-g6366c07"}
+)
+
+
+#: Builds whose provider contract lists ``--stop-disc-at-exit`` in P1: ``.38``
+#: only (``6366c07``, P1 line 69 of
+#: ``round-45-lap-09-provider-contract-g43349d5.md``; the fork's round 45 lap 1
+#: S11 and our lap 2 S25, HW-27). Never an app rip's
+#: (``assert_no_stop_disc_at_exit``); the Full acceptance run's R4 sends it once,
+#: on a ``-I`` probe, so an hour's cooling starts at a known moment.
+BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT: Final[frozenset[str]] = frozenset(
+    {"platterpus-fork-g6366c07"}
+)
+
+
 def _listed(tags: frozenset[str], build_tag: str) -> bool:
     """Whether ``build_tag`` is in ``tags``: ``-dirty`` tolerated, case folded."""
     tag = (build_tag or "").strip().casefold()
@@ -2529,6 +2557,16 @@ def accepts_lock_tray(build_tag: str) -> bool:
 def accepts_read_c2(build_tag: str) -> bool:
     """Whether ``build_tag``'s build accepts ``--read-c2``. ``.37`` today."""
     return _listed(BUILD_TAGS_ACCEPTING_READ_C2, build_tag)
+
+
+def accepts_stop_disc_at_exit(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--stop-disc-at-exit``. ``.38``."""
+    return _listed(BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT, build_tag)
+
+
+def accepts_measure_accurate_stream(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--measure-accurate-stream``. ``.38``."""
+    return _listed(BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM, build_tag)
 
 
 #: Builds whose ``-O`` (over-read into the lead-in and lead-out) is BOUNDED: each
@@ -4114,6 +4152,11 @@ class RipperChoice:
         role = _CHOICE_NAMES.get(self.kind, self.kind)
         return f"{mark} {role}: {self.pin} ({self.build_tag})"
 
+    @property
+    def plain(self) -> str:
+        """The build's one plain first sentence; :attr:`why` is its Details."""
+        return plain_build_sentence(self.kind)
+
 
 #: Each :attr:`RipperChoice.kind` as a reader is told it
 #: (`docs/ux-design-principles.md` → *Terms both projects use*).
@@ -4122,6 +4165,30 @@ _CHOICE_NAMES: Final[dict[str, str]] = {
     "under-review": "Build under test",
     "test-pin": "Trial build",
 }
+
+
+#: ONE PLAIN FIRST SENTENCE PER KIND OF BUILD (TASKS R306, gap G34; the owner's
+#: word of 2026-12-09, *"Do recommended"*, option a). *Change cyanrip build…* and
+#: About described a build in the handshake's record: "both projects approved it
+#: in handshake round 44 … Over +platterpus.35 it asks the drive …". That record
+#: stays, under a *Details* line; this is what a person reads first. Each says
+#: what the build is FOR, in the glossary's words, with no round or release in it.
+_CHOICE_PLAIN: Final[dict[str, str]] = {
+    "approved": "The build this Platterpus installs; tested with it on real drives.",
+    "under-review": (
+        "The build being tested with this Platterpus now, before it is approved; "
+        "the Full acceptance run needs it."
+    ),
+    "test-pin": "A trial build for a test session; not approved yet.",
+}
+
+
+def plain_build_sentence(kind: str) -> str:
+    """The one plain first sentence for a build of ``kind`` (TASKS R306).
+
+    An unknown kind gets a sentence that claims nothing, never another kind's.
+    """
+    return _CHOICE_PLAIN.get(kind, "A cyanrip build this Platterpus can install.")
 
 
 def ripper_choices() -> list[RipperChoice]:

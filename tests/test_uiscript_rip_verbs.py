@@ -667,6 +667,84 @@ def test_the_rip_wait_ceiling_is_the_owners_ten_hours() -> None:
     assert MAX_RIP_WAIT_S == 10 * 60 * 60
 
 
+def test_an_overnight_wait_outlasts_the_ordinary_ceiling_and_says_so(
+    qapp, process_until, tmp_path, monkeypatch
+) -> None:
+    """TASKS R356, the owner's "Reorder, longer wait" of 2026-12-14.
+
+    On 2026-12-13 the damaged disc's secure re-read was cancelled at the
+    ten-hour ceiling at 96 % of track 18's fourth pass. The step that says
+    `overnight` waits to the sixteen-hour ceiling instead, for itself alone: a
+    rip still reading past the ORDINARY ceiling is waited for, not cancelled.
+    The ceilings are shortened here so the same shape runs in seconds.
+    """
+    monkeypatch.setattr(
+        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
+    )
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 1.0)
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_OVERNIGHT_RIP_WAIT_S", 60.0)
+    win = _window()
+    runner = ScriptRunner(win)
+    emitted: list[Any] = []
+    runner.finished.connect(emitted.append)
+    runner.start(parse("rip\nwait-for-rip 1 overnight\nlog after the wait"))
+    assert process_until(lambda: win._rip_controls.started), "floor: Start pressed"
+    win._rip_worker = object()  # the rip Start created, still reading
+    assert not process_until(lambda: bool(emitted), timeout=2.5), (
+        "the overnight wait ended at the ordinary ceiling with the rip reading"
+    )
+    assert not win.cancelled, "a rip inside the overnight ceiling was cancelled"
+    win._rip_worker = None  # the rip finishes by itself
+    assert process_until(lambda: bool(emitted), timeout=10), "the run never ended"
+    by_source = {r.source: r for r in emitted[0].steps}
+    wait = by_source["wait-for-rip 1 overnight"]
+    assert wait.outcome is Outcome.PASS, wait.detail
+    assert by_source["log after the wait"].outcome is Outcome.PASS
+
+
+def test_an_overnight_wait_still_ends_at_its_own_ceiling(
+    qapp, process_until, tmp_path, monkeypatch
+) -> None:
+    """The allowance is longer, not unbounded: at the overnight ceiling the run
+    ends and its rip is cancelled, as at the ordinary one (R253)."""
+    monkeypatch.setattr(
+        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
+    )
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 0.5)
+    monkeypatch.setattr("platterpus.uiscript.runner.MAX_OVERNIGHT_RIP_WAIT_S", 1.5)
+    win = _window()
+    runner = ScriptRunner(win)
+    emitted: list[Any] = []
+    runner.finished.connect(emitted.append)
+    runner.start(parse("rip\nwait-for-rip 1 overnight\nlog after the wait"))
+    assert process_until(lambda: win._rip_controls.started), "floor: Start pressed"
+    win._rip_worker = object()
+    assert process_until(lambda: bool(emitted), timeout=10), "the run never ended"
+    by_source = {r.source: r for r in emitted[0].steps}
+    assert by_source["wait-for-rip 1 overnight"].outcome is Outcome.FAIL
+    assert "ceiling" in by_source["wait-for-rip 1 overnight"].detail
+    assert by_source["log after the wait"].outcome is Outcome.BLOCKED
+    assert win.cancelled, "the run ended and left its rip reading"
+
+
+def test_a_second_word_that_is_not_overnight_is_refused() -> None:
+    """A typo is not the ordinary ceiling read quietly: it is said."""
+    from platterpus.uiscript.runner import (
+        MAX_OVERNIGHT_RIP_WAIT_S,
+        MAX_RIP_WAIT_S,
+        rip_wait_ceiling,
+    )
+
+    assert rip_wait_ceiling(()) == (MAX_RIP_WAIT_S, "")
+    assert rip_wait_ceiling(("overnight",)) == (MAX_OVERNIGHT_RIP_WAIT_S, "")
+    assert rip_wait_ceiling(("Overnight",)) == (MAX_OVERNIGHT_RIP_WAIT_S, "")
+    ceiling, problem = rip_wait_ceiling(("tonight",))
+    assert ceiling == MAX_RIP_WAIT_S and "tonight" in problem
+    win = _window()
+    record, _ = _run_one(win, "wait-for-rip 60 tonight")
+    assert record.outcome is Outcome.ERROR and "overnight" in record.detail
+
+
 def test_stopping_a_run_cancels_only_its_own_rip(qapp, process_until) -> None:
     """The console's Stop, and `abort`: the run's rip stops with the run.
 

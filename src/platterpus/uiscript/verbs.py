@@ -313,10 +313,13 @@ _VERB_LIST: tuple[Verb, ...] = (
     Verb(
         "wait-for-rip",
         1,
-        1,
-        "wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what "
-        "the script expects, and past it the wait goes on (the step says so) up "
-        "to a 10-hour ceiling, which ends the run and cancels that rip",
+        2,
+        "wait-for-rip <seconds> [overnight] — wait for the rip to finish; "
+        "<seconds> is what the script expects, and past it the wait goes on (the "
+        "step says so) up to a 10-hour ceiling, which ends the run and cancels "
+        "that rip. `overnight` raises that ceiling to 16 hours for this step "
+        "alone: the damaged disc's whole-disc secure re-read, the last unattended "
+        "work of a Full acceptance run (TASKS R356)",
     ),
     Verb(
         "cancel-rip",
@@ -426,9 +429,12 @@ _VERB_LIST: tuple[Verb, ...] = (
         # The proposition is: **the record is well-formed, with EITHER verdict.**
         # Footer present (tri-state -- absent is NOT DETERMINED and never a pass),
         # not truncated, and the FUN512 signature present and the right shape. The
-        # signature is the load-bearing one: cyanrip writes it from `atexit`, so a
-        # rip killed hard leaves an unattested log, which is exactly the failure
-        # §I is named for.
+        # signature is the load-bearing one: cyanrip writes it at the end of its
+        # normal path, which a first SIGTERM still reaches once the read in hand
+        # returns (its `atexit` only unlocks the tray: cyanrip@6366c078:
+        # src/cyanrip_main.c:291 and :6083), so a rip killed hard, or sent a
+        # second signal inside a read (TASKS R357), leaves an unattested log,
+        # which is exactly the failure §I is named for.
         #
         # Self-consistency rather than a fixed expectation: an incomplete last
         # track block is graded ONLY when the footer claims the rip completed, in
@@ -943,6 +949,67 @@ _VERB_LIST: tuple[Verb, ...] = (
         "record-kernel-log <label> — this boot's kernel messages about the "
         "drive since the run began (journalctl), into the run folder (info)",
     ),
+    # TASKS R342, the fork's HW-30: what `--measure-accurate-stream` found.
+    Verb(
+        "record-accurate-stream",
+        1,
+        1,
+        "record-accurate-stream <label> — the `Accurate stream measured:` line the "
+        "`cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span "
+        "read five times from different starts), read and recorded (info); fails "
+        "only when that step was sent the flag and printed no such line",
+    ),
+    # The fork's K2 (our round 45 lap 2 S20): the damaged disc's C2 pointers.
+    Verb(
+        "compare-c2-positions",
+        0,
+        0,
+        "compare-c2-positions — the `-j` record the `cyanrip` step before wrote, "
+        "read off the GUI thread: per track, the reads whose C2 pointers flagged a "
+        "byte, how many of paranoia's error positions fall inside them, the reads "
+        "refused C2, and the failed reads (info, a measurement); fails only when "
+        "that step was sent --read-c2 and its record, read, has no track with C2 "
+        "pointers",
+    ),
+    # The fork's Q (our round 45 lap 2 S23): a second reader beside a rip.
+    Verb(
+        "cyanrip-alongside",
+        1,
+        None,
+        "cyanrip-alongside <args…> — while a rip this script started reads, run one "
+        "probe-only `cyanrip … -I` line on the drive anyway, through the `cyanrip` "
+        "verb's own checks, recording how the second reader fares (the `cyanrip` "
+        "verb refuses this; here it is the measurement). Errors with no rip "
+        "reading or without `-I`; a kill at its limit never frees the rip's drive",
+    ),
+    # The fork's O (our round 45 lap 2 S24): a folder judged by its files' hashes.
+    Verb(
+        "record-folder-files",
+        2,
+        2,
+        "record-folder-files <label> <folder> — keep every file under <folder> "
+        "(inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size "
+        "and modification time, read off the GUI thread (info)",
+    ),
+    Verb(
+        "compare-folder-files",
+        3,
+        3,
+        "compare-folder-files <before> <after> <same|replaced> — two "
+        "record-folder-files labels: `same` passes when no file was added, removed "
+        "or written; `replaced` when every file was written again (new content, or "
+        "the same content with a new time); errors when <before> holds no file",
+    ),
+    # The fork's W (our round 45 lap 2 S21): the time on one bad spot.
+    Verb(
+        "record-read-stalls",
+        1,
+        1,
+        "record-read-stalls <label> — the `read_stalls` block of the `-j` record "
+        "the `cyanrip` step before wrote (how many reads stalled past "
+        "--stall-secs, and the longest by seconds, track and sector), read off "
+        "the GUI thread and recorded (info)",
+    ),
     Verb(
         "cycle-tray",
         0,
@@ -980,7 +1047,8 @@ _VERB_LIST: tuple[Verb, ...] = (
         "swap-disc",
         1,
         None,
-        "swap-disc [minutes] [until-none | optional | back] <which disc, in words> "
+        "swap-disc [minutes] [until-none | optional | back | again] <which disc, in "
+        "words> "
         "— open the tray, "
         "say in the console which disc to put in, and wait (default 240 minutes, "
         "at most 1440) for the drive to read a disc other than the one taken out; "
@@ -990,7 +1058,10 @@ _VERB_LIST: tuple[Verb, ...] = (
         "in time; the rest of its run-block is then not run. With optional it ends "
         "the same ways and the rest of its run-block (outside one, its section) is "
         "declined, not failed. With back it asks for the disc the run began with, "
-        "passes at once if that disc is in, and only that disc ends the wait",
+        "passes at once if that disc is in, and only that disc ends the wait. "
+        "With again it asks, the same way, for the last disc a census counted in "
+        "this run (the fork's A); with none counted, the rest of its section is "
+        "declined",
     ),
     Verb(
         "skip-rest-if-failed",
@@ -1040,13 +1111,13 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-installed",
         1,
         1,
-        "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics> — "
-        "one fact about the installation: the menu entry, uninstaller entry and "
-        "Desktop icon launch the installed app; the exported tools are there; the "
-        "drive has a saved offset and cache verdict; (info only) whether the "
-        "drive's measurements were taken with what is installed now and when its "
-        "last drive review ran; this launch logged no traceback; or (info only) "
-        "what the app recorded as errors and warnings",
+        "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics|"
+        "dependencies> — one fact about the installation: the menu, uninstaller and "
+        "Desktop entries launch the installed app; the exported tools are there; the "
+        "drive has a saved offset and cache verdict; (info) its measurements are "
+        "current, and its last review; no traceback was logged; (info) the errors and "
+        "warnings recorded; or the last dependency check (what `open dependencies` "
+        "shows) finished with each one at its minimum, Picard only reported",
     ),
     Verb(
         "app-log",
@@ -1213,8 +1284,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "drive's read offset, (device) to the selected drive (as -d, refused when "
         "none is selected), (lasttrack) to the loaded disc's last track number; "
         "(consumer) and (diagnostics) to the --consumer and "
-        "--diagnostics words an app rip sends; (lock-tray) and (read-c2) to "
-        "--lock-tray and --read-c2 for a build whose contract lists each "
+        "--diagnostics words an app rip sends; (lock-tray), (read-c2) and "
+        "(measure-accurate-stream) to --lock-tray, --read-c2 and "
+        "--measure-accurate-stream for a build whose contract lists each "
         "(read-c2 only beside a --diagnostics record), else to nothing",
         takes_paths=True,
     ),

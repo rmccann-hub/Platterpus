@@ -257,7 +257,7 @@ def profile_has_measurements(
 
 
 def stale_sentence(staleness: Staleness, label: str) -> str:
-    """The plain sentence for the status area and Setup & Updates, or ""."""
+    """The plain sentence for the status area and About's Setup section, or ""."""
     name = label or "This drive"
     if staleness.state == STALE:
         what = "; ".join(change.sentence() for change in staleness.changes)

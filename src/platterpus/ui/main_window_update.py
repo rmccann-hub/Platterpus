@@ -46,6 +46,7 @@ from PySide6.QtWidgets import (
 from platterpus import hard_exit
 from platterpus.ui import message_boxes
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.window_modality import run_window_modal
 
 if TYPE_CHECKING:
     from platterpus.ui.ripper_picker import RipperPickerDialog
@@ -159,7 +160,7 @@ def download_bar_text(percent: float, elapsed_s: float) -> str:
 
 
 class UpdateMixin(MainWindowShared):
-    """Tools → Setup & Updates… → Check for updates, and the download/verify/install/restart UI."""
+    """Help → Check for updates…, and the download/verify/install/restart UI."""
 
     #: The automatic check's offer that is WAITING for the main window (TASKS
     #: R96), or None. Any later check or install clears it, so a held offer that
@@ -217,7 +218,7 @@ class UpdateMixin(MainWindowShared):
         self._begin_ripper_install(None, FORK_PIN)
 
     def _on_check_updates(self) -> None:
-        """Setup & Updates → Check for updates: Platterpus AND cyanrip, one reply.
+        """Help → Check for updates…: Platterpus AND cyanrip, one reply.
 
         TASKS R262 (the owner, 2026-12-04): there was one check per program,
         each with its own answer box. Both checks start here, each on its own
@@ -608,7 +609,7 @@ class UpdateMixin(MainWindowShared):
                 return
             detail = (
                 f"{detail}\n\nPlatterpus will not change the ripper while {blocker}. "
-                "Check again from Tools → Setup & Updates… when you are ready."
+                "Check again from Help → Check for updates… when you are ready."
             )
             install_commit = ""
 
@@ -672,7 +673,7 @@ class UpdateMixin(MainWindowShared):
         newer check or install, either of which clears ``_held_ripper_offer``.
 
         **Only the automatic check comes here.** A check the user starts from
-        Setup & Updates is answered at once, with that window active: holding it
+        Help → Check for updates… is answered at once, with that window active: holding it
         until they left the window they asked from would answer nobody.
         """
         from platterpus.ui.hold_for_user import hold_until_free
@@ -823,7 +824,7 @@ class UpdateMixin(MainWindowShared):
         self._begin_ripper_install(offer, commit)
 
     def _on_pick_ripper_build(self) -> None:
-        """Setup & Updates → Change cyanrip build… (TASKS R262).
+        """Settings → Change cyanrip build… (TASKS R262).
 
         One window for what were two buttons: the builds built into Platterpus,
         and the fork's newest published builds, which the cyanrip check fetches
@@ -847,7 +848,7 @@ class UpdateMixin(MainWindowShared):
         self._ripper_picker = dialog
         try:
             dialog.start_check()
-            accepted = dialog.exec()
+            accepted = run_window_modal(dialog)
         finally:
             # `finally`: anything delivered into the nested loop can raise, and a
             # picker left registered would swallow every later check's answer.

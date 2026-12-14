@@ -47,6 +47,7 @@ from platterpus.ui.dialogs.manual_install import ManualInstallDialog
 from platterpus.ui.dialogs.pending_installs import PendingInstallsDialog
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.plain_text import plain_tooltip
+from platterpus.ui.window_modality import run_window_modal
 
 if TYPE_CHECKING:
     from platterpus.deps.build_notes import BuildNote
@@ -186,7 +187,7 @@ class DependencyMixin(MainWindowShared):
     def _on_check_dependencies(self) -> None:
         """Run the dependency subsystem with GUI-backed resolvers.
 
-        Runs the probe OFF the GUI thread (Setup & Updates → Check dependencies
+        Runs the probe OFF the GUI thread (Tools → Check dependencies
         and the launch-time check both land here): ``check_all()`` shells out per
         dependency and enters the Distrobox container, which is slow on a cold
         start and would otherwise freeze the window. The summary popup shows when
@@ -263,17 +264,15 @@ class DependencyMixin(MainWindowShared):
     def _on_dependency_check_started(self, *, user_requested: bool) -> None:
         """Say a check is running, and arm the backstop that says if it overruns.
 
-        A check the user asked for is announced on the status bar and greys the
-        Setup & Updates button; before 2026-09-28 nothing on screen changed until
-        the result arrived, which on a cold container is a minute of a button
-        that appears to do nothing. A check nobody asked for (the launch check)
-        only updates an open Setup & Updates window's line, so it never nags.
+        A check the user asked for is announced on the status bar; before
+        2026-09-28 nothing on screen changed until the result arrived, which on a
+        cold container is a minute of a menu item that appears to do nothing. A
+        check nobody asked for (the launch check) says nothing, so it never nags.
         """
         deadline_s = dep_manager.CHECK_DEADLINE_S
         message = dep_status.running_message(deadline_s)
         if user_requested:
             self._show_dependency_status(message)
-        self._show_dependency_check_in_setup_center()
         # The backstop. `self` as the timer's context object means Qt drops the
         # call if the window is destroyed first, so it never reaches a dead
         # widget; the worker identity check means a check that landed (or was
@@ -323,24 +322,6 @@ class DependencyMixin(MainWindowShared):
             else "its summary was already due",
         )
         self._show_dependency_status(dep_status.already_running_message())
-        self._show_dependency_check_in_setup_center()
-
-    def _show_dependency_check_in_setup_center(self) -> None:
-        """Show the check in flight, if any, on an open Setup & Updates window.
-
-        Called when a check starts, when a click upgrades one, and when the
-        window is OPENED — so a window opened during the launch check says
-        "Checking…" rather than whatever the last finished check said. The
-        button is greyed only for a check whose summary is due, since clicking it
-        during a silent check is how the user asks to see that check's result.
-        """
-        center = self._setup_center
-        if center is None or self._dep_check_thread is None:
-            return
-        center.show_dependency_check_running(
-            dep_status.running_message(dep_manager.CHECK_DEADLINE_S),
-            busy=self._dep_check_show_summary,
-        )
 
     def _show_dependency_status(self, text: str) -> None:
         """Put a dependency-check sentence on the status bar, and say it.
@@ -462,7 +443,7 @@ class DependencyMixin(MainWindowShared):
         Before the report is applied, because applying it can hold it back for
         another dialog (`_defer_if_floor_is_busy`) or open resolver dialogs —
         and the running message must not outlive the check it describes. The
-        Setup & Updates line always shows the result; the status bar shows it
+        About window shows the result when opened; the status bar shows it
         for a check the user asked for, and for a silent check only when that
         check did not finish, since then the ripper's state is unknown — or when
         a dependency sentence is already there. That sentence describes an
@@ -470,11 +451,8 @@ class DependencyMixin(MainWindowShared):
         and it stays until replaced, so it must not outlive this check.
         """
         outcome = dep_status.outcome_message(report)
-        center = self._setup_center
-        if center is not None:
-            center.show_dependency_check_finished(
-                report, failure=outcome if report is None else ""
-            )
+        # An open About says how the install stands (TASKS R348); this is new.
+        self._refresh_setting_views()
         if show_summary or self._dependency_sentence_on_screen():
             self._dep_check_outcome = outcome
             self._show_dependency_status(outcome)
@@ -661,13 +639,13 @@ class DependencyMixin(MainWindowShared):
         (`_modal_floor_blocker`): opening a resolver over it stacks two modals on
         one input queue. The LAUNCH report also waits while another window of
         ours is in use (`ui.hold_for_user.busy_reason`, TASKS R96): nobody asked
-        for it, so it must not open over Setup & Updates. A check the user starts
+        for it, so it must not open over a window in use. A check the user starts
         does not wait for that, because they start it from the window that would
         hold it.
 
         **How long.** A report that resolves a MISSING REQUIRED dependency waits
         as long as it must (TASKS R96): giving up on it after 30 s was right for
-        a modal and wrong for a user who stays in Setup & Updates for minutes,
+        a modal and wrong for a user who stays in another window for minutes,
         and it is the thing that stops the app working. Only a newer check drops
         it (``generation``), and that check's own report takes its place. A
         report that only summarises keeps the bound: when the budget runs out we
@@ -677,7 +655,7 @@ class DependencyMixin(MainWindowShared):
         log-only, so a click on Check dependencies could end with nothing shown
         at all — the report the maintainer filed on 2026-09-28. Now the status
         bar says the result is waiting (first hold), says where to find it when
-        the wait is abandoned (the report stays stored, and Setup & Updates shows
+        the wait is abandoned (the report stays stored, and About's Setup shows
         it), and puts the outcome back when it is finally delivered. A launch
         check nobody asked for keeps the log-only behaviour: it must not nag.
         """
@@ -781,7 +759,7 @@ class DependencyMixin(MainWindowShared):
         * it is the launch check and the first-run question has not been asked
           yet: the question decides, not whichever arrives first.
 
-        A check the user starts (Setup & Updates, Check dependencies, About's
+        A check the user starts (Tools → Check dependencies, About's
         Check again, the re-check after setup) is none of these, and resolves.
         """
         if show_summary:
@@ -893,7 +871,7 @@ class DependencyMixin(MainWindowShared):
                 "✓ Everything required is installed — you're ready to rip.\n\n"
                 f"Just so you know, {plural} installed. None of it is needed to "
                 f"rip:\n\n{bullets}\n\nInstall it now? (You can always do this "
-                "later from Tools → Setup & Updates… → Check dependencies.)"
+                "later from Tools → Check dependencies.)"
             )
         else:
             lead = (
@@ -914,7 +892,7 @@ class DependencyMixin(MainWindowShared):
         message_boxes.information(
             self,
             "Optional components",
-            "Done. Re-run Tools → Setup & Updates… → Check dependencies to "
+            "Done. Re-run Tools → Check dependencies to "
             "confirm what's now "
             "installed. (Picard and flac take effect immediately; if flac was "
             "set up via the container wizard, it's ready now too.)",
@@ -989,7 +967,7 @@ class DependencyMixin(MainWindowShared):
             dialog = PendingInstallsDialog(
                 command_items, install_one=self._make_install_one(), parent=self
             )
-            dialog.exec()
+            run_window_modal(dialog)
             report.install_results.extend(dialog.results())
 
         # Anything not installable from here still gets its own manual dialog
@@ -1096,7 +1074,7 @@ class DependencyMixin(MainWindowShared):
         # cd-paranoia), hand the dialog a callback so it can offer the one-click
         # wizard instead of only a copyable search string — the user shouldn't
         # have to paste a query to install something the app installs itself
-        # (Tools → Setup & Updates… → Run setup…).
+        # (Settings → Run setup again…).
         on_setup_wizard = (
             self.open_host_setup_dialog
             if getattr(item.spec, "from_setup_wizard", False)
@@ -1105,7 +1083,7 @@ class DependencyMixin(MainWindowShared):
         dialog = ManualInstallDialog(
             item.spec, item.probe, self, on_setup_wizard=on_setup_wizard
         )
-        dialog.exec()
+        run_window_modal(dialog)
 
     def _show_dep_summary(
         self, report: object, optional_missing: list[MissingItem] | None = None
@@ -1227,7 +1205,7 @@ class DependencyMixin(MainWindowShared):
         if not_yet:
             message += (
                 f"\n\nNot installed yet: {', '.join(not_yet)}. You can install "
-                "them any time from Tools → Setup & Updates…"
+                "them any time from Settings → Run setup again…"
             )
         if failures:
             failure_lines = "\n".join(

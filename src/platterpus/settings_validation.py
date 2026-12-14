@@ -479,7 +479,7 @@ def field_error(candidate: Config, field: str) -> str:
 
     The one question every single-setting writer asks: the script verb ``set``,
     and each control that lives outside Settings and saves as it is changed
-    (the drive wizard's Apply tick-box, the update channels in Setup & Updates,
+    (the drive wizard's Apply tick-box, the cyanrip channel in Change cyanrip build…,
     the script console's startup options). One predicate, so a script cannot
     write a value its control would refuse, or the reverse.
 
@@ -682,7 +682,8 @@ def describe_resets(records: Sequence[ResetRecord]) -> str:
     lines.append("")
     lines.append(
         "Nothing is written back yet. To keep your value, fix it in the file or where "
-        "it lives (Settings, Setup & Updates, the script console); saving replaces it."
+        "it lives (Settings, Set up drive, Change cyanrip build, Run tests); saving "
+        "replaces it."
     )
     return "\n".join(lines)
 

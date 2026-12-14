@@ -17,7 +17,7 @@ told by this strip at the top of the main window, which stays until setup has
 run, instead of by a dialog they have already said no to.
 
 What the strip holds: one sentence and one **Set up…** button, which opens the
-same wizard as Tools → Setup & Updates… → Run setup…. It is built only when it
+same wizard as Settings → Run setup again…. It is built only when it
 is first needed, so a machine that never needs it never carries the widget.
 
 Accessibility (`docs/ux-design-principles.md` → *Conformance target*): the
@@ -170,7 +170,7 @@ def place_notice(
     if page is None or not isinstance(layout, QBoxLayout):
         log.warning(
             "ripping tools not installed yet, and the window has no page to say "
-            "so on; Tools → Setup & Updates… → Run setup… installs them"
+            "so on; Settings → Run setup again… installs them"
         )
         return None
     notice = SetupNeededNotice(on_set_up, page)

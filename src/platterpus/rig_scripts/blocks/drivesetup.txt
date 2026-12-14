@@ -16,7 +16,7 @@ log --- drive setup: the read offset ---
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known; set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known; set the drive up once (Settings, Set up drive), then run again
 
 log --- drive setup: cyanrip -f, its own offset finder, against that offset ---
 cyanrip -N -d (device) -f

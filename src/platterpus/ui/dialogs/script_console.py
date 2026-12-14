@@ -34,7 +34,7 @@ directly: it is what the session path itself calls, and ``--run-script``.
 design of 2026-11-17). This console had a Load… file picker, and the two
 start-up settings with Choose… and Use built-in; none of them could reach the
 scripts packed inside the AppImage except the full acceptance test, so a script
-we named to the owner was one they could not pick. Tools → Advanced → Run tests…
+we named to the owner was one they could not pick. Tools → Run tests…
 now chooses every test, and its *Edit script…* opens the chosen script here; the
 start-up settings moved there with the pickers (`ui/setting_homes.py`).
 
@@ -65,9 +65,11 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.ui import message_boxes
+from platterpus.ui.dialogs import run_notice_window
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.scroll_guards import append_keeping_position
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord, render
 from platterpus.uiscript.runner import ScriptRunner
@@ -187,8 +189,8 @@ class ScriptConsoleDialog(CenteredDialog):
             "Run starts a test session, as Run tests does: the run keeps "
             "everything in its own session folder, and your settings are put "
             "back when it ends.\n\n"
-            "To choose a test, built in or your own, use Tools → Advanced → Run "
-            "tests…; its Edit script… opens the test here.",
+            "To choose a test, built in or your own, use Tools → Run tests…; its "
+            "Edit script… opens the test here.",
             self,
         )
         intro.setWordWrap(True)
@@ -267,6 +269,8 @@ class ScriptConsoleDialog(CenteredDialog):
         self._pressed_button.setVisible(False)
         self._pressed_button.clicked.connect(self._on_pressed)
         layout.addWidget(self._pressed_button)
+        #: R353's notice window, built when a run first needs one.
+        self._run_notice: run_notice_window.RunNoticeWindow | None = None
         self._status_timer: QTimer = QTimer(self)
         self._status_timer.setInterval(1000)
         self._status_timer.timeout.connect(self._refresh_status)
@@ -423,6 +427,7 @@ class ScriptConsoleDialog(CenteredDialog):
             self._status_timer.stop()
             self._status_line.setVisible(False)
             self._pressed_button.setVisible(False)
+            self._run_notice = run_notice_window.refresh(self, self._run_notice, None)
             return
         hand = runner.hand_prompt_line()
         lines = [
@@ -433,6 +438,10 @@ class ScriptConsoleDialog(CenteredDialog):
         self._status_line.setText("\n".join(lines))
         self._status_line.setVisible(bool(lines))
         self._pressed_button.setVisible(bool(hand))
+        # R353: the drive is moving, or it is your turn, in a window of its own.
+        self._run_notice = run_notice_window.refresh(
+            self, self._run_notice, runner.current_notice()
+        )
 
     def _on_pressed(self) -> None:
         """The person pressed the drive's button (`press-eject-button`, R265)."""
@@ -613,7 +622,7 @@ class ScriptConsoleDialog(CenteredDialog):
         box.setWindowTitle("Script commands")
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(verb_reference())
-        box.exec()
+        run_window_modal(box)
 
     def _append(self, text: str) -> None:
         # Sticky bottom: follow the tail only if we were already at it. Appending

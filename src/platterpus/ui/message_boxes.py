@@ -50,6 +50,8 @@ from typing import Final
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox, QWidget
 
+from platterpus.ui.window_modality import run_window_modal
+
 log = logging.getLogger(__name__)
 
 #: The lowest and highest standard-button bits. Qt's static helper walks the bits
@@ -130,7 +132,9 @@ def _run_modal(box: QMessageBox) -> QMessageBox.StandardButton:
     Qt refusing a second, recursive ``exec()`` of a box already open, and a box
     built fresh for this one call cannot be open already, so it cannot happen.)
     """
-    box.exec()
+    # Window-modal, not application-modal: the box blocks the window that asked
+    # it and nothing else (TASKS R348, `window_modality`).
+    run_window_modal(box)
     try:
         answer = box.standardButton(box.clickedButton())
     except RuntimeError:

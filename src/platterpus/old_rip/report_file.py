@@ -7,8 +7,8 @@ to, not even a report beside them), but in the one folder the person sends
 things from.
 
 It goes in the one folder of files to send, ``paths.SEND_DIR``
-(``~/platterpus-rig/bundles/``, TASKS R270), which Help → Open the folder of files
-to send opens, beside the test and report bundles. The bundle pruning there
+(``~/platterpus-rig/bundles/``, TASKS R270), which Help → Report a problem → Open the
+folder of files to send opens, beside the test and report bundles. The pruning there
 reads only bundle names (``evidence_bundle.prune_bundles``), so a report is never
 pruned with them.
 

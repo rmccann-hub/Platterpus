@@ -364,7 +364,7 @@ def _compose(info: object, offer: object, busy: str = "") -> Any:
         offer,
         current="0.7.133",
         on_beta=False,
-        channel_home="Tools → Setup & Updates…",
+        channel_home="Settings → Configure Platterpus…",
         appimage=True,
         busy=busy,
     )

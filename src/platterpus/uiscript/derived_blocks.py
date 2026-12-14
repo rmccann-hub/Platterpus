@@ -149,11 +149,25 @@ _BOUNDED_OVERREAD: Final[tuple[str, ...]] = (
     "this read could hold the drive; the run carries on at the next section",
 )
 
+#: The reference disc, named as a person reads it on the box (the owner's
+#: choice of 2026-11-05: the BMG club release of this album), so every swap
+#: that asks for it names it (TASKS R353: a script names its discs).
+REFERENCE_DISC_WORDS: Final[str] = (
+    "the reference disc (The Police, Every Breath You Take: The Classics)"
+)
+
 #: The census's instruction, said in the console at each disc (`swap-disc`).
+#: It is the same words in the Full acceptance run and in the All discs census
+#: bundle, so each run's own case is said in brackets. How it ENDS matters to
+#: what follows (TASKS R356, 2026-12-14): in a Full acceptance run the census
+#: now comes before the unknown disc and the damaged disc, and the steps after
+#: it start from the reference disc, so that is the disc to put back to end it.
+#: The damaged disc is asked for by name after it, so Full does not count it.
 CENSUS_SWAP: Final[str] = (
-    "swap-disc 720 until-none the next disc to count. When none are left, put "
-    "back a disc already counted (after a Full acceptance run, the reference disc: the "
-    "run's last step needs it)"
+    "swap-disc 720 until-none the next disc to count (in a Full acceptance run, "
+    "not the damaged disc: the run asks for it after the census). When none are "
+    "left, put back a disc already counted (in a Full acceptance run, "
+    f"{REFERENCE_DISC_WORDS}: the steps after the census start from it)"
 )
 
 #: The Full acceptance run's unknown-disc part asks for its disc, then asks
@@ -254,6 +268,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (("record-drive-speed start", "record-drive-speed capstart"),),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
+    # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
+    # letters, run in the file's order, between Z3 and Z4.
     Derived(
         "damagedtests",
         "drivecapdamaged.txt",
@@ -261,6 +277,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             Cut("C", "Z2", ("cyanrip-timeout 900",)),
             Cut("D", "Z3"),
+            Cut("D2", "Z15"),
+            Cut("D3", "Z16"),
             Cut("E", "Z4"),
             Cut("E2", "Z5"),
             Cut("F", "Z6"),
@@ -281,8 +299,9 @@ DERIVED: Final[tuple[Derived, ...]] = (
         ),
     ),
     # Read-speed cap's J, closing the console mid-rip (the fork's PP-13), last of
-    # all. After the census and the unknown disc it asks for the disc the run
-    # began with (`swap-disc back`, TASKS R277: passes at once if it is in, and
+    # all. After the damaged disc's overnight secure re-read (since R356 the
+    # last of the swaps) it asks for the disc the run began with in the morning
+    # (`swap-disc back`, TASKS R277: passes at once if it is in, and
     # in the Drive tests bundle, which swaps nothing), identifies the reference
     # disc (ending the run without it), pins the goal and format as every
     # whole-disc rip of Full does, and grades the rip's checks if the console
@@ -296,8 +315,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 "J",
                 "Z9",
                 (
-                    "swap-disc 720 back the reference disc, which this run began "
-                    "with, for its last step",
+                    f"swap-disc 720 back {REFERENCE_DISC_WORDS}, which this run "
+                    "began with, for its last step",
                     f"pick-release {REFERENCE_RELEASE} 600",
                     "expect-tracks 5+",
                     "abort-if-failed the reference disc is not in the drive, so "
@@ -320,9 +339,12 @@ DERIVED: Final[tuple[Derived, ...]] = (
     # stop ends only the section; D pins its goal and format (B set them, but
     # a section's distinguishing property is asserted at the section, §5.bj)
     # and asserts its post-rip checks as every whole-disc rip of Full does; its
-    # wait EXPECTS the
-    # runner's 10-hour ceiling (`MAX_RIP_WAIT_S`, R253: only the ceiling
-    # cancels), since this disc's secure re-read adds 7 to 10 hours; its album
+    # wait EXPECTS the overnight ceiling, sixteen hours, which `overnight` asks
+    # for on this step alone (`MAX_OVERNIGHT_RIP_WAIT_S`, the owner's R356 of
+    # 2026-12-14): on 2026-12-13 the ten-hour ceiling cancelled it at 96 % of
+    # track 18's fourth pass; only the ceiling cancels (R253). Since R356 the
+    # Full run puts every attended swap before the damaged disc, so this is the
+    # night's last unattended work. Its album
     # carries `(run)` so a second run does not meet the overwrite prompt; its
     # labels are its own (Full's Q already took `atend`).
     Derived(
@@ -347,13 +369,13 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             (
                 "abort-if-failed the read offset for this drive is not known — set "
-                "the drive up once (Tools, Setup and Updates, Set up drive), then "
+                "the drive up once (Settings, Set up drive), then "
                 "run again",
                 "skip-rest-if-failed the read offset for this drive is not known, so "
                 "these settings are not trusted; the run carries on at the next "
                 "section",
             ),
-            ("wait-for-rip 21600", "wait-for-rip 36000"),
+            ("wait-for-rip 21600", "wait-for-rip 57600 overnight"),
             (
                 "album secure reread (ripper)",
                 "album damaged secure reread (run) (ripper)",

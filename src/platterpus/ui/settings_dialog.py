@@ -63,7 +63,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -83,12 +82,16 @@ from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
+from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
 from platterpus.ui.setting_homes import (
+    DRIVE_SETUP,
     SETTING_HOMES,
     SETTINGS,
+    WINDOW_PATHS,
     fields_homed_in,
 )
 from platterpus.ui.settings_groups import (
@@ -107,9 +110,13 @@ from platterpus.ui.status_colours import (
     reapply_status_styles,
     status_colour,
 )
+from platterpus.update_check import CHANNEL_BETA, CHANNEL_STABLE
 from platterpus.user_settings import apply_user_edits, with_values
 
 log: logging.Logger = logging.getLogger(__name__)
+
+#: Where the read offset is changed, as the offset row names it (TASKS R348).
+DRIVE_SETUP_PATH: Final[str] = WINDOW_PATHS[DRIVE_SETUP]
 
 #: How many characters a dropdown keeps when the window is narrow; the rest of
 #: its shown choice is cut off, and its open list still shows it in full.
@@ -130,11 +137,6 @@ class SettingsDialog(CenteredDialog):
     #: would (``user_edits_applied_to``) and then calls :meth:`mark_applied`, so
     #: the dialog stays a view and there is one save path, not two.
     apply_requested = Signal()
-
-    #: **Set up drive…** beside the read offset was pressed. The window opens the
-    #: drive wizard for the selected drive and hands the offset it then holds
-    #: back through :meth:`set_drive_offset`; the dialog edits no offset itself.
-    drive_setup_requested = Signal()
 
     def __init__(
         self,
@@ -160,10 +162,12 @@ class SettingsDialog(CenteredDialog):
 
         root = QVBoxLayout(self)
         # The page inside the scroll area (below): the Goal on top, then the four
-        # headed groups of `settings_groups` (TASKS R180, UX review S1). Every
-        # row is still added with `form.addRow`, `form` being the group's form at
-        # that point: the User Guide and tooltip sweeps read the row labels out of
-        # this file's source by that call.
+        # groups of `settings_groups` as tabs (TASKS R180, UX review S1; tabs
+        # since TASKS R282, gap G9: one page of four headings opened at the
+        # screen's height cap with OK under a scroll). Every row is still added
+        # with `form.addRow`, `form` being the group's form at that point: the
+        # User Guide and tooltip sweeps read the row labels out of this file's
+        # source by that call.
         form_host = QWidget(self)
         page = QVBoxLayout(form_host)
         form = new_form()
@@ -212,7 +216,13 @@ class SettingsDialog(CenteredDialog):
         self._goal_status_label.setStyleSheet(SECONDARY_STYLE)
         form.addRow("", self._goal_status_label)
 
-        self._groups: SettingsGroups = SettingsGroups(page, form_host)
+        # Tabs that ask for the page in view, not the tallest one
+        # (`current_page_tabs.py`), so the window opens at Output's height and
+        # grows only if a taller tab is chosen.
+        self._tabs: CurrentPageTabWidget = CurrentPageTabWidget(form_host)
+        self._tabs.setAccessibleName("Settings groups")
+        self._groups: SettingsGroups = SettingsGroups(self._tabs, form_host)
+        page.addWidget(self._tabs)
 
         # ===== Output: where rips go, what they are called, what each holds =====
         form = self._groups.form(OUTPUT)
@@ -576,11 +586,11 @@ class SettingsDialog(CenteredDialog):
         # stale offset over one the wizard had just saved (`apply_user_edits`).
         # Read-only text, so there is nothing here a scroll or a click can change.
         #
-        # Beside it, a **Set up drive…** button that opens that wizard (TASKS
-        # R180, UX review S2), where the row used to be a sentence naming a path
-        # three menus deep. A door, not a second editor: the offset is still
-        # edited only in the wizard, and the window re-reads it into this row
-        # when the wizard closes (`set_drive_offset`).
+        # **It says where the offset is changed, and opens nothing** (TASKS R348,
+        # the owner's layout of 2026-12-12). A *Set up drive…* button stood here
+        # from R180 to 0.7.136, a second door to the drive wizard beside the
+        # Setup & Updates one; ten code paths opened it. The wizard's one menu
+        # home is Settings → Set up drive…, and this row names it.
         self._offset_status_label: QLabel = QLabel("", self)
         self._offset_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self._offset_status_label.setWordWrap(True)
@@ -592,18 +602,8 @@ class SettingsDialog(CenteredDialog):
             "AccurateRip drive list. Each drive keeps its own. Shown here because "
             "every rip depends on it."
         )
-        self._drive_setup_button: QPushButton = QPushButton("Set up drive…", self)
-        self._drive_setup_button.setAccessibleName("Set up the selected drive")
-        self._drive_setup_button.clicked.connect(self.drive_setup_requested.emit)
-        offset_row = QWidget(self)
-        offset_layout = QHBoxLayout(offset_row)
-        offset_layout.setContentsMargins(0, 0, 0, 0)
-        offset_layout.addWidget(self._offset_status_label, stretch=1)
-        offset_layout.addWidget(
-            self._drive_setup_button, alignment=Qt.AlignmentFlag.AlignTop
-        )
         self.set_drive_offset(drive_offset)
-        form.addRow("Read offset:", offset_row)
+        form.addRow("Read offset:", self._offset_status_label)
 
         self._max_retries_spin: QSpinBox = QSpinBox(self)
         self._max_retries_spin.setRange(
@@ -1034,6 +1034,35 @@ class SettingsDialog(CenteredDialog):
         )
         form.addRow("Logging:", self._debug_logging_check)
 
+        # --- What Help → Check for updates… offers (TASKS R348) ---
+        # Homed in Setup & Updates, beside its check button, until that window
+        # was retired: the check is now a Help item that opens no window until it
+        # has an answer, so its channel is a setting here, saved with OK or Apply
+        # like the rest. A drop-down rather than the old tick-box, because the
+        # stored value is a channel NAME (a third channel needs no migration) and
+        # a combo carries it as its item data.
+        self._update_channel_combo: QComboBox = QComboBox(self)
+        self._update_channel_combo.addItem(
+            "Stable — finished releases only (recommended)", CHANNEL_STABLE
+        )
+        self._update_channel_combo.addItem(
+            "Beta — pre-releases too, published for testing", CHANNEL_BETA
+        )
+        _set_widget_value(self._update_channel_combo, config.update_channel)
+        self._update_channel_combo.setToolTip(
+            plain_tooltip(
+                "What Help → Check for updates… offers. Stable (default): "
+                "finished releases only, and 'up to date' means up to date on the "
+                "stable channel. Beta: pre-release builds (0.6.4b1, 0.6.5rc1…) are "
+                "offered too. Betas are published for testing: they may contain bugs, and "
+                "a beta's rip reports can name a ripper build no handshake round "
+                "has approved yet. Every beta offer says so before it installs, "
+                "and you can go back to a stable release at any time. Settings → "
+                "Change cyanrip build… chooses the cyanrip channel."
+            )
+        )
+        form.addRow("Updates offered:", self._update_channel_combo)
+
         # The page's rows sit at the top; spare height goes below the last group.
         page.addStretch(1)
 
@@ -1065,7 +1094,7 @@ class SettingsDialog(CenteredDialog):
         # `tests/test_ui_settings_dialog.py` asserts exactly that alongside the
         # constrained-size checks, because "it still looks right at its natural
         # size" is not a test of a scroll area (docs/testing.md §5.v).
-        self._form_scroll: QScrollArea = QScrollArea(self)
+        self._form_scroll: FitScrollArea = FitScrollArea(self)
         self._form_scroll.setWidget(form_host)
         # Without this the inner widget keeps its own size and the scroll area
         # shows it at a fixed width, which reintroduces horizontal clipping.
@@ -1196,7 +1225,8 @@ class SettingsDialog(CenteredDialog):
             self._restore_button.setToolTip(
                 "Put every control in this window back to the shipped default. "
                 "Nothing is saved until you press OK or Apply, and settings kept "
-                "elsewhere (the read offset, update channels, test script) are "
+                "elsewhere (the read offset, the cyanrip channel, the test script) "
+                "are "
                 "not touched."
             )
         root.addWidget(button_box)
@@ -1308,36 +1338,24 @@ class SettingsDialog(CenteredDialog):
     # --- Public surface -----------------------------------------------------
 
     def set_drive_offset(self, drive_offset: offset_config.DriveOffset | None) -> None:
-        """Show the read offset the next rip on the selected drive applies.
+        """Show the read offset the next rip on the selected drive applies,
+        and where it is changed (TASKS R348).
 
-        Called once while the dialog is built and again by the window when the
-        drive wizard opened from here closes, so the row never shows an offset
-        the wizard has just replaced. None, or a decision made with no drive
-        selected, greys **Set up drive…**: there is no drive for it to set up,
-        and its tooltip says so and where to pick one.
+        None, or a decision made with no drive selected, says to pick a drive
+        first: Set up drive works on the drive selected in the main window.
         """
         decision = drive_offset or offset_config.offset_for_drive(
             None,
             apply_offsets=self._config.override_read_offset,
             drive_selected=False,
         )
-        self._offset_status_label.setText(
-            offset_config.describe_applied_offset(decision)
+        applied = offset_config.describe_applied_offset(decision)
+        where = (
+            f"Change it with {DRIVE_SETUP_PATH} in the menu bar."
+            if decision.reason != offset_config.REASON_NO_DRIVE
+            else f"Pick a drive in the main window, then use {DRIVE_SETUP_PATH} in the menu bar."
         )
-        has_drive = decision.reason != offset_config.REASON_NO_DRIVE
-        self._drive_setup_button.setEnabled(has_drive)
-        self._drive_setup_button.setToolTip(
-            plain_tooltip(
-                "Open the drive setup wizard for the selected drive: its read "
-                "offset, from the AccurateRip drive list or typed by hand, and "
-                "its audio cache check. The offset is changed there, and this "
-                "row shows the new one when the wizard closes."
-                if has_drive
-                else "No drive is selected, so there is no drive to set up. Close "
-                "Settings, pick a drive in the main window's drive list, then "
-                "press this again."
-            )
-        )
+        self._offset_status_label.setText(f"{applied}\n{where}")
 
     def user_edits_applied_to(self, current: Config) -> Config:
         """The config to save: ``current`` plus only what the user changed here.
@@ -1407,6 +1425,7 @@ class SettingsDialog(CenteredDialog):
             "mp3_vbr_quality": self._mp3_quality_spin.value(),
             "opus_bitrate_kbps": self._opus_bitrate_spin.value(),
             "vorbis_quality": self._vorbis_quality_spin.value(),
+            "update_channel": self._update_channel_combo.currentData(),
         }
 
     def has_unapplied_edits(self) -> bool:
@@ -1604,9 +1623,11 @@ class SettingsDialog(CenteredDialog):
 
         The banner naming the problem sits outside the scroll area, so it is
         always seen; the field it names may not be. Grouping (TASKS R180) put
-        the raw templates and the ``metaflac`` path at the bottom, under
-        Advanced, so a save refused over one of them would otherwise show a
-        banner about a field the user has to scroll to find.
+        the raw templates and the ``metaflac`` path under Advanced, which is a
+        tab of its own since TASKS R282, so a save refused over one of them
+        would otherwise show a banner about a field on a tab the user is not
+        looking at. Its tab is brought to the front first, then the field
+        scrolled into view if the screen is short.
         """
         for issue in issues:
             if not issue.is_error():
@@ -1614,6 +1635,16 @@ class SettingsDialog(CenteredDialog):
             widget = self._validated_widgets.get(issue.field)
             if widget is None:
                 continue
+            # Its tab first: a field on a tab not in view cannot be scrolled to.
+            group = self._groups.section_of(widget)
+            if group is not None:
+                self._groups.show_group(group)
+                # Lay the page out now, so the scroll below reads the field's
+                # place on the tab just shown, not on the one before it.
+                page = self._form_scroll.widget()
+                page_layout = page.layout() if page is not None else None
+                if page_layout is not None:
+                    page_layout.activate()
             self._form_scroll.ensureWidgetVisible(widget)
             widget.setFocus(Qt.FocusReason.OtherFocusReason)
             return

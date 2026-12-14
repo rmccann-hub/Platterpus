@@ -313,6 +313,94 @@ def test_run_tests_opens_whole_on_a_1100px_screen_on_every_tab(
     tabs.setCurrentIndex(0)
 
 
+def _run_tests_on(
+    screen: QSize, shown: list[QWidget], tmp_path: Path
+) -> RunTestsDialog:
+    dialog = RunTestsDialog(
+        None,
+        config=Config(),
+        start=lambda _c: False,
+        edit=lambda _c: None,
+        scripts_dir=tmp_path,
+    )
+    dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
+    _show(shown, dialog)
+    return dialog
+
+
+def test_run_tests_shows_every_pre_built_row_whole_with_no_sideways_scroll(
+    qapp: QApplication, pinned_font: None, shown: list[QWidget], tmp_path: Path
+) -> None:
+    """Gap G11 (TASKS R284): the Full acceptance and Damaged disc rows were cut
+    off behind a sideways scroll (852 px of text in a 716 px list). Every row now
+    wraps at the list's width, and the list is as tall as its rows."""
+    dialog = _run_tests_on(QSize(1920, 1100), shown, tmp_path)
+    rows = dialog._prebuilt_list
+    viewport = rows.viewport().rect()
+    assert rows.count() >= 10, "floor: the pre-built tests were listed"
+    assert rows.horizontalScrollBar().maximum() == 0, "the list scrolls sideways"
+    cut: list[str] = []
+    wrapped = 0
+    for row in range(rows.count()):
+        item = rows.item(row)
+        rect = rows.visualItemRect(item)
+        if not viewport.contains(rect):
+            cut.append(f"{item.text()!r} at {rect}")
+        one_line = rows.fontMetrics().horizontalAdvance(item.text())
+        wrapped += one_line > viewport.width()
+    assert not cut, "rows not shown whole:\n" + "\n".join(cut)
+    # The premise: some rows are wider than the list, so they really wrapped.
+    assert wrapped >= 1, "no row needed wrapping, so this measured nothing"
+
+
+def test_run_tests_gives_a_shorter_tabs_space_to_the_description_not_the_page(
+    qapp: QApplication, pinned_font: None, shown: list[QWidget], tmp_path: Path
+) -> None:
+    """Gap G11 (TASKS R284): Script file and Combination sat above a large empty
+    area inside the tabs (572 px under Script file's rows), because the window
+    keeps the height its tallest page needed. The tabs now stop at the page in
+    view and What will run takes the rest."""
+    dialog = _run_tests_on(QSize(1920, 1100), shown, tmp_path)
+    tabs = dialog._tabs
+    for index in range(tabs.count()):
+        tabs.setCurrentIndex(index)
+        QApplication.processEvents()
+        dialog.layout().activate()
+        page = tabs.currentWidget()
+        assert page is not None
+        empty = page.height() - page.sizeHint().height()
+        assert empty <= 24, (
+            f"{tabs.tabText(index)!r}: {empty} px of empty page under its content"
+        )
+
+
+def test_settings_opens_whole_on_a_1100px_screen_on_every_tab(
+    qapp: QApplication, pinned_font: None, shown: list[QWidget]
+) -> None:
+    """Gap G9 (TASKS R282, the owner's word of 2026-12-09): Settings was one page
+    of four headings that opened at the screen's height cap (707 x 1036 on a
+    1,100 px screen), scrolled, with OK under the scroll and two groups out of
+    sight. As tabs with the Goal above them, every tab opens below the cap and
+    shows whole."""
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    screen = QSize(1920, 1100)
+    dialog = SettingsDialog(Config())
+    dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
+    _show(shown, dialog)
+    tabs = dialog._tabs
+    assert tabs.count() == 4
+    for index in range(tabs.count()):
+        tabs.setCurrentIndex(index)
+        QApplication.processEvents()
+        assert dialog.height() < _cap(screen) - 1, (
+            f"{tabs.tabText(index)!r}: at the cap ({dialog.height()} px)"
+        )
+        dialog.layout().activate()
+        bar = dialog._form_scroll.verticalScrollBar()
+        assert bar.maximum() == 0, f"{tabs.tabText(index)!r} scrolls {bar.maximum()} px"
+
+
 def test_a_page_held_up_only_by_its_minimum_height_counts_as_tall(
     qapp: QApplication,
 ) -> None:

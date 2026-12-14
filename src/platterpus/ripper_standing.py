@@ -52,10 +52,23 @@ SHORT_HOW_TO_READ: Final[str] = (
     "fork's published builds.)"
 )
 
+#: HOW A PERSON IS TOLD A BUILD'S RIPS ARE NOT APPROVED (TASKS R281, gap G8; the
+#: owner's word of 2026-12-09, *"Do recommended"*, option a). The glossary's words,
+#: *not yet approved* (``docs/ux-design-principles.md`` → *Terms both projects
+#: use*), with the rip report's own value named ONCE in brackets, so a person who
+#: searches their report for what the window said still finds it. Six messages in
+#: ``deps/ripper_offer.py``, the standing line below and the User Guide quoted the
+#: report's bare value instead, and a quoted 'unapproved' reads as a fault to
+#: someone who has never heard of a handshake round. One constant, so the nine
+#: sentences cannot drift into two spellings again.
+NOT_YET_APPROVED_IN_REPORT: Final[str] = (
+    f"not yet approved (the report says {handshake_approval.UNAPPROVED})"
+)
+
 #: Where a user goes to change the installed ripper. The same menu path the rest of
 #: the app names (``deps/build_notes.py``), so the instruction is identical wherever
 #: it appears.
-_SETUP_PATH: Final[str] = "Tools → Setup & Updates…"
+_SETUP_PATH: Final[str] = "Settings → Change cyanrip build…"
 
 
 def name_build(
@@ -137,11 +150,22 @@ def name_installed_build(
 
 
 def approved_build_sentence() -> str:
-    """The build this Platterpus installs, and who approved it."""
+    """The build this Platterpus installs, named, then its one plain sentence.
+
+    The record (which round approved it, with which Platterpus) is
+    :func:`approved_build_details`, shown under it (TASKS R306).
+    """
     return (
-        f"{name_known_build(fork_source.FORK_PIN)}. This version of Platterpus "
-        f"installs it, and handshake round {handshake_approval.APPROVED_BY_ROUND} "
-        f"approved it, tested with Platterpus "
+        f"{name_known_build(fork_source.FORK_PIN)}. "
+        f"{fork_source.plain_build_sentence('approved')}"
+    )
+
+
+def approved_build_details() -> str:
+    """The approved build's record: the round that approved it, and with what."""
+    return (
+        f"Approved in handshake round {handshake_approval.APPROVED_BY_ROUND}, "
+        "tested with Platterpus "
         f"{handshake_approval.APPROVED_FOR_PLATTERPUS_VERSION}."
     )
 
@@ -151,9 +175,18 @@ def under_review_sentence() -> str:
     if not fork_source.a_round_is_reviewing_a_build():
         return ""
     return (
-        f"{name_known_build(fork_source.PIN_UNDER_REVIEW)}. Handshake round "
-        f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, and the Full acceptance "
-        "run needs it, so this Platterpus accepts it too."
+        f"{name_known_build(fork_source.PIN_UNDER_REVIEW)}. "
+        f"{fork_source.plain_build_sentence('under-review')}"
+    )
+
+
+def under_review_details() -> str:
+    """The build under test's record, or ``""`` when no round is testing one."""
+    if not fork_source.a_round_is_reviewing_a_build():
+        return ""
+    return (
+        f"Handshake round {fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, so "
+        "this Platterpus accepts it too."
     )
 
 
@@ -236,7 +269,7 @@ def describe_installed_ripper(banner: str | None) -> RipperStanding:
     commit = fork_commit_from_banner(text) or ""
     consequence = (
         "Until a handshake round approves it, every rip records its ripper as "
-        "unapproved in its rip report. The audio is unaffected: a rip whose own "
+        f"{NOT_YET_APPROVED_IN_REPORT}. The audio is unaffected: a rip whose own "
         "checks pass is still bit-perfect."
     )
     if commit and fork_source.is_the_build_under_review(commit):
@@ -272,13 +305,17 @@ def about_lines(banner: str | None) -> list[tuple[str, str]]:
     not included; the caller places it after the rows.
     """
     standing = describe_installed_ripper(banner)
+    # Each build: its plain sentence, then its record under "Details" (TASKS
+    # R306), so the first thing read says what the build is for.
     rows = [
         ("Installed", standing.installed),
         ("Status", standing.status),
         ("Approved build", approved_build_sentence()),
+        ("Details", approved_build_details()),
     ]
     if extra := under_review_sentence():
         rows.append(("Build under test", extra))
+        rows.append(("Details", under_review_details()))
     return rows
 
 
@@ -287,11 +324,13 @@ __all__ = [
     "SHORT_HOW_TO_READ",
     "RipperStanding",
     "about_lines",
+    "approved_build_details",
     "approved_build_sentence",
     "describe_installed_ripper",
     "known_version_for_commit",
     "name_build",
     "name_installed_build",
     "name_known_build",
+    "under_review_details",
     "under_review_sentence",
 ]

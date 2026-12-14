@@ -147,7 +147,8 @@ def wait(
 #: A disc probe writes no log, so its reader is SIGKILLed: one bounded ``fuser``.
 PROBE_FREE_BUDGET_S: Final[float] = 25.0
 
-#: A rip writes a log whose footer comes from cyanrip's ``atexit``, so its reader
+#: A rip writes its log's footer at the end of cyanrip's normal path, which a
+#: first SIGTERM still reaches (``atexit`` only unlocks the tray), so its reader
 #: gets SIGTERM, the grace, and SIGKILL only after that: the app's own shutdown
 #: stop's budget, for the same reason (``main_window_rip._SHUTDOWN_DRIVE_FREE_BUDGET_S``).
 RIP_FREE_BUDGET_S: Final[float] = drive_control.READER_TERM_GRACE_S + 5.0

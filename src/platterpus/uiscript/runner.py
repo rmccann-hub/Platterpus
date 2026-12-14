@@ -52,11 +52,14 @@ from platterpus.cancel_cause import (
 )
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.accuracy_verbs import AccuracyVerbsMixin
+from platterpus.uiscript.accurate_stream_verbs import AccurateStreamVerbsMixin
+from platterpus.uiscript.alongside_verbs import AlongsideVerbsMixin
 from platterpus.uiscript.applog_verbs import AppLogVerbsMixin
 from platterpus.uiscript.artifact_verbs import ArtifactVerbsMixin
 from platterpus.uiscript.block_verbs import BlockVerbsMixin
 from platterpus.uiscript.burst_verbs import BurstVerbsMixin
 from platterpus.uiscript.control_verbs import ControlVerbsMixin
+from platterpus.uiscript.damaged_read_verbs import DamagedReadVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
@@ -68,6 +71,7 @@ from platterpus.uiscript.estimate_verbs import (
     EstimateVerbsMixin,
     estimate_and_figure_for_window,
 )
+from platterpus.uiscript.folder_files_verbs import FolderFilesVerbsMixin
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
@@ -86,6 +90,7 @@ from platterpus.uiscript.report import (
     render,
 )
 from platterpus.uiscript.ripper_build_verbs import RipperBuildVerbsMixin
+from platterpus.uiscript.run_notice import RunNoticeMixin
 from platterpus.uiscript.scan_verbs import ScanVerbsMixin, superseded_picker
 from platterpus.uiscript.script import (
     DEVICE_PLACEHOLDER,
@@ -190,6 +195,50 @@ MAX_WAIT_S: float = 600.0
 #: rip past it (the rip's own limits end a rip: retries, the per-track re-read
 #: time limit, the chase budget), and only this ceiling cancels one.
 MAX_RIP_WAIT_S: float = 10 * 60 * 60
+
+#: **SIXTEEN HOURS, FOR ONE KIND OF STEP ONLY: ``wait-for-rip <s> overnight``**
+#: (the owner, 2026-12-14, TASKS R356: *"Reorder, longer wait (Recommended)"*).
+#: The global ceiling above stays ten hours, and every other wait keeps it. The
+#: one step that needs more is the damaged disc's whole-disc secure re-read (the
+#: Full acceptance run's N3, and the Damaged disc bundle's): on 2026-12-13 it
+#: started at 23:19Z and, at the ten-hour ceiling, was reading track 18's pass 4
+#: at 96 %, so the ceiling cancelled it and ended the run before N4, N5, the
+#: census, the unknown disc and Z9 (evidence ``6c8bb8a2``, L3093). Its time is in
+#: tracks 15 to 18, each re-read up to five times, so it is the disc, not a hang.
+#:
+#: **Why a word on the step and not a higher global cap.** A higher cap would let
+#: EVERY wait in every script run six more hours past a real hang before the run
+#: stopped, and a wedged rip early in the night would then hold the drive for a
+#: whole day. The reorder in R356 is what makes sixteen hours safe for this step
+#: alone: every disc swap the person attends now comes BEFORE the damaged disc
+#: (the census, the alternation, the unknown disc), so N3 is the last unattended
+#: work of the night and nothing waits behind it but Z9, which asks for the
+#: reference disc in the morning. So the allowance is named where it is used, and
+#: ``tests/test_rig_scripts.py`` holds every committed script to using it on that
+#: step alone.
+MAX_OVERNIGHT_RIP_WAIT_S: float = 16 * 60 * 60
+
+#: The word after ``wait-for-rip``'s seconds that asks for the overnight ceiling.
+OVERNIGHT_WORD: Final[str] = "overnight"
+
+
+def rip_wait_ceiling(words: Sequence[str]) -> tuple[float, str]:
+    """``(ceiling seconds, problem)`` for the words after ``wait-for-rip``'s number.
+
+    No word: the ordinary ceiling, :data:`MAX_RIP_WAIT_S`. ``overnight``: the
+    overnight one, :data:`MAX_OVERNIGHT_RIP_WAIT_S`. Anything else is a problem,
+    said, and the ordinary ceiling beside it. Read at call time, so a test that
+    shortens a ceiling shortens what the step waits. Pure; never raises.
+    """
+    if not words:
+        return MAX_RIP_WAIT_S, ""
+    if len(words) == 1 and str(words[0]).casefold() == OVERNIGHT_WORD:
+        return MAX_OVERNIGHT_RIP_WAIT_S, ""
+    return MAX_RIP_WAIT_S, (
+        f"wait-for-rip takes its seconds and, only for an overnight rip, the word "
+        f"{OVERNIGHT_WORD!r}; {' '.join(str(w) for w in words)!r} is neither"
+    )
+
 
 #: Sentinel for "no `rip` step has run yet in this batch".
 #:
@@ -320,6 +369,9 @@ class _CyanripJob:
     #: The kill bound this job was started under (`cyanrip-timeout`), kept with
     #: the job so the tick's unreapable-child check waits the same bound.
     timeout_s: float = CYANRIP_VERB_TIMEOUT_S
+    #: Started by `cyanrip-alongside` while an app rip reads (the fork's Q): its
+    #: drive is the app rip's, so a kill of this job never frees the drive.
+    alongside: bool = False
 
 
 @dataclass
@@ -408,7 +460,7 @@ def _preflight(steps: list[Step]) -> list[str]:
                 "'NOT IMPLEMENTED' rows in docs/script-language.md"
             )
             continue
-        if step.verb != "cyanrip":
+        if step.verb not in ("cyanrip", "cyanrip-alongside"):
             continue
         refusal = sanitise_cyanrip_args(args_as_preflight_sees_them(list(step.args)))
         if refusal is not None:
@@ -430,6 +482,10 @@ class ScriptRunner(
     DriveDeclaredVerbsMixin,
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
+    AccurateStreamVerbsMixin,
+    DamagedReadVerbsMixin,
+    AlongsideVerbsMixin,
+    FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
@@ -445,6 +501,7 @@ class ScriptRunner(
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
     DiscSwapVerbsMixin,
+    RunNoticeMixin,
     QObject,
 ):
     """Runs parsed steps against a live MainWindow, one per event-loop tick.
@@ -572,6 +629,8 @@ class ScriptRunner(
         self._last_cyanrip_exit: int | None = None
         self._last_cyanrip_output: str = ""
         self._last_cyanrip_argv: list[str] = []
+        #: True only inside `cyanrip-alongside`'s call of `_do_cyanrip` (Q).
+        self._cyanrip_alongside: bool = False
         #: The installed ripper's build tag, LATCHED — set the first time any
         #: `cyanrip` verb's output yields one, updated if a later one yields a
         #: different one, and **never cleared**. `(ripper)` reads this and not
@@ -668,6 +727,7 @@ class ScriptRunner(
         self._timings = {}
         self._drive_speed_probes = []
         self._declared_snapshots = {}
+        self._folder_snapshots = {}
         self._hand_prompt = ""
         self._same_build_skip = ""
         self._accuracies = {}
@@ -813,6 +873,11 @@ class ScriptRunner(
 
     def _free_reader(self, job: _CyanripJob, why: str) -> None:
         """Free a killed call's drive, and keep it so the bundle waits (R258)."""
+        if job.alongside:
+            # The drive is the app rip's: freeing it would stop THAT reader, the
+            # rip whose result `cyanrip-alongside` measures. Its own kill stands.
+            log.warning("%s beside a rip: the drive is the rip's, not freed", why)
+            return
         device = _free_the_jobs_drive(job, selected_device(self._window) or "", why)
         if device is not None and device not in self._readers_to_release:
             self._readers_to_release.append(device)
@@ -1297,8 +1362,8 @@ class ScriptRunner(
                 Outcome.FAIL,
                 f"the read offset for this drive is not known: {label or 'no drive is selected'} "
                 "is not in the AccurateRip drive list, and this drive has no "
-                "offset saved. Set the drive up once with Tools → Setup & Updates… → "
-                "Set up drive…, then run again.",
+                "offset saved. Set the drive up once with Settings → Set up drive…, "
+                "then run again.",
             )
             return
         if not setter(value, OffsetSource.ACCURATERIP_LIST):
@@ -2015,7 +2080,11 @@ class ScriptRunner(
         from platterpus.uiscript.verbs import PROBE_FLAGS
 
         is_probe = bool(args) and all(arg in PROBE_FLAGS for arg in args)
-        if not is_probe and getattr(self._window, "_rip_worker", None) is not None:
+        # The one exception is `cyanrip-alongside` (the fork's Q), which runs a
+        # `-I` probe beside the rip ON PURPOSE, to measure exactly this.
+        alongside = self._cyanrip_alongside
+        rip_reading = getattr(self._window, "_rip_worker", None) is not None
+        if not is_probe and rip_reading and not alongside:
             self._record(
                 step,
                 Outcome.FAIL,
@@ -2071,6 +2140,7 @@ class ScriptRunner(
             cwd=workdir,
             note="; ".join(identity_notes),
             timeout_s=self._cyanrip_timeout_s,
+            alongside=self._cyanrip_alongside,
         )
 
         timeout_s = job.timeout_s
@@ -3224,8 +3294,11 @@ class ScriptRunner(
           about the record and not about the outcome;
         * **the log is not truncated**;
         * **the FUN512 signature is present and the right shape.** This is the
-          load-bearing one: cyanrip writes it from ``atexit``, so a rip killed
-          hard leaves an *unattested* log — precisely the failure §I is named for.
+          load-bearing one: cyanrip writes it at the end of its normal path,
+          which a first SIGTERM still reaches (its ``atexit`` only unlocks the
+          tray), so a rip killed hard, or sent a second signal inside a read
+          (TASKS R357), leaves an *unattested* log — precisely the failure §I is
+          named for.
           A missing signature and a malformed one are reported as the different
           things they are, via
           :func:`~platterpus.parsers.cyanrip_log.fun512_signature_is_malformed`,
@@ -3279,8 +3352,10 @@ class ScriptRunner(
         if not signature:
             problems.append(
                 "the log carries NO `Log FUN512:` signature — cyanrip writes it "
-                "from `atexit`, so an unattested log means the process never ran "
-                "its normal shutdown. The record cannot be verified"
+                "at the end of its normal path, which a first SIGTERM still "
+                "reaches, so an unattested log means the process was killed or "
+                "sent a second signal before it got there. The record cannot be "
+                "verified"
             )
         else:
             malformed = fun512_signature_is_malformed(signature)
@@ -3822,6 +3897,14 @@ class ScriptRunner(
         if seconds <= 0:
             self._record(step, Outcome.ERROR, "a rip needs a positive timeout")
             return
+        # THE CEILING THIS STEP MAY USE: ten hours, or sixteen for a step that
+        # says `overnight` (R356; why one step and not the global cap is beside
+        # `MAX_OVERNIGHT_RIP_WAIT_S`). Any other second word is a typing mistake,
+        # refused rather than read as the ordinary ceiling.
+        ceiling, problem = rip_wait_ceiling(step.args[1:])
+        if problem:
+            self._record(step, Outcome.ERROR, problem)
+            return
         # A BOUND THAT IS TOO GENEROUS MUST NOT BECOME NO BOUND AT ALL.
         #
         # **This cost a night of drive time on 2026-08-24.** The old code recorded
@@ -3846,19 +3929,19 @@ class ScriptRunner(
         #
         # (`CLAUDE.md`: *"fail-safe" is defined against the thing being protected*.
         # The thing protected here is the disc pass, not the harness's tidiness.)
-        capped = min(seconds, MAX_RIP_WAIT_S)
+        capped = min(seconds, ceiling)
         clamp_note = ""
         if capped < seconds:
             clamp_note = (
                 f" [CLAMPED: asked for {seconds:.0f}s, the cap is "
-                f"{MAX_RIP_WAIT_S:.0f}s — waiting the cap, not skipping the wait]"
+                f"{ceiling:.0f}s — waiting the cap, not skipping the wait]"
             )
             log.warning(
                 "ui script L%s: wait-for-rip asked for %.0fs; clamping to the "
                 "%.0fs cap and waiting it",
                 step.line_no,
                 seconds,
-                MAX_RIP_WAIT_S,
+                ceiling,
             )
         window = self._window
         # NOTHING RUNNING IS A FAILURE, NOT AN INSTANT PASS.
@@ -3922,13 +4005,13 @@ class ScriptRunner(
         # rip still within its own limits is never cut off at the script's guess;
         # `_service_deadline` says so when a rip runs past what was expected.
         self._arm_deadline(
-            step, MAX_RIP_WAIT_S, lambda: getattr(window, "_rip_worker", None) is None
+            step, ceiling, lambda: getattr(window, "_rip_worker", None) is None
         )
         self._deadline_expected_s = capped
         self._deadline_ends_run_on_timeout = True
         self._deadline_timeout_detail = (
-            f"the rip was still running at the {MAX_RIP_WAIT_S:.0f}s ceiling, "
-            f"{MAX_RIP_WAIT_S - capped:.0f}s past the {capped:.0f}s this step expected"
+            f"the rip was still running at the {ceiling:.0f}s ceiling, "
+            f"{ceiling - capped:.0f}s past the {capped:.0f}s this step expected"
         )
         # AFTER arming, which resets both detail fields. Carried into whichever
         # outcome the wait produces, so the clamp is visible in the transcript on
@@ -4068,7 +4151,7 @@ class ScriptRunner(
             except OSError as exc:
                 saved = f" (in effect for this session; not saved to disk: {exc})"
         # And every open window that SHOWS a setting re-renders from the new
-        # config — Setup & Updates' channels and offset, the console's own script
+        # config — About's Setup lines, Run tests' and the console's own script
         # options. Without this they kept showing the value the script had just
         # replaced until reopened (found 2026-09-24). The window's one refresh,
         # called rather than restated, so a new view is added in one place.
@@ -4187,7 +4270,7 @@ class ScriptRunner(
         # **AND THE IN-APP ROUTE CANNOT SERVE A TEST PIN.** The ripper check reads
         # the fork's RELEASE MANIFEST, so it can only offer builds the fork has
         # published, and a test pin is by definition not a release. Leading with
-        # the fork's published list (Setup & Updates... -> Change cyanrip build...) sends an operator to a dialog
+        # the fork's published list (Settings -> Change cyanrip build...) sends an operator to a dialog
         # whose most honest answer is "your build is current" — which ends the
         # night here, again. The acceptance script's own header spends four
         # paragraphs on exactly this; the failure message contradicted it.
@@ -4201,7 +4284,7 @@ class ScriptRunner(
         else:
             how = (
                 f"FIX IT WITHOUT LEAVING THE APP:\n"
-                f"    Tools -> Setup & Updates... -> Change cyanrip build... -> Install\n"
+                f"    Settings -> Change cyanrip build... -> Install\n"
                 f"    (the build it needs is already selected)\n"
                 f"then start the acceptance test again.\n"
                 f"(Or, if you prefer a terminal: "
@@ -4512,6 +4595,8 @@ class ScriptRunner(
         disc pass must not lose the run that is still sitting in the window. The
         console's Save button remains as the manual fallback for exactly that.
         """
+        # Real section times for the next estimate (R355), whatever the folder.
+        self._record_section_times()
         directory = self._ensure_artifact_dir()
         if directory is None:
             return  # `_ensure_artifact_dir` already logged why
@@ -4598,6 +4683,11 @@ class ScriptRunner(
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
+        # Which windows of ours came forward while they must not, by name (TASKS
+        # R346): read here, on the GUI thread, as a plain string for the closure.
+        from platterpus.ui.dialogs.quiet_presentation import front_events_text
+
+        front_text = front_events_text()
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
         # closure below captures only these plain values, never `self` (TASKS
         # R104, 2026-11-03). Capturing `self` made the thread an owner of this
@@ -4663,6 +4753,7 @@ class ScriptRunner(
                 extra_text={
                     "DIAGNOSTICS.txt": diagnostics,
                     "COMPONENTS.json": components,
+                    "WINDOWS-TO-FRONT.txt": front_text,
                 },
             )
             if result.ok and result.path is not None:

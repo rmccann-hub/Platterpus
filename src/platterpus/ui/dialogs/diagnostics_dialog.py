@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""**Help → Copy diagnostics** — one selectable, copyable block for a bug report.
+"""**Help → Report a problem → Copy diagnostics** — one selectable, copyable block for a bug report.
 
 **Why this exists.** An audit (2026-08-04) found that the UI had *no* export, no
 bundle and no copy-diagnostics action anywhere — the only clipboard call in the whole

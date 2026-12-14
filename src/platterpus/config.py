@@ -192,14 +192,14 @@ class Config:
 
     # Set once we've auto-offered the drive-setup wizard on first run (when no
     # read offset was configured). Keeps the offer to a single, dismissible
-    # prompt — afterwards the user runs it from Tools → Setup & Updates… → Set up drive…. Pure UI
+    # prompt — afterwards the user runs it from Settings → Set up drive…. Pure UI
     # bookkeeping, not a rip parameter.
     drive_setup_prompted: bool = False
 
     # Set once we've auto-offered the host-setup wizard on first run (when the
     # ripper binary isn't present — the container stack isn't installed yet).
     # Same one-time, dismissible model as drive_setup_prompted; afterwards it
-    # lives on Tools → Setup & Updates… → Run setup….
+    # lives on Settings → Run setup again….
     host_setup_prompted: bool = False
 
     # Set when the user answers No to that first-run offer, so a LATER launch's
@@ -477,7 +477,7 @@ class Config:
     # individual fields, not this. See goal_presets.py.
     rip_goal: str = "fast_verified"
 
-    # --- Update channel (Tools → Setup & Updates…; ui/setting_homes.py) ---
+    # --- Update channel (Settings → Configure Platterpus… → Advanced; ui/setting_homes.py) ---
     # Which releases "Check for updates" will offer: "stable" (default — never a
     # pre-release) or "beta" (whichever is newest, including a beta/rc).
     #
@@ -506,7 +506,7 @@ class Config:
     # a person decides. See `deps/ripper_offer.py`.
     ripper_channel: str = "stable"
 
-    # --- Unattended testing (Tools → Advanced → Run tests…) ---
+    # --- Unattended testing (Tools → Run tests…) ---
     # Path to a Platterpus UI script (`docs/architecture.md` §3.9) that the
     # test-script console loads by default, and that `--run-script` runs headlessly.
     # Empty means "no saved script" — the console then starts blank.

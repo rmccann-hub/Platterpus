@@ -113,7 +113,7 @@ def test_once_the_round_closes_the_same_build_says_approved(
 def test_another_fork_build_says_not_approved_and_names_the_way_back() -> None:
     standing = ripper_standing.describe_installed_ripper(_OTHER_FORK)
     assert standing.status.startswith("⚠ Not approved")
-    assert "Tools → Setup & Updates…" in standing.status
+    assert "Settings → Change cyanrip build…" in standing.status
     assert fork_source.FORK_PIN in standing.status
 
 
@@ -357,3 +357,123 @@ def test_no_sentence_says_the_logs_carry_the_unapproved_verdict(module: str) -> 
     joined = re.sub(r"\s+", " ", joined)
     assert "unapproved" in joined.lower(), "floor: the module must still say it"
     assert not re.search(r"unapproved'? in the report, the log", joined), module
+
+
+# --- "not yet approved", with the report's value once (TASKS R281, gap G8) ----
+#
+# The owner's word of 2026-12-09 (*"Do recommended"*, option a): a person is told
+# a build's rips are *not yet approved*, the glossary's words, and the rip
+# report's own value is named once in brackets so a search of the report finds
+# it. Six offer messages, the standing line and the User Guide quoted the bare
+# value ('unapproved'), which reads as a fault to someone who has never heard of
+# a handshake round.
+
+
+def _user_facing_literals(module: str) -> str:
+    """Every non-docstring string literal in ``module``, joined by newlines.
+
+    Docstrings and comments are for the next reader and may name the report's
+    value freely; the literals are what a person is shown.
+    """
+    import ast
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[1] / module
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(
+            node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        ):
+            body = node.body
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+            ):
+                docstrings.add(id(body[0].value))
+    return "\n".join(
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+    )
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "src/platterpus/ripper_standing.py",
+        "src/platterpus/deps/ripper_offer.py",
+        "src/platterpus/help_content.py",
+    ],
+)
+def test_the_report_value_is_named_only_inside_its_brackets(module: str) -> None:
+    """Every 'unapproved' a person reads sits in *(the report says unapproved)*."""
+    import re
+
+    text = re.sub(r"\s+", " ", _user_facing_literals(module))
+    bare = [
+        text[max(0, m.start() - 50) : m.end() + 10]
+        for m in re.finditer(r"unapproved", text)
+        if not re.search(
+            r"the report says `?$", text[max(0, m.start() - 20) : m.start()]
+        )
+    ]
+    assert not bare, (
+        f"{module} shows the report's value 'unapproved' outside its brackets; "
+        f"say {ripper_standing.NOT_YET_APPROVED_IN_REPORT!r} (TASKS R281): {bare}"
+    )
+
+
+def test_the_phrase_is_the_glossarys_words_and_names_the_report_value_once() -> None:
+    phrase = ripper_standing.NOT_YET_APPROVED_IN_REPORT
+    assert phrase.startswith("not yet approved")
+    assert phrase.count(handshake_approval.UNAPPROVED) == 1
+
+
+def test_the_standing_line_and_the_offers_say_not_yet_approved(
+    a_round_is_open: None,
+) -> None:
+    """Built, not read: what the window shows carries the phrase."""
+    from platterpus.deps.ripper_offer import OFFER_MISMATCHED, evaluate_offer
+    from platterpus.update_check import CHANNEL_STABLE
+
+    standing = ripper_standing.describe_installed_ripper(
+        fork_source.UNDER_REVIEW_TARGET.banner
+    )
+    assert ripper_standing.NOT_YET_APPROVED_IN_REPORT in standing.status
+    offer = evaluate_offer(None, CHANNEL_STABLE, installed_commit="abc1234")
+    assert offer.verdict == OFFER_MISMATCHED
+    assert "'unapproved'" not in offer.detail
+
+
+# --- About: one plain sentence per build, the record under Details (R306) ----
+
+
+def test_about_says_each_build_plainly_and_keeps_the_record_under_details(
+    a_round_is_open: None,
+) -> None:
+    rows = ripper_standing.about_lines(None)
+    labels = [label for label, _text in rows]
+    approved = dict(rows)["Approved build"]
+    assert approved.endswith(fork_source.plain_build_sentence("approved"))
+    assert "handshake" not in approved and "round" not in approved
+    # The record follows its build, under Details.
+    after = labels.index("Approved build") + 1
+    assert labels[after] == "Details"
+    assert f"handshake round {handshake_approval.APPROVED_BY_ROUND}" in rows[after][1]
+    under_test = labels.index("Build under test")
+    assert "round" not in rows[under_test][1]
+    assert labels[under_test + 1] == "Details"
+    assert f"round {fork_source.PIN_UNDER_REVIEW_ROUND}" in rows[under_test + 1][1]
+
+
+def test_about_renders_details_as_a_line_under_its_build(
+    a_round_is_open: None,
+) -> None:
+    text = AboutDialog._ripper_markdown(None)
+    lines = text.splitlines()
+    first = next(i for i, line in enumerate(lines) if "**Approved build:**" in line)
+    assert lines[first + 1].startswith("  - *Details:* "), lines[first : first + 2]

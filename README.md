@@ -12,30 +12,25 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 ## Installation
 
-### Easiest — download one file, no terminal (recommended)
+Two ways to get Platterpus. Either way it sets itself up the first time it opens, and
+[Getting started](#getting-started), just below, walks through that and your first rip.
 
-You don't need the command line. Download the GUI, double-click, and it sets
-itself up by asking a couple of questions.
+### Easiest — download one file, no terminal (recommended)
 
 1. **Download** `platterpus-x86_64.AppImage` from the **[Releases page](https://github.com/rmccann-hub/Platterpus/releases/latest)** (one file).
 2. **Allow it to run** (a one-time Linux step — a downloaded program isn't
    runnable until you say so):
    - **KDE (Dolphin):** right-click the file → **Properties** → **Permissions** → tick **Is executable** → OK.
    - **GNOME (Files):** right-click → **Properties** → **Permissions** → enable **Allow executing file as program**.
-3. **Double-click it.** On first launch it will offer to:
-   - **add Platterpus to your applications menu** (so next time you click it in the menu), and
-   - **set up the ripping tool** — a guided wizard installs everything ripping needs (it may ask for your password once). The first time takes up to twenty minutes: it creates the container and builds the ripper. No terminal.
-4. Then in the app: **Tools → Setup & Updates… → Set up drive…** — your drive's read offset is
-   filled in automatically; click **Save offset**. Insert a CD and **Start rip**.
+3. **Double-click it**, and carry on from step 2 of [Getting started](#getting-started).
 
-That's the whole thing: one download, a couple of clicks, answer the prompts.
-(Updating later: **Tools → Setup & Updates… → Check for updates** — the app updates itself.)
+Updating later: **Help → Check for updates…** — the app updates itself.
 
 ### Easy second option — one command with pipx
 
 Comfortable with a terminal? A single copy-paste installs Platterpus from PyPI
-and puts it on your `PATH` (the GUI still runs the first-run wizard to set up the
-ripping stack):
+and puts it on your `PATH` (the GUI still runs the first-run setup of the
+ripping stack, as in Getting started):
 
 ```bash
 pipx install platterpus    # then run:  platterpus
@@ -45,10 +40,6 @@ Don't have pipx? `sudo dnf install pipx` (Fedora/Bazzite) or `sudo apt install
 pipx` (Ubuntu/Debian). Upgrade later with `pipx upgrade platterpus`. (To run
 unreleased/dev code from a checkout instead, see
 [Method B](#method-b--pipx-recommended-for-technical-users).)
-
-> **Why a wizard?** Ripping runs through `cyanrip` inside a small container so
-> it never touches your system ([why](PLANNING.md)). The first-run wizard sets
-> that container up for you — the same work the scripts below do by hand.
 
 Testing, developing, or setting up by hand? [Manual setup (for testers and developers)](#manual-setup-for-testers-and-developers) has the one-command installer, the supported distributions and the seven manual steps.
 
@@ -72,7 +63,8 @@ is one file: there is nothing to install.
 
 Before it can run, your system has to be told that the file is a program. In your
 file manager, right-click the file, open its properties, and on the permissions page
-tick the option that lets it run as a program. Then double-click it.
+tick the option that lets it run as a program: in KDE's Dolphin it is *Is executable*,
+in GNOME's Files *Allow executing file as program*. Then double-click it.
 
 ### 2. Let Platterpus set itself up
 
@@ -88,8 +80,15 @@ here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
-To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
+To run setup later, or again, use that button, or **Settings → Run setup again…**,
 which opens the same window.
+
+From then on, each time it starts, Platterpus checks in the background the programs
+and libraries it uses (cyanrip, flac, metaflac, ffmpeg, cd-paranoia, Picard,
+musicbrainzngs and numpy) and interrupts only when one a rip needs is missing. Each
+missing one comes with a way to get it: Picard is installed for you after one OK, the
+ripping tools by running setup again, and anything else by a search string to copy into
+your system's package manager.
 
 ### 3. Set up your drive
 
@@ -99,7 +98,7 @@ You set it once per drive.
 
 If you answered **Yes** in section 2, this window opens by itself when setup is done.
 You can also open it any time with
-**Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
+**Settings → Set up drive…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
 filled in for you: press **Save offset**. No disc is needed. If your drive has no
@@ -107,7 +106,9 @@ offset from anywhere, the window searches for it by itself when an audio CD that
 AccurateRip knows is in the drive, or press **Find offset from this disc**. A value
 found this way is saved only when two or more of the disc's tracks agree on it. Once
 the drive has an offset, the same button reads **Check the offset with this disc**.
-You can always type an offset into **Read offset (samples):** by hand.
+You can always type an offset into **Read offset (samples):** by hand, from
+AccurateRip's published list of drive offsets if Platterpus does not recognise your
+drive.
 
 After any change (a new install, a reinstall, an update of Platterpus or cyanrip, a
 rebuilt ripping container, a firmware or kernel update) Platterpus checks the drive
@@ -117,7 +118,7 @@ changed. **Later** puts it off until the next start.
 
 ### 4. Look at the settings
 
-Open **Tools → Settings…**: the defaults are already the archival ones, so for your
+Open **Settings → Configure Platterpus…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.
@@ -133,7 +134,9 @@ Your music goes under **Output directory:**, one folder per album.
 
 ### 5. Insert the disc
 
-Put the CD in the drive. Platterpus reads it and looks it up on MusicBrainz.
+Put the CD in the drive. If you have more than one drive, choose the one the disc is
+in from the drive list at the top of the window. Platterpus reads the disc and looks it
+up on MusicBrainz.
 
 If more than one release matches, **Pick a MusicBrainz release** asks which one is
 yours. Choose the one whose country, year and barcode match your copy.
@@ -142,7 +145,8 @@ If MusicBrainz does not match the disc, it may still have the release: use
 **Rip → Find the release by hand…** to search by artist and album, paste the link
 to the release's MusicBrainz page, or type the barcode from the case. Each release
 found says how well its track count and lengths fit your disc, and one that does not
-fit is asked about before it is used.
+fit is asked about before it is used. If MusicBrainz has no release for the disc at
+all, **Rip → Rip as unknown album…** rips it with placeholder names you can edit first.
 
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
@@ -179,6 +183,9 @@ In the album's folder:
 - the EAC-style log, unless you turned it off.
 
 Keep the logs and the report with the music. They are the proof of what was read.
+**View log** opens the log inside Platterpus. If you set **Move finished rips to:** in
+Settings, the album's folder moves into your library once every check after the rip
+has finished.
 
 ### 9. If a track is not fully verified
 
@@ -205,7 +212,7 @@ full, and how to compare the new rip with the last one.
 - **No terminal prompts from the ripper** — the GUI queries MusicBrainz directly, then runs cyanrip offline with the chosen release's tags, so its interactive prompt never surfaces.
 - **Choose your output format** — FLAC (default), WavPack, MP3, WAV, ALAC, AIFF, Opus or Vorbis. FLAC is always produced as the lossless master; other formats are derived from it, so you never lose the archival copy. See [Audio output](#audio-output-what-you-get-what-you-dont).
 - **Distribution model:** AppImage primary, `pipx` secondary.
-- **Check an old rip** — **Tools → Check an old rip…** checks a folder of FLAC files from an earlier rip, by Platterpus or another ripper, against AccurateRip and CTDB: per track, verified, wrong or not in either database. A rip made with the wrong read offset is named with the number of samples, and corrected copies can be written into a new folder; your original files are never changed.
+- **Check an old rip** — **File → Check an old rip…** checks a folder of FLAC files from an earlier rip, by Platterpus or another ripper, against AccurateRip and CTDB: per track, verified, wrong or not in either database. A rip made with the wrong read offset is named with the number of samples, and corrected copies can be written into a new folder; your original files are never changed.
 
 ### Overread on the Pioneer BDR-209D
 
@@ -247,7 +254,7 @@ Mapped directly to the settings the *Archival-Grade Extraction* master guide cal
 | **Drive caches audio data** → flush cache between re-reads (cache-defeat) | libcdio-paranoia attempts cache-defeat every rip, and *Set up drive* **measures** the verdict with `cd-paranoia -A` — libcdio's own copy of that same read engine — recording a real Yes/No per drive into the EAC-compatible log (KDD-29). Since 2026-11-12 the measurement starts **by itself, once per drive**, when *Set up drive* opens with an audio CD in (it used to wait for *Analyze cache* to be pressed, so most drives never had one); the rig has not yet confirmed it. A drive not yet measured, or inconclusive, stays honestly "(unknown)", never a faked "Yes" (KDD-25) | ⚠️ |
 | **C2 error info — leave UNCHECKED** (disable, even if supported) | We don't use C2 → **exactly what the guide prescribes** | ✅ |
 | **Read sample offset correction** | applied via cyanrip `-s`, value from the bundled AccurateRip drive DB (by model, e.g. `+667`) or manual entry. Instead of EAC's one-shot "Key Disc" probe, **every rip that matches the AccurateRip consensus re-confirms the offset on your own drive** and promotes its trust line to *confirmed* (KDD-31) — the same corrected result, continuously re-proven | ✅ |
-| **Overread into Lead-In/Lead-Out** — off unless firmware-verified | off by default, as the guide says: the few samples the read offset pushes past the disc's edge are filled with silence, which is what EAC does with overread off (tracks 1 and 14 match EAC and AccurateRip). **Settings → Overread** reads the real outermost samples (cyanrip `-O`) for a drive that supports it; the BDR-209D does not (above) | ✅ |
+| **Overread into Lead-In/Lead-Out** — off unless firmware-verified | off by default, as the guide says: the few samples the read offset pushes past the disc's edge are filled with silence, which is what EAC does with overread off (tracks 1 and 14 match EAC and AccurateRip). **Settings → Configure Platterpus… → Overread** reads the real outermost samples (cyanrip `-O`) for a drive that supports it; the BDR-209D does not (above) | ✅ |
 | **Allow speed reduction** on scratches | Platterpus's adaptive read-speed ladder: a pass with read errors is re-ripped a rung slower (8×, 4×, 2×, through cyanrip `-S`). Whole-disc passes. EAC slows the drive during its own read; how, its *Extraction Technology* page does not say. A drive that takes no speed setting, like the BDR-209D, gets re-reads at its one speed | ✅ |
 | **Gap/Index — Detection Method A, Secure** | the Platterpus fork reads each pregap from the sub-channel (PR #115's reader, carried) and finds every pregap EAC finds on the reference disc, to the hundredth of a second; they are written into the cue as `INDEX 00`. **Except track 9:** since round 42 every rip reads its pregap as `94 or 95 frames (undecided)`, where EAC reads 94; the cue writes the earlier bound, 95 frames, with `REM PREGAP_UNDECIDED "94 or 95 frames"` beside it since `.36` (`docs/eac-parity.md` Part H.2, row C2) | ⚠️ |
 | **AccurateRip** verify | v1 + v2 (+ offset-variant) | ✅ |
@@ -269,7 +276,7 @@ The GUI does the MusicBrainz lookup itself and then runs cyanrip **offline** —
 
 ## Audio output: what you get, what you don't
 
-**Output format** is chosen in **Settings → Output format**: **FLAC** (default),
+**Output format** is chosen in **Settings → Configure Platterpus… → Output format**: **FLAC** (default),
 **WavPack** (`.wv`), **MP3**, **WAV**, **ALAC** (`.m4a`), **AIFF**, **Opus** or
 **Vorbis** (`.ogg`). Every rip produces FLAC first — the lossless
 archival *master* — and for any other choice the GUI **keeps that FLAC** and creates
@@ -400,6 +407,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **metaflac path** (Advanced) — the `metaflac` the app tags with; leave it as `metaflac` for the host-exported command
 - **Overread:** *Read the disc's outermost samples (overread lead-in/out)* (off by default) — ask the drive to read the disc's real outermost samples instead of writing them as silence (cyanrip `-O`). Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D it stalled a rip for about 23 minutes.
 - **Logging** — debug logging, a verbose log for bug reports (off by default)
+- **Updates offered** (Advanced) — *Stable*, finished releases only (the default), or *Beta*, pre-releases too: what **Help → Check for updates…** offers
 
 *(Of the three toggles removed with the previous backend (KDD-18) — force overread, keep-going-on-track-failure, and continue-ripping-CD-Rs — the last two stay gone: cyanrip handles track failures and CD-Rs natively with no equivalent flag. Force overread returned in v0.5.0, rebuilt cyanrip-native as the Overread toggle above.)*
 
@@ -410,33 +418,6 @@ After a rip, the results pane shows an at-a-glance **verification verdict** (gre
 Platterpus rips the disc **once at full speed** and checks every track against AccurateRip. A track that matches the database on that first read is already proven bit-perfect, so it's left alone. Only the tracks that *didn't* match (and, by default, a track where AccurateRip matched only one frame) are then **secure-re-ripped** — re-read until enough reads are identical — *Extra matching reads to trust a track* plus one, so three at the default of 2 (cyanrip's `-Z`, on by default; *Max retries* caps how many reads that may take) — and the better read is kept. So a clean disc is a single fast pass (roughly real-time), and the careful, slow work happens only where it's actually needed. If read errors appear, an adaptive read-speed ladder also re-reads the disc more slowly. The FLAC master is always kept and, unless disabled, decode-verified against its stored MD5; any non-FLAC output is derived from that verified master.
 
 See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-closed-to-2026-11-16.md) for the history.
-
----
-
-## First run
-
-When you launch Platterpus for the first time:
-
-1. **Set up Platterpus.** The first launch offers to install the ripping tools (the container and the ripper). Answer Yes; the first time it takes up to twenty minutes.
-
-   **Dependency check.** The GUI checks its eight dependencies in the background — cyanrip, metaflac, flac, ffmpeg, cd-paranoia, Picard, and the `musicbrainzngs` and `numpy` libraries — and interrupts only if a required one is missing. **Tools → Setup & Updates… → Check dependencies** shows them all, with one of three resolutions for anything missing:
-   - **Auto-install** (Picard): one OK and it runs `flatpak install --user`.
-   - **Pending installs:** a checklist for items that need batching or confirmation.
-   - **Manual install:** a copyable search string for anything that needs root (or a reboot) to install.
-
-2. **Drive offset (first launch only).** Rips can't be made bit-perfect until your drive's read offset is set. If none is configured yet, the GUI offers the drive-setup wizard once. It can fill the offset in **automatically** from the bundled AccurateRip drive list (no disc needed), or take a value you **enter by hand** (look your drive up at [accuraterip.com/driveoffsets.htm](https://www.accuraterip.com/driveoffsets.htm) — handy if your model isn't recognised or you only have CD-Rs). It's a one-time, dismissible prompt; afterwards re-run it anytime from **Tools → Setup & Updates… → Set up drive…**, which opens the same wizard.
-
-3. **Pick a drive.** The dropdown at the top of the window lists the optical drives detected on your system. Click Refresh if you plug in a drive after launch.
-
-4. **Insert a CD.** The GUI fetches the disc's MusicBrainz ID, looks it up, and shows the match status. If multiple releases match, a picker dialog appears. (The GUI does the MusicBrainz lookup itself and runs cyanrip offline, so the ripper never prompts you for anything — this picker is where any disambiguation happens.)
-
-5. **Edit metadata.** The track table is editable. Fix any tags that look wrong before you rip.
-
-6. **Click "Start rip."** Overall progress, a live progress bar on the track currently ripping, and per-track AccurateRip confidence appear as the rip runs. You can cancel mid-rip.
-
-7. **View the log.** When the rip finishes, **View log** opens the rip log in a read-only viewer inside the app; its **Open externally** button hands it to your editor. If **Move finished rips to** is set in Settings, the album folder is filed into your library once every post-rip check has settled — the View log / report / folder buttons follow it to its new home.
-
-For discs MusicBrainz doesn't recognize, try **Rip → Find the release by hand…** first (a text search, a pasted release link or the barcode, each candidate checked against the disc's track lengths); if it is not there, use the Unknown Album flow from the menu — the GUI rips with placeholder `Track NN` tags and optionally launches Picard for you to fix them up.
 
 ---
 
@@ -467,7 +448,7 @@ forwards every argument straight to the app):
 
 # Install or update the ripping stack from the terminal, then exit: the
 # Distrobox container, cyanrip, and the pinned Platterpus fork of cyanrip built
-# over it. Same steps as Tools → Setup & Updates… → Run setup…, and idempotent —
+# over it. Same steps as Settings → Run setup again…, and idempotent —
 # anything already in place reports "already present" and is left alone.
 ./platterpus-x86_64.AppImage --install-ripper
 
@@ -491,7 +472,7 @@ forwards every argument straight to the app):
 # the file loaded and starts it immediately. The window is real and on screen —
 # this is "no person needed", not "no display needed". A failing step is recorded
 # and the batch keeps going, so you always come back to a complete transcript.
-# The Run tests screen (Tools → Advanced → Run tests…) has the same thing as a
+# The Run tests screen (Tools → Run tests…) has the same thing as a
 # saved setting, with an option to run it on every launch.
 ./platterpus-x86_64.AppImage --run-script ~/my-tests.txt
 
@@ -540,7 +521,7 @@ found); let the shell supply the real character — `cd` into the folder and pas
 
 **Keeping cyanrip up to date: the app does it, and you never type a commit.**
 Platterpus checks the fork's published releases a few seconds after launch and
-again from **Tools → Setup & Updates… → Check for updates**. When the build it finds is one
+again whenever you choose **Help → Check for updates…** in the app. When the build it finds is one
 the handshake record in this repository has approved — which includes the common
 case of *your ripper isn't the build this Platterpus was verified against* — it
 offers **Install it now**, and one click builds and installs it. There is no SHA
@@ -553,7 +534,7 @@ approved the build, and why it matters) is under **Show Details**.
 The launch-time check is **silent unless it has something to offer**, and silent
 while no ripper is installed at all, because setup installs the approved build. It looks
 at the stable channel by default; tick **Offer beta (pre-release) cyanrip builds**
-in **Tools → Setup & Updates… → Change cyanrip build…** to include beta builds.
+in **Settings → Change cyanrip build…** to include beta builds.
 
 When the newest published build is one **no round here has verified yet**, the
 app tells you, states plainly that every rip made with it would report its ripper
@@ -561,7 +542,7 @@ as `unapproved`, and offers it only when it is the build a handshake round is
 testing, as **Install it anyway**, which is not the default button.
 
 **When to use `--install-ripper`:** to install another build, use
-**Tools → Setup & Updates… → Change cyanrip build…**: it lists the builds built into
+**Settings → Change cyanrip build…**: it lists the builds built into
 Platterpus and the fork's newest published builds. `--install-ripper <commit>` does the
 same from a terminal (it is the route a rig script calls), and is the only way to
 install **a commit the app does not list**: a mid-round trial build, or going back to
@@ -615,7 +596,7 @@ as well when an installed GitHub CLI can check it (`gh` 2.51.0 or later; with an
 `gh` it says only the checksum was checked). A file that fails either check is refused,
 and an AppImage you already have is left as it was.
 
-Then, inside the GUI: **Tools → Setup & Updates… → Set up drive…** to calibrate your drive's read offset (one time), insert a CD, and rip. To remove everything later, use the **Uninstall Platterpus** shortcut (or see [Uninstalling](#uninstalling)).
+Then, inside the GUI: **Settings → Set up drive…** to calibrate your drive's read offset (one time), insert a CD, and rip. To remove everything later, use the **Uninstall Platterpus** shortcut (or see [Uninstalling](#uninstalling)).
 
 > **Already have cyanrip + Distrobox set up** (e.g. re-installing on the same machine, or installing the GUI on a second box that shares the stack)? Skip the host build and add only the GUI: `curl -fsSL …/install.sh | bash -s -- --no-host` (or `bash install.sh --no-host`).
 
@@ -651,7 +632,7 @@ bash setup-host.sh
 curl -fsSL https://raw.githubusercontent.com/rmccann-hub/Platterpus/main/setup-host.sh | bash
 ```
 
-Useful flags: `--dry-run` (print every command, change nothing), `--yes` (skip confirmations), `--no-gui` (host stack only). It's idempotent — safe to re-run. It does **not** calibrate your drive (do that in the GUI: **Tools → Setup & Updates… → Set up drive…**) or install Picard. Picard is optional, so the app never asks about it on its own: to install it, open **Tools → Setup & Updates…** and press **Check dependencies**, which offers a one-click Flatpak install.
+Useful flags: `--dry-run` (print every command, change nothing), `--yes` (skip confirmations), `--no-gui` (host stack only). It's idempotent — safe to re-run. It does **not** calibrate your drive (do that in the GUI: **Settings → Set up drive…**) or install Picard. Picard is optional, so the app never asks about it on its own: to install it, choose **Tools → Check dependencies**, which offers a one-click Flatpak install.
 
 Prefer to do it by hand, or the script hit a snag? The manual steps below are the source of truth.
 
@@ -875,7 +856,7 @@ Then open a new terminal.
 
 Every optical drive reads audio slightly off from where it "should" — by a positive or negative number of samples. For bit-perfect archival rips that match AccurateRip's database, the offset for your drive has to be known so cyanrip can correct for it.
 
-**This is a one-time, in-app step for each drive — there's no terminal command for it.** cyanrip reads no config file of its own; Platterpus saves the offset for that drive, in `~/.config/platterpus/drive_profiles.json`, and passes it to cyanrip at rip time via the `-s` flag. Each drive keeps its own: a drive in the AccurateRip list gets its value on its first rip, and a drive the list does not carry asks to be set up rather than borrowing another drive's. You set it through the **drive-setup wizard**, offered once, at the first launch that finds the ripping setup ready and no offset set (on a fresh machine, the launch after *Set up Platterpus* finishes), or anytime from **Tools → Setup & Updates… → Set up drive…**, which gives you two ways to get the value:
+**This is a one-time, in-app step for each drive — there's no terminal command for it.** cyanrip reads no config file of its own; Platterpus saves the offset for that drive, in `~/.config/platterpus/drive_profiles.json`, and passes it to cyanrip at rip time via the `-s` flag. Each drive keeps its own: a drive in the AccurateRip list gets its value on its first rip, and a drive the list does not carry asks to be set up rather than borrowing another drive's. You set it through the **drive-setup wizard**, offered once, at the first launch that finds the ripping setup ready and no offset set (on a fresh machine, the launch after *Set up Platterpus* finishes), or anytime from **Settings → Set up drive…**, which gives you two ways to get the value:
 
 - **Automatic, no disc needed** — if Platterpus recognises your drive model, it fills the offset in from the bundled AccurateRip drive-offset list (e.g. `+667` for the Pioneer BDR-209D). Click **Save offset**.
 - **Enter it by hand** — look your drive up in the [AccurateRip offset list](https://www.accuraterip.com/driveoffsets.htm) and type the value into the wizard's manual-entry field. Handy if your model isn't recognised, or if you only have CD-Rs.
@@ -886,7 +867,7 @@ Every optical drive reads audio slightly off from where it "should" — by a pos
 
 ### Step 6 — Install MusicBrainz Picard *(optional)*
 
-Picard is what you'll use to manually fix tags for discs MusicBrainz doesn't recognize. The GUI installs it as a Flatpak and opens it via `flatpak run`. Picard is optional, so the app never asks about it on its own: open **Tools → Setup & Updates…** and press **Check dependencies**, which offers a one-click install.
+Picard is what you'll use to manually fix tags for discs MusicBrainz doesn't recognize. The GUI installs it as a Flatpak and opens it via `flatpak run`. Picard is optional, so the app never asks about it on its own: choose **Tools → Check dependencies**, which offers a one-click install.
 
 > **Ubuntu/Debian prerequisite:** the GUI installs Picard through **Flatpak**, which isn't installed on Ubuntu by default. Install it once and the GUI's auto-install works as-is afterwards (the GUI's install command points at a `.flatpakref` that adds the Flathub remote for you, so you don't need a separate `flatpak remote-add` step):
 >
@@ -929,7 +910,7 @@ That's it — the AppImage bundles Python, Qt, and the GUI's dependencies, so th
 
 **Menu entry / desktop icon:** you don't need to do anything — on its **first run the AppImage offers to add itself to your applications menu** (and copies its icon), **moving itself to `~/Applications`** so it lives with your other apps instead of staying in Downloads. Say yes. (The old `install-appimage.sh` helper still exists for scripted setups and offers an `--uninstall`, but it's no longer required. [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) also works if you prefer.)
 
-**Updates:** use **Tools → Setup & Updates… → Check for updates** — it answers for Platterpus and cyanrip in one reply, with an install button for each that has an update. If a newer Platterpus release exists the app downloads it in the background, verifies it against the release's published checksum and its build attestation (an update that fails either check is not installed), installs it to `~/Applications`, and restarts itself. (Releases also ship a `.zsync` file and the AppImage embeds standard update-information, but [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can't use them yet. The update-information asks GitHub for the *latest* release, GitHub leaves pre-releases out of that, and every `v0.*` release is a pre-release, so AppImageUpdate gets an HTTP 404 and updates nothing. Use Check for updates instead.)
+**Updates:** use **Help → Check for updates…** — it answers for Platterpus and cyanrip in one reply, with an install button for each that has an update. If a newer Platterpus release exists the app downloads it in the background, verifies it against the release's published checksum and its build attestation (an update that fails either check is not installed), installs it to `~/Applications`, and restarts itself. (Releases also ship a `.zsync` file and the AppImage embeds standard update-information, but [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can't use them yet. The update-information asks GitHub for the *latest* release, GitHub leaves pre-releases out of that, and every `v0.*` release is a pre-release, so AppImageUpdate gets an HTTP 404 and updates nothing. Use Check for updates instead.)
 
 > **On a FUSE-less host** (rare on desktop Linux, but some minimal setups): run with `APPIMAGE_EXTRACT_AND_RUN=1 ./platterpus-x86_64.AppImage`, or see [AppImage won't launch](#appimage-wont-launch) in Troubleshooting.
 
@@ -1066,7 +1047,7 @@ If you plan to **push changes**, GitHub deprecated HTTPS password auth in 2021, 
 
 ### Where is my drive's read offset stored?
 
-cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Tools → Setup & Updates… → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
+cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Settings → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
 
 ### `cyanrip: command not found`
 
@@ -1086,7 +1067,7 @@ e.g. `./platterpus-x86_64.AppImage --doctor`. See [Command-line usage](#command-
 
 ### "no drives found" when launching the GUI
 
-The drive list comes from the host's `/dev/sr*`, so "(no drives found)" means the host shows no optical drive. Check the drive is connected, then press **Refresh**. **Tools → Setup & Updates… → Diagnose drive access…** checks the device node and its permissions.
+The drive list comes from the host's `/dev/sr*`, so "(no drives found)" means the host shows no optical drive. Check the drive is connected, then press **Refresh**. **Tools → Diagnose drive access…** checks the device node and its permissions.
 
 If the drive is listed but a disc cannot be read, check the container. Bazzite, Fedora Silverblue, and most modern distros pass optical drives through automatically. If yours doesn't:
 
@@ -1106,7 +1087,7 @@ distrobox enter ripping
 ls -l /dev/sr*
 ```
 
-If the device shows up inside the container but a rip still cannot read it, the export wrapper isn't passing through device access. Re-run **Tools → Setup & Updates… → Run setup…** (or, inside the container, `distrobox-export --bin /usr/local/bin/cyanrip` — the fork's install path).
+If the device shows up inside the container but a rip still cannot read it, the export wrapper isn't passing through device access. Re-run **Settings → Run setup again…** (or, inside the container, `distrobox-export --bin /usr/local/bin/cyanrip` — the fork's install path).
 
 ### "MusicBrainz error: rate limited"
 
@@ -1145,13 +1126,13 @@ exit
 
 ### Update Platterpus
 
-- **AppImage:** **Tools → Setup & Updates… → Check for updates** — the app downloads, verifies and installs the new release, then restarts.
+- **AppImage:** **Help → Check for updates…** — the app downloads, verifies and installs the new release, then restarts.
 - **pipx:** `pipx upgrade platterpus`
 - **From source:** `git pull && pip install -e .`
 
 ### Update cyanrip or metaflac
 
-- **cyanrip:** **Tools → Setup & Updates… → Check for updates**, or **Change cyanrip build…** to pick one (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
+- **cyanrip:** **Help → Check for updates…**, or **Change cyanrip build…** to pick one (or `--install-ripper`). This builds the pinned fork; `dnf upgrade` only updates the stock COPR package, which the fork replaces.
 - **flac / metaflac:** `distrobox enter ripping -- sudo dnf upgrade flac`
 
 The host-exported wrappers don't change; they always run whatever is currently inside the container.

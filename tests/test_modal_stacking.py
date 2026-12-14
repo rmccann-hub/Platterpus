@@ -124,10 +124,11 @@ def test_a_question_over_a_modal_dialog_is_stacked_above_that_dialog(
 def test_a_question_over_a_modeless_window_in_use_is_stacked_above_it(
     main_window: QMainWindow, centring_filter: DialogCenterFilter
 ) -> None:
-    """Setup & Updates is modeless and was the window in use (the 2026-10-29
-    report): the question that blocks it goes above it."""
+    """A modeless window in use (Setup & Updates in the 2026-10-29 report, a
+    window TASKS R348 retired; the User Guide is one now): an application-modal
+    question that blocks it goes above it."""
     setup = QDialog(main_window)
-    setup.setWindowTitle("Setup & Updates")
+    setup.setWindowTitle("User Guide")
     _activate(setup)
     assert not setup.isModal()
     box = _question(main_window)
@@ -227,14 +228,17 @@ def test_no_window_of_ours_asks_to_stay_above_unrelated_windows() -> None:
 #
 # * every `CenteredDialog` subclass (`test_ui_conformance._factories`, held equal
 #   to `MEASURED`, which that file holds equal to the source), parented to the main
-#   window and opened the way `exec()` opens it;
+#   window and opened application-modal, the way a bare `exec()` opens it: since
+#   TASKS R348 no path opens them so (questions are window-modal, reading windows
+#   modeless; `tests/test_window_map.py`), and they are opened so here as the
+#   strictest stacking case;
 # * every routed message box (`message_boxes.<kind>(...)`, found by walking the
 #   AST), built as the call builds it;
 # * every function that builds a box or a Qt dialog itself, driven through the
 #   REAL code path by its scenario, with `exec()`/`open()` replaced by the check.
 #
 # Each is opened twice: over an application-modal dialog (the setup wizard's
-# shape) and over a modeless window in use (Setup & Updates'). Not covered, said
+# shape) and over a modeless window in use (the User Guide's). Not covered, said
 # rather than implied: Qt's own file dialog, which the desktop usually draws.
 
 
@@ -351,7 +355,9 @@ def _every_modal_path(main: QWidget, tmp: Path) -> dict[str, _Opened]:
         dialog.deleteLater()
     for box in boxes.routed_boxes():
         built = message_boxes.build(icons[box.kind], main, box.title, box.text)  # type: ignore[arg-type]  # the evaluated text is a str
-        built.setWindowModality(_APP_MODAL)  # as `_run_modal`'s `exec()` opens it
+        # As `_run_modal` opens it: window-modal to the window that asked, through
+        # `window_modality.run_window_modal` (TASKS R348; application-modal before).
+        built.setWindowModality(Qt.WindowModality.WindowModal)
         results[f"routed {box.key}"] = _open_over_others(main, built)
         built.deleteLater()
     current = ["?"]
@@ -422,13 +428,21 @@ def test_every_modal_path_opens_on_top_of_another_window(
     # run-size question is gone, and the five app-update answers became the one
     # Check for updates reply, opened with `open()` (window-modal) because it
     # comes from a worker's queued signal.
+    # Re-measured 2026-12-14 (TASKS R348): 19 dialogs, 43 routed boxes, 51
+    # scenarios; 21 application-modal, 90 window-modal, 2 modeless. Every
+    # question now blocks only the window that asked
+    # (`window_modality.run_window_modal`), so the routed boxes and the
+    # scenarios' questions moved to window-modal. The application-modal 21 are
+    # the 19 dialogs, opened that way here on purpose as the strictest stacking
+    # case (an orphan dialog is opened so), and the crash dialog's two, which
+    # has no window to be modal to.
     assert len(scenarios) >= 50, len(scenarios)
     app_modal = {k: v for k, v in results.items() if v.modality == _APP_MODAL}
-    assert len(app_modal) >= 65, f"only {len(app_modal)} application-modal paths"
+    assert len(app_modal) >= 21, f"only {len(app_modal)} application-modal paths"
     window_modal = {
         k: v for k, v in results.items() if v.modality == Qt.WindowModality.WindowModal
     }
-    assert len(window_modal) >= 30, f"only {len(window_modal)} window-modal paths"
+    assert len(window_modal) >= 85, f"only {len(window_modal)} window-modal paths"
 
     # A modeless dialog (the update's progress window) is in no modal stack, so
     # "the newest modal" is not a question it can answer; it must be shown.

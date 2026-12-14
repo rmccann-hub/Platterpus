@@ -27,13 +27,13 @@ S5); the run supplies G1 to G3, and G4 is protocol v10 landing in both trees.
 
 1. **Update to 0.7.127 and install `.34`** (*A Full acceptance run, in general* below):
    **Help → About Platterpus** must show `commit fb28088` on its *Installed* line.
-2. **Tools → Advanced → Run tests…**, **Full acceptance**, on the reference disc in
+2. **Tools → Run tests…**, **Full acceptance**, on the reference disc in
    the BDR-209D. Its default whole-disc rip is the round's rip: G1 reads
    `drive_declared.read_performance` from its record, G2 its AccurateRip verdicts.
    Section P runs the cache probe, so no separate cache test is asked for. Upload the
    bundle as usual; the fork files it for G3.
 3. **Then, and only after the Full acceptance run's bundle is uploaded, the over-read probe**
-   (**Tools → Advanced → Run tests…**, **Over-read probe**, **Run**; or
+   (**Tools → Run tests…**, **Over-read probe**, **Run**; or
    `--run-script overreadprobe` on the AppImage; the exception in *Before any run*
    below): one bounded `-O` read
    of the last track and one of track 1, which the fork's round 41 lap 1 S20 asked
@@ -87,10 +87,8 @@ settle*.
 ## A Full acceptance run, in general
 
 When a handshake round asks for a Full acceptance run (phase 4 above is one), the steps are phase
-4's: update, install the build under test if the round names one (**Tools → Setup &
-Updates… → Change cyanrip build…**, then check **Help → About Platterpus** shows the same
-commit on its *Installed* line as on its *Build under test* line), then **Tools →
-Advanced → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
+4's: update, install the build under test if the round names one (**Settings → Change cyanrip build…**, then check **Help → About Platterpus** shows the same
+commit on its *Installed* line as on its *Build under test* line), then **Tools → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows
 on at least two machines and two distros (`docs/testing.md` §5B). `-Z` is on in dynamic
 mode, and the `[plan]` block at the top of each rip's live log names every flag it uses.
