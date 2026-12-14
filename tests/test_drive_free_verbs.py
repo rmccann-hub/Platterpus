@@ -71,11 +71,47 @@ def test_after_a_cancel_it_waits_for_the_rip_to_end_then_asks(
         runner._service_deadline()
         time.sleep(0.01)
     assert runner._deadline is not None, "it resolved while the rip was still ending"
-    assert not reader_release_answers.asked, "the host was asked before the rip ended"
+    # S18 (the fork's round 45 lap 11): ONE ask while the worker ends, the watch
+    # that times the reader's release; the graded ask waits for the worker.
+    assert len(reader_release_answers.asked) == 1, reader_release_answers.asked
     window._rip_worker = None  # the cancelled rip has now ended
     record = _settle(runner)
     assert record.outcome is Outcome.PASS, record.detail
-    assert reader_release_answers.asked
+    assert len(reader_release_answers.asked) == 2
+
+
+def test_it_says_the_workers_end_and_the_readers_release_apart(
+    qapp: Any, reader_release_answers: Any
+) -> None:
+    """The fork's round 45 lap 11 S18: on the 2026-12-13 rerun the detail said
+    "the cancelled rip ended 128s after this step began", but that was the rip
+    WORKER, whose end includes its own wait for the ripper's log to settle; the
+    reader had let go seconds after the cancel. Both times are now said, apart."""
+    from platterpus.uiscript import drive_free_verbs as dfv
+
+    reader_release_answers.answer = True
+    window = _window(rip_worker=object())
+    window._rip_cancelled = True
+    record, runner = _run_one(window, "expect-drive-free 30")
+    assert record is None
+    time.sleep(0.05)  # the watch answers at once: the drive is free already
+    for _ in range(5):
+        runner._service_deadline()
+    window._rip_worker = None
+    record = _settle(runner)
+    assert record.outcome is Outcome.PASS, record.detail
+    assert "the cancelled rip's worker ended" in record.detail
+    assert "so this is not when the reader let go" in record.detail
+    assert "fuser first found" in record.detail and "free 0s after" in record.detail
+    assert "the cancelled rip ended" not in record.detail, "the old, wrong claim"
+    # Each answer of the watch, said as what it is (pure).
+    assert dfv.worker_and_reader_words("/dev/sr0", 128.0, False, []) == ""
+    held = dfv.worker_and_reader_words("/dev/sr0", 128.0, True, [(False, 30.0)])
+    assert "held throughout its watch (30s)" in held and "ended 128s" in held
+    pending = dfv.worker_and_reader_words("/dev/sr0", 5.0, True, [])
+    assert "had not found it free by then" in pending
+    unknown = dfv.worker_and_reader_words("/dev/sr0", 5.0, True, [(None, 2.0)])
+    assert "could not say" in unknown
 
 
 def test_a_nonsense_wait_is_an_error(qapp: Any) -> None:

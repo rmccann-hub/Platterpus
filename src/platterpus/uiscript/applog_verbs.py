@@ -54,6 +54,16 @@ CANCEL_MARK: Final[str] = "rip cancel requested by"
 RESCUE_MARK: Final[str] = "post-cancel rescue: device-scoped SIGTERM"
 _FUSER_TERM: Final[re.Pattern[str]] = re.compile(r"fuser -k TERM \S+ rc=(?P<rc>\S+)")
 
+#: What the script runner writes into the app log for every step that does not
+#: pass (``ScriptRunner._record``: ``ui script L<n> <outcome>: <detail>``), and for
+#: its own notes. **Not the app's evidence, and it carries the app's words**: an
+#: ``app-log rip cancel requested by`` step's detail COPIES the cancel line, so
+#: on the 2026-12-13 rerun (L2994, the fork's round 45 lap 11 S18) the last line
+#: holding the cancel mark was that echo, every line after it was the script's,
+#: and ``sigterm-world`` read "no rescue" over a log that records the rescue's
+#: SIGTERM. Both verbs leave these lines out.
+RUNNER_ECHO: Final[str] = "ui script L"
+
 #: The rescue outcomes :func:`rescue_outcome` names.
 SIGNALLED: Final[str] = "signalled"
 NOTHING_HELD: Final[str] = "nothing held it"
@@ -74,6 +84,11 @@ def matching_lines(lines: list[str], needle: str) -> list[str]:
         return hits
     half = APP_LOG_LINES_SHOWN // 2
     return [*hits[:half], f"… [{len(hits) - 2 * half} more line(s)] …", *hits[-half:]]
+
+
+def app_lines(lines: list[str]) -> list[str]:
+    """``lines`` without the script runner's own records (:data:`RUNNER_ECHO`)."""
+    return [line for line in lines if RUNNER_ECHO not in line]
 
 
 def lines_after_last(lines: list[str], mark: str) -> list[str] | None:
@@ -185,7 +200,10 @@ class AppLogVerbsMixin:
                 f"; {snap.dropped} dropped between {snap.dropped_between}, so an "
                 "absence from that span is not evidence"
             )
-        return snap.lines, kept + ", every other line kept"
+        own = len(snap.lines) - len(app_lines(snap.lines))
+        if own:
+            kept += f"; {own} of them the script's own step lines, left out"
+        return app_lines(snap.lines), kept + ", every other line kept"
 
     def _do_app_log(self, step: Step) -> None:
         """``app-log <text>``: what this launch logged about it. INFO."""

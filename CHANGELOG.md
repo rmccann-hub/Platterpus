@@ -29,6 +29,11 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 - The Full acceptance run asks for every disc you change in one evening, then re-reads the damaged disc overnight (TASKS R356, your "Reorder, longer wait" of 2026-12-14). After Q it now asks for each census disc, then a disc MusicBrainz does not know, and last the damaged disc; that disc's whole-disc secure re-read (N3) may run up to sixteen hours, a ceiling raised for that one step alone (`wait-for-rip <seconds> overnight`), where the rerun of 2026-12-13 was cancelled at ten hours on track 18's fourth pass. In the morning Z9 asks for the reference disc back. Every other wait keeps the ten-hour ceiling, and the census, Z1 and Z9 name their discs by title.
 - The evidence filing tool names the damaged disc's secure re-read folder, which the rerun of 2026-12-13 was the first to reach (on evidence at `6c8bb8a2`).
 
+### Fixed
+
+- `sigterm-world` reads the cancel it is asked about again, not the run's own echo of it (the fork's round 45 lap 11 S18). In the Full acceptance run's Z4 the step before it, `app-log rip cancel requested by`, copies the cancel line into its result, and the run writes every such result into the app log, so the last line naming the cancel was the run's own; everything after it was the run's too, and the 2026-12-13 rerun read "no rescue" over a log that records the rescue's SIGTERM. Both `app-log` and `sigterm-world` now leave the run's own step lines out of what they read, and say how many (`tests/test_uiscript_applog_verbs.py`).
+- `expect-drive-free` says what it measured after a cancel (the fork's round 45 lap 11 S18). It said "the cancelled rip ended 128s after this step began", but that was the rip's worker, whose end includes its own wait, up to about two minutes, for the ripper's log to be signed; the reader had let go of the drive seconds after the cancel. It now says when the worker ended and, from a watch of the drive started with the step, when `fuser` first found the drive free; the step is still graded on the ask made after the worker ended (`tests/test_drive_free_verbs.py`).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added
