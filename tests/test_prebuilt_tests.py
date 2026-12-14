@@ -172,18 +172,24 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: is the app's own log wait again, which now covers the rescue's wait for a
 #: reader the cancel reached (`wait 135` to `wait 250`), and its comment says
 #: so: still 1331 (1581 expanded); the one-disc file the same, 1196.
+#: Re-pinned 2026-12-14 for TASKS R348, the owner's menu layout: the headers and
+#: hints name Tools -> Run tests..., Help -> Check for updates..., Settings ->
+#: Change cyanrip build... and Settings, Set up drive (Setup & Updates and the
+#: Advanced submenu are retired), and the closing `log` line names Help -> Report
+#: a problem -> Open the folder of files to send: words only, the
+#: step counts unchanged (merged after the harness work above).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "7387e8c2052cd2b936c5151178e76d997dd283190b45f94761037632302ca0b6",
+        "b09dcaa0723416df0225a1b273e51733bbda19ddbae84c9c1be7d4d5031a00a2",
         1331,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "9d94c6fb23550745962d2777c3c7c8138517e69c577adb70b601b8ee82f74b60",
+        "fc640b01723fa04e84b282b216ee85ab580d51040a6e0e619f23d21783bb3fc6",
         1196,
     ),
     "quickcheck.txt": (
-        "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
+        "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
         81,
     ),
 }

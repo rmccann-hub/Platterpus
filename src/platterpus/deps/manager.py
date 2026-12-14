@@ -322,7 +322,7 @@ def latest_report() -> DependencyReport | None:
 
 # --- "Which tools were not checked, and why" — one answer for every surface ----
 #
-# The summary popup, the Setup & Updates line, the status bar, Help → About and
+# The summary popup, the status bar, Help → About (and its Setup line) and
 # Diagnostics all have to say the same thing about an incomplete check, and each
 # of them used to be able to say "all present" about one. Reading it through these
 # two functions is what stops five surfaces wording one fact five ways. Both take

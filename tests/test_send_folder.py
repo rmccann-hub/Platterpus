@@ -29,6 +29,7 @@ from platterpus import evidence_bundle, paths
 from platterpus.evidence_bundle import build_bundle, bundle_filename, prune_bundles
 from platterpus.send_folder import (
     OPEN_SEND_FOLDER_LABEL,
+    OPEN_SEND_FOLDER_PATH,
     REPORT_BUNDLE_KIND,
     bundle_kind,
     send_folder_lines,
@@ -234,13 +235,15 @@ def test_every_route_names_the_file_and_its_folder_the_same_way() -> None:
     assert str(bundle) in lines
     assert str(bundle.parent) in lines
     # Spelled out for the menu test to read; held equal to the constant here.
-    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in lines
+    assert OPEN_SEND_FOLDER_PATH in " ".join(lines.split())
+    assert OPEN_SEND_FOLDER_PATH.endswith(f"→ {OPEN_SEND_FOLDER_LABEL}")
 
 
 def test_the_help_menu_opens_the_send_folder(
     window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Help → Open the folder of files to send: there, made, and opened."""
+    """Help → Report a problem → Open the folder of files to send: there, made,
+    and opened."""
     from PySide6.QtWidgets import QMenu
 
     opened: list[Path] = []
@@ -249,10 +252,13 @@ def test_the_help_menu_opens_the_send_folder(
         "platterpus.ui.external_open.open_path_externally",
         lambda path, **_kw: opened.append(path),
     )
-    help_menu = next(
-        m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Help"
+    # Help → Report a problem, the submenu it moved into (TASKS R348).
+    problem_menu = next(
+        m
+        for m in window.menuBar().findChildren(QMenu)
+        if m.title() == "Report a &problem"
     )
-    actions = {a.text().replace("&", ""): a for a in help_menu.actions()}
+    actions = {a.text().replace("&", ""): a for a in problem_menu.actions()}
     assert OPEN_SEND_FOLDER_LABEL in actions, sorted(actions)
     actions[OPEN_SEND_FOLDER_LABEL].trigger()
     assert opened == [tmp_path / "send"]
@@ -420,7 +426,7 @@ def test_every_rig_script_names_the_one_folder_in_the_same_words() -> None:
             checked.append(script.name)
             flat = " ".join(ln.removeprefix("log ") for ln in banner.splitlines())
             assert folder in flat, (script.name, banner)
-            assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in flat, (script.name, banner)
+            assert OPEN_SEND_FOLDER_PATH in flat, (script.name, banner)
     # Floor: the scripts that end by naming their file were all reached.
     for name in (
         "disccensus.txt",
@@ -470,7 +476,7 @@ def test_the_user_guide_names_the_folder_and_the_menu_item() -> None:
 
     guide = user_guide()
     assert f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/" in guide
-    assert f"Help → {OPEN_SEND_FOLDER_LABEL}" in " ".join(guide.split())
+    assert OPEN_SEND_FOLDER_PATH in " ".join(guide.split())
     assert "drive-speed history" in guide
 
 

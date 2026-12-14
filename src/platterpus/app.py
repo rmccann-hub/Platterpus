@@ -1109,7 +1109,10 @@ def main(argv: list[str] | None = None) -> int:
             )
             for choice in ripper_choices():
                 print(f"  {choice.label}")
-                print(f"      {choice.why}\n")
+                # The plain sentence first, the record under it (TASKS R306),
+                # as Change cyanrip build… shows them.
+                print(f"      {choice.plain}")
+                print(f"      Details: {choice.why}\n")
             print(
                 "Install one with:  --install-ripper <commit>\n"
                 "The build tag in brackets is what the binary prints and what\n"

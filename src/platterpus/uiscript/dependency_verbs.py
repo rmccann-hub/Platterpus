@@ -60,7 +60,7 @@ class DependencyVerbsMixin:
         need to: `open dependencies` → `screenshot` → `cancel` found the summary
         up only because the freeze had held every later step back until it was.
 
-        Now the target is the Setup & Updates button's own entry point, which
+        Now the target is the Check dependencies item's own entry point, which
         probes on a worker and shows its summary when it lands, and the waiting
         the freeze used to do by accident is done here on purpose: the step holds
         until the check it started (or the one already running, which it adopts)

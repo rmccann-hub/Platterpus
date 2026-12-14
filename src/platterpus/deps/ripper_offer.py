@@ -80,6 +80,7 @@ from platterpus.deps.ripper_manifest import (
     RipperRelease,
 )
 from platterpus.ripper_standing import (
+    NOT_YET_APPROVED_IN_REPORT,
     SHORT_HOW_TO_READ,
     name_build,
     name_installed_build,
@@ -174,7 +175,7 @@ class RipperOffer:
     #: and the user may accept it with a button rather than a command.*
     installable_with_consent: bool = False
     #: Whether this offer may be raised **unprompted** — the automatic launch-time
-    #: check — as opposed to only when the user asks from Tools → Setup & Updates….
+    #: check — as opposed to only when the user asks from Help → Check for updates….
     #:
     #: **A separate axis from :attr:`auto_installable`, and it has to be.** That flag
     #: answers *"is this install safe"*; this one answers *"is now a reasonable moment
@@ -472,8 +473,9 @@ def _dirty_build_offer(channel: str, installed: str) -> RipperOffer:
             f"Platterpus can build {fork_source.PIN_UNDER_REVIEW} again from a clean "
             "checkout: it is the build handshake round "
             f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing, and the acceptance "
-            "test needs it. Rips on it still report 'unapproved' until that round "
-            "closes, which is the correct verdict while the review is running."
+            "test needs it. Rips on it are still recorded as "
+            f"{NOT_YET_APPROVED_IN_REPORT} until that round closes, which is the "
+            "correct verdict while the review is running."
         )
     else:
         offer_line = (
@@ -495,7 +497,8 @@ def _dirty_build_offer(channel: str, installed: str) -> RipperOffer:
             f"The cyanrip build installed on this machine says it was built from a "
             f"changed source tree: its build tag ends in -dirty ({installed}). It is "
             "not the published build of that commit, so it is not approved, and "
-            "every rip made with it reports its ripper as 'unapproved'. The audio is "
+            "every rip made with it reports its ripper as "
+            f"{NOT_YET_APPROVED_IN_REPORT}. The audio is "
             "unaffected and still bit-perfect if its own checks pass.\n\n"
             f"{offer_line}"
         ),
@@ -538,8 +541,9 @@ def _test_pin_offer(channel: str, installed: str, *, retired: bool) -> RipperOff
             f"{story}\n\n"
             "A trial build is not a numbered release, so it cannot be ordered against "
             "the release sequence and whether anything newer exists is not "
-            "determined. Rips made with it report their ripper as 'unapproved', "
-            f"which is the correct answer: no round has approved it.\n\n"
+            "determined. Rips made with it report their ripper as "
+            f"{NOT_YET_APPROVED_IN_REPORT}, which is the correct answer: no round "
+            "has approved it.\n\n"
             f"When the session is over, the build to return to is "
             f"{_expected_build_sentence()} — Platterpus can install it for you, or "
             f"you can name any commit yourself:\n    "
@@ -795,7 +799,7 @@ def evaluate_offer(
             f"{name_known_build(_fs.FORK_PIN)}, which handshake round {our_round} "
             f"approved. {newer.commit} is not approved yet, so until a handshake "
             "round approves it, every rip you make with it will record its ripper as "
-            "'unapproved' in its rip report. The "
+            f"{NOT_YET_APPROVED_IN_REPORT}. The "
             "audio is unaffected and still bit-perfect if its own checks pass. What "
             "changes is whether the record can say both projects verified the "
             "ripper together."
@@ -886,8 +890,8 @@ def _build_under_review_note(
     return (
         f"\n\nHandshake round {fork_source.PIN_UNDER_REVIEW_ROUND} is reviewing "
         f"{name_known_build(under)}, {where}. The acceptance test needs that build "
-        "and will not start without it. To install it, use Tools → Setup & "
-        f"Updates… → Change cyanrip build…{beta_route}."
+        "and will not start without it. To install it, use Settings → "
+        f"Change cyanrip build…{beta_route}."
     )
 
 
@@ -960,8 +964,9 @@ def _up_to_date_offer(
                 f"{current}\n\n"
                 f"This is the build handshake round {fork_source.PIN_UNDER_REVIEW_ROUND} "
                 "is reviewing, and the one the acceptance test needs, so keep it. Until "
-                "that round closes, rips on it report their ripper as 'unapproved'. "
-                "That is the correct verdict while the review is running, not a fault."
+                "that round closes, rips on it report their ripper as "
+                f"{NOT_YET_APPROVED_IN_REPORT}. That is the correct verdict while the "
+                "review is running, not a fault."
             ),
         )
     # Newest published, but not what our record approved. Offer the way back.
@@ -975,7 +980,8 @@ def _up_to_date_offer(
             f"{current}\n\n"
             "⚠ It is not, however, the build this Platterpus was verified against "
             f"({_expected_build_sentence()}), so every rip reports its ripper as "
-            "'unapproved'. That is the correct verdict, not a fault — but if you did "
+            f"{NOT_YET_APPROVED_IN_REPORT}. That is the correct verdict, not a fault "
+            "— but if you did "
             "not mean to be ahead of the handshake, Platterpus can put the approved "
             f"build back for you.{review}"
         ),

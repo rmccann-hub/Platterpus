@@ -33,6 +33,7 @@ from platterpus.ui.settings_groups import (
     ADVANCED,
     AFTER_RIP,
     GOAL_KEY_TEXT,
+    GOAL_MARK,
     GROUPS,
     OUTPUT,
     form_row,
@@ -158,14 +159,14 @@ def test_initial_widget_state_matches_input_config(
 def test_the_read_offset_is_shown_read_only_beside_a_set_up_drive_button(
     qapp: QApplication,
 ) -> None:
-    """Settings says what offset the next rip uses, and opens where it is set.
+    """Settings says what offset the next rip uses, and where it is changed.
 
     It used to be a spin box here as well as in the drive wizard, and OK once
     wrote the stale copy over the one the wizard had saved. Now it is text: a
-    label, so no click or scroll in this window can change it. Beside it, a
-    **Set up drive…** button (TASKS R180, UX review S2) replaced the sentence
-    that named the wizard's path three menus deep; it is greyed, saying why,
-    when no drive is selected.
+    label, so no click or scroll in this window can change it. Its Set up
+    drive… button (TASKS R180) went with TASKS R348, the owner's layout of
+    2026-12-12: the wizard's one menu home is Settings → Set up drive…, and the
+    row names it, or says to pick a drive first when none is selected.
     """
     from platterpus.drive_profiles import Confidence, OffsetRecord, OffsetSource
     from platterpus.offset_config import offset_for_drive
@@ -180,9 +181,7 @@ def test_the_read_offset_is_shown_read_only_beside_a_set_up_drive_button(
     text = applied._offset_status_label.text()
     assert "+667 samples, applied to every rip on this drive" in text
     assert "+999" not in text
-    assert "Tools →" not in text  # the button is the way there now
-    assert applied._drive_setup_button.text() == "Set up drive…"
-    assert applied._drive_setup_button.isEnabled()
+    assert "Change it with Settings → Set up drive… in the menu bar." in text
     assert isinstance(applied._offset_status_label, QLabel)
     assert applied._offset_status_label.textFormat() == Qt.TextFormat.PlainText
 
@@ -197,8 +196,9 @@ def test_the_read_offset_is_shown_read_only_beside_a_set_up_drive_button(
     none = SettingsDialog(Config(read_offset=667, override_read_offset=True))
     assert "no drive selected" in none._offset_status_label.text()
     assert "+667" not in none._offset_status_label.text()
-    assert not none._drive_setup_button.isEnabled()
-    assert "No drive is selected" in none._drive_setup_button.toolTip()
+    assert "Pick a drive in the main window, then use Settings → Set up drive…" in (
+        none._offset_status_label.text()
+    )
 
 
 # --- to_config -----------------------------------------------------------
@@ -682,7 +682,7 @@ def test_settings_opens_no_other_window(qapp: QApplication) -> None:
     """Settings edits settings; it is not a second door to other windows.
 
     It used to carry "Check dependencies" and "Re-detect…", each a duplicate of
-    a button in Tools → Setup & Updates…. The maintainer: *"this probably doesnt
+    a button in the former Setup & Updates. The maintainer: *"this probably doesnt
     need multiple access points"*. The Re-detect door was also the route by which
     a freshly detected read offset got overwritten on OK — see
     `test_ok_keeps_an_offset_saved_while_settings_was_open`. Asserted on the
@@ -694,20 +694,10 @@ def test_settings_opens_no_other_window(qapp: QApplication) -> None:
     dialog = SettingsDialog(Config())
     texts = {b.text().replace("&", "") for b in dialog.findChildren(QPushButton)}
     assert texts, "no buttons found — this would pass by finding nothing"
-    for gone in ("Check dependencies", "Re-detect…"):
+    # Set up drive… too, since TASKS R348: it was the last door here (R180),
+    # and the drive wizard's one home is the Settings menu.
+    for gone in ("Check dependencies", "Re-detect…", "Set up drive…"):
         assert gone not in texts, f"Settings still carries a {gone!r} door: {texts}"
-    # The one door since 2026-11-23 (TASKS R180, UX review S2): Set up drive…
-    # beside the read offset. It opens nothing itself, only asks the window,
-    # which re-reads the offset into the row when the wizard closes.
-    from platterpus.offset_config import offset_for_drive
-
-    with_drive = SettingsDialog(
-        Config(), drive_offset=offset_for_drive(None, apply_offsets=True)
-    )
-    assert with_drive._drive_setup_button.isEnabled()
-    before = set(QApplication.topLevelWidgets())
-    with_drive._drive_setup_button.click()
-    assert set(QApplication.topLevelWidgets()) == before
 
 
 def test_apply_user_edits_writes_only_what_the_user_changed() -> None:
@@ -884,10 +874,12 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         verify_flac_after_rip=not shipped.verify_flac_after_rip,
         write_eac_log_after_rip=not shipped.write_eac_log_after_rip,
         rip_goal=GOAL_CUSTOM,
+        # A Settings row since TASKS R348 (Advanced), so it is reset too.
+        update_channel="beta",
         # Homed elsewhere: must survive the reset untouched.
         read_offset=667,
         override_read_offset=True,
-        update_channel="beta",
+        ripper_channel="beta",
         test_script_autorun=True,
     )
     owned = fields_homed_in(SETTINGS)
@@ -901,7 +893,7 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
     out = dialog.to_config()
     wrong = sorted(f for f in owned if getattr(out, f) != getattr(shipped, f))
     assert wrong == [], f"Restore Defaults left {wrong} unchanged"
-    for kept in ("read_offset", "override_read_offset", "update_channel"):
+    for kept in ("read_offset", "override_read_offset", "ripper_channel"):
         assert getattr(out, kept) == getattr(changed, kept), kept
     assert out.test_script_autorun is True
     # Nothing is saved by the reset itself: it is an edit, waiting for OK.
@@ -1186,7 +1178,11 @@ def test_the_dialog_can_be_made_far_shorter_than_its_content(
     # took the measured content from 818 px to 793 px (offscreen, PySide6
     # 6.11.2). The floor keeps the same 18 px of headroom it had, so losing any
     # further row still fails here.
-    content = dialog._form_scroll.widget().sizeHint().height()
+    # Since TASKS R282 the groups are tabs, so the content is the four pages
+    # together, each measured on its own (the page in view is only one of them).
+    content = sum(
+        dialog._groups.page(key).sizeHint().height() for key, _h, _s in GROUPS
+    )
     assert content >= 775, f"the form is only {content} px tall — did rows vanish?"
 
 
@@ -1199,9 +1195,15 @@ def test_ok_and_cancel_stay_on_screen_when_the_dialog_is_constrained(
     actions survive that, they survive a netbook.
     """
     dialog = SettingsDialog(Config())
-    dialog.resize(700, 400)
+    # Constrained by the SCREEN since TASKS R282: the form is a `FitScrollArea`,
+    # so the first show fits the window to its content and that height becomes
+    # its floor (R259); a size set by hand before or after is grown back. A
+    # screen too short for the content is what still makes it scroll: 464 px
+    # less the 64 px margin leaves 400.
+    dialog.available_screen_size = lambda: QSize(1024, 464)  # type: ignore[method-assign]  # test seam
     dialog.show()
     qapp.processEvents()
+    assert dialog.height() <= 400
     try:
         box = dialog.findChild(QDialogButtonBox)
         assert box is not None
@@ -1438,6 +1440,21 @@ def test_every_setting_settings_edits_sits_in_one_of_the_four_groups(
     assert placed["auto_eject_after_rip"] == AFTER_RIP
 
 
+def test_a_tab_holding_a_row_a_goal_sets_carries_the_mark(qapp: QApplication) -> None:
+    """The Goal sits above the tabs and changes rows on two of them (TASKS R282):
+    the tab titles say where. Derived from the rows, so a goal field moved to
+    another tab moves the mark with it."""
+    dialog = SettingsDialog(Config())
+    holding = {
+        dialog._groups.section_of(widget) for widget in dialog._goal_set_controls()
+    }
+    holding.discard(None)
+    assert len(holding) >= 2, f"floor: a goal sets rows on two tabs, got {holding}"
+    for key, _heading, _sentence in GROUPS:
+        marked = dialog._groups.title(key).endswith(GOAL_MARK)
+        assert marked == (key in holding), (key, dialog._groups.title(key))
+
+
 def test_every_setting_key_is_still_saved_after_the_regrouping(
     qapp: QApplication,
 ) -> None:
@@ -1456,16 +1473,20 @@ def test_every_setting_key_is_still_saved_after_the_regrouping(
     assert saved.metaflac_path == "/usr/bin/metaflac"
 
 
-def test_each_group_has_a_bold_heading_and_one_sentence(qapp: QApplication) -> None:
+def test_each_group_is_a_tab_with_one_sentence(qapp: QApplication) -> None:
+    """TASKS R282 (gap G9, the owner's word of 2026-12-09): the four groups are
+    tabs, the Goal above them; each tab still opens with its one sentence."""
     dialog = SettingsDialog(Config())
-    headings = [dialog._groups.heading(key) for key, _h, _s in GROUPS]
-    assert [h.text() for h in headings] == [
-        "Output",
-        "Accuracy",
-        "After a rip",
-        "Advanced",
+    titles = [
+        dialog._groups.title(key).removesuffix(f" {GOAL_MARK}")
+        for key, _h, _s in GROUPS
     ]
-    assert all(h.font().bold() for h in headings)
+    assert titles == ["Output", "Accuracy", "After a rip", "Advanced"]
+    assert dialog._tabs.count() == len(GROUPS)
+    # The Goal is above the tabs, not on one of them.
+    assert not dialog._tabs.isAncestorOf(dialog._goal_combo)
+    for key, _heading, _sentence in GROUPS:
+        assert dialog._tabs.isAncestorOf(dialog._groups.page(key))
     texts = {label.text() for label in dialog.findChildren(QLabel)}
     for _key, _heading, sentence in GROUPS:
         assert sentence in texts
@@ -1529,7 +1550,8 @@ def test_the_goal_line_says_custom_and_why_when_a_marked_row_changes(
     assert dialog._goal_combo.currentData() == GOAL_CUSTOM
     assert line.text() == (
         "ⓘ Custom: Output format differs from Fast verified. ◆ marks the "
-        "options a goal sets. Change one and the goal becomes Custom."
+        "options a goal sets, and the tabs they are on. Change one and the goal "
+        "becomes Custom."
     )
     # A second change while already Custom joins the sentence.
     dialog._ctdb_verify_check.setChecked(False)
@@ -1543,27 +1565,22 @@ def test_the_goal_line_says_custom_and_why_when_a_marked_row_changes(
     assert line.text() == GOAL_KEY_TEXT
 
 
-def test_set_up_drive_asks_the_window_and_shows_the_offset_it_hands_back(
+def test_the_offset_row_names_the_one_home_and_sits_on_accuracy(
     qapp: QApplication,
 ) -> None:
-    """The dialog opens nothing itself: it asks, and shows what it is given."""
+    """The row opens nothing (TASKS R348): it names where the offset is changed."""
     from platterpus.drive_profiles import Confidence, OffsetRecord, OffsetSource
     from platterpus.offset_config import offset_for_drive
+    from platterpus.ui.setting_homes import home_path
 
-    record = OffsetRecord(667, OffsetSource.ACCURATERIP_LIST, Confidence.MEDIUM)
+    record = OffsetRecord(48, OffsetSource.ACCURATERIP_LIST, Confidence.MEDIUM)
     dialog = SettingsDialog(
         Config(), drive_offset=offset_for_drive(record, apply_offsets=True)
     )
-    asked: list[bool] = []
-    dialog.drive_setup_requested.connect(lambda: asked.append(True))
-    dialog._drive_setup_button.click()
-    assert asked == [True]
-    new = OffsetRecord(48, OffsetSource.ACCURATERIP_LIST, Confidence.MEDIUM)
-    dialog.set_drive_offset(offset_for_drive(new, apply_offsets=True))
     assert "+48 samples" in dialog._offset_status_label.text()
-    assert dialog._groups.section_of(dialog._drive_setup_button) == ACCURACY
-    # Never a shortcut of one character (CLAUDE.md, accessibility rule 2).
-    assert dialog._drive_setup_button.shortcut().isEmpty()
+    assert home_path("read_offset") in dialog._offset_status_label.text()
+    assert dialog._groups.section_of(dialog._offset_status_label) == ACCURACY
+    assert not hasattr(dialog, "_drive_setup_button")
 
 
 def _shown_at(dialog: SettingsDialog, width: int, height: int) -> None:
@@ -1602,29 +1619,31 @@ def test_a_560_px_window_wraps_rows_instead_of_scrolling_sideways(
         qapp.setFont(before)
 
 
-def test_a_save_refused_for_a_bad_value_scrolls_to_that_field(
+def test_a_save_refused_for_a_bad_value_shows_that_fields_tab_and_field(
     qapp: QApplication,
 ) -> None:
-    """The banner is always on screen; the field it names may be at the bottom,
-    under Advanced. A refused OK brings that field into view and focuses it."""
+    """The banner is always on screen; the field it names may be on another tab,
+    Advanced (TASKS R282). A refused OK brings that tab to the front, the field
+    into view, and the cursor into it."""
     from PySide6.QtWidgets import QDialog
 
     dialog = SettingsDialog(Config())
     try:
         _shown_at(dialog, 560, 420)
-        bar = dialog._form_scroll.verticalScrollBar()
-        assert bar.value() == 0
         field = dialog._disc_template_unknown_edit
+        # The premise: the field is on Advanced, a tab not in view (TASKS R282).
+        assert dialog._groups.section_of(field) == ADVANCED
+        assert dialog._tabs.currentWidget() is not dialog._groups.page(ADVANCED)
+        assert not field.isVisible(), "the field already showed; nothing to prove"
         field.blockSignals(True)  # so only the refusal shows it, not an edit
         field.setText("")
         field.blockSignals(False)
-        viewport = dialog._form_scroll.viewport()
-        top = field.mapTo(viewport, field.rect().topLeft()).y()
-        assert top > viewport.height(), "the field already showed; nothing to prove"
         dialog.accept()
         QApplication.processEvents()
         assert dialog.result() != QDialog.DialogCode.Accepted
-        assert bar.value() > 0
+        assert dialog._tabs.currentWidget() is dialog._groups.page(ADVANCED)
+        assert field.isVisible()
+        viewport = dialog._form_scroll.viewport()
         top = field.mapTo(viewport, field.rect().topLeft()).y()
         assert 0 <= top and top + field.height() <= viewport.height()
         assert field.hasFocus() or QApplication.focusWidget() is field

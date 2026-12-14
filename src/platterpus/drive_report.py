@@ -53,7 +53,7 @@ REPORT_FILE_NAME: Final[str] = "drive-report.txt"
 
 #: Said when no drive has anything saved yet.
 NOTHING_SAVED: Final[str] = (
-    "No drive has been set up yet. Open Tools → Setup & Updates… → Set up drive… "
+    "No drive has been set up yet. Open Settings → Set up drive… "
     "with an audio CD in the drive: it reads what the drive declares and measures "
     "its audio cache, once, and saves both for that drive."
 )

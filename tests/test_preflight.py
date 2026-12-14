@@ -551,8 +551,11 @@ def test_check_read_offset_warns_when_no_offset_configured():
     assert res.status is Status.WARN
     assert "no read offset" in res.summary
     assert "drive-setup" in res.hint
-    # It names the offset's one home, not Settings (moved there 2026-09-24).
-    assert "Set up drive" in res.hint and "Settings" not in res.hint
+    # It names the offset's one home, not the Settings window (moved there
+    # 2026-09-24). Its menu is called Settings since TASKS R348, so the check is
+    # on the window's own item, Configure Platterpus….
+    assert "Settings → Set up drive…" in res.hint
+    assert "Configure Platterpus" not in res.hint
 
 
 # --- check_drives ----------------------------------------------------------
@@ -886,7 +889,7 @@ def test_the_doctor_warns_but_does_not_fail_on_upstream() -> None:
     # The remedy names the in-app path now that the wizard can do it — the fork
     # install used to require a terminal, which broke the zero-terminal bar in
     # the one place it mattered most.
-    assert "Setup & Updates" in (result.hint or "")
+    assert "Settings → Run setup again…" in (result.hint or "")
 
 
 def test_an_unidentified_build_warns_rather_than_claiming_upstream() -> None:

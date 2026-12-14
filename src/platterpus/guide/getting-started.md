@@ -33,7 +33,7 @@ here needs a terminal.
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
-To run setup later, or again, use that button, or **Tools → Setup & Updates… → Run setup…**,
+To run setup later, or again, use that button, or **Settings → Run setup again…**,
 which opens the same window.
 
 ## 3. Set up your drive
@@ -44,7 +44,7 @@ You set it once per drive.
 
 If you answered **Yes** in section 2, this window opens by itself when setup is done.
 You can also open it any time with
-**Set up drive…** in **Tools → Setup & Updates…**, which opens the same window.
+**Settings → Set up drive…**, which opens the same window.
 
 For most drives the offset is already known from AccurateRip's list of drives and is
 filled in for you: press **Save offset**. No disc is needed. If your drive has no
@@ -62,7 +62,7 @@ changed. **Later** puts it off until the next start.
 
 ## 4. Look at the settings
 
-Open **Tools → Settings…**: the defaults are already the archival ones, so for your
+Open **Settings → Configure Platterpus…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
 - **Output format:** is FLAC, lossless, and the file every other format is made from.

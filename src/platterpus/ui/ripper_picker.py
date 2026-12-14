@@ -38,6 +38,7 @@ from platterpus.deps.ripper_offer import RipperOffer
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
+from platterpus.ui.status_colours import SECONDARY_STYLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -45,7 +46,7 @@ if TYPE_CHECKING:
     from platterpus.deps.ripper_manifest import RipperRelease
     from platterpus.user_settings import SettingWrite
 
-#: The window's title, and the Setup & Updates button that opens it, less its
+#: The window's title, and the Settings menu item that opens it, less its
 #: "…" and mnemonic: one name for one thing (TASKS R262).
 TITLE: str = "Change cyanrip build"
 
@@ -121,7 +122,9 @@ class RipperPickerDialog(CenteredDialog):
         self._layout.addWidget(self._heading("Built into this Platterpus", body))
         wanted = fork_source.pin_the_rig_should_install()
         for choice in fork_source.ripper_choices():
-            button = self._add_row(choice.label, choice.why, choice.pin, body)
+            button = self._add_row(
+                choice.label, choice.plain, choice.why, choice.pin, body
+            )
             if fork_source.same_commit(choice.pin, wanted):
                 button.setChecked(True)
             self._buttons.append((button, choice.pin))
@@ -185,22 +188,35 @@ class RipperPickerDialog(CenteredDialog):
     def _add_row(
         self,
         label: str,
+        plain: str,
         why: str,
         pin: str,
         parent: QWidget,
         into: QVBoxLayout | None = None,
     ) -> QRadioButton:
-        """One choice: its radio button and, indented under it, its reason."""
+        """One choice: its radio button and, indented under it, what it is.
+
+        ``plain`` is the build's one plain first sentence; ``why`` is its record
+        (the round, the release, what changed), shown under it on a *Details*
+        line (TASKS R306, the owner's word of 2026-12-09): the record used to be
+        the description, and its first words were "both projects approved it in
+        handshake round 44".
+        """
         layout = into if into is not None else self._layout
         button = QRadioButton(label, parent)
         button.setMinimumHeight(COMMIT_HEIGHT_PX)
-        # The reason too: the identity alone has none of the standing, and the
-        # standing is the whole decision for a screen-reader user.
-        button.setAccessibleName(f"{label} — {why}")
+        # The plain sentence too: the identity alone has none of the standing,
+        # and the standing is the whole decision for a screen-reader user.
+        button.setAccessibleName(f"{label} — {plain}")
         layout.addWidget(button)
-        reason = _plain_label(why, parent)
-        reason.setContentsMargins(28, 0, 0, 8)
+        reason = _plain_label(plain, parent)
+        reason.setContentsMargins(28, 0, 0, 0)
         layout.addWidget(reason)
+        details = _plain_label(f"Details: {why}", parent)
+        details.setContentsMargins(28, 0, 0, 8)
+        details.setStyleSheet(SECONDARY_STYLE)
+        details.setAccessibleDescription(why)
+        layout.addWidget(details)
         self._build_radios[pin] = button
         return button
 
@@ -232,6 +248,7 @@ class RipperPickerDialog(CenteredDialog):
                 continue  # already a built-in row; one build, one row
             button = self._add_row(
                 published_builds.row_label(row),
+                published_builds.row_plain(row),
                 published_builds.row_why(row),
                 row.commit,
                 parent,

@@ -48,6 +48,7 @@ from typing import TYPE_CHECKING, Final
 from PySide6.QtWidgets import QDialog, QMessageBox
 
 from platterpus.ui.dialogs.quiet_presentation import (
+    clear_front_events,
     present_quietly,
     presenting_quietly,
 )
@@ -107,6 +108,8 @@ class UnansweredDialogGuardMixin:
         """At the start of a run: windows quiet, guard reset."""
         self._quiet_before_run = presenting_quietly()
         present_quietly(True)
+        # Which windows come forward during this run, for its bundle (R346).
+        clear_front_events()
         self._unanswered_dialog = None
         self._unanswered_since = 0.0
 

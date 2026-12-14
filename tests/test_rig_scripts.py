@@ -1280,11 +1280,11 @@ def test_the_header_names_no_build_and_routes_to_the_app_instead() -> None:
             f"operator reads cannot be updated when the pin moves, and every "
             f"version of this sentence has gone stale — a channel name by "
             f"2026-08-28, a build tag by 2026-09-01. Send them to "
-            f"'Setup & Updates... -> Check for updates' instead."
+            f"'Help -> Check for updates...' instead."
         )
     # "Check for cyanrip updates" until TASKS R262 (2026-12-04): Check for
     # updates now answers for Platterpus and cyanrip together.
-    assert "Check for updates works too" in header, (
+    assert "Help -> Check for updates... works too" in header, (
         "the header no longer routes the operator to the in-app ripper check. "
         "Having removed the build tag, that route is the ONLY answer left — "
         "without it the header says what not to do and nothing else."

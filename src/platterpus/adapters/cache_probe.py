@@ -257,7 +257,7 @@ def describe(result: CacheProbeResult) -> str:
         if "not installed" in low:
             return (
                 "cd-paranoia isn't installed, so the cache couldn't be measured. "
-                "Run Tools → Setup & Updates… → Run setup… to install it, then try again."
+                "Run Settings → Run setup again… to install it, then try again."
             )
         if "killed by signal" in low:
             # Killed from outside (the owner's log, 2026-11-25: a disc read timed

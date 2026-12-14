@@ -66,8 +66,19 @@ def row_label(row: RipperRelease) -> str:
     return f"{mark} published, {row.channel}: {row.commit} ({row.version})"
 
 
+def row_plain(row: RipperRelease) -> str:
+    """The row's one plain first sentence (TASKS R306); :func:`row_why` is its Details."""
+    kind = "beta (pre-release)" if row.channel == CHANNEL_BETA else "stable"
+    if is_approved(row):
+        return (
+            f"A {kind} build the cyanrip fork has published; the build this "
+            "Platterpus installs."
+        )
+    return f"A {kind} build the cyanrip fork has published; not approved yet."
+
+
 def row_why(row: RipperRelease) -> str:
-    """What the row is, in a sentence, for the line under it."""
+    """What the row is, in the record's words, for its Details line."""
     kind = "beta (pre-release)" if row.channel == CHANNEL_BETA else "stable"
     standing = (
         "It is the approved build."

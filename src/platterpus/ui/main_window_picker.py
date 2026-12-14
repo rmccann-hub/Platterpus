@@ -45,6 +45,7 @@ from platterpus.ui.hold_for_user import hold_until_free
 from platterpus.ui.main_window_disc_facts import DiscFactsMixin
 from platterpus.ui.release_picker import ReleasePickerDialog
 from platterpus.ui.unknown_album import UnknownAlbumDialog
+from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
 
@@ -81,7 +82,7 @@ class ReleasePickerMixin(DiscFactsMixin):
             # The disc's MusicBrainz submit page (R211); "" offers no button.
             submit_url=self._mb_submit_url(),
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
+        if run_window_modal(dialog) != QDialog.DialogCode.Accepted:
             return False
         self._rip_controls.set_unknown_mode(True)
         # Stash the user's Picard preference until after the rip finishes.
@@ -216,7 +217,7 @@ class ReleasePickerMixin(DiscFactsMixin):
         self._mb_picker_open_for = context
         self._open_release_picker = dialog
         try:
-            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+            accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
         finally:
             self._mb_picker_open_for = outer_picker
             self._open_release_picker = outer_dialog

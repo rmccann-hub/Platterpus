@@ -1,4 +1,4 @@
-"""Every Tools action a person can click is findable in the in-app User Guide.
+"""Every menu action a person can click is findable in the in-app User Guide.
 
 **Why this file exists.** v0.6.32 shipped **Tools → Run acceptance test…** — the
 one-click replacement for three bash scripts, and the answer to the maintainer's
@@ -110,16 +110,23 @@ def _labels_under(
 #: Deliberately short: an allowlist is how a check like this rots into decoration,
 #: so anything added here needs a sentence somebody can disagree with.
 _NOT_IN_THE_GUIDE: Final[dict[str, str]] = {
-    # The Guide is what this opens. Documenting the door inside the room is
-    # circular, and a reader who is reading it has already found it.
-    "&Settings…": "Settings is documented field-by-field throughout the Guide",
+    # EMPTY since TASKS R348: the Guide's "The menus: where each thing lives"
+    # names every item, Configure Platterpus… (once Tools → Settings…) included.
 }
 
 
+#: The menu-bar menus, by the stem of the variable `_build_menus` builds each in,
+#: in the order KDE's guidelines give them (TASKS R348, the owner's layout of
+#: 2026-12-12: File, Rip, Tools, Settings, Help).
+_MENUS: Final[tuple[str, ...]] = ("file", "rip", "tools", "settings", "help")
+
+
 def _menu_labels() -> list[str]:
-    """Every Tools-menu label, submenus included, read from the source that
-    builds the menu."""
-    return _labels_under("tools", _menu_children())
+    """Every menu-bar label, submenus included, read from the source that
+    builds the menus. Tools only until TASKS R348; every menu since, because
+    the Guide's map of the menus names them all."""
+    children = _menu_children()
+    return [label for menu in _MENUS for label in _labels_under(menu, children)]
 
 
 def _searchable(label: str) -> str:
@@ -146,20 +153,12 @@ def test_the_menu_sweep_actually_finds_the_menu() -> None:
     """The floor. A regex that stopped matching would pass every case below
     while checking nothing — the shape this repo has 52 live instances of."""
     labels = _menu_labels()
-    # **6, down from 7 on 2026-09-24, and lowered deliberately.** *Diagnose drive
-    # access…* moved into Setup & Updates → Drive beside *Set up drive…*, so the
-    # drive has one place instead of an item in each of two. (7 was itself down
-    # from 8 on 2026-09-21, when setup, the app shortcut and drive setup became
-    # sections of Setup & Updates.) The floor exists to catch the regex silently
-    # ceasing to match, so it has to track the real count; a floor nothing could
-    # satisfy stops meaning anything.
-    # **7 from 2026-09-27**: the six items plus the *Advanced* submenu's title,
-    # which is a thing a person clicks too.
-    # **6 from 2026-09-28 (0.6.63)**: *Set cover art from file…* left Tools, as
-    # planned, a release after it moved to the album's right-click menu. Lowered
-    # for the same reason as before: the floor tracks the real count.
-    assert len(labels) >= 6, (
-        f"only {len(labels)} Tools action(s) found in {MAIN_WINDOW.name}; the "
+    # **22 from 2026-12-14 (TASKS R348)**, every menu now rather than Tools
+    # alone: File 3, Rip 4, Tools 4, Settings 5, Help 5 with the Report a
+    # problem submenu's title, and its 4 items. The floor tracks the real count,
+    # less a little, so a regex that stops matching cannot hide under it.
+    assert len(labels) >= 20, (
+        f"only {len(labels)} menu action(s) found in {MAIN_WINDOW.name}; the "
         "pattern has stopped matching and this file is measuring nothing"
     )
     # The acceptance session's item is Run tests… from 2026-11-23 (TASKS R188).
@@ -167,20 +166,19 @@ def test_the_menu_sweep_actually_finds_the_menu() -> None:
         f"the Run tests action is not in the swept menu: {labels}"
     )
     # The submenu half has its own floor, asserted here rather than inherited from
-    # the count above: that count could be met by Tools' direct items alone while
-    # the submenu pattern matched nothing.
+    # the count above: that count could be met by the direct items alone while
+    # the submenu pattern matched nothing. Help → Report a problem ▸ since R348
+    # (Tools → Advanced ▸ before it).
     children = _menu_children()
-    direct = [label for label, _sub in children.get("tools", [])]
+    direct = [label for menu in _MENUS for label, _sub in children.get(menu, [])]
     nested = [label for label in labels if label not in direct]
-    # 2 -> 1 (2026-12-04, TASKS R262): Run test script… left Advanced, so Run
-    # tests… is its one item.
-    assert len(nested) >= 1, (
-        f"no submenu items found under Tools ({labels}); the submenu pattern has "
-        "stopped matching, so the Advanced items are not being checked"
+    assert len(nested) >= 4, (
+        f"no submenu items found ({labels}); the submenu pattern has stopped "
+        "matching, so the Report a problem items are not being checked"
     )
 
 
-def test_every_tools_action_appears_in_the_user_guide() -> None:
+def test_every_menu_action_appears_in_the_user_guide() -> None:
     """The regression test for the acceptance session's absence."""
     from platterpus.help_content import user_guide
 
@@ -198,7 +196,7 @@ def test_every_tools_action_appears_in_the_user_guide() -> None:
             missing.append(label)
 
     assert not missing, (
-        "these Tools actions are not mentioned anywhere in the in-app User "
+        "these menu actions are not mentioned anywhere in the in-app User "
         "Guide, so a person cannot find them from inside the program:\n  "
         + "\n  ".join(missing)
         + "\n(If an omission is deliberate, add it to _NOT_IN_THE_GUIDE with a "
@@ -297,9 +295,6 @@ def test_the_guide_does_not_send_a_user_to_the_terminal_for_the_session() -> Non
 # it; a stale one is a dead end.
 # ---------------------------------------------------------------------------
 
-SETUP_CENTER: Final[Path] = (
-    REPO_ROOT / "src" / "platterpus" / "ui" / "dialogs" / "setup_center.py"
-)
 SCRIPT_CONSOLE: Final[Path] = (
     REPO_ROOT / "src" / "platterpus" / "ui" / "dialogs" / "script_console.py"
 )
@@ -350,10 +345,15 @@ _USER_FACING_DOCS: Final[tuple[str, ...]] = (
 #: plain menu item, or an item whose further "→" is steps inside a dialog (see
 #: :func:`_menu_model`'s narrowing).
 MenuTree = dict[str, "MenuTree"]
-_SECTION_BUTTON: Final[re.Pattern[str]] = re.compile(r'\("([^"]+)",\s*"\w+"\)')
 _CONSOLE_BUTTON: Final[re.Pattern[str]] = re.compile(r'QPushButton\("([^"]+)"')
 _SETTINGS_ROW: Final[re.Pattern[str]] = re.compile(r'form\.addRow\(\s*"([^"]+?):?"')
-_PATH_START: Final[re.Pattern[str]] = re.compile(r"\b(File|Rip|Tools|Help)\s*→\s*")
+#: A menu path starts with a menu-bar menu's name and an arrow. Settings since
+#: TASKS R348 put KDE's Settings menu on the bar; before it, "Settings → …" in
+#: prose meant the Settings window, and the Guide now writes that as "Settings →
+#: Configure Platterpus… → …".
+_PATH_START: Final[re.Pattern[str]] = re.compile(
+    r"\b(File|Rip|Tools|Settings|Help)\s*→\s*"
+)
 
 
 def _plain(text: str) -> str:
@@ -397,11 +397,13 @@ def _attach(tree: MenuTree, item: str, subs: MenuTree) -> int:
 def _menu_model() -> dict[str, MenuTree]:
     """``{menu: MenuTree}``, read from the source that builds it.
 
-    Submenus are expanded to any depth (Tools → Advanced → Run tests…).
-    Below the menus, children are resolved for the three windows a path is
-    written *into*: Setup & Updates (its section buttons), the test-script
-    console (its buttons) and Settings (its row labels) — the last is what
-    refuses "Tools → Settings → Check dependencies".
+    Submenus are expanded to any depth (Help → Report a problem → Copy
+    diagnostics). Below the menus, children are resolved for the windows a path
+    is written *into*: Run tests (its buttons and tabs), the test-script console
+    (its buttons, under Run tests → Edit script…) and Configure Platterpus… (its
+    row labels) — the last is what refuses "Settings → Configure Platterpus… →
+    Check dependencies". Setup & Updates was one of them until TASKS R348
+    retired it.
 
     **The narrowing, written down rather than quietly scoped.** Under any OTHER
     item a further "→" is not checked, because what follows it there is a
@@ -411,13 +413,7 @@ def _menu_model() -> dict[str, MenuTree]:
     The item itself is still checked.
     """
     children = _menu_children()
-    model: dict[str, MenuTree] = {
-        m: _tree(m, children) for m in ("file", "rip", "tools", "help")
-    }
-    center: MenuTree = {
-        _norm(_searchable(b)): {}
-        for b in _SECTION_BUTTON.findall(SETUP_CENTER.read_text(encoding="utf-8"))
-    }
+    model: dict[str, MenuTree] = {m: _tree(m, children) for m in _MENUS}
     # The console's buttons. Its Load…, Choose… and Use built-in went to the Run
     # tests screen on 2026-11-23 (TASKS R188), whose buttons, tabs and start-up
     # box (Use this test, Clear) are read as that window's.
@@ -442,14 +438,13 @@ def _menu_model() -> dict[str, MenuTree]:
     # The console opens from Run tests' Edit script… only, since Tools → Advanced
     # → Run test script… left (TASKS R262), so its buttons hang under that.
     run_tests[_norm("Edit script")] = console
-    for item, subs in (
-        ("Setup & Updates", center),
-        ("Run tests", run_tests),
-        ("Settings", settings),
+    for menu, item, subs in (
+        ("tools", "Run tests", run_tests),
+        ("settings", "Configure Platterpus", settings),
     ):
-        placed = _attach(model["tools"], _norm(item), subs)
+        placed = _attach(model[menu], _norm(item), subs)
         assert placed == 1, (
-            f"{item!r} was found {placed} times under Tools, so its buttons are "
+            f"{item!r} was found {placed} times under {menu}, so its buttons are "
             "not being checked; the menu moved and this model did not follow it"
         )
     return model
@@ -592,63 +587,65 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
     refuse each of the five shapes that shipped.
     """
     model = _menu_model()
-    # 5 direct Tools items since the two test tools moved into the Advanced
-    # submenu (2026-09-27; 6 before, when they were direct items and Advanced did
-    # not exist). Setup & Updates' section-button count went from 7 to 8 when
-    # Diagnose drive access… moved into it (2026-09-24). **4 direct Tools items
-    # from 0.6.63 (2026-09-28)**, when *Set cover art from file…* left Tools for
-    # the album's right-click menu, as planned a release earlier.
-    # 8 -> 7 Setup & Updates buttons (2026-12-04, TASKS R262): one cyanrip button.
-    assert len(model["tools"]) >= 4 and len(model["tools"]["setup & updates"]) >= 7
-    assert len(model["tools"]["settings"]) >= 20, "the Settings rows were not read"
-    # The submenu is expanded, and the console's buttons hang under it.
-    advanced = model["tools"]["advanced"]
-    # 2 -> 1 (TASKS R262): Run tests… is Advanced's one item.
-    assert len(advanced) >= 1, f"the Advanced submenu was not read: {advanced}"
+    # The five menus of TASKS R348 (the owner's layout of 2026-12-12), each at
+    # its real size: File 3, Rip 4, Tools 4, Settings 5, Help 5 (Report a
+    # problem ▸ counted as one, its 4 items under it). Before R348, Tools held
+    # Setup & Updates (7 buttons) and Advanced ▸ (Run tests…), and Settings was
+    # a Tools item.
+    sizes = {menu: len(model[menu]) for menu in _MENUS}
+    assert sizes == {"file": 3, "rip": 4, "tools": 4, "settings": 5, "help": 5}, sizes
+    assert len(model["help"]["report a problem"]) == 4, model["help"]
+    rows = model["settings"]["configure platterpus"]
+    assert len(rows) >= 20, "the Settings rows were not read"
     # 5 console buttons from 2026-11-23 (Run, Stop, Save transcript, Commands,
     # Close): its Load… and the start-up box moved to Run tests (TASKS R188). It
     # hangs under Run tests → Edit script… since TASKS R262.
-    assert len(advanced["run tests"]) >= 6, "the Run tests screen was not read"
-    edit_script = advanced["run tests"]["edit script"]
+    assert len(model["tools"]["run tests"]) >= 6, "the Run tests screen was not read"
+    edit_script = model["tools"]["run tests"]["edit script"]
     assert len(edit_script) >= 5, "the console's buttons were not read"
     named = sum(
         len(_PATH_START.findall(_plain(text))) for text in _user_facing_texts().values()
     )
     assert named >= 30, f"only {named} menu paths found — the scan broke"
     for good in (
-        "Tools → Setup & Updates… → Check dependencies.",
-        "**Tools → Advanced → Run tests…**",
-        "Tools → Advanced → Run tests… → Edit script…",
-        "Tools -> Advanced -> Run tests... -> Edit script... -> Commands",
-        "Tools -> Setup & Updates... -> Change cyanrip build...",
-        "Tools → Setup & Updates… → Change cyanrip build… → Install",
+        "Tools → Check dependencies.",
+        "**Tools → Run tests…**",
+        "Tools → Run tests… → Edit script…",
+        "Tools -> Run tests... -> Edit script... -> Commands",
+        "Settings -> Change cyanrip build...",
+        "Settings → Change cyanrip build… → Install",
+        "Settings → Configure Platterpus… → Goal",
+        "Settings → Set up drive…",
+        "Help → Check for updates…",
+        "Help → Report a problem → Copy diagnostics",
         "Help → About Platterpus",
-        # The Rip menu (2026-11-17): its own two items.
+        "File → Check an old rip…",
+        # The Rip menu (2026-11-17), and its cover item since R348.
         "**Rip → Start rip**",
         "Rip → Rip as unknown album…",
+        "Rip → Set cover art from file…",
     ):
         assert _dead_paths(good, model) == [], good
     for bad in (
-        "Tools → Check dependencies",
         "Tools → Settings → Check dependencies",
         "Tools → Diagnose entry",
         "Help → About",
-        "Tools → Setup & Updates… → Re-detect…",
-        # The two paths the Advanced move retired, and a wrong submenu: the walk
-        # has to reach the second and third levels to refuse the last two.
         "Tools → Run acceptance test…",
-        # The two items Run tests… replaced (TASKS R188), and the console's Load.
+        # Every path TASKS R348 retired: Setup & Updates, the Advanced submenu,
+        # Settings under Tools, and the four sending items straight under Help.
+        "Tools → Setup & Updates… → Check dependencies.",
+        "Tools → Setup & Updates… → Re-detect…",
+        "Tools → Advanced → Run tests…",
+        "Tools → Settings…",
+        "Tools → Unsure positions…",
+        "Tools → Check an old rip…",
+        "Help → Copy diagnostics",
+        "Help → Open logs folder",
+        "Settings → Check dependencies",
+        "Settings → Configure Platterpus… → Check dependencies",
+        # The two items Run tests… replaced (TASKS R188).
         "Tools → Advanced → Run acceptance test…",
-        "Tools → Advanced → Run acceptance test with an unknown disc…",
-        "Tools → Advanced → Run test script… → Load",
-        "Tools → Advanced → Uninstall Platterpus…",
-        "Tools → Advanced → Run test script… → Reload",
-        # Run tests is the one door to a test since TASKS R262.
-        "Tools → Advanced → Run test script…",
         "Rip → Quit",
-        # The two buttons Change cyanrip build… replaced (TASKS R262).
-        "Tools → Setup & Updates… → Check for cyanrip updates",
-        "Tools → Setup & Updates… → Choose a build…",
         # In the Rip menu only since TASKS R262 (2026-12-04).
         "File → Rip as unknown album…",
         "Rip → Cancel",
@@ -697,8 +694,8 @@ def _exact_model() -> dict[str, MenuTree]:
     """``{menu: MenuTree}`` keyed by each label exactly as it is shown.
 
     Mnemonics are removed and ``&&`` read as one ampersand; case and the "…"
-    are kept. Setup & Updates' section buttons hang under it; every other item
-    is a leaf, as in :func:`_menu_model`'s narrowing.
+    are kept. A submenu's items hang under its title (Help → Report a problem);
+    every other item is a leaf, as in :func:`_menu_model`'s narrowing.
     """
     children = _menu_children()
 
@@ -708,10 +705,7 @@ def _exact_model() -> dict[str, MenuTree]:
             for label, sub in children.get(menu, [])
         }
 
-    model = {m: tree(m) for m in ("file", "rip", "tools", "help")}
-    buttons = _SECTION_BUTTON.findall(SETUP_CENTER.read_text(encoding="utf-8"))
-    model["tools"]["Setup & Updates…"] = {_searchable_exact(b): {} for b in buttons}
-    return model
+    return {m: tree(m) for m in _MENUS}
 
 
 def _searchable_exact(label: str) -> str:
@@ -720,7 +714,9 @@ def _searchable_exact(label: str) -> str:
     return label.replace("&&", literal).replace("&", "").replace(literal, "&")
 
 
-_EXACT_PATH_START: Final[re.Pattern[str]] = re.compile(r"\b(File|Rip|Tools|Help) → ")
+_EXACT_PATH_START: Final[re.Pattern[str]] = re.compile(
+    r"\b(File|Rip|Tools|Settings|Help) → "
+)
 
 
 def _inexact_paths(text: str, model: dict[str, MenuTree]) -> list[str]:
@@ -757,9 +753,9 @@ def test_every_menu_path_in_the_help_uses_the_items_exact_words() -> None:
     from platterpus.help_content import user_guide
 
     model = _exact_model()
-    # Floor: the model holds the menus and Setup & Updates' buttons.
-    # 8 -> 7 (2026-12-04, TASKS R262): one cyanrip button.
-    assert len(model["tools"]["Setup & Updates…"]) >= 7, model["tools"]
+    # Floor: the model holds the five menus, and the Report a problem submenu's
+    # four items under its title (TASKS R348).
+    assert len(model["help"]["Report a problem"]) == 4, model["help"]
     texts = {
         "help_content.user_guide()": user_guide(),
         "guide/getting-started.md": GUIDE.read_text(encoding="utf-8"),
@@ -778,18 +774,20 @@ def test_the_exact_path_check_refuses_near_misses() -> None:
     model = _exact_model()
     for good in (
         "Tools → Uninstall Platterpus…",
-        "**Tools → Setup & Updates… → Set up drive…**",
-        "Tools → Setup & Updates… → Add app shortcut…",
-        "Tools → Advanced → Run tests…",
+        "**Settings → Set up drive…**",
+        "Settings → Add app shortcut…",
+        "Tools → Run tests…",
         "Help → Getting started…",
+        "Help → Report a problem → Open logs folder",
     ):
         assert not _inexact_paths(good, model), good
     for bad in (
         "Tools → Uninstall Platterpus",
-        "Tools → Setup & Updates… → Set up drive)",
-        "Tools → Settings.",
-        "Tools → setup & updates…",
-        "Tools → Setup & Updates… → Check dependencies…",
+        "Settings → Set up drive)",
+        "Settings → Configure Platterpus.",
+        "Settings → set up drive…",
+        "Tools → Check dependencies…",
+        "Help → Report a problem → Open logs folder…",
     ):
         assert _inexact_paths(bad, model), bad
 
@@ -847,7 +845,7 @@ def test_the_guide_has_one_section_on_reporting_a_problem() -> None:
     start = guide.index("## Reporting a problem")
     section = guide[start : guide.index("\n## ", start + 1)]
     plain = re.sub(r"\s+", " ", section.replace("*", ""))
-    assert "Help → Copy diagnostics" in plain
+    assert "Help → Report a problem → Copy diagnostics" in plain  # R348
     assert ISSUES_URL in plain
     assert "Report bundle" in plain
     ui = REPO_ROOT / "src" / "platterpus" / "ui"

@@ -2,10 +2,12 @@
 
 **Why a mixin of its own.** Since 2026-09-24 every user setting has exactly one
 control (:mod:`platterpus.ui.setting_homes`). Most live in Settings, which is
-modal and saves on OK or Apply. The rest live beside what they steer — the read
-offset's Apply tick-box in the drive wizard, the update channels in Setup &
-Updates, the startup test script in the script console — and those save as they
-are changed, because their windows have no OK button to wait for.
+modal to the main window and saves on OK or Apply (the Platterpus update channel
+among them since TASKS R348 retired Setup & Updates). The rest live beside what
+they steer — the read offset's Apply tick-box in the drive wizard, the cyanrip
+channel in Change cyanrip build…, the startup test script on Run tests — and
+those save as they are changed, because their windows have no OK button to
+wait for.
 
 So there are two ways a setting is written, and this file holds both, so neither
 grows a private copy of "validate, apply, push to the rip controls, save":
@@ -27,8 +29,10 @@ from PySide6.QtWidgets import QDialog
 
 from platterpus import settings_validation
 from platterpus.ui import message_boxes
+from platterpus.ui.help_dialogs import AboutDialog
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.settings_dialog import SettingsDialog
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.user_settings import SettingWrite, user_setting_names, with_values
 
 log = logging.getLogger(__name__)
@@ -37,7 +41,7 @@ log = logging.getLogger(__name__)
 class SettingsMixin(MainWindowShared):
     """Writing settings from their one home, and the Settings dialog's save."""
 
-    # --- Tools → Settings… -------------------------------------------------
+    # --- Settings → Configure Platterpus… ----------------------------------
 
     def _on_open_settings(self) -> None:
         dialog = SettingsDialog(
@@ -46,11 +50,12 @@ class SettingsMixin(MainWindowShared):
         # Apply saves through the same method as OK, then re-baselines the
         # dialog, so Cancel after Apply keeps what was applied.
         dialog.apply_requested.connect(lambda: self._apply_settings_from(dialog))
-        # The read offset row's Set up drive… (TASKS R180, UX review S2).
-        dialog.drive_setup_requested.connect(
-            lambda: self._drive_setup_from_settings(dialog)
-        )
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        # IT BLOCKS ONLY THE MAIN WINDOW (TASKS R348's window rule): through
+        # `run_window_modal`, window-modal. `exec()` on its own made it
+        # application-modal, which froze the User Guide, About and Run tests
+        # while Settings was open; window-modal keeps only the window whose
+        # settings it edits from changing under it.
+        accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
         if accepted:
             self._apply_settings_from(dialog)
         # Freed once read — see the release picker's `deleteLater` for why.
@@ -78,21 +83,6 @@ class SettingsMixin(MainWindowShared):
             message_boxes.warning(self, "Couldn't save settings", f"{exc}")
         dialog.mark_applied()
         self._refresh_setting_views()
-
-    def _drive_setup_from_settings(self, dialog: SettingsDialog) -> None:
-        """Settings' **Set up drive…**: the drive wizard, then the new offset.
-
-        The same wizard as Tools → Setup & Updates… → Set up drive…, for the
-        drive selected in this window, opened over Settings. It saves what it
-        changes as it always has (the offset per drive, its Apply tick-box
-        through :meth:`_save_user_setting`); Settings edits neither, and OK
-        writes only what was changed in Settings (`apply_user_edits`), so it
-        cannot write an old offset back. Once the wizard closes, the row shows
-        the offset the next rip will use.
-        """
-        log.info("settings: Set up drive… pressed")
-        self._on_drive_setup()
-        dialog.set_drive_offset(self._selected_drive_offset())
 
     # --- One setting, from its one control ---------------------------------
 
@@ -167,17 +157,17 @@ class SettingsMixin(MainWindowShared):
     def _refresh_setting_views(self) -> None:
         """Re-render the open windows that SHOW a setting another window edits.
 
-        Setup & Updates shows the read offset beside Set up drive…, and its
-        channel boxes must follow a change made by a script's ``set``; so must the
-        start-up settings, homed on the Run tests screen. Cheap: text
-        from values already in memory, no probe.
+        The start-up settings, homed on the Run tests screen, must follow a
+        change made by a script's ``set``; About's *Setup* section, the drive's
+        offset and setup it describes (TASKS R348). Cheap: text from values
+        already in memory, no probe.
         """
-        center = self._setup_center
-        if center is not None:
-            center.refresh_settings(self._config)
         run_tests = getattr(self, "_run_tests_dialog", None)
         if run_tests is not None:
             run_tests.refresh_settings(self._config)
+        about = self._single_windows.get("about")
+        if isinstance(about, AboutDialog):
+            about.refresh_setup()
 
     def _on_offset_applied_changed(self, applied: bool) -> None:
         """The drive wizard's "Apply this read offset to every rip" tick-box."""

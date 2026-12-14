@@ -6,9 +6,10 @@ need to pop up, sure, but if they can hold, then hold them."* The picker can hol
 so it waits until the main window is the one in use, then opens, if it is still
 wanted (`ui/hold_for_user.py`, `ui/main_window_picker.py`).
 
-These drive the real window and the real Setup & Updates window, which is
-modeless, as the owner's was: a check for a modal dialog alone would not have
-held the picker they saw.
+These drive the real window and a real modeless window of ours in use, as the
+owner's was: a check for a modal dialog alone would not have held the picker
+they saw. It was Setup & Updates until TASKS R348 retired it; the User Guide
+stands in since, modeless like every reading window under R348's window rule.
 """
 
 from __future__ import annotations
@@ -94,6 +95,18 @@ def _activate(widget: QWidget) -> None:
     assert QApplication.activeWindow() is widget, "the window never became active"
 
 
+def _open_tool_window(window: Any) -> QWidget:
+    """A modeless window of ours, open and in use: Help → User Guide.
+
+    Setup & Updates played this part until TASKS R348 retired it. The Guide is
+    modeless and parented to the main window, as that window was, and it is
+    one of the windows a person keeps open while working.
+    """
+    window._on_show_help()
+    guide: QWidget = window._single_windows["guide"]
+    return guide
+
+
 def _wait(seconds: float) -> None:
     """Let the event loop run, retry timers included, for ``seconds``."""
     deadline = time.monotonic() + seconds
@@ -114,9 +127,9 @@ def test_the_picker_waits_while_setup_and_updates_is_in_use(
     window = make_window()
     window._current_disc_id = _DISC
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
-    assert not setup.isModal(), "Setup & Updates is modeless; the test needs that"
+    assert not setup.isModal(), "the window in use is modeless; the test needs that"
 
     with caplog.at_level(logging.INFO, logger="platterpus.ui"):
         window._on_mb_releases(_DISC, _RELEASES)
@@ -183,7 +196,7 @@ def test_a_held_picker_for_a_disc_that_left_is_dropped(
     window = make_window()
     window._current_disc_id = _DISC
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._on_mb_releases(_DISC, _RELEASES)
     assert window._mb_picker_held_for == _DISC
@@ -209,7 +222,7 @@ def test_one_held_picker_per_disc(
     window = make_window()
     window._current_disc_id = _DISC
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._on_mb_releases(_DISC, _RELEASES)
     with caplog.at_level(logging.INFO, logger="platterpus.ui"):
@@ -254,7 +267,7 @@ def test_the_unknown_album_offer_waits_while_setup_and_updates_is_in_use(
     the offer does not open over it, and opens once the main window is back."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
 
     with caplog.at_level(logging.INFO, logger="platterpus.ui"):
@@ -291,7 +304,7 @@ def test_a_newer_disc_scan_drops_a_held_unknown_album_offer(
     hold forgotten so the new scan's own result can ask."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._handle_no_mb_match()
     held = window._disc_retries.request
@@ -319,7 +332,7 @@ def test_one_held_unknown_album_offer_per_scan(
     lookup) hold ONE offer: two would ask the same question twice in a row."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._handle_no_mb_match()
     with caplog.at_level(logging.INFO, logger="platterpus.ui"):
@@ -399,7 +412,7 @@ def test_the_first_run_offers_wait_while_setup_and_updates_is_in_use(
     window = make_window()
     fired = _record_first_run_offers(window, monkeypatch)
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
 
     with caplog.at_level(logging.INFO, logger="platterpus.ui"):
@@ -435,7 +448,7 @@ def test_held_first_run_offers_are_dropped_if_the_launch_turns_unattended(
     window = make_window()
     fired = _record_first_run_offers(window, monkeypatch)
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._maybe_offer_first_run_setup()
 
@@ -502,7 +515,7 @@ def test_the_automatic_ripper_offer_waits_while_setup_and_updates_is_in_use(
 ) -> None:
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     offer = _an_automatic_offer()
 
@@ -546,7 +559,7 @@ def test_a_check_the_user_starts_from_setup_and_updates_is_answered_at_once(
     would answer nobody."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     offer = _an_automatic_offer()
     _land(window, offer, automatic=False)
@@ -567,7 +580,7 @@ def test_a_newer_check_drops_a_held_automatic_offer(
 
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     _land(window, _an_automatic_offer(), automatic=True)
     assert window._held_ripper_offer is not None
@@ -595,7 +608,7 @@ def test_a_held_automatic_offer_is_dropped_when_the_window_is_hidden(
     """Waiting does not turn a closed window into a person: drop, and say why."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     _land(window, _an_automatic_offer(), automatic=True)
     window.hide()
@@ -698,7 +711,7 @@ def test_the_launch_dependency_report_waits_while_setup_and_updates_is_in_use(
 
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     report = _missing_required_report()
     budget = main_window_deps._DEP_RESOLVE_MAX_DEFERRALS
@@ -739,7 +752,7 @@ def test_a_check_the_user_started_is_answered_at_once_over_setup_and_updates(
     from the window the user is in, their answer is not held behind it."""
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     report = _missing_required_report()
     _land_check(window, report, launch=False)
@@ -761,7 +774,7 @@ def test_asking_during_the_launch_check_makes_it_the_users(
     _activate(window)
     window.run_dependency_check_async(launch=True)
     assert window._dep_check_is_launch, "floor: the launch check is not marked"
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     window._recheck_dependencies_for(lambda: None)
     assert not window._dep_check_is_launch, "the user's request left it held"
@@ -784,7 +797,7 @@ def test_a_newer_check_drops_a_held_launch_report(
 
     window = make_window()
     _activate(window)
-    setup = window.open_setup_center()
+    setup = _open_tool_window(window)
     _activate(setup)
     _land_check(window, _missing_required_report(), launch=True)
     _wait(0.05)

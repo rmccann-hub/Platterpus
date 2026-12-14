@@ -1362,8 +1362,8 @@ class ScriptRunner(
                 Outcome.FAIL,
                 f"the read offset for this drive is not known: {label or 'no drive is selected'} "
                 "is not in the AccurateRip drive list, and this drive has no "
-                "offset saved. Set the drive up once with Tools → Setup & Updates… → "
-                "Set up drive…, then run again.",
+                "offset saved. Set the drive up once with Settings → Set up drive…, "
+                "then run again.",
             )
             return
         if not setter(value, OffsetSource.ACCURATERIP_LIST):
@@ -4151,7 +4151,7 @@ class ScriptRunner(
             except OSError as exc:
                 saved = f" (in effect for this session; not saved to disk: {exc})"
         # And every open window that SHOWS a setting re-renders from the new
-        # config — Setup & Updates' channels and offset, the console's own script
+        # config — About's Setup lines, Run tests' and the console's own script
         # options. Without this they kept showing the value the script had just
         # replaced until reopened (found 2026-09-24). The window's one refresh,
         # called rather than restated, so a new view is added in one place.
@@ -4270,7 +4270,7 @@ class ScriptRunner(
         # **AND THE IN-APP ROUTE CANNOT SERVE A TEST PIN.** The ripper check reads
         # the fork's RELEASE MANIFEST, so it can only offer builds the fork has
         # published, and a test pin is by definition not a release. Leading with
-        # the fork's published list (Setup & Updates... -> Change cyanrip build...) sends an operator to a dialog
+        # the fork's published list (Settings -> Change cyanrip build...) sends an operator to a dialog
         # whose most honest answer is "your build is current" — which ends the
         # night here, again. The acceptance script's own header spends four
         # paragraphs on exactly this; the failure message contradicted it.
@@ -4284,7 +4284,7 @@ class ScriptRunner(
         else:
             how = (
                 f"FIX IT WITHOUT LEAVING THE APP:\n"
-                f"    Tools -> Setup & Updates... -> Change cyanrip build... -> Install\n"
+                f"    Settings -> Change cyanrip build... -> Install\n"
                 f"    (the build it needs is already selected)\n"
                 f"then start the acceptance test again.\n"
                 f"(Or, if you prefer a terminal: "
@@ -4683,6 +4683,11 @@ class ScriptRunner(
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
+        # Which windows of ours came forward while they must not, by name (TASKS
+        # R346): read here, on the GUI thread, as a plain string for the closure.
+        from platterpus.ui.dialogs.quiet_presentation import front_events_text
+
+        front_text = front_events_text()
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
         # closure below captures only these plain values, never `self` (TASKS
         # R104, 2026-11-03). Capturing `self` made the thread an owner of this
@@ -4748,6 +4753,7 @@ class ScriptRunner(
                 extra_text={
                     "DIAGNOSTICS.txt": diagnostics,
                     "COMPONENTS.json": components,
+                    "WINDOWS-TO-FRONT.txt": front_text,
                 },
             )
             if result.ok and result.path is not None:

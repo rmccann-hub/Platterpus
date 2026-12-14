@@ -369,7 +369,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             (
                 "abort-if-failed the read offset for this drive is not known — set "
-                "the drive up once (Tools, Setup and Updates, Set up drive), then "
+                "the drive up once (Settings, Set up drive), then "
                 "run again",
                 "skip-rest-if-failed the read offset for this drive is not known, so "
                 "these settings are not trusted; the run carries on at the next "

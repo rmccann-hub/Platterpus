@@ -7,7 +7,7 @@
 >
 > **Just want to test the release that's in your hand?** Follow
 > [`rig-session.md`](rig-session.md), the current run sheet, and run
-> **Tools → Advanced → Run tests…** in the app, which keeps everything a
+> **Tools → Run tests…** in the app, which keeps everything a
 > run makes — rips, screenshots, transcript and one `.tar.gz` — in one session
 > folder under `~/platterpus-rig/` ([`rig-scripts/README.md`](rig-scripts/README.md)).
 > The **Hardware test checklist** near the end of this document holds the hardware
@@ -65,7 +65,7 @@ Container backend: podman ___  / docker ___  (distrobox list)
 
 A run is only meaningful with the **log** attached:
 `~/.local/share/platterpus/log.txt` (and the rip's `.log` next to the FLACs).
-For a hard-to-reproduce issue, turn on **Settings → Debug logging** first — it
+For a hard-to-reproduce issue, turn on **Debug logging** (Settings → Configure Platterpus…, Advanced tab) first — it
 raises the log file to verbose DEBUG.
 
 > ⚠️ **Never put ripped audio in the repo** (`CLAUDE.md` Critical rule #8). These
@@ -155,7 +155,7 @@ distrobox needs installing (none on Bazzite/Silverblue). (3) Picard offer — yo
 call. Record any wizard step that fails **verbatim**.
 
 ### A5 — [ ] Drive setup (read offset)
-**Tools → Setup & Updates… → Set up drive…** *Expected:* the offset is **pre-filled** from the
+**Settings → Set up drive…** *Expected:* the offset is **pre-filled** from the
 AccurateRip drive list (e.g. **+667** for a BDR-209D) — one **Save offset**
 click, no disc. If your drive isn't in the list: look it up at
 accuraterip.com/driveoffsets.htm and **type it** into the manual field, then
@@ -211,7 +211,7 @@ full text in git history. Parity checklist: **Test 8**.)*
   and the time advances as phases change.
 
 ### A10 — [ ] In-app update (when a newer release exists)
-**Tools → Setup & Updates… → Check for updates.** *Expected:* one reply names Platterpus's and
+**Help → Check for updates….** *Expected:* one reply names Platterpus's and
 cyanrip's state; if Platterpus is newer, **Update Platterpus** downloads it in a window titled
 *Updating Platterpus to X.Y.Z* whose bar shows the percentage and time left (cancellable),
 shows phase labels (Downloading → Verifying → *"Installing — almost
@@ -331,7 +331,7 @@ recovers, never hangs or silently fails). One row = one test.
 
 | # | Force this | Expected behaviour | Recovery |
 |---|---|---|---|
-| D1 | **No drive / no disc** | Drive picker shows "(no drives found)"; *Tools → Setup & Updates… → Diagnose drive access…* explains why | insert disc / fix below |
+| D1 | **No drive / no disc** | Drive picker shows "(no drives found)"; *Tools → Diagnose drive access…* explains why | insert disc / fix below |
 | D2 | **Drive not readable** (user not in the drive's group) | Diagnosis names the exact `sudo usermod -aG … $USER` fix | run it, log out/in |
 | D3 | **No FUSE** (minimal host) | AppImage won't mount | run `APPIMAGE_EXTRACT_AND_RUN=1 ./…AppImage` |
 | D4 | **podman/distrobox absent** | Wizard offers to install them (one polkit prompt) | accept |
@@ -508,7 +508,7 @@ screenshots/strings for the README and the wizard's own help text — and confir
 the auto-filled offset matches an independent manual lookup.
 
 **Steps**
-1. Run **Tools → Setup & Updates… → Set up drive…** with your drive connected (no disc needed —
+1. Run **Settings → Set up drive…** with your drive connected (no disc needed —
    the lookup is by drive model).
 2. Capture the wizard's screens: the recognized-drive state (offset pre-filled,
    e.g. **+667** for the BDR-209D), and the save confirmation. Note the exact
@@ -598,7 +598,7 @@ trust a track** (`-Z N`) converges a near-miss to the AccurateRip consensus.
 
 **Steps**
 1. Rip the Police disc (A6). If a track reads as a near-miss/offset-variant
-   (T3-class), set Settings → **Extra matching reads to trust a track → 3** (2 is
+   (T3-class), set Settings → Configure Platterpus… → **Extra matching reads to trust a track → 3** (2 is
    the default) and re-rip.
    - [ ] The re-rip's argv includes `-Z 3` (visible in the log).
    - [ ] The track converges to the consensus CRC (matches Part B). (T5 is a
@@ -676,7 +676,7 @@ ffmpeg, so the front cover is force-saved to the album folder as `cover.<ext>`.
    ```
 
 **Run — once per format**
-2. Settings → **Output format → WavPack** → Save. Re-rip the same disc. Repeat for
+2. Settings → Configure Platterpus… → **Output format → WavPack** → OK. Re-rip the same disc. Repeat for
    **MP3** and **WAV**. (Each rip re-creates the FLAC + the chosen sibling; watch
    the rip log for `Transcode: N file(s) written.`) When you pick **WAV**, confirm
    the dialog shows the **⚠ "WAV keeps only basic tags: title, artist, album, track
@@ -771,13 +771,13 @@ row: the EAC-layout companion log (v0.4.16; on by default since 2026-11-12) and 
 presets (0.4.0).
 
 **Steps**
-1. Settings → confirm **EAC-style log** is ticked on a fresh config (the default) → rip → confirm
+1. In Settings → Configure Platterpus…, confirm **EAC-style log** is ticked on a fresh config (the default) → rip → confirm
    `<Album> (EAC-compatible).log` appears beside the rip, renders EAC's layout,
    is **plainly attributed to Platterpus and carries no checksum signature**,
    and `scripts/eac_parity.py` reads it interchangeably with cyanrip's own log
    as a *candidate*. Handed in as the *baseline* it is refused, exit 2, naming
    its first line (`docs/eac-parity.md`, P1).
-2. Settings → **Goal → Archival exact / Fast verified / Portable** — confirm
+2. Settings → Configure Platterpus… → **Goal → Archival exact / Fast verified / Portable** — confirm
    each preset snaps the format/verification controls as documented, and that
    editing any snapped control flips the goal to *Custom*. With **EAC-style log**
    unticked, choosing *Archival exact* ticks it; unticking it again leaves the
@@ -882,7 +882,7 @@ has happened here:
    binaries are not interchangeable evidence.
 2. **`--doctor` first.** It costs seconds and it fails on the things that would
    otherwise waste the disc pass.
-3. **Run Tools → Advanced → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
+3. **Run Tools → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
    end to end. Only a Full acceptance run counts as evidence. Do not stop at the first failure.
    **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
    disc, once, then the disc swaps.** Start it with the reference disc in, and
@@ -1207,7 +1207,7 @@ runs, and Full-size unless said):
 > which cyanrip build it installs by default, and any build a handshake round is testing
 > are shown in **Help → About Platterpus**; they are not repeated here because they move
 > with every release. The primary hardware route is the in-app acceptance run named at
-> the top of this document (**Tools → Advanced → Run tests…**, one session
+> the top of this document (**Tools → Run tests…**, one session
 > folder under `~/platterpus-rig/`; `docs/rig-scripts/README.md`, `docs/rig-session.md`).
 > The individual §A–§D cases below are still the record of what the acceptance script
 > does not cover. **This sheet is due a rewrite rather than another patch** — tracked in
@@ -1346,7 +1346,7 @@ one CRC over the whole disc, so one differing track changes it. Either outcome i
 
 ### 0 — [ ] Update to the release under test
 
-*Tools → Setup & Updates… → Check for updates* → download → verify → restart. *Help → About Platterpus* names the version —
+*Help → Check for updates…* → download → verify → restart. *Help → About Platterpus* names the version —
 write it into the **App version tested** blank at the top of this sheet, because every result
 below is about that build.
 Nothing else to set up — your settings are already right (see above).
@@ -1474,7 +1474,7 @@ default on the base class that this backend never overrode — so the flag was s
 probe carried on to its 600-second ceiling. Three separate comments in the code claimed it
 killed the process.
 
-1. Disc in. *Tools → Setup & Updates… → Set up drive…* → **Analyze cache**.
+1. Disc in. *Settings → Set up drive…* → **Analyze cache**.
 2. Wait ~15 seconds so it is genuinely reading, then **close the dialog**.
 
 - Expected: the dialog closes immediately, the app stays responsive, and **the disc spins
@@ -1576,7 +1576,7 @@ Its minimum size was a hand-picked guess 185 px shorter than the content needs. 
 440×300, the intro label was **73 px short** — the last lines of the explanation of what a
 read offset *is* simply weren't drawn.
 
-1. *Tools → Setup & Updates… → Set up drive…*
+1. *Settings → Set up drive…*
 2. Try to make the dialog as small as it will go. Drag every edge.
 
 - Expected: it **refuses** to shrink past the point where text would be cut off.
@@ -2021,7 +2021,7 @@ so the default setting destroyed a cover you had put there yourself.
 
 #### B7 — [ ] A bad read offset is refused, visibly
 
-*Tools → Setup & Updates… → Set up drive…* → try an offset far outside the sane range. Then try to force one
+*Settings → Set up drive…* → try an offset far outside the sane range. Then try to force one
 past the widget by hand-editing `~/.config/platterpus/config.toml` to
 `read_offset = 999999` and relaunching.
 
@@ -2042,7 +2042,7 @@ ls ~/.local/bin/ | grep -E "cyanrip|metaflac|flac|cd-paranoia"
 
 - Expected: **all four gone.** `cd-paranoia` was being orphaned — the exact repeat of the
   `flac` bug from earlier.
-- Re-run *Tools → Setup & Updates… → Run setup…* afterwards to put them back.
+- Re-run *Settings → Run setup again…* afterwards to put them back.
 
 **Result:** ☐ PASS ☐ FAIL — left behind: ____________
 
@@ -2052,7 +2052,7 @@ A GUI started from a desktop icon does not inherit a login shell's `PATH`, and
 `~/.local/bin` — where the container's tools are exported — is exactly what goes missing.
 
 1. Launch from the **application menu / desktop icon**, not a terminal.
-2. *Tools → Setup & Updates… → Check dependencies*. Expected: cyanrip, metaflac, flac, ffmpeg and cd-paranoia
+2. *Tools → Check dependencies*. Expected: cyanrip, metaflac, flac, ffmpeg and cd-paranoia
    all **found**.
 3. Rip a disc and confirm CTDB verification runs (it decodes with the host `flac`).
 
@@ -2094,7 +2094,7 @@ Rip the same disc twice (A then B), then:
 
 #### C5 — [ ] Whole-disc Test & Copy
 
-*Settings* → tick **"Verify every track with a second read (EAC-style Test & Copy)"** → OK.
+In *Settings → Configure Platterpus…*, tick **"Verify every track with a second read (EAC-style Test & Copy)"** → OK.
 Re-rip.
 
 ```sh
@@ -2118,7 +2118,7 @@ mv ~/.local/bin/cd-paranoia ~/.local/bin/cd-paranoia.bak
 ```
 
 1. Relaunch. *Set up drive* → **Analyze cache**. Expected: it says **cd-paranoia isn't
-   installed** and points at *Tools → Setup & Updates… → Run setup…* — not a vague "could not be
+   installed** and points at *Settings → Run setup again…* — not a vague "could not be
    determined".
 2. Rip a CD → works. **Cache defeat** keeps saying **Yes** because your drive's verdict is
    saved *per drive* and isn't re-probed — correct, it really was measured. What must never
@@ -2277,7 +2277,7 @@ Defensible either way, so it's your decision rather than something I'll just cha
 
 ### E — retired: the setup wizard builds the pinned fork (KDD-33)
 
-There is no hand-build step any more. *Tools → Setup & Updates… → Run setup…* clones the fork, detaches
+There is no hand-build step any more. *Settings → Run setup again…* clones the fork, detaches
 onto the handshake-verified pin, compiles it and re-exports it, and `--install-ripper` is the
 same step engine from a terminal — so the `INDEX 00` work arrives with the pin. Do **not**
 build upstream `master` over it: that replaces the binary every other result on this sheet is
@@ -2343,7 +2343,7 @@ same (`fork_source.BUILD_TAGS_BOUNDING_OVERREAD`, each read from its source).
 fixed 300-second limit, and stops before reading unless the installed ripper is one of
 those builds (`expect-ripper-bounds-overread`; `TASKS.md` R24). That script is the route on this drive, and the Settings toggle stays
 off; the procedure below is for a second drive. If a second optical drive ever comes into the picture, the
-procedure is: Settings → Overread on → rip one track → send the cyanrip `.log` (the line is
+procedure is: Settings → Configure Platterpus… → Overread on → rip one track → send the cyanrip `.log` (the line is
 near the top, beside `Overread mode:` / `Underread mode:`) → Overread back off.
 
 **Why it is still owed at all.** We ship the toggle, so our parser's handling of the accept

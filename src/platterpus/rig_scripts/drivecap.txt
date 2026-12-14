@@ -2,7 +2,7 @@
 # READ-SPEED CAP — what moves the drive's own read-speed cap between 14x and 40x?
 # =============================================================================
 #
-#   Run it:   Tools -> Advanced -> Run tests..., then Read-speed cap on the
+#   Run it:   Tools -> Run tests..., then Read-speed cap on the
 #             pre-built tab, with the reference disc in.
 #   Costs:    about 1.5 to 2 hours at the rig's speed. Three rips of one track each, one
 #             app rip of tracks 1 to 3 (section G2), and a whole-disc rip you
@@ -77,7 +77,7 @@ expect-cyanrip platterpus-fork
 log --- B. drive offset and disc ---
 set-drive-offset
 expect-drive-offset
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 expect-tracks 5+
 abort-if-failed no disc with five tracks is loaded — put the reference disc in, then run again
@@ -238,7 +238,7 @@ log send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
-log Help → Open the folder of files to send
+log Help → Report a problem → Open the folder of files to send
 log opens it at any time. It carries everything: this transcript,
 log the app log, the drive-speed history, the settings and every
 log rip's text and -j record. No audio.

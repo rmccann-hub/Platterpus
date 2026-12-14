@@ -141,7 +141,7 @@ class HealthVerbsMixin:
         """The selected drive's saved offset and cache verdict, read off the window.
 
         Through the window's one reader (`_selected_drive_setup_facts`), the one
-        Setup & Updates' drive line reads too, so the two cannot disagree.
+        About's Setup drive line reads too, so the two cannot disagree.
         """
         read = getattr(self._window, "_selected_drive_setup_facts", None)
         if read is None:
@@ -153,7 +153,7 @@ class HealthVerbsMixin:
         """``drive-setup``: current or stale, and the review's date, as INFO.
 
         Read through the window's one reader (`_selected_drive_setup_facts`), the
-        one Setup & Updates' drive row reads, so the two cannot disagree.
+        one About's Setup drive line reads, so the two cannot disagree.
         """
         read = getattr(self._window, "_selected_drive_setup_facts", None)
         try:

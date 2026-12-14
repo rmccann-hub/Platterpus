@@ -4147,6 +4147,11 @@ class RipperChoice:
         role = _CHOICE_NAMES.get(self.kind, self.kind)
         return f"{mark} {role}: {self.pin} ({self.build_tag})"
 
+    @property
+    def plain(self) -> str:
+        """The build's one plain first sentence; :attr:`why` is its Details."""
+        return plain_build_sentence(self.kind)
+
 
 #: Each :attr:`RipperChoice.kind` as a reader is told it
 #: (`docs/ux-design-principles.md` → *Terms both projects use*).
@@ -4155,6 +4160,30 @@ _CHOICE_NAMES: Final[dict[str, str]] = {
     "under-review": "Build under test",
     "test-pin": "Trial build",
 }
+
+
+#: ONE PLAIN FIRST SENTENCE PER KIND OF BUILD (TASKS R306, gap G34; the owner's
+#: word of 2026-12-09, *"Do recommended"*, option a). *Change cyanrip build…* and
+#: About described a build in the handshake's record: "both projects approved it
+#: in handshake round 44 … Over +platterpus.35 it asks the drive …". That record
+#: stays, under a *Details* line; this is what a person reads first. Each says
+#: what the build is FOR, in the glossary's words, with no round or release in it.
+_CHOICE_PLAIN: Final[dict[str, str]] = {
+    "approved": "The build this Platterpus installs; tested with it on real drives.",
+    "under-review": (
+        "The build being tested with this Platterpus now, before it is approved; "
+        "the Full acceptance run needs it."
+    ),
+    "test-pin": "A trial build for a test session; not approved yet.",
+}
+
+
+def plain_build_sentence(kind: str) -> str:
+    """The one plain first sentence for a build of ``kind`` (TASKS R306).
+
+    An unknown kind gets a sentence that claims nothing, never another kind's.
+    """
+    return _CHOICE_PLAIN.get(kind, "A cyanrip build this Platterpus can install.")
 
 
 def ripper_choices() -> list[RipperChoice]:

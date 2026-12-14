@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tools → Check an old rip…: verify, and fix, a rip already on disk (TASKS R204).
+"""File → Check an old rip…: verify, and fix, a rip already on disk (TASKS R204).
 
 Only the window (the owner's word of 2026-12-05): **Choose a folder…**, **Check**,
 the findings as plain text (``old_rip/wording.py``, the saved report's words),

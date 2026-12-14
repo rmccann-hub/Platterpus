@@ -334,7 +334,8 @@ def test_the_goal_line_explains_the_mark_while_a_preset_is_named() -> None:
     for goal in PRESETS:
         assert goal_status_text(goal, Config()) == GOAL_KEY_TEXT
     assert GOAL_KEY_TEXT == (
-        "◆ marks the options a goal sets. Change one and the goal becomes Custom."
+        "◆ marks the options a goal sets, and the tabs they are on. Change one "
+        "and the goal becomes Custom."
     )
 
 
@@ -342,7 +343,8 @@ def test_the_custom_line_names_what_differs_and_from_which_preset() -> None:
     one = replace(apply_preset(Config(), GOAL_FAST), output_format="wavpack")
     assert goal_status_text(GOAL_CUSTOM, one) == (
         "ⓘ Custom: Output format differs from Fast verified. ◆ marks the options "
-        "a goal sets. Change one and the goal becomes Custom."
+        "a goal sets, and the tabs they are on. Change one and the goal becomes "
+        "Custom."
     )
     three = replace(one, read_speed_mode="fixed", ctdb_verify_after_rip=False)
     assert goal_status_text(GOAL_CUSTOM, three).startswith(

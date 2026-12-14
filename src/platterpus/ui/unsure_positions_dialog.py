@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tools → Unsure positions…: list where a rip was unsure, and play each place.
+"""File → Check unsure positions…: list where a rip was unsure, and play each place.
 
 TASKS R205, parity with EAC, which lists a rip's suspicious positions and plays
 them. What the list means is ``unsure_positions.py``'s; this module is only the

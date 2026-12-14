@@ -13,7 +13,7 @@ report. That is the "may or may not work" the maintainer hit, and it is the
 same failure the "Open rip folder did nothing after I force-cancelled" report
 was (see :meth:`RipProgress.begin_rip`).
 
-The window's Help → Open logs folder already did the right thing: check the
+The window's Help → Report a problem → Open logs folder already did the right thing: check the
 bool, and if the desktop declined, show the path so the user can paste it into
 Dolphin. It did it *inline*, so the two buttons in the rip pane and the
 viewer's own "Open externally" never got it. This module is that one

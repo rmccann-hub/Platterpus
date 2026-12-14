@@ -192,7 +192,6 @@ MEASURED: frozenset[str] = frozenset(
         "RunTestsDialog",
         "ScriptConsoleDialog",
         "SettingsDialog",
-        "SetupCenterDialog",
         "UninstallDialog",
         "UnknownAlbumDialog",
         "UnsurePositionsDialog",
@@ -225,7 +224,6 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.dialogs.pending_installs import PendingInstallsDialog
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
-    from platterpus.ui.dialogs.setup_center import SetupCenterDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.find_release_dialog import FindReleaseDialog
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
@@ -238,7 +236,6 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.uninstall_dialog import UninstallDialog
     from platterpus.ui.unknown_album import UnknownAlbumDialog
     from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
-    from platterpus.user_settings import SettingWrite
 
     text_file = Path(tempfile.mkdtemp()) / "viewed.txt"
     text_file.write_text("a line\n", encoding="utf-8")
@@ -277,17 +274,6 @@ def _factories() -> dict[str, object]:
         ),
         "ScriptConsoleDialog": lambda: ScriptConsoleDialog(holder),
         "SettingsDialog": lambda: SettingsDialog(Config()),
-        "SetupCenterDialog": lambda: SetupCenterDialog(
-            None,
-            app_version="0.0.0",
-            ripper_pin="0000000",
-            ripper_version="0.0.0",
-            approved_by_round=0,
-            dependency_report=None,
-            actions={},
-            config=Config(),
-            save_setting=lambda _f, _v: SettingWrite(True),
-        ),
         "UninstallDialog": lambda: UninstallDialog(
             build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
             rips=(Path("/home/user/Music/rips"), ""),
@@ -1195,22 +1181,25 @@ def _measure_disc_loaded() -> dict[str, object]:
 #: Two cyanrip windows measured with what they really say, by key.
 REAL_CYANRIP_WINDOWS: tuple[str, ...] = (
     "HostSetupDialog[Updating cyanrip]",
-    "SetupCenterDialog[real pins, every check section]",
+    # Setup & Updates was measured here until TASKS R348 retired it; About now
+    # carries its status lines, so About is measured with them, from the window.
+    "AboutDialog[real pins, every check section]",
 )
 
 
 def _measure_real_cyanrip_windows() -> dict[str, object]:
-    """The cyanrip upgrade wizard and Setup & Updates, built by the real code.
+    """The cyanrip upgrade wizard and About, built by the real code.
 
     The factories build both from stand-ins — the setup wizard's own first-run
-    copy, and Setup & Updates with pin `0000000`, version `0.0.0`, round 0 — so
+    copy, and About with no window behind it, so no Setup section — so
     neither was ever measured saying what a user reads when a cyanrip build is
     installed or offered (audit, 2026-10-05, on the maintainer's *"odd cyanrip
     upgrades"*). The wizard is opened through `_begin_ripper_install`, the path
     the update offer and the build picker use, with its installer replaced by a
-    stand-in that does nothing, so nothing is built; Setup & Updates through
-    `open_setup_center`, with the real pins and a dependency report carrying
-    every section the check can report.
+    stand-in that does nothing, so nothing is built; About through the window's
+    Help → About Platterpus, with the real pins and a dependency report carrying
+    every section the check can report in its Setup section (Setup & Updates'
+    status lines until TASKS R348).
     """
     from unittest import mock
 
@@ -1258,10 +1247,11 @@ def _measure_real_cyanrip_windows() -> dict[str, object]:
         mock.patch.object(type(window), "run_setup_wizard", measure_the_wizard),
     ):
         window._begin_ripper_install(None, fork_source.FORK_PIN)  # type: ignore[attr-defined]  # a MainWindow
-    center = window.open_setup_center()  # type: ignore[attr-defined]  # a MainWindow
-    center.show_dependency_check_finished(_dependency_report_with_every_section())
-    measured[REAL_CYANRIP_WINDOWS[1]] = _measure_one(center)
-    window._setup_center = None  # type: ignore[attr-defined]  # a MainWindow
+    window._last_dependency_report = _dependency_report_with_every_section()  # type: ignore[attr-defined]  # a MainWindow
+    window._on_show_about()  # type: ignore[attr-defined]  # a MainWindow
+    about = window._single_windows["about"]  # type: ignore[attr-defined]  # a MainWindow
+    measured[REAL_CYANRIP_WINDOWS[1]] = _measure_one(about)
+    about.close()
     stop_window_threads(window)
     return measured
 

@@ -77,6 +77,7 @@ if TYPE_CHECKING:
 
     from PySide6.QtCore import QThread, QTimer, Signal
     from PySide6.QtWidgets import (
+        QDialog,
         QMessageBox,
         QProgressDialog,
         QSplitter,
@@ -118,7 +119,6 @@ if TYPE_CHECKING:
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
     from platterpus.rip_estimate import ReadRate
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
-    from platterpus.ui.dialogs.setup_center import SetupCenterDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel
     from platterpus.ui.drive_picker import DrivePicker
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
@@ -208,6 +208,9 @@ class MainWindowShared(_SeamBase):
     _mb_picker_held_for: str
     _open_release_picker: ReleasePickerDialog | None
     _current_num_tracks: int
+    #: The reading windows open now, one each, by key (``"about"``, ``"guide"``…;
+    #: ``MainWindow._show_single_window``, TASKS R348).
+    _single_windows: dict[str, QDialog]
     #: True when this launch is driving the GUI from a script rather than for a
     #: person (``--run-script``, or the saved autorun pair). Set by ``app.py``
     #: after the window is built and before the event loop starts; read at the
@@ -221,7 +224,7 @@ class MainWindowShared(_SeamBase):
     # Update check + install workers/threads and the install progress dialog.
     _update_worker: UpdateCheckWorker | None
     _update_thread: QThread | None
-    # The *ripper* update check (Setup & Updates' checks and Change cyanrip build…). A separate
+    # The *ripper* update check (Help → Check for updates… and Change cyanrip build…). A separate
     # slot from the app's own check on purpose: they are different subjects with
     # different consequences — taking a newer app is routine, taking a newer ripper
     # changes what every subsequent rip can claim about itself.
@@ -396,10 +399,6 @@ class MainWindowShared(_SeamBase):
     #: Start be written into the album it actually describes.
     _post_rip_records: dict[int, PostRipRecord]
     _drive_access_nudged: bool
-    #: Tools → Setup & Updates…, while it is open. Owned (created, raised,
-    #: retained) by ProvisioningMixin; declared here because SettingsMixin
-    #: refreshes what it shows when a setting it displays changes.
-    _setup_center: SetupCenterDialog | None
     #: The script console, while it is open. Owned by ProvisioningMixin; declared
     #: here for the same reason: SettingsMixin re-renders its script options when
     #: a script's `set` changes one.
@@ -549,7 +548,7 @@ class MainWindowShared(_SeamBase):
         def _interruption_blocker(self) -> str: ...
         def _modal_floor_blocker(self) -> str: ...
 
-        # Also UpdateMixin — the three checks the Setup & Updates window offers.
+        # Also UpdateMixin — the update checks the Help and Settings menus offer.
         # Declared here because ProvisioningMixin owns that window and calls them
         # on ``self``; the window is a placement, so the actions stay where their
         # logic lives.
@@ -563,7 +562,6 @@ class MainWindowShared(_SeamBase):
 
         # Defined in DependencyMixin (main_window_deps.py):
         def _on_check_dependencies(self) -> None: ...
-        def _show_dependency_check_in_setup_center(self) -> None: ...
 
         # Defined in SettingsMixin (main_window_settings.py) — each setting
         # saved from its one home (`ui/setting_homes.py`):

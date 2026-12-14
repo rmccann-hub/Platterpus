@@ -138,8 +138,8 @@ def is_offset_configured(decision: DriveOffset) -> bool:
 def describe_applied_offset(decision: DriveOffset) -> str:
     """What the next rip on the selected drive does with the offset, in one line.
 
-    Shared by Settings (which shows it read-only) and Setup & Updates (beside
-    *Set up drive…*), so the two can never word the same fact differently. The
+    Shared by Settings (which shows it read-only, Setup & Updates beside it
+    until TASKS R348), so the views never word the fact differently. The
     offset has ONE home, the drive-setup wizard, and these are views of it.
 
     "Not applied" is not "zero": with no offset no ``-s`` reaches cyanrip at

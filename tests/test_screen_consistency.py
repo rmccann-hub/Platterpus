@@ -249,7 +249,7 @@ def test_every_no_drive_message_has_one_title() -> None:
 
 
 def test_the_app_shortcut_has_one_set_of_titles() -> None:
-    """The first-run offer and Setup & Updates' button share their titles."""
+    """The first-run offer and Settings → Add app shortcut… share their titles."""
     path = UI / "main_window_provision.py"
     text = path.read_text(encoding="utf-8")
     old = {

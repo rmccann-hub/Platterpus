@@ -5,12 +5,14 @@ edited. This checks that editing it there does the right thing:
 
 * the drive wizard's **Apply this read offset to every rip** tick-box, which
   moved there from Settings;
-* the two update-channel tick-boxes in **Setup & Updates**;
+* the cyanrip channel in **Change cyanrip build…** (the Platterpus channel is a
+  Settings row since TASKS R348 retired Setup & Updates, saved with OK);
 * the three test-script settings in the **script console**;
 * ``MainWindow._save_user_setting``, the one writer all of them go through, and
   Settings' **Apply**, which goes through the other one;
-* the rip lock reaching a Setup & Updates window that was already open — a gap
-  found while moving *Diagnose drive access…* into it.
+* the rip lock reaching every item that changes a setting or uses the drive,
+  one by one since TASKS R348 (it reached them through Setup & Updates' window
+  before).
 """
 
 from __future__ import annotations
@@ -25,11 +27,8 @@ from test_ui_drive_setup_dialog import _StubBackend
 from test_ui_main_window import _make_window, _pin_pioneer
 
 from platterpus.config import Config
-from platterpus.drive_profiles import Confidence, OffsetRecord, OffsetSource
-from platterpus.offset_config import offset_for_drive
 from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
 from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
-from platterpus.ui.dialogs.setup_center import SetupCenterDialog
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
 from platterpus.update_check import CHANNEL_BETA, CHANNEL_STABLE
 from platterpus.user_settings import SettingWrite
@@ -49,26 +48,6 @@ def make_window(qapp: QApplication):
     for window in created:
         stop_window_threads(window)
         window.deleteLater()
-
-
-def _center(
-    config: Config,
-    save: Any,
-    actions: dict[str, Any] | None = None,
-    drive_offset: Any = None,
-) -> SetupCenterDialog:
-    return SetupCenterDialog(
-        None,
-        app_version="0.0.0",
-        ripper_pin="0000000",
-        ripper_version="0.0.0",
-        approved_by_round=0,
-        dependency_report=None,
-        actions=actions or {},
-        config=config,
-        save_setting=save,
-        drive_offset=drive_offset,
-    )
 
 
 # --- The drive wizard's Apply tick-box --------------------------------------
@@ -212,34 +191,30 @@ def test_settings_apply_saves_and_cancel_then_keeps_it(
     assert saved == [3]
 
 
-# --- Setup & Updates --------------------------------------------------------
+# --- The update channels ----------------------------------------------------
 
 
-def test_a_channel_click_saves_the_channel_string(qapp: QApplication) -> None:
-    calls: list[tuple[str, object]] = []
+def test_the_platterpus_channel_is_a_settings_row_saved_with_ok(
+    qapp: QApplication,
+) -> None:
+    """TASKS R348: Setup & Updates' tick-box is a row on Settings' Advanced tab,
+    carrying the channel STRING as its item data, saved with OK like the rest."""
+    from platterpus.ui.settings_dialog import SettingsDialog
+    from platterpus.ui.settings_groups import ADVANCED
 
-    def save(field: str, value: object) -> SettingWrite:
-        calls.append((field, value))
-        return SettingWrite(True)
-
-    center = _center(Config(), save)
-    assert center._app_beta_check.isChecked() is False
-    center._app_beta_check.setChecked(True)
-    center._app_beta_check.setChecked(False)
-    assert calls == [
-        ("update_channel", CHANNEL_BETA),
-        ("update_channel", CHANNEL_STABLE),
-    ]
-    assert "only stable Platterpus releases" in center._settings_status.text()
-    # The cyanrip channel moved into Change cyanrip build… (TASKS R262).
-    assert not hasattr(center, "_ripper_beta_check")
-
-
-def test_a_refused_channel_click_puts_the_box_back(qapp: QApplication) -> None:
-    center = _center(Config(), lambda _f, _v: SettingWrite(False, "nope"))
-    center._app_beta_check.setChecked(True)
-    assert center._app_beta_check.isChecked() is False
-    assert "Not changed: nope" in center._settings_status.text()
+    dialog = SettingsDialog(Config())
+    combo = dialog._update_channel_combo
+    assert dialog._groups.section_of(combo) == ADVANCED
+    assert combo.currentData() == CHANNEL_STABLE
+    combo.setCurrentIndex(combo.findData(CHANNEL_BETA))
+    assert dialog.to_config().update_channel == CHANNEL_BETA
+    # A config holding beta opens on beta.
+    assert (
+        SettingsDialog(
+            Config(update_channel=CHANNEL_BETA)
+        )._update_channel_combo.currentData()
+        == CHANNEL_BETA
+    )
 
 
 def test_the_cyanrip_channel_is_saved_from_change_cyanrip_build(
@@ -274,90 +249,64 @@ def test_the_cyanrip_channel_is_saved_from_change_cyanrip_build(
     assert checks == [True]
 
 
-def test_refresh_shows_the_config_and_saves_nothing(qapp: QApplication) -> None:
-    """The channels come from the config; the read offset from the SELECTED
-    drive (per drive since 2026-11-12), asked again on every refresh."""
-    calls: list[object] = []
-    shown = {"value": 6}
-    center = _center(
-        Config(),
-        lambda f, v: calls.append((f, v)) or SettingWrite(True),
-        drive_offset=lambda: offset_for_drive(
-            OffsetRecord(shown["value"], OffsetSource.MANUAL, Confidence.MEDIUM),
-            apply_offsets=True,
-        ),
-    )
-    center.refresh_settings(
-        Config(update_channel=CHANNEL_BETA, read_offset=999, override_read_offset=True)
-    )
-    assert center._app_beta_check.isChecked() is True
-    text = center._offset_label.text()
-    assert "+6 samples, applied to every rip on this drive" in text
-    assert "+999" not in text, "the global config value was shown as the drive's"
-    shown["value"] = 691  # another drive selected
-    center.refresh_settings(Config(override_read_offset=True))
-    assert "+691 samples" in center._offset_label.text()
-    assert calls == [], "re-rendering looked like a click"
+def test_diagnose_drive_access_is_a_tools_item(make_window: Any) -> None:
+    """TASKS R348: its one home is Tools (Setup & Updates' Drive section from
+    2026-09-24 until then), and the rip lock greys it."""
+    from PySide6.QtWidgets import QMenu
 
-
-def test_diagnose_drive_access_lives_in_setup_and_updates(make_window: Any) -> None:
     window = make_window()
-    tools = [
-        action.text()
-        for action in window.menuBar().actions()
-        if action.menu() is not None
-        for action in action.menu().actions()
+    homes = [
+        (menu.title(), action)
+        for menu in window.menuBar().findChildren(QMenu)
+        for action in menu.actions()
+        if "Diagnose" in action.text().replace("&", "")
     ]
-    assert not any("Diagnose" in text for text in tools), tools
-    center = window.open_setup_center()
+    assert [title for title, _a in homes] == ["&Tools"], homes
+    action = homes[0][1]
+    window._set_rip_lock(True)
     try:
-        assert center._actions["drive_diagnose"] == window._show_drive_access_diagnosis
-        assert "drive_diagnose" in center._buttons
+        assert not action.isEnabled()
     finally:
-        center.close()
+        window._set_rip_lock(False)
+    assert action.isEnabled()
 
 
-def test_a_rip_locks_a_setup_and_updates_window_that_was_already_open(
+def test_a_rip_locks_every_item_that_was_a_setup_and_updates_button(
     make_window: Any,
 ) -> None:
-    """The regression: greying the menu item only stopped it being OPENED.
+    """The regression R348 must not reopen: while a rip runs, nothing that uses
+    the drive, installs something or replaces the app can be started.
 
-    Before this, a Setup & Updates window left open when a rip started kept every
-    button live — Set up drive… → Analyze cache would spin the drive under the
-    rip. Every action is locked for the rip and unlocked after it.
+    Setup & Updates locked its own buttons when a rip started (greying the menu
+    item alone only stopped it being OPENED). Its buttons are menu items now,
+    each named in the rip lock.
     """
+    from PySide6.QtWidgets import QMenu
+
     window = make_window()
-    center = window.open_setup_center()
+    by_text = {
+        action.text().replace("&", ""): action
+        for menu in window.menuBar().findChildren(QMenu)
+        for action in menu.actions()
+    }
+    were_buttons = (
+        "Check for updates…",
+        "Change cyanrip build…",
+        "Check dependencies",
+        "Set up drive…",
+        "Diagnose drive access…",
+        "Run setup again…",
+        "Add app shortcut…",
+    )
+    for label in were_buttons:
+        assert by_text[label].isEnabled(), label
+    window._set_rip_lock(True)
     try:
-        assert all(button.isEnabled() for button in center._buttons.values())
-        window._set_rip_lock(True)
-        assert center._buttons, "no buttons to lock"
-        assert not any(button.isEnabled() for button in center._buttons.values())
-        assert "Locked while a rip runs" in center._settings_status.text()
-        # The channel boxes only decide what a later check offers; they stay live.
-        assert center._app_beta_check.isEnabled()
+        still = [label for label in were_buttons if by_text[label].isEnabled()]
+        assert still == [], f"live during a rip: {still}"
+    finally:
         window._set_rip_lock(False)
-        assert all(button.isEnabled() for button in center._buttons.values())
-        assert center._settings_status.text() == ""
-    finally:
-        center.close()
-
-
-def test_a_window_save_reaches_an_open_setup_and_updates(make_window: Any) -> None:
-    """A change made through the window's save path moves the open box.
-
-    Named for the path it drives. It used to be called
-    `test_a_script_set_reaches_an_open_setup_and_updates` while calling
-    `_save_user_setting` directly, never the `set` verb, and a script's `set`
-    did NOT reach the box (2026-09-24). The verb's own tests are below.
-    """
-    window = make_window()
-    center = window.open_setup_center()
-    try:
-        window._save_user_setting("update_channel", CHANNEL_BETA)
-        assert center._app_beta_check.isChecked() is True
-    finally:
-        center.close()
+    assert all(by_text[label].isEnabled() for label in were_buttons)
 
 
 def _run_script(window: Any, text: str) -> list[Any]:
@@ -379,20 +328,15 @@ def _run_script(window: Any, text: str) -> list[Any]:
     return list(run._report.steps)
 
 
-def test_a_script_set_reaches_an_open_setup_and_updates(make_window: Any) -> None:
-    """The `set` verb itself, against the real window and an open Setup & Updates."""
+def test_a_script_set_changes_the_platterpus_channel(make_window: Any) -> None:
+    """The `set` verb itself, against the real window (TASKS R348: no window
+    shows the channel while it is changed, so the config is what is checked)."""
     from platterpus.uiscript.report import Outcome
 
     window = make_window()
-    center = window.open_setup_center()
-    try:
-        assert center._app_beta_check.isChecked() is False
-        records = _run_script(window, "set update_channel beta")
-        assert [r.outcome for r in records] == [Outcome.PASS], records
-        assert window._config.update_channel == CHANNEL_BETA
-        assert center._app_beta_check.isChecked() is True
-    finally:
-        center.close()
+    records = _run_script(window, "set update_channel beta")
+    assert [r.outcome for r in records] == [Outcome.PASS], records
+    assert window._config.update_channel == CHANNEL_BETA
 
 
 def test_a_script_set_reaches_an_open_run_tests_screen(make_window: Any) -> None:

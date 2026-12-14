@@ -269,7 +269,8 @@ def test_describe_distinguishes_the_three_unknown_causes() -> None:
     timed_out = describe(CacheProbeResult(error="timed out", analyzed=True))
     inconclusive = describe(CacheProbeResult(analyzed=True, raw_output="odd report"))
 
-    assert "Setup & Updates" in missing  # tells them how to fix it
+    # Tells them how to fix it, by the menu item that does (TASKS R348).
+    assert "Settings → Run setup again…" in missing
     assert "too long" in timed_out or "timed out" in timed_out
     assert "log" in inconclusive  # points at the captured output
     # The whole point: three different problems read differently.

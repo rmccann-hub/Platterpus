@@ -6,14 +6,14 @@ is deliberate — a harness that is safer or simpler than the product makes the
 product's gap invisible.
 
 > **Read this first (v0.6.32).** The full acceptance run is now
-> **Tools → Advanced → Run tests…** inside the app (directly under
+> **Tools → Run tests…** inside the app (directly under
 > **Tools** on v0.6.61 and earlier), and that is the route to use. It makes the
 > session folder, holds off sleep, runs the batch, releases the lock and packs
 > one `.tar.gz` into the session's own folder under `~/platterpus-rig/` (it went to
 > `~/Downloads` until the one-folder rule of 2026-09-24, `test_session.plan_session`)
 > — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
 >
-> Check the ripper first: **Tools → Setup & Updates… → Check for updates** — and *which*
+> Check the ripper first: **Help → Check for updates…** — and *which*
 > offer to take depends on whether a handshake round is open, which is the thing
 > this note got backwards until v0.6.35.
 >
@@ -44,7 +44,7 @@ product's gap invisible.
 >
 > **The overnight and morning shell wrappers are retired.** The former
 > `platterpusovernight.sh` and `platterpusmorning.sh` did, from a terminal, what
-> Tools → Advanced → Run tests… now does inside the app — hold sleep off, run the
+> Tools → Run tests… now does inside the app — hold sleep off, run the
 > batch, gather every rip folder into one file. Two routes to one bundle is two
 > answers to *"which file do I upload"*, so the app's route is the only one. A
 > build older than v0.6.32 has no menu item; both files are still in the source
@@ -82,7 +82,7 @@ at its section E when the disc is not identified, on purpose, so the
 unknown-album path never ran in an acceptance run. This second script takes it
 (ruled 2026-10-05, `PLANNING.md` KDD-41 C4). Use a disc MusicBrainz does not
 know with at least two tracks: a CD-R you burned from your own recordings is the
-reliable choice. **Tools → Advanced → Run tests…**, choosing *Unknown-disc acceptance*,
+reliable choice. **Tools → Run tests…**, choosing *Unknown-disc acceptance*,
 runs it with the same session folder, sleep lock, settings restore and one file
 to send as the Full acceptance run; `--run-script unknowndiscacceptance` reaches the same
 file.
@@ -219,7 +219,7 @@ TASKS R270 (2026-12-05).
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|
-| **Tools → Advanced → Run tests…** (the one test bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 40; any dropped are counted in the bundle) |
+| **Tools → Run tests…** (the one test bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 40; any dropped are counted in the bundle) |
 | a `--run-script` run's own bundle (*"SEND THIS ONE FILE"*) | ✅ | ✅ | from 0.7.121, **every folder a scripted `cyanrip … -D` wrote** (`scriptrips/<folder>`, capped at 64, any dropped named); the app's own rips are still not gathered (`build_bundle()` is called without `album_dir`, open in `TASKS.md`); before 0.7.121, ❌ |
 | `--rig-session` | ✅ | ❌ | the **newest** `.platterpus.json` only |
 | `platterpuscollect.sh` | ✅ | partial | **newest rip only** |
@@ -294,7 +294,7 @@ two lines below edited for your disc.
 ./platterpus-x86_64.AppImage --run-script police-rerip.txt
 ```
 
-or, in a running window: **Tools → Advanced → Run tests…** → **Script file**, choose this file, then **Run** (it is not in the pre-built list: TASKS R188 left it off, as a record of round 7).
+or, in a running window: **Tools → Run tests…** → **Script file**, choose this file, then **Run** (it is not in the pre-built list: TASKS R188 left it off, as a record of round 7).
 
 > **⚠ It is the round-7 script, unchanged since.** Its section 0 expects the build
 > `platterpus-fork-gddf7ac3` (`0.9.4-rc1+platterpus.5`), so on any current build those
@@ -409,7 +409,7 @@ Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 
-Open `Tools → Advanced → Run tests… → Edit script…`, press **Commands**, and read the built-in reference — it is rendered
+Open `Tools → Run tests… → Edit script…`, press **Commands**, and read the built-in reference — it is rendered
 from the vocabulary table itself, so it cannot drift from what actually works.
 
 **Reaches:** the disc pipeline (`rescan`), album metadata (`album`,

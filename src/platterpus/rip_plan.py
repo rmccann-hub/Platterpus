@@ -130,10 +130,10 @@ def describe_rip_plan(
         )
         lines.append(
             f"{PLAN_PREFIX}   → If you wanted -Z on EVERY track from the first "
-            "read, turn ON Settings → 'Verify every track with a second read "
-            "(EAC-style Test & Copy)'. On a disc that fully matches AccurateRip, "
-            "dynamic mode means -Z is never applied at all and the rip's "
-            "secure-re-read counters stay at their single-pass values."
+            "read, turn ON 'Verify every track with a second read (EAC-style "
+            "Test & Copy)' on Configure Platterpus…'s Accuracy tab. On a disc that "
+            "fully matches AccurateRip, dynamic mode means -Z is never applied at "
+            "all and the rip's secure-re-read counters stay at single-pass values."
         )
     else:
         lines.append(
@@ -294,7 +294,7 @@ def describe_rip_plan(
     )
     lines.append(
         f"{PLAN_PREFIX}   Cache probe (--cache-probe): NEVER sent by a rip. Not part of our "
-        "argv surface; run it directly against the ripper (Tools → Advanced → Run "
-        "tests…, or the rig-session harness) if you need that measurement."
+        "argv surface; run it directly against the ripper (Tools → Run tests…, "
+        "or the rig-session harness) if you need that measurement."
     )
     return lines

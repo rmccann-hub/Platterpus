@@ -1,4 +1,4 @@
-"""The main window's half of Tools → Advanced → Run tests… (TASKS R188).
+"""The main window's half of Tools → Run tests… (TASKS R188).
 
 Extracted as a mixin, like the other ``main_window_*`` concerns (KDD-19), so the
 provisioning mixin (`main_window_provision`, past 2,000 lines and on the size
@@ -64,7 +64,7 @@ class RunTestsMixin(MainWindowShared):
         ) -> ScriptConsoleDialog: ...
 
     def open_run_tests_dialog(self) -> RunTestsDialog:
-        """Tools → Advanced → Run tests…: show the screen (one at a time)."""
+        """Tools → Run tests…: show the screen (one at a time, never blocking)."""
         from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
 
         existing = self._run_tests_dialog
@@ -80,13 +80,17 @@ class RunTestsMixin(MainWindowShared):
             read_rate=self._read_rate_for_current_drive(),
             save_setting=self._save_user_setting,
         )
-        # Deleted when it closes: `open()` returns at once and the window is its
+        # Deleted when it closes: `show()` returns at once and the window is its
         # parent, so without this every visit would leave a hidden dialog behind.
         # The reference is dropped with it, so nothing reaches a deleted widget.
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.destroyed.connect(self._forget_run_tests_dialog)
         self._run_tests_dialog = dialog
-        dialog.open()
+        # MODELESS (TASKS R348's window rule): a tool window never blocks. It
+        # was opened window-modal (`open()`), so the main window, its menus and
+        # the User Guide's buttons in it could not be used while choosing a test.
+        dialog.setModal(False)
+        dialog.show()
         return dialog
 
     def _forget_run_tests_dialog(self) -> None:
