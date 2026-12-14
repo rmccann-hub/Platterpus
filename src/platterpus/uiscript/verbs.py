@@ -968,6 +968,17 @@ _VERB_LIST: tuple[Verb, ...] = (
         "that step was sent --read-c2 and its record, read, has no track with C2 "
         "pointers",
     ),
+    # The fork's Q (our round 45 lap 2 S23): a second reader beside a rip.
+    Verb(
+        "cyanrip-alongside",
+        1,
+        None,
+        "cyanrip-alongside <args…> — while a rip this script started reads, run one "
+        "probe-only `cyanrip … -I` line on the drive anyway, through the `cyanrip` "
+        "verb's own checks, recording how the second reader fares (the `cyanrip` "
+        "verb refuses this; here it is the measurement). Errors with no rip "
+        "reading or without `-I`; a kill at its limit never frees the rip's drive",
+    ),
     # The fork's O (our round 45 lap 2 S24): a folder judged by its files' hashes.
     Verb(
         "record-folder-files",

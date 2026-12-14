@@ -117,6 +117,7 @@ text is taken verbatim as one value.
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
 | `record-accurate-stream` | 1 | ready | record-accurate-stream <label> — the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line |
 | `compare-c2-positions` | 0 | ready | compare-c2-positions — the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers |
+| `cyanrip-alongside` | 1+ (rest of line) | ready | cyanrip-alongside <args…> — while a rip this script started reads, run one probe-only `cyanrip … -I` line on the drive anyway, through the `cyanrip` verb's own checks, recording how the second reader fares (the `cyanrip` verb refuses this; here it is the measurement). Errors with no rip reading or without `-I`; a kill at its limit never frees the rip's drive |
 | `record-folder-files` | 2 | ready | record-folder-files <label> <folder> — keep every file under <folder> (inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size and modification time, read off the GUI thread (info) |
 | `compare-folder-files` | 3 | ready | compare-folder-files <before> <after> <same|replaced> — two record-folder-files labels: `same` passes when no file was added, removed or written; `replaced` when every file was written again (new content, or the same content with a new time); errors when <before> holds no file |
 | `record-read-stalls` | 1 | ready | record-read-stalls <label> — the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info) |
@@ -443,6 +444,7 @@ found nothing wrong*.
       "track-title",
       "decline-if-known",
       "expect-refused",
+      "cyanrip-alongside",
       "swap-disc",
       "skip-rest-if-failed",
       "app-log",
@@ -989,6 +991,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "compare-c2-positions \u2014 the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers"
+    },
+    {
+      "name": "cyanrip-alongside",
+      "min_args": 1,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "cyanrip-alongside <args\u2026> \u2014 while a rip this script started reads, run one probe-only `cyanrip \u2026 -I` line on the drive anyway, through the `cyanrip` verb's own checks, recording how the second reader fares (the `cyanrip` verb refuses this; here it is the measurement). Errors with no rip reading or without `-I`; a kill at its limit never frees the rip's drive"
     },
     {
       "name": "record-folder-files",

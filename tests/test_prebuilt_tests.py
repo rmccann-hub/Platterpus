@@ -159,15 +159,24 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `compare-drive-speed`; the header, Help and the test plan name the two more
 #: changes: 1274 steps to 1287 (1537 expanded); the one-disc file has no swaps
 #: and does not change.
+#: Re-pinned 2026-12-14 for the fork's I1 to I3 and Q (round 45 lap 1 S28, our
+#: lap 2 S22 and S23): four sections after J in the cancel block, the app's
+#: Cancel while the drive opens, straight after a track's read and during a
+#: `-Z 2` re-read, each with `expect-drive-free 600` and `sigterm-world`, and
+#: J3, one `cyanrip-alongside -I` beside a one-track rip: 1287 steps to 1331
+#: (1581 expanded); the one-disc file the same 44, 1152 to 1196. The header's
+#: figure is the Run tests list's, worked out from the script at the rig's
+#: speed since the run grew: about 17 to 27 hours (19 to 29 while a round
+#: compares two builds), as Help and the glossary say.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "c48a804138264329f7addae99560bad035a639e293c878ae435b9e0dafe29dfd",
-        1287,
+        "1e17afc290f183984d764f8f8a44a6964146e9b7e8cdac440d3a3a5f43bc2fb3",
+        1331,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "c72151e118343fcc2000ee73218f3d94530afe6596d8147ad148cacd3e2fca09",
-        1152,
+        "22ee2fed6a8a6661ba323d7295005df483aa18c2520f76cbcc23576287e9527f",
+        1196,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -356,7 +365,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1537), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1581), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

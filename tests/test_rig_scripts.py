@@ -1089,6 +1089,23 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
+    "I1": (
+        "the fork's I1 (round 45): the rip is cancelled on purpose two seconds in, "
+        "so no post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "I2": (
+        "the fork's I2: cancelled on purpose the moment track 1 is done, so no "
+        "post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "I3": (
+        "the fork's I3: cancelled on purpose during a `-Z 2` re-read of track 3, "
+        "so no post-rip check starts; `sigterm-world` records the log it left."
+    ),
+    "J3": (
+        "the fork's Q (round 45): a second reader runs beside this rip on purpose, "
+        "and the rip's result is recorded as information (`record-accuracy`), "
+        "never graded: our lap 2 S23 declared it never a failure of either build."
+    ),
     "X7": (
         "TASKS R265's decision 2, the owner's \"Allow, as a measurement\": the tray "
         "is asked to open under the rip, and if the lock does not hold the rip "
@@ -2213,7 +2230,14 @@ def _rip_wait_sites() -> list[tuple[Path, int, list[str]]]:
 #: rip ended. X7 (the tray asked to open under a locked rip): its `wait-for-rip`
 #: was added on 2026-12-08 after the owner's Full run went on without it (TASKS
 #: R312); the rip is ended there, and what it read is recorded, never graded.
-_DECLARED_MEASUREMENT_RIPS: Final[frozenset[str]] = frozenset({"lockedeject"})
+_DECLARED_MEASUREMENT_RIPS: Final[frozenset[str]] = frozenset(
+    {
+        "lockedeject",
+        # J3 (the fork's Q, round 45): a second reader beside this rip is the
+        # case measured, graded as information, never as either build's failure.
+        "secondreader",
+    }
+)
 
 
 def _is_a_declared_measurement(path: Path, line_no: int) -> bool:

@@ -53,6 +53,7 @@ from platterpus.cancel_cause import (
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.accuracy_verbs import AccuracyVerbsMixin
 from platterpus.uiscript.accurate_stream_verbs import AccurateStreamVerbsMixin
+from platterpus.uiscript.alongside_verbs import AlongsideVerbsMixin
 from platterpus.uiscript.applog_verbs import AppLogVerbsMixin
 from platterpus.uiscript.artifact_verbs import ArtifactVerbsMixin
 from platterpus.uiscript.block_verbs import BlockVerbsMixin
@@ -368,6 +369,9 @@ class _CyanripJob:
     #: The kill bound this job was started under (`cyanrip-timeout`), kept with
     #: the job so the tick's unreapable-child check waits the same bound.
     timeout_s: float = CYANRIP_VERB_TIMEOUT_S
+    #: Started by `cyanrip-alongside` while an app rip reads (the fork's Q): its
+    #: drive is the app rip's, so a kill of this job never frees the drive.
+    alongside: bool = False
 
 
 @dataclass
@@ -456,7 +460,7 @@ def _preflight(steps: list[Step]) -> list[str]:
                 "'NOT IMPLEMENTED' rows in docs/script-language.md"
             )
             continue
-        if step.verb != "cyanrip":
+        if step.verb not in ("cyanrip", "cyanrip-alongside"):
             continue
         refusal = sanitise_cyanrip_args(args_as_preflight_sees_them(list(step.args)))
         if refusal is not None:
@@ -480,6 +484,7 @@ class ScriptRunner(
     DriveStateVerbsMixin,
     AccurateStreamVerbsMixin,
     DamagedReadVerbsMixin,
+    AlongsideVerbsMixin,
     FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
     EstimateVerbsMixin,
@@ -624,6 +629,8 @@ class ScriptRunner(
         self._last_cyanrip_exit: int | None = None
         self._last_cyanrip_output: str = ""
         self._last_cyanrip_argv: list[str] = []
+        #: True only inside `cyanrip-alongside`'s call of `_do_cyanrip` (Q).
+        self._cyanrip_alongside: bool = False
         #: The installed ripper's build tag, LATCHED — set the first time any
         #: `cyanrip` verb's output yields one, updated if a later one yields a
         #: different one, and **never cleared**. `(ripper)` reads this and not
@@ -866,6 +873,11 @@ class ScriptRunner(
 
     def _free_reader(self, job: _CyanripJob, why: str) -> None:
         """Free a killed call's drive, and keep it so the bundle waits (R258)."""
+        if job.alongside:
+            # The drive is the app rip's: freeing it would stop THAT reader, the
+            # rip whose result `cyanrip-alongside` measures. Its own kill stands.
+            log.warning("%s beside a rip: the drive is the rip's, not freed", why)
+            return
         device = _free_the_jobs_drive(job, selected_device(self._window) or "", why)
         if device is not None and device not in self._readers_to_release:
             self._readers_to_release.append(device)
@@ -2068,7 +2080,11 @@ class ScriptRunner(
         from platterpus.uiscript.verbs import PROBE_FLAGS
 
         is_probe = bool(args) and all(arg in PROBE_FLAGS for arg in args)
-        if not is_probe and getattr(self._window, "_rip_worker", None) is not None:
+        # The one exception is `cyanrip-alongside` (the fork's Q), which runs a
+        # `-I` probe beside the rip ON PURPOSE, to measure exactly this.
+        alongside = self._cyanrip_alongside
+        rip_reading = getattr(self._window, "_rip_worker", None) is not None
+        if not is_probe and rip_reading and not alongside:
             self._record(
                 step,
                 Outcome.FAIL,
@@ -2124,6 +2140,7 @@ class ScriptRunner(
             cwd=workdir,
             note="; ".join(identity_notes),
             timeout_s=self._cyanrip_timeout_s,
+            alongside=self._cyanrip_alongside,
         )
 
         timeout_s = job.timeout_s
