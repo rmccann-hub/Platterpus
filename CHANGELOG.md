@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- The evidence filing tool names the damaged disc's secure re-read folder, which the rerun of 2026-12-13 was the first to reach (on evidence at `6c8bb8a2`).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added

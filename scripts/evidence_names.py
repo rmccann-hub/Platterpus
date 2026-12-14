@@ -45,6 +45,8 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     ("drivecap console close", "drivecapconsoleclose"),
     # 0.7.135's Full acceptance run (filed 2026-12-13), the first to reach Z4:
     # track 18 of the damaged disc, cancelled 60 s in.
+    # The rerun of 2026-12-13 reached N3: the damaged disc's secure re-read.
+    ("damaged secure reread", "damagedsecurereread"),
     ("damaged sigterm", "damagedsigterm"),
     ("isrc without the option", "isrcwithout"),
     ("isrc with the option", "isrcwith"),
