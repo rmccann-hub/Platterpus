@@ -313,10 +313,13 @@ _VERB_LIST: tuple[Verb, ...] = (
     Verb(
         "wait-for-rip",
         1,
-        1,
-        "wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what "
-        "the script expects, and past it the wait goes on (the step says so) up "
-        "to a 10-hour ceiling, which ends the run and cancels that rip",
+        2,
+        "wait-for-rip <seconds> [overnight] — wait for the rip to finish; "
+        "<seconds> is what the script expects, and past it the wait goes on (the "
+        "step says so) up to a 10-hour ceiling, which ends the run and cancels "
+        "that rip. `overnight` raises that ceiling to 16 hours for this step "
+        "alone: the damaged disc's whole-disc secure re-read, the last unattended "
+        "work of a Full acceptance run (TASKS R356)",
     ),
     Verb(
         "cancel-rip",

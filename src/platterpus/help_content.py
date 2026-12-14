@@ -702,16 +702,17 @@ to run afterwards; send that one file.
   reading every track at least twice) plus shorter partial rips and five repeat
   rips, then runs every other test that uses the reference disc (Drive mode,
   Disc ISRC, the over-read probe, Drive speed and Read-speed cap). Then it
-  **asks you to change the disc**: the tray opens and the test window says which
-  disc to put in, first the damaged disc (it also re-reads that whole disc, which
-  can take most of a day), then each disc of the census, then a disc MusicBrainz
-  does not know. It waits for you (up to twelve hours), and carries on by itself
-  once the drive has read the new disc. Putting the same disc back does not
-  count; the tray opens again. To end the census, close the tray with no disc
-  in it, or put the reference disc back. To skip the unknown disc, do the same:
-  a skipped part is declined, not failed, and so is a disc MusicBrainz knows.
-  The last step asks for the reference disc if it is not in, starts a rip and
-  asks you to close the test window while the rip reads. The list gives each
+  **asks you to change the disc**, every change in one evening: the tray opens
+  and the test window says which disc to put in, first each disc of the census,
+  then a disc MusicBrainz does not know, and last the damaged disc. It waits
+  for you (up to twelve hours), and carries on by itself once the drive has
+  read the new disc. Putting the same disc back does not count; the tray opens
+  again. To end the census, put the reference disc back, or close the tray with
+  no disc in it. To skip the unknown disc, do the same: a skipped part is
+  declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads the
+  whole damaged disc overnight (up to sixteen hours). In the morning the last
+  step asks for the reference disc, starts a rip and asks you to close the test
+  window while the rip reads. The list gives each
   test's length, worked out from its script at your drive's speed: at the
   project test rig's recorded speed the Full acceptance run is about 16 to 25
   hours (17 to 27 while a newer cyanrip build is being tested, when it also
@@ -766,8 +767,9 @@ these in its test window when it gets there:
   pressed the eject button*. It appears only while the tray lock holds, which
   it never has on the test rig, so you will most likely not see it.
 - **The empty tray** (section Z1): when the tray opens for the damaged disc,
-  take the reference disc out, close the tray with nothing in it, wait about
-  20 seconds, then open it again and put the damaged disc in.
+  take out the disc in it, close the tray with nothing in it, wait about
+  20 seconds, then open it again and put the damaged disc in. That is the
+  last disc change until the morning.
 - **After the run:** suspend the computer and wake it, then run **Disc
   census**; restart it, then run **Disc census**; power it off fully, then run
   **Disc census**. Send each of the three bundles.

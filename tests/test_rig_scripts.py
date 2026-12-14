@@ -1493,11 +1493,21 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
     offenders: list[str] = []
     examined = 0
     for path in _scripts():
-        for line_no, seconds in _wait_requests(path.read_text(encoding="utf-8"), verb):
+        text = path.read_text(encoding="utf-8")
+        # TASKS R356: a `wait-for-rip` that says `overnight` has its own ceiling,
+        # read from the runner as the step would read it; every other step is
+        # held to the ordinary one.
+        own_cap = {
+            step.line_no: runner.rip_wait_ceiling(step.args[1:])[0]
+            for step in uiscript.parse(text)
+            if verb == "wait-for-rip" and step.verb == verb
+        }
+        for line_no, seconds in _wait_requests(text, verb):
             examined += 1
-            if seconds > cap:
+            step_cap = own_cap.get(line_no, cap)
+            if seconds > step_cap:
                 offenders.append(
-                    f"{path.name}:{line_no} asks {seconds:.0f}s, cap is {cap:.0f}s"
+                    f"{path.name}:{line_no} asks {seconds:.0f}s, cap is {step_cap:.0f}s"
                 )
     # The floor. If the parse stopped yielding these steps this test would pass
     # having compared nothing — the shape this file's own header refuses.
@@ -1511,6 +1521,31 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
         f"measures a state the script does not think it is in:\n  "
         + "\n  ".join(offenders)
     )
+
+
+def test_the_overnight_ceiling_is_asked_for_by_the_damaged_discs_reread_alone() -> None:
+    """TASKS R356: sixteen hours for ONE step, never the global cap.
+
+    The owner chose a longer wait for the damaged disc's whole-disc secure
+    re-read (N3), after the run was reordered so it is the night's last
+    unattended work. A second step quietly using the word would be the global
+    cap raised by another name, so every committed script is swept: the word
+    appears on N3's wait in the Full acceptance run alone (the Damaged disc
+    bundle runs the same block, which is not a file of its own here).
+    """
+    from platterpus.uiscript import runner
+
+    assert runner.MAX_OVERNIGHT_RIP_WAIT_S == 16 * 60 * 60, "the owner's number"
+    assert runner.MAX_RIP_WAIT_S == 10 * 60 * 60, "the global ceiling did not move"
+    users: list[str] = []
+    for path in _scripts():
+        section = ""
+        for step in uiscript.parse(path.read_text(encoding="utf-8")):
+            if step.verb == "log" and step.joined().startswith("--- "):
+                section = step.joined().split(".")[0].removeprefix("--- ")
+            if step.verb == "wait-for-rip" and runner.OVERNIGHT_WORD in step.args:
+                users.append(f"{path.name}:{section}")
+    assert users == ["fullacceptance.txt:N3"], users
 
 
 def test_the_clamp_check_can_actually_fail() -> None:

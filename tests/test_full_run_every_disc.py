@@ -220,10 +220,12 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
     sections = [m.group(1) for line in text.splitlines() if (m := _HEADER.match(line))]
     q = sections.index("Q")
     assert sections[q + 1 :] == [
-        *("Z1", "Z2", "Z3", "Z4", "Z5", "Z6"),
-        *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
+        # TASKS R356 (the owner, 2026-12-14): the swaps a person attends first,
+        # in one evening, and the damaged disc last, its re-read overnight.
         "Z7",
         "Z10",  # TASKS R277: a disc MusicBrainz does not know
+        *("Z1", "Z2", "Z3", "Z4", "Z5", "Z6"),
+        *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
         "Z9",
     ]
     assert sections[-1] == "Z9", "closing the console ends the run: it is last"
@@ -266,15 +268,25 @@ def _section_steps(letter: str) -> list[Step]:
 def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     """TASKS R277, the owner's word of 2026-12-05: the damaged disc's secure
     re-read joins Full right after Z6, so it costs no swap of its own, and its
-    wait cancels nothing inside the rip's own limits (R253)."""
-    from platterpus.uiscript.runner import MAX_RIP_WAIT_S
+    wait cancels nothing inside the rip's own limits (R253).
+
+    TASKS R356, the owner's word of 2026-12-14 (*"Reorder, longer wait"*): it is
+    the last of the swaps, after the census and the unknown disc, so it runs
+    overnight with nobody waiting on it, and its wait expects the OVERNIGHT
+    ceiling, sixteen hours, which the step asks for itself; Z9 alone follows it.
+    """
+    from platterpus.uiscript.runner import MAX_OVERNIGHT_RIP_WAIT_S, OVERNIGHT_WORD
 
     order = blocks.FULL_ORDER
     assert (
-        order.index("damagedtests")
+        order.index("censusloop")
+        < order.index("unknownswap")
+        < order.index("damagedswap")
+        < order.index("damagedtests")
         < order.index("damagedsecure")
-        < order.index("censusloop")
+        < order.index("consoleclose")
     )
+    assert order.index("consoleclose") == order.index("damagedsecure") + 1
     steps = _full_steps()
     z1 = next(i for i, s in enumerate(steps) if s.source.startswith("log --- Z1."))
     rip = next(
@@ -291,8 +303,10 @@ def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     assert verbs.count("rip") == 1 and ("select-tracks", ("all",)) in [
         (s.verb, s.args) for s in n3
     ]
-    waits = [float(s.args[0]) for s in n3 if s.verb == "wait-for-rip"]
-    assert waits == [MAX_RIP_WAIT_S], "it expects the ceiling, the only cancel"
+    waits = [s.args for s in n3 if s.verb == "wait-for-rip"]
+    assert waits == [(str(int(MAX_OVERNIGHT_RIP_WAIT_S)), OVERNIGHT_WORD)], (
+        "it expects the overnight ceiling, the only cancel, and asks for it"
+    )
     assert "cancel-rip" not in verbs and "cyanrip-timeout" not in verbs
     assert ("set", ("rip_goal", "archival")) in [(s.verb, s.args) for s in n3]
 
@@ -302,11 +316,13 @@ def test_the_unknown_disc_part_is_asked_for_after_the_census_and_can_be_declined
 ):
     """TASKS R277: Z10 runs Unknown-disc acceptance's E, F and G once, inside one
     run-block, so an optional swap the person skips, or a disc MusicBrainz
-    knows, declines all of it; Z9 then asks for the reference disc back."""
+    knows, declines all of it; Z9 then asks for the reference disc back.
+    Since TASKS R356 the damaged disc comes between them, after Z10."""
     order = blocks.FULL_ORDER
     assert (
         order.index("censusloop")
         < order.index("unknownswap")
+        < order.index("damagedswap")
         < order.index("consoleclose")
     )
     steps = _full_steps()
@@ -340,10 +356,13 @@ def test_every_step_after_q_runs_only_in_a_full_size_run() -> None:
     would run the unknown-disc rips in a Standard or Quick run. The cut makes
     them Full-size; this reads the size each step after Q runs at."""
     declared: str | None = None
-    past_q = False  # from Z1, the first section after Q
+    past_q = False  # from the first section after Q (Z7, since TASKS R356)
     counted = 0
+    seen_q = False
     for step in _full_steps():
-        if step.source.startswith("log --- Z1."):
+        if step.source.startswith("log --- Q."):
+            seen_q = True
+        elif seen_q and _HEADER.match(step.source):
             past_q = True
         if step.verb == "run-size":
             declared = step.args[0]

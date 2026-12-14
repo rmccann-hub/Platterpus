@@ -191,6 +191,50 @@ MAX_WAIT_S: float = 600.0
 #: time limit, the chase budget), and only this ceiling cancels one.
 MAX_RIP_WAIT_S: float = 10 * 60 * 60
 
+#: **SIXTEEN HOURS, FOR ONE KIND OF STEP ONLY: ``wait-for-rip <s> overnight``**
+#: (the owner, 2026-12-14, TASKS R356: *"Reorder, longer wait (Recommended)"*).
+#: The global ceiling above stays ten hours, and every other wait keeps it. The
+#: one step that needs more is the damaged disc's whole-disc secure re-read (the
+#: Full acceptance run's N3, and the Damaged disc bundle's): on 2026-12-13 it
+#: started at 23:19Z and, at the ten-hour ceiling, was reading track 18's pass 4
+#: at 96 %, so the ceiling cancelled it and ended the run before N4, N5, the
+#: census, the unknown disc and Z9 (evidence ``6c8bb8a2``, L3093). Its time is in
+#: tracks 15 to 18, each re-read up to five times, so it is the disc, not a hang.
+#:
+#: **Why a word on the step and not a higher global cap.** A higher cap would let
+#: EVERY wait in every script run six more hours past a real hang before the run
+#: stopped, and a wedged rip early in the night would then hold the drive for a
+#: whole day. The reorder in R356 is what makes sixteen hours safe for this step
+#: alone: every disc swap the person attends now comes BEFORE the damaged disc
+#: (the census, the alternation, the unknown disc), so N3 is the last unattended
+#: work of the night and nothing waits behind it but Z9, which asks for the
+#: reference disc in the morning. So the allowance is named where it is used, and
+#: ``tests/test_rig_scripts.py`` holds every committed script to using it on that
+#: step alone.
+MAX_OVERNIGHT_RIP_WAIT_S: float = 16 * 60 * 60
+
+#: The word after ``wait-for-rip``'s seconds that asks for the overnight ceiling.
+OVERNIGHT_WORD: Final[str] = "overnight"
+
+
+def rip_wait_ceiling(words: Sequence[str]) -> tuple[float, str]:
+    """``(ceiling seconds, problem)`` for the words after ``wait-for-rip``'s number.
+
+    No word: the ordinary ceiling, :data:`MAX_RIP_WAIT_S`. ``overnight``: the
+    overnight one, :data:`MAX_OVERNIGHT_RIP_WAIT_S`. Anything else is a problem,
+    said, and the ordinary ceiling beside it. Read at call time, so a test that
+    shortens a ceiling shortens what the step waits. Pure; never raises.
+    """
+    if not words:
+        return MAX_RIP_WAIT_S, ""
+    if len(words) == 1 and str(words[0]).casefold() == OVERNIGHT_WORD:
+        return MAX_OVERNIGHT_RIP_WAIT_S, ""
+    return MAX_RIP_WAIT_S, (
+        f"wait-for-rip takes its seconds and, only for an overnight rip, the word "
+        f"{OVERNIGHT_WORD!r}; {' '.join(str(w) for w in words)!r} is neither"
+    )
+
+
 #: Sentinel for "no `rip` step has run yet in this batch".
 #:
 #: `None` cannot serve: it is a legitimate value of `window._last_rip_log` — the
@@ -3822,6 +3866,14 @@ class ScriptRunner(
         if seconds <= 0:
             self._record(step, Outcome.ERROR, "a rip needs a positive timeout")
             return
+        # THE CEILING THIS STEP MAY USE: ten hours, or sixteen for a step that
+        # says `overnight` (R356; why one step and not the global cap is beside
+        # `MAX_OVERNIGHT_RIP_WAIT_S`). Any other second word is a typing mistake,
+        # refused rather than read as the ordinary ceiling.
+        ceiling, problem = rip_wait_ceiling(step.args[1:])
+        if problem:
+            self._record(step, Outcome.ERROR, problem)
+            return
         # A BOUND THAT IS TOO GENEROUS MUST NOT BECOME NO BOUND AT ALL.
         #
         # **This cost a night of drive time on 2026-08-24.** The old code recorded
@@ -3846,19 +3898,19 @@ class ScriptRunner(
         #
         # (`CLAUDE.md`: *"fail-safe" is defined against the thing being protected*.
         # The thing protected here is the disc pass, not the harness's tidiness.)
-        capped = min(seconds, MAX_RIP_WAIT_S)
+        capped = min(seconds, ceiling)
         clamp_note = ""
         if capped < seconds:
             clamp_note = (
                 f" [CLAMPED: asked for {seconds:.0f}s, the cap is "
-                f"{MAX_RIP_WAIT_S:.0f}s — waiting the cap, not skipping the wait]"
+                f"{ceiling:.0f}s — waiting the cap, not skipping the wait]"
             )
             log.warning(
                 "ui script L%s: wait-for-rip asked for %.0fs; clamping to the "
                 "%.0fs cap and waiting it",
                 step.line_no,
                 seconds,
-                MAX_RIP_WAIT_S,
+                ceiling,
             )
         window = self._window
         # NOTHING RUNNING IS A FAILURE, NOT AN INSTANT PASS.
@@ -3922,13 +3974,13 @@ class ScriptRunner(
         # rip still within its own limits is never cut off at the script's guess;
         # `_service_deadline` says so when a rip runs past what was expected.
         self._arm_deadline(
-            step, MAX_RIP_WAIT_S, lambda: getattr(window, "_rip_worker", None) is None
+            step, ceiling, lambda: getattr(window, "_rip_worker", None) is None
         )
         self._deadline_expected_s = capped
         self._deadline_ends_run_on_timeout = True
         self._deadline_timeout_detail = (
-            f"the rip was still running at the {MAX_RIP_WAIT_S:.0f}s ceiling, "
-            f"{MAX_RIP_WAIT_S - capped:.0f}s past the {capped:.0f}s this step expected"
+            f"the rip was still running at the {ceiling:.0f}s ceiling, "
+            f"{ceiling - capped:.0f}s past the {capped:.0f}s this step expected"
         )
         # AFTER arming, which resets both detail fields. Carried into whichever
         # outcome the wait produces, so the clamp is visible in the transcript on

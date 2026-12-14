@@ -26,19 +26,22 @@
 #                               disc, once (W1 to X6: Drive mode, Disc ISRC,
 #                               the over-read probe, Drive speed and Drive
 #                               cap, about 2 to 3.5 hours); then Q; then the
-#                               run ASKS, in its console, for the damaged
-#                               disc (Z1 to Z6, 30 minutes to 2 hours, then
-#                               N2 to N5, its whole-disc secure re-read,
-#                               which can take 7 to 10 hours on that disc),
-#                               for every other disc you have (Z7 and Z8, the
-#                               Disc census, about 2 minutes a disc) and for
-#                               a disc MusicBrainz does not know (Z10, about
-#                               15 minutes, or skip it); and last (Z9) it
-#                               asks for the reference disc back if it is not
-#                               in, and for you to close the console while a
-#                               rip reads. START IT AND LEAVE IT: everything
-#                               before Z1 is unattended, Z1 waits up to
-#                               twelve hours for you, and so does Z7.
+#                               run ASKS, in its console, for every other
+#                               disc you have (Z7 and Z8, the Disc census,
+#                               about 2 minutes a disc), for a disc
+#                               MusicBrainz does not know (Z10, about 15
+#                               minutes, or skip it) and LAST for the
+#                               damaged disc (Z1 to Z6, 30 minutes to 2
+#                               hours, then N2 to N5, its whole-disc secure
+#                               re-read, which can take 7 to 16 hours on
+#                               that disc and runs overnight); in the
+#                               morning (Z9) it asks for the reference disc
+#                               back, and for you to close the console while
+#                               a rip reads. START IT AND LEAVE IT: everything
+#                               before Z7 is unattended, Z7 waits up to
+#                               twelve hours for you, and every disc change
+#                               you attend falls in that one evening (TASKS
+#                               R356, the owner's order of 2026-12-14).
 #                               These are typical figures, not a record: the
 #                               run states its own estimate when it starts
 #                               and after section E (run-estimate), and the
@@ -242,7 +245,7 @@ log FULL ACCEPTANCE RUN - end to end, one pass
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
 log a Full acceptance run then runs every other reference-disc test (W1 to X6),
-log and at the end asks here for the damaged disc, the census discs
-log and a disc MusicBrainz does not know
+log and at the end asks here for the census discs, a disc MusicBrainz
+log does not know and, last, the damaged disc, whose re-read runs overnight
 log =============================================================
 

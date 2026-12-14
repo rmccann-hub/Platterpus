@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- The Full acceptance run asks for every disc you change in one evening, then re-reads the damaged disc overnight (TASKS R356, your "Reorder, longer wait" of 2026-12-14). After Q it now asks for each census disc, then a disc MusicBrainz does not know, and last the damaged disc; that disc's whole-disc secure re-read (N3) may run up to sixteen hours, a ceiling raised for that one step alone (`wait-for-rip <seconds> overnight`), where the rerun of 2026-12-13 was cancelled at ten hours on track 18's fourth pass. In the morning Z9 asks for the reference disc back. Every other wait keeps the ten-hour ceiling, and the census, Z1 and Z9 name their discs by title.
 - The evidence filing tool names the damaged disc's secure re-read folder, which the rerun of 2026-12-13 was the first to reach (on evidence at `6c8bb8a2`).
 
 ## [0.7.136] — 2026-12-13

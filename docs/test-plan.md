@@ -887,17 +887,22 @@ has happened here:
    **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
    disc, once, then the disc swaps.** Start it with the reference disc in, and
    leave it: everything up to section Q is unattended (about 4 to 9.5 hours). Then
-   the tray opens and the console says *put in the damaged disc* (`swap-disc`,
-   section Z1); the run waits up to twelve hours, and carries on by itself once
-   the drive has read a disc other than the one taken out (the same disc put back
-   does not count, and the tray opens again). After the damaged disc's part (Z2 to
-   Z6, 30 minutes to 2 hours) the census asks for each other disc in turn (Z7,
-   about 2 minutes a disc). **To end the census**, put the reference disc back (a
-   disc already counted ends it, and the last step needs that disc), or close the
-   tray with nothing in it. The last step (Z9) starts a whole-disc rip and asks you
-   to close the console with its close button while the rip reads (the fork's
-   PP-13). If you are not there for a swap, Z1 fails after twelve hours and its
-   steps are recorded as prevented; nothing before it is lost. The single tests
+   the tray opens and the console asks for each disc of the census in turn (Z7,
+   about 2 minutes a disc); each swap waits up to twelve hours, and carries on
+   by itself once the drive has read a disc other than the one taken out (the
+   same disc put back does not count, and the tray opens again). **To end the
+   census**, put the reference disc back (a disc already counted ends it, and
+   the steps after the census start from it), or close the tray with nothing in
+   it. Then a disc MusicBrainz does not know (Z10, which you may skip), and
+   **last of the swaps** the damaged disc (Z1; TASKS R356, the owner's order of
+   2026-12-14, so every disc change falls in one evening): its part (Z2 to Z6,
+   30 minutes to 2 hours) and its whole-disc secure re-read (N2 to N5) run
+   overnight, the re-read with a wait of up to sixteen hours for that step
+   alone. In the morning the last step (Z9) asks for the reference disc back,
+   starts a whole-disc rip and asks you to close the console with its close
+   button while the rip reads (the fork's PP-13). If you are not there for the
+   damaged disc, Z1 fails after twelve hours and its steps are recorded as
+   prevented; nothing before it is lost. The single tests
    (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
    screen as they were, and four bundles join them: Drive tests, All discs
    census, Damaged disc and Short checks. **Full acceptance, one disc** (the

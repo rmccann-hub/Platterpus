@@ -174,11 +174,16 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
     # After Q: the parts that need another disc, each asked for in the console
     # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
+    # THE ORDER IS THE OWNER'S (2026-12-14, TASKS R356, "Reorder, longer wait"):
+    # every swap the person attends first, in one evening (the census, then the
+    # unknown disc), and the damaged disc LAST of the swaps, because its
+    # whole-disc secure re-read runs overnight, up to sixteen hours, and nothing
+    # after it needs a person until Z9 asks for the reference disc in the morning.
+    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
+    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
     Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
     Block("damagedsecure", "Secure re-read of the damaged disc", KIND_EXTRA, _DAMAGED),
-    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
-    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     # Read-speed cap's last section, LAST of all: closing the console ends the run.
     Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------

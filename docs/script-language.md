@@ -73,7 +73,7 @@ text is taken verbatim as one value.
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
 | `select-tracks` | 1 | ready | select-tracks <all|none|1,3,5-7> — choose which tracks the rip covers (this is cyanrip's -l) |
 | `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
-| `wait-for-rip` | 1 | ready | wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip |
+| `wait-for-rip` | 1–2 | ready | wait-for-rip <seconds> [overnight] — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone: the damaged disc's whole-disc secure re-read, the last unattended work of a Full acceptance run (TASKS R356) |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
 | `expect-status` | 1+ (rest of line) | ready | expect-status <text> — assert the rip status line (the one under the Overall progress bar) contains text, case-insensitively |
 | `wait-for-status` | 2+ (rest of line) | ready | wait-for-status <seconds> <text> — wait (up to 3 hours) until the rip status line contains text, case-insensitively, to act at a phase of a rip; fails if the rip it watched ends first |
@@ -167,6 +167,7 @@ paste accident cannot strand an unattended run.
 | `max_line_characters` | 4000 |
 | `max_wait_seconds` | 600.0 |
 | `max_wait_for_rip_seconds` | 36000 |
+| `max_overnight_wait_for_rip_seconds` | 57600 |
 | `cyanrip_timeout_seconds` | 300.0 |
 | `cyanrip_unreapable_grace_seconds` | 20.0 |
 | `max_captured_output_characters` | 8000 |
@@ -635,10 +636,10 @@ found nothing wrong*.
     {
       "name": "wait-for-rip",
       "min_args": 1,
-      "max_args": 1,
+      "max_args": 2,
       "takes_paths": false,
       "implemented": true,
-      "help": "wait-for-rip <seconds> \u2014 wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip"
+      "help": "wait-for-rip <seconds> [overnight] \u2014 wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone: the damaged disc's whole-disc secure re-read, the last unattended work of a Full acceptance run (TASKS R356)"
     },
     {
       "name": "cancel-rip",
@@ -1239,6 +1240,7 @@ found nothing wrong*.
     "max_line_characters": 4000,
     "max_wait_seconds": 600.0,
     "max_wait_for_rip_seconds": 36000,
+    "max_overnight_wait_for_rip_seconds": 57600,
     "cyanrip_timeout_seconds": 300.0,
     "cyanrip_unreapable_grace_seconds": 20.0,
     "max_captured_output_characters": 8000,

@@ -123,14 +123,22 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `press-eject-button` becomes `expect-no-rip`, since the press step waits the
 #: rip out itself and the wait found none in both runs of 2026-12-10 and
 #: 2026-12-12: one step for one, still 1204; the one-disc file the same, 1099.
+#: Re-pinned 2026-12-14 for TASKS R356, the owner's "Reorder, longer wait
+#: (Recommended)": the census (Z7) and the unknown disc (Z10) move before the
+#: damaged disc (Z1 to Z6, N2 to N5), so every attended swap falls in one
+#: evening; N3's wait is `wait-for-rip 57600 overnight` (a sixteen-hour ceiling
+#: for that step alone); the census, Z1 and Z9 name their discs (the reference
+#: disc and the damaged disc by title); the header's and the banner's words say
+#: the new order. No step added: 1204 (1454 expanded); the one-disc file changes
+#: only in Z9's words, 1099.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "70d10fbd7dbffa0f82e8f3eb2954ff432debaf969c35ba70aea92cdedc4d494e",
+        "bac6a6a683fa695f7821b695d35d37c720681e037bb2c8bad1071d5c8ae21b56",
         1204,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4303eec6e1c0d131923d22ba4ddbfa47305f93813c13970e3b8be6f7542558a8",
+        "f9737e278a0f0963f8f74bce7f589f5d6f6bf8b3022ed7733edee70cca552fb1",
         1099,
     ),
     "quickcheck.txt": (
@@ -182,13 +190,14 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "pregaps",
         "installation",
         "defaults",
-        "damagedswap",
-        "damagedtests",
-        # TASKS R277: the damaged disc's secure re-read while it is in, and an
-        # unknown disc after the census.
-        "damagedsecure",
+        # TASKS R356 (the owner, 2026-12-14): every attended swap first, in one
+        # evening (the census, then the unknown disc of R277), and the damaged
+        # disc last, so its secure re-read (R277) runs overnight.
         "censusloop",
         "unknownswap",
+        "damagedswap",
+        "damagedtests",
+        "damagedsecure",
         "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
