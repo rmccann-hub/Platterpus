@@ -147,6 +147,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("thermalcold", "Thermal: a cold start", KIND_EXTRA, _ALL),  # R265: a pair
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
     Block("thermalheat", "Thermal: after a heat soak", KIND_EXTRA, _ALL),
+    # The fork's T4 and T3 (round 45 lap 1 S28): a cache probe while hot, then
+    # an hour awake with nothing reading and the same two tracks again.
+    Block("thermalcool", "Thermal: an hour to cool", KIND_EXTRA, _ALL),
     # --- The Full acceptance run's own extras (TASKS R260) -----------------
     # Every other reference-disc test, once, cut from its own file
     # (`derived_blocks.py`), less what Full already does: Drive speed (its -S

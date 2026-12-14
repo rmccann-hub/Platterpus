@@ -194,6 +194,9 @@ def test_the_cold_read_r_and_the_hot_read_are_adjacent_in_full() -> None:
     order = blocks.FULL_ORDER
     at = [order.index(n) for n in ("thermalcold", "repeatrips", "thermalheat")]
     assert at == [at[0], at[0] + 1, at[0] + 2], "R1, R and R2 must be adjacent"
+    # The fork's T4 and T3 (round 45): the cache probe while hot and the hour's
+    # cooling follow R2 at once, or the drive is not hot when it starts to cool.
+    assert order.index("thermalcool") == at[2] + 1
     # The speed ends come after Read-speed cap's measurements, before U2.
     assert (
         order.index("drivecaptests")

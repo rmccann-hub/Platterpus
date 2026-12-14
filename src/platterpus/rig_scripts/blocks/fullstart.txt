@@ -21,7 +21,10 @@
 #                               rig's drive, and about 16 minutes more for
 #                               K5 to K8 (TASKS R217), while a round compares two builds
 #                               (P5 and P6 run), under 2 hours when it does
-#                               not, and up to 6 on a slow drive; then every
+#                               not, and up to 6 on a slow drive, and about
+#                               70 minutes more for R3 and R4 (the fork's T4
+#                               and T3: a cache probe while hot, then an
+#                               hour's cooling and tracks 3 and 5); then every
 #                               other pre-built test that uses the reference
 #                               disc, once (W1 to X6: Drive mode, Disc ISRC,
 #                               the over-read probe, Drive speed and Drive
@@ -31,8 +34,8 @@
 #                               about 2 minutes a disc), for a disc
 #                               MusicBrainz does not know (Z10, about 15
 #                               minutes, or skip it) and LAST for the
-#                               damaged disc (Z1 to Z6, 30 minutes to 2
-#                               hours, then N2 to N5, its whole-disc secure
+#                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
+#                               to 6 hours, then N2 to N5, its whole-disc secure
 #                               re-read, which can take 7 to 16 hours on
 #                               that disc and runs overnight); in the
 #                               morning (Z9) it asks for the reference disc

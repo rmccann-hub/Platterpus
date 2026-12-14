@@ -272,6 +272,8 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     # never an app rip; said to the fork in our round 45 lap 1. Their lines are
     # their own, written once, in these three blocks.
     ours = ("thermalcold.txt", "thermalheat.txt", "driveedges.txt")
+    # The fork's T3 (round 45): R4 reads the same two tracks the same way, cooled.
+    ours += ("thermalcool.txt",)
     theirs |= {
         line
         for name in ours

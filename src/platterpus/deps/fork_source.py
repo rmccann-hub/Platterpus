@@ -2494,6 +2494,17 @@ BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM: Final[frozenset[str]] = frozenset(
 )
 
 
+#: Builds whose provider contract lists ``--stop-disc-at-exit`` in P1: ``.38``
+#: only (``6366c07``, P1 line 69 of
+#: ``round-45-lap-09-provider-contract-g43349d5.md``; the fork's round 45 lap 1
+#: S11 and our lap 2 S25, HW-27). Never an app rip's
+#: (``assert_no_stop_disc_at_exit``); the Full acceptance run's R4 sends it once,
+#: on a ``-I`` probe, so an hour's cooling starts at a known moment.
+BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT: Final[frozenset[str]] = frozenset(
+    {"platterpus-fork-g6366c07"}
+)
+
+
 def _listed(tags: frozenset[str], build_tag: str) -> bool:
     """Whether ``build_tag`` is in ``tags``: ``-dirty`` tolerated, case folded."""
     tag = (build_tag or "").strip().casefold()
@@ -2520,6 +2531,11 @@ def accepts_lock_tray(build_tag: str) -> bool:
 def accepts_read_c2(build_tag: str) -> bool:
     """Whether ``build_tag``'s build accepts ``--read-c2``. ``.37`` today."""
     return _listed(BUILD_TAGS_ACCEPTING_READ_C2, build_tag)
+
+
+def accepts_stop_disc_at_exit(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--stop-disc-at-exit``. ``.38``."""
+    return _listed(BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT, build_tag)
 
 
 def accepts_measure_accurate_stream(build_tag: str) -> bool:

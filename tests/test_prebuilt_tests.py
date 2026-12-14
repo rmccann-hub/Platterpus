@@ -141,15 +141,22 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `-Z 2` and C2) and Z16 (track 18 with `--stall-secs 2`, `record-read-stalls`)
 #: are cut from Read-speed cap, damaged disc's new D2 and D3: 1209 steps to 1226
 #: (1476 expanded); the one-disc file has no damaged disc and does not change.
+#: Re-pinned 2026-12-14 for the fork's T4 and T3 (round 45 lap 1 S28, our lap 2
+#: S25): a new block after the heat soak, R3 (the cache probe while hot) and R4
+#: (an hour awake with nothing reading, opened by `(stop-disc-at-exit)`, then a
+#: cap probe and tracks 3 and 5 compared across cold, hot and cooled); the
+#: header says the 70 minutes it adds, and the damaged disc's part as 1 to 6
+#: hours since Z15 and Z16: 1226 steps to 1259 (1509 expanded); the one-disc
+#: file carries the same block, 1104 to 1137.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "e024565f4c2a17148fb5d40d8441d1a07aa0140703c726c43d9359fa22d09e0a",
-        1226,
+        "ae51c735de115dd9251231236258ce7c32091685c5cf93c30780d96fcb52d6cf",
+        1259,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "68d7f043e423bd34678b78f1dd52b9620b55eebfa969c3fbaf98e6c5fcaa76ec",
-        1104,
+        "4ded26aefa6e2870d4f2b675d801cb0a2b9e55ef3f2787e0d05573f9a246a63d",
+        1137,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -187,6 +194,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "thermalcold",
         "repeatrips",
         "thermalheat",
+        "thermalcool",  # the fork's T4 and T3 (round 45): R3 and R4
         # TASKS R260: the other reference-disc tests, then U2, P4, S and Q, then
         # the swaps.
         "drivemodetests",
@@ -336,7 +344,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1476), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1509), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

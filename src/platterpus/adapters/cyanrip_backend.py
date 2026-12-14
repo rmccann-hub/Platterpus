@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING, Final
 from platterpus.adapters.drive_flags_args import (
     assert_no_measure_accurate_stream,
     assert_no_read_c2,
+    assert_no_stop_disc_at_exit,
     lock_tray_args,
     overwrite_existing_args,
 )
@@ -508,6 +509,7 @@ class CyanripImpl(RipBackend):
         # `.38`'s measurement re-reads the disc before the rip; never an app
         # rip's (the fork's round 45 lap 9 S10).
         assert_no_measure_accurate_stream(argv)
+        assert_no_stop_disc_at_exit(argv)  # a drive test's start line (R4), not a rip's
         return argv
 
     def rip(

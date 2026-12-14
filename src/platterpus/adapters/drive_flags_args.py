@@ -69,6 +69,9 @@ READ_C2_FLAG: Final[str] = "--read-c2"
 #: fork's provider contract at `cyanrip@6366c078:PROVIDER-CONTRACT.md:58`
 #: (`GEN_OPT_ONE` at `cyanrip@6366c078:src/cyanrip_main.c:4467`).
 MEASURE_ACCURATE_STREAM_FLAG: Final[str] = "--measure-accurate-stream"
+#: `.38`'s START STOP UNIT at exit, long-only, no value: P1 line 69 of the fork's
+#: provider contract (`round-45-lap-09-provider-contract-g43349d5.md`), HW-27.
+STOP_DISC_AT_EXIT_FLAG: Final[str] = "--stop-disc-at-exit"
 
 
 def _refuse_non_bool(name: str, value: object) -> None:
@@ -150,6 +153,19 @@ def measure_accurate_stream_args_for_build(build_tag: str) -> list[str]:
     return []
 
 
+def stop_disc_at_exit_args_for_build(build_tag: str) -> list[str]:
+    """``["--stop-disc-at-exit"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(stop-disc-at-exit)`` (the Full acceptance run's R4, the fork's
+    T3). Never an app rip's: :func:`assert_no_stop_disc_at_exit` refuses it there.
+    """
+    from platterpus.deps import fork_source
+
+    if fork_source.accepts_stop_disc_at_exit(build_tag):
+        return [STOP_DISC_AT_EXIT_FLAG]
+    return []
+
+
 def read_c2_problem(argv: list[str]) -> str:
     """Why ``argv`` must not run because of ``--read-c2``, or ``""``. Never raises.
 
@@ -194,4 +210,18 @@ def assert_no_measure_accurate_stream(argv: list[str]) -> None:
         raise RipError(
             f"refusing an app rip with {MEASURE_ACCURATE_STREAM_FLAG}: the app's "
             "rips do not measure accurate stream; only a drive test may ask for it"
+        )
+
+
+def assert_no_stop_disc_at_exit(argv: list[str]) -> None:
+    """Refuse ``--stop-disc-at-exit`` in an app rip's argv (our round 45 lap 2 S25).
+
+    Called by the rip argv chokepoint. Stopping the disc as cyanrip exits is a
+    measurement's start line (an hour's cooling), never something a rip does;
+    the next rip would spin the disc up again for nothing.
+    """
+    if STOP_DISC_AT_EXIT_FLAG in argv:
+        raise RipError(
+            f"refusing an app rip with {STOP_DISC_AT_EXIT_FLAG}: the app's rips "
+            "do not stop the disc; only a drive test may ask for it"
         )

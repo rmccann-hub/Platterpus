@@ -714,8 +714,8 @@ to run afterwards; send that one file.
   step asks for the reference disc, starts a rip and asks you to close the test
   window while the rip reads. The list gives each
   test's length, worked out from its script at your drive's speed: at the
-  project test rig's recorded speed the Full acceptance run is about 16 to 25
-  hours (17 to 27 while a newer cyanrip build is being tested, when it also
+  project test rig's recorded speed the Full acceptance run is about 17 to 27
+  hours (18 to 28 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one), plus the time you take to swap
   discs and the damaged disc's hard tracks. **Full acceptance, one disc** is the
   same run on the reference disc alone, with no disc to swap, so it can run with
@@ -767,6 +767,10 @@ is done.
 
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.
+- **A quiet hour** (section R4): after the five rips in a row and a cache probe
+  while the drive is hot, the drive sits for an hour with nothing reading, so it
+  cools, then reads tracks 3 and 5 again. It adds about 70 minutes to the run.
+  Nothing is wrong; leave the drive alone.
 - **The press-the-eject-button prompt** (section X7): if it appears, press the
   drive's own eject button once (the tray should stay shut) and click *I
   pressed the eject button*. It appears only while the tray lock holds, which
