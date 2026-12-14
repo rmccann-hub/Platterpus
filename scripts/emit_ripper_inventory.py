@@ -64,9 +64,14 @@ _CONTRACT_NAME: Final[re.Pattern[str]] = re.compile(
 #: backslash escapes; everything between the first and last backtick of that cell
 #: is the payload, so a message containing a backtick would need care — none does,
 #: and `--check` would fail loudly rather than silently mis-parse if one appeared.
+#: The last two cells run from their first to their last non-blank, or are the one
+#: blank before the pipe: what the lazy `\s*(?P<e>[^|]+?)\s*` read, without its
+#: cubic time on a row of blanks (TASKS R329; held to the old form by
+#: `tests/test_regex_rewrites_read_the_same.py`).
 _ROW: Final[re.Pattern[str]] = re.compile(
     r"^\|\s*`(?P<site>[^`]+)`\s*\|\s*`(?P<text>.*)`\s*\|"
-    r"\s*(?P<evidence>[^|]+?)\s*\|\s*(?P<logfile>[^|]+?)\s*\|\s*$"
+    r"\s*(?P<evidence>[^\s|](?:[^|]*[^\s|])?|\s(?=\|))\s*\|"
+    r"\s*(?P<logfile>[^\s|](?:[^|]*[^\s|])?|\s(?=\|))\s*\|\s*$"
 )
 
 #: **The "Reaches logfile?" column is TRI-STATE and the first version of this

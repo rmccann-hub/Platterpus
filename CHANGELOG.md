@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Fixed
+
+- Three text patterns no longer slow down with the square of a long run of blanks or zeros (one with the cube), and read exactly what they read before: the old drive list's header line, the row of the fork's message table that the ripper message generator reads, and a lap file's name as the round digest reads it. Each is held to its old form by a test, so the list of slow patterns waiting for a fix is now empty (TASKS R329).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added

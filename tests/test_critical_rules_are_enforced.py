@@ -3947,7 +3947,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
     "scripts/evidence_file.py": 372,  # HR-2.2 a (2026-12-08): six-field rows, with why, 370 -> 372.
-    "scripts/emit_ripper_inventory.py": 316,
+    "scripts/emit_ripper_inventory.py": 321,  # 2026-12-14 (TASKS R329): `_ROW` rewritten linear (it was cubic on a row of blanks), with why, 316 -> 321.
     "scripts/emit_script_language.py": 504,
     # **4365 -> 4368** (2026-10-05): `_WIRE_FIELD` rewritten greedy (linear in a
     # run of blanks, same matches), one line of it the formatter's wrap.
@@ -4022,7 +4022,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # fence rule, moved here from `handshake.py` (which shrank by more) so the gate,
     # this digest and the lap-language checker share one function. It lives here
     # because this file depends on nothing and the gate already loads it.
-    "scripts/round_digest.py": 618,
+    "scripts/round_digest.py": 620,  # 2026-12-14 (TASKS R329): `_LAP_NAME` rewritten linear in a run of zeros, with why, 618 -> 620.
     "scripts/verify_log_surface.py": 362,
 }
 

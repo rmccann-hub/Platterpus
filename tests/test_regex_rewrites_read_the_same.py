@@ -14,6 +14,15 @@ square of a run of blanks or zeros (the twenty-one inside it have their own file
 * ``scripts/handshake._SOURCE_NAMED_LAP``: ``0*\\d+``, two repeats over the same
   zeros.
 
+Three more joined on 2026-12-14 (TASKS R329), the three the lead-in debt ledger
+(``tests/test_regex_bounded_time.py::_LEAD_IN_DEBT``) had held since 2026-10-06:
+
+* ``parsers/drive_list._DRIVE_LINE``: ``\\s*`` then a lazy ``.+?`` cell, so the
+  blanks before the vendor or model cell could go to either;
+* ``scripts/emit_ripper_inventory._ROW``: the same, twice, with a ``\\s*`` after
+  each cell as well, which made it cubic;
+* ``scripts/round_digest._LAP_NAME``: ``0*\\d+`` again, in a lap file's name.
+
 **A rewrite whose only purpose is speed may change the speed and nothing else.**
 So each old form is kept here as the reference, and each rewrite must give the
 same answer on every generated input: the same match, at the same span, with the
@@ -117,6 +126,50 @@ def _lap_references() -> st.SearchStrategy[str]:
     return st.lists(token, max_size=10).map("".join)
 
 
+def _drive_lines() -> st.SearchStrategy[str]:
+    """Legacy drive-list headers and near misses, token by token.
+
+    Cells with commas in them, empty cells, cells of blanks, and long runs of
+    blanks after a key, where the old form split the run every way it could.
+    """
+    token = st.one_of(
+        st.sampled_from(
+            ["drive:", "vendor:", "model:", "release:", ",", ", ", "/dev/sr0", "1.51"]
+        ),
+        st.sampled_from(["PIONEER", "BD-RW  BDR-209D", "a,b", "x"]),
+        _blanks(),
+        _RUN,
+    )
+    return st.lists(token, max_size=10).map("".join)
+
+
+#: A shorter blank run for the provider-contract row: its old form is CUBIC in a
+#: run, so 200 blanks in two cells would make the reference, not the rewrite, the
+#: slow part of the test.
+_SHORT_RUN = st.sampled_from([0, 1, 2, 7, 40]).map(lambda n: " " * n)
+
+
+def _contract_rows() -> st.SearchStrategy[str]:
+    """Rows of the fork's P5 table (``| `site` | `text` | evidence | yes |``) and near misses."""
+    token = st.one_of(
+        st.sampled_from(["|", "`", "| ", " |", "`a.c:12`", "yes", "no", "\\`"]),
+        st.sampled_from(["**not directly** - see legend", "a b", "x"]),
+        _blanks(),
+        _SHORT_RUN,
+    )
+    return st.lists(token, max_size=12).map("".join)
+
+
+def _lap_names() -> st.SearchStrategy[str]:
+    """Committed lap file names (``round-07-lap-25.md``) and near misses."""
+    token = st.one_of(
+        st.sampled_from(["round-", "-lap-", "lap-", ".md", "-", "x", "\n"]),
+        st.text(alphabet="0", min_size=1, max_size=200),
+        st.text(alphabet="0123456789٣٠", min_size=1, max_size=4),
+    )
+    return st.lists(token, max_size=8).map("".join)
+
+
 #: (module, name, old form, how its lines are generated).
 _REWRITES: list[tuple[str, str, str, st.SearchStrategy[str]]] = [
     (
@@ -155,6 +208,28 @@ _REWRITES: list[tuple[str, str, str, st.SearchStrategy[str]]] = [
         r"round-0*\d+-lap-0*(\d+)",
         _lap_references(),
     ),
+    (
+        "src/platterpus/parsers/drive_list.py",
+        "_DRIVE_LINE",
+        r"^drive:\s*(?P<device>\S+),\s*"
+        r"vendor:\s*(?P<vendor>.+?),\s*"
+        r"model:\s*(?P<model>.+?),\s*"
+        r"release:\s*(?P<release>\S+)\s*$",
+        _drive_lines(),
+    ),
+    (
+        "scripts/emit_ripper_inventory.py",
+        "_ROW",
+        r"^\|\s*`(?P<site>[^`]+)`\s*\|\s*`(?P<text>.*)`\s*\|"
+        r"\s*(?P<evidence>[^|]+?)\s*\|\s*(?P<logfile>[^|]+?)\s*\|\s*$",
+        _contract_rows(),
+    ),
+    (
+        "scripts/round_digest.py",
+        "_LAP_NAME",
+        r"^round-0*(?P<round>\d+)-lap-0*(?P<lap>\d+)\.md$",
+        _lap_names(),
+    ),
 ]
 
 _IDS: list[str] = [
@@ -162,13 +237,14 @@ _IDS: list[str] = [
 ]
 
 
-def test_the_population_is_the_six_patterns_rewritten() -> None:
+def test_the_population_is_the_nine_patterns_rewritten() -> None:
     """The floor for both sweeps below, which parametrize over `_REWRITES`.
 
     `_REWRITES` holds Hypothesis strategies, so it is built rather than written
     out, and an emptied list would turn both sweeps into one skip each. Each
-    pattern the lead-in sweep found and that was fixed is named here (2026-10-06);
-    a seventh fix adds its name, and none can leave without this saying which.
+    pattern the lead-in sweep found and that was fixed is named here (six on
+    2026-10-06, three more on 2026-12-14); a tenth fix adds its name, and none can
+    leave without this saying which.
     """
     assert sorted(_IDS) == sorted(
         [
@@ -178,6 +254,9 @@ def test_the_population_is_the_six_patterns_rewritten() -> None:
             "rip_log.py:_FIELD",
             "rip_worker.py:_CYANRIP_ETA_VALUE",
             "handshake.py:_SOURCE_NAMED_LAP",
+            "drive_list.py:_DRIVE_LINE",
+            "emit_ripper_inventory.py:_ROW",
+            "round_digest.py:_LAP_NAME",
         ]
     )
 
@@ -277,6 +356,36 @@ _EXAMPLES: dict[str, list[str]] = {
         "round-" + "0" * 3000 + "x",
         "round--lap-1",
         "lap 9",
+    ],
+    "_DRIVE_LINE": [
+        "drive: /dev/sr0, vendor: PIONEER, model: BD-RW  BDR-209D, release: 1.51",
+        "drive:/dev/sr1,vendor:HL-DT-ST,model:DVDRAM GH24NSD1,release:LG00",
+        "drive: /dev/sr0, vendor: A, B, model: C, D, release: 1.0  ",
+        "drive: /dev/sr0, vendor:  , model: X, release: 1",
+        "drive: /dev/sr0, vendor: , model: X, release: 1",
+        "drive:a,vendor:" + " " * 3000,
+        "drive:a,vendor:b,model:" + " " * 3000 + ",release:1",
+        "  Configured read offset: 667",
+    ],
+    "_ROW": [
+        "| `cyanrip_main.c:120` | `Could not open %s` | fatal | yes |",
+        "| `a.c:1` | `x` | **not directly** - see legend | no |  ",
+        "|`a.c:1`|`x`| e |no|",
+        "| `a.c:1` | `x` |   | yes |",
+        "| `a.c:1` | `x` || yes |",
+        "|`a`|`b`|" + " " * 300,
+        "|`a`|`b`| x |" + " " * 300 + "|",
+        "| site | text | evidence | logfile |",
+    ],
+    "_LAP_NAME": [
+        "round-07-lap-25.md",
+        "round-45-lap-10.md",
+        "round-000-lap-000.md",
+        "round-7-lap-0025.md",
+        "round-07-lap-25-as-first-sent.md",
+        "round-" + "0" * 3000 + "x",
+        "round-1-lap-" + "0" * 3000 + "x",
+        "round-٣-lap-٠.md",
     ],
 }
 

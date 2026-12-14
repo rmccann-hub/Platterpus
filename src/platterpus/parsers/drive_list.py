@@ -27,10 +27,20 @@ from platterpus.safe_int import int_or_none
 
 # Each regex uses named groups so output drift in column order or
 # whitespace doesn't break parsing (CLAUDE.md rule).
+#
+# The vendor and model cells start with a non-blank (`\S.*?`), or are one blank
+# and nothing else (`[^\S\n]`, a blank that is not a newline). They read exactly
+# what the earlier `\s*(?P<vendor>.+?)` read, but without its cost: there, the
+# blanks before a cell could go to either `\s*` or the cell, so a line ending in
+# a long run of blanks was tried once per way of splitting the run, and the time
+# grew with the square of its length. Now the blanks can only go to `\s*`
+# (TASKS R329; `tests/test_regex_rewrites_read_the_same.py` keeps the old form
+# and holds this one to it). A cell may still contain commas, which is why it
+# stays lazy and stops at the first `, model:` or `, release:` that fits.
 _DRIVE_LINE = re.compile(
     r"^drive:\s*(?P<device>\S+),\s*"
-    r"vendor:\s*(?P<vendor>.+?),\s*"
-    r"model:\s*(?P<model>.+?),\s*"
+    r"vendor:\s*(?P<vendor>\S.*?|[^\S\n]),\s*"
+    r"model:\s*(?P<model>\S.*?|[^\S\n]),\s*"
     r"release:\s*(?P<release>\S+)\s*$"
 )
 _READ_OFFSET = re.compile(r"^\s*Configured read offset:\s*(?P<offset>-?\d+)\s*$")
