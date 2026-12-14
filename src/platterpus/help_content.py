@@ -24,6 +24,21 @@ REPORT_NEXT_STEP: str = (
     f"{ISSUES_URL} and paste what was copied."
 )
 
+#: Where a person sends a test bundle or a report bundle: the owner's decision of
+#: 2026-12-09 (Q4, option (a); TASKS R294, gap G21). A new issue with the file
+#: attached, or, when GitHub refuses a file that large, a file-share link pasted
+#: in the issue instead. No size is named: GitHub's limit is its own to change,
+#: and "if GitHub says it is too large" stays true when it does. One sentence,
+#: shared by every place that says a bundle was made (`send_folder`, the rip
+#: pane, Run tests) and held to the Guide by `tests/test_send_folder.py`.
+NEW_ISSUE_URL: str = f"{ISSUES_URL}/new"
+WHERE_TO_SEND: str = (
+    f"To send it, open a new issue at {NEW_ISSUE_URL}, say what you ran or what "
+    "went wrong, and attach the file. If GitHub says the file is too large to "
+    "attach, put it on any file-sharing service and paste its link in the issue "
+    "instead."
+)
+
 #: The token every command example in the guide uses in place of a hardcoded
 #: program name. Substituted at render time by :func:`user_guide` — see there for
 #: why a literal ``platterpus`` was a real, operator-blocking bug and not a
@@ -674,8 +689,11 @@ Three steps, in this order:
    rip's results. It packs the rip's log, its report and the app's log into one
    file in the folder of files to send (**Help → Open the folder of files to
    send**). A test run packs its own test bundle there by itself.
-3. **Send** — open an issue at https://github.com/rmccann-hub/Platterpus/issues,
-   paste what you copied, and attach the bundle. Nothing is sent for you.
+3. **Send** — open a new issue at
+   https://github.com/rmccann-hub/Platterpus/issues/new, paste what you copied,
+   and attach the bundle. If GitHub says the file is too large to attach, put it
+   on any file-sharing service and paste its link in the issue instead. Nothing
+   is sent for you.
 
 ## Running the full acceptance test
 
@@ -691,7 +709,11 @@ rips (not your music library, and your folder settings come back afterwards),
 the transcript and the screenshots. When it finishes it names the file and
 offers to open the folder of files to send, and **Help → Open the folder of
 files to send** opens it at any time. There is nothing to download and nothing
-to run afterwards; send that one file.
+to run afterwards; send that one file. **Where to send it:** open a new issue at
+https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
+attach the file. If GitHub says the file is too large to attach, put it on any
+file-sharing service and paste its link in the issue instead. The box at the end
+of the run says the same.
 
 **Three ways to choose**, one tab each:
 

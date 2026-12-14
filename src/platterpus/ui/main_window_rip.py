@@ -3704,16 +3704,18 @@ class RipMixin(MainWindowShared):
         if path is not None:
             included = len(getattr(result, "included", []) or [])
             excluded = len(getattr(result, "skipped", []) or [])
+            from platterpus.help_content import WHERE_TO_SEND
             from platterpus.paths import SEND_DIR
 
             # The folder is named with the file, the same way every route names
-            # it (TASKS R270), so the person never has to look for it. Inside a
-            # test run the report bundle is a working file of the run, and the
-            # line says the test bundle is the one to send instead.
+            # it (TASKS R270), so the person never has to look for it, and then
+            # where it goes (R294). Inside a test run the report bundle is a
+            # working file of the run, and the line says the test bundle is the
+            # one to send instead.
             what_to_send = (
                 "This is the one file to send if you are reporting a problem. It "
                 f"is in {path.parent}; Help → Open the folder of files to send "
-                "opens that folder at any time."
+                f"opens that folder at any time. {WHERE_TO_SEND}"
                 if path.parent == SEND_DIR
                 else "This rip is part of a test run, whose test bundle carries "
                 "the same: send that one when the run ends."

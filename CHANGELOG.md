@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- Every place that says a test bundle or a report bundle was made now says where it goes: a new issue at https://github.com/rmccann-hub/Platterpus/issues/new with the file attached, or, if GitHub says the file is too large, a link to it on any file-sharing service pasted in the issue (the owner's decision of 2026-12-09). The box at the end of a test run, the rip pane's report-bundle line, Run tests and the User Guide all say it, in one sentence (TASKS R294, gap G21).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added

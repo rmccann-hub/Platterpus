@@ -72,9 +72,13 @@ from platterpus.user_settings import SettingWrite
 log = logging.getLogger(__name__)
 
 #: The line at the top of the screen, the owner's words.
+#: Its last clause says where the file goes (TASKS R294, the owner's route of
+#: 2026-12-09); the box at the end of the run gives the address and the
+#: too-large route in full (`send_folder.send_folder_lines`).
 INTRO: Final[str] = (
     "Choose a test and press Run. Each run gets its own session folder, puts "
-    "your settings back when it ends, and packs one file to send."
+    "your settings back when it ends, and packs one file to attach to a new "
+    "GitHub issue."
 )
 
 #: The one line pointing at the C2 probe (the owner, 2026-11-23: it stays a rig
