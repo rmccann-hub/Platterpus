@@ -1,4 +1,4 @@
-"""Settings in four headed groups, and the mark on the rows a Goal sets.
+"""Settings in four tabs, and the mark on the rows a Goal sets.
 
 **Why this module exists** (TASKS R180; the end-user UX review of 0.7.127,
 findings S1, S2 and L3). Settings was one form of 33 rows: the Goal, the naming
@@ -8,8 +8,8 @@ one option read past every other one. The review asked for groups, and for the
 rows a Goal preset changes to be marked, because picking a Goal changed seven
 rows and nothing on screen said which.
 
-So the dialog's rows now sit under four headings, each with one sentence saying
-what the group is for:
+So the dialog's rows sit in four groups, each with one sentence saying what the
+group is for:
 
 * **Output**: where finished rips go, what they are called, what each holds.
 * **Accuracy**: how the disc is read and checked.
@@ -17,12 +17,17 @@ what the group is for:
 * **Advanced**: the raw templates, tool paths and the options for unusual
   drives, which most people never change.
 
-**Headed sections, not tabs.** A tab hides the rows it does not show, and the
-Goal changes rows in two groups at once (the output format in *Output*, the
-re-reads in *Accuracy*): with tabs, a user would pick a Goal and see none of
-what it changed. One scrolling page with headings keeps every changed row
-findable by scrolling, and keeps every control a child of the same page, so
-the dialog's tests and script verbs reach them exactly as before.
+**Tabs since 0.7.137 (TASKS R282, gap G9; the owner's word of 2026-12-09,
+*"Do recommended"*, option a).** The four groups were headed sections of one
+scrolling page, which opened at the screen's height cap (707 x 1036 on a
+1,100 px screen) with *After a rip* and *Advanced* out of sight and OK under a
+scroll. Each group is now a tab, with the Goal above the tabs, so each page fits
+and nothing scrolls on a 1,100 px screen. The reason this module once gave for
+headings (with tabs, a Goal changes rows the user cannot see) is answered by the
+mark: a tab holding a row a Goal sets carries :data:`GOAL_MARK` in its title
+(:meth:`SettingsGroups.mark_goal_rows`), and the Custom line names each row that
+differs. Every control is still a child of the one page inside the dialog's
+scroll area, so the tests and script verbs reach them exactly as before.
 
 This module only lays the groups out and answers questions about them; the
 dialog still builds every row itself, with the same ``form.addRow`` calls the
@@ -37,7 +42,14 @@ from collections.abc import Iterable
 from typing import Final
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QCheckBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QFormLayout,
+    QLabel,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from platterpus import goal_presets
 from platterpus.config import Config
@@ -87,7 +99,7 @@ GOAL_MARK: Final[str] = "◆"
 #: The line under the Goal while it names a preset, and the end of the line once
 #: it says Custom. It explains the mark where the mark is first seen.
 GOAL_KEY_TEXT: Final[str] = (
-    f"{GOAL_MARK} marks the options a goal sets. "
+    f"{GOAL_MARK} marks the options a goal sets, and the tabs they are on. "
     "Change one and the goal becomes Custom."
 )
 
@@ -165,45 +177,50 @@ def form_row(form: QFormLayout, widget: QWidget) -> int | None:
 
 
 class SettingsGroups:
-    """The four headed groups on the Settings page, and questions about them.
+    """The four groups on the Settings page, one tab each, and questions about them.
 
-    Built into ``host``, the layout of the page inside the dialog's scroll
-    area. Each group is a bold heading, its sentence in italics, and a
-    ``QFormLayout`` the dialog adds its rows to through :meth:`form`.
+    Built into ``tabs``, the tab widget on the page inside the dialog's scroll
+    area. Each group is a tab titled with its heading, holding its sentence in
+    italics and a ``QFormLayout`` the dialog adds its rows to through
+    :meth:`form`.
     """
 
-    def __init__(self, host: QVBoxLayout, parent: QWidget) -> None:
+    def __init__(self, tabs: QTabWidget, parent: QWidget) -> None:
+        self._tabs: QTabWidget = tabs
         self._forms: dict[str, QFormLayout] = {}
-        self._headings: dict[str, QLabel] = {}
-        for index, (key, heading, sentence) in enumerate(GROUPS):
-            if index:
-                # Space above each heading after the first, so a group reads as
-                # starting there rather than as one more row of the last one.
-                host.addSpacing(parent.fontMetrics().height())
-            title = QLabel(heading, parent)
-            title.setTextFormat(Qt.TextFormat.PlainText)
-            font = title.font()
-            font.setBold(True)
-            title.setFont(font)
-            title.setAccessibleName(f"{heading} settings")
-            note = QLabel(sentence, parent)
+        self._pages: dict[str, QWidget] = {}
+        for key, heading, sentence in GROUPS:
+            page = QWidget(parent)
+            page.setAccessibleName(f"{heading} settings")
+            box = QVBoxLayout(page)
+            note = QLabel(sentence, page)
             note.setTextFormat(Qt.TextFormat.PlainText)
             note.setWordWrap(True)
             note.setStyleSheet(SECONDARY_STYLE)
             form = new_form()
-            host.addWidget(title)
-            host.addWidget(note)
-            host.addLayout(form)
+            box.addWidget(note)
+            box.addLayout(form)
+            # The page's rows sit at its top; spare height goes below them.
+            box.addStretch(1)
+            tabs.addTab(page, heading)
             self._forms[key] = form
-            self._headings[key] = title
+            self._pages[key] = page
 
     def form(self, key: str) -> QFormLayout:
         """The form the group ``key`` adds its rows to."""
         return self._forms[key]
 
-    def heading(self, key: str) -> QLabel:
-        """The group's heading label (screenshots and tests scroll to it)."""
-        return self._headings[key]
+    def page(self, key: str) -> QWidget:
+        """The tab page that holds the group ``key``."""
+        return self._pages[key]
+
+    def title(self, key: str) -> str:
+        """The group's tab title as shown (its heading, and the Goal's mark)."""
+        return self._tabs.tabText(self._tabs.indexOf(self._pages[key]))
+
+    def show_group(self, key: str) -> None:
+        """Bring the group ``key``'s tab to the front."""
+        self._tabs.setCurrentWidget(self._pages[key])
 
     def section_of(self, widget: QWidget) -> str | None:
         """Which group a control is in, or None when it is in none.
@@ -227,8 +244,13 @@ class SettingsGroups:
         before the box's text, since a lone mark in the label column wrapped
         onto its own line at 560 px. The accessible description says so too.
         Returns the marked widgets; safe to call twice.
+
+        **Each tab holding a marked row carries the mark in its title too**
+        (TASKS R282). The Goal sits above the tabs and changes rows on two of
+        them, so the title says where its rows are without opening each tab.
         """
         marked: list[QWidget] = []
+        groups_marked: set[str] = set()
         for widget in widgets:
             key = self.section_of(widget)
             if key is None:
@@ -240,6 +262,7 @@ class SettingsGroups:
                 continue
             item = form.itemAt(row, QFormLayout.ItemRole.LabelRole)
             old = item.widget() if item is not None else None
+            groups_marked.add(key)
             if old is None and isinstance(widget, QCheckBox):
                 _lead_with_goal_mark(widget)  # no label: the box's text carries it
                 widget.setAccessibleDescription("A goal sets this option.")
@@ -265,6 +288,11 @@ class SettingsGroups:
             form.setWidget(row, QFormLayout.ItemRole.LabelRole, mark)
             widget.setAccessibleDescription("A goal sets this option.")
             marked.append(mark)
+        for key in groups_marked:
+            index = self._tabs.indexOf(self._pages[key])
+            text = self._tabs.tabText(index)
+            if not text.endswith(GOAL_MARK):
+                self._tabs.setTabText(index, f"{text} {GOAL_MARK}")
         return marked
 
 

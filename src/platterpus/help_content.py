@@ -246,11 +246,14 @@ live beside that thing instead, so each has exactly one place to change it: the
 read offset in *Set up drive…*, the two update channels in *Setup & Updates…*,
 and the startup test script in the script console.
 
-The options sit under four headings, each with one line saying what it is for:
-*Output* (where rips go, what they are called, what each holds), *Accuracy* (how
-the disc is read and checked), *After a rip* (what happens once it is read) and
-*Advanced* (the raw naming templates, the `metaflac` path, Overread and debug
-logging, which most people never change). The *Read offset* row under Accuracy
+The *Goal* sits at the top, and the options are on four tabs under it, each
+opening with one line saying what it is for: *Output* (where rips go, what they
+are called, what each holds), *Accuracy* (how the disc is read and checked),
+*After a rip* (what happens once it is read) and *Advanced* (the raw naming
+templates, the `metaflac` path, Overread and debug logging, which most people
+never change). A tab whose title ends in **◆** holds options the Goal sets. If
+OK refuses a value, the tab that holds it comes to the front with the field
+ready to fix. The *Read offset* row on the Accuracy tab
 shows the selected drive's offset with a **Set up drive…** button beside it,
 which opens the drive wizard and shows the new offset when the wizard closes; it
 is greyed, and its tooltip says why, while no drive is selected. A **◆** before

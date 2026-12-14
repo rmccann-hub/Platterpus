@@ -33,6 +33,7 @@ from platterpus.ui.settings_groups import (
     ADVANCED,
     AFTER_RIP,
     GOAL_KEY_TEXT,
+    GOAL_MARK,
     GROUPS,
     OUTPUT,
     form_row,
@@ -1186,7 +1187,11 @@ def test_the_dialog_can_be_made_far_shorter_than_its_content(
     # took the measured content from 818 px to 793 px (offscreen, PySide6
     # 6.11.2). The floor keeps the same 18 px of headroom it had, so losing any
     # further row still fails here.
-    content = dialog._form_scroll.widget().sizeHint().height()
+    # Since TASKS R282 the groups are tabs, so the content is the four pages
+    # together, each measured on its own (the page in view is only one of them).
+    content = sum(
+        dialog._groups.page(key).sizeHint().height() for key, _h, _s in GROUPS
+    )
     assert content >= 775, f"the form is only {content} px tall — did rows vanish?"
 
 
@@ -1199,9 +1204,15 @@ def test_ok_and_cancel_stay_on_screen_when_the_dialog_is_constrained(
     actions survive that, they survive a netbook.
     """
     dialog = SettingsDialog(Config())
-    dialog.resize(700, 400)
+    # Constrained by the SCREEN since TASKS R282: the form is a `FitScrollArea`,
+    # so the first show fits the window to its content and that height becomes
+    # its floor (R259); a size set by hand before or after is grown back. A
+    # screen too short for the content is what still makes it scroll: 464 px
+    # less the 64 px margin leaves 400.
+    dialog.available_screen_size = lambda: QSize(1024, 464)  # type: ignore[method-assign]  # test seam
     dialog.show()
     qapp.processEvents()
+    assert dialog.height() <= 400
     try:
         box = dialog.findChild(QDialogButtonBox)
         assert box is not None
@@ -1438,6 +1449,21 @@ def test_every_setting_settings_edits_sits_in_one_of_the_four_groups(
     assert placed["auto_eject_after_rip"] == AFTER_RIP
 
 
+def test_a_tab_holding_a_row_a_goal_sets_carries_the_mark(qapp: QApplication) -> None:
+    """The Goal sits above the tabs and changes rows on two of them (TASKS R282):
+    the tab titles say where. Derived from the rows, so a goal field moved to
+    another tab moves the mark with it."""
+    dialog = SettingsDialog(Config())
+    holding = {
+        dialog._groups.section_of(widget) for widget in dialog._goal_set_controls()
+    }
+    holding.discard(None)
+    assert len(holding) >= 2, f"floor: a goal sets rows on two tabs, got {holding}"
+    for key, _heading, _sentence in GROUPS:
+        marked = dialog._groups.title(key).endswith(GOAL_MARK)
+        assert marked == (key in holding), (key, dialog._groups.title(key))
+
+
 def test_every_setting_key_is_still_saved_after_the_regrouping(
     qapp: QApplication,
 ) -> None:
@@ -1456,16 +1482,20 @@ def test_every_setting_key_is_still_saved_after_the_regrouping(
     assert saved.metaflac_path == "/usr/bin/metaflac"
 
 
-def test_each_group_has_a_bold_heading_and_one_sentence(qapp: QApplication) -> None:
+def test_each_group_is_a_tab_with_one_sentence(qapp: QApplication) -> None:
+    """TASKS R282 (gap G9, the owner's word of 2026-12-09): the four groups are
+    tabs, the Goal above them; each tab still opens with its one sentence."""
     dialog = SettingsDialog(Config())
-    headings = [dialog._groups.heading(key) for key, _h, _s in GROUPS]
-    assert [h.text() for h in headings] == [
-        "Output",
-        "Accuracy",
-        "After a rip",
-        "Advanced",
+    titles = [
+        dialog._groups.title(key).removesuffix(f" {GOAL_MARK}")
+        for key, _h, _s in GROUPS
     ]
-    assert all(h.font().bold() for h in headings)
+    assert titles == ["Output", "Accuracy", "After a rip", "Advanced"]
+    assert dialog._tabs.count() == len(GROUPS)
+    # The Goal is above the tabs, not on one of them.
+    assert not dialog._tabs.isAncestorOf(dialog._goal_combo)
+    for key, _heading, _sentence in GROUPS:
+        assert dialog._tabs.isAncestorOf(dialog._groups.page(key))
     texts = {label.text() for label in dialog.findChildren(QLabel)}
     for _key, _heading, sentence in GROUPS:
         assert sentence in texts
@@ -1529,7 +1559,8 @@ def test_the_goal_line_says_custom_and_why_when_a_marked_row_changes(
     assert dialog._goal_combo.currentData() == GOAL_CUSTOM
     assert line.text() == (
         "ⓘ Custom: Output format differs from Fast verified. ◆ marks the "
-        "options a goal sets. Change one and the goal becomes Custom."
+        "options a goal sets, and the tabs they are on. Change one and the goal "
+        "becomes Custom."
     )
     # A second change while already Custom joins the sentence.
     dialog._ctdb_verify_check.setChecked(False)
@@ -1602,29 +1633,31 @@ def test_a_560_px_window_wraps_rows_instead_of_scrolling_sideways(
         qapp.setFont(before)
 
 
-def test_a_save_refused_for_a_bad_value_scrolls_to_that_field(
+def test_a_save_refused_for_a_bad_value_shows_that_fields_tab_and_field(
     qapp: QApplication,
 ) -> None:
-    """The banner is always on screen; the field it names may be at the bottom,
-    under Advanced. A refused OK brings that field into view and focuses it."""
+    """The banner is always on screen; the field it names may be on another tab,
+    Advanced (TASKS R282). A refused OK brings that tab to the front, the field
+    into view, and the cursor into it."""
     from PySide6.QtWidgets import QDialog
 
     dialog = SettingsDialog(Config())
     try:
         _shown_at(dialog, 560, 420)
-        bar = dialog._form_scroll.verticalScrollBar()
-        assert bar.value() == 0
         field = dialog._disc_template_unknown_edit
+        # The premise: the field is on Advanced, a tab not in view (TASKS R282).
+        assert dialog._groups.section_of(field) == ADVANCED
+        assert dialog._tabs.currentWidget() is not dialog._groups.page(ADVANCED)
+        assert not field.isVisible(), "the field already showed; nothing to prove"
         field.blockSignals(True)  # so only the refusal shows it, not an edit
         field.setText("")
         field.blockSignals(False)
-        viewport = dialog._form_scroll.viewport()
-        top = field.mapTo(viewport, field.rect().topLeft()).y()
-        assert top > viewport.height(), "the field already showed; nothing to prove"
         dialog.accept()
         QApplication.processEvents()
         assert dialog.result() != QDialog.DialogCode.Accepted
-        assert bar.value() > 0
+        assert dialog._tabs.currentWidget() is dialog._groups.page(ADVANCED)
+        assert field.isVisible()
+        viewport = dialog._form_scroll.viewport()
         top = field.mapTo(viewport, field.rect().topLeft()).y()
         assert 0 <= top and top + field.height() <= viewport.height()
         assert field.hasFocus() or QApplication.focusWidget() is field

@@ -63,7 +63,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -83,6 +82,8 @@ from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
+from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
+from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -160,10 +161,12 @@ class SettingsDialog(CenteredDialog):
 
         root = QVBoxLayout(self)
         # The page inside the scroll area (below): the Goal on top, then the four
-        # headed groups of `settings_groups` (TASKS R180, UX review S1). Every
-        # row is still added with `form.addRow`, `form` being the group's form at
-        # that point: the User Guide and tooltip sweeps read the row labels out of
-        # this file's source by that call.
+        # groups of `settings_groups` as tabs (TASKS R180, UX review S1; tabs
+        # since TASKS R282, gap G9: one page of four headings opened at the
+        # screen's height cap with OK under a scroll). Every row is still added
+        # with `form.addRow`, `form` being the group's form at that point: the
+        # User Guide and tooltip sweeps read the row labels out of this file's
+        # source by that call.
         form_host = QWidget(self)
         page = QVBoxLayout(form_host)
         form = new_form()
@@ -212,7 +215,13 @@ class SettingsDialog(CenteredDialog):
         self._goal_status_label.setStyleSheet(SECONDARY_STYLE)
         form.addRow("", self._goal_status_label)
 
-        self._groups: SettingsGroups = SettingsGroups(page, form_host)
+        # Tabs that ask for the page in view, not the tallest one
+        # (`current_page_tabs.py`), so the window opens at Output's height and
+        # grows only if a taller tab is chosen.
+        self._tabs: CurrentPageTabWidget = CurrentPageTabWidget(form_host)
+        self._tabs.setAccessibleName("Settings groups")
+        self._groups: SettingsGroups = SettingsGroups(self._tabs, form_host)
+        page.addWidget(self._tabs)
 
         # ===== Output: where rips go, what they are called, what each holds =====
         form = self._groups.form(OUTPUT)
@@ -1065,7 +1074,7 @@ class SettingsDialog(CenteredDialog):
         # `tests/test_ui_settings_dialog.py` asserts exactly that alongside the
         # constrained-size checks, because "it still looks right at its natural
         # size" is not a test of a scroll area (docs/testing.md §5.v).
-        self._form_scroll: QScrollArea = QScrollArea(self)
+        self._form_scroll: FitScrollArea = FitScrollArea(self)
         self._form_scroll.setWidget(form_host)
         # Without this the inner widget keeps its own size and the scroll area
         # shows it at a fixed width, which reintroduces horizontal clipping.
@@ -1604,9 +1613,11 @@ class SettingsDialog(CenteredDialog):
 
         The banner naming the problem sits outside the scroll area, so it is
         always seen; the field it names may not be. Grouping (TASKS R180) put
-        the raw templates and the ``metaflac`` path at the bottom, under
-        Advanced, so a save refused over one of them would otherwise show a
-        banner about a field the user has to scroll to find.
+        the raw templates and the ``metaflac`` path under Advanced, which is a
+        tab of its own since TASKS R282, so a save refused over one of them
+        would otherwise show a banner about a field on a tab the user is not
+        looking at. Its tab is brought to the front first, then the field
+        scrolled into view if the screen is short.
         """
         for issue in issues:
             if not issue.is_error():
@@ -1614,6 +1625,16 @@ class SettingsDialog(CenteredDialog):
             widget = self._validated_widgets.get(issue.field)
             if widget is None:
                 continue
+            # Its tab first: a field on a tab not in view cannot be scrolled to.
+            group = self._groups.section_of(widget)
+            if group is not None:
+                self._groups.show_group(group)
+                # Lay the page out now, so the scroll below reads the field's
+                # place on the tab just shown, not on the one before it.
+                page = self._form_scroll.widget()
+                page_layout = page.layout() if page is not None else None
+                if page_layout is not None:
+                    page_layout.activate()
             self._form_scroll.ensureWidgetVisible(widget)
             widget.setFocus(Qt.FocusReason.OtherFocusReason)
             return

@@ -374,6 +374,33 @@ def test_run_tests_gives_a_shorter_tabs_space_to_the_description_not_the_page(
         )
 
 
+def test_settings_opens_whole_on_a_1100px_screen_on_every_tab(
+    qapp: QApplication, pinned_font: None, shown: list[QWidget]
+) -> None:
+    """Gap G9 (TASKS R282, the owner's word of 2026-12-09): Settings was one page
+    of four headings that opened at the screen's height cap (707 x 1036 on a
+    1,100 px screen), scrolled, with OK under the scroll and two groups out of
+    sight. As tabs with the Goal above them, every tab opens below the cap and
+    shows whole."""
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    screen = QSize(1920, 1100)
+    dialog = SettingsDialog(Config())
+    dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
+    _show(shown, dialog)
+    tabs = dialog._tabs
+    assert tabs.count() == 4
+    for index in range(tabs.count()):
+        tabs.setCurrentIndex(index)
+        QApplication.processEvents()
+        assert dialog.height() < _cap(screen) - 1, (
+            f"{tabs.tabText(index)!r}: at the cap ({dialog.height()} px)"
+        )
+        dialog.layout().activate()
+        bar = dialog._form_scroll.verticalScrollBar()
+        assert bar.maximum() == 0, f"{tabs.tabText(index)!r} scrolls {bar.maximum()} px"
+
+
 def test_a_page_held_up_only_by_its_minimum_height_counts_as_tall(
     qapp: QApplication,
 ) -> None:
