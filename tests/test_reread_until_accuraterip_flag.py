@@ -88,8 +88,10 @@ def test_only_31_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
     # review for round 44 before `.37`, `.34`, `.31` and `.32`, the pins before
     # those, and `.33`, under review before `.34`, still run on rigs that
     # installed them: all seven send the option.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_37
-    # `.38` is round 45's build under test from 2026-12-09 (not published).
+    # `.38` is FORK_PIN from round 45's close (2026-12-14); `.37`, the pin before
+    # it, still runs on rigs 0.7.134 to 0.7.136 installed, and keeps the flag.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
+    # `.38` was also round 45's build under test, from 2026-12-09.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
     assert _TAG_35 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP

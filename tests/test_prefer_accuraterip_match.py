@@ -185,8 +185,10 @@ def test_only_27_to_38_are_listed() -> None:
     # before `.34`, `.27`, `.28`, `.30`, `.31` and `.32`, the pins before those,
     # and `.29`, under review before `.30`, still run on rigs that installed them
     # and still take the flag.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_37
-    # `.38` is round 45's build under test from 2026-12-09 (not published).
+    # `.38` is FORK_PIN from round 45's close (2026-12-14); `.37`, the pin before
+    # it, still runs on rigs 0.7.134 to 0.7.136 installed, and keeps the flag.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
+    # `.38` was also round 45's build under test, from 2026-12-09.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)

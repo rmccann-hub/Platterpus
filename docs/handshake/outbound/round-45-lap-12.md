@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-14; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: GO
 HANDSHAKE-VERDICT-SOURCE: this lap's S16, on S14's `TERM met` on your lap 1's S40 as our lap 2 S3 accepts it and your lap 5 S13 amends G3: G1 to G5 are met, and no filed run shows a defect in `.38` that makes the pin unsafe (S2 to S5), so our lap 10 S15's `unless:` did not come true; our owner's word of 2026-12-14 (S13).
 HANDSHAKE-PEER-VERDICT: GO
