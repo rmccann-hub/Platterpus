@@ -797,6 +797,34 @@ expect-verification
 expect-album-audit
 expect-tags
 
+# --- H3. CYANRIP'S OWN OVERWRITE REFUSAL, AND --overwrite-existing (the fork's O)
+# The fork's round 45 lap 1 S28 (O; our lap 2 S24). H and H2 test OUR prompt;
+# this tests cyanrip's own refusal underneath it, on the rig: one track ripped
+# three times into one folder by `cyanrip` steps. The first writes the folder;
+# the second must be refused (`expect-exit refused`: 64 from `.25`) and write
+# NOTHING; the third, with `(overwrite-existing)` (sent only to a build that
+# lists it), must replace every file. Each is judged by the files' own SHA-256
+# and modification time (`record-folder-files`, `compare-folder-files`), not by
+# the log, as the fork asked: the log is one of the files.
+#
+# Its own folder, `owrefusal`, so no other section's evidence is replaced. The
+# `-j` records land beside the rips folder's others, outside it, so the
+# comparison sees only what the rip itself writes.
+log --- H3. cyanrip's own overwrite refusal, then --overwrite-existing ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics)
+expect-exit 0
+record-folder-files owfirst owrefusal
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics)
+expect-exit refused
+expect-cyanrip already exists and this rip would overwrite it
+record-folder-files owsecond owrefusal
+compare-folder-files owfirst owsecond same
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics) (overwrite-existing)
+expect-exit 0
+record-folder-files owthird owrefusal
+compare-folder-files owfirst owthird replaced
 # --- I. THE CANCEL PATH, AND THE ONLY HONEST PROOF OF IT — §T4 -------------
 # Cancel mid-track, not at a boundary — 90 seconds of reading gets us inside one.
 # Then give the escalation its full SIGTERM-to-SIGKILL window before asking

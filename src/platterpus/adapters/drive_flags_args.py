@@ -166,6 +166,16 @@ def stop_disc_at_exit_args_for_build(build_tag: str) -> list[str]:
     return []
 
 
+def overwrite_existing_args_for_build(build_tag: str) -> list[str]:
+    """``["--overwrite-existing"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(overwrite-existing)`` (the Full acceptance run's H3, the fork's
+    O): the step itself is the consent, so this is :func:`overwrite_existing_args`
+    with it given, under the same gate the app's Replace uses.
+    """
+    return overwrite_existing_args(build_tag, True)
+
+
 def read_c2_problem(argv: list[str]) -> str:
     """Why ``argv`` must not run because of ``--read-c2``, or ``""``. Never raises.
 

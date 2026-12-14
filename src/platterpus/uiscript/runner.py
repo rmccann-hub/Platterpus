@@ -70,6 +70,7 @@ from platterpus.uiscript.estimate_verbs import (
     EstimateVerbsMixin,
     estimate_and_figure_for_window,
 )
+from platterpus.uiscript.folder_files_verbs import FolderFilesVerbsMixin
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
@@ -479,6 +480,7 @@ class ScriptRunner(
     DriveStateVerbsMixin,
     AccurateStreamVerbsMixin,
     DamagedReadVerbsMixin,
+    FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
@@ -718,6 +720,7 @@ class ScriptRunner(
         self._timings = {}
         self._drive_speed_probes = []
         self._declared_snapshots = {}
+        self._folder_snapshots = {}
         self._hand_prompt = ""
         self._same_build_skip = ""
         self._accuracies = {}

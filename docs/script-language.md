@@ -117,6 +117,8 @@ text is taken verbatim as one value.
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
 | `record-accurate-stream` | 1 | ready | record-accurate-stream <label> — the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line |
 | `compare-c2-positions` | 0 | ready | compare-c2-positions — the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers |
+| `record-folder-files` | 2 | ready | record-folder-files <label> <folder> — keep every file under <folder> (inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size and modification time, read off the GUI thread (info) |
+| `compare-folder-files` | 3 | ready | compare-folder-files <before> <after> <same|replaced> — two record-folder-files labels: `same` passes when no file was added, removed or written; `replaced` when every file was written again (new content, or the same content with a new time); errors when <before> holds no file |
 | `record-read-stalls` | 1 | ready | record-read-stalls <label> — the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info) |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
@@ -987,6 +989,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "compare-c2-positions \u2014 the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers"
+    },
+    {
+      "name": "record-folder-files",
+      "min_args": 2,
+      "max_args": 2,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-folder-files <label> <folder> \u2014 keep every file under <folder> (inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size and modification time, read off the GUI thread (info)"
+    },
+    {
+      "name": "compare-folder-files",
+      "min_args": 3,
+      "max_args": 3,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "compare-folder-files <before> <after> <same|replaced> \u2014 two record-folder-files labels: `same` passes when no file was added, removed or written; `replaced` when every file was written again (new content, or the same content with a new time); errors when <before> holds no file"
     },
     {
       "name": "record-read-stalls",

@@ -968,6 +968,24 @@ _VERB_LIST: tuple[Verb, ...] = (
         "that step was sent --read-c2 and its record, read, has no track with C2 "
         "pointers",
     ),
+    # The fork's O (our round 45 lap 2 S24): a folder judged by its files' hashes.
+    Verb(
+        "record-folder-files",
+        2,
+        2,
+        "record-folder-files <label> <folder> — keep every file under <folder> "
+        "(inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size "
+        "and modification time, read off the GUI thread (info)",
+    ),
+    Verb(
+        "compare-folder-files",
+        3,
+        3,
+        "compare-folder-files <before> <after> <same|replaced> — two "
+        "record-folder-files labels: `same` passes when no file was added, removed "
+        "or written; `replaced` when every file was written again (new content, or "
+        "the same content with a new time); errors when <before> holds no file",
+    ),
     # The fork's W (our round 45 lap 2 S21): the time on one bad spot.
     Verb(
         "record-read-stalls",

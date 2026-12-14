@@ -23,6 +23,9 @@ it, and to nothing otherwise, with a note saying so beside the step.
 * ``(stop-disc-at-exit)`` → ``--stop-disc-at-exit`` (``.38``, the fork's S11 and
   T3), never sent by an app rip (the chokepoint refuses it); the Full acceptance
   run's R4 sends it once, on the ``-I`` probe that starts an hour's cooling.
+* ``(overwrite-existing)`` → ``--overwrite-existing`` (``.36`` on, the gate the
+  app's Replace uses), sent by the Full acceptance run's H3 on the third of three
+  rips into one folder, the fork's O.
 
 Pure; never raises.
 """
@@ -34,6 +37,7 @@ from typing import Final
 from platterpus.adapters.drive_flags_args import (
     lock_tray_args_for_build,
     measure_accurate_stream_args_for_build,
+    overwrite_existing_args_for_build,
     read_c2_args_for_build,
     read_c2_problem,
     stop_disc_at_exit_args_for_build,
@@ -48,6 +52,8 @@ READ_C2_PLACEHOLDER: Final[str] = "(read-c2)"
 MEASURE_ACCURATE_STREAM_PLACEHOLDER: Final[str] = "(measure-accurate-stream)"
 #: ``--stop-disc-at-exit`` where listed (`.38`; the Full acceptance run's R4).
 STOP_DISC_AT_EXIT_PLACEHOLDER: Final[str] = "(stop-disc-at-exit)"
+#: ``--overwrite-existing`` where listed (`.36` on; the Full acceptance run's H3).
+OVERWRITE_EXISTING_PLACEHOLDER: Final[str] = "(overwrite-existing)"
 
 
 def expand_gated_flags(
@@ -84,6 +90,14 @@ def expand_gated_flags(
                 notes.append(
                     f"{arg} sent nothing: the ripper build {who} does not list "
                     "--stop-disc-at-exit, so the disc is left as cyanrip leaves it"
+                )
+            out += words
+        elif arg == OVERWRITE_EXISTING_PLACEHOLDER:
+            words = overwrite_existing_args_for_build(build_tag)
+            if not words:
+                notes.append(
+                    f"{arg} sent nothing: the ripper build {who} does not list "
+                    "--overwrite-existing, so this rip may not replace files"
                 )
             out += words
         elif arg == MEASURE_ACCURATE_STREAM_PLACEHOLDER:

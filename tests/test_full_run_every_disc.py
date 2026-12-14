@@ -428,7 +428,13 @@ def test_no_label_or_folder_is_used_twice_in_the_full_run() -> None:
         for s in steps
         if s.verb == "cyanrip" and "-D" in s.args
     )
+    # The one exception, on purpose: H3 (the fork's O) rips one track three
+    # times into one folder, to see cyanrip refuse and then replace. Exactly
+    # three, and no other folder repeated.
+    assert folders.pop("owrefusal") == 3
     assert len(folders) >= 30 and not [k for k, n in folders.items() if n > 1]
+    snapshots = Counter(s.args[0] for s in steps if s.verb == "record-folder-files")
+    assert len(snapshots) == 3 and not [k for k, n in snapshots.items() if n > 1]
 
 
 def test_full_says_how_long_it_takes_from_its_parts() -> None:

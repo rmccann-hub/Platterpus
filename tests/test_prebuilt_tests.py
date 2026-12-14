@@ -148,15 +148,20 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: header says the 70 minutes it adds, and the damaged disc's part as 1 to 6
 #: hours since Z15 and Z16: 1226 steps to 1259 (1509 expanded); the one-disc
 #: file carries the same block, 1104 to 1137.
+#: Re-pinned 2026-12-14 for the fork's O (round 45 lap 1 S28, our lap 2 S24):
+#: H3 in the overwrite block, one track ripped three times into one folder by
+#: `cyanrip` steps (the second refused, the third with `(overwrite-existing)`),
+#: each judged by `record-folder-files` and `compare-folder-files`: 1259 steps
+#: to 1274 (1524 expanded); the one-disc file the same fifteen, 1152.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ae51c735de115dd9251231236258ce7c32091685c5cf93c30780d96fcb52d6cf",
-        1259,
+        "d87212b06c13a1fa255e390cccca395f5fc5500b96cd546285ab1f70c9918dfb",
+        1274,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4ded26aefa6e2870d4f2b675d801cb0a2b9e55ef3f2787e0d05573f9a246a63d",
-        1137,
+        "c72151e118343fcc2000ee73218f3d94530afe6596d8147ad148cacd3e2fca09",
+        1152,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -344,7 +349,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1509), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1524), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

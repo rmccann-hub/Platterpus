@@ -715,7 +715,7 @@ to run afterwards; send that one file.
   window while the rip reads. The list gives each
   test's length, worked out from its script at your drive's speed: at the
   project test rig's recorded speed the Full acceptance run is about 17 to 27
-  hours (18 to 28 while a newer cyanrip build is being tested, when it also
+  hours (18 to 29 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one), plus the time you take to swap
   discs and the damaged disc's hard tracks. **Full acceptance, one disc** is the
   same run on the reference disc alone, with no disc to swap, so it can run with
