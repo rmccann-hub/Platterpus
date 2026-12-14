@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- **The User Guide has a contents list and a find box.** The contents list at the top links to every section; the find box (Ctrl+F) finds the next match with Enter and the one before with Shift+Enter, starts again from the other end when it reaches the end, and says so, or says when the words are not in the Guide (TASKS R291, gap G18).
 - **The User Guide says what each test is for, and when to run it**: one line for every pre-built test on Run tests, in the same words the Run tests list uses, so the two cannot drift (TASKS R290, gap G17).
 
 ### Changed
