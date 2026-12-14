@@ -1549,7 +1549,7 @@
       "bom-ref": "tool-host:journalctl",
       "name": "journalctl",
       "isExternal": true,
-      "description": "Reads this boot's kernel messages about the drive for a test run's window (read-only; the drive-cap and SATA-link checks, TASKS R254 and R255).",
+      "description": "Reads this boot's kernel messages about the drive for a test run's window, and after every rip for that rip's own window, so its report and EAC-layout log say whether the kernel logged a SATA link error while it read (read-only, off the GUI thread, bounded; TASKS R254 and R255).",
       "scope": "optional",
       "properties": [
         {

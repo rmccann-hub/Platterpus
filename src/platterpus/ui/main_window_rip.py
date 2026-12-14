@@ -2385,6 +2385,9 @@ class RipMixin(MainWindowShared):
                     self._start_rip_comparison(log_file)
                 # EAC-layout companion log beside the JSON report (on by default).
                 self._write_eac_log(rip_log, log_file)
+                # The kernel's SATA link errors during this rip, off-thread; the
+                # report and the EAC-layout log say so when it lands (R254).
+                self._start_kernel_link_check(self._rip_device_for_link_check())
                 # An approved build compiled without the release option (R249).
                 self._offer_ripper_rebuild(rip_log)
                 # Surface the adaptive read-speed ladder's outcome in the results
@@ -3841,7 +3844,9 @@ class RipMixin(MainWindowShared):
             return
         target = record.log_file.with_name(eac_log_name(record.log_file.name))
         try:
-            text, _defused = render.render(ctdb_result=result)
+            text, _defused = render.render(
+                ctdb_result=result, kernel_link=record.kernel_link
+            )
             if not target.is_file() or target.read_text(encoding="utf-8") == text:
                 return
             target.write_text(text, encoding="utf-8")
@@ -4982,6 +4987,8 @@ class RipMixin(MainWindowShared):
             ripper_log_verification=record.ripper_log_verification,
             # cyanrip's own records, whole (v49, TASKS R160), read by the worker.
             ripper_diagnostics=record.ripper_diagnostics,
+            # The kernel's SATA link errors during the rip (v52, TASKS R254).
+            kernel_link=record.kernel_link,
             # The AccurateRip drive list, read-only, so the report can check the
             # applied offset against it (v39, `read_offset_check`).
             offset_lookup=getattr(self, "_offset_db", None),

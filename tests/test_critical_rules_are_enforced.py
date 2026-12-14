@@ -1950,7 +1950,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2082 -> 2100** (2026-12-03, TASKS R44): the `error_positions` block runs through the three render entry points to each track block, which places EAC's `Suspicious position` lines after the pre-gap; the lines themselves are `eac_error_positions.py`.
     # **-> 2108** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **2108 -> 2115** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the unknown pre-gap row says what the re-read came to.
-    "eac_log_export.py": 2115,
+    "eac_log_export.py": 2126,  # R254 (2026-12-14): +11, the `kernel_link` argument through the renderer to the status report's `SATA link` line (its words are `kernel_link.py`).
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2456,7 +2456,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1401 -> 1404** (2026-12-05, TASKS R207): `DiscBlock.release_found_by` (v50), how the release was found.
     # **1404 -> 1409** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the per-track `pregap_reread` block's field.
     # **1409 -> 1413** (2026-12-09, the fork's round 45 lap 9 S10): `.38`'s `Accurate stream measured:` header row, read by `accurate_stream_measured.py`; its field beside `accurate_stream`.
-    "report_types.py": 1413,
+    "report_types.py": 1442,  # +29 2026-12-14 (TASKS R254): `kernel_link`, schema v52, declared beside the rip report's other blocks with its line shape (`KernelLinkBlock`).
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2642,7 +2642,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4264 -> 4283** (merged 2026-12-07: TASKS R216 and R218's v50 notes and the extra formats' findings, under R207's one v50)
     # **4283 -> 4287** (2026-12-07, TASKS R217: schema 50's note for the copies' `replaygain` `container` and `tag_set`)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 4283 -> 4313.
-    "rip_report.py": 4349,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`; +18 2026-12-09: schema v51's note for `rip.accurate_stream_measured` and its block (round 45 lap 9 S10) (+2 with the import wrapped by ruff format)
+    "rip_report.py": 4370,  # R254 (2026-12-14): +21, schema v52's history note, the file's own rule, and `kernel_link` threaded through `build_report`, `_build` and `write_report` (the block is built in `kernel_link.py`). Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`; +18 2026-12-09: schema v51's note for `rip.accurate_stream_measured` and its block (round 45 lap 9 S10) (+2 with the import wrapped by ruff format)
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -2960,7 +2960,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 2042 -> 2056.
-    "ui/main_window.py": 2060,  # R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
+    "ui/main_window.py": 2070,  # R254 (2026-12-14): +10, `KernelLinkMixin` in the class list and its import, the `kernel_link_checked` signal, and the `_kernel_link_thread` slot the launcher stores its daemon in and its connection. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3247,7 +3247,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5629 -> 5632** (merged 2026-12-07: TASKS R216's extras plan made before the cover, with R207 and R270)
     # **5632 -> 5640** (2026-12-07, TASKS R217: the two settings passed to the post-rip encode and the CTDB repair's context)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 5633 -> 5667.
-    "ui/main_window_rip.py": 5667,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    "ui/main_window_rip.py": 5674,  # R254 (2026-12-14): +7, the finish handler starts the SATA link check, the report write forwards its answer and CTDB's log rewrite keeps it; the logic is `main_window_kernel_link.py`. Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3301,7 +3301,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # (r45-quickwins) +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 624 -> 627.
-    "ui/main_window_shared.py": 627,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
+    "ui/main_window_shared.py": 632,  # R254 (2026-12-14): +5, the KernelLinkMixin methods RipMixin calls and its signal, declared so mypy resolves them. +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3336,7 +3336,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 324** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **324 -> 327** (2026-12-03, R206, round 44): `PostRipRecord.tags_from_cd_text`, frozen at Start: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **327 -> 330** (2026-12-05, TASKS R207): `PostRipRecord.release_found_by`, frozen at Start.
-    "ui/post_rip_record.py": 330,
+    "ui/post_rip_record.py": 337,  # R254 (2026-12-14): +7, the album's `kernel_link` check, and the EAC-layout render that passes it on.
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.
@@ -3906,7 +3906,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     "scripts/bommap/render.py": 359,
     "scripts/bommap/ripper_entries.py": 340,
     # **381 -> 387** (2026-12-02): `journalctl`, an optional read-only host tool on the owner's word that day, and `eject`'s second use, the drive-cap test's tray cycle; each tool's note lives in this one table.
-    "scripts/bommap/tool_entries.py": 387,
+    "scripts/bommap/tool_entries.py": 389,  # R254 (2026-12-14): +2, journalctl now also reads each rip's own window for its SATA link check.
     # **472** (2026-10-07, KDD-42 W4): joined at birth, recorded with its reason
     # rather than split to hit the number. One job, a walkthrough run folder in and
     # the guide's images folder out, whose parts have no second caller: the burst

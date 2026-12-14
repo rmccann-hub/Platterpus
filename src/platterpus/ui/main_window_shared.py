@@ -431,6 +431,7 @@ class MainWindowShared(_SeamBase):
     evidence_bundle_done: Signal  # (evidence_bundle.BundleResult)
     checksums_done: Signal
     rip_comparison_done: Signal
+    kernel_link_checked: Signal
     library_move_done: Signal
     eject_finished: Signal  # (ok: bool, device: str)
     _mb_lookup_disc_id_requested: Signal
@@ -454,6 +455,10 @@ class MainWindowShared(_SeamBase):
         def _on_mb_release_detail(
             self, context: str, detail: ReleaseDetail
         ) -> None: ...
+
+        # Defined in KernelLinkMixin (main_window_kernel_link.py, TASKS R254):
+        def _start_kernel_link_check(self, device: str) -> None: ...
+        def _rip_device_for_link_check(self) -> str: ...
 
         # Defined in DiscReturnMixin (main_window_disc_return.py):
         def _park_disc(self) -> None: ...
