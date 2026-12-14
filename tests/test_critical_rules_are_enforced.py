@@ -1062,6 +1062,7 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    "ui/dialogs/quiet_presentation.py": 458,  # 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
     "ui/settings_groups.py": 328,  # 2026-12-14 (R282): crossed 300 when the four groups became tabs (a page per group, `show_group`, the Goal's mark on a tab title). Cohesive: how Settings' rows are grouped.
     "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.
     "ripper_standing.py": 336,  # 2026-12-14 (R306): +26, the approved build and the build under test each say one plain sentence, their record in `approved_build_details` / `under_review_details`. 2026-12-14 (R281): crossed 300 with `NOT_YET_APPROVED_IN_REPORT`, the one phrase nine messages use for a build no round has approved. Cohesive: what the installed ripper build means, in words.
@@ -3619,7 +3620,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5167** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`'s mixin joins the runner's bases and its readings reset with each run; the verbs live in `uiscript/drive_declared_verbs.py`.
     # **-> 5169** (2026-12-04, TASKS R265's decision 2): `eject-while-ripping`'s mixin joins the bases; the verb lives in `uiscript/locked_eject_verbs.py`.
     # **-> 5170** (2026-12-04, R265's X7): the console prompt of `press-eject-button` is cleared with each run.
-    "uiscript/runner.py": 5248,  # R313 (2026-12-09) 5210 -> 5248: `cyanrip-timeout N planned` records the test's own kill as info, beside the step it belongs to. R270 (2026-12-05) 5188 -> 5210: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
+    "uiscript/runner.py": 5254,  # 2026-12-14 (R346): +6, the run's bundle carries WINDOWS-TO-FRONT.txt. R313 (2026-12-09) 5210 -> 5248: `cyanrip-timeout N planned` records the test's own kill as info, beside the step it belongs to. R270 (2026-12-05) 5188 -> 5210: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.

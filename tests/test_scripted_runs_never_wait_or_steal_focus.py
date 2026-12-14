@@ -368,3 +368,117 @@ def test_the_app_follows_who_is_in_front() -> None:
     source = (_SRC / "app.py").read_text(encoding="utf-8")
     assert "applicationStateChanged.connect(" in source
     assert "quiet_presentation.note_application_state" in source
+
+
+# --- Which windows come forward, by name, and none over the program in front --
+#
+# TASKS R346 (the owner's run of 2026-12-10): the keyboard went to Platterpus
+# five times with nothing in the log, and windows appeared stacked over other
+# programs. Every window that comes forward while windows must not take focus is
+# now logged and kept for the run's bundle, and one shown while another program
+# is in front is lowered under it.
+
+
+class _Lowerable(QWidget):
+    """A window that counts the lowering asked of it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.lowered = 0
+
+    def lower(self) -> None:  # the window's own slot, called from Python
+        self.lowered += 1
+        super().lower()
+
+
+@pytest.fixture()
+def _fresh_record() -> Generator[None, None, None]:
+    centering.clear_front_events()
+    yield
+    centering.clear_front_events()
+
+
+def _settle(ms: int = 700) -> None:
+    """Let deferred judgements and lowerings run."""
+    QTest.qWait(ms)
+
+
+@pytest.mark.parametrize("in_front", [True, False])
+def test_a_window_shown_while_another_program_is_in_front_is_lowered_under_it(
+    in_front: bool, monkeypatch: pytest.MonkeyPatch, _fresh_record: None
+) -> None:
+    monkeypatch.setattr(centering, "another_program_is_in_front", lambda: in_front)
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    window = _Lowerable()
+    window.setWindowTitle("Album already ripped")
+    try:
+        window.show()
+        _settle(50)
+        assert window.lowered == (1 if in_front else 0)
+        events = [(e.what, e.title) for e in centering.front_events()]
+        if in_front:
+            assert ("shown", "Album already ripped") in events
+            assert ("lowered", "Album already ripped") in events
+        else:
+            assert events == [], "a window shown with Platterpus in front was logged"
+    finally:
+        app.removeEventFilter(flt)
+        window.hide()
+        window.deleteLater()
+
+
+def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_not(
+    monkeypatch: pytest.MonkeyPatch, _fresh_record: None
+) -> None:
+    """In a scripted run, activation with no click or key in the window first is
+    recorded with the window's title and class; after the person's click it is
+    not."""
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    centering.present_quietly(True)
+    unasked = QWidget()
+    unasked.setWindowTitle("Edit script")
+    clicked = QPushButton("clicked")
+    clicked.setWindowTitle("Run tests")
+    try:
+        unasked.show()
+        unasked.activateWindow()
+        _settle()
+        names = [(e.what, e.class_name, e.title) for e in centering.front_events()]
+        assert ("activated", "QWidget", "Edit script") in names, names
+        centering.clear_front_events()
+        clicked.show()
+        _settle(50)
+        QTest.mouseClick(clicked, Qt.MouseButton.LeftButton)
+        clicked.activateWindow()
+        _settle()
+        assert not any(
+            e.what == "activated" and e.title == "Run tests"
+            for e in centering.front_events()
+        ), centering.front_events()
+    finally:
+        app.removeEventFilter(flt)
+        for widget in (unasked, clicked):
+            widget.hide()
+            widget.deleteLater()
+
+
+def test_the_record_reads_as_the_bundle_carries_it(_fresh_record: None) -> None:
+    assert centering.front_events_text().rstrip().endswith("none")
+    centering._record(QWidget(), "shown")
+    text = centering.front_events_text()
+    assert "shown" in text and "QWidget" in text and "UTC" in text
+
+
+def test_a_run_starts_a_fresh_record_and_its_bundle_carries_it() -> None:
+    source = (_SRC / "uiscript" / "runner.py").read_text(encoding="utf-8")
+    assert '"WINDOWS-TO-FRONT.txt": front_text' in source
+    guard = (_SRC / "uiscript" / "unanswered_dialog_guard.py").read_text(
+        encoding="utf-8"
+    )
+    assert "clear_front_events()" in guard

@@ -25,6 +25,7 @@ full reasoning and the two earlier designs it replaces.
 from __future__ import annotations
 
 import logging
+from typing import Final
 
 from PySide6.QtCore import QEvent, QObject, QSize
 from PySide6.QtGui import QResizeEvent
@@ -37,7 +38,11 @@ from platterpus.ui.dialogs.message_box_fit import fit_message_box
 from platterpus.ui.dialogs.quiet_presentation import (
     hold_modality,
     input_is_blocked,
+    keep_under_the_program_in_front,
     mark_show_without_activating,
+    note_input,
+    note_window_activated,
+    note_window_shown,
     release_modality,
 )
 from platterpus.ui.dialogs.stacking import (
@@ -46,6 +51,11 @@ from platterpus.ui.dialogs.stacking import (
 )
 
 log = logging.getLogger(__name__)
+
+#: The person's own input, which makes a window's activation theirs (R346).
+_INPUT_EVENTS: Final[frozenset[QEvent.Type]] = frozenset(
+    {QEvent.Type.MouseButtonPress, QEvent.Type.KeyPress}
+)
 
 #: Name of the Qt *dynamic property* we stamp on a dialog once we have placed it.
 #:
@@ -225,6 +235,15 @@ class DialogCenterFilter(QObject):
         # owner's word of 2026-12-09). Free while no such window is open.
         if input_is_blocked(obj, event):
             return True
+        # Who brought a window forward (TASKS R346): the person's own click or
+        # key, remembered per window, or nobody, which is logged.
+        if kind in _INPUT_EVENTS and event.spontaneous() and isinstance(obj, QWidget):
+            note_input(obj)
+            return False
+        if kind == QEvent.Type.WindowActivate:
+            if isinstance(obj, QWidget) and obj.isWindow():
+                note_window_activated(obj)
+            return False
         if kind == QEvent.Type.Hide:
             if isinstance(obj, QWidget) and obj.isWindow():
                 release_modality(obj)
@@ -249,6 +268,9 @@ class DialogCenterFilter(QObject):
         if isinstance(obj, QWidget) and obj.isWindow():
             mark_show_without_activating(obj)
             hold_modality(obj)
+            # Named in the log, and kept under the program in front (R346).
+            note_window_shown(obj)
+            keep_under_the_program_in_front(obj)
         if isinstance(obj, QDialog):
             # Every dialog, every show: a question opened over another window
             # of ours is stacked above that window, not only above its parent

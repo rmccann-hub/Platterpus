@@ -22,6 +22,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- A window Platterpus shows while you are working in another program is put under that program instead of over it, and every window that comes forward during a test run, or takes the keyboard without a click, is named in the log and in the run's bundle (`WINDOWS-TO-FRONT.txt`), so the next run says which ones did (TASKS R346; whether Plasma keeps them under is for the owner's next run to show).
 - Run tests shows every pre-built test's row whole: a long row (Full acceptance, Damaged disc) wraps inside the list instead of hiding behind a sideways scroll bar, and a shorter tab no longer sits above a large empty area, since the description of the chosen test takes that space (TASKS R284, gap G11).
 - Set up drive says what happened once a disc has checked a saved offset: the top line no longer asks you to click Save offset after the offset is saved (it says it is saved, and when a disc confirmed it), the measured line says what was measured instead of the rule for when a saved offset is kept, a first save gets its own line, and the results box is as tall as its text, with no empty area under it (TASKS R345, the owner's screenshot of 0.7.135).
 

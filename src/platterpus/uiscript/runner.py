@@ -4598,6 +4598,11 @@ class ScriptRunner(
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
+        # Which windows of ours came forward while they must not, by name (TASKS
+        # R346): read here, on the GUI thread, as a plain string for the closure.
+        from platterpus.ui.dialogs.quiet_presentation import front_events_text
+
+        front_text = front_events_text()
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
         # closure below captures only these plain values, never `self` (TASKS
         # R104, 2026-11-03). Capturing `self` made the thread an owner of this
@@ -4663,6 +4668,7 @@ class ScriptRunner(
                 extra_text={
                     "DIAGNOSTICS.txt": diagnostics,
                     "COMPONENTS.json": components,
+                    "WINDOWS-TO-FRONT.txt": front_text,
                 },
             )
             if result.ok and result.path is not None:

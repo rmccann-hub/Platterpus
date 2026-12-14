@@ -36,15 +36,35 @@ refuses the person's clicks and keys to the windows behind it until it closes.
 Coming back to Platterpus hands the keyboard to the newest such window, as Qt's
 modality would (:func:`note_application_state`).
 
+**Which windows came forward, by name (TASKS R346).** The owner's watcher of
+2026-12-10 saw the keyboard go to Platterpus five times in a run with nothing in
+the log, and windows appear stacked over other programs, which an activation
+watcher cannot see. So, while windows must not take focus, every window of ours
+that becomes active with no click or key in it first, and every window shown,
+is logged with its title and class (:func:`note_window_activated`,
+:func:`note_window_shown`) and kept for the run's bundle (:func:`front_events`).
+
+**And none is stacked over the program in front.** A window shown while another
+program is in front is lowered as soon as it is mapped
+(:func:`keep_under_the_program_in_front`): every window of ours is the transient
+of the main window, and the window manager keeps a transient above the window it
+belongs to, so lowering it puts it directly over Platterpus and under the
+program the person is using, with nothing to set on the desktop (PLANNING §9.2,
+the owner's rule of 2026-12-10). Coming back to Platterpus brings it up with the
+main window.
+
 Split out of ``centering.py`` to keep that module about placing dialogs.
 """
 
 from __future__ import annotations
 
 import logging
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Final
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QWindow
 from PySide6.QtWidgets import QWidget
 
@@ -98,6 +118,45 @@ _REFUSED_INPUT: Final[frozenset[QEvent.Type]] = frozenset(
         QEvent.Type.Close,
     }
 )
+
+
+#: How long after a click or key in a window its activation still counts as the
+#: person's own: a window manager activates on the press, and Qt may deliver the
+#: activation a little before or after the press itself.
+_INPUT_GRACE_S: Final[float] = 2.0
+
+#: How long after an activation it is judged, so a press delivered just after
+#: the activation it caused still counts as the person's.
+_JUDGE_AFTER_MS: Final[int] = 500
+
+#: The most front events kept for a bundle; the first ones are what matter, and a
+#: run that shows a window every minute for twelve hours must not grow without end.
+_MAX_FRONT_EVENTS: Final[int] = 500
+
+
+@dataclass(frozen=True)
+class FrontEvent:
+    """One window of ours that came forward, or could have, while it must not."""
+
+    #: UTC, ISO-8601, to the second (records are in UTC: CLAUDE.md).
+    at: str
+    #: ``activated`` (it took the keyboard, no click or key in it first),
+    #: ``shown`` (it appeared) or ``lowered`` (put under the program in front).
+    what: str
+    title: str
+    class_name: str
+
+    def line(self) -> str:
+        return f"{self.at}  {self.what:<9}  {self.class_name}: {self.title!r}"
+
+
+#: What :func:`note_window_activated`, :func:`note_window_shown` and
+#: :func:`keep_under_the_program_in_front` recorded, oldest first. GUI thread only.
+_front_events: list[FrontEvent] = []
+
+#: ``{id(window): monotonic seconds}`` of the last click or key the person gave
+#: each top-level window (:func:`note_input`). GUI thread only.
+_last_input: dict[int, float] = {}
 
 
 def present_quietly(enabled: bool) -> None:
@@ -159,6 +218,106 @@ def note_application_state(state: Qt.ApplicationState) -> None:
     _forget_gone_windows()
     if _held and not _present_quietly:
         bring_to_front(_held[-1][0])
+
+
+def _record(widget: QWidget, what: str) -> None:
+    """Log and keep one front event for ``widget``. Never raises."""
+    try:
+        title, class_name = widget.windowTitle(), type(widget).__name__
+    except RuntimeError:
+        return
+    event = FrontEvent(
+        datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), what, title, class_name
+    )
+    log.info(
+        "window to the front while it must not be (R346): %s %s %r",
+        what,
+        class_name,
+        title,
+    )
+    if len(_front_events) < _MAX_FRONT_EVENTS:
+        _front_events.append(event)
+
+
+def note_input(widget: QWidget) -> None:
+    """The person clicked or typed in ``widget``'s window: its activation is theirs."""
+    try:
+        _last_input[id(widget.window())] = time.monotonic()
+    except RuntimeError:
+        return
+
+
+def note_window_activated(widget: QWidget) -> None:
+    """``widget``'s window took the keyboard: record it if nobody asked (R346).
+
+    Only while windows must not take focus (:func:`should_not_take_focus`), and
+    only when no click or key in that window came within :data:`_INPUT_GRACE_S`
+    of it: a window the person clicked is theirs to have in front. Judged a
+    moment later (:data:`_JUDGE_AFTER_MS`), because a window manager can deliver
+    the activation before the press that caused it.
+    """
+    if not should_not_take_focus():
+        return
+    activated_at = time.monotonic()
+
+    def judge() -> None:
+        if _last_input.get(id(widget), 0.0) >= activated_at - _INPUT_GRACE_S:
+            return
+        _record(widget, "activated")
+
+    QTimer.singleShot(_JUDGE_AFTER_MS, widget, judge)
+
+
+def note_window_shown(widget: QWidget) -> None:
+    """``widget``, a top-level window, appeared while it must not come forward."""
+    if should_not_take_focus():
+        _record(widget, "shown")
+
+
+def keep_under_the_program_in_front(widget: QWidget) -> None:
+    """Lower ``widget`` once it is mapped, if another program is in front. Never raises.
+
+    The window manager stacks a window it maps where it chooses, and on Plasma a
+    window that did not take the keyboard could still appear over the program in
+    use (the owner's run of 2026-12-10). Lowered, a transient sits directly over
+    the window it belongs to (ours) and under the program the person is using.
+    Deferred one event-loop turn, so the window is mapped before it is lowered.
+    """
+    if not another_program_is_in_front():
+        return
+
+    def lower() -> None:
+        try:
+            if widget.isVisible() and another_program_is_in_front():
+                widget.lower()
+                _record(widget, "lowered")
+        except RuntimeError:
+            log.debug("could not lower a window whose C++ side is already gone")
+
+    QTimer.singleShot(0, widget, lower)
+
+
+def front_events() -> list[FrontEvent]:
+    """What came forward since the start (or :func:`clear_front_events`)."""
+    return list(_front_events)
+
+
+def clear_front_events() -> None:
+    """Start a fresh record (a run's start)."""
+    _front_events.clear()
+
+
+def front_events_text() -> str:
+    """The record as the run's bundle carries it: a heading and a line each."""
+    lines = [
+        "Windows of Platterpus that came forward while windows must not take "
+        "focus (TASKS R346). 'activated': it took the keyboard with no click or "
+        "key in it first. 'shown': it appeared. 'lowered': it was put under the "
+        "program in front. Times are UTC.",
+        "",
+    ]
+    lines += [event.line() for event in _front_events] or ["none"]
+    return "\n".join(lines) + "\n"
 
 
 def mark_show_without_activating(widget: QWidget) -> None:
