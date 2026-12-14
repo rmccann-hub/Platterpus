@@ -87,6 +87,7 @@ from platterpus.uiscript.report import (
     render,
 )
 from platterpus.uiscript.ripper_build_verbs import RipperBuildVerbsMixin
+from platterpus.uiscript.run_notice import RunNoticeMixin
 from platterpus.uiscript.scan_verbs import ScanVerbsMixin, superseded_picker
 from platterpus.uiscript.script import (
     DEVICE_PLACEHOLDER,
@@ -491,6 +492,7 @@ class ScriptRunner(
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
     DiscSwapVerbsMixin,
+    RunNoticeMixin,
     QObject,
 ):
     """Runs parsed steps against a live MainWindow, one per event-loop tick.

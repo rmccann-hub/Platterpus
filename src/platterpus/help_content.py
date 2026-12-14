@@ -758,7 +758,12 @@ the same session folder and the same one file to send. On a disc MusicBrainz
 knows, it stops in its first minutes and says so.
 
 **By hand, during and after a Full acceptance run.** The run says each of
-these in its test window when it gets there:
+these in its test window when it gets there. Two small windows tell you which
+kind of moment it is, without taking the keyboard: **⚙ Drive test in progress:
+don't touch the tray** while a step opens and closes the tray by itself, and
+**✋ Your turn**, naming the disc to put in (or the button to press) with the
+time left, with one desktop notification; each closes by itself when its step
+is done.
 
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.
