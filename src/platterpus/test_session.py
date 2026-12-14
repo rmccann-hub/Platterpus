@@ -95,6 +95,7 @@ from platterpus.session_sources_record import (
     written_before_session,
 )
 from platterpus.uiscript.find_script import PACKAGED_SCRIPT_DIR_NAME
+from platterpus.uiscript.section_history import HISTORY_FILE_NAME as SECTION_TIMES_NAME
 
 log = logging.getLogger(__name__)
 
@@ -464,6 +465,8 @@ def session_sources(
         # the owner had to upload it by hand (2026-12-05, TASKS R270). Named here
         # rather than by the caller, so no session can forget it.
         log_path.parent / DRIVE_SPEED_HISTORY_NAME,
+        # The real section times the estimate learns from (R355), likewise.
+        log_path.parent / SECTION_TIMES_NAME,
         *extra,
     ]
     seen: set[Path] = set()

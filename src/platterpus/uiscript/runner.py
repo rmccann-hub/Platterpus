@@ -4566,6 +4566,8 @@ class ScriptRunner(
         disc pass must not lose the run that is still sitting in the window. The
         console's Save button remains as the manual fallback for exactly that.
         """
+        # Real section times for the next estimate (R355), whatever the folder.
+        self._record_section_times()
         directory = self._ensure_artifact_dir()
         if directory is None:
             return  # `_ensure_artifact_dir` already logged why
