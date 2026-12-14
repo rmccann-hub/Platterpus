@@ -177,8 +177,12 @@ class AboutDialog(CenteredDialog):
         rip records (the maintainer's ask, 2026-09-28). Escaped, because the installed
         line quotes the ripper's own text, which must not be read as Markdown.
         """
+        # A build's record sits under it as a "Details" line (TASKS R306), so its
+        # plain sentence is what is read first.
         rows = "".join(
-            f"- **{label}:** {_markdown_literal(text)}\n"
+            f"  - *Details:* {_markdown_literal(text)}\n"
+            if label == "Details"
+            else f"- **{label}:** {_markdown_literal(text)}\n"
             for label, text in ripper_standing.about_lines(banner)
         )
         return (

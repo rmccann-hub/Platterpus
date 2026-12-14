@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- Change cyanrip build… and About describe each cyanrip build in one plain sentence first (for the approved build: *The build this Platterpus installs; tested with it on real drives.*), with the handshake record (the round, the release, what changed) on a *Details* line under it; `--install-ripper list` prints them the same way (TASKS R306, the owner's choice of 2026-12-09).
 - A cyanrip build no handshake round has approved is now described as *not yet approved (the report says unapproved)*, in the update offers, About and the User Guide, instead of quoting the report's bare value 'unapproved', which read as a fault (TASKS R281, the owner's choice of 2026-12-09).
 
 ### Fixed

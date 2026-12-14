@@ -1062,7 +1062,8 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
-    "ripper_standing.py": 310,  # 2026-12-14 (R281): crossed 300 with `NOT_YET_APPROVED_IN_REPORT`, the one phrase nine messages use for a build no round has approved. Cohesive: what the installed ripper build means, in words.
+    "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.
+    "ripper_standing.py": 336,  # 2026-12-14 (R306): +26, the approved build and the build under test each say one plain sentence, their record in `approved_build_details` / `under_review_details`. 2026-12-14 (R281): crossed 300 with `NOT_YET_APPROVED_IN_REPORT`, the one phrase nine messages use for a build no round has approved. Cohesive: what the installed ripper build means, in words.
     # 2026-12-09 (the fork's round 45 lap 9 S11): one table of cyanrip's
     # reworded and new lines, each classified by kind; `.38`'s `.toc` next step
     # joins the open failure's causes, cited and commented as every row is.
@@ -1427,7 +1428,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1490 -> 1495** (2026-10-27, external review item 3.4): the default `--rig-session` folder is stamped in UTC, with the reason (ruff DTZ005).
     # **1495 -> 1532** (2026-11-04, TASKS R128 (a)): `_fatal_dialog_parent`, which refuses a hidden `activeWindow()` (activation is asynchronous, so a dialog hidden in one go becomes active after it is hidden, and the box died with it), and the `finally` surviving a box destroyed with its window, with the warning that says so. Both sit beside the box and the `finally` they change.
     # **1532 -> 1545** (same day): `_qt_object_alive`, the liveness check the `finally` asks, in place of `shiboken6.isValid` (not a declared dependency, `tests/test_imports_are_declared.py`).
-    "app.py": 1554,  # 2026-12-09: 1550 -> 1554, R304: the fatal box ends with the next step. R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
+    "app.py": 1557,  # 2026-12-14 (R306): +3, `--install-ripper list` prints the plain sentence, then Details. 2026-12-09: 1550 -> 1554, R304: the fatal box ends with the next step. R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
     # **326 -> 349 (2026-09-22)** (+23): `StartupWMClass` in the generated
     # entry, and the comment recording the measured WM_CLASS it has to match
     # (`"__main__.py", "platterpus"`) plus why the value is APP_NAME and not the
@@ -1757,7 +1758,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
     # R45 (2026-12-08): round 45 opens; PIN_UNDER_REVIEW_ROUND's history gains its line, 4099 -> 4102.
     # **4102 -> 4168** (2026-12-09, round 45's build under test): `.38` (`6366c07`, unpublished) named the build under review: the move beside the constant, `PIN_UNDER_REVIEW_IS_PUBLISHED` False with why, its tag in eight per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `6366c078`.
-    "deps/fork_source.py": 4178,  # 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
+    "deps/fork_source.py": 4207,  # 2026-12-14 (R306): +29, one plain first sentence per kind of build (`plain_build_sentence`). 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -2183,7 +2184,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "help_content.py": 952,  # 2026-12-14 (R281): +1, the Guide says not yet approved (the report says unapproved). 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
     # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
     # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
-    "ui/help_dialogs.py": 314,  # 2026-12-10: +3, why About is 720 px wide.
+    "ui/help_dialogs.py": 318,  # 2026-12-14 (R306): +4, a build's record is a Details line under it. 2026-12-10: +3, why About is 720 px wide.
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a

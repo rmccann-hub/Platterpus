@@ -447,3 +447,33 @@ def test_the_standing_line_and_the_offers_say_not_yet_approved(
     offer = evaluate_offer(None, CHANNEL_STABLE, installed_commit="abc1234")
     assert offer.verdict == OFFER_MISMATCHED
     assert "'unapproved'" not in offer.detail
+
+
+# --- About: one plain sentence per build, the record under Details (R306) ----
+
+
+def test_about_says_each_build_plainly_and_keeps_the_record_under_details(
+    a_round_is_open: None,
+) -> None:
+    rows = ripper_standing.about_lines(None)
+    labels = [label for label, _text in rows]
+    approved = dict(rows)["Approved build"]
+    assert approved.endswith(fork_source.plain_build_sentence("approved"))
+    assert "handshake" not in approved and "round" not in approved
+    # The record follows its build, under Details.
+    after = labels.index("Approved build") + 1
+    assert labels[after] == "Details"
+    assert f"handshake round {handshake_approval.APPROVED_BY_ROUND}" in rows[after][1]
+    under_test = labels.index("Build under test")
+    assert "round" not in rows[under_test][1]
+    assert labels[under_test + 1] == "Details"
+    assert f"round {fork_source.PIN_UNDER_REVIEW_ROUND}" in rows[under_test + 1][1]
+
+
+def test_about_renders_details_as_a_line_under_its_build(
+    a_round_is_open: None,
+) -> None:
+    text = AboutDialog._ripper_markdown(None)
+    lines = text.splitlines()
+    first = next(i for i, line in enumerate(lines) if "**Approved build:**" in line)
+    assert lines[first + 1].startswith("  - *Details:* "), lines[first : first + 2]

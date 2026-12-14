@@ -150,11 +150,22 @@ def name_installed_build(
 
 
 def approved_build_sentence() -> str:
-    """The build this Platterpus installs, and who approved it."""
+    """The build this Platterpus installs, named, then its one plain sentence.
+
+    The record (which round approved it, with which Platterpus) is
+    :func:`approved_build_details`, shown under it (TASKS R306).
+    """
     return (
-        f"{name_known_build(fork_source.FORK_PIN)}. This version of Platterpus "
-        f"installs it, and handshake round {handshake_approval.APPROVED_BY_ROUND} "
-        f"approved it, tested with Platterpus "
+        f"{name_known_build(fork_source.FORK_PIN)}. "
+        f"{fork_source.plain_build_sentence('approved')}"
+    )
+
+
+def approved_build_details() -> str:
+    """The approved build's record: the round that approved it, and with what."""
+    return (
+        f"Approved in handshake round {handshake_approval.APPROVED_BY_ROUND}, "
+        "tested with Platterpus "
         f"{handshake_approval.APPROVED_FOR_PLATTERPUS_VERSION}."
     )
 
@@ -164,9 +175,18 @@ def under_review_sentence() -> str:
     if not fork_source.a_round_is_reviewing_a_build():
         return ""
     return (
-        f"{name_known_build(fork_source.PIN_UNDER_REVIEW)}. Handshake round "
-        f"{fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, and the Full acceptance "
-        "run needs it, so this Platterpus accepts it too."
+        f"{name_known_build(fork_source.PIN_UNDER_REVIEW)}. "
+        f"{fork_source.plain_build_sentence('under-review')}"
+    )
+
+
+def under_review_details() -> str:
+    """The build under test's record, or ``""`` when no round is testing one."""
+    if not fork_source.a_round_is_reviewing_a_build():
+        return ""
+    return (
+        f"Handshake round {fork_source.PIN_UNDER_REVIEW_ROUND} is testing it, so "
+        "this Platterpus accepts it too."
     )
 
 
@@ -285,13 +305,17 @@ def about_lines(banner: str | None) -> list[tuple[str, str]]:
     not included; the caller places it after the rows.
     """
     standing = describe_installed_ripper(banner)
+    # Each build: its plain sentence, then its record under "Details" (TASKS
+    # R306), so the first thing read says what the build is for.
     rows = [
         ("Installed", standing.installed),
         ("Status", standing.status),
         ("Approved build", approved_build_sentence()),
+        ("Details", approved_build_details()),
     ]
     if extra := under_review_sentence():
         rows.append(("Build under test", extra))
+        rows.append(("Details", under_review_details()))
     return rows
 
 
@@ -300,11 +324,13 @@ __all__ = [
     "SHORT_HOW_TO_READ",
     "RipperStanding",
     "about_lines",
+    "approved_build_details",
     "approved_build_sentence",
     "describe_installed_ripper",
     "known_version_for_commit",
     "name_build",
     "name_installed_build",
     "name_known_build",
+    "under_review_details",
     "under_review_sentence",
 ]
