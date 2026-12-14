@@ -138,6 +138,8 @@ _HEADER_TIPS: dict[int, str] = {
 #: The action, in the header's and the rows' right-click menus, that shows or
 #: hides the detail columns.
 SHOW_DETAIL_TEXT: str = "Show AccurateRip and CRC columns"
+#: The rows' right-click item that opens the tag view (TASKS R351).
+TAGS_MENU_TEXT: str = "Show the tags…"
 
 # Per-track live rip status, shown in the Status column as it advances. Symbol
 # AND text (not colour alone) per docs/ux-design-principles.md #10; pending shows
@@ -607,6 +609,10 @@ class TrackTable(QWidget):
     # change. The main window connects this to reflect "Rip N of M" on the Start
     # button and to block a start when nothing's ticked.
     selection_changed = Signal(int, int)
+    #: The right-click menu's *Show the tags…* (TASKS R351), with the track
+    #: numbers highlighted, or every track's when none is. The window opens the
+    #: tag view; this table only knows which rows were asked about.
+    tags_requested = Signal(object)  # list[int]
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -1040,8 +1046,18 @@ class TrackTable(QWidget):
         Start rips) — nothing rips immediately. "Rip only these" is the headline:
         tick just the highlighted rows and untick the rest.
         """
+        menu = self.track_menu()
+        if menu is not None:
+            menu.exec(self._view.viewport().mapToGlobal(pos))
+
+    def track_menu(self) -> QMenu | None:
+        """Build (not show) the rows' right-click menu; None with no rows.
+
+        Split from showing it so a test can read and press its items without
+        the nested event loop ``exec`` runs.
+        """
         if not self._model.tracks():
-            return
+            return None
         highlighted = self._highlighted_track_numbers()
         menu = QMenu(self._view)
         if highlighted:
@@ -1057,10 +1073,16 @@ class TrackTable(QWidget):
         all_on.triggered.connect(lambda: self._model.set_all_selected(True))
         all_off = menu.addAction("Select none")
         all_off.triggered.connect(lambda: self._model.set_all_selected(False))
+        # Every tag these tracks will get, and after a rip every tag their files
+        # hold (R351); the highlighted rows, or the whole disc with none.
+        menu.addSeparator()
+        numbers = highlighted or [t.number for t in self._model.tracks()]
+        tags = menu.addAction(TAGS_MENU_TEXT)
+        tags.triggered.connect(lambda: self.tags_requested.emit(list(numbers)))
         if self._model.has_results():
             menu.addSeparator()
             menu.addAction(self._show_detail_action)
-        menu.exec(self._view.viewport().mapToGlobal(pos))
+        return menu
 
     def validate(self, naming: RipNaming | None = None) -> tuple[bool, str]:
         """Validate that nothing required is blank and at least one track is

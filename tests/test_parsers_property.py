@@ -1081,3 +1081,18 @@ def test_the_session_gap_reader_never_raises(value: str) -> None:
         f"    End LSN:     599\n    Session gap: {value}\n"
     )
     parse_cyanrip_log(log)
+
+
+# --- metaflac's tag export (TASKS R351) ---------------------------------------
+
+
+@given(_any_text)
+def test_the_metaflac_tag_export_parser_never_raises(text: str) -> None:
+    """The tag view's reading of `metaflac --export-tags-to=-` is external output;
+    whatever comes back, it is pairs of strings, never an exception."""
+    from platterpus.parsers.metaflac_tags import MAX_TAGS, parse_exported_tags
+
+    tags = parse_exported_tags(text)
+    assert isinstance(tags, tuple) and len(tags) <= MAX_TAGS
+    assert all(isinstance(n, str) and isinstance(v, str) for n, v in tags)
+    assert all(n and n == n.strip() for n, _ in tags)

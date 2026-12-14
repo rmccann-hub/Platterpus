@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
+from platterpus.tag_preview import unknown_album_tags
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.external_open import OpenUrlFn, open_web_url
 
@@ -299,9 +300,6 @@ def apply_track_tags(
     Returns the list of files that tagged successfully; per-file failures
     are logged at WARNING without aborting the batch.
     """
-    album_artist = (album.artist or "").strip() or "Unknown Artist"
-    album_title = (album.title or "").strip() or "Unknown Album"
-    album_year = (album.year or "").strip()
     by_number = {track.number: track for track in tracks}
 
     succeeded: list[Path] = []
@@ -326,19 +324,17 @@ def apply_track_tags(
                 flac_path.name,
             )
             continue
-        number = f"{number_from_name:02d}"
         track = by_number.get(number_from_name)
-        title = (track.title or "").strip() if track else ""
-        artist = (track.artist_credit or "").strip() if track else ""
-        tags = {
-            "TITLE": title or f"Track {number}",
-            "ARTIST": artist or album_artist,
-            "ALBUM": album_title,
-            "ALBUMARTIST": album_artist,
-            "TRACKNUMBER": number,
-        }
-        if album_year:
-            tags["DATE"] = album_year
+        # The tags themselves come from the one function the tag view's "will
+        # be written" list also reads (TASKS R351), so the two cannot disagree.
+        tags = unknown_album_tags(
+            album.artist,
+            album.title,
+            album.year,
+            number_from_name,
+            track.title if track else "",
+            track.artist_credit if track else "",
+        )
         try:
             metaflac.write_tags(flac_path, tags)
             succeeded.append(flac_path)

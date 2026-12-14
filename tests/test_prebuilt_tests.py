@@ -592,3 +592,64 @@ def test_splitting_the_header_left_the_full_run_byte_for_byte() -> None:
         encoding="utf-8"
     )
     assert text == packaged
+
+
+# --- What each test is for, and when to run it (TASKS R290, gap G17) ---------
+
+
+def test_every_prebuilt_test_says_when_to_run_it() -> None:
+    """A *when* line on every test: what it is for alone does not tell the owner
+    whether tonight is the night for it."""
+    missing = [t.title for t in prebuilt.PREBUILT if not t.when.strip()]
+    assert not missing, f"no *when* line: {missing}"
+    unfinished = [t.title for t in prebuilt.PREBUILT if not t.when.endswith(".")]
+    assert not unfinished, f"a *when* line is not a sentence: {unfinished}"
+
+
+def _guide_test_section() -> str:
+    """The rendered Guide's test section, up to the next ``## `` heading."""
+    from platterpus.help_content import user_guide
+
+    guide = user_guide()
+    start = guide.index("## Running the full acceptance test")
+    return guide[start : guide.index("\n## ", start + 1)]
+
+
+def test_the_guide_lists_every_prebuilt_test_with_its_purpose_and_when() -> None:
+    """REGRESSION (R290): the Guide described Full, Standard, Quick, the bundles
+    and three single tests, and had no line for Drive mode, Drive speed,
+    Read-speed cap (and its damaged-disc test), Disc census, Secure re-read,
+    Cancel and over-read, Disc ISRC, the Over-read probe or Walkthrough pictures.
+
+    One line per test, in the rendered Guide, each carrying the test's own
+    title, purpose and *when*: read from the list Run tests shows, so the two
+    cannot drift. Counted, so a list that lost a line fails.
+    """
+    section = _guide_test_section()
+    lines = [line for line in section.splitlines() if line.startswith("- **")]
+    for test in prebuilt.PREBUILT:
+        mine = [line for line in lines if line.startswith(f"- **{test.title}**:")]
+        assert len(mine) == 1, (test.title, mine)
+        assert test.about in mine[0] and test.when in mine[0], mine[0]
+    # The gap's own list, by name: each of these had no line before.
+    for title in (
+        "Drive mode",
+        "Drive speed",
+        "Read-speed cap",
+        "Read-speed cap, damaged disc",
+        "Disc census",
+        "Secure re-read",
+        "Cancel and over-read",
+        "Disc ISRC",
+        "Over-read probe",
+        "Walkthrough pictures",
+    ):
+        assert f"- **{title}**:" in section, title
+
+
+def test_the_raw_guide_holds_the_token_and_the_rendered_one_does_not() -> None:
+    """The list is built at render time; its placeholder never reaches a reader."""
+    from platterpus import help_content
+
+    assert help_content.TESTS_TOKEN in help_content.USER_GUIDE
+    assert help_content.TESTS_TOKEN not in help_content.user_guide()

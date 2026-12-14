@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from PySide6 import __version__ as PYSIDE_VERSION
 from PySide6.QtCore import qVersion
+from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import (
     QDialogButtonBox,
     QPushButton,
@@ -32,6 +33,7 @@ from platterpus.paths import (
     LOG_PATH,
 )
 from platterpus.report_types import ComponentInventory
+from platterpus.ui import guide_navigation
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 
@@ -314,7 +316,11 @@ class AboutDialog(CenteredDialog):
 
 
 class HelpDialog(CenteredDialog):
-    """The user guide, on Help → User Guide."""
+    """The user guide, on Help → User Guide, with a contents list and a find box.
+
+    The contents list and the find box are TASKS R291 (gap G18); how each works,
+    and why a link finds its heading by position, is in ``ui/guide_navigation``.
+    """
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -322,9 +328,20 @@ class HelpDialog(CenteredDialog):
         self.resize(720, 580)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(
-            _markdown_viewer(self, self._guide_markdown(), "User Guide content")
+        markdown = guide_navigation.with_contents(self._guide_markdown())
+        self._viewer: QTextBrowser = _markdown_viewer(
+            self, markdown, "User Guide content"
         )
+        # Name the headings the contents list links to (they have no anchors).
+        guide_navigation.anchor_the_contents(self._viewer, markdown)
+        self._find_bar: guide_navigation.GuideFindBar = guide_navigation.GuideFindBar(
+            self._viewer, self
+        )
+        layout.addWidget(self._find_bar)
+        layout.addWidget(self._viewer)
+        # Ctrl+F puts the cursor in the find box.
+        find_key = QShortcut(guide_navigation.find_key(), self)
+        find_key.activated.connect(self._find_bar.focus_field)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
         buttons.rejected.connect(self.reject)

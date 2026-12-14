@@ -31,6 +31,7 @@ import subprocess
 from pathlib import Path
 
 from platterpus import diagnostics
+from platterpus.parsers.metaflac_tags import parse_exported_tags
 
 log = logging.getLogger(__name__)
 
@@ -94,6 +95,18 @@ class MetaflacAdapter:
             key, _, value = line.partition("=")
             tags[key.strip()] = value
         return tags
+
+    def export_tags(self, flac_path: Path) -> tuple[tuple[str, str], ...]:
+        """Every Vorbis comment in the FLAC, in file order, duplicates kept.
+
+        For the tag view after a rip (TASKS R351): what the file really holds,
+        so a tag written twice shows twice and a tag never written shows as
+        missing. :meth:`read_tags` folds into a dict and cannot say either.
+        Raises :class:`MetaflacError`, recorded in full first, like every call.
+        Blocking (a subprocess): never call it on the GUI thread.
+        """
+        output = self._run(["--export-tags-to=-", str(flac_path)])
+        return parse_exported_tags(output)
 
     def write_tags(self, flac_path: Path, tags: dict[str, str]) -> None:
         """Set each `key=value` in `tags` on `flac_path`.

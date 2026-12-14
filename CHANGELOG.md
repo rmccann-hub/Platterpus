@@ -63,6 +63,14 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 ### Fixed
 
 - Three text patterns no longer slow down with the square of a long run of blanks or zeros (one with the cube), and read exactly what they read before: the old drive list's header line, the row of the fork's message table that the ripper message generator reads, and a lap file's name as the round digest reads it. Each is held to its old form by a test, so the list of slow patterns waiting for a fix is now empty (TASKS R329).
+- **The front cover, before the rip.** As soon as the release loads, the disc panel shows its front cover at the right, with a line saying where it came from (the Cover Art Archive, and which MusicBrainz release) or why there is none, and what the rip will do with it (embed it, save it beside the tracks, or both). Press the cover to see it larger, in a window you can keep beside the app while you compare it with the disc. *Set cover art from file…* sits beside the line, and the cover you choose shows at once. The cover is fetched in the background at the archive's 500-pixel size; the rip still embeds the full-size image (TASKS R350, the owner's request of 2026-12-12).
+- **Every tag, before and after the rip.** Right-click the track list and choose *Show the tags…*, or right-click the disc panel and choose *Show every tag…*: a read-only, copyable view lists every tag the rip will write, from the release as you edited it, under the names the files carry, with the tags the ripper adds itself named. After a rip of the disc, it also lists every tag in each file, read back from the file itself with metaflac, so a tag that did not make it into the file shows by its absence (TASKS R351, the owner's request of 2026-12-12).
+- **The User Guide has a contents list and a find box.** The contents list at the top links to every section; the find box (Ctrl+F) finds the next match with Enter and the one before with Shift+Enter, starts again from the other end when it reaches the end, and says so, or says when the words are not in the Guide (TASKS R291, gap G18).
+- **The User Guide says what each test is for, and when to run it**: one line for every pre-built test on Run tests, in the same words the Run tests list uses, so the two cannot drift (TASKS R290, gap G17).
+
+### Changed
+
+- Every place that says a test bundle or a report bundle was made now says where it goes: a new issue at https://github.com/rmccann-hub/Platterpus/issues/new with the file attached, or, if GitHub says the file is too large, a link to it on any file-sharing service pasted in the issue (the owner's decision of 2026-12-09). The box at the end of a test run, the rip pane's report-bundle line, Run tests and the User Guide all say it, in one sentence (TASKS R294, gap G21).
 
 ## [0.7.136] — 2026-12-13
 

@@ -560,12 +560,14 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
 | The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
 | A finished rip's SATA link check: the kernel's link errors about the drive during the rip's own window, read on a post-rip daemon and written into that album's report (`kernel_link`) and EAC-layout log (a `SATA link` line); the reading and the words are `kernel_link.py` (TASKS R254) | `main_window_kernel_link.py` (`KernelLinkMixin`) |
+| The disc panel's front cover before the rip: what to show for the release and file on screen, loaded off the GUI thread, a late one dropped (TASKS R350) | `main_window_cover.py` (`CoverPreviewMixin`) |
+| The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, KernelLinkMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, KernelLinkMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04, `CoverPreviewMixin` and `TagViewMixin` on 2026-12-14). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 

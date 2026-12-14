@@ -177,6 +177,7 @@ TARGET_FLOOR_PX: int = 24
 MEASURED: frozenset[str] = frozenset(
     {
         "AboutDialog",
+        "CoverViewer",
         "DiagnosticsDialog",
         "DriveSetupDialog",
         "FileViewerDialog",
@@ -192,6 +193,7 @@ MEASURED: frozenset[str] = frozenset(
         "RunTestsDialog",
         "ScriptConsoleDialog",
         "SettingsDialog",
+        "TagViewDialog",
         "UninstallDialog",
         "UnknownAlbumDialog",
         "UnsurePositionsDialog",
@@ -218,12 +220,14 @@ def _factories() -> dict[str, object]:
     from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
     from platterpus.adapters.ctdb_client import CtdbHttpImpl
     from platterpus.config import Config
+    from platterpus.ui.cover_thumbnail import CoverViewer
     from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
     from platterpus.ui.dialogs.file_viewer import FileViewerDialog
     from platterpus.ui.dialogs.manual_install import ManualInstallDialog
     from platterpus.ui.dialogs.pending_installs import PendingInstallsDialog
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
+    from platterpus.ui.dialogs.tag_view_dialog import TagViewDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.find_release_dialog import FindReleaseDialog
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
@@ -240,8 +244,25 @@ def _factories() -> dict[str, object]:
     text_file = Path(tempfile.mkdtemp()) / "viewed.txt"
     text_file.write_text("a line\n", encoding="utf-8")
     holder = QWidget()
+
+    def cover_viewer() -> CoverViewer:
+        """The cover window with a made-here square image, nobody's artwork."""
+        from PySide6.QtGui import QColor, QImage
+
+        image = QImage(500, 500, QImage.Format.Format_RGB32)
+        image.fill(QColor(30, 90, 160))
+        viewer = CoverViewer()
+        viewer.set_cover(
+            image,
+            "✓ Front cover from the Cover Art Archive, MusicBrainz release "
+            "11111111-2222-3333-4444-555555555555. At the rip it is embedded in "
+            "each track and saved beside them.",
+        )
+        return viewer
+
     return {
         "AboutDialog": lambda: AboutDialog(),
+        "CoverViewer": cover_viewer,
         "DiagnosticsDialog": lambda: DiagnosticsDialog(),
         "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
         "FileViewerDialog": lambda: FileViewerDialog(
@@ -274,6 +295,14 @@ def _factories() -> dict[str, object]:
         ),
         "ScriptConsoleDialog": lambda: ScriptConsoleDialog(holder),
         "SettingsDialog": lambda: SettingsDialog(Config()),
+        # No files: no reading thread starts; the planned text a disc gives.
+        "TagViewDialog": lambda: TagViewDialog(
+            "Tags — Album (every track)",
+            "Album, on every track:\n  ALBUM=Album\n  ALBUMARTIST=Artist\n\n"
+            "Track 1:\n  TITLE=One\n  TRACKNUMBER=1",
+            {},
+            lambda _path: (),
+        ),
         "UninstallDialog": lambda: UninstallDialog(
             build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
             rips=(Path("/home/user/Music/rips"), ""),

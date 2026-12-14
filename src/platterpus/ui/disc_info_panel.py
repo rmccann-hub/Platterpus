@@ -14,6 +14,10 @@ Fields displayed, always visible (what the task needs):
   Drive               — the device path of the currently-selected drive
   MusicBrainz match   — outcome of the MB lookup (or a status message)
   Read offset         — where the drive's read offset came from, and how sure
+  Cover art           — where the front cover comes from, or why there is none,
+                        and what the rip does with it; the cover itself is the
+                        thumbnail at the panel's right (TASKS R350), and
+                        *Set cover art from file…* sits beside the line
 
 and folded into a collapsible **Disc details** row, closed by default (UX review
 of 0.7.127, M1: seven rows of reference data sat above the editable track table,
@@ -39,12 +43,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from PySide6.QtCore import QEvent, QPoint, Qt, Signal
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QImage
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLabel,
     QMenu,
+    QPushButton,
     QToolButton,
     QWidget,
 )
@@ -57,6 +62,7 @@ from platterpus.parsers.rip_log import track_accuraterip_verified
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
 from platterpus.ui.album_menu import build_album_menu, popup_album_menu
+from platterpus.ui.cover_thumbnail import CoverThumbnail
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.status_colours import SECONDARY_STYLE
 from platterpus.verdict import accuraterip_contradictions
@@ -116,11 +122,17 @@ class DiscInfoPanel(QWidget):
     #: panel the height its rows now need (it sits in a splitter, which does not
     #: grow a pane by itself).
     details_toggled = Signal(bool)
+    #: The button beside the cover line was pressed: the window asks for a file
+    #: (`_on_set_cover_art_from_file`, the slot the album menu's action runs).
+    cover_from_file_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         # The per-album actions a right-click offers; the window supplies them.
         self._album_actions: list[QAction] = []
+        # Actions added after those (the tag views, TASKS R351), kept apart so
+        # `set_album_actions` replacing the window's list cannot drop them.
+        self._more_album_actions: list[QAction] = []
 
         # Use TextSelectableByMouse on the value labels so the user
         # can copy a disc ID into Picard or a browser.
@@ -167,11 +179,34 @@ class DiscInfoPanel(QWidget):
         # ONE form for every row, so the folded rows line up with the visible
         # ones when they open; the fold hides form rows (`setRowVisible`) rather
         # than a second form whose captions would sit at another width.
-        form = QFormLayout(self)
+        # The rows on the left, the cover thumbnail on the right, top-aligned:
+        # beside the rows rather than as a row of its own, so the cover adds no
+        # height above the track list (UX review M1 is why the panel folds).
+        outer = QHBoxLayout(self)
+        form = QFormLayout()
         self._form: QFormLayout = form
+        outer.addLayout(form, stretch=1)
+        self._cover_thumbnail: CoverThumbnail = CoverThumbnail(self)
+        outer.addWidget(self._cover_thumbnail, 0, Qt.AlignmentFlag.AlignTop)
         form.addRow("Drive:", self._drive_value)
         form.addRow("MusicBrainz match:", self._mb_match_value)
         form.addRow("Read offset:", self._offset_value)
+        # The cover's line (TASKS R350): where the cover is from, or why there is
+        # none, and what the rip will do with it. *Set cover art from file…* sits
+        # beside it, and its result shows in the thumbnail.
+        self._cover_value: QLabel = self._value_label(_PLACEHOLDER, "Cover art")
+        self._cover_button: QPushButton = QPushButton("Set cover art from file…", self)
+        self._cover_button.setToolTip(
+            plain_tooltip(
+                "Use an image of your own as this disc's front cover at the next rip."
+            )
+        )
+        self._cover_button.clicked.connect(self.cover_from_file_requested)
+        cover_row = QHBoxLayout()
+        cover_row.setContentsMargins(0, 0, 0, 0)
+        cover_row.addWidget(self._cover_value, stretch=1)
+        cover_row.addWidget(self._cover_button, 0, Qt.AlignmentFlag.AlignTop)
+        form.addRow("Cover art:", cover_row)
 
         # --- The Disc details toggle -----------------------------------------
         # A tool button with an arrow, the platform's disclosure idiom (KDE's
@@ -288,6 +323,8 @@ class DiscInfoPanel(QWidget):
         self._cddb_id_value.setText(_PLACEHOLDER)
         self._mb_match_value.setText(_PLACEHOLDER)
         self._accuraterip_value.setText(_PLACEHOLDER)
+        # The cover belonged to the disc that went: never leave it beside the next.
+        self.set_cover(None, None, _PLACEHOLDER)
         self._refresh_details_marker()
         if keep_drive_rows:
             return
@@ -486,6 +523,30 @@ class DiscInfoPanel(QWidget):
         self._mb_match_value.setText(error_text)
         announce(self._mb_match_value, error_text)
 
+    # --- The front cover (TASKS R350) ----------------------------------------
+
+    def set_cover(
+        self, thumbnail: QImage | None, large: QImage | None, caption: str
+    ) -> None:
+        """Show the front cover and its line; ``thumbnail`` None shows none.
+
+        The images arrive decoded and scaled (a worker did that, never this
+        thread); ``caption`` says where the cover came from or why there is none,
+        and what the rip does with it (`cover_preview.caption`).
+        """
+        self._cover_value.setText(caption or _PLACEHOLDER)
+        self._cover_thumbnail.set_cover(
+            thumbnail, large, "" if caption == _PLACEHOLDER else caption
+        )
+
+    def cover_caption(self) -> str:
+        """The cover line as shown (for the window's checks and for tests)."""
+        return self._cover_value.text()
+
+    def cover_thumbnail(self) -> CoverThumbnail:
+        """The thumbnail button (the window's tests press it)."""
+        return self._cover_thumbnail
+
     # --- Disc details (the folded rows) --------------------------------------
 
     def set_details_expanded(self, expanded: bool) -> None:
@@ -560,10 +621,21 @@ class DiscInfoPanel(QWidget):
         """
         self._album_actions = list(actions)
 
+    def add_album_action(self, action: QAction) -> None:
+        """One more window-owned action for the menu, after the window's list.
+
+        For an action whose window code lives in a mixin (the tag view, TASKS
+        R351): kept in its own list so `set_album_actions` cannot drop it.
+        """
+        self._more_album_actions.append(action)
+
     def album_menu(self, source: QLabel | None = None) -> QMenu:
         """The menu a right-click on ``source`` (or the background) opens."""
         return build_album_menu(
-            self, source, self._album_actions, empty_value=_PLACEHOLDER
+            self,
+            source,
+            [*self._album_actions, *self._more_album_actions],
+            empty_value=_PLACEHOLDER,
         )
 
     def _show_album_menu(self, source: QLabel | None, pos: QPoint) -> None:

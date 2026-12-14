@@ -107,6 +107,12 @@ class CoverArtResult:
 # `/front-500` variants are downscaled thumbnails; we want the good one.)
 COVER_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}/front"
 
+# The same front cover at 500 pixels, which the archive makes from the original
+# (TASKS R350: the panel shows the cover before the rip). A preview needs no
+# more, and a 500-pixel copy is a fraction of an original that can run to megabytes,
+# fetched for every disc put in. The rip still embeds the original (`/front`).
+PREVIEW_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}/front-500"
+
 # The typed-image manifest (JSON): lists every image for a release with its
 # `types` (Front / Back / Booklet / …) and full-size `image` URL. Used to grab
 # the back cover and booklet scans, which have no single-shot shortcut like
@@ -221,7 +227,9 @@ def no_art_message(reason: str | None) -> str:
 
 
 def _fetch_front_cover_detailed(
-    release_id: str, fetcher: Fetcher | None = None
+    release_id: str,
+    fetcher: Fetcher | None = None,
+    url_template: str = COVER_URL_TEMPLATE,
 ) -> tuple[bytes | None, str, str]:
     """Fetch the front cover, returning ``(data_or_None, reason, detail)``.
 
@@ -241,7 +249,7 @@ def _fetch_front_cover_detailed(
     # non-UUID or a tampered response) could otherwise rewrite which resource we
     # fetch; quoting with safe="" turns those into %2F/%3F/%23 so the id can only
     # ever address a (possibly non-existent → 404) release, never escape the path.
-    url = COVER_URL_TEMPLATE.format(mbid=urllib.parse.quote(mbid, safe=""))
+    url = url_template.format(mbid=urllib.parse.quote(mbid, safe=""))
     fetch = fetcher or _default_fetcher
     try:
         data = fetch(url)
@@ -268,6 +276,24 @@ def _fetch_front_cover_detailed(
         log.info("cover art response for %s is not a known image — ignoring", mbid)
         return None, "not-image", "the response is not a JPEG/PNG/GIF"
     return data, "ok", ""
+
+
+def fetch_front_cover_preview(
+    release_id: str, fetcher: Fetcher | None = None
+) -> tuple[bytes | None, str, str]:
+    """The front cover at preview size: ``(data_or_None, reason, detail)``.
+
+    For the disc panel, before the rip (TASKS R350). Asks for the archive's
+    500-pixel copy first; a 404 there is asked again at full size, because a
+    copy the archive has not made yet is not proof the release has no cover.
+    Reasons and details are :func:`_fetch_front_cover_detailed`'s. Never raises.
+    """
+    data, reason, detail = _fetch_front_cover_detailed(
+        release_id, fetcher=fetcher, url_template=PREVIEW_URL_TEMPLATE
+    )
+    if reason == "404":
+        return _fetch_front_cover_detailed(release_id, fetcher=fetcher)
+    return data, reason, detail
 
 
 def fetch_front_cover(release_id: str, fetcher: Fetcher | None = None) -> bytes | None:

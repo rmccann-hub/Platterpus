@@ -24,14 +24,36 @@ REPORT_NEXT_STEP: str = (
     f"{ISSUES_URL} and paste what was copied."
 )
 
+#: Where a person sends a test bundle or a report bundle: the owner's decision of
+#: 2026-12-09 (Q4, option (a); TASKS R294, gap G21). A new issue with the file
+#: attached, or, when GitHub refuses a file that large, a file-share link pasted
+#: in the issue instead. No size is named: GitHub's limit is its own to change,
+#: and "if GitHub says it is too large" stays true when it does. One sentence,
+#: shared by every place that says a bundle was made (`send_folder`, the rip
+#: pane, Run tests) and held to the Guide by `tests/test_send_folder.py`.
+NEW_ISSUE_URL: str = f"{ISSUES_URL}/new"
+WHERE_TO_SEND: str = (
+    f"To send it, open a new issue at {NEW_ISSUE_URL}, say what you ran or what "
+    "went wrong, and attach the file. If GitHub says the file is too large to "
+    "attach, put it on any file-sharing service and paste its link in the issue "
+    "instead."
+)
+
 #: The token every command example in the guide uses in place of a hardcoded
 #: program name. Substituted at render time by :func:`user_guide` — see there for
 #: why a literal ``platterpus`` was a real, operator-blocking bug and not a
 #: cosmetic one. Chosen to be visibly not-a-command so a reader of the raw string
-#: cannot mistake it for one; the guide contains no other braces, but the
-#: substitution is a plain ``str.replace`` rather than ``.format`` so that adding
-#: some later cannot turn the whole guide into a formatting error.
+#: cannot mistake it for one; the guide's only other braces are
+#: :data:`TESTS_TOKEN`'s, and the substitution is a plain ``str.replace`` rather
+#: than ``.format`` so that adding some later cannot turn the whole guide into a
+#: formatting error.
 INVOCATION_TOKEN: str = "{cmd}"
+
+#: Where the list of pre-built tests goes in the guide, one line per test, built
+#: at render time by :func:`prebuilt_test_lines` from `uiscript/prebuilt.py`'s
+#: own words (TASKS R290, gap G17). Written out by hand, the list described five
+#: of the twenty-two tests and fell behind each time a test was added.
+TESTS_TOKEN: str = "{tests}"
 
 # The user guide, rendered as Markdown by HelpDialog. Keep it task-oriented and
 # in step with the actual UI — when a feature changes, update the relevant
@@ -74,6 +96,21 @@ format* in Settings).
 The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and the
 drive's cache-defeat verdict are folded into **Disc details** above the album
 fields (Alt+A opens it); a **⚠** on it means one of those rows holds a warning.
+
+**The front cover** shows at the right of that panel as soon as the release
+loads. The **Cover art** line says where it came from (the Cover Art Archive and
+which MusicBrainz release, or your own file) or why there is none, and what the
+rip will do with it. Press the cover to see it larger, in a window you can keep
+beside the app while you compare it with the CD. **Set cover art from file…**
+beside the line uses an image of your own, and the cover shows it at once.
+
+**Every tag a rip will write**: right-click the track list and choose **Show the
+tags…** (the tracks you highlighted, or all of them), or right-click the panel
+and choose **Show every tag…** for the whole disc. The view lists the tags from
+the release as you edited it, by the names the files carry, and names the ones
+the ripper adds itself. After a rip of the disc it also lists every tag in each
+file, read back from the file itself, so a tag that did not make it into the
+file shows by its absence. **Copy all** copies the lot.
 
 ## Understanding the results — is my rip trustworthy?
 
@@ -683,8 +720,11 @@ Three steps, in this order:
    rip's results. It packs the rip's log, its report and the app's log into one
    file in the folder of files to send (**Help → Report a problem → Open the
    folder of files to send**). A test run packs its own test bundle there by itself.
-3. **Send** — open an issue at https://github.com/rmccann-hub/Platterpus/issues,
-   paste what you copied, and attach the bundle. Nothing is sent for you.
+3. **Send** — open a new issue at
+   https://github.com/rmccann-hub/Platterpus/issues/new, paste what you copied,
+   and attach the bundle. If GitHub says the file is too large to attach, put it
+   on any file-sharing service and paste its link in the issue instead. Nothing
+   is sent for you.
 
 ## Running the full acceptance test
 
@@ -700,7 +740,11 @@ rips (not your music library, and your folder settings come back afterwards),
 the transcript and the screenshots. When it finishes it names the file and
 offers to open the folder of files to send, and **Help → Report a problem →
 Open the folder of files to send** opens it at any time. There is nothing to download and nothing
-to run afterwards; send that one file.
+to run afterwards; send that one file. **Where to send it:** open a new issue at
+https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
+attach the file. If GitHub says the file is too large to attach, put it on any
+file-sharing service and paste its link in the issue instead. The box at the end
+of the run says the same.
 
 **Three ways to choose**, one tab each:
 
@@ -756,6 +800,11 @@ to run afterwards; send that one file.
 The box under the choice says what will run, roughly how long it takes, and
 whether it counts as evidence. **Edit script…** opens the chosen test in the
 test-script console instead, to read or change it first.
+
+**What each test is for, and when to run it**, one line each, in the words
+Run tests uses:
+
+{tests}
 
 **A disc MusicBrainz does not know has a test of its own, and a part of Full.**
 The Full acceptance run stops when it cannot identify the reference disc,
@@ -970,4 +1019,24 @@ def user_guide() -> str:
     """
     from platterpus.build_info import self_invocation
 
-    return USER_GUIDE.replace(INVOCATION_TOKEN, self_invocation())
+    return USER_GUIDE.replace(INVOCATION_TOKEN, self_invocation()).replace(
+        TESTS_TOKEN, prebuilt_test_lines()
+    )
+
+
+def prebuilt_test_lines() -> str:
+    """One Markdown line per pre-built test: its title, what it is for, and when.
+
+    Read from :data:`platterpus.uiscript.prebuilt.PREBUILT`, the list Run tests
+    shows, at render time, so a test added there is in the Guide the same day
+    (TASKS R290, gap G17). Imported inside the function for the reason
+    :func:`user_guide` gives: this module stays import-light. A test with no
+    *when* line still gets its title and purpose, never a blank.
+    """
+    from platterpus.uiscript.prebuilt import PREBUILT
+
+    return "\n".join(
+        f"- **{test.title}**: {test.about}"
+        + (f" *When:* {test.when}" if test.when else "")
+        for test in PREBUILT
+    )

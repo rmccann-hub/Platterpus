@@ -168,6 +168,9 @@ class SettingsMixin(MainWindowShared):
         about = self._single_windows.get("about")
         if isinstance(about, AboutDialog):
             about.refresh_setup()
+        # The disc panel's cover line says what the rip does with the cover, which
+        # is the Cover art setting's to decide (R350).
+        self._refresh_cover_preview()
 
     def _on_offset_applied_changed(self, applied: bool) -> None:
         """The drive wizard's "Apply this read offset to every rip" tick-box."""

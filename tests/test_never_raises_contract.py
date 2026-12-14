@@ -277,6 +277,11 @@ _PARSER_MODULES: tuple[str, ...] = (
     # the modules, not after them. Their properties: tests/test_accuraterip_db.py.
     "parsers/accuraterip_dbar.py",
     "adapters/accuraterip_db.py",
+    # Added 2026-12-14 with them (TASKS R351): metaflac's tag export, read back
+    # after a rip, and the tag preview, which reads track numbers out of the
+    # ripper's own `-t` arguments. Rostered with the modules, not after them.
+    "parsers/metaflac_tags.py",
+    "tag_preview.py",
 )
 
 # Exceptions that make an `int()` call safe to leave bare inside a `try`.

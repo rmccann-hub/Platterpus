@@ -20,6 +20,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Final
 
+from platterpus.help_content import WHERE_TO_SEND
+
 #: The word a REPORT BUNDLE's name carries (the glossary's *report bundle*): one
 #: rip's own archive, made by the rip pane. A test bundle carries its test's name
 #: instead (:func:`bundle_kind`), so the folder of files to send
@@ -55,12 +57,15 @@ def send_folder_lines(bundle: Path) -> str:
     `tests/test_help_documents_the_menu.py` can read the path it names; a test
     holds the two equal.
     """
+    # WHERE it goes, after where it is (TASKS R294, gap G21): the box used to say
+    # "send this one file" and never said to whom. The sentence is the Guide's
+    # too, from one constant, so the box and the Guide cannot name two routes.
     return (
         "Send this one file:\n\n"
         f"{bundle}\n\n"
         f"It is in the folder of files to send, {bundle.parent}, where every "
         "test bundle and report bundle goes. Help → Report a problem → Open the "
-        "folder of files to send opens it at any time."
+        f"folder of files to send opens it at any time.\n\n{WHERE_TO_SEND}"
     )
 
 

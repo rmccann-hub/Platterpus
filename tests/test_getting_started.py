@@ -308,6 +308,11 @@ def test_the_script_names_itself_as_not_evidence() -> None:
 _PICTURE_SHOWERS: dict[str, str] = {
     "help_dialogs.py": "the Platterpus logo in About",
     "getting_started_dialog.py": "the guide's own pictures",
+    # TASKS R350 (2026-12-14): the first window that can show a disc's cover. It
+    # paints a placeholder in the cover's place while any script runs, so no
+    # capture holds a label's artwork (`tests/test_cover_preview.py::
+    # test_no_cover_is_drawn_while_a_script_runs`).
+    "cover_thumbnail.py": "the disc's front cover; a placeholder in a scripted run",
 }
 _PICTURE_CALL: re.Pattern[str] = re.compile(r"\b(QPixmap|QImage|QMovie)\(|setPixmap\(")
 

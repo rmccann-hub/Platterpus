@@ -102,7 +102,7 @@ if TYPE_CHECKING:
         ReleaseDetail,
         ReleaseSummary,
     )
-    from platterpus.adapters.rip_backend import RipBackend
+    from platterpus.adapters.rip_backend import RipBackend, RipMetadata
     from platterpus.cancel_cause import CancelCause
     from platterpus.config import Config
     from platterpus.ctdb.verify import CtdbVerifyResult
@@ -462,6 +462,11 @@ class MainWindowShared(_SeamBase):
         # Defined in DiscReturnMixin (main_window_disc_return.py):
         def _park_disc(self) -> None: ...
         def _on_disc_returned(self, device: str, status: str, gap_s: float) -> None: ...
+
+        # Defined in CoverPreviewMixin (main_window_cover.py) and RipMixin:
+        def _refresh_cover_preview(self) -> None: ...
+        def _on_set_cover_art_from_file(self) -> None: ...
+        def _rip_metadata_for(self, params: RipParameters) -> RipMetadata: ...
 
         # Defined in DriveMixin (main_window_drive.py):
         def _reset_disc_view(self) -> None: ...
