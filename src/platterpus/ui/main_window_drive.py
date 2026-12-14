@@ -80,7 +80,7 @@ from platterpus.offset_config import (
     move_global_offset,
     offset_for_drive,
 )
-from platterpus.offset_search_outcome import outcome_line
+from platterpus.offset_search_outcome import is_confirmed, outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
@@ -159,6 +159,9 @@ class DriveMixin(MainWindowShared):
             device,
             self,
             current_offset=saved.value if saved is not None else 0,
+            # What the drive has SAVED (TASKS R345): the known-offset line says
+            # "saved" rather than asking for a click that already happened.
+            saved_offset=saved.value if saved is not None else None,
             known_offset=known_offset,
             drive_label=drive_label,
             offset_applied=self._config.override_read_offset,
@@ -296,11 +299,16 @@ class DriveMixin(MainWindowShared):
             self._set_read_offset_override(
                 offset, OffsetSource.OFFSET_FIND, disc_id=disc
             )
-            line = outcome_line(
-                offset, disc, self._selected_drive_offset().record, before
-            )
+            held = self._selected_drive_offset().record
+            line = outcome_line(offset, disc, held, before)
             if line and self._drive_setup_dialog is not None:
-                self._drive_setup_dialog.show_offset_outcome(line)
+                # With what the drive now keeps, so the window's known-offset
+                # line stops asking for a Save offset click (TASKS R345).
+                self._drive_setup_dialog.show_offset_outcome(
+                    line,
+                    kept=held.value if held is not None else None,
+                    confirmed=is_confirmed(offset, disc, held),
+                )
         if isinstance(cache, bool):
             # The note "the check has not run" is no longer true.
             self._show_cache_check_note(None)

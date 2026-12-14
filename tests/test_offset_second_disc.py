@@ -95,11 +95,15 @@ def test_a_confirmation_says_so_and_names_both_discs() -> None:
     assert line.startswith("✓") and _DISC_A in line and _DISC_B in line
 
 
-def test_the_same_disc_again_says_it_does_not_confirm_and_a_first_search_says_nothing() -> (
+def test_the_same_disc_again_says_it_does_not_confirm_and_a_first_search_says_saved() -> (
     None
 ):
+    """A first search's save has a line of its own since TASKS R345: the
+    measured line above it no longer states the agreement rule."""
     first = _found(667, _DISC_A)
-    assert outcome_line(667, _DISC_A, first, None) == ""
+    saved = outcome_line(667, _DISC_A, first, None)
+    assert saved.startswith("✓ Saved for this drive: +667"), saved
+    assert "unless" not in saved
     line = outcome_line(667, _DISC_A, first, first)
     assert line.startswith("ⓘ") and "different disc" in line
 
@@ -109,9 +113,14 @@ class _OutcomeDialog:
 
     def __init__(self) -> None:
         self.lines: list[str] = []
+        #: What each call said the drive keeps, and whether it was confirmed.
+        self.kept: list[tuple[int | None, bool]] = []
 
-    def show_offset_outcome(self, line: str) -> None:
+    def show_offset_outcome(
+        self, line: str, *, kept: int | None = None, confirmed: bool = False
+    ) -> None:
         self.lines.append(line)
+        self.kept.append((kept, confirmed))
 
 
 @pytest.fixture()
@@ -139,7 +148,9 @@ def test_two_discs_through_the_window_confirm_and_the_window_says_so(
         first.offset.source is OffsetSource.OFFSET_FIND
         and first.offset.disc_id == _DISC_A
     )
-    assert dialog.lines == []
+    # The first save says so (TASKS R345), and is not a confirmation.
+    assert len(dialog.lines) == 1 and dialog.lines[0].startswith("✓ Saved")
+    assert dialog.kept == [(667, False)]
 
     window._on_detection_recorded(
         DriveSetupResult(offset=667, disc_accuraterip_id=_DISC_B)
@@ -148,7 +159,8 @@ def test_two_discs_through_the_window_confirm_and_the_window_says_so(
     assert second is not None and second.offset is not None
     assert second.offset.source is OffsetSource.CONFIRMED
     assert second.offset.confirmed_by_disc == _DISC_B
-    assert len(dialog.lines) == 1 and dialog.lines[0].startswith("✓ Confirmed")
+    assert len(dialog.lines) == 2 and dialog.lines[1].startswith("✓ Confirmed")
+    assert dialog.kept[1] == (667, True)
 
 
 def test_a_found_offset_that_loses_is_shown_in_the_window(window: Any) -> None:
@@ -166,6 +178,7 @@ def test_a_found_offset_that_loses_is_shown_in_the_window(window: Any) -> None:
     )
     assert len(dialog.lines) == 1
     assert dialog.lines[0].startswith("⚠ Not saved") and "+667" in dialog.lines[0]
+    assert dialog.kept == [(6, False)], "the drive keeps the typed value"
 
 
 def test_the_dialog_adds_the_line_to_its_results(qapp: QApplication) -> None:
@@ -194,3 +207,126 @@ def test_the_found_offsets_disc_reaches_the_ledger_through_the_override(
     profile = window._drive_profiles.get(_PIONEER_FP)
     assert profile is not None and profile.offset is not None
     assert profile.offset.disc_id == _DISC_A
+
+
+# --- Set up drive after a disc confirms a saved offset (TASKS R345) -----------
+#
+# The owner's screenshot of 0.7.135, 2026-12-10: the top line still said 'click
+# "Save offset" to use it' after the offset was saved and confirmed; the measured
+# line hedged "saved for this drive, unless an offset already saved for it
+# disagrees" above a line saying the two agreed; and the results box left a large
+# empty area under its three lines.
+
+
+def _known_line(dialog: Any) -> str:
+    label = dialog._known_offset_label
+    assert label is not None, "no known-offset line: the drive was not recognised"
+    from PySide6.QtGui import QTextDocument
+
+    document = QTextDocument()
+    document.setHtml(label.text())
+    return document.toPlainText()
+
+
+def test_the_known_offset_line_stops_asking_for_a_save_once_a_disc_confirms(
+    qapp: QApplication,
+) -> None:
+    from test_cache_check_auto import _CacheBackend
+
+    from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+
+    dialog = DriveSetupDialog(
+        _CacheBackend(),
+        "/dev/sr0",
+        known_offset=667,
+        current_offset=667,
+        saved_offset=667,
+        drive_label="PIONEER BD-RW BDR-209D",
+    )
+    try:
+        opened = _known_line(dialog)
+        assert "Save offset" not in opened, opened
+        assert "saved for this drive" in opened
+        dialog.show_offset_outcome(
+            "✓ Confirmed: +667 agrees with the offset this drive already had.",
+            kept=667,
+            confirmed=True,
+        )
+        after = _known_line(dialog)
+        assert "Save offset" not in after and "confirmed" in after, after
+    finally:
+        dialog.reject()
+        dialog.deleteLater()
+
+
+def test_the_known_offset_line_asks_for_a_save_only_until_one_happens(
+    qapp: QApplication,
+) -> None:
+    from test_cache_check_auto import _CacheBackend
+
+    from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+
+    dialog = DriveSetupDialog(
+        _CacheBackend(), "/dev/sr0", known_offset=667, drive_label="PIONEER"
+    )
+    try:
+        assert 'click "Save offset"' in _known_line(dialog)
+        dialog.show_offset_outcome("✓ Saved for this drive: +667.", kept=667)
+        assert "Save offset" not in _known_line(dialog)
+    finally:
+        dialog.reject()
+        dialog.deleteLater()
+
+
+def test_the_measured_line_says_what_was_measured_not_the_rule() -> None:
+    from platterpus.ui.drive_setup_dialog import _format_result
+
+    text = _format_result(DriveSetupResult(offset=667, disc_accuraterip_id=_DISC_A))
+    measured = text.splitlines()[0]
+    assert measured.startswith("✓ Read offset measured from this disc: +667")
+    assert "unless" not in text and "disagrees" not in text, text
+
+
+def test_the_results_box_is_sized_to_its_text(qapp: QApplication) -> None:
+    """Three lines of result, and no large empty area under them."""
+    from test_cache_check_auto import _CacheBackend
+
+    from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+
+    dialog = DriveSetupDialog(_CacheBackend(), "/dev/sr0", known_offset=667)
+    try:
+        dialog.show()
+        dialog._show_results(
+            "✓ Read offset measured from this disc: +667 samples.\n"
+            "✓ Audio cache: re-reads reach the disc (measured and saved)."
+        )
+        dialog.show_offset_outcome(
+            "✓ Confirmed: +667 agrees with the offset this drive already had.",
+            kept=667,
+            confirmed=True,
+        )
+        QApplication.processEvents()
+        box = dialog._results_label
+        assert box.isVisible()
+        # Measured apart from the box's own answer, so a box that reports a
+        # wrong size cannot vouch for itself: the text, in the box's font, laid
+        # out at the width the box gives it, plus the frame.
+        import math
+
+        from PySide6.QtGui import QTextDocument
+
+        text = QTextDocument()
+        text.setDefaultFont(box.font())
+        text.setDocumentMargin(box.document().documentMargin())
+        text.setPlainText(box.toPlainText())
+        text.setTextWidth(box.viewport().width())
+        needed = math.ceil(text.size().height()) + 2 * box.frameWidth()
+        assert len(box.toPlainText().splitlines()) == 3
+        spacing = box.fontMetrics().lineSpacing()
+        assert box.height() <= needed + spacing, (
+            f"the results box is {box.height()} px for {needed} px of text"
+        )
+        assert box.height() >= needed - 2, "the box is cut short of its text"
+    finally:
+        dialog.reject()
+        dialog.deleteLater()

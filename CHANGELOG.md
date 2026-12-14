@@ -16,6 +16,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 - A cyanrip build no handshake round has approved is now described as *not yet approved (the report says unapproved)*, in the update offers, About and the User Guide, instead of quoting the report's bare value 'unapproved', which read as a fault (TASKS R281, the owner's choice of 2026-12-09).
 
+### Fixed
+
+- Set up drive says what happened once a disc has checked a saved offset: the top line no longer asks you to click Save offset after the offset is saved (it says it is saved, and when a disc confirmed it), the measured line says what was measured instead of the rule for when a saved offset is kept, a first save gets its own line, and the results box is as tall as its text, with no empty area under it (TASKS R345, the owner's screenshot of 0.7.135).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added
