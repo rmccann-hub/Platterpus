@@ -708,7 +708,9 @@ to run afterwards; send that one file.
   for you (up to twelve hours), and carries on by itself once the drive has
   read the new disc. Putting the same disc back does not count; the tray opens
   again. To end the census, put the reference disc back, or close the tray with
-  no disc in it. To skip the unknown disc, do the same: a skipped part is
+  no disc in it. Then it asks for the last disc you put in during the census,
+  and then the reference disc again, so a change of disc is measured apart
+  from heat. To skip the unknown disc, do the same: a skipped part is
   declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads the
   whole damaged disc overnight (up to sixteen hours). In the morning the last
   step asks for the reference disc, starts a rip and asks you to close the test

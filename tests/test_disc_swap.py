@@ -674,3 +674,76 @@ def test_decline_if_known_outside_a_run_block_declines_the_rest_of_its_section(
         (Outcome.SKIPPED, True)
     ] * 2
     assert [r.outcome for r in rows[4:]] == [Outcome.PASS, Outcome.PASS]
+
+
+# --- `again` (the fork's A, round 45; our lap 2 S26) --------------------------
+
+
+def test_again_parses_and_names_the_disc_to_put_in_again() -> None:
+    request, problem = parse_swap(["720", "again", "the", "last", "census", "disc"])
+    assert request is not None, problem
+    assert request.again and not request.back and not request.may_end_without_disc
+    said = request.announcement()
+    assert said.startswith("NOW: put in again the last census disc")
+    assert "Only that disc ends the wait" in said
+
+
+def test_again_answers_before_the_tray_opens() -> None:
+    from platterpus.uiscript.disc_swap import again_check
+
+    assert again_check("", REFERENCE)[0] == "none", "no census disc: nothing to do"
+    assert again_check(OTHER, OTHER)[0] == "in"
+    assert again_check(OTHER, REFERENCE) == ("swap", "")
+
+
+def test_a_census_remembers_its_last_disc_and_again_asks_for_it(
+    qapp: Any, clock: _Clock, trays: list[str]
+) -> None:
+    """The census counts OTHER, ends on the reference disc; `again` asks for OTHER
+    by name, waits for that disc alone, and a third disc reopens the tray."""
+    win = _swap_window(DAMAGED, 18)
+    runner, said = _runner(win)
+    runner._swap_seen = [REFERENCE]
+    queue = [OTHER, REFERENCE]
+    phase: dict[str, float] = {}
+
+    def person(now: float) -> None:
+        _wait_for_threads()
+        started = phase.setdefault(f"swap{len(trays)}", now)
+        if now - started < 30:
+            win._media_watcher.last_status = drive_media.OPEN
+            win._current_disc_id, win._current_num_tracks = "", 0
+        elif queue and phase.get("given") != len(trays):
+            phase["given"] = len(trays)
+            win._media_watcher.last_status = drive_media.DISC
+            win._current_disc_id, win._current_num_tracks = queue.pop(0), 12
+            win._current_release_id = "release-1"
+
+    _run_steps(runner, _census_steps(), clock, person)
+    assert runner._swap_census_last == OTHER, "the census's last NEW disc"
+    # Now `again`, with the reference disc in: the tray opens for OTHER.
+    queue[:] = [DAMAGED, OTHER]  # the wrong disc first, then the one asked for
+    before = len(trays)
+    _run_steps(
+        runner, parse("swap-disc 720 again the last disc of the census"), clock, person
+    )
+    record = runner._report.steps[-1]
+    assert record.outcome is Outcome.PASS and OTHER in record.detail, record.detail
+    assert len(trays) - before == 2, "the wrong disc reopened the tray once"
+    assert any("put in again the last disc of the census" in s for s in said)
+
+
+def test_again_with_no_census_disc_declines_the_rest_of_the_section(
+    qapp: Any, clock: _Clock, trays: list[str]
+) -> None:
+    runner, said = _runner(_swap_window(REFERENCE))
+    _run_steps(runner, parse("swap-disc 720 again the last census disc"), clock)
+    record = runner._report.steps[-1]
+    assert record.outcome is Outcome.INFO and "declined" in record.detail
+    assert runner._section_declined.startswith("declined:")
+    assert trays == [] and said == []
+    # With that disc in already, the tray stays shut and it passes.
+    runner2, _ = _runner(_swap_window(OTHER))
+    runner2._swap_census_last = OTHER
+    _run_steps(runner2, parse("swap-disc 720 again the last census disc"), clock)
+    assert runner2._report.steps[-1].outcome is Outcome.PASS and trays == []

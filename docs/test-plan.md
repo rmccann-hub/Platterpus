@@ -893,7 +893,11 @@ has happened here:
    same disc put back does not count, and the tray opens again). **To end the
    census**, put the reference disc back (a disc already counted ends it, and
    the steps after the census start from it), or close the tray with nothing in
-   it. Then a disc MusicBrainz does not know (Z10, which you may skip), and
+   it. Then the census alternates (Z14, the fork's A, round 45): the last disc
+   the census counted, then the reference disc again, one cap probe each, so a
+   change of disc is measured apart from heat (two more changes, each asked
+   for by name; declined when the census counted no disc). Then a disc
+   MusicBrainz does not know (Z10, which you may skip), and
    **last of the swaps** the damaged disc (Z1; TASKS R356, the owner's order of
    2026-12-14, so every disc change falls in one evening): its part (Z2 to Z6,
    1 to 6 hours) and its whole-disc secure re-read (N2 to N5) run

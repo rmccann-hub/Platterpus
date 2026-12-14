@@ -70,6 +70,7 @@ class StepHoldsMixin:
     #: ``swap-disc back`` asks for (TASKS R277).
     _swap_started: bool
     _swap_first: str
+    _swap_census_last: str
 
     def _reset_swap_state(self) -> None:
         """A new run starts with no disc met and nothing held back."""
@@ -81,6 +82,7 @@ class StepHoldsMixin:
         self._section_declined = ""
         self._swap_started = False
         self._swap_first = ""
+        self._swap_census_last = ""
 
     def _held_back(self, step: Step) -> bool:
         """Record ``step`` as not run, and say so, if a swap or a guard holds it."""

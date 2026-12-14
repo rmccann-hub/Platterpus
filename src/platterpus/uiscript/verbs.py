@@ -1033,7 +1033,8 @@ _VERB_LIST: tuple[Verb, ...] = (
         "swap-disc",
         1,
         None,
-        "swap-disc [minutes] [until-none | optional | back] <which disc, in words> "
+        "swap-disc [minutes] [until-none | optional | back | again] <which disc, in "
+        "words> "
         "— open the tray, "
         "say in the console which disc to put in, and wait (default 240 minutes, "
         "at most 1440) for the drive to read a disc other than the one taken out; "
@@ -1043,7 +1044,10 @@ _VERB_LIST: tuple[Verb, ...] = (
         "in time; the rest of its run-block is then not run. With optional it ends "
         "the same ways and the rest of its run-block (outside one, its section) is "
         "declined, not failed. With back it asks for the disc the run began with, "
-        "passes at once if that disc is in, and only that disc ends the wait",
+        "passes at once if that disc is in, and only that disc ends the wait. "
+        "With again it asks, the same way, for the last disc a census counted in "
+        "this run (the fork's A); with none counted, the rest of its section is "
+        "declined",
     ),
     Verb(
         "skip-rest-if-failed",

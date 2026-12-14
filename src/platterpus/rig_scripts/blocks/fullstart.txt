@@ -31,7 +31,9 @@
 #                               cap, about 2 to 3.5 hours); then Q; then the
 #                               run ASKS, in its console, for every other
 #                               disc you have (Z7 and Z8, the Disc census,
-#                               about 2 minutes a disc), for a disc
+#                               about 2 minutes a disc), for the census's
+#                               last disc and the reference disc in turn
+#                               (Z14, two more changes), for a disc
 #                               MusicBrainz does not know (Z10, about 15
 #                               minutes, or skip it) and LAST for the
 #                               damaged disc (Z1 to Z6 with Z15 and Z16, 1

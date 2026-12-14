@@ -31,7 +31,9 @@
 #                               cap, about 2 to 3.5 hours); then Q; then the
 #                               run ASKS, in its console, for every other
 #                               disc you have (Z7 and Z8, the Disc census,
-#                               about 2 minutes a disc), for a disc
+#                               about 2 minutes a disc), for the census's
+#                               last disc and the reference disc in turn
+#                               (Z14, two more changes), for a disc
 #                               MusicBrainz does not know (Z10, about 15
 #                               minutes, or skip it) and LAST for the
 #                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
@@ -3045,6 +3047,37 @@ log the tray opens for each disc; the console says what to do, and how to finish
 run-block censusdisc ×20 as census
 
 
+# --- Z14. THE CENSUS ALTERNATES: THE REFERENCE DISC AND ANOTHER, IN TURN ----
+# The fork's round 45 lap 1 S16 and S28 (their A; our lap 2 S26). What moves
+# the drive's read-speed cap is a change of disc or heat, and the census alone
+# cannot tell them apart: its discs go in one after another while the drive
+# warms. So after it, the cap is probed with the discs ALTERNATING: the
+# reference disc, the last disc the census counted, the reference disc again,
+# one `cyanrip -I` probe each (nothing ripped). The census's own probe of that
+# other disc makes four: another disc, the reference, the other again, the
+# reference again; `compare-drive-speed` says where the cap moved. Heat is
+# R4's (an hour's cooling).
+#
+# TWO MORE DISC CHANGES FOR YOU, each asked for by name: the disc you put in
+# last during the census, then the reference disc. The first step below asks
+# for nothing if you ended the census with the reference disc, as it asks. If
+# the census counted no disc, there is nothing to alternate with, and the rest
+# of this part is declined, not failed.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Z14).
+log --- Z14. the census alternates: the reference disc and another, in turn ---
+run-size full
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), to alternate with the last disc of the census
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altrefone
+swap-disc 720 again the last disc you put in during the census (not the reference disc)
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altother
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics) again, for the steps after the census
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altreftwo
+compare-drive-speed
+record-kernel-log censusalternate
 # --- Z10. AN UNKNOWN DISC: THE RUN ASKS FOR ONE, AND RIPS IT AS UNKNOWN -----
 # TASKS R277, the owner's word of 2026-12-05: "make the full acceptance run test
 # for everything it can". The unknown-album path (Unknown-disc acceptance, its

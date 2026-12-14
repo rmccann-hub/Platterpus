@@ -228,6 +228,7 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
         # TASKS R356 (the owner, 2026-12-14): the swaps a person attends first,
         # in one evening, and the damaged disc last, its re-read overnight.
         "Z7",
+        "Z14",  # the fork's A (round 45): the census alternates, after it
         "Z10",  # TASKS R277: a disc MusicBrainz does not know
         # Z15 and Z16 (the fork's K2 and W) run in their file's order, after Z3.
         *("Z1", "Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6"),
@@ -242,18 +243,30 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
 
     def mode(step: Step) -> str:  # the word after the minutes, if it is a mode
         word = step.args[1] if step.args[0].isdigit() else step.args[0]
-        return word if word in ("until-none", "optional", "back") else ""
+        return word if word in ("until-none", "optional", "back", "again") else ""
 
     required = [steps[i] for i in swaps if not mode(steps[i])]
     census = [steps[i] for i in swaps if mode(steps[i]) == "until-none"]
     optional = [steps[i] for i in swaps if mode(steps[i]) == "optional"]
     back = [steps[i] for i in swaps if mode(steps[i]) == "back"]
+    again = [steps[i] for i in swaps if mode(steps[i]) == "again"]
     assert len(required) == 1 and "damaged disc" in required[0].joined()
     assert len(census) == 20, "the census asks for up to twenty discs"
     assert len(optional) == 1 and "MusicBrainz does not know" in optional[0].joined()
-    assert len(back) == 1 and swaps[-1] == steps.index(back[0]), (
+    # Z14 (the fork's A): the reference disc, the census's last disc again, the
+    # reference disc again; then Z9's, the last swap of all.
+    assert len(again) == 1 and "census" in again[0].joined()
+    assert len(back) == 3 and swaps[-1] == steps.index(back[-1]), (
         "the last swap asks for the disc the run began with"
     )
+    z14 = [steps.index(back[0]), steps.index(again[0]), steps.index(back[1])]
+    assert z14 == sorted(z14) and max(z14) < steps.index(optional[0]), (
+        "Z14 alternates the discs, then the unknown disc is asked for"
+    )
+    probes = [
+        s.args[0] for s in steps[z14[0] : z14[2] + 3] if s.verb == "record-drive-speed"
+    ]
+    assert probes == ["altrefone", "altother", "altreftwo"], probes
     last_rip = max(i for i, s in enumerate(steps) if s.verb == "rip")
     assert last_rip > max(swaps), "PP-13's rip is after every swap"
 

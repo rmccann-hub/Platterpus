@@ -183,6 +183,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     # whole-disc secure re-read runs overnight, up to sixteen hours, and nothing
     # after it needs a person until Z9 asks for the reference disc in the morning.
     Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
+    # The fork's A (round 45): the reference disc and the census's last disc in
+    # turn, so a change of disc is measured apart from heat.
+    Block("censusalternate", "The census, alternating discs", KIND_EXTRA),
     Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
     Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
@@ -233,6 +236,7 @@ EXTRAS: Final[frozenset[str]] = frozenset(
 #: time"*). Read by the test that holds the one-disc run to "no swap".
 MULTI_DISC: Final[frozenset[str]] = frozenset(
     {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
+    | {"censusalternate"}
 )
 
 #: Blocks a test's "Runs, in order" line does not name: each is the second half

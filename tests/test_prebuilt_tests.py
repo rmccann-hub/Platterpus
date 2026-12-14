@@ -153,10 +153,16 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `cyanrip` steps (the second refused, the third with `(overwrite-existing)`),
 #: each judged by `record-folder-files` and `compare-folder-files`: 1259 steps
 #: to 1274 (1524 expanded); the one-disc file the same fifteen, 1152.
+#: Re-pinned 2026-12-14 for the fork's A (round 45 lap 1 S28, our lap 2 S26):
+#: Z14 after the census, the reference disc and the census's last disc in turn
+#: (`swap-disc back`, `swap-disc again`, `swap-disc back`), a cap probe each and
+#: `compare-drive-speed`; the header, Help and the test plan name the two more
+#: changes: 1274 steps to 1287 (1537 expanded); the one-disc file has no swaps
+#: and does not change.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "d87212b06c13a1fa255e390cccca395f5fc5500b96cd546285ab1f70c9918dfb",
-        1274,
+        "c48a804138264329f7addae99560bad035a639e293c878ae435b9e0dafe29dfd",
+        1287,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
@@ -217,6 +223,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         # evening (the census, then the unknown disc of R277), and the damaged
         # disc last, so its secure re-read (R277) runs overnight.
         "censusloop",
+        "censusalternate",  # the fork's A (round 45): Z14
         "unknownswap",
         "damagedswap",
         "damagedtests",
@@ -349,7 +356,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1524), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1537), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
