@@ -5323,18 +5323,19 @@ def _join_force_stop(window) -> None:
 def _patch_free_device_holders(monkeypatch) -> list[dict]:
     """Record the POST-CANCEL rescue's calls instead of touching a real drive.
 
-    The rescue targets `term_unsignalled_holders` — a device-scoped SIGTERM, no
+    The rescue targets `rescue_after_cancel` — it waits for a reader the cancel
+    reached to let go by itself (TASKS R357), then a device-scoped SIGTERM, no
     eject, that skips a ripper our own cancel already reached — rather than
     `force_stop_drive`. Patching the wrong one is not a silent no-op: the real
     function runs, so the test both fails and shells out. What it sends (SIGTERM,
     to whom) is asserted on its argv and `kill` calls in
     `tests/test_drive_control.py`.
     """
-    from platterpus import drive_control
+    from platterpus import cancel_rescue
 
     calls: list[dict] = []
     monkeypatch.setattr(
-        drive_control, "term_unsignalled_holders", lambda **kw: calls.append(kw)
+        cancel_rescue, "rescue_after_cancel", lambda **kw: calls.append(kw)
     )
     return calls
 
@@ -5787,9 +5788,10 @@ def test_auto_force_stop_frees_the_DEVICE_and_never_ejects(
     assert len(calls) == 1, f"expected one device-scoped free, got {calls}"
     assert calls[0]["device"] == "/dev/sr0"
     # SIGTERM, NOT SIGKILL, and that is the archival property: `fuser -k`
-    # defaults to SIGKILL, which cannot be caught, so cyanrip would run no
-    # `atexit` — and that is where the log's completion footer and `Log FUN512:`
-    # signature are written. `term_unsignalled_holders` has no signal parameter:
+    # defaults to SIGKILL, which cannot be caught, so cyanrip never reaches the
+    # end of its normal path, where it writes the log's completion footer and
+    # `Log FUN512:` signature after a first SIGTERM (`atexit` only unlocks the
+    # tray). `rescue_after_cancel` has no signal parameter:
     # it sends SIGTERM or nothing, and `tests/test_drive_control.py` holds its
     # argv and `kill` calls to that. With no rip worker, nothing our cancel
     # signalled is running, so no holder is excluded.
@@ -15992,3 +15994,94 @@ def test_a_crashed_dependency_check_box_ends_with_the_next_step(
     _title, text = warnings[0]
     assert "Copy diagnostics" in text
     assert ISSUES_URL in text
+
+
+#: A stand-in for `.38`'s cyanrip inside a damaged read (TASKS R357): its first
+#: SIGTERM is caught, as cyanrip's `signal()` handler catches it, and the handler
+#: is reset to the default, as System V `signal()` resets it, so a SECOND SIGTERM
+#: kills it on the spot. It acts on the first only when the read in hand returns,
+#: six seconds later (longer than the rescue's 5 s countdown), and then writes
+#: the footer and signature on its normal path.
+_DAMAGED_READER = r"""
+import signal, sys, time
+log = open(sys.argv[1], "a")
+got = []
+def on_term(signum, frame):
+    got.append(time.monotonic())
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+signal.signal(signal.SIGTERM, on_term)
+log.write("reading\n"); log.flush()
+while not got:
+    time.sleep(0.02)
+end = got[0] + 6.0
+while time.monotonic() < end:
+    time.sleep(0.02)
+log.write("Rip completed:  no (interrupted by SIGTERM)\nLog FUN512: stand-in\n")
+log.flush()
+"""
+
+
+def test_the_rescue_never_sends_a_reader_inside_a_read_its_second_signal(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    """TASKS R357 (the fork's round 45 lap 11 S10, S12; HW-22): the cancel's own
+    SIGTERM reaches the reader, which is inside a read longer than the rescue's
+    5 s countdown. The rescue used to SIGTERM it again at +5 s, its SECOND signal,
+    which `.38` dies of with no footer. It must now wait while the reader holds
+    the drive, and the reader must end with its footer written.
+
+    The stand-ins, and what they do that the real ones do not: "holds the drive"
+    is the stand-in process being alive (the real ask is `fuser -s`), and the
+    rescue's SIGTERM is `os.kill` to that process (the real one is `fuser -k
+    -TERM` on the device). The reader's signal handling is `.38`'s: first caught,
+    second fatal."""
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time as _time
+
+    from platterpus import drive_control
+
+    log_path = tmp_path / "reader.log"
+    reader = subprocess.Popen([sys.executable, "-c", _DAMAGED_READER, str(log_path)])
+    try:
+        end = _time.monotonic() + 10
+        while (
+            "reading" not in (log_path.read_text() if log_path.exists() else "")
+            and _time.monotonic() < end
+        ):
+            _time.sleep(0.02)
+        sent: list[str] = []
+
+        def rescue_term(device, reached, runner=None):  # the rescue's SIGTERM
+            sent.append(device)
+            if reader.poll() is None:
+                os.kill(reader.pid, signal.SIGTERM)
+                return "signalled"
+            return "nothing held it"
+
+        monkeypatch.setattr(drive_control, "term_unsignalled_holders", rescue_term)
+        monkeypatch.setattr(
+            drive_control,
+            "device_is_held",
+            lambda _device, _runner=None: reader.poll() is None,
+        )
+        os.kill(reader.pid, signal.SIGTERM)  # the cancel's own, which reaches it
+        window = teardown_threads()
+        window._force_stop_device = "/dev/sr0"
+        window._auto_force_stop()  # the countdown has run out: +5 s in the field
+        thread = window._force_stop_thread
+        assert thread is not None
+        thread.join(timeout=30)
+        assert not thread.is_alive(), "the rescue did not finish"
+        assert reader.wait(timeout=10) == 0, (
+            "the reader was killed: the rescue sent it a second signal inside its read"
+        )
+        text = log_path.read_text()
+        assert "Log FUN512: stand-in" in text, text
+        assert sent == [], "no signal of the rescue's: the cancel's reached it"
+    finally:
+        if reader.poll() is None:
+            reader.kill()
+            reader.wait(timeout=5)

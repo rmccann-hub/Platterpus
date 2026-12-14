@@ -123,15 +123,64 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `press-eject-button` becomes `expect-no-rip`, since the press step waits the
 #: rip out itself and the wait found none in both runs of 2026-12-10 and
 #: 2026-12-12: one step for one, still 1204; the one-disc file the same, 1099.
+#: Re-pinned 2026-12-14 for TASKS R356, the owner's "Reorder, longer wait
+#: (Recommended)": the census (Z7) and the unknown disc (Z10) move before the
+#: damaged disc (Z1 to Z6, N2 to N5), so every attended swap falls in one
+#: evening; N3's wait is `wait-for-rip 57600 overnight` (a sixteen-hour ceiling
+#: for that step alone); the census, Z1 and Z9 name their discs (the reference
+#: disc and the damaged disc by title); the header's and the banner's words say
+#: the new order. No step added: 1204 (1454 expanded); the one-disc file changes
+#: only in Z9's words, 1099.
+#: Re-pinned 2026-12-14 for TASKS R342 (the fork's HW-30): U3, one `cyanrip -N
+#: -I (measure-accurate-stream)` probe in the start-of-run drive block, its
+#: `expect-exit 0` and `record-accurate-stream start`: 1204 steps to 1209 (1459
+#: expanded); the one-disc file the same five, 1104.
+#: Re-pinned 2026-12-14 for the fork's K1, K2 and W (round 45 lap 1 S28, our
+#: lap 2 S19 to S21): Z3's `-P 0` rip of track 17 gains `(read-c2)` and a
+#: `compare-c2-positions`; Z15 (track 17 at the default paranoia level with
+#: `-Z 2` and C2) and Z16 (track 18 with `--stall-secs 2`, `record-read-stalls`)
+#: are cut from Read-speed cap, damaged disc's new D2 and D3: 1209 steps to 1226
+#: (1476 expanded); the one-disc file has no damaged disc and does not change.
+#: Re-pinned 2026-12-14 for the fork's T4 and T3 (round 45 lap 1 S28, our lap 2
+#: S25): a new block after the heat soak, R3 (the cache probe while hot) and R4
+#: (an hour awake with nothing reading, opened by `(stop-disc-at-exit)`, then a
+#: cap probe and tracks 3 and 5 compared across cold, hot and cooled); the
+#: header says the 70 minutes it adds, and the damaged disc's part as 1 to 6
+#: hours since Z15 and Z16: 1226 steps to 1259 (1509 expanded); the one-disc
+#: file carries the same block, 1104 to 1137.
+#: Re-pinned 2026-12-14 for the fork's O (round 45 lap 1 S28, our lap 2 S24):
+#: H3 in the overwrite block, one track ripped three times into one folder by
+#: `cyanrip` steps (the second refused, the third with `(overwrite-existing)`),
+#: each judged by `record-folder-files` and `compare-folder-files`: 1259 steps
+#: to 1274 (1524 expanded); the one-disc file the same fifteen, 1152.
+#: Re-pinned 2026-12-14 for the fork's A (round 45 lap 1 S28, our lap 2 S26):
+#: Z14 after the census, the reference disc and the census's last disc in turn
+#: (`swap-disc back`, `swap-disc again`, `swap-disc back`), a cap probe each and
+#: `compare-drive-speed`; the header, Help and the test plan name the two more
+#: changes: 1274 steps to 1287 (1537 expanded); the one-disc file has no swaps
+#: and does not change.
+#: Re-pinned 2026-12-14 for the fork's I1 to I3 and Q (round 45 lap 1 S28, our
+#: lap 2 S22 and S23): four sections after J in the cancel block, the app's
+#: Cancel while the drive opens, straight after a track's read and during a
+#: `-Z 2` re-read, each with `expect-drive-free 600` and `sigterm-world`, and
+#: J3, one `cyanrip-alongside -I` beside a one-track rip: 1287 steps to 1331
+#: (1581 expanded); the one-disc file the same 44, 1152 to 1196. The header's
+#: figure is the Run tests list's, worked out from the script at the rig's
+#: speed since the run grew: about 17 to 27 hours (19 to 29 while a round
+#: compares two builds), as Help and the glossary say.
+#: Re-pinned 2026-12-14 for TASKS R357: section I's fixed wait after its cancel
+#: is the app's own log wait again, which now covers the rescue's wait for a
+#: reader the cancel reached (`wait 135` to `wait 250`), and its comment says
+#: so: still 1331 (1581 expanded); the one-disc file the same, 1196.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "70d10fbd7dbffa0f82e8f3eb2954ff432debaf969c35ba70aea92cdedc4d494e",
-        1204,
+        "7387e8c2052cd2b936c5151178e76d997dd283190b45f94761037632302ca0b6",
+        1331,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4303eec6e1c0d131923d22ba4ddbfa47305f93813c13970e3b8be6f7542558a8",
-        1099,
+        "9d94c6fb23550745962d2777c3c7c8138517e69c577adb70b601b8ee82f74b60",
+        1196,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -169,6 +218,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "thermalcold",
         "repeatrips",
         "thermalheat",
+        "thermalcool",  # the fork's T4 and T3 (round 45): R3 and R4
         # TASKS R260: the other reference-disc tests, then U2, P4, S and Q, then
         # the swaps.
         "drivemodetests",
@@ -182,13 +232,15 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "pregaps",
         "installation",
         "defaults",
+        # TASKS R356 (the owner, 2026-12-14): every attended swap first, in one
+        # evening (the census, then the unknown disc of R277), and the damaged
+        # disc last, so its secure re-read (R277) runs overnight.
+        "censusloop",
+        "censusalternate",  # the fork's A (round 45): Z14
+        "unknownswap",
         "damagedswap",
         "damagedtests",
-        # TASKS R277: the damaged disc's secure re-read while it is in, and an
-        # unknown disc after the census.
         "damagedsecure",
-        "censusloop",
-        "unknownswap",
         "consoleclose",
     )
     assert len(blocks.QUICK_ORDER) == 8
@@ -317,7 +369,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1454), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1581), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

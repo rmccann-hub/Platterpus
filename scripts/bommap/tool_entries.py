@@ -102,8 +102,10 @@ _TOOL_NOTES: Final[dict[str, _ToolNote]] = {
         "Holds idle sleep, suspend and the lid switch off during a long unattended run.",
     ),
     "journalctl": _ToolNote(
-        "Reads this boot's kernel messages about the drive for a test run's window "
-        "(read-only; the drive-cap and SATA-link checks, TASKS R254 and R255).",
+        "Reads this boot's kernel messages about the drive for a test run's window, "
+        "and after every rip for that rip's own window, so its report and "
+        "EAC-layout log say whether the kernel logged a SATA link error while it "
+        "read (read-only, off the GUI thread, bounded; TASKS R254 and R255).",
     ),
     "fuser": _ToolNote(
         "Device-scoped force-stop of whatever holds the drive on cancel (host copy only).",

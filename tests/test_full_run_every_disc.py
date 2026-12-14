@@ -74,8 +74,10 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     ),
     "securereread.txt": "48bfb9489d88c69f698257229598182aaad1e2fecc0d0f026757ae8e3c523ed2",
     "disccensus.txt": "8c6f05647616f69dd7461070d270684d47208f2171e65ee3208c47b46a6c026f",
+    # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
+    # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
     "drivecapdamaged.txt": (
-        "7ddc5f447ba8841cbd872cb1ff314d2f78a39a2ed22eae7ce32fd93072a3916e"
+        "4b3e8e9533c2906ada94f10265dcbcfa6356f9274c20802e5f112f4e2616d1cd"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
     # never changed by the cut. R270 changed its closing DONE lines (the one
@@ -192,6 +194,9 @@ def test_the_cold_read_r_and_the_hot_read_are_adjacent_in_full() -> None:
     order = blocks.FULL_ORDER
     at = [order.index(n) for n in ("thermalcold", "repeatrips", "thermalheat")]
     assert at == [at[0], at[0] + 1, at[0] + 2], "R1, R and R2 must be adjacent"
+    # The fork's T4 and T3 (round 45): the cache probe while hot and the hour's
+    # cooling follow R2 at once, or the drive is not hot when it starts to cool.
+    assert order.index("thermalcool") == at[2] + 1
     # The speed ends come after Read-speed cap's measurements, before U2.
     assert (
         order.index("drivecaptests")
@@ -220,10 +225,14 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
     sections = [m.group(1) for line in text.splitlines() if (m := _HEADER.match(line))]
     q = sections.index("Q")
     assert sections[q + 1 :] == [
-        *("Z1", "Z2", "Z3", "Z4", "Z5", "Z6"),
-        *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
+        # TASKS R356 (the owner, 2026-12-14): the swaps a person attends first,
+        # in one evening, and the damaged disc last, its re-read overnight.
         "Z7",
+        "Z14",  # the fork's A (round 45): the census alternates, after it
         "Z10",  # TASKS R277: a disc MusicBrainz does not know
+        # Z15 and Z16 (the fork's K2 and W) run in their file's order, after Z3.
+        *("Z1", "Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6"),
+        *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
         "Z9",
     ]
     assert sections[-1] == "Z9", "closing the console ends the run: it is last"
@@ -234,18 +243,30 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
 
     def mode(step: Step) -> str:  # the word after the minutes, if it is a mode
         word = step.args[1] if step.args[0].isdigit() else step.args[0]
-        return word if word in ("until-none", "optional", "back") else ""
+        return word if word in ("until-none", "optional", "back", "again") else ""
 
     required = [steps[i] for i in swaps if not mode(steps[i])]
     census = [steps[i] for i in swaps if mode(steps[i]) == "until-none"]
     optional = [steps[i] for i in swaps if mode(steps[i]) == "optional"]
     back = [steps[i] for i in swaps if mode(steps[i]) == "back"]
+    again = [steps[i] for i in swaps if mode(steps[i]) == "again"]
     assert len(required) == 1 and "damaged disc" in required[0].joined()
     assert len(census) == 20, "the census asks for up to twenty discs"
     assert len(optional) == 1 and "MusicBrainz does not know" in optional[0].joined()
-    assert len(back) == 1 and swaps[-1] == steps.index(back[0]), (
+    # Z14 (the fork's A): the reference disc, the census's last disc again, the
+    # reference disc again; then Z9's, the last swap of all.
+    assert len(again) == 1 and "census" in again[0].joined()
+    assert len(back) == 3 and swaps[-1] == steps.index(back[-1]), (
         "the last swap asks for the disc the run began with"
     )
+    z14 = [steps.index(back[0]), steps.index(again[0]), steps.index(back[1])]
+    assert z14 == sorted(z14) and max(z14) < steps.index(optional[0]), (
+        "Z14 alternates the discs, then the unknown disc is asked for"
+    )
+    probes = [
+        s.args[0] for s in steps[z14[0] : z14[2] + 3] if s.verb == "record-drive-speed"
+    ]
+    assert probes == ["altrefone", "altother", "altreftwo"], probes
     last_rip = max(i for i, s in enumerate(steps) if s.verb == "rip")
     assert last_rip > max(swaps), "PP-13's rip is after every swap"
 
@@ -266,15 +287,25 @@ def _section_steps(letter: str) -> list[Step]:
 def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     """TASKS R277, the owner's word of 2026-12-05: the damaged disc's secure
     re-read joins Full right after Z6, so it costs no swap of its own, and its
-    wait cancels nothing inside the rip's own limits (R253)."""
-    from platterpus.uiscript.runner import MAX_RIP_WAIT_S
+    wait cancels nothing inside the rip's own limits (R253).
+
+    TASKS R356, the owner's word of 2026-12-14 (*"Reorder, longer wait"*): it is
+    the last of the swaps, after the census and the unknown disc, so it runs
+    overnight with nobody waiting on it, and its wait expects the OVERNIGHT
+    ceiling, sixteen hours, which the step asks for itself; Z9 alone follows it.
+    """
+    from platterpus.uiscript.runner import MAX_OVERNIGHT_RIP_WAIT_S, OVERNIGHT_WORD
 
     order = blocks.FULL_ORDER
     assert (
-        order.index("damagedtests")
+        order.index("censusloop")
+        < order.index("unknownswap")
+        < order.index("damagedswap")
+        < order.index("damagedtests")
         < order.index("damagedsecure")
-        < order.index("censusloop")
+        < order.index("consoleclose")
     )
+    assert order.index("consoleclose") == order.index("damagedsecure") + 1
     steps = _full_steps()
     z1 = next(i for i, s in enumerate(steps) if s.source.startswith("log --- Z1."))
     rip = next(
@@ -291,8 +322,10 @@ def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     assert verbs.count("rip") == 1 and ("select-tracks", ("all",)) in [
         (s.verb, s.args) for s in n3
     ]
-    waits = [float(s.args[0]) for s in n3 if s.verb == "wait-for-rip"]
-    assert waits == [MAX_RIP_WAIT_S], "it expects the ceiling, the only cancel"
+    waits = [s.args for s in n3 if s.verb == "wait-for-rip"]
+    assert waits == [(str(int(MAX_OVERNIGHT_RIP_WAIT_S)), OVERNIGHT_WORD)], (
+        "it expects the overnight ceiling, the only cancel, and asks for it"
+    )
     assert "cancel-rip" not in verbs and "cyanrip-timeout" not in verbs
     assert ("set", ("rip_goal", "archival")) in [(s.verb, s.args) for s in n3]
 
@@ -302,11 +335,13 @@ def test_the_unknown_disc_part_is_asked_for_after_the_census_and_can_be_declined
 ):
     """TASKS R277: Z10 runs Unknown-disc acceptance's E, F and G once, inside one
     run-block, so an optional swap the person skips, or a disc MusicBrainz
-    knows, declines all of it; Z9 then asks for the reference disc back."""
+    knows, declines all of it; Z9 then asks for the reference disc back.
+    Since TASKS R356 the damaged disc comes between them, after Z10."""
     order = blocks.FULL_ORDER
     assert (
         order.index("censusloop")
         < order.index("unknownswap")
+        < order.index("damagedswap")
         < order.index("consoleclose")
     )
     steps = _full_steps()
@@ -340,10 +375,13 @@ def test_every_step_after_q_runs_only_in_a_full_size_run() -> None:
     would run the unknown-disc rips in a Standard or Quick run. The cut makes
     them Full-size; this reads the size each step after Q runs at."""
     declared: str | None = None
-    past_q = False  # from Z1, the first section after Q
+    past_q = False  # from the first section after Q (Z7, since TASKS R356)
     counted = 0
+    seen_q = False
     for step in _full_steps():
-        if step.source.startswith("log --- Z1."):
+        if step.source.startswith("log --- Q."):
+            seen_q = True
+        elif seen_q and _HEADER.match(step.source):
             past_q = True
         if step.verb == "run-size":
             declared = step.args[0]
@@ -403,7 +441,13 @@ def test_no_label_or_folder_is_used_twice_in_the_full_run() -> None:
         for s in steps
         if s.verb == "cyanrip" and "-D" in s.args
     )
+    # The one exception, on purpose: H3 (the fork's O) rips one track three
+    # times into one folder, to see cyanrip refuse and then replace. Exactly
+    # three, and no other folder repeated.
+    assert folders.pop("owrefusal") == 3
     assert len(folders) >= 30 and not [k for k, n in folders.items() if n > 1]
+    snapshots = Counter(s.args[0] for s in steps if s.verb == "record-folder-files")
+    assert len(snapshots) == 3 and not [k for k, n in snapshots.items() if n > 1]
 
 
 def test_full_says_how_long_it_takes_from_its_parts() -> None:

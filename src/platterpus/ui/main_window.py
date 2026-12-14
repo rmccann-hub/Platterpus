@@ -80,6 +80,7 @@ from platterpus.ui.main_window_helpers import (  # noqa: F401
 from platterpus.ui.main_window_helpers import (  # noqa: F401
     safe_path_segment as _safe_path_segment,
 )
+from platterpus.ui.main_window_kernel_link import KernelLinkMixin
 from platterpus.ui.main_window_picker import ReleasePickerMixin
 from platterpus.ui.main_window_provision import ProvisioningMixin
 from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
@@ -283,6 +284,7 @@ class MainWindow(
     DriveReviewMixin,
     DriveReportMixin,
     DiscReturnMixin,
+    KernelLinkMixin,
     ReleasePickerMixin,
     FindReleaseMixin,
     RipOnInsertMixin,
@@ -355,6 +357,9 @@ class MainWindow(
     # was found in the library, so the comparison banner renders on the GUI
     # thread. Never emitted when there's no prior rip.
     rip_comparison_done = Signal(int, object)  # (rip generation, comparison)
+    # Emitted (from the SATA link check's daemon; queued to the GUI thread) with
+    # a kernel_link.LinkCheck for the rip that just finished (TASKS R254).
+    kernel_link_checked = Signal(int, object)  # (rip generation, LinkCheck)
     # Emitted (from the library-move daemon thread; queued to the GUI thread)
     # with a library_move.MoveResult once a finished rip's folder has been
     # moved into the configured library (or the move failed) — so the post-rip
@@ -674,6 +679,9 @@ class MainWindow(
         # comes back via the ctdb_verify_done signal. Stored so tests can join
         # it; not joined in closeEvent (daemon + guarded emit), like cover art.
         self._ctdb_thread: threading.Thread | None = None
+        # The rip's SATA link check (TASKS R254, `main_window_kernel_link.py`): a
+        # read-only journal read on a post-rip daemon, stored so tests can join it.
+        self._kernel_link_thread: threading.Thread | None = None
         # The automatic CTDB repair that may follow it (TASKS R133): a QThread
         # worker with a real cancel(), stopped in closeEvent — it rewrites the
         # master, so unlike the read-only checks it must be stoppable on demand.
@@ -829,6 +837,8 @@ class MainWindow(
         self.checksums_done.connect(self._on_checksums_done)
         # Re-rip comparison banner (when a prior rip of the same disc exists).
         self.rip_comparison_done.connect(self._on_rip_comparison_done)
+        # The kernel's SATA link errors during a rip, into its records (R254).
+        self.kernel_link_checked.connect(self._on_kernel_link_checked)
         # Library move outcome (when "Move finished rips to" is configured).
         self.library_move_done.connect(self._on_library_moved)
         # Eject outcome — only speaks when the eject FAILED (see _on_eject_finished).

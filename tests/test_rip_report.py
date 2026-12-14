@@ -1440,7 +1440,10 @@ def test_schema_version_is_27() -> None:
     # Also v51, additions only: `rip.accurate_stream_measured`, `.38`'s line
     # under `--measure-accurate-stream` (their S10;
     # `tests/test_accurate_stream_measured.py`).
-    assert REPORT_SCHEMA_VERSION == 51
+    # v52 added `kernel_link`, the kernel's SATA link errors about the drive
+    # during the rip (TASKS R254; `tests/test_kernel_link_in_rip_records.py`).
+    # v51 had shipped in 0.7.135.
+    assert REPORT_SCHEMA_VERSION == 52
 
 
 def _issue_codes(report: dict) -> set[str]:

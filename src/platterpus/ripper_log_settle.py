@@ -57,10 +57,12 @@ there.
 The obvious implementation waits for the file to stop growing for N seconds and
 then declares the writer finished. It is wrong here, and measurably so: on the
 run above the log went quiet at the cancel and stayed quiet for 6.6 seconds
-before the footer appeared, because the footer is written from cyanrip's
-``atexit`` and nothing kills the in-container reader until the GUI's force-stop
-rescue fires at +5 s. Any quiet window shorter than that concludes "the writer
-has stopped" while the writer is merely waiting to be told to stop.
+before the footer appeared, because cyanrip writes the footer at the end of its
+normal path, once the read in hand returns after the SIGTERM (its ``atexit``
+only unlocks the tray). Any quiet window shorter than that concludes "the
+writer has stopped" while the writer is merely finishing a read. (That run's
+footer came after the rescue's SIGTERM at +5 s; since TASKS R357 the rescue
+waits for a reader the cancel reached, which signs on the cancel's own signal.)
 
 So there are exactly two outcomes, and **no inference between them**: either the
 footer appeared (the writer finished; whatever the log says is now a fact about

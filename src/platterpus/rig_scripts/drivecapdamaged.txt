@@ -6,10 +6,11 @@
 #             on the pre-built tab, with the DAMAGED disc in (the 18-track
 #             disc of 2026-10-21, 2026-11-29 and 2026-11-30). Run it AFTER
 #             Read-speed cap (drivecap.txt), which needs the reference disc.
-#   Costs:    30 minutes to 2 hours: one rip of track 17 with paranoia off
-#             (how long depends on the damage), one rip of track 18 stopped
-#             60 s in and the wait for it to stop, and three probes that rip
-#             nothing.
+#   Costs:    1 to 6 hours: track 17 ripped twice (paranoia off, then at
+#             the default level with two reads to agree), track 18 ripped
+#             with paranoia off and stalls timed, then stopped 60 s into an
+#             app rip and the wait for it to stop, and three probes that rip
+#             nothing. How long depends on the damage.
 #
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS (round 44: our lap 2 S24, accepted in the fork's lap 3 S42;
@@ -19,6 +20,14 @@
 #
 #   D  HW-8: cyanrip's sector-by-sector salvage with paranoia off (`-P 0`) on a
 #      damaged track, track 17. Nothing has read a damaged track at -P 0 yet.
+#      With `(read-c2)` (the fork's K1, round 45): the drive's C2 pointers on
+#      the same reads, where a build lists `--read-c2`.
+#   D2 The fork's K2: track 17 again at the default paranoia level with
+#      `--read-c2` and `-Z 2`, and where the flagged bytes fall against
+#      paranoia's own errors (`compare-c2-positions`).
+#   D3 The fork's W: track 18 with paranoia off and `--stall-secs 2`, so every
+#      read held up two seconds or more is timed (`record-read-stalls`): the
+#      time the drive spends on one bad spot.
 #   E  HW-22: how long ONE SIGTERM takes to stop a read on a damaged disc, with
 #      the time it was sent in the app log, and the app log in the bundle (the
 #      2026-11-30 run's bundle had none, so the signal's time was not known).
@@ -47,7 +56,10 @@
 # no second signal to a reader the first one already reached. Both are logged
 # with their times in the app log, and it is the path a user's Cancel takes.
 #
-# NO SPEED IS SET HERE (`-S` is drivespeed.txt's question), and no `--read-c2`.
+# NO SPEED IS SET HERE (`-S` is drivespeed.txt's question). `(read-c2)` expands
+# to `--read-c2` only for a build that lists it, and only beside `(diagnostics)`,
+# which it needs (`uiscript/gated_flags.py`); on another build those rips run
+# without it and `compare-c2-positions` says nothing was measured.
 #
 # A MEASUREMENT, NOT A VERDICT, except where a stop must leave a record: the
 # cancelled rip's log must carry its footer and signature (a SIGTERM lets cyanrip
@@ -55,8 +67,8 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log READ-SPEED CAP, DAMAGED DISC - track 17 at -P 0, one SIGTERM on 18
-log 30 minutes to 2 hours
+log READ-SPEED CAP, DAMAGED DISC - track 17 twice, 18 timed, one SIGTERM on 18
+log 1 to 6 hours
 log =============================================================
 
 set debug_logging on
@@ -97,12 +109,44 @@ record-drive-speed damagedstart
 
 log --- D. track 17 alone at -P 0, then the cap ---
 cyanrip-timeout 7200
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics) (read-c2)
 cyanrip-timeout 900
+compare-c2-positions
 record-accuracy dcdamagedpzero dcdamagedpzero
 expect-drive-free 60
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterpzero
+
+# --- D2. TRACK 17 AT THE DEFAULT PARANOIA LEVEL, WITH C2 (the fork's K2) ----
+# The same track as D, read the way a secure rip reads it: paranoia on, and
+# `-Z 2`, read until two reads agree, at most three (`-r 3`). The record keeps
+# where paranoia reported its errors and which reads the drive's C2 pointers
+# flagged; `compare-c2-positions` lays one against the other, per track, as a
+# measurement (the fork's rule for C2: nothing here says a byte was wrong). The
+# limit is two hours; a rip killed at it writes no record, and the step says so.
+
+log --- D2. track 17 at the default paranoia level with C2, laid against paranoia's errors ---
+cyanrip-timeout 7200
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 3 -Z 2 -l 17 -D dcdamagedctwo (consumer) (diagnostics) (read-c2)
+cyanrip-timeout 900
+compare-c2-positions
+record-accuracy dcdamagedctwo dcdamagedctwo
+expect-drive-free 60
+
+# --- D3. TRACK 18 WITH STALLS TIMED (the fork's W) ---------------------------
+# Paranoia off, so each read is the drive's own attempt and not paranoia's
+# retries, and `--stall-secs 2`, so cyanrip reports every read that has not
+# returned after two seconds and the record keeps the count and the longest,
+# by track and sector: the time one bad spot costs. The step's own time is in
+# the transcript beside it. A two-hour limit, as D's.
+
+log --- D3. track 18 at -P 0 with --stall-secs 2: the time on one bad spot ---
+cyanrip-timeout 7200
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 18 --stall-secs 2 -D dcdamagedstall (consumer) (diagnostics)
+cyanrip-timeout 900
+record-read-stalls dcdamagedstall
+record-accuracy dcdamagedstall dcdamagedstall
+expect-drive-free 60
 
 # --- E. ONE SIGTERM 60 s INTO TRACK 18 (HW-22, HW-3's last case) ------------
 # The app's own rip of track 18 alone, cancelled 60 s in: the read is then deep

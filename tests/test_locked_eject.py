@@ -301,6 +301,8 @@ def test_the_console_shows_the_button_only_while_the_step_waits(qapp: Any) -> No
             swap_countdown_line=lambda: "",
             hand_prompt_line=lambda: le.PRESS_PROMPT,
             answer_hand_prompt=lambda: answered.append(True),
+            # The real runner's R353 surface: no notice, so no notice window.
+            current_notice=lambda: None,
         )
         console._refresh_status()
         assert not console._pressed_button.isHidden()

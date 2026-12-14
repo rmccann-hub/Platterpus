@@ -25,12 +25,14 @@ snapshot beforecancel
 cancel-rip
 log cancel issued; giving the escalation its full window
 # The full window is the one the app itself waits for a cancelled rip's log:
-# the 5 s rescue, the read in hand when its SIGTERM lands (the grace, twice the
-# 54 s read the 2026-10-04 damaged disc took), and cyanrip's flush. 30 s ended
-# before a reader in such a read could sign its log, and the checks below would
-# then grade a log still being written. A healthy disc is done in seconds; the
-# wait is fixed so it never races the rip's own finish.
-wait 135
+# the 5 s countdown, the rescue's wait for a reader the cancel reached to let go
+# by itself (120 s, TASKS R357), the read in hand when the rescue's SIGTERM lands
+# on a reader the cancel never reached (the grace, twice the 54 s read the
+# 2026-10-04 damaged disc took), and cyanrip's flush. 30 s ended before a reader
+# in such a read could sign its log, and the checks below would then grade a log
+# still being written. A healthy disc is done in seconds; the wait is fixed so it
+# never races the rip's own finish.
+wait 250
 # The cancelled line reads 'Rip cancelled by user. Partial files may remain.'
 expect-status cancelled
 # THE SECTION'S ACTUAL CLAIM, and until 2026-09-05 nothing asserted it.
@@ -109,3 +111,77 @@ expect-tags
 expect-cover-art
 rig-check
 
+# --- I1, I2, I3. ONE SIGTERM AT THREE MOMENTS (the fork's I1 to I3) ---------
+# The fork's round 45 lap 1 S28 (I1 to I3; our lap 2 S22). Section I cancels a
+# rip 90 s into a read; these three cancel at the moments a stop has never been
+# measured at: while the drive opens, straight after a track's read, and during
+# a `-Z 2` re-read. Each is the app's own Cancel, the route a person's Cancel
+# takes (one SIGTERM to the wrapper's group, then the rescue's to the reader:
+# drivecapdamaged.txt's header says why a `cyanrip` step cannot send it). Each
+# keeps the log it left (the bundle carries every rip's log) and says whether it
+# still ends signed (`sigterm-world` reads the footer and the rescue).
+#
+# THE MOMENTS ARE WHAT THE WINDOW CAN SEE, said as such. I1 cancels two seconds
+# after the rip starts, while cyanrip opens the drive; I2 the moment the status
+# line says track 1 is done, so cyanrip is past the read and finishing that
+# track; I3 sixty seconds into track 3 read with `-Z 2` (Settings' "verify
+# every track with a second read"), most likely its second read on this rig.
+# The log's own `Interrupted at:` line says where each one landed.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, I1 to
+# I3): info, except a drive a cancel did not free within ten minutes.
+log --- I1. one SIGTERM while the drive opens ---
+run-size full
+select-tracks 1
+album sigterm opening (run) (ripper)
+rip
+log cancelling two seconds in, while cyanrip opens the drive
+wait 2
+cancel-rip
+expect-drive-free 600
+sigterm-world
+
+log --- I2. one SIGTERM straight after a track's read ---
+run-size full
+select-tracks 1-2
+album sigterm after read (run) (ripper)
+rip
+wait-for-status 1800 track 1 done
+cancel-rip
+expect-drive-free 600
+sigterm-world
+
+log --- I3. one SIGTERM during a -Z 2 re-read of track 3 ---
+run-size full
+set secure_rerip_dynamic off
+expect secure_rerip_dynamic off
+select-tracks 3
+album sigterm reread (run) (ripper)
+rip
+wait-for-status 600 ripping track 3
+log cancelling sixty seconds into track 3, most likely during its second read
+wait 60
+cancel-rip
+expect-drive-free 600
+sigterm-world
+set secure_rerip_dynamic on
+expect secure_rerip_dynamic on
+
+# --- J3. A SECOND READER: ONE `cyanrip -I` WHILE A RIP READS (the fork's Q) --
+# The fork's round 45 lap 1 S28 (Q; our lap 2 S23). Two readers of one drive is
+# the case being measured: a one-track app rip of track 3, and ten seconds into
+# its read one probe-only `cyanrip -I` on the same drive (`cyanrip-alongside`,
+# the one step that may run beside a rip, and only a `-I` line). The probe's exit
+# and whole output say how the second reader fared; the rip's AccurateRip result
+# afterwards (`record-accuracy`) says whether the first one's changed. GRADED AS
+# INFORMATION, NEVER AS A FAILURE OF EITHER BUILD (our lap 2 S23).
+log --- J3. a second reader: one cyanrip -I while a rip reads ---
+run-size full
+select-tracks 3
+album second reader (run) (ripper)
+rip
+wait-for-status 600 ripping track 3
+wait 10
+cyanrip-alongside -N -d (device) -I (consumer) (diagnostics)
+wait-for-rip 3600
+record-accuracy secondreader

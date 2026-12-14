@@ -702,19 +702,22 @@ to run afterwards; send that one file.
   reading every track at least twice) plus shorter partial rips and five repeat
   rips, then runs every other test that uses the reference disc (Drive mode,
   Disc ISRC, the over-read probe, Drive speed and Read-speed cap). Then it
-  **asks you to change the disc**: the tray opens and the test window says which
-  disc to put in, first the damaged disc (it also re-reads that whole disc, which
-  can take most of a day), then each disc of the census, then a disc MusicBrainz
-  does not know. It waits for you (up to twelve hours), and carries on by itself
-  once the drive has read the new disc. Putting the same disc back does not
-  count; the tray opens again. To end the census, close the tray with no disc
-  in it, or put the reference disc back. To skip the unknown disc, do the same:
-  a skipped part is declined, not failed, and so is a disc MusicBrainz knows.
-  The last step asks for the reference disc if it is not in, starts a rip and
-  asks you to close the test window while the rip reads. The list gives each
+  **asks you to change the disc**, every change in one evening: the tray opens
+  and the test window says which disc to put in, first each disc of the census,
+  then a disc MusicBrainz does not know, and last the damaged disc. It waits
+  for you (up to twelve hours), and carries on by itself once the drive has
+  read the new disc. Putting the same disc back does not count; the tray opens
+  again. To end the census, put the reference disc back, or close the tray with
+  no disc in it. Then it asks for the last disc you put in during the census,
+  and then the reference disc again, so a change of disc is measured apart
+  from heat. To skip the unknown disc, do the same: a skipped part is
+  declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads the
+  whole damaged disc overnight (up to sixteen hours). In the morning the last
+  step asks for the reference disc, starts a rip and asks you to close the test
+  window while the rip reads. The list gives each
   test's length, worked out from its script at your drive's speed: at the
-  project test rig's recorded speed the Full acceptance run is about 16 to 25
-  hours (17 to 27 while a newer cyanrip build is being tested, when it also
+  project test rig's recorded speed the Full acceptance run is about 17 to 27
+  hours (19 to 29 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one), plus the time you take to swap
   discs and the damaged disc's hard tracks. **Full acceptance, one disc** is the
   same run on the reference disc alone, with no disc to swap, so it can run with
@@ -757,17 +760,27 @@ the same session folder and the same one file to send. On a disc MusicBrainz
 knows, it stops in its first minutes and says so.
 
 **By hand, during and after a Full acceptance run.** The run says each of
-these in its test window when it gets there:
+these in its test window when it gets there. Two small windows tell you which
+kind of moment it is, without taking the keyboard: **⚙ Drive test in progress:
+don't touch the tray** while a step opens and closes the tray by itself, and
+**✋ Your turn**, naming the disc to put in (or the button to press) with the
+time left, with one desktop notification; each closes by itself when its step
+is done.
 
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.
+- **A quiet hour** (section R4): after the five rips in a row and a cache probe
+  while the drive is hot, the drive sits for an hour with nothing reading, so it
+  cools, then reads tracks 3 and 5 again. It adds about 70 minutes to the run.
+  Nothing is wrong; leave the drive alone.
 - **The press-the-eject-button prompt** (section X7): if it appears, press the
   drive's own eject button once (the tray should stay shut) and click *I
   pressed the eject button*. It appears only while the tray lock holds, which
   it never has on the test rig, so you will most likely not see it.
 - **The empty tray** (section Z1): when the tray opens for the damaged disc,
-  take the reference disc out, close the tray with nothing in it, wait about
-  20 seconds, then open it again and put the damaged disc in.
+  take out the disc in it, close the tray with nothing in it, wait about
+  20 seconds, then open it again and put the damaged disc in. That is the
+  last disc change until the morning.
 - **After the run:** suspend the computer and wake it, then run **Disc
   census**; restart it, then run **Disc census**; power it off fully, then run
   **Disc census**. Send each of the three bundles.

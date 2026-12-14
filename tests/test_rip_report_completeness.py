@@ -74,6 +74,9 @@ _EXPECTED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         # v49: cyanrip's own --diagnostics records of the rip, each whole, with
         # the sentence saying what a reader may rely on (TASKS R160).
         "ripper_diagnostics",
+        # v52: the kernel's SATA link errors about the drive during the rip
+        # (TASKS R254), null until its post-rip check lands.
+        "kernel_link",
     }
 )
 

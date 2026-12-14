@@ -49,6 +49,7 @@ if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
 
     from platterpus.config import Config
     from platterpus.deps.host_setup import HostSetup
+    from platterpus.rip_log_tally import RipCount
     from platterpus.screen_inhibit import ScreenInhibitor
     from platterpus.sleep_inhibit import SleepInhibitor
     from platterpus.test_session import SessionLayout
@@ -1273,6 +1274,7 @@ class ProvisioningMixin(MainWindowShared):
         settings_record = ""
         album_roots: list[Path] = []
         readers: tuple[str, ...] = ()
+        rips: RipCount | None = None
         facts["rip at the end of the run"] = rip_note
         facts["post-rip checks at packing"] = post_rip_note
         try:
@@ -1297,6 +1299,11 @@ class ProvisioningMixin(MainWindowShared):
                     log.warning("the acceptance transcript could not be read back")
                     facts["transcript"] = "NOT CAPTURED — the console was destroyed"
             facts.update(self._acceptance_run_facts(report))
+            # The rips the run made, by its own record, for the bundle to set
+            # against the logs it carries (TASKS R355). Pure, on the report.
+            from platterpus import rip_log_tally
+
+            rips = rip_log_tally.rips_made(list(getattr(report, "steps", ()) or ()))
             # The same report, rendered for the morning dialog. Read HERE, while
             # the report is in hand: the bundle finishes seconds-to-minutes later
             # and the payload is not carried through the daemon.
@@ -1368,6 +1375,7 @@ class ProvisioningMixin(MainWindowShared):
             settings_record=settings_record,
             album_roots=album_roots,
             readers=readers,
+            rips=rips,
         )
 
     def _acceptance_rip_at_end(self) -> str | None:
@@ -1734,6 +1742,7 @@ class ProvisioningMixin(MainWindowShared):
         settings_record: str = "",
         album_roots: list[Path] | None = None,
         readers: tuple[str, ...] = (),
+        rips: RipCount | None = None,
     ) -> None:
         """Pack the session into ONE file, on a daemon thread.
 
@@ -1837,6 +1846,7 @@ class ProvisioningMixin(MainWindowShared):
                     album_dirs=albums,
                     record_files=records,
                     records_dropped=records_dropped,
+                    rips_made=rips,
                     embedded_text={
                         "DIAGNOSTICS.txt": diagnostics,
                         # Every user setting before and at the end of the run —

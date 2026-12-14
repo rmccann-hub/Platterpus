@@ -73,7 +73,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Final
 
-from platterpus import __version__, diagnostics_record, paths, record_fate
+from platterpus import (
+    __version__,
+    diagnostics_record,
+    paths,
+    record_fate,
+    rip_log_tally,
+)
 from platterpus.drive_speed_compare import HISTORY_FILE_NAME as DRIVE_SPEED_HISTORY_NAME
 from platterpus.evidence_bundle import (
     BundleEntry,
@@ -81,6 +87,7 @@ from platterpus.evidence_bundle import (
     build_bundle,
     bundle_filename,
 )
+from platterpus.rip_log_tally import RipCount
 from platterpus.send_folder import TEST_BUNDLE_KIND, bundle_kind
 from platterpus.session_sources_record import (
     older_than_session_line,
@@ -88,6 +95,7 @@ from platterpus.session_sources_record import (
     written_before_session,
 )
 from platterpus.uiscript.find_script import PACKAGED_SCRIPT_DIR_NAME
+from platterpus.uiscript.section_history import HISTORY_FILE_NAME as SECTION_TIMES_NAME
 
 log = logging.getLogger(__name__)
 
@@ -457,6 +465,8 @@ def session_sources(
         # the owner had to upload it by hand (2026-12-05, TASKS R270). Named here
         # rather than by the caller, so no session can forget it.
         log_path.parent / DRIVE_SPEED_HISTORY_NAME,
+        # The real section times the estimate learns from (R355), likewise.
+        log_path.parent / SECTION_TIMES_NAME,
         *extra,
     ]
     seen: set[Path] = set()
@@ -748,6 +758,7 @@ def finish_session(
     album_dirs: Sequence[Path] = (),
     record_files: Sequence[Path] | None = None,
     records_dropped: int = 0,
+    rips_made: RipCount | None = None,
 ) -> BundleResult:
     """Pack the session into **one file**. Never raises.
 
@@ -781,6 +792,11 @@ def finish_session(
     gets a manifest row. ``None`` means the caller did not look, which the facts
     say, and is different from an empty list, which says none was found.
 
+    ``rips_made`` is how many rips the run made by its own record
+    (``rip_log_tally.rips_made``); the bundle's ``RIPLOGS.txt`` sets it against
+    the rip folders found and the logs carried (TASKS R355). ``None``, when the
+    caller has no run record, is said as not determined, never as zero.
+
     A failure comes back as :attr:`BundleResult.error`. An overnight session that
     has just finished six hours of ripping must not lose its evidence to a bug in
     the packaging step, and a crash at that moment would be indistinguishable
@@ -808,6 +824,11 @@ def finish_session(
                 "sources absent": str(staged.absent),
                 "sources failed": str(staged.failed),
                 **_album_scan_facts(album_dirs),
+                rip_log_tally.FACT_KEY: (
+                    rips_made.sentence()
+                    if rips_made is not None
+                    else "not determined: the caller has no run record"
+                ),
                 **(
                     _record_facts(record_files, records_dropped, album_dirs)
                     if record_files is not None
@@ -822,7 +843,15 @@ def finish_session(
             extra_dirs=staged.extra_dirs,
             extra_text=text,
             late_text=lambda entries: {
-                SOURCES_RECORD_NAME: _render_sources_record(layout, staged, entries)
+                SOURCES_RECORD_NAME: _render_sources_record(layout, staged, entries),
+                # Rips made against logs carried, from the bundle's own verdicts
+                # on each member, so a log refused here is counted (R355).
+                rip_log_tally.RECORD_NAME: rip_log_tally.tally_text(
+                    entries,
+                    list(album_dirs),
+                    rips_made,
+                    dropped_by_scan=getattr(album_dirs, "dropped", None),
+                ),
             },
         )
     except Exception as exc:  # noqa: BLE001 — must never crash a finished session
@@ -916,8 +945,18 @@ class AlbumScan(list[Path]):
         self.dropped = dropped
 
 
+#: How many rip folders one session's scan keeps (TASKS R355, 2026-12-14). It
+#: was 40, and the Full acceptance run of 2026-12-13 made about eighty: the scan
+#: kept the newest forty and the bundle carried half the run's rip logs. A Full
+#: run now makes well over a hundred (its reference-disc tests, the census, the
+#: damaged disc), so the cap is the records' (``session_diagnostics_records``):
+#: it still bounds a rips folder pointed at a whole music library, and every
+#: folder's logs go in before any report (``evidence_bundle._collect``).
+ALBUM_FOLDER_LIMIT: Final[int] = 400
+
+
 def session_album_dirs(
-    search_roots: Sequence[Path], *, since: float, limit: int = 40
+    search_roots: Sequence[Path], *, since: float, limit: int = ALBUM_FOLDER_LIMIT
 ) -> AlbumScan:
     """Album folders that received a rip DURING this session. Never raises.
 

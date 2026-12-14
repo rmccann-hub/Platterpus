@@ -73,7 +73,7 @@ text is taken verbatim as one value.
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
 | `select-tracks` | 1 | ready | select-tracks <all|none|1,3,5-7> — choose which tracks the rip covers (this is cyanrip's -l) |
 | `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
-| `wait-for-rip` | 1 | ready | wait-for-rip <seconds> — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip |
+| `wait-for-rip` | 1–2 | ready | wait-for-rip <seconds> [overnight] — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone: the damaged disc's whole-disc secure re-read, the last unattended work of a Full acceptance run (TASKS R356) |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
 | `expect-status` | 1+ (rest of line) | ready | expect-status <text> — assert the rip status line (the one under the Overall progress bar) contains text, case-insensitively |
 | `wait-for-status` | 2+ (rest of line) | ready | wait-for-status <seconds> <text> — wait (up to 3 hours) until the rip status line contains text, case-insensitively, to act at a phase of a rip; fails if the rip it watched ends first |
@@ -115,10 +115,16 @@ text is taken verbatim as one value.
 | `expect-tracks` | 1 | ready | expect-tracks <count|count+> — assert how many track rows are loaded; a trailing '+' means 'at least this many', which is what a script that must work on any disc actually wants |
 | `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
+| `record-accurate-stream` | 1 | ready | record-accurate-stream <label> — the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line |
+| `compare-c2-positions` | 0 | ready | compare-c2-positions — the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers |
+| `cyanrip-alongside` | 1+ (rest of line) | ready | cyanrip-alongside <args…> — while a rip this script started reads, run one probe-only `cyanrip … -I` line on the drive anyway, through the `cyanrip` verb's own checks, recording how the second reader fares (the `cyanrip` verb refuses this; here it is the measurement). Errors with no rip reading or without `-I`; a kill at its limit never frees the rip's drive |
+| `record-folder-files` | 2 | ready | record-folder-files <label> <folder> — keep every file under <folder> (inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size and modification time, read off the GUI thread (info) |
+| `compare-folder-files` | 3 | ready | compare-folder-files <before> <after> <same|replaced> — two record-folder-files labels: `same` passes when no file was added, removed or written; `replaced` when every file was written again (new content, or the same content with a new time); errors when <before> holds no file |
+| `record-read-stalls` | 1 | ready | record-read-stalls <label> — the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info) |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
-| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none | optional | back] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait |
+| `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none | optional | back | again] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait. With again it asks, the same way, for the last disc a census counted in this run (the fork's A); with none counted, the rest of its section is declined |
 | `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
@@ -140,7 +146,7 @@ text is taken verbatim as one value.
 | `compare-conditions` | 3–17 | ready | compare-conditions <track> <label> <label>… — per condition (the label without its trailing digits: pair1 and pair2 are `pair`), right in N of M rips of that track, its CRC32s, FIXUP_ATOM and cache probe per rip (info, a measurement; refused as not determined when a log names no build, the rips came from more than one build, a rip lacks the track, only one condition is named, or AccurateRip gave no answer) |
 | `run-block` | 4 | ready | run-block <name> ×<N> as <label> — run the built-in block <name> N times (1 to 20), the runs labelled <label>1 to <label>N; expanded when the run starts, so the estimate counts every step (xN is accepted for ×N) |
 | `expect-repeats` | 2–5 | ready | expect-repeats <label> same-crc|verified|at-least K of N — across the runs of <label>: every track's CRC32 the same, every track verified in every run, or verified in at least K of the N; a fail names the run and the track, and a run with no record is not determined |
-| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray) and (read-c2) to --lock-tray and --read-c2 for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
+| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
 | `cyanrip-timeout` | 1–2 | ready | cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
@@ -167,6 +173,7 @@ paste accident cannot strand an unattended run.
 | `max_line_characters` | 4000 |
 | `max_wait_seconds` | 600.0 |
 | `max_wait_for_rip_seconds` | 36000 |
+| `max_overnight_wait_for_rip_seconds` | 57600 |
 | `cyanrip_timeout_seconds` | 300.0 |
 | `cyanrip_unreapable_grace_seconds` | 20.0 |
 | `max_captured_output_characters` | 8000 |
@@ -437,6 +444,7 @@ found nothing wrong*.
       "track-title",
       "decline-if-known",
       "expect-refused",
+      "cyanrip-alongside",
       "swap-disc",
       "skip-rest-if-failed",
       "app-log",
@@ -635,10 +643,10 @@ found nothing wrong*.
     {
       "name": "wait-for-rip",
       "min_args": 1,
-      "max_args": 1,
+      "max_args": 2,
       "takes_paths": false,
       "implemented": true,
-      "help": "wait-for-rip <seconds> \u2014 wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip"
+      "help": "wait-for-rip <seconds> [overnight] \u2014 wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone: the damaged disc's whole-disc secure re-read, the last unattended work of a Full acceptance run (TASKS R356)"
     },
     {
       "name": "cancel-rip",
@@ -969,6 +977,54 @@ found nothing wrong*.
       "help": "record-kernel-log <label> \u2014 this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info)"
     },
     {
+      "name": "record-accurate-stream",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-accurate-stream <label> \u2014 the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line"
+    },
+    {
+      "name": "compare-c2-positions",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "compare-c2-positions \u2014 the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers"
+    },
+    {
+      "name": "cyanrip-alongside",
+      "min_args": 1,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "cyanrip-alongside <args\u2026> \u2014 while a rip this script started reads, run one probe-only `cyanrip \u2026 -I` line on the drive anyway, through the `cyanrip` verb's own checks, recording how the second reader fares (the `cyanrip` verb refuses this; here it is the measurement). Errors with no rip reading or without `-I`; a kill at its limit never frees the rip's drive"
+    },
+    {
+      "name": "record-folder-files",
+      "min_args": 2,
+      "max_args": 2,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-folder-files <label> <folder> \u2014 keep every file under <folder> (inside the rips folder, where the `cyanrip` verb runs): its SHA-256, size and modification time, read off the GUI thread (info)"
+    },
+    {
+      "name": "compare-folder-files",
+      "min_args": 3,
+      "max_args": 3,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "compare-folder-files <before> <after> <same|replaced> \u2014 two record-folder-files labels: `same` passes when no file was added, removed or written; `replaced` when every file was written again (new content, or the same content with a new time); errors when <before> holds no file"
+    },
+    {
+      "name": "record-read-stalls",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-read-stalls <label> \u2014 the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info)"
+    },
+    {
       "name": "cycle-tray",
       "min_args": 0,
       "max_args": 2,
@@ -998,7 +1054,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": false,
       "implemented": true,
-      "help": "swap-disc [minutes] [until-none | optional | back] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait"
+      "help": "swap-disc [minutes] [until-none | optional | back | again] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait. With again it asks, the same way, for the last disc a census counted in this run (the fork's A); with none counted, the rest of its section is declined"
     },
     {
       "name": "skip-rest-if-failed",
@@ -1174,7 +1230,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": true,
       "implemented": true,
-      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray) and (read-c2) to --lock-tray and --read-c2 for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
+      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
     },
     {
       "name": "cyanrip-timeout",
@@ -1239,6 +1295,7 @@ found nothing wrong*.
     "max_line_characters": 4000,
     "max_wait_seconds": 600.0,
     "max_wait_for_rip_seconds": 36000,
+    "max_overnight_wait_for_rip_seconds": 57600,
     "cyanrip_timeout_seconds": 300.0,
     "cyanrip_unreapable_grace_seconds": 20.0,
     "max_captured_output_characters": 8000,

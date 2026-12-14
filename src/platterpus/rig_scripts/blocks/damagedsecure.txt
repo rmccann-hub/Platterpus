@@ -68,7 +68,7 @@ expect output_format flac
 select-tracks all
 album damaged secure reread (run) (ripper)
 rip
-wait-for-rip 36000
+wait-for-rip 57600 overnight
 snapshot damagedafterrip
 screenshot damagedafterrip
 # `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE

@@ -56,6 +56,7 @@ from platterpus.handshake_approval import (
 )
 from platterpus.isrc_provenance import findings as isrc_findings
 from platterpus.kept_read import NOT_PRESENT as KEPT_READ_NOT_PRESENT
+from platterpus.kernel_link import link_report_block
 from platterpus.paranoia_scope import counts_block
 from platterpus.parsers import pregap_peak
 from platterpus.parsers.rip_log import (
@@ -967,7 +968,15 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      shifts, no match, cannot be placed, cached), `reason` (after `not
 #      measured:`), `span_lsn`, `flush_sectors`, `flush_lsn` (from the closing
 #      parenthesis), `unrecognised` and `sentence`.
-REPORT_SCHEMA_VERSION: int = 51
+# v52 (after 0.7.136 shipped v51; TASKS R254, the owner's word of 2026-12-13
+#      after two link resets that day): `kernel_link`, the kernel's SATA link
+#      errors about the drive during this rip's own window (`kernel_link.py`,
+#      `journalctl -k`, read on a post-rip daemon): `state` (`read` or
+#      `not_read`), `errors` (how many lines were link errors), `lines` (each
+#      `at` and `message`, head and tail when many), `lines_elided`, `since`
+#      and `until` (the window, UTC), `port` (the drive's ATA port), `problem`
+#      (why not read) and `sentence`. Null until the check lands. Additions only.
+REPORT_SCHEMA_VERSION: int = 52
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1129,6 +1138,9 @@ def build_report(
     #: v49: HDCD, the de-emphasised copy and the disc image (TASKS R201-R203), a
     #: `derived_extras.ExtrasResult`; `object` because this builder stays pure.
     derived_extras_result: object | None = None,
+    #: v52 (TASKS R254): the kernel's link errors about the drive during this
+    #: rip, a `kernel_link.LinkCheck`; None until the post-rip check lands.
+    kernel_link: object | None = None,
 ) -> dict:
     """Return a structured, versioned summary of a rip as a plain dict.
 
@@ -1182,6 +1194,7 @@ def build_report(
             verification_cut_short=verification_cut_short,
             ripper_diagnostics=ripper_diagnostics,
             derived_extras_result=derived_extras_result,
+            kernel_link=kernel_link,
         )
     except Exception:  # noqa: BLE001 — a report builder must never crash a rip
         log.exception("rip-report build failed; emitting minimal envelope")
@@ -2079,6 +2092,7 @@ def _build(
     verification_cut_short: Sequence[str] | None = None,
     ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,  # v49; `build_report`
     derived_extras_result: object | None = None,  # v49; see `build_report`
+    kernel_link: object | None = None,  # v52; see `build_report`
 ) -> dict:
     # The JSON's verdict must be the SAME claim the window makes, so it is given
     # the same two extra facts: the disc's own track count (the only denominator a
@@ -2454,6 +2468,11 @@ def _build(
         # the de-emphasised playback copy and the whole-disc image, each with what
         # became of it. None when the step was not run (nothing asked, an old rip).
         "derived_extras": _derived_extras(derived_extras_result),
+        # v52 (TASKS R254): the kernel's SATA link errors about the drive during
+        # this rip, so a cable, port or power fault is not read as the disc's.
+        # Null until the post-rip check lands; `state: not_read` when the
+        # kernel's log could not be read, which is not "no error".
+        "kernel_link": link_report_block(kernel_link),
         # One consolidated, severity-tagged "what went wrong" list, derived from
         # the blocks above — the first thing a triager opens. Empty on a clean rip.
         "issues": issues,
@@ -4228,6 +4247,7 @@ def write_report(
     verification_cut_short: Sequence[str] | None = None,
     ripper_diagnostics: Sequence[EmbeddedRecord] | None = None,  # v49; `build_report`
     derived_extras_result: object | None = None,  # v49; see `build_report`
+    kernel_link: object | None = None,  # v52; see `build_report`
 ) -> Path | None:
     """Build and write the JSON report beside ``log_file``. Best-effort.
 
@@ -4296,6 +4316,7 @@ def write_report(
             offset_lookup=offset_lookup,
             verification_cut_short=verification_cut_short,
             ripper_diagnostics=ripper_diagnostics,
+            kernel_link=kernel_link,
         )
         # Run the audit over the report we just built and embed the result, so
         # EVERY rip carries its own verdict and nobody has to remember to run

@@ -29,3 +29,31 @@ run-size full
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed start
 record-drive-declared start
+
+
+# --- U3. THE DRIVE'S ACCURATE STREAM, MEASURED, NOT ONLY DECLARED (TASKS R342) ---
+# The fork's HW-30, our P3, and our cell in the shared commands table
+# (docs/seam-commands.md, `--measure-accurate-stream`): one drive step in the
+# Full acceptance run sends the flag, to a build whose provider contract lists
+# it. Every log's `Accurate stream:` row is what the drive's capabilities page
+# DECLARES; under this flag `.38` READS one 25-sector span of the longest audio
+# track five times, each from a sector earlier and each after reading past the
+# span so the drive's cache cannot answer, and prints how many re-reads lined up
+# byte for byte with the first (`Accurate stream measured:`).
+#
+# THE ROUTE THE CHOKEPOINT ALLOWS. The app's rips never send the flag (the rip
+# argv chokepoint refuses it). This line sends it through the
+# `(measure-accurate-stream)` placeholder, which expands only for a build that
+# lists it and to nothing otherwise, said beside the step; the line then passes
+# the same sanitiser every scripted argv passes. `-I` rips nothing: the reads
+# are the measurement's own, after U's probe has seen the drive as the run found
+# it.
+#
+# INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U3): a measurement
+# for the fork. `record-accurate-stream` fails only when the flag WAS sent and no
+# line came back, which the build's contract says cannot happen.
+log --- U3. the drive's accurate stream, measured by reading, not only declared (HW-30) ---
+run-size full
+cyanrip -N -d (device) -I (measure-accurate-stream) (consumer) (diagnostics)
+expect-exit 0
+record-accurate-stream start

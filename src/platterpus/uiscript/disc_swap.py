@@ -10,7 +10,7 @@ one, and carries on. Runs stay unattended until a swap.
 
 **The grammar**, read by :func:`parse_swap`::
 
-    swap-disc [minutes] [until-none | optional | back] <what to put in, in words>
+    swap-disc [minutes] [until-none | optional | back | again] <what to put in, in words>
 
 * ``minutes`` (a whole number, first): how long to wait, 1 to
   :data:`MAX_MINUTES`; :data:`DEFAULT_MINUTES` when left out.
@@ -29,6 +29,12 @@ one, and carries on. Runs stay unattended until a swap.
   that disc ends the wait, and running out of time is a FAIL, as for a required
   swap. So the Full acceptance run's last step finds the reference disc however
   the swaps before it ended.
+* ``again`` (the fork's A, our round 45 lap 2 S26, built 2026-12-14): put in
+  again the last disc the census COUNTED, so a change of disc is measured apart
+  from heat (another disc, the reference disc, the other again, the reference
+  again). Already in, it passes at once; only that disc ends the wait, and
+  running out of time is a FAIL. With no disc counted by a census in this run
+  there is nothing to alternate with, and the rest of the section is declined.
 * the words: what the person reads, after "Put in". Required: a swap that does
   not say what to put in cannot be followed.
 
@@ -57,6 +63,8 @@ UNTIL_NONE: Final[str] = "until-none"
 OPTIONAL: Final[str] = "optional"
 #: The word that asks for the disc the run began with (TASKS R277).
 BACK: Final[str] = "back"
+#: The word that asks for the last disc a census counted, again (the fork's A).
+AGAIN: Final[str] = "again"
 #: How long a swap waits when the script names no time: four hours.
 DEFAULT_MINUTES: Final[int] = 240
 #: The longest a swap may wait: a day. Longer is a typing mistake.
@@ -82,6 +90,8 @@ class SwapRequest:
     optional: bool = False
     #: ``back``: only the disc the run began with ends it.
     back: bool = False
+    #: ``again``: only the last disc a census counted ends it.
+    again: bool = False
 
     @property
     def may_end_without_disc(self) -> bool:
@@ -99,12 +109,12 @@ class SwapRequest:
 
     def announcement(self) -> str:
         """What the console shows when the tray opens: the whole instruction."""
-        verb = "put back" if self.back else "put in"
+        verb = "put back" if self.back else ("put in again" if self.again else "put in")
         said = (
             f"NOW: {verb} {self.words}, and close the tray. The run carries on by "
             f"itself once the drive has read it (it waits up to {self.limit_text()})."
         )
-        if self.back:
+        if self.back or self.again:
             said += " Only that disc ends the wait; another opens the tray again."
         if self.optional:
             said += (
@@ -130,20 +140,45 @@ def parse_swap(args: tuple[str, ...] | list[str]) -> tuple[SwapRequest | None, s
         if not 1 <= minutes <= MAX_MINUTES:
             return None, f"wait 1 to {MAX_MINUTES} minutes, not {minutes}"
     mode = words[0].lower() if words else ""
-    if mode in (UNTIL_NONE, OPTIONAL, BACK):
+    if mode in (UNTIL_NONE, OPTIONAL, BACK, AGAIN):
         words.pop(0)
     else:
         mode = ""
     text = " ".join(words).strip()
     if not text:
         return None, (
-            "say what to put in: swap-disc [minutes] [until-none | optional | back] "
-            "<which disc, in words>"
+            "say what to put in: swap-disc [minutes] [until-none | optional | back "
+            "| again] <which disc, in words>"
         )
     return (
-        SwapRequest(minutes, mode == UNTIL_NONE, text, mode == OPTIONAL, mode == BACK),
+        SwapRequest(
+            minutes,
+            mode == UNTIL_NONE,
+            text,
+            mode == OPTIONAL,
+            mode == BACK,
+            mode == AGAIN,
+        ),
         "",
     )
+
+
+def again_check(counted: str, current: str) -> tuple[str, str]:
+    """``(answer, words)`` for ``swap-disc again`` before the tray opens. Pure.
+
+    ``counted`` is the last disc a census counted in this run (``""``: none);
+    ``current`` the disc in the drive now. The answer is ``"none"`` (nothing to
+    alternate with: the rest of the section is declined), ``"in"`` (that disc is
+    in already; the tray stays shut) or ``"swap"`` (open the tray and wait).
+    """
+    if not counted:
+        return "none", (
+            "no disc was counted by a census in this run, so there is no other "
+            "disc to alternate with the reference disc"
+        )
+    if current == counted:
+        return "in", f"the last disc the census counted ({counted}) is in already"
+    return "swap", ""
 
 
 def back_check(swapped: bool, first: str, current: str) -> tuple[str, str]:

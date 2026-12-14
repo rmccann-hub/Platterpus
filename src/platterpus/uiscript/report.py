@@ -319,7 +319,8 @@ class RunReport:
         verb = words[0].casefold()
         if verb.startswith("record-"):
             return True
-        return verb == "cyanrip" and ("(device)" in words or "-d" in words)
+        cyanrip = verb in ("cyanrip", "cyanrip-alongside")
+        return cyanrip and ("(device)" in words or "-d" in words)
 
     def counts(self) -> dict[str, int]:
         """Outcome tallies, every category present even at zero.

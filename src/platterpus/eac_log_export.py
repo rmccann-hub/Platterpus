@@ -65,6 +65,7 @@ from platterpus.eac_track_verdict import (
 from platterpus.eac_track_verdict import accuraterip_row
 from platterpus.eac_track_verdict import status_line as _status_line
 from platterpus.first_pass_reread import clause as first_pass_clause
+from platterpus.kernel_link import kernel_link_lines
 from platterpus.parsers.cyanrip_log import (
     INTERRUPTED_MID_READ,
     INTERRUPTED_NOT_DETERMINED,
@@ -348,6 +349,7 @@ def render_eac_style_log(
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
     error_positions: object | None = None,
+    kernel_link: object | None = None,
 ) -> str:
     """The rendered log text; see :func:`render_eac_style_log_and_defused`."""
     text, _defused = render_eac_style_log_and_defused(
@@ -363,6 +365,7 @@ def render_eac_style_log(
         ctdb_result=ctdb_result,
         retried_tracks=retried_tracks,
         error_positions=error_positions,
+        kernel_link=kernel_link,
     )
     return text
 
@@ -381,6 +384,7 @@ def render_eac_style_log_and_defused(
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
     error_positions: object | None = None,
+    kernel_link: object | None = None,
 ) -> tuple[str, list[str]]:
     """Return an EAC-layout, clearly-attributed text rendering of ``rip_log``,
     and the lines rewritten so metadata could not forge a signature (D16).
@@ -415,6 +419,10 @@ def render_eac_style_log_and_defused(
     * ``error_positions`` — the report's ``disc.error_positions`` block, for each
       track's ``Suspicious position`` lines (TASKS R44,
       :mod:`platterpus.eac_error_positions`); ``None`` prints none.
+    * ``kernel_link`` — the kernel's SATA link errors about the drive during the
+      rip (:class:`platterpus.kernel_link.LinkCheck`, TASKS R254), for a ``SATA
+      link`` line in the status report; ``None`` (the check has not landed)
+      prints none.
 
     The honesty gate still holds: any value not supplied is **omitted, never
     invented**, the cyanrip source line is left exactly as parsed, and EAC's own
@@ -441,6 +449,7 @@ def render_eac_style_log_and_defused(
             ctdb_result=ctdb_result,
             retried_tracks=retried_tracks,
             error_positions=error_positions,
+            kernel_link=kernel_link,
         )
     except Exception:  # noqa: BLE001 — a formatter must never crash a caller
         log.exception("EAC-style log render failed; emitting minimal stub")
@@ -465,6 +474,7 @@ def _render(
     ctdb_result: object | None = None,
     retried_tracks: object | None = None,
     error_positions: object | None = None,
+    kernel_link: object | None = None,
 ) -> tuple[str, list[str]]:
     """Build the log body in **EAC's own section order and row layout**.
 
@@ -676,7 +686,8 @@ def _render(
             _read_stability_line(rip_log)
             + _appended_silence_line(rip_log)
             + _interrupted_securing_line(secure_rerip, outcome_status, cancelled_by)
-            + _verified_reread_line(secure_rerip),
+            + _verified_reread_line(secure_rerip)
+            + kernel_link_lines(kernel_link),
             disc_track_total=disc_track_total,
             replaced_reads=replaced_reads,
         )

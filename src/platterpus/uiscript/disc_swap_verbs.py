@@ -36,6 +36,7 @@ from platterpus.uiscript.disc_swap import (
     SwapRequest,
     SwapWatch,
     Verdict,
+    again_check,
     back_check,
     parse_swap,
 )
@@ -88,6 +89,8 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             predicate: Callable[[], bool] | None = None,
         ) -> None: ...
 
+    #: The last disc a census (`until-none`) counted, for `swap-disc again`.
+    _swap_census_last: str = ""
     #: The swap being waited for, for the console's countdown (TASKS R263):
     #: the disc asked for, when the wait runs out (monotonic), and the step's
     #: index, so a countdown never outlives its step. None between swaps.
@@ -168,6 +171,20 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 )
                 return
             wanted = self._swap_first
+        if request.again:  # the fork's A: the census's last disc, again
+            answer, said = again_check(
+                str(getattr(self, "_swap_census_last", "") or ""), taken_out
+            )
+            if answer == "none":
+                self._section_declined = f"declined: {said}"
+                self._record(
+                    step, Outcome.INFO, f"{said}; the rest of this part is declined"
+                )
+                return
+            if answer == "in":
+                self._record(step, Outcome.PASS, f"{said}; the tray stays shut")
+                return
+            wanted = str(getattr(self, "_swap_census_last", ""))
         if not self._swap_started:  # the disc the run began with, for `back`
             self._swap_started, self._swap_first = True, taken_out
         if taken_out and taken_out not in self._swap_seen:
@@ -219,6 +236,8 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             if verdict is Verdict.NEW:
                 if disc and disc not in self._swap_seen:
                     self._swap_seen.append(disc)
+                if disc and request.until_none:  # for a later `again` (the fork's A)
+                    self._swap_census_last = disc
                 if request.may_end_without_disc:
                     # A census: let MusicBrainz answer first, so the picker or
                     # the unknown-album offer it opens is closed here.

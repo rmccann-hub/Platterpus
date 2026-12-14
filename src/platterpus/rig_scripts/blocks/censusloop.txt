@@ -10,9 +10,14 @@
 # it ends by itself. The runs left over are recorded as declined by you, not as
 # failures. Twenty discs at most in one run (`run-block`'s own limit).
 #
-# In the Full acceptance run the discs already read are the reference disc and the damaged
-# disc, whose caps U, U2 and Z2 to Z6 already probed; put the reference disc
-# back to end the census, because the run's last step (Z9) needs it.
+# In the Full acceptance run the census comes straight after Q (TASKS R356, the
+# owner's "Reorder, longer wait" of 2026-12-14), so every disc change you attend
+# falls in one evening: the census, then the unknown disc (Z10), then the
+# damaged disc (Z1), whose whole-disc secure re-read then runs overnight. The
+# disc already read is the reference disc, whose cap U and U2 probed. Leave the
+# damaged disc out of the census: the run asks for it by name after Z10. Put
+# the reference disc back to end the census, because the steps after it start
+# from it.
 log --- Z7. the Disc census: every other disc, one at a time ---
 run-size full
 log the tray opens for each disc; the console says what to do, and how to finish

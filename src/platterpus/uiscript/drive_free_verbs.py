@@ -22,6 +22,16 @@ window has marked cancelled (``_rip_cancelled``) is waited for, inside the
 step's own bound, and the time it took is said; a rip that was NOT cancelled is
 still refused, since asking whether a reading drive is free answers nothing.
 
+**Two times, said apart** (the fork's round 45 lap 11 S18). The rip WORKER's end
+is not when the reader let go: after a cancel the worker also waits for the
+ripper's log to settle (its footer, up to ``cancelled_log_wait_s``, about two
+minutes), and on the 2026-12-13 rerun the reader had released the drive seconds
+after the cancel while the worker ended 128 s in. So while a cancelled rip's
+worker is still ending, a second thread watches the drive from the step's start
+(the same bounded ``fuser`` poll) and the detail says both: when the worker
+ended, and when ``fuser`` first found the drive free. Only the ask made AFTER
+the worker ended grades the step, as before: the early watch is a measurement.
+
 The wait runs on a daemon thread and the step waits through the runner's own
 deadline, whose check reads the thread's answer when it lands, so the GUI thread
 never blocks on ``fuser`` (`CLAUDE.md`: never block the GUI thread). The thread
@@ -119,6 +129,16 @@ class DriveFreeVerbsMixin:
         started_at = time.monotonic()
         #: Seconds the cancelled rip took to end, once it has (None: not yet).
         rip_ended_after: list[float] = []
+        #: The early watch's answer and when it came (S18): `(released, seconds)`.
+        first_free: list[tuple[bool | None, float]] = []
+
+        def watch() -> None:  # on its own thread: no Qt here
+            try:
+                released = reader_release.await_reader_released(device, wait_s=seconds)
+            except Exception:  # noqa: BLE001 — never raises: a watch that fails is no answer
+                log.exception("expect-drive-free could not watch %s", device)
+                released = None
+            first_free.append((released, time.monotonic() - started_at))
 
         def ask(wait_s: float) -> None:  # on its own thread: no Qt here
             try:
@@ -149,11 +169,8 @@ class DriveFreeVerbsMixin:
                 return False
             if not done.is_set():
                 return False
-            waited = rip_ended_after[0]
-            ended = (
-                f"the cancelled rip ended {waited:.0f}s after this step began; "
-                if waited >= 1.0
-                else ""
+            ended = worker_and_reader_words(
+                device, rip_ended_after[0], watched, list(first_free)
             )
             released = answer.get("released")
             if released is True:
@@ -177,10 +194,51 @@ class DriveFreeVerbsMixin:
                 )
             return True
 
-        if not rip_running():
+        watched = rip_running()
+        if watched:  # a cancelled rip still ending: watch the drive meanwhile
+            threading.Thread(
+                target=watch, name="expect-drive-free-watch", daemon=True
+            ).start()
+        else:
             start_asking()
         self._arm_deadline(step, seconds + _GRACE_S, landed)
         self._deadline_timeout_detail = (
-            f"the cancelled rip did not end, or the check about {device} did not "
-            f"answer, within {seconds + _GRACE_S:.0f}s"
+            f"the cancelled rip's worker did not end, or the check about {device} "
+            f"did not answer, within {seconds + _GRACE_S:.0f}s"
         )
+
+
+def worker_and_reader_words(
+    device: str,
+    worker_ended_s: float,
+    watched: bool,
+    first_free: list[tuple[bool | None, float]],
+) -> str:
+    """The two times S18 asks for, said apart, as the detail's opening. Pure.
+
+    ``worker_ended_s`` is when the cancelled rip's worker ended, from the step's
+    start; ``watched`` whether the early watch ran (a rip was still ending when
+    the step began); ``first_free`` its answer, empty while it still watches.
+    """
+    if not watched:
+        return ""
+    from platterpus.workers.rip_worker import cancelled_log_wait_s
+
+    words = (
+        f"the cancelled rip's worker ended {worker_ended_s:.0f}s after this step "
+        "began (the worker also waits for the ripper's log to settle, up to "
+        f"{cancelled_log_wait_s():.0f}s, so this is not when the reader let go); "
+    )
+    if not first_free:
+        return words + (
+            f"fuser, watching {device} from this step's start, had not found it "
+            "free by then; "
+        )
+    released, at = first_free[0]
+    if released is True:
+        return (
+            words + f"fuser first found {device} free {at:.0f}s after this step began; "
+        )
+    if released is False:
+        return words + (f"fuser found {device} held throughout its watch ({at:.0f}s); ")
+    return words + f"fuser could not say whether {device} was held while it ended; "

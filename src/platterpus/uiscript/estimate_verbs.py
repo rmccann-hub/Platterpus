@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 
 from platterpus.config import Config
 from platterpus.time_left import Pacer, TimeLeft, line_now
-from platterpus.uiscript import run_progress, run_timing, step_costs
+from platterpus.uiscript import run_progress, run_timing, section_history, step_costs
 from platterpus.uiscript.report import Outcome, RunReport
 from platterpus.uiscript.run_estimate import (
     RunEstimate,
@@ -86,6 +86,11 @@ def run_estimate_for_window(
         tick_s=tick_s,
         wait_cap_s=wait_cap_s,
         start_index=start_index,
+        # Real section times fed back: this machine's own runs, else the filed
+        # seed (R355). One small local file, read like the drive-speed history.
+        section_factors=section_history.factors_for(
+            steps, section_history.read_lines(section_history.history_path())
+        ),
     )
     return est, assumed
 
@@ -239,6 +244,16 @@ class EstimateVerbsMixin:
         except Exception:  # noqa: BLE001 — a progress line must never stop a run
             log.exception("the run's progress line failed")
             return ""
+
+    def _record_section_times(self) -> None:
+        """Feed this run's real section times back for the next estimate (R355).
+
+        Called as the run is saved (``runner._persist``); the rule for which
+        sections are kept is ``section_history.record_run``'s. Never raises.
+        """
+        section_history.record_run(
+            self._run_figure, self._report, self._steps, self._run_size
+        )
 
     def _do_run_estimate(self, step: Step) -> None:
         """``run-estimate``: how long the rest of this run should take. INFO.

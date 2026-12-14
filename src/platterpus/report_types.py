@@ -1219,6 +1219,32 @@ class AlbumLoudnessCoverage(TypedDict):
     interrupted_at: str | None
 
 
+class KernelLinkLine(TypedDict):
+    """One kernel line about the drive's SATA link, as the journal gave it."""
+
+    at: str
+    message: str
+
+
+class KernelLinkBlock(TypedDict):
+    """v52 (TASKS R254): the kernel's SATA link errors during this rip's window.
+
+    Written by ``kernel_link.link_report_block`` once the post-rip read lands;
+    ``state`` says whether the journal was read, so "no errors" is never said of
+    a log that was not read. A measurement: it feeds no verification gate.
+    """
+
+    state: str
+    errors: int
+    lines: list[KernelLinkLine]
+    lines_elided: int
+    since: str | None
+    until: str | None
+    port: str | None
+    problem: str | None
+    sentence: str
+
+
 class RipReport(TypedDict):
     """A complete `.platterpus.json`, schema v18.
 
@@ -1292,6 +1318,9 @@ class RipReport(TypedDict):
     #: v49: cyanrip's own --diagnostics records of the rip, each whole
     #: (`record_embed.py`, TASKS R160); None when no reading was handed over.
     ripper_diagnostics: RipperDiagnosticsBlock | None
+    #: v52 (TASKS R254): the kernel's SATA link errors during the rip's window;
+    #: None until the post-rip read lands (`kernel_link.py`).
+    kernel_link: KernelLinkBlock | None
     #: Added by `write_report` after `_build`, so it is absent from an in-memory
     #: report and present in every written one. See :class:`SelfCheckBlock`.
     self_check: NotRequired[SelfCheckBlock]

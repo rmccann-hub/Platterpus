@@ -65,6 +65,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.ui import message_boxes
+from platterpus.ui.dialogs import run_notice_window
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.scroll_guards import append_keeping_position
@@ -267,6 +268,8 @@ class ScriptConsoleDialog(CenteredDialog):
         self._pressed_button.setVisible(False)
         self._pressed_button.clicked.connect(self._on_pressed)
         layout.addWidget(self._pressed_button)
+        #: R353's notice window, built when a run first needs one.
+        self._run_notice: run_notice_window.RunNoticeWindow | None = None
         self._status_timer: QTimer = QTimer(self)
         self._status_timer.setInterval(1000)
         self._status_timer.timeout.connect(self._refresh_status)
@@ -423,6 +426,7 @@ class ScriptConsoleDialog(CenteredDialog):
             self._status_timer.stop()
             self._status_line.setVisible(False)
             self._pressed_button.setVisible(False)
+            self._run_notice = run_notice_window.refresh(self, self._run_notice, None)
             return
         hand = runner.hand_prompt_line()
         lines = [
@@ -433,6 +437,10 @@ class ScriptConsoleDialog(CenteredDialog):
         self._status_line.setText("\n".join(lines))
         self._status_line.setVisible(bool(lines))
         self._pressed_button.setVisible(bool(hand))
+        # R353: the drive is moving, or it is your turn, in a window of its own.
+        self._run_notice = run_notice_window.refresh(
+            self, self._run_notice, runner.current_notice()
+        )
 
     def _on_pressed(self) -> None:
         """The person pressed the drive's button (`press-eject-button`, R265)."""

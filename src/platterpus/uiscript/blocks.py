@@ -147,6 +147,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("thermalcold", "Thermal: a cold start", KIND_EXTRA, _ALL),  # R265: a pair
     Block("repeatrips", "Five repeat rips", KIND_FULL, _ALL, combinable=True),
     Block("thermalheat", "Thermal: after a heat soak", KIND_EXTRA, _ALL),
+    # The fork's T4 and T3 (round 45 lap 1 S28): a cache probe while hot, then
+    # an hour awake with nothing reading and the same two tracks again.
+    Block("thermalcool", "Thermal: an hour to cool", KIND_EXTRA, _ALL),
     # --- The Full acceptance run's own extras (TASKS R260) -----------------
     # Every other reference-disc test, once, cut from its own file
     # (`derived_blocks.py`), less what Full already does: Drive speed (its -S
@@ -174,11 +177,19 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
     # After Q: the parts that need another disc, each asked for in the console
     # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
+    # THE ORDER IS THE OWNER'S (2026-12-14, TASKS R356, "Reorder, longer wait"):
+    # every swap the person attends first, in one evening (the census, then the
+    # unknown disc), and the damaged disc LAST of the swaps, because its
+    # whole-disc secure re-read runs overnight, up to sixteen hours, and nothing
+    # after it needs a person until Z9 asks for the reference disc in the morning.
+    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
+    # The fork's A (round 45): the reference disc and the census's last disc in
+    # turn, so a change of disc is measured apart from heat.
+    Block("censusalternate", "The census, alternating discs", KIND_EXTRA),
+    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
     Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
     Block("damagedsecure", "Secure re-read of the damaged disc", KIND_EXTRA, _DAMAGED),
-    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
-    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
     # Read-speed cap's last section, LAST of all: closing the console ends the run.
     Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------
@@ -225,6 +236,7 @@ EXTRAS: Final[frozenset[str]] = frozenset(
 #: time"*). Read by the test that holds the one-disc run to "no swap".
 MULTI_DISC: Final[frozenset[str]] = frozenset(
     {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
+    | {"censusalternate"}
 )
 
 #: Blocks a test's "Runs, in order" line does not name: each is the second half

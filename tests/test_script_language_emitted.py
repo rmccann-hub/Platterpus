@@ -186,6 +186,7 @@ def test_the_limits_table_carries_real_numbers() -> None:
         script.MAX_LINE_CHARS,
         runner.MAX_WAIT_S,
         runner.MAX_RIP_WAIT_S,
+        runner.MAX_OVERNIGHT_RIP_WAIT_S,  # R356: the one step's own ceiling
         runner.CYANRIP_VERB_TIMEOUT_S,
     ):
         assert str(value) in text, f"limit {value} is not in the generated page"
