@@ -104,6 +104,14 @@ rip will do with it. Press the cover to see it larger, in a window you can keep
 beside the app while you compare it with the CD. **Set cover art from file…**
 beside the line uses an image of your own, and the cover shows it at once.
 
+**Every tag a rip will write**: right-click the track list and choose **Show the
+tags…** (the tracks you highlighted, or all of them), or right-click the panel
+and choose **Show every tag…** for the whole disc. The view lists the tags from
+the release as you edited it, by the names the files carry, and names the ones
+the ripper adds itself. After a rip of the disc it also lists every tag in each
+file, read back from the file itself, so a tag that did not make it into the
+file shows by its absence. **Copy all** copies the lot.
+
 ## Understanding the results — is my rip trustworthy?
 
 After a rip, a bold **verification banner** tells you at a glance whether the

@@ -194,6 +194,7 @@ MEASURED: frozenset[str] = frozenset(
         "ScriptConsoleDialog",
         "SettingsDialog",
         "SetupCenterDialog",
+        "TagViewDialog",
         "UninstallDialog",
         "UnknownAlbumDialog",
         "UnsurePositionsDialog",
@@ -228,6 +229,7 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.dialogs.setup_center import SetupCenterDialog
+    from platterpus.ui.dialogs.tag_view_dialog import TagViewDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.find_release_dialog import FindReleaseDialog
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
@@ -306,6 +308,14 @@ def _factories() -> dict[str, object]:
             actions={},
             config=Config(),
             save_setting=lambda _f, _v: SettingWrite(True),
+        ),
+        # No files: no reading thread starts; the planned text a disc gives.
+        "TagViewDialog": lambda: TagViewDialog(
+            "Tags — Album (every track)",
+            "Album, on every track:\n  ALBUM=Album\n  ALBUMARTIST=Artist\n\n"
+            "Track 1:\n  TITLE=One\n  TRACKNUMBER=1",
+            {},
+            lambda _path: (),
         ),
         "UninstallDialog": lambda: UninstallDialog(
             build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan

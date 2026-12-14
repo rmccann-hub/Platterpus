@@ -87,6 +87,7 @@ from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
 from platterpus.ui.main_window_rip_on_insert import RipOnInsertMixin
 from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
+from platterpus.ui.main_window_tags import TagViewMixin
 from platterpus.ui.main_window_update import UpdateMixin
 from platterpus.ui.main_window_work_time import WorkTimeMixin
 from platterpus.ui.old_rip_dialog import OldRipDialog
@@ -285,6 +286,7 @@ class MainWindow(
     DriveReportMixin,
     DiscReturnMixin,
     CoverPreviewMixin,
+    TagViewMixin,
     ReleasePickerMixin,
     FindReleaseMixin,
     RipOnInsertMixin,
@@ -805,6 +807,7 @@ class MainWindow(
         # to be, and a splitter pane does not grow by itself (UX review M1).
         self._disc_info_panel.details_toggled.connect(self._on_disc_details_toggled)
         self._init_cover_preview()  # the cover before the rip (R350)
+        self._init_tag_view()  # every tag, before and after the rip (R351)
 
         # Cover-art outcome lands in the rip log view (not the status line —
         # that's showing the fidelity verdict by then, which matters more).

@@ -1806,7 +1806,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # does, and the click handler that opens the page. Still the one flow a disc
     # MusicBrainz does not know goes through: the window that offers the rip, and
     # the helpers that tag it afterwards; the address check is in `parsers/cd_info.py`.
-    "ui/unknown_album.py": 371,
+    "ui/unknown_album.py": 367,  # 2026-12-14: 371 -> 367, R351: its tags come from tag_preview.unknown_album_tags, which the tag view reads too.
     # **new at 343** (2026-09-28, the same report): `CHECK_DEADLINE_S`, the report's
     # `unchecked` / `unchecked_reason` fields, the deadline in `check_all`, and
     # `describe_unchecked` — the ONE wording of an incomplete check that five surfaces read.
@@ -2179,7 +2179,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
-    "help_content.py": 1012,  # 2026-12-14: 1005 -> 1012, R350: the Guide says where the front cover shows and what its line says. 2026-12-14: 973 -> 1005, R290: the Guide lists every pre-built test, one line each, built at render time (prebuilt_test_lines at TESTS_TOKEN). 2026-12-14: 951 -> 973, R294: WHERE_TO_SEND, the one sentence saying where a bundle goes, and the Guide's two places that send one say it. 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    "help_content.py": 1020,  # 2026-12-14: 1012 -> 1020, R351: the Guide says how to see every tag, before and after the rip. 2026-12-14: 1005 -> 1012, R350: the Guide says where the front cover shows and what its line says. 2026-12-14: 973 -> 1005, R290: the Guide lists every pre-built test, one line each, built at render time (prebuilt_test_lines at TESTS_TOKEN). 2026-12-14: 951 -> 973, R294: WHERE_TO_SEND, the one sentence saying where a bundle goes, and the Guide's two places that send one say it. 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
     # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
     # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
     "ui/help_dialogs.py": 331,  # 2026-12-14: 314 -> 331, R291: the Guide opens with its contents list and find box (the logic is ui/guide_navigation.py). 2026-12-10: +3, why About is 720 px wide.
@@ -2845,7 +2845,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **410 -> 424** (2026-11-03, TASKS R113): the AccurateRip row takes the disc's track count and names a subset rip as the last rip's, never as the disc's, and counts one track in English.
     # **424 -> 438** (2026-11-03, TASKS R112, review A1/A2/B1 of that day's Full run: one verdict for a track AccurateRip contradicts, on every surface): the AccurateRip row names a contradicted track, and `clear_accuraterip_result` blanks it when a rip starts.
     # **438 -> 622** (2026-11-23, UX review of 0.7.127 M1, TASKS R179): the disc IDs, the AccurateRip row and the cache-defeat row fold into a **Disc details** row (`set_details_expanded`, the toggle, its ⚠ marker when a folded row holds a warning, `details_toggled` for the window's splitter) and the panel keeps its minimum height at its rows' height-for-width (`event`), since its share of the split is 0. Mostly the comments saying why; the rows are the same rows, in one form.
-    "ui/disc_info_panel.py": 680,  # 2026-12-14: 622 -> 680, R350: the Cover art line, Set cover art from file… beside it, and the thumbnail at the right.
+    "ui/disc_info_panel.py": 694,  # 2026-12-14: 680 -> 694, R351: a window-owned album action added from a mixin (the tag view). 2026-12-14: 622 -> 680, R350: the Cover art line, Set cover art from file… beside it, and the thumbnail at the right.
     # **500 -> 577** (2026-09-24, #37 one home per setting): the read offset's ONE home now holds its Apply tick-box and the legacy ripper-config offset line, both moved from Settings, with the tooltip the offset's control had there.
     # **577 -> 583** (2026-09-24, #37, caught by `tests/test_ui_conformance.py`): the legacy ripper-config offset line shows only when a legacy offset exists; its "none set" was noise to most users and the line that clipped the intro on a short screen.
     # **583 -> 561** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
@@ -2960,7 +2960,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 2042 -> 2056.
-    "ui/main_window.py": 2066,  # 2026-12-14: 2060 -> 2066, R350: CoverPreviewMixin, its init, and its refresh where the release or the chosen file changes. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
+    "ui/main_window.py": 2069,  # 2026-12-14: 2066 -> 2069, R351: TagViewMixin and its init. 2026-12-14: 2060 -> 2066, R350: CoverPreviewMixin, its init, and its refresh where the release or the chosen file changes. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3302,7 +3302,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # (r45-quickwins) +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 624 -> 627.
-    "ui/main_window_shared.py": 631,  # 2026-12-14: 627 -> 631, R350: the cover refresh and the file chooser declared on the seam. +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
+    "ui/main_window_shared.py": 632,  # 2026-12-14: 631 -> 632, R351: _rip_metadata_for declared on the seam for the tag view. 2026-12-14: 627 -> 631, R350: the cover refresh and the file chooser declared on the seam. +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is
@@ -3433,7 +3433,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **928 -> 944** (2026-11-03, the default pane split): `height_for_rows`, the height this widget needs for N whole rows, read from its own layout, which the window uses as the track list's floor on its first split.
     # **944 -> 946** (2026-11-17, UX review V1): the "Rip only these" action takes its label from `finish_wording.RIP_ONLY_THESE`, the label the banner's next step names.
     # **946 -> 1131** (2026-11-23, UX review of 0.7.127 M2/V3, TASKS R179/R181): the one track list gains the results columns: the model shows the rip's cells (`set_results`, `has_results`, `result_for`, a PlainText tooltip role) and the widget hides Verified until a rip fills it and the detail columns until asked (`set_detail_columns_visible`, the header's right-click switch). The cells are rendered in the new focused module `ui/track_results.py`; this widget only displays them.
-    "ui/track_table.py": 1131,
+    "ui/track_table.py": 1153,  # 2026-12-14: 1131 -> 1153, R351: the rows' menu gains Show the tags…, and building it is split from showing it.
     # 600 lines on arrival (2026-11-23, UX review of 0.7.127 M2/V3, TASKS R179/R181). **One job, kept as
     # one module**: every cell the one track list shows about a ripped track. About half is the
     # AccurateRip and EAC CRC renderers and their tooltips, moved unchanged from `ui/rip_progress.py`

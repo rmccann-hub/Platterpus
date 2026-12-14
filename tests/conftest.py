@@ -938,6 +938,7 @@ def stop_window_threads(window: object) -> None:
         "_eject_thread",
         "_force_stop_thread",
         "_cover_thread",
+        "_tag_view_thread",
     ):
         worker = getattr(window, name, None)
         if worker is None or not callable(getattr(worker, "is_alive", None)):

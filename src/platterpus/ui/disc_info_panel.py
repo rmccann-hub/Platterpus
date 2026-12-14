@@ -130,6 +130,9 @@ class DiscInfoPanel(QWidget):
         super().__init__(parent)
         # The per-album actions a right-click offers; the window supplies them.
         self._album_actions: list[QAction] = []
+        # Actions added after those (the tag views, TASKS R351), kept apart so
+        # `set_album_actions` replacing the window's list cannot drop them.
+        self._more_album_actions: list[QAction] = []
 
         # Use TextSelectableByMouse on the value labels so the user
         # can copy a disc ID into Picard or a browser.
@@ -618,10 +621,21 @@ class DiscInfoPanel(QWidget):
         """
         self._album_actions = list(actions)
 
+    def add_album_action(self, action: QAction) -> None:
+        """One more window-owned action for the menu, after the window's list.
+
+        For an action whose window code lives in a mixin (the tag view, TASKS
+        R351): kept in its own list so `set_album_actions` cannot drop it.
+        """
+        self._more_album_actions.append(action)
+
     def album_menu(self, source: QLabel | None = None) -> QMenu:
         """The menu a right-click on ``source`` (or the background) opens."""
         return build_album_menu(
-            self, source, self._album_actions, empty_value=_PLACEHOLDER
+            self,
+            source,
+            [*self._album_actions, *self._more_album_actions],
+            empty_value=_PLACEHOLDER,
         )
 
     def _show_album_menu(self, source: QLabel | None, pos: QPoint) -> None:
