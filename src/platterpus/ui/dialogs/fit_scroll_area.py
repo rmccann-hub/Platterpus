@@ -14,12 +14,17 @@ from __future__ import annotations
 import math
 from typing import Final
 
-from PySide6.QtCore import QMargins, QSize, Qt
+from PySide6.QtCore import QMargins, QRect, QSize, Qt
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
     QLayout,
+    QListView,
+    QListWidget,
     QScrollArea,
+    QSizePolicy,
+    QStyleOptionViewItem,
     QTextBrowser,
     QWidget,
 )
@@ -393,3 +398,104 @@ class DocumentSizedBrowser(QTextBrowser):
             margins = layout.contentsMargins() if layout is not None else QMargins()
             width = max(width, window.width() - margins.left() - margins.right())
         return QSize(width, self.heightForWidth(width))
+
+
+#: The shortest a list row may be: the accessibility floor for anything a person
+#: points at (CLAUDE.md's code conventions: 24 px).
+_ROW_FLOOR_PX: Final[int] = 24
+
+#: A width no row is longer than, at which a wrapped list's rows are one line.
+_UNWRAPPED_PX: Final[int] = 100_000
+
+#: The width a wrapped list asks for before its layout gives it one. Wide enough
+#: that a test's title and length fit on two lines, narrow enough that a window
+#: never has to widen for the list (TASKS R284).
+_LIST_PREFERRED_WIDTH_PX: Final[int] = 480
+
+
+class RowsWrappedList(QListWidget):
+    """A list whose rows wrap to its width and which is as tall as its rows.
+
+    **Why** (gap G11, TASKS R284). Run tests' pre-built list showed each test's
+    title and its worked-out length on one line, and the longest (*Full
+    acceptance — about 17–27 h, plus your disc changes, plus the damaged disc's
+    hard tracks …*) was 852 px in a 716 px list: cut off behind a sideways scroll
+    bar. Qt's ``setWordWrap`` alone does not fix it, because a list in list mode
+    measures its rows without a width, so they never wrap. This list gives every
+    row the width it really has and lets the item delegate wrap the text there,
+    the same measurement the delegate paints with, and it answers
+    height-for-width with the sum of its rows, like a wrapped label, so the
+    dialog's fit gives it exactly the height its rows need. No scroll bar of its
+    own in either direction: a dialog's body is its one scroll surface
+    (`fit_scroll_area`'s docstring).
+    """
+
+    def __init__(self, parent: QWidget | None) -> None:
+        super().__init__(parent)
+        self.setWordWrap(True)
+        self.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.setUniformItemSizes(False)
+        self.setResizeMode(QListView.ResizeMode.Adjust)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        policy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+        #: The text width the rows were last measured at, so a resize that does
+        #: not change it re-measures nothing.
+        self._measured_at: int = -1
+
+    def _row_heights(self, width: int) -> list[int]:
+        """Each row's height with its text wrapped at ``width`` (the viewport's)."""
+        heights: list[int] = []
+        for row in range(self.count()):
+            option = QStyleOptionViewItem()
+            self.initViewItemOption(option)
+            # A valid rect is what tells the style to wrap at this width; its
+            # height is not read.
+            option.rect = QRect(0, 0, max(width, 1), 100_000)
+            hint = self.itemDelegate().sizeHint(
+                option, self.indexFromItem(self.item(row))
+            )
+            heights.append(max(_ROW_FLOOR_PX, hint.height()))
+        return heights
+
+    def _viewport_width_for(self, width: int) -> int:
+        return max(width - 2 * self.frameWidth(), 1)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 — Qt override
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 — Qt override
+        rows = self._row_heights(self._viewport_width_for(width))
+        # The 4 px is Qt's own slack below the last row (`setFixedHeight` used it
+        # here before, measured): without it the last row's bottom edge is cut.
+        return sum(rows) + 2 * self.frameWidth() + 4
+
+    def sizeHint(self) -> QSize:  # noqa: N802 — Qt override
+        width = max(self.width(), _LIST_PREFERRED_WIDTH_PX)
+        return QSize(width, self.heightForWidth(width))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 — Qt override
+        # A LOWER BOUND: every row on one line, as at an unlimited width. The
+        # layout asks height-for-width for the height it really gives. Measured
+        # at the list's own width instead, it was asked before the layout had
+        # given one (Qt's 100 px default), so every row wrapped many times and
+        # Run tests opened at the screen's cap with 25 px to spare (R284).
+        return QSize(_LIST_PREFERRED_WIDTH_PX // 2, self.heightForWidth(_UNWRAPPED_PX))
+
+    def fit_rows(self) -> None:
+        """Give every row the height its text needs at the list's width now."""
+        width = self.viewport().width()
+        if width == self._measured_at:
+            return
+        self._measured_at = width
+        for row, height in enumerate(self._row_heights(width)):
+            item = self.item(row)
+            if item is not None:
+                item.setSizeHint(QSize(width, height))
+        self.updateGeometry()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 — Qt override
+        super().resizeEvent(event)
+        self.fit_rows()

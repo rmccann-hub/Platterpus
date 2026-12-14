@@ -18,6 +18,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- Run tests shows every pre-built test's row whole: a long row (Full acceptance, Damaged disc) wraps inside the list instead of hiding behind a sideways scroll bar, and a shorter tab no longer sits above a large empty area, since the description of the chosen test takes that space (TASKS R284, gap G11).
 - Set up drive says what happened once a disc has checked a saved offset: the top line no longer asks you to click Save offset after the offset is saved (it says it is saved, and when a disc confirmed it), the measured line says what was measured instead of the rule for when a saved offset is kept, a first save gets its own line, and the results box is as tall as its text, with no empty area under it (TASKS R345, the owner's screenshot of 0.7.135).
 
 ## [0.7.136] — 2026-12-13

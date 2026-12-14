@@ -49,7 +49,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QListWidget,
     QListWidgetItem,
     QPushButton,
     QVBoxLayout,
@@ -61,7 +60,7 @@ from platterpus.rip_estimate import ReadRate
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
-from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
+from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea, RowsWrappedList
 from platterpus.ui.dialogs.script_settings_box import ScriptSettingsBox
 from platterpus.ui.dialogs.tick_box_columns import ColumnFlowLayout
 from platterpus.ui.plain_text import plain_tooltip
@@ -157,8 +156,13 @@ class RunTestsDialog(CenteredDialog):
         self._summary.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
-        what_layout.addWidget(self._summary)
-        layout.addWidget(what)
+        what_layout.addWidget(self._summary, alignment=Qt.AlignmentFlag.AlignTop)
+        # THE DESCRIPTION TAKES THE SPARE HEIGHT, NOT THE PAGE (TASKS R284). The
+        # window keeps the height its tallest visited page needed (the fit never
+        # shrinks a window), and the tabs used to take what a shorter page left:
+        # 572 px of nothing under Script file's three rows. With the stretch here
+        # the tabs stop at the page in view and What will run grows instead.
+        layout.addWidget(what, stretch=1)
 
         #: Run this at start-up: the two start-up settings, in their home.
         self._startup: ScriptSettingsBox = ScriptSettingsBox(
@@ -208,7 +212,9 @@ class RunTestsDialog(CenteredDialog):
     def _build_prebuilt_tab(self) -> QWidget:
         page = QWidget(self)
         box = QVBoxLayout(page)
-        self._prebuilt_list: QListWidget = QListWidget(page)
+        # Rows wrap to the list's width and the list is as tall as its rows
+        # (TASKS R284: the two longest rows were cut off behind a sideways scroll).
+        self._prebuilt_list: RowsWrappedList = RowsWrappedList(page)
         self._prebuilt_list.setAccessibleName("Pre-built tests and your scripts")
         for test in prebuilt.PREBUILT:
             item = QListWidgetItem(
@@ -227,15 +233,9 @@ class RunTestsDialog(CenteredDialog):
             item.setToolTip(plain_tooltip(str(path)))
             self._prebuilt_list.addItem(item)
         self._prebuilt_list.currentRowChanged.connect(lambda _row: self._refresh())
-        # Every row shown, no scroll bar of its own (see the body's comment).
-        self._prebuilt_list.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
-        rows = max(1, self._prebuilt_list.count())
-        row_height = max(24, self._prebuilt_list.sizeHintForRow(0))
-        self._prebuilt_list.setFixedHeight(
-            rows * row_height + 2 * self._prebuilt_list.frameWidth() + 4
-        )
+        # Every row shown, whole, with no scroll bar of its own in either
+        # direction (see the body's comment): `RowsWrappedList` wraps each row at
+        # the list's width and asks for the height of all of them.
         box.addWidget(self._prebuilt_list)
         # Where your own scripts come from is said on the Script file tab, not
         # here: the screen opens at the height of its tallest page, which is
