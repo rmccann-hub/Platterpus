@@ -34,6 +34,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal, Slot
 
 from platterpus import (
+    cancel_rescue,
     diagnostics,
     diagnostics_record,
     disk_space,
@@ -637,14 +638,17 @@ _RIPPER_KILL_GRACE_S: float = 5.0
 def cancelled_log_wait_s() -> float:
     """How long a cancelled rip waits for the ripper to sign its log.
 
-    The rescue's countdown, then the read in hand when its SIGTERM lands, then
-    the flush; :meth:`RipWorker._await_ripper_log` says why each term is there.
+    The rescue's countdown, then its wait for a reader the cancel reached to let
+    go by itself (TASKS R357), then the read in hand when the rescue's own
+    SIGTERM lands on a reader the cancel never reached, then the flush;
+    :meth:`RipWorker._await_ripper_log` says why each term is there.
     A function rather than a constant so the acceptance script's cancel section
     can be held to the same number (``tests/test_rig_scripts.py``) and both
     follow either constant when it moves.
     """
     return (
         drive_control.FORCE_STOP_COUNTDOWN_S
+        + cancel_rescue.RESCUE_READ_WAIT_S
         + drive_control.READER_TERM_GRACE_S
         + _RIPPER_EXIT_GRACE_S
     )
@@ -2245,10 +2249,15 @@ class RipWorker(QObject):
         footer, so this is one file read. The wait only elapses after a cancel,
         where the in-container reader outlives the wrapper we signalled.
 
-        The budget is derived, not chosen: the reader usually writes its footer
-        *because* the GUI's force-stop rescue fires, so the wait must outlast that
-        countdown (``drive_control.FORCE_STOP_COUNTDOWN_S``), then the read in hand
-        when the rescue's SIGTERM arrives (cyanrip acts on it only once that read
+        The budget is derived, not chosen. The cancel's own SIGTERM reaches the
+        in-container reader through the wrapper, which signs its log once the
+        read in hand returns (TASKS R357: N3's cancelled log of 2026-12-13, after
+        reads of up to 81 s); the GUI's rescue then waits for it
+        (``cancel_rescue.RESCUE_READ_WAIT_S``) and signals only a reader still
+        holding the drive after that, one the cancel never reached. So the wait
+        must outlast the rescue's countdown
+        (``drive_control.FORCE_STOP_COUNTDOWN_S``) and its wait, then the read in
+        hand when the rescue's SIGTERM arrives (cyanrip acts on it only once that read
         returns, so ``drive_control.READER_TERM_GRACE_S``, twice the longest read
         filed), plus the flush allowance ``_RIPPER_EXIT_GRACE_S`` already budgets
         for cyanrip closing the FLAC it was writing. Measured on the run that
@@ -4276,9 +4285,10 @@ class RipWorker(QObject):
 
             if (quit_now) { SIG_WRITE_LIT("Force quitting\\n"); _exit(1); }
 
-        — an escape hatch for a user hammering Ctrl-C. ``_exit(1)`` runs no
-        ``atexit``, so the ripper writes **no completion footer and no FUN512
-        checksum**, and the log it leaves behind is an unverifiable fragment.
+        — an escape hatch for a user hammering Ctrl-C. ``_exit(1)`` ends it at
+        once, before the end of its normal path where it writes the **completion
+        footer and the FUN512 checksum**, so the log it leaves behind is an
+        unverifiable fragment.
 
         We were sending two, and not 50 ms apart as a human would: measured at
         **0.445 ms** on this code path (`docs/testing.md` §5.ay). That destroyed

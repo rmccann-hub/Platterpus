@@ -130,6 +130,8 @@ def test_matching_lines_keeps_head_and_tail_and_counts_the_gap() -> None:
     ("rescue", "footer", "says"),
     [
         (av.SIGNALLED, True, "ONE SIGNAL"),
+        (av.RELEASED_ON_ITS_OWN, True, "FORWARDED (the cancel's own"),
+        (av.RELEASED_ON_ITS_OWN, False, "FORWARDED, YET UNSIGNED"),
         (av.SIGNALLED, False, "SECOND SIGNAL"),
         (av.NOTHING_HELD, True, "FORWARDED"),
         (av.REFUSED, True, "NOT THE CONTAINER PATH"),

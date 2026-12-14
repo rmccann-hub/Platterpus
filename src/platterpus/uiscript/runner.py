@@ -3294,8 +3294,11 @@ class ScriptRunner(
           about the record and not about the outcome;
         * **the log is not truncated**;
         * **the FUN512 signature is present and the right shape.** This is the
-          load-bearing one: cyanrip writes it from ``atexit``, so a rip killed
-          hard leaves an *unattested* log — precisely the failure §I is named for.
+          load-bearing one: cyanrip writes it at the end of its normal path,
+          which a first SIGTERM still reaches (its ``atexit`` only unlocks the
+          tray), so a rip killed hard, or sent a second signal inside a read
+          (TASKS R357), leaves an *unattested* log — precisely the failure §I is
+          named for.
           A missing signature and a malformed one are reported as the different
           things they are, via
           :func:`~platterpus.parsers.cyanrip_log.fun512_signature_is_malformed`,
@@ -3349,8 +3352,10 @@ class ScriptRunner(
         if not signature:
             problems.append(
                 "the log carries NO `Log FUN512:` signature — cyanrip writes it "
-                "from `atexit`, so an unattested log means the process never ran "
-                "its normal shutdown. The record cannot be verified"
+                "at the end of its normal path, which a first SIGTERM still "
+                "reaches, so an unattested log means the process was killed or "
+                "sent a second signal before it got there. The record cannot be "
+                "verified"
             )
         else:
             malformed = fun512_signature_is_malformed(signature)

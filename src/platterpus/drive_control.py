@@ -300,8 +300,10 @@ def free_device_holders(
     fuser's own default, SIGKILL.
 
     **WHICH SIGNAL IS AN ARCHIVAL DECISION, NOT A TASTE.** SIGKILL cannot be
-    caught, so cyanrip runs no ``atexit`` — and ``atexit`` is where it writes the
-    log's completion footer and its ``Log FUN512:`` signature. Killing the reader
+    caught, so cyanrip never reaches the end of its normal path, which is where it
+    writes the log's completion footer and its ``Log FUN512:`` signature after a
+    first SIGTERM (its ``atexit`` only unlocks the tray:
+    ``cyanrip@6366c078:src/cyanrip_main.c:291`` and ``:6083``). Killing the reader
     therefore turns an archival record into an unverifiable fragment, which is
     exactly the loss §I of the acceptance run exists to detect. A cancel that
     stops the drive by destroying the log has traded one failure for a worse one.

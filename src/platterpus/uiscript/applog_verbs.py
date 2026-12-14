@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Final
 
+from platterpus.cancel_rescue import RELEASED_ON_ITS_OWN_LINE
 from platterpus.uiscript.report import Outcome
 
 if TYPE_CHECKING:
@@ -66,6 +67,7 @@ RUNNER_ECHO: Final[str] = "ui script L"
 
 #: The rescue outcomes :func:`rescue_outcome` names.
 SIGNALLED: Final[str] = "signalled"
+RELEASED_ON_ITS_OWN: Final[str] = "let go on its own"  # R357: it waited, sent nothing
 NOTHING_HELD: Final[str] = "nothing held it"
 REFUSED: Final[str] = "refused"
 NOT_LOGGED: Final[str] = "fired, outcome not logged"
@@ -110,6 +112,8 @@ def rescue_outcome(after_cancel: list[str]) -> str:
     """
     if not any(RESCUE_MARK in line for line in after_cancel):
         return NO_RESCUE
+    if any(RELEASED_ON_ITS_OWN_LINE in line for line in after_cancel):
+        return RELEASED_ON_ITS_OWN
     codes = [m.group("rc") for line in after_cancel if (m := _FUSER_TERM.search(line))]
     if "0" in codes or any("SIGTERM sent to pid" in line for line in after_cancel):
         return SIGNALLED
@@ -139,17 +143,29 @@ def sigterm_world(rescue: str, footer: bool | None) -> str:
             "NOT DETERMINED: the cancelled rip's log could not be read from disk, "
             "so whether it was signed is unknown"
         )
+    if rescue == RELEASED_ON_ITS_OWN and footer:
+        return (
+            "FORWARDED (the cancel's own SIGTERM reached the ripper, TASKS R357): it "
+            "finished the read in hand, signed its log and let go of the drive while "
+            "the rescue waited, and the rescue sent nothing"
+        )
+    if rescue == RELEASED_ON_ITS_OWN:
+        return (
+            "FORWARDED, YET UNSIGNED: the ripper let go of the drive with no signal "
+            "of the rescue's, so the cancel's SIGTERM alone ended it, and its log "
+            "has no footer: a finding for the fork, not a second signal of ours"
+        )
     if rescue == SIGNALLED and footer:
         return (
             "ONE SIGNAL (podman does not forward the wrapper's SIGTERM): the ripper "
-            "still held the drive when the rescue fired 5 s after Cancel, and signed "
-            "its log after the rescue's SIGTERM, so that was its first"
+            "still held the drive after the rescue's wait, and signed its log after "
+            "the rescue's SIGTERM, so that was its first"
         )
     if rescue == SIGNALLED:
         return (
-            "SECOND SIGNAL, the hazard: the ripper held the drive when the rescue "
-            "fired and its log has no footer, which is what a forwarded SIGTERM "
-            "followed by the rescue's looks like"
+            "SECOND SIGNAL, the hazard: the ripper still held the drive after the "
+            "rescue's wait and its log has no footer, which is what a forwarded "
+            "SIGTERM followed by the rescue's looks like (a read longer than the wait)"
         )
     if rescue == NOTHING_HELD:
         return (

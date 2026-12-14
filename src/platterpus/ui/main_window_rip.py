@@ -60,6 +60,7 @@ if TYPE_CHECKING:
 # needs no file system on the way out.
 from platterpus import (
     cancel_cause,
+    cancel_rescue,
     cue_emphasis,
     derived_extras,
     drive_control,
@@ -1376,15 +1377,26 @@ class RipMixin(MainWindowShared):
             return
         # SIGTERM, NOT SIGKILL, and this is the half of the fix that is easy to
         # get backwards. `fuser -k` defaults to SIGKILL, which cannot be caught,
-        # so cyanrip would run no `atexit` — and `atexit` is where the log's
-        # completion footer and `Log FUN512:` signature are written. Stopping the
-        # drive by destroying the archival record trades §I's failure for a worse
-        # one. cyanrip handles SIGTERM, so its handler runs and the footer
-        # survives.
+        # so cyanrip never reaches the end of its normal path, which is where it
+        # writes the log's completion footer and `Log FUN512:` signature after a
+        # first SIGTERM (its `atexit` only unlocks the tray: cyanrip@6366c078:
+        # src/cyanrip_main.c:291 and :6083). Stopping the drive by destroying the
+        # archival record trades §I's failure for a worse one.
+        #
+        # AND NOT AT ONCE (TASKS R357, the fork's round 45 lap 11 S10 and S12):
+        # the cancel's own SIGTERM reaches the in-container reader through the
+        # wrapper, and on a damaged disc the read in hand can last 81 s; a SIGTERM
+        # here, 5 s after the cancel, was its SECOND, which `.38` dies of before
+        # its footer. So the rescue waits for the drive to be let go of first
+        # (`cancel_rescue.rescue_after_cancel`, up to RESCUE_READ_WAIT_S) and
+        # signals only a reader still holding it after that, saying which.
         log.info(
-            "post-cancel rescue: device-scoped SIGTERM to whatever holds %s "
-            "(no eject, no SIGKILL — the log's footer is written from atexit)",
+            "post-cancel rescue: device-scoped SIGTERM to whatever holds %s, only "
+            "if it still holds it after %.0fs (no eject, no SIGKILL: a reader the "
+            "cancel reached signs its log once the read in hand returns, and a "
+            "second signal inside that read would end it first)",
             device,
+            cancel_rescue.RESCUE_READ_WAIT_S,
         )
         # The countdown the status promised has run out, and on a damaged disc the
         # ripper can take a minute or two more to finish the read in hand and sign
@@ -1405,7 +1417,7 @@ class RipMixin(MainWindowShared):
             else None
         )
         thread = threading.Thread(
-            target=drive_control.term_unsignalled_holders,
+            target=cancel_rescue.rescue_after_cancel,
             kwargs={"device": device, "reached": reached},
             daemon=True,
         )

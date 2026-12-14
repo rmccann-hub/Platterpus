@@ -1478,7 +1478,7 @@ def fun512_signature_is_malformed(signature: str) -> str | None:
 
     Returns a *reason*, never a bare bool, because the caller has to be able to say
     which of two very different things happened — a log with no signature at all
-    (a rip killed before `atexit`) versus a log whose signature is the wrong shape
+    (a rip killed before its normal path wrote it) versus a log whose signature is the wrong shape
     (a digest computed wrongly). Reporting the second as the first is the exact
     conflation this project's rules forbid.
 

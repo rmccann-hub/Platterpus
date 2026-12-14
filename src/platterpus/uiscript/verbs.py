@@ -429,9 +429,12 @@ _VERB_LIST: tuple[Verb, ...] = (
         # The proposition is: **the record is well-formed, with EITHER verdict.**
         # Footer present (tri-state -- absent is NOT DETERMINED and never a pass),
         # not truncated, and the FUN512 signature present and the right shape. The
-        # signature is the load-bearing one: cyanrip writes it from `atexit`, so a
-        # rip killed hard leaves an unattested log, which is exactly the failure
-        # §I is named for.
+        # signature is the load-bearing one: cyanrip writes it at the end of its
+        # normal path, which a first SIGTERM still reaches once the read in hand
+        # returns (its `atexit` only unlocks the tray: cyanrip@6366c078:
+        # src/cyanrip_main.c:291 and :6083), so a rip killed hard, or sent a
+        # second signal inside a read (TASKS R357), leaves an unattested log,
+        # which is exactly the failure §I is named for.
         #
         # Self-consistency rather than a fixed expectation: an incomplete last
         # track block is graded ONLY when the footer claims the rip completed, in

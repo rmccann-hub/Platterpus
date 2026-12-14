@@ -168,14 +168,18 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: figure is the Run tests list's, worked out from the script at the rig's
 #: speed since the run grew: about 17 to 27 hours (19 to 29 while a round
 #: compares two builds), as Help and the glossary say.
+#: Re-pinned 2026-12-14 for TASKS R357: section I's fixed wait after its cancel
+#: is the app's own log wait again, which now covers the rescue's wait for a
+#: reader the cancel reached (`wait 135` to `wait 250`), and its comment says
+#: so: still 1331 (1581 expanded); the one-disc file the same, 1196.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "1e17afc290f183984d764f8f8a44a6964146e9b7e8cdac440d3a3a5f43bc2fb3",
+        "7387e8c2052cd2b936c5151178e76d997dd283190b45f94761037632302ca0b6",
         1331,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "22ee2fed6a8a6661ba323d7295005df483aa18c2520f76cbcc23576287e9527f",
+        "9d94c6fb23550745962d2777c3c7c8138517e69c577adb70b601b8ee82f74b60",
         1196,
     ),
     "quickcheck.txt": (

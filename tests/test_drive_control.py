@@ -8,11 +8,13 @@ match can hit the GUI's own command line ("platterpus") or the pkill's own.
 
 from __future__ import annotations
 
+import logging
 import os
 import signal
 from types import SimpleNamespace
+from typing import Any
 
-from platterpus import drive_control
+from platterpus import cancel_rescue, drive_control
 
 
 class _Recorder:
@@ -874,3 +876,80 @@ def test_wrapper_path_shutdown_still_TERMs_the_reader_its_cancel_never_reached()
     message = _shutdown(drive, _Clock(), _reach(_WRAPPER, _WRAPPER, sent_at=0.0))
     assert reader.signals == ["TERM"] and reader.footer_written, reader.signals
     assert "allowed to finish" in message
+
+
+# --- The post-cancel rescue waits past a read in flight (TASKS R357) -------------
+
+
+class _RescueClock:
+    """A clock the rescue's sleep advances, so a 120 s wait takes no time."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def test_the_rescue_sends_nothing_to_a_reader_that_lets_go_inside_the_wait(
+    caplog: Any,
+) -> None:
+    """The cancel's SIGTERM reached it; it lets go 81 s in (the damaged disc's
+    longest read, 2026-12-13): no signal, and the log says it let go on its own."""
+    clock = _RescueClock()
+    sent: list[str] = []
+    with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+        outcome = cancel_rescue.rescue_after_cancel(
+            "/dev/sr0",
+            None,
+            is_held=lambda _d, _r: clock.now < 81.0,
+            sleep=clock.sleep,
+            clock=clock,
+            term=lambda d, _reached, _runner: sent.append(d) or "signalled",
+        )
+    assert outcome == "released on its own" and sent == []
+    assert cancel_rescue.RELEASED_ON_ITS_OWN_LINE in caplog.text
+    assert 81.0 <= clock.now < cancel_rescue.RESCUE_READ_WAIT_S
+
+
+def test_the_rescue_signals_a_reader_still_holding_the_drive_after_the_wait(
+    caplog: Any,
+) -> None:
+    """Never reached, or inside a read longer than the wait: one SIGTERM, after
+    the wait and not before, with the log saying which it saw."""
+    for held, says in ((True, "is still held"), (None, "could not be asked")):
+        clock = _RescueClock()
+        sent: list[float] = []
+        caplog.clear()
+        with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+            outcome = cancel_rescue.rescue_after_cancel(
+                "/dev/sr0",
+                None,
+                is_held=lambda _d, _r, h=held: h,
+                sleep=clock.sleep,
+                clock=clock,
+                term=lambda _d, _reached, _runner, c=clock, out=sent: (
+                    out.append(c.now) or "signalled"
+                ),
+            )
+        assert outcome == "signalled" and len(sent) == 1, (held, sent)
+        assert sent[0] >= cancel_rescue.RESCUE_READ_WAIT_S, "signalled inside the wait"
+        assert says in caplog.text
+
+
+def test_the_rescue_wait_outlasts_the_longest_read_measured() -> None:
+    """81 s: the damaged disc's longest read on 2026-12-13 (the fork's round 45
+    lap 11 S10). The wait must outlast it, and the worker's log wait must outlast
+    the countdown, the rescue's wait, the read after its SIGTERM and the flush."""
+    from platterpus.workers.rip_worker import cancelled_log_wait_s
+
+    assert cancel_rescue.RESCUE_READ_WAIT_S > 81.0
+    assert cancelled_log_wait_s() >= (
+        drive_control.FORCE_STOP_COUNTDOWN_S
+        + cancel_rescue.RESCUE_READ_WAIT_S
+        + drive_control.READER_TERM_GRACE_S
+    )
+    assert cancel_rescue.rescue_after_cancel("", None) == "not determined"
