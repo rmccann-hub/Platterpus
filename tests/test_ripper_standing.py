@@ -113,7 +113,7 @@ def test_once_the_round_closes_the_same_build_says_approved(
 def test_another_fork_build_says_not_approved_and_names_the_way_back() -> None:
     standing = ripper_standing.describe_installed_ripper(_OTHER_FORK)
     assert standing.status.startswith("⚠ Not approved")
-    assert "Tools → Setup & Updates…" in standing.status
+    assert "Settings → Change cyanrip build…" in standing.status
     assert fork_source.FORK_PIN in standing.status
 
 

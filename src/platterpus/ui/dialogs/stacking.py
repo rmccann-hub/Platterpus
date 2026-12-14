@@ -79,7 +79,7 @@ def placement_anchor(widget: QWidget) -> QWidget | None:
     until it is answered, and :func:`stack_above_window_it_blocks` already
     stacks it above the window the user was in (TASKS R96). But it was still
     CENTRED over its parent, the main window. With the main window on one monitor
-    and the window in use (the setup wizard, Setup & Updates, Run tests) on
+    and the window in use (the setup wizard, the User Guide, Run tests) on
     another, the question opened on the far monitor while the window in front of
     the user refused every click. Where a question is stacked and where it is
     placed must be the same window, so both read :func:`window_it_blocks`.

@@ -168,7 +168,7 @@ def describe_exit_class(exit_class: ExitClass, exit_code: int | None) -> str:
             f"{exit_code}, its code for a refused argument), so the disc and the "
             f"drive are not the cause. Its own message names the argument; it is "
             f"in the rip log view. If it names a flag this ripper build lacks, "
-            f"Tools → Setup & Updates can update the ripper."
+            f"Settings → Change cyanrip build… can update the ripper."
         )
     return ""
 

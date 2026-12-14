@@ -34,7 +34,7 @@ directly: it is what the session path itself calls, and ``--run-script``.
 design of 2026-11-17). This console had a Load… file picker, and the two
 start-up settings with Choose… and Use built-in; none of them could reach the
 scripts packed inside the AppImage except the full acceptance test, so a script
-we named to the owner was one they could not pick. Tools → Advanced → Run tests…
+we named to the owner was one they could not pick. Tools → Run tests…
 now chooses every test, and its *Edit script…* opens the chosen script here; the
 start-up settings moved there with the pickers (`ui/setting_homes.py`).
 
@@ -68,6 +68,7 @@ from platterpus.ui import message_boxes
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.scroll_guards import append_keeping_position
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord, render
 from platterpus.uiscript.runner import ScriptRunner
@@ -187,8 +188,8 @@ class ScriptConsoleDialog(CenteredDialog):
             "Run starts a test session, as Run tests does: the run keeps "
             "everything in its own session folder, and your settings are put "
             "back when it ends.\n\n"
-            "To choose a test, built in or your own, use Tools → Advanced → Run "
-            "tests…; its Edit script… opens the test here.",
+            "To choose a test, built in or your own, use Tools → Run tests…; its "
+            "Edit script… opens the test here.",
             self,
         )
         intro.setWordWrap(True)
@@ -613,7 +614,7 @@ class ScriptConsoleDialog(CenteredDialog):
         box.setWindowTitle("Script commands")
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(verb_reference())
-        box.exec()
+        run_window_modal(box)
 
     def _append(self, text: str) -> None:
         # Sticky bottom: follow the tail only if we were already at it. Appending

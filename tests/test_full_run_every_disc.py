@@ -60,22 +60,31 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
+    # TASKS R348 (2026-12-14): the menu bar's redesign moved every menu path these
+    # files name (`Tools -> Advanced -> Run tests...` is `Tools -> Run tests...`,
+    # Setup and Updates' Set up drive is `Settings, Set up drive`, the folder of files
+    # to send is under Help → Report a problem): comments, `log` lines and the words
+    # of `abort-if-failed` only, no step added, removed or reordered. Were:
+    # drivecap.txt 14055243…, drivespeed.txt 24ed1eca…, drivemode.txt 2776ac50…,
+    # isrcdisc.txt 493c5b9d…, overreadprobe.txt 545e88d5…, rigcancelandoverread.txt
+    # 577798d3…, securereread.txt 48bfb948…, disccensus.txt 8c6f0564…,
+    # drivecapdamaged.txt 7ddc5f44…, unknowndiscacceptance.txt 4199113f….
     # R347 (2026-12-13): G2's `wait-for-rip` after the press step is `expect-no-rip`.
     # Before R347, 3546368e…. R313 (2026-12-09): F's kill is `planned`. R312 (2026-12-08): G2 waits for
     # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
-    "drivecap.txt": "140552431011660aa7d4258167dd15055840e663fd27ae5bb6528798397c2937",
-    "drivespeed.txt": "24ed1eca16c5e1e23bf05d026e30d071fc755801d5dc6c541ac9cfada2fde7a5",
-    "drivemode.txt": "2776ac5041d24cc1e9742ede2bc4054b6662a6112dee3726c871aaa2c6d26ca0",
-    "isrcdisc.txt": "493c5b9d65ef3a912128952acb7d87ebf3704c942d77034bad69b40114761f25",
-    "overreadprobe.txt": "545e88d542713808783d9442a2576256e6327c863981acfb70df920fec524cb7",
+    "drivecap.txt": "83ac0418cb529a65ab1bb29a70b8955164161cc8817cfb88e07c868b1111459d",
+    "drivespeed.txt": "b90e16ac34b0d20176a60d6136fb632aa71cb46629e9a54e2646237af3299b95",
+    "drivemode.txt": "38f78e606827a51652c53e46815a4409d30bba4103c060c3ffd6b63e2e31130a",
+    "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",
+    "overreadprobe.txt": "4068ead4cbf583dcc7c3bb34a94cbccfb279b6aa06526730f8b527ee0f34de36",
     "rigcancelandoverread.txt": (
-        "577798d3c292d89a643a39bda2b59e17b7fcbda2f1bfdbe93bde40e1654ceffc"
+        "b17fb334c9e816b8dfc7d43cb18fafc015461d07ab41a28a14533f2cc5df687c"
     ),
-    "securereread.txt": "48bfb9489d88c69f698257229598182aaad1e2fecc0d0f026757ae8e3c523ed2",
-    "disccensus.txt": "8c6f05647616f69dd7461070d270684d47208f2171e65ee3208c47b46a6c026f",
+    "securereread.txt": "75ef706ad78ab1ec87ebc23c919fd8906b5424ce3d19937dd9d1bd8493171c9d",
+    "disccensus.txt": "558ec3b7be688d6c2837add9a4ace22e368ff224dfc988f842b63f7078bdc5ab",
     "drivecapdamaged.txt": (
-        "7ddc5f447ba8841cbd872cb1ff314d2f78a39a2ed22eae7ce32fd93072a3916e"
+        "8aabf62d430ed977bfe14b2b7fcd7d1b042c83354e32019cc30666641908de15"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
     # never changed by the cut. R270 changed its closing DONE lines (the one
@@ -87,7 +96,7 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # with the Full acceptance run's, before its first section, so no cut moved.
     # Was c22eb5b5….
     "unknowndiscacceptance.txt": (
-        "4199113f4a98cf4daf1e8d4cee0ea0a79a2ecf8a88ef5cb14fe0ea2ea0090320"
+        "0deef86359a2b051a0c92c66a16bdaf67a75e6cc24758f1ec69f6ac2eca9d058"
     ),
 }
 

@@ -9,7 +9,7 @@ while another dialog was open could be dropped with only a log line. Every one
 of those is a sentence that was never shown, so the sentences live here.
 
 **Pure text, no widgets.** Each function returns a string, so every message is
-testable without a display, and the status bar and the Setup & Updates window
+testable without a display, and the status bar and About's Setup section
 read the SAME words: `dependency_summary_line` is the one verdict both show, and
 `deps.manager.describe_unchecked` is the one wording of an incomplete check that
 every surface uses. Two surfaces answering one question with two functions is the
@@ -35,7 +35,7 @@ WARN_MARK: Final[str] = "⚠"
 INFO_MARK: Final[str] = "ⓘ"
 
 #: Where a user re-runs the check, as the menu path they would follow.
-RERUN_PATH: Final[str] = "Tools → Setup & Updates… → Check dependencies"
+RERUN_PATH: Final[str] = "Tools → Check dependencies"
 
 
 def _item_name(item: object) -> str:
@@ -147,7 +147,7 @@ def gave_up_message() -> str:
     """The result waited for another dialog and was not shown; say where it is."""
     return (
         f"{WARN_MARK} The dependency check finished while another dialog stayed "
-        "open, so its result was not shown. Tools → Setup & Updates… shows the "
+        "open, so its result was not shown. Help → About Platterpus shows the "
         f"result; {RERUN_PATH} runs it again."
     )
 

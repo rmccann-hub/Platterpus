@@ -49,7 +49,7 @@ run-size quick
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 set max_retries 3
 expect max_retries 3
 # AND PUT IT BACK before anything rips. `max_retries` is cyanrip's `-r`, and

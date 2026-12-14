@@ -89,6 +89,7 @@ from platterpus.ui.main_window_helpers import (
     friendly_disc_scan_error,
 )
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
 
@@ -101,7 +102,7 @@ class DriveMixin(MainWindowShared):
     _no_drive_notice: NoDriveNotice | None = None
 
     def _on_drive_setup(self) -> None:
-        """Tools → Setup & Updates… → Set up drive: launch the calibration wizard.
+        """Settings → Set up drive…: launch the calibration wizard.
 
         Targets the currently-selected drive (the ripper auto-detects a single
         drive anyway, but passing the device is correct for multi-drive).
@@ -204,7 +205,7 @@ class DriveMixin(MainWindowShared):
             dialog.open()
             return
         try:
-            dialog.exec()
+            run_window_modal(dialog)
         finally:
             self._drive_setup_closed(dialog)
 
@@ -235,7 +236,7 @@ class DriveMixin(MainWindowShared):
         if not self._should_offer_drive_setup():
             return
         # Record the offer first so a decline (or any path out) never re-nags;
-        # afterwards calibration lives on Tools → Setup & Updates… → Set up drive….
+        # afterwards calibration lives on Settings → Set up drive….
         self._config.drive_setup_prompted = True
         self._save_config_or_report("the drive-setup offer was made")
         choice = message_boxes.question(
@@ -248,8 +249,7 @@ class DriveMixin(MainWindowShared):
             "If AccurateRip's drive list has your drive, its offset is filled "
             "in for you; otherwise you enter it by hand. With an audio CD in "
             "the drive, setup also checks the drive's audio cache by itself. "
-            "To do it later, open Tools → Setup & Updates… and press Set up drive… "
-            "there.",
+            "To do it later, choose Settings → Set up drive… in the menu bar.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.Yes,
         )
@@ -402,7 +402,7 @@ class DriveMixin(MainWindowShared):
         self._config.override_read_offset = True
         self._rip_controls.set_config(self._config)
         self._save_config_or_report(f"The read offset {applied:+d}", tell_user=True)
-        # Setup & Updates shows the offset beside Set up drive…; keep it true,
+        # An open About shows the drive's setup (TASKS R348); keep it true,
         # and the drive's trust line with it.
         self._refresh_setting_views()
         self._refresh_drive_profile_display()
@@ -436,7 +436,7 @@ class DriveMixin(MainWindowShared):
     def _selected_drive_setup_facts(self) -> DriveSetupFacts | None:
         """What drive setup saved for the selected drive, or None with none selected.
 
-        Setup & Updates' drive line and the acceptance run's ``expect-installed
+        About's Setup drive line and the acceptance run's ``expect-installed
         drive`` both read this (TASKS R248). It asks `_selected_drive_offset`
         first, so an older version's global offset has moved to its drive before
         the profile is read, as it has for the rip.
@@ -489,7 +489,7 @@ class DriveMixin(MainWindowShared):
             f"({OFFSET_MIN:+d} to {OFFSET_MAX:+d}), so it was not saved.\n\n"
             "Real drive offsets are small — the AccurateRip database's values "
             "all sit within a few hundred samples of zero. Check the value and "
-            "try again, or run Tools → Setup & Updates… → Set up drive… to detect it.",
+            "try again, or run Settings → Set up drive… to detect it.",
         )
 
     def _auto_apply_known_offset(self) -> bool:
@@ -537,8 +537,7 @@ class DriveMixin(MainWindowShared):
             self,
             "Read offset set automatically",
             f"Using read offset {decision.value:+d} for {label}, {origin}. You "
-            "can change it any time: open Tools → Setup & Updates… and press Set up "
-            "drive… there.",
+            "can change it any time: Settings → Set up drive… in the menu bar.",
         )
         return True
 
@@ -979,7 +978,7 @@ class DriveMixin(MainWindowShared):
         # The measured cache-defeat verdict (cd-paranoia -A, recorded per drive —
         # KDD-29). Drive-derived like the offset, so it's refreshed here too.
         self._disc_info_panel.set_drive_cache_defeat(_format_cache_defeat(existing))
-        # Setup & Updates shows THIS drive's offset; a drive change changes it.
+        # An open About shows THIS drive's setup; a drive change changes it.
         self._refresh_setting_views()
         # Measured with an older setup? Said once (TASKS R310).
         self._refresh_drive_staleness()
@@ -991,7 +990,7 @@ class DriveMixin(MainWindowShared):
 
         Only auto-interrupts when the diagnosis is *actionable* (a permission
         fix). "No device connected" stays quiet (there's no command to run);
-        Tools → Setup & Updates… → Diagnose drive access… is there for that.
+        Tools → Diagnose drive access… is there for that.
 
         First, the empty state: the line that replaces the disc panel's dashes.
         Built here, once, because this is where an empty listing first lands;
@@ -1016,7 +1015,7 @@ class DriveMixin(MainWindowShared):
             self._no_drive_notice.sync()
 
     def _show_drive_access_diagnosis(self) -> None:
-        """Tools → Setup & Updates… → Diagnose drive access…: always show it."""
+        """Tools → Diagnose drive access…: always show it."""
         self._present_drive_diagnosis(diagnose_drive_access())
 
     def _present_drive_diagnosis(self, diagnosis: DriveAccessDiagnosis) -> None:
@@ -1056,7 +1055,7 @@ class DriveMixin(MainWindowShared):
                 & Qt.TextInteractionFlag.TextSelectableByKeyboard
             ):
                 label.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        box.exec()
+        run_window_modal(box)
 
     # --- Freeing the drive after a disc probe is cancelled (2026-11-05) ------
     #

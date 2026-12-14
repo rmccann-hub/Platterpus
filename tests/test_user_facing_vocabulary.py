@@ -2,7 +2,7 @@
 """Internal vocabulary must not reach an end user's screen (UX review W2).
 
 The UX review of 0.7.127 found the project's own working words on the surfaces a
-first-time user reads: "handshake round 40" on Setup & Updates, "2 ok, 2
+first-time user reads: "handshake round 40" on the former Setup & Updates, "2 ok, 2
 missing/needs-attention" and "numpy (Python package) 2.5.5" in the launch
 summary, field names in Diagnostics (covered in `test_ui_diagnostics_dialog.py`),
 "KDD-16" in a CTDB result line, and the container plumbing as the User Guide's
@@ -18,49 +18,30 @@ asks.
 from __future__ import annotations
 
 import pytest
-from PySide6.QtWidgets import QApplication
-
-from platterpus.config import Config
 
 
-def _setup_center(round_no: int) -> object:
-    from platterpus.ui.dialogs.setup_center import SetupCenterDialog
-    from platterpus.user_settings import SettingWrite
-
-    return SetupCenterDialog(
-        None,
-        app_version="0.7.127",
-        ripper_pin="edb73dd",
-        ripper_version="0.9.4-rc3+platterpus.32",
-        approved_by_round=round_no,
-        dependency_report=None,
-        actions={},
-        config=Config(),
-        save_setting=lambda _f, _v: SettingWrite(applied=True, message=""),
-    )
-
-
-def test_setup_center_says_approved_build_and_keeps_the_round_in_the_tooltip(
-    qapp: QApplication,
-) -> None:
+def test_about_says_the_approved_build_plainly_and_keeps_the_round_under_details() -> (
+    None
+):
     """REGRESSION (W2): "Approved build: … from handshake round 40".
 
-    And (2026-12-04, Terms both projects use): it then read "Tested build",
-    which beside About's "Build under test" read as the build being tested.
+    Setup & Updates showed it until TASKS R348 retired that window; About's
+    Approved build row carries it now, its first words plain (TASKS R306) and
+    the round on the Details line under it, for the owner and a bug report. And
+    (2026-12-04, Terms both projects use): it once read "Tested build", which
+    beside About's "Build under test" read as the build being tested.
     """
-    center = _setup_center(40)
-    try:
-        label = center._ripper_status_label  # type: ignore[attr-defined]
-        text = label.text()
-        assert "Approved build: edb73dd (0.9.4-rc3+platterpus.32)" in text, text
-        assert "the build this version of Platterpus installs" in text, text
-        assert "Tested build" not in text, text
-        assert "handshake" not in text.lower(), text
-        assert "round" not in text.lower(), text
-        # The detail is kept, one hover away, for the owner and a bug report.
-        assert "handshake round 40" in label.toolTip()
-    finally:
-        center.close()  # type: ignore[attr-defined]
+    from platterpus import handshake_approval, ripper_standing
+
+    rows = ripper_standing.about_lines(None)
+    labels = [label for label, _text in rows]
+    approved = dict(rows)["Approved build"]
+    assert "the build this platterpus installs" in approved.lower(), approved
+    assert "Tested build" not in labels
+    assert "handshake" not in approved.lower() and "round" not in approved.lower()
+    details = rows[labels.index("Approved build") + 1]
+    assert details[0] == "Details"
+    assert f"handshake round {handshake_approval.APPROVED_BY_ROUND}" in details[1]
 
 
 def _dep_summary(monkeypatch: pytest.MonkeyPatch, report: object) -> str:

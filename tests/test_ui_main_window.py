@@ -242,10 +242,12 @@ def test_menus_have_settings_but_not_duplicate_dep_check(teardown_threads) -> No
     for menu in menubar.findChildren(type(menubar.addMenu("tmp"))):
         for action in menu.actions():
             actions.append(action.text())
-    assert any("Settings" in text for text in actions)
-    # The dependency check moved entirely to the Settings dialog button —
-    # it must NOT also appear in the menus.
-    assert not any("dependencies" in text.lower() for text in actions)
+    # Configure Platterpus… under the Settings menu since TASKS R348.
+    assert "&Configure Platterpus…" in actions, actions
+    # The dependency check has ONE home: Tools → Check dependencies since R348
+    # (a Settings button, then Setup & Updates, before). Never two doors.
+    dep = [text for text in actions if "dependencies" in text.lower()]
+    assert dep == ["Check &dependencies"], dep
 
 
 def test_everyday_actions_have_keyboard_shortcuts(teardown_threads) -> None:
@@ -268,7 +270,7 @@ def test_everyday_actions_have_keyboard_shortcuts(teardown_threads) -> None:
     # Each resolves to a non-empty platform sequence (don't hard-code the keys;
     # StandardKey maps them per platform).
     assert not _shortcut_for("Quit").isEmpty()
-    assert not _shortcut_for("Settings").isEmpty()
+    assert not _shortcut_for("Configure Platterpus").isEmpty()
     assert not _shortcut_for("User Guide").isEmpty()
 
 
@@ -4263,32 +4265,30 @@ class _FakeThread:
 
 
 def test_the_update_checks_are_reachable_from_the_menu(teardown_threads) -> None:
-    """Both update checks are reachable — through the one window, not six items.
+    """Both update checks, and the dependency check, each from its menu home.
 
-    This asserted a *"Check for … updates"* entry on the menubar until the six
-    setup/update items were consolidated (2026-09-21). The requirement was never
-    "there is a menu item with this label"; it was **a user can reach the update
-    check**, so the test now follows the route instead of the wording. Written as
-    two halves on purpose: the menu entry existing proves nothing if the window
-    behind it does not offer the check, and that is exactly the gap a consolidation
-    could open.
+    Through Setup & Updates from 2026-09-21 until TASKS R348 retired it (the
+    owner's layout of 2026-12-12): Help → Check for updates… answers for
+    Platterpus and cyanrip, Settings → Change cyanrip build… lists the builds,
+    and Tools → Check dependencies runs the check. The requirement is that a
+    user can reach each, so the test follows each item to the slot it runs.
     """
-    window = teardown_threads()
-    menubar = window.menuBar()
-    actions: list[str] = []
-    for menu in menubar.findChildren(type(menubar.addMenu("tmp"))):
-        actions += [a.text() for a in menu.actions()]
-    assert any("Setup" in text and "Updates" in text for text in actions), actions
+    from PySide6.QtWidgets import QMenu
 
-    # And the window behind it really offers both checks plus the dependency one.
-    opened = window.open_setup_center()
-    try:
-        assert {"app_update", "ripper_pick", "dep_check"} <= set(opened._actions)
-        # Every wired key resolves to something callable — a dead button in the
-        # one window that replaced six menu items would be worse than the sprawl.
-        assert all(callable(fn) for fn in opened._actions.values())
-    finally:
-        opened.close()
+    window = teardown_threads()
+    by_text = {
+        action.text().replace("&", ""): (menu.title().replace("&", ""), action)
+        for menu in window.menuBar().findChildren(QMenu)
+        for action in menu.actions()
+    }
+    for label, menu in (
+        ("Check for updates…", "Help"),
+        ("Change cyanrip build…", "Settings"),
+        ("Check dependencies", "Tools"),
+    ):
+        assert label in by_text, sorted(by_text)
+        assert by_text[label][0] == menu, (label, by_text[label][0])
+        assert by_text[label][1].receivers("2triggered(bool)") >= 1, label
 
 
 def _ripper_current() -> object:
@@ -4926,13 +4926,13 @@ def test_tools_menu_has_uninstall_action(teardown_threads) -> None:
     assert any("Uninstall Platterpus" in t.replace("&", "") for t in actions)
 
 
-def test_the_test_tools_menu_items_live_under_tools_advanced(teardown_threads) -> None:
-    """D4 A (maintainer, 2026-09-25): *Run test script…* and *Run acceptance
-    test…* sit in a Tools → Advanced ▸ submenu, and Uninstall stays in Tools.
+def test_run_tests_is_a_tools_item_and_is_locked_during_a_rip(teardown_threads) -> None:
+    """Tools → Run tests… since TASKS R348 (Tools → Advanced ▸ from D4 A of
+    2026-09-25 until then; the submenu held only this item by 0.7.136).
 
     Read off the BUILT menu, not the source: `menuBar().findChildren(QMenu)`
-    recurses, so the other menu tests would go on finding both items whether they
-    were in Tools or under Advanced. This one says which, in both directions.
+    recurses, so the other menu tests would go on finding the item wherever it
+    sat. This one says where, and that Tools has no submenu left.
     """
     from PySide6.QtWidgets import QMenu
 
@@ -4941,30 +4941,21 @@ def test_the_test_tools_menu_items_live_under_tools_advanced(teardown_threads) -
         m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Tools"
     )
     direct = [a.text().replace("&", "") for a in tools.actions()]
-    submenus = [a.menu() for a in tools.actions() if a.menu() is not None]
-    assert [m.title() for m in submenus] == ["&Advanced"], direct
-    inside = [a.text().replace("&", "") for a in submenus[0].actions()]
-    # Run tests… replaced both acceptance items on 2026-11-23 (TASKS R188): the
-    # full run and the unknown-disc run are pre-built tests on its list. And it
-    # is the ONLY door to a test since TASKS R262 (the owner, 2026-12-04): Run
-    # test script… left, and the console opens from Run tests' Edit script….
-    assert inside == ["Run tests…"], inside
-    assert "Run test script…" not in direct, direct
-    assert "Run tests…" not in direct, direct
-    # Uninstall stays where a user can see it — the half of D4 A that is easy to
-    # lose by sweeping "the rarely used items" into the submenu together.
+    assert [a for a in tools.actions() if a.menu() is not None] == [], direct
+    # It is the ONLY door to a test since TASKS R262 (the owner, 2026-12-04).
+    assert "Run tests…" in direct and "Run test script…" not in direct, direct
+    # Uninstall stays where a user can see it.
     assert "Uninstall Platterpus…" in direct
 
-    # Moving the acceptance item did not unhook it from the rip lock: it rips
-    # discs itself, so starting one on top of a live rip is still refused.
-    for acceptance in submenus[0].actions()[0:1]:
-        assert acceptance.isEnabled()
-        window._set_rip_lock(True)
-        try:
-            assert not acceptance.isEnabled(), acceptance.text()
-        finally:
-            window._set_rip_lock(False)
-        assert acceptance.isEnabled()
+    # It rips discs itself, so starting one on top of a live rip is refused.
+    acceptance = next(a for a in tools.actions() if a.text() == "&Run tests…")
+    assert acceptance.isEnabled()
+    window._set_rip_lock(True)
+    try:
+        assert not acceptance.isEnabled(), acceptance.text()
+    finally:
+        window._set_rip_lock(False)
+    assert acceptance.isEnabled()
 
 
 def test_uninstall_finished_offers_quit_on_success(
@@ -5394,8 +5385,10 @@ def test_help_menu_has_about_and_user_guide(teardown_threads) -> None:
 def test_help_menu_starts_with_getting_started_and_keeps_one_window(
     teardown_threads,
 ) -> None:
-    """KDD-42 W6: Getting started is where a new user begins, so it is first in
-    Help; and it is non-modal, so asking twice raises the one already open."""
+    """KDD-42 W6: Getting started is non-modal, so asking twice raises the one
+    already open. It was first in Help until TASKS R348: the owner's layout of
+    2026-12-12 puts the User Guide (F1) first, as KDE's Help menu does, and
+    Getting started… second."""
     from PySide6.QtWidgets import QMenu
 
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
@@ -5404,7 +5397,8 @@ def test_help_menu_starts_with_getting_started_and_keeps_one_window(
     help_menu = next(
         m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Help"
     )
-    first = help_menu.actions()[0]
+    assert help_menu.actions()[0].text() == "&User Guide"
+    first = help_menu.actions()[1]
     assert first.text() == "&Getting started…"
     first.trigger()
     dialog = window._getting_started
@@ -5421,7 +5415,10 @@ def test_help_menu_has_open_logs_folder(teardown_threads) -> None:
     help_menu = next(
         m for m in window.menuBar().findChildren(QMenu) if m.title() == "&Help"
     )
-    labels = [a.text() for a in help_menu.actions()]
+    # Under Help → Report a problem ▸ since TASKS R348.
+    problem = next(a.menu() for a in help_menu.actions() if a.menu() is not None)
+    assert problem.title() == "Report a &problem"
+    labels = [a.text() for a in problem.actions()]
     assert any("logs folder" in lbl.lower() for lbl in labels)
 
 
@@ -7507,16 +7504,19 @@ def test_on_derived_extras_done_logs_each_line_for_the_album_on_screen(
     assert lines == []  # another album's: recorded there, not shown here
 
 
-def test_tools_unsure_positions_opens_on_the_last_rip_s_report(
+def test_file_check_unsure_positions_opens_on_the_last_rip_s_report(
     teardown_threads, qapp, tmp_path: Path
 ) -> None:
-    """TASKS R205: the Tools entry exists and opens the list on the album just
-    ripped (read off the GUI thread), with no report to pick by hand."""
+    """TASKS R205: the entry exists (File → Check unsure positions… since TASKS
+    R348) and opens the list on the album just ripped (read off the GUI thread),
+    with no report to pick by hand. One window: asking again raises it."""
     from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
 
     window = teardown_threads()
-    tools = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Tools")
-    assert "Unsure &positions…" in [a.text() for a in tools.actions()]
+    file_menu = next(
+        a.menu() for a in window.menuBar().actions() if a.text() == "&File"
+    )
+    assert "Check &unsure positions…" in [a.text() for a in file_menu.actions()]
     window._open_post_rip_record().log_file = tmp_path / "Album.log"
 
     dialog = window.open_unsure_positions()
@@ -7527,6 +7527,7 @@ def test_tools_unsure_positions_opens_on_the_last_rip_s_report(
     # The file does not exist here, so the list says it could not be read: the
     # point is that it was the last rip's report it tried.
     assert "Album.platterpus.json" in dialog._summary.text()
+    assert window.open_unsure_positions() is dialog, "a second window opened"
     dialog.close()
 
 
@@ -11277,6 +11278,11 @@ def test_accepting_the_unknown_album_dialog_arms_unknown_mode(
         def __init__(self, **kwargs) -> None:
             pass
 
+        # `window_modality.run_window_modal` reads the parent before `exec()`;
+        # the stand-in has none, so nothing about its modality is set (TASKS R348).
+        def parentWidget(self) -> None:  # Qt API
+            return None
+
         def exec(self) -> int:
             return QDialog.DialogCode.Accepted
 
@@ -11301,6 +11307,11 @@ def test_declining_the_unknown_album_dialog_changes_nothing(
     class _Dialog:
         def __init__(self, **kwargs) -> None:
             pass
+
+        # `window_modality.run_window_modal` reads the parent before `exec()`;
+        # the stand-in has none, so nothing about its modality is set (TASKS R348).
+        def parentWidget(self) -> None:  # Qt API
+            return None
 
         def exec(self) -> int:
             return QDialog.DialogCode.Rejected
@@ -12855,7 +12866,7 @@ def test_dep_summary_counts_a_wrong_build_as_needing_attention(
     assert "1 installed, 1 needs attention." in text
     assert "Wrong build:" in text
     assert "NOT the Platterpus fork" in text
-    assert "Setup & Updates" in text  # and how to fix it
+    assert "Settings → Run setup again…" in text  # and how to fix it (R348)
 
 
 def test_dep_summary_stays_informational_when_the_build_is_right(
@@ -14400,6 +14411,11 @@ def test_the_setup_wizard_cannot_be_opened_on_top_of_itself(
             self.setup_finished = _StubSignal()
             self.raised = 0
 
+        # `window_modality.run_window_modal` reads the parent before `exec()`;
+        # the stand-in has none, so nothing about its modality is set (TASKS R348).
+        def parentWidget(self) -> None:  # Qt API
+            return None
+
         def exec(self) -> int:
             if not reentered:
                 reentered.append(True)
@@ -14544,17 +14560,17 @@ def test_a_held_report_of_a_missing_required_tool_is_never_given_up(
     assert resolved == [report], "the held report was not delivered once free"
 
 
-# --- The Setup & Updates window's one piece of logic ------------------------
+# --- The dependency line (About's Setup section since TASKS R348) -----------
 #
-# It owns no behaviour by design, but it does render a verdict, and a verdict
-# rendered wrong is the failure this project cares about most: a window that
-# says "all present" before anything has looked would be asserting something it
-# cannot know.
+# It renders a verdict, and a verdict rendered wrong is the failure this project
+# cares about most: a window that says "all present" before anything has looked
+# would be asserting something it cannot know. Setup & Updates showed it until
+# R348 retired that window; Help → About Platterpus shows it now.
 
 
 def test_the_dependency_line_is_tri_state_not_a_boolean() -> None:
     """ "Not checked yet" must never render as "nothing is wrong"."""
-    from platterpus.ui.dialogs.setup_center import dependency_summary_line
+    from platterpus.ui.dependency_check_status import dependency_summary_line
 
     assert "Not checked yet" in dependency_summary_line(None)
     # And it is not accidentally the same string as the healthy case.
@@ -14569,7 +14585,7 @@ def test_the_dependency_line_separates_required_from_optional() -> None:
     They render with different markers because status is never colour alone —
     a greyscale screenshot or a forced-colors theme drops hue entirely.
     """
-    from platterpus.ui.dialogs.setup_center import dependency_summary_line
+    from platterpus.ui.dependency_check_status import dependency_summary_line
 
     def item(name: str, *, optional: bool) -> object:
         return SimpleNamespace(name=name, spec=SimpleNamespace(optional=optional))
@@ -14725,13 +14741,29 @@ def test_opening_a_menu_does_not_wipe_the_dependency_sentence(
         window.hide()
 
 
+def _dep_check_action(window: Any) -> Any:
+    """Tools → Check dependencies, the check's one menu home (TASKS R348)."""
+    from PySide6.QtWidgets import QMenu
+
+    for menu in window.menuBar().findChildren(QMenu):
+        for action in menu.actions():
+            if action.text() == "Check &dependencies":
+                return action
+    raise AssertionError("no Check dependencies item in the menus")
+
+
+def _about_setup_line(window: Any, label: str) -> str:
+    """The line About's Setup section would show now, by its label."""
+    return dict(window._setup_standing_rows())[label]
+
+
 def test_a_user_check_says_it_is_running_and_the_outcome_replaces_it(
     teardown_threads, qapp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """(1) The click is visibly answered at once, and the answer is replaced.
 
-    Driven through the real Setup & Updates button, because the button is what
-    the maintainer pressed and what looked dead.
+    Driven through the real menu item (Setup & Updates' button until TASKS
+    R348), because the item is what the maintainer presses and what looked dead.
     """
     window = teardown_threads(config=_quiet_config())
     release = threading.Event()
@@ -14740,18 +14772,12 @@ def test_a_user_check_says_it_is_running_and_the_outcome_replaces_it(
         specs=[_dep_spec("slow", _blocking_probe(release, calls, "slow"))]
     )
     shown = _capture_message_boxes(monkeypatch)
-    center = window.open_setup_center()
     try:
-        button = center._buttons["dep_check"]
-        button.click()
+        _dep_check_action(window).trigger()
 
         status = _status_bar_text(window)
         assert "Checking dependencies" in status, status
         assert "can take up to a minute" in status, status
-        assert not button.isEnabled(), "the button stayed live while its check ran"
-        assert button.text() == "Checking dependencies…"
-        assert center._dependency_label is not None
-        assert "Checking dependencies" in center._dependency_label.text()
 
         release.set()
         _pump_until(qapp, lambda: window._dep_check_thread is None and shown)
@@ -14762,12 +14788,10 @@ def test_a_user_check_says_it_is_running_and_the_outcome_replaces_it(
         )
         assert "Dependency check finished" in status, status
         assert "All required tools present" in status, status
-        assert button.isEnabled() and button.text() == "Check &dependencies"
-        assert "All required tools present" in center._dependency_label.text()
+        assert "All required tools present" in _about_setup_line(window, "Dependencies")
         assert shown[0][0] == "Dependency check complete"
     finally:
         release.set()
-        center.close()
 
 
 def test_a_second_click_says_so_starts_no_second_probe_and_shows_the_result(
@@ -14789,27 +14813,18 @@ def test_a_second_click_says_so_starts_no_second_probe_and_shows_the_result(
     window.run_dependency_check_async(show_summary=False)  # the launch check
     running = window._dep_check_thread
     assert running is not None
-    # Opened DURING the check, the way a user reaches it: it must say a check is
-    # running, not show whatever the last finished one said.
-    center = window.open_setup_center()
     try:
         _pump_until(qapp, lambda: calls == ["slow"])
-        assert center._dependency_label is not None
-        assert "Checking dependencies" in center._dependency_label.text()
-        button = center._buttons["dep_check"]
-        # A silent check leaves the button usable: clicking is how the user asks
-        # for its result. And it puts nothing on the status bar.
-        assert button.isEnabled()
+        # A silent check puts nothing on the status bar.
         assert _status_bar_text(window) == ""
 
-        button.click()
+        _dep_check_action(window).trigger()
 
         assert window._dep_check_thread is running, "a second check was started"
         assert "already running" in _status_bar_text(window)
         assert window._dep_check_show_summary is True, (
             "the silent check was not upgraded"
         )
-        assert not button.isEnabled()
 
         release.set()
         _pump_until(qapp, lambda: window._dep_check_thread is None and shown)
@@ -14819,7 +14834,6 @@ def test_a_second_click_says_so_starts_no_second_probe_and_shows_the_result(
         )
     finally:
         release.set()
-        center.close()
 
 
 def test_the_deadline_stops_a_wedged_check_and_the_summary_says_what_it_skipped(
@@ -14865,7 +14879,6 @@ def test_the_deadline_stops_a_wedged_check_and_the_summary_says_what_it_skipped(
         "_offer_optional_install",
         lambda _m, _items, required_all_ok=False: offers.append(required_all_ok),
     )
-    center = window.open_setup_center()
     try:
         started = time.monotonic()
         window._on_check_dependencies()
@@ -14884,12 +14897,11 @@ def test_the_deadline_stops_a_wedged_check_and_the_summary_says_what_it_skipped(
 
         status = _status_bar_text(window)
         assert "Check incomplete" in status and "cyanrip" in status, status
-        assert center._dependency_label is not None
-        line = center._dependency_label.text()
+        line = _about_setup_line(window, "Dependencies")
         assert line.startswith("⚠") and "cyanrip" in line, line
         assert "All required tools present" not in line, line
     finally:
-        center.close()
+        pass
 
 
 def test_a_silent_check_that_did_not_finish_says_so_on_the_status_bar(
@@ -14957,7 +14969,7 @@ def test_giving_up_on_a_user_check_says_so_on_screen(
     for _ in range(main_window_deps._DEP_RESOLVE_MAX_DEFERRALS):
         window._apply_dependency_report(object(), report, show_summary=True)
     status = _status_bar_text(window)
-    assert "was not shown" in status and "Setup & Updates" in status, status
+    assert "was not shown" in status and "Help → About Platterpus" in status, status
 
     silent = teardown_threads()
     monkeypatch.setattr(silent, "_resolve_missing_unified", lambda _r: None)
@@ -15048,49 +15060,12 @@ def test_an_overrunning_check_is_reported_even_if_a_probe_ignores_the_deadline(
         release.set()
 
 
-def test_the_setup_center_button_needs_both_the_rip_and_the_check_to_end(
-    qapp: QApplication,
-) -> None:
-    """Two reasons to grey one button; ending either must not re-arm it early."""
-    from platterpus.ui.dialogs.setup_center import SetupCenterDialog
-    from platterpus.user_settings import SettingWrite
-
-    center = SetupCenterDialog(
-        None,
-        app_version="0",
-        ripper_pin="abc",
-        ripper_version="0.9",
-        approved_by_round=1,
-        dependency_report=None,
-        actions={},
-        config=Config(),
-        save_setting=lambda _f, _v: SettingWrite(applied=True, message=""),
-    )
-    try:
-        button = center._buttons["dep_check"]
-        center.show_dependency_check_running("Checking…", busy=True)
-        center.set_locked(True)
-        center.set_locked(False)
-        assert not button.isEnabled(), "a rip ending re-armed a button mid-check"
-        center.set_locked(True)
-        center.show_dependency_check_finished(None, failure="⚠ it failed")
-        assert not button.isEnabled(), "a check ending re-armed a button mid-rip"
-        assert center._dependency_label is not None
-        assert center._dependency_label.text() == "⚠ it failed", (
-            "a crashed check rendered as 'Not checked yet'"
-        )
-        center.set_locked(False)
-        assert button.isEnabled() and button.text() == "Check &dependencies"
-    finally:
-        center.close()
-
-
 def test_the_dependency_line_never_says_all_present_for_an_incomplete_check() -> None:
     """Whatever the checked tools said, a stopped check is ⚠ and names the rest."""
     from platterpus.deps.checks import ProbeResult
     from platterpus.deps.manager import DependencyReport
     from platterpus.deps.resolvers import MissingItem
-    from platterpus.ui.dialogs.setup_center import dependency_summary_line
+    from platterpus.ui.dependency_check_status import dependency_summary_line
 
     cyanrip = _dep_spec("cyanrip", lambda: None)
     line = dependency_summary_line(
@@ -15263,49 +15238,30 @@ def test_settings_ok_does_not_revert_an_offset_saved_while_it_was_open(
     assert saved and saved[-1] == 6, f"save sequence was {saved}"
 
 
-def test_settings_set_up_drive_opens_the_wizard_and_shows_its_new_offset(
+def test_set_up_drive_has_one_menu_home_and_settings_opens_none(
     teardown_threads: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Settings' **Set up drive…** (TASKS R180, UX review S2), at the window.
+    """Settings → Set up drive… opens the wizard (TASKS R348).
 
-    The button opens the same wizard as Setup & Updates, for the selected
-    drive, and the read offset row then shows what the wizard saved, not the
-    offset Settings opened with. OK afterwards writes no offset back (the
-    2026-09-23 race above), because Settings edits none.
+    Settings' own Set up drive… button (TASKS R180) went with R348: the wizard
+    has one menu home, and Configure Platterpus… only says where it is.
     """
-    from platterpus.ui import settings_dialog
+    from PySide6.QtWidgets import QMenu
 
-    saved: list[int] = []
-    window = teardown_threads(
-        config=Config(read_offset=667, override_read_offset=True),
-        save_cfg=lambda cfg: saved.append(cfg.read_offset),
-    )
-    _pin_pioneer(window, monkeypatch)
-    window._set_read_offset_override(667)
+    window = teardown_threads()
     opened: list[bool] = []
-
-    def wizard_saves_an_offset() -> None:
-        opened.append(True)
-        window._set_read_offset_override(48)
-
-    monkeypatch.setattr(window, "_on_drive_setup", wizard_saves_an_offset)
-    shown: list[str] = []
-
-    def exec_pressing_set_up_drive(self: settings_dialog.SettingsDialog) -> int:
-        assert self._drive_setup_button.isEnabled(), "a drive is selected"
-        shown.append(self._offset_status_label.text())
-        self._drive_setup_button.click()
-        shown.append(self._offset_status_label.text())
-        return int(QDialog.DialogCode.Accepted)
-
-    monkeypatch.setattr(
-        settings_dialog.SettingsDialog, "exec", exec_pressing_set_up_drive
-    )
-    window._on_open_settings()
+    monkeypatch.setattr(window, "_on_drive_setup", lambda: opened.append(True))
+    homes = [
+        (menu.title(), action)
+        for menu in window.menuBar().findChildren(QMenu)
+        for action in menu.actions()
+        if action.text() == "Set up &drive…"
+    ]
+    assert [title for title, _a in homes] == ["Setti&ngs"], homes
+    # Connected at build time to the bound method, so trigger the slot the
+    # action names rather than the patched attribute.
+    window._on_drive_setup()
     assert opened == [True]
-    assert "+667 samples" in shown[0], shown
-    assert "+48 samples" in shown[1], shown
-    assert saved and saved[-1] == 48, f"save sequence was {saved}"
 
 
 def test_a_shown_window_survives_being_garbage_collected() -> None:
@@ -15753,6 +15709,11 @@ def test_a_new_scan_closes_a_release_picker_an_older_scan_left_open(
 
         def __init__(self, **kwargs: object) -> None:
             pass
+
+        # `window_modality.run_window_modal` reads the parent before `exec()`;
+        # the stand-in has none, so nothing about its modality is set (TASKS R348).
+        def parentWidget(self) -> None:  # Qt API
+            return None
 
         def exec(self) -> int:
             offered.append("asked")

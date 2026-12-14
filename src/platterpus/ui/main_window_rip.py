@@ -139,6 +139,7 @@ from platterpus.ui.unknown_album import (
     apply_track_tags,
     launch_picard_for,
 )
+from platterpus.ui.window_modality import run_window_modal
 from platterpus.verdict import expected_track_total, recount_accuraterip_summary
 from platterpus.verified_read_chase import (
     KEPT_FIRST_READ,
@@ -642,7 +643,7 @@ class RipMixin(MainWindowShared):
                 "start — an accurate read offset is what makes the rip "
                 "bit-perfect, and each drive has its own.\n\n"
                 "Your drive is not in AccurateRip's drive list, so its offset is not "
-                "known. Open Tools → Setup & Updates… → Set up drive…, type the "
+                "known. Open Settings → Set up drive…, type the "
                 "offset into Read offset (samples), and click Save offset.\n\n"
                 "Open the drive-setup wizard now?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -1008,7 +1009,7 @@ class RipMixin(MainWindowShared):
         )
         cancel_btn = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel_btn)  # safest default: do nothing
-        box.exec()
+        run_window_modal(box)
         clicked = box.clickedButton()
         # `is not None` FIRST: a dismissed box reports no clicked button (None), and
         # with Replace withheld `None is replace_btn` would be True — a closed prompt
@@ -3712,7 +3713,7 @@ class RipMixin(MainWindowShared):
             # line says the test bundle is the one to send instead.
             what_to_send = (
                 "This is the one file to send if you are reporting a problem. It "
-                f"is in {path.parent}; Help → Open the folder of files to send "
+                f"is in {path.parent}; Help → Report a problem → Open the folder of files to send "
                 "opens that folder at any time."
                 if path.parent == SEND_DIR
                 else "This rip is part of a test run, whose test bundle carries "

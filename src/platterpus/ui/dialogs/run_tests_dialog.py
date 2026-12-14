@@ -1,4 +1,4 @@
-"""Tools → Advanced → Run tests… — choose a test, see what it will do, run it.
+"""Tools → Run tests… — choose a test, see what it will do, run it.
 
 **The owner's design** (TASKS R188, 2026-11-17; screenshots approved
 2026-11-23). One screen in place of *Run acceptance test…*, *Run acceptance test

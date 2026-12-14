@@ -36,15 +36,9 @@ _KEPT_ON_PURPOSE: Final[dict[tuple[str, str], str]] = {
         "one guide per window, built once and raised again on every later open, "
         "so it is reused, not leaked"
     ),
-    ("ui/main_window_provision.py", "open_setup_center"): (
-        "held on `self._setup_center`, which a dozen methods read; a closed one "
-        "is replaced on the next open and stays behind until the window goes. "
-        "Deleting it on close needs every reader to forget it first (a known "
-        "gap, reported with B2)"
-    ),
     ("ui/main_window_provision.py", "open_script_console"): (
         "held on `self._script_console`, whose runner and timers outlive a "
-        "close by design; replaced on the next open, as Setup & Updates is"
+        "close by design; replaced on the next open"
     ),
     ("ui/main_window_update.py", "_begin_update_install"): (
         "the update's progress window, held on `self._install_dialog`; the "

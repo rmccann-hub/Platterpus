@@ -89,6 +89,12 @@ class AboutDialog(CenteredDialog):
     function that stops this dialog being told, called when the dialog closes, so
     a check that finishes after the dialog is gone never reaches a deleted widget.
     Without it (a test, or no window) there is no button.
+
+    ``standing`` gives the *Setup* section's lines (TASKS R348): what the last
+    dependency check found, whether setup has anything left to do, and the
+    selected drive's setup. Setup & Updates showed them beside its buttons until
+    it was retired; the buttons are menu items now and the lines are here, read
+    again when the dialog opens and after Check again.
     """
 
     def __init__(
@@ -96,9 +102,11 @@ class AboutDialog(CenteredDialog):
         parent: QWidget | None = None,
         *,
         recheck: Callable[[Callable[[], None]], Callable[[], None]] | None = None,
+        standing: Callable[[], list[tuple[str, str]]] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("About Platterpus")
+        self._standing: Callable[[], list[tuple[str, str]]] | None = standing
         # The width only: the fit sizes the height from the content (R283).
         self.resize(ABOUT_WIDTH_PX, 1)
 
@@ -123,7 +131,7 @@ class AboutDialog(CenteredDialog):
             layout.addWidget(logo)
         self._viewer: QTextBrowser = _markdown_viewer(
             self,
-            self._build_markdown(),
+            self._build_markdown(standing_rows=self._standing_rows()),
             "About Platterpus details",
             DocumentSizedBrowser,
         )
@@ -159,15 +167,40 @@ class AboutDialog(CenteredDialog):
     def _on_recheck_done(self) -> None:
         """The check landed: show the new versions and their new age."""
         self._stop_listening = None
-        self._viewer.setMarkdown(self._build_markdown())
+        self.refresh_setup()
         if self._recheck_button is not None:
             self._recheck_button.setText("Check &again")
             self._recheck_button.setEnabled(True)
+
+    def refresh_setup(self) -> None:
+        """Re-read the install's standing and show it, while the window is open.
+
+        About stays open beside everything else (TASKS R348), so a drive set up,
+        an offset saved or a dependency check that lands while it is open
+        changes what its *Setup* section must say; the window calls this then.
+        """
+        self._viewer.setMarkdown(
+            self._build_markdown(standing_rows=self._standing_rows())
+        )
 
     def _forget_recheck(self) -> None:
         if self._stop_listening is not None:
             self._stop_listening()
             self._stop_listening = None
+
+    def _standing_rows(self) -> list[tuple[str, str]]:
+        """The window's Setup lines now, or none without a window (a test)."""
+        return self._standing() if self._standing is not None else []
+
+    @staticmethod
+    def _standing_markdown(rows: list[tuple[str, str]]) -> str:
+        """The Setup section: one line each, its own words escaped (R348)."""
+        if not rows:
+            return ""
+        lines = "".join(
+            f"- **{label}:** {_markdown_literal(text)}\n" for label, text in rows
+        )
+        return f"### Setup\n{lines}\n"
 
     @staticmethod
     def _ripper_markdown(banner: str | None) -> str:
@@ -246,6 +279,7 @@ class AboutDialog(CenteredDialog):
         inventory: ComponentInventory | None = None,
         unchecked_note: str = "",
         ripper_banner: str | None = None,
+        standing_rows: list[tuple[str, str]] | None = None,
     ) -> str:
         if inventory is None:
             # One read of the store, so the rows, the note and the ripper section
@@ -265,6 +299,7 @@ class AboutDialog(CenteredDialog):
             f"- Qt: {lit(inventory['qt'] or qVersion())}\n"
             f"- PySide6: {lit(inventory['pyside6'] or PYSIDE_VERSION)}\n"
             f"- Platform: {lit(inventory['platform'] or platform.platform())}\n\n"
+            + AboutDialog._standing_markdown(standing_rows or [])
             + AboutDialog._components_markdown(inventory, unchecked_note)
             + AboutDialog._ripper_markdown(ripper_banner)
             + f"### Paths\n"

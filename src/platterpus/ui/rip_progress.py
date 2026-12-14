@@ -80,6 +80,10 @@ from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.external_open import open_path_externally
+
+# Re-exported so existing imports (and tests) can keep doing
+# `from platterpus.ui.rip_progress import accuraterip_verdict`; the canonical
+# home is the pure platterpus.verdict module.
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.status_colours import (
     PALETTE_EVENTS,
@@ -87,10 +91,6 @@ from platterpus.ui.status_colours import (
     apply_status_style,
     reapply_status_styles,
 )
-
-# Re-exported so existing imports (and tests) can keep doing
-# `from platterpus.ui.rip_progress import accuraterip_verdict`; the canonical
-# home is the pure platterpus.verdict module.
 from platterpus.ui.track_results import TrackResultCells, result_cells
 from platterpus.verdict import (
     accuraterip_contradictions,
@@ -1592,13 +1592,21 @@ class RipProgress(QWidget):
         """Open ``path`` in the in-app read-only viewer (IMP-1), passing along the
         same injected ``open_url`` so the viewer's "Open externally" button still
         defers to the OS. Import is local so the dialog module isn't pulled in
-        until the first view."""
+        until the first view.
+
+        **Beside the window, never blocking it** (TASKS R348's window rule: a
+        window to read never holds another). It was opened with ``exec()``, so
+        reading a rip's log froze the main window until the viewer closed.
+        Deleted when it closes; one per file shown, each parented to the window.
+        """
         from platterpus.ui.dialogs.file_viewer import FileViewerDialog
 
         dialog = FileViewerDialog(
             path, title=title, parent=self, open_url=self._open_url
         )
-        dialog.exec()
+        dialog.setModal(False)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
 
     def _on_view_log_clicked(self) -> None:
         # Prefer the backend's own .log once the rip has finished; during the

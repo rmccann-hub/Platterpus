@@ -81,7 +81,7 @@ _REFUSED_ADVICE: Final[str] = (
 )
 _FAILED_ADVICE: Final[str] = (
     "What you can do: check that flac and metaflac (1.4 or later) are installed "
-    "(Tools → Setup & Updates…), then rip the disc again; or clean the disc, or "
+    "(Tools → Check dependencies), then rip the disc again; or clean the disc, or "
     "rip it in another drive."
 )
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Check an old rip's three jobs on a worker thread, with a real ``cancel()`` (R204).
 
-Tools → Check an old rip… (``ui/old_rip_dialog.py``) starts one of three jobs
+File → Check an old rip… (``ui/old_rip_dialog.py``) starts one of three jobs
 here, never on the GUI thread (``CLAUDE.md``: every decode, hash and network
 wait takes far longer than a few milliseconds):
 

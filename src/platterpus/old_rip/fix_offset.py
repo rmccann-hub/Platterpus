@@ -92,7 +92,9 @@ def write_corrected(
     missing = rewriter.missing()
     if missing:
         return FixOutcome(
-            destination, False, f"{missing}; install it from Tools → Setup & Updates…"
+            destination,
+            False,
+            f"{missing}; install it with Settings → Run setup again…",
         )
     try:
         destination.mkdir(exist_ok=False)

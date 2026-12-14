@@ -522,6 +522,11 @@ class _RecordingDialog:
         #: The device the stand-in's check reads; "" when none runs.
         self.holding: str = ""
 
+    # `window_modality.run_window_modal` reads the parent before `exec()`;
+    # the stand-in has none, so nothing about its modality is set (TASKS R348).
+    def parentWidget(self) -> None:  # Qt API
+        return None
+
     def exec(self) -> int:
         self.open_during_exec = self.window._drive_setup_dialog
         return 0

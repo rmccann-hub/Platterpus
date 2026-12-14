@@ -68,7 +68,7 @@ NOT_YET_APPROVED_IN_REPORT: Final[str] = (
 #: Where a user goes to change the installed ripper. The same menu path the rest of
 #: the app names (``deps/build_notes.py``), so the instruction is identical wherever
 #: it appears.
-_SETUP_PATH: Final[str] = "Tools → Setup & Updates…"
+_SETUP_PATH: Final[str] = "Settings → Change cyanrip build…"
 
 
 def name_build(

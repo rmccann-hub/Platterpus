@@ -17,8 +17,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtGui import QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
+    QDialog,
     QFrame,
     QMainWindow,
     # Kept importable here: tests patch `platterpus.ui.main_window.QMessageBox`
@@ -53,7 +54,6 @@ from platterpus.drive_profile_store import DriveProfileStore
 from platterpus.parsers.rip_log import RereadAgreement
 from platterpus.read_speed_ladder import SpeedAttempt
 from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
-from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.disc_info_panel import DiscInfoPanel
 from platterpus.ui.drive_picker import DrivePicker
@@ -435,9 +435,13 @@ class MainWindow(
         # Help → Getting started, kept while open: it is non-modal (read while you
         # work), so a second request raises this one instead of opening another.
         self._getting_started: GettingStartedDialog | None = None
-        # Tools → Check an old rip… (TASKS R204), kept and raised like the guide;
+        # File → Check an old rip… (TASKS R204), kept and raised like the guide;
         # closeEvent closes it, which stops its worker thread.
         self._old_rip_dialog: OldRipDialog | None = None
+        # The other reading windows a menu opens (TASKS R348's window rule): the
+        # User Guide, About, Copy diagnostics and Check unsure positions. One of
+        # each, kept while open, by name (`_show_single_window`).
+        self._single_windows: dict[str, QDialog] = {}
         # The disc-id of the disc currently on screen. MB lookups echo the
         # disc-id they were fired for; a returned result whose context doesn't
         # match this is stale (from a disc the user already swapped away from)
@@ -465,13 +469,13 @@ class MainWindow(
         # Active rip's worker/thread; set during a rip, cleared on finish.
         self._rip_worker: RipWorker | None = None
         self._rip_thread: QThread | None = None
-        # Update-check worker/thread (Tools → Setup & Updates… → Check for updates); one at a
+        # Update-check worker/thread (Help → Check for updates…); one at a
         # time, joined in closeEvent so a slow check can't outlive the window.
         # Type declared on MainWindowShared (the mixins share it); a bare
         # assignment here so there's one source of truth for the type.
         self._update_worker = None
         self._update_thread: QThread | None = None
-        # The RIPPER update check (Setup & Updates' checks and Change cyanrip build…). Its own
+        # The RIPPER update check (Help → Check for updates… and Change cyanrip build…). Its own
         # slot rather than sharing the one above: the two checks answer different
         # questions and a user can plausibly run both, so sharing would make the
         # second silently no-op while the first was in flight.
@@ -1249,180 +1253,160 @@ class MainWindow(
     # --- Menus --------------------------------------------------------------
 
     def _build_menus(self) -> None:
-        # Standard, platform-aware keyboard shortcuts on the everyday actions
-        # so the keyboard reaches them without hunting the menus (Quit, Settings,
-        # Help). QKeySequence's StandardKey resolves to the right keys per
-        # platform (e.g. Ctrl+Q / Ctrl+, / F1 on Linux) and shows them in the
-        # menu automatically — part of the accessibility pass (gap #4).
+        """The menu bar: File, Rip, Tools, Settings, Help, in KDE's order.
+
+        **THE OWNER'S LAYOUT (TASKS R348, approved 2026-12-12).** The owner:
+        *"i see things in a certain drop down menu bar i would expect to be in
+        another, i see things that are in multiple places"*. File held only Quit,
+        Settings sat under Tools rather than in KDE's Settings menu, and Setup &
+        Updates was one window mixing the ripper's build, the dependencies, the
+        drive and a desktop shortcut. Each action now has ONE home, in the menu
+        KDE's guidelines put it in; Setup & Updates is retired and each of its
+        buttons is an item below, its status lines in Help → About Platterpus.
+
+        A second place is only ever a SHORTCUT to the same home, named the same:
+        the disc panel's album menu shows the very QActions the Rip menu holds.
+        `tests/test_window_map.py` holds the whole map (every menu item, every
+        window, how each opens), so a later change cannot give one action two
+        homes without that test saying so.
+
+        Standard, platform-aware shortcuts (QKeySequence's StandardKey: Ctrl+Q,
+        Ctrl+, and F1 on Linux) on the everyday actions, checked by
+        `standard_shortcut` (a PySide6 patch release once removed two of them).
+        """
         menubar = self.menuBar()
+
+        # --- File: the files Platterpus made (KDE: open, check, quit) ---------
         file_menu = menubar.addMenu("&File")
+        # Verify, and fix, a rip already on disk (TASKS R204). No-argument
+        # lambdas: `triggered` hands its slot a `checked` bool.
+        old_rip_action = file_menu.addAction("Check an &old rip…")
+        old_rip_action.triggered.connect(lambda: self.open_old_rip_check())
+        # Where the last rip was unsure, listed and playable (TASKS R205).
+        unsure_action = file_menu.addAction("Check &unsure positions…")
+        unsure_action.triggered.connect(lambda: self.open_unsure_positions())
+        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             standard_shortcut(QKeySequence.StandardKey.Quit, "Ctrl+Q")
         )
         quit_action.triggered.connect(self._on_quit_requested)
-        # The Rip menu (UX review A2): Start rip (Ctrl+R) shares the button's state
-        # and handler (`RipControls.bind_start_action`). Alt+I: Alt+R is Refresh.
+
+        # --- Rip: the disc in the drive ---------------------------------------
+        # Start rip (Ctrl+R) shares the button's state and handler
+        # (`RipControls.bind_start_action`). Alt+I: Alt+R is Refresh.
         rip_menu = menubar.addMenu("R&ip")
         self._rip_controls.bind_start_action(rip_menu.addAction("&Start rip"))
-        # In the Rip menu ONLY (the owner, 2026-12-04, TASKS R262): it was in File
-        # too, one action in two menus, and a second door to one room is a second
-        # place to look. One wording for the item, its window and its button.
         unknown_action = rip_menu.addAction("Rip as &unknown album…")
         unknown_action.triggered.connect(self._on_rip_as_unknown)
-        # For a disc MusicBrainz did not match by its ID (TASKS R207); also in the
-        # album menu, as one action. A lambda: `triggered` passes a `checked` bool.
+        # For a disc MusicBrainz did not match by its ID (TASKS R207).
         find_action = rip_menu.addAction("Find the &release by hand…")
         find_action.triggered.connect(lambda: self.open_find_release())
-
-        tools_menu = menubar.addMenu("&Tools")
-        settings_action = tools_menu.addAction("&Settings…")
-        settings_action.setShortcut(
-            standard_shortcut(QKeySequence.StandardKey.Preferences, "Ctrl+,")
-        )
-        settings_action.triggered.connect(self._on_open_settings)
-
-        # ONE ENTRY POINT FOR SETUP, DEPENDENCIES AND BOTH UPDATE CHECKS.
-        #
-        # Real-user report, 2026-09-21: *"Why the need for 2 menu items for
-        # updating, and a separate for set up and dependcies, can't this all be
-        # shown on one window?"* It could, and the split was not a design — it was
-        # six items accreted one per feature, across two menus, with the
-        # dependency check reachable only from a button inside Settings. Somebody
-        # asking "is my install healthy?" had to know which menu held which half.
-        #
-        # What this replaced: Tools → *Set up Platterpus…*, *Add app shortcut*,
-        # *Set up drive…*, and Help → *Check for updates…*, *Check for cyanrip
-        # updates…*, *Install a cyanrip build…*. All six are sections of the one
-        # window now, and every operator instruction that named an old path was
-        # updated in the same commit — a menu path is an exact string to the
-        # person following it, and a stale one is a dead end.
-        setup_center_action = tools_menu.addAction("Setup && &Updates…")
-        setup_center_action.triggered.connect(self.open_setup_center)
-        # Where the last rip was unsure, listed and playable (TASKS R205). A
-        # no-argument lambda: `triggered` hands its slot a `checked` bool.
-        unsure_action = tools_menu.addAction("Unsure &positions…")
-        unsure_action.triggered.connect(lambda: self.open_unsure_positions())
-        # Verify, and fix, a rip already on disk (TASKS R204, the owner's word of
-        # 2026-12-05). Alt+C: no other Tools item uses it.
-        old_rip_action = tools_menu.addAction("&Check an old rip…")
-        old_rip_action.triggered.connect(lambda: self.open_old_rip_check())
-
-        # SET COVER ART FROM FILE… ACTS ON THE ALBUM ON SCREEN, so its home is the
-        # album's right-click menu on the disc panel (maintainer, 2026-09-27;
-        # `ui/album_menu.py`). ONE QAction shown in both places: the same slot and
-        # the same enabled state by construction, never two kept in step by hand.
-        # Alt+F, not the old Alt+C: the album menu opens with Copy, which is Alt+C.
-        #
-        # **Tools no longer lists it, from 0.6.63.** It stayed in Tools for 0.6.62
-        # only, so nobody who learned it there lost it the day it moved, and the
-        # 0.6.63 version bump failed until it was gone
-        # (`tests/test_ui_main_window.py::test_the_transitional_tools_cover_entry_is_gone_by_its_release`).
-        # The action is built here, owned by the window, and shown only by the
-        # disc panel's two album menus.
-        cover_from_file_action = QAction("Set cover art from &file…", self)
+        # It acts on the album on screen (maintainer, 2026-09-27), so its home
+        # is the Rip menu, and the disc panel's album menu shows the SAME two
+        # QActions as shortcuts: one slot, one enabled state, one wording, by
+        # construction rather than kept in step by hand (`ui/album_menu.py`).
+        cover_from_file_action = rip_menu.addAction("Set cover art from &file…")
         cover_from_file_action.triggered.connect(self._on_set_cover_art_from_file)
         self._disc_info_panel.set_album_actions([cover_from_file_action, find_action])
 
-        # Diagnose drive access… lives in Setup & Updates → Drive, beside Set up
-        # drive… (2026-09-24): one place for the drive, not one item per menu.
-
-        # THE TEST TOOL LIVES UNDER Tools → Advanced ▸ (maintainer decision D4 A,
-        # 2026-09-25): somebody who has never written a rig script should not
-        # have to read past it. Uninstall stays in Tools itself, where people can
-        # see it. An Alt-letter only has to be unique within the menu that is
-        # open, and `tests/test_ui_conformance.py` checks every submenu as its
-        # own group.
-        #
-        # **ONE DOOR TO A TEST (the owner, 2026-12-04, TASKS R262).** Advanced
-        # also held *Run test script…*, a second way to start a script, which ran
-        # it outside a test session: no session folder, no settings restore. The
-        # test-script console now opens only from Run tests (Edit script…), and
-        # its Run starts a session the way Run tests does.
-        advanced_menu = tools_menu.addMenu("&Advanced")
-
-        # EVERY TEST, ONE SCREEN (TASKS R188, the owner's design of 2026-11-17):
-        # Run tests… replaced "Run acceptance test…" and "Run acceptance test
-        # with an unknown disc…", and the console's pickers. A pre-built test, a
-        # combination of blocks or a script file; each starts the same overnight
-        # session (`ProvisioningMixin.run_acceptance_session`). It used to be two
-        # bash scripts and a thing to remember in the morning; the maintainer's
-        # ruling was that a program that hands back commands is handing back work.
-        # A no-argument lambda: `triggered` hands its slot a `checked` bool.
-        run_tests_action = advanced_menu.addAction("&Run tests…")
+        # --- Tools: checks and tests that change nothing on their own --------
+        tools_menu = menubar.addMenu("&Tools")
+        # Its result says itself (the status bar and a summary); it opens no
+        # window to finish in, so no "…".
+        dep_check_action = tools_menu.addAction("Check &dependencies")
+        dep_check_action.triggered.connect(self._on_check_dependencies)
+        diagnose_action = tools_menu.addAction("Dia&gnose drive access…")
+        diagnose_action.triggered.connect(self._show_drive_access_diagnosis)
+        # Every test, one screen (TASKS R188). A direct Tools item since R348:
+        # the Advanced submenu held only this.
+        run_tests_action = tools_menu.addAction("&Run tests…")
         run_tests_action.triggered.connect(lambda: self.open_run_tests_dialog())
-        # The dependency check lives in ONE place: Setup & Updates → Check
-        # dependencies (it also runs automatically at launch). This comment used
-        # to say it lived only on a Settings button, and that stopped being true
-        # when Setup & Updates gained its own — two doors to one action, found by
-        # the maintainer on 2026-09-23 and closed by removing the Settings one.
-        # `tests/test_help_documents_the_menu.py` now holds every menu path the
-        # product names to one that exists.
-
-        # The in-app Uninstaller — separated at the bottom so it can't be
-        # mis-clicked among the everyday actions.
+        # The in-app Uninstaller, separated at the bottom so it is not
+        # mis-clicked among the everyday items. Alt+N: Alt+U is not free in
+        # every menu this has lived in, and the destructive item should need the
+        # less obvious key.
         tools_menu.addSeparator()
-        # Alt+N: Alt+U is Setup & Updates, which is used far more often — the
-        # destructive item should be the one that needs the less obvious key.
         uninstall_action = tools_menu.addAction("U&ninstall Platterpus…")
         uninstall_action.triggered.connect(self.open_uninstall_dialog)
 
+        # --- Settings: what Platterpus, the drive and the ripper are set to ---
+        # KDE's Settings menu (*Configure <app>…*). Alt+N, not Alt+S: Alt+S is
+        # the Start rip button's.
+        settings_menu = menubar.addMenu("Setti&ngs")
+        configure_action = settings_menu.addAction("&Configure Platterpus…")
+        configure_action.setShortcut(
+            standard_shortcut(QKeySequence.StandardKey.Preferences, "Ctrl+,")
+        )
+        configure_action.triggered.connect(self._on_open_settings)
+        # Ten code paths opened the drive wizard; this is its one menu home
+        # (Settings' own button went with R348, its offset row says where).
+        drive_setup_action = settings_menu.addAction("Set up &drive…")
+        drive_setup_action.triggered.connect(self._on_drive_setup)
+        ripper_build_action = settings_menu.addAction("Change cyanrip &build…")
+        ripper_build_action.triggered.connect(self._on_pick_ripper_build)
+        settings_menu.addSeparator()
+        host_setup_action = settings_menu.addAction("Run &setup again…")
+        host_setup_action.triggered.connect(self.open_host_setup_dialog)
+        shortcut_action = settings_menu.addAction("Add app shor&tcut…")
+        shortcut_action.triggered.connect(self._on_add_app_shortcut)
+
+        # --- Help: learning it, updates, and telling us about a problem -------
         help_menu = menubar.addMenu("&Help")
-        # First, because it is where a new user starts (KDD-42 W6). Alt+G.
-        started_action = help_menu.addAction("&Getting started…")
-        started_action.triggered.connect(self._on_show_getting_started)
         guide_action = help_menu.addAction("&User Guide")
         guide_action.setShortcut(
             standard_shortcut(QKeySequence.StandardKey.HelpContents, "F1")
         )
         guide_action.triggered.connect(self._on_show_help)
-        # The ways to send us information, one group (TASKS R262), led by the
-        # one folder every test bundle and report bundle goes to (TASKS R270).
-        help_menu.addSeparator()
-        # No "…": it opens a folder and asks nothing. Alt+F is the one letter of
-        # its words the Help menu has not taken. The words are
-        # `send_folder.OPEN_SEND_FOLDER_LABEL`, which the closing dialogs'
-        # button uses too (a test holds the two equal).
-        help_menu.addAction("Open the &folder of files to send").triggered.connect(
-            self._on_open_send_folder
-        )
-        # No "…": it opens the folder and asks nothing (TASKS R264).
-        logs_action = help_menu.addAction("Open &logs folder")
-        logs_action.triggered.connect(self._on_open_logs_folder)
-        # The copyable half of "how do I report this?": something to paste, for
-        # a chat window or an issue form, where the folder needs an attachment.
-        diagnostics_action = help_menu.addAction("Copy &diagnostics")
+        started_action = help_menu.addAction("&Getting started…")
+        started_action.triggered.connect(self._on_show_getting_started)
+        # Platterpus AND cyanrip, one reply (`_on_check_updates`). Alt+D: Alt+U
+        # is the User Guide's.
+        updates_action = help_menu.addAction("Check for up&dates…")
+        updates_action.triggered.connect(self._on_check_updates)
+        # The ways to send us information, one submenu (TASKS R262, R270).
+        problem_menu = help_menu.addMenu("Report a &problem")
+        # No "…" on these four: each copies or opens a folder and asks nothing.
+        diagnostics_action = problem_menu.addAction("Copy &diagnostics")
         diagnostics_action.triggered.connect(self._on_show_diagnostics)
         # The drive report, copied for the user to send if they choose (R137).
-        # No "…": it copies at once and opens no window to finish in (R262).
-        help_menu.addAction("&Report this drive").triggered.connect(
+        problem_menu.addAction("&Report this drive").triggered.connect(
             self._on_report_this_drive
         )
+        # The words are `send_folder.OPEN_SEND_FOLDER_LABEL`, which the closing
+        # dialogs' button uses too (a test holds the two equal).
+        problem_menu.addAction("Open the &folder of files to send").triggered.connect(
+            self._on_open_send_folder
+        )
+        logs_action = problem_menu.addAction("Open &logs folder")
+        logs_action.triggered.connect(self._on_open_logs_folder)
         help_menu.addSeparator()
-        # Actions that would conflict with an in-flight rip (change settings,
-        # spin the drive, install/uninstall, swap the AppImage out from under a
-        # running rip). `_set_rip_lock` greys these while a rip runs; Quit, the
-        # User Guide, the logs folder, and About stay available (Quit force-stops
-        # the rip on the way out — see closeEvent).
+        about_action = help_menu.addAction("&About Platterpus")
+        about_action.triggered.connect(self._on_show_about)
+
+        # Actions that would conflict with an in-flight rip: they change a
+        # setting, use the drive, install or uninstall something, or replace the
+        # app. `_set_rip_lock` greys them while a rip runs; Quit, the Guide, the
+        # folders, About and the old-rip and unsure-positions readers stay
+        # available (Quit force-stops the rip on the way out — see closeEvent).
+        # Each was locked before as a button of Setup & Updates, whose menu
+        # item was locked; the lock now names them one by one.
         self._rip_locked_actions = [
             unknown_action,
             find_action,
-            settings_action,
-            # ONE action now covers what were five entries in this list: setup,
-            # the app shortcut, drive setup and both update checks are sections
-            # of the Setup & Updates window. Locking the door locks every room —
-            # which is stricter than before, and correctly so: the old list
-            # locked the five it happened to name, and the dependency check (a
-            # button in Settings, itself locked) was never in it.
-            setup_center_action,
+            configure_action,
+            drive_setup_action,
+            ripper_build_action,
+            host_setup_action,
+            shortcut_action,
+            dep_check_action,
+            diagnose_action,
+            updates_action,
             uninstall_action,
-            # Locked during a rip like the rest: an acceptance session rips
-            # discs itself, so starting one on top of a live rip would have two
-            # sessions driving one drive.
+            # An acceptance session rips discs itself, so starting one on top
+            # of a live rip would have two sessions driving one drive.
             run_tests_action,
         ]
-        about_action = help_menu.addAction("&About Platterpus")
-        about_action.triggered.connect(self._on_show_about)
 
     def _set_rip_lock(self, active: bool) -> None:
         """Lock the UI down to Cancel / Force stop / Quit while a rip runs.
@@ -1445,12 +1429,6 @@ class MainWindow(
         self._track_table.set_locked(active)
         for action in self._rip_locked_actions:
             action.setEnabled(not active)
-        # Greying the menu item only stops the window being OPENED. Setup &
-        # Updates is modeless, so one already open when the rip starts kept every
-        # button live — Set up drive… → Analyze cache would spin the drive under
-        # the rip, and an update could swap the AppImage out from under it.
-        if self._setup_center is not None:
-            self._setup_center.set_locked(active)
 
     # --- Signal wiring ------------------------------------------------------
 
@@ -1950,12 +1928,51 @@ class MainWindow(
 
     # --- Slots: menu actions -----------------------------------------------
 
+    def _show_single_window(self, key: str, build: Callable[[], QDialog]) -> QDialog:
+        """Show the window ``key``, built by ``build`` if none is open. Never blocks.
+
+        **THE WINDOW RULE FOR READING AND TOOL WINDOWS** (TASKS R348, the
+        owner's approved design of 2026-12-12: *"who is over who, when they can
+        arrive ... take a toll"*). They never block: the User Guide, About and
+        Copy diagnostics were opened with ``exec()``, so reading the Guide froze
+        every other window until it was closed. There is one of each: choosing
+        it again brings the open one forward (`bring_to_front`, which does
+        nothing while another program is in front, so it comes forward over
+        Platterpus only). Each is parented to this window, so the desktop keeps
+        it over this one and it closes with it. Deleted when it closes and
+        forgotten then, so the next request builds a fresh one with what is
+        true now.
+        """
+        existing = self._single_windows.get(key)
+        if existing is not None:
+            try:
+                if existing.isVisible():
+                    bring_to_front(existing)
+                    return existing
+            except RuntimeError:
+                log.debug("the %s window's C++ side is already gone", key)
+            self._single_windows.pop(key, None)
+        dialog = build()
+        dialog.setModal(False)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.destroyed.connect(
+            lambda _gone=None, k=key, d=dialog: self._forget_single_window(k, d)
+        )
+        self._single_windows[key] = dialog
+        dialog.show()
+        return dialog
+
+    def _forget_single_window(self, key: str, dialog: QDialog) -> None:
+        """``dialog`` was deleted: drop it, unless a newer one has taken its key."""
+        if self._single_windows.get(key) is dialog:
+            del self._single_windows[key]
+
     def _on_show_help(self) -> None:
-        """Help → User Guide."""
+        """Help → User Guide: beside the window, never blocking it (R348)."""
         # Imported lazily so the Help dialogs aren't a startup-import cost.
         from platterpus.ui.help_dialogs import HelpDialog
 
-        HelpDialog(self).exec()
+        self._show_single_window("guide", lambda: HelpDialog(self))
 
     def _on_show_getting_started(self) -> None:
         """Help → Getting started: open the guide beside the window, or raise it."""
@@ -1964,11 +1981,12 @@ class MainWindow(
         self._getting_started.show()
         bring_to_front(self._getting_started)
 
-    def open_unsure_positions(self) -> CenteredDialog:
-        """Tools → Unsure positions… (TASKS R205), opened on the last rip's report.
+    def open_unsure_positions(self) -> QDialog:
+        """File → Check unsure positions… (TASKS R205), on the last rip's report.
 
-        Non-modal and deleted on close; it reads the report off the GUI thread.
-        With no rip this session it opens empty, with Choose a file… to pick one.
+        Non-modal, one at a time (R348), and deleted on close; it reads the
+        report off the GUI thread. With no rip this session it opens empty, with
+        Choose a file… to pick one.
         """
         from platterpus.rip_report import report_path_for
         from platterpus.ui.unsure_positions_dialog import UnsurePositionsDialog
@@ -1976,13 +1994,12 @@ class MainWindow(
         record = self._post_rip_records.get(self._rip_generation)
         log_file = record.log_file if record is not None else None
         report = report_path_for(log_file) if log_file is not None else None
-        dialog = UnsurePositionsDialog(report, self)
-        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        dialog.show()
-        return dialog
+        return self._show_single_window(
+            "unsure", lambda: UnsurePositionsDialog(report, self)
+        )
 
     def open_old_rip_check(self) -> OldRipDialog:
-        """Tools → Check an old rip… (TASKS R204): open the window, or raise the open one."""
+        """File → Check an old rip… (TASKS R204): open the window, or raise the open one."""
         if self._old_rip_dialog is None:
             # The AccurateRip client is the dialog's default (the adapter's HTTP
             # one); CTDB's is the window's, so a test's stand-in reaches it.
@@ -1997,15 +2014,25 @@ class MainWindow(
         return self._old_rip_dialog
 
     def _on_show_about(self) -> None:
-        """Help → About: version number and support-relevant info."""
+        """Help → About: version, what is installed, and how setup stands (R348).
+
+        It carries the status lines Setup & Updates used to show (the ripper's
+        build, the dependency check, setup and the drive), read from values the
+        window already holds: nothing here probes.
+        """
         from platterpus.ui.help_dialogs import AboutDialog
 
-        dialog = AboutDialog(parent=self, recheck=self._recheck_dependencies_for)
-        dialog.exec()
-        dialog.deleteLater()
+        self._show_single_window(
+            "about",
+            lambda: AboutDialog(
+                parent=self,
+                recheck=self._recheck_dependencies_for,
+                standing=self._setup_standing_rows,
+            ),
+        )
 
     def _on_show_diagnostics(self) -> None:
-        """Help → Copy diagnostics: a selectable, copyable session report.
+        """Help → Report a problem → Copy diagnostics: a selectable, copyable session report.
 
         Deliberately NOT rip-scoped. The per-rip `.platterpus.json` is the richer
         bundle, but it exists only for a rip and is reachable only from the rip
@@ -2014,10 +2041,10 @@ class MainWindow(
         """
         from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
 
-        DiagnosticsDialog(parent=self).exec()
+        self._show_single_window("diagnostics", lambda: DiagnosticsDialog(parent=self))
 
     def _on_open_send_folder(self) -> None:
-        """Help → Open the folder of files to send (the owner, 2026-12-05, R270).
+        """Help → Report a problem → Open the folder of files to send (the owner, 2026-12-05, R270).
 
         Every test bundle and report bundle is written to ``paths.SEND_DIR``;
         this is the way back to it at any time. Created first, so the file
@@ -2037,7 +2064,7 @@ class MainWindow(
         open_path_externally(folder, parent=self, what="folder of files to send")
 
     def _on_open_logs_folder(self) -> None:
-        """Help → Open logs folder: reveal the app's log directory.
+        """Help → Report a problem → Open logs folder: reveal the app's log directory.
 
         Opens the folder (not the file) so the user can grab `log.txt` and any
         rotated logs to share when reporting a problem — no terminal needed.

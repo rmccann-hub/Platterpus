@@ -499,7 +499,7 @@ def test_the_action_runs_the_packaged_script_in_the_console(
 
 
 def _run_tests_choice(win: MainWindow, name: str) -> None:
-    """Open Tools → Advanced → Run tests…, choose ``name``, press Run."""
+    """Open Tools → Run tests…, choose ``name``, press Run."""
     action = next(
         a for a in win.menuBar().findChildren(QAction) if a.text() == "&Run tests…"
     )
@@ -570,7 +570,7 @@ def test_the_tools_menu_item_is_wired_to_the_session(
 ) -> None:
     """The wiring, not the method. A capability nobody can invoke is not a
     capability — the exact lesson the script console itself was built from
-    (`docs/testing.md` §5.p). Tools → Advanced → Run tests… (TASKS R188) opens
+    (`docs/testing.md` §5.p). Tools → Run tests… (TASKS R188) opens
     the screen, and its Run starts the same session the old item did."""
     win = window()
     _run_tests_choice(win, "full")

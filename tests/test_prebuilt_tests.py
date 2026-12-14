@@ -123,18 +123,24 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `press-eject-button` becomes `expect-no-rip`, since the press step waits the
 #: rip out itself and the wait found none in both runs of 2026-12-10 and
 #: 2026-12-12: one step for one, still 1204; the one-disc file the same, 1099.
+#: Re-pinned 2026-12-14 for TASKS R348, the owner's menu layout: the headers and
+#: hints name Tools -> Run tests..., Help -> Check for updates..., Settings ->
+#: Change cyanrip build... and Settings, Set up drive (Setup & Updates and the
+#: Advanced submenu are retired), and the closing `log` line names Help -> Report
+#: a problem -> Open the folder of files to send: words only, still 1204, 1099
+#: and 81 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "70d10fbd7dbffa0f82e8f3eb2954ff432debaf969c35ba70aea92cdedc4d494e",
+        "be2c75e8a0ea0a3508dec30b3d239e1ee7d6fdff4078092f1f14e82c9d8ba6c9",
         1204,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4303eec6e1c0d131923d22ba4ddbfa47305f93813c13970e3b8be6f7542558a8",
+        "fe5082597d48f5d074d4c6cf8f0498779bb691439847a4c82e25061431cee3e8",
         1099,
     ),
     "quickcheck.txt": (
-        "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
+        "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
         81,
     ),
 }

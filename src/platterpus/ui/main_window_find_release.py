@@ -50,6 +50,7 @@ from platterpus.submit_url_toc import toc_from_submit_url
 from platterpus.ui import message_boxes
 from platterpus.ui.find_release_dialog import ChosenRelease, FindReleaseDialog
 from platterpus.ui.main_window_disc_facts import DiscFactsMixin
+from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
 
@@ -112,7 +113,7 @@ class FindReleaseMixin(DiscFactsMixin):
         )
         self._find_release_dialog = dialog
         try:
-            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+            accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
         finally:
             self._find_release_dialog = None
         chosen = dialog.chosen() if accepted else None

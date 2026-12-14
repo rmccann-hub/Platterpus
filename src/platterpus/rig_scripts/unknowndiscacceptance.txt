@@ -8,7 +8,7 @@
 #                   the reliable choice. A commercial disc is almost always in
 #                   MusicBrainz: on one, section E stops this run in its first
 #                   few minutes, before any drive time, and says so.
-#   How to run it:  Tools -> Advanced -> Run tests..., choose Unknown-disc
+#   How to run it:  Tools -> Run tests..., choose Unknown-disc
 #                   acceptance, press Run  (the app does the rest: session folder, sleep
 #                   lock, the run, one file to send)
 #   Where it lives: INSIDE the app. Source:
@@ -37,7 +37,7 @@
 # carries `(run)`, so a second run lands in a folder of its own.
 #
 # Before you start: be on the newest Platterpus and on the cyanrip build THIS
-# Platterpus expects (Tools -> Setup & Updates... -> Change cyanrip build...,
+# Platterpus expects (Settings -> Change cyanrip build...,
 # and take whatever offer it makes). Section A stops the run in its first
 # seconds if the ripper is the wrong one. If the app greeted the disc with
 # "Rip as unknown album" before you started, answer it either way: section E
@@ -129,7 +129,7 @@ run-size quick
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 
 # --- E. THE DISC MUST NOT BE IDENTIFIED -------------------------------------
 # `rescan` re-reads the disc and asks MusicBrainz again; a scan resets
@@ -238,7 +238,7 @@ log DONE. Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
-log Help → Open the folder of files to send
+log Help → Report a problem → Open the folder of files to send
 log opens it at any time. It carries everything: this transcript,
 log the app log, the drive-speed history, the settings and every
 log rip's text and -j record. No audio.

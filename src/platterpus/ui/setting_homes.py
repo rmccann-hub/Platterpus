@@ -8,7 +8,9 @@ audit of every window found five settings with two editors:
   drive wizard. That pair had already cost a real defect: Settings, opened on
   one offset, wrote it back over the one the wizard saved while it was open;
 * the **update channels** for the app and for cyanrip, in Settings, while the
-  checks they steer live in Setup & Updates;
+  checks they steer lived in Setup & Updates (retired by TASKS R348: the app's
+  channel is back in Settings, on its Advanced tab, and cyanrip's is in Change
+  cyanrip build…, the window whose list it decides);
 * the **test-script options**, in Settings, while the console that loads and
   runs the script had its own copy of one of them.
 
@@ -21,9 +23,10 @@ edits no setting must say so in that test's allowlist, with a reason.
 
 **The rule for choosing a home:** a setting lives beside the action it steers.
 The read offset is a property of the drive, so it lives with drive
-calibration; a channel decides what an update check offers, so it lives with
-the check; the startup script is chosen where tests are chosen and run.
-Everything else describes the rip itself and lives in Settings.
+calibration; the cyanrip channel decides what Change cyanrip build… lists, so it
+lives there; the startup script is chosen where tests are chosen and run.
+Everything else, the Platterpus update channel included (Help → Check for
+updates… is an action with no window of its own to hold it), lives in Settings.
 
 Pure data: no Qt, so the Settings dialog, the tests and the guide can all read
 it.
@@ -34,28 +37,25 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-#: Tools → Settings…
+#: Settings → Configure Platterpus… (KDE's Settings menu since TASKS R348)
 SETTINGS: Final[str] = "settings"
-#: Tools → Setup & Updates… → Set up drive…
+#: Settings → Set up drive…
 DRIVE_SETUP: Final[str] = "drive_setup"
-#: Tools → Setup & Updates…
-SETUP_CENTER: Final[str] = "setup_center"
-#: Tools → Setup & Updates… → Change cyanrip build… (TASKS R262: the cyanrip
-#: channel decides what that window lists, so it lives there)
+#: Settings → Change cyanrip build… (TASKS R262: the cyanrip channel decides
+#: what that window lists, so it lives there)
 RIPPER_PICKER: Final[str] = "ripper_picker"
-#: Tools → Advanced → Run tests… (TASKS R188: the start-up script is chosen
-#: where tests are chosen; the console only runs and edits a script)
+#: Tools → Run tests… (TASKS R188: the start-up script is chosen where tests are
+#: chosen; the console only runs and edits a script)
 RUN_TESTS: Final[str] = "run_tests"
 
 #: The menu path a person follows to reach each window. Every one is held to a
 #: real menu item and button by ``tests/test_help_documents_the_menu.py``'s
 #: vocabulary, through the guide text that quotes it.
 WINDOW_PATHS: Final[dict[str, str]] = {
-    SETTINGS: "Tools → Settings…",
-    DRIVE_SETUP: "Tools → Setup & Updates… → Set up drive…",
-    SETUP_CENTER: "Tools → Setup & Updates…",
-    RIPPER_PICKER: "Tools → Setup & Updates… → Change cyanrip build…",
-    RUN_TESTS: "Tools → Advanced → Run tests…",
+    SETTINGS: "Settings → Configure Platterpus…",
+    DRIVE_SETUP: "Settings → Set up drive…",
+    RIPPER_PICKER: "Settings → Change cyanrip build…",
+    RUN_TESTS: "Tools → Run tests…",
 }
 
 
@@ -114,8 +114,10 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     # --- The drive: the calibration wizard ----------------------------------
     "read_offset": SettingHome(DRIVE_SETUP, "_offset_spin"),
     "override_read_offset": SettingHome(DRIVE_SETUP, "_apply_offset_check"),
-    # --- What the update checks offer: beside the checks --------------------
-    "update_channel": SettingHome(SETUP_CENTER, "_app_beta_check"),
+    # --- What the update checks offer ---------------------------------------
+    # The app's channel is a Settings row (Advanced) since TASKS R348 retired
+    # Setup & Updates; cyanrip's stays beside the list it decides.
+    "update_channel": SettingHome(SETTINGS, "_update_channel_combo"),
     "ripper_channel": SettingHome(RIPPER_PICKER, "_beta_check"),
     # --- Test scripts: where tests are chosen (Run tests…, TASKS R188) -------
     "test_script_path": SettingHome(RUN_TESTS, "_startup_script_edit"),

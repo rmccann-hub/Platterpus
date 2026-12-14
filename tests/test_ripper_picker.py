@@ -332,17 +332,20 @@ def test_setup_and_updates_has_one_cyanrip_button_that_opens_the_picker(
     the picker's title, and the window's cyanrip check lands in the open picker
     instead of a message box."""
     from conftest import stop_window_threads
-    from PySide6.QtWidgets import QDialog
+    from PySide6.QtWidgets import QDialog, QMenu
     from test_ui_main_window import _make_window
 
     from platterpus.ui.ripper_picker import TITLE
 
     window = _make_window(qapp)
-    center = window.open_setup_center()
     try:
-        assert "ripper_update" not in center._buttons
-        label = center._buttons["ripper_pick"].text().replace("&", "")
-        assert label == TITLE + "…"
+        # Its one menu home since TASKS R348: Settings → Change cyanrip build….
+        labels = [
+            action.text().replace("&", "")
+            for menu in window.menuBar().findChildren(QMenu)
+            for action in menu.actions()
+        ]
+        assert labels.count(TITLE + "…") == 1, labels
         checks: list[bool] = []
         monkeypatch.setattr(
             type(window),
@@ -364,8 +367,6 @@ def test_setup_and_updates_has_one_cyanrip_button_that_opens_the_picker(
         assert seen == ["7654321"]
         assert window._ripper_picker is None
     finally:
-        center.close()
-        window._setup_center = None
         stop_window_threads(window)
         window.deleteLater()
 

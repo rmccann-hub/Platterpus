@@ -233,7 +233,7 @@ run-size quick
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 set max_retries 3
 expect max_retries 3
 # AND PUT IT BACK before anything rips. `max_retries` is cyanrip's `-r`, and
@@ -2663,7 +2663,7 @@ log Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
-log Help → Open the folder of files to send
+log Help → Report a problem → Open the folder of files to send
 log opens it at any time. It carries everything: this transcript,
 log the app log, the drive-speed history, the settings and every
 log rip's text and -j record. No audio.

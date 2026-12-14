@@ -1,7 +1,7 @@
 # Platterpus UI script — a ten-minute check before a Full acceptance run.
 #
 # Run it with:  ./platterpus-x86_64.AppImage --run-script quickcheck
-#          or:  Tools → Advanced → Run tests…, choose Quick check, press Run
+#          or:  Tools → Run tests…, choose Quick check, press Run
 #
 # WHAT IT IS FOR. A Full acceptance run takes four to six hours. If the ripper
 # is the wrong build, the drive has no offset, MusicBrainz cannot be reached, or
@@ -62,7 +62,7 @@ log --- 2. the drive's read offset, or stop ---
 set-drive-offset
 expect-drive-offset
 expect override_read_offset on
-abort-if-failed the read offset for this drive is not known — set the drive up once (Tools, Setup and Updates, Set up drive), then run again
+abort-if-failed the read offset for this drive is not known — set the drive up once (Settings, Set up drive), then run again
 
 log --- 3. the settings this check grades: the shipped defaults ---
 # One goal sets the format, both post-rip checks and the re-read rule; each is
@@ -131,7 +131,7 @@ log DONE. Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
-log Help → Open the folder of files to send
+log Help → Report a problem → Open the folder of files to send
 log opens it at any time. It carries everything: this transcript,
 log the app log, the drive-speed history, the settings and every
 log rip's text and -j record. No audio.

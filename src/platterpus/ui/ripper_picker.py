@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from platterpus.deps.ripper_manifest import RipperRelease
     from platterpus.user_settings import SettingWrite
 
-#: The window's title, and the Setup & Updates button that opens it, less its
+#: The window's title, and the Settings menu item that opens it, less its
 #: "…" and mnemonic: one name for one thing (TASKS R262).
 TITLE: str = "Change cyanrip build"
 

@@ -20,7 +20,7 @@ TAGLINE: str = "EAC-equivalent archival-quality audio-CD ripping for Linux."
 #: TASKS R304): copy the diagnostics, then open an issue. One sentence, shared by
 #: every box that ends on the log, so none of them stops at "see the log".
 REPORT_NEXT_STEP: str = (
-    "To report it: choose Help → Copy diagnostics, then open an issue at "
+    "To report it: choose Help → Report a problem → Copy diagnostics, then open an issue at "
     f"{ISSUES_URL} and paste what was copied."
 )
 
@@ -141,8 +141,7 @@ The ripper also writes a **`.cue`** sheet (the disc's track and index map); when
 one is present, a **View cue** button opens it beside **View log** and **View
 report**. **Open rip folder** opens the album's folder in your file manager, and
 **Report bundle** packs the rip's log, report and the app's log into one file to
-attach when you ask for help. To tell us about your drive itself, **Help →
-Report this drive** copies a short drive report (no serial numbers or names) for
+attach when you ask for help. To tell us about your drive itself, **Help → Report a problem → Report this drive** copies a short drive report (no serial numbers or names) for
 you to paste.
 
 ## What the trickier results mean
@@ -155,8 +154,8 @@ you to paste.
   read error, or audio that differs from every submission, and the check cannot
   tell which. (Older versions of this guide said such a track was usually fine.
   That was wrong: on one test disc it held wrong audio.) Platterpus re-reads
-  these tracks until three reads are identical (the default; Settings →
-  *Extra matching reads to trust a track* sets how many), and if a re-rip gives a different
+  these tracks until three reads are identical (the default; Settings → Configure
+  Platterpus… → *Extra matching reads to trust a track* sets how many), and if a re-rip gives a different
   checksum, the track has a read problem (see re-rip comparison below).
 - **"Track(s) N needed heavy re-reading"** (an amber footnote): the drive had to
   re-read those tracks a lot (or a secure re-read never settled on one answer).
@@ -234,7 +233,7 @@ until you submit it on their site, and you can still rip either way.
   that drive, never Platterpus itself or a drive check it started, and the log
   names each process it stopped.
 
-## Settings (Tools → Settings…)
+## Settings (Settings → Configure Platterpus…)
 
 Settings has **OK**, **Apply**, **Cancel** and **Restore Defaults**. *Apply* saves
 what you changed and keeps the window open; *Cancel* then throws away only what
@@ -243,20 +242,20 @@ window back to its shipped value and saves nothing until you press OK or Apply.
 
 Settings holds the options that shape a rip. The few that steer something else
 live beside that thing instead, so each has exactly one place to change it: the
-read offset in *Set up drive…*, the two update channels in *Setup & Updates…*,
-and the startup test script in the script console.
+read offset in *Set up drive…*, the cyanrip channel in *Change cyanrip build…*,
+and the start-up test script on the *Run tests…* screen.
 
 The *Goal* sits at the top, and the options are on four tabs under it, each
 opening with one line saying what it is for: *Output* (where rips go, what they
 are called, what each holds), *Accuracy* (how the disc is read and checked),
 *After a rip* (what happens once it is read) and *Advanced* (the raw naming
-templates, the `metaflac` path, Overread and debug logging, which most people
-never change). A tab whose title ends in **◆** holds options the Goal sets. If
+templates, the `metaflac` path, Overread, debug logging and which Platterpus
+updates are offered, which most people never change). A tab whose title ends in **◆** holds options the Goal sets. If
 OK refuses a value, the tab that holds it comes to the front with the field
 ready to fix. The *Read offset* row on the Accuracy tab
-shows the selected drive's offset with a **Set up drive…** button beside it,
-which opens the drive wizard and shows the new offset when the wizard closes; it
-is greyed, and its tooltip says why, while no drive is selected. A **◆** before
+shows the selected drive's offset and where to change it, **Settings → Set up
+drive…** in the menu bar; with no drive selected it says to pick one first, in
+the main window. A **◆** before
 a row means the *Goal* sets it. The line under the Goal explains the mark, and
 once you change a marked row it says *Custom* and which options differ from the
 nearest goal, for example "Output format differs from Fast verified".
@@ -422,8 +421,7 @@ nearest goal, for example "Output format differs from Fast verified".
   `sha256sum`, reproduces the value).
 - **Read offset** — shown here, not changed here: what the next rip does with
   your drive's read offset, for example *+667 samples, applied to every rip*. It
-  is a property of the drive rather than of the rip, so it is set in **Tools →
-  Setup & Updates… → Set up drive…** (see *Drive setup* below).
+  is a property of the drive rather than of the rip, so it is set in **Settings → Set up drive…** (see *Drive setup* below).
 - **Start the rip by itself when a disc MusicBrainz knows goes in** (*When a disc
   goes in*, off by default) — put a disc in while Platterpus is open, and once
   MusicBrainz has matched it a line at the bottom of the window counts down ten
@@ -440,6 +438,9 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Picard integration** — off by default. When on, the *open in Picard* box in
   the *Rip as unknown album* dialog starts ticked, so MusicBrainz Picard opens after
   the rip to help you add the disc. Platterpus never opens Picard on its own.
+- **Updates offered** (Advanced) — *Stable* by default: **Help → Check for
+  updates…** offers finished releases only. *Beta* offers pre-releases too, which
+  are published for testing; *Updates* below says what that means.
 
 ## Where the app lives
 
@@ -447,39 +448,43 @@ When you accept the "Add app shortcut?" offer, the app
 moves itself from Downloads to `~/Applications` and the menu entry
 points there — so cleaning out Downloads never removes it.
 
-Declined it, or moved the file since? **Tools → Setup & Updates… → Add app shortcut…** asks the same
+Declined it, or moved the file since? **Settings → Add app shortcut…** asks the same
 question on demand, and is safe to use twice.
 
-## Setup & Updates (Tools → Setup & Updates…)
+## The menus: where each thing lives
 
-**One window for everything about keeping Platterpus healthy.** It used to be
-six menu items spread across two menus — three in Help, three in Tools — plus a
-dependency check that lived only as a button inside Settings, so working out
-whether your install was in good shape meant knowing which menu held which half
-of the answer.
+Each thing Platterpus does has one place in the menus, in the order KDE puts
+them; a second place is only ever a shortcut with the same name.
 
-Now it is one window with five sections:
+* **File** — *Check an old rip…*, *Check unsure positions…*, *Quit*.
+* **Rip** — *Start rip*, *Rip as unknown album…*, *Find the release by hand…*,
+  *Set cover art from file…*; the last two are also on the album's right-click
+  menu on the disc panel, as shortcuts to the same items.
+* **Tools** — *Check dependencies*, *Diagnose drive access…*, *Run tests…*, and
+  *Uninstall Platterpus…* set apart at the bottom.
+* **Settings** — *Configure Platterpus…* (Ctrl+,), *Set up drive…*, *Change
+  cyanrip build…*, then *Run setup again…* and *Add app shortcut…* for setup
+  itself.
+* **Help** — *User Guide* (F1), *Getting started…*, *Check for updates…*, the
+  *Report a problem* submenu (*Copy diagnostics*, *Report this drive*, *Open the
+  folder of files to send*, *Open logs folder*), and *About Platterpus*.
 
-* **Platterpus** — which version you are on, the **Offer beta (pre-release)
-  updates** tick-box, and *Check for updates*, which answers for Platterpus and
-  cyanrip together.
-* **Ripper (cyanrip)** — which build this Platterpus is verified against, and
-  *Change cyanrip build…*, which lists the builds built into Platterpus and the
-  newest ones the fork has published, with the **Offer beta (pre-release)
-  cyanrip builds** tick-box.
-* **Dependencies** — what the last check found, and a button to re-run it.
-* **Drive** — what the next rip does with your read offset, and the *Set up
-  drive…* and *Diagnose drive access…* buttons.
-* **Setup** — *Run setup…* to install the ripping tools, and *Add app shortcut…*
-  for the applications-menu entry.
+**Who is over whom.** A question (a yes/no box, *Pick a release*, *Album already
+ripped*) holds only the window that asked it, so the others stay usable. The
+windows you read or work in (the User Guide, About, Copy diagnostics, Check an
+old rip, Check unsure positions, Run tests and the test-script console) never
+hold anything, and there is one of each: choosing one again brings the open one
+forward. Every window sits over the main window and closes with it, and none
+opens unless you, or a test you started, asked for it. Settings holds only the
+main window while it is open. While a rip runs, every item that uses the drive,
+installs something or changes a setting is greyed out.
 
-The window stays open while you work, and each check runs in the background, so
-none of it freezes the app. The tick-box is saved the moment you click
-it, and the line at the bottom says so; nothing else here changes anything
-without asking first. While a rip runs, every button is greyed out, because each
-one either uses the drive, installs something or replaces the app.
+**How your install stands.** *Help → About Platterpus* shows it in its *Setup*
+section: what the last dependency check found, whether setup has anything left
+to do, and whether the selected drive has been set up. Its *Check again* button
+runs the dependency check again.
 
-## Updates (Tools → Setup & Updates… → Check for updates)
+## Updates (Help → Check for updates…)
 
 Asks GitHub whether a newer Platterpus exists and the cyanrip fork whether a
 newer ripper build does, and answers both in one reply: what is current, what
@@ -490,12 +495,12 @@ checksum, and installs to `~/Applications` — then the app offers to
 restart into the new version. Nothing changes if the download fails or
 you cancel.
 
-**Update channel** — Setup & Updates has an **Offer beta (pre-release) updates**
-tick-box just above *Check for updates*, off by default. Left off, you are only ever offered finished
-releases (`0.6.4`); "you're up to date" then means up to date *on the
+**Update channel** — *Updates offered* on the Advanced tab of **Settings →
+Configure Platterpus…** is *Stable* by default. Left so, you are
+only ever offered finished releases (`0.6.4`); "you're up to date" then means up to date *on the
 stable channel*, and a newer beta may exist that simply isn't offered.
 
-Turn it on and pre-releases (`0.6.4b1`, `0.6.5rc1`) are offered too. Every
+Choose *Beta* and pre-releases (`0.6.4b1`, `0.6.5rc1`) are offered too. Every
 beta offer says in the dialog that it is a pre-release, and "Yes" is not
 the pre-selected button — so a beta never installs on a keypress you made
 without reading. Betas are published for testing: they may contain bugs,
@@ -505,7 +510,7 @@ during testing, not a fault). You can return to a stable release at any
 time by downloading it from the releases page. Leave the box off unless you
 are testing.
 
-## Ripper builds (Tools → Setup & Updates… → Change cyanrip build…)
+## Ripper builds (Settings → Change cyanrip build…)
 
 Separate from the app's own update check, because it is a different
 decision. Platterpus rips with an **approved build** of the Platterpus fork of
@@ -540,7 +545,7 @@ If you are running a **trial build** (chosen for one round's hardware session,
 not a release), the check says so and reports "not determined" instead of
 guessing — an unnumbered build cannot be ordered against numbered ones.
 
-## Unsure positions (Tools → Unsure positions…)
+## Unsure positions (File → Check unsure positions…)
 
 Lists every place cdparanoia reported a read error or a skip in the last rip, as
 the track and the time into it; **Play the selected position** plays five
@@ -548,7 +553,7 @@ seconds around it in your audio player. **Choose a file…** opens another rip's
 report. An empty list means cdparanoia reported nothing, not that the audio was
 verified.
 
-## Checking an old rip (Tools → Check an old rip…)
+## Checking an old rip (File → Check an old rip…)
 
 Checks a rip already on disk, made by Platterpus or by another ripper, against
 AccurateRip and CTDB. **Choose a folder…** picks the folder with its FLAC files
@@ -560,7 +565,7 @@ check says by how many samples: **Write corrected copies…** writes fixed FLACs
 tags and cover art kept, into a new folder and verifies each one. If CTDB can
 repair damaged samples, **Repair into a new folder…** tries it on copies. The
 original files are never changed. The findings are saved as a small text file
-in the folder of files to send (Help → Open the folder of files to send).
+in the folder of files to send (Help → Report a problem → Open the folder of files to send).
 
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
@@ -573,7 +578,7 @@ remove**, nothing goes unless you tick it: **Your rips are kept** unless you tic
 installed them (left alone, other containers keep working). The list below the
 boxes shows exactly what will go, and you confirm before anything is removed.
 
-## Drive setup (Tools → Setup & Updates… → Set up drive…)
+## Drive setup (Settings → Set up drive…)
 
 Sets your drive's **read offset** — the one calibration a bit-perfect rip
 depends on (without the right offset, even a clean disc won't match AccurateRip).
@@ -621,8 +626,8 @@ measurements remember what they were taken with: the Platterpus version, the
 cyanrip build, the ripping container, the drive's firmware and the Linux
 kernel. When any of those changes (a new install, a reinstall, an update, a
 different cyanrip build, a container rebuilt by setup, a firmware or kernel
-update), the main window says so once at the bottom, and Setup & Updates' drive
-line says the same. The next time an audio CD is in and nothing else is reading
+update), the main window says so once at the bottom, and the *Drive* line in
+*Help → About Platterpus* says the same. The next time an audio CD is in and nothing else is reading
 the drive, **Set up drive** opens by itself and checks everything again: what
 the drive declares, the audio cache, and the read offset against the CD. Your
 saved offset is kept: if the CD shows a different one, both are shown side by
@@ -638,7 +643,7 @@ older setup.
 - **Disc not detected, or the first scan failed** → click **Rescan disc**
   (next to Refresh). The first read sometimes happens while the disc is
   still spinning up; a rescan almost always works.
-- **No drive found** → *Tools → Setup & Updates… → Diagnose drive access…*; if it's a permissions
+- **No drive found** → *Tools → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
@@ -648,17 +653,17 @@ older setup.
   instead, launch with `QT_QPA_PLATFORM=wayland`.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
-- **Something else** → **Help → Copy diagnostics** is the fastest answer. It
+- **Something else** → **Help → Report a problem → Copy diagnostics** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
-- **If you would rather attach a file** → **Help → Open the folder of files to
-  send** opens `~/platterpus-rig/bundles/`, the one folder where every file
+- **If you would rather attach a file** → **Help → Report a problem → Open the
+  folder of files to send** opens `~/platterpus-rig/bundles/`, the one folder where every file
   Platterpus makes for you to send goes: each rip's **report bundle** and each
   test run's **test bundle**, every one named for what it is and when
   (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
-  the app log, so one file is all you attach. **Help → Open logs folder** opens
+  the app log, so one file is all you attach. **Help → Report a problem → Open logs folder** opens
   the folder containing `log.txt` itself. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then send the next
   bundle — the log records every step (off by default to keep the log light).
@@ -671,19 +676,19 @@ older setup.
 
 Three steps, in this order:
 
-1. **Copy** — choose **Help → Copy diagnostics** and press **Copy to
+1. **Copy** — choose **Help → Report a problem → Copy diagnostics** and press **Copy to
    clipboard**. The block names your versions and every problem the app
    noticed this session, with the exact command that failed and what it printed.
 2. **Attach, if it was a rip** — press **Report bundle** under the finished
    rip's results. It packs the rip's log, its report and the app's log into one
-   file in the folder of files to send (**Help → Open the folder of files to
-   send**). A test run packs its own test bundle there by itself.
+   file in the folder of files to send (**Help → Report a problem → Open the
+   folder of files to send**). A test run packs its own test bundle there by itself.
 3. **Send** — open an issue at https://github.com/rmccann-hub/Platterpus/issues,
    paste what you copied, and attach the bundle. Nothing is sent for you.
 
 ## Running the full acceptance test
 
-**Tools → Advanced → Run tests…** is the whole thing in one click. Choose a test
+**Tools → Run tests…** is the whole thing in one click. Choose a test
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
 packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
@@ -693,8 +698,8 @@ rip's report bundle, puts its file in that same folder. The run's working files
 stay in its own session folder beside it, under `~/platterpus-rig/`: the test
 rips (not your music library, and your folder settings come back afterwards),
 the transcript and the screenshots. When it finishes it names the file and
-offers to open the folder of files to send, and **Help → Open the folder of
-files to send** opens it at any time. There is nothing to download and nothing
+offers to open the folder of files to send, and **Help → Report a problem →
+Open the folder of files to send** opens it at any time. There is nothing to download and nothing
 to run afterwards; send that one file.
 
 **Three ways to choose**, one tab each:
@@ -792,8 +797,8 @@ Every size starts from the same baseline: each setting is set to its shipped
 default, or kept on purpose, and your own settings come back when the run ends.
 The read offset is your drive's own, not one typed into the script.
 
-**Before you start, check the ripper.** **Tools → Setup & Updates… → Change
-cyanrip build…** opens with the build the run needs already selected: press
+**Before you start, check the ripper.** **Settings → Change cyanrip build…**
+opens with the build the run needs already selected: press
 **Install**. The run's first section checks that the ripper is the build the handshake
 record expects, and fails in the first few seconds, before any drive time is
 spent, if it is not. Newest is not always the one it expects.
@@ -815,12 +820,12 @@ the text files, except in signed rip logs, which stay exactly as written.
 
 ## Running your own tests without being there
 
-Platterpus can drive its own interface. **Tools → Advanced → Run tests… → Edit
+Platterpus can drive its own interface. **Tools → Run tests… → Edit
 script…** opens a console where you type a batch of steps — open a dialog, check what is
 on screen, take a screenshot, run the ripper and assert its exit code — and each
 step runs against the real window, one at a time, the way a person would. Press
 **Commands** in that console for the full list of steps. To open a script in it,
-choose the test on **Tools → Advanced → Run tests…** and press **Edit script…** there.
+choose the test on **Tools → Run tests…** and press **Edit script…** there.
 The console's **Run** starts a test session just as Run tests does: the run
 keeps everything in its own session folder, and your settings are put back
 when it ends.
@@ -885,7 +890,7 @@ the exact cyanrip binary. It is always present — when the build cannot be
 identified it says so, rather than staying silent, because an absent row would
 read as "nothing unusual" in a log that carries a checksum.
 
-**Tools → Setup & Updates… → Check dependencies** reports the same thing
+**Tools → Check dependencies** reports the same thing
 *before* you rip. It names the build next to the version — which matters
 because the version alone cannot tell you: the fork keeps upstream's version and
 adds only build metadata, so `cyanrip 0.9.3` and
@@ -902,7 +907,7 @@ footer, and the command line it received — comes from that fork. Upstream cyan
 still rips perfectly and bit-perfectly; its logs simply cannot carry those rows,
 so they do not reach EAC parity.
 
-**Tools → Setup & Updates… → Run setup…** installs it for you, no terminal needed. The
+**Settings → Run setup again…** installs it for you, no terminal needed. The
 wizard installs upstream's packaged build first (fast, signed, and it brings in
 every library the fork needs), then builds the fork from the exact commit this
 release was tested against, installs it, points `~/.local/bin/cyanrip` at it, and
@@ -919,7 +924,7 @@ an older commit is rebuilt rather than accepted.
 
 - Project & issues: see **Help → About Platterpus** for links.
 - Dependencies (cyanrip, MusicBrainz Picard, etc.) are checked automatically at
-  launch and from Tools → Setup & Updates… → Check dependencies.
+  launch and from Tools → Check dependencies.
 
 ## How it's wired
 

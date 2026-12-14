@@ -175,7 +175,7 @@ class RipperOffer:
     #: and the user may accept it with a button rather than a command.*
     installable_with_consent: bool = False
     #: Whether this offer may be raised **unprompted** — the automatic launch-time
-    #: check — as opposed to only when the user asks from Tools → Setup & Updates….
+    #: check — as opposed to only when the user asks from Help → Check for updates….
     #:
     #: **A separate axis from :attr:`auto_installable`, and it has to be.** That flag
     #: answers *"is this install safe"*; this one answers *"is now a reasonable moment
@@ -890,8 +890,8 @@ def _build_under_review_note(
     return (
         f"\n\nHandshake round {fork_source.PIN_UNDER_REVIEW_ROUND} is reviewing "
         f"{name_known_build(under)}, {where}. The acceptance test needs that build "
-        "and will not start without it. To install it, use Tools → Setup & "
-        f"Updates… → Change cyanrip build…{beta_route}."
+        "and will not start without it. To install it, use Settings → "
+        f"Change cyanrip build…{beta_route}."
     )
 
 
