@@ -39,4 +39,4 @@ re-send that is simply copied in fails closed instead of silently reordering.
 | `round-07-lap-25-as-first-sent.md` | `round-07-lap-25-as-second-sent.md`, then `../round-07-lap-25.md` | the fork revised and re-sent the same lap; the second send expands `HANDSHAKE-TESTED`, rewrites §A1 with the artifacts named, and corrects a direction claim ("the refusal sits *above* the header") that was wrong in **both** projects' files |
 | `round-07-lap-25-as-second-sent.md` | `../round-07-lap-25.md` | the fork re-sent the lap a third time, after four of our rig sessions: the pin moves from `beta.4` (`f5e11ba`) to `beta.5` (`9048082`), `HANDSHAKE-TESTED` records both §A log changes run on hardware, and new §G3 reports a cue-sheet defect of theirs (an `INDEX 00` for a zero-length pre-gap) fixed in `beta.5`. Our lap 27 answered this send, which is why it recommended the superseded `f5e11ba` (round 7 lap 29 §D.2) |
 
-*Last updated for Platterpus v0.7.136.*
+*Last updated for Platterpus v0.7.137.*

@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.137] — 2026-12-14
+
 ### Added
 
 - The Full acceptance run stops a rip at three moments never measured before, and runs a second reader beside one (the fork's I1 to I3 and Q, round 45). After J, I1 cancels a rip two seconds in, while cyanrip opens the drive; I2 the moment track 1 is done; I3 sixty seconds into track 3 read with two reads to agree. Each waits for the drive to be free and says whether the log the stop left is signed. J3 then runs one probe-only `cyanrip -I` on the drive ten seconds into a rip of track 3, through a new step, `cyanrip-alongside`, the one step allowed to run beside a rip (only a `-I` line, and a probe killed at its limit never frees the rip's drive), and records the rip's result after it, as information, never as a failure of either build (`tests/test_second_reader_step.py`).
@@ -20411,7 +20413,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...HEAD
+[0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
 [0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
 [0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
 [0.7.134]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.133...v0.7.134
@@ -20518,4 +20521,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.136.*
+*Last updated for Platterpus v0.7.137.*
