@@ -519,10 +519,11 @@ asking.** It says
 what the build is and offers **Install it now** when a closed handshake round
 approved it, or **Install it anyway** for the build an open round is testing
 (the acceptance test needs it) — never the default button, because until a
-round approves it every rip you make reports its ripper as *unapproved*: the
-audio is unaffected and still bit-perfect if its own checks pass, but the
-record can no longer say the ripper was jointly verified. Any other unapproved
-build is only described, with the command to install it deliberately.
+round approves it every rip you make reports its ripper as *not yet approved*
+(the report says `unapproved`): the audio is unaffected and still bit-perfect
+if its own checks pass, but the record can no longer say the ripper was jointly
+verified. Any other build not yet approved is only described, with the command
+to install it deliberately.
 
 **cyanrip update channel** — *Change cyanrip build…* has an **Offer beta
 (pre-release) cyanrip builds** tick-box under the published list: off means

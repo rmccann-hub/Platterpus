@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- A cyanrip build no handshake round has approved is now described as *not yet approved (the report says unapproved)*, in the update offers, About and the User Guide, instead of quoting the report's bare value 'unapproved', which read as a fault (TASKS R281, the owner's choice of 2026-12-09).
+
 ## [0.7.136] — 2026-12-13
 
 ### Added

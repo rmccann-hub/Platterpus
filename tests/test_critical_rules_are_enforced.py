@@ -1062,6 +1062,7 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    "ripper_standing.py": 310,  # 2026-12-14 (R281): crossed 300 with `NOT_YET_APPROVED_IN_REPORT`, the one phrase nine messages use for a build no round has approved. Cohesive: what the installed ripper build means, in words.
     # 2026-12-09 (the fork's round 45 lap 9 S11): one table of cyanrip's
     # reworded and new lines, each classified by kind; `.38`'s `.toc` next step
     # joins the open failure's causes, cited and commented as every row is.
@@ -1826,7 +1827,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **929 -> 937** (2026-11-16, round 41): a manifest row for the commit already installed is current, whatever its number (`edb73dd` republished as release 44 on stable while our map says 43), so a rig is never offered its own build again; beside the `newer_than` call it corrects.
     # **937 -> 977** (2026-11-17, UX review of 0.7.127 F1/F2/F4: answering No to the first-run setup question means no): `install_question`, the offer's one plain question with the record kept for Show Details, and the expected-build sentence says which app version the approving round tested with.
     # **977 -> 982** (2026-12-04, TASKS R262): `RipperOffer.published`, the rows Change cyanrip build… lists.
-    "deps/ripper_offer.py": 982,
+    "deps/ripper_offer.py": 988,  # 2026-12-14 (R281): +6, six messages say not yet approved with the report's value in brackets, each now one line longer.
     # +4 on 2026-09-04: one KNOWN_CODES entry (`ripper.secure_rerip_verdict`)
     # and the three comment lines saying why it is not a fatal. The registry is
     # this module's point — a code declared anywhere else would defeat it.
@@ -2179,7 +2180,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
-    "help_content.py": 951,  # 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    "help_content.py": 952,  # 2026-12-14 (R281): +1, the Guide says not yet approved (the report says unapproved). 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
     # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
     # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
     "ui/help_dialogs.py": 314,  # 2026-12-10: +3, why About is 720 px wide.

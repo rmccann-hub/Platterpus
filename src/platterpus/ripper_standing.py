@@ -52,6 +52,19 @@ SHORT_HOW_TO_READ: Final[str] = (
     "fork's published builds.)"
 )
 
+#: HOW A PERSON IS TOLD A BUILD'S RIPS ARE NOT APPROVED (TASKS R281, gap G8; the
+#: owner's word of 2026-12-09, *"Do recommended"*, option a). The glossary's words,
+#: *not yet approved* (``docs/ux-design-principles.md`` → *Terms both projects
+#: use*), with the rip report's own value named ONCE in brackets, so a person who
+#: searches their report for what the window said still finds it. Six messages in
+#: ``deps/ripper_offer.py``, the standing line below and the User Guide quoted the
+#: report's bare value instead, and a quoted 'unapproved' reads as a fault to
+#: someone who has never heard of a handshake round. One constant, so the nine
+#: sentences cannot drift into two spellings again.
+NOT_YET_APPROVED_IN_REPORT: Final[str] = (
+    f"not yet approved (the report says {handshake_approval.UNAPPROVED})"
+)
+
 #: Where a user goes to change the installed ripper. The same menu path the rest of
 #: the app names (``deps/build_notes.py``), so the instruction is identical wherever
 #: it appears.
@@ -236,7 +249,7 @@ def describe_installed_ripper(banner: str | None) -> RipperStanding:
     commit = fork_commit_from_banner(text) or ""
     consequence = (
         "Until a handshake round approves it, every rip records its ripper as "
-        "unapproved in its rip report. The audio is unaffected: a rip whose own "
+        f"{NOT_YET_APPROVED_IN_REPORT}. The audio is unaffected: a rip whose own "
         "checks pass is still bit-perfect."
     )
     if commit and fork_source.is_the_build_under_review(commit):
