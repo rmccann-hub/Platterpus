@@ -1,0 +1,85 @@
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 18 -N --consumer platterpus/0.7.136 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray -c 1/4 -a "album=damaged sigterm 20261213t151323 platterpus-fork-g6366c07:album_artist=Various Artists:date=2001-10-09:catalognumber=11661-0501-2:barcode=011661050129:label=Rounder:musicbrainz_albumid=53d0f596-95a3-4e60-b4aa-09f5f7532b1e" -t "1=title=Tennessee Mountain Fox Chase:artist=Norman Blake" -t "2=title=Banjo Picking Girl:artist=Hazel Dickens & Alice Gerrard" -t "3=title=Old Corn Liquor:artist=Joe Thompson" -t "4=title=Rain and Snow:artist=Suzanne Thomas & Dry Branch Fire Squad" -t "5=title=The Orphan Child:artist=Jody Stecher & Kate Brislin" -t "6=title=Working on a Building:artist=The Johnson Mountain Boys" -t "7=title=You Better Mind:artist=Bessie Jones:isrc=USRO27501510" -t "8=title=Dry Bones:artist=The Persuasions" -t "9=title=Did You Hear John Hurt?:artist=Dave Van Ronk" -t "10=title=One‐Dime Blues:artist=Etta Baker:isrc=USRO29111201" -t "11=title=All the Way From East St. Louis:artist=Mississippi Fred McDowell" -t "12=title=Juke Medley:artist=Robert Nighthawk & Carey Bell" -t "13=title=Black’s Ball:artist=J.B. Hutto & The New Hawks" -t "14=title=Just a Little While to Stay Here:artist=Rebirth Brass Band" -t "15=title=Iko, Iko:artist=Bo Dollis & The Wild Magnolias:isrc=USRO29009403" -t "16=title=Mai Kai No Kauai:artist=Tau Moe Family" -t "17=title=Texas Cowboy:artist=Glenn Ohrlin" -t "18=title=Streets of Laredo:artist=Brownie Ford" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261213T231537Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.136
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    4
+Disc tracks:    18
+Tracks to rip:  18
+DiscID:         zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+Release ID:     53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+CDDB ID:        000DAC12
+Disc MCN:       none (libcdio returned none)
+Album:          damaged sigterm 20261213t151323 platterpus-fork-g6366c07
+Album artist:   Various Artists
+AccurateRip ID: 00244e5e-01e6a7bd-000dac12
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     58:20.25
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    180 frame pregap in track 2, merging into track 1
+    190 frame pregap in track 3, merging into track 2
+    185 frame pregap in track 4, merging into track 3
+    180 frame pregap in track 5, merging into track 4
+    90 frame pregap in track 6, merging into track 5
+    165 frame pregap in track 8, merging into track 7
+    158 frame pregap in track 9, merging into track 8
+    145 frame pregap in track 10, merging into track 9
+    190 frame pregap in track 11, merging into track 10
+    105 frame pregap in track 12, merging into track 11
+    143 frame pregap in track 13, merging into track 12
+    98 frame pregap in track 15, merging into track 14
+    202 frame pregap in track 16, merging into track 15
+    140 frame pregap in track 17, merging into track 16
+    187 frame pregap in track 18, merging into track 17
+
+Pregap searches:
+    track 2: 124 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 114 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 119 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 124 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 139 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 146 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 10: 8 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 114 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 8 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 10 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 15: 55 sectors asked; 6 reads failed the CRC; 1 sectors gave no frame passing it; 8 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 16: 103 sectors asked; 6 reads failed the CRC; 1 sectors gave no frame passing it; 17 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 17: 13 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 18: 116 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 22 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
