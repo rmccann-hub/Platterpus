@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- A test run's bundle carries every rip's log, and says so (TASKS R355). The Full acceptance run of 2026-12-13 made about eighty rip folders and its bundle carried only the newest forty: the scan's cap is now 400, every rip folder's logs and cyanrip's records go in before any report, a test run's bundle may hold up to 256 MiB of text (64 MiB for a single rip's), and a new `RIPLOGS.txt` sets the rips the run made, by its own record, against the rip logs the bundle carries, naming any folder carried without its log. Audio is still never included.
 - The Full acceptance run measures the drive's accurate stream, not only what the drive declares (TASKS R342, the fork's HW-30). A new step near the start, U3, asks a cyanrip build that offers `--measure-accurate-stream` (`.38`) to read one span of the disc five times from different starts, and records how many re-reads lined up with the first (`record-accurate-stream`). The app's own rips still never send the flag; a build that does not offer it is sent nothing, and the step says so.
 
 ### Changed

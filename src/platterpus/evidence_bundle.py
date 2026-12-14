@@ -120,6 +120,24 @@ _KEEP_TAIL_BYTES: Final[int] = 6 * 1024 * 1024
 #: failure reads exactly like a complete one.
 MAX_TOTAL_BYTES: Final[int] = 64 * 1024 * 1024
 
+#: The same cap for a TEST RUN's bundle (``run_bundle=True``), larger on purpose
+#: (TASKS R355, "every rip's log in the bundle", 2026-12-14). A Full acceptance
+#: run makes well over a hundred rips, and their reports alone (0.8 to 5.4 MB
+#: each on the 2026-12-13 rerun) outgrow 64 MiB, so a run's bundle refused the
+#: last of them. Every rip's text logs and `-j` records still come first
+#: (:func:`_collect`), so they are carried whatever this is; this lets the
+#: reports and the session's own files follow them. Text compresses about ten to
+#: one, so the archive stays a sendable size; the per-file cap still bounds any
+#: one file.
+MAX_RUN_TOTAL_BYTES: Final[int] = 256 * 1024 * 1024
+
+#: The suffix of the album-folder files that go in AFTER every folder's logs,
+#: the records and the session's own files: the rip reports, which are the
+#: largest text an album holds (they embed the logs beside them). Everything
+#: else an album folder may contribute (its logs, cue sheet, checksums, the
+#: auto-fix addendum) is small and goes first (TASKS R355).
+_LARGE_ALBUM_SUFFIX: Final[str] = ".json"
+
 #: How many bundles to keep in the destination directory. One archive per rip
 #: end-state, each carrying a copy of the app log, is real disk on a library-sized
 #: session; nobody should have to sweep a cache directory by hand. Generous
@@ -345,7 +363,7 @@ def _read_bounded(path: Path) -> tuple[bytes, str]:
     return head + marker + tail, note
 
 
-def _album_prefixes(album_dirs: Sequence[Path]) -> list[tuple[str, Path]]:
+def album_prefixes(album_dirs: Sequence[Path]) -> list[tuple[str, Path]]:
     """Give each album folder a DISTINCT archive prefix. Pure; no disk access.
 
     **Why this is its own function rather than an f-string in the loop.** With
@@ -498,9 +516,17 @@ def _collect(
     That makes this function's ordering a decision about *which evidence
     survives*, not a detail.
 
-    The order is: the **current** app log, then the album folders, then the
-    files the caller named one by one, then the caller's extra directories, then
-    the app log's **rotations**.
+    The order is: the **current** app log, then every album folder's small text
+    files (its logs, cue sheet, checksums), then the files the caller named one
+    by one (the rips' `-j` records), then the caller's extra directories, then
+    every album folder's reports (``.json``), then the app log's **rotations**.
+
+    **Logs before reports** (TASKS R355, 2026-12-14: *every rip's log in the
+    bundle*). A Full acceptance run makes over a hundred rips; each report is up
+    to a few megabytes and embeds the logs beside it, so walking each folder
+    whole let the early folders' reports spend the budget the late folders' logs
+    needed. Every rip's log and record now comes first, then the session's own
+    files (the transcript says whether the run passed), then the reports.
 
     The current log stays first for the reason it always did — it is the one
     artifact that exists for *every* outcome, including the runs that produced no
@@ -544,6 +570,8 @@ def _collect(
     refusals: list[BundleEntry] = []
     missing_album_dirs: list[Path] = []
     rotations: list[tuple[str, Path, frozenset[str]]] = []
+    # The album folders' reports, walked after the records and extra dirs (above).
+    album_reports: list[tuple[str, Path, frozenset[str]]] = []
     if log_dir.is_dir():
         for entry in sorted(log_dir.iterdir()):
             if not entry.is_file():
@@ -556,7 +584,7 @@ def _collect(
                 rotations.append(row)
             else:
                 found.append(row)
-    for prefix, album_dir in _album_prefixes(album_dirs):
+    for prefix, album_dir in album_prefixes(album_dirs):
         head = f"album/{prefix}" if prefix else "album"
         if not album_dir.is_dir():
             missing_album_dirs.append(album_dir)
@@ -572,7 +600,11 @@ def _collect(
         for entry in sorted(album_dir.rglob("*")):
             if entry.is_file():
                 relative = entry.relative_to(album_dir)
-                found.append((f"{head}/{relative.as_posix()}", entry, ALLOWED_SUFFIXES))
+                row = (f"{head}/{relative.as_posix()}", entry, ALLOWED_SUFFIXES)
+                if entry.suffix.lower() == _LARGE_ALBUM_SUFFIX:
+                    album_reports.append(row)
+                else:
+                    found.append(row)
     # Single files, under the STRICT set: today the rip's `-j` records, which
     # cyanrip writes in the rips root (`diagnostics_record`). One that is not
     # there is named, like a missing folder, never skipped.
@@ -608,7 +640,9 @@ def _collect(
                 found.append(
                     (f"{prefix}/{relative.as_posix()}", entry, EXTRA_DIR_SUFFIXES)
                 )
-    # Last, deliberately — see the ordering note above.
+    # The reports after every log, record and session file; the rotations last,
+    # deliberately — see the ordering note above.
+    found.extend(album_reports)
     found.extend(rotations)
     return _Plan(found, refusals, missing_album_dirs)
 
@@ -694,7 +728,7 @@ def _album_folder_lines(
     lines += [
         f"  {prefix or '(root)':<20} {directory}"
         f"{_NOT_ARCHIVED_MARK if directory in absent else ''}"
-        for prefix, directory in _album_prefixes(album_dirs)
+        for prefix, directory in album_prefixes(album_dirs)
     ]
     return lines
 
@@ -725,6 +759,7 @@ def _render_manifest(
     entries: Sequence[BundleEntry],
     manifest_replacements: int = 0,
     names_checked: bool = False,
+    budget: int | None = None,
 ) -> str:
     """The human-readable index, and the honest one.
 
@@ -840,7 +875,8 @@ def _render_manifest(
         # missing for a reason that is not about the file itself. Derived from the
         # constants for the same reason the allowlist above is.
         f"Caps in force: {MAX_FILE_BYTES} B per file (head+tail kept, elision",
-        f"marked inline), {MAX_TOTAL_BYTES} B across the whole payload, and the",
+        f"marked inline), {MAX_TOTAL_BYTES if budget is None else budget} B across "
+        "the whole payload, and the",
         f"newest {MAX_BUNDLES_KEPT} bundles of each kind are kept in the folder",
         "of files to send.",
         "",
@@ -993,6 +1029,9 @@ def build_bundle(
         # not sit below fifty file-level rows.
         entries: list[BundleEntry] = list(plan.refusals)
         spent = 0
+        # A test run's bundle has the larger budget (R355); read at call time,
+        # so a test that shrinks a budget shrinks the one this bundle spends.
+        budget = MAX_RUN_TOTAL_BYTES if run_bundle else MAX_TOTAL_BYTES
         # **THE GZIP HEADER CARRIES A TIMESTAMP TOO, and zeroing the members is not
         # enough.** `tarfile.open(..., "w:gz")` builds a `GzipFile` with
         # `mtime=None`, which writes the CURRENT time into bytes 4-8 of the
@@ -1067,13 +1106,13 @@ def build_bundle(
                 # ones a receiver extracts. Hashing before the replacement would
                 # make every S8 hash of a changed member wrong by construction.
                 done = _redacted(name, data)
-                if spent + len(done.data) > MAX_TOTAL_BYTES:
+                if spent + len(done.data) > budget:
                     entries.append(
                         BundleEntry(
                             name,
                             str(source),
                             False,
-                            f"excluded: the bundle's {MAX_TOTAL_BYTES}-byte total "
+                            f"excluded: the bundle's {budget}-byte total "
                             f"budget was already spent ({spent} bytes) and this "
                             f"file is {len(done.data)} bytes. Nothing is dropped "
                             "silently — this line IS the record that it was.",
@@ -1116,6 +1155,7 @@ def build_bundle(
                     entries=entries,
                     manifest_replacements=own,
                     names_checked=known_names is not None,
+                    budget=budget,
                 )
 
             def _own(text: str) -> tuple[str, int]:

@@ -1990,7 +1990,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1161 -> 1189** (2026-10-16, TASKS R16): the bundle passes this machine's hostname and the owner's names (from the list outside the repository) to the export's redaction, records the hostname and name counts per member, and redacts its own manifest for all three. Finding and replacing them is `export_identity.py`; this is where the bundle's members are written.
     # **1189 -> 1194** (2026-11-03, review B8): `late_text`, text rendered from the entries after every file is judged, so the session's SOURCES.txt and MANIFEST.txt are one account.
     # **1194 -> 1225** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): `RUN_BUNDLE_MARKER`, `mark_run_bundle`, `run_bundle_named` and `build_bundle`'s `run_bundle`.
-    "evidence_bundle.py": 1264,  # R270 (2026-12-05) 1262 -> 1264: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
+    "evidence_bundle.py": 1304,  # R355 (2026-12-14): +40, every album folder's logs before any report, and a test run's own larger budget, both where the budget is spent. R270 (2026-12-05) 1262 -> 1264: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # **334 lines on 2026-11-05**, crossing the ~300 heuristic with
     # `free_drive_after_cancel` (the rig's in-container cyanrip left reading after
     # a cancel). Kept as one module: it is one job, the work and the check the
@@ -2762,7 +2762,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1116 -> 1123** (2026-11-11, round 39 lap 1 S10): the record scan's cap 80 -> 400, with why: every chase read now keeps a record, and section R's five rips each chase.
     # **1123 -> 1124** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): the session's bundle is a run's.
     # **1124 -> 1126** (2026-11-30, TASKS R251): the session's wait for a cancelled rip adds the worker's wait for the drive to be released, so the two cannot drift.
-    "test_session.py": 1156,  # R270 (2026-12-05) 1149 -> 1156: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
+    "test_session.py": 1192,  # R355 (2026-12-14): +36, the album scan's cap raised to the records' with why, and RIPLOGS.txt wired into the session's bundle (its logic is `rip_log_tally.py`). R270 (2026-12-05) 1149 -> 1156: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # **419 -> 422** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the per-row status label, which shows the installer's own error, states PlainText, with the comment saying why.
     "ui/dialogs/pending_installs.py": 422,
     # **new at 372** (2026-10-05, KDD-41, the side margin): crossed ~300 with the
@@ -3100,7 +3100,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2012 -> 2011** (2026-12-04, TASKS R262): down: Check for cyanrip updates left Setup & Updates.
     # **-> 2036** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
-    "ui/main_window_provision.py": 2186,  # 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    "ui/main_window_provision.py": 2196,  # R355 (2026-12-14): +10, the run's own count of its rips handed to the session's bundle. 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME

@@ -1135,6 +1135,8 @@ def test_sources_never_calls_a_file_archived_that_the_budget_refused(
     from platterpus import evidence_bundle
 
     monkeypatch.setattr(evidence_bundle, "MAX_TOTAL_BYTES", 4000)
+    # A session's bundle is a test run's, which spends the run budget (R355).
+    monkeypatch.setattr(evidence_bundle, "MAX_RUN_TOTAL_BYTES", 4000)
     _, layout = _prepared(tmp_path)
     layout.transcript.write_text("ran\n", encoding="utf-8")
     share = tmp_path / "share"
