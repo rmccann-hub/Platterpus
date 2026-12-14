@@ -88,9 +88,10 @@ def test_each_set_is_the_builds_whose_contract_lists_it(
 def test_the_sets_are_the_ones_the_fork_named() -> None:
     """The fork's lap 3 S33: `.36` already takes `--overwrite-existing` as a
     no-op; `--lock-tray` and `--read-c2` are new in `.37`. `.35`, FORK_PIN until
-    round 44 closed (2026-12-07), gets none of the three; `.37` is FORK_PIN since,
-    so an app rip on the approved build sends `--lock-tray`. `.38`, round 45's
-    build under test from 2026-12-09, keeps all three (its contract's P1)."""
+    round 44 closed (2026-12-07), gets none of the three; `.37` was FORK_PIN from
+    then until round 45 closed (2026-12-14), when `.38`, its build under test from
+    2026-12-09, became FORK_PIN; both keep all three (their contracts' P1), so an
+    app rip on the approved build sends `--lock-tray`."""
     assert fork_source.BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING == {
         _TAG_36,
         _TAG_37,
@@ -98,7 +99,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     }
     assert fork_source.BUILD_TAGS_ACCEPTING_LOCK_TRAY == {_TAG_37, _TAG_38}
     assert fork_source.BUILD_TAGS_ACCEPTING_READ_C2 == {_TAG_37, _TAG_38}
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_37
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
 
 

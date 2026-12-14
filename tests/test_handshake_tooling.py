@@ -2260,10 +2260,9 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # Their lap 5, declaring 0d2ae588…, landed at `cyanrip@81f79d37` (its S5),
     # retired this entry on 2026-12-08.
     # Round 45, 2026-12-10: their lap 9 (S13) declared seam-commands=b873fac4…,
-    # the rebuilt `.38`'s text with our cell open; our lap 10 fills it (its S6) and
-    # declares a2d01a0d…, 77,187 bytes, for them to land byte for byte. Their lap
-    # 11, declaring that hash, retires this entry.
-    "round-45-lap-09.md": "a2d01a0d492e46aa9eda2a1d32b239f876e884d437e1160f81fb9a9dd8dd4eac",
+    # the rebuilt `.38`'s text with our cell open; our lap 10 filled it (its S6) and
+    # declared a2d01a0d…. Their lap 11, declaring a2d01a0d…, landed at
+    # `cyanrip@ec3c7894`, retired this entry on 2026-12-14.
 }
 
 
