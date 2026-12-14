@@ -956,6 +956,28 @@ _VERB_LIST: tuple[Verb, ...] = (
         "read five times from different starts), read and recorded (info); fails "
         "only when that step was sent the flag and printed no such line",
     ),
+    # The fork's K2 (our round 45 lap 2 S20): the damaged disc's C2 pointers.
+    Verb(
+        "compare-c2-positions",
+        0,
+        0,
+        "compare-c2-positions — the `-j` record the `cyanrip` step before wrote, "
+        "read off the GUI thread: per track, the reads whose C2 pointers flagged a "
+        "byte, how many of paranoia's error positions fall inside them, the reads "
+        "refused C2, and the failed reads (info, a measurement); fails only when "
+        "that step was sent --read-c2 and its record, read, has no track with C2 "
+        "pointers",
+    ),
+    # The fork's W (our round 45 lap 2 S21): the time on one bad spot.
+    Verb(
+        "record-read-stalls",
+        1,
+        1,
+        "record-read-stalls <label> — the `read_stalls` block of the `-j` record "
+        "the `cyanrip` step before wrote (how many reads stalled past "
+        "--stall-secs, and the longest by seconds, track and sector), read off "
+        "the GUI thread and recorded (info)",
+    ),
     Verb(
         "cycle-tray",
         0,

@@ -116,6 +116,8 @@ text is taken verbatim as one value.
 | `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
 | `record-accurate-stream` | 1 | ready | record-accurate-stream <label> — the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line |
+| `compare-c2-positions` | 0 | ready | compare-c2-positions — the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers |
+| `record-read-stalls` | 1 | ready | record-read-stalls <label> — the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info) |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
@@ -977,6 +979,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "record-accurate-stream <label> \u2014 the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line"
+    },
+    {
+      "name": "compare-c2-positions",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "compare-c2-positions \u2014 the `-j` record the `cyanrip` step before wrote, read off the GUI thread: per track, the reads whose C2 pointers flagged a byte, how many of paranoia's error positions fall inside them, the reads refused C2, and the failed reads (info, a measurement); fails only when that step was sent --read-c2 and its record, read, has no track with C2 pointers"
+    },
+    {
+      "name": "record-read-stalls",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-read-stalls <label> \u2014 the `read_stalls` block of the `-j` record the `cyanrip` step before wrote (how many reads stalled past --stall-secs, and the longest by seconds, track and sector), read off the GUI thread and recorded (info)"
     },
     {
       "name": "cycle-tray",

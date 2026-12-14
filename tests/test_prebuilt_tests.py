@@ -135,10 +135,16 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: -I (measure-accurate-stream)` probe in the start-of-run drive block, its
 #: `expect-exit 0` and `record-accurate-stream start`: 1204 steps to 1209 (1459
 #: expanded); the one-disc file the same five, 1104.
+#: Re-pinned 2026-12-14 for the fork's K1, K2 and W (round 45 lap 1 S28, our
+#: lap 2 S19 to S21): Z3's `-P 0` rip of track 17 gains `(read-c2)` and a
+#: `compare-c2-positions`; Z15 (track 17 at the default paranoia level with
+#: `-Z 2` and C2) and Z16 (track 18 with `--stall-secs 2`, `record-read-stalls`)
+#: are cut from Read-speed cap, damaged disc's new D2 and D3: 1209 steps to 1226
+#: (1476 expanded); the one-disc file has no damaged disc and does not change.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "83459c5339b731f2f662b07fac096f343399f5a57fbd4a66ad3347b2d4ffaefb",
-        1209,
+        "e024565f4c2a17148fb5d40d8441d1a07aa0140703c726c43d9359fa22d09e0a",
+        1226,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
@@ -330,7 +336,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1459), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1476), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

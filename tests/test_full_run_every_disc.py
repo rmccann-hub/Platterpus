@@ -74,8 +74,10 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     ),
     "securereread.txt": "48bfb9489d88c69f698257229598182aaad1e2fecc0d0f026757ae8e3c523ed2",
     "disccensus.txt": "8c6f05647616f69dd7461070d270684d47208f2171e65ee3208c47b46a6c026f",
+    # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
+    # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
     "drivecapdamaged.txt": (
-        "7ddc5f447ba8841cbd872cb1ff314d2f78a39a2ed22eae7ce32fd93072a3916e"
+        "4b3e8e9533c2906ada94f10265dcbcfa6356f9274c20802e5f112f4e2616d1cd"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
     # never changed by the cut. R270 changed its closing DONE lines (the one
@@ -224,7 +226,8 @@ def test_full_ends_with_q_then_the_swaps_then_the_console_close() -> None:
         # in one evening, and the damaged disc last, its re-read overnight.
         "Z7",
         "Z10",  # TASKS R277: a disc MusicBrainz does not know
-        *("Z1", "Z2", "Z3", "Z4", "Z5", "Z6"),
+        # Z15 and Z16 (the fork's K2 and W) run in their file's order, after Z3.
+        *("Z1", "Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6"),
         *("N2", "N3", "N4", "N5"),  # TASKS R277: the damaged disc's secure re-read
         "Z9",
     ]

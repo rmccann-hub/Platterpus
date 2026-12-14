@@ -339,7 +339,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "drivecapdamaged",
         "Read-speed cap, damaged disc",
-        "With the damaged disc: track 17 at -P 0, one stop 60 s into track 18.",
+        "With the damaged disc: track 17 at -P 0 and with C2, 18 timed, one stop.",
         script_file="drivecapdamaged.txt",
         uncounted="the damaged disc's hard tracks, which can add hours",
     ),

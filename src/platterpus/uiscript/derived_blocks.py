@@ -268,6 +268,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (("record-drive-speed start", "record-drive-speed capstart"),),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
+    # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
+    # letters, run in the file's order, between Z3 and Z4.
     Derived(
         "damagedtests",
         "drivecapdamaged.txt",
@@ -275,6 +277,8 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             Cut("C", "Z2", ("cyanrip-timeout 900",)),
             Cut("D", "Z3"),
+            Cut("D2", "Z15"),
+            Cut("D3", "Z16"),
             Cut("E", "Z4"),
             Cut("E2", "Z5"),
             Cut("F", "Z6"),

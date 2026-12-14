@@ -896,7 +896,7 @@ has happened here:
    it. Then a disc MusicBrainz does not know (Z10, which you may skip), and
    **last of the swaps** the damaged disc (Z1; TASKS R356, the owner's order of
    2026-12-14, so every disc change falls in one evening): its part (Z2 to Z6,
-   30 minutes to 2 hours) and its whole-disc secure re-read (N2 to N5) run
+   1 to 6 hours) and its whole-disc secure re-read (N2 to N5) run
    overnight, the re-read with a wait of up to sixteen hours for that step
    alone. In the morning the last step (Z9) asks for the reference disc back,
    starts a whole-disc rip and asks you to close the console with its close

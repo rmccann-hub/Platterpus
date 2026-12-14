@@ -58,6 +58,7 @@ from platterpus.uiscript.artifact_verbs import ArtifactVerbsMixin
 from platterpus.uiscript.block_verbs import BlockVerbsMixin
 from platterpus.uiscript.burst_verbs import BurstVerbsMixin
 from platterpus.uiscript.control_verbs import ControlVerbsMixin
+from platterpus.uiscript.damaged_read_verbs import DamagedReadVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
@@ -477,6 +478,7 @@ class ScriptRunner(
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
     AccurateStreamVerbsMixin,
+    DamagedReadVerbsMixin,
     LockedEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,

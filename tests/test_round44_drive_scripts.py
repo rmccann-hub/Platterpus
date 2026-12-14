@@ -252,6 +252,9 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     checked = 0
     folder = packaged_scripts_dir()
     sources = {"drivecap.txt", "drivespeed.txt"}
+    # Round 45 says so for the damaged disc (the fork's K1 and K2, their lap 1
+    # S28, our lap 2 S19 and S20): Read-speed cap, damaged disc's D and D2.
+    sources.add("drivecapdamaged.txt")
     # TASKS R260: the Full run carries Read-speed cap's and Drive speed's rips, cut
     # from their files, so a line there must be one of those files' own lines.
     theirs = {
@@ -260,6 +263,7 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
         for line in (folder / name).read_text(encoding="utf-8").splitlines()
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
+    carriers.add("damagedtests.txt")  # cut from drivecapdamaged.txt (Z3, Z15)
     # R324: the one-disc run is joined from the same blocks, so its lines are theirs.
     carriers.add("fullacceptanceonedisc.txt")
     # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
@@ -279,7 +283,7 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     for path in sorted(scripts):
         if path.name in sources:
             continue
-        # The steps, not the comments (drivecapdamaged.txt says it sends none).
+        # The steps, not the comments (a script's comments may name the flag).
         steps = [
             line
             for line in path.read_text(encoding="utf-8").splitlines()
