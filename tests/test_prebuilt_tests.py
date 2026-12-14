@@ -131,15 +131,19 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: disc and the damaged disc by title); the header's and the banner's words say
 #: the new order. No step added: 1204 (1454 expanded); the one-disc file changes
 #: only in Z9's words, 1099.
+#: Re-pinned 2026-12-14 for TASKS R342 (the fork's HW-30): U3, one `cyanrip -N
+#: -I (measure-accurate-stream)` probe in the start-of-run drive block, its
+#: `expect-exit 0` and `record-accurate-stream start`: 1204 steps to 1209 (1459
+#: expanded); the one-disc file the same five, 1104.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "bac6a6a683fa695f7821b695d35d37c720681e037bb2c8bad1071d5c8ae21b56",
-        1204,
+        "83459c5339b731f2f662b07fac096f343399f5a57fbd4a66ad3347b2d4ffaefb",
+        1209,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "f9737e278a0f0963f8f74bce7f589f5d6f6bf8b3022ed7733edee70cca552fb1",
-        1099,
+        "68d7f043e423bd34678b78f1dd52b9620b55eebfa969c3fbaf98e6c5fcaa76ec",
+        1104,
     ),
     "quickcheck.txt": (
         "ccfe39928d9198fcc3069b4599c62aa3465dc774bdf489643d2a0e82166df035",
@@ -326,7 +330,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1454), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1459), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

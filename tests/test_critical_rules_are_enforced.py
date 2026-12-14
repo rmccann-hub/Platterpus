@@ -1756,7 +1756,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4078 -> 4099** (2026-12-07, round 44's close): `FORK_PIN` rolls to `.37` (`a815ed3`), recorded beside the constant with the closing laps and the evidence, as every roll's is; the approved build's menu line names round 44; and `.35` (`1280aa4`) named in the `-Y` set, which held it only as `FORK_EXPECTED_BUILD_TAG`.
     # R45 (2026-12-08): round 45 opens; PIN_UNDER_REVIEW_ROUND's history gains its line, 4099 -> 4102.
     # **4102 -> 4168** (2026-12-09, round 45's build under test): `.38` (`6366c07`, unpublished) named the build under review: the move beside the constant, `PIN_UNDER_REVIEW_IS_PUBLISHED` False with why, its tag in eight per-build sets each with the P1 line its contract carries it on, and the two build-number sets with the source lines read at `6366c078`.
-    "deps/fork_source.py": 4178,  # 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
+    "deps/fork_source.py": 4195,  # 2026-12-14 (R342): +17, `.38`'s `--measure-accurate-stream` gate set and its accessor, beside the other gated flags. 2026-12-13 (R343): +10, `.38`'s release row and why the published flag is now True.
     # One job, stated as a question: *which link in the ripper chain fails to
     # exit?* The four parts — spawn one invocation under a deadline, orchestrate
     # the four invocations, decide the narrowest verdict they support, render the
@@ -3617,7 +3617,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 5167** (2026-12-04, TASKS R265): `record-drive-declared` and `compare-drive-declared`'s mixin joins the runner's bases and its readings reset with each run; the verbs live in `uiscript/drive_declared_verbs.py`.
     # **-> 5169** (2026-12-04, TASKS R265's decision 2): `eject-while-ripping`'s mixin joins the bases; the verb lives in `uiscript/locked_eject_verbs.py`.
     # **-> 5170** (2026-12-04, R265's X7): the console prompt of `press-eject-button` is cleared with each run.
-    "uiscript/runner.py": 5300,  # R356 (2026-12-14) 5248 -> 5300: `wait-for-rip <s> overnight`, the one step's sixteen-hour ceiling, its reason beside `MAX_OVERNIGHT_RIP_WAIT_S`, and `rip_wait_ceiling`; in the wait's own code, its one home. R313 (2026-12-09) 5210 -> 5248: `cyanrip-timeout N planned` records the test's own kill as info, beside the step it belongs to. R270 (2026-12-05) 5188 -> 5210: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
+    "uiscript/runner.py": 5302,  # R342 (2026-12-14): +2, the accurate stream verb's mixin imported and listed. R356 (2026-12-14) 5248 -> 5300: `wait-for-rip <s> overnight`, the one step's sixteen-hour ceiling, its reason beside `MAX_OVERNIGHT_RIP_WAIT_S`, and `rip_wait_ceiling`; in the wait's own code, its one home. R313 (2026-12-09) 5210 -> 5248: `cyanrip-timeout N planned` records the test's own kill as info, beside the step it belongs to. R270 (2026-12-05) 5188 -> 5210: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # One job, the acceptance run's estimate, and cohesive. **299 -> 307** (2026-11-03, TASKS R109): it leaves out a section `skip-if-same-build` will mark N/A, asking the verb's own predicate (`timing_verbs.section_will_skip`).
     # **307 -> 553** (2026-12-04, TASKS R263): a section no filed run measured is priced step by step (`step_costs`), a filed figure gives way to reads it never had (`_settle_sections`), disc changes are counted as a person's time, each section keeps its own figure for the console's line, and the sentence a person reads (`describe`, a range in plain words) is split from the log's (`detail`). Still one job: the run's estimate.
     # **553 -> 562** (2026-12-04, TASKS R263): each section names why part of it has no figure (`uncounted`), for the estimate recorded as numbers.
@@ -3705,7 +3705,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1349 -> 1360** (2026-12-04, R265's X7): `press-eject-button`, one entry of the verb table, and the docstring's third exception naming both verbs.
     # **1360 -> 1362** (2026-12-04, TASKS R267): both X7 verbs' help says they wait for the rip's own Tray lock: row to say held.
     # **1362 -> 1377** (2026-12-05, TASKS R277, the owner's word to make the Full acceptance run test everything it can): `decline-if-known`, one entry of the verb table, and `swap-disc`'s help naming `optional` and `back`.
-    "uiscript/verbs.py": 1385,  # R356 (2026-12-14): +3, the `overnight` word's help. R313 (2026-12-09): +3, the `planned` word's help. Merged 2026-12-07 with TASKS R310: +2, `expect-installed drive-setup`
+    "uiscript/verbs.py": 1396,  # R342 (2026-12-14): +11, `record-accurate-stream` and `(measure-accurate-stream)` in the cyanrip verb's help. R356 (2026-12-14): +3, the `overnight` word's help. R313 (2026-12-09): +3, the `planned` word's help. Merged 2026-12-07 with TASKS R310: +2, `expect-installed drive-setup`
     # **984 -> 986** (2026-10-14, the fork's round 32 lap 9 S9): the `cyanrip` verb's description names its three placeholders, so the generated script-language page does too.
     # 316 lines on arrival (2026-09-25). **One job, kept as one module**: decide
     # whether a release's attestation proves the download was built by our

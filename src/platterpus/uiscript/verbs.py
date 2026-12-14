@@ -946,6 +946,16 @@ _VERB_LIST: tuple[Verb, ...] = (
         "record-kernel-log <label> — this boot's kernel messages about the "
         "drive since the run began (journalctl), into the run folder (info)",
     ),
+    # TASKS R342, the fork's HW-30: what `--measure-accurate-stream` found.
+    Verb(
+        "record-accurate-stream",
+        1,
+        1,
+        "record-accurate-stream <label> — the `Accurate stream measured:` line the "
+        "`cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span "
+        "read five times from different starts), read and recorded (info); fails "
+        "only when that step was sent the flag and printed no such line",
+    ),
     Verb(
         "cycle-tray",
         0,
@@ -1216,8 +1226,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "drive's read offset, (device) to the selected drive (as -d, refused when "
         "none is selected), (lasttrack) to the loaded disc's last track number; "
         "(consumer) and (diagnostics) to the --consumer and "
-        "--diagnostics words an app rip sends; (lock-tray) and (read-c2) to "
-        "--lock-tray and --read-c2 for a build whose contract lists each "
+        "--diagnostics words an app rip sends; (lock-tray), (read-c2) and "
+        "(measure-accurate-stream) to --lock-tray, --read-c2 and "
+        "--measure-accurate-stream for a build whose contract lists each "
         "(read-c2 only beside a --diagnostics record), else to nothing",
         takes_paths=True,
     ),

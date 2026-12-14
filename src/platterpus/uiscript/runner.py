@@ -52,6 +52,7 @@ from platterpus.cancel_cause import (
 )
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.accuracy_verbs import AccuracyVerbsMixin
+from platterpus.uiscript.accurate_stream_verbs import AccurateStreamVerbsMixin
 from platterpus.uiscript.applog_verbs import AppLogVerbsMixin
 from platterpus.uiscript.artifact_verbs import ArtifactVerbsMixin
 from platterpus.uiscript.block_verbs import BlockVerbsMixin
@@ -474,6 +475,7 @@ class ScriptRunner(
     DriveDeclaredVerbsMixin,
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
+    AccurateStreamVerbsMixin,
     LockedEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,

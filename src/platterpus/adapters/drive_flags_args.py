@@ -41,10 +41,14 @@ US-73 and our P3). NEVER from an app rip, either: it re-reads one span of the
 disc five times before the rip and prints ``Accurate stream measured:``
 (``accurate_stream_measured.py`` reads it), seconds of extra drive I/O that a
 rip does not need. The rip argv chokepoint refuses it
-(:func:`assert_no_measure_accurate_stream`). No script sends it yet: a
-``(measure-accurate-stream)`` placeholder would need ``.38`` in a gate set held
-to the build's filed provider contract, as ``(read-c2)``'s is, and ``.38``'s is
-not filed with us yet.
+(:func:`assert_no_measure_accurate_stream`). One script step sends it (TASKS
+R342, the fork's HW-30): the Full acceptance run's U3, through the
+``(measure-accurate-stream)`` placeholder, which expands only for a build in
+``fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`` (held to each
+filed provider contract, as ``(read-c2)``'s set is), and whose line then passes
+the same chokepoint every scripted argv passes (``sanitise_cyanrip_args`` ->
+``assert_metadata_lookup_disabled``), so it is the route the chokepoint allows,
+not one around it.
 
 Pure apart from the import of the gates; never raises except a caller's error.
 """
@@ -130,6 +134,20 @@ def read_c2_args_for_build(build_tag: str) -> list[str]:
     from platterpus.deps import fork_source
 
     return [READ_C2_FLAG] if fork_source.accepts_read_c2(build_tag) else []
+
+
+def measure_accurate_stream_args_for_build(build_tag: str) -> list[str]:
+    """``["--measure-accurate-stream"]`` for a build that lists it, else ``[]``.
+
+    A script's ``(measure-accurate-stream)`` (TASKS R342). Never called by the
+    rip argv builder: :func:`assert_no_measure_accurate_stream` refuses the flag
+    there.
+    """
+    from platterpus.deps import fork_source
+
+    if fork_source.accepts_measure_accurate_stream(build_tag):
+        return [MEASURE_ACCURATE_STREAM_FLAG]
+    return []
 
 
 def read_c2_problem(argv: list[str]) -> str:

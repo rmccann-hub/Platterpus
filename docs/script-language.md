@@ -115,6 +115,7 @@ text is taken verbatim as one value.
 | `expect-tracks` | 1 | ready | expect-tracks <count|count+> — assert how many track rows are loaded; a trailing '+' means 'at least this many', which is what a script that must work on any disc actually wants |
 | `expect-drive-free` | 0–1 | ready | expect-drive-free [seconds] — nothing holds the drive (fuser), waiting up to seconds (default 20) for a reader finishing its read; info if not determined |
 | `record-kernel-log` | 1 | ready | record-kernel-log <label> — this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info) |
+| `record-accurate-stream` | 1 | ready | record-accurate-stream <label> — the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line |
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
@@ -140,7 +141,7 @@ text is taken verbatim as one value.
 | `compare-conditions` | 3–17 | ready | compare-conditions <track> <label> <label>… — per condition (the label without its trailing digits: pair1 and pair2 are `pair`), right in N of M rips of that track, its CRC32s, FIXUP_ATOM and cache probe per rip (info, a measurement; refused as not determined when a log names no build, the rips came from more than one build, a rip lacks the track, only one condition is named, or AccurateRip gave no answer) |
 | `run-block` | 4 | ready | run-block <name> ×<N> as <label> — run the built-in block <name> N times (1 to 20), the runs labelled <label>1 to <label>N; expanded when the run starts, so the estimate counts every step (xN is accepted for ×N) |
 | `expect-repeats` | 2–5 | ready | expect-repeats <label> same-crc|verified|at-least K of N — across the runs of <label>: every track's CRC32 the same, every track verified in every run, or verified in at least K of the N; a fail names the run and the track, and a run with no record is not determined |
-| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray) and (read-c2) to --lock-tray and --read-c2 for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
+| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
 | `cyanrip-timeout` | 1–2 | ready | cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
@@ -970,6 +971,14 @@ found nothing wrong*.
       "help": "record-kernel-log <label> \u2014 this boot's kernel messages about the drive since the run began (journalctl), into the run folder (info)"
     },
     {
+      "name": "record-accurate-stream",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-accurate-stream <label> \u2014 the `Accurate stream measured:` line the `cyanrip` step before printed (`.38`'s --measure-accurate-stream: one span read five times from different starts), read and recorded (info); fails only when that step was sent the flag and printed no such line"
+    },
+    {
       "name": "cycle-tray",
       "min_args": 0,
       "max_args": 2,
@@ -1175,7 +1184,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": true,
       "implemented": true,
-      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray) and (read-c2) to --lock-tray and --read-c2 for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
+      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
     },
     {
       "name": "cyanrip-timeout",

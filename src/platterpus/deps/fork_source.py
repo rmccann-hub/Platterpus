@@ -2482,6 +2482,18 @@ BUILD_TAGS_ACCEPTING_READ_C2: Final[frozenset[str]] = frozenset(
 )
 
 
+#: Builds whose provider contract lists ``--measure-accurate-stream`` in P1:
+#: ``.38`` only (``6366c07``, round 45's build under test, P1 line 58 of
+#: ``round-45-lap-09-provider-contract-g43349d5.md``; ``GEN_OPT_ONE`` at
+#: ``cyanrip@6366c078:src/cyanrip_main.c:4467``; the fork's round 45 lap 9 S10,
+#: their HW-30, our P3). Never an app rip's (``assert_no_measure_accurate_stream``
+#: at the rip argv chokepoint); the Full acceptance run's U3 sends it through the
+#: ``(measure-accurate-stream)`` placeholder (TASKS R342).
+BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM: Final[frozenset[str]] = frozenset(
+    {"platterpus-fork-g6366c07"}
+)
+
+
 def _listed(tags: frozenset[str], build_tag: str) -> bool:
     """Whether ``build_tag`` is in ``tags``: ``-dirty`` tolerated, case folded."""
     tag = (build_tag or "").strip().casefold()
@@ -2508,6 +2520,11 @@ def accepts_lock_tray(build_tag: str) -> bool:
 def accepts_read_c2(build_tag: str) -> bool:
     """Whether ``build_tag``'s build accepts ``--read-c2``. ``.37`` today."""
     return _listed(BUILD_TAGS_ACCEPTING_READ_C2, build_tag)
+
+
+def accepts_measure_accurate_stream(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--measure-accurate-stream``. ``.38``."""
+    return _listed(BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM, build_tag)
 
 
 #: Builds whose ``-O`` (over-read into the lead-in and lead-out) is BOUNDED: each

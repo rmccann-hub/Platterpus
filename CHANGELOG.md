@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- The Full acceptance run measures the drive's accurate stream, not only what the drive declares (TASKS R342, the fork's HW-30). A new step near the start, U3, asks a cyanrip build that offers `--measure-accurate-stream` (`.38`) to read one span of the disc five times from different starts, and records how many re-reads lined up with the first (`record-accurate-stream`). The app's own rips still never send the flag; a build that does not offer it is sent nothing, and the step says so.
+
 ### Changed
 
 - The Full acceptance run asks for every disc you change in one evening, then re-reads the damaged disc overnight (TASKS R356, your "Reorder, longer wait" of 2026-12-14). After Q it now asks for each census disc, then a disc MusicBrainz does not know, and last the damaged disc; that disc's whole-disc secure re-read (N3) may run up to sixteen hours, a ceiling raised for that one step alone (`wait-for-rip <seconds> overnight`), where the rerun of 2026-12-13 was cancelled at ten hours on track 18's fourth pass. In the morning Z9 asks for the reference disc back. Every other wait keeps the ten-hour ceiling, and the census, Z1 and Z9 name their discs by title.
