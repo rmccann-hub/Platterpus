@@ -177,6 +177,7 @@ TARGET_FLOOR_PX: int = 24
 MEASURED: frozenset[str] = frozenset(
     {
         "AboutDialog",
+        "CoverViewer",
         "DiagnosticsDialog",
         "DriveSetupDialog",
         "FileViewerDialog",
@@ -219,6 +220,7 @@ def _factories() -> dict[str, object]:
     from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
     from platterpus.adapters.ctdb_client import CtdbHttpImpl
     from platterpus.config import Config
+    from platterpus.ui.cover_thumbnail import CoverViewer
     from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
     from platterpus.ui.dialogs.file_viewer import FileViewerDialog
     from platterpus.ui.dialogs.manual_install import ManualInstallDialog
@@ -243,8 +245,25 @@ def _factories() -> dict[str, object]:
     text_file = Path(tempfile.mkdtemp()) / "viewed.txt"
     text_file.write_text("a line\n", encoding="utf-8")
     holder = QWidget()
+
+    def cover_viewer() -> CoverViewer:
+        """The cover window with a made-here square image, nobody's artwork."""
+        from PySide6.QtGui import QColor, QImage
+
+        image = QImage(500, 500, QImage.Format.Format_RGB32)
+        image.fill(QColor(30, 90, 160))
+        viewer = CoverViewer()
+        viewer.set_cover(
+            image,
+            "✓ Front cover from the Cover Art Archive, MusicBrainz release "
+            "11111111-2222-3333-4444-555555555555. At the rip it is embedded in "
+            "each track and saved beside them.",
+        )
+        return viewer
+
     return {
         "AboutDialog": lambda: AboutDialog(),
+        "CoverViewer": cover_viewer,
         "DiagnosticsDialog": lambda: DiagnosticsDialog(),
         "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
         "FileViewerDialog": lambda: FileViewerDialog(

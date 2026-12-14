@@ -59,6 +59,7 @@ from platterpus.ui.disc_info_panel import DiscInfoPanel
 from platterpus.ui.drive_picker import DrivePicker
 from platterpus.ui.getting_started_dialog import GettingStartedDialog
 from platterpus.ui.main_window_cache_check import CacheCheckMixin
+from platterpus.ui.main_window_cover import CoverPreviewMixin
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairMixin
 from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
@@ -283,6 +284,7 @@ class MainWindow(
     DriveReviewMixin,
     DriveReportMixin,
     DiscReturnMixin,
+    CoverPreviewMixin,
     ReleasePickerMixin,
     FindReleaseMixin,
     RipOnInsertMixin,
@@ -802,6 +804,7 @@ class MainWindow(
         # Opening or closing Disc details changes how tall the disc panel needs
         # to be, and a splitter pane does not grow by itself (UX review M1).
         self._disc_info_panel.details_toggled.connect(self._on_disc_details_toggled)
+        self._init_cover_preview()  # the cover before the rip (R350)
 
         # Cover-art outcome lands in the rip log view (not the status line —
         # that's showing the fidelity verdict by then, which matters more).
@@ -1544,8 +1547,9 @@ class MainWindow(
         # suppresses a *duplicate* answer, not a *second* question.
         self._mb_release_chosen_for = ""
         # A hand-picked cover was for the previous disc — forget it so it can't
-        # bleed onto a different album.
+        # bleed onto a different album, and stop showing it.
         self._manual_cover_path = None
+        self._refresh_cover_preview()
 
         # Supersede any in-flight probe. DISCONNECT its result signals first so a
         # late finish (even for the SAME device — the device-only stale check
@@ -1867,6 +1871,7 @@ class MainWindow(
         self._disc_info_panel.set_mb_applied(
             detail.summary.artist_credit, detail.summary.title
         )
+        self._refresh_cover_preview()  # this release's front cover (R350)
         self._maybe_start_rip_on_insert()  # a disc that went in, now known (R214)
 
     def _on_mb_error(self, context: str, message: str) -> None:
@@ -1938,6 +1943,7 @@ class MainWindow(
         """
         if self._current_num_tracks > 0:
             self._track_table.set_placeholder_tracks(self._current_num_tracks)
+        self._refresh_cover_preview()  # says why there is no cover (R350)
         self._hold_unknown_album_offer()
 
     def _fetch_release_detail(self, mbid: str, context: str) -> None:

@@ -1782,6 +1782,7 @@ class RipMixin(MainWindowShared):
             )
             return
         self._manual_cover_path = path_str
+        self._refresh_cover_preview()  # the panel's thumbnail shows it (R350)
         self._rip_progress.set_status(
             f"Cover art set from “{Path(path_str).name}” — it will be used on the "
             "next rip of this disc."

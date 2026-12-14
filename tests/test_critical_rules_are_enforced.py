@@ -1261,7 +1261,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **566 -> 567** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **567 -> 635** (2026-10-26, peer review 2.8): the manifest is a server's answer: `_manifest_images` (any shape is no images, never an exception), `image_url_is_ours` (only the archive's own http(s) hosts are fetched) and `MAX_EXTRA_IMAGES`; all three belong beside the one function that reads the manifest.
     # **635 -> 660** (2026-12-05, TASKS R210): each embed takes its picture from `cover_resize.embed_source` under the size limit and removes the resized copy after; `CoverArtResult.embed_resized` and the message's note. The resize itself is `cover_resize.py`.
-    "adapters/cover_art.py": 660,
+    "adapters/cover_art.py": 686,  # 2026-12-14: 660 -> 686, R350: the 500-pixel preview fetch the disc panel shows before the rip.
     # **332 -> 339** (2026-09-28, the Full run's five 2-of-14 rips that said "not in CTDB"): comment only. The 404 note said partial-track rips reach this lookup; they no longer do, and it now says where they stop and why.
     # **339 -> 358** (2026-10-21, TASKS R43): `parse_track_crcs`, all-or-nothing, so one unreadable token no longer slides later per-track CRCs onto the wrong track; parsing the response belongs in the adapter.
     # **358 -> 395** (2026-10-26, TASKS R43, the CTDB localisation): `CtdbEntry` keeps the parity URL, the `syndrome` words and the stride the lookup publishes, and the client gains `fetch_parity` (a concrete default on the ABC, so no test fake reaches the network). Fetching and validating the record is `adapters/ctdb_parity.py`; the entry and the client seam belong here.
@@ -2179,7 +2179,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **795 -> 814** (merged 2026-12-07: TASKS R216-R218's Guide text (Output format's four new formats, Also make, Playlist) with R207 and R270)
     # **814 -> 820** (2026-12-07, TASKS R217: the Guide's Opus bitrate and Vorbis quality)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 841 -> 905.
-    "help_content.py": 1005,  # 2026-12-14: 973 -> 1005, R290: the Guide lists every pre-built test, one line each, built at render time (prebuilt_test_lines at TESTS_TOKEN). 2026-12-14: 951 -> 973, R294: WHERE_TO_SEND, the one sentence saying where a bundle goes, and the Guide's two places that send one say it. 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
+    "help_content.py": 1012,  # 2026-12-14: 1005 -> 1012, R350: the Guide says where the front cover shows and what its line says. 2026-12-14: 973 -> 1005, R290: the Guide lists every pre-built test, one line each, built at render time (prebuilt_test_lines at TESTS_TOKEN). 2026-12-14: 951 -> 973, R294: WHERE_TO_SEND, the one sentence saying where a bundle goes, and the Guide's two places that send one say it. 2026-12-09: 937 -> 951, R297: one Reporting a problem section, copy, attach, send. 2026-12-09: 929 -> 937, R304: REPORT_NEXT_STEP, the one next-step sentence error boxes share. 2026-12-09: +6, Drive setup says what the window does with the offset search (KDD-50). 2026-12-09: +3 for the one-disc Full acceptance run (R324). (G12 to G16, R285 to R289): +15, the Guide says what the screen says: the time-left forms, the three-read default, Naming scheme and Picard integration, the Uninstall window's boxes, and three buttons it never named
     # 311 on arrival (2026-12-09, TASKS R283): About sizes itself from its content, through a view
     # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
     "ui/help_dialogs.py": 331,  # 2026-12-14: 314 -> 331, R291: the Guide opens with its contents list and find box (the logic is ui/guide_navigation.py). 2026-12-10: +3, why About is 720 px wide.
@@ -2845,7 +2845,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **410 -> 424** (2026-11-03, TASKS R113): the AccurateRip row takes the disc's track count and names a subset rip as the last rip's, never as the disc's, and counts one track in English.
     # **424 -> 438** (2026-11-03, TASKS R112, review A1/A2/B1 of that day's Full run: one verdict for a track AccurateRip contradicts, on every surface): the AccurateRip row names a contradicted track, and `clear_accuraterip_result` blanks it when a rip starts.
     # **438 -> 622** (2026-11-23, UX review of 0.7.127 M1, TASKS R179): the disc IDs, the AccurateRip row and the cache-defeat row fold into a **Disc details** row (`set_details_expanded`, the toggle, its ⚠ marker when a folded row holds a warning, `details_toggled` for the window's splitter) and the panel keeps its minimum height at its rows' height-for-width (`event`), since its share of the split is 0. Mostly the comments saying why; the rows are the same rows, in one form.
-    "ui/disc_info_panel.py": 622,
+    "ui/disc_info_panel.py": 680,  # 2026-12-14: 622 -> 680, R350: the Cover art line, Set cover art from file… beside it, and the thumbnail at the right.
     # **500 -> 577** (2026-09-24, #37 one home per setting): the read offset's ONE home now holds its Apply tick-box and the legacy ripper-config offset line, both moved from Settings, with the tooltip the offset's control had there.
     # **577 -> 583** (2026-09-24, #37, caught by `tests/test_ui_conformance.py`): the legacy ripper-config offset line shows only when a legacy offset exists; its "none set" was noise to most users and the line that clipped the intro on a short screen.
     # **583 -> 561** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
@@ -2960,7 +2960,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 2042 -> 2056.
-    "ui/main_window.py": 2060,  # R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
+    "ui/main_window.py": 2066,  # 2026-12-14: 2060 -> 2066, R350: CoverPreviewMixin, its init, and its refresh where the release or the chosen file changes. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
@@ -3248,7 +3248,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5632 -> 5640** (2026-12-07, TASKS R217: the two settings passed to the post-rip encode and the CTDB repair's context)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 5633 -> 5667.
     # **5667 -> 5669** (2026-12-14, TASKS R294): the report-bundle line says where the file goes, from the one sentence in help_content.
-    "ui/main_window_rip.py": 5669,  # Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    "ui/main_window_rip.py": 5670,  # 2026-12-14: 5669 -> 5670, R350: choosing a cover file refreshes the panel's thumbnail. Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3302,7 +3302,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # (r45-quickwins) +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 624 -> 627.
-    "ui/main_window_shared.py": 627,  # +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
+    "ui/main_window_shared.py": 631,  # 2026-12-14: 627 -> 631, R350: the cover refresh and the file chooser declared on the seam. +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-03: the recorder's three new keywords (R152, R163, R250); +4 2026-12-04: `run_console_script` declared for the console's Run (R262); merged 2026-12-07 with TASKS R310's drive review methods: the real count after the merge
     # **953 -> 989 on 2026-09-08**: `_on_pick_ripper_build`, a thin caller that
     # opens the picker and hands the commit to `_begin_ripper_install` — the
     # install path already here. It belongs in this file precisely BECAUSE it is

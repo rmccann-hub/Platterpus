@@ -97,6 +97,13 @@ The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and the
 drive's cache-defeat verdict are folded into **Disc details** above the album
 fields (Alt+A opens it); a **⚠** on it means one of those rows holds a warning.
 
+**The front cover** shows at the right of that panel as soon as the release
+loads. The **Cover art** line says where it came from (the Cover Art Archive and
+which MusicBrainz release, or your own file) or why there is none, and what the
+rip will do with it. Press the cover to see it larger, in a window you can keep
+beside the app while you compare it with the CD. **Set cover art from file…**
+beside the line uses an image of your own, and the cover shows it at once.
+
 ## Understanding the results — is my rip trustworthy?
 
 After a rip, a bold **verification banner** tells you at a glance whether the
