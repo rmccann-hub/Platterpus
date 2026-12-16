@@ -36,6 +36,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- **The cyanrip build under test is `.39` as the fork rebuilt it on 2026-12-16** (`b01dfff0`, their round 46 lap 3), with the new per-track stop and each read's own time. It is not published yet: the app offers it as the build being tested, sends it every option its own provider contract lists, and keeps `.38` as the approved build until round 46 closes. For contributors: `PIN_UNDER_REVIEW` moves `6366c07` -> `b01dfff`, its provider contract is filed under `docs/handshake/inbound/artifacts/`, and the message inventory and bill of materials are regenerated from it (TASKS R372).
 - For contributors: the handshake gate and the fork-source record move to round 46 (`CURRENT_ROUND`, `PIN_UNDER_REVIEW_ROUND`), the standing status block names round 46's laps and what 0.7.138 waits for, and `.39`'s `Read libraries:` row is guarded against an echoed copy like `Encoder:` and recorded as a fork-only line whose provider contract is not yet filed.
 
 - For contributors: the lyrics reader's test of a reply nested too deep holds the outcome (unreadable, the reason said, no crash), not the name of the exception the interpreter's JSON reader raises inside, which differs on Python 3.14 (TASKS R352).

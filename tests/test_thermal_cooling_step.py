@@ -32,12 +32,14 @@ _ARTIFACTS: Final[Path] = (
     Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
 )
 _TAG_38: Final[str] = "platterpus-fork-g6366c07"
+_TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 #: Every filed provider contract we hold a gate against, by build tag.
 _CONTRACTS: Final[dict[str, str]] = {
     "platterpus-fork-g1280aa4": "round-42-lap-01-provider-contract-g11c2d91.md",
     "platterpus-fork-ged95bf2": "round-43-lap-05-provider-contract-g93422c9.md",
     "platterpus-fork-ga815ed3": "round-44-lap-05-provider-contract-g01fbb78.md",
     _TAG_38: "round-45-lap-09-provider-contract-g43349d5.md",
+    _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
 }
 
 
@@ -46,7 +48,7 @@ def test_the_set_is_the_builds_whose_contract_lists_the_flag() -> None:
     for tag, contract in _CONTRACTS.items():
         listed = STOP_DISC_AT_EXIT_FLAG in contract_flags(_ARTIFACTS / contract)
         assert fork_source.accepts_stop_disc_at_exit(tag) is listed, tag
-    assert fork_source.BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT == {_TAG_38}
+    assert fork_source.BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT == {_TAG_38, _TAG_39}
 
 
 def test_the_placeholder_sends_the_flag_only_to_a_build_that_lists_it() -> None:
