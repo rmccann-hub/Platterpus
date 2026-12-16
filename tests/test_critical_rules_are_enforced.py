@@ -1062,6 +1062,14 @@ _MODULE_LINE_THRESHOLD: Final[int] = 300
 #: this was written. A file may shrink or leave; it may not grow, and no new file
 #: may join.
 _OVERSIZE_MODULES: Final[dict[str, int]] = {
+    # 2026-12-16 (TASKS R363, the owner's word of that day): crossed 300 when the
+    # count of rip logs learned to name each rip without one, by script line,
+    # with the album title or `-D` folder it used and what is known (no folder,
+    # a folder without a log, a log the bundle refused). Cohesive: one job, the
+    # rips a run made set against the logs its bundle carries; the naming reads
+    # the same entries and folders the count does, so splitting it would give
+    # the count and its names two homes to disagree in.
+    "rip_log_tally.py": 460,
     "ui/dialogs/quiet_presentation.py": 458,  # 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
     "ui/settings_groups.py": 328,  # 2026-12-14 (R282): crossed 300 when the four groups became tabs (a page per group, `show_group`, the Goal's mark on a tab title). Cohesive: how Settings' rows are grouped.
     "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.

@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- A test run's bundle now names each rip that left no log of its own, in `RIPLOGS.txt`: the script line, the album title or the `-D` folder the step used, and what is known (no folder found on disk, a folder found with no log in it, or a log the bundle refused, with the bundle's reason). It only counted before, so the Full acceptance run of 2026-12-14 said *SHORT BY 2* and finding which two took the report and the folder list by hand: they were L1020 and L1024, the overwrite prompt's Cancel and Replace, which share L1015's folder (TASKS R363).
+
 ### Changed
 
 - The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.

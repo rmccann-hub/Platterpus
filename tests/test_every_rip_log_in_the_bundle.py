@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from platterpus import evidence_bundle, rip_log_tally
 from platterpus.evidence_bundle import BundleEntry, build_bundle
@@ -213,3 +215,182 @@ def test_the_session_bundle_carries_the_count(tmp_path: Path) -> None:
     assert "carried here with their log: 3." in record
     assert "Every rip folder the run's record names has its log here" in record
     assert "3 rip(s): 3 app rip(s)" in _text(result.path, "MANIFEST.txt")
+
+
+# --- TASKS R363: the shortfall names its rips ------------------------------------
+#
+# The Full acceptance run of 2026-12-14 said "SHORT BY 2" and nothing else, so
+# finding WHICH two rips took a reader the report and the folder list by hand.
+# They were L1020 (the overwrite prompt's Cancel: no rip) and L1024 (its
+# Replace: into L1015's folder), three steps for one folder.
+
+
+@dataclass
+class _Line:
+    line_no: int
+    source: str
+    outcome: Outcome
+    detail: str = ""
+
+
+_X = "20261214t225352 platterpus-fork-g6366c07"
+
+
+def _album(line: int, title: str) -> _Line:
+    return _Line(line, f"album {title}", Outcome.PASS, f"album title set to {title!r}")
+
+
+def _cyanrip(line: int, folder: str) -> _Line:
+    return _Line(line, f"cyanrip -N -l 1 -D {folder}", Outcome.PASS, "argv: x")
+
+
+def _log_entry(
+    folder_head: str, *, included: bool = True, reason: str = ""
+) -> BundleEntry:
+    return BundleEntry(f"{folder_head}/rip.log", "x", included, reason)
+
+
+def test_the_shortfall_names_each_rip_by_line_and_title_or_folder() -> None:
+    """The regression, in the run's own shape: three steps for one folder, a
+    cyanrip folder whose log the budget refused, one never found on disk."""
+    steps = [
+        _album(836, f"full acceptance: angle<bracket {_X}"),
+        _Line(838, "rip", Outcome.PASS, "start requested"),
+        _Line(975, "rip", Outcome.PASS, "start requested"),  # Rip to a new folder
+        _album(1014, f"overwrite answers {_X}"),
+        _Line(1015, "rip", Outcome.PASS, "start requested"),
+        _Line(1020, "rip", Outcome.PASS, "start requested"),  # Cancel
+        _Line(1024, "rip", Outcome.PASS, "start requested"),  # Replace
+        _cyanrip(1048, "owrefusal"),
+        _cyanrip(1051, "owrefusal"),
+        _cyanrip(1060, "gone"),
+    ]
+    rips = rips_made(steps)
+    assert [m.line for m in rips.made] == [838, 975, 1015, 1020, 1024, 1048, 1051, 1060]
+    assert (
+        rips.made[2].name == f"overwrite answers {_X}" and rips.made[2].named_at == 1014
+    )
+    folders = [
+        Path(f"/rips/full acceptance∶ angle‹bracket {_X}"),
+        Path(f"/rips/full acceptance∶ angle‹bracket {_X} (2)"),
+        Path(f"/rips/overwrite answers {_X}"),
+        Path("/rips/owrefusal"),
+    ]
+    heads = rip_log_tally.album_heads(folders)
+    entries = [_log_entry(head) for head, _f in heads[:3]] + [
+        _log_entry(heads[3][0], included=False, reason="excluded: the budget was spent")
+    ]
+    named = rip_log_tally.rips_without_log(entries, heads, rips)
+    assert named is not None
+    text = "\n".join(named)
+    assert "L1015, L1020, L1024: app rip(s) of 'overwrite answers" in text, text
+    assert "(title set at L1014)" in text and "2 of these steps left no folder" in text
+    assert (
+        "L1048, L1051: cyanrip -D owrefusal: its log was refused by the bundle: "
+        "excluded: the budget was spent" in text
+    ), text
+    assert "L1060: cyanrip -D gone: no folder of that name was found on disk" in text
+    assert "full acceptance" not in text, "two rips, two folders: nothing missing"
+    record = tally_text(entries, folders, rips)
+    assert "WHICH RIPS LEFT NO LOG HERE" in record and "L1060" in record, record
+
+
+def test_a_title_takes_its_own_folder_not_a_longer_titles() -> None:
+    """Each folder goes to the LONGEST title it can be. 'Album Deluxe''s folder
+    also starts with 'Album ' (a naming scheme may add to a title, so a folder is
+    matched by how it begins), and given to the shorter title it would leave
+    'Album Deluxe' named missing over a log that is here. And the run's own
+    'secure reread X' is the tail of 'damaged secure reread X': a tail is no
+    match at all."""
+    steps = [
+        _album(1, f"secure reread {_X}"),
+        _Line(2, "rip", Outcome.PASS),
+        _album(3, f"damaged secure reread {_X}"),
+        _Line(4, "rip", Outcome.PASS),
+        _album(5, "Album"),
+        _Line(6, "rip", Outcome.PASS),
+        _album(7, "Album Deluxe"),
+        _Line(8, "rip", Outcome.PASS),
+    ]
+    folders = [
+        Path(f"/r/damaged secure reread {_X}"),
+        Path(f"/r/secure reread {_X}"),
+        Path("/r/Album Deluxe"),
+        Path("/r/Album"),
+    ]
+    heads = rip_log_tally.album_heads(folders)
+    entries = [_log_entry(head) for head, _f in heads]
+    assert rip_log_tally.rips_without_log(entries, heads, rips_made(steps)) == []
+
+
+def test_a_folder_without_a_log_and_a_rip_with_no_title_are_said() -> None:
+    steps = [
+        _album(1, "Kept"),
+        _Line(2, "rip", Outcome.PASS),
+        _album(3, "Other"),
+        _Line(4, "pick-release abc 600", Outcome.PASS),  # loads a release afresh
+        _Line(5, "rip", Outcome.PASS),
+    ]
+    rips = rips_made(steps)
+    assert rips.made[1].name == "" and rips.made[1].named_at is None
+    folders = [Path("/r/Kept")]
+    heads = rip_log_tally.album_heads(folders)
+    named = rip_log_tally.rips_without_log(
+        [BundleEntry("album/Kept.cue", "x", True, "")], heads, rips
+    )
+    text = "\n".join(named or [])
+    assert "L2: app rip(s) of 'Kept'" in text and "has no log in it" in text, text
+    assert "L5: app rip(s) whose album title the run's record does not name" in text
+    assert rip_log_tally.rips_without_log([], heads, None) is None
+
+
+def test_the_session_bundle_names_the_rips_without_a_log(tmp_path: Path) -> None:
+    """End to end through finish_session: RIPLOGS.txt names the step by line."""
+    _rip(tmp_path / "out", "Kept", mtime=3_000.0)
+    layout = plan_session(home=tmp_path / "home", stamp="20261214T000000Z")
+    prepare_session(layout)
+    steps = [
+        _album(10, "Kept"),
+        _Line(11, "rip", Outcome.PASS),
+        _album(20, "Lost"),
+        _Line(21, "rip", Outcome.PASS),
+    ]
+    result = finish_session(
+        layout,
+        sources=[],
+        album_dirs=session_album_dirs([tmp_path / "out"], since=2_000.0),
+        rips_made=rips_made(steps),
+    )
+    assert result.ok and result.path is not None, result.error
+    record = _text(result.path, rip_log_tally.RECORD_NAME)
+    assert "SHORT BY 1" in record, record
+    assert (
+        "L21: app rip(s) of 'Lost' (title set at L20): no folder named for this title"
+        in record
+    ), record
+    assert "L11" not in record.split("WHICH RIPS")[1], record
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["album", "rip", "cyanrip -D", "pick-release", "x"]),
+            st.text(max_size=40),
+            st.sampled_from(list(Outcome)),
+            st.text(max_size=60),
+        ),
+        max_size=12,
+    )
+)
+def test_counting_and_naming_never_raise(
+    rows: list[tuple[str, str, Outcome, str]],
+) -> None:
+    steps = [
+        _Line(n, f"{verb} {words}", outcome, detail)
+        for n, (verb, words, outcome, detail) in enumerate(rows)
+    ]
+    rips = rips_made(steps)
+    heads = rip_log_tally.album_heads([Path("/r/a"), Path("/r/b (2)")])
+    assert rip_log_tally.rips_without_log([], heads, rips) is not None
+    assert tally_text([], [Path("/r/a")], rips).startswith("RIP LOGS IN THIS BUNDLE")
