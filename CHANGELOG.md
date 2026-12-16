@@ -45,6 +45,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- The test script's `sigterm-world` step no longer answers "no rescue" before the post-cancel rescue has run. On the Full acceptance run of 2026-12-14 it read the app log 1.2 s before the rescue's first line (Z4), and at I2 and I3 inside the 5 s countdown, whose rescue the next rip then disarmed. The rescue now logs a last line on every path (*post-cancel rescue ended: …*), and the step waits for it without blocking the window: through the countdown, then until that line, at most 170 s, and at once when no rescue is armed. Its record shows every rescue line and says why a wait ended without the last one (TASKS R372; the fork's round 46 lap 1 S21).
 - A test run's `UNGRADED.txt` now names, for each group of the app log's warnings and errors, the script step running at its first line, as it already did for the kernel's link errors. The Full acceptance run of 2026-12-14 had an error, *cyanrip timed out after 30s and was killed*, that read as a fault until the app log was read by hand: it was the run's own test of a killed rip (TASKS R365).
 - A tooltip is no longer recorded as a window that came to the front while it must not. Qt's tooltip reaches Python as an untitled `QLabel`, and the run of 2026-12-14 recorded one, which sent its reader looking for a window of Platterpus's that does not exist (TASKS R365).
 

@@ -44,6 +44,19 @@ RELEASED_ON_ITS_OWN_LINE: Final[str] = (
     "let go of it on its own, with no signal of the rescue's"
 )
 
+#: The rescue's LAST line, logged on every path with what it did (TASKS R372).
+#: `sigterm-world` waits for it: on the Full acceptance run of 2026-12-14 that
+#: verb read the log 1.2 s before the rescue's first line (Z4, L3329), and at I2
+#: and I3 the next rip's Start disarmed a rescue nobody had waited for, so all
+#: three said "no rescue" (the fork's round 46 lap 1 S21).
+ENDED_LINE: Final[str] = "post-cancel rescue ended:"
+
+
+def _ended(outcome: str) -> str:
+    """Log the rescue's last line (:data:`ENDED_LINE`) and return ``outcome``."""
+    log.info("%s %s", ENDED_LINE, outcome)
+    return outcome
+
 
 def rescue_after_cancel(
     device: str,
@@ -80,10 +93,11 @@ def rescue_after_cancel(
     a read destroys the log's footer, which nothing restores; waiting costs a
     reader the cancel never reached up to ``wait_s`` more reading, which the
     shutdown stop and Force stop can still end. Synchronous; run it off the GUI
-    thread (the rescue's daemon). Never raises.
+    thread (the rescue's daemon). Every path ends with :data:`ENDED_LINE`, the
+    line ``sigterm-world`` waits for. Never raises.
     """
     if not device:
-        return "not determined"
+        return _ended("not determined")
     # Looked up on the module at call time, so one stand-in serves every caller.
     ask = is_held or dc.device_is_held
     started = clock()
@@ -106,7 +120,7 @@ def rescue_after_cancel(
                 RELEASED_ON_ITS_OWN_LINE,
                 waited,
             )
-            return "released on its own"
+            return _ended("released on its own")
         answered = answered or held is True
         if waited >= wait_s:
             break
@@ -122,4 +136,9 @@ def rescue_after_cancel(
         wait_s,
     )
     send = term or dc.term_unsignalled_holders
-    return send(device, reached, runner)
+    try:
+        outcome: str = send(device, reached, runner)
+    except Exception:  # noqa: BLE001 — never raises, and the last line is always logged
+        log.exception("post-cancel rescue: the SIGTERM step failed")
+        outcome = "not determined"
+    return _ended(outcome)
