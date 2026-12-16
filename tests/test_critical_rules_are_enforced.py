@@ -1070,7 +1070,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # its rotations, the run's kernel captures, the journal at packing). One
     # job, a run bundle's records; the record's own parsing and wording is
     # `ungraded_record.py`, so the list and the record are not one module.
-    "run_bundle_records.py": 544,  # 2026-12-16 (R375): +2, the chase re-reads counted once in `late_records` and handed to RIPLOGS.txt and UNGRADED.txt alike, so the two records name the same rips.
+    "run_bundle_records.py": 561,  # 2026-12-16 (merge of R314-R316 into 0.7.138): the real count after the merge, R315's drive-speed chart in every test bundle beside R375's chase count.  # 2026-12-16 (R375): +2, the chase re-reads counted once in `late_records` and handed to RIPLOGS.txt and UNGRADED.txt alike, so the two records name the same rips.
     # 2026-12-16 (TASKS R363): joined at 513, UNGRADED.txt, what went wrong in a
     # run that no step graded: the app-log and kernel-capture parsers (each
     # never raises), the step and section running at a moment, the grouping by

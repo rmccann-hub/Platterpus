@@ -34,7 +34,6 @@ from platterpus.drive_profiles import (
 )
 from platterpus.evidence_bundle import build_bundle
 from platterpus.preflight import Status
-from platterpus.ui import message_boxes
 
 _SERIAL = "SN0123456789XYZ"
 _WWN = "0x5000c500deadbeef"
@@ -203,12 +202,12 @@ def window(qapp: QApplication, monkeypatch: pytest.MonkeyPatch) -> Generator[Any
 
 
 def test_report_this_drive_copies_the_same_report_and_sends_nothing(
-    window: Any, monkeypatch: pytest.MonkeyPatch
+    window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    told: list[str] = []
-    monkeypatch.setattr(
-        message_boxes, "information", lambda _p, _t, text, *a, **k: told.append(text)
-    )
+    from platterpus import paths
+    from platterpus.ui.drive_report_dialog import DriveReportDialog
+
+    monkeypatch.setattr(paths, "LOG_DIR", tmp_path)  # no drive-speed history here
     window._record_drive_fact(_PIONEER, declarations=_DECLARED)
 
     window._on_report_this_drive()
@@ -217,9 +216,20 @@ def test_report_this_drive_copies_the_same_report_and_sends_nothing(
     expected = drive_report.render(
         window._drive_profiles.all(), app_version=__version__
     )
-    assert copied == expected
+    # The report as --doctor and every bundle give it, then (TASKS R315) the
+    # drive-speed history it charts, which says when there is none.
+    assert copied.startswith(expected)
     assert "Tray lock" in copied
-    assert told and told[0].startswith("✓") and "Nothing has been sent" in told[0]
+    assert "READ-SPEED CAP, PROBE BY PROBE" in copied
+    assert "No probe of the drive's read-speed cap has been recorded yet" in copied
+    shown = window._single_windows["drive report"]
+    try:
+        assert isinstance(shown, DriveReportDialog)
+        said = shown._intro.text()
+        assert said.startswith("✓") and "Nothing has been sent" in said
+        assert shown.text() == copied
+    finally:
+        shown.close()
 
 
 def _report_a_problem_menu(window: Any) -> Any:
@@ -235,7 +245,8 @@ def _report_a_problem_menu(window: Any) -> Any:
 
 def test_the_help_menu_offers_report_this_drive(window: Any) -> None:
     labels = [a.text() for a in _report_a_problem_menu(window).actions()]
-    # No ellipsis: it copies at once and opens no window to finish in (R262).
+    # No ellipsis: it copies at once (R262). The window it opens since R315 shows
+    # what was copied; nothing is left to finish in it.
     assert "&Report this drive" in labels
     assert not any(label.startswith("&Report this drive…") for label in labels)
 

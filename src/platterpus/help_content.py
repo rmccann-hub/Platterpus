@@ -189,7 +189,7 @@ one is present, a **View cue** button opens it beside **View log** and **View
 report**. **Open rip folder** opens the album's folder in your file manager, and
 **Report bundle** packs the rip's log, report and the app's log into one file to
 attach when you ask for help. To tell us about your drive itself, **Help → Report a problem → Report this drive** copies a short drive report (no serial numbers or names) for
-you to paste.
+you to paste, and shows it with a chart of the drive's read-speed cap, probe by probe, run by run, with each change, restart and disc marked.
 
 ## What the trickier results mean
 
@@ -917,7 +917,7 @@ the run still goes ahead and says so rather than stopping. A run that happens an
 might get suspended beats a run that did not happen.
 
 The archive carries everything, so it is the only file you send: the
-transcript and the run's report, this app's log, the drive-speed history, your
+transcript and the run's report, this app's log, the drive-speed history and its chart, your
 settings, the version of every component, the drive report, the screenshots
 the run took, cyanrip's own record of every read it made, and every rip
 folder's text artifacts: rip logs, cue sheets, reports, checksums. **No audio, ever** — the filter is a list of what may

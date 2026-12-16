@@ -39,7 +39,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
-from platterpus import chase_log_tally, rip_log_tally, ungraded_record
+from platterpus import (
+    chase_log_tally,
+    drive_speed_chart,
+    rip_log_tally,
+    ungraded_record,
+)
 from platterpus.drive_speed_compare import HISTORY_FILE_NAME
 from platterpus.kernel_log import KernelLine
 from platterpus.rip_log_tally import RipCount
@@ -71,6 +76,9 @@ TEXT_RECORDS: Final[tuple[Record, ...]] = (
 LATE_RECORDS: Final[tuple[Record, ...]] = (
     Record(rip_log_tally.RECORD_NAME, "rips made against rip logs carried, R355"),
     Record(ungraded_record.RECORD_NAME, "what went wrong that no step graded"),
+    Record(
+        drive_speed_chart.CHART_FILE_NAME, "the drive-speed history as a chart, R315"
+    ),
     Record(SOURCES_NAME, "this accounting, and every path asked for"),
 )
 
@@ -508,8 +516,10 @@ def late_records(
     dropped_by_scan: int | None = None,
     until: datetime,
 ) -> dict[str, str]:
-    """Every late record, for either path: ``RIPLOGS.txt``, ``UNGRADED.txt`` and
-    ``SOURCES.txt`` (``sources_head`` with the accounting at its foot).
+    """Every late record, for either path: ``RIPLOGS.txt``, ``UNGRADED.txt``, the
+    drive-speed chart (R315: the history this bundle carries, drawn; its numbers
+    are the history file itself) and ``SOURCES.txt`` (``sources_head`` with the
+    accounting at its foot).
 
     Runs inside ``build_bundle``, on the bundle's thread, once every file has
     been judged. Never raises.
@@ -526,9 +536,16 @@ def late_records(
         chases=chases,
     )
     named = rip_log_tally.every_rip_without_log(entries, heads, records.rips, chases)
+    history = records.file_paths.get(HISTORY_FILE_NAME)
+    probes, why = (
+        drive_speed_chart.saved_probes(history.parent)
+        if history is not None
+        else ([], "no app log folder was named, so the history was not looked for")
+    )
     late = {
         rip_log_tally.RECORD_NAME: riplogs,
         ungraded_record.RECORD_NAME: gather_ungraded(records, named, until),
+        drive_speed_chart.CHART_FILE_NAME: drive_speed_chart.chart_svg(probes, why),
     }
     on_disk: dict[str, bool] = {}
     for name, path in records.file_paths.items():
