@@ -120,12 +120,17 @@ def mark_field(field: QWidget, level: str, message: str, root: QWidget) -> None:
 
 
 def clear_field(field: QWidget, root: QWidget) -> None:
-    """Take every mark off ``field`` and put its own words back, label and all."""
+    """Take every mark off ``field`` and put its own words back, label and all.
+
+    A field never marked returns at once: Settings clears every field on every
+    keystroke, and the label search walks the whole window.
+    """
     field.setStyleSheet("")
     own = field.property(DESCRIPTION_PROPERTY)
-    if isinstance(own, str):
-        field.setAccessibleDescription(own)
-        field.setProperty(DESCRIPTION_PROPERTY, None)
+    if not isinstance(own, str):
+        return
+    field.setAccessibleDescription(own)
+    field.setProperty(DESCRIPTION_PROPERTY, None)
     label = form_label_for(field, root)
     if label is not None:
         kept = label.property(LABEL_TEXT_PROPERTY)
