@@ -86,6 +86,24 @@ def test_parse_bad_xml_raises_lookup_error() -> None:
         parse_lookup_response(b"<not closed")
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'<?xml version="1.0" encoding="x-bogus"?><ctdb/>',
+        b"<ctdb><entry",
+    ],
+)
+def test_any_unparseable_answer_is_a_lookup_error_never_another_exception(
+    raw: bytes,
+) -> None:
+    """Regression (2026-12-16): an XML declaration naming an unknown encoding
+    raised ``LookupError`` straight through, so the CTDB worker's last-resort
+    handler logged "CTDB verify crashed" with a traceback instead of the lookup
+    error this adapter promises for an answer it cannot read."""
+    with pytest.raises(CtdbLookupError, match="unparseable"):
+        parse_lookup_response(raw)
+
+
 def test_lookup_uses_injected_fetcher() -> None:
     canned = b'<ctdb><entry crc="00000001" confidence="2"/></ctdb>'
     seen: list[str] = []

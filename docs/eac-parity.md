@@ -1639,7 +1639,7 @@ number ("Part F row N").
 | 10 | Where a read was unsure | Suspicious positions | Counts in released builds; positions in `.25`'s record. **2026-12-03:** printed in the EAC-layout log in the agreed wording (our round 43 lap 2 S29, built under our round 44 lap 2 S24, accepted in the fork's lap 3 S42): one `     Suspicious position 0:01:14` (or `0:02:20 - 0:02:21`) line per run of adjacent unsure sectors, timed from the read's own start (`(with offset: N)`, the fork's round 36 lap 5 S7), after the pre-gap and before `Peak level`, and `     Suspicious positions not all listed: N more` for what the record or the track does not time. A track a later pass replaced gets the album pass's positions under a heading of ours, never EAC's line (R131). Tested on the 2026-10-22 damaged-disc report (`eac_error_positions.py`, `tests/test_eac_error_positions.py`). **2026-12-16 (R44 closed in code):** the securing pass's own record is read too (report `disc.error_positions.securing_pass`, schema v53), so a track whose file holds the securing pass's read prints that pass's positions as EAC's lines, and a re-read not kept prints its own under our heading; the counts are paranoia's counters, not the capped list's length, and a sector listed twice is one sector. Checked against the owner's damaged-disc rip of 2026-12-14: track 12's securing-pass skips at LSN 154068 and 154701 print as `0:01:04` and `0:01:12` under our heading, and track 18 reads 13,838 skips where the report had said 1,000 | Equal on what is printed, from every pass that read the track; a rip of a damaged disc with this build has not run | Keep; a damaged-disc rip with this build shows it on real output | Platterpus (R44) |
 | 11 | CTDB check | Per track; names the bad samples | **2026-11-25:** per track and across offsets, matches weighed, and the bad samples localised (`ctdb/localise.py`, numpy) | Equal (was Behind) | Keep | — |
 | 12 | CTDB repair | Not in EAC; CUETools does it | **2026-11-25:** built, on by default (`config.py:391`, *Repair from CTDB after a rip*), proven on hardware 2026-11-10 and in all 14 round 42 whole-disc rips, each repair re-checked against CTDB and AccurateRip v1 and v2 | **Better**, a win (was Equal) | Keep | — |
-| 13 | CTDB submission | Yes | Not built | Behind; parity, since EAC's plugin submits (Part H.3) | Build it. Never submit a track AccurateRip rejects, which EAC did with track 5 | Platterpus (R43) |
+| 13 | CTDB submission | Yes | Not built | Behind; parity, since EAC's plugin submits (Part H.3) | Build it once the owner decides three things (TASKS R43, found 2026-12-16): the one real submission that shows whether CTDB accepts Platterpus, what is told about the person (CTDB keeps the IP address, a user ID and the drive's name with every submission), and the default (EAC's plugin submits after every whole-disc extraction with no setting to stop it). No key or registration exists in CUETools' client or the published server. Never submit a track AccurateRip rejects, which EAC did with track 5; never after a repair, as CUETools never does | Platterpus (R43), the owner |
 | 14 | AccurateRip submission | Yes | None | Behind, may be **not possible** | "Impossible from Linux" had no source and is unverified (KDD-12's correction). Find out whether AccurateRip accepts submissions from programs it has not listed; if not, it is not ours to change | Platterpus (R52) |
 | 15 | Secure reading | Secure mode | libcdio-paranoia, full mode | Equal | — | — |
 | 16 | Accurate stream | Setting, logged | The drive's declaration read and shown, "not measured" (`59f4e331`). **2026-11-25:** the fork answered: libcdio-paranoia neither reads it nor depends on it (`cyanrip@a06c8de:docs/eac-parity.md`, row 16) | Equal on what can be known | — | — |
@@ -1647,7 +1647,7 @@ number ("Part F row N").
 | 18 | C2 | Off by the guides | Not used; logged where the drive reports | Equal | — | — |
 | 19 | Read offset | Set by the user | From AccurateRip's list, checked every rip | Better | — | — |
 | 20 | Read speed | "Allow speed reduction" | This drive takes no speed setting; the ladder re-reads | Equal on this drive | Test on a drive that takes `-S` | The owner's hardware |
-| 21 | Pregaps and gaps | Detect Gaps; appended to the previous track | **2026-11-25:** `.35` reports track 9 as `94 or 95 frames (undecided)` in all 14 whole-disc rips; our cue writes 95 frames where all four EAC sessions read 94, and the EAC-layout `Gap handling` row reads undetermined in 50 of 54 logs (Part H.2, C1 and C2). **2026-12-03:** the row names the undecided track beside the policy, `Appended to previous track (track 9's pregap undecided: 94 or 95 frames)` on round 40's filed log (`eac_header_rows.py`, `tests/test_eac_header_rows.py`) | Behind | ~~Name the undecided track in `Gap handling`~~ (done 2026-12-03, R219); stop the cue committing to a value the log calls undecided; the measurement is the fork's | The fork (the cue and the measurement) |
+| 21 | Pregaps and gaps | Detect Gaps; appended to the previous track | **2026-11-25:** `.35` reports track 9 as `94 or 95 frames (undecided)` in all 14 whole-disc rips; our cue writes 95 frames where all four EAC sessions read 94, and the EAC-layout `Gap handling` row reads undetermined in 50 of 54 logs (Part H.2, C1 and C2). **2026-12-03:** the row names the undecided track beside the policy, `Appended to previous track (track 9's pregap undecided: 94 or 95 frames)` on round 40's filed log (`eac_header_rows.py`, `tests/test_eac_header_rows.py`) | Behind | ~~Name the undecided track in `Gap handling`~~ (done 2026-12-03, R219); stop the cue committing to a value the log calls undecided; the measurement is the fork's `.39`, which our R322 reads (the owner's triage of 2026-12-16) | The fork (the cue and the measurement); Platterpus reads it (R322) |
 | 22 | The disc's ISRCs | Read for the cue | `.26` reads them, 14 of 14 matching EAC | Equal | Our cue check compares with the code it sent; compare with the disc's (the fork's lap 8 S10) | Platterpus (R20) |
 | 23 | CD-R detection | — | **2026-11-25:** `.35` prints `Recordable: no, CD-ROM (drive's current profile)`; parsed and reported | Better (was Behind; EAC logs nothing on this) | Keep | — |
 | 24 | Pre-emphasis | Kept, flagged | Kept, `FLAGS PRE` | Equal, untested | Rip a pre-emphasised disc | The owner's disc |
@@ -2153,8 +2153,8 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 15 | CD-TEXT as fallback tags | abcde ([wiki][h-abcde]), dBpoweramp, EAC, EZ CD, fre:ac, foobar2000, K3b ([UserBase][h-k3b-ub]) | Parity | **Done** in the code, 2026-12-03 | Read from the `-I` run we make, offered in the unknown-album dialog after MusicBrainz finds no release; a pressed disc's CD-TEXT is unproven | R206 |
 | 16 | Find the release by hand: text search, a pasted URL, a barcode | dBpoweramp ([advanced][h-dbp-adv]), XLD ([site][h-xld]), Sound Juicer ([NEWS][h-sj-news]) | Parity, partial | **Done** for MusicBrainz, 2026-12-05; Discogs **Owner** | Rip → Find the release by hand…, through the `MusicBrainzClient` adapter; each candidate says how its track count and lengths fit the disc's TOC, and a misfit is asked about before use; the report records how it was found (`disc.release_found_by`). Discogs is a new dependency (deviation policy). Untested on a real disc MusicBrainz does not match | R207 |
 | 17 | The disc's MCN ranks the candidates | Sound Juicer ([NEWS][h-sj-news]) | Win | **Done** in the code, 2026-12-03 | `release_ranking.py`: a release whose barcode is the disc's MCN is listed first, marked ✓ with words, and the picker says why; the user still picks. Unproven on a disc with an MCN (the reference disc has none) | R208 |
-| 18 | More metadata sources | dBpoweramp ([product][h-dbp-main]), CUERipper through CTDB, EZ CD | Parity, partial | **Plan** through CTDB; GD3 and gnudb **Skip** | CTDB's answer is a call we already make; GD3 is paid; CDDB is obsolete ([LWN][h-lwn]) | R209 |
-| 19 | Cover art from several sources, with a size limit | dBpoweramp ([help][h-dbp-help]), EZ CD ([ripper][h-ez-rip]), CUERipper | Convenience | **Size limit done 2026-12-05** | Settings → *Embedded cover art size* scales the embedded copy (the saved file keeps the original); more sources follow R209 | R210 |
+| 18 | More metadata sources | dBpoweramp ([product][h-dbp-main]), CUERipper through CTDB, EZ CD | Parity, partial | **Done** through CTDB, 2026-12-16; GD3 and gnudb **Skip** | When MusicBrainz has no release, the unknown-album offer lists CTDB's albums (MusicBrainz by a near TOC, Discogs, freedb, CD stubs; `ctdb=0&metadata=default`, the EAC plugin's own request) and fills the track list from the one chosen, only when its box is ticked; GD3 is paid; CDDB is obsolete ([LWN][h-lwn]). Untested on a disc MusicBrainz does not match | R209 |
+| 19 | Cover art from several sources, with a size limit | dBpoweramp ([help][h-dbp-help]), EZ CD ([ripper][h-ez-rip]), CUERipper | Convenience | **Size limit done 2026-12-05; CTDB's cover done 2026-12-16** | Settings → *Embedded cover art size* scales the embedded copy (the saved file keeps the original); when the Cover Art Archive has no cover for the release chosen, or no release is chosen, *Use CTDB's cover* takes the cover CTDB's answer names (in 2026 always a Cover Art Archive image of another release of the album) | R210, R209 |
 | 20 | "Submit this disc ID to MusicBrainz" for an unknown disc | Sound Juicer ([NEWS][h-sj-news]), Picard ([attach][h-picard-attach]) | Convenience | **Done 2026-12-05** | The unknown-album window offers it when MusicBrainz has no release; the address is checked (`cd_info.submittable_url`) and opened only on a click | R211 |
 | 21 | Logs Picard can read | Picard reads EAC, XLD and whipper logs ([Picard][h-picard-log]) | Convenience | **Plan** | Untested whether it reads ours; handing Picard the disc ID may be simpler | R212 |
 | 22 | AcoustID fingerprints | cyanrip `-k`, dBpoweramp, EAC 1.x by default | — | **Skip** | Privacy, an API key, and chromaprint in the fork build, for no gain to the rip | — |
@@ -2193,7 +2193,7 @@ read its status there, not here.
 | Image and single-file cue | R201 | **Built** 2026-12-03; **open**: an Enhanced CD's audio, and a real disc on the rig |
 | Drive features measured at setup | R152, R137, R53 | R152 **done** 2026-12-03; R137 **open** (an any-drive rig script and a prefilled issue are left); R53 **open** (built 2026-11-12, a hardware run left) |
 | Error positions in the log | R44, R205 | The log lines **built** 2026-12-03 and the positions heard (R205, **done**); the securing pass's own positions and the counts from paranoia's counters **built** 2026-12-16 (R44, awaiting a damaged-disc rip on the rig) |
-| A metadata route when MusicBrainz lacks the disc | R206, R207, R209 | CD-TEXT (R206) and a search by hand (R207) **done**; CTDB's metadata as a second source is **open** (R209); Discogs itself is a new dependency and waits on the owner's word (R207's note) |
+| A metadata route when MusicBrainz lacks the disc | R206, R207, R209 | CD-TEXT (R206), a search by hand (R207) and CTDB's albums and cover as a second source (R209, 2026-12-16) **done**; Discogs itself is a new dependency and waits on the owner's word (R207's note); CTDB already passes Discogs' albums on |
 | CTDB submission | R43 | **Open**, in scope since 2026-12-09 (KDD-51), gated on the server accepting our client |
 | AccurateRip submission | R52 | **Deferred** on the owner's word |
 | HTOA | — | Out of scope on the owner's word |
@@ -2210,6 +2210,37 @@ read its status there, not here.
 AccurateRip, which overruled an agreeing wrong pair; honest verdicts; the finished files
 checked after they are written; the offset checked every rip, with settings chosen for the
 user, an open log, and drive facts EAC never logs.
+
+### H.7a Pending parity items
+
+A gap one record names and another does not, or a closed row still called open, found on every commit by comparing this file's Part F3 and Part H.7, `TASKS.md` and its roadmap, and the fork's own `docs/eac-parity.md` (TASKS R367; the owner, 2026-12-16: *"looks for any new or missing parity items and add them to a pending list"*). Each item is for triage: settle it in the record it names, and the next commit takes it off.
+
+<!-- BEGIN GENERATED: emit_roadmap.py pending; do not hand-edit; regenerate with python3 scripts/emit_roadmap.py -->
+
+**1 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (8 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
+
+1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at 53f8eb65, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
+
+**The fork's file:** read from the fork at `53f8eb65` (`origin/platterpus-fork`, committed 2026-12-16) on 2026-12-16: 8 rows, naming our R44. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+
+```json
+{"schema": 1, "fork_read": {
+  "ref": "origin/platterpus-fork", "commit": "53f8eb65cfc63dc6f5f3a62835bed92693b0ee99",
+  "committed": "2026-12-16", "read_on": "2026-12-16",
+  "rows": [
+    {"label": "5", "regard": "A damaged disc", "rows": [], "says_closed": false},
+    {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
+    {"label": "8", "regard": "Saying a wrong track is wrong", "rows": [], "says_closed": false},
+    {"label": "10", "regard": "Where a read was unsure", "rows": ["R44"], "says_closed": false},
+    {"label": "16", "regard": "Accurate stream", "rows": [], "says_closed": false},
+    {"label": "21", "regard": "Pregaps", "rows": [], "says_closed": false},
+    {"label": "23", "regard": "CD-R detection", "rows": [], "says_closed": false},
+    {"label": "—", "regard": "`Extraction speed:` under `-Z`", "rows": [], "says_closed": false}
+  ]
+}}
+```
+
+<!-- END GENERATED: emit_roadmap.py pending -->
 
 ### H.8 Not verified
 

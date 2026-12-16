@@ -605,6 +605,32 @@ def cover_art_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
+def ctdb_metadata_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record, never send, every CTDB album-details request made without a fetcher.
+
+    TASKS R209: a window whose MusicBrainz lookup finds no release, or whose
+    release has no Cover Art Archive cover, asks CTDB for album details on a
+    daemon thread, so every window test on those paths would otherwise reach the
+    internet. Autouse for `accuraterip_requests`' reason. The stand-in raises
+    ``OSError`` at once, as a machine with no network does, and the retry
+    backoffs are zero. A test that wants an answer replaces
+    `ctdb_metadata.lookup_metadata` or passes a fetcher. Returns the URLs asked for.
+    """
+    from platterpus.adapters import ctdb_metadata
+
+    asked: list[str] = []
+
+    def _offline(url: str) -> bytes:
+        asked.append(url)
+        raise OSError("tests must not reach the internet (tests/conftest.py)")
+
+    monkeypatch.setattr(ctdb_metadata, "_default_fetcher", _offline)
+    zeros = tuple(0.0 for _ in ctdb_metadata.RETRY_BACKOFFS_S)
+    monkeypatch.setattr(ctdb_metadata, "RETRY_BACKOFFS_S", zeros)
+    return asked
+
+
+@pytest.fixture(autouse=True)
 def _no_test_leaves_the_crash_dialog_armed() -> Generator[None, None, None]:
     """No test may leave the PRODUCT's fatal-error excepthook installed.
 
@@ -939,6 +965,8 @@ def stop_window_threads(window: object) -> None:
         "_force_stop_thread",
         "_cover_thread",
         "_tag_view_thread",
+        "_ctdb_meta_thread",
+        "_ctdb_cover_thread",
     ):
         worker = getattr(window, name, None)
         if worker is None or not callable(getattr(worker, "is_alive", None)):

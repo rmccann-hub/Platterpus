@@ -347,7 +347,9 @@ def parse_lookup_response(raw: bytes) -> CtdbLookupResult:
     """
     try:
         root = ET.fromstring(raw)  # noqa: S314 — stdlib expat >= 2.4.1 refuses entity-expansion bombs and ElementTree never resolves external entities; defusedxml would be a new dependency
-    except ET.ParseError as exc:
+    except (ET.ParseError, LookupError, ValueError) as exc:
+        # LookupError: a declaration naming an encoding Python lacks
+        # (`encoding="x-bogus"`) raises it, not ParseError (found 2026-12-16, R209).
         raise CtdbLookupError(f"unparseable CTDB response: {exc}") from exc
 
     def _attr(el: ET.Element, *names: str) -> str | None:

@@ -1,0 +1,727 @@
+<ctdb xmlns="http://db.cuetools.net/ns/mmd-1.0#" xmlns:ext="http://db.cuetools.net/ns/ext-1.0#">
+ <entry />
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="731454038027" disccount="1" discname="" discnumber="1" id="3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don&apos;t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close to Me &apos;86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" date="1995-09-12" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/5376473725.jpg" uri150="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/5376473725-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844559503.jpg" uri150="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844559503-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844560216.jpg" uri150="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844560216-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844560873.jpg" uri150="http://coverartarchive.org/release/3d1714e9-ab29-32f8-a3ca-5d5c7cbcfdad/16844560873-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="" disccount="1" discname="" discnumber="1" id="d14a7546-815b-43c6-8af6-35cff6cee1d0" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <label catno="D 103515" name="BMG Direct Marketing, Inc." />
+  <release country="US" date="1995-09-12" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/d14a7546-815b-43c6-8af6-35cff6cee1d0/34458059181.jpg" uri150="http://coverartarchive.org/release/d14a7546-815b-43c6-8af6-35cff6cee1d0/34458059181-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/d14a7546-815b-43c6-8af6-35cff6cee1d0/34458059558.jpg" uri150="http://coverartarchive.org/release/d14a7546-815b-43c6-8af6-35cff6cee1d0/34458059558-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="" disccount="1" discname="" discnumber="1" id="b732b114-d2cd-4e77-b882-83981223e8c5" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <label catno="D 103515" name="BMG Direct Marketing, Inc." />
+  <release country="US" date="1995" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623468262.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623468262-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623474924.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623474924-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623478485.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623478485-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623480879.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623480879-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623471604.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623471604-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623491271.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623491271-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623497886.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623497886-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623502967.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623502967-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623508896.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623508896-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623516484.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623516484-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623521667.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623521667-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623526622.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623526622-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623533771.jpg" uri150="http://coverartarchive.org/release/b732b114-d2cd-4e77-b882-83981223e8c5/43623533771-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" disccount="1" discname="" discnumber="1" id="65282302-368b-4ba2-953a-483bcdef2410" infourl="https://www.amazon.com/gp/product/B000088NSZ" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <release country="GB" date="2003" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/65282302-368b-4ba2-953a-483bcdef2410/15303659282.jpg" uri150="http://coverartarchive.org/release/65282302-368b-4ba2-953a-483bcdef2410/15303659282-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="4988005168696" disccount="1" discname="" discnumber="1" id="0bc8f426-2d86-4732-ad38-17d1dd8a14a0" relevance="99" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="POCM-1990" name="A&amp;M Records" />
+  <release country="JP" date="1995-10-08" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/0bc8f426-2d86-4732-ad38-17d1dd8a14a0/45951765307.jpg" uri150="http://coverartarchive.org/release/0bc8f426-2d86-4732-ad38-17d1dd8a14a0/45951765307-250.jpg" />
+ </metadata>
+ <metadata album="Greatest Hits" artist="The Police" barcode="731454038027" disccount="1" discname="" discnumber="1" id="4e5dd74b-44ec-46c4-b3c6-12b76ec5255b" infourl="https://www.amazon.it/gp/product/B000002G3U" relevance="43" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="540 380-2" name="A&amp;M Records" />
+  <release country="XE" date="1996" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/4e5dd74b-44ec-46c4-b3c6-12b76ec5255b/44105001809.jpg" uri150="http://coverartarchive.org/release/4e5dd74b-44ec-46c4-b3c6-12b76ec5255b/44105001809-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="0208311396275" disccount="1" discname="" discnumber="1" id="d248ebcc-e958-42a1-80c4-a6a6784a7fa2" relevance="40" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don&apos;t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close to Me &apos;86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="CD 0380" name="A&amp;M Records" />
+  <release country="US" date="1995" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/d248ebcc-e958-42a1-80c4-a6a6784a7fa2/10730854080.jpg" uri150="http://coverartarchive.org/release/d248ebcc-e958-42a1-80c4-a6a6784a7fa2/10730854080-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take: The Classics" artist="The Police" barcode="602498250174" disccount="1" discname="" discnumber="1" id="bf804495-2570-4c45-8153-1dccf1dc9410" infourl="https://www.amazon.com/gp/product/B0006VXMDU" relevance="34" source="musicbrainz" year="1986">
+  <track name="Roxanne" />
+  <track name="Can’t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don’t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don’t Stand So Close to Me ’86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <label catno="B0003765-02" name="Chronicles" />
+  <release country="US" date="2005-01-11" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/30695372983.jpg" uri150="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/30695372983-250.jpg" />
+  <coverart primary="0" uri="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/41240975103.jpg" uri150="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/41240975103-250.jpg" />
+  <coverart primary="1" uri="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/41240974387.jpg" uri150="http://coverartarchive.org/release/bf804495-2570-4c45-8153-1dccf1dc9410/41240974387-250.jpg" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="731454038027" disccount="1" discnumber="1" id="6531899" relevance="66" source="discogs" year="1995">
+  <extra>The barcode here is in a different location than in [r=600337].
+
+Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+
+This release does not have a Mastering SID Code.
+</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="314540380201%F" disccount="1" discnumber="1" id="600337" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" date="1995" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="none" disccount="1" discnumber="1" id="2197048" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" date="1995" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="020831139625" disccount="1" discnumber="1" id="4976313" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="CD 0380" name="A&amp;M Records" />
+  <release country="US" date="1995" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="D103515" disccount="1" discnumber="1" id="15857810" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+
+Release packaged in a clear jewel case with a clear disc tray. Includes a 16-page booklet with lyrics.
+
+Earlier Club Edition pressing than [r2696269], indicated by a manufacturing ID of earlier company [l360848] in the mould/hub of the disc. Pressed between 1995(release date) and 1999(end of PMDC&apos;s operation). Mould SID code present</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" date="1995" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" disccount="1" discnumber="1" id="21506119" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+
+No Barcode</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="CA" date="1995" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="602498250174" disccount="1" discnumber="1" id="738864" relevance="45" source="discogs" year="1995">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <release country="US" date="2003" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="602498250174" disccount="1" discnumber="1" id="15671914" relevance="45" source="discogs" year="1995">
+  <extra>2003 A&amp;M Records Ltd. under exclusive license to Polydor
+Ltd. (UK) Manufactured by A&amp;M Records 2220 Colorado Avenue,
+Santa Monica, CSA 90404 - U.S.A. Distributed by Universal Music
+&amp; Video Distribution, Corp. B0003765-02</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <release country="US" date="2003" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="D103515" disccount="1" discnumber="1" id="2696269" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+
+Release packaged in a clear jewel case with a clear disc tray. Includes a 16-page booklet with lyrics.
+
+Repress of [r2197048].</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="31454 0380 2" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="602498250174" disccount="1" discnumber="1" id="10054268" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" disccount="1" discnumber="1" id="12344203" relevance="45" source="discogs" year="1995">
+  <extra>Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <label catno="B0003765-02" name="Chronicles" />
+  <label catno="B0003765-02" name="UMe" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="602498250174" disccount="1" discnumber="1" id="13827218" relevance="45" source="discogs" year="1995">
+  <extra>Alternate pressing repressed by Sony DADC presumably after the closure of EDC.</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="020831139625" disccount="1" discnumber="1" id="16512501" relevance="45" source="discogs" year="1995">
+  <extra>CD-380 on disc face, CD 0380 on spine and booklet
+
+CRC below barcode
+
+Tracks 1 &amp; 2:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Outlandos d&apos;Amour&quot;.
+
+Tracks 3 &amp; 4:
+Recorded at Surrey Sound Studios. Taken from the album &quot;Regatta de Blanc&quot;.
+
+Tracks 5 &amp; 6:
+Recorded at Wisselord Studios, Hilversum, Netherlands. Taken from the album &quot;Zenyatta Mondatta&quot;.
+
+Track 7:
+Recorded at Le Studio, Quebec. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Tracks 8 &amp; 9:
+Recorded at AIR Studios, Montserrat. Taken from the album &quot;Ghost In The Machne&quot;.
+
+Track 10 to 12:
+Recorded at AIR Studios, Montserrat &amp; Le Studio, Quebec. Taken from the album &quot;Synchronicity&quot;.
+
+Track 14:
+Mixed at Studio 4, Conshocoken, Philadelphia - April &apos;95. Digital Editing at Mastervoice. Special thanks to Mark Mazzetti &amp; The Police. Source tapes compiled at Gateway Mastering Studios, Portland, Maine, using Sony Super Bit Mapping (SBM).
+
+This album has been digitally remastered from the original source tapes for superior sound quality. Mastered at A &amp; M Mastering Studios, Hollywood, California. Remastered using A &amp; M&apos;s proprietary 20 bit analog to digital conversion process, dithered to 16 bit using dB technologies&apos; model 3000 dithering processor.
+</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="CD 0380" name="A&amp;M Records" />
+  <label catno="CD-380" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics)" artist="The Police" barcode="602498250174" disccount="1" discnumber="1" id="28155397" relevance="45" source="discogs" year="1995">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+  <label catno="B0003765-02" name="A&amp;M Records" />
+  <release country="US" />
+ </metadata>
+ <metadata album="Every Breath You Take (The Classics) (Remaster 1995)" artist="Police" genre="Rock/Pop" id="rock/e20dfe0e" relevance="100" source="freedb" year="1995">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+ </metadata>
+ <metadata album="Greatest hits" artist="The Police" genre="Unknown" id="misc/e20dfe0e" relevance="100" source="freedb" year="1996">
+  <extra>YEAR: 1996</extra>
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message in a Bottle" />
+  <track name="Walking on the Moon" />
+  <track name="Don&apos;t Stand So Close to Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits in the Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close to Me &apos;86" />
+  <track name="Message in a Bottle (new classic rock mix)" />
+ </metadata>
+ <metadata album="Every Breath You Take, The Classics" artist="The Police" id="rock/e50dfc0e" relevance="61" source="freedb">
+  <track name="Roxanne" />
+  <track name="Can&apos;t Stand Losing You" />
+  <track name="Message In A Bottle" />
+  <track name="Walking On The Moon" />
+  <track name="Don&apos;t Stand So Close To Me" />
+  <track name="De Do Do Do, De Da Da Da" />
+  <track name="Every Little Thing She Does Is Magic" />
+  <track name="Invisible Sun" />
+  <track name="Spirits In The Material World" />
+  <track name="Every Breath You Take" />
+  <track name="King Of Pain" />
+  <track name="Wrapped Around Your Finger" />
+  <track name="Don&apos;t Stand So Close To Me &apos;86" />
+  <track name="Message In A Bottle (New Classic Rock Mix)" />
+ </metadata>
+</ctdb>
