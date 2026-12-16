@@ -790,7 +790,7 @@ of the run says the same.
   probe, Drive speed and Read-speed cap), about eleven hours on the test rig,
   and **ends by itself**. The list gives each test's length, worked out from
   its script at your drive's speed: at the project test rig's recorded speed
-  the Full acceptance run is about 14 to 22 hours (15 to 24 while a newer
+  the Full acceptance run is about 14 to 23 hours (15 to 24 while a newer
   cyanrip build is being tested, when it also compares that build with the
   approved one), plus the time you take to swap discs and the damaged disc's
   re-read and hard tracks. **Full acceptance, one disc** is the reference

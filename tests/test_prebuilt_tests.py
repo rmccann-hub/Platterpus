@@ -208,7 +208,7 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: 1197 to 1216.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "ce6f1620d9c909fd5653f7cd73514fcc223daf480972cfd0bb296ac482174b4c",
+        "7562463e114a20fadcf48b0c7cac968e9c8118ed2dd9cf6234a708e7eef251c0",
         1348,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
