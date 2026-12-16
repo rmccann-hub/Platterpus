@@ -62,6 +62,21 @@ comparing the row's block CRCs with the track's copy CRC compares two reads
 through ``verified_read_chase.kept_read``, the one derivation the report's
 ``read_speed.retried_tracks`` also uses.
 
+**Counted by paranoia's counters, placed by the list (TASKS R44, 2026-12-16).**
+A row's ``read_errors`` and ``skips`` are the counters' ``READERR`` and ``SKIP``
+whenever the counters were read (``counts_from: "counters"``), and the list's
+own counts only otherwise (``"list"``): on the damaged disc of 2026-10-21 track
+18's list held the record's capped 1,000 while paranoia counted 2,076, and the
+report said 1,000. A sector reported twice is one place (track 17's 28 entries
+on 16 sectors), so ``sectors_listed`` and the finding's sentence count and name
+distinct sectors, while the counts stay the counters' reports.
+
+**The securing pass's own record (TASKS R44).** The securing pass is a cyanrip
+run of its own with its own ``-j`` record; until 2026-12-16 nothing read its
+positions (track 12's skip at LSN 151669 on 2026-10-21 reached no report). Its
+rows sit in the block as ``securing_pass``, built by the same code, each row
+saying through ``kept_read`` whether the file holds that pass's read.
+
 **Read once, with the record's other per-track fields.** This module does not
 open the record: :func:`platterpus.isrc_provenance.parse_isrcs` is the one
 reader of ``rip.track_state`` and hands each row here, so the file is read,
@@ -78,6 +93,7 @@ from typing import TYPE_CHECKING, Final
 from platterpus import inbound_text
 from platterpus.failed_reads_report import report_fields as drive_read_fields
 from platterpus.record_block_crcs import READ as BLOCK_CRCS_READ
+from platterpus.record_embed import DESCRIBES_SECURING
 from platterpus.record_reads import report_entries
 from platterpus.report_types import (
     ErrorPositionEntry,
@@ -130,6 +146,10 @@ TRACK_NOT_READ: Final[str] = "track_not_read"
 NOT_PRESENT: Final[str] = "not_present"
 NOT_DETERMINED: Final[str] = "not_determined"
 
+#: ``counts_from``: where a row's ``read_errors`` and ``skips`` came from.
+COUNTS_FROM_COUNTERS: Final[str] = "counters"
+COUNTS_FROM_LIST: Final[str] = "list"
+
 #: The issue codes :func:`findings` raises.
 ISSUE_REPORTED: Final[str] = "error_positions_reported"
 ISSUE_COUNT_DISAGREES: Final[str] = "error_positions_count_disagrees"
@@ -177,6 +197,22 @@ class TrackReads:
     def count(self, kind: str) -> int:
         """How many kept positions are of ``kind``."""
         return sum(1 for position in self.positions if position.kind == kind)
+
+    def counted(self) -> tuple[int, int, str]:
+        """``(read errors, skips, COUNTS_FROM_*)``: the counters' when read, else the list's.
+
+        The list is capped (the fork keeps 500 of each end) and holds one entry
+        per report, so its length is a count only of what it kept; paranoia's own
+        ``READERR`` and ``SKIP`` count every report of every read (TASKS R44).
+        """
+        counters = dict(self.counters)
+        if self.counters_state == READ and _READERR in counters and _SKIP in counters:
+            return counters[_READERR], counters[_SKIP], COUNTS_FROM_COUNTERS
+        return self.count(KIND_READ_ERROR), self.count(KIND_SKIP), COUNTS_FROM_LIST
+
+    def sectors(self) -> tuple[int, ...]:
+        """The distinct sectors the kept positions name, in the order first listed."""
+        return tuple(dict.fromkeys(position.lsn for position in self.positions))
 
     def complete(self) -> bool | None:
         """Whether the list holds every position paranoia reported.
@@ -242,13 +278,36 @@ def kept_reads_by_track(
 def report_block(
     reading: IsrcReading | None,
     retried_tracks: Sequence[RetriedTrackBlock] | None = None,
+    *,
+    securing: IsrcReading | None = None,
 ) -> ErrorPositionsBlock:
     """The report's ``disc.error_positions`` block (schema v39). Pure.
 
     ``reading`` is the record as :mod:`platterpus.isrc_provenance` read it, the
     worker's ``isrc_reading``; ``None`` is a report written with no reading.
     ``retried_tracks`` (v49, TASKS R131) says which read each track's files hold.
+    ``securing`` (v53, TASKS R44) is the securing pass's own record, read the
+    same way; when given, its rows for the tracks that pass read are the block's
+    ``securing_pass``.
     """
+    block = _block(reading, retried_tracks, DESCRIBES, only_read=False)
+    if securing is not None:
+        block["securing_pass"] = _block(
+            securing, retried_tracks, DESCRIBES_SECURING, only_read=True
+        )
+    return block
+
+
+def _block(
+    reading: IsrcReading | None,
+    retried_tracks: Sequence[RetriedTrackBlock] | None,
+    describes: str,
+    *,
+    only_read: bool,
+) -> ErrorPositionsBlock:
+    """One pass's block. ``only_read`` keeps only the tracks the pass read: the
+    securing pass's record has a row for every track of the disc, and a row for
+    a track it never re-read says nothing the album pass's row does not."""
     kept_reads = kept_reads_by_track(retried_tracks)
     tracks: Sequence[TrackIsrc]
     if reading is None:
@@ -259,6 +318,9 @@ def report_block(
     rows: list[TrackErrorPositionsBlock] = []
     for track in tracks:
         reads = track.reads
+        if only_read and reads.state == TRACK_NOT_READ:
+            continue
+        counted = reads.counted()
         # Null, never `[]` or 0, for a list we do not have: an empty list is the
         # claim "paranoia reported nothing", which a track never read cannot make.
         listed = reads.state == READ
@@ -275,8 +337,12 @@ def report_block(
                     if listed
                     else None
                 ),
-                "read_errors": reads.count(KIND_READ_ERROR) if listed else None,
-                "skips": reads.count(KIND_SKIP) if listed else None,
+                # Paranoia's counters, not the list's length, whenever they
+                # were read (R44: the list is capped; the counters are not).
+                "read_errors": counted[0] if listed else None,
+                "skips": counted[1] if listed else None,
+                "counts_from": counted[2] if listed else None,
+                "sectors_listed": len(reads.sectors()) if listed else None,
                 # Beside the list, always, so an elided list never reads as whole.
                 "error_positions_dropped": reads.dropped_by_ripper,
                 "error_positions_not_kept": reads.not_kept,
@@ -321,7 +387,7 @@ def report_block(
             }
         )
     return {
-        "describes": DESCRIBES,
+        "describes": describes,
         "state": state,
         "detail": detail or None,
         "note": NOTE,
@@ -335,11 +401,20 @@ def findings(block: object) -> list[tuple[str, str]]:
 
     A track with any position, kept or dropped, is named with its counts, and its
     first and last sectors. A list that disagrees with its own counters is named
-    too, because it is the record contradicting itself.
+    too, because it is the record contradicting itself. The securing pass's rows
+    (``securing_pass``, v53) are named after the album pass's, as that pass's.
     """
     if not isinstance(block, Mapping):
         return []
-    rows = block.get("tracks")
+    found = _pass_findings(block.get("tracks"), "")
+    securing = block.get("securing_pass")
+    if isinstance(securing, Mapping):
+        found += _pass_findings(securing.get("tracks"), "the securing pass's reads of ")
+    return found
+
+
+def _pass_findings(rows: object, whose: str) -> list[tuple[str, str]]:
+    """One pass's findings; ``whose`` opens each sentence (empty for the album pass)."""
     found: list[tuple[str, str]] = []
     for row in rows if isinstance(rows, list) else ():
         if not isinstance(row, Mapping):
@@ -351,7 +426,10 @@ def findings(block: object) -> list[tuple[str, str]]:
         not_kept = _count(row.get("error_positions_not_kept")) or 0
         if kept or dropped or not_kept:
             found.append(
-                (ISSUE_REPORTED, _reported_sentence(row, kept, dropped, not_kept))
+                (
+                    ISSUE_REPORTED,
+                    whose + _reported_sentence(row, kept, dropped, not_kept),
+                )
             )
         if row.get("count_agrees_with_counters") is False:
             counters = row.get("paranoia_all_reads")
@@ -359,10 +437,11 @@ def findings(block: object) -> list[tuple[str, str]]:
             found.append(
                 (
                     ISSUE_COUNT_DISAGREES,
-                    f"track {number}: cyanrip's record lists {len(kept) + dropped + not_kept} "
-                    f"error position(s), counting those not listed, but its counters "
-                    f"say {said.get(_READERR)} read error(s) and {said.get(_SKIP)} "
-                    "skip(s); the two should be equal",
+                    f"{whose}track {number}: cyanrip's record lists "
+                    f"{len(kept) + dropped + not_kept} error position(s), counting "
+                    f"those not listed, but its counters say {said.get(_READERR)} "
+                    f"read error(s) and {said.get(_SKIP)} skip(s); the two should "
+                    "be equal",
                 )
             )
     return found
@@ -371,21 +450,34 @@ def findings(block: object) -> list[tuple[str, str]]:
 def _reported_sentence(
     row: Mapping[str, object], kept: Sequence[object], dropped: int, not_kept: int
 ) -> str:
-    """One track's ``error_positions_reported`` sentence: counts, then where."""
-    lsns = [
-        entry["lsn"]
-        for entry in kept
-        if isinstance(entry, Mapping) and isinstance(entry.get("lsn"), int)
-    ]
+    """One track's ``error_positions_reported`` sentence: counts, then where.
+
+    The counts are paranoia's counters when the row read them (R44: the list is
+    capped, so its length is not a count), and the sectors are distinct, since
+    the record lists a sector once per report (track 17's 28 entries on 16).
+    """
+    lsns = list(
+        dict.fromkeys(
+            entry["lsn"]
+            for entry in kept
+            if isinstance(entry, Mapping) and isinstance(entry.get("lsn"), int)
+        )
+    )
     where = ", ".join(str(lsn) for lsn in lsns[:_SENTENCE_LSNS])
     if len(lsns) > _SENTENCE_LSNS:
         where += f" and {len(lsns) - _SENTENCE_LSNS} more"
-    sentence = (
-        f"track {row.get('number')}: cdparanoia reported {row.get('read_errors')} "
-        f"hard read error(s) and {row.get('skips')} skip(s)"
+    counts = (
+        f"{row.get('read_errors')} hard read error(s) and {row.get('skips')} skip(s)"
     )
+    if row.get("counts_from") == COUNTS_FROM_COUNTERS:
+        sentence = (
+            f"track {row.get('number')}: cdparanoia's counters say {counts} over "
+            f"every read, {len(kept)} listed"
+        )
+    else:
+        sentence = f"track {row.get('number')}: cdparanoia reported {counts}"
     if where:
-        sentence += f" at disc sector(s) {where}"
+        sentence += f" at {len(lsns)} distinct disc sector(s): {where}"
     if dropped:
         sentence += f"; cyanrip did not list {dropped} more"
     if not_kept:

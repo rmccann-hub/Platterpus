@@ -141,6 +141,7 @@ from platterpus.ui.unknown_album import (
     launch_picard_for,
 )
 from platterpus.ui.window_modality import run_window_modal
+from platterpus.unreadable_track import unreadable_tracks
 from platterpus.verdict import expected_track_total, recount_accuraterip_summary
 from platterpus.verified_read_chase import (
     KEPT_FIRST_READ,
@@ -2169,10 +2170,12 @@ class RipMixin(MainWindowShared):
                 ),
             ),
             # Where paranoia reported read errors and skips, per track, from the
-            # same reading of the same record (v39, TASKS R44).
+            # same reading of the same record (v39, TASKS R44), and from the
+            # securing pass's own record when one was kept (v53, R44).
             "error_positions": error_positions_block(
                 getattr(self._rip_worker, "isrc_reading", None),
                 getattr(self._rip_worker, "retried_tracks", None),  # R131
+                securing=getattr(self._rip_worker, "securing_pass_reading", None),
             ),
             # What the drive declares, asked in full, from the same reading
             # (v44, the record's `/13` `drive_declared`).
@@ -2320,10 +2323,19 @@ class RipMixin(MainWindowShared):
                 # move) by which point `_active_rip_params` is cleared, so snapshot
                 # the number rather than recomputing it from state that has moved.
                 self._last_expected_track_total = expected_total
+                # The record's positions and the worker's retried tracks decide
+                # which tracks are unreadable on this drive (TASKS R49), for the
+                # track table and, below, the status line.
+                positions = (getattr(self, "_last_disc", None) or {}).get(
+                    "error_positions"
+                )
+                retried = getattr(self._rip_worker, "retried_tracks", None)
                 self._rip_progress.set_rip_log(
                     rip_log,
                     disc_track_total=expected_total,
                     outcome_status=finished_status,
+                    error_positions=positions,
+                    retried_tracks=retried,
                 )
                 # Replace the disc panel's blank AccurateRip field with the
                 # real outcome (e.g. "not in database" for a CD-R) instead of
@@ -2335,6 +2347,11 @@ class RipMixin(MainWindowShared):
                 )
                 if success:
                     replaced_reads = self._replaced_reads_of(rip_log)
+                    unreadable = tuple(
+                        unreadable_tracks(
+                            rip_log, error_positions=positions, retried_tracks=retried
+                        )
+                    )
                     status = fidelity_summary(
                         rip_log,
                         expected_track_total=expected_total,
@@ -2343,6 +2360,7 @@ class RipMixin(MainWindowShared):
                         # The banner's level, set by `set_rip_log` just above, so
                         # the line leads with the banner's own mark (V1).
                         verdict_level=self._rip_progress.verdict_level(),
+                        unreadable=unreadable,
                     )
                     self._rip_progress.set_status(status + record_says)
                     # Kept so a confirmed CTDB repair can rebuild this line
@@ -2354,6 +2372,7 @@ class RipMixin(MainWindowShared):
                         replaced_reads,
                         record_says,
                         status + record_says,
+                        unreadable,
                     )
                     # A rip that MATCHED AccurateRip confirms the applied read
                     # offset is correct on THIS drive (KDD-31 — our equal-or-

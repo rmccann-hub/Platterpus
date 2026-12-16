@@ -52,6 +52,9 @@ from platterpus.parsers.rip_log import accuraterip_is_match, track_accuraterip_v
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.track_proof import contradiction_sentence
 from platterpus.track_record_reads import reads_disagree
+from platterpus.unreadable_track import unreadable_tracks
+from platterpus.unreadable_words import CELL_TEXT as UNREADABLE_CELL
+from platterpus.unreadable_words import Unreadable
 from platterpus.verdict import (
     AR_CONTRADICTION_WRONG,
     AR_STATE_ABSENT,
@@ -374,7 +377,10 @@ def copy_is_ok(status: str) -> bool:
 
 
 def status_cell(
-    track: object, ctdb_kind: str | None = None, repaired: bool | None = None
+    track: object,
+    ctdb_kind: str | None = None,
+    repaired: bool | None = None,
+    unreadable: Unreadable | None = None,
 ) -> Cell:
     """The Status column for a ripped track.
 
@@ -394,12 +400,23 @@ def status_cell(
       minority, on a track AccurateRip does not contradict) adds an ``ⓘ`` note
       after the word, with the note's sentence as the tooltip: information, and
       AccurateRip is the verdict.
+    * ``unreadable`` (TASKS R49, ``unreadable_track.judge``): no re-read could
+      secure the track, so ``⚠ Unreadable on this drive``, with every read and
+      paranoia's counts in the tooltip, ahead of a contradiction, whose finding
+      the tooltip keeps. Never over a repaired track: the verdict excludes one.
 
     Never raises.
     """
     status = str(getattr(track, "status", "") or "")
     said = f" The ripper reported: “{status}”." if status else ""
     contradiction = track_accuraterip_contradiction(track)
+    if unreadable is not None and repaired is None:
+        found = (
+            f" Proof: {contradiction_sentence(track, contradiction)}."
+            if contradiction is not None
+            else ""
+        )
+        return Cell(UNREADABLE_CELL, f"{unreadable.sentence}{found}{said}")
     if contradiction is not None:
         proof = f"Proof: {contradiction_sentence(track, contradiction)}.{said}"
         if repaired is not None:
@@ -565,6 +582,9 @@ def result_cells(
     rip_log: object,
     ctdb_tracks: Sequence[object] = (),
     repair_result: object = None,
+    *,
+    error_positions: object = None,
+    retried_tracks: object = None,
 ) -> dict[int, TrackResultCells]:
     """Every ripped track's cells, keyed by track number.
 
@@ -573,7 +593,10 @@ def result_cells(
     CTDB note comes from the one predicate (``ctdb_disagreements``) and the
     repaired tracks from ``reconciled_verdict.repaired_tracks``, the ones the
     reconciled verdict line reads, so the table and the line name the same
-    tracks. Never raises: an unreadable input gives fewer cells, not an error.
+    tracks. ``error_positions`` and ``retried_tracks`` (the report's block and
+    the worker's record) decide *unreadable on this drive* by the report's own
+    call (``unreadable_track.unreadable_tracks``, TASKS R49). Never raises: an
+    unreadable input gives fewer cells, not an error.
     """
     try:
         tracks = tuple(getattr(rip_log, "tracks", ()) or ())
@@ -582,6 +605,13 @@ def result_cells(
             getattr(row, "track", None): row for row in ctdb_tracks
         }
         repaired = repaired_tracks(repair_result)
+        unreadable = unreadable_tracks(
+            rip_log,
+            error_positions=error_positions,
+            retried_tracks=retried_tracks,
+            ctdb_rows={k: v for k, v in rows.items() if isinstance(k, int)},
+            repaired=set(repaired),
+        )
         after = getattr(repair_result, "after_repair", None)
         repaired_confidence = int(getattr(after, "confidence", 0) or 0)
         cells: dict[int, TrackResultCells] = {}
@@ -595,7 +625,12 @@ def result_cells(
             v2 = getattr(track, "accuraterip_v2", None)
             crc_text, crc_tip = eac_cell(track)
             cells[number] = TrackResultCells(
-                status=status_cell(track, kinds.get(number), repaired.get(number)),
+                status=status_cell(
+                    track,
+                    kinds.get(number),
+                    repaired.get(number),
+                    unreadable.get(number),
+                ),
                 verified=verified_cell(
                     track,
                     rows.get(number),
