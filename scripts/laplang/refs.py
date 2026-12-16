@@ -156,6 +156,30 @@ class Trees:
         ] = {}
         self._shallow: dict[Side, bool] = {}
         self._maps: dict[Path, CommitMap] = {}
+        #: `git merge-base --is-ancestor`'s exit code for each (tree, commit,
+        #: ref) asked once in this check, or None when git did not answer.
+        self._ancestry: dict[tuple[Path, str, str], int | None] = {}
+
+    def _is_ancestor(self, root: Path, sha: str, ref: str) -> int | None:
+        """Whether `sha` is an ancestor of `ref` in `root`: git's exit code, 0
+        yes, 1 no, another code when `ref` does not resolve, or None when git
+        did not answer. Asked once per (tree, commit, ref) in one check.
+
+        A lap cites one commit many times, once per file, and each citation
+        asked git twice (here, then in `_reachable`): 631 of these calls took
+        24.5 s of a 30 s check of our round 30 and 31 laps (measured
+        2026-12-16, TASKS R381). The answer cannot change within one check,
+        since `self.at` is fixed when the check starts; a `None` is not kept,
+        so a git that did not answer is asked again rather than remembered.
+        """
+        key = (root, sha, ref)
+        if key in self._ancestry:
+            return self._ancestry[key]
+        result = run_git(root, "merge-base", "--is-ancestor", sha, ref)
+        code = None if result is None else result.returncode
+        if code is not None:
+            self._ancestry[key] = code
+        return code
 
     def _current(self, root: Path, sha: str) -> str:
         """`sha` as it names a commit in `root` TODAY.
@@ -261,8 +285,7 @@ class Trees:
         record = self.at.get(ref.side, "HEAD")
         present = run_git(root, "cat-file", "-e", f"{sha}^{{commit}}")
         if present is not None and present.returncode == 0:
-            on_record = run_git(root, "merge-base", "--is-ancestor", sha, record)
-            if on_record is not None and on_record.returncode == 0:
+            if self._is_ancestor(root, sha, record) == 0:
                 return None
         label = f"{ref.side}@{ref.sha}:{ref.path}"
         at = self.manifest_at.get(ref.side) or record
@@ -329,14 +352,14 @@ class Trees:
         warning still applies to any lap read before that merge.
         """
         at = self.at.get(side, "HEAD")
-        on_record = run_git(root, "merge-base", "--is-ancestor", sha, at)
+        on_record = self._is_ancestor(root, sha, at)
         if on_record is None:
             return Resolution(
                 "unchecked", f"UNCHECKED {side}@{sha}: git did not answer"
             )
-        if on_record.returncode == 0:
+        if on_record == 0:
             return Resolution("ok")
-        if on_record.returncode != 1:
+        if on_record != 1:
             return Resolution(
                 "unchecked", f"UNCHECKED {side}@{sha}: {at} does not resolve"
             )

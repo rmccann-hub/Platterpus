@@ -436,12 +436,17 @@ def test_the_skeleton_carries_the_inbound_spec_inline(hs: ModuleType) -> None:
 
 def test_the_spec_we_send_is_the_spec_we_enforce(hs: ModuleType) -> None:
     """The asymmetry that rots a protocol: asking for a section nobody checks, or
-    checking one nobody was asked for. Both tables come from one list, and this
-    pins that they still do."""
-    rendered = hs._inbound_spec_markdown()
-    for section in hs.INBOUND_SECTIONS:
-        assert section.title in rendered
-    assert rendered.count("|") >= len(hs.INBOUND_SECTIONS) * 2
+    checking one nobody was asked for. Both come from one list, and this pins that
+    they still do: one LSL `NOTE` per section in the skeleton we send, since a
+    table is not LSL (TASKS R381)."""
+    skeleton = hs.emit_outbound(99)
+    spec = skeleton.split("## The return-file spec\n", 1)[1].split("\n## ", 1)[0]
+    notes = re.findall(r"^S\d+ NOTE: \*\*(\w+)\*\* ([^:]+): (.+)$", spec, re.M)
+    assert [key for key, _title, _why in notes] == [
+        s.key for s in hs.INBOUND_SECTIONS
+    ], notes
+    for (_key, title, why), section in zip(notes, hs.INBOUND_SECTIONS, strict=True):
+        assert title == section.title and why.startswith(section.why), (title, why)
 
 
 def test_the_round_4_outbound_we_actually_sent_is_complete(hs: ModuleType) -> None:
@@ -5325,3 +5330,204 @@ def test_an_lsl_term_set_counts_as_the_openers_close_condition(
     bare.write_text("## The close\n\nS18 NOTE: the Full run, filed and read.\n")
     assert hs.check_opener(stated) == []
     assert any("Close conditions" in p for p in hs.check_opener(bare))
+
+
+# --- The shared-file versions a lap declares (TASKS R382) ----------------------
+#
+# The fork's round 46 lap 3 S13 and S14: v13 governs round 46 and names
+# `seam-rules.md` v11 and `OWNERSHIP.md` v5, while round 46's laps 1 and 2 (theirs
+# and ours) declared 10 and 4, and neither gate read the number. Theirs now
+# refuses a lap of theirs whose number is not its own tree's file's
+# (`cyanrip@0c77ceeb:tools/seam-check.py`); ours does the same for a lap of ours,
+# reports one of theirs, and `--emit` reads both numbers from the files.
+
+
+def _versioned_lap(
+    folder: Path, lap: int, versions: str, *, sender: str = "platterpus"
+) -> Path:
+    """A round 46 lap carrying ``versions`` (its version lines, as written)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"round-46-lap-{lap:02d}.md"
+    path.write_text(
+        f"HANDSHAKE-PROTOCOL: 13\nHANDSHAKE-ROUND: 46\nHANDSHAKE-LAP: {lap}\n"
+        f"HANDSHAKE-FROM: {sender}\nHANDSHAKE-VERDICT: OPEN\n\n{versions}\nLSL: 4\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _r382(problems: list[str]) -> list[str]:
+    return [p for p in problems if "R382" in p]
+
+
+def test_each_shared_file_gives_itself_the_version_on_the_line_read(
+    hs: ModuleType,
+) -> None:
+    """The reader's number is the one its cited line says, read independently,
+    and today the versions v13 names (§21): `seam-rules.md` v11, `OWNERSHIP.md` v5."""
+    read = {v.field: v for v in hs.shared_file_versions()}
+    assert {field: v.version for field, v in read.items()} == {
+        "SEAM-RULES-VERSION": 11,
+        "OWNERSHIP-VERSION": 5,
+    }
+    for v in read.values():
+        line = (_REPO_ROOT / v.path).read_text("utf-8").splitlines()[v.line - 1]
+        assert re.search(rf"{v.field}:\**\s*{v.version}\b", line), (v, line)
+
+
+def test_the_version_patterns_name_exactly_the_shared_files_fields(
+    hs: ModuleType,
+) -> None:
+    """The two patterns are literals, so the regex sweep can time them; this holds
+    the names they spell to the list of shared files they are read for."""
+    fields = {field for field, _path in hs.SHARED_VERSION_FILES}
+    assert len(fields) == 2, fields
+    for pattern in (hs._VERSION_IN_FILE, hs._VERSION_IN_LAP):
+        named = re.search(r"\(([A-Z|-]+)\)", pattern.pattern)
+        assert named is not None and set(named.group(1).split("|")) == fields
+
+
+def test_emit_writes_the_versions_the_files_give_never_a_literal(
+    hs: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--emit` declares what the reader returns, and the skeleton's S3 cites it."""
+    real = hs.emit_outbound(99)
+    for v in hs.shared_file_versions():
+        assert f"\n{v.field}: {v.version}\n" in real, v
+
+    def moved(at: str | None = None, root: Path = _REPO_ROOT) -> tuple[object, ...]:
+        return (
+            hs.SharedVersion("SEAM-RULES-VERSION", "docs/seam-rules.md", 12, 21),
+            hs.SharedVersion("OWNERSHIP-VERSION", "docs/OWNERSHIP.md", 6, 3),
+        )
+
+    monkeypatch.setattr(hs, "shared_file_versions", moved)
+    skeleton = hs.emit_outbound(99)
+    assert "\nSEAM-RULES-VERSION: 12\nOWNERSHIP-VERSION: 6\n" in skeleton
+    assert "`seam-rules.md` v12 and `OWNERSHIP.md` v6" in skeleton
+
+
+@pytest.mark.parametrize(
+    ("versions", "expect"),
+    [
+        ("SEAM-RULES-VERSION: 11\nOWNERSHIP-VERSION: 5\n", []),
+        (
+            "SEAM-RULES-VERSION: 10\nOWNERSHIP-VERSION: 4\n",
+            ["SEAM-RULES-VERSION: 10, and our", "OWNERSHIP-VERSION: 4, and our"],
+        ),
+        ("OWNERSHIP-VERSION: 5\n", ["SEAM-RULES-VERSION 0 time(s)"]),
+        (
+            "SEAM-RULES-VERSION: 11\nSEAM-RULES-VERSION: 11\nOWNERSHIP-VERSION: 5\n",
+            ["SEAM-RULES-VERSION 2 time(s)"],
+        ),
+        (
+            "```\nSEAM-RULES-VERSION: 11\n```\nOWNERSHIP-VERSION: 5\n",
+            ["SEAM-RULES-VERSION 0 time(s)"],
+        ),
+    ],
+    ids=["the-files-own", "round-46-lap-2s", "absent", "twice", "only-quoted"],
+)
+def test_a_lap_of_ours_declares_the_versions_its_files_give_themselves(
+    hs: ModuleType, tmp_path: Path, versions: str, expect: list[str]
+) -> None:
+    """Through `--check`'s own routing, so the wiring is what is tested."""
+    path = _versioned_lap(tmp_path / "outbound", 4, versions)
+    found = _r382(hs.check_outbound_paths(path))
+    assert len(found) == len(expect), found
+    for problem, wanted in zip(found, expect, strict=True):
+        assert wanted in problem, (wanted, problem)
+
+
+def test_announce_refuses_a_lap_naming_versions_not_the_files_own(
+    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _versioned_lap(
+        tmp_path / "outbound",
+        4,
+        "SEAM-RULES-VERSION: 10\nOWNERSHIP-VERSION: 5\n"
+        "HANDSHAKE-READY-TO-READ: no — not announced\n",
+    )
+    before = path.read_bytes()
+    assert hs.announce_lap(path) == 2
+    assert path.read_bytes() == before
+    assert "SEAM-RULES-VERSION: 10, and our" in capsys.readouterr().err
+
+
+def test_laps_before_the_floor_are_records_and_not_held_to_the_number(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """Round 46 lap 2, ours, and lap 1, theirs, declared 10 and 4 and were sent."""
+    wrong = "SEAM-RULES-VERSION: 10\nOWNERSHIP-VERSION: 4\n"
+    assert hs.SHARED_VERSIONS_FROM == (46, 3)
+    ours = _versioned_lap(tmp_path / "outbound", 2, wrong)
+    theirs = _versioned_lap(tmp_path / "inbound", 1, wrong, sender="cyanrip-fork")
+    assert _r382(hs.check_outbound_paths(ours)) == []
+    assert _r382(hs.check_inbound(theirs)) == []
+
+
+def test_a_lap_of_theirs_naming_another_version_is_reported(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """Reported, never excused as a version step (their lap 3 S13)."""
+    right = _versioned_lap(
+        tmp_path / "ok" / "inbound",
+        3,
+        "SEAM-RULES-VERSION: 11\nOWNERSHIP-VERSION: 5\n",
+        sender="cyanrip-fork",
+    )
+    assert _r382(hs.check_inbound(right)) == []
+    behind = _versioned_lap(
+        tmp_path / "behind" / "inbound",
+        3,
+        "SEAM-RULES-VERSION: 11\nOWNERSHIP-VERSION: 4\n",
+        sender="cyanrip-fork",
+    )
+    found = _r382(hs.check_inbound(behind))
+    assert len(found) == 1 and "never excused as a version step" in found[0], found
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            *args,
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_a_lap_is_held_to_the_files_of_the_tree_it_was_written_in(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """A committed lap is checked against the files at its own commit, so the next
+    version step leaves the record green; a lap changed since is read on disk."""
+    repo = tmp_path / "repo"
+    (repo / "docs").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    (repo / "docs" / "seam-rules.md").write_text("SEAM-RULES-VERSION: 11\n")
+    (repo / "docs" / "OWNERSHIP.md").write_text("**OWNERSHIP-VERSION: 5**\n")
+    lap = _versioned_lap(
+        repo / "docs" / "handshake" / "outbound",
+        4,
+        "SEAM-RULES-VERSION: 11\nOWNERSHIP-VERSION: 5\n",
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "lap 4 under v11")
+    (repo / "docs" / "seam-rules.md").write_text("SEAM-RULES-VERSION: 12\n")
+    _git(repo, "commit", "-q", "-am", "seam-rules v12")
+    assert hs.shared_version_problems(lap, ours=True, root=repo) == []
+
+    lap.write_text(lap.read_text("utf-8") + "\nS1 NOTE: changed since.\n")
+    found = hs.shared_version_problems(lap, ours=True, root=repo)
+    assert len(found) == 1 and "on disk gives itself 12" in found[0], found
