@@ -398,6 +398,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **Read speed** — the adaptive ladder (recommended: full speed, slower only if a disc needs it) or a **Fixed speed (×)** you choose (cyanrip's `-S`; *Max* lets the drive pick)
 - **CTDB** — verify with CTDB after a rip (a second, whole-disc verification path alongside AccurateRip; the CRC is hardware-validated — a match means verified)
 - **CTDB repair** — when CTDB shows a track differs from most copies, repair it from CTDB's recovery data, only once the result is proven; the original is kept beside it (on by default)
+- **CTDB submission** — send each whole-disc rip AccurateRip verified on every track to CTDB, as EAC's plugin does (off, and greyed out in this version: nothing is sent; CTDB would keep your IP address, a random ID made once for this install and your drive's name)
 - **Verify FLACs** — after a rip, decode-test each output against its stored MD5
 - **When a disc goes in** — rip on insert, off by default; when on, a disc MusicBrainz knows starts ripping by itself after a 10-second countdown you can cancel (never an unknown disc, never during a rip or a test run)
 - **Move finished rips to** a library folder (empty = off) — once every post-rip check has settled (verification, transcode, checksums, the rip report), the album folder is filed into your library; a name collision lands in a "(2)" sibling, never an overwrite
