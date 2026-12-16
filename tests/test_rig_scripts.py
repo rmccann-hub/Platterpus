@@ -815,15 +815,42 @@ def _declared_severities() -> dict[str, str]:
     return out
 
 
+#: The acceptance runs whose sections the severity and tier tables declare: the
+#: Full run, and the one-disc run cut from the same blocks. Until TASKS R362 the
+#: one-disc run's sections were all the Full run's; since then Z9 (closing the
+#: console mid-rip) runs in the one-disc run and not the Full one, which ends by
+#: itself, so a table swept from the Full run alone would call Z9's row stale
+#: while a run still carries it.
+_ACCEPTANCE_RUNS: Final[tuple[str, ...]] = (
+    "fullacceptance.txt",
+    "fullacceptanceonedisc.txt",
+)
+
+
 def _script_sections() -> list[str]:
-    """Section letters derived from the script, not typed here."""
-    text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    """Section letters derived from the acceptance runs, not typed here.
+
+    In the Full run's order, then any section only the one-disc run carries.
+    """
     found: list[str] = []
-    for line in text.splitlines():
-        m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
-        if m:
-            found.append(m.group(1))
+    for name in _ACCEPTANCE_RUNS:
+        text = (RIG_SCRIPTS / name).read_text(encoding="utf-8")
+        for line in text.splitlines():
+            m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
+            if m and m.group(1) not in found:
+                found.append(m.group(1))
     return found
+
+
+def test_the_sections_swept_include_z9_from_the_one_disc_run_alone() -> None:
+    """TASKS R362: Z9 left the Full run and stays in the one-disc run, so the
+    sweep's population must read both, or Z9's declared severity is called
+    stale while a run still carries it; and the Full run must not carry it."""
+    full = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    one = (RIG_SCRIPTS / "fullacceptanceonedisc.txt").read_text(encoding="utf-8")
+    assert "log --- Z9. " not in full, "closing the console ends a run: not Full's"
+    assert "log --- Z9. " in one
+    assert "Z9" in _script_sections() and "Z17" in _script_sections()
 
 
 def test_every_acceptance_section_is_classified_in_advance() -> None:
@@ -1540,29 +1567,39 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
     )
 
 
-def test_the_overnight_ceiling_is_asked_for_by_the_damaged_discs_reread_alone() -> None:
-    """TASKS R356: sixteen hours for ONE step, never the global cap.
+def test_no_committed_script_asks_for_the_overnight_ceiling() -> None:
+    """TASKS R356 made sixteen hours for ONE step; TASKS R360 took it off again.
 
     The owner chose a longer wait for the damaged disc's whole-disc secure
-    re-read (N3), after the run was reordered so it is the night's last
-    unattended work. A second step quietly using the word would be the global
-    cap raised by another name, so every committed script is swept: the word
-    appears on N3's wait in the Full acceptance run alone (the Damaged disc
-    bundle runs the same block, which is not a file of its own here).
+    re-read (N3) on 2026-12-14, after the run was reordered so it was the
+    night's last unattended work. Sixteen hours ran out too (track 18 alone took
+    11 h 39 min a round), and on 2026-12-16 the owner chose *"Tracks 1-17 only
+    (Recommended)"*: about an hour, under the ordinary ceiling. So no committed
+    script asks for the word now, and a step quietly using it again would be
+    the global cap raised by another name: every committed script is swept, and
+    the Damaged disc bundle runs the same block as Full's N3.
+
+    A sweep that expects to find nothing needs a floor: it must have READ the
+    waits it found nothing in.
     """
     from platterpus.uiscript import runner
 
     assert runner.MAX_OVERNIGHT_RIP_WAIT_S == 16 * 60 * 60, "the owner's number"
     assert runner.MAX_RIP_WAIT_S == 10 * 60 * 60, "the global ceiling did not move"
     users: list[str] = []
+    waits = 0
     for path in _scripts():
         section = ""
         for step in uiscript.parse(path.read_text(encoding="utf-8")):
             if step.verb == "log" and step.joined().startswith("--- "):
                 section = step.joined().split(".")[0].removeprefix("--- ")
-            if step.verb == "wait-for-rip" and runner.OVERNIGHT_WORD in step.args:
+            if step.verb != "wait-for-rip":
+                continue
+            waits += 1
+            if runner.OVERNIGHT_WORD in step.args:
                 users.append(f"{path.name}:{section}")
-    assert users == ["fullacceptance.txt:N3"], users
+    assert waits >= 40, f"floor: only {waits} wait-for-rip steps were read"
+    assert users == [], users
 
 
 def test_the_clamp_check_can_actually_fail() -> None:

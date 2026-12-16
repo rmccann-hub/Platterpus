@@ -198,24 +198,24 @@ MAX_RIP_WAIT_S: float = 10 * 60 * 60
 
 #: **SIXTEEN HOURS, FOR ONE KIND OF STEP ONLY: ``wait-for-rip <s> overnight``**
 #: (the owner, 2026-12-14, TASKS R356: *"Reorder, longer wait (Recommended)"*).
-#: The global ceiling above stays ten hours, and every other wait keeps it. The
-#: one step that needs more is the damaged disc's whole-disc secure re-read (the
-#: Full acceptance run's N3, and the Damaged disc bundle's): on 2026-12-13 it
-#: started at 23:19Z and, at the ten-hour ceiling, was reading track 18's pass 4
-#: at 96 %, so the ceiling cancelled it and ended the run before N4, N5, the
-#: census, the unknown disc and Z9 (evidence ``6c8bb8a2``, L3093). Its time is in
-#: tracks 15 to 18, each re-read up to five times, so it is the disc, not a hang.
+#: The global ceiling above stays ten hours, and every other wait keeps it. It
+#: was made for the damaged disc's whole-disc secure re-read (N3): on 2026-12-13
+#: the ten-hour ceiling cancelled it at 96 % of track 18's pass 4 (evidence
+#: ``6c8bb8a2``, L3093), and on 2026-12-15 sixteen hours ran out too, track 18
+#: alone taking 11 h 39 min a re-read round (``f83d4637``, L3428).
+#: **NO PRE-BUILT TEST ASKS FOR IT SINCE TASKS R360** (the owner, 2026-12-16,
+#: *"Tracks 1-17 only (Recommended)"*): N3 rips tracks 1 to 17, about an hour,
+#: under the ordinary ceiling. The word stays for a person's own script.
 #:
 #: **Why a word on the step and not a higher global cap.** A higher cap would let
 #: EVERY wait in every script run six more hours past a real hang before the run
 #: stopped, and a wedged rip early in the night would then hold the drive for a
-#: whole day. The reorder in R356 is what makes sixteen hours safe for this step
-#: alone: every disc swap the person attends now comes BEFORE the damaged disc
-#: (the census, the alternation, the unknown disc), so N3 is the last unattended
-#: work of the night and nothing waits behind it but Z9, which asks for the
-#: reference disc in the morning. So the allowance is named where it is used, and
-#: ``tests/test_rig_scripts.py`` holds every committed script to using it on that
-#: step alone.
+#: whole day. So the allowance is named where it is used, on one step someone
+#: chose, and ``tests/test_rig_scripts.py`` holds every committed script to NOT
+#: using it: a pre-built test that needs it again is a decision to argue for, as
+#: R356's was, never a word to add. R356's case rested on nothing waiting
+#: behind N3 but Z9, a fact about where the step sat in the run: read where a
+#: step sits now before asking for sixteen hours on it again.
 MAX_OVERNIGHT_RIP_WAIT_S: float = 16 * 60 * 60
 
 #: The word after ``wait-for-rip``'s seconds that asks for the overnight ceiling.
@@ -4683,11 +4683,25 @@ class ScriptRunner(
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
-        # Which windows of ours came forward while they must not, by name (TASKS
-        # R346): read here, on the GUI thread, as a plain string for the closure.
+        from platterpus import run_bundle_records
         from platterpus.ui.dialogs.quiet_presentation import front_events_text
 
-        front_text = front_events_text()
+        config = getattr(self._window, "_config", None)
+        # EVERY RECORD FROM THE ONE LIST BOTH BUNDLE PATHS BUILD FROM (TASKS
+        # R363): this list and the session's drifted once (R361). Read here, on
+        # the GUI thread (the windows record, R346, and the picker are its).
+        run_records = run_bundle_records.gather(
+            report=self._report,
+            diagnostics=diagnostics,
+            components=components,
+            settings=run_bundle_records.console_settings(config),
+            windows_to_front=front_events_text(),
+            log_path=paths.LOG_PATH,
+            config_path=paths.CONFIG_PATH,
+            run_dir=directory,
+            device=selected_device(self._window) or "",
+            why_absent={"SETTINGS.json": "no window, so no settings to record"},
+        )
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
         # closure below captures only these plain values, never `self` (TASKS
         # R104, 2026-11-03). Capturing `self` made the thread an owner of this
@@ -4715,13 +4729,15 @@ class ScriptRunner(
         # The album folders of the app rips this run made, found on disk as the
         # acceptance session finds them (TASKS R197); read off the window here,
         # the scan itself runs on the bundle thread.
-        config = getattr(self._window, "_config", None)
         roots = run_album_roots(
             getattr(config, "output_dir", None), getattr(config, "library_dir", None)
         )
         since = started_posix(stamp)
         scripted = set(self._scripted_rip_dirs)
         readers = self.readers_to_release()
+        # Each scripted rip folder and the prefix it went under, for RIPLOGS.txt.
+        heads = [(k, f) for k, f in extra_dirs.items() if k != "scriptrun"]
+        sources_head = run_bundle_records.script_run_sources_head(directory)
 
         def work() -> None:
             from platterpus import diagnostics_record, reader_release
@@ -4750,11 +4766,17 @@ class ScriptRunner(
                     **diagnostics_record.bundle_members(records),
                     "config.toml": paths.CONFIG_PATH,
                 },
-                extra_text={
-                    "DIAGNOSTICS.txt": diagnostics,
-                    "COMPONENTS.json": components,
-                    "WINDOWS-TO-FRONT.txt": front_text,
-                },
+                extra_text=dict(run_records.texts),
+                # SOURCES.txt's accounting, RIPLOGS.txt and UNGRADED.txt, by the
+                # one function the session's bundle calls too (R363).
+                late_text=lambda entries: run_bundle_records.late_records(
+                    entries,
+                    run_records,
+                    sources_head=sources_head,
+                    album_dirs=albums,
+                    extra_heads=heads,
+                    until=datetime.now(UTC),
+                ),
             )
             if result.ok and result.path is not None:
                 log.info(

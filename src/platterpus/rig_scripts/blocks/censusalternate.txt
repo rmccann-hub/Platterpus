@@ -15,6 +15,13 @@
 # the census counted no disc, there is nothing to alternate with, and the rest
 # of this part is declined, not failed.
 #
+# ON A COLD DRIVE SINCE TASKS R362 (2026-12-16). The census and this part now
+# come first, about two minutes in, on a drive that has read nothing but A to
+# U3's probes, where until then they came after eleven hours of reads. So the
+# drive warms through them from cold, and heat is still the other thing that
+# moves; the alternation is what tells the two apart, as before, and R4's
+# hour of cooling, hours later, is the heat side.
+#
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Z14).
 log --- Z14. the census alternates: the reference disc and another, in turn ---
 run-size full
@@ -24,7 +31,7 @@ record-drive-speed altrefone
 swap-disc 720 again the last disc you put in during the census (not the reference disc)
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed altother
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics) again, for the steps after the census
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics) again, for the last probe of the three
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed altreftwo
 compare-drive-speed

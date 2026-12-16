@@ -505,15 +505,16 @@ def test_the_pregap_comparison_comes_after_every_rip_the_script_makes() -> None:
     steps = parse(_ACCEPTANCE.read_text(encoding="utf-8"))
     verbs = [step.verb for step in steps]
     compare = verbs.index("expect-pregaps-agree")
-    # TASKS R260: from the first `swap-disc` on, the Full run reads other discs
-    # (the damaged disc, the census), whose pregaps are not the reference disc's;
-    # its last rip (Z9, after the census) is one the person stops mid-read.
-    swapped = verbs.index("swap-disc")
-    assert swapped > compare
-    reading = [
-        i for i, verb in enumerate(verbs[:swapped]) if verb in {"rip", "cyanrip"}
-    ]
-    # Floor: the sections that rip are all there, P5's and P6's twelve included.
-    assert len(reading) >= 12, len(reading)
+    # TASKS R362 (the owner's "Your turns first", 2026-12-16): the parts that
+    # read other discs (the census, the unknown disc, the damaged disc) now come
+    # first, so every swap, and the reference disc's return, is before the
+    # comparison, and nothing after it reads a disc. P4 groups the logs by disc
+    # ID, so another disc's rips never stand in for the reference disc's.
+    swaps = [i for i, verb in enumerate(verbs) if verb == "swap-disc"]
+    assert swaps and max(swaps) < compare
+    reading = [i for i, verb in enumerate(verbs) if verb in {"rip", "cyanrip"}]
+    # Floor: the reference disc's rips after its return are all there, P5's and
+    # P6's twelve included.
+    assert len([i for i in reading if max(swaps) < i < compare]) >= 12, len(reading)
     later = [steps[i].line_no for i in reading if i > compare]
     assert not later, f"rip steps after the pregap comparison, at lines {later}"
