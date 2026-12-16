@@ -2653,6 +2653,24 @@ Three details worth carrying:
   it. Had it been pasted, the seam would have carried the false pairing to them in
   a lap header, and the peer would have found it.
 
+**Applied to the roadmap and the parity record, 2026-12-16 (TASKS R367).** The
+roadmap in `TASKS.md` carried hand-counted numbers (*85 rows: 54 open, 12 in part,
+19 triaged but open*) beside the R table they counted, and `docs/eac-parity.md`'s
+tables cited rows nobody re-read: a typed half beside a derived one. The owner asked
+that *"any update to the base file automatically updates any roadmaps"* and that the
+records be searched for *"new or missing parity items"*. So both are generated now:
+`python3 scripts/emit_roadmap.py` writes each roadmap step's rows with their live
+state, the counts and a JSON copy for the page *Platterpus road to finished* into
+`TASKS.md`, and the pending parity list (a Behind regard with no open row, an H.7
+cell that disagrees, an open parity row cited nowhere or in no step, the fork's file
+naming a closed or missing row) into `docs/eac-parity.md` *H.7a*. The pre-commit hook
+runs it; `tests/test_roadmap_emitted.py` runs `--check` and fails on any pending item
+not yet triaged. The fork's file is read only with `--peer <clone of the fork>` (fetch
+the clone first); otherwise its last read is kept and re-checked, never invented. The
+page is republished from the JSON whenever its `digest` changes. What it cannot do:
+know that a regard's grade is right, or that a step's prose names the right rows; it
+reads what the records say, and says where they disagree.
+
 ### §5.be — A link that exists is not a link that goes anywhere
 
 *Same session, and self-inflicted in the middle of fixing the above.*

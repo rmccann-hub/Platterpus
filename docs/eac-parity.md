@@ -1647,7 +1647,7 @@ number ("Part F row N").
 | 18 | C2 | Off by the guides | Not used; logged where the drive reports | Equal | — | — |
 | 19 | Read offset | Set by the user | From AccurateRip's list, checked every rip | Better | — | — |
 | 20 | Read speed | "Allow speed reduction" | This drive takes no speed setting; the ladder re-reads | Equal on this drive | Test on a drive that takes `-S` | The owner's hardware |
-| 21 | Pregaps and gaps | Detect Gaps; appended to the previous track | **2026-11-25:** `.35` reports track 9 as `94 or 95 frames (undecided)` in all 14 whole-disc rips; our cue writes 95 frames where all four EAC sessions read 94, and the EAC-layout `Gap handling` row reads undetermined in 50 of 54 logs (Part H.2, C1 and C2). **2026-12-03:** the row names the undecided track beside the policy, `Appended to previous track (track 9's pregap undecided: 94 or 95 frames)` on round 40's filed log (`eac_header_rows.py`, `tests/test_eac_header_rows.py`) | Behind | ~~Name the undecided track in `Gap handling`~~ (done 2026-12-03, R219); stop the cue committing to a value the log calls undecided; the measurement is the fork's | The fork (the cue and the measurement) |
+| 21 | Pregaps and gaps | Detect Gaps; appended to the previous track | **2026-11-25:** `.35` reports track 9 as `94 or 95 frames (undecided)` in all 14 whole-disc rips; our cue writes 95 frames where all four EAC sessions read 94, and the EAC-layout `Gap handling` row reads undetermined in 50 of 54 logs (Part H.2, C1 and C2). **2026-12-03:** the row names the undecided track beside the policy, `Appended to previous track (track 9's pregap undecided: 94 or 95 frames)` on round 40's filed log (`eac_header_rows.py`, `tests/test_eac_header_rows.py`) | Behind | ~~Name the undecided track in `Gap handling`~~ (done 2026-12-03, R219); stop the cue committing to a value the log calls undecided; the measurement is the fork's `.39`, which our R322 reads (the owner's triage of 2026-12-16) | The fork (the cue and the measurement); Platterpus reads it (R322) |
 | 22 | The disc's ISRCs | Read for the cue | `.26` reads them, 14 of 14 matching EAC | Equal | Our cue check compares with the code it sent; compare with the disc's (the fork's lap 8 S10) | Platterpus (R20) |
 | 23 | CD-R detection | — | **2026-11-25:** `.35` prints `Recordable: no, CD-ROM (drive's current profile)`; parsed and reported | Better (was Behind; EAC logs nothing on this) | Keep | — |
 | 24 | Pre-emphasis | Kept, flagged | Kept, `FLAGS PRE` | Equal, untested | Rip a pre-emphasised disc | The owner's disc |
@@ -2210,6 +2210,37 @@ read its status there, not here.
 AccurateRip, which overruled an agreeing wrong pair; honest verdicts; the finished files
 checked after they are written; the offset checked every rip, with settings chosen for the
 user, an open log, and drive facts EAC never logs.
+
+### H.7a Pending parity items
+
+A gap one record names and another does not, or a closed row still called open, found on every commit by comparing this file's Part F3 and Part H.7, `TASKS.md` and its roadmap, and the fork's own `docs/eac-parity.md` (TASKS R367; the owner, 2026-12-16: *"looks for any new or missing parity items and add them to a pending list"*). Each item is for triage: settle it in the record it names, and the next commit takes it off.
+
+<!-- BEGIN GENERATED: emit_roadmap.py pending; do not hand-edit; regenerate with python3 scripts/emit_roadmap.py -->
+
+**1 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (8 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
+
+1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at 53f8eb65, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
+
+**The fork's file:** read from the fork at `53f8eb65` (`origin/platterpus-fork`, committed 2026-12-16) on 2026-12-16: 8 rows, naming our R44. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+
+```json
+{"schema": 1, "fork_read": {
+  "ref": "origin/platterpus-fork", "commit": "53f8eb65cfc63dc6f5f3a62835bed92693b0ee99",
+  "committed": "2026-12-16", "read_on": "2026-12-16",
+  "rows": [
+    {"label": "5", "regard": "A damaged disc", "rows": [], "says_closed": false},
+    {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
+    {"label": "8", "regard": "Saying a wrong track is wrong", "rows": [], "says_closed": false},
+    {"label": "10", "regard": "Where a read was unsure", "rows": ["R44"], "says_closed": false},
+    {"label": "16", "regard": "Accurate stream", "rows": [], "says_closed": false},
+    {"label": "21", "regard": "Pregaps", "rows": [], "says_closed": false},
+    {"label": "23", "regard": "CD-R detection", "rows": [], "says_closed": false},
+    {"label": "—", "regard": "`Extraction speed:` under `-Z`", "rows": [], "says_closed": false}
+  ]
+}}
+```
+
+<!-- END GENERATED: emit_roadmap.py pending -->
 
 ### H.8 Not verified
 

@@ -42,7 +42,7 @@ in the archive.
 
 - **Where we are.** Round 45 closed `GO`/`GO` on 2026-12-14, approving `.38` (`6366c07`), which the fork moved to stable that day. We shipped 0.7.135, 0.7.136 and 0.7.137 inside the round instead of one release, because two Full acceptance runs stopped early: one on our own script (R354, R347), the other at N3's ceiling (R356). The owner's three runs of `.38` are on evidence: `d51918e2`, `6c8bb8a2` and `f83d4637`. Of the plan's rows, R320 is done, and round 46's R284, R290, R291 and R300 came early in 0.7.137.
 - **What did not go to plan.** No Full acceptance run has reached its end. All three stopped at or before N3, so the last step (Z9, closing the console during a rip) has never run, and N3 cannot finish on the damaged disc at all (R360). The run also needed the owner at about 5 AM (R362).
-- **Open now.** Ours: 85 rows (54 open, 12 in part, 19 triaged but open), counted 2026-12-16. The fork's: 22 (4 theirs, 15 needing a drive, 2 the owner's, and PP-18, which waited on our 0.7.137, released 2026-12-14), from their `docs/OPEN-ITEMS.md` at `4392db2b`.
+- **Open now.** Ours: counted by `scripts/emit_roadmap.py` in the generated block below the route (TASKS R367), which replaced the hand count of 2026-12-16 (85 rows: 54 open, 12 in part, 19 triaged but open; the generator reads the same 85 with one more open and one fewer triaged). The fork's: 22 (4 theirs, 15 needing a drive, 2 the owner's, and PP-18, which waited on our 0.7.137, released 2026-12-14), from their `docs/OPEN-ITEMS.md` at `4392db2b`.
 
 **The route from here: still two steps to finished.**
 
@@ -54,8 +54,61 @@ in the archive.
    - **The owner:**
      - the Full acceptance run of `.39` with 0.7.138, the first to reach its end, your turns first (R362);
      - the by-hand session (R96, R293, R308, R302, R55, R204);
+     - the checks of built parity work that only the rig can make, in that run: the disc image's real disc (R201), the cache check at drive setup (R53) and the tray lock (R223) (the owner's triage of 2026-12-16);
      - then the 0.8.1 gate (R321): all green twice, on two machines and two distros.
-2. **After: finished, which is 0.9.0.** Unchanged from 2026-12-09: only bugs and enhancements, and field evidence from other people, machines and distros (`docs/testing.md` §5B).
+2. **After: finished, which is 0.9.0.** Unchanged from 2026-12-09: only bugs and enhancements, and field evidence from other people, machines and distros (`docs/testing.md` §5B). Its rows: the housekeeping that never blocked it, as the plan of 2026-12-09 had them (R232 to R242, R158, R169, R91, R101, R88, R161, R162, R165, R188, R198, R199), and R358, Part H's checks that need other discs, drives or sources (the owner's triage of 2026-12-16).
+
+<!-- BEGIN GENERATED: emit_roadmap.py roadmap; do not hand-edit; regenerate with python3 scripts/emit_roadmap.py -->
+
+**Where each row of the roadmap stands, generated** from the R table below by `scripts/emit_roadmap.py` (TASKS R367): the pre-commit hook regenerates it, CI checks it, and its numbers last changed on 2026-12-16 (UTC). Change the R table or the prose above, never this block.
+
+**Not done in the R table: 85 of 192 rows**: 54 open, 14 in part, and 17 triaged but open (a row whose status opens with a dated note in prose, not a checkbox); 107 done.
+
+| Step | Rows | Done | In part | Open | Triaged but open | Not found |
+|---|---|---|---|---|---|---|
+| Round 46, the last planned round: The fork | 1 | 0 | 1 | 0 | 0 | 0 |
+| Round 46, the last planned round: Ours: one release, 0.7.138, with everything | 21 | 6 | 3 | 10 | 2 | 0 |
+| Round 46, the last planned round: The owner | 11 | 1 | 2 | 4 | 4 | 0 |
+| After: finished, which is 0.9.0 | 23 | 4 | 2 | 14 | 3 | 0 |
+| Out of scope on the owner's word of 2026-12-09 | 1 | 0 | 0 | 0 | 1 | 0 |
+
+- **Round 46, the last planned round: The fork:** R363 in part.
+- **Round 46, the last planned round: Ours: one release, 0.7.138, with everything:** R322 open, R359 done, R360 done, R361 done, R362 done, R363 in part, R346 in part, R49 in part, R44 done, R209 done, R212 open, R43 triaged but open, R318 open, R213 open, R137 triaged but open, R314 open, R315 open, R316 open, R292 open, R225 open, R352 open.
+- **Round 46, the last planned round: The owner:** R362 done, R96 triaged but open, R293 open, R308 open, R302 open, R55 triaged but open, R204 in part, R201 in part, R53 triaged but open, R223 triaged but open, R321 open.
+- **After: finished, which is 0.9.0:** R232 open, R233 in part, R234 open, R235 open, R236 done (archived), R237 open, R238 open, R239 done (archived), R240 open, R241 done, R242 open, R158 open, R169 open, R91 triaged but open, R101 triaged but open, R88 triaged but open, R161 open, R162 open, R165 open, R188 in part, R198 open, R199 done, R358 open.
+- **Out of scope on the owner's word of 2026-12-09:** R52 triaged but open.
+
+The same data for the page *Platterpus road to finished*, republished whenever its `digest` changes:
+
+```json
+{
+  "schema": 1,
+  "generator": "scripts/emit_roadmap.py",
+  "source": "TASKS.md",
+  "counted": "2026-12-16",
+  "digest": "sha256/16:3e6ec364239cbc47",
+  "r_table": {"rows": 192, "done": 107, "in_part": 14, "open": 54, "triaged": 17, "missing": 0},
+  "steps": [
+    {"key": "round46-fork", "title": "Round 46, the last planned round: The fork",
+     "counts": {"rows": 1, "done": 0, "in_part": 1, "open": 0, "triaged": 0, "missing": 0},
+     "rows": {"R363": "in part"}},
+    {"key": "round46-ours", "title": "Round 46, the last planned round: Ours: one release, 0.7.138, with everything",
+     "counts": {"rows": 21, "done": 6, "in_part": 3, "open": 10, "triaged": 2, "missing": 0},
+     "rows": {"R322": "open", "R359": "done", "R360": "done", "R361": "done", "R362": "done", "R363": "in part", "R346": "in part", "R49": "in part", "R44": "done", "R209": "done", "R212": "open", "R43": "triaged", "R318": "open", "R213": "open", "R137": "triaged", "R314": "open", "R315": "open", "R316": "open", "R292": "open", "R225": "open", "R352": "open"}},
+    {"key": "round46-owner", "title": "Round 46, the last planned round: The owner",
+     "counts": {"rows": 11, "done": 1, "in_part": 2, "open": 4, "triaged": 4, "missing": 0},
+     "rows": {"R362": "done", "R96": "triaged", "R293": "open", "R308": "open", "R302": "open", "R55": "triaged", "R204": "in part", "R201": "in part", "R53": "triaged", "R223": "triaged", "R321": "open"}},
+    {"key": "after-0.9.0", "title": "After: finished, which is 0.9.0",
+     "counts": {"rows": 23, "done": 4, "in_part": 2, "open": 14, "triaged": 3, "missing": 0},
+     "rows": {"R232": "open", "R233": "in part", "R234": "open", "R235": "open", "R236": "archived", "R237": "open", "R238": "open", "R239": "archived", "R240": "open", "R241": "done", "R242": "open", "R158": "open", "R169": "open", "R91": "triaged", "R101": "triaged", "R88": "triaged", "R161": "open", "R162": "open", "R165": "open", "R188": "in part", "R198": "open", "R199": "done", "R358": "open"}},
+    {"key": "kept-out", "title": "Out of scope on the owner's word of 2026-12-09",
+     "counts": {"rows": 1, "done": 0, "in_part": 0, "open": 0, "triaged": 1, "missing": 0},
+     "rows": {"R52": "triaged"}}
+  ]
+}
+```
+
+<!-- END GENERATED: emit_roadmap.py roadmap -->
 
 The owner, 2026-12-09: *"with all open tasks, research against other applications, what we have left, what fork has left, i want to get a roadmap to get us as quickly as possible to finalized … can we get everything done we are aware of in like 1 lap or 2 at most? or rounds? lets get to the point where we are 90 percent looking at bugs or enhancements, not at parity or things we know about."* The plan, from three inventories that day (our 97 open rows, the fork's 24, and a check against EAC, XLD, dBpoweramp, CUERipper and the ripper Platterpus used before cyanrip): **two rounds** (R317). Published for the owner as the page *Platterpus road to finished*.
 
@@ -262,6 +315,7 @@ The open rows, in number order, and the closed rows not yet archived (each says 
 | R365 | [ ] **Two findings no step graded, named by R363's new `UNGRADED.txt`** when it was run over the Full acceptance run of 2026-12-14 (evidence `f83d4637`): (1) an ERROR at 08:58:35Z, `deps.command_failed: cyanrip timed out after 30s and was killed — it never reported an exit status`, a probe of ours that the run's steps never saw; (2) an untitled `QLabel` *shown* as a window at 10:19:03Z, beside the R346 events. Cause of each not determined; read the app log around each and say which code started it. | 0.7.138 | ours |
 | R366 | [ ] **Sweep the repository for files that are superseded, duplicated or linked from nowhere, after 0.7.138's work merges** (the owner, 2026-12-16: *"Yes, after 0.7.138 merges (Recommended)"*): a read-only sweep, then a list with a reason for each file before anything is removed (rule #7: retiring a file retires every inbound link). Also: check that every answer in the two audit documents of 2026-12-09 (*Platterpus and cyanrip: full audit for review*, *Fork and Platterpus Audit, Dec 2026*) is in `TASKS.md`, then ask the owner again whether to delete them (kept on the owner's word of 2026-12-16). Done the same day: three pages deleted on the owner's word (the EAC parity plan of record of 2026-10-26, the Settings audit of 2026-09-22, and one of two identical *Rig Help* pages). | after 0.7.138 | ours |
 | R368 | [ ] **0.7.138 waits for the fork's round 46 lap 1** (the owner, 2026-12-16: *"wait for lap 1 before the full release"*). No release of 0.7.138 until the fork's round 46 lap 1 has arrived and been read: it opens the round, names `.39` (which 0.7.138 reads, R322), and answers the six open items our status block put to them on 2026-12-16 (the roadmap, R363's and R364's halves, track 18's re-read rounds, the link resets, stop-this-track and per-read times). The owner's word to release is still needed after that, as for every release. | 0.7.138 | ours |
+| R367 | [~] **The roadmap and the pending parity list, generated from our records on every commit** (the owner, 2026-12-16: *"can you mke it so that any update to the base file automatically updates any roadmaps and such? and looks for any new or missing parity items and add them to a pending list?"*; then *"Our records only, every commit (Recommended)"* and *"Page, republished on change (Recommended)"*). **Built 2026-12-16:** `scripts/emit_roadmap.py` (over `scripts/roadmapgen/`, standard library only) writes two blocks into existing files: under the roadmap's route in this file, each step's rows (read from the roadmap's own prose) with their live state, counts per step, the R table's not-done count dated when it last changed, and the same data as JSON for the page *Platterpus road to finished*; and in `docs/eac-parity.md` *H.7a*, the pending parity items: a Part F3 regard graded Behind with no open row, an H.7 cell that disagrees with this file (R364's rule, whose reader moved to `scripts/roadmapgen/records.py` so both read rows one way), an open row calling itself parity that H.7 and F3 do not cite, an open parity row in no roadmap step, a row the roadmap names that exists nowhere, and, from the fork's `docs/eac-parity.md` read with `--peer` and kept between reads, a fork row naming a closed or missing row of ours or a Behind regard of ours with a fork share and no fork row. `.githooks/pre-commit` runs it and stages the blocks (skipped, saying so, while either file has unstaged edits; the commit refused only when a record cannot be read); `tests/test_roadmap_emitted.py` runs `--check`, floors every record read, fails on any item not yet triaged, and holds the day-one items in `_AWAITING_TRIAGE` with the emptiness test `xfail(strict=True)`. Every new test revert-probed. **Left:** the five items found on day one, for the owner's triage (F3 row 21 names only the closed R219; R201, R53, R223 and R358 are open parity rows in no roadmap step); the page republished from the block's JSON. | 0.7.138 | ours |
 
 ## The getting-started walkthrough (planned 2026-10-06, framework 2026-10-07, `PLANNING.md` KDD-42)
 
