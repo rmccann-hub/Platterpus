@@ -1,0 +1,52 @@
+# --- AS. IS A SET SPEED HONOURED? Track 1, on any disc (TASKS R137) ---------
+# Drive speed (drivespeed.txt) asks this of the reference disc's tracks 3 and 5,
+# by name. Every audio CD has a track 1, so this asks it of any disc: track 1
+# read with no speed set, at 4x, at 24x, and with none set again, two rips of
+# each but the last. Each rip writes its read speed into its log
+# (`Extraction speed:`), which `record-accuracy` keeps, and `compare-conditions`
+# puts the four conditions side by side with each rip's AccurateRip answer and
+# CRC32: a speed is honoured when the 4x rips read near 4x and the 24x rips
+# faster, and ignored when all of them read alike. `record-drive-speed` reads
+# the drive's own read-speed cap during each phase's first rip, so
+# `compare-drive-speed` says whether a set speed moved it, and whether it stayed
+# moved once unset.
+#
+# HOW EACH RIP IS MADE, as Drive speed makes its own: the read-bearing flags an
+# app rip sends, this drive's offset, `-o flac`, five retries, no `-Z`, the
+# fork's cache probe, and `-S 4` or `-S 24` for the fixed-speed rips, each into
+# its own folder named for its label. `(read-c2)` adds the C2 read where the
+# build lists it, as on every Drive speed rip; a measurement, never a verdict.
+#
+# SEVERITY, DECLARED HERE: the no-speed rips must exit 0 (a drive that cannot
+# read track 1 at its own speed has failed this test). The fixed-speed rips
+# carry no exit check: a drive that refuses a set speed says "Device does not
+# support changing speeds!", that rip fails in seconds, and the refusal is the
+# answer, not a fault. Every comparison is INFO; compare-drive-speed fails only
+# when it read the cap under twice, which would mean the probes never ran.
+log --- AS. is a set speed honoured? track 1, unset, 4x, 24x, unset again ---
+run-size full
+cyanrip-timeout 1800
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeed1 adnospeed1
+record-drive-speed nospeed
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed2 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeed2 adnospeed2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedfour1 adspeedfour1
+record-drive-speed speedfour
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour2 (consumer) (diagnostics) (read-c2)
+record-accuracy speedfour2 adspeedfour2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
+record-accuracy speedtwentyfour1 adspeedtwentyfour1
+record-drive-speed speedtwentyfour
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour2 (consumer) (diagnostics) (read-c2)
+record-accuracy speedtwentyfour2 adspeedtwentyfour2
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeedafter1 (consumer) (diagnostics) (read-c2)
+expect-exit 0
+record-accuracy nospeedafter1 adnospeedafter1
+record-drive-speed nospeedafter
+compare-conditions 1 nospeed1 nospeed2 speedfour1 speedfour2 speedtwentyfour1 speedtwentyfour2 nospeedafter1
+snapshot afterspeed
+

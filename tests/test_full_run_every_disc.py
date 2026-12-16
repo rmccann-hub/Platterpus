@@ -192,6 +192,11 @@ NOT_FULLS: Final[frozenset[str]] = frozenset(
         # 2026-12-16. Closing the console ends a run, and the Full run now ends
         # by itself, so it is a test of its own and not Full's to run.
         "closeconsole",
+        # TASKS R137 (2): for a drive and a disc that are not the test rig's.
+        # On the reference disc its parts are Full's own U, U3, B, O, P, R and
+        # U2, which Full already runs; the set speed on track 1 is Drive
+        # speed's question asked of any disc, and Full runs Drive speed.
+        "anydrive",
     }
 )
 

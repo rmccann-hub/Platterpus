@@ -225,6 +225,14 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
         "10b4c9ef701ae1e029dd8a4434af7732b0b643227b25b38d993540bbf08e1acd",
         49,
     ),
+    # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any
+    # disc AccurateRip knows: its opening, three setup blocks, U and U3, the
+    # Drive setup check, track 1 with and without a set speed, three whole-disc
+    # rips compared (one `run-block`, 166 steps once expanded), U2 and its end.
+    "anydrive.txt": (
+        "4b544b232b7163ae42e7cafb12cc7d51afb280cefe64cd706f99fbb28a03e1b5",
+        107,
+    ),
 }
 
 
@@ -294,6 +302,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
             "fullacceptanceonedisc.txt",
             "quickcheck.txt",
             "closeconsole.txt",
+            "anydrive.txt",
         }
     )
 
@@ -415,6 +424,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
         ("full", "fullacceptance.txt", 1598),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
+        ("anydrive", "anydrive.txt", 166),
     ],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
@@ -698,3 +708,98 @@ def test_the_raw_guide_holds_the_token_and_the_rendered_one_does_not() -> None:
 
     assert help_content.TESTS_TOKEN in help_content.USER_GUIDE
     assert help_content.TESTS_TOKEN not in help_content.user_guide()
+
+
+# --- Any drive (TASKS R137, part 2) ---------------------------------------------
+
+
+def _any_drive_steps() -> list[tuple[str, tuple[str, ...]]]:
+    """The Any drive test's steps, expanded as a run expands them: (verb, args)."""
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    text, problem = test.text()
+    assert not problem, problem
+    steps = expand_run_blocks(parse(text)).steps
+    assert [s.error for s in steps if not s.ok] == []
+    return [(s.verb, s.args) for s in steps]
+
+
+def _track_values(args: tuple[str, ...]) -> list[str]:
+    """Every ``-l`` value in a ``cyanrip`` step's arguments."""
+    return [args[i + 1] for i, word in enumerate(args[:-1]) if word == "-l"]
+
+
+def test_any_drive_asks_for_no_disc_by_name() -> None:
+    """R137 (2): "any drive on any disc", not the reference disc's tracks 3 and 5.
+
+    Every other drive test picks the reference release by its MBID and reads
+    tracks 3 and 5. This one must identify whatever disc is in, never ask for a
+    named or swapped disc, and read only track 1 on its own, which every audio
+    CD has.
+    """
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    assert test.blocks == blocks.ANY_DRIVE_ORDER
+    assert blocks.NEED_DISC in test.blocks
+    assert blocks.NEED_REFERENCE not in test.blocks
+    assert blocks.NEED_DAMAGED not in test.blocks
+    steps = _any_drive_steps()
+    verbs = [verb for verb, _ in steps]
+    assert "swap-disc" not in verbs
+    picks = [args for verb, args in steps if verb == "pick-release"]
+    assert picks == [("1", "120")], picks  # needdisc's: the first release, any disc
+    tracks = {
+        t for verb, args in steps if verb == "cyanrip" for t in _track_values(args)
+    }
+    assert tracks == {"1"}, tracks
+
+
+def test_any_drive_measures_the_four_things_the_row_names() -> None:
+    """Cache, a set speed honoured, repeat reads of every track against AccurateRip,
+    and what the drive declares, each by the verb that records it."""
+    steps = _any_drive_steps()
+    verbs = [verb for verb, _ in steps]
+    cyanrips = [args for verb, args in steps if verb == "cyanrip"]
+    # What the drive declares, at the start and the end (U, U3, U2).
+    assert verbs.count("record-drive-declared") == 2
+    assert "record-accurate-stream" in verbs
+    # The offset finder and the cache: the Drive setup check, whole.
+    assert any("-f" in args for args in cyanrips)
+    assert any("--cache-probe" in args and "-I" in args for args in cyanrips)
+    assert "cache-probe" in verbs and "expect-found-offset" in verbs
+    # A set speed: track 1 with none, at 4x and 24x, then none again, compared.
+    speeds = [args[args.index("-S") + 1] for args in cyanrips if "-S" in args]
+    assert speeds == ["4", "4", "24", "24"], speeds
+    compared = [args for verb, args in steps if verb == "compare-conditions"]
+    assert len(compared) == 1 and compared[0][0] == "1" and len(compared[0]) == 8
+    assert "compare-drive-speed" in verbs
+    # Repeat reads of every track: three whole-disc rips, judged across all three.
+    assert verbs.count("rip") == 3
+    assert ("select-tracks", ("all",)) in steps
+    repeats = [args for verb, args in steps if verb == "expect-repeats"]
+    assert repeats == [("anydrive", "verified"), ("anydrive", "same-crc")]
+
+
+def test_any_drive_a_refused_speed_is_a_finding_and_a_failed_read_is_not() -> None:
+    """The severity the header declares: a drive may refuse ``-S`` (cyanrip says
+    "Device does not support changing speeds!"), so a fixed-speed rip carries no
+    exit check; a rip at the drive's own speed that does not exit 0 is a fail."""
+    steps = _any_drive_steps()
+    for index, (verb, args) in enumerate(steps):
+        if verb != "cyanrip" or "-l" not in args:
+            continue
+        following = steps[index + 1][0] if index + 1 < len(steps) else ""
+        if "-S" in args:
+            assert following != "expect-exit", args
+        else:
+            assert following == "expect-exit", args
+
+
+def test_any_drive_is_offered_is_not_evidence_and_has_a_plain_file_name() -> None:
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    assert prebuilt.evidence_sentence(test.size, test.name) == prebuilt.EVIDENCE_NO
+    assert test.packaged_path() == packaged_scripts_dir() / "anydrive.txt"
+    # CLAUDE.md, Artifact filenames: ASCII letters and digits only.
+    assert test.packaged_path() is not None
+    assert test.packaged_path().stem.isascii() and test.packaged_path().stem.isalnum()
+    for name in blocks.ANY_DRIVE_ORDER:
+        assert name.isascii() and name.isalnum(), name
+    assert "h" in test.duration, test.duration  # worked out, not "not known yet"
