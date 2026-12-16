@@ -78,7 +78,9 @@ _AWAITING_TRIAGE: Final[dict[str, str]] = {
     # the owner's round 46 step; R358 after 0.9.0). This one waits on the fork:
     "fork-closed:10:R44": "the fork's docs/eac-parity.md row 10 names our R44, done "
     "2026-12-16 for 0.7.138; asked of the fork in our status block that day "
-    "(STATUS-OPEN fork-parity-row-10), settled when their row says so",
+    "(STATUS-OPEN fork-parity-row-10); their round 46 lap 3 S24 (cyanrip@8e710b44) "
+    "holds the row Open until round 46's run shows R44 on the damaged disc, so it "
+    "is settled after that run",
 }
 
 

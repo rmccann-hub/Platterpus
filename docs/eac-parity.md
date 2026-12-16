@@ -2219,16 +2219,16 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **1 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (9 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at 598772e6, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
+1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at a7634717, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
 
-**The fork's file:** read from the fork at `598772e6` (`origin/platterpus-fork`, committed 2026-12-16) on 2026-12-16: 9 rows, naming our R44. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `a7634717` (`origin/platterpus-fork`, committed 2026-12-16) on 2026-12-16: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "598772e6c1489d23f4f933cc7b80310c6621701b",
+  "ref": "origin/platterpus-fork", "commit": "a7634717f723c682b52d37bf1fafc883ca2626e8",
   "committed": "2026-12-16", "read_on": "2026-12-16",
   "rows": [
-    {"label": "5", "regard": "A damaged disc", "rows": [], "says_closed": false},
+    {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": false},
     {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
     {"label": "8", "regard": "Saying a wrong track is wrong", "rows": [], "says_closed": false},
     {"label": "10", "regard": "Where a read was unsure", "rows": ["R44"], "says_closed": false},
