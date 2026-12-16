@@ -29,6 +29,7 @@ from platterpus.data_tracks import (
     is_data_track,
 )
 from platterpus.parsers.rip_log import accuraterip_is_match, track_accuraterip_verified
+from platterpus.reread_limit import stopped_on_request
 
 
 def _audio_tracks(rip_log: object) -> list[object]:
@@ -559,6 +560,25 @@ def _unconverged_clause(audio: list[object]) -> str:
     ]
     if not numbers:
         return ""
+    # A track the person stopped (`.39`'s `--stop-track-file`, the fork's round
+    # 46 lap 3 S5) is said as their choice, never as reads that failed to agree.
+    asked = [
+        n
+        for t in audio
+        if stopped_on_request(getattr(t, "secure_rerip_limit_stop", None))
+        and isinstance(n := getattr(t, "number", None), int)
+        and n in numbers
+    ]
+    if asked and len(asked) == len(numbers):
+        which = (
+            f"track {asked[0]}"
+            if len(asked) == 1
+            else "tracks " + ", ".join(str(n) for n in asked)
+        )
+        return (
+            f"; and {which} stopped re-reading on request before the reads "
+            "converged, so not confirmed either"
+        )
     if len(numbers) == 1:
         return (
             f"; and on track {numbers[0]} the re-reads did not converge, so its "

@@ -188,6 +188,7 @@ class _FakeBackend(RipBackend):
         reread_until_accuraterip: int | None = None,
         overwrite_existing: bool = False,
         lock_tray: bool = False,
+        stop_track_file: str = "",
     ) -> RipHandle:
         self.rip_calls.append(
             {
@@ -208,6 +209,7 @@ class _FakeBackend(RipBackend):
                 "reread_until_accuraterip": reread_until_accuraterip,
                 "overwrite_existing": overwrite_existing,
                 "lock_tray": lock_tray,
+                "stop_track_file": stop_track_file,
             }
         )
         if self._raise_on_rip:

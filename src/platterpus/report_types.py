@@ -147,6 +147,11 @@ class RipBlock(TypedDict):
     rip_completed_tracks: int | None
     rip_completed_total: int | None
     rip_completed_reason: str | None
+    #: v55 (`.39` rebuilt, the fork's round 46 lap 3 S7): the tracks the person's
+    #: stop file named before a whole read finished, from `Track N not read
+    #: whole: …`. Not ripped, not a ripping error, not counted by `Rip
+    #: completed:`. `[]` on every earlier build, which prints no such line.
+    tracks_not_read_whole: list[int]
     # v14: the ripper's own `Invoked as:` line — what it says it RECEIVED, as
     # against `outcome.ripper_argv`, which is what we SENT.
     invoked_as: str | None
@@ -326,6 +331,17 @@ class ErrorPositionEntry(TypedDict):
     kind: str
 
 
+class ReadTimeEntry(TypedDict):
+    """One whole read's own time (v55, the record's ``/17`` ``times``)."""
+
+    #: The read's number, counting from 1; null where the record's was unreadable.
+    read: int | None
+    #: When it began, in UTC; null where unreadable.
+    began: str | None
+    #: How long its frames took to read, in microseconds; null where unreadable.
+    us: int | None
+
+
 class DistinctReadEntry(TypedDict):
     """One entry of a row's ``distinct_reads`` (v44, ``record_reads``): one ``-Z`` read."""
 
@@ -347,6 +363,23 @@ class DistinctReadEntry(TypedDict):
     #: For a read not kept, the seconds (from 0) its `block_crcs` differ from the
     #: kept read's in, derived here; null for the kept read, or not comparable.
     differs_from_kept_in_seconds: list[int] | None
+    #: v55 (`/17`): each whole read that gave this value, in read order, with its
+    #: own time; null unless `times_state` is `read`.
+    times: list[ReadTimeEntry] | None
+    #: `read`, `not_present` (before `/17`), `not_stated` (null), `unrecognised`.
+    times_state: str
+    #: False when an item or a field of one could not be read.
+    times_complete: bool
+
+
+class StoppedReadEntry(TypedDict):
+    """The read the person's stop ended midway (v55, the record's ``/17``)."""
+
+    #: Its number, counting from 1; when it began, in UTC; how long it had run,
+    #: in microseconds. Each null where the record's was unreadable.
+    read: int | None
+    began: str | None
+    us: int | None
 
 
 class TrackErrorPositionsBlock(TrackDriveReadsFields):
@@ -403,6 +436,14 @@ class TrackErrorPositionsBlock(TrackDriveReadsFields):
     #: read and not the file's. Both null when the report had no such record.
     reread_by_later_pass: bool | None
     kept_read: str | None
+    #: v55 (`cyanrip-diagnostics/17`, `.39` rebuilt): where the person's stop file
+    #: ended the track's reads (`between_reads`, `during_read` or
+    #: `before_a_whole_read`; null when none did), and the read it stopped midway.
+    #: Each with its state (`record_track_v17.STATES`).
+    stopped_on_request: str | None
+    stopped_on_request_state: str
+    stopped_read: StoppedReadEntry | None
+    stopped_read_state: str
     #: v49 (`cyanrip-diagnostics/15`): the `failed_reads` and C2 keys, inherited
     #: from `failed_reads_report.TrackDriveReadsFields`, which defines them.
 
@@ -815,7 +856,8 @@ class KeptReadBlock(TypedDict):
 class LimitStopBlock(TypedDict):
     """Which limit stopped a `-Z` re-read that did not converge (schema 41)."""
 
-    #: `repeat_limit` or `time_limit` (`reread_limit.STOPPED_BY`).
+    #: `repeat_limit`, `time_limit`, or from v55 `request`, the person's stop
+    #: (`.39`'s `--stop-track-file`; `reread_limit.STOPPED_BY`).
     stopped_by: str
     #: The time limit the line names, for `time_limit`; else None.
     time_limit_seconds: int | None
@@ -823,6 +865,11 @@ class LimitStopBlock(TypedDict):
     repeat_limit_reads: int | None
     #: How many reads were made, where the line says `after N reads`.
     reads: int | None
+    #: v55, for `request` only: `between_reads` or `during_read` where the
+    #: `Done;` line says (the record's words for the same fact), else null; and
+    #: the read stopped midway, counting from 1, or null.
+    request_point: str | None
+    during_read: int | None
 
 
 class FirstPassRereadBlock(TypedDict):

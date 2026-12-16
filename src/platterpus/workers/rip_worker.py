@@ -49,6 +49,7 @@ from platterpus import (
     ripper_exit,
     ripper_exit_class,
     ripper_line_wordings,
+    stop_track,
 )
 from platterpus.accuraterip_standing import unvouched_sentence
 from platterpus.adapters.drive_flags_args import overwrite_on_album_pass
@@ -809,6 +810,13 @@ class RipWorker(QObject):
     # with its reason. The GUI writes the line (`time_left.line`), because the
     # finish clock is the GUI's local time in the person's own clock form.
     time_left = Signal(object)  # time_left.TimeLeft
+    # *Stop this track* (TASKS R49; cyanrip `.39` rebuilt's `--stop-track-file`):
+    # after each pass spawns, the rip's stop file as the ripper was handed it, or
+    # "" with the sentence saying why the control cannot work on this pass.
+    stop_track_ready = Signal(str, str)  # path or "", why not
+    # A stop on request ended a track's reads: its number and cyanrip's own line
+    # saying what it did (the read kept, or the track not read whole).
+    track_stopped_on_request = Signal(int, str)
 
     def __init__(
         self,
@@ -1139,6 +1147,13 @@ class RipWorker(QObject):
         # GUI folds this into the report and results pane. Empty when nothing was
         # re-ripped.
         self._retried_tracks: list[RetriedTrackBlock] = []
+        # *Stop this track* (TASKS R49): the rip's own stop file, made before the
+        # first pass and removed when the rip ends (`stop_track.py`); why it
+        # could not be made; and the tracks a stop on request ended, which no
+        # later pass re-reads (the person gave up on them, EAC's way).
+        self._stop_file: Path | None = None
+        self._stop_file_problem: str = ""
+        self._stopped_on_request: set[int] = set()
         # The PARSED per-track record of every re-rip we actually swapped into the
         # album, keyed by track number. This is the shipped file's own read — its
         # CRC and AccurateRip results — which the whole-disc first-pass log cannot
@@ -1916,6 +1931,11 @@ class RipWorker(QObject):
             except Exception:  # noqa: BLE001 — even the error signal is best-effort
                 log.exception("error signal emit failed during abort")
             self.finished.emit(False, "")
+        finally:
+            # The stop file is ours and lives only as long as the rip: a number
+            # left in it would name nothing of the next rip, which has its own.
+            stop_track.remove_stop_file(self._stop_file)
+            self._stop_file = None
 
     def _run_rip(self) -> None:
         """The rip's main body: run the adaptive read-speed ladder — rip once,
@@ -1976,6 +1996,12 @@ class RipWorker(QObject):
             self.error.emit(refusal)
             self.finished.emit(False, "")
             return
+        # *Stop this track*'s file, made empty in the rips folder beside the
+        # diagnostics record, here on the worker's thread (a share can stall).
+        # A rip goes on without it; the control then says why it is greyed out.
+        self._stop_file, self._stop_file_problem = stop_track.create_stop_file(
+            Path(self._params.output_dir)
+        )
 
         # Stamp the wall-clock start once (album-ETA baseline spans all passes).
         self._started_monotonic = time.monotonic()
@@ -2186,18 +2212,21 @@ class RipWorker(QObject):
             disc_track_total=self._params.disc_track_total,
         )
         self._run_securing_pass(
-            plan_securing_pass(
-                parsed_log,
-                refusal=refusal,
-                dynamic=dynamic_secure,
-                auto_ladder=auto_ladder,
-                secure_rerip_matches=self._params.secure_rerip_matches,
-                max_retries=self._params.max_retries,
-                include_offset_variant=self._params.rerip_offset_variant,
-                unstable=self._last_unstable_tracks,
-                second_read_without_accuraterip=(
-                    self._params.second_read_without_accuraterip
+            self._without_stopped_tracks(
+                plan_securing_pass(
+                    parsed_log,
+                    refusal=refusal,
+                    dynamic=dynamic_secure,
+                    auto_ladder=auto_ladder,
+                    secure_rerip_matches=self._params.secure_rerip_matches,
+                    max_retries=self._params.max_retries,
+                    include_offset_variant=self._params.rerip_offset_variant,
+                    unstable=self._last_unstable_tracks,
+                    second_read_without_accuraterip=(
+                        self._params.second_read_without_accuraterip
+                    ),
                 ),
+                parsed_log,
             ),
             parsed_log,
             log_path_str,
@@ -2500,6 +2529,9 @@ class RipWorker(QObject):
                 overwrite_existing=overwrite_existing,
                 # EAC's tray lock on every pass of an app rip (R223, `.37`).
                 lock_tray=True,
+                # The rip's one stop file, on every pass, so *Stop this track*
+                # reaches whichever pass is reading (`stop_track.py`).
+                stop_track_file=str(self._stop_file) if self._stop_file else "",
             )
             # Snapshot the command line as soon as we have a handle, BEFORE the
             # read loop — so a rip that dies in its first second still carries
@@ -2507,6 +2539,8 @@ class RipWorker(QObject):
             # not expose it; an absent argv stays empty rather than raising here,
             # since failing to record diagnostics must never fail the rip.
             self._ripper_argv = tuple(getattr(self._handle, "argv", ()) or ())
+            # Whether this pass took the rip's stop file, read off that argv.
+            self._say_stop_track_ready()
             # Keep the FIRST pass's argv as well as the latest.
             #
             # A rip can spawn the ripper more than once — a speed-ladder retry, or
@@ -2709,7 +2743,12 @@ class RipWorker(QObject):
                 # the rip finished.
                 converged = cyanrip_log.secure_rerip_verdict_converged(line)
                 if converged is not None:
-                    grade = diagnostics.info if converged else diagnostics.warning
+                    # A stop on request (`.39` rebuilt, S5) is the person's
+                    # choice, not a degradation the rip suffered: info.
+                    asked = stop_track.stop_said(line, 1) is not None
+                    grade = (
+                        diagnostics.info if converged or asked else diagnostics.warning
+                    )
                     grade(
                         "ripper.secure_rerip_verdict",
                         line.strip(),
@@ -2830,6 +2869,12 @@ class RipWorker(QObject):
                     self.track_completed.emit(finished[0])
                     if incremental:
                         self._write_incremental_report(out_dir)
+                # A stop on request ended a track's reads (`.39` rebuilt, S5 and
+                # S7): the window says so in cyanrip's own line.
+                stopped = stop_track.stop_said(line, self._current_track)
+                if stopped is not None:
+                    self._stopped_on_request.add(stopped[0])
+                    self.track_stopped_on_request.emit(*stopped)
         except Exception as exc:  # noqa: BLE001 — logged with its trace; the worker must always finish and hand over what it captured
             log.exception("error reading ripper stdout")
             # The stdout we DID capture before the break is the only account of how
@@ -3636,12 +3681,16 @@ class RipWorker(QObject):
         ``after`` is :data:`CHASE_AFTER_ALBUM_PASS` when ``rerip_log`` is
         Archival Exact's album pass itself (``_chase_after_album_pass``).
 
+        A track a stop on request ended is not chased: the person gave up on it
+        (TASKS R49, EAC's way), and its reads stop again at once if read.
+
         The loop is ``verified_read_run.chase_tracks``; this applies what it kept:
         a kept read replaces the track's row in ``swapped`` (the addendum
         describes the file on disk) and its record in ``_swapped_track_records``,
         and every attempt's own log is kept beside the album's. Returns the
         tracks whose file is now a chase read. Never raises.
         """
+        entries = [e for e in entries if e.get("track") not in self._stopped_on_request]
         kept, sections = chase_tracks(
             entries,
             rerip_log=rerip_log,
@@ -3676,6 +3725,23 @@ class RipWorker(QObject):
                 f"{target.name}"
             )
         return list(kept)
+
+    def _say_stop_track_ready(self) -> None:
+        """Tell the window whether the pass just spawned took the stop file."""
+        self.stop_track_ready.emit(
+            *stop_track.ready_for(self._ripper_argv, self._stop_file is not None)
+        )
+
+    def _without_stopped_tracks(
+        self, plan: SecuringPlan, album_log: object
+    ) -> SecuringPlan:
+        """``plan`` less every track a stop on request ended (``stop_track``)."""
+        narrowed, left = stop_track.without_stopped(
+            plan, self._stopped_on_request, album_log
+        )
+        if left:
+            self.log_line.emit(stop_track.not_rereading_line(left))
+        return narrowed
 
     def _chase_after_album_pass(self, album_log: object, album_log_path: str) -> None:
         """The chase after Archival Exact's ``-Z`` album pass (round 39). Never raises.

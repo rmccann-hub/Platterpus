@@ -102,6 +102,11 @@ _TAG_37 = "platterpus-fork-ga815ed3"
 #: `0.9.4-rc3+platterpus.38`, and its contract (`round-45-lap-09-provider-contract-g43349d5.md`)
 #: lists the option at P1 line 62.
 _TAG_38 = "platterpus-fork-g6366c07"
+#: `.39` rebuilt's build tag: round 46's build under review from 2026-12-16, not
+#: published; `meson.build` line 21 at `b01dfff0` declares
+#: `0.9.4-rc3+platterpus.39`, and its contract (`round-46-lap-03-provider-contract-g8e710b4.md`)
+#: lists the option at P1 line 62.
+_TAG_39 = "platterpus-fork-gb01dfff"
 
 #: The fork's lap-7 build (`platterpus-fork-g709337a`), which carries the option and
 #: was never released. Unlisted: a build joins on its own filed contract, not on
@@ -135,6 +140,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         _TAG_36,
         _TAG_37,
         _TAG_38,
+        _TAG_39,
     ],
     ids=[
         ".27",
@@ -149,6 +155,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         ".36",
         ".37",
         ".38",
+        ".39",
     ],
 )
 def listed(request: pytest.FixtureRequest) -> str:
@@ -161,7 +168,7 @@ def listed(request: pytest.FixtureRequest) -> str:
 # --- today: `.27` to `.37` accept it --------------------------------------------------
 
 
-def test_only_27_to_38_are_listed() -> None:
+def test_only_27_to_39_are_listed() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH == frozenset(
         {
             _TAG_27,
@@ -176,6 +183,7 @@ def test_only_27_to_38_are_listed() -> None:
             _TAG_36,
             _TAG_37,
             _TAG_38,
+            _TAG_39,
         }
     )
     # Non-triviality: the production pin IS `.37` from round 44's close
@@ -188,8 +196,9 @@ def test_only_27_to_38_are_listed() -> None:
     # `.38` is FORK_PIN from round 45's close (2026-12-14); `.37`, the pin before
     # it, still runs on rigs 0.7.134 to 0.7.136 installed, and keeps the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
-    # `.38` was also round 45's build under test, from 2026-12-09.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
+    # `.38` was also round 45's build under test, from 2026-12-09; `.39` rebuilt is
+    # round 46's build under review from 2026-12-16.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_39
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_34)

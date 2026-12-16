@@ -12,6 +12,14 @@ present: a drive AND a release_id (or just a drive when the user has
 opted into unknown-album mode). Cancel is only enabled while a rip
 is active.
 
+**Stop this track** (TASKS R49; cyanrip ``.39`` rebuilt's ``--stop-track-file``)
+stops reading the track the ripper is on and goes on to the next one, EAC's way of
+giving up on one track: cyanrip keeps a whole read if it has one, or leaves the
+track unripped. It emits ``stop_track_requested``; the window writes the request
+off the GUI thread (``ui/main_window_stop_track.py``). It is enabled only while a
+rip is reading a track on a build that takes the option, and greyed out otherwise
+with the reason on its tooltip and its accessible description.
+
 The menu bar's **Rip → Start rip** (Ctrl+R) is a second door to the same Start
 button, not a second implementation: `bind_start_action` gives the menu's action
 the button's enabled state, from the one computation in `_refresh_button_state`,
@@ -28,6 +36,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
+from platterpus import stop_track
 from platterpus.config import Config
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
 from platterpus.ui.plain_text import plain_tooltip
@@ -54,6 +63,7 @@ class RipControls(QWidget):
     rip_requested = Signal(object)  # carries a RipParameters
     cancel_requested = Signal()
     force_stop_requested = Signal()  # drastic stop: eject + kill reader
+    stop_track_requested = Signal()  # stop reading the current track, go on
 
     def __init__(
         self,
@@ -74,6 +84,10 @@ class RipControls(QWidget):
         # (`bind_start_action`). None until then, and in a test that builds
         # these controls on their own.
         self._start_action: QAction | None = None
+        # *Stop this track*: the track the ripper is reading (0: none named yet)
+        # and why the control cannot work, "" when it can (`set_stop_track`).
+        self._stop_track_number: int = 0
+        self._stop_track_why_not: str = stop_track.NOT_THIS_BUILD
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -95,6 +109,10 @@ class RipControls(QWidget):
             "Stop the drive if it keeps spinning — after Cancel during a rip, "
             "or if a disc scan gets stuck."
         )
+        # Beside Cancel, because it is the gentler stop: one track, and the rip
+        # goes on. Alt+K ("trac&k"): S, C and O are taken here, F, T and H by the
+        # menus.
+        self._stop_track_button: QPushButton = QPushButton("Stop this trac&k", self)
 
         # ALL THREE COMMIT, so all three are 44 px tall (WCAG 2.2 AA 2.5.8;
         # `CLAUDE.md` accessibility rule 3; TASKS R224). Start begins a rip the
@@ -103,9 +121,11 @@ class RipControls(QWidget):
         # 2026-12-05, so they were the platform's default (about 30 px under
         # Breeze), the smallest targets for the biggest actions in the window. A
         # MINIMUM, not a fixed size, so a larger system font still grows them.
+        # Stop this track commits too (nothing asks first), so it is 44 px as well.
         for commit_button in (
             self._start_button,
             self._cancel_button,
+            self._stop_track_button,
             self._force_stop_button,
         ):
             commit_button.setMinimumHeight(COMMIT_HEIGHT_PX)
@@ -113,9 +133,11 @@ class RipControls(QWidget):
         self._start_button.clicked.connect(self._on_start)
         self._cancel_button.clicked.connect(self._on_cancel)
         self._force_stop_button.clicked.connect(self._on_force_stop)
+        self._stop_track_button.clicked.connect(self._on_stop_track)
 
         layout.addWidget(self._start_button)
         layout.addWidget(self._cancel_button)
+        layout.addWidget(self._stop_track_button)
         layout.addWidget(self._force_stop_button)
 
         self._refresh_button_state()
@@ -154,7 +176,34 @@ class RipControls(QWidget):
         # A rip starting or ending is a new state of the drive: whatever cancel
         # was asked for belonged to the rip before.
         self._cancel_requested = False
+        # And whatever track it was reading: the next rip names its own, and its
+        # stop file is its own (`stop_track.py`).
+        self._stop_track_number = 0
+        self._stop_track_why_not = stop_track.NOT_THIS_BUILD
         self._refresh_button_state()
+
+    def set_stop_track(self, number: int, why_not: str) -> None:
+        """What *Stop this track* would stop, and why it cannot (``""``: it can).
+
+        Called by the window as the rip names each track and as each pass is
+        handed (or not) the rip's stop file. The button is enabled only while a
+        rip is active, a track is named and ``why_not`` is empty.
+        """
+        self._stop_track_number = (
+            number if isinstance(number, int) and number > 0 else 0
+        )
+        self._stop_track_why_not = why_not if isinstance(why_not, str) else ""
+        self._refresh_button_state()
+
+    def stop_track_number(self) -> int:
+        """The track *Stop this track* names now; 0 when it names none."""
+        return self._stop_track_number if self._stop_track_button.isEnabled() else 0
+
+    def stop_track_why_not(self) -> str:
+        """Why *Stop this track* is greyed out now; "" when it is enabled."""
+        if self._stop_track_button.isEnabled():
+            return ""
+        return self._stop_track_button.accessibleDescription()
 
     def set_cancel_requested(self, requested: bool) -> None:
         """A cancel of the running rip was asked for; offer Force stop from now.
@@ -273,6 +322,37 @@ class RipControls(QWidget):
         offered = self._scan_active or (self._rip_active and self._cancel_requested)
         self._force_stop_button.setVisible(offered)
         self._force_stop_button.setEnabled(offered)
+        self._refresh_stop_track()
+
+    def _refresh_stop_track(self) -> None:
+        """Stop this track: enabled with what it stops, or greyed out with why.
+
+        The reason is on the tooltip AND the accessible description, so a person
+        who cannot hover still hears it (status is never colour, or greyness,
+        alone). Text set as plain text: it carries no inbound text, but every
+        tooltip here is plain (`plain_tooltip`).
+        """
+        if not self._rip_active:
+            why = stop_track.NOT_RIPPING
+        elif self._cancel_requested:
+            why = "The rip is being cancelled."
+        elif self._stop_track_why_not:
+            why = self._stop_track_why_not
+        elif not self._stop_track_number:
+            why = stop_track.NO_TRACK_YET
+        else:
+            why = ""
+        number = self._stop_track_number
+        text = (
+            f"Stop reading track {number} and go on to the next track: cyanrip "
+            "keeps a whole read of it if it has one, or leaves it unripped. "
+            "Cancel stops the whole rip."
+            if not why
+            else why
+        )
+        self._stop_track_button.setEnabled(not why)
+        self._stop_track_button.setToolTip(plain_tooltip(text))
+        self._stop_track_button.setAccessibleDescription(text)
 
     def _has_minimum_state(self) -> bool:
         if not self._drive:
@@ -362,3 +442,6 @@ class RipControls(QWidget):
 
     def _on_force_stop(self) -> None:
         self.force_stop_requested.emit()
+
+    def _on_stop_track(self) -> None:
+        self.stop_track_requested.emit()

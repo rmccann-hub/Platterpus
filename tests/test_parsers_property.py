@@ -64,6 +64,7 @@ from platterpus.parsers.cyanrip_log import (
     secure_rerip_progress,
     secure_rerip_read_checksum,
     secure_rerip_verdict_converged,
+    track_not_read_whole,
 )
 from platterpus.parsers.drive_list import DriveDescriptor, parse_drive_list
 from platterpus.parsers.eac_log import (
@@ -73,11 +74,16 @@ from platterpus.parsers.eac_log import (
     parse_eac_copy_crcs,
 )
 from platterpus.parsers.rip_log import RipLog, parse_rip_log
+from platterpus.record_reads import STATES as RECORD_READS_STATES
+from platterpus.record_reads import parse_distinct_reads
 from platterpus.record_track_v11 import STATES as RECORD_V11_STATES
 from platterpus.record_track_v11 import isrc_disc_read_meaning
 from platterpus.record_track_v11 import parse_row as parse_record_v11_row
+from platterpus.record_track_v17 import STATES as RECORD_V17_STATES
+from platterpus.record_track_v17 import parse_row as parse_record_v17_row
 from platterpus.reread_limit import STOPPED_BY as REREAD_STOPPED_BY
 from platterpus.reread_limit import TIME_LIMIT_STATES as REREAD_TIME_LIMIT_STATES
+from platterpus.reread_limit import request_words as reread_request_words
 from platterpus.reread_limit import time_limit_state as reread_time_limit_state
 from platterpus.session_gap import SESSION_GAP_NOT_DETERMINED, read_session_gap
 from platterpus.verified_read_chase import securing_pass_read_checksums
@@ -401,10 +407,23 @@ def test_secure_rerip_limit_kept_read_never_raises(text: str) -> None:
             st.sampled_from(["", " of ", " hit"]),
             st.text(max_size=40),
         ),
+        # `.39`'s stop on request, the `Done;` line and the block's row.
+        st.builds(
+            "{}{}stopped on request{}{} whole read{}{}".format,
+            st.sampled_from(["", "  "]),
+            st.sampled_from(["Done; (", "  Secure re-read:  did NOT converge ("]),
+            st.sampled_from(
+                ["", " between reads, after ", " during read 9999999999999, after "]
+            ),
+            _digits,
+            st.sampled_from(["", "s"]),
+            st.text(max_size=60),
+        ),
     )
 )
 def test_secure_rerip_limit_stop_never_raises(text: str) -> None:
-    """Which limit stopped a `-Z` re-read (the fork's round 36 lap 10 S11).
+    """Which limit stopped a `-Z` re-read (the fork's round 36 lap 10 S11), or
+    `.39`'s stop on request (round 46 lap 3 S5, S6), drawn below.
 
     A known kind or None, and a limit is only ever named on a line the verdict
     reader calls NOT converged: a stop beside a convergence would contradict it.
@@ -415,6 +434,29 @@ def test_secure_rerip_limit_stop_never_raises(text: str) -> None:
         and secure_rerip_verdict_converged(text) is not True
         and (result.time_limit_seconds is None or result.time_limit_seconds >= 1)
     )
+    # The person's stop in words never raises, and is said only for a request.
+    words = reread_request_words(result)
+    assert isinstance(words, str)
+    assert (words != "") == (result is not None and result.kind == "request")
+
+
+@_SETTINGS
+@given(
+    st.one_of(
+        _any_text,
+        st.builds(
+            "Track {} not read whole: stopped on request before a whole read "
+            "finished{}".format,
+            st.text(alphabet="0123456789-x ", max_size=12),
+            st.text(max_size=20),
+        ),
+    )
+)
+def test_track_not_read_whole_never_raises(text: str) -> None:
+    """`.39`'s line for a track stopped before a whole read (round 46 lap 3 S7):
+    a track number of at most four digits, or None."""
+    result = track_not_read_whole(text)
+    assert result is None or (isinstance(result, int) and 0 <= result <= 9999)
 
 
 @_SETTINGS
@@ -1074,6 +1116,81 @@ def test_the_record_v11_row_reader_never_raises(row: dict[str, object]) -> None:
     # A meaning only for a word we read, never for one we could not.
     meaning = isrc_disc_read_meaning(record)
     assert (meaning is not None) == (record.isrc_disc_read_state == "read")
+
+
+# --- The `-j` record's `/17` keys (`record_track_v17`, `record_reads`' `times`) -----
+
+_record_scalar = st.one_of(
+    st.none(),
+    st.booleans(),
+    st.integers(),
+    st.floats(),
+    st.text(max_size=80),
+)
+_record_value = st.recursive(
+    _record_scalar,
+    lambda inner: st.one_of(
+        st.lists(inner, max_size=6),
+        st.dictionaries(
+            st.sampled_from(["read", "began", "us", "x"]), inner, max_size=4
+        ),
+    ),
+    max_leaves=20,
+)
+
+
+@given(
+    st.dictionaries(
+        st.sampled_from(["stopped_on_request", "stopped_read", "number"]),
+        st.one_of(
+            _record_value,
+            st.sampled_from(["between_reads", "during_read", "before_a_whole_read"]),
+            st.fixed_dictionaries(
+                {
+                    "read": st.integers(),
+                    "began": st.sampled_from(["2027-01-15T08:01:00Z", "", "x"]),
+                    "us": st.integers(),
+                }
+            ),
+        ),
+    )
+)
+@_SETTINGS
+def test_the_record_v17_row_reader_never_raises(row: dict[str, object]) -> None:
+    """`.39` rebuilt's per-track stop keys (the fork's round 46 lap 3 S8)."""
+    record = parse_record_v17_row(row)
+    assert record.stopped_on_request_state in RECORD_V17_STATES
+    assert record.stopped_read_state in RECORD_V17_STATES
+    # A read word only from the three; a stopped read only when one was stated.
+    if record.stopped_on_request_state == "read":
+        assert record.stopped_on_request in {
+            "between_reads",
+            "during_read",
+            "before_a_whole_read",
+        }
+    if record.stopped_read_state in ("not_present", "not_stated"):
+        assert record.stopped_read is None
+
+
+@given(
+    st.lists(
+        st.dictionaries(
+            st.sampled_from(["eac_crc", "count", "kept", "times"]), _record_value
+        ),
+        max_size=4,
+    )
+)
+@_SETTINGS
+def test_each_reads_times_never_raise(entries: list[dict[str, object]]) -> None:
+    """`/17`'s `times` on each distinct read: any shape is read or refused, never
+    raised, and a time is kept only as a whole number of microseconds."""
+    reads = parse_distinct_reads({"reads": entries})
+    assert reads.state in RECORD_READS_STATES
+    for read in reads.reads:
+        assert read.times_state in RECORD_READS_STATES
+        for time in read.times:
+            assert time.us is None or (isinstance(time.us, int) and time.us >= 0)
+            assert time.read is None or time.read >= 1
 
 
 @_SETTINGS

@@ -1116,6 +1116,12 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
     ),
+    "Z18": (
+        "TASKS R49's Stop this track on the damaged disc's track 18, pressed about a "
+        "minute in: the track is stopped before a whole read finished, so it is not "
+        "ripped and no post-rip check has a file to read; "
+        "`expect-stopped-on-request` states its claim from the log."
+    ),
     "I1": (
         "the fork's I1 (round 45): the rip is cancelled on purpose two seconds in, "
         "so no post-rip check starts; `sigterm-world` records the log it left."
@@ -2325,6 +2331,12 @@ def test_every_rip_asserts_that_it_actually_finished() -> None:
         f"{path.name}:{line_no} (steps after it: {window or ['<none>']})"
         for path, line_no, window in sites
         if "expect-rip-complete" not in window
+        # TASKS R49: a rip whose selected track the person stopped on request.
+        # `expect-stopped-on-request` asks the same of the log as
+        # `expect-rip-complete` (the footer says completed, no interruption),
+        # which would refuse it for carrying no track block, as it must refuse
+        # an empty rip.
+        and "expect-stopped-on-request" not in window
         and not _is_a_declared_measurement(path, line_no)
     ]
     assert not gaps, (

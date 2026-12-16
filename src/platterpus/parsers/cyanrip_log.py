@@ -527,6 +527,41 @@ def read_reported_no_error(what: str) -> bool:
 _DATA_TRACK_OUTCOME = re.compile(
     r"^Track (?P<number>\d{1,4}) (?P<what>ripped successfully!|ripped with errors\.)"
 )
+# `.39` rebuilt's `--stop-track-file` (the fork's round 46 lap 3 S7,
+# `cyanrip@b01dfff0:src/cyanrip_main.c:3724`): a track the person's stop file
+# named before any whole read finished (its first `-Z` read, or its one read
+# without `-Z`) is not ripped, which is NOT a ripping error, and the rip goes on.
+# One line at column 0, where the verdict line would be:
+#
+#     Track %i not read whole: stopped on request before a whole read finished
+#
+# No track block and no `Done;` line; `Partial files:` names the track, `Ripping
+# errors:` is unchanged, `Rip completed:  yes (N of M tracks)` does not count it,
+# and the exit code is what it would be without it. **Not a block opener**: it
+# does not match `_TRACK_START` (`not read whole:` is none of its outcomes), so
+# the previous track's block is left as it was. Read whole, from the source's
+# format string, and anchored at both ends: a reworded tail falls through as an
+# unrecognised line rather than a guess. `.38` and earlier print nothing like it.
+_TRACK_NOT_READ_WHOLE = re.compile(
+    r"^Track (?P<number>\d{1,4}) not read whole: stopped on request before a "
+    r"whole read finished\s*$"
+)
+
+
+def track_not_read_whole(line: str) -> int | None:
+    """The track number from `.39`'s *not read whole* line, or ``None``.
+
+    The one reading of that line for the parser and the rip worker, which tells the
+    person what their stop did in cyanrip's own words. Pure; never raises.
+    """
+    if not isinstance(line, str):
+        return None
+    match = _TRACK_NOT_READ_WHOLE.match(line)
+    if match is None:
+        return None
+    return int_or_none(match.group("number"), field="track not read whole")
+
+
 # The data-track ripper's per-sector diagnostics, at column 0 inside the data
 # track's block (each printed after a `\n`, so on a line of its own):
 #
@@ -612,8 +647,26 @@ _SECURE_DONE_FAIL = re.compile(
     r"^\s*Done;\s+\("
     r"(?:no matches found"  # every build so far: said whatever the count was
     r"|repeat limit"  # proposed by the fork, round 29 lap 1 S38
-    r"|time limit)\b"  # proposed by the fork, round 36 lap 10 S11 (see below)
+    r"|time limit"  # proposed by the fork, round 36 lap 10 S11 (see below)
+    r"|stopped on request)\b"  # `.39` rebuilt, round 46 lap 3 S5 (see below)
 )
+
+# **The fourth arm, `stopped on request`: `.39` rebuilt's `--stop-track-file`**
+# (the fork's round 46 lap 3 S5, `cyanrip@b01dfff0:src/cyanrip_main.c:2472-2503`).
+# A `-Z` track the person's stop file names after one or more whole reads keeps a
+# read by the repeat limit's rules and ends on one line composed in parts:
+#   "Done; (stopped on request between reads, after 1 whole read; at most 1 read
+#    agreed; kept B664A115, read 1 time)"
+#   "Done; (stopped on request during read 4, after 3 whole reads; at most 2 reads
+#    agreed; kept B664A115, read 2 times; last whole read 2FFECF45, not kept)"
+# with `; agreement on %08X overruled by AccurateRip` before the kept clause after
+# an overrule, and `, which AccurateRip matches at confidence %i` inside it. It is
+# NOT convergence, the fail-safe direction again: no agreement chose the read, and
+# cyanrip's own verdict for the track is `read with errors.` (S6). WHAT ended the
+# reads is the person's request, read by `secure_rerip_limit_stop` as
+# `reread_limit.STOPPED_BY_REQUEST`, so no surface words it as a limit or a fault.
+# The count is read by `_SECURE_LIMIT_AGREED` and the overrule by
+# `reread_ar_overrule.limit_overrule`, as on a limit line. `.38` prints none.
 
 # **The third arm, `time limit`: the fork's PROPOSED `--reread-time-limit
 # SECONDS`** (`cyanrip@52501ed:docs/handshake/round-36-lap-10.md`, S11; not
@@ -809,7 +862,9 @@ def secure_rerip_read_checksum(line: str) -> str | None:
 _SECURE_LIMIT_KEPT = re.compile(
     r"\bkept (?P<crc>[0-9A-Fa-f]{8}), read (?P<reads>\d{1,6}) times?, which "
     r"AccurateRip matches at confidence (?P<confidence>\d{1,6})"
-    r"(?:; last read (?P<last>[0-9A-Fa-f]{8}), not kept)?"
+    # `.39`'s stop line says `last whole read`, since a read it stopped midway
+    # has no checksum (round 46 lap 3 S5); the limit lines say `last read`.
+    r"(?:; last (?:whole )?read (?P<last>[0-9A-Fa-f]{8}), not kept)?"
 )
 
 
@@ -1983,6 +2038,10 @@ _SECURE_DID_NOT_CONVERGE: tuple[str, ...] = (
     # `did NOT converge after 4 reads (time limit of 600 s reached)`, which the
     # phrase above already reads; this keeps a reword without it negative.
     "time limit",
+    # `.39`'s `did NOT converge after 3 reads (stopped on request)`
+    # (`cyanrip@b01dfff0:src/cyanrip_log.c:1107`): the phrase above reads it; this
+    # keeps a reword without it negative. The person's choice ended the reads.
+    "stopped on request",
     # `.31`'s `matched AccurateRip after 4 reads (agreement on X overruled)`
     # (`cyanrip@e531a33:src/cyanrip_log.c:852`): the reads did not converge, as
     # the fork says (round 39 lap 1 S6); AccurateRip ended them.
@@ -2159,6 +2218,9 @@ class _Disc:
     rip_completed_tracks: int | None = None
     rip_completed_total: int | None = None
     rip_completed_reason: str = ""
+    #: `.39`'s `Track N not read whole: stopped on request …` (round 46 lap 3 S7),
+    #: each track named once, in log order. See `_TRACK_NOT_READ_WHOLE`.
+    tracks_not_read_whole: list[int] = field(default_factory=list)
     #: The fork's disc-level stall verdict, verbatim. "" = the line was absent.
     read_stalls: str = ""
     #: The count inside it, tri-state. See :func:`read_stall_count`.
@@ -3578,6 +3640,10 @@ _SECTION_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     # loop records about the block that is open, which is why they are here.
     ("data_track_outcome", _DATA_TRACK_OUTCOME),
     ("data_track_copy_diagnostic", _DATA_COPY_DIAGNOSTIC),
+    # `.39` rebuilt (round 46 lap 3 S7): a track the person's stop file named
+    # before a whole read finished, where its verdict line would be. It ends that
+    # track's `-Z` loop with no verdict, so the loop's buffers are cleared here.
+    ("track_not_read_whole", _TRACK_NOT_READ_WHOLE),
 )
 
 # The INDENTED rows the loop reads inside a section or a track block, listed for
@@ -3736,8 +3802,12 @@ _INDENTED_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
     # `Partial files:` (`.18`+, the fork's round 28 lap 3 S6-S8), listed before any
     # `.18` log is committed so the completeness sweep never trips on it (their
-    # S12). Ignored, not parsed: every log that prints it also prints `Rip
-    # completed: no (...)`, and its encoder count is about a partial file.
+    # S12). Ignored, not parsed: its encoder count is about a partial file, and
+    # what made the file partial is said elsewhere: `Rip completed: no (...)` for
+    # a stop, or, from `.39` rebuilt, `Track N not read whole: stopped on request
+    # ...` (`_TRACK_NOT_READ_WHOLE`) beside `Rip completed:  yes (N of M tracks)`
+    # (the fork's round 46 lap 3 S7), so "every log that prints it says the rip
+    # did not complete", which this comment said until then, is no longer true.
     (
         re.compile(r"^Partial files:\s"),
         "partial-read files (.18+); Rip completed says it",
@@ -4501,6 +4571,21 @@ def parse_cyanrip_log(text: str) -> RipLog:
             pending_progress.append(progress)
             continue
 
+        # `.39`: a track the person stopped before any whole read finished. It
+        # opens no block and has no verdict; the reads its loop buffered (a `-Z`
+        # read stopped midway prints none) describe no track.
+        stopped = track_not_read_whole(line)
+        if stopped is not None:
+            if stopped not in disc.tracks_not_read_whole:
+                disc.tracks_not_read_whole.append(stopped)
+            pending_converged = None
+            pending_agreement = None
+            pending_kept = None
+            pending_stop = None
+            pending_overrule = None
+            pending_progress = []
+            continue
+
         match = _TRACK_START.match(line)
         if match:
             what = match.group("what")
@@ -5236,6 +5321,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         rip_completed_tracks=disc.rip_completed_tracks,
         rip_completed_total=disc.rip_completed_total,
         rip_completed_reason=disc.rip_completed_reason,
+        tracks_not_read_whole=tuple(disc.tracks_not_read_whole),
         read_stalls=disc.read_stalls,
         read_stalls_count=disc.read_stalls_count,
         paranoia_counts=disc.paranoia_counts,

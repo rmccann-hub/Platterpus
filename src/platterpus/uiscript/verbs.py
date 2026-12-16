@@ -329,6 +329,29 @@ _VERB_LIST: tuple[Verb, ...] = (
         "that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels "
         "that rip too",
     ),
+    # TASKS R49 (2026-12-16): the window's Stop this track, pressed as a person
+    # presses it; cyanrip `.39`'s `--stop-track-file` (the fork's round 46 lap 3
+    # S4, their US-76). Bounded: it cancels the rip if the stop cannot be asked
+    # for or cyanrip does not say it stopped in time (`stop_track_verbs.py`).
+    Verb(
+        "stop-track",
+        0,
+        1,
+        "stop-track [seconds] — press Stop this track for the rip this script's "
+        "last `rip` step started, then wait up to <seconds> (600 by default, at "
+        "most 1800) for cyanrip to say what the stop did: the read it kept, or the "
+        "track not read whole. BLOCKED, with the rip cancelled, on a ripper build "
+        "without --stop-track-file; FAIL, with the rip cancelled, if cyanrip does "
+        "not say it stopped in time",
+    ),
+    Verb(
+        "expect-stopped-on-request",
+        1,
+        1,
+        "expect-stopped-on-request <track> — the finished rip's own log, read from "
+        "disk, says a stop on request ended that track's reads: not read whole, or "
+        "its -Z re-reads stopped with a read kept (cyanrip .39; TASKS R49)",
+    ),
     Verb(
         # IMPLEMENTED 2026-08-24. It sat here with `implemented=False` and a
         # written reason — "there is no single 'status line' widget to assert

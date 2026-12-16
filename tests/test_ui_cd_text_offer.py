@@ -271,6 +271,8 @@ def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
     class _NoopWorker:
         log_line = progress = status = current_track = track_completed = _Sig()
         error = finished = time_left = _Sig()
+        # Stop this track's two (TASKS R49), as the real worker declares them.
+        stop_track_ready = track_stopped_on_request = _Sig()
 
         def __init__(self, backend: object, params: object) -> None:
             pass

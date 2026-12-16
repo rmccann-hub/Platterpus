@@ -46,6 +46,8 @@ _TAG_36 = "platterpus-fork-ged95bf2"
 _TAG_37 = "platterpus-fork-ga815ed3"
 #: `.38`, round 45's build under test from 2026-12-09, not published.
 _TAG_38 = "platterpus-fork-g6366c07"
+#: `.39` rebuilt, round 46's build under review from 2026-12-16, not published.
+_TAG_39 = "platterpus-fork-gb01dfff"
 
 
 def _argv(tag: str, **options: object) -> list[str]:
@@ -63,7 +65,7 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_28_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_28_to_39_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT == frozenset(
         {
             _TAG_28,
@@ -77,6 +79,7 @@ def test_only_28_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
             _TAG_36,
             _TAG_37,
             _TAG_38,
+            _TAG_39,
         }
     )
     root = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
@@ -93,6 +96,7 @@ def test_only_28_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-43-lap-05-provider-contract-g93422c9.md",  # .36
         "round-44-lap-05-provider-contract-g01fbb78.md",  # .37
         "round-45-lap-09-provider-contract-g43349d5.md",  # .38
+        "round-46-lap-03-provider-contract-g8e710b4.md",  # .39 rebuilt
     ):
         path = root / name
         if contract_json_of(path) is not None:
@@ -121,6 +125,7 @@ def test_only_28_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
         _TAG_36,
         _TAG_37,
         _TAG_38,
+        _TAG_39,
         _TAG_30 + "-dirty",
     ],
 )

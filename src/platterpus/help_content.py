@@ -265,6 +265,17 @@ until you submit it on their site, and you can still rip either way.
 
 - **Cancel** stops the current rip. Because the reader runs inside the
   container, the drive can take a moment to spin down.
+- **Stop this track** (beside Cancel, Alt+K) gives up on the one track being
+  read and goes on to the next, the way EAC lets you skip a track that will not
+  read. If cyanrip has read the track whole at least once, it keeps one of those
+  reads and says which (*Done; (stopped on request …; kept …)*); if not, the
+  track is not ripped and the log says *Track N not read whole: stopped on
+  request*. Either way it is your choice, not an error and not a fault of the
+  drive, and Platterpus does not read that track again in this rip. cyanrip
+  checks for the request about once a second, but a read the drive is still
+  retrying finishes first, so on a badly damaged track it can take a while. It
+  needs cyanrip `.39` or later; with an older build the button is greyed out and
+  its tooltip says why.
 - If the drive keeps spinning, **Force stop** (it appears beside Cancel once Cancel is
   pressed) ejects and kills the reader; after about two minutes the GUI asks only the cancelled rip's own reader to stop.
 - **After a cancel, some audio files will be empty — that is expected.** The
@@ -727,6 +738,8 @@ older setup.
   back in).
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
   **Force stop**.
+- **One track reads for hours and you want the rest of the disc** → click
+  **Stop this track**; the rip goes on with the next track.
 - **Window goes black during a rip (KDE Plasma 6 / Wayland)** → the app now runs
   through XWayland automatically to avoid this. If you ever want native Wayland
   instead, launch with `QT_QPA_PLATFORM=wayland`.

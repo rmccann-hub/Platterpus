@@ -142,6 +142,9 @@ def test_the_report_carries_both_passes(merged: RipLog) -> None:
             "time_limit_seconds": None,
             "repeat_limit_reads": 5,
             "reads": 5,
+            # v55: a request's two fields, null for a limit.
+            "request_point": None,
+            "during_read": None,
         },
     }
     other = next(t for t in build_report(merged)["tracks"] if t["number"] == 1)

@@ -35,11 +35,13 @@ _ARTIFACTS: Final[Path] = (
 )
 _TAG_37: Final[str] = "platterpus-fork-ga815ed3"
 _TAG_38: Final[str] = "platterpus-fork-g6366c07"
+_TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 _CONTRACTS: Final[dict[str, str]] = {
     "platterpus-fork-g1280aa4": "round-42-lap-01-provider-contract-g11c2d91.md",
     "platterpus-fork-ged95bf2": "round-43-lap-05-provider-contract-g93422c9.md",
     _TAG_37: "round-44-lap-05-provider-contract-g01fbb78.md",
     _TAG_38: "round-45-lap-09-provider-contract-g43349d5.md",
+    _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
 }
 _PROBE: Final[list[str]] = [
     "-N",
@@ -64,7 +66,7 @@ def test_the_set_is_the_builds_whose_contract_lists_the_flag() -> None:
         for tag, name in _CONTRACTS.items()
         if MEASURE_ACCURATE_STREAM_FLAG in contract_flags(_ARTIFACTS / name)
     }
-    assert listing == {_TAG_38}, "floor: .38's contract was read and lists it"
+    assert listing == {_TAG_38, _TAG_39}, "floor: .38's and .39's contracts list it"
     assert fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM == listing
 
 

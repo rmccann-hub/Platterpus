@@ -1450,7 +1450,11 @@ def test_schema_version_is_27() -> None:
     # v54 (2026-12-16, TASKS R43) added `ctdb.submission`, whether the rip could
     # be sent to CTDB and why it was not, and `settings.ctdb_submit_after_rip`
     # (`tests/test_ctdb_submission_record.py`). Additions only; v53 is unreleased.
-    assert REPORT_SCHEMA_VERSION == 54
+    # v55 (2026-12-16, TASKS R49 and R372) added cyanrip `.39` rebuilt's per-track
+    # stop (`rip.tracks_not_read_whole`, the limit stop's `request` with
+    # `request_point` and `during_read`) and the record's `/17` fields
+    # (`tests/test_round46_dot39_stop_lines.py`). Additions only; v54 unreleased.
+    assert REPORT_SCHEMA_VERSION == 55
 
 
 def _issue_codes(report: dict) -> set[str]:

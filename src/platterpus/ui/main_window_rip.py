@@ -1252,6 +1252,8 @@ class RipMixin(MainWindowShared):
         self._rip_worker.track_completed.connect(self._track_table.mark_track_done)
         self._rip_worker.error.connect(self._on_rip_error)
         self._rip_worker.finished.connect(self._on_rip_finished)
+        # *Stop this track* follows this rip (`main_window_stop_track.py`).
+        self._wire_stop_track(self._rip_worker)
 
         # Standard one-shot teardown + start (finished → quit → deleteLater,
         # rip begins on start_rip when the thread spins up).

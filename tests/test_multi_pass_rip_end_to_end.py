@@ -212,6 +212,7 @@ class _TwoPassBackend(RipBackend):
         reread_until_accuraterip: int | None = None,
         overwrite_existing: bool = False,
         lock_tray: bool = False,
+        stop_track_file: str = "",
     ) -> RipHandle:
         self.calls.append(
             {

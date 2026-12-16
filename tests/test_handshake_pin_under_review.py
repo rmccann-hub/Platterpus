@@ -333,12 +333,32 @@ _TEST_PIN_NONE: Final[re.Pattern[str]] = re.compile(
 )
 
 
+#: **Round 46's form** (the fork's round 46 laps 1 and 3, under their owner's
+#: override of R8 point 3, `HANDSHAKE-OVERRIDE: … round 46 reviews `.39``): the
+#: banner and ``HANDSHAKE-PIN`` name the approved `.38`, ``HANDSHAKE-TEST-PIN`` is
+#: ``none``, and the build the round reviews is named in the verdict source, not
+#: the pin policy: lap 1 *"Round 46 reviews `.39`, built for it at `ab41c79f`"*,
+#: lap 3 *"`.39` is rebuilt with S44 and S45 at `b01dfff0`"*. Read only where the
+#: pin-policy form is absent and TEST-PIN is ``none``. Until 2026-12-16 neither
+#: form matched round 46's laps, so `.39` at either commit turned nothing red.
+#: Bounded (`tests/test_regex_bounded_time.py`'s rule): the words between the
+#: build and its commit are at most 80 characters, no backtick, no line break.
+_BUILD_UNDER_REVIEW_IN_VERDICT: Final[re.Pattern[str]] = re.compile(
+    r"^HANDSHAKE-VERDICT-SOURCE:[^\n]*?`\.(?P<n>\d{1,4})`[^`\n]{0,80}?"
+    r"\b(?:re)?built\b[^`\n]{0,80}?\bat `(?P<sha>[0-9a-f]{7,40})`",
+    re.MULTILINE,
+)
+
+
 def _with_build_under_test(source: UnderReviewSource) -> UnderReviewSource:
-    """``source``, or the build under test its lap names in the pin policy."""
+    """``source``, or the build under test its lap names in the pin policy, or,
+    in round 46's form, in its verdict source."""
     if source.lap is None:
         return source
     text = source.lap.read_text(encoding="utf-8")
-    named = _BUILD_UNDER_TEST.search(text)
+    named = _BUILD_UNDER_TEST.search(text) or _BUILD_UNDER_REVIEW_IN_VERDICT.search(
+        text
+    )
     if named is None or not _TEST_PIN_NONE.search(text):
         return source
     return UnderReviewSource(
@@ -551,6 +571,25 @@ def test_there_are_inbound_rounds_with_wire_headers() -> None:
         f"derivation below has almost nothing to derive from: "
         f"{[p.name for p in with_pins]}"
     )
+
+
+def test_round_46s_form_reads_the_build_each_filed_lap_names() -> None:
+    """Round 46's laps name the build under review in the verdict source, each in
+    its own words; the pattern reads both, from the filed bytes, and never in a
+    lap that states the pin-policy form (2026-12-16, TASKS R372)."""
+    expected = {
+        "round-46-lap-01.md": ("39", "ab41c79f"),
+        "round-46-lap-03.md": ("39", "b01dfff0"),
+    }
+    for name, (number, sha) in expected.items():
+        text = (_INBOUND / name).read_text(encoding="utf-8")
+        found = _BUILD_UNDER_REVIEW_IN_VERDICT.search(text)
+        assert found is not None, f"{name}: the verdict source names no build"
+        assert (found.group("n"), found.group("sha")) == (number, sha), name
+        assert _BUILD_UNDER_TEST.search(text) is None, name
+    # The round 45 lap whose pin policy names its build is not read this way.
+    lap9 = (_INBOUND / "round-45-lap-09.md").read_text(encoding="utf-8")
+    assert _BUILD_UNDER_TEST.search(lap9) is not None
 
 
 def test_the_pin_under_review_matches_the_newest_inbound_round() -> None:

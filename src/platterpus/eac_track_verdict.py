@@ -109,6 +109,7 @@ def status_line(
     unverified_skips: bool = False,
     contradicted: bool = False,
     stopped_by_time_limit: bool = False,
+    stopped_on_request: bool = False,
     repaired: bool = False,
     reads_disagree: bool | None = None,
     accuraterip_verified: bool = False,
@@ -174,7 +175,9 @@ def status_line(
     ``stopped_by_time_limit`` (the fork's proposed ``--reread-time-limit``, round
     36 lap 10 S11) words a non-reproducible track's verdict by the limit that
     stopped it: OUR time limit, never the disc. It changes nothing unless
-    ``reproducible`` is ``False``.
+    ``reproducible`` is ``False``. ``stopped_on_request`` (cyanrip ``.39``'s
+    ``--stop-track-file``, the fork's round 46 lap 3 S5) does the same for the
+    person's own stop: their choice, never the disc or the drive.
 
     ``repaired`` (G3, 2026-11-11): a CTDB repair rewrote the track after the
     read. It renders :data:`REPAIRED_VERDICT`, after the skip verdict only. The
@@ -205,6 +208,12 @@ def status_line(
         return UNVERIFIED_SKIPS_VERDICT
     if repaired:
         return REPAIRED_VERDICT
+    if reproducible is False and stopped_on_request:
+        return (
+            "Copy NOT confirmed — re-reads stopped on request before they "
+            "converged (the person's choice), so this track is not verified "
+            "reproducible (see Read stability above)"
+        )
     if reproducible is False and stopped_by_time_limit:
         return (
             "Copy NOT confirmed — re-reads stopped at our time limit before they "

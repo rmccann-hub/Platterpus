@@ -37,6 +37,25 @@ not converged, and the value of a ``Re-read limit:`` line. So the patterns here
 are FRAGMENT patterns, searched inside a claimed line, and a reworded clause
 costs the detail, never the verdict.
 
+**A third end, the person's request, which is not a limit** (cyanrip ``.39``
+rebuilt, the fork's round 46 lap 3 S5 and S6; their US-76, our R49's *stop this
+track*). Under ``--stop-track-file`` a ``-Z`` track the file names after one or
+more whole reads keeps a read by the repeat limit's rules and ends on one
+composed line, ``cyanrip@b01dfff0:src/cyanrip_main.c:2472-2503``::
+
+    Done; (stopped on request between reads, after 1 whole read; at most 1 read agreed; kept B664A115, read 1 time)
+    Done; (stopped on request during read 4, after 3 whole reads; at most 2 reads agreed; kept B664A115, read 2 times; last whole read 2FFECF45, not kept)
+      Secure re-read:  did NOT converge after 3 reads (stopped on request)
+
+(the row at ``cyanrip@b01dfff0:src/cyanrip_log.c:1107``, counting whole reads
+only). It is recorded as :data:`STOPPED_BY_REQUEST`: the reads did not converge
+(the verdict stays exactly that, as cyanrip's own ``Track N read with errors.``
+says), and what ended them is the person's choice, never a fact about the disc
+or the drive, so no surface calls it a limit, a failure or a drive fault, and
+the *unreadable on this drive* verdict never counts it as a bound
+(``unreadable_track``). ``.38`` and earlier print none of these; their logs read
+exactly as before.
+
 Pure, Qt-free, never raises. Imports nothing from the parser, so the parser and
 :mod:`platterpus.parsers.rip_log` can take the dataclass from here without a
 cycle.
@@ -58,9 +77,17 @@ log = logging.getLogger(__name__)
 STOPPED_BY_REPEAT_LIMIT: Final[str] = "repeat_limit"
 #: The fork's proposed ``--reread-time-limit`` (round 36 lap 10 S11).
 STOPPED_BY_TIME_LIMIT: Final[str] = "time_limit"
+#: ``.39``'s ``--stop-track-file``: the person asked cyanrip to stop reading the
+#: track (round 46 lap 3 S5). Not a limit: a choice.
+STOPPED_BY_REQUEST: Final[str] = "request"
 STOPPED_BY: Final[frozenset[str]] = frozenset(
-    {STOPPED_BY_REPEAT_LIMIT, STOPPED_BY_TIME_LIMIT}
+    {STOPPED_BY_REPEAT_LIMIT, STOPPED_BY_TIME_LIMIT, STOPPED_BY_REQUEST}
 )
+#: Where a request landed, in the words the fork's record uses for the same fact
+#: (``stopped_on_request``, ``cyanrip@b01dfff0:src/diagnostics.c:1003-1006``), so
+#: the log's reading and the record's are compared on one key.
+REQUEST_BETWEEN_READS: Final[str] = "between_reads"
+REQUEST_DURING_READ: Final[str] = "during_read"
 
 #: States of the ``Re-read limit:`` header line. ``read``: the seconds are known.
 #: ``unrecognised``: the line is there in a wording this build does not know,
@@ -86,9 +113,16 @@ _TIME_LIMIT: Final[re.Pattern[str]] = re.compile(
 _REPEAT_LIMIT: Final[re.Pattern[str]] = re.compile(
     r"\brepeat limit\b(?: of (?P<limit>\d{1,6})\b)?"
 )
-# How many reads were made, where the line says: `after 4 reads`.
+# How many reads were made, where the line says: `after 4 reads`, or `.39`'s
+# `after 3 whole reads` (a read stopped midway is not counted; S5).
 _AFTER_READS: Final[re.Pattern[str]] = re.compile(
-    r"\bafter (?P<reads>\d{1,6}) reads?\b"
+    r"\bafter (?P<reads>\d{1,6}) (?:whole )?reads?\b"
+)
+# `.39`'s `stopped on request`, on the `Done;` line with where it landed
+# (`between reads` or `during read N`) and on the block's row without it.
+_REQUEST: Final[re.Pattern[str]] = re.compile(
+    r"\bstopped on request\b"
+    r"(?: (?P<point>between reads\b|during read (?P<during>\d{1,6})\b))?"
 )
 # The `Re-read limit:` value: the seconds first, then whatever the fork says
 # about when the limit is checked. Only the start is read, so a reworded trailer
@@ -119,6 +153,13 @@ class RereadLimitStop:
     time_limit_seconds: int | None = None
     repeat_limit_reads: int | None = None
     reads: int | None = None
+    #: For :data:`STOPPED_BY_REQUEST` only: :data:`REQUEST_BETWEEN_READS` or
+    #: :data:`REQUEST_DURING_READ` where the ``Done;`` line says, else "" (the
+    #: block's row alone does not say).
+    request_point: str = ""
+    #: For :data:`STOPPED_BY_REQUEST` only: the read the request stopped midway,
+    #: counting from 1 (``during read N``); ``None`` between reads, or unsaid.
+    during_read: int | None = None
 
 
 def limit_stop(claimed: str) -> RereadLimitStop | None:
@@ -131,12 +172,37 @@ def limit_stop(claimed: str) -> RereadLimitStop | None:
     """
     timed = _TIME_LIMIT.search(claimed)
     counted = _REPEAT_LIMIT.search(claimed)
+    requested = _REQUEST.search(claimed)
     after = _AFTER_READS.search(claimed)
     reads = (
         int_or_none(after.group("reads"), field="cyanrip -Z reads made")
         if after
         else None
     )
+    if requested and (timed or counted):
+        log.warning(
+            "cyanrip log: a -Z verdict names both a stop on request and a limit; "
+            "recording neither: %r",
+            diagnostics.bounded_chars(claimed, head=60, tail=60),
+        )
+        return None
+    if requested:
+        during = requested.group("during")
+        point = requested.group("point") or ""
+        return RereadLimitStop(
+            kind=STOPPED_BY_REQUEST,
+            reads=reads,
+            request_point=(
+                REQUEST_DURING_READ
+                if point.startswith("during")
+                else REQUEST_BETWEEN_READS
+                if point
+                else ""
+            ),
+            during_read=(
+                int_or_none(during, field="cyanrip -Z read stopped") if during else None
+            ),
+        )
     if timed and counted:
         log.warning(
             "cyanrip log: a -Z verdict names both the time limit and the repeat "
@@ -180,6 +246,8 @@ def combined(buffered: RereadLimitStop | None, row: RereadLimitStop) -> RereadLi
         time_limit_seconds=_first(row.time_limit_seconds, buffered.time_limit_seconds),
         repeat_limit_reads=_first(row.repeat_limit_reads, buffered.repeat_limit_reads),
         reads=_first(row.reads, buffered.reads),
+        request_point=row.request_point or buffered.request_point,
+        during_read=_first(row.during_read, buffered.during_read),
     )
 
 
@@ -223,3 +291,39 @@ def stopped_by_time_limit(stop: object) -> bool:
     of which names a time limit, reads as before. Never raises.
     """
     return getattr(stop, "kind", None) == STOPPED_BY_TIME_LIMIT
+
+
+def stopped_on_request(stop: object) -> bool:
+    """True when ``stop`` says the person asked cyanrip to stop reading the track.
+
+    ``.39``'s ``--stop-track-file`` (round 46 lap 3 S5). False for either limit
+    and for ``None``, so every log before ``.39`` reads as before. Never raises.
+    """
+    return getattr(stop, "kind", None) == STOPPED_BY_REQUEST
+
+
+def request_words(stop: object) -> str:
+    """``stopped on request during read 4, after 3 whole reads``, or "".
+
+    The person's choice in cyanrip's own words, for every surface that names it
+    (the EAC-layout log's ``Copy CRC`` line and the report's sentences), so the
+    stop is said one way. "" for anything that is not a stop on request. Pure.
+    """
+    if not stopped_on_request(stop):
+        return ""
+    during = getattr(stop, "during_read", None)
+    reads = getattr(stop, "reads", None)
+    point = getattr(stop, "request_point", "")
+    where = (
+        f" during read {during}"
+        if isinstance(during, int) and not isinstance(during, bool)
+        else " between reads"
+        if point == REQUEST_BETWEEN_READS
+        else ""
+    )
+    whole = (
+        f", after {reads} whole read{'' if reads == 1 else 's'}"
+        if isinstance(reads, int) and not isinstance(reads, bool)
+        else ""
+    )
+    return f"stopped on request{where}{whole}"

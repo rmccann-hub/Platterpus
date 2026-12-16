@@ -328,12 +328,16 @@ def test_the_report_names_the_limit_per_track_and_the_header() -> None:
             "time_limit_seconds": 600,
             "repeat_limit_reads": None,
             "reads": 4,
+            "request_point": None,
+            "during_read": None,
         },
         {
             "stopped_by": "repeat_limit",
             "time_limit_seconds": None,
             "repeat_limit_reads": 3,
             "reads": 3,
+            "request_point": None,
+            "during_read": None,
         },
     ]
 

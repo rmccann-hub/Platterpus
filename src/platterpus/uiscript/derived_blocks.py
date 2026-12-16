@@ -454,6 +454,11 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 ),
             ),
             Cut("E", "N4"),
+            # TASKS R49 (2026-12-16): Stop this track on track 18, while the
+            # damaged disc is in and archival's -Z is still set, after N4 (which
+            # reads N3's log) and before N5 restores the settings. Z18, beside
+            # Z16, which measures the same track's stalls.
+            Cut("E2", "Z18"),
             Cut("F", "N5"),
         ),
         (
@@ -481,6 +486,11 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ("snapshot afterrip", "snapshot damagedafterrip"),
             ("screenshot afterrip", "screenshot damagedafterrip"),
             ("snapshot afterrigcheck", "snapshot damagedafterrigcheck"),
+            (
+                "album secure reread stop track (ripper)",
+                "album damaged stop track (run) (ripper)",
+            ),
+            ("snapshot afterstoptrack", "snapshot damagedafterstoptrack"),
             ("snapshot atend", "snapshot damagedatend"),
             (
                 "set debug_logging off",
