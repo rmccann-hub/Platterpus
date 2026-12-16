@@ -2263,6 +2263,14 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # the rebuilt `.38`'s text with our cell open; our lap 10 filled it (its S6) and
     # declared a2d01a0d…. Their lap 11, declaring a2d01a0d…, landed at
     # `cyanrip@ec3c7894`, retired this entry on 2026-12-14.
+    # Round 46, 2026-12-16: their lap 1 declares seam-commands=a2d01a0d…, the text
+    # both trees held; our lap 2 (its S35) corrects our two cells, as our round 45
+    # lap 12 S6 promised, and declares 51ecf83d… for them to land byte for byte.
+    # Their lap 3, declaring that hash, retires this entry.
+    "round-46-lap-01.md": (
+        "our lap 2 S35: our cells for --measure-accurate-stream and "
+        "--stop-disc-at-exit now say from our 0.7.137; 51ecf83d… for them to land"
+    ),
 }
 
 

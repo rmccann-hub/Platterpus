@@ -30,6 +30,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- **Round 46: the fork's lap 1 is filed and our lap 2, the answer to it, is written and held** (contributor-facing). Lap 2 answers every question of lap 1: our 0.7.138 reads `.39`'s new lines in both forms; our gate implements protocol 13; the round's goal is accepted with the Close the console test run after the Full acceptance run; our parity table is corrected on five rows; the owner's worksheet answers are recorded; a sample EAC-layout track block with the `Unreadable:` row is given for the fork's diff; and our two `seam-commands.md` cells name 0.7.137. It stays `HANDSHAKE-READY-TO-READ: no` until the owner's word.
+
 - For contributors: the handshake gate (`scripts/handshake.py`) implements protocol 13, which renames two terms (*build under test*, *trial build*) and changes no rule or check; the shared protocol file is byte-identical in both projects, and the fork's gate implements it (their round 46 lap 1 S26). Our laps declare 12 until both sides have said so in a lap.
 
 - The CTDB sender refuses while its gate is shut in the one place that builds and sends the request, not only where a submission is asked for, so no path to it can send while the gate is closed; the gate's own description now says step 1 of the acceptance builds the reference disc's submission for comparison, as the run does (TASKS R43).
