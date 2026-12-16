@@ -206,15 +206,20 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: K8, after K8, and `set aac_bitrate_kbps 256` in the baseline: 19 steps more in
 #: each Full acceptance run, 1329 to 1348 (1598 expanded); the one-disc file
 #: 1197 to 1216.
+#: Re-pinned 2026-12-16 for TASKS R292 and R293: section S's `expect-installed
+#: setup`, INFO, how long setup took when it last ran and whether it installed
+#: anything, so the owner's uninstall-and-reinstall run reports the first-run
+#: time nobody had measured: one step more in each, 1348 to 1349 (1599
+#: expanded); the one-disc file 1216 to 1217.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "7562463e114a20fadcf48b0c7cac968e9c8118ed2dd9cf6234a708e7eef251c0",
-        1348,
+        "cbb8b2ece4991ea1d9a9b558cbb5b4c072fd64d9d8cb258268bcc23f6524e8de",
+        1349,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "c0e00f37f1588a42ce36b36745a7b919ec2322726d514cfd792255f6990478d6",
-        1216,
+        "5c93142c78e9b1b40a06fcd8425ec139544636632abf563d6cc5b54f695bfa17",
+        1217,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -421,7 +426,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1598),
+        ("full", "fullacceptance.txt", 1599),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),

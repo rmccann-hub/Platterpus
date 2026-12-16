@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from platterpus import diagnostics
+from platterpus import diagnostics, setup_runs
 from platterpus.deps.host_setup import HostSetup
 from platterpus.deps.setup_failure_text import explain_setup_failure
 from platterpus.deps.step_engine import StepResult, StepStatus
@@ -111,6 +111,8 @@ class SetupCopy:
         "✓ Setup complete — the ripping tools are installed. You can rip now."
     )
     already: str = "✓ Everything was already set up — you're ready to rip."
+    #: What a run of this window is, in the record of run times (`setup_runs`).
+    run_kind: str = setup_runs.SETUP_KIND
 
 
 def ripper_update_copy(pin: str) -> SetupCopy:
@@ -141,6 +143,7 @@ def ripper_update_copy(pin: str) -> SetupCopy:
             "Your next rip uses it."
         ),
         already="✓ Nothing to do — that build was already installed.",
+        run_kind=setup_runs.UPDATE_KIND,
     )
 
 
@@ -383,7 +386,11 @@ class HostSetupDialog(CenteredDialog):
         if self._closing:
             return
         self._progress.setVisible(False)
-        self._stop_elapsed(final=True)
+        took = self._stop_elapsed(final=True)
+        if took is not None:  # for the Full acceptance run to read back (R293)
+            setup_runs.record(
+                setup_runs.history_path(), took, results, kind=self._copy.run_kind
+            )
         self._setup_button.setEnabled(True)
         self._setup_button.setText(self._copy.rerun_label)
         ready = self._host.is_ready()
@@ -523,19 +530,21 @@ class HostSetupDialog(CenteredDialog):
         elapsed = time.monotonic() - self._started_at
         self._elapsed_label.setText(f"Elapsed: {format_elapsed(elapsed)}")
 
-    def _stop_elapsed(self, *, final: bool) -> None:
-        """Stop the clock and hide it; ``final`` logs the run's total.
+    def _stop_elapsed(self, *, final: bool) -> float | None:
+        """Stop the clock and hide it; ``final`` logs and returns the run's total.
 
         Hidden rather than left reading "took m:ss": once the bar beside it is
         gone, the label would be a row of its own, and the finished window is
         the one measured at its height limit (tests/test_ui_conformance.py).
         """
         self._elapsed_timer.stop()
+        seconds: float | None = None
         if final and self._started_at is not None:
-            took = format_elapsed(time.monotonic() - self._started_at)
-            log.info("host setup: the run took %s", took)
+            seconds = time.monotonic() - self._started_at
+            log.info("host setup: the run took %s", format_elapsed(seconds))
         self._elapsed_label.setVisible(False)
         self._started_at = None
+        return seconds
 
     # --- Lifecycle ----------------------------------------------------------
 

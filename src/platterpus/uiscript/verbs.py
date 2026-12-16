@@ -1111,13 +1111,15 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-installed",
         1,
         1,
-        "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics|"
+        "expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics|setup|"
         "dependencies> — one fact about the installation: the menu, uninstaller and "
         "Desktop entries launch the installed app; the exported tools are there; the "
         "drive has a saved offset and cache verdict; (info) its measurements are "
         "current, and its last review; no traceback was logged; (info) the errors and "
-        "warnings recorded; or the last dependency check (what `open dependencies` "
-        "shows) finished with each one at its minimum, Picard only reported",
+        "warnings recorded; (info) when setup last ended, how long it took and "
+        "whether it installed anything; or the last dependency check (what `open "
+        "dependencies` shows) finished with each one at its minimum, Picard only "
+        "reported",
     ),
     Verb(
         "app-log",
