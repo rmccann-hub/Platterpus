@@ -167,7 +167,9 @@ def test_the_date_moves_only_when_the_numbers_do() -> None:
     a changed row dates the numbers today."""
     tasks = emit_roadmap.TASKS_PATH.read_text(encoding="utf-8")
     assert _real("2099-01-01").tasks == tasks
-    assert "| R363 | [~]" in tasks, "this test's row moved; pick another row not yet done"
+    assert "| R363 | [~]" in tasks, (
+        "this test's row moved; pick another row not yet done"
+    )
     changed = emit_roadmap.build(
         tasks.replace("| R363 | [~]", "| R363 | [x]"),
         emit_roadmap.PARITY_PATH.read_text(encoding="utf-8"),
@@ -252,7 +254,8 @@ _ROADMAP = (
     "   - **The fork:** `.39`, and the fork's half of R10.\n"
     "   - **Ours: one release, with everything:**\n"
     "     - reading (R11) and R12 to R14;\n     - and R15.\n"
-    "   - **The owner:**\n     - the run (R16).\n2. **After.**\n\n"
+    "   - **The owner:**\n     - the run (R16).\n"
+    "2. **After: finished, which is 0.9.0.** Housekeeping (R20 to R22, R23).\n\n"
     f"{ROADMAP_BEGIN}\n- **Not read:** R99.\n{ROADMAP_END}\n\n"
     "The owner, 2026-12-09: the plan.\n\n"
     "3. **After: finished, which is 0.9.0** (note). Housekeeping (R20 to R22, R23). "
