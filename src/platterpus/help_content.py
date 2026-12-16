@@ -66,8 +66,8 @@ A friendly front-end for the **cyanrip** CD-ripping tool. It rips audio CDs at
 archival quality (EAC-equivalent), naming and tagging tracks from
 **MusicBrainz** and verifying the result against AccurateRip and CTDB. Every rip
 produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
-**WAV**, **ALAC**, **AIFF**, **Opus** or **Vorbis** derived from it (see *Output
-format* in Settings).
+**WAV**, **ALAC**, **AIFF**, **Opus**, **Vorbis** or **AAC** derived from it (see
+*Output format* in Settings).
 
 **New here?** **Help → Getting started…** walks through a first rip, step by step.
 
@@ -111,6 +111,13 @@ the release as you edited it, by the names the files carry, and names the ones
 the ripper adds itself. After a rip of the disc it also lists every tag in each
 file, read back from the file itself, so a tag that did not make it into the
 file shows by its absence. **Copy all** copies the lot.
+
+**Classical music**: when MusicBrainz says a track performs a work, the track
+gets that work and its composers as tags (**WORK**, **COMPOSER**), and when the
+work is a numbered movement of a larger one, the movement's name, number and
+count too (**MOVEMENTNAME**, **MOVEMENT**, **MOVEMENTTOTAL**), named as MusicBrainz
+Picard names them, so a player that groups by work can. Only what MusicBrainz
+states is written; a track it says nothing about gets none of them.
 
 ## Understanding the results — is my rip trustworthy?
 
@@ -313,15 +320,19 @@ nearest goal, for example "Output format differs from Fast verified".
   ReplayGain), *AIFF* (lossless PCM with every tag and the cover), *Opus* or
   *Vorbis* (small lossy copies with every tag; their cover is the image beside
   the files, and their ReplayGain is measured on the copy itself, as an MP3's
-  is). A line under the box says what the chosen format
+  is), or *AAC* (a lossy `.m4a` for Apple devices: the common tags and the cover,
+  as ALAC keeps them). ALAC and AAC both make `.m4a` files, so a rip makes one of
+  the two, never both. A line under the box says what the chosen format
   cannot keep. Non-FLAC formats are derived from the FLAC master, which is always
   kept, so you never lose the archival copy, and each one is checked against it.
-  ffmpeg's encoders make them, Opus and Vorbis at the settings below.
+  ffmpeg's encoders make them, Opus, Vorbis and AAC at the settings below.
 - **Opus bitrate** and **Vorbis quality** — the encoder settings for Opus and
   Vorbis copies, live while that format is made (as the Output format or under
   *Also make*): Opus from 64 to 256 kbps (160, the default, is a generous
   listening copy), Vorbis from 0 (smallest) to 10 (best; 6, the default, is
   about 192 kbps).
+- **AAC bitrate** — the encoder setting for AAC copies, live while AAC is made:
+  96 to 320 kbps (256, the default, is the rate music stores sell AAC at).
 - **Also make** — tick more formats to make in the same rip, beside the Output
   format: for example ALAC for the computer and Opus for the phone. The disc is
   read once; each ticked format is made from the FLAC master afterwards and
@@ -478,6 +489,10 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Picard integration** — off by default. When on, the *open in Picard* box in
   the *Rip as unknown album* dialog starts ticked, so MusicBrainz Picard opens after
   the rip to help you add the disc. Platterpus never opens Picard on its own.
+  Picard can also find a disc from the rip's **(EAC-compatible).log**: its *Lookup
+  CD* from a ripping log file (the wording differs between Picard versions) reads
+  the log's table of contents. That works for a rip of the whole disc; a rip of
+  some tracks lists only those tracks, which Picard reads as a different disc.
 - **Updates offered** (Advanced) — *Stable* by default: **Help → Check for
   updates…** offers finished releases only. *Beta* offers pre-releases too, which
   are published for testing; *Updates* below says what that means.

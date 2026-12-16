@@ -60,9 +60,11 @@ def _track_names(title: str) -> tuple[str, ...]:
     each derived format with its own siblings."""
     flac = f"{_PREFIX}{title}.flac"
     names = [flac, *sibling_names.master_siblings(flac)]
-    for fmt in sorted(transcode.SUPPORTED_FORMATS):
-        ext = transcode.extension_for(fmt)
-        assert ext is not None
+    # One set of names per EXTENSION: ALAC and AAC share `.m4a` (TASKS R318),
+    # so they write the same names, and one rip never makes both
+    # (`transcode.extension_clash`).
+    extensions = {transcode.extension_for(fmt) for fmt in transcode.SUPPORTED_FORMATS}
+    for ext in sorted(e for e in extensions if e is not None):
         derived = f"{_PREFIX}{title}.{ext}"
         names += [derived, *sibling_names.derived_siblings(derived)]
     return tuple(names)

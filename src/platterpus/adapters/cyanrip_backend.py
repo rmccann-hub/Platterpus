@@ -1329,6 +1329,14 @@ def _metadata_args(
             track_pairs.append(f"artist={_escape_meta_value(track.artist)}")
         if track.isrc:
             track_pairs.append(f"isrc={_escape_meta_value(track.isrc)}")
+        # Classical work and movement tags (TASKS R213): MusicBrainz-only, like
+        # the ISRC, already cleaned by `tag_hygiene`. cyanrip puts any key into
+        # the track's dictionary (`av_dict_parse_string`,
+        # cyanrip@582d50a2:src/cyanrip_main.c:5612-5613) and upper-cases it on
+        # the way to the file (`crip_output_tags`, src/utils.h:71-80), so these
+        # land as WORK, MOVEMENTNAME, MOVEMENT, MOVEMENTTOTAL and COMPOSER.
+        for key, value in track.classical.tag_pairs():
+            track_pairs.append(f"{key}={_escape_meta_value(value)}")
         if track_pairs:
             args += ["-t", f"{track.number}={':'.join(track_pairs)}"]
     return args
@@ -1690,7 +1698,7 @@ def assert_meta_args_are_parseable(argv: list[str]) -> None:
     in the report, and the user finds out months later.
 
     **Why at the chokepoint.** `_escape_meta_value` is correct and is applied at
-    every one of the eleven places that build a pair today. That is exactly the
+    every one of the twelve places that build a pair today. That is exactly the
     shape CLAUDE.md warns about: a rule enforced by everyone remembering it. One
     new tag field appended without the call, and the value is truncated with no
     diagnostic. Here it cannot be forgotten, because every route to the ripper

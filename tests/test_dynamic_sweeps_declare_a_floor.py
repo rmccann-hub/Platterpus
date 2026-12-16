@@ -54,6 +54,11 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R213 (2026-12-16): each case is built with an expression; the table
+    # has a floor test counting its cases.
+    "test_classical_tags.py::test_only_what_musicbrainz_states_is_written": (
+        "test_the_unstated_cases_table_is_complete"
+    ),
     # TASKS R211 and R214 (2026-12-05): each list is literal, built with an
     # expression per case; each has a floor test counting its cases.
     "test_disc_id_submit.py::test_every_other_address_is_refused": (

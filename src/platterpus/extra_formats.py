@@ -48,6 +48,7 @@ FORMAT_ORDER: Final[tuple[str, ...]] = (
     "aiff",
     "opus",
     "vorbis",
+    "aac",  # TASKS R318, last so the boxes already ticked keep their places
 )
 
 #: Each format's name as a person reads it (the tick-boxes, the log lines).
@@ -59,6 +60,7 @@ FORMAT_NAMES: Final[dict[str, str]] = {
     "aiff": "AIFF",
     "opus": "Opus",
     "vorbis": "Vorbis",
+    "aac": "AAC",
 }
 
 #: The separator the setting is stored with (``"opus,alac"``).
@@ -87,10 +89,28 @@ def formats_to_make(primary: str, extras: str) -> tuple[str, ...]:
 
     ``primary`` is the Output format, made by its own step, so it is left out
     here: one copy of a format, never two. An unknown name (only possible from
-    a value the validator would refuse) is left out too, never guessed at.
+    a value the validator would refuse) is left out too, never guessed at. So
+    is a format whose files would overwrite the Output format's or an earlier
+    one's (ALAC and AAC share ``.m4a``, TASKS R318), with a log line: Settings
+    refuses that pair, so only a hand-edited setting reaches here with one, and
+    the files already made are the ones kept.
     """
     wanted = set(split_format_list(extras)) - {primary}
-    return tuple(fmt for fmt in FORMAT_ORDER if fmt in wanted)
+    chosen: list[str] = []
+    for fmt in FORMAT_ORDER:
+        if fmt not in wanted:
+            continue
+        clash = transcode.extension_clash(fmt, [primary, *chosen])
+        if clash:
+            log.warning(
+                "Also make %s left out: its .%s files would overwrite %s's",
+                fmt,
+                transcode.extension_for(fmt),
+                clash,
+            )
+            continue
+        chosen.append(fmt)
+    return tuple(chosen)
 
 
 @dataclass(frozen=True)
@@ -166,6 +186,8 @@ def make_extra_formats(
     mp3_vbr_quality: int = 0,
     opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT,
     vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT,
+    aac_bitrate_kbps: int = transcode.AAC_BITRATE_KBPS_DEFAULT,
+    primary: str = "",
     runner: transcode.Runner | None = None,
     hasher: derived_verify.PcmHasher | None = None,
 ) -> tuple[ExtraFormatResult, ...]:
@@ -173,7 +195,9 @@ def make_extra_formats(
 
     Runs on the post-rip daemon thread (never the GUI thread): each file is a
     full encode, then a full decode to check it. ``runner`` and ``hasher`` are
-    injected in tests; production runs the host's ffmpeg.
+    injected in tests; production runs the host's ffmpeg. ``primary`` is the
+    Output format, already made: a format that would overwrite its files is
+    refused by the adapter, not encoded (``transcode.extension_clash``).
     """
     results: list[ExtraFormatResult] = []
     for fmt, made in transcode.transcode_formats(
@@ -182,6 +206,8 @@ def make_extra_formats(
         mp3_vbr_quality=mp3_vbr_quality,
         opus_bitrate_kbps=opus_bitrate_kbps,
         vorbis_quality=vorbis_quality,
+        aac_bitrate_kbps=aac_bitrate_kbps,
+        already_made=(primary,) if primary else (),
         runner=runner,
     ):
         # Only the copies THIS pass wrote: a file left by an earlier rip beside a

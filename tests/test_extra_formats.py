@@ -61,7 +61,8 @@ def test_the_output_format_is_never_made_twice_and_order_is_fixed() -> None:
     # The Output format's own copy is its step's; here it is left out.
     assert extra_formats.formats_to_make("mp3", "mp3, opus") == ("opus",)
     # A name the validator would refuse is never guessed at.
-    assert extra_formats.formats_to_make("flac", "aac,flac,opus") == ("opus",)
+    assert extra_formats.formats_to_make("flac", "ape,flac,opus") == ("opus",)
+    assert extra_formats.formats_to_make("flac", "aac,opus") == ("opus", "aac")
     assert extra_formats.join_format_list(["opus", "wavpack"]) == "wavpack,opus"
     assert extra_formats.split_format_list(" opus , alac ") == ["opus", "alac"]
 
@@ -325,3 +326,90 @@ def test_an_extra_opus_rows_replaygain_reaches_the_report(tmp_path: Path) -> Non
     assert row["replaygain"] is not None
     assert row["replaygain"]["container"] == "opus"
     assert row["replaygain"]["tag_set"] == "R128_*"
+
+
+# --- AAC (TASKS R318) ----------------------------------------------------------
+
+
+def test_the_plan_carries_the_aac_bitrate_and_refuses_a_second_m4a(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AAC's bitrate reaches the encode through the plan; an Also make AAC
+    beside an ALAC Output format is left out of the plan, logged, never made."""
+    config = SimpleNamespace(
+        disc_image="off",
+        deemphasised_copy=False,
+        hdcd_check_after_rip=False,
+        output_format="flac",
+        extra_output_formats="aac",
+        mp3_vbr_quality=0,
+        aac_bitrate_kbps=160,
+    )
+    plan = derived_extras.plan_from_config(config, cue_emphasis.KEPT)
+    assert plan.formats == ("aac",) and plan.aac_bitrate_kbps == 160
+    seen: list[list[str]] = []
+    derived_extras.run_extras(
+        plan, _masters(tmp_path, 1), None, None, runner=_writing_runner(seen)
+    )
+    aac = next(a for a in seen if "aac" in a)
+    assert aac[aac.index("-b:a") + 1] == "160k"
+
+    with caplog.at_level("WARNING", logger="platterpus.extra_formats"):
+        assert extra_formats.formats_to_make("alac", "aac,opus") == ("opus",)
+    assert any("aac" in r.getMessage() and ".m4a" in r.getMessage()
+               for r in caplog.records)  # fmt: skip
+    # Two ticks sharing one extension: the earlier in the list order is made.
+    assert extra_formats.formats_to_make("flac", "aac,alac") == ("alac",)
+
+
+def test_make_extra_formats_will_not_overwrite_the_output_formats_files(
+    tmp_path: Path,
+) -> None:
+    """Even handed the pair directly, the AAC copy is refused, not encoded."""
+    master = _masters(tmp_path, 1)[0]
+    alac = master.with_suffix(".m4a")
+    alac.write_bytes(b"alac")
+    seen: list[list[str]] = []
+    (result,) = extra_formats.make_extra_formats(
+        ("aac",), [master], primary="alac", runner=_writing_runner(seen)
+    )
+    assert not result.ok and not result.transcode.ran and seen == []
+    assert "alac" in result.sentence() and alac.read_bytes() == b"alac"
+
+
+def test_the_aac_knob_and_the_m4a_clash_line_in_settings(qapp: object) -> None:
+    """The AAC bitrate is live only while AAC is made, holds the adapter's range,
+    and ticking AAC beside an ALAC Output format says why Save will refuse it."""
+    from platterpus.config import Config
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    dialog = SettingsDialog(Config(aac_bitrate_kbps=192))
+    spin = dialog._aac_bitrate_spin
+    assert not spin.isEnabled()
+    assert (spin.minimum(), spin.maximum()) == (
+        transcode.AAC_BITRATE_KBPS_MIN,
+        transcode.AAC_BITRATE_KBPS_MAX,
+    )
+    dialog._format_combo.setCurrentIndex(dialog._format_combo.findData("aac"))
+    assert spin.isEnabled() and dialog.to_config().aac_bitrate_kbps == 192
+    assert transcode.FORMAT_LOSSES["aac"] in dialog._wav_warning_label.text()
+    dialog._format_combo.setCurrentIndex(dialog._format_combo.findData("alac"))
+    assert not spin.isEnabled()
+    dialog._extra_formats_ticks.checks["aac"].setChecked(True)
+    assert spin.isEnabled()
+    warning = dialog._extra_formats_warning_label.text()
+    assert "AAC and ALAC both write .m4a" in warning, warning
+
+
+def test_run_extras_hands_the_output_format_to_the_clash_check(tmp_path: Path) -> None:
+    """A plan that names AAC beside an ALAC Output format (only possible from a
+    plan built by hand, past `formats_to_make`) still makes no AAC copy."""
+    plan = derived_extras.ExtrasPlan(
+        hdcd=False, deemphasised_copy=False, formats=("aac",), primary_format="alac"
+    )
+    seen: list[list[str]] = []
+    result = derived_extras.run_extras(
+        plan, _masters(tmp_path, 1), None, None, runner=_writing_runner(seen)
+    )
+    (aac,) = result.formats
+    assert not aac.transcode.ran and "alac" in aac.transcode.error and seen == []

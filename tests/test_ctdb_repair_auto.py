@@ -742,6 +742,7 @@ def test_the_derived_copies_are_made_again_from_the_repaired_flac(
         # with (the owner's "Do all" of 2026-12-05), never fall back to defaults.
         opus_bitrate_kbps: int,
         vorbis_quality: int,
+        aac_bitrate_kbps: int,  # TASKS R318, required for the same reason
     ) -> TranscodeResult:
         transcoded.append((list(paths), fmt))
         return TranscodeResult(transcoded=len(paths))

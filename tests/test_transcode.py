@@ -155,8 +155,9 @@ def test_wavpack_writes_wv_sibling_lossless_with_tags(tmp_path: Path) -> None:
 def test_supported_formats_are_the_transcode_targets() -> None:
     # FLAC is the native rip format (no transcode); these are the derived ones.
     # ALAC, AIFF, Opus and Vorbis joined on the owner's word (TASKS R217, KDD-48).
+    # AAC joined under the same approval (TASKS R318, 2026-12-16).
     assert SUPPORTED_FORMATS == {
-        "mp3", "wavpack", "wav", "alac", "aiff", "opus", "vorbis",
+        "mp3", "wavpack", "wav", "alac", "aiff", "opus", "vorbis", "aac",
     }  # fmt: skip
     assert "flac" not in SUPPORTED_FORMATS
 
@@ -168,6 +169,8 @@ def test_supported_formats_are_the_transcode_targets() -> None:
         ("aiff", "aiff", "pcm_s16be", "aiff"),
         ("opus", "opus", "libopus", "opus"),
         ("vorbis", "ogg", "libvorbis", "ogg"),
+        # TASKS R318: ffmpeg's own AAC encoder (never libfdk), in ALAC's muxer.
+        ("aac", "m4a", "aac", "ipod"),
     ],
 )
 def test_the_new_formats_encode_with_ffmpegs_own_encoders(
@@ -206,7 +209,7 @@ def test_the_new_formats_encode_with_ffmpegs_own_encoders(
 def test_every_format_that_loses_something_says_what() -> None:
     """The Settings warning's words exist for every format that cannot keep all."""
     assert set(transcode.FORMAT_LOSSES) <= SUPPORTED_FORMATS
-    assert {"wav", "alac", "opus", "vorbis"} <= set(transcode.FORMAT_LOSSES)
+    assert {"wav", "alac", "opus", "vorbis", "aac"} <= set(transcode.FORMAT_LOSSES)
     for fmt in ("mp3", "aiff"):  # each keeps every tag and embeds the cover
         assert fmt not in transcode.FORMAT_LOSSES
 
@@ -568,7 +571,7 @@ def _probe(path: Path, *entries: str) -> str:
 @pytest.mark.parametrize(
     ("fmt", "ext", "embeds"),
     [("alac", "m4a", True), ("aiff", "aiff", True), ("opus", "opus", False),
-     ("vorbis", "ogg", False)],
+     ("vorbis", "ogg", False), ("aac", "m4a", True)],
 )  # fmt: skip
 def test_real_new_formats_carry_tags_and_the_cover_where_they_can(
     tmp_path: Path, fmt: str, ext: str, embeds: bool
@@ -625,6 +628,8 @@ def test_opus_bitrate_and_vorbis_quality_reach_the_argv(tmp_path: Path) -> None:
         ("vorbis", "vorbis_quality", 11),
         ("vorbis", "vorbis_quality", -1),
         ("mp3", "mp3_vbr_quality", 10),
+        ("aac", "aac_bitrate_kbps", 64),
+        ("aac", "aac_bitrate_kbps", 400),
     ],
 )
 def test_an_out_of_range_encoder_setting_is_refused_at_the_argv(
@@ -638,7 +643,10 @@ def test_an_out_of_range_encoder_setting_is_refused_at_the_argv(
         calls.append(argv)
         return ToolRun.of(0)
 
-    settings = {"mp3_vbr_quality": 0, "opus_bitrate_kbps": 160, "vorbis_quality": 6}
+    settings = {
+        "mp3_vbr_quality": 0, "opus_bitrate_kbps": 160, "vorbis_quality": 6,
+        "aac_bitrate_kbps": 256,
+    }  # fmt: skip
     settings[setting] = value
     result = transcode_files(
         [master],
@@ -647,6 +655,95 @@ def test_an_out_of_range_encoder_setting_is_refused_at_the_argv(
         mp3_vbr_quality=settings["mp3_vbr_quality"],
         opus_bitrate_kbps=settings["opus_bitrate_kbps"],
         vorbis_quality=settings["vorbis_quality"],
+        aac_bitrate_kbps=settings["aac_bitrate_kbps"],
     )
     assert calls == [] and not result.ran and "outside" in result.error
     assert transcode.quality_problem("wavpack", 99, 999, 99) == ""
+
+
+# --- AAC (TASKS R318) ---------------------------------------------------------
+
+
+def test_the_aac_bitrate_reaches_the_argv(tmp_path: Path) -> None:
+    """Settings' AAC bitrate is what encodes, as `-b:a`, never `-q:a`.
+
+    A bitrate means the same on every ffmpeg; the native encoder's quality
+    scale changed meaning with its newer default coder.
+    """
+    master = _make_flac(tmp_path / "01 - A.flac")
+    seen: list[list[str]] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        seen.append(argv)
+        Path(argv[-1]).write_bytes(b"encoded")
+        return ToolRun.of(0)
+
+    result = transcode_files([master], fmt="aac", aac_bitrate_kbps=192, runner=runner)
+
+    assert result.ok and result.encoder_argv == tuple(seen[0])
+    argv = seen[0]
+    assert argv[argv.index("-c:a") + 1] == "aac"
+    assert argv[argv.index("-b:a") + 1] == "192k" and "-q:a" not in argv
+    assert result.replaygain is None  # the ipod muxer holds no loudness tag
+
+
+def test_extension_clash_names_the_format_whose_files_would_be_overwritten() -> None:
+    """ALAC and AAC share `.m4a`; nothing else shares an extension."""
+    assert transcode.extension_clash("aac", ["flac", "alac"]) == "alac"
+    assert transcode.extension_clash("alac", ["aac"]) == "aac"
+    assert transcode.extension_clash("aac", ["aac"]) == ""  # the same format
+    assert transcode.extension_clash("aac", ["opus", "mp3"]) == ""
+    assert transcode.extension_clash("flac", ["alac"]) == ""  # not a derived one
+    extensions = [transcode.extension_for(f) for f in SUPPORTED_FORMATS]
+    shared = {e for e in extensions if extensions.count(e) > 1}
+    assert shared == {"m4a"}
+
+
+def test_a_format_that_would_overwrite_another_is_not_encoded(tmp_path: Path) -> None:
+    """The adapter refuses where the files are written, whatever the caller
+    checked: the second `.m4a` format is not encoded and the first's files stay."""
+    master = _make_flac(tmp_path / "01 - A.flac")
+    alac = tmp_path / "01 - A.m4a"
+    alac.write_bytes(b"alac copy")
+    calls: list[list[str]] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        calls.append(argv)
+        Path(argv[-1]).write_bytes(b"encoded")
+        return ToolRun.of(0)
+
+    results = dict(
+        transcode.transcode_formats(
+            [master], fmts=("aac", "opus"), already_made=("alac",), runner=runner
+        )
+    )
+
+    assert not results["aac"].ran and "alac" in results["aac"].error
+    assert ".m4a" in results["aac"].error
+    assert results["opus"].ok  # the other formats are still made
+    assert alac.read_bytes() == b"alac copy"
+    assert all("aac" not in argv for argv in calls)
+    # Within one call too: the earlier format in the list is the one made.
+    within = dict(
+        transcode.transcode_formats([master], fmts=("alac", "aac"), runner=runner)
+    )
+    assert within["alac"].ok and not within["aac"].ran
+
+
+@_real_only
+def test_real_aac_decodes_whole_at_the_bitrate_asked(tmp_path: Path) -> None:
+    """Through the shipped argv and a real ffmpeg: an AAC stream in an MP4 that
+    decodes whole, with the master kept."""
+    flac = _make_real_flac(tmp_path)
+
+    result = transcode_files([flac], fmt="aac", aac_bitrate_kbps=128)
+
+    out = tmp_path / "01 - Song.m4a"
+    assert result.ok and out.exists() and flac.exists(), result
+    codec = _probe(out, "stream=codec_name")
+    assert "codec_name=aac" in codec, codec
+    decoded = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(out), "-f", "null", "-"],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert decoded.returncode == 0 and not decoded.stderr.strip(), decoded.stderr

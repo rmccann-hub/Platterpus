@@ -47,7 +47,8 @@ FLAC_FLOOR: Final[float] = 0.3
 #: master (Critical rule #4). WAV and AIFF are PCM itself; WavPack and ALAC are
 #: lossless like FLAC; MP3 VBR's smallest setting (``-V 9``) averages about 65
 #: kbit/s, 4.6 % of PCM, and Opus at 160 kbit/s and Vorbis at quality 6 are well
-#: above that on music, so MP3's floor stands for all three (TASKS R217).
+#: above that on music, so MP3's floor stands for all three (TASKS R217), and for
+#: AAC, whose smallest setting is 96 kbit/s (TASKS R318).
 DERIVED_FLOOR: Final[dict[str, float]] = {
     "flac": 0.0,
     "wavpack": 0.3,
@@ -57,6 +58,7 @@ DERIVED_FLOOR: Final[dict[str, float]] = {
     "aiff": 1.0,
     "opus": 0.04,
     "vorbis": 0.04,
+    "aac": 0.04,
 }
 
 

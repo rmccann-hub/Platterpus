@@ -88,6 +88,7 @@ set extra_output_formats ""
 set m3u_playlist off
 set opus_bitrate_kbps 160
 set vorbis_quality 6
+set aac_bitrate_kbps 256
 set update_channel stable
 set ripper_channel stable
 # The session points this at its own rips folder, inside the session folder.

@@ -88,6 +88,7 @@ class ExtrasPlan:
     mp3_vbr_quality: int = 0
     opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT
     vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT
+    aac_bitrate_kbps: int = transcode.AAC_BITRATE_KBPS_DEFAULT
     #: Write an M3U playlist for the FLACs and each format made (TASKS R218);
     #: ``primary_format`` is the Output format, whose copies get one too.
     playlist: bool = False
@@ -123,6 +124,9 @@ def plan_from_config(config: object, emphasis_handling: str) -> ExtrasPlan:
         ),
         vorbis_quality=int(
             getattr(config, "vorbis_quality", transcode.VORBIS_QUALITY_DEFAULT)
+        ),
+        aac_bitrate_kbps=int(
+            getattr(config, "aac_bitrate_kbps", transcode.AAC_BITRATE_KBPS_DEFAULT)
         ),
         playlist=bool(getattr(config, "m3u_playlist", False)),
         primary_format=str(getattr(config, "output_format", "flac") or "flac"),
@@ -291,6 +295,8 @@ def run_extras(
         mp3_vbr_quality=plan.mp3_vbr_quality,
         opus_bitrate_kbps=plan.opus_bitrate_kbps,
         vorbis_quality=plan.vorbis_quality,
+        aac_bitrate_kbps=plan.aac_bitrate_kbps,
+        primary=plan.primary_format,
         runner=runner,
     )
     lists = None
