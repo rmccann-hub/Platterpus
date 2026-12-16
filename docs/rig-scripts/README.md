@@ -188,6 +188,21 @@ every verb it uses:
 Unattended, like every rig run. The findings it serves: `docs/eac-parity.md`
 Part G.2.
 
+## Any drive, any disc: `anydrive.txt`
+
+**For a drive that is not the test rig's** (TASKS R137, part 2). Every test above
+reads the reference disc by name, and Drive mode and Drive speed read its tracks 3
+and 5. *Any drive*, in **Tools → Run tests…**, asks for any disc MusicBrainz and
+AccurateRip know, and the drive set up once. With nobody there it reads what the
+drive declares (the Full acceptance run's U, U3 and U2), checks its offset with
+cyanrip's own finder and measures its cache (the Drive setup check), reads track 1
+with no speed set, at 4x, at 24x and with none again (a drive that refuses a set
+speed is a finding, not a fault), and rips the whole disc three times: every track
+verified in every rip, each CRC the same in all three. Run tests gives its length for
+your drive (about two to five hours at the rig's recorded speed). It is generated from
+its blocks (`uiscript/blocks.py`, `ANY_DRIVE_ORDER`); edit those, never the file. Not
+evidence: its test bundle is the report on one drive.
+
 ## Round 38's drive test, and `drivetest.sh`
 
 **Round 38's procedure, run 2026-11-09 and 2026-11-10, is kept as it was run in

@@ -1,0 +1,21 @@
+# --- AE. LEAVE THE APP AS WE FOUND IT, AND SAY WHAT TO SEND -----------------
+# Your own settings come back when the session ends, as after every test; these
+# lines check the ones this run touched are back on the shipped defaults first.
+log --- AE. back to the shipped defaults ---
+set debug_logging off
+expect debug_logging off
+expect force_overread off
+expect-drive-offset
+expect-dialog none
+snapshot atend
+
+log =============================================================
+log DONE. Send the ONE file this run made: its test bundle, in the
+log folder of files to send, ~/platterpus-rig/bundles/, named for
+log this test and the time it ran. The window names it and opens
+log that folder when the run ends, and
+log Help → Report a problem → Open the folder of files to send
+log opens it at any time. It carries everything: this transcript,
+log the drive report, the app log, the drive-speed history, the
+log settings and every rip's text and -j record. No audio.
+log =============================================================

@@ -54,6 +54,14 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R225 (2026-12-16): the WCAG pixel measurements, over the palettes
+    # measured; one floor test counts them.
+    "test_accessibility_standards.py::test_a_marked_fields_border_is_3_to_1_against_both_sides": (
+        "test_the_measured_palettes_are_all_there"
+    ),
+    "test_accessibility_standards.py::test_under_forced_colours_a_marked_field_is_drawn_in_the_persons_colour": (
+        "test_the_measured_palettes_are_all_there"
+    ),
     # TASKS R213 (2026-12-16): each case is built with an expression; the table
     # has a floor test counting its cases.
     "test_classical_tags.py::test_only_what_musicbrainz_states_is_written": (

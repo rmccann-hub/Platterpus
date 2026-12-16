@@ -340,6 +340,19 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         blocks.combination(("drivesetup",)),
         when="Once for each new drive, and again after its firmware changes.",
     ),
+    # TASKS R137, part 2: the drive tests for a drive and a disc that are not
+    # the test rig's. Built from blocks (`blocks.ANY_DRIVE_ORDER`), so its
+    # file is generated and pinned like the Full acceptance run's.
+    PrebuiltTest(
+        "anydrive",
+        "Any drive",
+        "Your drive on any disc AccurateRip knows: what it declares, its offset "
+        "and cache, a set speed, and three whole-disc rips compared.",
+        run_sizes.FULL,
+        blocks.ANY_DRIVE_ORDER,
+        when="With a drive that is not the test rig's, to see how it reads and to "
+        "send us its test bundle.",
+    ),
     PrebuiltTest(
         "overreadprobe",
         "Over-read probe",

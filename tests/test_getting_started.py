@@ -334,6 +334,10 @@ _PICTURE_SHOWERS: dict[str, str] = {
     # TASKS R315 (2026-12-16): Report this drive's window shows the drive-speed
     # chart `svg_render` drew. Never a cover: the chart is our own SVG.
     "drive_report_dialog.py": "the drive-speed chart, our own SVG, never a cover",
+    # TASKS R225 (2026-12-16): a refused Settings field shows the desktop's own
+    # error or warning icon. A style's standard icon, never a disc's cover, so
+    # the walkthrough needs no placeholder for it.
+    "field_marks.py": "the desktop's error or warning icon on a refused Settings field",
 }
 _PICTURE_CALL: re.Pattern[str] = re.compile(r"\b(QPixmap|QImage|QMovie)\(|setPixmap\(")
 

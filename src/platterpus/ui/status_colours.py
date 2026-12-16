@@ -52,7 +52,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
@@ -92,8 +92,40 @@ def palette_is_dark(palette: QPalette) -> bool:
     return relative_luminance(window) < 0.2
 
 
+def forced_colours() -> bool:
+    """Whether the desktop asks for its own high-contrast colours (WCAG item 3).
+
+    Qt has no web-style ``forced-colors`` mode; its nearest equivalent, since
+    Qt 6.10, is the platform's contrast preference (a Windows contrast theme,
+    macOS *Increase contrast*, a desktop portal's high-contrast setting). When
+    it says high contrast, the person chose their colours, so ours give way to
+    theirs, as a browser's forced colours make them (TASKS R225): every status
+    colour becomes the palette's own text colour, and the marker beside it
+    (✓ ⚠ ⓘ ✖) carries the meaning alone, as it always could. No application
+    yet answers no. (PySide6 is pinned to 6.11, which has the hint.)
+    """
+    app = QApplication.instance()
+    if not isinstance(app, QApplication):
+        return False
+    # Each object held in a name of its own, ON PURPOSE. Measured with PySide6
+    # 6.11.3 (offscreen, 2026-12-16): `app.styleHints().accessibility()` in one
+    # expression raised "Internal C++ object (QAccessibilityHints) already
+    # deleted" on its first call, every time; with the style hints held first,
+    # three calls in a row answered. `tests/test_accessibility_standards.py`
+    # calls it repeatedly so a refactor into one line fails there.
+    hints = app.styleHints()
+    accessibility = hints.accessibility()
+    return accessibility.contrastPreference() == Qt.ContrastPreference.HighContrast
+
+
 def status_colour(level: str, palette: QPalette) -> str:
-    """The ``#rrggbb`` for ``level`` that is legible on ``palette``'s window."""
+    """The ``#rrggbb`` for ``level`` that is legible on ``palette``'s window.
+
+    Under :func:`forced_colours`, the palette's own text colour, whatever the
+    level: the person's colours, not ours.
+    """
+    if forced_colours():
+        return palette.color(QPalette.ColorRole.WindowText).name()
     variants = DARK_VARIANTS if palette_is_dark(palette) else LIGHT_VARIANTS
     return variants.get(level, variants[DEFAULT_LEVEL])
 

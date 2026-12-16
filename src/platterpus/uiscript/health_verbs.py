@@ -20,6 +20,11 @@ either. This verb asks, one aspect per step:
 * ``log`` — this launch's log holds no Python traceback;
 * ``diagnostics`` — what the app recorded as errors and warnings this launch,
   reported as info (a run provokes some on purpose, so a count is not a verdict);
+* ``setup`` — when setup last ended, how long it took and whether it installed
+  anything, reported as info (TASKS R292, R293): the time first-run setup takes
+  had never been measured, and the owner's uninstall-and-reinstall run measures
+  it; read from the record the setup window keeps (`platterpus.setup_runs`), so
+  it is there whichever launch ran setup;
 * ``dependencies`` — what the dependency dialog showed, judged rather than only
   photographed (TASKS R337; the fork's round 23 lap 1 §H3): the check finished,
   named every dependency the app checks, and found each one present at its
@@ -60,6 +65,7 @@ ASPECTS: tuple[str, ...] = (
     "drive-setup",
     "log",
     "diagnostics",
+    "setup",
     "dependencies",
 )
 
@@ -120,6 +126,12 @@ class HealthVerbsMixin:
             return
         if aspect == "drive-setup":
             self._record_drive_setup(step)
+            return
+        if aspect == "setup":
+            from platterpus import setup_runs
+
+            runs = setup_runs.load(setup_runs.history_path())
+            self._record(step, Outcome.INFO, "setup: " + setup_runs.describe(runs))
             return
         if aspect == "dependencies":
             from platterpus.deps.registry import SPECS

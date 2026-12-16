@@ -74,10 +74,12 @@ log = logging.getLogger(__name__)
 #: Its last clause says where the file goes (TASKS R294, the owner's route of
 #: 2026-12-09); the box at the end of the run gives the address and the
 #: too-large route in full (`send_folder.send_folder_lines`).
+#: One line, on purpose: at two it was 14 px of the 1,100 px screen's height
+#: the Any drive test's row needed (TASKS R137, 2026-12-16; measured at the
+#: pinned font, `tests/test_ui_opens_full_size.py`).
 INTRO: Final[str] = (
-    "Choose a test and press Run. Each run gets its own session folder, puts "
-    "your settings back when it ends, and packs one file to attach to a new "
-    "GitHub issue."
+    "Choose a test and press Run: it uses its own folder, restores your settings "
+    "and packs one file for a new GitHub issue."
 )
 
 #: The one line pointing at the C2 probe (the owner, 2026-11-23: it stays a rig
