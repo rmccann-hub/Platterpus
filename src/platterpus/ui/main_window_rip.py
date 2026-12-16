@@ -2169,10 +2169,12 @@ class RipMixin(MainWindowShared):
                 ),
             ),
             # Where paranoia reported read errors and skips, per track, from the
-            # same reading of the same record (v39, TASKS R44).
+            # same reading of the same record (v39, TASKS R44), and from the
+            # securing pass's own record when one was kept (v53, R44).
             "error_positions": error_positions_block(
                 getattr(self._rip_worker, "isrc_reading", None),
                 getattr(self._rip_worker, "retried_tracks", None),  # R131
+                securing=getattr(self._rip_worker, "securing_pass_reading", None),
             ),
             # What the drive declares, asked in full, from the same reading
             # (v44, the record's `/13` `drive_declared`).

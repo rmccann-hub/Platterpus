@@ -976,7 +976,22 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `at` and `message`, head and tail when many), `lines_elided`, `since`
 #      and `until` (the window, UTC), `port` (the drive's ATA port), `problem`
 #      (why not read) and `sentence`. Null until the check lands. Additions only.
-REPORT_SCHEMA_VERSION: int = 52
+# v53 (after 0.7.137 shipped v52; TASKS R44, the damaged disc of 2026-10-21 and
+#      2026-12-14): in each `disc.error_positions` row, `read_errors` and
+#      `skips` are paranoia's `READERR` and `SKIP` counters over every read
+#      when the row read them, and the list's own counts only otherwise, said
+#      by the new `counts_from` (`counters` or `list`): the list is capped at
+#      its first and last 500 entries, so track 18's said 1,000 where paranoia
+#      counted 2,076. `sectors_listed` counts the distinct sectors the list
+#      names (a sector is listed once per report: track 17's 28 entries on 16
+#      sectors), and the `error_positions_reported` sentence states the
+#      counters and names distinct sectors. And `disc.error_positions.
+#      securing_pass`: the same block from the securing pass's own `-j`
+#      record, its rows only for the tracks that pass read, each with
+#      `kept_read` saying whether the file holds that pass's read; absent when
+#      no securing pass record was kept. Its positions raise the same issues,
+#      worded as the securing pass's.
+REPORT_SCHEMA_VERSION: int = 53
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:

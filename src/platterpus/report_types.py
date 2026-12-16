@@ -355,8 +355,15 @@ class TrackErrorPositionsBlock(TrackDriveReadsFields):
     state: str
     #: Null unless ``state`` is ``read``: ``[]`` is the claim "none reported".
     positions: list[ErrorPositionEntry] | None
+    #: Paranoia's ``READERR`` and ``SKIP`` counters over every read when the row
+    #: read them, else the list's own counts (v53, TASKS R44; ``counts_from``).
     read_errors: int | None
     skips: int | None
+    #: v53: ``counters`` or ``list``; null with no list.
+    counts_from: str | None
+    #: v53: how many distinct sectors the list names (a sector is listed once per
+    #: report); null with no list.
+    sectors_listed: int | None
     #: The fork's own count of positions it did not keep; null when unread.
     error_positions_dropped: int | None
     #: Positions WE did not keep: past our bound, or unreadable entries.
@@ -408,6 +415,10 @@ class ErrorPositionsBlock(TypedDict):
     note: str
     tracks: list[TrackErrorPositionsBlock]
     rows_not_read: int
+    #: v53 (TASKS R44): the securing pass's own record, the same shape, its rows
+    #: only for the tracks that pass read; absent when no securing pass record
+    #: was read.
+    securing_pass: NotRequired[ErrorPositionsBlock]
 
 
 class DiscBlock(TypedDict):

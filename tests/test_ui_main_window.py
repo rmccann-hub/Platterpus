@@ -1790,14 +1790,20 @@ def test_a_replaced_reads_errors_are_placed_on_every_surface_the_finish_writes(
         failure_hint="",
         retried_tracks=_retried(),
         speed_attempts=[SpeedAttempt(1, 0, 0, clean=False)],
+        securing_pass_reading="the securing pass's reading",
     )
     # The worker's `-j` reading, as `disc.error_positions` records it.
-    # Two arguments since TASKS R131: the reading and the worker's retried tracks.
-    monkeypatch.setattr(
-        main_window_rip,
-        "error_positions_block",
-        lambda _reading, _retried=None: _error_positions(),
-    )
+    # Two arguments since TASKS R131: the reading and the worker's retried tracks;
+    # and the securing pass's own reading since TASKS R44, which must be handed on.
+    handed: list[object] = []
+
+    def _block(
+        _reading: object, _retried: object = None, securing: object = None
+    ) -> object:
+        handed.append(securing)
+        return _error_positions()
+
+    monkeypatch.setattr(main_window_rip, "error_positions_block", _block)
     rip_log = _rip_log()
     monkeypatch.setattr(window, "parse_rip_log_from_disk", lambda _path: rip_log)
     window._active_rip_params = None
@@ -1824,6 +1830,8 @@ def test_a_replaced_reads_errors_are_placed_on_every_surface_the_finish_writes(
     report = json.loads((tmp_path / "Album.platterpus.json").read_text("utf-8"))
     assert report["health_status"].startswith("No errors occurred in the reads kept")
     assert report["ripper_health_status"] == "2 ripping errors"
+    # TASKS R44: the window hands the securing pass's own reading to the block.
+    assert handed and set(handed) == {"the securing pass's reading"}
 
 
 def test_a_cancelled_rips_track_does_not_stay_ripping(

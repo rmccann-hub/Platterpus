@@ -52,6 +52,9 @@ from datetime import datetime
 from platterpus import inbound_text, one_frame_match
 from platterpus.data_tracks import audio_track_totals, is_data_track
 from platterpus.eac_error_positions import rows_by_track as positions_by_track
+from platterpus.eac_error_positions import (
+    securing_rows_by_track as securing_positions_by_track,
+)
 from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
 from platterpus.eac_header_rows import encoder_lines
@@ -655,13 +658,18 @@ def _render(
     # and the CTDB repair are facts the parsed log does not hold.
     chase_attempts = chase_attempts_by_track(retried_tracks)
     repairs = repaired_tracks_by_number(ctdb_result)
-    # Where each read was unsure, from the record's positions (R44, R131).
+    # Where each read was unsure, from each pass's record (R44, R131).
     positions = positions_by_track(error_positions)
+    securing_positions = securing_positions_by_track(error_positions)
     for track in rip_log.tracks:
         lines.extend(
             _track_block(
                 track,
-                positions=suspicious_lines(positions.get(track.number), track),
+                positions=suspicious_lines(
+                    positions.get(track.number),
+                    track,
+                    securing_positions.get(track.number),
+                ),
                 verified_reread=track.number in chased,
                 ctdb_track=ctdb_rows.get(track.number),
                 record=track_record_among(

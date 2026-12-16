@@ -1935,7 +1935,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **422 -> 465** (2026-12-03, TASKS R131): each row says whether a later pass re-read the track and which read its files hold (`reread_by_later_pass`, `kept_read`), from the worker's `retried_tracks` through `verified_read_chase.kept_read`; `kept_reads_by_track` and the docstring paragraph saying why. The row is built here, so the fact beside it is.
     # **422 -> 425** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): the row's `/15` `failed_reads` and C2 keys, built by `failed_reads_report.report_fields`.
     # **-> 468** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "error_positions.py": 468,
+    "error_positions.py": 560,  # TASKS R44 (2026-12-16): +92, the three damaged-disc defects: a row's counts from paranoia's counters (`TrackReads.counted`, `counts_from`), distinct sectors (`sectors`, `sectors_listed`), the securing pass's record as the block's `securing_pass` (`report_block` split into `_block`, `findings` into `_pass_findings`), the sentence on counters and distinct sectors, and the module docstring's account of each.
     # **1924 -> 1957** the 2026-10-21 known-fixes item 3: the `Read stability` line names skipped tracks AccurateRip did not confirm (`_listed_tracks` shared by both lines), and the comment on why the disc-level health sentence stays verbatim until the round 36 handshake.
     # **-> 1972** (2026-10-21): the entries above landed together on one branch.
     # **1924 -> 1952** (2026-10-21, TASKS R7, the verified-read chase): `_verified_reread_line`, the status-report line naming each track whose file is a single re-read AccurateRip verifies, beside the interrupted-pass line it mirrors. The decision and the reads live in `verified_read_chase.py` and `workers/verified_read_run.py`.
@@ -1963,7 +1963,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **2082 -> 2100** (2026-12-03, TASKS R44): the `error_positions` block runs through the three render entry points to each track block, which places EAC's `Suspicious position` lines after the pre-gap; the lines themselves are `eac_error_positions.py`.
     # **-> 2108** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **2108 -> 2115** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the unknown pre-gap row says what the re-read came to.
-    "eac_log_export.py": 2126,  # R254 (2026-12-14): +11, the `kernel_link` argument through the renderer to the status report's `SATA link` line (its words are `kernel_link.py`).
+    "eac_log_export.py": 2134,  # TASKS R44 (2026-12-16): +8, the securing pass's rows handed beside the album pass's to each track's `Suspicious position` lines (the lines are `eac_error_positions.py`). R254 (2026-12-14): +11, the `kernel_link` argument through the renderer to the status report's `SATA link` line (its words are `kernel_link.py`).
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2470,7 +2470,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1401 -> 1404** (2026-12-05, TASKS R207): `DiscBlock.release_found_by` (v50), how the release was found.
     # **1404 -> 1409** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the per-track `pregap_reread` block's field.
     # **1409 -> 1413** (2026-12-09, the fork's round 45 lap 9 S10): `.38`'s `Accurate stream measured:` header row, read by `accurate_stream_measured.py`; its field beside `accurate_stream`.
-    "report_types.py": 1442,  # +29 2026-12-14 (TASKS R254): `kernel_link`, schema v52, declared beside the rip report's other blocks with its line shape (`KernelLinkBlock`).
+    "report_types.py": 1453,  # TASKS R44 (2026-12-16): +11, schema v53's `counts_from`, `sectors_listed` and `securing_pass`, declared where the block is. +29 2026-12-14 (TASKS R254): `kernel_link`, schema v52, declared beside the rip report's other blocks with its line shape (`KernelLinkBlock`).
     # **761 -> 769** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `DiscBlock.lookup_disc_id` and `identity_check` (v34), each with its provenance, in the one place the report's shape is declared.
     # +23 on 2026-09-04: two SKIPs promoted to FAIL, with the reasoning that
     # separates them from the SKIP one branch up. "Nothing was given to look
@@ -2656,7 +2656,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4264 -> 4283** (merged 2026-12-07: TASKS R216 and R218's v50 notes and the extra formats' findings, under R207's one v50)
     # **4283 -> 4287** (2026-12-07, TASKS R217: schema 50's note for the copies' `replaygain` `container` and `tag_set`)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 4283 -> 4313.
-    "rip_report.py": 4370,  # R254 (2026-12-14): +21, schema v52's history note, the file's own rule, and `kernel_link` threaded through `build_report`, `_build` and `write_report` (the block is built in `kernel_link.py`). Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`; +18 2026-12-09: schema v51's note for `rip.accurate_stream_measured` and its block (round 45 lap 9 S10) (+2 with the import wrapped by ruff format)
+    "rip_report.py": 4385,  # TASKS R44 (2026-12-16): +15, schema v53's history note, the file's own rule; the fields are built in `error_positions.py`. R254 (2026-12-14): +21, schema v52's history note, the file's own rule, and `kernel_link` threaded through `build_report`, `_build` and `write_report` (the block is built in `kernel_link.py`). Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge; +16 2026-12-09 (the fork's round 45 lap 9 S9): schema v51's history note and the per-track `pregap_reread` block, built in `pregap_reread.py`; +18 2026-12-09: schema v51's note for `rip.accurate_stream_measured` and its block (round 45 lap 9 S10) (+2 with the import wrapped by ruff format)
     # **2677 -> 2720** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the v34 schema note, the comparison written into `disc` before `issues` reads it, the downgraded verdict kept apart from the AR level `issues` reads, and the two issue codes. The comparison lives in `disc_identity.py`.
     # +68 on 2026-09-04: round 15 split their P5 into P5 (121) and P5a (7,
     # "strings this document does NOT classify"). The addition is the two
@@ -3261,7 +3261,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5632 -> 5640** (2026-12-07, TASKS R217: the two settings passed to the post-rip encode and the CTDB repair's context)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 5633 -> 5667.
     # **5667 -> 5669** (2026-12-14, TASKS R294): the report-bundle line says where the file goes, from the one sentence in help_content.
-    "ui/main_window_rip.py": 5690,  # 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 5669 -> 5670, R350: choosing a cover file refreshes the panel's thumbnail. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): +1, the import of `run_window_modal`, which every question here now runs through (it holds only the window that asked). TASKS R357 (2026-12-14): +12, the rescue runs `cancel_rescue.rescue_after_cancel` (it waits past a read in flight before any signal), its log line and comment say so and no longer put the footer in `atexit`, and the module import. R254 (2026-12-14): +7, the finish handler starts the SATA link check, the report write forwards its answer and CTDB's log rewrite keeps it; the logic is `main_window_kernel_link.py`. Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
+    "ui/main_window_rip.py": 5692,  # TASKS R44 (2026-12-16): +2, the securing pass's record handed to the error positions block. 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 5669 -> 5670, R350: choosing a cover file refreshes the panel's thumbnail. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): +1, the import of `run_window_modal`, which every question here now runs through (it holds only the window that asked). TASKS R357 (2026-12-14): +12, the rescue runs `cancel_rescue.rescue_after_cancel` (it waits past a read in flight before any signal), its log line and comment say so and no longer put the footer in `atexit`, and the module import. R254 (2026-12-14): +7, the finish handler starts the SATA link check, the report write forwards its answer and CTDB's log rewrite keeps it; the logic is `main_window_kernel_link.py`. Merged 2026-12-07 with TASKS R310 (the drive review): the real count after the merge
     # **4932 -> 4958** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): the scanned disc ID snapshotted at Start, carried into `_last_disc`, and the comparison shown on the banner, the status line and the log when the rip ends.
     # **392 -> 414 on 2026-09-15**: four declarations — the settings snapshot, the
     # gate inputs, and the two post-rip ledgers — with the measurement that made
@@ -3834,7 +3834,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4671 -> 4699** (2026-12-04, TASKS R263): the securing pass gives the bar its whole pass's time left (`_securing_whole_pass_left`), read from the read that is running.
     # **4699 -> 4706** (2026-12-05, TASKS R216: `RipParameters.extra_output_formats`, so the free-space floor counts the ticked formats)
     # **4706 -> 4716** (TASKS R357 (2026-12-14)): the cancelled rip's log wait covers the rescue's wait (`cancel_rescue.RESCUE_READ_WAIT_S`), its docstring says why, and the module import; the `_exit` note no longer puts the footer in `atexit`.
-    "workers/rip_worker.py": 4716,
+    # **4716 -> 4730** (2026-12-16, TASKS R44): the securing pass's kept record read per track where it is kept (`_securing_reading`) and its property `securing_pass_reading`, for that pass's own error positions.
+    "workers/rip_worker.py": 4730,
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 
