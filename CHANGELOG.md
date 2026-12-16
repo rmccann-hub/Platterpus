@@ -25,6 +25,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: `scripts/check.py` now ends a failed test run with every failing test by name, read from the full output. Its printed output keeps only the head and tail, and on 2026-12-16 four real failures sat in the cut middle, so a run was reported clean apart from the expected ones when it was not.
+
 - For contributors: R369's test of a log printed without its disc's table now names its two cases as literal parameters, which `tests/test_dynamic_sweeps_declare_a_floor.py` requires (a computed population could generate no cases and pass having examined nothing) (TASKS R369).
 
 - For contributors: the EAC-layout log's *TOC of the extracted CD* table now lives whole in `eac_toc_table.py`, beside the whole-disc rows R369 gave it, and `eac_log_export.py` calls it; nothing in the log changes (TASKS R369).
