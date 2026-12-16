@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- Every release now re-checks the EAC parity record before it ships. `docs/eac-parity.md` names the release it was last checked for, the release check refuses a new version until it is moved, and a test keeps its status table in step with the task list on every change (TASKS R364, the owner's rule of 2026-12-16). The fork is asked to keep its own parity record the same way.
 - The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.
 
 ### Fixed

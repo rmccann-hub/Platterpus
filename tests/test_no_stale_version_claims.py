@@ -359,6 +359,33 @@ def test_the_release_facing_docs_are_stamped_current() -> None:
     )
 
 
+#: The line in the parity record that names the release it was last checked for.
+_PARITY_CHECKED: re.Pattern[str] = re.compile(
+    r"^\*\*Checked for release (\d+\.\d+\.\d+)\.\*\*", re.MULTILINE
+)
+
+
+def test_the_parity_record_was_checked_for_this_release() -> None:
+    """**Every release re-checks the EAC parity record** (the owner, 2026-12-16:
+    *"make sure parity data on both sides is updated as a rule on new
+    releases"*; TASKS R364). A footer stamp says when a doc was edited, which a
+    release can skip; this line says which release the parity record was READ
+    FOR, so a version bump is refused until someone has re-checked Part H.7
+    against `TASKS.md` and moved the line (`docs/architecture.md` §6.5, release
+    step 3). Between releases the line names the current one and passes."""
+    text = (_REPO_ROOT / "docs" / "eac-parity.md").read_text(encoding="utf-8")
+    found = _PARITY_CHECKED.findall(text)
+    assert len(found) == 1, (
+        f"docs/eac-parity.md must carry one '**Checked for release X.Y.Z.**' line; "
+        f"found {found}"
+    )
+    assert found[0] == __version__, (
+        f"docs/eac-parity.md was last checked for {found[0]}, and this is "
+        f"{__version__}: re-check the parity record (Part H.7 against TASKS.md, "
+        "and any F3 grade this release changes), then move the line"
+    )
+
+
 # --- §3 A version number must be backed by field evidence --------------------
 #
 # Maintainer ruling, 2026-08-19: the gate to 1.0.0 was implicitly "the suite is

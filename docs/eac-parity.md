@@ -4,6 +4,8 @@ The single home for *"can Platterpus output stand in for an EAC rip?"*. Four inv
 
 **For the current verdict, read Part H first, then Part F; for the 2026-10 verdict, Part E; for the framing, Part A**, which carries the framing the other parts assume — that *bit-identical audio* and *tracker-accepted log* are different goals with different answers, and conflating them is how this subject goes wrong.
 
+**Checked for release 0.7.137.** Every release re-checks this record before it ships, and this line names the release (the owner, 2026-12-16: *"make sure parity data on both sides is updated as a rule on new releases"*; TASKS R364). The check: Part H.7's table read against `TASKS.md` and brought up to date, and any Part F3 grade the release changes. `tests/test_no_stale_version_claims.py`, the version-bump gate, refuses a release while this line names an older one, and `tests/test_eac_parity_is_current.py` holds H.7 to `TASKS.md` on every commit. 0.7.137's check was made on 2026-12-16, after its release, when the rule began. The fork keeps its own rows in its `docs/eac-parity.md` under the same rule.
+
 ## Standing direction (KDD-36, 2026-09-21)
 
 **Read this before treating anything below as a target.** The four investigations
@@ -2180,7 +2182,7 @@ MusicBrainz lacks the disc (R206, R207); CTDB submission (R43); AccurateRip subm
 (R52, deferred). Then HTOA (out of scope), `Track quality`, more encoders, a second gap
 method, the tray lock, TOC manipulation and M3U.
 
-Where each stands on 2026-12-14 (TASKS R320). A row marked open is the item's home now;
+Where each stands for the release named in this file's *Checked for release* line (first written 2026-12-14 for TASKS R320). A row marked open is the item's home now;
 read its status there, not here.
 
 | Item | Row | Where it stands |
