@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- When MusicBrainz has no release for a disc, the offer to rip it as an unknown album also lists the CUETools database's (CTDB's) albums for it, and fills the track list from the one you choose when you tick its box (unticked by default; the CD-TEXT box and it are never both ticked). CTDB is asked once per disc scan, only after MusicBrainz said it has no release, the way the EAC plugin and CUERipper ask (`ctdb=0`, `metadata=default`); its albums can come from MusicBrainz by a near table of contents, Discogs, freedb or MusicBrainz's CD stubs. When the Cover Art Archive has no cover for the release you chose, or no release is chosen, the disc panel names the cover CTDB's answer has and offers *Use CTDB's cover*, which fetches it only when pressed and uses it at the next rip like a file of your own. Everything CTDB sends is checked first: text with a control character or over 300 characters is refused, and only the Cover Art Archive's own image links are ever followed (TASKS R209; parity with EAC's CTDB plugin and CUERipper).
+
 ### Changed
 
 - The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.

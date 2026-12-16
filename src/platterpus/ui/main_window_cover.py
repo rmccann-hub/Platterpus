@@ -102,6 +102,8 @@ class CoverPreviewMixin(MainWindowShared):
         self._disc_info_panel.cover_from_file_requested.connect(
             self._on_set_cover_art_from_file
         )
+        # CTDB's cover, offered when the archive has none (R209).
+        self._disc_info_panel.ctdb_cover_requested.connect(self._on_use_ctdb_cover)
 
     def _cover_key(self) -> CoverKey:
         """What the panel should show a cover for, read from the window now."""
@@ -118,9 +120,10 @@ class CoverPreviewMixin(MainWindowShared):
         """
         release_id, manual = key = self._cover_key()
         mode = self._config.cover_art
+        ctdb_line = self._ctdb_cover_line()  # also shows or hides its button
         if not manual and not release_id:
             self._disc_info_panel.set_cover(
-                None, None, cover_preview.no_release_sentence()
+                None, None, cover_preview.no_release_sentence() + ctdb_line
             )
             return
         if not manual and not mode:
@@ -137,8 +140,9 @@ class CoverPreviewMixin(MainWindowShared):
             return
         self._cover_pending.add(key)
         if manual:
+            ctdb_source = self._ctdb_cover_source(manual)
             self._cover_thread = self._cover_loader.start(
-                key, lambda: cover_preview.load_from_file(manual)
+                key, lambda: cover_preview.load_from_file(manual, ctdb_source)
             )
         else:
             self._cover_thread = self._cover_loader.start(
@@ -156,6 +160,10 @@ class CoverPreviewMixin(MainWindowShared):
         if key != self._cover_key():
             log.debug("dropping the cover preview for %r: the disc moved on", key)
             return
+        if image.archive_has_none and key[0]:
+            # The archive has no cover for this release: CTDB may (R209).
+            self._archive_has_none_for = (*self._archive_has_none_for[-7:], key[0])
+            self._ask_ctdb_for_album()
         self._show_cover(image)
 
     def _show_cover(self, image: CoverImage) -> None:
@@ -167,5 +175,5 @@ class CoverPreviewMixin(MainWindowShared):
         self._disc_info_panel.set_cover(
             image.thumbnail,
             image.large,
-            cover_preview.caption(image, embed, save_file),
+            cover_preview.caption(image, embed, save_file) + self._ctdb_cover_line(),
         )

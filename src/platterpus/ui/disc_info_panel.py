@@ -125,6 +125,8 @@ class DiscInfoPanel(QWidget):
     #: The button beside the cover line was pressed: the window asks for a file
     #: (`_on_set_cover_art_from_file`, the slot the album menu's action runs).
     cover_from_file_requested = Signal()
+    #: *Use CTDB's cover* was pressed (TASKS R209).
+    ctdb_cover_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -202,9 +204,19 @@ class DiscInfoPanel(QWidget):
             )
         )
         self._cover_button.clicked.connect(self.cover_from_file_requested)
+        # Shown only while CTDB offers a cover the archive lacks (R209).
+        self._ctdb_cover_button: QPushButton = QPushButton("Use CTDB's cover", self)
+        self._ctdb_cover_button.setToolTip(
+            plain_tooltip(
+                "Fetch the front cover the line names and use it at the next rip."
+            )
+        )
+        self._ctdb_cover_button.clicked.connect(self.ctdb_cover_requested)
+        self._ctdb_cover_button.setVisible(False)
         cover_row = QHBoxLayout()
         cover_row.setContentsMargins(0, 0, 0, 0)
         cover_row.addWidget(self._cover_value, stretch=1)
+        cover_row.addWidget(self._ctdb_cover_button, 0, Qt.AlignmentFlag.AlignTop)
         cover_row.addWidget(self._cover_button, 0, Qt.AlignmentFlag.AlignTop)
         form.addRow("Cover art:", cover_row)
 
@@ -538,6 +550,14 @@ class DiscInfoPanel(QWidget):
         self._cover_thumbnail.set_cover(
             thumbnail, large, "" if caption == _PLACEHOLDER else caption
         )
+
+    def set_ctdb_cover_offer(self, offered: bool) -> None:
+        """Show *Use CTDB's cover* while CTDB offers one (R209)."""
+        self._ctdb_cover_button.setVisible(offered)
+
+    def ctdb_cover_button(self) -> QPushButton:
+        """The button (the window's tests press it)."""
+        return self._ctdb_cover_button
 
     def cover_caption(self) -> str:
         """The cover line as shown (for the window's checks and for tests)."""
