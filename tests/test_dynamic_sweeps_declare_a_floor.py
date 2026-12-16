@@ -258,7 +258,7 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
         "test_every_prebuilt_test_is_in_full_a_duplicate_or_not_fulls"
     ),
     "test_full_run_every_disc.py::test_every_extra_section_declares_full_size_first": (
-        "test_full_ends_with_q_then_the_swaps_then_the_console_close"
+        "test_your_turns_come_first_and_the_run_ends_by_itself_at_q"
     ),
     "test_full_run_every_disc.py::test_a_cut_that_cannot_be_made_says_why_and_writes_nothing": (
         "NO FLOOR NEEDED: its two cases are literal Derived values typed in the "

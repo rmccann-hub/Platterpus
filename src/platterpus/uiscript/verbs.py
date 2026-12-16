@@ -318,8 +318,8 @@ _VERB_LIST: tuple[Verb, ...] = (
         "<seconds> is what the script expects, and past it the wait goes on (the "
         "step says so) up to a 10-hour ceiling, which ends the run and cancels "
         "that rip. `overnight` raises that ceiling to 16 hours for this step "
-        "alone: the damaged disc's whole-disc secure re-read, the last unattended "
-        "work of a Full acceptance run (TASKS R356)",
+        "alone (TASKS R356); no pre-built test asks for it since the damaged "
+        "disc's re-read rips tracks 1 to 17 (TASKS R360)",
     ),
     Verb(
         "cancel-rip",

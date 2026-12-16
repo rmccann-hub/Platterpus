@@ -10,14 +10,17 @@ tests, each defined once, here, as data.
   were always cut from one file, and they still are. **Full also runs its
   extras** (TASKS R260, the owner's *"Everything, one run"*): every other
   pre-built test that uses the reference disc, once, cut from its own file
-  (``uiscript/derived_blocks.py``) less what Full already does, then the parts
+  (``uiscript/derived_blocks.py``) less what Full already does, and the parts
   that need another disc, each asked for in the console (``swap-disc``): the
   Disc census of every other disc, a disc MusicBrainz does not know (TASKS R277,
-  which the person may skip), then the damaged disc and its secure re-read,
-  overnight (TASKS R356: every attended swap in one evening), and Read-speed
-  cap's console-close step, last of all. Each extra section is Full-size, so
-  Standard and Quick decline them (and never ask for a disc), and their lists
-  leave them out, so a person reads only what those sizes run.
+  which the person may skip), and the damaged disc with its secure re-read of
+  tracks 1 to 17 (TASKS R360). **Every part that needs the person runs first**
+  (TASKS R362, the owner's *"Your turns first"*: ``blocks.YOUR_TURNS``), then
+  the reference disc runs the rest alone and the run ends by itself; Read-speed
+  cap's console-close step, which ends a run, is its own test since. Each extra
+  section is Full-size, so Standard and Quick decline them (and never ask for a
+  disc), and their lists leave them out, so a person reads only what those
+  sizes run.
 * **Four bundles** (the owner's choice of all four, 2026-12-04): Drive tests,
   All discs census, Damaged disc and Short checks, each its tests' blocks
   joined, with setup once. The single tests ALL stay as they are, each its own
@@ -133,13 +136,24 @@ class PrebuiltTest:
         """What it runs, in order, by TITLE (never a block's internal name)."""
         if self.script_file:
             return (self.title,)
-        titles = [
-            blocks.title_of(name)
+        names = [
+            name
             for name in self.blocks
             # A smaller size declines the Full acceptance run's extras: not what it runs.
             if (self.size == run_sizes.FULL or name not in blocks.EXTRAS)
             and name not in blocks.UNTITLED
         ]
+        # The Full run's turns for the person, all of them in a row, are ONE
+        # entry (TASKS R362): it says where they fall, and eight titles made
+        # Run tests' description two lines taller, over its 1,100 px height cap.
+        turns = tuple(name for name in names if name in blocks.YOUR_TURNS)
+        titles: list[str] = []
+        for name in names:
+            if turns == blocks.YOUR_TURNS and name in turns:
+                if name == turns[0]:
+                    titles.append(blocks.YOUR_TURNS_TITLE)
+                continue
+            titles.append(blocks.title_of(name))
         for repeat in self.repeats:
             titles.append(f"{blocks.title_of(repeat.block)} ×{repeat.count}")
         return tuple(titles)
@@ -195,6 +209,12 @@ ALL_DISCS_CENSUS: Final[tuple[str, ...]] = (
     "censusloop",
 )
 
+#: What a test with the damaged disc's re-read cannot count (TASKS R263's
+#: `uncounted`). The estimate prices every rip on the reference disc's fourteen
+#: track lengths, so since TASKS R360 the re-read of tracks 1 to 17 (about an
+#: hour on 2026-12-15) is left out of the figure, as the hard tracks always were.
+_DAMAGED_UNCOUNTED: Final[str] = "the damaged disc's hour or more"
+
 #: The Damaged disc bundle: everything that uses the damaged disc.
 DAMAGED_DISC: Final[tuple[str, ...]] = (
     blocks.NEED_RIPPER,
@@ -219,14 +239,14 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         FULL_TEST,
         "Full acceptance",
-        "Every test on the reference disc once; then, in one evening, it asks "
-        "for each census disc, a disc MusicBrainz does not know and the damaged "
-        "disc, which it re-reads overnight. The one run that counts as evidence.",
+        "First, for about two hours, it asks you for each census disc, a disc "
+        "MusicBrainz does not know and the damaged disc; then every test runs on "
+        "the reference disc alone. The one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
-        uncounted="the damaged disc's hard tracks, which can add hours",
-        when="Before a release or a handshake close, overnight, with the damaged, "
-        "census and unknown discs to hand.",
+        uncounted=_DAMAGED_UNCOUNTED,
+        when="Before a release or a handshake close, when you can stay for its "
+        "first two hours with the damaged, census and unknown discs to hand.",
     ),
     PrebuiltTest(
         "fullonedisc",
@@ -277,10 +297,10 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "damageddisc",
         "Damaged disc",
         "With the damaged disc in: Read-speed cap's damaged-disc test, then a secure "
-        "re-read of the whole disc.",
+        "re-read of tracks 1 to 17.",
         run_sizes.FULL,
         DAMAGED_DISC,
-        uncounted="the damaged disc's hard tracks, which can add hours",
+        uncounted=_DAMAGED_UNCOUNTED,
         when="When the damaged disc is to hand and the drive can be left most of a "
         "day.",
     ),
@@ -369,6 +389,19 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         script_file="drivecapdamaged.txt",
         uncounted="the damaged disc's hard tracks, which can add hours",
         when="With the damaged disc in, when we ask you to.",
+    ),
+    # Read-speed cap's J, the Full acceptance run's last step until TASKS R362:
+    # closing the console ends a run, and the Full run now ends by itself, so
+    # the step is a short test of its own (the owner's "Your turns first").
+    PrebuiltTest(
+        "closeconsole",
+        "Close the console mid-rip",
+        "With the reference disc in, a rip starts and you close the test window "
+        "while it reads (the fork's PP-13): two minutes if you close it.",
+        run_sizes.FULL,
+        blocks.CLOSE_CONSOLE_ORDER,
+        when="Straight after a Full acceptance run, with the reference disc still "
+        "in: it was that run's last step.",
     ),
     PrebuiltTest(
         "disccensus",

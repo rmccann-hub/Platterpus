@@ -60,15 +60,16 @@ snapshot damagedsettingsdone
 # is an unattended run finishing early; the cost of under-budgeting was four
 # cascading failures and an ARCHIVAL section that produced no evidence at all.
 
-log --- N3. Secure re-read, damaged disc D: the rip: every track, read at least twice ---
+log --- N3. Secure re-read, damaged disc D: the rip: tracks 1 to 17, each read at least twice ---
 run-size full
 set rip_goal archival
 expect rip_goal archival
 expect output_format flac
-select-tracks all
+log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes 11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall
+select-tracks 1-17
 album damaged secure reread (run) (ripper)
 rip
-wait-for-rip 57600 overnight
+wait-for-rip 10800
 snapshot damagedafterrip
 screenshot damagedafterrip
 # `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE
@@ -106,7 +107,7 @@ set rip_goal fast_verified
 expect rip_goal fast_verified
 expect secure_rerip_dynamic on
 set write_eac_log_after_rip on
-set debug_logging off
+log debug logging stays as the run set it: a Full acceptance run turns it off in Q, its last section, and every run puts your own setting back when it ends
 expect force_overread off
 expect-drive-offset
 expect-dialog none
