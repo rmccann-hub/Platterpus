@@ -631,6 +631,30 @@ def ctdb_metadata_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
+def ctdb_submissions(tmp_path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Refuse, and record, every CTDB submission a test could make (TASKS R43).
+
+    Belt and braces beside the code's own gate (`ctdb/submission_gate.py`, pinned
+    closed by `tests/test_ctdb_submit.py`): a test that opens the gate in-process
+    to exercise the sender, and passes no poster, still reaches nothing, because
+    the default transport here raises ``OSError`` as a machine with no network
+    does. And the install's random user ID is made in the test's own folder, never
+    in `~/.config/platterpus`. Returns the URLs a submission was refused for.
+    """
+    from platterpus.adapters import ctdb_submit
+
+    asked: list[str] = []
+
+    def _refuse(url: str, body: bytes, headers: object) -> bytes:
+        asked.append(url)
+        raise OSError("tests must never send anything to CTDB (tests/conftest.py)")
+
+    monkeypatch.setattr(ctdb_submit, "_default_poster", _refuse)
+    monkeypatch.setattr("platterpus.paths.CTDB_USER_ID_PATH", tmp_path / "ctdb_user_id")
+    return asked
+
+
+@pytest.fixture(autouse=True)
 def _no_test_leaves_the_crash_dialog_armed() -> Generator[None, None, None]:
     """No test may leave the PRODUCT's fatal-error excepthook installed.
 

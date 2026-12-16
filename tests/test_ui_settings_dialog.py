@@ -871,6 +871,7 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         read_speed=8,
         ctdb_verify_after_rip=not shipped.ctdb_verify_after_rip,
         ctdb_repair_after_rip=not shipped.ctdb_repair_after_rip,
+        ctdb_submit_after_rip=not shipped.ctdb_submit_after_rip,
         verify_flac_after_rip=not shipped.verify_flac_after_rip,
         write_eac_log_after_rip=not shipped.write_eac_log_after_rip,
         rip_goal=GOAL_CUSTOM,
@@ -1649,3 +1650,43 @@ def test_a_save_refused_for_a_bad_value_shows_that_fields_tab_and_field(
         assert field.hasFocus() or QApplication.focusWidget() is field
     finally:
         dialog.close()
+
+
+# --- CTDB submission (TASKS R43, the owner's answers of 2026-12-16) ----------------
+
+
+def test_the_send_to_ctdb_row_is_there_off_greyed_and_says_what_ctdb_keeps(
+    qapp: QApplication,
+) -> None:
+    """Off by default ("Off until the proof passes"), greyed while the code's gate
+    is shut, and the visible note names the three things CTDB keeps (the owner's
+    "Random, made once per install") and that sending is not available yet."""
+    dialog = SettingsDialog(Config())
+    box = dialog._ctdb_submit_check
+    assert box.isChecked() is False
+    assert box.isEnabled() is False
+    note = dialog._ctdb_submit_note.text()
+    for words in (
+        "IP address",
+        "random ID made once for this install",
+        "never taken from your computer",
+        "drive's name",
+        "Not available in this version",
+    ):
+        assert words in note, words
+    assert dialog._ctdb_submit_note.textFormat() == Qt.TextFormat.PlainText
+    assert dialog.to_config().ctdb_submit_after_rip is False
+
+
+def test_the_row_keeps_a_saved_value_and_opens_with_the_gate(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from platterpus.ctdb import submission_gate
+
+    assert (
+        SettingsDialog(Config(ctdb_submit_after_rip=True))
+        .to_config()
+        .ctdb_submit_after_rip
+    )
+    monkeypatch.setattr(submission_gate, "SUBMISSION_ALLOWED", True)
+    assert SettingsDialog(Config())._ctdb_submit_check.isEnabled() is True

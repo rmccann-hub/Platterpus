@@ -78,6 +78,7 @@ from platterpus import (
 from platterpus.adapters.transcode import FORMAT_LOSSES
 from platterpus.config import Config
 from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
+from platterpus.ctdb import submission_gate
 from platterpus.paths import LOG_PATH
 from platterpus.settings_validation import ValidationIssue
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
@@ -114,6 +115,16 @@ from platterpus.update_check import CHANNEL_BETA, CHANNEL_STABLE
 from platterpus.user_settings import apply_user_edits, with_values
 
 log: logging.Logger = logging.getLogger(__name__)
+
+#: The Send to CTDB row's note (TASKS R43): what CTDB keeps, in the owner's
+#: words of 2026-12-16, and that sending is not available while the gate is shut.
+CTDB_SUBMIT_NOTE: Final[str] = (
+    "Sends each whole-disc rip that AccurateRip verified on every track, with no "
+    "read errors, to the CUETools database (CTDB), as EAC's CTDB plugin does. CTDB "
+    "keeps, with each one, your IP address, a random ID made once for this install "
+    "(never taken from your computer) and your drive's name. Not available in this "
+    "version: it opens once a test submission has been checked."
+)
 
 #: Where the read offset is changed, as the offset row names it (TASKS R348).
 DRIVE_SETUP_PATH: Final[str] = WINDOW_PATHS[DRIVE_SETUP]
@@ -830,6 +841,30 @@ class SettingsDialog(CenteredDialog):
         )
         form.addRow("CTDB repair:", self._ctdb_repair_check)
 
+        # --- CTDB submission (TASKS R43, the owner's answers of 2026-12-16) ---
+        # Off by default ("Off until the proof passes"), and greyed while the code's
+        # gate is closed (`ctdb/submission_gate.py`), so the person can read what
+        # sending would tell CTDB before it can happen. The note is visible text,
+        # not only a tooltip: a disabled box's tooltip is easy never to see.
+        self._ctdb_submit_check: QCheckBox = QCheckBox(
+            "Send verified rips to CTDB", self
+        )
+        self._ctdb_submit_check.setChecked(config.ctdb_submit_after_rip)
+        self._ctdb_submit_check.setEnabled(submission_gate.SUBMISSION_ALLOWED)
+        self._ctdb_submit_check.setToolTip(
+            "ON: after a rip that qualifies, its checksums and a sample of its "
+            "recovery data are sent to CTDB, confirming the entry it matches or "
+            "adding a new one; a rip repaired from CTDB, or with a track AccurateRip "
+            "has not verified, is never sent. OFF (default): nothing is sent; CTDB is "
+            "still looked up if the CTDB check is on. Greyed out until sending is "
+            "available."
+        )
+        form.addRow("CTDB submission:", self._ctdb_submit_check)
+        self._ctdb_submit_note: QLabel = QLabel(CTDB_SUBMIT_NOTE, self)
+        self._ctdb_submit_note.setTextFormat(Qt.TextFormat.PlainText)
+        self._ctdb_submit_note.setWordWrap(True)
+        form.addRow("", self._ctdb_submit_note)
+
         # --- FLAC encode-verify ---
         # Post-rip `flac --test` of each output FLAC (decode + MD5 check). On by
         # default — cyanrip (FFmpeg) doesn't self-verify, so this is a real check.
@@ -1412,6 +1447,7 @@ class SettingsDialog(CenteredDialog):
             "read_speed": self._read_speed_spin.value(),
             "ctdb_verify_after_rip": self._ctdb_verify_check.isChecked(),
             "ctdb_repair_after_rip": self._ctdb_repair_check.isChecked(),
+            "ctdb_submit_after_rip": self._ctdb_submit_check.isChecked(),
             "verify_flac_after_rip": self._verify_flac_check.isChecked(),
             "write_eac_log_after_rip": self._eac_log_check.isChecked(),
             "save_additional_art": self._additional_art_check.isChecked(),

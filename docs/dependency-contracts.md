@@ -859,6 +859,45 @@ MusicBrainz (Critical rule 5), once per disc scan, off the GUI thread.
   a timeout or no network is "not asked", retried once after 1.5 s. Each is a
   `CtdbMetadata` with its reason; nothing raises.
 
+## CTDB — submission (`adapters/ctdb_submit.py`), built but never sent
+
+TASKS R43, 2026-12-16. **Nothing is sent**: `ctdb/submission_gate.SUBMISSION_ALLOWED`
+is `False`, pinned by `tests/test_ctdb_submit.py`, and opens only on the owner's
+word after R43's acceptance. The contract is recorded so the builder and the dry
+run can be held to it now.
+
+- **Request** (`gchudov/cuetools.net@f2ec334:CUETools.CTDB/CUEToolsDB.cs:337-400`):
+  a plain-HTTP multipart POST to `submit2.php`, fields in this order: `parityfile=1`
+  (second POST only), `parity` (base64 of the first column's 8 parity words,
+  `Syndrome2Parity`, ported in `ctdb/syndrome_parity.py`), `syndrome` (base64 of the
+  first column's `npar` syndromes, little-endian words), `confirmid` (a
+  confirmation only), `ctdb=2`, `npar`, `maxid` (the newest entry id the lookup
+  returned), `toc`, `crc32` (signed decimal), `trackcrcs` (8 lower-case hex digits
+  each, spaces between), `confidence=1`, `userid`, `quality` (0 to 100), then
+  `drivename`, `barcode`, `artist`, `title` when not empty. The body is CUETools'
+  upload helper's (`UploadHelper/HttpUploadHelper.cs:34-111`), CRLF line ends; our
+  boundary is a hash of the content rather than the clock, so one rip builds one
+  body (`ctdb/submission.py`). Checked before it is built (`submission.check`):
+  32-bit CRCs, 8 to 16 syndromes of 16 bits, quality 0 to 100, a valid random
+  `userid` (`ctdb_user_id.py`), and texts with no control character and at most
+  300 characters, the rule CTDB's own answers meet on the way in.
+- **What the server keeps and refuses** (the `cuetools-database` source, 2016-03-18):
+  the IP address, `userid`, `drivename` and User-Agent of every submission
+  (`submit2.php:100-107`); refused: quality below 50 for a new entry (`:152`), a
+  client that has not seen the newest entry (`:168-171`), the same entry from the
+  same user ID or IP with the same drive (`:175-177`), a duplicate (`:180-183`), a
+  drive not in its list (`:186-190`), and a confirmation whose CRC, track CRCs,
+  parity or syndrome differ from the entry's (`:133-147`). `parity needed` asks for
+  a second POST with the whole syndrome record (`:115-131,192-193`).
+- **Answer we parse** (`ctdb_submit.parse_submit_answer`, never raises): the root
+  element's `status` (`success`, `error`, `parity needed`), `message` and `npar`
+  (`submit2.php:23-46`); version 1's plain text is read as the message.
+- **Measured 2026-12-16, read-only:** the live `lookup2.php` answers `Invalid
+  version` to `version=1`, the only version that returns an entry's stored
+  `parity`, and `lookup.php` is gone (404), so the stored value cannot be compared
+  before a real submission; the CTDB TOCID we compute for the reference disc equals
+  EAC's (`rbv6HzZ9MTKJWoGvgrfulbDjYqI-`, `output_reference/EAC_flac/…log:257`).
+
 ## AccurateRip database — one disc's dBAR file (`adapters/accuraterip_db.py`)
 
 Asked once, after a CTDB repair commits, about the repaired audio (TASKS R138,
