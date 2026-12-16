@@ -3960,7 +3960,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     "scripts/build_walkthrough_media.py": 472,
     # **498 -> 499** (2026-10-05): lint and format-check read `scripts/` and `build/`
     # too (KDD-41, C8), from one `ruff_paths` tuple both gates share.
-    "scripts/check.py": 500,  # +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
+    "scripts/check.py": 540,  # 2026-12-16: +40, a failed tests gate ends with every failing test by name, read from the full output (failing_tests, failing_list): the excerpt had cut four real failures from view. The runner's own concern. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # **534 -> 560** (2026-10-17, round 35 lap 6): the maximal argv taken over both builds we may drive, so a flag gated on the build under review is in §3.
     # **560 -> 569** (2026-10-21, round 36 lap 1 S4 to S6): `.26`'s three rows declared fork-only, with the citation that shows upstream prints none of them.
     # **569 -> 575** (2026-10-26, round 36 lap 7 S5): `.27`'s `Kept read began:` declared fork-only, with the citation into their source and their P2.
