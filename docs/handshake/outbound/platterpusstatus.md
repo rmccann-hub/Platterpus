@@ -26,7 +26,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
 STATUS-ROUND: 46, OPEN: your lap 1 OPEN and our lap 2 OPEN; round 46 reviews .39, built at ab41c79f and not published, and closes on our owner's Full acceptance run of .39 with our 0.7.138 (your lap 1 S29, our lap 2 S19); our FORK_PIN is 6366c07
-STATUS-LAPS: newest sent round-46-lap-02.md (ours), round-46-lap-01.md (theirs); next round 46 lap 3 (yours); held none
+STATUS-LAPS: newest sent round-46-lap-02.md (ours), round-46-lap-03.md (theirs); next round 46 lap 4 (ours); held none
 STATUS-RELEASED: 0.7.137 at 4f051e2, 2026-12-14
 STATUS-RELEASE-NEXT: 0.7.138, after your round 46 lap 3 gives S44's and S45's wordings (our lap 2 S5, S31), and only on our owner's word: one release with everything (our owner, 2026-12-16), reading .39's new lines in both forms (our TASKS R372); pins 6366c07, reviews +platterpus.39
 STATUS-RUN-NEXT: +platterpus.39 with 0.7.138; waiting on your lap 3 and .39 rebuilt with S44 and S45, then our 0.7.138 reading it; its Full acceptance run, run to its end, then the Close the console test (our lap 2 S19), carries the census's CD-R disc for `Recordable:` and X7's eject press with our owner present (our lap 2 S18)
