@@ -118,6 +118,7 @@ if TYPE_CHECKING:
     from platterpus.read_speed_ladder import SpeedAttempt
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
     from platterpus.rip_estimate import ReadRate
+    from platterpus.submit_url_toc import DiscToc
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel
     from platterpus.ui.drive_picker import DrivePicker
@@ -473,6 +474,8 @@ class MainWindowShared(_SeamBase):
         def _ctdb_cover_source(self, path: str) -> str: ...
         def _on_use_ctdb_cover(self) -> None: ...
         def _rip_metadata_for(self, params: RipParameters) -> RipMetadata: ...
+        # Defined in DiscFactsMixin (main_window_disc_facts.py; R369):
+        def _disc_toc_now(self) -> DiscToc | None: ...
 
         # Defined in DriveMixin (main_window_drive.py):
         def _reset_disc_view(self) -> None: ...

@@ -62,6 +62,7 @@ if TYPE_CHECKING:  # pragma: no cover — annotations only
         SecureReripBlock,
         TimingBlock,
     )
+    from platterpus.submit_url_toc import DiscToc
 
 #: Which ``verification.gates`` key each post-rip result feeds, and the record
 #: attribute holding that result.
@@ -102,6 +103,9 @@ class EacLogRender:
     #: The report's ``disc.error_positions`` block at finish, for each track's
     #: ``Suspicious position`` lines (TASKS R44).
     error_positions: object | None = None
+    #: The disc's own TOC from the scan, so a partial rip's *TOC of the
+    #: extracted CD* lists the whole disc (TASKS R369); ``None`` without one.
+    disc_toc: DiscToc | None = None
 
     def render(
         self, ctdb_result: object | None = None, kernel_link: object | None = None
@@ -128,6 +132,7 @@ class EacLogRender:
             retried_tracks=self.retried_tracks,
             error_positions=self.error_positions,
             kernel_link=kernel_link,
+            disc_toc=self.disc_toc,
         )
 
 

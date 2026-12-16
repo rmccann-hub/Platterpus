@@ -23,8 +23,12 @@ would prove nothing, so the oracle is not our copy: it is the disc ID cyanrip
 computed for the same disc (its ``DiscID:`` line), which EAC's own log of that
 disc also gives through the same rule.
 
-A partial rip's log lists only its tracks, so Picard reads a wrong ID from it;
-that is `TASKS.md` R369, open, and not pinned here as if it were right.
+**A partial rip** (TASKS R369): its log listed only the selected tracks, and
+Picard read the ID of a shorter disc from it (119 filed logs) or refused it (49).
+Its table now lists the whole disc, from the scan's TOC checked against the
+rip's own disc ID, and without one prints no rows, so Picard refuses the log
+rather than misread it. The TOC handed to the writer in these tests is EAC's
+own log of the disc read by the copied rule, not anything of ours.
 """
 
 from __future__ import annotations
@@ -32,11 +36,15 @@ from __future__ import annotations
 import base64
 import hashlib
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Final
 
+import pytest
+
 from platterpus.eac_log_export import render_eac_style_log
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
+from platterpus.submit_url_toc import DiscToc
 
 _REFERENCE: Final[Path] = Path(__file__).resolve().parents[1] / "output_reference"
 _FORK_LOG: Final[Path] = (
@@ -134,3 +142,56 @@ def test_picard_reads_the_disc_id_from_the_log_our_writer_renders() -> None:
     toc = _picard_toc(ours)
     assert toc[1] == 14
     assert _disc_id(toc) == _cyanrip_disc_id(raw)
+
+
+def _reference_toc() -> DiscToc:
+    """The reference disc's TOC as EAC's own log of it gives it, read by the rule."""
+    first, last, lead_out, *offsets = _picard_toc(_EAC_LOG.read_text(encoding="utf-16"))
+    return DiscToc(
+        first_track=first, last_track=last, lead_out=lead_out, offsets=tuple(offsets)
+    )
+
+
+def _partial_log(selected: tuple[int, ...], disc_toc: DiscToc | None) -> str:
+    """The writer's EAC-layout log of a rip of ``selected`` from the reference disc."""
+    parsed = parse_cyanrip_log(_FORK_LOG.read_text(encoding="utf-8"))
+    kept = tuple(t for t in parsed.tracks if t.number in selected)
+    assert len(kept) == len(selected), "the reference rip lost a track"
+    return render_eac_style_log(
+        replace(parsed, tracks=kept), disc_track_total=14, disc_toc=disc_toc
+    )
+
+
+@pytest.mark.parametrize("selected", [(1, 2), (3, 5), (14,)])
+def test_picard_reads_the_whole_discs_id_from_a_partial_rips_log(
+    selected: tuple[int, ...],
+) -> None:
+    """REGRESSION GUARD (R369): a rip of some of the disc's tracks gives Picard
+    the disc's own ID. Before, tracks 1 and 2 gave a two-track disc's ID with no
+    warning, and tracks 3 and 5 were refused."""
+    raw = _FORK_LOG.read_text(encoding="utf-8")
+    toc = _picard_toc(_partial_log(selected, _reference_toc()))
+    assert toc[1] == 14
+    assert _disc_id(toc) == _cyanrip_disc_id(raw)
+
+
+@pytest.mark.parametrize(
+    "disc_toc",
+    [
+        pytest.param(None, id="no-toc"),
+        pytest.param(
+            replace(_reference_toc(), lead_out=_reference_toc().lead_out + 1),
+            id="another-discs-toc",
+        ),
+    ],
+)
+def test_a_partial_rips_log_without_its_own_discs_toc_gives_picard_no_rows(
+    disc_toc: DiscToc | None,
+) -> None:
+    """Without the disc's own TOC (none, or one whose disc ID is not the rip's),
+    the table has no rows and says why: Picard refuses the log, where a table of
+    the selected tracks would have given it a shorter disc's ID."""
+    ours = _partial_log((1, 2), disc_toc)
+    assert "Not printed: the whole disc's table of contents" in ours
+    with pytest.raises(ValueError, match="Empty track list"):
+        _picard_toc(ours)

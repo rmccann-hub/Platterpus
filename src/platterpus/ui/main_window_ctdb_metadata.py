@@ -45,7 +45,6 @@ from platterpus.ctdb_metadata_offer import (
     CtdbMetadataOffer,
     offer_from_ctdb,
 )
-from platterpus.submit_url_toc import toc_from_submit_url
 from platterpus.ui.ctdb_album_offer import CtdbAlbumOffer
 from platterpus.ui.main_window_disc_facts import DiscFactsMixin
 from platterpus.ui.track_table import AlbumMetadata
@@ -93,8 +92,7 @@ class CtdbMetadataMixin(DiscFactsMixin):
 
     def _ctdb_disc_toc(self) -> DiscToc | None:
         """This scan's TOC for CTDB, from the address ``cyanrip -I`` printed."""
-        info = self._disc_facts_now()
-        toc = toc_from_submit_url(info.musicbrainz_submit_url) if info else None
+        toc = self._disc_toc_now()
         if toc is None:
             return None
         try:
