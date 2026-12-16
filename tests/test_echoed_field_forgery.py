@@ -330,6 +330,11 @@ _HEADER_ROWS: Final[dict[str, tuple[str, object, object]]] = {
         "",
     ),
     "outputs": ("Outputs:        mp3", "ri.output_formats", ""),
+    "read_libraries": (
+        "Read libraries: libcdio 1.0.0 forged; libcdio-paranoia 1.0.0 forged",
+        "ri.read_libraries",
+        "",
+    ),
     "tracks_to_rip": (
         "Tracks to rip:  1",
         "tracks_to_rip+tracks_to_rip_numbers",
@@ -379,6 +384,13 @@ _INSERTED_INTO_THE_BASE: Final[dict[str, tuple[str, str]]] = {
     "accurate_stream_measured": (
         "Accurate stream:",
         "Accurate stream measured: not measured: a disc image has no drive to measure",
+    ),
+    # `.39`'s row, directly below `Encoder:` (the fork's round 46 lap 1 S9;
+    # `cyanrip@598772e6:src/cyanrip_log.c:1586`), in its golden reference's form.
+    "read_libraries": (
+        "Encoder:",
+        "Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia "
+        "10.2+2.0.0 x86_64-pc-linux-gnu",
     ),
 }
 
@@ -588,6 +600,12 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
         "`Accurate stream:` at column 0, read from `cyanrip@6366c078:src/"
         "cyanrip_log.c:1549` (the fork's round 45 lap 9 S10). The first committed "
         "`.38` rip with the flag retires this"
+    ),
+    "read_libraries": (
+        "`.39`'s row, printed by no published build yet; its place, in the header "
+        "directly below `Encoder:` at column 0, read from `cyanrip@598772e6:src/"
+        "cyanrip_log.c:1586` (the fork's round 46 lap 1 S9). The first committed "
+        "`.39` rip retires this"
     ),
 }
 

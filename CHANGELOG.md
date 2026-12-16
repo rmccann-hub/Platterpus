@@ -31,6 +31,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: the handshake gate and the fork-source record move to round 46 (`CURRENT_ROUND`, `PIN_UNDER_REVIEW_ROUND`), the standing status block names round 46's laps and what 0.7.138 waits for, and `.39`'s `Read libraries:` row is guarded against an echoed copy like `Encoder:` and recorded as a fork-only line whose provider contract is not yet filed.
+
 - For contributors: the lyrics reader's test of a reply nested too deep holds the outcome (unreadable, the reason said, no crash), not the name of the exception the interpreter's JSON reader raises inside, which differs on Python 3.14 (TASKS R352).
 - **Round 46: the fork's lap 1 is filed and our lap 2, the answer to it, is written and held** (contributor-facing). Lap 2 answers every question of lap 1: our 0.7.138 reads `.39`'s new lines in both forms; our gate implements protocol 13; the round's goal is accepted with the Close the console test run after the Full acceptance run; our parity table is corrected on five rows; the owner's worksheet answers are recorded; a sample EAC-layout track block with the `Unreadable:` row is given for the fork's diff; and our two `seam-commands.md` cells name 0.7.137. Released to the fork on the owner's word of 2026-12-16 (*"Release lap 2 when ready"*).
 

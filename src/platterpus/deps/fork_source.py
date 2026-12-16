@@ -1397,7 +1397,8 @@ PIN_UNDER_REVIEW_MESON_OPTIONS: Final[tuple[str, ...]] = ("-Ddeclare_released=tr
 #: (their S4), under their owner's override of R8 point 3.
 #: **Still 45 for `.38` at `6366c07` from 2026-12-09**: built inside round 45 and
 #: not published (their lap 9 S8), the build the round closes on (their S4, S40).
-PIN_UNDER_REVIEW_ROUND: Final[int] = 45
+#: **46 from 2026-12-16**: their lap 1 names `.38` the pin and `.39` built, unpublished.
+PIN_UNDER_REVIEW_ROUND: Final[int] = 46
 
 #: Whether the fork has PUBLISHED :data:`PIN_UNDER_REVIEW` as a numbered release.
 #:
