@@ -2661,6 +2661,11 @@ def test_metadata_contains_colon_checks_every_cyanrip_field() -> None:
     assert _metadata_contains_colon(clean, "urn:mbid") is True  # release id
     # …and the fields that were already covered still trigger it.
     assert _metadata_contains_colon(replace(clean, album_title="X: Y"), "m") is True
+    # The classical work tags are escaped too (TASKS R213).
+    from platterpus.classical_tags import ClassicalTags
+
+    work = TrackTag(number=1, title="T", classical=ClassicalTags(work="Op. 47: No. 1"))
+    assert _metadata_contains_colon(replace(clean, tracks=(work,)), "m") is True
 
 
 def test_unknown_rip_tagging_runs_off_the_gui_thread(

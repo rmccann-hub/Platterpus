@@ -112,6 +112,13 @@ the ripper adds itself. After a rip of the disc it also lists every tag in each
 file, read back from the file itself, so a tag that did not make it into the
 file shows by its absence. **Copy all** copies the lot.
 
+**Classical music**: when MusicBrainz says a track performs a work, the track
+gets that work and its composers as tags (**WORK**, **COMPOSER**), and when the
+work is a numbered movement of a larger one, the movement's name, number and
+count too (**MOVEMENTNAME**, **MOVEMENT**, **MOVEMENTTOTAL**), named as MusicBrainz
+Picard names them, so a player that groups by work can. Only what MusicBrainz
+states is written; a track it says nothing about gets none of them.
+
 ## Understanding the results — is my rip trustworthy?
 
 After a rip, a bold **verification banner** tells you at a glance whether the

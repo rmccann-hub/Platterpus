@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Literal
 # The explicit form is what makes that legal under `no_implicit_reexport`.
 from platterpus import diagnostics
 from platterpus.adapters.ripper_log_verify import LogVerification
+from platterpus.classical_tags import ClassicalTags
 from platterpus.killable import KillableCommand, was_cancelled
 from platterpus.parsers.cd_info import DiscInfo as DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
@@ -373,7 +374,10 @@ class TrackTag:
     milliseconds (None when unknown) — a silent passthrough the ripper doesn't
     use, but the rip worker uses it to weight the overall progress bar by each
     track's real length (a long track is a bigger slice), which makes the ETA
-    track wall-clock instead of oscillating per track.
+    track wall-clock instead of oscillating per track. `classical` is the work
+    and movement tags MusicBrainz's work relationships state (TASKS R213,
+    `classical_tags.py`), a silent passthrough like `isrc`; empty when it
+    states none.
     """
 
     number: int
@@ -381,6 +385,7 @@ class TrackTag:
     artist: str = ""
     isrc: str = ""
     length_ms: int | None = None
+    classical: ClassicalTags = ClassicalTags()
 
 
 @dataclass(frozen=True)

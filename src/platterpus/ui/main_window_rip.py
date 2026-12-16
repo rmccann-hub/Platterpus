@@ -88,6 +88,7 @@ from platterpus.adapters.transcode import (
 )
 from platterpus.adapters.transcode import extension_for as transcode_extension_for
 from platterpus.cancel_cause import CancelCause
+from platterpus.classical_tags import ClassicalTags
 from platterpus.ctdb.decode import decode_flac_to_pcm
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
@@ -314,6 +315,9 @@ def _metadata_contains_colon(metadata: RipMetadata | None, release_id: str) -> b
         ":" in (track.title or "")
         or ":" in (track.artist or "")
         or ":" in (track.isrc or "")
+        # The classical tags are escaped too (TASKS R213); a work title holds a
+        # colon more often than not.
+        or any(":" in value for _key, value in track.classical.tag_pairs())
         for track in metadata.tracks
     )
 
@@ -1082,6 +1086,9 @@ class RipMixin(MainWindowShared):
             barcode = detail.summary.barcode
             label = detail.summary.label
             isrc_by_number = {t.number: t.isrc for t in detail.tracks}
+            # The work and movement tags (TASKS R213): the same number-keyed,
+            # MusicBrainz-only passthrough as the ISRC.
+            classical_by_number = {t.number: t.classical for t in detail.tracks}
             # Per-track MusicBrainz durations (ms), same number-keyed passthrough
             # as ISRC. The worker uses these to weight the overall progress bar by
             # each track's real length so the ETA tracks wall-clock (a long track
@@ -1089,6 +1096,7 @@ class RipMixin(MainWindowShared):
             length_ms_by_number = {t.number: t.length_ms for t in detail.tracks}
         else:
             genre, disc_number, total_discs, isrc_by_number = "", 1, 1, {}
+            classical_by_number = {}
             catalog_number, barcode, label = "", "", ""
             length_ms_by_number = {}
         return RipMetadata(
@@ -1108,6 +1116,7 @@ class RipMixin(MainWindowShared):
                     artist=t.artist_credit,
                     isrc=isrc_by_number.get(t.number, ""),
                     length_ms=length_ms_by_number.get(t.number),
+                    classical=classical_by_number.get(t.number, ClassicalTags()),
                 )
                 for t in self._track_table.tracks()
             ),

@@ -2159,7 +2159,7 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 21 | Logs Picard can read | Picard reads EAC, XLD and whipper logs ([Picard][h-picard-log]) | Convenience | **Plan** | Untested whether it reads ours; handing Picard the disc ID may be simpler | R212 |
 | 22 | AcoustID fingerprints | cyanrip `-k`, dBpoweramp, EAC 1.x by default | — | **Skip** | Privacy, an API key, and chromaprint in the fork build, for no gain to the rip | — |
 | 23 | Tag-tidying rules ("The X" to "X, The", one genre, split "feat.") | dBpoweramp ([advanced][h-dbp-adv]) | Convenience | **Skip** | Low value, a matter of taste, and MusicBrainz's own style already decides these | — |
-| 24 | Classical work and movement tags | dBpoweramp ([help][h-dbp-help]) | Metadata | **Plan** | MusicBrainz has the work relationships; check what we write first | R213 |
+| 24 | Classical work and movement tags | dBpoweramp ([help][h-dbp-help]) | Metadata | **Done** 2026-12-16 (*Plan* at the survey) | We wrote none before. WORK and COMPOSER when MusicBrainz says the recording performs a work; MOVEMENTNAME, MOVEMENT and MOVEMENTTOTAL only when that work is a numbered part of one other, by Picard's names; never guessed. Shown in the tag view before the rip | R213 |
 | 25 | Rip on insert, off by default | fre:ac ([discussion][h-freac-auto]), Sound Juicer ([NEWS][h-sj-news]), dBpoweramp Batch Ripper ([batch][h-dbp-batch]) | Convenience | **Done 2026-12-05** | Settings → *When a disc goes in*: a disc MusicBrainz matched after it went in starts after a 10 s countdown with Cancel; never unknown, never during a rip or test run | R214 |
 | 26 | Several drives at once; auto-loaders | fre:ac ([HA][h-freac-ha]), dBpoweramp ([batch][h-dbp-batch]) | Convenience | **Skip**: two drives declined on the owner's word, 2026-11-25; robots out of scope | *"whether to rip from two drives at once (R215) no."* (PLANNING KDD-48) | R215 (closed) |
 | 27 | Several output formats in one rip | dBpoweramp, cyanrip `-o` ([README][h-cy]), Rubyripper, abcde, Asunder ([site][h-asu]) | Convenience | **Done 2026-12-05**: Settings' *Also make* | The transcode adapter loops over the chosen formats | R216 |
@@ -2202,7 +2202,7 @@ read its status there, not here.
 | The tray lock | R223 | **Built** 2026-12-03; **open** until the rig shows it |
 | TOC manipulation | R222 | **Closed** 2026-12-09: the 2026-12-04 census found no protected disc |
 | M3U playlist | R218 | **Done** 2026-12-05 |
-| H.6's other *Plan* items | R212, R213 | **Open**: whether Picard reads our log (R212); classical work and movement tags (R213) |
+| H.6's other *Plan* items | R212, R213 | **Open**: whether Picard reads our log (R212); classical work and movement tags **done** 2026-12-16 (R213) |
 | Check and fix an old rip | R204 | **Built** 2026-12-05; **open** until it is run on real old rips |
 | H.8's checks | R358 | **Open**: each needs a disc, a drive or a source this survey did not have |
 
