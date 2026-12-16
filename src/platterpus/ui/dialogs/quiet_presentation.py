@@ -154,9 +154,16 @@ class FrontEvent:
 #: :func:`keep_under_the_program_in_front` recorded, oldest first. GUI thread only.
 _front_events: list[FrontEvent] = []
 
-#: ``{id(window): monotonic seconds}`` of the last click or key the person gave
-#: each top-level window (:func:`note_input`). GUI thread only.
-_last_input: dict[int, float] = {}
+#: Name of the Qt dynamic property that holds, on a top-level window itself, the
+#: monotonic seconds of the person's last click or key in it (:func:`note_input`).
+#:
+#: On the window, not in a dict keyed by ``id(window)`` (TASKS R378): CPython
+#: hands a freed window's address to the next object of its size, so a window
+#: shown within :data:`_INPUT_GRACE_S` of a clicked one closing inherited that
+#: click, and its unasked activation went unrecorded. Seen in CI on 2026-12-16
+#: (PR #635); the same trap ``auto_center.CENTERED_PROPERTY`` records as BUG-10.
+#: A property dies with the window's C++ side, so nothing stale can outlive it.
+LAST_INPUT_PROPERTY: Final[str] = "platterpusLastInputAt"
 
 
 def present_quietly(enabled: bool) -> None:
@@ -242,9 +249,19 @@ def _record(widget: QWidget, what: str) -> None:
 def note_input(widget: QWidget) -> None:
     """The person clicked or typed in ``widget``'s window: its activation is theirs."""
     try:
-        _last_input[id(widget.window())] = time.monotonic()
+        widget.window().setProperty(LAST_INPUT_PROPERTY, time.monotonic())
     except RuntimeError:
+        # A wrapper whose C++ object is already gone: no window to remember.
         return
+
+
+def _last_input_at(window: QWidget) -> float:
+    """Monotonic seconds of the person's last click or key in ``window``; 0.0 if none."""
+    try:
+        value = window.property(LAST_INPUT_PROPERTY)
+    except RuntimeError:
+        return 0.0
+    return value if isinstance(value, float) else 0.0
 
 
 def note_window_activated(widget: QWidget) -> None:
@@ -261,7 +278,7 @@ def note_window_activated(widget: QWidget) -> None:
     activated_at = time.monotonic()
 
     def judge() -> None:
-        if _last_input.get(id(widget), 0.0) >= activated_at - _INPUT_GRACE_S:
+        if _last_input_at(widget) >= activated_at - _INPUT_GRACE_S:
             return
         _record(widget, "activated")
 
