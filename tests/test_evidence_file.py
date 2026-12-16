@@ -494,3 +494,30 @@ def test_the_folders_of_0_7_134s_full_acceptance_run_have_filed_names() -> None:
     assert staged_name(f"album/derived opus{tag}/x.log") == "derivedopus.log"
     # A folder with anything but lowercase letters and digits is not guessed at.
     assert staged_name("album/Some Album/x.log") is None
+
+
+def test_the_members_0_7_137s_full_acceptance_run_added_have_filed_names() -> None:
+    """0.7.137's Full acceptance run (2026-12-14, filed 2026-12-16) brought six
+    new rip folders (the fork's I1 to I3 and Q, the cancelled securing pass and
+    Z10's unknown disc), the bundle's rip-log count and the section times the
+    estimate learns from. Each files under one name, so the filing tool does
+    not refuse the first bundle that carries them, and the console's
+    windows-to-front record has one too."""
+    from evidence_names import staged_name
+
+    stamp = "20261214t225352 platterpus-fork-g6366c07"
+    for folder, filed in (
+        ("sigterm after read", "sigtermafterread"),
+        ("sigterm opening", "sigtermopening"),
+        ("sigterm reread", "sigtermreread"),
+        ("second reader", "secondreader"),
+        ("securing cancel", "securingcancel"),
+        ("unknown disc", "unknowndisc"),
+    ):
+        rel = f"album/{folder} {stamp}/{folder} {stamp}.log"
+        assert staged_name(rel) == f"{filed}.log", rel
+    assert staged_name("RIPLOGS.txt") == "riplogs.txt"
+    assert staged_name("WINDOWS-TO-FRONT.txt") == "windowstofront.txt"
+    times = "session/artifacts/06platterpus/run-section-times.jsonl"
+    assert staged_name(times) == "runsectiontimes.jsonl"
+    assert staged_name("applog/run-section-times.jsonl") == "runsectiontimes.jsonl"

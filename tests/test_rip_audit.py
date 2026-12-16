@@ -604,6 +604,49 @@ def test_a_resolved_medium_does_not_warn(tmp_path: Path) -> None:
     assert album.worst == LEVEL_OK
 
 
+def test_an_unknown_disc_rip_has_no_disc_of_a_set_to_identify(tmp_path: Path) -> None:
+    """The Full acceptance run of 2026-12-14, Z10 (TASKS R359): the first run to
+    rip an unknown disc failed `expect-album-audit` because this check reached
+    only a note for it. The report records the unknown mode and no release, so
+    the check reaches ok, by that fact."""
+    report = _healthy()
+    report["disc"] = {
+        "unknown": True,
+        "release_found_by": "no_release",
+        "musicbrainz_release_id": None,
+        "medium_basis": None,
+        "medium_undetermined": False,
+    }
+    album = audit_album(_write(tmp_path / "a", report, flac_sizes=[_BIG]))
+    medium = album.by_check["medium"]
+    assert [f.level for f in medium] == [LEVEL_OK]
+    assert "unknown-disc rip" in medium[0].text
+
+
+def test_an_unknown_disc_rip_that_names_a_release_warns(tmp_path: Path) -> None:
+    """Unknown mode with a release id contradicts itself: the tags may be that
+    release's, and which disc of it is not recorded, so it is not ok."""
+    report = _healthy()
+    report["disc"] = {
+        "unknown": True,
+        "musicbrainz_release_id": "53d0f596-95a3-4e60-b4aa-09f5f7532b1e",
+        "medium_basis": None,
+    }
+    album = audit_album(_write(tmp_path / "a", report, flac_sizes=[_BIG]))
+    assert [f.level for f in album.by_check["medium"]] == [LEVEL_WARN]
+
+
+def test_a_report_that_records_no_medium_and_no_mode_still_only_notes(
+    tmp_path: Path,
+) -> None:
+    """The old report shape says nothing either way: the note stays, so a run
+    that needs the disc identified still sees that it was not."""
+    report = _healthy()
+    report["disc"] = {"medium_basis": None}
+    album = audit_album(_write(tmp_path / "a", report, flac_sizes=[_BIG]))
+    assert [f.level for f in album.by_check["medium"]] == [LEVEL_NOTE]
+
+
 # --- the headline nobody has had yet -----------------------------------------
 
 

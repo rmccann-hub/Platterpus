@@ -17,6 +17,11 @@ FIXED: dict[str, str] = {
     "MANIFEST.txt": "manifest.txt",
     "SETTINGS.json": "settings.json",
     "SOURCES.txt": "sources.txt",
+    # 0.7.137's bundles (first filed 2026-12-16): the count of rip logs a run's
+    # bundle carries against the rips it made (TASKS R355), and the windows that
+    # came to the front while they must not (R346).
+    "RIPLOGS.txt": "riplogs.txt",
+    "WINDOWS-TO-FRONT.txt": "windowstofront.txt",
     # The drive report every bundle carries from 0.7.133 (first filed 2026-12-04).
     "drive-report.txt": "drivereport.txt",
     # A `--run-script` run's own bundle carries the settings file at its top
@@ -32,6 +37,16 @@ FIXED: dict[str, str] = {
 
 #: Album folders by how their names begin, longest first (the Full acceptance run's folders).
 ALBUMS: tuple[tuple[str, str], ...] = (
+    # 0.7.137's Full acceptance run (filed 2026-12-16): the fork's I1 to I3 and
+    # Q (three stops at new moments and a second reader beside a rip), the
+    # cancelled securing pass, and Z10's unknown disc, which no run reached
+    # before. "sigterm after read" before "sigterm", by how folders begin.
+    ("sigterm after read", "sigtermafterread"),
+    ("sigterm opening", "sigtermopening"),
+    ("sigterm reread", "sigtermreread"),
+    ("second reader", "secondreader"),
+    ("securing cancel", "securingcancel"),
+    ("unknown disc", "unknowndisc"),
     # 0.7.134's Full acceptance run (filed 2026-12-08): K5 to K8's four formats
     # (TASKS R217), X7's locked-eject rip (R265) and the ISRC pair. "without"
     # before "with", since folders are matched by how they begin.
@@ -128,6 +143,8 @@ def _as_session_member(rel: str) -> str:
         return f"session/zz-applog-rotations/0platterpus/log.txt.{m[1]}"
     if rel == "applog/drive-speed-history.jsonl":
         return "session/artifacts/0platterpus/drive-speed-history.jsonl"
+    if rel == "applog/run-section-times.jsonl":
+        return "session/artifacts/0platterpus/run-section-times.jsonl"
     for prefix, session in RUN_SCRIPT_LAYOUT:
         if rel.startswith(prefix):
             return session + rel[len(prefix) :]
@@ -180,6 +197,10 @@ def staged_name(rel: str) -> str | None:
     # (2026-12-05); the owner uploaded it by hand until then.
     if re.fullmatch(r"session/artifacts/\d+platterpus/drive-speed-history\.jsonl", rel):
         return "drivespeedhistory.jsonl"
+    # Each section's real time against its estimate, which the Run tests estimate
+    # learns from (TASKS R355, 0.7.137; first filed 2026-12-16).
+    if re.fullmatch(r"session/artifacts/\d+platterpus/run-section-times\.jsonl", rel):
+        return "runsectiontimes.jsonl"
     # The number is the step's script line; 0.7.134's Full acceptance run probes
     # twice, so two files need two names (filed 2026-12-08). Filings before
     # then carry `cacheprobe.txt` and `cacheprobelog.txt`.

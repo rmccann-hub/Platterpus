@@ -1527,6 +1527,38 @@ def test_the_session_bundle_carries_the_diagnostics_blob(
     )
 
 
+def test_the_session_bundle_carries_the_windows_that_came_forward(
+    window, session, process_until, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R361 (the Full acceptance run of 2026-12-14): R346's record of the
+    windows that came forward was packed only by the script console's own
+    bundle, so a run started from Run tests, the way the owner runs, sent none.
+    Asserted on what reaches `finish_session`, and with an event recorded during
+    the session, so an empty record cannot satisfy it."""
+    from platterpus.ui.dialogs import quiet_presentation
+
+    captured: dict[str, object] = {}
+
+    def fake_finish(layout: object, **kwargs: object) -> BundleResult:
+        captured.update(kwargs)
+        return BundleResult(path=Path("/dev/null"))
+
+    monkeypatch.setattr("platterpus.test_session.finish_session", fake_finish)
+    win = _start(window, session, process_until)
+    marker = QWidget()
+    marker.setWindowTitle("R361 marker")
+    quiet_presentation._record(marker, "shown")
+    _finish(win, process_until)
+    marker.deleteLater()
+
+    embedded = captured.get("embedded_text")
+    assert isinstance(embedded, dict) and "WINDOWS-TO-FRONT.txt" in embedded, sorted(
+        embedded or {}
+    )
+    body = str(embedded["WINDOWS-TO-FRONT.txt"])
+    assert "R346" in body and "R361 marker" in body, body
+
+
 def test_the_session_packs_only_after_a_stopped_cyanrip_steps_reader_lets_go(
     window, session, process_until, monkeypatch: pytest.MonkeyPatch
 ) -> None:

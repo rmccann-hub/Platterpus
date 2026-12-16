@@ -12,6 +12,15 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.
+
+### Fixed
+
+- An unknown disc's rip passes its own audit's "which disc of a set" check, because its report says there is no release to pick a disc from. The check used to give the same note it gives an old report that says nothing, and the Full acceptance run counted that note as a check that verified nothing (TASKS R359, the run of 2026-12-14, the first to rip an unknown disc). Unknown mode that still names a release now warns.
+- A test run started from Run tests now sends the record of which Platterpus windows came to the front while they should not have. Only runs started from the script console carried it, so the Full acceptance run of 2026-12-14 sent none, although the app log had the events (TASKS R361).
+
 ## [0.7.137] — 2026-12-14
 
 ### Added
