@@ -12,6 +12,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.138] — 2026-12-16
+
 ### Added
 
 - **Stop this track**, beside Cancel: gives up on the one track being read and goes on to the next, the way EAC lets you skip a track that will not read (TASKS R49; your word of 2026-12-16). cyanrip keeps a whole read of the track if it has one, or leaves it unripped, and Platterpus shows what it did in cyanrip's own words, as your choice, never as an error. The track is not read again in that rip. It needs cyanrip `.39` or later; on an older build the button is greyed out and says why. The Full acceptance run tries it once on the damaged disc's track 18 (section Z18, a few minutes at most).
@@ -20491,7 +20493,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...HEAD
+[0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
 [0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
 [0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
 [0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
@@ -20599,4 +20602,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*
