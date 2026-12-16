@@ -234,8 +234,10 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # disc AccurateRip knows: its opening, three setup blocks, U and U3, the
     # Drive setup check, track 1 with and without a set speed, three whole-disc
     # rips compared (one `run-block`, 166 steps once expanded), U2 and its end.
+    # Re-pinned the same day: its track-1 rips send no `(read-c2)`, which goes
+    # only where a handshake round named it (test_round44_drive_scripts.py).
     "anydrive.txt": (
-        "4b544b232b7163ae42e7cafb12cc7d51afb280cefe64cd706f99fbb28a03e1b5",
+        "31dcb7a4c3217451906c4dddfcc415ed6679ea06c867e8b70bd01ecdea2b00fc",
         107,
     ),
 }

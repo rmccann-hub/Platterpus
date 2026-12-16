@@ -14,8 +14,9 @@
 # HOW EACH RIP IS MADE, as Drive speed makes its own: the read-bearing flags an
 # app rip sends, this drive's offset, `-o flac`, five retries, no `-Z`, the
 # fork's cache probe, and `-S 4` or `-S 24` for the fixed-speed rips, each into
-# its own folder named for its label. `(read-c2)` adds the C2 read where the
-# build lists it, as on every Drive speed rip; a measurement, never a verdict.
+# its own folder named for its label. NO `(read-c2)`, unlike Drive speed's rips:
+# `--read-c2` is sent only from the scripts a handshake round has named
+# (tests/test_round44_drive_scripts.py), and this one is not among them yet.
 #
 # SEVERITY, DECLARED HERE: the no-speed rips must exit 0 (a drive that cannot
 # read track 1 at its own speed has failed this test). The fixed-speed rips
@@ -26,24 +27,24 @@
 log --- AS. is a set speed honoured? track 1, unset, 4x, 24x, unset again ---
 run-size full
 cyanrip-timeout 1800
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed1 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeed1 adnospeed1
 record-drive-speed nospeed
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed2 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeed2 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeed2 adnospeed2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour1 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour1 (consumer) (diagnostics)
 record-accuracy speedfour1 adspeedfour1
 record-drive-speed speedfour
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour2 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 1 -D adspeedfour2 (consumer) (diagnostics)
 record-accuracy speedfour2 adspeedfour2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour1 (consumer) (diagnostics)
 record-accuracy speedtwentyfour1 adspeedtwentyfour1
 record-drive-speed speedtwentyfour
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour2 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 1 -D adspeedtwentyfour2 (consumer) (diagnostics)
 record-accuracy speedtwentyfour2 adspeedtwentyfour2
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeedafter1 (consumer) (diagnostics) (read-c2)
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 1 -D adnospeedafter1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy nospeedafter1 adnospeedafter1
 record-drive-speed nospeedafter
