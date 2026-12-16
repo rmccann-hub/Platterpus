@@ -145,7 +145,7 @@ and important settings were scattered across many dialogs.
 | G35 | UX | Whether Setup & Updates replaces the first-run chain of modal questions | A new user meets several questions in a row before the main window | `ui/main_window_provision.py` | M | fixed (decided 2026-12-09, the owner's Q5: keep the first-run chain, which since R311 asks one question; nothing to build) | R167 |
 | G36 | UX | Dialogs that hide behind other windows, or stay in front of the wrong ones, on KDE | A question behind a window that waits on it locks the app | `ui/hold_for_user.py` | S | hardware-gated (built; the owner's KWin desktop confirms) | R96 |
 | G37 | accessibility | Start rip, Cancel and Force stop are left to the style's height, not 44 px | WCAG 2.5.8 and our convention: anything that commits is 44 px | `ui/rip_controls.py:84-92` | S | fixed 2026-12-05 (branch `r45-quickwins`: one shared `COMMIT_HEIGHT_PX`, the three measured on the built widget) | R224 |
-| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | open | R225 |
+| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | fixed 2026-12-16 (measured from pixels; the field mark that failed is a word, a shape and a colour, `ui/field_marks.py`) | R225 |
 | G39 | accessibility | Other committing buttons are 24 px: Uninstall… (destructive), Save offset and Settings' OK | The 44 px rule is applied to the buttons it names, not to every button that commits | `ui/uninstall_dialog.py:168`; `ui/drive_setup_dialog.py:429` | S | fixed 2026-12-05 (branch `r45-quickwins`, the owner's "Every committing button": each measured on the built window) | R307 |
 | G40 | accessibility | No live screen-reader (Orca) session has run on the real desktop | Names and announcements are proven headless only (G4's remainder) | `ui/accessibility.py` | S | hardware-gated | R308 |
 | G41 | packaging | The AppStream metainfo in `data/` is used by no build, so software centres show nothing for the AppImage | Discovery and the app's description outside the README | `data/` | S | open | R240 |
@@ -196,7 +196,7 @@ silently and *a comment where a check belongs is not a fix*.
 | **2.5.8 Target Size** | AA | **pass** for our explicit sizing (24 px floor) | sweep over `setFixed/MinimumHeight/Width` |
 | **2.4.7 Focus Visible** | AA | inherited from the Qt style | not ours to break; not claimed as verified |
 | **3.3.8 Accessible Authentication** | AA | **n/a** — no authentication anywhere | — |
-| **1.4.3 / 1.4.11 Contrast** | AA | **not yet measured** | honest gap; needs a rendered-pixel check, below |
+| **1.4.3 / 1.4.11 Contrast** | AA | **pass** for our colours, measured from rendered pixels on 2026-12-16 (item 1 below); the selected row's colours are the desktop's, not claimed | `TestContrastFromPixels`, from the window's grabbed pixels, never from the declared colour |
 
 **2.1.4 is worth naming.** The review calls it *"the criterion most often missed
 on Excel-like grids"* — a bare letter shortcut fires while a speech-input user
@@ -215,14 +215,46 @@ first time someone reaches for `setShortcut("R")`.
 
 ### Still open
 
-1. **Contrast measured, not assumed** — 4.5:1 text / 3:1 non-text, from rendered
-   pixels rather than from the palette we hope is applied.
-2. **Greyscale + CVD pass** — ~8% of men have red/green CVD. The verdict banner
-   passes by construction; the *track table* cells have not been checked in
-   greyscale.
-3. **Forced-colors / High Contrast** — status carried by a background colour
-   vanishes under it. `_banner_style` sets `color:`, which survives; the
-   validation-error border (`border: 1px solid …`) needs checking.
+1. ~~**Contrast measured, not assumed**~~ — **measured 2026-12-16** (TASKS R225),
+   from the pixels Qt painted, grabbed from the window on the offscreen platform
+   (Fusion, DejaVu Sans 9 pt, PySide6 6.11.3), never from the declared colours.
+   **Passes:** every status level (`ok`, `warn`, `neutral`, `error`) on every
+   background its side is held to, 4.62:1 at the least (the dark side's error red
+   on #3b4045), and the colour painted was the colour declared, pixel for pixel;
+   the Settings field border against the window and the field, 5.05:1 at the
+   least (Breeze dark), 7.87:1 (white high contrast) and 9.27:1 (black). **Failed,
+   and fixed:** a field marked before a theme change kept the old side's border
+   (#a40e26 on a dark window, 1.45:1; #ff8b83 on white, 2.26:1) and its own
+   palette, a white box in a dark window, until the next keystroke; Settings now
+   marks its fields again on every palette change. **Not ours, not claimed:**
+   the selected row's text on its highlight is the desktop's pair (Breeze's
+   #fcfcfc on #3daee9, 2.43:1, drawn by Fusion here; Breeze's own style draws a
+   selection its own way, which only the owner's desktop shows).
+   Held by `tests/test_accessibility_standards.py::TestContrastFromPixels`, which
+   also proves its method can fail (grey on grey).
+2. ~~**Greyscale + CVD pass**~~ — **passed 2026-12-16** (TASKS R225). The track
+   table's Status and Verified cells, rendered at every level, then seen as
+   painted, in greyscale, and as protanopia, deuteranopia and tritanopia
+   (Machado, Oliveira and Fernandes 2009, severity 1.0, on linear RGB): every
+   cell is the palette's text on the palette's base, with no colour of ours;
+   every cell reads at 13:1 or more in every view; and ✓, ⚠ and ⓘ are three
+   different shapes in every view. Held by `TestGreyscaleAndColourBlindness`,
+   whose shape check is shown to call two ⚠ alike.
+3. ~~**Forced-colors / High Contrast**~~ — **failed and fixed 2026-12-16** (TASKS
+   R225). Qt has no web `forced-colors` mode; its nearest is the platform's
+   contrast preference (`QStyleHints.accessibility().contrastPreference()`, Qt
+   6.10+). The status lines passed already (each carries its marker). The
+   validation mark did not: it was a 1 px frame recoloured, so in greyscale, to a
+   colour-blind reader or under the person's own colours the refused field looked
+   like every other. Now (`ui/field_marks.py`) the field's row label starts with
+   the banner's marker (✖ or ⚠), its accessible description starts with the
+   banner's sentence, its border is 2 px, and under a high-contrast preference
+   every status colour, the border's included, is the palette's own text colour
+   (`status_colours.forced_colours`). Held by `TestForcedColours`. **Only a desktop
+   can show the last step:** the offscreen platform never reports a high-contrast
+   preference, so the switch is tested by standing in for it; whether KDE's
+   portal reports one on the owner's Bazzite is hardware-gated (G40's live
+   session is the place to look).
 4. ~~**Committing actions measured against 44 px**~~ — **closed 2026-12-05**
    (TASKS R224). One shared constant, `ui.accessibility.COMMIT_HEIGHT_PX`, sizes
    every button that commits: **Start rip**, **Cancel** and **Force stop**
@@ -232,7 +264,7 @@ first time someone reaches for `setShortcut("R")`.
    copy (`test_no_window_keeps_its_own_commit_height`) and measures the three
    rip buttons on the built widget (`test_the_rip_buttons_are_44px_tall`). Gap G37. On the owner's "Every committing button (Recommended)" of 2026-12-05 (R307, gap G39) Uninstall…, Save offset and Settings' OK and Apply joined them (`test_every_committing_button_is_44px_tall`).
 
-Items 1 to 3 are tracked together as TASKS R225 (2026-11-25), gap G38.
+Items 1 to 3 were tracked together as TASKS R225 (2026-11-25), gap G38, and closed on 2026-12-16.
 5. ~~**The remaining scroll areas**~~ — **closed 2026-08-14.** Both rules are now
    applied by *sweep* rather than per widget, and the sweep is a test
    (`tests/test_scroll_guards.py::TestTheRuleIsAppliedEverywhere`) with two

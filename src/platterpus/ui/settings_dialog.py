@@ -88,6 +88,7 @@ from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
+from platterpus.ui.field_marks import clear_field, mark_field
 from platterpus.ui.format_ticks import FormatTicks
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
@@ -112,7 +113,6 @@ from platterpus.ui.status_colours import (
     SECONDARY_STYLE,
     apply_status_style,
     reapply_status_styles,
-    status_colour,
 )
 from platterpus.update_check import CHANNEL_BETA, CHANNEL_STABLE
 from platterpus.user_settings import apply_user_edits, with_values
@@ -188,6 +188,8 @@ class SettingsDialog(CenteredDialog):
         # every keystroke, but the same issue text must be announced only once
         # (announcing per keystroke would drown the reader — gap #4).
         self._announced_validation_text: str = ""
+        # The issues the form shows now, so a theme change can mark them again.
+        self._shown_issues: list[ValidationIssue] = []
         self._goal_combo: QComboBox = QComboBox(self)
         for key, label in goal_presets.GOAL_LABELS:
             self._goal_combo.addItem(label, key)
@@ -1330,12 +1332,15 @@ class SettingsDialog(CenteredDialog):
 
         The banner's colour was chosen for the palette in force when it was
         set; a theme switch with the dialog open left the old side's colour
-        on the new background (UX review L1, 2026-11-17). Labels only, on the
-        GUI thread this event arrives on. The red or amber border on a field
-        is re-chosen the next time the form is validated (every keystroke).
+        on the new background (UX review L1, 2026-11-17). Since TASKS R225 the
+        marked fields too: measured from pixels, a field marked before a
+        switch to dark stayed a white box with a 1.45:1 border until the next
+        keystroke (`ui/field_marks.py`). On the GUI thread this event arrives on.
         """
         if event.type() in PALETTE_EVENTS:
             reapply_status_styles(self)
+            if self._shown_issues:
+                self._render_validation(self._shown_issues)
         super().changeEvent(event)
 
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 — Qt override
@@ -1692,10 +1697,12 @@ class SettingsDialog(CenteredDialog):
         """Paint the validation state: mark offending fields and fill the banner.
 
         Errors are red, warnings amber; errors are listed first. With no issues
-        the banner hides and every field's mark is cleared."""
-        # Clear all field marks first so a fixed field loses its red border.
+        the banner hides and every field's mark is cleared. A field's mark is a
+        word, a shape and a colour (`ui/field_marks.py`, TASKS R225)."""
+        self._shown_issues = list(issues)
+        # Clear all field marks first so a fixed field loses its mark.
         for widget in self._validated_widgets.values():
-            widget.setStyleSheet("")
+            clear_field(widget, self)
         if not issues:
             self._validation_label.clear()
             self._validation_label.setVisible(False)
@@ -1705,13 +1712,12 @@ class SettingsDialog(CenteredDialog):
             return
         errors = [i for i in issues if i.is_error()]
         warnings = [i for i in issues if not i.is_error()]
-        for issue in issues:
+        # Warnings first, so a field with an error as well is marked as an error.
+        for issue in warnings + errors:
             field_widget = self._validated_widgets.get(issue.field)
             if field_widget is not None:
-                colour = status_colour(
-                    "error" if issue.is_error() else "warn", field_widget.palette()
-                )
-                field_widget.setStyleSheet(f"border: 1px solid {colour};")
+                level = "error" if issue.is_error() else "warn"
+                mark_field(field_widget, level, issue.message, self)
         lines = [f"✖ {i.message}" for i in errors] + [
             f"⚠ {i.message}" for i in warnings
         ]
