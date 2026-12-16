@@ -90,7 +90,11 @@ from platterpus.pregap_reread import describe as describe_pregap_reread
 from platterpus.pregap_search import describe as describe_pregap_search
 from platterpus.replaced_read_errors import ErrorsInReplacedReads, count_line
 from platterpus.report_types import SecureReripBlock
-from platterpus.reread_limit import stopped_by_time_limit
+from platterpus.reread_limit import (
+    request_words,
+    stopped_by_time_limit,
+    stopped_on_request,
+)
 from platterpus.rip_health import CLEAN_HEALTH
 from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
@@ -1291,10 +1295,21 @@ def _read_stability_line(rip_log: RipLog) -> list[str]:
         for track in rip_log.tracks
         if track.secure_rerip_converged is False and _stopped_by_time_limit(track)
     ]
+    # A track the person stopped (cyanrip `.39`'s `--stop-track-file`, the fork's
+    # round 46 lap 3 S5) gets its own line too, for the same reason: it is their
+    # choice, never a finding about the disc or the drive.
+    requested = [
+        track.number
+        for track in rip_log.tracks
+        if track.secure_rerip_converged is False
+        and stopped_on_request(track.secure_rerip_limit_stop)
+    ]
     unstable = [
         track.number
         for track in rip_log.tracks
-        if track.secure_rerip_converged is False and not _stopped_by_time_limit(track)
+        if track.secure_rerip_converged is False
+        and not _stopped_by_time_limit(track)
+        and track.number not in requested
     ]
     if timed_out:
         lines.append(
@@ -1302,10 +1317,25 @@ def _read_stability_line(rip_log: RipLog) -> list[str]:
             "re-reading at our time limit before the reads converged — not "
             "confirmed reproducible (a limit we set, not a finding about the disc)"
         )
+    if requested:
+        lines.append(
+            f"Read stability      : track(s) {_listed_tracks(requested)} stopped "
+            "re-reading on request before the reads converged — not confirmed "
+            "reproducible (the person's choice, not a finding about the disc)"
+        )
     if unstable:
         lines.append(
             f"Read stability      : track(s) {_listed_tracks(unstable)} did not read "
             "identically across re-reads — not confirmed reproducible"
+        )
+    # `.39`'s `Track N not read whole: stopped on request …` (round 46 lap 3 S7):
+    # not ripped, so no block below names it; this line does, in cyanrip's words.
+    stopped = list(getattr(rip_log, "tracks_not_read_whole", ()) or ())
+    if stopped:
+        lines.append(
+            f"Stopped on request  : track(s) {_listed_tracks(stopped)} not read "
+            "whole: stopped on request before a whole read finished, so not ripped "
+            "(the person's choice, not a finding about the disc)"
         )
     skipped = [
         track.number for track in rip_log.tracks if track_has_unverified_skips(track)
@@ -1835,6 +1865,7 @@ def _track_block(
             unverified_skips=track_has_unverified_skips(track),
             contradicted=contradiction is not None,
             stopped_by_time_limit=_stopped_by_time_limit(track),
+            stopped_on_request=stopped_on_request(track.secure_rerip_limit_stop),
             repaired=repaired,
             reads_disagree=(
                 record.reads_disagree
@@ -1975,6 +2006,13 @@ def _reread_shortfall(track: TrackResult) -> str:
     (S34). ``docs/eac-parity.md`` (Part B, the CRC row) has the parity reasoning.
     """
     agreement = track.secure_rerip_agreement
+    said = request_words(track.secure_rerip_limit_stop)
+    if said:
+        # The PERSON stopped it (`.39`'s `--stop-track-file`, the fork's round 46
+        # lap 3 S5), in cyanrip's own words: never "did NOT agree", which would
+        # blame the disc for a choice. A count of two or more is still said.
+        counted = _agreement_clause(track)
+        return f"re-reads {said}; {counted}" if counted else f"re-reads {said}"
     if _stopped_by_time_limit(track):
         # OUR clock stopped it (the fork's proposed `--reread-time-limit`, round
         # 36 lap 10 S11), so the sentence names the limit and never says the

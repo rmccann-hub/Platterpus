@@ -22,7 +22,17 @@ fork's round 38 lap 8 S16, which moved the record to ``/13``).
 * ``null`` for a track read without ``-Z``, and for one never read.
 
 Their own test pins the shape, a null ``block_crcs`` and ``file`` included
-(``cyanrip@40dc64d7:tests/diagrecord.c:360-402``). **No read is kept** when the
+(``cyanrip@40dc64d7:tests/diagrecord.c:360-402``).
+
+**From ``/17``, each entry's ``times``** (``.39`` rebuilt, the fork's round 46 lap
+3 S8, ``cyanrip@b01dfff0:src/diagnostics.c:1077-1102``, the key at ``:1084``): one object per whole read
+that gave this checksum, in read order, ``{"read": N, "began": "<UTC>", "us":
+M}``, the read's number counting from 1, when it began, and how long its frames
+took to read in microseconds, the time ``Extraction speed:`` uses under ``-Z``;
+``null`` when memory for one could not be had, and then no entry keeps any. Their
+``tests/diagrecord.c`` pins the layout at ``b01dfff0``. Read with the same four
+states; a time that is not a whole number of microseconds, or a read number
+below 1, is ``None`` and the list is marked not ``times_complete``. **No read is kept** when the
 source's kept index is unset (``r->kept = i == kept``,
 ``cyanrip@40dc64d7:src/cyanrip_main.c:1416``), so zero kept is a state the
 record can state, and :meth:`DistinctReads.kept` then answers None.
@@ -43,14 +53,16 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
-from platterpus import diagnostics, inbound_text
+from platterpus import diagnostics, inbound_text, kept_read
 from platterpus.record_block_crcs import NOT_STATED as BLOCK_CRCS_NOT_STATED
 from platterpus.record_block_crcs import READ as BLOCK_CRCS_READ
 from platterpus.record_block_crcs import BlockCrcs, differing_seconds, parse_block_crcs
-from platterpus.report_types import DistinctReadEntry
+from platterpus.report_types import DistinctReadEntry, ReadTimeEntry
 
 #: The record's key, spelled once.
 READS_KEY: Final[str] = "reads"
+#: ``/17``: each entry's own reads' times.
+TIMES_KEY: Final[str] = "times"
 
 READ: Final[str] = "read"
 NOT_PRESENT: Final[str] = "not_present"
@@ -70,6 +82,23 @@ _HEX_CRC: Final[re.Pattern[str]] = re.compile(r"[0-9A-Fa-f]{8}")
 
 
 @dataclass(frozen=True)
+class ReadTime:
+    """One whole read's own time, from ``times`` (``/17``). ``None`` is unreadable."""
+
+    #: The read's number, counting from 1.
+    read: int | None
+    #: When it began, ``YYYY-MM-DDTHH:MM:SSZ``.
+    began: str | None
+    #: How long its frames took to read, in microseconds.
+    us: int | None
+
+    @property
+    def seconds(self) -> float | None:
+        """:attr:`us` in seconds, or ``None``."""
+        return self.us / 1_000_000 if self.us is not None else None
+
+
+@dataclass(frozen=True)
 class RecordRead:
     """One entry of ``reads``. ``None`` is a field missing, mistyped or null."""
 
@@ -84,6 +113,14 @@ class RecordRead:
     #: False when any field was missing or of the wrong type; ``file`` and
     #: ``block_crcs`` may be ``null`` and still be complete.
     complete: bool
+    #: ``/17``'s ``times``, in read order; empty unless ``times_state`` is ``read``.
+    times: tuple[ReadTime, ...] = ()
+    #: ``read``, ``not_present`` (before ``/17``), ``not_stated`` (``null``), or
+    #: ``unrecognised`` (not a list).
+    times_state: str = NOT_PRESENT
+    #: False when an item of ``times`` was not an object or a field of one was
+    #: missing or mistyped (that field is then None).
+    times_complete: bool = True
 
 
 @dataclass(frozen=True)
@@ -134,6 +171,7 @@ def _entry(value: Mapping[str, object]) -> RecordRead:
     raw_file = value.get("file")
     file = _file(raw_file)
     blocks = parse_block_crcs(value)
+    times, times_state, times_complete = _times(value)
     complete = (
         None not in (crc, count, last_read, v1, v2)
         and isinstance(kept, bool)
@@ -151,7 +189,43 @@ def _entry(value: Mapping[str, object]) -> RecordRead:
         block_crcs=blocks,
         file=file,
         complete=complete,
+        times=times,
+        times_state=times_state,
+        times_complete=times_complete,
     )
+
+
+def _times(value: Mapping[str, object]) -> tuple[tuple[ReadTime, ...], str, bool]:
+    """One entry's ``times`` as ``(times, state, complete)``. Never raises.
+
+    Bounded as the entries are: a read count past :data:`KEEP_HEAD` plus
+    :data:`KEEP_TAIL` is not one ``-r`` allows, so the rest are counted out by
+    marking the list not complete rather than kept.
+    """
+    if TIMES_KEY not in value:
+        return (), NOT_PRESENT, True
+    raw = value.get(TIMES_KEY)
+    if raw is None:
+        return (), NOT_STATED, True
+    if not isinstance(raw, list):
+        return (), UNRECOGNISED, False
+    complete = len(raw) <= KEEP_HEAD + KEEP_TAIL
+    found: list[ReadTime] = []
+    for item in raw[: KEEP_HEAD + KEEP_TAIL]:
+        if not isinstance(item, Mapping):
+            complete = False
+            continue
+        read = _positive(item.get("read"))
+        state, instant = kept_read.instant_state(item.get("began"))
+        began = instant if state == kept_read.READ else None
+        us = item.get("us")
+        micros = (
+            us if isinstance(us, int) and not isinstance(us, bool) and us >= 0 else None
+        )
+        if read is None or began is None or micros is None:
+            complete = False
+        found.append(ReadTime(read=read, began=began, us=micros))
+    return tuple(found), READ, complete
 
 
 def parse_distinct_reads(row: Mapping[str, object]) -> DistinctReads:
@@ -216,6 +290,18 @@ def report_entries(reads: DistinctReads) -> list[DistinctReadEntry] | None:
                 "differs_from_kept_in_seconds": (
                     list(differs) if differs is not None else None
                 ),
+                # v55 (`/17`): each whole read that gave this value, its own time.
+                "times": (
+                    [_time_entry(t) for t in read.times]
+                    if read.times_state == READ
+                    else None
+                ),
+                "times_state": read.times_state,
+                "times_complete": read.times_complete,
             }
         )
     return rows
+
+
+def _time_entry(time: ReadTime) -> ReadTimeEntry:
+    return {"read": time.read, "began": time.began, "us": time.us}

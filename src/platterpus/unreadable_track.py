@@ -36,9 +36,12 @@ finding about the disc (``eac_track_verdict``'s time-limit wording), so it is no
 this verdict either.
 
 **Each read's time.** The chase times each of its single reads itself, so each
-is given. cyanrip times a track's ``-Z`` reads together (its ``Elapsed:`` row,
-the record's ``rip_time_us``), so a ``-Z`` pass gives the total and says so;
-never a total divided by the count, which would be a number nobody measured.
+is given. Before ``.39`` rebuilt, cyanrip timed a track's ``-Z`` reads together
+(its ``Elapsed:`` row, the record's ``rip_time_us``), so such a pass gives the
+total and says so; never a total divided by the count, which would be a number
+nobody measured. From ``.39`` rebuilt the record's ``/17`` gives each whole read
+its own time (``times`` on each distinct read, the fork's round 46 lap 3 S8), and
+each value then carries its reads' own times, numbered as cyanrip numbers them.
 
 Pure; no Qt, no I/O; never raises (property-tested).
 """

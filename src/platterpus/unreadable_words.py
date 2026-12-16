@@ -58,6 +58,10 @@ class SeenRead:
     kept: bool = False
     #: This read's own time, where something timed it alone (the chase).
     seconds: float | None = None
+    #: ``(read number, seconds)`` for each whole read that gave this value, in
+    #: read order, where the ``-j`` record timed each one (``.39`` rebuilt's
+    #: ``/17`` ``times``, the fork's round 46 lap 3 S8). Empty where it did not.
+    each: tuple[tuple[int, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -98,11 +102,20 @@ class Unreadable:
         return f"{VERDICT}. {self.facts}"
 
 
+class ReadSecondsEntry(TypedDict):
+    #: The read's number, counting from 1, and its own time in seconds.
+    read: int
+    seconds: float
+
+
 class SeenReadEntry(TypedDict):
     crc: str
     times: int | None
     kept: bool
     seconds: float | None
+    #: v55: each whole read that gave this value, with its own time, where the
+    #: record timed each (`/17`); `[]` where it did not.
+    each: list[ReadSecondsEntry]
 
 
 class PassReadsEntry(TypedDict):
@@ -156,6 +169,9 @@ def report_block(verdict: Unreadable | None) -> UnreadableBlock | None:
                         "times": r.times,
                         "kept": r.kept,
                         "seconds": None if r.seconds is None else round(r.seconds, 2),
+                        "each": [
+                            {"read": n, "seconds": round(t, 2)} for n, t in r.each
+                        ],
                     }
                     for r in p.seen
                 ],
@@ -204,6 +220,10 @@ def _pass_sentence(p: PassReads) -> str:
         sentence += " and stopped before it finished the track"
     if p.name == CHASE:
         sentence += ", alone each time"
+    elif p.seconds is not None and each_read_timed(p.seen):
+        # `.39` rebuilt's record times each read (the fork's round 46 lap 3
+        # S8), so the values below carry their own times.
+        sentence += f" in {_clock(p.seconds)}, each read timed by cyanrip's record"
     elif p.seconds is not None:
         sentence += (
             f" in {_clock(p.seconds)} (cyanrip times a track's reads together, "
@@ -229,8 +249,11 @@ def _values(seen: Sequence[SeenRead]) -> str:
     """The values a pass read, the kept one marked, a repeated one counted."""
     words: list[str] = []
     for read in seen[:_MAX_NAMED]:
-        notes = []
-        if read.times is not None and read.times > 1:
+        notes: list[str] = []
+        if read.each:
+            # Each read's own time, numbered as cyanrip numbers its reads.
+            notes.extend(f"read {n} {_read_clock(t)}" for n, t in read.each)
+        elif read.times is not None and read.times > 1:
             notes.append(f"{read.times} reads")
         if read.seconds is not None:
             notes.append(_clock(read.seconds))
@@ -240,6 +263,30 @@ def _values(seen: Sequence[SeenRead]) -> str:
     if len(seen) > _MAX_NAMED:
         words.append(f"and {len(seen) - _MAX_NAMED} more")
     return ", ".join(words)
+
+
+def each_read_timed(seen: Sequence[SeenRead]) -> bool:
+    """True when every value seen carries one own time per read that gave it.
+
+    A value whose count says three reads and whose record times two is not
+    timed read by read, and the pass then says cyanrip timed its reads together.
+    """
+    return bool(seen) and all(
+        r.each and (r.times is None or len(r.each) == r.times) for r in seen
+    )
+
+
+def _read_clock(seconds: float) -> str:
+    """One read's own time: ``h:mm:ss`` from a minute, below it its own digits.
+
+    ``h:mm:ss`` would print a 0.9 s read as ``0:00:00``, a read that took no time,
+    which is the fixed precision the fork's round 46 lap 3 S21 found in our
+    extraction speed (0.030x printed as 0.0 X). Three significant digits keep a
+    short read's time without inventing any. Pure.
+    """
+    if seconds >= 60:
+        return _clock(seconds)
+    return f"{seconds:.3g} s"
 
 
 def _clock(seconds: float) -> str:

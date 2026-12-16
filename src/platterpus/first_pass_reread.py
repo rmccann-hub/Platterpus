@@ -28,7 +28,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from platterpus.reread_limit import STOPPED_BY_REPEAT_LIMIT, STOPPED_BY_TIME_LIMIT
+from platterpus.reread_limit import (
+    STOPPED_BY_REPEAT_LIMIT,
+    STOPPED_BY_TIME_LIMIT,
+    request_words,
+)
 
 if TYPE_CHECKING:
     from platterpus.parsers.rip_log import LimitKeptRead, RereadAgreement
@@ -107,6 +111,9 @@ def clause(track: object) -> str:
         details.append(f"stopped at our time limit{limit}")
     elif kind == STOPPED_BY_REPEAT_LIMIT:
         details.append("repeat limit hit")
+    elif request_words(stop):
+        # `.39`'s `--stop-track-file` (round 46 lap 3 S5): the person's choice.
+        details.append(request_words(stop))
     agreement = getattr(first, "agreement", None)
     agreed = getattr(agreement, "most_reads_agreed", None)
     if isinstance(agreed, int) and agreed >= 2:

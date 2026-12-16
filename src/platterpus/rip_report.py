@@ -1018,7 +1018,15 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      (`closed` until `ctdb/submission_gate.SUBMISSION_ALLOWED` opens on the
 #      owner's word) and `setting`. And `settings.ctdb_submit_after_rip`, the
 #      Settings row, off by default. Additions only; null `ctdb` keeps no block.
-REPORT_SCHEMA_VERSION: int = 54
+# v55 (2026-12-16, after v54, both unreleased; TASKS R49 and R372, cyanrip `.39`
+#      rebuilt's per-track stop and per-read times, the fork's round 46 lap 3 S5
+#      to S8): `rip.tracks_not_read_whole`, the tracks the person's stop file
+#      named before a whole read finished (`Track N not read whole: …`, S7; `[]`
+#      before `.39`); per track `secure_rerip_limit_stop.stopped_by` may be
+#      `request`, the person's stop (S5, S6), with `request_point`
+#      (`between_reads` / `during_read`) and `during_read`, null for the limits.
+#      Additions only.
+REPORT_SCHEMA_VERSION: int = 55
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1036,6 +1044,8 @@ def _limit_stop_block(stop: object) -> LimitStopBlock | None:
         "time_limit_seconds": _count("time_limit_seconds"),
         "repeat_limit_reads": _count("repeat_limit_reads"),
         "reads": _count("reads"),
+        "request_point": getattr(stop, "request_point", "") or None,
+        "during_read": _count("during_read"),
     }
 
 
@@ -2708,6 +2718,12 @@ def _rip_block(
         "rip_completed_tracks": getattr(rip_log, "rip_completed_tracks", None),
         "rip_completed_total": getattr(rip_log, "rip_completed_total", None),
         "rip_completed_reason": getattr(rip_log, "rip_completed_reason", "") or None,
+        # v55: `.39`'s tracks the person stopped before a whole read finished.
+        "tracks_not_read_whole": [
+            n
+            for n in getattr(rip_log, "tracks_not_read_whole", ()) or ()
+            if isinstance(n, int) and not isinstance(n, bool)
+        ],
         # The argv the ripper reports RECEIVING (fork-only). We separately
         # record the argv we spawned it with in `outcome.ripper_argv`; when
         # those two disagree, something between us mangled an argument, and

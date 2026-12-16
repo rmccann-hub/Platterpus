@@ -102,7 +102,7 @@ def _row_pass_reads(name: str, row: Mapping[str, object] | None) -> PassReads:
     (``audio_ripped: false``: the securing pass of 2026-12-14 was stopped in
     its second read of track 18).
     """
-    seen = tuple(SeenRead(r.crc, r.times) for r in _row_seen(row))
+    seen = tuple(SeenRead(r.crc, r.times, each=r.each) for r in _row_seen(row))
     skips, errors, counted = _row_counts(row)
     total = sum(r.times or 0 for r in seen)
     finished = (row or {}).get("audio_ripped")
@@ -142,10 +142,29 @@ def _row_seen(row: Mapping[str, object] | None) -> tuple[SeenRead, ...]:
             str(e.get("eac_crc") or "?").upper(),
             whole(e.get("count")),
             e.get("kept") is True,
+            each=_each(e.get("times")),
         )
         for e in entries
         if isinstance(e, Mapping)
     )
+
+
+def _each(times: object) -> tuple[tuple[int, float], ...]:
+    """A distinct read's ``times`` (``/17``) as ``(read, seconds)``, or ().
+
+    Every entry must give its read number and its time, or none is used: a value
+    timed for some of its reads and not others is not timed read by read.
+    """
+    if not isinstance(times, list) or not times:
+        return ()
+    found: list[tuple[int, float]] = []
+    for entry in times:
+        read = whole(entry.get("read")) if isinstance(entry, Mapping) else None
+        us = whole(entry.get("us")) if isinstance(entry, Mapping) else None
+        if not read or us is None:
+            return ()
+        found.append((read, us / 1_000_000))
+    return tuple(found)
 
 
 def _row_counts(

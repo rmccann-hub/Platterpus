@@ -63,6 +63,8 @@ from platterpus.record_track_v11 import (
     isrc_disc_read_meaning,
     parse_row,
 )
+from platterpus.record_track_v17 import TrackRecordV17
+from platterpus.record_track_v17 import parse_row as parse_stopped_row
 from platterpus.ripper_ending import (
     DESCRIBES,
     MAX_RECORD_BYTES,
@@ -129,6 +131,9 @@ class TrackIsrc:
     distinct_reads: DistinctReads = DistinctReads()
     #: The row's ``/15`` ``failed_reads`` and C2 keys (``record_failed_reads``).
     drive_reads: TrackDriveReads = TrackDriveReads()
+    #: The row's ``/17`` ``stopped_on_request`` and ``stopped_read``
+    #: (``record_track_v17``); a row from an earlier build reads as ``not_present``.
+    stopped: TrackRecordV17 = TrackRecordV17()
 
 
 @dataclass(frozen=True)
@@ -373,6 +378,7 @@ def _track(row: object) -> TrackIsrc | None:
         block_crcs=parse_block_crcs(row),
         distinct_reads=parse_distinct_reads(row),
         drive_reads=parse_track_drive_reads(row),
+        stopped=parse_stopped_row(row),
     )
 
 
