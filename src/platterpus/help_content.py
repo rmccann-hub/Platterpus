@@ -633,6 +633,12 @@ remove**, nothing goes unless you tick it: **Your rips are kept** unless you tic
 installed them (left alone, other containers keep working). The list below the
 boxes shows exactly what will go, and you confirm before anything is removed.
 
+**Uninstalling to test a clean reinstall?** The project's test plan has the whole
+run, three steps and the Full acceptance run, with every check and who makes it:
+which boxes to tick, the uninstaller's last line, setup's time, the drive's
+offset. *Uninstall and reinstall, then the Full acceptance run*:
+https://github.com/rmccann-hub/Platterpus/blob/main/docs/test-plan.md#part-a--uninstall-and-reinstall-then-the-full-acceptance-run
+
 ## Drive setup (Settings → Set up drive…)
 
 Sets your drive's **read offset** — the one calibration a bit-perfect rip

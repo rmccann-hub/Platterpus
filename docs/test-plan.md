@@ -92,77 +92,102 @@ failures; it does **not** replace the bit-perfect hardware proof below.
 
 ---
 
-## Part A — Full clean-cycle acceptance run
+## Part A — Uninstall and reinstall, then the Full acceptance run
 
-Do these in order. Each step has an **action**, the **expected** result, and a
-box. Stop and file a report at the first hard failure.
+**The one uninstall-and-reinstall procedure** (TASKS R292, gap G19; the owner,
+2026-12-05: *"all the steps and checks"*). It was two copies, both run from a
+terminal: this Part's A1 to A4 and Test 9's deep uninstall. On 2026-12-16 they
+became this one, in the app's own windows, with nothing typed. **Help → User Guide → *Uninstalling*** links
+here. It is written for the owner's machine, Bazzite with KDE Plasma and the
+BDR-209D, on its default settings: nothing here asks for a setting to be changed.
 
-### A1 — [ ] Uninstall to a clean slate
-From a checkout (`git pull` first so you have the latest `uninstall.sh`):
-```bash
-cd ~/Platterpus
-git pull
-bash uninstall.sh --yes
-```
-*Expected:* everything Platterpus created goes (TASKS R190): the AppImage in
-`~/Applications`, menu/desktop entries, the `ripping` container and its
-`fedora-toolbox` image (unless another container uses it), host-exported
-`metaflac`/`cyanrip`/`flac`/`cd-paranoia`, `~/.cache/platterpus`,
-`~/platterpus-rig`, any leftovers from older versions (`~/.local/bin/whipper`,
-`~/.config/whipper/`), Picard with its data, and the app's config + logs. The last
-line says a check afterwards found nothing left. **Never** your music. (No
-checkout? Use the app's **Tools → Uninstall Platterpus…** and leave every Keep box
-unticked. The AppImage removes itself as part of the run when launched from one.)
+**Three steps and a file to run:**
 
-### A2 — [ ] Confirm the slate is clean
-```bash
-ls ~/Applications/platterpus* 2>/dev/null;            echo "---"
-ls ~/.local/bin/whipper ~/.local/bin/cyanrip 2>/dev/null; echo "---"
-distrobox list | grep ripping;                          echo "---"
-ls ~/.config/platterpus ~/.config/whipper 2>/dev/null
-```
-*Expected:* only the `---` separators print (everything empty; the `whipper` paths
-are leftovers from older versions and should be gone too). Anything left →
-`rm -rf` it (e.g. a stray `~/.config/whipper/whipper.conf.bak`) and note it.
+1. **Uninstall.** **Tools → Uninstall Platterpus…**, the boxes as A1 says (the
+   three *Keep* boxes unticked, *Delete my rips* never), **Uninstall…**, **Yes**.
+   Read its last line (A2).
+2. **Install fresh.** Download `platterpus-x86_64.AppImage` from the project's
+   Releases page in your browser, let it run as a program and open it, as
+   *Getting started* step 1 says. Answer **Yes** to *Add app shortcut?* and to
+   *Install the ripping tools and set up your drive?* (A3, A4). When setup ends,
+   **Set up drive** opens by itself showing **+667**: press **Save offset** (A5).
+3. **Run the file.** With the reference disc in, **Tools → Run tests…**, choose
+   **Full acceptance**, press **Run**, and stay for its first two hours. Send its
+   one test bundle as the window says when it ends.
 
-### A3 — [ ] Fresh install (AppImage — the end-user path)
-```bash
-cd ~/Downloads
-wget https://github.com/rmccann-hub/Platterpus/releases/latest/download/platterpus-x86_64.AppImage
-chmod +x platterpus-x86_64.AppImage
-./platterpus-x86_64.AppImage
-```
+The checks below say who makes each one. Most are made by the app itself, or by
+the Full acceptance run in its transcript; the few only your desktop can show say
+so, and are the only ones you look for yourself.
 
-> **After you accept the "add to menu" offer the file MOVES** to
-> `~/Applications/platterpus-x86_64.AppImage` (`appimage_integration.relocate_to_applications`;
-> the app names the new path in the follow-up dialog). Every later
-> `./platterpus-x86_64.AppImage …` in this document is then
-> `~/Applications/platterpus-x86_64.AppImage …` — a `./` command run from
-> `~/Downloads` afterwards reports *No such file or directory*, which is correct
-> behaviour and has already been mistaken once for a bug (rig session, 2026-08-05).
-*Expected:* the window appears **immediately** and **stays responsive** — no
-"Not Responding" even while the container is cold (the launch probes run off the
-GUI thread). On a FUSE-less host, run with `APPIMAGE_EXTRACT_AND_RUN=1`.
+### A1 — [ ] Uninstall: the window's choices
+**Tools → Uninstall Platterpus…** (or the *Uninstall Platterpus* menu entry). It
+scans first and lists exactly what it found. The choices, and the one to take
+for this procedure:
 
-### A4 — [ ] First-run offers
-*Expected, in order:* (1) "Add app shortcut?" — say **Yes**; the
-file moves to `~/Applications` and a menu entry appears. (2) The **host-setup
-wizard** — say Yes; it builds the `ripping` container, installs cyanrip/flac
-(and metaflac), then builds the pinned fork (`FORK_PIN`; Help → About Platterpus names it) over the stock
-cyanrip and exports it, plus cd-paranoia. **~20–40 min** the
-first time (≈600 MB image pull); one polkit password prompt only if podman/
-distrobox needs installing (none on Bazzite/Silverblue). (3) Picard offer — your
-call. Record any wizard step that fails **verbatim**.
+| Box | What it does | For this procedure |
+|---|---|---|
+| *Keep* → **My settings and measured drive data** | Keeps `~/.config/platterpus`: settings, the drive's offset and cache verdict, the first-run answers | **Unticked (Recommended).** A reinstall that keeps them never asks the first-run questions or shows Set up drive finding the offset, which are what this run tests |
+| *Keep* → **Logs, test runs and report bundles** | Keeps the app's log folder and `~/platterpus-rig`, the folder of files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `~/platterpus-rig/bundles/` holds a bundle you have not sent yet |
+| *Keep* → **MusicBrainz Picard** | Keeps Picard (a Flatpak) and its settings | **Unticked (Recommended)**, so the first run offers Picard again; ticked saves the download |
+| *Also remove* → **Delete my rips** | Deletes your rips folder | **Never.** Left unticked, the preview lists your rips under *Will keep* |
+| *Also remove* → **Distrobox and podman** | Shown only when Platterpus installed them | Not shown on Bazzite, where they are the system's. Left unticked wherever it shows |
 
-### A5 — [ ] Drive setup (read offset)
-**Settings → Set up drive…** *Expected:* the offset is **pre-filled** from the
-AccurateRip drive list (e.g. **+667** for a BDR-209D) — one **Save offset**
-click, no disc. If your drive isn't in the list: look it up at
-accuraterip.com/driveoffsets.htm and **type it** into the manual field, then
-Save. (The wizard does not measure the offset from a disc, so there is no "Detect"
-button — the value comes from the list or manual entry. The fork's own finder,
-`cyanrip -f`, runs only in the acceptance run's section O. The dialog's **Analyze
-cache** button measures the drive's cache with `cd-paranoia -A`, KDD-29.)
+The list under the boxes is what will go; press **Uninstall…**, then **Yes**. The
+log underneath shows each step as it runs. Launched from the AppImage, the
+uninstaller removes that file too.
+
+### A2 — [ ] The checks after the uninstall
+
+| Check | Who checks | Expected |
+|---|---|---|
+| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
+| Your rips are intact | **The uninstaller's preview**, then **the app** after A5: **File → Check an old rip…**, choose one album's folder, **Check** | The preview named your rips folder under *Will keep*; after reinstalling, every track *verified* as it was |
+| Distrobox and podman still work, and any other container is still there | **Setup**, in A4 | Setup does not offer to install Distrobox or podman, and asks for no password on Bazzite |
+| The menu entry is gone from the launcher | **You**: only your desktop can show this | No Platterpus in the application launcher. The uninstaller asks KDE to refresh its menu; if an entry lingers, it goes at the next log-in |
+
+### A3 — [ ] The fresh download
+In your browser, download `platterpus-x86_64.AppImage` from the latest release on
+the project's Releases page (`https://github.com/rmccann-hub/Platterpus/releases/latest`).
+In Dolphin, right-click it → *Properties* → *Permissions* → tick *Is executable*,
+then double-click it (*Getting started*, step 1, the same words).
+
+*Expected:* the window appears **at once** and **stays responsive**, with no "Not
+Responding" while the container is cold (the launch probes run off the GUI
+thread). **Add app shortcut?** → **Yes**: the file moves to
+`~/Applications/platterpus-x86_64.AppImage` and the follow-up names the new path;
+a menu entry appears. (A copy left in `~/Downloads` is no longer the app, which
+was once mistaken for a bug, rig session of 2026-08-05.)
+
+### A4 — [ ] First-run setup, timed, with the approved cyanrip build
+**Install the ripping tools and set up your drive?** → **Yes**. Setup builds the
+`ripping` container, installs flac, metaflac and cd-paranoia, and builds and
+exports the approved cyanrip build (Help → About Platterpus names it). On Bazzite
+it asks for no password: Distrobox and podman are already there.
+
+| Check | Who checks | Expected |
+|---|---|---|
+| How long setup took (settles TASKS R293, gap G20: the app says "up to twenty minutes", and nobody has measured it) | **The app.** The window counts *Elapsed:* as it runs, and keeps the total when it ends (`setup_runs`); the Full acceptance run's section S reads it back into its transcript (`expect-installed setup`) | The transcript's line: *the last setup ended … and took … : a run that installed, so a first-run time*. Only your machine and your network can give this figure |
+| Every step finished | **The window**, when it ends | *✓ Setup complete*; a failed step is named with its cause and the tool's own words: copy them into the report |
+| The approved cyanrip build is the one installed | **The Full acceptance run**, section A, in its first seconds | Section A passes; if not, the run stops before any drive time is spent. While a handshake round tests a newer build, **Settings → Change cyanrip build…** opens with the build the run needs selected: press **Install** first (the User Guide, *Before you start, check the ripper*) |
+| The shortcuts, the exported tools and the log | **The Full acceptance run**, section S (`expect-installed shortcuts`, `tools`, `log`) | Each passes: the menu, uninstaller and Desktop entries launch the installed AppImage, the tools are in `~/.local/bin`, no traceback was logged |
+| The Picard offer comes back | **You** | It is offered; your call |
+
+### A5 — [ ] Set up drive finds +667
+When setup ends, **Set up drive** opens by itself, with no second question.
+
+| Check | Who checks | Expected |
+|---|---|---|
+| The read offset is filled in from AccurateRip's list of drives | **You**, in the window | **+667** for the BDR-209D, before any disc is read; press **Save offset**. (A drive AccurateRip does not list: the window searches for its offset with an AccurateRip disc in, or **Find offset from this disc**) |
+| The offset and the cache verdict are saved for this drive | **The Full acceptance run**: B (the saved offset, used by every rip), O (cyanrip's own offset finder agrees), S (`expect-installed drive`) | Each passes |
+
+Then step 3: the Full acceptance run, chosen in **Tools → Run tests…**. A6, A9
+and A9b (a recognised rip, an unknown disc, a cancel) are by-hand checks the Full
+acceptance run also makes by script, so after this procedure read its transcript
+rather than repeating them. A7 (a comparison with an EAC log) and A10 (a real
+update to a newer release) stay by hand: the run cannot make either.
+
+**Record:** last line of the uninstall `____`; rips kept? `____`; setup took (S's
+line) `____`; offset shown `____`; Full acceptance run's result and bundle `____`.
 
 ### A6 — [ ] Rip a recognized CD
 Insert a commercial CD → it's identified via MusicBrainz, the track list fills →
@@ -220,8 +245,9 @@ and offers to **restart**. The window must **not** go "Not Responding," and
 Cancel/✕ must stay responsive throughout (the 2026-06-13 freeze fixes).
 
 ### A11 — [ ] Uninstall again (clean removal)
-Repeat A1 + A2. *Expected:* fully clean, music untouched, no leftovers. (For the
-deeper no-terminal uninstaller verification, see **Test 9**.)
+Repeat A1 and A2. *Expected:* the uninstaller's last line says it found nothing
+left, and your rips are kept. (Test 9's deeper run was merged into A1 and A2 on
+2026-12-16, TASKS R292.)
 
 ---
 
@@ -611,34 +637,14 @@ trust a track** (`-Z N`) converges a near-miss to the AccurateRip consensus.
 **Record:** cyanrip version `____`; `-Z 2` converged the near-miss? `____`;
 CRCs vs Part B `____`/14; banner = panel count? `____`; log file `____`.
 
-## Test 9 — [ ] In-app uninstaller: deep no-terminal run
+## Test 9 — retired (2026-12-16)
 
-**Goal:** prove the no-terminal uninstall on real hardware — everything the app
-installed disappears; Distrobox/podman and music survive. (This is the deep
-version of A1/A2/A11; do it LAST in a session, or on a sacrificial setup.)
-
-**Steps**
-1. Note what exists first: `ls ~/.local/bin/{whipper,metaflac,cyanrip,platterpus}`,
-   `distrobox list`, `podman images`, `flatpak list --user`, the app menu entries,
-   `~/.config/whipper{,-gui}`, `~/.cache/platterpus`, `~/platterpus-rig`,
-   `~/.local/share/platterpus`. (The `whipper` paths are leftovers from older
-   versions; the uninstaller removes them if present.)
-2. Launch the **Uninstall Platterpus** menu entry (tests `--uninstall` mode),
-   or Tools → Uninstall Platterpus… inside the app.
-3. Leave every Keep box unticked, read the preview (it lists each path) →
-   Uninstall → confirm. Watch the per-step log; record any ⚠ verbatim. The last
-   line should say a check afterwards found nothing left.
-4. Verify gone: all of step 1's items, the menu entries (may need a
-   re-login/menu refresh), and — if launched from the AppImage — the AppImage
-   file itself.
-5. Verify KEPT: `distrobox --version` and `podman --version` still work; any
-   other containers still listed; `~/Music/rips/` untouched.
-6. Reinstall from the Release AppImage and confirm the first-run offers (menu
-   integration, host wizard) come back fresh — proving the uninstall really
-   removed the config flags.
-
-**Record:** all removed? `____`; distrobox/podman intact? `____`; music intact?
-`____`; reinstall clean? `____`.
+*(Was "In-app uninstaller: deep no-terminal run", a second copy of Part A's
+uninstall, with `ls`, `distrobox list`, `podman images` and `flatpak list` before
+and after. Merged into Part A, A1 to A5, as the one uninstall-and-reinstall
+procedure (TASKS R292): the uninstaller's own scan before and its re-scan after
+replace the terminal lists, and A2 says who makes each check. Number kept as a
+stable ID; the full text is in git history.)*
 
 ---
 
@@ -1189,9 +1195,9 @@ User Guide's *Running the full acceptance test* carries a short version
 | Discs the owner may not have: pre-emphasis, a track before track 1 (HTOA), CD-TEXT, an MCN, a data track or Enhanced CD, a non-ISO ISRC | Each needs a disc that carries it. Full's census (Z7) reads every disc the owner has and records each of these when present; the census of 2026-12-04 found none | Lend or buy such a disc and run Full (or *Disc census* then the test that uses it); a pre-emphasised disc also lets P3 grade real de-emphasis |
 | The offset refusal (E2's graded path, the one N/A step) | It needs a drive AccurateRip does not list; the rig's BDR-209D is listed, so the step changes nothing there | Run Full on a drive AccurateRip does not list |
 | A second machine and a second distro | 0.8.1's bar is every test green in one run, twice, on two machines and two distros (`CLAUDE.md`, KDD-35); one rig cannot be two | Run Full on a second computer with another distro |
-| Tools → Uninstall Platterpus… | It removes the app under test, its settings and its logs, mid-run | By hand after a run: Tools → Uninstall Platterpus… (or `bash uninstall.sh --dry-run` first), then check the list it showed is what went |
+| Tools → Uninstall Platterpus… | It removes the app under test, its settings and its logs, mid-run | By hand, before a run: Part A's procedure (A1 and A2), whose checks the uninstaller's own re-scan makes, then the Full acceptance run on the reinstall |
 | A real self-update | It needs a newer published release to update to, and releases are held. What Full does test of the update path: section A's `expect-newest-pair` reads both projects' release lists and fails unless this app is our newest release and the ripper the fork's newest, and B round-trips `update_channel` through the validator. The download, the attestation check and the swap of the running AppImage are not run | When a newer release exists: run the older AppImage, Check for updates, install, and run Full on the result |
-| A fresh first-run setup | It needs a machine without the `ripping` container and the exported ripper; the Full acceptance run runs on a set-up machine, and setting up again would replace the build under test | Test plan A3 and A4 on a clean account or machine; `platterpus --install-ripper` for the ripper alone |
+| A fresh first-run setup | It needs a machine without the `ripping` container and the exported ripper; the Full acceptance run runs on a set-up machine, and setting up again would replace the build under test | Part A's procedure (A3 to A5) after an uninstall; the setup window keeps its time and the Full acceptance run's S reads it back (`expect-installed setup`); `platterpus --install-ripper` for the ripper alone |
 
 **The features being built for 0.7.134 on other branches.** Each gets a Full
 section once it merges; the section each should get, so the follow-up is
