@@ -45,7 +45,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
+from platterpus import chase_log_tally
+from platterpus.chase_log_tally import ChaseCount
 from platterpus.naming import SUBSTITUTION_SOURCES
+from platterpus.sibling_names import SECURING_PASS_LOG_SUFFIX
 
 log = logging.getLogger(__name__)
 
@@ -82,6 +85,13 @@ _FOLDED_OUT: Final[frozenset[str]] = SUBSTITUTION_SOURCES | frozenset('"“”')
 
 #: How much of a refusal's reason a named line quotes (MANIFEST.txt has it all).
 _REASON_CHARS: Final[int] = 160
+
+#: The rips RIPLOGS.txt does not count, and why (the fork's round 46 lap 1 S16).
+_NOT_COUNTED: Final[str] = (
+    "NOT COUNTED HERE: a securing pass, whose log is carried beside its album's "
+    f"as '<album>{SECURING_PASS_LOG_SUFFIX}'; and a `cyanrip -I` probe, which "
+    "writes no log."
+)
 
 #: Kinds of rip, as :class:`MadeRip` records them.
 APP: Final[str] = "app"
@@ -362,6 +372,18 @@ def rips_without_log(
         return None
 
 
+def every_rip_without_log(
+    entries: Sequence[object],
+    heads: Sequence[tuple[str, Path]],
+    rips: RipCount | None,
+    chases: ChaseCount,
+) -> list[str] | None:
+    """:func:`rips_without_log`, then each rip whose chase re-reads' logs fall
+    short (R375), so RIPLOGS.txt and UNGRADED.txt name the same rips."""
+    named = rips_without_log(entries, heads, rips)
+    return None if named is None else named + chases.short_lines()
+
+
 def album_heads(
     album_dirs: Sequence[Path], extra_heads: Sequence[tuple[str, Path]] = ()
 ) -> list[tuple[str, Path]]:
@@ -382,6 +404,7 @@ def tally_text(
     *,
     dropped_by_scan: int | None = None,
     extra_heads: Sequence[tuple[str, Path]] = (),
+    chases: ChaseCount | None = None,
 ) -> str:
     """The record: rips made, rip folders found, and the logs carried. Never raises.
 
@@ -390,7 +413,8 @@ def tally_text(
     ``album_dirs`` the rip folders the scan passed it, in order, and
     ``extra_heads`` any carried by another route (a script console's
     ``scriptrips/<name>``). ``rips`` is ``None`` when the caller could not read
-    the run's record, which is said, never a zero.
+    the run's record, which is said, never a zero. ``chases`` is the bundle's
+    chase re-reads (``chase_log_tally.count``), counted here when not given.
     """
     try:
         names = [
@@ -402,11 +426,16 @@ def tally_text(
             for e in entries
         ]
         heads = album_heads(album_dirs, extra_heads)
+        if chases is None:
+            chases = chase_log_tally.count(entries, heads)
         without = [folder for head, folder in heads if not _carried(names, head)]
         carried = len(heads) - len(without)
         lines = [
-            "RIP LOGS IN THIS BUNDLE (TASKS R355: every rip's log, counted)",
+            "RIP LOGS IN THIS BUNDLE (TASKS R355, R375): each kind of rip counted",
+            "apart, each count saying what it counts",
             "",
+            "RIPS WITH A FOLDER OF THEIR OWN (an app rip's album folder, a scripted",
+            "`cyanrip -D` rip's folder), which holds the rip's log:",
             (
                 f"Rips this run made, by its own record: {rips.sentence()}; so about "
                 f"{rips.folders} rip folder(s) to carry."
@@ -441,7 +470,8 @@ def tally_text(
                     f"Every rip folder the run's record names has its log here "
                     f"({carried} carried for {rips.folders})."
                 )
-        named = rips_without_log(entries, heads, rips)
+        lines += ["", *chases.section(), "", _NOT_COUNTED]
+        named = every_rip_without_log(entries, heads, rips, chases)
         lines += ["", "WHICH RIPS LEFT NO LOG HERE, by script line (TASKS R363):"]
         if named is None:
             lines.append(

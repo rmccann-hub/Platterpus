@@ -134,7 +134,7 @@ text is taken verbatim as one value.
 | `compare-drive-declared` | 2 | ready | compare-drive-declared <before> <after> — what the drive declares that changed between two record-drive-declared labels, by feature and by mode page byte; `first` is this run's earliest other reading (info; fails if either was not read) |
 | `expect-installed` | 1 | ready | expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics|dependencies> — one fact about the installation: the menu, uninstaller and Desktop entries launch the installed app; the exported tools are there; the drive has a saved offset and cache verdict; (info) its measurements are current, and its last review; no traceback was logged; (info) the errors and warnings recorded; or the last dependency check (what `open dependencies` shows) finished with each one at its minimum, Picard only reported |
 | `app-log` | 1+ (rest of line) | ready | app-log <text> — record every line this launch's log holds containing <text> (case-insensitive), as info; never fails, and says how much of the launch the log kept |
-| `sigterm-world` | 0 | ready | sigterm-world — after a cancel-rip: record whether the cancel's own SIGTERM reached the ripper in the container, from the post-cancel rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails) |
+| `sigterm-world` | 0 | ready | sigterm-world — after a cancel-rip: wait for the post-cancel rescue's last line (up to 170 s), then record whether the cancel's own SIGTERM reached the ripper in the container, from the rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails) |
 | `run-estimate` | 0 | ready | run-estimate — record how long the rest of this run should take: each rip from this drive's measured speed and the disc's track lengths, the other steps as measured on a filed Full acceptance run; anything unknown is named, never counted as zero (info) |
 | `tier` | 2+ (rest of line) | ready | tier <0-4> <label> — the steps after this belong to tier N, in a block named <label> that later steps can declare a dependency on |
 | `needs` | 1+ (rest of line) | ready | needs <label…> — the steps after this are PREVENTED (not skipped) if any named block already failed; the record names the prerequisite |
@@ -1139,7 +1139,7 @@ found nothing wrong*.
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "sigterm-world \u2014 after a cancel-rip: record whether the cancel's own SIGTERM reached the ripper in the container, from the post-cancel rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails)"
+      "help": "sigterm-world \u2014 after a cancel-rip: wait for the post-cancel rescue's last line (up to 170 s), then record whether the cancel's own SIGTERM reached the ripper in the container, from the rescue's outcome in this launch's log and the cancelled rip's log footer (info; never fails)"
     },
     {
       "name": "run-estimate",

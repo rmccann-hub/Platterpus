@@ -1070,7 +1070,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # its rotations, the run's kernel captures, the journal at packing). One
     # job, a run bundle's records; the record's own parsing and wording is
     # `ungraded_record.py`, so the list and the record are not one module.
-    "run_bundle_records.py": 542,
+    "run_bundle_records.py": 544,  # 2026-12-16 (R375): +2, the chase re-reads counted once in `late_records` and handed to RIPLOGS.txt and UNGRADED.txt alike, so the two records name the same rips.
     # 2026-12-16 (TASKS R363): joined at 513, UNGRADED.txt, what went wrong in a
     # run that no step graded: the app-log and kernel-capture parsers (each
     # never raises), the step and section running at a moment, the grouping by
@@ -1084,7 +1084,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # rips a run made set against the logs its bundle carries; the naming reads
     # the same entries and folders the count does, so splitting it would give
     # the count and its names two homes to disagree in.
-    "rip_log_tally.py": 460,
+    "rip_log_tally.py": 490,  # 2026-12-16 (R375, the fork's round 46 lap 1 S16): +30, RIPLOGS.txt says what each count counts: its title, the folder count's heading, the chase re-reads' part (counted in `chase_log_tally.py`), the line naming what it leaves out and why, and `every_rip_without_log`, which adds the chase re-reads that fell short to the rips named without a log. The record's own wording; the counting lives in its own module.
     "ui/dialogs/quiet_presentation.py": 471,  # 2026-12-16 (R365): +13, a tooltip left out of the record of windows coming forward. 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
     "ui/settings_groups.py": 328,  # 2026-12-14 (R282): crossed 300 when the four groups became tabs (a page per group, `show_group`, the Goal's mark on a tab title). Cohesive: how Settings' rows are grouped.
     "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.
@@ -1093,7 +1093,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # reworded and new lines, each classified by kind; `.38`'s `.toc` next step
     # joins the open failure's causes, cited and commented as every row is.
     # Splitting the table would give two places to ask what kind a line is.
-    "ripper_line_wordings.py": 319,
+    "ripper_line_wordings.py": 334,  # 2026-12-16: +15, `.39`'s repeated-stop notice, a stop and never a failure, with its source (R372).
     # 2026-12-05 (TASKS R310): the drive review's pure half, the review built
     # from what was saved and what came back, its stored form validated at the
     # boundary, and the rip report's record of it: one job, read together.
@@ -1992,6 +1992,11 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 2108** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **2108 -> 2115** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the unknown pre-gap row says what the re-read came to.
     "eac_log_export.py": 2096,  # 2026-12-16 (R369): -58, the TOC table moved out to eac_toc_table.py. TASKS R49 (2026-12-16): +20, each track block's `Unreadable:` row and the verdict flag handed to the status line, from the one decision (`unreadable_track.py`; the words are `unreadable_words.py`). TASKS R44 (2026-12-16): +8, the securing pass's rows handed beside the album pass's to each track's `Suspicious position` lines (the lines are `eac_error_positions.py`). R254 (2026-12-14): +11, the `kernel_link` argument through the renderer to the status report's `SATA link` line (its words are `kernel_link.py`).
+    # 2026-12-16 (TASKS R372): crossed 300 at 315 with `used_interface`, EAC's
+    # `Used interface` row naming the libraries cyanrip `.39` says read the disc.
+    # One job still: the EAC-layout header rows that need a decision, beside Gap
+    # handling and the encoder line.
+    "eac_header_rows.py": 315,
     # 885 -> 905. The gzip container is now opened explicitly so its header
     # timestamp can be zeroed, and the comment above it is the reason the next
     # reader needs: a one-second reproduction window looks like a flaky test,
@@ -2339,7 +2344,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **5150 -> 5181** (2026-12-09, the fork's round 45 lap 9 S9): `.38`'s `Pregap re-read:` line, read by `pregap_reread.py`; the track field, its hand-over, its rule in the track loop with the unrecognised-wording warning, and its place in the enumerated track patterns.
     # **5181 -> 5207** (2026-12-09, the fork's round 45 lap 9 S9 and S16): the two-search `Pregap source:` pattern admits `.38`'s raw P-W re-read clause before its counts, with the comment quoting both new forms from the source, and its handler keeps that clause in the provenance.
     # **5207 -> 5233** (2026-12-09, the fork's round 45 lap 9 S10): `.38`'s `Accurate stream measured:` header row, read by `accurate_stream_measured.py`; the disc rule beside `Accurate stream:` with why that anchored pattern never takes it, its handler, `_Disc`'s field and the hand-over.
-    "parsers/cyanrip_log.py": 5233,
+    "parsers/cyanrip_log.py": 5261,  # 2026-12-16: +28, `.39`'s `Read libraries:` claimed below `Encoder:` (its regex with the source it cites, the rule, handler and clearer) for the EAC-layout `Used interface` row (R372).
     # +29 (2026-09-05): `secure_rerip_tracks_scoped`, the ONE predicate that
     # `rig_check` and the acceptance script's `expect-secure-rerip` both read.
     # It belongs beside the dataclass it interrogates; a third module for one
@@ -2388,7 +2393,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 1337 -> 1342 (2026-12-03, TASKS R44): `TrackResult.read_start_sector`, with the comment saying what it is counted from.
     # **1333 -> 1341** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `RipLog.output_folders`, `tray_lock` and `naming_scheme_warnings`, read by `parsers/cyanrip_run_notes.py`.
     # **-> 1353** (2026-12-03): the round 44 branches' changes to this module, merged.
-    "parsers/rip_log.py": 1372,  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`; +3 2026-12-09: the `.38` re-read form of the two-search line, in `pregap_search_frames`' comment; +9 2026-12-09: `RippingInfo.accurate_stream_measured`, `.38`'s measured accurate stream (round 45 lap 9 S10)
+    "parsers/rip_log.py": 1377,  # 2026-12-16: +5, `RippingInfo.read_libraries` with what it names (R372).  # earlier +52: uniform_reread_baseline + the measured comment explaining why a fixed 3-pass floor cannot discriminate under -Z N (all 14 tracks flagged on a clean disc, 2026-09-22),; +3 2026-12-03: RippingInfo.defeat_audio_cache_source, the cache row's probe and time (R163); +7 2026-12-09 (the fork's round 45 lap 9 S9): `TrackResult.pregap_reread`, the `.38` re-read, read by `pregap_reread.py`; +3 2026-12-09: the `.38` re-read form of the two-search line, in `pregap_search_frames`' comment; +9 2026-12-09: `RippingInfo.accurate_stream_measured`, `.38`'s measured accurate stream (round 45 lap 9 S10)
     # **903 -> 904 (2026-09-23)**: the read-offset hint names the real wizard path.
     # **904 -> 887** (2026-09-24, the sweep that retired the old ripper's name): down: the old ripper's config reader, kill pattern or reference line was removed.
     # **887 -> 928 (2026-09-24)**: the `Container owner` check, which names the
@@ -3976,7 +3981,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **616 -> 620** (2026-12-03, TASKS R220): `encoder` declared fork-only, with its source line; upstream's `master` prints no `Encoder:` row.
     # **-> 624** (2026-12-03): the round 44 branches' changes to this module, merged.
     # **624 -> 640** (2026-12-03, round 44): section 3 gains the offset search (`-f`, from `offset_search_args`; it was missing), `.37`'s two app-rip sends in the maximal argv, and the drive scripts' `--read-c2`, each from its own gate.
-    "scripts/emit_dependency_contract.py": 649,  # +4 2026-12-03: the declarations probe's flags join section 3 (R152); +5 2026-12-09: `track_pregap_reread` joins the fork-only rules (round 45 lap 9 S9); +4 2026-12-09: `accurate_stream_measured` joins the fork-only rules (round 45 lap 9 S10)
+    "scripts/emit_dependency_contract.py": 654,  # 2026-12-16: +5, `read_libraries` declared fork-only with its source line (R372).  # +4 2026-12-03: the declarations probe's flags join section 3 (R152); +5 2026-12-09: `track_pregap_reread` joins the fork-only rules (round 45 lap 9 S9); +4 2026-12-09: `accurate_stream_measured` joins the fork-only rules (round 45 lap 9 S10)
     # **849 -> 908** (2026-10-06): the emitter stops writing into the repository.
     # `OUT`, a path into `docs/handshake/outbound/`, became `OUT_NAME` plus a
     # required `--out DIR` that `refusal_for_destination` refuses inside the

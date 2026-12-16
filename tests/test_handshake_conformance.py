@@ -2101,7 +2101,7 @@ def test_no_narrow_row_id_pattern_survives_anywhere_in_this_file() -> None:
 # --- v10 (§18): the gate implements 10 and still reads 9 -----------------------------
 
 
-def test_the_gate_implements_12_and_still_reads_the_laps_that_declare_11_10_and_9(
+def test_the_gate_implements_13_and_still_reads_the_laps_that_declare_12_to_9(
     hs: ModuleType,
 ) -> None:
     """v10 §18: neither gate implements 10 until the shared file is byte-identical
@@ -2118,12 +2118,16 @@ def test_the_gate_implements_12_and_still_reads_the_laps_that_declare_11_10_and_
     # v12 §20 (2026-12-08, round 45): the gate implements 12, with C50 and C51
     # built (`_step_five`); 11, 10 and 9 stay readable, and 13, which no shared
     # file defines, is refused.
-    assert hs.PROTOCOL_VERSION == 12
-    for version in (9, 10, 11, 12):
+    # v13 §21 (2026-12-16, round 46): two names corrected and nothing else, the
+    # file byte-identical in both trees, the fork's lap 1 S26 saying their gate
+    # implements it, so ours does; 12 to 9 stay readable, and 14, which no shared
+    # file defines, is refused.
+    assert hs.PROTOCOL_VERSION == 13
+    for version in (9, 10, 11, 12, 13):
         assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": str(version)})) is (
             None
         ), version
-    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "13"})) is not None
+    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "14"})) is not None
     # The shared file is v11 from 2026-11-30 (`31057b3c…`, landed from the fork's
     # `ed95bf2d`, their round 43 lap 5 S3), and the gate stays at 10 until round 44
     # by v11 §19: round 43 closes under v10. It was v10, `a8496960…`, until then.
@@ -2134,7 +2138,8 @@ def test_the_gate_implements_12_and_still_reads_the_laps_that_declare_11_10_and_
     shared = hs.PROTOCOL_SPEC.read_bytes()
     # The shared file is v13 from 2026-12-09 (`130557b9…`, landed byte for byte
     # from the fork's `0d31782c`, their round 45 lap 7 S5), and the gate stays at
-    # 12 by v13 §21: round 45 closes under v12, and v13 governs from round 46.
+    # 12 by v13 §21: round 45 closes under v12, and v13 governs from round 46,
+    # when the gate implements 13 (above).
     assert hashlib.sha256(shared).hexdigest().startswith("130557b9")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and

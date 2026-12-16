@@ -1089,6 +1089,17 @@ the process or process group the cancel reached, until `READER_TERM_GRACE_S`
 the log says NOT DETERMINED. (The fork's round 30 lap 9 S28; a native install
 has not been run on hardware.)
 
+**It waits first, and names what it finds** (`cancel_rescue.py`; TASKS R357,
+R376). The SIGTERM comes only if the drive is still held
+`RESCUE_READ_WAIT_S` (120 s) after the countdown, asked with
+**`fuser -s <device>`** once a second. While it is held, **`fuser <device>`**
+(no `-k`) lists the holders and the log names each by its
+`/proc/<pid>/cmdline`, during the wait and again at the bound, so a holder that
+is not the cancelled rip's reader is named as what it is: on the Full acceptance
+run of 2026-12-14 (Z4) it was the test script's own
+`cyanrip -N -d /dev/sr0 -I --read-vendor-settings`, for 35 s of the wait. The
+naming only reads; what is signalled, and when, is unchanged.
+
 **Why the rescue's SIGTERM reaches every holder of the drive, not cyanrip
 alone** (review of the 2026-11-03 Full acceptance run, B9). On the wrapper path
 `fuser -s -k -TERM <device>` signals every process that has the drive's node
