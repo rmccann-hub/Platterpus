@@ -218,6 +218,10 @@ def staged_name(rel: str) -> str | None:
         return f"kernel{m[1]}.txt"
     if m := re.fullmatch(r"session/run/tags(\d{4})\.txt", rel):
         return f"tags{m[1]}.txt"
+    # `ctdb-submission-dry-run`'s record of the CTDB submission the rip would
+    # send, never sent (TASKS R43, 0.7.138); the number is the step's line.
+    if m := re.fullmatch(r"session/run/ctdbsubmission(\d{4})\.json", rel):
+        return f"ctdbsubmission{m[1]}.json"
     # `install-ripper`'s record of each build it installed (section P5).
     if m := re.fullmatch(r"session/run/installripper(\d{4})\.txt", rel):
         return f"installripper{m[1]}.txt"

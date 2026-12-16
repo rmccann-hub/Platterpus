@@ -400,6 +400,15 @@ class Config:
     # key that fills from this default on load, so no schema bump.
     ctdb_repair_after_rip: bool = True
 
+    # --- CTDB submission (TASKS R43, the owner's answers of 2026-12-16) ---
+    # Send each eligible rip's checksums and recovery sample to CTDB, as EAC's plugin
+    # does after every whole-disc rip (`ctdb/submission.py`). OFF by default, on the
+    # owner's word: "Off until the proof passes (Recommended)". And nothing is sent
+    # whatever this says while `ctdb/submission_gate.SUBMISSION_ALLOWED` is False;
+    # the Settings row is greyed and says so. A new key that fills from this
+    # default on load, so no schema bump.
+    ctdb_submit_after_rip: bool = False
+
     # --- FLAC encode-verify ---
     # After a successful rip, run `flac --test` on each output FLAC to confirm it
     # decodes back to its stored MD5 (catches encode/disk corruption). On by

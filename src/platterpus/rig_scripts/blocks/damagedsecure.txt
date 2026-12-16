@@ -81,6 +81,8 @@ screenshot damagedafterrip
 # the run to fail when it succeeded at its own purpose.
 expect-rip-complete
 expect-verification
+log R43 step 2: this rip must be refused for CTDB, with its reason; nothing is built or sent
+ctdb-submission-dry-run refused
 
 
 

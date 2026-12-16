@@ -121,6 +121,7 @@ from platterpus.report_types import ArtifactsBlock, DebugBlock, TimingBlock
 from platterpus.rip_addendum import read_log_with_addendum
 from platterpus.rip_pass_exit import PassExits, securing_fact
 from platterpus.ripper_ending import status_suffix
+from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.ui import message_boxes
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
@@ -750,6 +751,12 @@ class RipMixin(MainWindowShared):
         params = replace(
             params, lookup_disc_id=getattr(self, "_current_disc_id", "") or ""
         )
+        # Each track's length from the scanned TOC: the album pass's -Z time limit
+        # (TASKS R49, the owner's word of 2026-12-16). () when the scan left none.
+        toc = self._ctdb_disc_toc()
+        if toc is not None:
+            lengths = toc_track_seconds(toc.track_offsets, toc.leadout)
+            params = replace(params, disc_track_seconds=lengths)
 
         # Only validate the track table for non-unknown rips — placeholder
         # tags will be applied after the fact in unknown mode.

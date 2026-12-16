@@ -112,7 +112,10 @@ from platterpus.securing_pass import (
     plan_securing_pass,
     why_no_securing_pass,
 )
-from platterpus.securing_time_limit import securing_pass_time_limit
+from platterpus.securing_time_limit import (
+    album_pass_time_limit,
+    securing_pass_time_limit,
+)
 from platterpus.sibling_names import refix_temp_name
 from platterpus.time_left import TimeLeft
 from platterpus.unfinished_refix import (
@@ -188,6 +191,11 @@ class RipParameters:
     # rip on the rig (2026-08-02). None means "unknown", and the guard then
     # stays out of the way rather than guessing a ceiling.
     disc_track_total: int | None = None
+    # Each track's length in seconds by track number minus one, from the scanned
+    # TOC (`securing_time_limit.toc_track_seconds`): the album pass's `-Z` time
+    # limit (2026-12-16, TASKS R49). Empty means unknown, and then the count alone
+    # bounds the album pass, as before.
+    disc_track_seconds: tuple[float, ...] = ()
     # The GUI's already-fetched album/track tags (track table content),
     # fed to cyanrip via -a/-t so the rip needs no in-container network.
     metadata: RipMetadata | None = None
@@ -2002,6 +2010,17 @@ class RipWorker(QObject):
         # Pass 1's `-Z`: none in dynamic mode (fast single read — securing is done
         # selectively afterwards); otherwise the configured value on every track.
         secure_rerip = 0 if dynamic_secure else self._params.secure_rerip_matches
+        # The album pass's -Z reads get the securing pass's time limit (the owner,
+        # 2026-12-16: "Same limit on the album pass"). Computed once; each pass
+        # sends it only while it reads with -Z, since cyanrip refuses the limit
+        # without -Z and the ladder can change -Z between passes.
+        album_time_limit = self._album_pass_time_limit()
+        if album_time_limit is not None and secure_rerip > 0:
+            self.log_line.emit(
+                f"[plan]   each track's -Z re-reads stop starting after "
+                f"{album_time_limit} s (5x the longest track's length), where the "
+                "ripper build takes a time limit"
+            )
 
         success = False
         log_path_str = ""
@@ -2027,6 +2046,7 @@ class RipWorker(QObject):
                 secure_rerip_matches=secure_rerip,
                 only_tracks=self._params.only_tracks,
                 pass_kind=_PASS_ALBUM,
+                reread_time_limit_s=album_time_limit if secure_rerip > 0 else None,
                 # The person's Replace on the first pass; a ladder retry reads
                 # into the folder the pass before it wrote (a step needs that
                 # pass's own finished log), so it is our own re-read.
@@ -2375,6 +2395,18 @@ class RipWorker(QObject):
         """
         return self._ripper_log_verification
 
+    def _album_pass_time_limit(self) -> int | None:
+        """The album pass's ``-Z`` time limit, or None (TASKS R49, 2026-12-16).
+
+        Rule 2 with what the album pass knows: 5 x the longest track it reads,
+        from the scanned TOC (``securing_time_limit.album_pass_time_limit``); None
+        without every length, as before. The backend sends it only to a build
+        whose contract lists the option.
+        """
+        seconds = self._params.disc_track_seconds
+        tracks = self._params.only_tracks or tuple(range(1, len(seconds) + 1))
+        return album_pass_time_limit(tracks, seconds)
+
     def _rip_once(
         self,
         *,
@@ -2418,9 +2450,11 @@ class RipWorker(QObject):
         the securing pass, but its exit status and ``-j`` record are not that
         pass's, so it writes neither of the securing pass's fields.
 
-        ``reread_time_limit_s`` is the securing pass's time budget (round 39,
-        `securing_time_limit.securing_pass_time_limit`), handed to the backend, which
-        range-checks it and sends it only to a build that lists the option.
+        ``reread_time_limit_s`` is the pass's ``-Z`` time budget: the securing
+        pass's (round 39, `securing_time_limit.securing_pass_time_limit`) or, from
+        2026-12-16, the album pass's (`album_pass_time_limit`), handed to the
+        backend, which range-checks it and sends it only to a build that lists the
+        option.
 
         ``overwrite_existing`` is the caller's consent to replace files already in
         the folder this pass writes: the person's Replace on the first album pass,

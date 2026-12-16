@@ -71,6 +71,7 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "read_speed": "Read speed",
     "ctdb_verify_after_rip": "Verify with CTDB",
     "ctdb_repair_after_rip": "Repair from CTDB after a rip",
+    "ctdb_submit_after_rip": "Send verified rips to CTDB",
     "verify_flac_after_rip": "Verify FLAC files",
     "write_eac_log_after_rip": "EAC-compatible log",
     "output_format": "Output format",

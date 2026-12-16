@@ -444,7 +444,14 @@ DERIVED: Final[tuple[Derived, ...]] = (
                     "expect output_format flac",
                     _DAMAGED_TRACKS_WHY,
                 ),
-                ("expect-verification",),
+                (
+                    "expect-verification",
+                    # TASKS R43's acceptance, step 2: the damaged disc is refused
+                    # for CTDB with its reason; nothing is built, looked up or sent.
+                    "log R43 step 2: this rip must be refused for CTDB, with its "
+                    "reason; nothing is built or sent",
+                    "ctdb-submission-dry-run refused",
+                ),
             ),
             Cut("E", "N4"),
             Cut("F", "N5"),

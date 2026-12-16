@@ -295,6 +295,8 @@ class SettingsBlock(TypedDict):
     ctdb_verify_after_rip: bool | None
     # v44 (TASKS R133): the automatic CTDB repair's switch, frozen at Start.
     ctdb_repair_after_rip: bool | None
+    # v54 (TASKS R43): the Send to CTDB row, frozen at Start; off by default.
+    ctdb_submit_after_rip: bool | None
     verify_flac_after_rip: bool | None
     #: DERIVED from the six preset fields by `goal_presets.detect_goal`, not read
     #: back from `config.rip_goal` — the stored label is only a name for those
@@ -712,6 +714,26 @@ class CtdbAfterRepairBlock(TypedDict):
     tracks: list[CtdbTrackBlock] | None
 
 
+class CtdbSubmissionRefusalBlock(TypedDict):
+    """One rule a rip fails for CTDB submission (v54, TASKS R43)."""
+
+    code: str
+    sentence: str
+
+
+class CtdbSubmissionBlock(TypedDict):
+    """``ctdb.submission`` (v54, TASKS R43), built by ``ctdb/submission_record.py``."""
+
+    eligible: bool
+    reason: str
+    refusals: list[CtdbSubmissionRefusalBlock]
+    built: bool
+    sent: bool
+    not_sent_because: str
+    gate: str
+    setting: bool | None
+
+
 class CtdbBlock(TypedDict):
     verdict: str | None
     confidence: int | None
@@ -738,6 +760,9 @@ class CtdbBlock(TypedDict):
     # v44 (TASKS R133): the verify run again after a repair; the fields above stay
     # the read's. Null unless a repair changed a file.
     after_repair: CtdbAfterRepairBlock | None
+    # v54 (TASKS R43): whether this rip could be sent to CTDB, and why it was not.
+    # Added after the block is built, from the whole report (`rip_report._build`).
+    submission: NotRequired[CtdbSubmissionBlock]
 
 
 class CoverArtBlock(TypedDict):

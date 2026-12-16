@@ -386,6 +386,9 @@ nearest goal, for example "Output format differs from Fast verified".
   the default 5, with 2 there, a track may be read up to five times to find three
   identical reads, so two reads can disagree and it can still be verified. At 3,
   one bad read leaves it unverified. 0 leaves it to cyanrip's own default of 10.
+  Time bounds it too, on every pass that re-reads: no new read of a track starts
+  once its reads took five times its length (or twice its first read, if longer),
+  where your cyanrip build takes a time limit; a read under way always finishes.
 - **Read speed** — how fast to read the disc. *Adaptive ladder* (the default)
   reads at full speed and only slows down for a disc that needs it; you can
   instead set a **Fixed speed** cap. A slower read sometimes helps a scratched
@@ -458,6 +461,12 @@ nearest goal, for example "Output format differs from Fast verified".
   when it could not be, why, and what you can do (clean the disc and rip again, or
   try another drive). Any MP3, WavPack or WAV copies are made again from the
   repaired FLAC. Off: a difference is reported and the files are left as ripped.
+- **Send verified rips to CTDB** — **off, and greyed out in this version.** It
+  will send each whole-disc rip that AccurateRip verified on every track, with no
+  read errors and nothing repaired from CTDB, to the CUETools database, as EAC's
+  CTDB plugin does. CTDB keeps, with each one, your IP address, a random ID made
+  once for this install (never taken from your computer) and your drive's name.
+  It opens once a test submission has been checked.
 - **Verify FLAC files after a rip** — decode each FLAC back and check it against its
   stored checksum (on by default). There is no compression setting: cyanrip
   already writes every FLAC at maximum compression.

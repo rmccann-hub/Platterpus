@@ -105,6 +105,7 @@ if TYPE_CHECKING:
     from platterpus.adapters.rip_backend import RipBackend, RipMetadata
     from platterpus.cancel_cause import CancelCause
     from platterpus.config import Config
+    from platterpus.ctdb.toc import DiscToc
     from platterpus.ctdb.verify import CtdbVerifyResult
     from platterpus.deps.manager import DependencyManager, DependencyReport
     from platterpus.disc_probe_retry import DiscReadRetries
@@ -118,7 +119,7 @@ if TYPE_CHECKING:
     from platterpus.read_speed_ladder import SpeedAttempt
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
     from platterpus.rip_estimate import ReadRate
-    from platterpus.submit_url_toc import DiscToc
+    from platterpus.submit_url_toc import DiscToc as ScanToc
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel
     from platterpus.ui.drive_picker import DrivePicker
@@ -470,12 +471,13 @@ class MainWindowShared(_SeamBase):
         def _on_set_cover_art_from_file(self) -> None: ...
         # CTDB's second opinion (main_window_ctdb_metadata.py, _ctdb_cover.py; R209):
         def _ask_ctdb_for_album(self) -> None: ...
+        def _ctdb_disc_toc(self) -> DiscToc | None: ...  # the scan's TOC; R49 too
         def _ctdb_cover_line(self) -> str: ...
         def _ctdb_cover_source(self, path: str) -> str: ...
         def _on_use_ctdb_cover(self) -> None: ...
         def _rip_metadata_for(self, params: RipParameters) -> RipMetadata: ...
         # Defined in DiscFactsMixin (main_window_disc_facts.py; R369):
-        def _disc_toc_now(self) -> DiscToc | None: ...
+        def _disc_toc_now(self) -> ScanToc | None: ...  # MusicBrainz's TOC, not CTDB's
 
         # Defined in DriveMixin (main_window_drive.py):
         def _reset_disc_view(self) -> None: ...

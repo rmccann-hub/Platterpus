@@ -34,6 +34,9 @@ set ctdb_verify_after_rip on
 # strongest entry is repaired after the read. `expect-ctdb` grades the READ either
 # way and names the repair as information, so this changes no step's grade.
 set ctdb_repair_after_rip on
+# The shipped default (TASKS R43, the owner's "Off until the proof passes"):
+# nothing is sent to CTDB. The dry runs build without it, and the gate is shut.
+set ctdb_submit_after_rip off
 set verify_flac_after_rip on
 set write_eac_log_after_rip on
 set output_format flac

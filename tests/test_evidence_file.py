@@ -238,6 +238,8 @@ def test_a_tampered_log_inside_a_chase_wrapper_fails_the_filing(
         # filed 2026-12-04 (0.7.133).
         ("drive-report.txt", "drivereport.txt"),
         ("session/run/kernelfullrun.txt", "kernelfullrun.txt"),
+        # The CTDB submission dry run's record, never sent (TASKS R43, 0.7.138).
+        ("session/run/ctdbsubmission0912.json", "ctdbsubmission0912.json"),
         # Section P6's paired rips of track 3, one album folder each (2026-10-26).
         (
             "album/accuracy B3 20261026t215702 platterpus-fork-gca0f097/x CD4.log",
@@ -401,6 +403,7 @@ def test_a_run_script_bundles_members_have_filed_names() -> None:
     assert staged_name("scriptrun/report.json") == "scriptreport.json"
     assert staged_name("scriptrun/transcript.txt") == "transcript.txt"
     assert staged_name("scriptrun/tags0791.txt") == "tags0791.txt"
+    assert staged_name("scriptrun/ctdbsubmission0912.json") == "ctdbsubmission0912.json"
     assert (
         staged_name("scriptrun/rig-check/argv-probe.json") == "rigcheckargvprobe.json"
     )

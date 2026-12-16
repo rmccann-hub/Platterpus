@@ -199,6 +199,30 @@ def test_a_stop_at_our_time_limit_is_named_as_ours() -> None:
     )
 
 
+def test_the_album_pass_own_time_limit_is_a_bound_it_reached() -> None:
+    """2026-12-16 (the owner's "Same limit on the album pass"): Archival Exact's
+    album pass sends the time limit too, so its OWN -Z loop can stop there. The
+    line it prints, read by the parser, is a bound the verdict counts and names
+    as the album pass's: one read in 2.4 hours of a 4.5-minute track whose
+    limit is 5 x its length, with paranoia's skips counted."""
+    from platterpus.parsers.cyanrip_log import secure_rerip_limit_stop
+
+    stop = secure_rerip_limit_stop(
+        "Done; (time limit of 1338 s reached after 1 read; at most 1 read agreed)"
+    )
+    assert stop is not None and stop.kind == "time_limit", "floor: the parser read it"
+    track = _damaged(secure_rerip_limit_stop=stop, rip_count=1, other_reads=())
+    verdict = judge(track, album_row=_row(2076, "64E7E247"))
+
+    assert verdict is not None
+    assert verdict.bounds == (
+        (
+            BOUND_TIME_LIMIT,
+            "the album pass's re-reads at Platterpus's time limit of 1,338 s",
+        ),
+    )
+
+
 def test_our_time_limit_with_nothing_counted_is_our_limit_not_the_disc() -> None:
     """eac_track_verdict's rule: a stop at OUR limit is not a finding about the
     disc. Without a skip or a read error there is nothing to call unreadable."""
