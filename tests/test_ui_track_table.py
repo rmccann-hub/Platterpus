@@ -225,6 +225,25 @@ def test_a_track_still_ripping_when_the_rip_ends_reads_stopped(
     assert model.data(model.index(1, _COL_STATUS)) == "⚠ Stopped"
 
 
+def test_a_track_stopped_on_request_keeps_saying_so(qapp: QApplication) -> None:
+    """TASKS R49: Stop this track. cyanrip prints `Done; (stopped on request …)`
+    and then its `Track N read with errors.`, which would mark the row done; the
+    row keeps the person's choice, with ⓘ, never ⚠, and the rip's end leaves it."""
+    from platterpus.ui.track_table import _COL_STATUS
+
+    widget = TrackTable()
+    widget.set_release(_detail())
+    widget.mark_track_ripping(1)
+    widget.mark_track_stopped_on_request(1)
+    widget.mark_track_done(1)
+    widget.mark_track_ripping(2)
+    widget.mark_track_done(2)  # floor: an ordinary track still turns done
+    widget.end_track_status()
+    model = widget._model
+    assert model.data(model.index(0, _COL_STATUS)) == "ⓘ Stopped on request"
+    assert model.data(model.index(1, _COL_STATUS)) == "✓ Done"
+
+
 def test_set_tracks_resets_status(qapp: QApplication) -> None:
     from platterpus.ui.track_table import _COL_STATUS
 

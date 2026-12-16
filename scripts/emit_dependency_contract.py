@@ -368,6 +368,9 @@ def _maximal_argv(backend: CyanripImpl, build_tag: str) -> list[str]:
         # lists it: the Replace's consent and the tray lock.
         overwrite_existing=True,
         lock_tray=True,
+        # `.39` rebuilt's per-track stop (round 46 lap 3 S4), every app rip's
+        # own stop file, to a build that lists it (`stop_track_file_args.py`).
+        stop_track_file="/home/user/Music/platterpus-stop-track-20270115T080000Z.txt",
     )
 
 

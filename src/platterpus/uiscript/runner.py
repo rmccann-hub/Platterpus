@@ -123,6 +123,7 @@ from platterpus.uiscript.scripted_rip_dirs import (
     run_albums_and_records,
     started_posix,
 )
+from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
 from platterpus.uiscript.unanswered_dialog_guard import UnansweredDialogGuardMixin
@@ -503,6 +504,7 @@ class ScriptRunner(
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
     DiscSwapVerbsMixin,
+    StopTrackVerbsMixin,
     RunNoticeMixin,
     QObject,
 ):

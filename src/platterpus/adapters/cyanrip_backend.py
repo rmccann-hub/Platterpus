@@ -62,6 +62,7 @@ from platterpus.adapters.rip_backend import (
     run_capture,
 )
 from platterpus.adapters.ripper_log_verify import LogVerification, verify_rip_log
+from platterpus.adapters.stop_track_file_args import stop_track_file_args_for_build
 from platterpus.cyanrip_cli import (
     VERSION_FLAGS,
     retries_flag_value,
@@ -216,6 +217,9 @@ class CyanripImpl(RipBackend):
         # routes ask for each): consent to replace files, and the tray lock.
         overwrite_existing: bool = False,
         lock_tray: bool = False,
+        # `.39` rebuilt's per-track stop (the fork's round 46 lap 3 S4): the rip's
+        # own stop file, an absolute path, or "" for none.
+        stop_track_file: str = "",
         # The build tag of the ripper we are about to run, when known. Empty means
         # "unknown", and an unknown build gets NO capability-gated flags — see
         # `consumer_tag_for_build`. Defaulting to empty is what makes the safe
@@ -376,6 +380,11 @@ class CyanripImpl(RipBackend):
         # build that lists it. The routes and gates: `drive_flags_args.py`.
         argv += overwrite_existing_args(ripper_build_tag, overwrite_existing)
         argv += lock_tray_args(ripper_build_tag, lock_tray)
+        # `.39` rebuilt (round 46 lap 3 S4): the rip's stop file, so *Stop this
+        # track* can end one track's reads and the rip goes on. Its checks (an
+        # absolute path, no control characters, bounded) and its gate:
+        # `stop_track_file_args.py`; a build that does not list it gets nothing.
+        argv += stop_track_file_args_for_build(ripper_build_tag, stop_track_file)
         # Checked once: `-c` and the %N/%M template tokens below read the same
         # position, so a folder name cannot disagree with the disc tags.
         position = _disc_position(metadata)
@@ -534,6 +543,7 @@ class CyanripImpl(RipBackend):
         reread_until_accuraterip: int | None = None,
         overwrite_existing: bool = False,
         lock_tray: bool = False,
+        stop_track_file: str = "",
     ) -> RipHandle:
         # disc_template is unused: cyanrip puts the log/cue in the -D folder
         # already (derived from track_template, which carries the same
@@ -562,6 +572,7 @@ class CyanripImpl(RipBackend):
             reread_until_accuraterip=reread_until_accuraterip,
             overwrite_existing=overwrite_existing,
             lock_tray=lock_tray,
+            stop_track_file=stop_track_file,
             # WITHOUT THIS, `--consumer` IS NEVER SENT — ON ANY BUILD.
             #
             # `_build_rip_argv` gates the flag on `consumer_tag_for_build(ripper_build_tag)`

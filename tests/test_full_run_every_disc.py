@@ -81,7 +81,9 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     "rigcancelandoverread.txt": (
         "b17fb334c9e816b8dfc7d43cb18fafc015461d07ab41a28a14533f2cc5df687c"
     ),
-    "securereread.txt": "75ef706ad78ab1ec87ebc23c919fd8906b5424ce3d19937dd9d1bd8493171c9d",
+    # TASKS R49 (2026-12-16): E2, Stop this track on track 18 (Z18 in Full).
+    # Was 75ef706a….
+    "securereread.txt": "b3d08a302debd01a38fb4eae67c4a47fb9ce0b28600a1b424c1e039069df939b",
     "disccensus.txt": "558ec3b7be688d6c2837add9a4ace22e368ff224dfc988f842b63f7078bdc5ab",
     # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
     # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
@@ -267,7 +269,9 @@ def test_your_turns_come_first_and_the_run_ends_by_itself_at_q() -> None:
         "Z10",  # TASKS R277: a disc MusicBrainz does not know
         # Z15 and Z16 (the fork's K2 and W) run in their file's order, after Z3.
         *("Z1", "Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6"),
-        *("N2", "N3", "N4", "N5"),  # the damaged disc's secure re-read, 1 to 17
+        *("N2", "N3", "N4"),  # the damaged disc's secure re-read, 1 to 17
+        "Z18",  # TASKS R49: Stop this track on track 18, archival's -Z still set
+        "N5",  # the secure re-read's settings restored
         "Z17",  # the reference disc back: the last disc change
         "X7",  # the eject-button press, a few minutes after
     ]

@@ -2589,6 +2589,19 @@ BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT: Final[frozenset[str]] = frozenset(
 )
 
 
+#: Builds whose provider contract lists ``--stop-track-file`` in P1: ``.39``
+#: rebuilt only (``b01dfff``, round 46's build under review, P1 line 71 of
+#: ``round-46-lap-03-provider-contract-g8e710b4.md``; ``GEN_OPT_ONE`` at
+#: ``cyanrip@b01dfff0:src/cyanrip_main.c:4744``; the fork's round 46 lap 3 S4,
+#: their US-76, our R49). ``.39`` as first built (``ab41c79f``) lacks it and was
+#: never published or named here. An app rip sends it with the rip's own stop file
+#: (``adapters/stop_track_file_args.py``), so *Stop this track* works; any other
+#: build is sent nothing, and the control says why it is greyed out.
+BUILD_TAGS_ACCEPTING_STOP_TRACK_FILE: Final[frozenset[str]] = frozenset(
+    {"platterpus-fork-gb01dfff"}
+)
+
+
 def _listed(tags: frozenset[str], build_tag: str) -> bool:
     """Whether ``build_tag`` is in ``tags``: ``-dirty`` tolerated, case folded."""
     tag = (build_tag or "").strip().casefold()
@@ -2625,6 +2638,11 @@ def accepts_stop_disc_at_exit(build_tag: str) -> bool:
 def accepts_measure_accurate_stream(build_tag: str) -> bool:
     """Whether ``build_tag``'s build accepts ``--measure-accurate-stream``. ``.38``."""
     return _listed(BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM, build_tag)
+
+
+def accepts_stop_track_file(build_tag: str) -> bool:
+    """Whether ``build_tag``'s build accepts ``--stop-track-file``. ``.39`` rebuilt."""
+    return _listed(BUILD_TAGS_ACCEPTING_STOP_TRACK_FILE, build_tag)
 
 
 #: Builds whose ``-O`` (over-read into the lead-in and lead-out) is BOUNDED: each

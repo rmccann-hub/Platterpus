@@ -168,6 +168,34 @@ log --- E. rig-check: the paranoia relationship ---
 rig-check
 snapshot afterrigcheck
 
+# --- E2. STOP THIS TRACK ---------------------------------------------------
+# TASKS R49's *Stop this track*, on cyanrip .39 rebuilt's --stop-track-file (the
+# fork's round 46 lap 3 S4). Track 18 of the damaged disc is the track a person
+# gives up on: its re-reads never agree, and one re-read round took 11 h 39 min
+# on 2026-12-14. A -Z rip of it alone, the button pressed about a minute in:
+# its first read has not finished, so cyanrip stops reading it, does not rip it
+# (`Track 18 not read whole: stopped on request ...`), and the rip ends.
+# WHAT IT PROVES that the fork's image tests cannot (their US-76, "needs a
+# drive"): the person's stop reaches cyanrip inside the container through the
+# rip's stop file, ends a long read on a real damaged disc, and the log and the
+# records call it the person's choice, never a failure. BOUNDED: `stop-track`
+# waits at most ten minutes for cyanrip to say it stopped, and cancels the rip
+# if it cannot ask (a build without the option: blocked) or cyanrip does not
+# say so in time; `wait-for-rip` then waits for that end, not for track 18.
+# After E's rig-check, which reads D's log, so this rip's log is read by no
+# step before it.
+
+log --- E2. stop this track: track 18 alone, stopped about a minute in ---
+expect rip_goal archival
+select-tracks 18
+album secure reread stop track (ripper)
+rip
+wait 60
+stop-track 600
+wait-for-rip 600
+expect-stopped-on-request 18
+snapshot afterstoptrack
+
 # --- F. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
 # Uniform secure re-read doubles every future rip on this machine, so it goes
 # back. The read offset is NOT restored: it is this drive's own offset and
