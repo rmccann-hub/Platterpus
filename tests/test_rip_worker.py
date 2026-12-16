@@ -6488,3 +6488,50 @@ def test_an_output_folder_that_cannot_be_written_is_refused_before_anything_spaw
     assert len(unknown.rip_calls) == 1, "an unanswered check refused a rip"
     assert sigs.finished[0][0] is True and sigs.errors == []
     assert any("output folder not checked" in line for line in sigs.log_lines)
+
+
+# --- TASKS R44: the securing pass's own record, read per track --------------------
+
+
+def test_the_securing_passs_kept_record_is_read_for_its_positions(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """The securing pass's `-j` record was kept (R9) and embedded (R160), but its
+    rows were never read: track 12's skip at LSN 151669 on the damaged disc of
+    2026-10-21 reached no report. Keeping it now also reads it per track, on the
+    worker's thread, for the report's `disc.error_positions.securing_pass`."""
+    worker = RipWorker(
+        _FakeBackend(handle=_FakeHandle(lines=[], exit_code=0)), _params(tmp_path)
+    )
+    told = tmp_path / "platterpus-refix-x" / "cyanrip-diagnostics-x.json"
+    told.parent.mkdir()
+    told.write_text(
+        json.dumps(
+            {
+                "schema": "cyanrip-diagnostics/10",
+                "rip": {
+                    "track_state": [
+                        {
+                            "number": 12,
+                            "audio_ripped": True,
+                            "paranoia_all_reads": {"READERR": 0, "SKIP": 1},
+                            "error_positions": [{"lsn": 151669, "kind": "skip"}],
+                            "error_positions_dropped": 0,
+                        }
+                    ]
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert worker.securing_pass_reading is None
+    worker._securing_record_source = told
+    worker._securing_pass_started = True
+
+    worker._keep_securing_pass_record()
+
+    reading = worker.securing_pass_reading
+    assert reading is not None
+    (track,) = reading.tracks
+    assert track.number == 12
+    assert [p.lsn for p in track.reads.positions] == [151669]

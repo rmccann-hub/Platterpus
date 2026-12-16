@@ -396,6 +396,7 @@ class CtdbRepairMixin(MainWindowShared):
             replaced_reads=kept.replaced_reads,
             verdict_level=self._rip_progress.verdict_level(),
             repaired=confirmed,
+            unreadable=kept.unreadable,
         )
         text = status + kept.suffix
         self._finished_line = dataclasses.replace(kept, shown=text)

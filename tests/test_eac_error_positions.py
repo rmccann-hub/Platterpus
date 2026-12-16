@@ -18,7 +18,11 @@ from hypothesis import strategies as st
 
 from platterpus import error_positions as ep
 from platterpus import isrc_provenance as ip
-from platterpus.eac_error_positions import rows_by_track, track_lines
+from platterpus.eac_error_positions import (
+    rows_by_track,
+    securing_rows_by_track,
+    track_lines,
+)
 from platterpus.eac_log_export import render_eac_style_log
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.parsers.rip_log import RipLog, TrackResult
@@ -243,6 +247,96 @@ def test_the_lines_sit_after_the_pregap_and_before_peak_level() -> None:
     assert block[first + 3].startswith("     Peak level ")
 
 
+# --- R44: the securing pass's own positions ---------------------------------------------
+
+
+def test_the_securing_passs_own_positions_print_as_eacs_when_its_read_is_kept() -> None:
+    """The file holds the securing pass's read, so ITS positions are EAC's lines,
+    and the album pass's go under our heading. Until 2026-12-16 no record this
+    log read held the replacing read's positions (R44's open item)."""
+    album = _row(1000 + 75 * 60, kept_read="securing_pass")
+    securing = _row(1000 + 75 * 90)
+    assert track_lines(album, _TRACK, securing) == [
+        "     Suspicious position 0:01:30",
+        "",
+        "     Album pass's unsure positions (not this file's read: the securing "
+        "pass replaced it):",
+        "       0:01:00",
+        "",
+    ]
+
+
+def test_a_securing_reread_not_kept_prints_under_our_heading_after_eacs() -> None:
+    """Track 12 of 2026-10-21 and of 2026-12-14: the album pass's read is kept,
+    and the securing pass's re-read skipped where the album pass had not. Its
+    positions are printed, under a heading that says the file does not hold
+    that read, never as EAC's lines."""
+    album = _row(kept_read="first_read")
+    securing = _row(1000 + 75 * 30, 1000 + 75 * 31 + 1)
+    lines = track_lines(album, _TRACK, securing)
+    assert lines == [
+        "     Securing pass's unsure positions (not this file's read: its re-read "
+        "was not kept):",
+        "       0:00:30",
+        "       0:00:31",
+        "",
+    ]
+    assert not any("Suspicious position" in line for line in lines)
+
+
+def test_a_chased_track_prints_neither_pass_as_eacs() -> None:
+    album = _row(1000 + 75 * 10, kept_read="verified_reread")
+    securing = _row(1000 + 75 * 20)
+    lines = track_lines(album, _TRACK, securing)
+    assert not any("Suspicious position" in line for line in lines)
+    assert "a verified-read chase replaced it):" in lines[0]
+    assert "a verified-read chase replaced it):" in lines[3]
+
+
+def test_the_rendered_log_reads_the_securing_pass_from_the_block() -> None:
+    """End to end through the renderer: the report's block carries the securing
+    pass's rows (`securing_pass`), and the log prints them."""
+    album = ip.parse_isrcs(_record(5))
+    securing = ip.parse_isrcs(
+        json.dumps(
+            {
+                "schema": "cyanrip-diagnostics/10",
+                "rip": {
+                    "track_state": [
+                        {
+                            "number": 5,
+                            "audio_ripped": True,
+                            "paranoia_all_reads": {"READERR": 0, "SKIP": 1},
+                            "error_positions": [
+                                {"lsn": 1000 + 75 * 42, "kind": "skip"}
+                            ],
+                            "error_positions_dropped": 0,
+                        }
+                    ]
+                },
+            }
+        )
+    )
+    block = ep.report_block(
+        album,
+        [
+            {
+                "track": 5,
+                "trigger": "accuraterip",
+                "reripped_z": 2,
+                "converged": True,
+                "replaced": True,
+                "replaced_because": "accuraterip",
+            }
+        ],
+        securing=securing,
+    )
+    text = render_eac_style_log(
+        RipLog(log_creator=_CREATOR, tracks=(_TRACK,)), error_positions=block
+    )
+    assert "     Suspicious position 0:00:42" in text
+
+
 def test_the_windows_render_record_carries_the_block() -> None:
     """The log is rendered again when CTDB answers: the positions must survive."""
     report = _report(_DAMAGED_REPORT)
@@ -281,15 +375,30 @@ _ROW_KEYS: Final[list[str]] = [
 _SECTOR = st.one_of(st.none(), st.integers(-200, 500000))
 
 
-@given(st.dictionaries(st.sampled_from(_ROW_KEYS), _JSONISH), _SECTOR, _SECTOR, _SECTOR)
+@given(
+    st.dictionaries(st.sampled_from(_ROW_KEYS), _JSONISH),
+    st.dictionaries(st.sampled_from(_ROW_KEYS), _JSONISH),
+    _SECTOR,
+    _SECTOR,
+    _SECTOR,
+)
 def test_track_lines_never_raise(
-    row: dict[str, object], start: int | None, end: int | None, read: int | None
+    row: dict[str, object],
+    securing: dict[str, object],
+    start: int | None,
+    end: int | None,
+    read: int | None,
 ) -> None:
     """The row is the ripper's record: any shape yields lines, never an error."""
     row.setdefault("state", "read")
+    securing.setdefault("state", "read")
     track = TrackResult(
         number=1, start_sector=start, end_sector=end, read_start_sector=read
     )
-    lines = track_lines(row, track)
+    lines = track_lines(row, track, securing)
     assert all(isinstance(line, str) and "\n" not in line for line in lines)
     assert isinstance(rows_by_track({"state": "read", "tracks": [row]}), dict)
+    assert isinstance(
+        securing_rows_by_track({"securing_pass": {"state": "read", "tracks": [row]}}),
+        dict,
+    )

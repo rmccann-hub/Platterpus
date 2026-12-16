@@ -252,6 +252,11 @@ class RipProgress(QWidget):
         # CTDB's answer and the repair) whichever arrives last.
         self._ctdb_result: object | None = None
         self._repair_result: object | None = None
+        # The record's error positions and the worker's retried tracks, kept so
+        # the cells can say which tracks are unreadable on this drive (TASKS R49)
+        # by the report's own decision, again whenever CTDB answers.
+        self._error_positions: object | None = None
+        self._retried_tracks: object | None = None
         # The per-track cells last handed to the track table, kept so a reader
         # (a test, a script verb) can see what the table was given.
         self._track_results: dict[int, TrackResultCells] = {}
@@ -837,6 +842,8 @@ class RipProgress(QWidget):
         self._ctdb_tracks = ()
         self._ctdb_result = None
         self._repair_result = None
+        self._error_positions = None
+        self._retried_tracks = None
         self._loudness_label.clear()
         self._loudness_label.setVisible(False)
         self._stall_label.clear()
@@ -1315,8 +1322,14 @@ class RipProgress(QWidget):
         *,
         disc_track_total: int | None = None,
         outcome_status: str = "",
+        error_positions: object | None = None,
+        retried_tracks: object | None = None,
     ) -> None:
         """Populate the AccurateRip table + verdict banner from a parsed log.
+
+        ``error_positions`` (the report's ``disc.error_positions``) and
+        ``retried_tracks`` (the worker's) let the track table say which tracks
+        are unreadable on this drive (TASKS R49); without them it says none.
 
         ``disc_track_total`` and ``outcome_status`` are what stop the trust
         headline claiming "all N tracks" over a rip that never reached the end of
@@ -1327,6 +1340,8 @@ class RipProgress(QWidget):
         """
         # Kept so the async CTDB verdict can reconcile itself against AccurateRip.
         self._last_rip_log = rip_log
+        self._error_positions = error_positions
+        self._retried_tracks = retried_tracks
         # The rip is over, so the one bar no longer names a track it is on.
         self._current_track = None
         self._refresh_bar_format()
@@ -1542,7 +1557,13 @@ class RipProgress(QWidget):
         """
         rip_log = self._last_rip_log
         self._track_results = (
-            result_cells(rip_log, self._ctdb_tracks, self._repair_result)
+            result_cells(
+                rip_log,
+                self._ctdb_tracks,
+                self._repair_result,
+                error_positions=self._error_positions,
+                retried_tracks=self._retried_tracks,
+            )
             if rip_log is not None
             else {}
         )

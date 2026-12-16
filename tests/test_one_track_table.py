@@ -597,6 +597,39 @@ def test_a_confirmed_repair_takes_its_track_off_the_status_line(
     assert pane.reconciled_text().startswith("⚠ CTDB decides track 9")
 
 
+def test_the_rebuilt_line_still_names_a_track_unreadable_on_this_drive(
+    qapp: QApplication, teardown_threads: Any
+) -> None:
+    """TASKS R49: a confirmed repair of track 9 rebuilds the line; track 5, still
+    unreadable on this drive and not repaired, stays named in it."""
+    from platterpus.ui.main_window_helpers import FinishedLine, fidelity_summary
+
+    window = teardown_threads(config=Config(host_setup_prompted=True))
+    pane = window._rip_progress
+    rip_log = _two_wrong()
+    pane.set_rip_log(rip_log, disc_track_total=14)
+    status = fidelity_summary(
+        rip_log,
+        expected_track_total=14,
+        verdict_level=pane.verdict_level(),
+        unreadable=(5,),
+    )
+    pane.set_status(status)
+    window._finished_line = FinishedLine(
+        rip_log, 14, False, None, "", status, unreadable=(5,)
+    )
+    said = "⚠ Not verified: unreadable on this drive: track 5."
+    assert said in status  # floor: the line before the repair says it
+
+    before, repaired = _repaired_nine()
+    pane.set_ctdb_result(before)
+    window._tell_ctdb_repair(window._rip_generation, repaired)
+
+    line = pane.current_status()
+    assert "Track 9 was repaired from CTDB" in line, line  # the rebuild happened
+    assert said in line, line
+
+
 def test_a_later_status_is_not_replaced_by_the_rebuilt_line(
     qapp: QApplication, teardown_threads: Any
 ) -> None:

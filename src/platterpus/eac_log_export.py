@@ -52,6 +52,9 @@ from datetime import datetime
 from platterpus import inbound_text, one_frame_match
 from platterpus.data_tracks import audio_track_totals, is_data_track
 from platterpus.eac_error_positions import rows_by_track as positions_by_track
+from platterpus.eac_error_positions import (
+    securing_rows_by_track as securing_positions_by_track,
+)
 from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
 from platterpus.eac_header_rows import encoder_lines
@@ -105,6 +108,9 @@ from platterpus.track_record_sources import (
     chase_attempts_by_track,
     repaired_tracks_by_number,
 )
+from platterpus.unreadable_track import unreadable_tracks
+from platterpus.unreadable_words import Unreadable
+from platterpus.unreadable_words import eac_row as unreadable_row
 from platterpus.verdict import (
     accuraterip_contradictions,
     accuraterip_lookup_happened,
@@ -655,13 +661,27 @@ def _render(
     # and the CTDB repair are facts the parsed log does not hold.
     chase_attempts = chase_attempts_by_track(retried_tracks)
     repairs = repaired_tracks_by_number(ctdb_result)
-    # Where each read was unsure, from the record's positions (R44, R131).
+    # Where each read was unsure, from each pass's record (R44, R131).
     positions = positions_by_track(error_positions)
+    securing_positions = securing_positions_by_track(error_positions)
+    # Which tracks no re-read could secure (R49), by the report's own decision.
+    unreadable = unreadable_tracks(
+        rip_log,
+        error_positions=error_positions,
+        retried_tracks=retried_tracks,
+        chased=chased,
+        ctdb_rows=ctdb_rows,
+        repaired=set(repairs),
+    )
     for track in rip_log.tracks:
         lines.extend(
             _track_block(
                 track,
-                positions=suspicious_lines(positions.get(track.number), track),
+                positions=suspicious_lines(
+                    positions.get(track.number),
+                    track,
+                    securing_positions.get(track.number),
+                ),
                 verified_reread=track.number in chased,
                 ctdb_track=ctdb_rows.get(track.number),
                 record=track_record_among(
@@ -672,6 +692,7 @@ def _render(
                     ctdb_rows=ctdb_rows,
                     ripper_version=rip_log.log_creator,
                 ),
+                unreadable=unreadable.get(track.number),
             )
         )
 
@@ -1731,6 +1752,7 @@ def _track_block(
     verified_reread: bool = False,
     ctdb_track: object | None = None,
     record: TrackRecord | None = None,
+    unreadable: Unreadable | None = None,
 ) -> list[str]:
     """The per-track section, matching EAC's shape (only real fields rendered).
 
@@ -1852,6 +1874,11 @@ def _track_block(
         # AccurateRip rows are the ripper's), and this row says what replaced it.
         if record is not None:
             out.append(f"     Record: {record.line}")
+        # A row of our own (TASKS R49): every pass's reads, their time and
+        # paranoia's counts for a track no re-read could secure; the status
+        # line below gives the verdict and points here.
+        if unreadable is not None:
+            out.append(unreadable_row(unreadable))
     # `.29` (round 38 lap 1 S7): a filter changed the audio after its checksums,
     # so the rows above describe the read, not the file. Only when printed: our
     # rips send no filter, and this line never appears unless the ripper's did.
@@ -1874,6 +1901,7 @@ def _track_block(
             ),
             accuraterip_verified=proof.kind
             in (PROOF_ACCURATERIP, PROOF_VERIFIED_REREAD),
+            unreadable=unreadable is not None,
         )
         out.append(f"     {verdict}")
     out.append("")

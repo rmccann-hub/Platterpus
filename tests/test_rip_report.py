@@ -1443,7 +1443,11 @@ def test_schema_version_is_27() -> None:
     # v52 added `kernel_link`, the kernel's SATA link errors about the drive
     # during the rip (TASKS R254; `tests/test_kernel_link_in_rip_records.py`).
     # v51 had shipped in 0.7.135.
-    assert REPORT_SCHEMA_VERSION == 52
+    # v53 changed `disc.error_positions` rows' `read_errors` and `skips` to
+    # paranoia's counters when read (`counts_from`), added `sectors_listed`, and
+    # the securing pass's own block, `securing_pass` (TASKS R44;
+    # `tests/test_error_positions.py`). v52 had shipped in 0.7.137.
+    assert REPORT_SCHEMA_VERSION == 53
 
 
 def _issue_codes(report: dict) -> set[str]:

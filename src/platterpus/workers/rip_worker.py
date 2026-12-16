@@ -993,6 +993,9 @@ class RipWorker(QObject):
         # What the same record says about each track's ISRC: the one the files
         # carry and the disc's own (`isrc_provenance`, TASKS R20).
         self._isrc_reading: IsrcReading | None = None
+        # The securing pass's own record, read the same way once it is kept, for
+        # that pass's error positions (TASKS R44); None until then.
+        self._securing_reading: IsrcReading | None = None
         # The same record read whole for the report (TASKS R160), and the securing
         # pass's kept copy beside it once that pass is over; None until read.
         self._album_record_embedded: EmbeddedRecord | None = None
@@ -3738,10 +3741,12 @@ class RipWorker(QObject):
             )
         self._securing_record = fate
         if fate.state == record_fate.STATE_KEPT and fate.path is not None:
-            # Read whole for the report, here on the worker thread (TASKS R160).
+            # Read whole for the report, here on the worker thread (TASKS R160),
+            # and per track for its own error positions (TASKS R44).
             self._securing_record_embedded = read_embedded(
                 fate.path, describes=DESCRIBES_SECURING
             )
+            self._securing_reading = read_isrcs(fate.path)
             if fate.path not in self._diagnostics_records:
                 self._diagnostics_records.append(fate.path)
             self.log_line.emit(
@@ -4171,6 +4176,15 @@ class RipWorker(QObject):
         Read beside :attr:`ripper_ending`, from the same file, on this thread.
         """
         return self._isrc_reading
+
+    @property
+    def securing_pass_reading(self) -> IsrcReading | None:
+        """The securing pass's kept record per track, or ``None`` if none was kept.
+
+        Read on this thread when the record is kept (TASKS R44), so the window
+        never reads a file.
+        """
+        return self._securing_reading
 
     @property
     def ripper_diagnostics(self) -> tuple[EmbeddedRecord, ...] | None:

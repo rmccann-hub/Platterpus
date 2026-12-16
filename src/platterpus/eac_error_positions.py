@@ -43,13 +43,16 @@ is ``lsn - N`` where the line carries ``N``, else ``lsn - Start LSN``
 * An empty list prints nothing, as EAC prints nothing for a clean track; the
   report's note says what an empty list does not mean.
 
-**A track a later pass re-read (TASKS R131).** The record is the ALBUM pass's.
-When a securing pass or a verified-read chase replaced the track's read, the
-positions describe a read the file does not hold, so they are not printed as
-EAC's ``Suspicious position`` lines, which a reader and a logchecker take to be
-about this copy. They are printed under a heading of ours that says whose read
-they were; the replacing read's own positions are not in the record this log
-reads (R44 keeps that item).
+**A track a later pass re-read (TASKS R131, R44).** Each pass has its own
+record. EAC's ``Suspicious position`` lines, which a reader and a logchecker
+take to be about this copy, are printed from the record of the pass whose read
+the file holds: the album pass's, or, when the securing pass's read replaced it,
+the securing pass's (``disc.error_positions.securing_pass``, read from
+2026-12-16; before that, a replaced track's own positions were in no record
+this log read). Every other pass's positions are printed under a heading of
+ours that says whose read they were and that the file does not hold it. A
+verified-read chase's single reads are separate runs whose positions no block
+carries, so a chased track prints none as EAC's.
 
 Pure; no Qt, no I/O; never raises.
 """
@@ -79,6 +82,13 @@ _REPLACED_BY: Final[dict[str, str]] = {
 }
 
 
+def securing_rows_by_track(block: object) -> dict[int, Mapping[str, object]]:
+    """The securing pass's rows by track number (``securing_pass``, v53); ``{}`` if none."""
+    if not isinstance(block, Mapping):
+        return {}
+    return rows_by_track(block.get("securing_pass"))
+
+
 def rows_by_track(block: object) -> dict[int, Mapping[str, object]]:
     """The ``disc.error_positions`` rows by track number; ``{}`` when not read."""
     if not isinstance(block, Mapping) or block.get("state") != "read":
@@ -93,33 +103,92 @@ def rows_by_track(block: object) -> dict[int, Mapping[str, object]]:
     return found
 
 
-def track_lines(row: Mapping[str, object] | None, track: TrackResult) -> list[str]:
-    """The lines for one track block, ending in a blank line, or ``[]``.
+def track_lines(
+    row: Mapping[str, object] | None,
+    track: TrackResult,
+    securing_row: Mapping[str, object] | None = None,
+) -> list[str]:
+    """The lines for one track block, each section ending in a blank line, or ``[]``.
 
-    ``row`` is the track's ``disc.error_positions`` row (:func:`rows_by_track`);
-    ``None`` is a log rendered with no record, which prints nothing.
+    ``row`` is the track's ``disc.error_positions`` row (:func:`rows_by_track`)
+    and ``securing_row`` its securing pass row (:func:`securing_rows_by_track`);
+    ``None`` is a log rendered with no such record, which prints nothing for it.
     """
-    if row is None or row.get("state") != "read":
-        return []
+    kept = str((row or {}).get("kept_read") or "")
+    if kept == KEPT_SECURING_PASS and _was_read(securing_row):
+        # The file holds the securing pass's read: its positions are EAC's.
+        return _eac_section(securing_row, track) + _ours_section(
+            row,
+            track,
+            "Album pass's unsure positions (not this file's read: the securing "
+            "pass replaced it):",
+        )
+    replaced_by = _REPLACED_BY.get(kept)
+    if replaced_by is None:
+        out = _eac_section(row, track)
+    else:
+        out = _ours_section(
+            row,
+            track,
+            f"Album pass's unsure positions (not this file's read: {replaced_by} "
+            "replaced it):",
+        )
+    why = (
+        "a verified-read chase replaced it"
+        if kept == KEPT_VERIFIED_REREAD
+        else "its re-read was not kept"
+    )
+    return out + _ours_section(
+        securing_row,
+        track,
+        f"Securing pass's unsure positions (not this file's read: {why}):",
+    )
+
+
+def _was_read(row: Mapping[str, object] | None) -> bool:
+    return row is not None and row.get("state") == "read"
+
+
+def _timed(
+    row: Mapping[str, object] | None, track: TrackResult
+) -> tuple[list[str], int] | None:
+    """A row's times (one per run of sectors) and how many it does not time.
+
+    ``None`` when the row was not read or names nothing at all.
+    """
+    if row is None or not _was_read(row):
+        return None
     sectors = _distinct_sectors(row.get("positions"))
     unlisted = _count(row.get("error_positions_dropped")) + _count(
         row.get("error_positions_not_kept")
     )
     if not sectors and not unlisted:
-        return []
+        return None
     placed, outside = _place(sectors, track)
-    times = [_span(first, last) for first, last in _runs(placed)]
-    unlisted += outside
-    replaced_by = _REPLACED_BY.get(str(row.get("kept_read") or ""))
-    if replaced_by is None:
-        out = [f"{EAC_PREFIX}{time}" for time in times]
-        if unlisted:
-            out.append(NOT_ALL_LISTED.format(count=unlisted))
-        return [*out, ""]
-    out = [
-        f"     Album pass's unsure positions (not this file's read: {replaced_by} "
-        "replaced it):"
-    ]
+    return [_span(first, last) for first, last in _runs(placed)], unlisted + outside
+
+
+def _eac_section(row: Mapping[str, object] | None, track: TrackResult) -> list[str]:
+    """EAC's own lines, for the pass whose read the file holds."""
+    timed = _timed(row, track)
+    if timed is None:
+        return []
+    times, unlisted = timed
+    out = [f"{EAC_PREFIX}{time}" for time in times]
+    if unlisted:
+        out.append(NOT_ALL_LISTED.format(count=unlisted))
+    return [*out, ""]
+
+
+def _ours_section(
+    row: Mapping[str, object] | None, track: TrackResult, heading: str
+) -> list[str]:
+    """Another pass's positions, under a heading of ours that says whose they are."""
+    timed = _timed(row, track)
+    if timed is None:
+        return []
+    times, unlisted = timed
+    out = [f"     {heading}"]
     out.extend(f"       {time}" for time in times)
     if unlisted:
         out.append(f"       not all listed: {unlisted} more")
