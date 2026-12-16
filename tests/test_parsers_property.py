@@ -724,6 +724,29 @@ def test_parse_fuser_pids_never_raises(text: str, device: str) -> None:
 
 
 @_SETTINGS
+@given(st.lists(_any_text, max_size=8), st.binary(max_size=200))
+def test_the_rescues_record_reading_never_raises(
+    argv: list[str], cmdline: bytes
+) -> None:
+    """Another process's command line decides whether the post-cancel rescue may
+    signal it (TASKS R377, `cancel_rescue.cancelled_reader_only`), so reading it
+    never raises, and a record name is a bare file name, never a path."""
+    import tempfile
+    from pathlib import Path
+
+    from platterpus.cancel_rescue import argv_of, record_name_in
+
+    name = record_name_in(argv)
+    assert isinstance(name, str) and "/" not in name
+    with tempfile.TemporaryDirectory() as root:
+        (Path(root) / "7").mkdir()
+        (Path(root) / "7" / "cmdline").write_bytes(cmdline)
+        args = argv_of(7, Path(root))
+        assert args is not None and all(isinstance(a, str) and a for a in args)
+        assert isinstance(record_name_in(args), str)
+
+
+@_SETTINGS
 @given(_any_text)
 def test_parse_cd_info_never_raises(text: str) -> None:
     result = parse_cd_info(text)

@@ -21,8 +21,10 @@ from platterpus.cancel_rescue import (
     ENDED_LINE,
     RELEASED_ON_ITS_OWN_LINE,
     RESCUE_READ_WAIT_S,
+    STOPPED,
+    UNIDENTIFIED_LINE,
 )
-from platterpus.drive_control import FORCE_STOP_COUNTDOWN_S
+from platterpus.drive_control import FORCE_STOP_COUNTDOWN_S, LEFT_ALONE_LINE
 
 #: The rescue's first line (``RipMixin._auto_force_stop``); then, from its
 #: thread, the end of its wait (``cancel_rescue``), the outcome
@@ -47,6 +49,12 @@ SIGNALLED: Final[str] = "signalled"
 RELEASED_ON_ITS_OWN: Final[str] = "let go on its own"  # R357: it waited, sent nothing
 NOTHING_HELD: Final[str] = "nothing held it"
 REFUSED: Final[str] = "refused"
+#: R377: held at the bound only by programs that are not the cancelled rip's
+#: reader, each named and left alone; stopped by a new rip; or the cancelled
+#: rip named no record, so its reader could not be told from another program.
+LEFT_ALONE: Final[str] = "left another program alone"
+STOPPED_BY_A_NEW_RIP: Final[str] = "stopped by a new rip"
+NOT_IDENTIFIED: Final[str] = "reader not identified"
 NOT_LOGGED: Final[str] = "fired, outcome not logged"
 NO_RESCUE: Final[str] = "no rescue"
 
@@ -57,8 +65,9 @@ def rescue_outcome(after_cancel: list[str]) -> str:
     ``signalled`` when it SIGTERMed a holder (``fuser`` exit 0, or a ``SIGTERM
     sent to pid`` line); ``refused`` when the holder was the process the cancel
     itself had signalled (a native ripper, not the container path);
-    ``nothing held it`` when the drive was already free; otherwise
-    :data:`NOT_LOGGED` or :data:`NO_RESCUE`, both of which decide nothing.
+    ``nothing held it`` when the drive was already free; since R377,
+    :data:`LEFT_ALONE`, :data:`STOPPED_BY_A_NEW_RIP` and :data:`NOT_IDENTIFIED`;
+    otherwise :data:`NOT_LOGGED` or :data:`NO_RESCUE`, both of which decide nothing.
     """
     if not any(RESCUE_MARK in line for line in after_cancel):
         return NO_RESCUE
@@ -69,6 +78,12 @@ def rescue_outcome(after_cancel: list[str]) -> str:
         return SIGNALLED
     if any("not signalling pid" in line for line in after_cancel):
         return REFUSED
+    if any(LEFT_ALONE_LINE in line for line in after_cancel):
+        return LEFT_ALONE
+    if any(f"{ENDED_LINE} {STOPPED}" in line for line in after_cancel):
+        return STOPPED_BY_A_NEW_RIP
+    if any(UNIDENTIFIED_LINE in line for line in after_cancel):
+        return NOT_IDENTIFIED
     if "1" in codes or any(
         "so no process was signalled" in line for line in after_cancel
     ):
@@ -184,6 +199,32 @@ def sigterm_world(rescue: str, footer: bool | None) -> str:
             "NOT THE CONTAINER PATH: the process holding the drive was the one the "
             "cancel signalled itself (a native cyanrip), so the rescue left it alone"
         )
+    if rescue == LEFT_ALONE and footer:
+        return (
+            "FORWARDED, probably (TASKS R377): at the end of the rescue's wait no "
+            "process holding the drive was the cancelled rip's reader, which had let "
+            "go and signed its log with no signal of the rescue's; what still held "
+            "the drive was another program, named in the log and left alone"
+        )
+    if rescue == LEFT_ALONE:
+        return (
+            "NOT DETERMINED, UNSIGNED: the cancelled rip's reader was not among the "
+            "drive's holders at the end of the rescue's wait and had no signal of "
+            "the rescue's, yet its log has no footer; another program held the "
+            "drive and was left alone (TASKS R377)"
+        )
+    if rescue == STOPPED_BY_A_NEW_RIP:
+        return (
+            "NOT DETERMINED: a new rip started during the rescue's wait, which stops "
+            "the rescue (TASKS R377), so it cannot show whether the cancel's SIGTERM "
+            "reached the ripper"
+        )
+    if rescue == NOT_IDENTIFIED:
+        return (
+            "NOT DETERMINED: the cancelled rip named no --diagnostics record, so the "
+            "rescue could not tell its reader from another program and signalled "
+            "nothing (TASKS R377)"
+        )
     return (
         f"NOT DETERMINED: the rescue's outcome is not in this launch's log ({rescue})"
     )
@@ -197,5 +238,7 @@ def signal_lines(after_cancel: list[str]) -> list[str]:
         if _FUSER_TERM.search(line)
         or "SIGTERM sent to pid" in line
         or "not signalling pid" in line
+        or LEFT_ALONE_LINE in line
+        or UNIDENTIFIED_LINE in line
         or "so no process was signalled" in line
     ]

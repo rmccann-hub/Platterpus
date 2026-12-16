@@ -573,6 +573,9 @@ class MainWindow(
         # touching, possibly mid-rip in another window. Empty means "we never
         # armed one; fall back to the picker".
         self._force_stop_device: str = ""
+        # The post-cancel rescue's own (TASKS R377), declared on `RipMixin`.
+        self._force_stop_record = ""
+        self._rescue_stop = None
         self._force_stop_timer: QTimer = QTimer(self)
         self._force_stop_timer.setSingleShot(True)
         self._force_stop_timer.timeout.connect(self._auto_force_stop)

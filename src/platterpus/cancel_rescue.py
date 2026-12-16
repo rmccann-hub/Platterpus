@@ -2,10 +2,10 @@
 """The post-cancel rescue: wait past a read in flight, then signal (TASKS R357).
 
 Split from ``drive_control.py``, which holds the signalling itself (Critical rule
-#3's one scoped exception) and is held at its size by a ratchet: this module only
+#3's one scoped exception) and is held at its size by a ratchet: this module
 WAITS, asking ``drive_control.device_is_held`` once a second, and then hands a
 reader still holding the drive to ``drive_control.term_unsignalled_holders``,
-the same device-scoped SIGTERM the rescue always sent. The window's rescue runs
+saying which holder that is (below). The window's rescue runs
 :func:`rescue_after_cancel` on its daemon thread (``RipMixin._auto_force_stop``).
 
 **It names what holds the drive by its command line, never as "the reader"**
@@ -14,21 +14,32 @@ the same device-scoped SIGTERM the rescue always sent. The window's rescue runs
 it on its own ... 36s into the rescue's wait"*; the cancelled rip's reader had
 ended, signed, at 10:18:28Z, and what held the drive from 10:18:31Z was the
 test script's own probe, ``cyanrip -N -d /dev/sr0 -I --read-vendor-settings``.
-Naming is read-only (``fuser`` without ``-k``, then ``/proc/<pid>/cmdline``):
-it changes nothing the rescue signals, or when.
+Naming is read-only (``fuser`` without ``-k``, then ``/proc/<pid>/cmdline``).
+
+**It signals only the cancelled rip's own reader** (TASKS R377, the owner's
+decision of 2026-12-16, with the fork's agreement in its round 46 lap 3 S18). The
+blind ``fuser -s -k -TERM <device>`` reached every process holding the drive up
+to 125 s after the cancel: the script's probe on 2026-12-14, or the owner's next
+rip. Now a holder is signalled only when its command line names the cancelled
+rip's own ``--diagnostics`` record (``cyanrip-diagnostics-<UTC stamp>.json``,
+built for each pass, :func:`record_name_in`); every other holder is named and
+left alone, and a new rip's Start stops a rescue still waiting (``stop``).
+Still host-only and device-scoped, by PID: no step here enters the container.
 """
 
 from __future__ import annotations
 
 import logging
 import shlex
+import threading
 import time
 from collections.abc import Callable, Sequence
-from pathlib import Path
-from typing import Final
+from pathlib import Path, PurePosixPath
+from typing import Final, Protocol
 
 from platterpus import diagnostics
 from platterpus import drive_control as dc
+from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +73,13 @@ RELEASED_ON_ITS_OWN_LINE: Final[str] = (
 #: and I3 the next rip's Start disarmed a rescue nobody had waited for, so all
 #: three said "no rescue" (the fork's round 46 lap 1 S21).
 ENDED_LINE: Final[str] = "post-cancel rescue ended:"
+#: The outcome when a new rip's Start stopped the rescue (TASKS R377).
+STOPPED: Final[str] = "stopped: a new rip started"
+#: In the line of a rescue that could not tell the cancelled rip's reader from
+#: any other holder, because the rip's command line named no record (R377).
+UNIDENTIFIED_LINE: Final[str] = "named no --diagnostics record"
+#: Beside a named holder whose command line names the cancelled rip's record.
+_OURS: Final[str] = " [the cancelled rip's own reader]"
 
 
 #: How much of a holder's command line a log line keeps: the program and the
@@ -72,27 +90,99 @@ _COMMAND_TAIL_CHARS: Final[int] = 80
 _HOLDERS_NAMED: Final[int] = 8
 
 
+class TermStep(Protocol):
+    """The rescue's SIGTERM step: ``drive_control.term_unsignalled_holders``."""
+
+    def __call__(
+        self,
+        device: str,
+        reached: dc.SignalledRipper | None,
+        runner: dc.Runner | None = None,
+        *,
+        spare: Callable[[int], str] | None = None,
+    ) -> str: ...
+
+
 def _ended(outcome: str) -> str:
     """Log the rescue's last line (:data:`ENDED_LINE`) and return ``outcome``."""
     log.info("%s %s", ENDED_LINE, outcome)
     return outcome
 
 
-def command_line_of(pid: int, proc_root: Path = Path("/proc")) -> str:
-    """``pid 4321: cyanrip -N -d /dev/sr0 -I``: a process named by what it runs.
+def argv_of(pid: int, proc_root: Path = Path("/proc")) -> tuple[str, ...] | None:
+    """A process's arguments from ``/proc/<pid>/cmdline``; ``None`` if unreadable.
 
-    Read from ``/proc/<pid>/cmdline``, quoted as a shell would, any character
-    that does not print shown as ``?`` (it is another program's text), and kept
-    to its head and tail with the gap counted. An empty one (a kernel thread, or
-    a process already exiting) falls back to the kernel's short name; one that
-    cannot be read says so. Never raises.
+    ``()`` for an empty one (a kernel thread, or a process already exiting).
+    Read-only, and never raises.
     """
     try:
         raw = (proc_root / str(pid) / "cmdline").read_bytes()
     except OSError:
+        return None
+    args = (part.decode("utf-8", errors="replace") for part in raw.split(b"\0"))
+    return tuple(arg for arg in args if arg)
+
+
+def record_name_in(argv: Sequence[str]) -> str:
+    """The file name of the ``--diagnostics`` record ``argv`` names, or ``""``. Pure.
+
+    The LAST one, as cyanrip reads a repeated option
+    (``diagnostics_record.record_path_from_argv`` says why), its folder dropped:
+    a rip hands cyanrip a bare name (``cyanrip-diagnostics-<UTC stamp>.json``),
+    built afresh for each pass, so the name is that pass's own.
+    """
+    value = ""
+    for index, word in enumerate(argv):
+        if word == DIAGNOSTICS_FLAG and index + 1 < len(argv):
+            value = argv[index + 1]
+        elif word.startswith(f"{DIAGNOSTICS_FLAG}="):
+            value = word.partition("=")[2]
+    return PurePosixPath(value).name if value else ""
+
+
+def cancelled_reader_only(
+    record_name: str,
+    stop: threading.Event | None = None,
+    argv: Callable[[int], tuple[str, ...] | None] = argv_of,
+    describe: Callable[[int], str] | None = None,
+) -> Callable[[int], str]:
+    """The SIGTERM step's ``spare``: why a holder is NOT the one to signal, or ``""``.
+
+    The owner's decision of 2026-12-16 (TASKS R377): only a holder whose command
+    line names the cancelled rip's own record (``record_name``) may be signalled.
+    Any other process, the script's probe or a player or another ripper, is
+    named and left alone, and so is everything once ``stop`` is set (a new rip
+    started). A command line that cannot be read is not the reader's: the
+    fail-safe direction here protects the other program, since a signal cannot
+    be taken back and a reader left running is still ended by Force stop.
+    """
+    name = describe or command_line_of
+
+    def spare(pid: int) -> str:
+        if stop is not None and stop.is_set():
+            return f"{name(pid)}; a new rip started, which stops the rescue"
+        if record_name and record_name_in(argv(pid) or ()) == record_name:
+            return ""
+        return (
+            f"{name(pid)}; it is not the cancelled rip's reader: its command line "
+            f"does not name {record_name}"
+        )
+
+    return spare
+
+
+def command_line_of(pid: int, proc_root: Path = Path("/proc")) -> str:
+    """``pid 4321: cyanrip -N -d /dev/sr0 -I``: a process named by what it runs.
+
+    Read from ``/proc/<pid>/cmdline`` (:func:`argv_of`), quoted as a shell would,
+    any character that does not print shown as ``?`` (it is another program's
+    text), and kept to its head and tail with the gap counted. An empty one (a
+    kernel thread, or a process already exiting) falls back to the kernel's
+    short name; one that cannot be read says so. Never raises.
+    """
+    args = argv_of(pid, proc_root)
+    if args is None:
         return f"pid {pid} (its command line could not be read; it may have exited)"
-    args = [part.decode("utf-8", errors="replace") for part in raw.split(b"\0")]
-    args = [arg for arg in args if arg]
     if not args:
         return f"{dc.describe_process(pid, proc_root)}, with no command line"
     text = "".join(ch if ch.isprintable() else "?" for ch in shlex.join(args))
@@ -114,14 +204,16 @@ def rescue_after_cancel(
     reached: dc.SignalledRipper | None,
     runner: dc.Runner | None = None,
     *,
+    record_name: str = "",
+    stop: threading.Event | None = None,
     wait_s: float = RESCUE_READ_WAIT_S,
     is_held: Callable[[str, dc.Runner | None], bool | None] | None = None,
-    sleep: Callable[[float], None] = time.sleep,
+    sleep: Callable[[float], object] | None = None,
     clock: Callable[[], float] = time.monotonic,
-    term: Callable[[str, dc.SignalledRipper | None, dc.Runner | None], dc.HolderOutcome]
-    | None = None,
+    term: TermStep | None = None,
     holders: Callable[[str, dc.Runner | None], tuple[int, ...] | None] | None = None,
     describe: Callable[[int], str] = command_line_of,
+    argv: Callable[[int], tuple[str, ...] | None] = argv_of,
 ) -> str:
     """The post-cancel rescue: wait past a read in flight, and only then signal.
 
@@ -138,12 +230,18 @@ def rescue_after_cancel(
       process that held the drive meanwhile: the cancelled rip's reader, or, as
       on 2026-12-14, something else (R376). Returns ``"released on its own"``.
     * still held (or never answered) at the bound: the log names what holds it
-      now, and :func:`term_unsignalled_holders` sends the SIGTERM, still
-      refusing a process our cancel reached inside its own grace. Returns what
-      that did.
+      now, and :func:`term_unsignalled_holders` SIGTERMs only the holder whose
+      command line names ``record_name``, the cancelled rip's own record, still
+      refusing a process our cancel reached inside its own grace; every other
+      holder is named and left alone (R377, :func:`cancelled_reader_only`).
+      Returns what that did. With no ``record_name`` the reader cannot be told
+      from another program, so nothing is signalled (``"not determined"``).
+    * ``stop`` set (a new rip started, R377): it stops at its next ask, at most
+      a second later, signals nothing, and returns :data:`STOPPED`.
 
-    ``holders`` (``drive_control.device_holders``: ``fuser`` without ``-k``) and
-    ``describe`` (:func:`command_line_of`) only NAME; neither signals anything.
+    ``holders`` (``drive_control.device_holders``: ``fuser`` without ``-k``),
+    ``describe`` (:func:`command_line_of`) and ``argv`` (:func:`argv_of`) only
+    read; none of them signals anything.
 
     **Fail-safe direction, against the archival record**: a second signal inside
     a read destroys the log's footer, which nothing restores; waiting costs a
@@ -157,6 +255,7 @@ def rescue_after_cancel(
     # Looked up on the module at call time, so one stand-in serves every caller.
     ask = is_held or dc.device_is_held
     who = holders or dc.device_holders
+    pause = sleep or (stop.wait if stop is not None else time.sleep)
     seen: dict[int, str] = {}  # every holder named so far, in the order first seen
 
     def holding_now() -> list[str] | None:
@@ -165,16 +264,32 @@ def rescue_after_cancel(
             pids = who(device, runner)
             for pid in pids or ():
                 if pid not in seen:
-                    seen[pid] = describe(pid)
+                    ours = (
+                        record_name and record_name_in(argv(pid) or ()) == record_name
+                    )
+                    seen[pid] = describe(pid) + (_OURS if ours else "")
         except Exception:  # noqa: BLE001 — naming never stops the rescue
             log.exception("post-cancel rescue: could not name what holds %s", device)
             return None
         return None if pids is None else [seen[pid] for pid in pids]
 
+    def stopped(waited: float) -> str:
+        log.info(
+            "post-cancel rescue: a new rip started %.0fs into the rescue's wait, so "
+            "it stops and signals nothing. What held %s meanwhile, by command "
+            "line: %s",
+            waited,
+            device,
+            _listed(list(seen.values())) if seen else "nothing it could name",
+        )
+        return _ended(STOPPED)
+
     started = clock()
     answered = False
     asks = 0
     while True:
+        if stop is not None and stop.is_set():
+            return stopped(clock() - started)
         try:
             held = ask(device, runner)
         except Exception:  # noqa: BLE001 — never raises: an ask that fails is no answer
@@ -208,7 +323,9 @@ def rescue_after_cancel(
         answered = answered or held is True
         if waited >= wait_s:
             break
-        sleep(min(_RESCUE_POLL_S, max(0.0, wait_s - waited)))
+        pause(min(_RESCUE_POLL_S, max(0.0, wait_s - waited)))
+    if stop is not None and stop.is_set():
+        return stopped(clock() - started)
     now = holding_now() if answered else None
     if now:
         holding = _listed(now)
@@ -216,21 +333,40 @@ def rescue_after_cancel(
         holding = "nothing, when it asked again just now"
     else:
         holding = "not determined (fuser named no process)"
-    log.warning(
-        "post-cancel rescue: %s %s %.0fs after the rescue began to wait; what holds "
-        "it now, by command line: %s. If that is the cancelled rip's reader, the "
-        "cancel's SIGTERM did not reach it or it is inside a read longer than that; "
-        "sending SIGTERM now",
-        device,
+    state = (
         "is still held"
         if answered
-        else "could not be asked about (fuser gave no answer)",
+        else "could not be asked about (fuser gave no answer)"
+    )
+    if not record_name:
+        log.warning(
+            "post-cancel rescue: %s %s %.0fs after the rescue began to wait; what "
+            "holds it now, by command line: %s. The cancelled rip's command line "
+            "%s, so which holder is its reader is NOT DETERMINED and nothing was "
+            "signalled (Force stop ends a reader still running)",
+            device,
+            state,
+            wait_s,
+            holding,
+            UNIDENTIFIED_LINE,
+        )
+        return _ended("not determined")
+    log.warning(
+        "post-cancel rescue: %s %s %.0fs after the rescue began to wait; what holds "
+        "it now, by command line: %s. Sending SIGTERM now to the cancelled rip's "
+        "own reader only, the holder whose command line names %s (if it is still "
+        "there, the cancel's SIGTERM did not reach it or it is inside a read longer "
+        "than that); any other holder is left alone",
+        device,
+        state,
         wait_s,
         holding,
+        record_name,
     )
-    send = term or dc.term_unsignalled_holders
+    send: TermStep = term or dc.term_unsignalled_holders
+    spare = cancelled_reader_only(record_name, stop, argv, describe)
     try:
-        outcome: str = send(device, reached, runner)
+        outcome = send(device, reached, runner, spare=spare)
     except Exception:  # noqa: BLE001 — never raises, and the last line is always logged
         log.exception("post-cancel rescue: the SIGTERM step failed")
         outcome = "not determined"
