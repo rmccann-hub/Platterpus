@@ -2062,15 +2062,10 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # their lap 9, which declares seam-commands=b873fac4… and is their newest.
     # Our lap 10 fills our cell for that row (its S6) and declares
     # seam-commands=a2d01a0d…, which retired our lap 8's entry on 2026-12-10.
-    # Round 46, 2026-12-16: our lap 2 declares seam-commands=51ecf83d… (our two
-    # cells, its S35). The fork's lap 3 landed it byte for byte (its S10), added
-    # their `--stop-track-file` row with our cell `?` (its S9) and declares
-    # b60922ea… (the file at `cyanrip@a7634717`); our copy, landed byte
-    # for byte from that commit in the change that files their lap 3, hashes the
-    # same. Our lap 4, declaring the hash our tree then holds, retires this entry.
-    ("round-46-lap-02.md", "seam-commands"): (
-        "b60922eac0d7cbda5e4849dcb6257b73d9cc0b1fcaddf297a473ecfc0dd6c167"
-    ),
+    # Round 46, 2026-12-16: our lap 2 declared seam-commands=51ecf83d…; the fork's
+    # lap 3 landed it and added their `--stop-track-file` row (b60922ea…), which we
+    # landed byte for byte; our cell for it moved our file to 90fadd3b…. Our lap 4,
+    # declaring 90fadd3b…, retired this entry on 2026-12-16.
 }
 
 
@@ -2283,6 +2278,15 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # Their lap 3 landed 51ecf83d… byte for byte (its S10), added their row for
     # `--stop-track-file` and declared b60922ea…; we landed that byte for byte on
     # 2026-12-16, which retired this entry.
+    # Round 46, 2026-12-16: their lap 3 declares seam-commands=b60922ea…, their
+    # `--stop-track-file` row with our cell `?`. Our cell (YES, on the album pass
+    # of every app rip to `.39`, from our 0.7.138) moved the row to §1 and our
+    # file to 90fadd3b…, which our lap 4 declares for them to land; their lap 5,
+    # declaring it, retires this entry.
+    "round-46-lap-03.md": (
+        "our lap 4: our cell for --stop-track-file, the row moved to §1 as every "
+        "app rip to .39 sends it; 90fadd3b… for them to land"
+    ),
 }
 
 

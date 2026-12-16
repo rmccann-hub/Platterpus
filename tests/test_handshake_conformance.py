@@ -2160,8 +2160,13 @@ def test_the_gate_implements_13_and_still_reads_the_laps_that_declare_12_to_9(
     # is 12; every lap declaring 11 stays readable.
     fork_r45 = _REPO_ROOT / "docs" / "handshake" / "inbound" / "round-45-lap-03.md"
     assert hs.declared_protocol(fork_r45.read_text(encoding="utf-8")) == 12
-    assert hs.DECLARED_PROTOCOL == 12
-    assert hs.protocol_to_declare(45) == 12
+    # Round 46 (2026-12-16): our lap 2 S17 said our gate implements 13, the fork's
+    # lap 3 declares 13 (its S16), so our lap 4 declares 13 and DECLARED_PROTOCOL
+    # is 13; every lap declaring 12 stays readable.
+    fork_r46 = _REPO_ROOT / "docs" / "handshake" / "inbound" / "round-46-lap-03.md"
+    assert hs.declared_protocol(fork_r46.read_text(encoding="utf-8")) == 13
+    assert hs.DECLARED_PROTOCOL == 13
+    assert hs.protocol_to_declare(46) == 13
 
 
 # --- C50-C51: protocol v12 (§5b step 5) ----------------------------------------

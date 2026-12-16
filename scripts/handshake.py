@@ -1906,7 +1906,11 @@ PROTOCOL_VERSION: int = 13
 #: **12 from 2026-12-08.** v12 §20: our round 45 lap 2 S4 said our gate implements
 #: 12, the fork's lap 3 S3 read it at its artifact and declares 12, so our lap 4
 #: declares 12.
-DECLARED_PROTOCOL: int = 12
+#:
+#: **13 from 2026-12-16.** v13 §21: our round 46 lap 2 S17 said our gate implements
+#: 13, the fork's lap 3 S16 read it (`PROTOCOL_VERSION`) and declares 13, so our
+#: lap 4 declares 13.
+DECLARED_PROTOCOL: int = 13
 
 #: Sentinel for a field declared more than once with conflicting values. A real
 #: value can never equal it, and every consumer treats it as "not closed".

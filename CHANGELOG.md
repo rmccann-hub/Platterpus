@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Changed
+
+- **Round 46: the fork's lap 3 is filed and our lap 4, the answer to it, is written and held** (contributor-facing). Lap 4 names 0.7.138 as out and reading cyanrip `.39` rebuilt in both forms, with *Stop this track*; sends our cell for `--stop-track-file` in `seam-commands.md` (`90fadd3b…`, the row moved to the table of flags every rip sends); answers the fork's four questions (our laps now pass our own statement checker and declare the shared files' real versions; a slow read's speed and the positions outside a track in the EAC-layout log); and records the owner's four answers of 2026-12-16. The collected-tests floor is set to the 13,927 CI collected for 0.7.138.
+
 ## [0.7.138] — 2026-12-16
 
 ### Added
