@@ -112,6 +112,8 @@ KEPT_VERIFIED_REREAD: Final[str] = "verified_reread"
 #: SECURING_PASS_LOG_SUFFIX`): the album's log is found by its suffix.
 #: Defined in `sibling_names`, so the name-length check leaves room for it (R88).
 CHASE_LOG_SUFFIX: Final[str] = sibling_names.CHASE_LOG_SUFFIX
+#: How each read's section of that log begins (`chase_log_tally` counts them, R373).
+CHASE_SECTION_MARK: Final[str] = "=== Platterpus verified-read chase: "
 
 #: The most read values kept per track; a ``-Z`` loop is bounded by ``-r``, so
 #: this is never reached on a real log, and only stops a malformed one growing.
@@ -289,7 +291,7 @@ def chase_log_section(
     argv_line = "argv: " + " ".join(argv) if argv else "argv: (not recorded)"
     known = this_machines_homes() if homes is None else list(homes)
     head = [
-        f"=== Platterpus verified-read chase: track {number}, attempt {attempt} ===",
+        f"{CHASE_SECTION_MARK}track {number}, attempt {attempt} ===",
         redact_text(argv_line, homes=known)[0],
         f"exit status: {status}",
         "",

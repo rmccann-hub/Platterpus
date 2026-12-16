@@ -12,16 +12,20 @@ against the logs it carries.
 
 from __future__ import annotations
 
+import json
 import os
 import tarfile
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from evidence_paths import evidence
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from platterpus import evidence_bundle, rip_log_tally
+from platterpus import chase_log_tally, evidence_bundle, rip_log_tally
+from platterpus.chase_record import attempt_block
 from platterpus.evidence_bundle import BundleEntry, build_bundle
 from platterpus.rip_log_tally import RipCount, rips_made, tally_text
 from platterpus.test_session import (
@@ -32,6 +36,8 @@ from platterpus.test_session import (
     session_album_dirs,
 )
 from platterpus.uiscript.report import Outcome
+from platterpus.verified_read_chase import chase_log_section
+from platterpus.workers.chase_passes import keep_chase_logs
 
 
 def _rip(root: Path, name: str, *, mtime: float) -> Path:
@@ -394,3 +400,164 @@ def test_counting_and_naming_never_raise(
     heads = rip_log_tally.album_heads([Path("/r/a"), Path("/r/b (2)")])
     assert rip_log_tally.rips_without_log([], heads, rips) is not None
     assert tally_text([], [Path("/r/a")], rips).startswith("RIP LOGS IN THIS BUNDLE")
+
+
+# --- TASKS R373: the chase re-reads, counted, and where their logs are ----------
+#
+# The fork's round 46 lap 1 S16 and S17. The Full acceptance run of 2026-12-14
+# made 105 chase re-reads (the verified-read chase, R7), each into a temporary
+# folder of its own; RIPLOGS.txt said "every rip's log, counted" and counted
+# none of them. Their logs were in the bundle all along, one section each of 8
+# `<album>.platterpus-verified-read.txt` files, and nothing said so. Each record
+# below is written by the product's own writers (`chase_log_section`,
+# `keep_chase_logs`, `attempt_block`), so the count reads what the rip writes.
+
+#: A chase log the 2026-12-14 run's bundle carried: repeat rip 1's, byte for
+#: byte (evidence `f83d4637`). Its report records 15 chase attempts
+#: (`read_speed.retried_tracks[1].verified_read_chase.attempts`; all 105 of the
+#: run's were counted against their reports in the R373 reproduction).
+_FILED_CHASE_LOG = (
+    "docs/handshake/artifactsround45/round45on137repeatrip1verifiedread.txt"
+)
+
+
+def _chased_rip(root: Path, name: str, *, recorded: int, logged: int) -> Path:
+    """An app rip that ran the chase: its log, its report recording `recorded`
+    reads, and the chase log beside it holding `logged` of them."""
+    folder = _rip(root, name, mtime=3_000.0)
+    attempts = [attempt_block(n, None, 0, kept=False) for n in range(1, recorded + 1)]
+    report = {
+        "read_speed": {
+            "retried_tracks": [
+                {"track": 2, "verified_read_chase": None},
+                {"track": 3, "verified_read_chase": {"attempts": attempts}},
+            ]
+        }
+    }
+    (folder / f"{name}.platterpus.json").write_text(
+        json.dumps(report), encoding="utf-8"
+    )
+    sections = [
+        chase_log_section(3, n, ("cyanrip", "-l", "3"), 0, f"log of read {n}\n")
+        for n in range(1, logged + 1)
+    ]
+    if sections:
+        assert keep_chase_logs(str(folder / f"{name}.log"), sections) is not None
+    return folder
+
+
+def _entries_for(folders: list[Path], **refused: str) -> list[BundleEntry]:
+    """Every file of each folder, carried, except a name given a refusal."""
+    heads = rip_log_tally.album_heads(folders)
+    return [
+        BundleEntry(
+            f"{head}/{f.name}", str(f), f.name not in refused, refused.get(f.name, "")
+        )
+        for head, folder in heads
+        for f in sorted(folder.iterdir())
+    ]
+
+
+def test_the_chase_re_reads_are_counted_and_their_files_named(tmp_path: Path) -> None:
+    """The regression: a rip whose chase made three reads, all carried."""
+    folders = [
+        _chased_rip(tmp_path, "Chased", recorded=3, logged=3),
+        _rip(tmp_path, "Plain", mtime=3_000.0),
+    ]
+    text = tally_text(_entries_for(folders), folders, RipCount(2, 0, 0))
+    assert text.startswith("RIP LOGS IN THIS BUNDLE (TASKS R355, R373)")
+    assert "each count saying what it counts" in text
+    assert "Chase re-reads the rips' reports record: 3, in 1 rip(s)." in text
+    assert "Their logs carried here: 3, in 1 file(s)." in text
+    assert "album/Chased/Chased.platterpus-verified-read.txt: 3 of 3 carried" in text
+    assert "Every chase re-read the reports record has its log here." in text
+    assert "NOT COUNTED HERE: a securing pass" in text and "`cyanrip -I`" in text
+    # The folder count still counts folders: two rips, two folders, both whole.
+    assert "carried here with their log: 2." in text
+
+
+def test_a_chase_short_of_its_report_is_named_in_both_records(tmp_path: Path) -> None:
+    """Fewer logs than reads, a file the bundle refused, and a report whose
+    chase log is gone: each named, in RIPLOGS.txt and in the list UNGRADED.txt
+    reads (`every_rip_without_log`), so the two records name the same rips."""
+    folders = [
+        _chased_rip(tmp_path, "Fewer", recorded=3, logged=2),
+        _chased_rip(tmp_path, "Refused", recorded=2, logged=2),
+        _chased_rip(tmp_path, "Gone", recorded=4, logged=0),
+    ]
+    entries = _entries_for(
+        folders,
+        **{"Refused.platterpus-verified-read.txt": "refused: the budget is spent"},
+    )
+    heads = rip_log_tally.album_heads(folders)
+    chases = chase_log_tally.count(entries, heads)
+    text = tally_text(entries, folders, RipCount(3, 0, 0), chases=chases)
+    assert "SHORT: 3 rip(s) whose chase re-reads' logs are not all here:" in text
+    assert "2 of the 3 chase re-read(s) the report records have their log" in text
+    assert "the file was not carried: refused: the budget is spent" in text
+    assert "the report records 4 chase re-read(s) and the folder holds no" in text
+    which = text.split("WHICH RIPS LEFT NO LOG HERE")[1]
+    named = rip_log_tally.every_rip_without_log(
+        entries, heads, RipCount(3, 0, 0), chases
+    )
+    assert named is not None and len(chases.short_lines()) == 3
+    for line in chases.short_lines():
+        assert line in which and line in named
+
+
+def test_the_filed_runs_chase_log_counts_its_reads() -> None:
+    """The count read off a chase log the 2026-12-14 run's bundle carried."""
+    path = evidence(_FILED_CHASE_LOG)
+    assert chase_log_tally.carried_sections(path) == 15
+
+
+def test_a_report_says_how_many_chase_reads_it_records(tmp_path: Path) -> None:
+    report = tmp_path / "r.platterpus.json"
+    for body, reads in (
+        ('{"r": 1}', 0),  # no chase block: not parsed
+        ('{"read_speed": {"retried_tracks": [{"verified_read_chase": null}]}}', 0),
+        ('{"verified_read_chase": "x"', None),  # the key, and no JSON
+        ('{"read_speed": [], "verified_read_chase": 1}', 0),
+    ):
+        report.write_text(body, encoding="utf-8")
+        assert chase_log_tally.recorded_reads(report) == reads, body
+    assert chase_log_tally.recorded_reads(tmp_path / "absent.json") is None
+
+
+def test_the_session_bundle_counts_the_chase_and_carries_its_log(
+    tmp_path: Path,
+) -> None:
+    """End to end through finish_session: the chase log is IN the archive, and
+    RIPLOGS.txt and UNGRADED.txt both name the rip whose chase fell short."""
+    _chased_rip(tmp_path / "out", "Whole", recorded=2, logged=2)
+    _chased_rip(tmp_path / "out", "Short", recorded=3, logged=1)
+    layout = plan_session(home=tmp_path / "home", stamp="20261216T000000Z")
+    prepare_session(layout)
+    result = finish_session(
+        layout,
+        sources=[],
+        album_dirs=session_album_dirs([tmp_path / "out"], since=2_000.0),
+        rips_made=RipCount(2, 0, 0),
+    )
+    assert result.ok and result.path is not None, result.error
+    members = _names(result.path)
+    assert any(m.endswith("Whole.platterpus-verified-read.txt") for m in members)
+    record = _text(result.path, rip_log_tally.RECORD_NAME)
+    assert "Chase re-reads the rips' reports record: 5, in 2 rip(s)." in record
+    assert "Their logs carried here: 3, in 2 file(s)." in record
+    assert "1 of the 3 chase re-read(s) the report records" in record
+    ungraded = _text(result.path, "UNGRADED.txt")
+    assert "1 of the 3 chase re-read(s) the report records" in ungraded, ungraded
+
+
+@settings(max_examples=150, deadline=None)
+@given(st.binary(max_size=400))
+def test_reading_a_report_never_raises(body: bytes) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "x.platterpus.json"
+        report.write_bytes(b'{"verified_read_chase": ' + body)
+        got = chase_log_tally.recorded_reads(report)
+        assert got is None or got >= 0
+        found = chase_log_tally.chase_logs([object()], [("album", Path(folder))])
+        assert found is not None
+        assert chase_log_tally.ChaseCount(tuple(found)).section()

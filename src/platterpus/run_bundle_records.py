@@ -39,7 +39,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
-from platterpus import rip_log_tally, ungraded_record
+from platterpus import chase_log_tally, rip_log_tally, ungraded_record
 from platterpus.drive_speed_compare import HISTORY_FILE_NAME
 from platterpus.kernel_log import KernelLine
 from platterpus.rip_log_tally import RipCount
@@ -514,16 +514,18 @@ def late_records(
     Runs inside ``build_bundle``, on the bundle's thread, once every file has
     been judged. Never raises.
     """
+    # The chase re-reads counted once (R373), so both records name the same rips.
+    heads = rip_log_tally.album_heads(album_dirs, extra_heads)
+    chases = chase_log_tally.count(entries, heads)
     riplogs = rip_log_tally.tally_text(
         entries,
         album_dirs,
         records.rips,
         dropped_by_scan=dropped_by_scan,
         extra_heads=extra_heads,
+        chases=chases,
     )
-    named = rip_log_tally.rips_without_log(
-        entries, rip_log_tally.album_heads(album_dirs, extra_heads), records.rips
-    )
+    named = rip_log_tally.every_rip_without_log(entries, heads, records.rips, chases)
     late = {
         rip_log_tally.RECORD_NAME: riplogs,
         ungraded_record.RECORD_NAME: gather_ungraded(records, named, until),
