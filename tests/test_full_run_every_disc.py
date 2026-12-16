@@ -97,8 +97,12 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # extra formats, the playlist, Opus bitrate, Vorbis quality), line for line
     # with the Full acceptance run's, before its first section, so no cut moved.
     # Was c22eb5b5….
+    # Re-pinned 2026-12-16 for TASKS R43: its baseline gains `set
+    # ctdb_submit_after_rip off`, the new Settings row's shipped default, line for
+    # line with the Full acceptance run's, before its first section, so no cut
+    # moved. Was 0deef863…; with R318's AAC line beside it, 47917e08….
     "unknowndiscacceptance.txt": (
-        "8108c798dd870279d9b838c14bb584d95416da812767446330c4ad5348f87f23"
+        "47917e085bff27c18f62daf2f20e6595039116f9bc614e4bf92aeaa9574299f7"
     ),
 }
 

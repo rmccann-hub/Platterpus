@@ -85,6 +85,8 @@ text is taken verbatim as one value.
 | `expect-album-audit` | 0+ (rest of line) | ready | expect-album-audit [check…] — re-run the rip's own self-audit against the files on disk: every check (or only those named) must run, raise no warning and reach ok — among them cyanrip's -Y verdict on its own log, the cue sheet, the EAC log's checksum and CRCs, and the audio files. Two warnings are expected rather than failed: the build under test saying it is an unreleased build, when the report shows it is that build; and a ripping-error tally that is the completion check's only finding and that the record places entirely on first reads replaced by a read AccurateRip verified |
 | `expect-accuraterip` | 0 | ready | expect-accuraterip — every ripped track has an AccurateRip answer (accurate, one frame, mismatch or not in the database all count; no lookup does not), and the report agrees with the log on disk |
 | `expect-ctdb` | 1 | ready | expect-ctdb <whole|partial> — CTDB reached the verdict this rip calls for: compared for a whole disc (a match CTDB outvotes fails), declined if partial |
+| `ctdb-submission-dry-run` | 1 | ready | ctdb-submission-dry-run <eligible|refused|compare> — build the CTDB submission this rip would send, write it to the run's folder, and never send it; eligible: the rip qualifies and it was built; refused: the rule refuses the rip, and the reason is given; compare: built whether or not the rule would send it, for expect-ctdb-submission, saying which |
+| `expect-ctdb-submission` | 1 | ready | expect-ctdb-submission <entry> — the last dry run equals what CTDB holds for that entry, read-only: TOC, CRCs, syndrome, parity, and the whole recovery record byte for byte |
 | `expect-read-offset` | 0 | ready | expect-read-offset — the read offset the rip applied is right: the AccurateRip drive list agrees, or AccurateRip confirmed it on this disc, and the -s we sent is what the log applied (not determined never passes) |
 | `expect-track-records` | 0 | ready | expect-track-records — every track of the last rip says how it was verified, in the report and the EAC-layout log; fails on Accurately ripped for a track repaired from CTDB, or any OK over reads that disagree; and each repaired track must be verified by AccurateRip v2 (not determined is blocked) |
 | `expect-derived-files` | 1–2 | ready | expect-derived-files <mp3|wavpack|wav> [quality] — open each derived file: its master's length, its tags and cover (MP3, WavPack), and the encoder and MP3 -q:a that ran, from the report; MP3 names the quality the script set |
@@ -250,6 +252,7 @@ than the UI it stands in for.
 | `read_speed` | integer |
 | `ctdb_verify_after_rip` | boolean (on/off) |
 | `ctdb_repair_after_rip` | boolean (on/off) |
+| `ctdb_submit_after_rip` | boolean (on/off) |
 | `verify_flac_after_rip` | boolean (on/off) |
 | `write_eac_log_after_rip` | boolean (on/off) |
 | `disc_image` | text |
@@ -736,6 +739,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "expect-ctdb <whole|partial> \u2014 CTDB reached the verdict this rip calls for: compared for a whole disc (a match CTDB outvotes fails), declined if partial"
+    },
+    {
+      "name": "ctdb-submission-dry-run",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "ctdb-submission-dry-run <eligible|refused|compare> \u2014 build the CTDB submission this rip would send, write it to the run's folder, and never send it; eligible: the rip qualifies and it was built; refused: the rule refuses the rip, and the reason is given; compare: built whether or not the rule would send it, for expect-ctdb-submission, saying which"
+    },
+    {
+      "name": "expect-ctdb-submission",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "expect-ctdb-submission <entry> \u2014 the last dry run equals what CTDB holds for that entry, read-only: TOC, CRCs, syndrome, parity, and the whole recovery record byte for byte"
     },
     {
       "name": "expect-read-offset",
@@ -1440,6 +1459,10 @@ found nothing wrong*.
     },
     {
       "field": "ctdb_repair_after_rip",
+      "type": "boolean (on/off)"
+    },
+    {
+      "field": "ctdb_submit_after_rip",
       "type": "boolean (on/off)"
     },
     {

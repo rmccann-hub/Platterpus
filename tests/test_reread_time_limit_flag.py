@@ -27,7 +27,11 @@ from platterpus.adapters.reread_time_limit_args import (
 from platterpus.adapters.rip_backend import RipError
 from platterpus.deps import fork_source
 from platterpus.parsers.rip_log import TrackResult
-from platterpus.securing_time_limit import securing_pass_time_limit
+from platterpus.securing_time_limit import (
+    album_pass_time_limit,
+    securing_pass_time_limit,
+    toc_track_seconds,
+)
 
 _TAG_27 = "platterpus-fork-g5aeefc4"
 _TAG_28 = "platterpus-fork-g3f288fb"
@@ -194,3 +198,71 @@ def test_a_track_without_a_stated_length_means_no_limit_for_the_pass() -> None:
     albums = {3: _album(3, 21853, 303.06), 5: _album(5, None, 900.0)}
     assert securing_pass_time_limit([3, 5], albums) is None
     assert securing_pass_time_limit([], albums) is None
+
+
+# --- the album pass (2026-12-16, the owner's "Same limit on the album pass") -------
+
+
+#: The damaged disc's TOC (Roots Music disc 1) is not committed; the reference
+#: disc's is: its CTDB `toc` attribute, every start relative to track 1, plus 150.
+_POLICE_STARTS = tuple(
+    150 + n
+    for n in (
+        0, 14487, 28067, 49920, 72570, 90642, 109175, 128757, 145662, 159237,
+        178332, 200862, 224510, 246527,
+    )
+)  # fmt: skip
+_POLICE_LEAD_OUT = 150 + 268707
+
+
+def test_the_tocs_lengths_are_each_tracks_sectors_over_75() -> None:
+    lengths = toc_track_seconds(_POLICE_STARTS, _POLICE_LEAD_OUT)
+    assert len(lengths) == 14
+    assert lengths[2] == 21853 / 75, "track 3: 49920 - 28067 sectors"
+    assert lengths[13] == (268707 - 246527) / 75
+
+
+@pytest.mark.parametrize(
+    ("offsets", "lead_out"),
+    [((), 150), ((150, 150), 500), ((150, 300), 200), ((150, True), 500)],
+)
+def test_a_toc_that_is_not_increasing_whole_numbers_gives_no_lengths(
+    offsets: tuple[int, ...], lead_out: int
+) -> None:
+    assert toc_track_seconds(offsets, lead_out) == ()
+
+
+def test_the_album_pass_limit_is_5x_its_longest_track_rounded_up() -> None:
+    """Rule 2's first term alone: the album pass has no read time of its own yet.
+    Track 12 is the reference disc's longest, 23,648 sectors."""
+    lengths = toc_track_seconds(_POLICE_STARTS, _POLICE_LEAD_OUT)
+    longest = max(lengths)
+    assert longest == (224510 - 200862) / 75
+    assert album_pass_time_limit(range(1, 15), lengths) == math.ceil(5 * longest)
+    assert album_pass_time_limit([3], lengths) == math.ceil(5 * 21853 / 75)
+
+
+@pytest.mark.parametrize("tracks", [[], [0], [15], [True]])
+def test_the_album_pass_limit_needs_every_tracks_length(tracks: list[int]) -> None:
+    """No length for a track it reads (or no track) means no limit: the count
+    alone bounds the pass, as before 2026-12-16, never another track's figure."""
+    lengths = toc_track_seconds(_POLICE_STARTS, _POLICE_LEAD_OUT)
+    assert album_pass_time_limit(tracks, lengths) is None
+    assert album_pass_time_limit([1], ()) is None
+
+
+def test_the_album_pass_limit_reaches_the_argv_through_the_chokepoint() -> None:
+    """The album pass's value takes the same route as the securing pass's: sent
+    after the flag to a listed build, nothing to an unlisted one, and refused
+    without -Z rather than dropped."""
+    limit = album_pass_time_limit(
+        range(1, 15), toc_track_seconds(_POLICE_STARTS, _POLICE_LEAD_OUT)
+    )
+    assert limit == 1577
+    argv = _argv(_TAG_38, secure_rerip_matches=2, reread_time_limit_s=limit)
+    assert argv[argv.index(REREAD_TIME_LIMIT_FLAG) + 1] == "1577"
+    assert REREAD_TIME_LIMIT_FLAG not in _argv(
+        _TAG_27, secure_rerip_matches=2, reread_time_limit_s=limit
+    )
+    with pytest.raises(RipError):
+        _argv(_TAG_38, secure_rerip_matches=0, reread_time_limit_s=limit)

@@ -110,6 +110,7 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "read_speed": SettingHome(SETTINGS, "_read_speed_spin"),
     "ctdb_verify_after_rip": SettingHome(SETTINGS, "_ctdb_verify_check"),
     "ctdb_repair_after_rip": SettingHome(SETTINGS, "_ctdb_repair_check"),
+    "ctdb_submit_after_rip": SettingHome(SETTINGS, "_ctdb_submit_check"),
     "verify_flac_after_rip": SettingHome(SETTINGS, "_verify_flac_check"),
     "write_eac_log_after_rip": SettingHome(SETTINGS, "_eac_log_check"),
     # --- The drive: the calibration wizard ----------------------------------

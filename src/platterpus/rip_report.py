@@ -41,6 +41,7 @@ from platterpus.atomic_write import atomic_write_text
 from platterpus.cancel_cause import outcome_block as cancel_outcome_block
 from platterpus.cancel_cause import sentence_from_outcome
 from platterpus.ctdb.coverage import NOT_WHOLE_DISC_VERDICT
+from platterpus.ctdb.submission_record import submission_block
 from platterpus.derived_extras_blocks import extra_format_findings
 from platterpus.diagnostics_scope import scoped_to_rip
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
@@ -1007,7 +1008,17 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `finished`, and `seen`: each value read with `crc`, `times`, `kept`,
 #      `seconds`). Null otherwise. Each raises the warning
 #      `track_unreadable_on_this_drive`.
-REPORT_SCHEMA_VERSION: int = 53
+# v54 (after 0.7.137 shipped v52; TASKS R43, the owner's answers of 2026-12-16):
+#      `ctdb.submission`, whether this rip could be sent to CTDB and why it was
+#      not (`ctdb/submission_record.py`): `eligible` and `reason` (the one rule,
+#      `ctdb/submission_eligibility.py`: a finished whole disc, every track
+#      AccurateRip-verified and none rejected, no read errors, not repaired from
+#      CTDB, CTDB answered), `refusals` (`code`, `sentence`), `built` and `sent`
+#      (false in this release: the gate is closed), `not_sent_because`, `gate`
+#      (`closed` until `ctdb/submission_gate.SUBMISSION_ALLOWED` opens on the
+#      owner's word) and `setting`. And `settings.ctdb_submit_after_rip`, the
+#      Settings row, off by default. Additions only; null `ctdb` keeps no block.
+REPORT_SCHEMA_VERSION: int = 54
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1770,6 +1781,9 @@ def build_settings(
         # on for this rip, frozen at Start like the rest of this block; the window
         # reads it from the record, so the report and the decision cannot differ.
         "ctdb_repair_after_rip": getattr(config, "ctdb_repair_after_rip", None),
+        # v54 (TASKS R43): whether sending to CTDB was asked for, frozen at Start;
+        # `ctdb.submission` reads it from here.
+        "ctdb_submit_after_rip": getattr(config, "ctdb_submit_after_rip", None),
         "verify_flac_after_rip": getattr(config, "verify_flac_after_rip", None),
         # DERIVED, not read back. `rip_goal` in the config file is a label for a
         # bundle of the six fields above it, and nothing keeps the two in step:
@@ -2534,6 +2548,9 @@ def _build(
         "debug": debug_log,
         "artifacts": artifacts,
     }
+    # v54 (TASKS R43): built, eligible, sent, and why not, from the blocks above.
+    if isinstance(built.get("ctdb"), dict):
+        built["ctdb"]["submission"] = submission_block(built)
     return _ordered_for_reading(built)
 
 

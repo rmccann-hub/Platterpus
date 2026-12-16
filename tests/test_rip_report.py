@@ -1447,7 +1447,10 @@ def test_schema_version_is_27() -> None:
     # paranoia's counters when read (`counts_from`), added `sectors_listed`, and
     # the securing pass's own block, `securing_pass` (TASKS R44;
     # `tests/test_error_positions.py`). v52 had shipped in 0.7.137.
-    assert REPORT_SCHEMA_VERSION == 53
+    # v54 (2026-12-16, TASKS R43) added `ctdb.submission`, whether the rip could
+    # be sent to CTDB and why it was not, and `settings.ctdb_submit_after_rip`
+    # (`tests/test_ctdb_submission_record.py`). Additions only; v53 is unreleased.
+    assert REPORT_SCHEMA_VERSION == 54
 
 
 def _issue_codes(report: dict) -> set[str]:

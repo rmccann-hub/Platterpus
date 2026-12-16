@@ -50,6 +50,12 @@ CONFIG_PATH: Path = CONFIG_DIR / "config.toml"
 # as `-s`, stays the only authority (PLANNING.md KDD-23).
 DRIVE_PROFILES_PATH: Path = CONFIG_DIR / "drive_profiles.json"
 
+# The random ID a CTDB submission carries (TASKS R43, the owner's answer of
+# 2026-12-16: "Random, made once per install"). Its own file, made once by
+# `ctdb_user_id.load_or_create`; never derived from the machine. Inside the config
+# folder, so the uninstaller's settings entry removes it with config.toml.
+CTDB_USER_ID_PATH: Path = CONFIG_DIR / "ctdb_user_id"
+
 # Where rips go when the settings name no folder (`config.Config.output_dir`'s
 # default). Here rather than in `config` so the command-line uninstaller can read
 # it without the TOML writer `config` imports.

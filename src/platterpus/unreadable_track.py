@@ -17,7 +17,9 @@ count of what it could not read.
 1. **Nothing verifies the copy**: ``track_proof`` finds no proof (no AccurateRip
    match, no CTDB match, no reads agreeing), and no CTDB repair replaced it;
 2. **its re-reads ended at a bound**: the ``-Z`` loop of the read kept stopped at
-   the repeat limit or at our time limit (``secure_rerip_limit_stop``), or the
+   the repeat limit or at our time limit (``secure_rerip_limit_stop``; the album
+   pass's own ``-Z`` has the time limit too from 2026-12-16, so its stop there is
+   named as the album pass's, ``securing_time_limit.album_pass_time_limit``), or the
    securing pass's re-read ended with nothing verified and was not kept, or the
    verified-read chase stopped at its attempt limit or time budget with nothing
    verified;

@@ -573,6 +573,28 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-ctdb <whole|partial> — CTDB reached the verdict this rip calls for: "
         "compared for a whole disc (a match CTDB outvotes fails), declined if partial",
     ),
+    # --- CTDB submission, built and never sent (TASKS R43's acceptance) -------
+    # The dry run builds the exact POST a sender would make and writes it into
+    # the run's folder; the check compares it with CTDB's stored entry, read-only.
+    # Neither can send: the dry run never calls the sender, whose gate is shut.
+    Verb(
+        "ctdb-submission-dry-run",
+        1,
+        1,
+        "ctdb-submission-dry-run <eligible|refused|compare> — build the CTDB "
+        "submission this rip would send, write it to the run's folder, and never "
+        "send it; eligible: the rip qualifies and it was built; refused: the rule "
+        "refuses the rip, and the reason is given; compare: built whether or not "
+        "the rule would send it, for expect-ctdb-submission, saying which",
+    ),
+    Verb(
+        "expect-ctdb-submission",
+        1,
+        1,
+        "expect-ctdb-submission <entry> — the last dry run equals what CTDB holds "
+        "for that entry, read-only: TOC, CRCs, syndrome, parity, and the whole "
+        "recovery record byte for byte",
+    ),
     Verb(
         "expect-read-offset",
         0,

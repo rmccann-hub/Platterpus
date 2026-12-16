@@ -214,15 +214,22 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: K8, after K8, and `set aac_bitrate_kbps 256` in the baseline: 19 steps more in
 #: each Full acceptance run, 1329 to 1348 (1598 expanded); the one-disc file
 #: 1197 to 1216.
+#: Re-pinned 2026-12-16 for TASKS R43's acceptance, merged onto R318's: N, the
+#: reference disc's whole-disc archival rip, ends its CTDB checks with
+#: `ctdb-submission-dry-run compare` and `expect-ctdb-submission 32115`; N3, the
+#: damaged disc's rip, with a `log` line and `ctdb-submission-dry-run refused`;
+#: and the baseline sets `ctdb_submit_after_rip off`, the new row's shipped
+#: default: 5 steps more, 1348 to 1353 (1598 to 1603 expanded); the one-disc
+#: file gains N's two and the baseline's one, 1216 to 1219.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "7562463e114a20fadcf48b0c7cac968e9c8118ed2dd9cf6234a708e7eef251c0",
-        1348,
+        "355e8a89f5444cba1417c730fc3bbb6e53fa967a7b350dba0cf22abfdc665308",
+        1353,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "c0e00f37f1588a42ce36b36745a7b919ec2322726d514cfd792255f6990478d6",
-        1216,
+        "3df1a67d396208231b0b446f11e0db79fa83653adff58448bab3866ef5506fc2",
+        1219,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -442,7 +449,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1598),
+        ("full", "fullacceptance.txt", 1603),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
     ],
