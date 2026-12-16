@@ -137,6 +137,7 @@ class DriveSpeedVerbsMixin:
             cap=cap,
             link=dss.link_state(device),
             source=name,
+            run=self._report.started_at,
         )
         if not hasattr(self, "_drive_speed_probes"):
             self._drive_speed_probes = []

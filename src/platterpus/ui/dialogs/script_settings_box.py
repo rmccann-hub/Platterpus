@@ -121,13 +121,21 @@ class ScriptSettingsBox(QGroupBox):
         self.autorun_check.toggled.connect(
             lambda on: self._save_box("test_script_autorun", self.autorun_check, on)
         )
-        box.addWidget(self.autorun_check)
-
+        # What the last change did, BESIDE the tick-box rather than on a line of
+        # its own (TASKS R137, 2026-12-16). Empty until something is saved, a
+        # line of its own was 20 px of nothing in a window held to a 1,100 px
+        # screen's height (`tests/test_ui_opens_full_size.py`), and the Any
+        # drive test's row needed those pixels. Beside the box it takes no
+        # height until it has something to say, and wraps under itself when it
+        # does.
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.autorun_check)
         self._status: QLabel = QLabel("", self)
         self._status.setTextFormat(Qt.TextFormat.PlainText)
         self._status.setWordWrap(True)
         self._status.setAccessibleName("Start-up settings status")
-        box.addWidget(self._status)
+        status_row.addWidget(self._status, stretch=1)
+        box.addLayout(status_row)
 
     def refresh_settings(self, config: Config) -> None:
         """Show ``config``'s two script settings. Changes nothing.

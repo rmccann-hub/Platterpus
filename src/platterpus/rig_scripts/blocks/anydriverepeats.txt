@@ -1,0 +1,16 @@
+# --- AR. REPEAT READS OF EVERY TRACK, AGAINST ACCURATERIP (TASKS R137) -------
+# Three whole-disc rips on the shipped defaults, the Repeat rips ×5 test's own
+# block run three times rather than five: three is the fewest that can show a
+# drive agreeing with itself beyond one lucky pair, and on an unknown drive it
+# keeps the run to an afternoon. Each rip is graded as every whole-disc rip is
+# (finished whole, verification shown, AccurateRip answered, a record per
+# track), and then across the three: every track verified in every rip, and
+# each track's CRC32 the same in all three. Both are FAILs, declared here: they
+# are what a person running this on their own drive wants to know, and on a disc
+# AccurateRip knows a drive that reads right passes both.
+log --- AR. three whole-disc rips: every track verified, every CRC the same ---
+run-size full
+run-block repeatrip ×3 as anydrive
+expect-repeats anydrive verified
+expect-repeats anydrive same-crc
+

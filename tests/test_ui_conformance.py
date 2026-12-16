@@ -179,6 +179,7 @@ MEASURED: frozenset[str] = frozenset(
         "AboutDialog",
         "CoverViewer",
         "DiagnosticsDialog",
+        "DriveReportDialog",
         "DriveSetupDialog",
         "FileViewerDialog",
         "FindReleaseDialog",
@@ -228,6 +229,7 @@ def _factories() -> dict[str, object]:
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.dialogs.tag_view_dialog import TagViewDialog
+    from platterpus.ui.drive_report_dialog import DriveReportDialog
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.find_release_dialog import FindReleaseDialog
     from platterpus.ui.getting_started_dialog import GettingStartedDialog
@@ -260,8 +262,28 @@ def _factories() -> dict[str, object]:
         )
         return viewer
 
+    def drive_report() -> DriveReportDialog:
+        """The report window with a made-here history: a change across a restart."""
+        from platterpus import drive_speed_chart
+        from platterpus.drive_speed_compare import Probe
+        from platterpus.drive_speed_state import SpeedCap
+
+        probes = [
+            Probe("start", f"2026-11-2{day}T08:00:00+00:00", 1, boot, "d", SpeedCap(kb))
+            for day, boot, kb in ((4, "b1", 2470), (5, "b2", 7056))
+        ]
+        dialog = DriveReportDialog(
+            None, intro="✓ The drive report is on the clipboard."
+        )
+        text = drive_speed_chart.chart_text(probes)
+        dialog.show_report(
+            text, drive_speed_chart.chart_svg(probes), text.splitlines()[0]
+        )
+        return dialog
+
     return {
         "AboutDialog": lambda: AboutDialog(),
+        "DriveReportDialog": drive_report,
         "CoverViewer": cover_viewer,
         "DiagnosticsDialog": lambda: DiagnosticsDialog(),
         "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),

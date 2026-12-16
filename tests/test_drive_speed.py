@@ -348,6 +348,11 @@ def test_record_drive_speed_reads_the_record_the_probe_named(
     outcome, detail = run.records[-1]
     assert outcome is Outcome.INFO and "cap 14.0x" in detail and "disc disc-1" in detail
     assert run.mixin._drive_speed_probes[0].source == name
+    # TASKS R315: the probe names the run that took it, so the history's chart
+    # can read it run by run, and the run survives the history's round trip.
+    probe = run.mixin._drive_speed_probes[0]
+    assert probe.run == "2026-12-01T09:00:00+00:00"
+    assert dsc.probe_from_json(dsc.probe_to_json(probe)) == probe
 
 
 def test_record_drive_speed_without_a_record_says_why(tmp_path: Path) -> None:

@@ -19,7 +19,7 @@ import pytest
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
@@ -506,6 +506,67 @@ def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_
     finally:
         app.removeEventFilter(flt)
         for widget in (unasked, clicked):
+            widget.hide()
+            widget.deleteLater()
+
+
+#: How many new windows the address-reuse test makes before it gives up on
+#: getting the freed one's address. Measured 2026-12-16 (Python 3.13, PySide6
+#: 6.11): it came at the first to the fourth, alone and under ``-n 4``.
+_ADDRESS_REUSE_ATTEMPTS: Final[int] = 200
+
+
+def test_a_window_at_a_closed_clicked_windows_address_is_judged_on_its_own(
+    _fresh_record: None,
+) -> None:
+    """A click belongs to the window that got it, never to the next window Python
+    puts at the same address (TASKS R378).
+
+    Seen in CI on 2026-12-16 (PR #635, Python 3.12): the test above failed with
+    only ``('shown', 'QWidget', 'Edit script')`` recorded, because a window
+    clicked in an earlier test had closed less than two seconds before and
+    CPython gave the new window its address. The click was remembered by
+    ``id(window)``, so the new window inherited it and its unasked activation
+    went unrecorded: the trap ``auto_center.CENTERED_PROPERTY`` documents as
+    BUG-10. Here the reuse is made to happen, not hoped for.
+    """
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    centering.present_quietly(True)
+    clicked_earlier = QWidget()
+    clicked_earlier.setWindowTitle("Clicked, then closed")
+    centering.note_input(clicked_earlier)
+    address = id(clicked_earlier)
+    clicked_earlier.deleteLater()
+    del clicked_earlier
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    # CPython hands a freed block to the next object of its size (BUG-10
+    # measured it 50 times in 50), but whatever Qt allocates while it deletes
+    # the old window can take the block first. So new windows are made, and
+    # kept, until one lands at the old address.
+    passed_over: list[QWidget] = []
+    unasked: QWidget | None = None
+    for _ in range(_ADDRESS_REUSE_ATTEMPTS):
+        candidate = QWidget()
+        if id(candidate) == address:
+            unasked = candidate
+            break
+        passed_over.append(candidate)
+    try:
+        # The precondition this test exists for: without the old address, it
+        # could not reach the bug, so it says so rather than passing.
+        assert unasked is not None, "no new window got the old address: nothing tested"
+        unasked.setWindowTitle("Edit script")
+        unasked.show()
+        unasked.activateWindow()
+        _settle()
+        names = [(e.what, e.class_name, e.title) for e in centering.front_events()]
+        assert ("activated", "QWidget", "Edit script") in names, names
+    finally:
+        app.removeEventFilter(flt)
+        for widget in [*passed_over, *([unasked] if unasked is not None else [])]:
             widget.hide()
             widget.deleteLater()
 

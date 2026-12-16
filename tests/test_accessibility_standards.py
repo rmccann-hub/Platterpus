@@ -35,7 +35,10 @@ from __future__ import annotations
 
 import ast
 import re
+from collections.abc import Iterator
 from pathlib import Path
+
+import pytest
 
 SRC = Path(__file__).resolve().parent.parent / "src" / "platterpus"
 UI = SRC / "ui"
@@ -705,3 +708,583 @@ class TestShortcutsSurviveAQtUpgrade:
             f"these fallbacks are bare printable keys and fire during speech input "
             f"(WCAG 2.1.4): {bare}"
         )
+
+
+# --- WCAG items 1 to 3, measured from rendered pixels (TASKS R225, gap G38) -----
+#
+# Every check below reads the colours Qt PAINTED, grabbed from the window on the
+# offscreen platform, never the colours a module declares: a declared colour that
+# a style sheet, a frozen palette or a theme change keeps off the screen measures
+# as what is on the screen. Measured 2026-12-16 with PySide6 6.11.3, Fusion, and
+# DejaVu Sans 9 pt (the conformance matrix's pinned font):
+#
+# * status text (`status_colours`, every level, on every background each side is
+#   held to): 4.62:1 at the least (the dark side's error red on #3b4045), and the
+#   painted colour was the declared one, pixel for pixel. PASS.
+# * the Settings field border (non-text, 3:1): PASS on light, dark and both
+#   high-contrast palettes; FAILED across a theme change, where a field marked
+#   before the switch kept the old side's border (#a40e26 on a dark window,
+#   1.45:1; dark then light, #ff8b83 on white, 2.26:1) and stayed a white box. FIXED (`ui/field_marks.py`).
+# * the track table in greyscale and three colour blindnesses: every status cell
+#   is the palette's text on the palette's base (no colour of ours), 13:1 or
+#   more after every transform, and ✓, ⚠ and ⓘ are different shapes. PASS.
+# * a field's mark under forced colours: it was colour alone (a 1 px frame,
+#   recoloured), so it vanished in greyscale and under the person's colours.
+#   FIXED: the desktop's error or warning icon in the field, a 2 px border,
+#   the person's colour.
+
+#: The palettes measured: Breeze light and dark as the conformance matrix pins
+#: them (Plasma 6), and a white-on-black and a black-on-white high-contrast
+#: scheme, the shape a desktop's high-contrast colours take.
+_HIGH_CONTRAST: dict[str, dict[str, str]] = {
+    "high-contrast black": {
+        "Window": "#000000",
+        "WindowText": "#ffffff",
+        "Base": "#000000",
+        "AlternateBase": "#000000",
+        "Text": "#ffffff",
+        "Button": "#000000",
+        "ButtonText": "#ffffff",
+        "Highlight": "#1aebff",
+        "HighlightedText": "#000000",
+    },
+    "high-contrast white": {
+        "Window": "#ffffff",
+        "WindowText": "#000000",
+        "Base": "#ffffff",
+        "AlternateBase": "#ffffff",
+        "Text": "#000000",
+        "Button": "#ffffff",
+        "ButtonText": "#000000",
+        "Highlight": "#37006e",
+        "HighlightedText": "#ffffff",
+    },
+}
+
+#: Machado, Oliveira and Fernandes (2009), "A physiologically-based model for
+#: simulation of color vision deficiency", IEEE TVCG 15(6), at severity 1.0: the
+#: three dichromacies, applied to LINEAR RGB.
+_CVD: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "protanopia": (
+        (0.152286, 1.052583, -0.204868),
+        (0.114503, 0.786281, 0.099216),
+        (-0.003882, -0.048116, 1.051998),
+    ),
+    "deuteranopia": (
+        (0.367322, 0.860646, -0.227968),
+        (0.280085, 0.672501, 0.047413),
+        (-0.011820, 0.042940, 0.968881),
+    ),
+    "tritanopia": (
+        (1.255528, -0.076749, -0.178779),
+        (-0.078411, 0.930809, 0.147602),
+        (0.004733, 0.691367, 0.303900),
+    ),
+}
+
+_RGB = tuple[int, int, int]
+
+
+def _hex(rgb: _RGB) -> str:
+    return f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}"
+
+
+def _to_linear(channel: int) -> float:
+    c = channel / 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _to_srgb(linear: float) -> int:
+    c = min(1.0, max(0.0, linear))
+    c = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return round(c * 255)
+
+
+def _greyscale(rgb: _RGB) -> _RGB:
+    """The pixel as a greyscale screenshot or print shows it: its luminance."""
+    lin = [_to_linear(c) for c in rgb]
+    grey = _to_srgb(0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2])
+    return (grey, grey, grey)
+
+
+def _simulate(kind: str, rgb: _RGB) -> _RGB:
+    """``rgb`` as a person with ``kind`` sees it (or ``grey``, or ``as painted``)."""
+    if kind == "as painted":
+        return rgb
+    if kind == "greyscale":
+        return _greyscale(rgb)
+    lin = [_to_linear(c) for c in rgb]
+    out = [sum(m * v for m, v in zip(row, lin, strict=True)) for row in _CVD[kind]]
+    return (_to_srgb(out[0]), _to_srgb(out[1]), _to_srgb(out[2]))
+
+
+_VIEWS: tuple[str, ...] = ("as painted", "greyscale", *_CVD)
+
+
+def _palette(colours: dict[str, str]) -> object:
+    from PySide6.QtGui import QColor, QPalette
+
+    palette = QPalette()
+    for role, colour in colours.items():
+        palette.setColor(getattr(QPalette.ColorRole, role), QColor(colour))
+    return palette
+
+
+def _measured_palettes() -> dict[str, dict[str, str]]:
+    from test_ui_conformance import PALETTES
+
+    return {"Breeze light": PALETTES["light"], "Breeze dark": PALETTES["dark"]} | (
+        _HIGH_CONTRAST
+    )
+
+
+def _grab_pixels(window: object, widget: object) -> list[list[_RGB]]:
+    """``widget``'s pixels as the WINDOW painted them, rows of RGB.
+
+    Grabbed from the window and cropped, never from the widget alone: a label
+    grabbed on its own is painted on Qt's default grey, not on the window behind
+    it (measured: every dark-side label read as on #efefef that way).
+    """
+    from PySide6.QtCore import QPoint, QRect
+    from PySide6.QtGui import QImage
+
+    image = window.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)  # type: ignore[attr-defined]  # a QWidget
+    top_left = widget.mapTo(window, QPoint(0, 0))  # type: ignore[attr-defined]  # a QWidget
+    rect = QRect(top_left, widget.size())  # type: ignore[attr-defined]  # a QWidget
+    rows: list[list[_RGB]] = []
+    for y in range(rect.top(), rect.bottom() + 1):
+        row: list[_RGB] = []
+        for x in range(rect.left(), rect.right() + 1):
+            c = image.pixelColor(x, y)
+            row.append((c.red(), c.green(), c.blue()))
+        rows.append(row)
+    return rows
+
+
+def _background_and_ink(pixels: list[_RGB]) -> tuple[_RGB, _RGB, float]:
+    """The commonest colour (the background), the colour that stands out from it
+    most (the core of the glyphs), and their WCAG ratio, unrounded."""
+    from collections import Counter
+
+    from platterpus.ui.status_colours import contrast_ratio
+
+    background = Counter(pixels).most_common(1)[0][0]
+    ink = max(set(pixels), key=lambda c: contrast_ratio(_hex(c), _hex(background)))
+    return background, ink, contrast_ratio(_hex(ink), _hex(background))
+
+
+@pytest.fixture
+def painted(qapp: object) -> Iterator[list[object]]:
+    """Fusion and the pinned font, as the conformance matrix measures; the app's
+    own style, font and palette back afterwards; every window shown, closed."""
+    from PySide6.QtWidgets import QApplication
+    from test_ui_conformance import _measurement_font
+
+    app = QApplication.instance()
+    assert isinstance(app, QApplication)
+    style, font, palette = app.style().name(), app.font(), app.palette()
+    app.setStyle("Fusion")
+    app.setFont(_measurement_font(1.0))  # type: ignore[arg-type]  # a QFont
+    windows: list[object] = []
+    yield windows
+    for window in windows:
+        window.close()  # type: ignore[attr-defined]  # a QWidget
+    app.setPalette(palette)
+    app.setFont(font)
+    app.setStyle(style)
+
+
+def _settings_with_a_marked_field(
+    windows: list[object], colours: dict[str, str], severity: str = "error"
+) -> object:
+    """Settings, shown, with the output folder marked at ``severity``."""
+    from PySide6.QtWidgets import QApplication
+
+    from platterpus.config import Config
+    from platterpus.settings_validation import ValidationIssue
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    QApplication.setPalette(_palette(colours))  # type: ignore[arg-type]  # a QPalette
+    dialog = SettingsDialog(Config())
+    windows.append(dialog)
+    dialog.show()
+    dialog._groups.show_group(dialog._groups.section_of(dialog._output_dir_edit))
+    dialog._render_validation(
+        [ValidationIssue("output_dir", "Output directory: not usable.", severity)]
+    )
+    QApplication.processEvents()
+    return dialog
+
+
+def _across_the_left_edge(dialog: object, field: object) -> list[_RGB]:
+    """The pixels on one row across ``field``'s left edge: three outside it, the
+    border, three inside."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QImage
+
+    image = dialog.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)  # type: ignore[attr-defined]  # a QWidget
+    corner = field.mapTo(dialog, QPoint(0, 0))  # type: ignore[attr-defined]  # a QWidget
+    y = corner.y() + field.height() // 2  # type: ignore[attr-defined]  # a QWidget
+    out: list[_RGB] = []
+    for x in range(corner.x() - 3, corner.x() + 5):
+        c = image.pixelColor(x, y)
+        out.append((c.red(), c.green(), c.blue()))
+    return out
+
+
+def test_the_measured_palettes_are_all_there() -> None:
+    """The floor under the sweeps parametrized over the palettes: Breeze light
+    and dark, and two high-contrast schemes, so an empty table cannot pass."""
+    assert len(_HIGH_CONTRAST) == 2
+    assert sorted(_measured_palettes()) == [
+        "Breeze dark",
+        "Breeze light",
+        "high-contrast black",
+        "high-contrast white",
+    ]
+
+
+class TestContrastFromPixels:
+    """1.4.3 (text, 4.5:1) and 1.4.11 (a control's boundary, 3:1), from pixels."""
+
+    def test_every_status_level_measures_4_5_to_1_on_every_background(
+        self, painted: list[object]
+    ) -> None:
+        from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
+
+        from platterpus.ui import status_colours as sc
+
+        measured = 0
+        for side, backgrounds in (
+            ("light", sc.LIGHT_BACKGROUNDS),
+            ("dark", sc.DARK_BACKGROUNDS),
+        ):
+            text = "#000000" if side == "light" else "#ffffff"
+            for background in backgrounds:
+                window = QWidget()
+                painted.append(window)
+                window.setPalette(
+                    _palette({"Window": background, "WindowText": text})  # type: ignore[arg-type]  # a QPalette
+                )
+                window.setAutoFillBackground(True)
+                layout = QVBoxLayout(window)
+                labels = {}
+                for level in ("ok", "warn", "neutral", "error"):
+                    label = QLabel("✓ Bit-perfect: all 14 tracks verified", window)
+                    layout.addWidget(label)
+                    sc.apply_status_style(label, level)
+                    labels[level] = label
+                window.show()
+                QApplication.processEvents()
+                for level, label in labels.items():
+                    pixels = [p for row in _grab_pixels(window, label) for p in row]
+                    ground, ink, ratio = _background_and_ink(pixels)
+                    where = f"{side} {level} on {background}"
+                    assert _hex(ground) == background, where
+                    # The colour painted is the colour declared: the sheet took.
+                    assert _hex(ink) == sc.status_colour(level, window.palette()), where
+                    # Never rounded: 4.499 fails (WCAG Understanding 1.4.3).
+                    assert ratio >= 4.5, f"{where}: {ratio:.3f}:1"
+                    measured += 1
+        # A floor: every level on every background was measured.
+        assert measured == 4 * (len(sc.LIGHT_BACKGROUNDS) + len(sc.DARK_BACKGROUNDS))
+
+    def test_the_pixel_measurement_can_fail(self, painted: list[object]) -> None:
+        """Grey on grey measures under 4.5:1, so a pass above is a measurement."""
+        from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
+
+        window = QWidget()
+        painted.append(window)
+        window.setPalette(_palette({"Window": "#808080"}))  # type: ignore[arg-type]  # a QPalette
+        window.setAutoFillBackground(True)
+        label = QLabel("✓ Bit-perfect", window)
+        label.setStyleSheet("QLabel { color: #9a9a9a; font-weight: bold; }")
+        QVBoxLayout(window).addWidget(label)
+        window.show()
+        QApplication.processEvents()
+        pixels = [p for row in _grab_pixels(window, label) for p in row]
+        assert _background_and_ink(pixels)[2] < 4.5
+
+    @pytest.mark.parametrize("scheme", sorted(_measured_palettes()))
+    def test_a_marked_fields_border_is_3_to_1_against_both_sides(
+        self, painted: list[object], scheme: str
+    ) -> None:
+        from platterpus.ui.field_marks import BORDER_PX
+        from platterpus.ui.status_colours import contrast_ratio
+
+        dialog = _settings_with_a_marked_field(painted, _measured_palettes()[scheme])
+        row = _across_the_left_edge(dialog, dialog._output_dir_edit)  # type: ignore[attr-defined]  # a SettingsDialog
+        outside, border, inside = row[2], row[3], row[3 + BORDER_PX]
+        assert row[3 : 3 + BORDER_PX] == [border] * BORDER_PX, (scheme, row)
+        for side, colour in (("outside", outside), ("inside", inside)):
+            ratio = contrast_ratio(_hex(border), _hex(colour))
+            assert ratio >= 3.0, (
+                f"{scheme}: border {_hex(border)} vs {side} {_hex(colour)}: {ratio:.3f}:1"
+            )
+
+    @pytest.mark.parametrize(
+        ("before", "after"), [("light", "dark"), ("dark", "light")]
+    )
+    def test_a_marked_field_follows_a_theme_change(
+        self, painted: list[object], before: str, after: str
+    ) -> None:
+        """Measured failing before R225: light then dark kept #a40e26 on the dark
+        window (1.45:1) and the field a white box, until the next keystroke."""
+        from PySide6.QtWidgets import QApplication
+        from test_ui_conformance import PALETTES
+
+        from platterpus.ui.status_colours import (
+            DARK_VARIANTS,
+            LIGHT_VARIANTS,
+            contrast_ratio,
+        )
+
+        dialog = _settings_with_a_marked_field(painted, PALETTES[before])
+        QApplication.setPalette(_palette(PALETTES[after]))  # type: ignore[arg-type]  # a QPalette
+        QApplication.processEvents()
+        row = _across_the_left_edge(dialog, dialog._output_dir_edit)  # type: ignore[attr-defined]  # a SettingsDialog
+        expected = (DARK_VARIANTS if after == "dark" else LIGHT_VARIANTS)["error"]
+        assert _hex(row[3]) == expected, row
+        assert _hex(row[-1]) == PALETTES[after]["Base"], "the field kept the old theme"
+        assert contrast_ratio(_hex(row[3]), _hex(row[2])) >= 3.0
+
+
+class TestGreyscaleAndColourBlindness:
+    """1.4.1 on the track table: its status survives greyscale and every
+    dichromacy, because colour never carried it."""
+
+    #: One row per level the table shows, Status and Verified as a rip leaves them.
+    _ROWS: tuple[tuple[str, str], ...] = (
+        ("✓ Done", "✓ 200 matching rips"),
+        ("⚠ Stopped", "⚠ Mismatch"),
+        ("✓ Done", "ⓘ Not in database"),
+        ("⚠ Unreadable on this drive", "ⓘ Not checked"),
+    )
+
+    def _cells(
+        self, painted: list[object], colours: dict[str, str]
+    ) -> dict[str, list[list[_RGB]]]:
+        """Each Status and Verified cell's pixels, by the text it shows."""
+        from PySide6.QtWidgets import QApplication
+
+        from platterpus.adapters.musicbrainz_client import (
+            ReleaseDetail,
+            ReleaseSummary,
+            TrackSummary,
+        )
+        from platterpus.ui.track_results import Cell, TrackResultCells
+        from platterpus.ui.track_table import _COL_STATUS, _COL_VERIFIED, TrackTable
+
+        QApplication.setPalette(_palette(colours))  # type: ignore[arg-type]  # a QPalette
+        table = TrackTable()
+        painted.append(table)
+        table.resize(900, 320)
+        table.set_release(
+            ReleaseDetail(
+                summary=ReleaseSummary(mbid="m", title="T", artist_credit="A"),
+                tracks=tuple(
+                    TrackSummary(number=n, title=f"Track {n}", artist_credit="A")
+                    for n in range(1, len(self._ROWS) + 1)
+                ),
+            )
+        )
+        empty = Cell("")
+        table.set_results(
+            {
+                n: TrackResultCells(Cell(status), Cell(verified), empty, empty, empty)
+                for n, (status, verified) in enumerate(self._ROWS, start=1)
+            }
+        )
+        table.show()
+        QApplication.processEvents()
+        view = table._view
+        viewport = view.viewport()
+        cells: dict[str, list[list[_RGB]]] = {}
+        for row in range(len(self._ROWS)):
+            for col in (_COL_STATUS, _COL_VERIFIED):
+                index = table._model.index(row, col)
+                rect = view.visualRect(index)
+                image = viewport.grab(rect).toImage()
+                text = str(table._model.data(index))
+                cells[text] = [
+                    [
+                        (
+                            image.pixelColor(x, y).red(),
+                            image.pixelColor(x, y).green(),
+                            image.pixelColor(x, y).blue(),
+                        )
+                        for x in range(image.width())
+                    ]
+                    for y in range(image.height())
+                ]
+        return cells
+
+    @staticmethod
+    def _marker_mask(rows: list[list[_RGB]]) -> tuple[tuple[bool, ...], ...]:
+        """The first glyph's shape: the ink columns from the left up to the first
+        blank column after them, as a mask of ink and not ink."""
+        from platterpus.ui.status_colours import contrast_ratio
+
+        ground, _, _ = _background_and_ink([p for row in rows for p in row])
+        inked = [
+            [contrast_ratio(_hex(p), _hex(ground)) >= 2.0 for p in row] for row in rows
+        ]
+        columns = range(len(inked[0]))
+        has_ink = [any(r[x] for r in inked) for x in columns]
+        start = has_ink.index(True)
+        end = start
+        while end < len(has_ink) and has_ink[end]:
+            end += 1
+        return tuple(tuple(r[start:end]) for r in inked if any(r[start:end]))
+
+    @pytest.mark.parametrize("scheme", ["Breeze light", "Breeze dark"])
+    def test_no_status_cell_carries_a_colour_of_its_own(
+        self, painted: list[object], scheme: str
+    ) -> None:
+        """Every status cell is the palette's text on the palette's base: the
+        level is in the words and the marker, never in a hue."""
+        colours = _measured_palettes()[scheme]
+        cells = self._cells(painted, colours)
+        assert len(cells) >= 7, sorted(cells)  # a floor: the cells were found
+        allowed = {colours["Base"], colours["AlternateBase"]}
+        for text, rows in cells.items():
+            ground, ink, _ = _background_and_ink([p for row in rows for p in row])
+            assert _hex(ground) in allowed, (text, _hex(ground))
+            assert _hex(ink) == colours["Text"], (text, _hex(ink))
+
+    @pytest.mark.parametrize("scheme", ["Breeze light", "Breeze dark"])
+    @pytest.mark.parametrize("view", _VIEWS)
+    def test_every_level_reads_and_differs_in_greyscale_and_each_dichromacy(
+        self, painted: list[object], scheme: str, view: str
+    ) -> None:
+        cells = self._cells(painted, _measured_palettes()[scheme])
+        seen = {
+            text: [[_simulate(view, p) for p in row] for row in rows]
+            for text, rows in cells.items()
+        }
+        for text, rows in seen.items():
+            ratio = _background_and_ink([p for row in rows for p in row])[2]
+            assert ratio >= 4.5, f"{scheme}, {view}: {text!r} at {ratio:.3f}:1"
+        # ✓, ⚠ and ⓘ are three different shapes, as this view sees them.
+        masks = {
+            marker: self._marker_mask(seen[text])
+            for marker, text in (
+                ("✓", "✓ 200 matching rips"),
+                ("⚠", "⚠ Mismatch"),
+                ("ⓘ", "ⓘ Not in database"),
+            )
+        }
+        assert len(set(masks.values())) == 3, f"{scheme}, {view}: markers look alike"
+
+    def test_the_shape_check_can_fail(self, painted: list[object]) -> None:
+        """Two cells with the same marker give the same mask: the check above
+        is comparing shapes, not just finding three of something."""
+        cells = self._cells(painted, _measured_palettes()["Breeze light"])
+        assert self._marker_mask(cells["⚠ Stopped"]) == self._marker_mask(
+            cells["⚠ Mismatch"]
+        )
+
+
+class TestForcedColours:
+    """Item 3: under the desktop's high-contrast colours, ours give way, and a
+    marked field still says it is marked, with an icon and a shape."""
+
+    def test_the_platform_hint_can_be_read_again_and_again(self, qapp: object) -> None:
+        """PySide6 6.11.3 deleted the hints object under a one-line chain
+        (`status_colours.forced_colours`); held names answer every time."""
+        import gc
+
+        from platterpus.ui.status_colours import forced_colours
+
+        for _ in range(5):
+            assert forced_colours() is False  # the offscreen platform asks for none
+            gc.collect()
+
+    def test_under_forced_colours_every_status_colour_is_the_persons(
+        self, painted: list[object], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from platterpus.ui import status_colours as sc
+
+        monkeypatch.setattr(sc, "forced_colours", lambda: True)
+        for colours in _HIGH_CONTRAST.values():
+            palette = _palette(colours)
+            for level in ("ok", "warn", "neutral", "error"):
+                assert sc.status_colour(level, palette) == colours["WindowText"]  # type: ignore[arg-type]  # a QPalette
+
+    @pytest.mark.parametrize("scheme", sorted(_HIGH_CONTRAST))
+    def test_under_forced_colours_a_marked_field_is_drawn_in_the_persons_colour(
+        self, painted: list[object], monkeypatch: pytest.MonkeyPatch, scheme: str
+    ) -> None:
+        from platterpus.ui import status_colours as sc
+
+        monkeypatch.setattr(sc, "forced_colours", lambda: True)
+        colours = _HIGH_CONTRAST[scheme]
+        dialog = _settings_with_a_marked_field(painted, colours)
+        row = _across_the_left_edge(dialog, dialog._output_dir_edit)  # type: ignore[attr-defined]  # a SettingsDialog
+        assert _hex(row[3]) == colours["WindowText"], row
+
+    @pytest.mark.parametrize(
+        ("severity", "level"), [("error", "error"), ("warning", "warn")]
+    )
+    def test_a_marked_field_carries_an_icon_and_a_shape(
+        self, painted: list[object], severity: str, level: str
+    ) -> None:
+        """Greyscale, a colour blindness or forced colours take the colour; the
+        icon in the field and the 2 px border are what is left, and both are
+        there, drawn: measured from the field's pixels, marked and not."""
+        from test_ui_conformance import PALETTES
+
+        from platterpus.settings_validation import ValidationIssue
+        from platterpus.ui.field_marks import BORDER_PX, mark_level
+
+        dialog = _settings_with_a_marked_field(painted, PALETTES["light"], severity)
+        field = dialog._output_dir_edit  # type: ignore[attr-defined]  # a SettingsDialog
+        assert mark_level(field) == level
+        assert field.accessibleDescription() == "Output directory: not usable."
+        row = _across_the_left_edge(dialog, field)
+        # Twice the 1 px frame it replaces: a change of shape, not only of colour.
+        assert BORDER_PX >= 2
+        assert row[3 : 3 + BORDER_PX] == [row[3]] * BORDER_PX and row[3] != row[2], row
+        marked = self._field_end(dialog, field)
+        # A goal's own description survives a mark, during and after; a spin box
+        # carries the icon in its own edit.
+        spin = dialog._secure_rerip_spin  # type: ignore[attr-defined]  # a SettingsDialog
+        assert spin.accessibleDescription() == "A goal sets this option."
+        dialog._render_validation(  # type: ignore[attr-defined]  # a SettingsDialog
+            [ValidationIssue("secure_rerip_matches", "Matching reads: too many.")]
+        )
+        assert mark_level(spin) == "error"
+        assert spin.accessibleDescription() == (
+            "Matching reads: too many. A goal sets this option."
+        )
+        # Fixed, every mark goes, the icon with it.
+        dialog._render_validation([])  # type: ignore[attr-defined]  # a SettingsDialog
+        assert mark_level(field) == "" and mark_level(spin) == ""
+        assert field.accessibleDescription() == ""
+        assert field.styleSheet() == ""
+        assert spin.accessibleDescription() == "A goal sets this option."
+        # The icon was drawn: the field's end held ink that is gone unmarked.
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.processEvents()
+        assert marked != self._field_end(dialog, field)
+
+    @staticmethod
+    def _field_end(dialog: object, field: object) -> list[_RGB]:
+        """The pixels of the field's last 24 px, inside its border, as painted."""
+        rows = _grab_pixels(dialog, field)
+        return [p for row in rows[4:-4] for p in row[-28:-4]]
+
+    def test_error_and_warning_icons_are_two_shapes_in_greyscale(
+        self, painted: list[object]
+    ) -> None:
+        """The icon is a second channel only if the two levels differ without hue."""
+        from test_ui_conformance import PALETTES
+
+        seen = {}
+        for severity in ("error", "warning"):
+            dialog = _settings_with_a_marked_field(painted, PALETTES["light"], severity)
+            field = dialog._output_dir_edit  # type: ignore[attr-defined]  # a SettingsDialog
+            seen[severity] = [_greyscale(p) for p in self._field_end(dialog, field)]
+        assert len(set(seen["error"])) > 2  # a floor: something was drawn there
+        assert seen["error"] != seen["warning"]

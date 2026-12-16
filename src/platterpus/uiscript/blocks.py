@@ -222,6 +222,13 @@ BLOCKS: Final[tuple[Block, ...]] = (
         "Full acceptance run, one disc: header and settings baseline",
         KIND_ONE_DISC,
     ),
+    # The Any drive test's own parts (TASKS R137, part 2): its opening, track 1
+    # read with and without a set speed, three whole-disc rips compared, and its
+    # end. Any disc AccurateRip knows, never the reference disc by name.
+    Block("anydrivestart", "Any drive: what it is", KIND_PART),
+    Block("anydrivespeed", "Is a set speed honoured? (track 1)", KIND_PART, _ALL),
+    Block("anydriverepeats", "Three whole-disc rips, compared", KIND_PART, _ALL),
+    Block("anydriveend", "Any drive: back to the defaults", KIND_PART),
 )
 
 #: Name → block.
@@ -349,6 +356,27 @@ CLOSE_CONSOLE_ORDER: Final[tuple[str, ...]] = (
     CONSOLE_CLOSE,
 )
 
+#: The Any drive test (TASKS R137, part 2: "a generic rig script that measures
+#: any drive on any disc"): its opening, the setup it needs with ANY identified
+#: disc (never the reference disc by name), the Full acceptance run's U and U3
+#: (what the drive declares, read before anything else reads), the Drive setup
+#: check (offset, offset finder, cache), a set speed tried on track 1, three
+#: whole-disc rips compared, U2 at the end, and its own end. Every part but its
+#: three own blocks already exists, so each test still exists once. Joined,
+#: these ARE ``anydrive.txt``.
+ANY_DRIVE_ORDER: Final[tuple[str, ...]] = (
+    "anydrivestart",
+    NEED_RIPPER,
+    NEED_OFFSET,
+    NEED_DISC,
+    "drivespeedstart",
+    "drivesetup",
+    "anydrivespeed",
+    "anydriverepeats",
+    "drivespeedend",
+    "anydriveend",
+)
+
 #: The Quick check, in order: joined, these ARE ``quickcheck.txt``.
 QUICK_ORDER: Final[tuple[str, ...]] = tuple(
     block.name for block in BLOCKS if block.kind == KIND_QUICK
@@ -360,6 +388,7 @@ GENERATED_FILES: Final[dict[str, tuple[str, ...]]] = {
     "fullacceptanceonedisc.txt": ONE_DISC_ORDER,
     "quickcheck.txt": QUICK_ORDER,
     "closeconsole.txt": CLOSE_CONSOLE_ORDER,
+    "anydrive.txt": ANY_DRIVE_ORDER,
 }
 
 

@@ -3504,6 +3504,10 @@ expect-installed tools
 expect-installed drive
 expect-installed log
 expect-installed diagnostics
+# How long setup took when it last ran, and whether it installed anything
+# (TASKS R292, R293): INFO. After the owner's uninstall and reinstall
+# (docs/test-plan.md, Part A) this is the first-run time nobody had measured.
+expect-installed setup
 
 # --- Q. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
 # Restoring is not tidiness. Uniform secure re-read doubles every future rip on

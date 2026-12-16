@@ -7,23 +7,35 @@ its own: this action copies the same text ``--doctor`` prints and every report
 bundle carries (:mod:`platterpus.drive_report`), and says where to paste it.
 The report holds no serial numbers, WWNs, host names or home folders.
 
+**Since TASKS R315 it also charts the drive's read-speed cap.** The copied text
+gains the drive-speed history, probe by probe (``drive_speed_chart.chart_text``),
+and a window shows what was copied with the history drawn above it
+(``ui/drive_report_dialog.py``), a reading window under the window rule (R348).
+
 A mixin of the main window, like the other ``main_window_*`` concerns (KDD-19),
 so its slot stays reachable as ``window._on_report_this_drive``. It reads the
-in-memory drive profiles the window already holds: no disc read, no file read,
-nothing that could block the GUI thread.
+in-memory drive profiles the window already holds and the drive-speed history,
+a small local file of at most 200 lines: no disc read, nothing that could block
+the GUI thread.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Final
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Final
 
 from PySide6.QtGui import QGuiApplication
 
-from platterpus import __version__, drive_report
+from platterpus import __version__, drive_report, drive_speed_chart, paths
 from platterpus.build_info import self_invocation
-from platterpus.ui import message_boxes
+from platterpus.ui.drive_report_dialog import DriveReportDialog
 from platterpus.ui.main_window_shared import MainWindowShared
+
+if TYPE_CHECKING:
+    from PySide6.QtWidgets import QDialog
+
+    from platterpus.drive_speed_compare import Probe
 
 log = logging.getLogger(__name__)
 
@@ -32,24 +44,45 @@ ISSUES_URL: Final[str] = "https://github.com/rmccann-hub/Platterpus/issues/new"
 
 
 class DriveReportMixin(MainWindowShared):
-    """Copies the drive report to the clipboard and says what to do with it."""
+    """Copies the drive report to the clipboard and shows what was copied."""
 
-    def _drive_report_text(self) -> str:
-        """The report over the drives this window has profiles for."""
-        return drive_report.render(self._drive_profiles.all(), app_version=__version__)
+    if TYPE_CHECKING:
+
+        def _show_single_window(
+            self, key: str, build: Callable[[], QDialog]
+        ) -> QDialog: ...
+
+    def _drive_report_text(self, history: tuple[list[Probe], str] | None = None) -> str:
+        """The report over the drives this window has profiles for, then the
+        drive-speed history it charts, probe by probe. ``history`` is the
+        history as read, ``(probes, why none)``; read here when not given."""
+        probes, why = history or drive_speed_chart.saved_probes(paths.LOG_DIR)
+        report = drive_report.render(
+            self._drive_profiles.all(), app_version=__version__
+        )
+        return (
+            f"{report}\nREAD-SPEED CAP, PROBE BY PROBE (charted in the window)\n"
+            f"{drive_speed_chart.chart_text(probes, why)}\n"
+        )
 
     def _on_report_this_drive(self) -> None:
-        """Copy the report, then say what was copied and where it can go."""
-        text = self._drive_report_text()
+        """Copy the report, then show what was copied, with the chart, and say
+        where it can go."""
+        probes, why = drive_speed_chart.saved_probes(paths.LOG_DIR)
+        text = self._drive_report_text((probes, why))
         QGuiApplication.clipboard().setText(text)
         log.info("drive report copied to the clipboard (%d characters)", len(text))
-        message_boxes.information(
-            self,
-            "Drive report copied",
+        intro = (
             "✓ The drive report is on the clipboard. Nothing has been sent.\n\n"
             "It says what each drive declared and what was measured on it, and "
             "holds no serial numbers, host names or home folders. To help us test "
             f"more drives, paste it into a new issue at {ISSUES_URL}\n\n"
             f"Every report bundle and {self_invocation()} --doctor carry the same "
-            "report.",
+            "report; every test bundle carries the chart."
         )
+        window = self._show_single_window(
+            "drive report", lambda: DriveReportDialog(self, intro=intro)
+        )
+        if isinstance(window, DriveReportDialog):
+            summary = drive_speed_chart.chart_text(probes, why).splitlines()[0]
+            window.show_report(text, drive_speed_chart.chart_svg(probes, why), summary)

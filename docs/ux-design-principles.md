@@ -126,7 +126,7 @@ and important settings were scattered across many dialogs.
 | G16 | User Guide | The main window's *Open rip folder* and *Report bundle* buttons and Help → *Report this drive* appear nowhere in the Guide | Three buttons on screen with no explanation of what they make or where it goes | `ui/rip_progress.py:694`; `ui/main_window.py:1356` | S | fixed 2026-12-09 (the Guide now says what the screen says; `help_content.py`) | R289 |
 | G17 | User Guide | The test section describes Full, Standard, Quick, the bundles and three single tests, and never says what Drive mode, Drive speed, Read-speed cap (and its damaged-disc test), Disc census, Secure re-read, Cancel and over-read, Disc ISRC, the Over-read probe or Walkthrough pictures are for, or when to run each | "Run test X" is an instruction the owner cannot check against anything in the app | `help_content.py:556-600` | M | fixed 2026-12-14 (one line per pre-built test, its purpose and when to run it, built at render time from `uiscript/prebuilt.py` (`tests/test_prebuilt_tests.py::test_the_guide_lists_every_prebuilt_test_with_its_purpose_and_when`)) | R290 |
 | G18 | User Guide | The Guide is one page of about 730 lines with no contents and no search | Finding one answer means scrolling the whole Guide | `ui/help_dialogs.py:262`; `help_content.py` | M | fixed 2026-12-14 (a contents list of the `##` headings with in-page links, and a find box on Ctrl+F (`ui/guide_navigation.py`; `tests/test_ui_help_dialogs.py::test_a_contents_link_scrolls_to_its_section`)) | R291 |
-| G19 | procedure | No written uninstall-and-reinstall test procedure, findable from Help, with its checks: the Uninstall window's choices (keep settings and drive data, keep logs, test runs and report bundles, keep Picard; never *Delete my rips*), the leftover checks (`~/.local/bin/cyanrip` gone, `distrobox list` without `ripping`, `~/.config/platterpus` gone, the menu entry gone, rips intact), the fresh AppImage download, first-run setup timed, the approved cyanrip build installed, Set up drive finding +667, then the Full acceptance run | The owner offered this run on 2026-12-05 and asked for all the steps and checks; today they are two terminal-based copies in the test plan (Part A and Test 9), with `wget` and "~20–40 min" | `docs/test-plan.md:95-160`, `:614-640` | M | open | R292 |
+| G19 | procedure | No written uninstall-and-reinstall test procedure, findable from Help, with its checks: the Uninstall window's choices (keep settings and drive data, keep logs, test runs and report bundles, keep Picard; never *Delete my rips*), the leftover checks (`~/.local/bin/cyanrip` gone, `distrobox list` without `ripping`, `~/.config/platterpus` gone, the menu entry gone, rips intact), the fresh AppImage download, first-run setup timed, the approved cyanrip build installed, Set up drive finding +667, then the Full acceptance run | The owner offered this run on 2026-12-05 and asked for all the steps and checks; today they are two terminal-based copies in the test plan (Part A and Test 9), with `wget` and "~20–40 min" | `docs/test-plan.md:95-160`, `:614-640` | M | fixed 2026-12-16 (one procedure, Part A, linked from the Guide's Uninstalling; setup's time kept and read back by the Full acceptance run's section S) | R292 |
 | G20 | procedure | First-run setup's length is stated as "up to twenty minutes" in the app, README and walkthrough and as "~20–40 min" in the test plan, and has never been measured | A person told twenty minutes thinks a forty-minute setup has hung | `ui/host_setup_dialog.py:101`; `README.md:50`, `:77`; `guide/getting-started.md:4`, `:31`; `docs/test-plan.md:152` | S | hardware-gated (G19's timed setup settles it) | R293 |
 | G21 | procedure | The Guide and Run tests say "send that one file" and never say where, how, or what to do with a file too large to attach | The last step of every test is one nobody has written down | `help_content.py:551`; `ui/dialogs/run_tests_dialog.py` | S | fixed 2026-12-14 (decided 2026-12-09, the owner's Q4: a new GitHub issue with the bundle attached, or a share link in it when too large; the finish box, the rip pane's report-bundle line, Run tests and the Guide say it, from `help_content.WHERE_TO_SEND` (`tests/test_send_folder.py::test_the_finish_box_says_where_the_file_goes`)) | R294 |
 | G22 | procedure | "Nothing to send" has no procedure: the Guide is silent, and the box says to fix the step and start again, not what to do when the run did read the drive (the R266 case) | The owner was told to throw away a passed census on 0.7.133 | `ui/main_window_provision.py:1436-1455` | S | fixed 2026-12-09 (the box names the kept session folder and the by-hand step, compress it and attach it to an issue (`tests/test_ui_acceptance_session.py::test_nothing_to_send_names_the_kept_session_folder_and_the_by_hand_step`)) | R295 |
@@ -145,13 +145,13 @@ and important settings were scattered across many dialogs.
 | G35 | UX | Whether Setup & Updates replaces the first-run chain of modal questions | A new user meets several questions in a row before the main window | `ui/main_window_provision.py` | M | fixed (decided 2026-12-09, the owner's Q5: keep the first-run chain, which since R311 asks one question; nothing to build) | R167 |
 | G36 | UX | Dialogs that hide behind other windows, or stay in front of the wrong ones, on KDE | A question behind a window that waits on it locks the app | `ui/hold_for_user.py` | S | hardware-gated (built; the owner's KWin desktop confirms) | R96 |
 | G37 | accessibility | Start rip, Cancel and Force stop are left to the style's height, not 44 px | WCAG 2.5.8 and our convention: anything that commits is 44 px | `ui/rip_controls.py:84-92` | S | fixed 2026-12-05 (branch `r45-quickwins`: one shared `COMMIT_HEIGHT_PX`, the three measured on the built widget) | R224 |
-| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | open | R225 |
+| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | fixed 2026-12-16 (measured from pixels; the field mark that failed is an icon, a shape and a colour, `ui/field_marks.py`) | R225 |
 | G39 | accessibility | Other committing buttons are 24 px: Uninstall… (destructive), Save offset and Settings' OK | The 44 px rule is applied to the buttons it names, not to every button that commits | `ui/uninstall_dialog.py:168`; `ui/drive_setup_dialog.py:429` | S | fixed 2026-12-05 (branch `r45-quickwins`, the owner's "Every committing button": each measured on the built window) | R307 |
 | G40 | accessibility | No live screen-reader (Orca) session has run on the real desktop | Names and announcements are proven headless only (G4's remainder) | `ui/accessibility.py` | S | hardware-gated | R308 |
 | G41 | packaging | The AppStream metainfo in `data/` is used by no build, so software centres show nothing for the AppImage | Discovery and the app's description outside the README | `data/` | S | open | R240 |
-| G42 | User Guide | The User Guide and the help pages are text only: no picture of the main window, of the setup steps in order, or of how Platterpus reaches cyanrip in its container | A first-time user reads a page of steps they could take in at a glance; the owner, 2026-12-09: *"use them if needed … for help, FAQ, general help and other files"* | `src/platterpus/guide/`; `src/platterpus/help_content.py` | M | open | R314 |
-| G43 | UX | Help → Report this drive and the test bundles give the read-speed cap and the read speeds as numbers only, never as a chart of the history across runs | The cap's moves (14x and 40x across reloads and discs, round 44 and 45) are a pattern a chart shows and a list hides | `drive_speed_compare.py`; `ui/help_dialogs.py` | M | open | R315 |
-| G44 | docs | The contributor guide explains the seam (host → `~/.local/bin/cyanrip` → the `ripping` container) and a handshake round in prose only | A new contributor needs the route and a round's laps as one picture before the rules | `docs/architecture.md`; `docs/cyanrip-handshake.md` | S | open | R316 |
+| G42 | User Guide | The User Guide and the help pages are text only: no picture of the main window, of the setup steps in order, or of how Platterpus reaches cyanrip in its container | A first-time user reads a page of steps they could take in at a glance; the owner, 2026-12-09: *"use them if needed … for help, FAQ, general help and other files"* | `src/platterpus/guide/`; `src/platterpus/help_content.py` | M | fixed 2026-12-16 for 0.7.138 (three generated pictures in the getting-started guide, so in Help → Getting started and the README: the setup steps, a numbered map of the main window, how the app reaches cyanrip; each drawn for the window's theme (`scripts/emit_diagrams.py`; `tests/test_diagrams.py`)) | R314 |
+| G43 | UX | Help → Report this drive and the test bundles give the read-speed cap and the read speeds as numbers only, never as a chart of the history across runs | The cap's moves (14x and 40x across reloads and discs, round 44 and 45) are a pattern a chart shows and a list hides | `drive_speed_compare.py`; `ui/help_dialogs.py` | M | fixed 2026-12-16 for 0.7.138 (the cap charted per probe and per run, each change, restart and disc marked in a shape and words, in Report this drive's window and in every test bundle as `drive-speed-history.svg` (`drive_speed_chart.py`; `tests/test_drive_speed_chart.py`)) | R315 |
+| G44 | docs | The contributor guide explains the seam (host → `~/.local/bin/cyanrip` → the `ripping` container) and a handshake round in prose only | A new contributor needs the route and a round's laps as one picture before the rules | `docs/architecture.md`; `docs/cyanrip-handshake.md` | S | fixed 2026-12-16 for 0.7.138 (the seam's route in `docs/architecture.md` §1 and a round's laps in `docs/cyanrip-handshake.md` §2, generated, with a currency check (`tests/test_diagrams.py`)) | R316 |
 
 ## Conformance target: WCAG 2.2 AA — audited 2026-08-14
 
@@ -196,7 +196,7 @@ silently and *a comment where a check belongs is not a fix*.
 | **2.5.8 Target Size** | AA | **pass** for our explicit sizing (24 px floor) | sweep over `setFixed/MinimumHeight/Width` |
 | **2.4.7 Focus Visible** | AA | inherited from the Qt style | not ours to break; not claimed as verified |
 | **3.3.8 Accessible Authentication** | AA | **n/a** — no authentication anywhere | — |
-| **1.4.3 / 1.4.11 Contrast** | AA | **not yet measured** | honest gap; needs a rendered-pixel check, below |
+| **1.4.3 / 1.4.11 Contrast** | AA | **pass** for our colours, measured from rendered pixels on 2026-12-16 (item 1 below); the selected row's colours are the desktop's, not claimed | `TestContrastFromPixels`, from the window's grabbed pixels, never from the declared colour |
 
 **2.1.4 is worth naming.** The review calls it *"the criterion most often missed
 on Excel-like grids"* — a bare letter shortcut fires while a speech-input user
@@ -215,14 +215,47 @@ first time someone reaches for `setShortcut("R")`.
 
 ### Still open
 
-1. **Contrast measured, not assumed** — 4.5:1 text / 3:1 non-text, from rendered
-   pixels rather than from the palette we hope is applied.
-2. **Greyscale + CVD pass** — ~8% of men have red/green CVD. The verdict banner
-   passes by construction; the *track table* cells have not been checked in
-   greyscale.
-3. **Forced-colors / High Contrast** — status carried by a background colour
-   vanishes under it. `_banner_style` sets `color:`, which survives; the
-   validation-error border (`border: 1px solid …`) needs checking.
+1. ~~**Contrast measured, not assumed**~~ — **measured 2026-12-16** (TASKS R225),
+   from the pixels Qt painted, grabbed from the window on the offscreen platform
+   (Fusion, DejaVu Sans 9 pt, PySide6 6.11.3), never from the declared colours.
+   **Passes:** every status level (`ok`, `warn`, `neutral`, `error`) on every
+   background its side is held to, 4.62:1 at the least (the dark side's error red
+   on #3b4045), and the colour painted was the colour declared, pixel for pixel;
+   the Settings field border against the window and the field, 5.05:1 at the
+   least (Breeze dark), 7.87:1 (white high contrast) and 9.27:1 (black). **Failed,
+   and fixed:** a field marked before a theme change kept the old side's border
+   (#a40e26 on a dark window, 1.45:1; #ff8b83 on white, 2.26:1) and its own
+   palette, a white box in a dark window, until the next keystroke; Settings now
+   marks its fields again on every palette change. **Not ours, not claimed:**
+   the selected row's text on its highlight is the desktop's pair (Breeze's
+   #fcfcfc on #3daee9, 2.43:1, drawn by Fusion here; Breeze's own style draws a
+   selection its own way, which only the owner's desktop shows).
+   Held by `tests/test_accessibility_standards.py::TestContrastFromPixels`, which
+   also proves its method can fail (grey on grey).
+2. ~~**Greyscale + CVD pass**~~ — **passed 2026-12-16** (TASKS R225). The track
+   table's Status and Verified cells, rendered at every level, then seen as
+   painted, in greyscale, and as protanopia, deuteranopia and tritanopia
+   (Machado, Oliveira and Fernandes 2009, severity 1.0, on linear RGB): every
+   cell is the palette's text on the palette's base, with no colour of ours;
+   every cell reads at 13:1 or more in every view; and ✓, ⚠ and ⓘ are three
+   different shapes in every view. Held by `TestGreyscaleAndColourBlindness`,
+   whose shape check is shown to call two ⚠ alike.
+3. ~~**Forced-colors / High Contrast**~~ — **failed and fixed 2026-12-16** (TASKS
+   R225). Qt has no web `forced-colors` mode; its nearest is the platform's
+   contrast preference (`QStyleHints.accessibility().contrastPreference()`, Qt
+   6.10+). The status lines passed already (each carries its marker). The
+   validation mark did not: it was a 1 px frame recoloured, so in greyscale, to a
+   colour-blind reader or under the person's own colours the refused field looked
+   like every other. Now (`ui/field_marks.py`) the field shows the desktop's own
+   error or warning icon at its end (two shapes, which greyscale leaves:
+   measured), its accessible description and the icon's tooltip start with the
+   banner's sentence, its border is 2 px, and under a high-contrast preference
+   every status colour, the border's included, is the palette's own text colour
+   (`status_colours.forced_colours`). Held by `TestForcedColours`. **Only a desktop
+   can show the last step:** the offscreen platform never reports a high-contrast
+   preference, so the switch is tested by standing in for it; whether KDE's
+   portal reports one on the owner's Bazzite is hardware-gated (G40's live
+   session is the place to look).
 4. ~~**Committing actions measured against 44 px**~~ — **closed 2026-12-05**
    (TASKS R224). One shared constant, `ui.accessibility.COMMIT_HEIGHT_PX`, sizes
    every button that commits: **Start rip**, **Cancel** and **Force stop**
@@ -232,7 +265,7 @@ first time someone reaches for `setShortcut("R")`.
    copy (`test_no_window_keeps_its_own_commit_height`) and measures the three
    rip buttons on the built widget (`test_the_rip_buttons_are_44px_tall`). Gap G37. On the owner's "Every committing button (Recommended)" of 2026-12-05 (R307, gap G39) Uninstall…, Save offset and Settings' OK and Apply joined them (`test_every_committing_button_is_44px_tall`).
 
-Items 1 to 3 are tracked together as TASKS R225 (2026-11-25), gap G38.
+Items 1 to 3 were tracked together as TASKS R225 (2026-11-25), gap G38, and closed on 2026-12-16.
 5. ~~**The remaining scroll areas**~~ — **closed 2026-08-14.** Both rules are now
    applied by *sweep* rather than per widget, and the sweep is a test
    (`tests/test_scroll_guards.py::TestTheRuleIsAppliedEverywhere`) with two

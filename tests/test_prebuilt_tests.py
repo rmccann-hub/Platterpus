@@ -224,15 +224,20 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: Re-pinned 2026-12-16 for TASKS R352, merged onto R43's: each baseline sets
 #: `fetch_lyrics off`, the new Lyrics row's shipped default: 1353 to 1354 (1603
 #: to 1604 expanded); the one-disc file 1219 to 1220.
+#: Re-pinned 2026-12-16 for TASKS R292 and R293: section S's `expect-installed
+#: setup`, INFO, how long setup took when it last ran and whether it installed
+#: anything, so the owner's uninstall-and-reinstall run reports the first-run
+#: time nobody had measured: one step more in each, 1348 to 1349 (1599
+#: expanded); the one-disc file 1216 to 1217.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "e874efaa18ce32d262cbf61d524a2d09a3ed96b8845bc2df90f4215315ff4df9",
-        1354,
+        "21eff69428be1401e6edb3f62d706758d54e827f55e2dd4a36d4b16a5b888f83",
+        1355,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "72de1b2ea477cce3b7dc76d78e54fa3cd72fab3c1fee2069779a6c365c8dd6ca",
-        1220,
+        "424c1f061a0727e2409ae4f5d8c52951560ed98305a3dce26dee67d7c9c705c9",
+        1221,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -242,6 +247,16 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     "closeconsole.txt": (
         "10b4c9ef701ae1e029dd8a4434af7732b0b643227b25b38d993540bbf08e1acd",
         49,
+    ),
+    # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any
+    # disc AccurateRip knows: its opening, three setup blocks, U and U3, the
+    # Drive setup check, track 1 with and without a set speed, three whole-disc
+    # rips compared (one `run-block`, 166 steps once expanded), U2 and its end.
+    # Re-pinned the same day: its track-1 rips send no `(read-c2)`, which goes
+    # only where a handshake round named it (test_round44_drive_scripts.py).
+    "anydrive.txt": (
+        "31dcb7a4c3217451906c4dddfcc415ed6679ea06c867e8b70bd01ecdea2b00fc",
+        107,
     ),
 }
 
@@ -312,6 +327,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
             "fullacceptanceonedisc.txt",
             "quickcheck.txt",
             "closeconsole.txt",
+            "anydrive.txt",
         }
     )
 
@@ -452,9 +468,10 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1604),
+        ("full", "fullacceptance.txt", 1605),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
+        ("anydrive", "anydrive.txt", 166),
     ],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
@@ -738,3 +755,98 @@ def test_the_raw_guide_holds_the_token_and_the_rendered_one_does_not() -> None:
 
     assert help_content.TESTS_TOKEN in help_content.USER_GUIDE
     assert help_content.TESTS_TOKEN not in help_content.user_guide()
+
+
+# --- Any drive (TASKS R137, part 2) ---------------------------------------------
+
+
+def _any_drive_steps() -> list[tuple[str, tuple[str, ...]]]:
+    """The Any drive test's steps, expanded as a run expands them: (verb, args)."""
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    text, problem = test.text()
+    assert not problem, problem
+    steps = expand_run_blocks(parse(text)).steps
+    assert [s.error for s in steps if not s.ok] == []
+    return [(s.verb, s.args) for s in steps]
+
+
+def _track_values(args: tuple[str, ...]) -> list[str]:
+    """Every ``-l`` value in a ``cyanrip`` step's arguments."""
+    return [args[i + 1] for i, word in enumerate(args[:-1]) if word == "-l"]
+
+
+def test_any_drive_asks_for_no_disc_by_name() -> None:
+    """R137 (2): "any drive on any disc", not the reference disc's tracks 3 and 5.
+
+    Every other drive test picks the reference release by its MBID and reads
+    tracks 3 and 5. This one must identify whatever disc is in, never ask for a
+    named or swapped disc, and read only track 1 on its own, which every audio
+    CD has.
+    """
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    assert test.blocks == blocks.ANY_DRIVE_ORDER
+    assert blocks.NEED_DISC in test.blocks
+    assert blocks.NEED_REFERENCE not in test.blocks
+    assert blocks.NEED_DAMAGED not in test.blocks
+    steps = _any_drive_steps()
+    verbs = [verb for verb, _ in steps]
+    assert "swap-disc" not in verbs
+    picks = [args for verb, args in steps if verb == "pick-release"]
+    assert picks == [("1", "120")], picks  # needdisc's: the first release, any disc
+    tracks = {
+        t for verb, args in steps if verb == "cyanrip" for t in _track_values(args)
+    }
+    assert tracks == {"1"}, tracks
+
+
+def test_any_drive_measures_the_four_things_the_row_names() -> None:
+    """Cache, a set speed honoured, repeat reads of every track against AccurateRip,
+    and what the drive declares, each by the verb that records it."""
+    steps = _any_drive_steps()
+    verbs = [verb for verb, _ in steps]
+    cyanrips = [args for verb, args in steps if verb == "cyanrip"]
+    # What the drive declares, at the start and the end (U, U3, U2).
+    assert verbs.count("record-drive-declared") == 2
+    assert "record-accurate-stream" in verbs
+    # The offset finder and the cache: the Drive setup check, whole.
+    assert any("-f" in args for args in cyanrips)
+    assert any("--cache-probe" in args and "-I" in args for args in cyanrips)
+    assert "cache-probe" in verbs and "expect-found-offset" in verbs
+    # A set speed: track 1 with none, at 4x and 24x, then none again, compared.
+    speeds = [args[args.index("-S") + 1] for args in cyanrips if "-S" in args]
+    assert speeds == ["4", "4", "24", "24"], speeds
+    compared = [args for verb, args in steps if verb == "compare-conditions"]
+    assert len(compared) == 1 and compared[0][0] == "1" and len(compared[0]) == 8
+    assert "compare-drive-speed" in verbs
+    # Repeat reads of every track: three whole-disc rips, judged across all three.
+    assert verbs.count("rip") == 3
+    assert ("select-tracks", ("all",)) in steps
+    repeats = [args for verb, args in steps if verb == "expect-repeats"]
+    assert repeats == [("anydrive", "verified"), ("anydrive", "same-crc")]
+
+
+def test_any_drive_a_refused_speed_is_a_finding_and_a_failed_read_is_not() -> None:
+    """The severity the header declares: a drive may refuse ``-S`` (cyanrip says
+    "Device does not support changing speeds!"), so a fixed-speed rip carries no
+    exit check; a rip at the drive's own speed that does not exit 0 is a fail."""
+    steps = _any_drive_steps()
+    for index, (verb, args) in enumerate(steps):
+        if verb != "cyanrip" or "-l" not in args:
+            continue
+        following = steps[index + 1][0] if index + 1 < len(steps) else ""
+        if "-S" in args:
+            assert following != "expect-exit", args
+        else:
+            assert following == "expect-exit", args
+
+
+def test_any_drive_is_offered_is_not_evidence_and_has_a_plain_file_name() -> None:
+    test = prebuilt.PREBUILT_BY_NAME["anydrive"]
+    assert prebuilt.evidence_sentence(test.size, test.name) == prebuilt.EVIDENCE_NO
+    assert test.packaged_path() == packaged_scripts_dir() / "anydrive.txt"
+    # CLAUDE.md, Artifact filenames: ASCII letters and digits only.
+    assert test.packaged_path() is not None
+    assert test.packaged_path().stem.isascii() and test.packaged_path().stem.isalnum()
+    for name in blocks.ANY_DRIVE_ORDER:
+        assert name.isascii() and name.isalnum(), name
+    assert "h" in test.duration, test.duration  # worked out, not "not known yet"

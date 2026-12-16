@@ -1,4 +1,4 @@
-"""Status colours that stay readable on light AND dark themes — the one place.
+"""Status colours that stay readable on light AND dark themes, chosen per widget.
 
 **Why this module exists.** Every coloured status line in the app — the rip
 verdict ("✓ Bit-perfect"), the CTDB line, the stall and read-effort warnings,
@@ -11,6 +11,10 @@ the green verdict was **3.1:1**, the amber warning **3.2:1**, the grey neutral
 they used ``palette(mid)``, a colour Qt defines for bevel shading, which on a
 dark theme sits at about **1.1:1** against the window — the dim "Example:" line
 in Settings that the maintainer noticed on 2026-09-23.
+
+**The values themselves live in** :mod:`platterpus.colour_tokens` **since TASKS
+R315**, which has no Qt, so the pictures drawn without a widget use the same
+measured colours. This module chooses between them for a widget.
 
 **No single colour can pass on both.** A green dark enough for a white window is
 too dark for a charcoal one. So each level has two variants, and the one used is
@@ -48,67 +52,34 @@ from __future__ import annotations
 
 from typing import Final
 
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
-#: For light windows (#ffffff … #dedede). Each is at least 5.2:1 on the darkest
-#: background in that range.
-LIGHT_VARIANTS: Final[dict[str, str]] = {
-    "ok": "#116329",
-    "warn": "#7d4e00",
-    "neutral": "#4b535c",
-    "error": "#a40e26",
-}
-
-#: For dark windows (#141618 … #3b4045 — Breeze Dark in Plasma 5 and 6, Fusion
-#: dark). Each is at least 4.6:1 on the lightest background in that range.
-DARK_VARIANTS: Final[dict[str, str]] = {
-    "ok": "#56d364",
-    "warn": "#e3b341",
-    "neutral": "#b1bac4",
-    "error": "#ff8b83",
-}
-
-#: The backgrounds each side is held to, used by the test. Named so a change to
-#: the range is a visible edit rather than a silent widening.
-LIGHT_BACKGROUNDS: Final[tuple[str, ...]] = (
-    "#ffffff",
-    "#fcfcfc",
-    "#eff0f1",
-    "#efefef",
-    "#e3e5e7",
-    "#dedede",
+# The measured values live in `colour_tokens`, Qt-free, so a picture drawn off the
+# GUI thread (TASKS R315's chart) uses the same ones. They are re-exported here,
+# where the widgets and `tests/test_readable_colours.py` have always read them.
+from platterpus.colour_tokens import (
+    DARK_BACKGROUNDS as DARK_BACKGROUNDS,
 )
-DARK_BACKGROUNDS: Final[tuple[str, ...]] = (
-    "#141618",
-    "#1b1e20",
-    "#202326",
-    "#232629",
-    "#2a2e32",
-    "#31363b",
-    "#353535",
-    "#3b4045",
+from platterpus.colour_tokens import (
+    DARK_VARIANTS as DARK_VARIANTS,
 )
-
-#: The level used when a caller passes one this module does not know.
-DEFAULT_LEVEL: Final[str] = "neutral"
-
-
-def relative_luminance(hex_colour: str) -> float:
-    """WCAG 2.x relative luminance of ``#rrggbb``. Pure."""
-    digits = hex_colour.lstrip("#")
-    channels = [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]
-    linear = [
-        c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
-    ]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-
-
-def contrast_ratio(a: str, b: str) -> float:
-    """WCAG contrast ratio between two ``#rrggbb`` colours, 1.0 … 21.0. Pure."""
-    high, low = sorted((relative_luminance(a), relative_luminance(b)), reverse=True)
-    return (high + 0.05) / (low + 0.05)
+from platterpus.colour_tokens import (
+    DEFAULT_LEVEL as DEFAULT_LEVEL,
+)
+from platterpus.colour_tokens import (
+    LIGHT_BACKGROUNDS as LIGHT_BACKGROUNDS,
+)
+from platterpus.colour_tokens import (
+    LIGHT_VARIANTS as LIGHT_VARIANTS,
+)
+from platterpus.colour_tokens import (
+    contrast_ratio as contrast_ratio,
+)
+from platterpus.colour_tokens import (
+    relative_luminance as relative_luminance,
+)
 
 
 def palette_is_dark(palette: QPalette) -> bool:
@@ -121,8 +92,40 @@ def palette_is_dark(palette: QPalette) -> bool:
     return relative_luminance(window) < 0.2
 
 
+def forced_colours() -> bool:
+    """Whether the desktop asks for its own high-contrast colours (WCAG item 3).
+
+    Qt has no web-style ``forced-colors`` mode; its nearest equivalent, since
+    Qt 6.10, is the platform's contrast preference (a Windows contrast theme,
+    macOS *Increase contrast*, a desktop portal's high-contrast setting). When
+    it says high contrast, the person chose their colours, so ours give way to
+    theirs, as a browser's forced colours make them (TASKS R225): every status
+    colour becomes the palette's own text colour, and the marker beside it
+    (✓ ⚠ ⓘ ✖) carries the meaning alone, as it always could. No application
+    yet answers no. (PySide6 is pinned to 6.11, which has the hint.)
+    """
+    app = QApplication.instance()
+    if not isinstance(app, QApplication):
+        return False
+    # Each object held in a name of its own, ON PURPOSE. Measured with PySide6
+    # 6.11.3 (offscreen, 2026-12-16): `app.styleHints().accessibility()` in one
+    # expression raised "Internal C++ object (QAccessibilityHints) already
+    # deleted" on its first call, every time; with the style hints held first,
+    # three calls in a row answered. `tests/test_accessibility_standards.py`
+    # calls it repeatedly so a refactor into one line fails there.
+    hints = app.styleHints()
+    accessibility = hints.accessibility()
+    return accessibility.contrastPreference() == Qt.ContrastPreference.HighContrast
+
+
 def status_colour(level: str, palette: QPalette) -> str:
-    """The ``#rrggbb`` for ``level`` that is legible on ``palette``'s window."""
+    """The ``#rrggbb`` for ``level`` that is legible on ``palette``'s window.
+
+    Under :func:`forced_colours`, the palette's own text colour, whatever the
+    level: the person's colours, not ours.
+    """
+    if forced_colours():
+        return palette.color(QPalette.ColorRole.WindowText).name()
     variants = DARK_VARIANTS if palette_is_dark(palette) else LIGHT_VARIANTS
     return variants.get(level, variants[DEFAULT_LEVEL])
 

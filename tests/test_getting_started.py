@@ -100,8 +100,21 @@ def test_a_missing_guide_says_so_instead_of_opening_empty(
 
 
 def test_every_picture_the_guide_shows_is_planned_described_and_present() -> None:
-    """Before the shoot the text shows no picture; after it, every planned one."""
-    refs = getting_started.image_references(_guide())
+    """Before the shoot the text shows no photograph; after it, every planned one.
+
+    The drawn diagrams (``diagrams/``, TASKS R314) are not the shoot's: they are
+    generated, shown in either state, and held by ``tests/test_diagrams.py``. Here
+    they are only counted out, and each must still be present and described.
+    """
+    every = getting_started.image_references(_guide())
+    drawn = [
+        r for r in every if r.target.startswith(f"{getting_started.DIAGRAMS_SUBDIR}/")
+    ]
+    assert len(drawn) >= 3, "the guide's three diagrams are missing"
+    for ref in drawn:
+        assert ref.alt and ref.target.endswith(".svg"), ref.target
+        assert (getting_started.GUIDE_DIR / ref.target).is_file(), ref.target
+    refs = [r for r in every if r not in drawn]
     planned = {
         f"{getting_started.IMAGES_SUBDIR}/{s.file_name}": s
         for s in getting_started.SHOTS
@@ -191,7 +204,7 @@ def test_the_emitter_refuses_a_readme_without_exactly_one_pair_of_markers() -> N
 def test_the_readme_rendering_moves_headings_down_and_paths_out() -> None:
     text = (
         "# Getting started\n\nIntro.\n\n## 1. One\n\n![A](images/01-a.png)\n\n"
-        "*Last updated for Platterpus v0.7.100.*\n"
+        "![B](diagrams/b.svg)\n\n*Last updated for Platterpus v0.7.100.*\n"
     )
     out = getting_started.readme_markdown(text)
     # The README has its own footer; two would fail the one-footer rule.
@@ -199,6 +212,7 @@ def test_the_readme_rendering_moves_headings_down_and_paths_out() -> None:
     assert not out.startswith("# ")
     assert "### 1. One" in out and "\n## " not in out
     assert "](src/platterpus/guide/images/01-a.png)" in out
+    assert "](src/platterpus/guide/diagrams/b.svg)" in out
 
 
 #: Words a first-time reader may meet before the README's first heading. The opening
@@ -313,6 +327,17 @@ _PICTURE_SHOWERS: dict[str, str] = {
     # capture holds a label's artwork (`tests/test_cover_preview.py::
     # test_no_cover_is_drawn_while_a_script_runs`).
     "cover_thumbnail.py": "the disc's front cover; a placeholder in a scripted run",
+    # TASKS R314 and R315 (2026-12-16): draws our own generated SVG pictures (the
+    # guide's diagrams, the drive-speed chart) for the window's theme. Never a
+    # disc's cover: it is handed only SVG text our own code wrote.
+    "svg_render.py": "our own generated diagrams and charts, never a cover",
+    # TASKS R315 (2026-12-16): Report this drive's window shows the drive-speed
+    # chart `svg_render` drew. Never a cover: the chart is our own SVG.
+    "drive_report_dialog.py": "the drive-speed chart, our own SVG, never a cover",
+    # TASKS R225 (2026-12-16): a refused Settings field shows the desktop's own
+    # error or warning icon. A style's standard icon, never a disc's cover, so
+    # the walkthrough needs no placeholder for it.
+    "field_marks.py": "the desktop's error or warning icon on a refused Settings field",
 }
 _PICTURE_CALL: re.Pattern[str] = re.compile(r"\b(QPixmap|QImage|QMovie)\(|setPixmap\(")
 
