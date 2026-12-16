@@ -161,10 +161,13 @@ def test_the_sentence_a_person_reads_names_no_section_and_the_log_names_them() -
     assert not problem
     figure = run_lengths.estimate_text(text, "full", _RIG)
     shown = run_estimate.describe(figure)
-    assert "section(s)" not in shown and "Z9" not in shown, shown
+    # Z17 (TASKS R362, 2026-12-16) is a section no filed run has had: named in
+    # the log's sentence, never in the one a person reads. (Z9 was the example
+    # until it left the Full run that day.)
+    assert "section(s)" not in shown and "Z17" not in shown, shown
     assert "plus the time you take to change discs" in shown, shown
     logged = run_estimate.detail(figure)
-    assert "Z9" in logged and "priced step by step" in logged, logged
+    assert "Z17" in logged and "priced step by step" in logged, logged
 
 
 def test_the_console_line_counts_sections_and_rebases_on_the_time_gone() -> None:

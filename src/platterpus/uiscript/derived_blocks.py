@@ -159,10 +159,12 @@ REFERENCE_DISC_WORDS: Final[str] = (
 #: The census's instruction, said in the console at each disc (`swap-disc`).
 #: It is the same words in the Full acceptance run and in the All discs census
 #: bundle, so each run's own case is said in brackets. How it ENDS matters to
-#: what follows (TASKS R356, 2026-12-14): in a Full acceptance run the census
-#: now comes before the unknown disc and the damaged disc, and the steps after
-#: it start from the reference disc, so that is the disc to put back to end it.
-#: The damaged disc is asked for by name after it, so Full does not count it.
+#: what follows. Since TASKS R362 (2026-12-16, "Your turns first") the census is
+#: the Full run's FIRST disc change, and Z14 straight after it starts from the
+#: reference disc, so that is still the disc to put back to end it: it ends the
+#: census (a disc already read) and Z14's first swap then asks for nothing. The
+#: unknown disc or the damaged disc cannot end it, being new discs the census
+#: would count; each is asked for by name later, so Full does not count them.
 CENSUS_SWAP: Final[str] = (
     "swap-disc 720 until-none the next disc to count (in a Full acceptance run, "
     "not the damaged disc: the run asks for it after the census). When none are "
@@ -188,6 +190,16 @@ UNKNOWN_DISC_ASKED: Final[tuple[str, ...]] = (
 _DAMAGED_TRACKS_WHY: Final[str] = (
     "log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes "
     "11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall"
+)
+
+#: Before the Full run's X7 (TASKS R362): the reference disc read and identified,
+#: which Read-speed cap's earlier sections left it, asked again at the section,
+#: since X7 now runs hours before them, last of your turns.
+_LOCKED_EJECT_READY: Final[tuple[str, ...]] = (
+    f"pick-release {REFERENCE_RELEASE} 600",
+    "expect-tracks 5+",
+    "skip-rest-if-failed the reference disc is not in the drive, so there is no "
+    "rip to lock the tray on; the run carries on at the next section",
 )
 
 #: Before each unknown-disc rip: E's question again, holding only that rip.
@@ -260,6 +272,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
     ),
     # Read-speed cap: C to H. J (closing the console) is its own block, LAST of all.
     # `start` is the Full acceptance run's U probe; Read-speed cap's first probe is `capstart`.
+    # The one-disc run, the Drive tests bundle and the Combination tab run it whole.
     Derived(
         "drivecaptests",
         "drivecap.txt",
@@ -274,6 +287,39 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("H", "X6"),
         ),
         (("record-drive-speed start", "record-drive-speed capstart"),),
+    ),
+    # The Full acceptance run's Read-speed cap since TASKS R362 (the owner's
+    # "Your turns first"): the same sections less G2 (X7), whose eject-button
+    # press needs the person, so it runs among the Full run's first, attended
+    # parts as `lockedeject`, below. X6's kernel log keeps the drive's lines
+    # since the run began, so it still covers X7's moment, hours earlier.
+    Derived(
+        "drivecapunattended",
+        "drivecap.txt",
+        "Read-speed cap",
+        (
+            Cut("C", "X1", ("cyanrip-timeout 900",)),
+            Cut("D", "X2"),
+            Cut("E", "X3"),
+            Cut("F", "X4"),
+            Cut("G", "X5"),
+            Cut("H", "X6"),
+        ),
+        (("record-drive-speed start", "record-drive-speed capstart"),),
+    ),
+    # X7 alone, for the Full run's attended start (TASKS R362): last of your
+    # turns, right after Z17 puts the reference disc back, so the press comes a
+    # few minutes later and the rest of its rip runs with nobody waiting. Asked
+    # again here, because X1 to X5 no longer run before it: the reference disc
+    # read and identified (only a picked release rips), holding only this
+    # section if it is not. Its one probe runs under Z17's `cyanrip-timeout
+    # 300`, as U's do; X1's 900 is not asked for, or the reference-disc part
+    # after it would start from 900 instead of the runner's own 300.
+    Derived(
+        "lockedeject",
+        "drivecap.txt",
+        "Read-speed cap",
+        (Cut("G2", "X7", _LOCKED_EJECT_READY),),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
     # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
@@ -307,10 +353,13 @@ DERIVED: Final[tuple[Derived, ...]] = (
         ),
     ),
     # Read-speed cap's J, closing the console mid-rip (the fork's PP-13), last of
-    # all. After the damaged disc's overnight secure re-read (since R356 the
-    # last of the swaps) it asks for the disc the run began with in the morning
-    # (`swap-disc back`, TASKS R277: passes at once if it is in, and
-    # in the Drive tests bundle, which swaps nothing), identifies the reference
+    # whatever runs it, since closing the console ends a run. NOT IN THE FULL RUN
+    # since TASKS R362 (the owner's "Your turns first", 2026-12-16): that run now
+    # ends by itself, with nobody there, so Z9 is its own pre-built test (Close
+    # the console mid-rip, `closeconsole.txt`), and still the last step of the
+    # one-disc run and the Drive tests bundle. It first asks for the disc the
+    # run began with (`swap-disc back`, TASKS R277), which passes at once in all
+    # three, as none swaps a disc before it; then it identifies the reference
     # disc (ending the run without it), pins the goal and format as every
     # whole-disc rip of Full does, and grades the rip's checks if the console
     # stays open.
@@ -373,6 +422,13 @@ DERIVED: Final[tuple[Derived, ...]] = (
     # hour it took.
     #
     # The Damaged disc bundle runs this block too, so it rips 1 to 17 as well.
+    #
+    # N5 NO LONGER TURNS DEBUG LOGGING OFF (TASKS R362). Its source restores the
+    # rig at the end of a run of its own; in the Full run it ran after Q, so that
+    # was harmless. Since the owner's "Your turns first" it runs BEFORE the
+    # reference disc's eleven hours, which must log verbosely (the baseline's
+    # reason), so the line is a `log` saying who turns it off: Q, and the
+    # session's own restore. Z17 then asserts it is still on.
     Derived(
         "damagedsecure",
         "securereread.txt",
@@ -419,6 +475,12 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ("screenshot afterrip", "screenshot damagedafterrip"),
             ("snapshot afterrigcheck", "snapshot damagedafterrigcheck"),
             ("snapshot atend", "snapshot damagedatend"),
+            (
+                "set debug_logging off",
+                "log debug logging stays as the run set it: a Full acceptance "
+                "run turns it off in Q, its last section, and every run puts "
+                "your own setting back when it ends",
+            ),
         ),
     ),
     # Unknown-disc acceptance's E, F and G (TASKS R277), run once by the Full
@@ -429,8 +491,9 @@ DERIVED: Final[tuple[Derived, ...]] = (
     # and declines on a disc MusicBrainz knows (`decline-if-known`). E's stop
     # would end the whole run, so it becomes a line saying where the check is:
     # F and G each ask E's question again and hold their own rip if it fails.
-    # A and B are Full's A and B; Q is Full's Q. After it, Z9 asks for the
-    # reference disc back (`swap-disc back`).
+    # A and B are Full's A and B; Q is Full's Q. After it the run asks for the
+    # damaged disc (Z1), and after the damaged disc's part, for the reference
+    # disc back (Z17, `swap-disc back`; TASKS R362).
     Derived(
         "unknowndisc",
         "unknowndiscacceptance.txt",

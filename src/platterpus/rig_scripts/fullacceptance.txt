@@ -9,44 +9,43 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 17 to 27 hours at the test rig's
-#                               recorded speed (19 to 29 while a newer
+#                     Full      about 14 to 22 hours at the test rig's
+#                               recorded speed (15 to 24 while a newer
 #                               build is tested; Run tests works out
 #                               yours), plus the time you take to swap
-#                               discs and the damaged disc's hard tracks
-#                               (TASKS R260, the owner's "Everything, one
-#                               run", and R277, "test for everything it
-#                               can"): the main run below,
-#                               about 2 to 2.5 hours on a healthy disc in the
-#                               rig's drive, and about 16 minutes more for
-#                               K5 to K8 (TASKS R217), while a round compares two builds
-#                               (P5 and P6 run), under 2 hours when it does
-#                               not, and up to 6 on a slow drive, and about
-#                               70 minutes more for R3 and R4 (the fork's T4
-#                               and T3: a cache probe while hot, then an
-#                               hour's cooling and tracks 3 and 5); then every
-#                               other pre-built test that uses the reference
-#                               disc, once (W1 to X6: Drive mode, Disc ISRC,
-#                               the over-read probe, Drive speed and Drive
-#                               cap, about 2 to 3.5 hours); then Q; then the
-#                               run ASKS, in its console, for every other
-#                               disc you have (Z7 and Z8, the Disc census,
-#                               about 2 minutes a disc), for the census's
-#                               last disc and the reference disc in turn
-#                               (Z14, two more changes), for a disc
-#                               MusicBrainz does not know (Z10, about 15
-#                               minutes, or skip it) and LAST for the
-#                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
-#                               to 6 hours, then N2 to N5, its secure
-#                               re-read of tracks 1 to 17, about an hour
-#                               on that disc: TASKS R360); in the
-#                               morning (Z9) it asks for the reference disc
-#                               back, and for you to close the console while
-#                               a rip reads. START IT AND LEAVE IT: everything
-#                               before Z7 is unattended, Z7 waits up to
-#                               twelve hours for you, and every disc change
-#                               you attend falls in that one evening (TASKS
-#                               R356, the owner's order of 2026-12-14).
+#                               discs, the damaged disc's re-read and its
+#                               hard tracks (TASKS R260, the owner's
+#                               "Everything, one run", and R277, "test for
+#                               everything it can"). On the rig's own
+#                               drive on 2026-12-14: about two hours with
+#                               you, then about eleven alone.
+#                   YOUR TURNS FIRST, THEN IT ENDS BY ITSELF (TASKS R362, the
+#                   owner's "Your turns first (Recommended)" of 2026-12-16).
+#                   Start it with the reference disc in, and STAY FOR ITS FIRST
+#                   ONE TO TWO HOURS. About two minutes in (after A to E2, U and
+#                   U3), it asks, in its console, for every other disc you have
+#                   (Z7 and Z8, the Disc census, about 2 minutes a disc; leave
+#                   the damaged disc out, and end it by putting the reference
+#                   disc back), then for the census's last disc and the
+#                   reference disc in turn (Z14, two more changes), for a disc
+#                   MusicBrainz does not know (Z10, about 15 minutes, or skip
+#                   it), and for the damaged disc (Z1, closing the tray empty
+#                   first). Its part (Z2 to Z6 with Z15 and Z16) and its secure
+#                   re-read of tracks 1 to 17 (N2 to N5, TASKS R360) take about
+#                   an hour and a quarter; then it asks for the reference disc
+#                   back (Z17), your last disc change, and a few minutes later
+#                   X7 asks you to press the drive's eject button once while a
+#                   rip holds the tray locked. Then you can go: the reference
+#                   disc runs everything else alone, about eleven hours on the
+#                   rig (F to Q: the main run, about 2 to 2.5 hours on a
+#                   healthy disc, 16 minutes more for K5 to K8, under 2 hours
+#                   more while a round compares two builds; R3 and R4's 70
+#                   minutes of heat and cooling; every other reference-disc
+#                   test once, W1 to X6, about 2 to 3.5 hours; then Q), and the
+#                   run ENDS BY ITSELF at Q, needing nobody. The step that
+#                   closed the console mid-rip (Z9, the fork's PP-13) left the
+#                   run, since closing the console ends it: it is its own short
+#                   test, Close the console mid-rip, for when you are back.
 #                               These are typical figures, not a record: the
 #                               run states its own estimate when it starts
 #                               and after section E (run-estimate), and the
@@ -69,8 +68,10 @@
 # section it leaves out as declined, so its transcript still lists them.
 #
 # NOTHING IN THIS FILE NEEDS EDITING. No album name, no track count, no path,
-# and — as of this version — no cyanrip build tag either. Put any ordinary
-# audio CD in the drive, start it, and go to bed.
+# and — as of this version — no cyanrip build tag either. Put the reference
+# disc in the drive and start it; a Full acceptance run needs you for its first
+# one to two hours (above), a Standard or Quick run not at all, and then go to
+# bed.
 #
 # AND IT IS RE-RUNNABLE, which it was not before. Every `album` line carries
 # `(run)`, expanding to this run's own timestamp, so a second run never lands on
@@ -195,11 +196,38 @@
 # why. Accepted. The alternative spends the night before learning the ripper was
 # not installed.
 #
+# YOUR TURNS FIRST, AND THAT ORDER BENDS THE ONE ABOVE (TASKS R362, the owner's
+# "Your turns first (Recommended)" of 2026-12-16). Every step that needs you
+# comes straight after the opening (A to E2, U and U3, about two minutes): the
+# census and its alternation (Z7, Z14), the unknown disc (Z10), the damaged
+# disc's part and its re-read (Z1 to Z6, Z15, Z16, N2 to N5), the reference disc
+# back (Z17) and X7's eject-button press. Then the reference disc runs F to Q
+# alone, cheapest first as above, and the run ends by itself. Until R362 the
+# swaps came after Q (R356, 2026-12-14, "in one evening"); the run of
+# 2026-12-14 reached its first by-hand step after 10 h 15 min, so the disc
+# changes fell at 4 to 5 AM. Put first, they cannot drift with the estimate.
+# What it costs, said rather than hidden:
+#   * the damaged disc's rips (Z2 to Z6, N3) come before the first reference
+#     rip (F), so "least likely to fail first" holds within each part, not
+#     across the run; A, B and E still stop a wrong ripper, an unknown offset
+#     or an unidentified disc before any of them;
+#   * the census and Z14 now read a cold drive, two minutes in, where they
+#     read a drive eleven hours warm; Z14's alternation still tells a change
+#     of disc from heat, and R4's hour of cooling is still the heat side;
+#   * Z4's stop (the reader still holding the drive ten minutes after its
+#     SIGTERM) now ends the run before the reference disc's eleven hours,
+#     where it used to end only its last hour; it ends it while you are there.
+# U and U3 stay in the opening, before the census, because they read the drive
+# as the run found it, which only the run's first reads can; R1's cold start,
+# R's heat soak, R2 to R4 and U2 stay in the reference disc's part, where they
+# measure the drive over the night.
+#
 # THE RULE THAT MAKES THIS SAFE TO LEAVE UNATTENDED: a FINDING never stops the
-# batch. Only `abort-if-failed` does, at three preconditions (A the wrong ripper,
-# B an unknown offset, E the disc not identified). Every other check fails loudly
-# and the run continues. A run that stops at the first problem hides every
-# problem behind it, and a disc pass costs hours you do not get back.
+# batch. Only `abort-if-failed` does, at its preconditions (A the wrong ripper,
+# B an unknown offset, E the disc not identified, Z4 a reader that will not let
+# go of the drive, and Z17 the reference disc not back). Every other check fails
+# loudly and the run continues. A run that stops at the first problem hides
+# every problem behind it, and a disc pass costs hours you do not get back.
 #
 # -----------------------------------------------------------------------------
 # WHAT THIS RUN IS FOR: the hardware close of whichever handshake round is open
@@ -247,11 +275,11 @@
 
 log =============================================================
 log FULL ACCEPTANCE RUN - end to end, one pass
-log order: cheapest and least likely to fail first
-log the first rip is section F; the long one is section N
-log a Full acceptance run then runs every other reference-disc test (W1 to X6),
-log and at the end asks here for the census discs, a disc MusicBrainz
-log does not know and, last, the damaged disc, whose re-read runs overnight
+log a Full acceptance run first asks here for every disc that needs you, for
+log about two hours: the census, a disc MusicBrainz does not know, the damaged
+log disc, the reference disc back, the eject button; then it runs alone, the
+log cheapest and least likely to fail first (the first rip on the reference
+log disc is F, the long ones N and R), and ends by itself
 log =============================================================
 
 # THE BASELINE: every user setting, SET to its shipped default or KEPT on purpose.
@@ -747,6 +775,500 @@ run-size full
 cyanrip -N -d (device) -I (measure-accurate-stream) (consumer) (diagnostics)
 expect-exit 0
 record-accurate-stream start
+# --- Z7. THE DISC CENSUS: EVERY OTHER DISC, ONE AT A TIME -------------------
+# TASKS R260 (the owner: the Disc census becomes one run over all the owner's
+# discs). Each run of `censusdisc` opens the tray, asks for the next disc, waits
+# for the drive to read it, and then does what disccensus.txt's section B does:
+# one `cyanrip -I` (nothing ripped), the drive's read-speed cap with it, the kernel's
+# lines about the drive, and the comparison with the disc before.
+#
+# YOU END IT: close the tray with no disc in it, or put back a disc this run has
+# already read. A disc is never counted twice. With no new disc in twelve hours
+# it ends by itself. The runs left over are recorded as declined by you, not as
+# failures. Twenty discs at most in one run (`run-block`'s own limit).
+#
+# In the Full acceptance run the census is the FIRST disc change, about two
+# minutes in, straight after U3 (TASKS R362, the owner's "Your turns first
+# (Recommended)" of 2026-12-16): every step that needs you comes first, while
+# you are there (the census, Z14, the unknown disc, the damaged disc, the
+# reference disc back and X7's press), and the run then reads the reference
+# disc alone and ends by itself. Until R362 it came after Q (R356), and on
+# 2026-12-14 that was nearly eleven hours in, at about 5 AM. The disc already
+# read is the reference disc, whose cap U probed just before. Leave the damaged
+# disc out of the census: the run asks for it by name after Z10. Put the
+# reference disc back to end the census, because Z14, straight after it,
+# starts from it (a new disc, the unknown or the damaged one, would be counted
+# instead of ending it).
+log --- Z7. the Disc census: every other disc, one at a time ---
+run-size full
+log the tray opens for each disc; the console says what to do, and how to finish
+run-block censusdisc ×20 as census
+
+
+# --- Z14. THE CENSUS ALTERNATES: THE REFERENCE DISC AND ANOTHER, IN TURN ----
+# The fork's round 45 lap 1 S16 and S28 (their A; our lap 2 S26). What moves
+# the drive's read-speed cap is a change of disc or heat, and the census alone
+# cannot tell them apart: its discs go in one after another while the drive
+# warms. So after it, the cap is probed with the discs ALTERNATING: the
+# reference disc, the last disc the census counted, the reference disc again,
+# one `cyanrip -I` probe each (nothing ripped). The census's own probe of that
+# other disc makes four: another disc, the reference, the other again, the
+# reference again; `compare-drive-speed` says where the cap moved. Heat is
+# R4's (an hour's cooling).
+#
+# TWO MORE DISC CHANGES FOR YOU, each asked for by name: the disc you put in
+# last during the census, then the reference disc. The first step below asks
+# for nothing if you ended the census with the reference disc, as it asks. If
+# the census counted no disc, there is nothing to alternate with, and the rest
+# of this part is declined, not failed.
+#
+# ON A COLD DRIVE SINCE TASKS R362 (2026-12-16). The census and this part now
+# come first, about two minutes in, on a drive that has read nothing but A to
+# U3's probes, where until then they came after eleven hours of reads. So the
+# drive warms through them from cold, and heat is still the other thing that
+# moves; the alternation is what tells the two apart, as before, and R4's
+# hour of cooling, hours later, is the heat side.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Z14).
+log --- Z14. the census alternates: the reference disc and another, in turn ---
+run-size full
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), to alternate with the last disc of the census
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altrefone
+swap-disc 720 again the last disc you put in during the census (not the reference disc)
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altother
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics) again, for the last probe of the three
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed altreftwo
+compare-drive-speed
+record-kernel-log censusalternate
+# --- Z10. AN UNKNOWN DISC: THE RUN ASKS FOR ONE, AND RIPS IT AS UNKNOWN -----
+# TASKS R277, the owner's word of 2026-12-05: "make the full acceptance run test
+# for everything it can". The unknown-album path (Unknown-disc acceptance, its
+# own pre-built test) needs a disc MusicBrainz does not know, so the run asks for
+# one here, after the census and before the damaged disc, with the person
+# already at the drive (TASKS R356; since R362 all of it in the run's first
+# hour). The census
+# of 2026-12-04 found one: a 16-track disc that neither MusicBrainz nor
+# AccurateRip knows. A CD-R of your own recordings is the reliable kind.
+#
+# YOU CAN SKIP IT: put back a disc this run has already read (the reference disc),
+# or close the tray with no disc in it. With no new
+# disc in twelve hours it is skipped by itself. A disc MusicBrainz DOES know is
+# said so and skipped too. Each way, the part is DECLINED, not failed, as the
+# census's unused runs are.
+#
+# WHAT RUNS on a disc MusicBrainz does not know: Unknown-disc acceptance's
+# sections E, F and G, cut from unknowndiscacceptance.txt (Z11 to Z13): the
+# "Rip as unknown album" confirmation, two tracks ripped and graded as unknown
+# (the placeholder tags, the report recording the path, the accuracy checks),
+# and a cancel during the securing pass, which needs a disc AccurateRip does not
+# know either. Its A and B are the run's own A and B; its Q is the run's Q.
+#
+# AFTER IT the run asks for the damaged disc (Z1), and after the damaged disc's
+# part, for the reference disc back (Z17, TASKS R362): your last disc change.
+log --- Z10. an unknown disc: the run asks for one, and rips it as an unknown album ---
+run-size full
+log the tray opens for a disc MusicBrainz does not know; put the reference disc back to skip this part
+run-block unknowndisc ×1 as unknown
+
+
+# --- Z1. THE DAMAGED DISC: THE RUN ASKS FOR IT, AND WAITS -------------------
+# TASKS R260, the owner's choices of 2026-12-04: "Everything, one run" and
+# "Yes, add a swap step". The run asks: the tray opens, the console says which
+# disc to put in, and the run waits up to twelve hours for the drive to read a
+# different disc. Putting the disc taken out back does not count; the tray
+# opens again.
+#
+# AMONG YOUR TURNS, AT THE START (TASKS R362, the owner's "Your turns first
+# (Recommended)" of 2026-12-16). It comes after the census (Z7, Z14) and the
+# unknown disc (Z10), all in the run's first hour or so; its part (Z2 to Z6
+# with Z15 and Z16) and its secure re-read of tracks 1 to 17 (N2 to N5) then
+# take about an hour and a quarter, and Z17 asks for the reference disc back,
+# your last disc change. Until R362 it was the last of the swaps after Q
+# (R356), and the run of 2026-12-14 reached it at about 5 AM. On 2026-12-13 the
+# re-read was cancelled at the old ten-hour ceiling, at 96 % of track 18's
+# fourth pass; on 2026-12-15 R356's sixteen hours ran out too, so since TASKS
+# R360 it re-reads tracks 1 to 17, about an hour.
+#
+# IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
+# the next swap (Z17's) is recorded as prevented: they need the damaged disc.
+#
+# THE PERSON IS HERE, SO THE BY-HAND EDGE CASES ARE HERE TOO (TASKS R265),
+# grouped so nobody is called back for them:
+#   * the tray closed with NO disc in it, before the damaged disc goes in: the
+#     drive and the window's disc read meet an empty tray; the swap waits on
+#     through it, because an empty tray is not a different disc;
+#   * what to do AFTER the run, by hand (Read-speed cap's own after-run steps),
+#     said here until R362 and since then at Z17, the last moment you are at
+#     the drive.
+# `record-kernel-log emptytray` keeps the kernel's lines about the drive since
+# the run began, so a reset around the empty tray shows (observed, never caused).
+#
+# The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
+# C to F, cut from drivecapdamaged.txt.
+log --- Z1. the damaged disc: the run asks for it and waits ---
+run-size full
+log >>> BY HAND, NOW: when the tray opens, take out the disc in it (the reference disc, or the unknown disc if Z10 ripped one), CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in. In about an hour and a quarter the run asks for the reference disc back: your last disc change.
+swap-disc 720 the damaged disc (Roots Music: An American Journey, disc 1: the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
+pick-release 1 600
+expect-tracks 18+
+record-kernel-log emptytray
+
+
+# GENERATED by scripts/emit_rig_scripts.py from drivecapdamaged.txt, sections C, D, D2, D3, E, E2, F (TASKS R260).
+# Edit drivecapdamaged.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- C. THE CAP AS FOUND ---------------------------------------------------
+
+log --- Z2. Read-speed cap, damaged disc C: the cap as found, with the damaged disc in ---
+run-size full
+cyanrip-timeout 900
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed damagedstart
+
+
+
+# --- D. TRACK 17 WITH PARANOIA OFF (HW-8) ----------------------------------
+# `-P 0` turns paranoia's re-reads off; the fork's salvage hook then reads a
+# failed request sector by sector (cyanrip_main.c, "WITH PARANOIA DISABLED").
+# The limit is two hours: past it the step kills the rip (SIGKILL, so its log
+# would have no footer), and the step says so. Its log and -j record are in the
+# bundle; record-accuracy says what AccurateRip made of it (info).
+
+log --- Z3. Read-speed cap, damaged disc D: track 17 alone at -P 0, then the cap ---
+run-size full
+cyanrip-timeout 7200
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics) (read-c2)
+cyanrip-timeout 900
+compare-c2-positions
+record-accuracy dcdamagedpzero dcdamagedpzero
+expect-drive-free 60
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterpzero
+
+
+
+# --- D2. TRACK 17 AT THE DEFAULT PARANOIA LEVEL, WITH C2 (the fork's K2) ----
+# The same track as D, read the way a secure rip reads it: paranoia on, and
+# `-Z 2`, read until two reads agree, at most three (`-r 3`). The record keeps
+# where paranoia reported its errors and which reads the drive's C2 pointers
+# flagged; `compare-c2-positions` lays one against the other, per track, as a
+# measurement (the fork's rule for C2: nothing here says a byte was wrong). The
+# limit is two hours; a rip killed at it writes no record, and the step says so.
+
+log --- Z15. Read-speed cap, damaged disc D2: track 17 at the default paranoia level with C2, laid against paranoia's errors ---
+run-size full
+cyanrip-timeout 7200
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 3 -Z 2 -l 17 -D dcdamagedctwo (consumer) (diagnostics) (read-c2)
+cyanrip-timeout 900
+compare-c2-positions
+record-accuracy dcdamagedctwo dcdamagedctwo
+expect-drive-free 60
+
+
+
+# --- D3. TRACK 18 WITH STALLS TIMED (the fork's W) ---------------------------
+# Paranoia off, so each read is the drive's own attempt and not paranoia's
+# retries, and `--stall-secs 2`, so cyanrip reports every read that has not
+# returned after two seconds and the record keeps the count and the longest,
+# by track and sector: the time one bad spot costs. The step's own time is in
+# the transcript beside it. A two-hour limit, as D's.
+
+log --- Z16. Read-speed cap, damaged disc D3: track 18 at -P 0 with --stall-secs 2: the time on one bad spot ---
+run-size full
+cyanrip-timeout 7200
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 18 --stall-secs 2 -D dcdamagedstall (consumer) (diagnostics)
+cyanrip-timeout 900
+record-read-stalls dcdamagedstall
+record-accuracy dcdamagedstall dcdamagedstall
+expect-drive-free 60
+
+
+
+# --- E. ONE SIGTERM 60 s INTO TRACK 18 (HW-22, HW-3's last case) ------------
+# The app's own rip of track 18 alone, cancelled 60 s in: the read is then deep
+# in the damaged area. `expect-drive-free 600` is the measurement: how long the
+# reader takes to finish the read in hand and let go, the step's own time in the
+# transcript, and the cancel's and the rescue's times in the app log
+# (`app-log`, `sigterm-world`). If ten minutes are not enough, that is the
+# finding, and the run stops before probing a drive still in use.
+
+log --- Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
+run-size full
+select-tracks 18
+album damaged sigterm (run) (ripper)
+rip
+log reading track 18 for 60 s, so the stop lands mid-read on the damaged area
+wait 60
+snapshot beforesigterm
+cancel-rip
+log cancel issued; timing how long the reader takes to let go
+expect-drive-free 600
+log HW-22: the cancel's time, then the rescue's SIGTERM and its outcome, from the app log
+app-log rip cancel requested by
+sigterm-world
+snapshot aftersigterm
+# A PRECONDITION FOR WHAT FOLLOWS, not a verdict on the stop: a reader still
+# holding the drive would share it with the probes below (two ripper processes
+# on one drive, mid-read on a damaged disc). The stop's evidence above is
+# already recorded, and the bundle is packed either way.
+abort-if-failed the reader still holds the drive after ten minutes (or the rip of track 18 did not start) — the probes below would share the drive with it; send the bundle as it is
+
+
+
+log --- Z5. Read-speed cap, damaged disc E2: the log the stop left ---
+run-size full
+# cyanrip writes its footer and signature from its SIGTERM handler, and the
+# track it was reading names its file in `File(s):`, written only in part
+# (HW-3's last case; the fork reads that line from the rip's log in the bundle).
+expect-status cancelled
+expect-log-well-formed
+expect-album-audit ripper_log_integrity argv_agreement
+
+
+
+# --- F. THE CAP AFTER, THE KERNEL'S LOG, AND THE COMPARISON ----------------
+
+log --- Z6. Read-speed cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed aftersigterm
+record-kernel-log drivecapdamaged
+compare-drive-speed
+# GENERATED by scripts/emit_rig_scripts.py from securereread.txt, sections B, D, E, F (TASKS R260).
+# Edit securereread.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- B. THE SETTINGS THAT MAKE THIS A T1 RUN -------------------------------
+# 667 is this drive's true read offset (the bundled AccurateRip table's sentinel,
+# the hardware checklist, and a rip verified byte-identical against the EAC
+# baseline on 12 of 14 tracks all agree). `set-drive-offset` takes this
+# machine's own offset, or the AccurateRip list's, so nothing here needs editing.
+#
+# `set rip_goal archival` applies the whole preset, as choosing it in Settings
+# does — uniform secure re-read and offset-variant matches re-read. Asserting the
+# two fields afterwards is the check that the label means what it says.
+
+log --- N2. Secure re-read, damaged disc B: settings for a uniform secure re-read ---
+run-size full
+set-drive-offset
+expect-drive-offset
+skip-rest-if-failed the read offset for this drive is not known, so these settings are not trusted; the run carries on at the next section
+set output_format flac
+expect output_format flac
+set force_overread off
+expect force_overread off
+set rip_goal archival
+expect rip_goal archival
+expect secure_rerip_dynamic off
+expect rerip_offset_variant on
+set secure_rerip_matches 2
+expect secure_rerip_matches 2
+set ctdb_verify_after_rip on
+set verify_flac_after_rip on
+set write_eac_log_after_rip on
+snapshot damagedsettingsdone
+
+
+
+# --- D. THE RIP ------------------------------------------------------------
+# ALL tracks. The fork's advice was that two tracks suffice for the inequality
+# and they are right — but they also said the interesting case is a track needing
+# three or more reads, and that is a property of the disc rather than of the
+# selection. Ripping everything is the only way to give the disc a chance to
+# produce one, and if it does we report which track.
+#
+# 21600 is the time this step EXPECTS. Since 2026-12-01 (TASKS R253) the wait
+# goes on past it while the rip is still reading, up to the runner's ten-hour
+# ceiling (`MAX_RIP_WAIT_S`); an over-ceiling request is honoured at the
+# ceiling, never refused: an over-cap request used to fail instantly and wait
+# ZERO seconds, which is what destroyed this section once already.
+#
+# THIS NUMBER WAS 10800 AND IT WAS WRONG, twice over. The comment here claimed
+# "10800 is the runner's cap" -- it is not, and has not been since the cap became
+# six hours -- and then reasoned from that stale ceiling to a budget it knew was
+# short, in a paragraph that says uniform mode "roughly doubles a pass measured
+# at up to 2h45m" and concludes with three hours. Doubling 2h45m is 5h30m.
+#
+# Measured, on 2026-09-03, on this rig: a whole-disc uniform secure re-read took
+# 3h05m in one section and 3h07m in another, and the section that budgeted 10800
+# timed out at 10800.1s with track 5 still re-reading. The cost of over-budgeting
+# is an unattended run finishing early; the cost of under-budgeting was four
+# cascading failures and an ARCHIVAL section that produced no evidence at all.
+
+log --- N3. Secure re-read, damaged disc D: the rip: tracks 1 to 17, each read at least twice ---
+run-size full
+set rip_goal archival
+expect rip_goal archival
+expect output_format flac
+log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes 11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall
+select-tracks 1-17
+album damaged secure reread (run) (ripper)
+rip
+wait-for-rip 10800
+snapshot damagedafterrip
+screenshot damagedafterrip
+# `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE
+# script most likely to meet the disc that disproves it. The status line after a
+# rip whose re-reads disagreed carries the read-stability warning, not "Done" --
+# deliberately, so an unattended user is never told "ripped cleanly" over a track
+# that never read reproducibly. This script rips every track precisely to give
+# the disc a chance to produce such a track, so asserting "Done" here was asking
+# the run to fail when it succeeded at its own purpose.
+expect-rip-complete
+expect-verification
+
+
+
+# --- E. THE MEASUREMENT ----------------------------------------------------
+# `rig-check` parses the rip's own log and reports the per-track sum, the disc
+# total, whether `Scope:` was present, and whether the inequality held. That row
+# is the evidence the handshake round is waiting for.
+
+log --- N4. Secure re-read, damaged disc E: rig-check: the paranoia relationship ---
+run-size full
+rig-check
+snapshot damagedafterrigcheck
+
+
+
+# --- F. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
+# Uniform secure re-read doubles every future rip on this machine, so it goes
+# back. The read offset is NOT restored: it is this drive's own offset and
+# putting it back to 0 would be the mis-configuration.
+
+log --- N5. Secure re-read, damaged disc F: restoring ---
+run-size full
+set rip_goal fast_verified
+expect rip_goal fast_verified
+expect secure_rerip_dynamic on
+set write_eac_log_after_rip on
+log debug logging stays as the run set it: a Full acceptance run turns it off in Q, its last section, and every run puts your own setting back when it ends
+expect force_overread off
+expect-drive-offset
+expect-dialog none
+snapshot damagedatend
+# --- Z17. THE REFERENCE DISC BACK: YOUR LAST DISC CHANGE --------------------
+# TASKS R362, the owner's "Your turns first (Recommended)" of 2026-12-16. Every
+# step that needs you comes first, while you are there: the census (Z7, Z8),
+# its alternation with the reference disc (Z14), the unknown disc (Z10), the
+# damaged disc's part (Z1 to Z6 with Z15 and Z16, then N2 to N5), this, and the
+# eject-button press (X7). This is your last disc change: the tray opens, you
+# put the reference disc back, and a few minutes later X7 asks you to press the
+# drive's eject button once (only while the tray lock holds, as it did on
+# 2026-12-14, when the question came at about 4 AM and nobody was there to
+# answer it). After that the run reads the reference disc alone for about eleven
+# hours (F to Q) and ENDS BY ITSELF.
+#
+# WHY IT ASKS FOR THE DISC AND STOPS THE RUN IF IT NEVER COMES. Every section
+# after it rips or probes the reference disc and grades it against its release,
+# as E did at the start, so this asks E's question again: `pick-release` by
+# MusicBrainz ID, and five tracks or more. `swap-disc back` passes at once if
+# the reference disc is already in (the damaged disc never came, say); with no
+# reference disc in twelve hours it fails, and `abort-if-failed` then ends the
+# run here, as E would, because every rip after it would be about another disc.
+# What ran before is kept, and Full acceptance, one disc, runs the
+# reference-disc part on its own.
+#
+# WHAT THE PARTS BEFORE IT CHANGED, PUT BACK FOR THE PARTS AFTER IT. The census
+# and the damaged disc's part set `cyanrip-timeout` (600, then 900); the
+# reference-disc part always started from the runner's own 300 seconds, so it
+# is set back, before X7 (whose one probe needs no more). N5 put the goal back,
+# which is asserted; and debug logging must still be on (the baseline's reason:
+# a defect found at 4 AM is only as diagnosable as the log), which is asserted
+# too, because N5's own source turns it off and only the Full acceptance run's
+# copy of it does not (uiscript/derived_blocks.py).
+#
+# AFTER THE RUN, BY HAND: said here, the last moment you are at the drive. Until
+# R362 the run's last step (Z9, closing the console mid-rip) was yours too, and
+# these were said at Z1; Z9 is now its own short test, run with them.
+log --- Z17. the reference disc back: your last disc change; after X7 the run goes on alone ---
+run-size full
+log >>> YOUR LAST DISC CHANGE: when the tray opens, take out the damaged disc and put the reference disc back. Stay about five minutes more: X7 may ask you to press the drive's eject button once. Then the run reads the reference disc alone for about eleven hours and ends by itself; nothing after that needs you.
+log >>> AFTER THE RUN, BY HAND, with the reference disc still in: run the Close the console mid-rip test (about two minutes). Then suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
+swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), which this run began with: the rest of the run reads it alone
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+expect-tracks 5+
+abort-if-failed the reference disc is not back in the drive, so every rip after this would be about another disc; the run ends here (Full acceptance, one disc, runs the rest on its own)
+expect rip_goal fast_verified
+expect debug_logging on
+cyanrip-timeout 300
+snapshot referenceback
+
+# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections G2 (TASKS R260).
+# Edit drivecap.txt, never this file, then regenerate. What a cut changes
+# and why: uiscript/derived_blocks.py.
+
+
+# --- G2. THE TRAY ASKED TO OPEN WHILE A RIP HOLDS IT LOCKED (TASKS R265) ----
+# A PERSON IS NEEDED FOR ITS SECOND STEP: pressing the drive's own eject button
+# within two minutes. Nobody there is recorded as "not measured", never a fail.
+#
+# The owner, 2026-12-04, R265's decision 2: "Allow, as a measurement
+# (Recommended)". The lock's whole point is to refuse an eject while cyanrip
+# reads, and F and G only show what a lock left by a SIGKILL does. Here an app
+# rip of tracks 1 to 3 reads with `--lock-tray` (every app rip asks for it on a
+# build that lists it), and 60 s in `eject-while-ripping` asks the tray to open
+# once, by eject's CD-ROM request alone (never the SCSI method, which allows
+# removal before it ejects and so would lift any lock).
+#
+# THAT REQUEST MEASURES THE KERNEL, NOT THE LOCK. As we read the Linux cdrom
+# driver (drivers/cdrom/cdrom.c, cdrom_ioctl_eject; not re-read here), CDROMEJECT
+# is refused with EBUSY while another program has the drive open, before the
+# drive is asked; the line then says the drive's lock was not reached. What
+# PREVENT MEDIUM REMOVAL guards is the drive's own front-panel button, so
+# `press-eject-button 120` asks YOU, in this console, to press it once while the
+# same rip reads: the tray should NOT open, and pressing it is safe. Click
+# "I pressed the eject button" when you have; with nobody there it records
+# "not measured" after two minutes and the run goes on.
+#
+# BOTH WAIT FOR A LOCK THAT HOLDS (TASKS R267). Each first waits, up to five
+# minutes, for this rip's own `Tray lock:` row and goes on only if it says
+# `held by cyanrip (--lock-tray)`. On 2026-12-04 every rip's row said `not held:
+# libcdio returned "driver operation not permitted", with no sense data` (the
+# fork's round 44 lap 7 S7); then neither sends anything or asks anyone, each
+# records "not measured" in that line's words, and the rip runs on.
+#
+# THE ONE EXCEPTION. `cycle-tray` still refuses under a rip; this verb runs only
+# while a rip this script started reads, on a build that lists --lock-tray, with
+# --lock-tray in that rip's argv, or it records "not measured" and why.
+#
+# A MEASUREMENT, NEVER A FAIL (docs/testing.md, Acceptance severity, X7). It
+# records whether the eject was refused, whether the tray moved, and how the rip
+# ended; `record-accuracy` then records the rip's CRCs and AccurateRip results
+# (the reference), and H's kernel log covers the moment. IF THE TRAY OPENED, the
+# step says so, waits for the rip to end, closes the tray and waits for the disc,
+# and the run goes on: the disc is asked for again below.
+
+log --- X7. Read-speed cap G2: the tray asked to open while a rip holds it locked (HW-26, live; BY HAND: press the drive's eject button) ---
+run-size full
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+expect-tracks 5+
+skip-rest-if-failed the reference disc is not in the drive, so there is no rip to lock the tray on; the run carries on at the next section
+select-tracks 1-3
+album drivecap locked eject (run) (ripper)
+rip
+wait 60
+eject-while-ripping
+press-eject-button 120
+# The rip runs on after both steps whether the lock held or not, and nothing may
+# read its result or the drive until it ends (TASKS R312: on 2026-12-08 the
+# owner's Full acceptance run went on without a wait, every later step found the
+# rip still reading, the damaged disc was never asked for, and it stopped).
+# press-eject-button itself waits for that rip to end (up to three hours), so
+# the step after it asks that no rip is left, not for a rip to wait on: a
+# `wait-for-rip` here found none and failed in both runs of 2026-12-10 and
+# 2026-12-12 (TASKS R347).
+expect-no-rip
+record-accuracy lockedeject
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed afterlockedeject
 # --- F. THE MAIN EVENT: a full-disc rip ------------------------------------
 # ALL tracks, once, FLAC, fast-verified. This is the archival rip and the one
 # whose artifacts matter most.
@@ -2724,7 +3246,7 @@ record-kernel-log drivespeed
 compare-drive-speed
 compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 speedfortyeight1 nospeedafter1
 compare-conditions 5 fivenospeed1 fivenospeed2 fivespeedfour1 fivespeedfour2 fivespeedfour3 fivespeedtwentyfour1 fivemanyreads1
-# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections C, D, E, F, G, G2, H (TASKS R260).
+# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections C, D, E, F, G, H (TASKS R260).
 # Edit drivecap.txt, never this file, then regenerate. What a cut changes
 # and why: uiscript/derived_blocks.py.
 
@@ -2814,70 +3336,6 @@ wait 120
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray3
-
-
-
-# --- G2. THE TRAY ASKED TO OPEN WHILE A RIP HOLDS IT LOCKED (TASKS R265) ----
-# A PERSON IS NEEDED FOR ITS SECOND STEP: pressing the drive's own eject button
-# within two minutes. Nobody there is recorded as "not measured", never a fail.
-#
-# The owner, 2026-12-04, R265's decision 2: "Allow, as a measurement
-# (Recommended)". The lock's whole point is to refuse an eject while cyanrip
-# reads, and F and G only show what a lock left by a SIGKILL does. Here an app
-# rip of tracks 1 to 3 reads with `--lock-tray` (every app rip asks for it on a
-# build that lists it), and 60 s in `eject-while-ripping` asks the tray to open
-# once, by eject's CD-ROM request alone (never the SCSI method, which allows
-# removal before it ejects and so would lift any lock).
-#
-# THAT REQUEST MEASURES THE KERNEL, NOT THE LOCK. As we read the Linux cdrom
-# driver (drivers/cdrom/cdrom.c, cdrom_ioctl_eject; not re-read here), CDROMEJECT
-# is refused with EBUSY while another program has the drive open, before the
-# drive is asked; the line then says the drive's lock was not reached. What
-# PREVENT MEDIUM REMOVAL guards is the drive's own front-panel button, so
-# `press-eject-button 120` asks YOU, in this console, to press it once while the
-# same rip reads: the tray should NOT open, and pressing it is safe. Click
-# "I pressed the eject button" when you have; with nobody there it records
-# "not measured" after two minutes and the run goes on.
-#
-# BOTH WAIT FOR A LOCK THAT HOLDS (TASKS R267). Each first waits, up to five
-# minutes, for this rip's own `Tray lock:` row and goes on only if it says
-# `held by cyanrip (--lock-tray)`. On 2026-12-04 every rip's row said `not held:
-# libcdio returned "driver operation not permitted", with no sense data` (the
-# fork's round 44 lap 7 S7); then neither sends anything or asks anyone, each
-# records "not measured" in that line's words, and the rip runs on.
-#
-# THE ONE EXCEPTION. `cycle-tray` still refuses under a rip; this verb runs only
-# while a rip this script started reads, on a build that lists --lock-tray, with
-# --lock-tray in that rip's argv, or it records "not measured" and why.
-#
-# A MEASUREMENT, NEVER A FAIL (docs/testing.md, Acceptance severity, X7). It
-# records whether the eject was refused, whether the tray moved, and how the rip
-# ended; `record-accuracy` then records the rip's CRCs and AccurateRip results
-# (the reference), and H's kernel log covers the moment. IF THE TRAY OPENED, the
-# step says so, waits for the rip to end, closes the tray and waits for the disc,
-# and the run goes on: the disc is asked for again below.
-
-log --- X7. Read-speed cap G2: the tray asked to open while a rip holds it locked (HW-26, live; BY HAND: press the drive's eject button) ---
-run-size full
-select-tracks 1-3
-album drivecap locked eject (run) (ripper)
-rip
-wait 60
-eject-while-ripping
-press-eject-button 120
-# The rip runs on after both steps whether the lock held or not, and nothing may
-# read its result or the drive until it ends (TASKS R312: on 2026-12-08 the
-# owner's Full acceptance run went on without a wait, every later step found the
-# rip still reading, the damaged disc was never asked for, and it stopped).
-# press-eject-button itself waits for that rip to end (up to three hours), so
-# the step after it asks that no rip is left, not for a rip to wait on: a
-# `wait-for-rip` here found none and failed in both runs of 2026-12-10 and
-# 2026-12-12 (TASKS R347).
-expect-no-rip
-record-accuracy lockedeject
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed afterlockedeject
 
 
 
@@ -3076,10 +3534,10 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
-log asks in this console for the damaged disc, then for each disc
-log of the census and for a disc MusicBrainz does not know, and its
-log last step is yours (Z9). Either way:
+log DONE. A Full, Standard or Quick run ends here, by itself: a Full
+log acceptance run asked for every other disc at its start (TASKS R362).
+log Only Full acceptance, one disc, goes on, to one last step that is
+log yours (Z9: close this console while a rip reads). Either way:
 log Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens
@@ -3103,423 +3561,3 @@ log =============================================================
 # §5.al, and the one a tired operator reads at 7am was the stale one. So the
 # folder is one constant that a test holds this text to, and the file's own name
 # comes from the dialog, which cannot drift from the path it was handed.
-# --- Z7. THE DISC CENSUS: EVERY OTHER DISC, ONE AT A TIME -------------------
-# TASKS R260 (the owner: the Disc census becomes one run over all the owner's
-# discs). Each run of `censusdisc` opens the tray, asks for the next disc, waits
-# for the drive to read it, and then does what disccensus.txt's section B does:
-# one `cyanrip -I` (nothing ripped), the drive's read-speed cap with it, the kernel's
-# lines about the drive, and the comparison with the disc before.
-#
-# YOU END IT: close the tray with no disc in it, or put back a disc this run has
-# already read. A disc is never counted twice. With no new disc in twelve hours
-# it ends by itself. The runs left over are recorded as declined by you, not as
-# failures. Twenty discs at most in one run (`run-block`'s own limit).
-#
-# In the Full acceptance run the census comes straight after Q (TASKS R356, the
-# owner's "Reorder, longer wait" of 2026-12-14), so every disc change you attend
-# falls in one evening: the census, then the unknown disc (Z10), then the
-# damaged disc (Z1), whose whole-disc secure re-read then runs overnight. The
-# disc already read is the reference disc, whose cap U and U2 probed. Leave the
-# damaged disc out of the census: the run asks for it by name after Z10. Put
-# the reference disc back to end the census, because the steps after it start
-# from it.
-log --- Z7. the Disc census: every other disc, one at a time ---
-run-size full
-log the tray opens for each disc; the console says what to do, and how to finish
-run-block censusdisc ×20 as census
-
-
-# --- Z14. THE CENSUS ALTERNATES: THE REFERENCE DISC AND ANOTHER, IN TURN ----
-# The fork's round 45 lap 1 S16 and S28 (their A; our lap 2 S26). What moves
-# the drive's read-speed cap is a change of disc or heat, and the census alone
-# cannot tell them apart: its discs go in one after another while the drive
-# warms. So after it, the cap is probed with the discs ALTERNATING: the
-# reference disc, the last disc the census counted, the reference disc again,
-# one `cyanrip -I` probe each (nothing ripped). The census's own probe of that
-# other disc makes four: another disc, the reference, the other again, the
-# reference again; `compare-drive-speed` says where the cap moved. Heat is
-# R4's (an hour's cooling).
-#
-# TWO MORE DISC CHANGES FOR YOU, each asked for by name: the disc you put in
-# last during the census, then the reference disc. The first step below asks
-# for nothing if you ended the census with the reference disc, as it asks. If
-# the census counted no disc, there is nothing to alternate with, and the rest
-# of this part is declined, not failed.
-#
-# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Z14).
-log --- Z14. the census alternates: the reference disc and another, in turn ---
-run-size full
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), to alternate with the last disc of the census
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed altrefone
-swap-disc 720 again the last disc you put in during the census (not the reference disc)
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed altother
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics) again, for the steps after the census
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed altreftwo
-compare-drive-speed
-record-kernel-log censusalternate
-# --- Z10. AN UNKNOWN DISC: THE RUN ASKS FOR ONE, AND RIPS IT AS UNKNOWN -----
-# TASKS R277, the owner's word of 2026-12-05: "make the full acceptance run test
-# for everything it can". The unknown-album path (Unknown-disc acceptance, its
-# own pre-built test) needs a disc MusicBrainz does not know, so the run asks for
-# one here, after the census and before the damaged disc (TASKS R356), with the
-# person already at the drive. The census
-# of 2026-12-04 found one: a 16-track disc that neither MusicBrainz nor
-# AccurateRip knows. A CD-R of your own recordings is the reliable kind.
-#
-# YOU CAN SKIP IT: put back a disc this run has already read (the reference disc),
-# or close the tray with no disc in it. With no new
-# disc in twelve hours it is skipped by itself. A disc MusicBrainz DOES know is
-# said so and skipped too. Each way, the part is DECLINED, not failed, as the
-# census's unused runs are.
-#
-# WHAT RUNS on a disc MusicBrainz does not know: Unknown-disc acceptance's
-# sections E, F and G, cut from unknowndiscacceptance.txt (Z11 to Z13): the
-# "Rip as unknown album" confirmation, two tracks ripped and graded as unknown
-# (the placeholder tags, the report recording the path, the accuracy checks),
-# and a cancel during the securing pass, which needs a disc AccurateRip does not
-# know either. Its A and B are the run's own A and B; its Q is the run's Q.
-#
-# AFTER IT the run asks for the damaged disc (Z1, TASKS R356: the last disc you
-# change that evening), and in the morning the last step (Z9) asks for the
-# reference disc back.
-log --- Z10. an unknown disc: the run asks for one, and rips it as an unknown album ---
-run-size full
-log the tray opens for a disc MusicBrainz does not know; put the reference disc back to skip this part
-run-block unknowndisc ×1 as unknown
-
-
-# --- Z1. THE DAMAGED DISC: THE RUN ASKS FOR IT, AND WAITS -------------------
-# TASKS R260, the owner's choices of 2026-12-04: "Everything, one run" and
-# "Yes, add a swap step". The run asks: the tray opens, the console says which
-# disc to put in, and the run waits up to twelve hours for the drive to read a
-# different disc. Putting the disc taken out back does not count; the tray
-# opens again.
-#
-# LAST OF THE SWAPS (TASKS R356, the owner's "Reorder, longer wait" of
-# 2026-12-14). The census (Z7) and the unknown disc (Z10) now come before it, so
-# every disc change you attend falls in one evening, and this one is the last:
-# its secure re-read (N2 to N5) then runs, and in the morning Z9 asks for the
-# reference disc back. On 2026-12-13 the re-read was cancelled at the old
-# ten-hour ceiling, at 96 % of track 18's fourth pass, and the census, the
-# unknown disc and Z9 never ran; on 2026-12-15 R356's sixteen hours ran out
-# too, so since TASKS R360 it re-reads tracks 1 to 17, about an hour.
-#
-# IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
-# the next swap (Z9's) is recorded as prevented: they need the damaged disc.
-#
-# THE PERSON IS HERE, SO THE BY-HAND EDGE CASES ARE HERE TOO (TASKS R265),
-# grouped so nobody is called back for them:
-#   * the tray closed with NO disc in it, before the damaged disc goes in: the
-#     drive and the window's disc read meet an empty tray; the swap waits on
-#     through it, because an empty tray is not a different disc;
-#   * what to do AFTER the run, by hand, each followed by one Disc census run:
-#     a suspend and wake, a restart, and a full power-off (Read-speed cap's own
-#     after-run steps, which the Full acceptance run's last section cannot say,
-#     since closing the console ends it).
-# `record-kernel-log emptytray` keeps the kernel's lines about the drive since
-# the run began, so a reset around the empty tray shows (observed, never caused).
-#
-# The damaged disc's own steps (Z2 to Z6) are Read-speed cap, damaged disc's sections
-# C to F, cut from drivecapdamaged.txt.
-log --- Z1. the damaged disc: the run asks for it and waits ---
-run-size full
-log >>> BY HAND, NOW: when the tray opens, take out the disc in it (the reference disc, or the unknown disc if Z10 ripped one), CLOSE THE TRAY WITH NOTHING IN IT, wait about 20 seconds, then open it again and put the damaged disc in. That is the last disc change until morning.
-log >>> AFTER THE RUN, BY HAND: suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
-swap-disc 720 the damaged disc (Roots Music: An American Journey, disc 1: the 18-track disc of 2026-10-21, 2026-11-29 and 2026-11-30)
-pick-release 1 600
-expect-tracks 18+
-record-kernel-log emptytray
-
-
-# GENERATED by scripts/emit_rig_scripts.py from drivecapdamaged.txt, sections C, D, D2, D3, E, E2, F (TASKS R260).
-# Edit drivecapdamaged.txt, never this file, then regenerate. What a cut changes
-# and why: uiscript/derived_blocks.py.
-
-
-# --- C. THE CAP AS FOUND ---------------------------------------------------
-
-log --- Z2. Read-speed cap, damaged disc C: the cap as found, with the damaged disc in ---
-run-size full
-cyanrip-timeout 900
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed damagedstart
-
-
-
-# --- D. TRACK 17 WITH PARANOIA OFF (HW-8) ----------------------------------
-# `-P 0` turns paranoia's re-reads off; the fork's salvage hook then reads a
-# failed request sector by sector (cyanrip_main.c, "WITH PARANOIA DISABLED").
-# The limit is two hours: past it the step kills the rip (SIGKILL, so its log
-# would have no footer), and the step says so. Its log and -j record are in the
-# bundle; record-accuracy says what AccurateRip made of it (info).
-
-log --- Z3. Read-speed cap, damaged disc D: track 17 alone at -P 0, then the cap ---
-run-size full
-cyanrip-timeout 7200
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 17 -D dcdamagedpzero (consumer) (diagnostics) (read-c2)
-cyanrip-timeout 900
-compare-c2-positions
-record-accuracy dcdamagedpzero dcdamagedpzero
-expect-drive-free 60
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed afterpzero
-
-
-
-# --- D2. TRACK 17 AT THE DEFAULT PARANOIA LEVEL, WITH C2 (the fork's K2) ----
-# The same track as D, read the way a secure rip reads it: paranoia on, and
-# `-Z 2`, read until two reads agree, at most three (`-r 3`). The record keeps
-# where paranoia reported its errors and which reads the drive's C2 pointers
-# flagged; `compare-c2-positions` lays one against the other, per track, as a
-# measurement (the fork's rule for C2: nothing here says a byte was wrong). The
-# limit is two hours; a rip killed at it writes no record, and the step says so.
-
-log --- Z15. Read-speed cap, damaged disc D2: track 17 at the default paranoia level with C2, laid against paranoia's errors ---
-run-size full
-cyanrip-timeout 7200
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 3 -Z 2 -l 17 -D dcdamagedctwo (consumer) (diagnostics) (read-c2)
-cyanrip-timeout 900
-compare-c2-positions
-record-accuracy dcdamagedctwo dcdamagedctwo
-expect-drive-free 60
-
-
-
-# --- D3. TRACK 18 WITH STALLS TIMED (the fork's W) ---------------------------
-# Paranoia off, so each read is the drive's own attempt and not paranoia's
-# retries, and `--stall-secs 2`, so cyanrip reports every read that has not
-# returned after two seconds and the record keeps the count and the longest,
-# by track and sector: the time one bad spot costs. The step's own time is in
-# the transcript beside it. A two-hour limit, as D's.
-
-log --- Z16. Read-speed cap, damaged disc D3: track 18 at -P 0 with --stall-secs 2: the time on one bad spot ---
-run-size full
-cyanrip-timeout 7200
-cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 18 --stall-secs 2 -D dcdamagedstall (consumer) (diagnostics)
-cyanrip-timeout 900
-record-read-stalls dcdamagedstall
-record-accuracy dcdamagedstall dcdamagedstall
-expect-drive-free 60
-
-
-
-# --- E. ONE SIGTERM 60 s INTO TRACK 18 (HW-22, HW-3's last case) ------------
-# The app's own rip of track 18 alone, cancelled 60 s in: the read is then deep
-# in the damaged area. `expect-drive-free 600` is the measurement: how long the
-# reader takes to finish the read in hand and let go, the step's own time in the
-# transcript, and the cancel's and the rescue's times in the app log
-# (`app-log`, `sigterm-world`). If ten minutes are not enough, that is the
-# finding, and the run stops before probing a drive still in use.
-
-log --- Z4. Read-speed cap, damaged disc E: track 18 alone, cancelled 60 s in: one SIGTERM, timed ---
-run-size full
-select-tracks 18
-album damaged sigterm (run) (ripper)
-rip
-log reading track 18 for 60 s, so the stop lands mid-read on the damaged area
-wait 60
-snapshot beforesigterm
-cancel-rip
-log cancel issued; timing how long the reader takes to let go
-expect-drive-free 600
-log HW-22: the cancel's time, then the rescue's SIGTERM and its outcome, from the app log
-app-log rip cancel requested by
-sigterm-world
-snapshot aftersigterm
-# A PRECONDITION FOR WHAT FOLLOWS, not a verdict on the stop: a reader still
-# holding the drive would share it with the probes below (two ripper processes
-# on one drive, mid-read on a damaged disc). The stop's evidence above is
-# already recorded, and the bundle is packed either way.
-abort-if-failed the reader still holds the drive after ten minutes (or the rip of track 18 did not start) — the probes below would share the drive with it; send the bundle as it is
-
-
-
-log --- Z5. Read-speed cap, damaged disc E2: the log the stop left ---
-run-size full
-# cyanrip writes its footer and signature from its SIGTERM handler, and the
-# track it was reading names its file in `File(s):`, written only in part
-# (HW-3's last case; the fork reads that line from the rip's log in the bundle).
-expect-status cancelled
-expect-log-well-formed
-expect-album-audit ripper_log_integrity argv_agreement
-
-
-
-# --- F. THE CAP AFTER, THE KERNEL'S LOG, AND THE COMPARISON ----------------
-
-log --- Z6. Read-speed cap, damaged disc F: the cap after the stop, the kernel's messages, and where the cap changed ---
-run-size full
-cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
-record-drive-speed aftersigterm
-record-kernel-log drivecapdamaged
-compare-drive-speed
-# GENERATED by scripts/emit_rig_scripts.py from securereread.txt, sections B, D, E, F (TASKS R260).
-# Edit securereread.txt, never this file, then regenerate. What a cut changes
-# and why: uiscript/derived_blocks.py.
-
-
-# --- B. THE SETTINGS THAT MAKE THIS A T1 RUN -------------------------------
-# 667 is this drive's true read offset (the bundled AccurateRip table's sentinel,
-# the hardware checklist, and a rip verified byte-identical against the EAC
-# baseline on 12 of 14 tracks all agree). `set-drive-offset` takes this
-# machine's own offset, or the AccurateRip list's, so nothing here needs editing.
-#
-# `set rip_goal archival` applies the whole preset, as choosing it in Settings
-# does — uniform secure re-read and offset-variant matches re-read. Asserting the
-# two fields afterwards is the check that the label means what it says.
-
-log --- N2. Secure re-read, damaged disc B: settings for a uniform secure re-read ---
-run-size full
-set-drive-offset
-expect-drive-offset
-skip-rest-if-failed the read offset for this drive is not known, so these settings are not trusted; the run carries on at the next section
-set output_format flac
-expect output_format flac
-set force_overread off
-expect force_overread off
-set rip_goal archival
-expect rip_goal archival
-expect secure_rerip_dynamic off
-expect rerip_offset_variant on
-set secure_rerip_matches 2
-expect secure_rerip_matches 2
-set ctdb_verify_after_rip on
-set verify_flac_after_rip on
-set write_eac_log_after_rip on
-snapshot damagedsettingsdone
-
-
-
-# --- D. THE RIP ------------------------------------------------------------
-# ALL tracks. The fork's advice was that two tracks suffice for the inequality
-# and they are right — but they also said the interesting case is a track needing
-# three or more reads, and that is a property of the disc rather than of the
-# selection. Ripping everything is the only way to give the disc a chance to
-# produce one, and if it does we report which track.
-#
-# 21600 is the time this step EXPECTS. Since 2026-12-01 (TASKS R253) the wait
-# goes on past it while the rip is still reading, up to the runner's ten-hour
-# ceiling (`MAX_RIP_WAIT_S`); an over-ceiling request is honoured at the
-# ceiling, never refused: an over-cap request used to fail instantly and wait
-# ZERO seconds, which is what destroyed this section once already.
-#
-# THIS NUMBER WAS 10800 AND IT WAS WRONG, twice over. The comment here claimed
-# "10800 is the runner's cap" -- it is not, and has not been since the cap became
-# six hours -- and then reasoned from that stale ceiling to a budget it knew was
-# short, in a paragraph that says uniform mode "roughly doubles a pass measured
-# at up to 2h45m" and concludes with three hours. Doubling 2h45m is 5h30m.
-#
-# Measured, on 2026-09-03, on this rig: a whole-disc uniform secure re-read took
-# 3h05m in one section and 3h07m in another, and the section that budgeted 10800
-# timed out at 10800.1s with track 5 still re-reading. The cost of over-budgeting
-# is an unattended run finishing early; the cost of under-budgeting was four
-# cascading failures and an ARCHIVAL section that produced no evidence at all.
-
-log --- N3. Secure re-read, damaged disc D: the rip: tracks 1 to 17, each read at least twice ---
-run-size full
-set rip_goal archival
-expect rip_goal archival
-expect output_format flac
-log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes 11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall
-select-tracks 1-17
-album damaged secure reread (run) (ripper)
-rip
-wait-for-rip 10800
-snapshot damagedafterrip
-screenshot damagedafterrip
-# `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE
-# script most likely to meet the disc that disproves it. The status line after a
-# rip whose re-reads disagreed carries the read-stability warning, not "Done" --
-# deliberately, so an unattended user is never told "ripped cleanly" over a track
-# that never read reproducibly. This script rips every track precisely to give
-# the disc a chance to produce such a track, so asserting "Done" here was asking
-# the run to fail when it succeeded at its own purpose.
-expect-rip-complete
-expect-verification
-
-
-
-# --- E. THE MEASUREMENT ----------------------------------------------------
-# `rig-check` parses the rip's own log and reports the per-track sum, the disc
-# total, whether `Scope:` was present, and whether the inequality held. That row
-# is the evidence the handshake round is waiting for.
-
-log --- N4. Secure re-read, damaged disc E: rig-check: the paranoia relationship ---
-run-size full
-rig-check
-snapshot damagedafterrigcheck
-
-
-
-# --- F. LEAVE THE RIG AS WE FOUND IT ---------------------------------------
-# Uniform secure re-read doubles every future rip on this machine, so it goes
-# back. The read offset is NOT restored: it is this drive's own offset and
-# putting it back to 0 would be the mis-configuration.
-
-log --- N5. Secure re-read, damaged disc F: restoring ---
-run-size full
-set rip_goal fast_verified
-expect rip_goal fast_verified
-expect secure_rerip_dynamic on
-set write_eac_log_after_rip on
-set debug_logging off
-expect force_overread off
-expect-drive-offset
-expect-dialog none
-snapshot damagedatend
-# GENERATED by scripts/emit_rig_scripts.py from drivecap.txt, sections J (TASKS R260).
-# Edit drivecap.txt, never this file, then regenerate. What a cut changes
-# and why: uiscript/derived_blocks.py.
-
-
-# --- J. BY HAND: CLOSE THIS CONSOLE WHILE A RIP READS (the fork's PP-13) ----
-# The fork's footer is to be written within 8 s of the script console closing
-# mid-rip (our round 44 lap 2 S26): we read the time the console closed from the
-# app log ("script console closing with a run in flight") and the footer from the
-# rip's own log in the bundle. Closing the console ends the script, so this is
-# the LAST section: nothing after it could run.
-#
-# WHAT CLOSING THE CONSOLE DOES (read from the code, 2026-12-03). The window's
-# close button stops the run (`ScriptConsoleDialog.closeEvent` ->
-# `ScriptRunner.stop`); Esc does not (`reject` ignores it while a run is in
-# flight). Every step not reached is recorded as skipped. A rip the `rip` step
-# started is cancelled through the window's own Cancel
-# (`ScriptRunner._cancel_own_rip`), so it gets what every Cancel gets: the
-# wrapper's SIGTERM, the device-scoped rescue 5 s later, and the wait for the
-# rip's log; and the session waits for that rip to stop before it puts the
-# settings back and packs the bundle (`_acceptance_rip_at_end`).
-#
-# WHY AN APP RIP, AND NOT ONE OF SECTION E'S `cyanrip` STEPS (lap 2 S26 said
-# "the track-3 rip"). Closing the console during a `cyanrip` step SIGKILLs the
-# step's host process group and SIGTERMs the reader in the container as exit
-# work (`_free_the_jobs_drive`), but the session does not wait for that reader:
-# it packs at once, so the bundle could hold the log before its footer, and the
-# check would read our packing, not the fork's footer. The app rip is the path
-# the session waits for. A whole-disc rip gives you minutes to close it in.
-#
-# IF YOU DO NOT CLOSE IT, the rip finishes, the line after it says PP-13 did not
-# run, and the run ends as any other: nothing is lost but this one check.
-
-log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
-run-size full
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), which this run began with, for its last step
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
-expect-tracks 5+
-abort-if-failed the reference disc is not in the drive, so there is no rip for you to stop; the run ends here
-set rip_goal fast_verified
-expect output_format flac
-select-tracks all
-album drivecap console close (run) (ripper)
-rip
-wait 30
-log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
-log >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
-wait-for-rip 21600
-# Reached only if the console stayed open: the rip then ran to its end, and
-# like every rip a script waits for, it must have finished whole.
-expect-rip-complete
-log PP-13 NOT RUN: the rip finished with the console still open. Nothing else is lost; send the bundle as above.
-expect-verification

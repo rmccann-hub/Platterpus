@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- The Full acceptance run asks for you first and then finishes by itself (TASKS R362, your choice of 2026-12-16). Start it with the reference disc in and stay for its first one to two hours: about two minutes in it asks for each census disc, the census's last disc and the reference disc in turn, a disc MusicBrainz does not know, and the damaged disc, whose tests and re-read take about an hour and a quarter; then it asks for the reference disc back and, a few minutes later, for one press of the drive's eject button. After that it runs the reference disc's tests alone, about eleven hours, and ends with nothing for you to do. On 2026-12-14 the disc changes came at 4 to 5 in the morning. Closing the test window while a rip reads, which ends a run, is now its own short test, **Close the console mid-rip**: run it after the Full acceptance run, with the reference disc still in. Full acceptance, one disc, is unchanged.
 - The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.
 
 ### Fixed

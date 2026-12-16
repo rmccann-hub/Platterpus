@@ -188,19 +188,38 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: 10800`, no `overnight`), with one `log` line saying why; the header and Z1's
 #: comments give its new length: 1332 steps to 1333 (1583 expanded). The
 #: one-disc file has no damaged disc and does not change (1197).
+#: Re-pinned 2026-12-16 for TASKS R362, the owner's "Your turns first
+#: (Recommended)": every part that needs the person runs straight after U3
+#: (the census, Z14, Z10, the damaged disc's part and N2 to N5), then Z17, a
+#: new section asking for the reference disc back (its by-hand lines, the after-
+#: run ones moved from Z1, E's question again, what N5 left asserted, the
+#: runner's own `cyanrip-timeout 300`), then X7 cut alone (`lockedeject`, with
+#: the reference release asked again), then the reference disc's part to Q, the
+#: run's last section; Z9 leaves the Full run for a test of its own; N5 no
+#: longer turns debug logging off (a `log` line); the header, the banner, Z1, the
+#: census, Z14, Z10 and Q's closing lines say the new order: 1333 steps to 1329
+#: (1579 expanded). The one-disc file changes only in Q's closing banner, four
+#: `log` lines for four (still 1197): it keeps the order it always had.
+#: Pinned the same day: `closeconsole.txt`, the Close the console mid-rip test
+#: (its opening, three setup blocks and Z9), 49 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "111b95f5269592d9412e2575751f40269b14cbdb3288bed64d5aba633958d5a1",
-        1333,
+        "d3ced2d9abfb3be18b07faa1b64de6ed6fb74901b2371323ede7656ba3f49164",
+        1329,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "5997b80e8db942f8a4c159cbd11b020a05b143a65a7886da131afae4b95a2ed4",
+        "b2195d0f751ccba676dad38561f776fa20bf9a042151b97d0dd412b7fb673e50",
         1197,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
         81,
+    ),
+    # TASKS R362: the Full run's old last step, Z9, on its own.
+    "closeconsole.txt": (
+        "bd0b6bd07a18a63111ca4f4c059918c9f24bd42e59fe187d1264d3f854d60251",
+        49,
     ),
 }
 
@@ -217,6 +236,18 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "settingsdialogs",
         "disc",
         "drivespeedstart",
+        # TASKS R362 (the owner, 2026-12-16, "Your turns first"): every part that
+        # needs the person, straight after the opening, in their first one to
+        # two hours; X7's press last, a few minutes after the reference disc is
+        # back. Then the reference disc alone, and the run ends by itself at Q.
+        "censusloop",
+        "censusalternate",  # the fork's A (round 45): Z14
+        "unknownswap",
+        "damagedswap",
+        "damagedtests",
+        "damagedsecure",
+        "referenceback",  # Z17
+        "lockedeject",  # X7, cut alone
         "wholedisc",
         "overwrite",
         "cancelrecovery",
@@ -241,26 +272,16 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "isrctests",
         "overreadtests",
         "drivespeedtests",
-        "drivecaptests",
+        "drivecapunattended",  # Read-speed cap less X7 (R362)
         # TASKS R265: the speed ends, after Read-speed cap's measurements.
         "driveedges",
         "drivespeedend",
         "pregaps",
         "installation",
-        "defaults",
-        # TASKS R356 (the owner, 2026-12-14): every attended swap first, in one
-        # evening (the census, then the unknown disc of R277), and the damaged
-        # disc last, so its secure re-read (R277) runs overnight.
-        "censusloop",
-        "censusalternate",  # the fork's A (round 45): Z14
-        "unknownswap",
-        "damagedswap",
-        "damagedtests",
-        "damagedsecure",
-        "consoleclose",
+        "defaults",  # Q, last: the run ends by itself (R362; Z9 is its own test)
     )
     assert len(blocks.QUICK_ORDER) == 8
-    # The floor under the hash sweep below: both generated files are pinned.
+    # The floor under the hash sweep below: every generated file is pinned.
     assert (
         set(PINNED)
         == set(blocks.GENERATED_FILES)
@@ -268,6 +289,7 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
             "fullacceptance.txt",
             "fullacceptanceonedisc.txt",
             "quickcheck.txt",
+            "closeconsole.txt",
         }
     )
 
@@ -385,7 +407,11 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1583), ("quickcheck", "quickcheck.txt", 81)],
+    [
+        ("full", "fullacceptance.txt", 1579),
+        ("quickcheck", "quickcheck.txt", 81),
+        ("closeconsole", "closeconsole.txt", 49),
+    ],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int
@@ -556,18 +582,27 @@ def test_the_scripts_folder_lists_files_by_name_and_skips_the_rest(
 def test_the_one_disc_run_is_the_full_run_less_its_swaps_and_asks_for_no_disc() -> None:
     """*"split up full acceptance into the primary which will be mutiple disks
     and such, and one that is 1 disk at a time"*: every block of the Full run
-    but its header and the five that ask for another disc, in the Full run's
-    order, and not one `swap-disc` that could ask for a disc."""
+    but its header and the parts that ask for another disc, and not one
+    `swap-disc` that could ask for a disc.
+
+    TASKS R362 (the owner's "Your turns first", 2026-12-16) moved the Full run's
+    parts that need the person to its start and took Z9 out of it; the one-disc
+    run swaps nothing and keeps the order it always had. So it is the Full run
+    less its header and YOUR_TURNS, in the Full run's order, with Read-speed cap
+    whole (X7 inside it, where it always ran) and Z9 still last."""
     order = blocks.ONE_DISC_ORDER
     assert order[0] == "onediscstart"
+    whole = {variant: name for name, variant in blocks.FULL_VARIANTS.items()}
     assert order[1:] == tuple(
-        name
+        whole.get(name, name)
         for name in blocks.FULL_ORDER
-        if name != "fullstart" and name not in blocks.MULTI_DISC
-    )
+        if name != "fullstart" and name not in blocks.YOUR_TURNS
+    ) + (blocks.CONSOLE_CLOSE,)
+    assert order[1:] == blocks.REFERENCE_RUN
     # A floor, so the check cannot pass by leaving everything out.
-    assert len(order) >= len(blocks.FULL_ORDER) - len(blocks.MULTI_DISC)
-    assert blocks.MULTI_DISC <= set(blocks.FULL_ORDER)
+    assert len(order) >= len(blocks.FULL_ORDER) - len(blocks.YOUR_TURNS)
+    assert blocks.MULTI_DISC <= set(blocks.YOUR_TURNS) <= set(blocks.FULL_ORDER)
+    assert not set(blocks.YOUR_TURNS) & set(order)
     text, problem = blocks.joined_text(order)
     assert not problem
     swaps = [

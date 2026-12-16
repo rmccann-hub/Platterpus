@@ -107,7 +107,7 @@ set rip_goal fast_verified
 expect rip_goal fast_verified
 expect secure_rerip_dynamic on
 set write_eac_log_after_rip on
-set debug_logging off
+log debug logging stays as the run set it: a Full acceptance run turns it off in Q, its last section, and every run puts your own setting back when it ends
 expect force_overread off
 expect-drive-offset
 expect-dialog none

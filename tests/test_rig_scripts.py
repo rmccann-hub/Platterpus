@@ -815,15 +815,42 @@ def _declared_severities() -> dict[str, str]:
     return out
 
 
+#: The acceptance runs whose sections the severity and tier tables declare: the
+#: Full run, and the one-disc run cut from the same blocks. Until TASKS R362 the
+#: one-disc run's sections were all the Full run's; since then Z9 (closing the
+#: console mid-rip) runs in the one-disc run and not the Full one, which ends by
+#: itself, so a table swept from the Full run alone would call Z9's row stale
+#: while a run still carries it.
+_ACCEPTANCE_RUNS: Final[tuple[str, ...]] = (
+    "fullacceptance.txt",
+    "fullacceptanceonedisc.txt",
+)
+
+
 def _script_sections() -> list[str]:
-    """Section letters derived from the script, not typed here."""
-    text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    """Section letters derived from the acceptance runs, not typed here.
+
+    In the Full run's order, then any section only the one-disc run carries.
+    """
     found: list[str] = []
-    for line in text.splitlines():
-        m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
-        if m:
-            found.append(m.group(1))
+    for name in _ACCEPTANCE_RUNS:
+        text = (RIG_SCRIPTS / name).read_text(encoding="utf-8")
+        for line in text.splitlines():
+            m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
+            if m and m.group(1) not in found:
+                found.append(m.group(1))
     return found
+
+
+def test_the_sections_swept_include_z9_from_the_one_disc_run_alone() -> None:
+    """TASKS R362: Z9 left the Full run and stays in the one-disc run, so the
+    sweep's population must read both, or Z9's declared severity is called
+    stale while a run still carries it; and the Full run must not carry it."""
+    full = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
+    one = (RIG_SCRIPTS / "fullacceptanceonedisc.txt").read_text(encoding="utf-8")
+    assert "log --- Z9. " not in full, "closing the console ends a run: not Full's"
+    assert "log --- Z9. " in one
+    assert "Z9" in _script_sections() and "Z17" in _script_sections()
 
 
 def test_every_acceptance_section_is_classified_in_advance() -> None:

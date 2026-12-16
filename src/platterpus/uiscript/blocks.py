@@ -165,6 +165,11 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("overreadtests", "Over-read probe", KIND_EXTRA, _ALL, True),
     Block("drivespeedtests", "Drive speed", KIND_EXTRA, _ALL, True),
     Block("drivecaptests", "Read-speed cap", KIND_EXTRA, _ALL, True),
+    # The Full run's own Read-speed cap (TASKS R362): the same sections less X7,
+    # whose eject-button press needs the person and so runs last of YOUR_TURNS,
+    # cut alone as `lockedeject`. The other runs keep `drivecaptests` whole.
+    Block("drivecapunattended", "Read-speed cap", KIND_EXTRA, _ALL),
+    Block("lockedeject", "The locked eject, by hand", KIND_EXTRA, _REF),
     Block("driveedges", "Speed ends: -S 1 and -S 40", KIND_EXTRA, _ALL),
     Block("drivespeedend", "Read-speed cap at the end", KIND_FULL, _RD, True),
     Block("pregaps", "Pregap agreement", KIND_FULL, combinable=True),
@@ -175,13 +180,10 @@ BLOCKS: Final[tuple[Block, ...]] = (
         combinable=True,
     ),
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
-    # After Q: the parts that need another disc, each asked for in the console
+    # The parts that need another disc, each asked for in the console
     # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
-    # THE ORDER IS THE OWNER'S (2026-12-14, TASKS R356, "Reorder, longer wait"):
-    # every swap the person attends first, in one evening (the census, then the
-    # unknown disc), and the damaged disc LAST of the swaps, because its secure
-    # re-read (tracks 1 to 17 since R360) runs after it, and nothing after that
-    # needs a person until Z9 asks for the reference disc in the morning.
+    # Listed here in the order they run; WHERE they run in the Full acceptance
+    # run is :data:`YOUR_TURNS`, below (TASKS R362: first, while you are there).
     Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
     # The fork's A (round 45): the reference disc and the census's last disc in
     # turn, so a change of disc is measured apart from heat.
@@ -190,7 +192,12 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
     Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
     Block("damagedsecure", "Secure re-read of the damaged disc", KIND_EXTRA, _DAMAGED),
-    # Read-speed cap's last section, LAST of all: closing the console ends the run.
+    # Your last turn (TASKS R362): the reference disc back, then the run goes on
+    # alone and ends by itself.
+    Block("referenceback", "The reference disc, back", KIND_EXTRA),
+    # Read-speed cap's last section: closing the console ends the run, so it is
+    # LAST of the one-disc run and the Drive tests bundle. Not in the Full run
+    # since TASKS R362, whose end needs nobody: it is its own pre-built test.
     Block("consoleclose", "Close the console mid-rip (PP-13)", KIND_EXTRA, _REF),
     # --- The Quick check, cut the same way ---------------------------------
     Block("quickstart", "Quick check: header", KIND_QUICK),
@@ -208,6 +215,8 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block(
         "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
     ),
+    # The Close the console mid-rip test's own opening (TASKS R362).
+    Block("closeconsolestart", "Close the console mid-rip: what it is", KIND_PART),
     Block(
         "onediscstart",
         "Full acceptance run, one disc: header and settings baseline",
@@ -218,9 +227,89 @@ BLOCKS: Final[tuple[Block, ...]] = (
 #: Name → block.
 BY_NAME: Final[dict[str, Block]] = {block.name: block for block in BLOCKS}
 
+#: **YOUR TURNS, FIRST** (TASKS R362, the owner's *"Your turns first
+#: (Recommended)"* of 2026-12-16). Every part of the Full acceptance run that
+#: needs the person, in the order it asks: the census of every other disc (Z7,
+#: Z8) and its alternation with the reference disc (Z14), the unknown disc
+#: (Z10), the damaged disc's part (Z1 to Z6 with Z15 and Z16, then its secure
+#: re-read N2 to N5), the reference disc back (Z17) and last the eject-button
+#: press under a locked rip (X7). They run straight after the opening, in the
+#: run's first one to two hours, so the person is there for all of them.
+#:
+#: **X7 last, on purpose.** It rips the reference disc, so it goes where that
+#: disc is in and costs no swap: after Z14, or after Z17. After Z17 the press
+#: comes a few minutes after the disc goes back, and the rest of its rip (37
+#: minutes on 2026-12-14, track 3 re-read) runs with nobody waiting; after Z14
+#: the person would wait through that rip before Z10 could ask for a disc.
+#:
+#: **Why this replaced R356's order** (2026-12-14: the reference disc first, the
+#: swaps after Q, in one evening). The run of 2026-12-14 reached its first
+#: by-hand step after 10 h 15 min, not the 6 to 9 h it estimated for itself, so
+#: the owner's disc changes fell at 4 to 5 AM. Put first, they cannot drift with
+#: the estimate: the long part runs after them, alone, and ends by itself.
+YOUR_TURNS: Final[tuple[str, ...]] = (
+    "censusloop",
+    "censusalternate",
+    "unknownswap",
+    "damagedswap",
+    "damagedtests",
+    "damagedsecure",
+    "referenceback",
+    "lockedeject",
+)
+
+#: How a test's "Runs, in order" line names YOUR_TURNS when it runs all of them
+#: in a row, as the Full run does: one entry, where they fall. Short on purpose:
+#: Run tests opens at most 1,034 px tall on a 1,100 px screen
+#: (`tests/test_ui_opens_full_size.py`), and the Close the console mid-rip test
+#: (R362) took one list row of that; measured 2026-12-16 at the pinned font, a
+#: title over about 43 characters makes What will run one line taller, over it.
+YOUR_TURNS_TITLE: Final[str] = "Your turns: every disc, the eject button"
+
+#: Where the Full run's opening ends and YOUR_TURNS begin: after U and U3, so
+#: the drive's cap and accurate stream are read before anything else reads, as
+#: their sections say ("the drive as the run found it"), and the census's first
+#: disc is compared with the reference disc U probed. Before it: the header, the
+#: baseline, A (the ripper, which stops the run), B and E (the offset and the
+#: reference disc identified, which stop it too), about two minutes.
+FULL_OPENING_ENDS_AFTER: Final[str] = "drivespeedstart"
+
+#: The Full run's own version of a block the other runs keep whole: Read-speed
+#: cap less X7, which runs among YOUR_TURNS.
+FULL_VARIANTS: Final[dict[str, str]] = {"drivecaptests": "drivecapunattended"}
+
+#: Closing the script console ends a run, so a step that needs it cannot sit in
+#: a run that must end by itself: the Full run leaves it out (R362) and the Close
+#: the console mid-rip test runs it on its own. The one-disc run and the Drive
+#: tests bundle still end with it.
+CONSOLE_CLOSE: Final[str] = "consoleclose"
+
+#: The reference-disc run, in the catalogue's order, as it always ran: every
+#: Full and extra block but the Full run's header, YOUR_TURNS and the Full run's
+#: variants. The one-disc run is its own header and these; the Full run is its
+#: header, these up to :data:`FULL_OPENING_ENDS_AFTER`, YOUR_TURNS, then the rest.
+REFERENCE_RUN: Final[tuple[str, ...]] = tuple(
+    block.name
+    for block in BLOCKS
+    if block.kind in (KIND_FULL, KIND_EXTRA)
+    and block.name != "fullstart"
+    and block.name not in YOUR_TURNS
+    and block.name not in FULL_VARIANTS.values()
+)
+
+_OPENING: Final[int] = REFERENCE_RUN.index(FULL_OPENING_ENDS_AFTER) + 1
+
 #: The Full acceptance run, in order: joined, these ARE ``fullacceptance.txt``.
-FULL_ORDER: Final[tuple[str, ...]] = tuple(
-    block.name for block in BLOCKS if block.kind in (KIND_FULL, KIND_EXTRA)
+#: The opening, YOUR_TURNS, then the reference disc alone to Q, its last section.
+FULL_ORDER: Final[tuple[str, ...]] = (
+    ("fullstart",)
+    + REFERENCE_RUN[:_OPENING]
+    + YOUR_TURNS
+    + tuple(
+        FULL_VARIANTS.get(name, name)
+        for name in REFERENCE_RUN[_OPENING:]
+        if name != CONSOLE_CLOSE
+    )
 )
 
 #: The Full acceptance run's extras (TASKS R260): every section in them is
@@ -236,7 +325,7 @@ EXTRAS: Final[frozenset[str]] = frozenset(
 #: time"*). Read by the test that holds the one-disc run to "no swap".
 MULTI_DISC: Final[frozenset[str]] = frozenset(
     {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
-    | {"censusalternate"}
+    | {"censusalternate", "referenceback"}
 )
 
 #: Blocks a test's "Runs, in order" line does not name: each is the second half
@@ -244,11 +333,20 @@ MULTI_DISC: Final[frozenset[str]] = frozenset(
 #: line one entry longer and Run tests one line taller, at its height cap.
 UNTITLED: Final[frozenset[str]] = frozenset({"fullbaseline"})
 
-#: The one-disc Full acceptance run, in order: its own header, then every block
-#: of the Full acceptance run after the Full run's header except
-#: :data:`MULTI_DISC`. Joined, these ARE ``fullacceptanceonedisc.txt``.
-ONE_DISC_ORDER: Final[tuple[str, ...]] = ("onediscstart",) + tuple(
-    name for name in FULL_ORDER if name != "fullstart" and name not in MULTI_DISC
+#: The one-disc Full acceptance run, in order: its own header, then the
+#: reference-disc run as it always ran (R362 left it as it was: it swaps nothing,
+#: and its last step, Z9, is still the person's). Joined, these ARE
+#: ``fullacceptanceonedisc.txt``.
+ONE_DISC_ORDER: Final[tuple[str, ...]] = ("onediscstart",) + REFERENCE_RUN
+
+#: The Close the console mid-rip test (TASKS R362): what it is, the setup Z9
+#: needs, and Z9. Joined, these ARE ``closeconsole.txt``.
+CLOSE_CONSOLE_ORDER: Final[tuple[str, ...]] = (
+    "closeconsolestart",
+    NEED_RIPPER,
+    NEED_OFFSET,
+    NEED_REFERENCE,
+    CONSOLE_CLOSE,
 )
 
 #: The Quick check, in order: joined, these ARE ``quickcheck.txt``.
@@ -261,6 +359,7 @@ GENERATED_FILES: Final[dict[str, tuple[str, ...]]] = {
     "fullacceptance.txt": FULL_ORDER,
     "fullacceptanceonedisc.txt": ONE_DISC_ORDER,
     "quickcheck.txt": QUICK_ORDER,
+    "closeconsole.txt": CLOSE_CONSOLE_ORDER,
 }
 
 

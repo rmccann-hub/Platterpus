@@ -9,44 +9,43 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 17 to 27 hours at the test rig's
-#                               recorded speed (19 to 29 while a newer
+#                     Full      about 14 to 22 hours at the test rig's
+#                               recorded speed (15 to 24 while a newer
 #                               build is tested; Run tests works out
 #                               yours), plus the time you take to swap
-#                               discs and the damaged disc's hard tracks
-#                               (TASKS R260, the owner's "Everything, one
-#                               run", and R277, "test for everything it
-#                               can"): the main run below,
-#                               about 2 to 2.5 hours on a healthy disc in the
-#                               rig's drive, and about 16 minutes more for
-#                               K5 to K8 (TASKS R217), while a round compares two builds
-#                               (P5 and P6 run), under 2 hours when it does
-#                               not, and up to 6 on a slow drive, and about
-#                               70 minutes more for R3 and R4 (the fork's T4
-#                               and T3: a cache probe while hot, then an
-#                               hour's cooling and tracks 3 and 5); then every
-#                               other pre-built test that uses the reference
-#                               disc, once (W1 to X6: Drive mode, Disc ISRC,
-#                               the over-read probe, Drive speed and Drive
-#                               cap, about 2 to 3.5 hours); then Q; then the
-#                               run ASKS, in its console, for every other
-#                               disc you have (Z7 and Z8, the Disc census,
-#                               about 2 minutes a disc), for the census's
-#                               last disc and the reference disc in turn
-#                               (Z14, two more changes), for a disc
-#                               MusicBrainz does not know (Z10, about 15
-#                               minutes, or skip it) and LAST for the
-#                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
-#                               to 6 hours, then N2 to N5, its secure
-#                               re-read of tracks 1 to 17, about an hour
-#                               on that disc: TASKS R360); in the
-#                               morning (Z9) it asks for the reference disc
-#                               back, and for you to close the console while
-#                               a rip reads. START IT AND LEAVE IT: everything
-#                               before Z7 is unattended, Z7 waits up to
-#                               twelve hours for you, and every disc change
-#                               you attend falls in that one evening (TASKS
-#                               R356, the owner's order of 2026-12-14).
+#                               discs, the damaged disc's re-read and its
+#                               hard tracks (TASKS R260, the owner's
+#                               "Everything, one run", and R277, "test for
+#                               everything it can"). On the rig's own
+#                               drive on 2026-12-14: about two hours with
+#                               you, then about eleven alone.
+#                   YOUR TURNS FIRST, THEN IT ENDS BY ITSELF (TASKS R362, the
+#                   owner's "Your turns first (Recommended)" of 2026-12-16).
+#                   Start it with the reference disc in, and STAY FOR ITS FIRST
+#                   ONE TO TWO HOURS. About two minutes in (after A to E2, U and
+#                   U3), it asks, in its console, for every other disc you have
+#                   (Z7 and Z8, the Disc census, about 2 minutes a disc; leave
+#                   the damaged disc out, and end it by putting the reference
+#                   disc back), then for the census's last disc and the
+#                   reference disc in turn (Z14, two more changes), for a disc
+#                   MusicBrainz does not know (Z10, about 15 minutes, or skip
+#                   it), and for the damaged disc (Z1, closing the tray empty
+#                   first). Its part (Z2 to Z6 with Z15 and Z16) and its secure
+#                   re-read of tracks 1 to 17 (N2 to N5, TASKS R360) take about
+#                   an hour and a quarter; then it asks for the reference disc
+#                   back (Z17), your last disc change, and a few minutes later
+#                   X7 asks you to press the drive's eject button once while a
+#                   rip holds the tray locked. Then you can go: the reference
+#                   disc runs everything else alone, about eleven hours on the
+#                   rig (F to Q: the main run, about 2 to 2.5 hours on a
+#                   healthy disc, 16 minutes more for K5 to K8, under 2 hours
+#                   more while a round compares two builds; R3 and R4's 70
+#                   minutes of heat and cooling; every other reference-disc
+#                   test once, W1 to X6, about 2 to 3.5 hours; then Q), and the
+#                   run ENDS BY ITSELF at Q, needing nobody. The step that
+#                   closed the console mid-rip (Z9, the fork's PP-13) left the
+#                   run, since closing the console ends it: it is its own short
+#                   test, Close the console mid-rip, for when you are back.
 #                               These are typical figures, not a record: the
 #                               run states its own estimate when it starts
 #                               and after section E (run-estimate), and the
@@ -69,8 +68,10 @@
 # section it leaves out as declined, so its transcript still lists them.
 #
 # NOTHING IN THIS FILE NEEDS EDITING. No album name, no track count, no path,
-# and — as of this version — no cyanrip build tag either. Put any ordinary
-# audio CD in the drive, start it, and go to bed.
+# and — as of this version — no cyanrip build tag either. Put the reference
+# disc in the drive and start it; a Full acceptance run needs you for its first
+# one to two hours (above), a Standard or Quick run not at all, and then go to
+# bed.
 #
 # AND IT IS RE-RUNNABLE, which it was not before. Every `album` line carries
 # `(run)`, expanding to this run's own timestamp, so a second run never lands on
@@ -195,11 +196,38 @@
 # why. Accepted. The alternative spends the night before learning the ripper was
 # not installed.
 #
+# YOUR TURNS FIRST, AND THAT ORDER BENDS THE ONE ABOVE (TASKS R362, the owner's
+# "Your turns first (Recommended)" of 2026-12-16). Every step that needs you
+# comes straight after the opening (A to E2, U and U3, about two minutes): the
+# census and its alternation (Z7, Z14), the unknown disc (Z10), the damaged
+# disc's part and its re-read (Z1 to Z6, Z15, Z16, N2 to N5), the reference disc
+# back (Z17) and X7's eject-button press. Then the reference disc runs F to Q
+# alone, cheapest first as above, and the run ends by itself. Until R362 the
+# swaps came after Q (R356, 2026-12-14, "in one evening"); the run of
+# 2026-12-14 reached its first by-hand step after 10 h 15 min, so the disc
+# changes fell at 4 to 5 AM. Put first, they cannot drift with the estimate.
+# What it costs, said rather than hidden:
+#   * the damaged disc's rips (Z2 to Z6, N3) come before the first reference
+#     rip (F), so "least likely to fail first" holds within each part, not
+#     across the run; A, B and E still stop a wrong ripper, an unknown offset
+#     or an unidentified disc before any of them;
+#   * the census and Z14 now read a cold drive, two minutes in, where they
+#     read a drive eleven hours warm; Z14's alternation still tells a change
+#     of disc from heat, and R4's hour of cooling is still the heat side;
+#   * Z4's stop (the reader still holding the drive ten minutes after its
+#     SIGTERM) now ends the run before the reference disc's eleven hours,
+#     where it used to end only its last hour; it ends it while you are there.
+# U and U3 stay in the opening, before the census, because they read the drive
+# as the run found it, which only the run's first reads can; R1's cold start,
+# R's heat soak, R2 to R4 and U2 stay in the reference disc's part, where they
+# measure the drive over the night.
+#
 # THE RULE THAT MAKES THIS SAFE TO LEAVE UNATTENDED: a FINDING never stops the
-# batch. Only `abort-if-failed` does, at three preconditions (A the wrong ripper,
-# B an unknown offset, E the disc not identified). Every other check fails loudly
-# and the run continues. A run that stops at the first problem hides every
-# problem behind it, and a disc pass costs hours you do not get back.
+# batch. Only `abort-if-failed` does, at its preconditions (A the wrong ripper,
+# B an unknown offset, E the disc not identified, Z4 a reader that will not let
+# go of the drive, and Z17 the reference disc not back). Every other check fails
+# loudly and the run continues. A run that stops at the first problem hides
+# every problem behind it, and a disc pass costs hours you do not get back.
 #
 # -----------------------------------------------------------------------------
 # WHAT THIS RUN IS FOR: the hardware close of whichever handshake round is open
@@ -247,10 +275,10 @@
 
 log =============================================================
 log FULL ACCEPTANCE RUN - end to end, one pass
-log order: cheapest and least likely to fail first
-log the first rip is section F; the long one is section N
-log a Full acceptance run then runs every other reference-disc test (W1 to X6),
-log and at the end asks here for the census discs, a disc MusicBrainz
-log does not know and, last, the damaged disc, whose re-read runs overnight
+log a Full acceptance run first asks here for every disc that needs you, for
+log about two hours: the census, a disc MusicBrainz does not know, the damaged
+log disc, the reference disc back, the eject button; then it runs alone, the
+log cheapest and least likely to fail first (the first rip on the reference
+log disc is F, the long ones N and R), and ends by itself
 log =============================================================
 
