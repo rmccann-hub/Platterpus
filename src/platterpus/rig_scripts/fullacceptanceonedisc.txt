@@ -2850,10 +2850,10 @@ expect-dialog none
 snapshot atend
 
 log =============================================================
-log A STANDARD OR QUICK RUN IS DONE HERE. A Full acceptance run goes on: it
-log asks in this console for the damaged disc, then for each disc
-log of the census and for a disc MusicBrainz does not know, and its
-log last step is yours (Z9). Either way:
+log DONE. A Full, Standard or Quick run ends here, by itself: a Full
+log acceptance run asked for every other disc at its start (TASKS R362).
+log Only Full acceptance, one disc, goes on, to one last step that is
+log yours (Z9: close this console while a rip reads). Either way:
 log Send the ONE file this run made: its test bundle, in the
 log folder of files to send, ~/platterpus-rig/bundles/, named for
 log this test and the time it ran. The window names it and opens

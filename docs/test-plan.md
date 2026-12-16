@@ -885,34 +885,44 @@ has happened here:
 3. **Run Tools → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
    end to end. Only a Full acceptance run counts as evidence. Do not stop at the first failure.
    **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
-   disc, once, then the disc swaps.** Start it with the reference disc in, and
-   leave it: everything up to section Q is unattended (about 4 to 9.5 hours). Then
-   the tray opens and the console asks for each disc of the census in turn (Z7,
-   about 2 minutes a disc); each swap waits up to twelve hours, and carries on
-   by itself once the drive has read a disc other than the one taken out (the
-   same disc put back does not count, and the tray opens again). **To end the
-   census**, put the reference disc back (a disc already counted ends it, and
-   the steps after the census start from it), or close the tray with nothing in
-   it. Then the census alternates (Z14, the fork's A, round 45): the last disc
-   the census counted, then the reference disc again, one cap probe each, so a
-   change of disc is measured apart from heat (two more changes, each asked
-   for by name; declined when the census counted no disc). Then a disc
-   MusicBrainz does not know (Z10, which you may skip), and
-   **last of the swaps** the damaged disc (Z1; TASKS R356, the owner's order of
-   2026-12-14, so every disc change falls in one evening): its part (Z2 to Z6,
-   1 to 6 hours) and its whole-disc secure re-read (N2 to N5) run
-   overnight, the re-read with a wait of up to sixteen hours for that step
-   alone. In the morning the last step (Z9) asks for the reference disc back,
-   starts a whole-disc rip and asks you to close the console with its close
-   button while the rip reads (the fork's PP-13). If you are not there for the
-   damaged disc, Z1 fails after twelve hours and its steps are recorded as
-   prevented; nothing before it is lost. The single tests
+   disc, once, and the disc swaps; since TASKS R362 (the owner's *"Your turns
+   first (Recommended)"*, 2026-12-16) every step that needs you comes first.**
+   Start it with the reference disc in and **stay for its first one to two
+   hours**. After the opening (A to E2, U and U3, about two minutes) the tray
+   opens and the console asks for each disc of the census in turn (Z7, about 2
+   minutes a disc; leave the damaged disc out); each swap waits up to twelve
+   hours, and carries on by itself once the drive has read a disc other than
+   the one taken out (the same disc put back does not count, and the tray opens
+   again). **To end the census**, put the reference disc back (a disc already
+   counted ends it, and Z14 straight after it starts from it), or close the
+   tray with nothing in it. Then the census alternates (Z14, the fork's A, round
+   45): the last disc the census counted, then the reference disc again, one
+   cap probe each, so a change of disc is measured apart from heat (two more
+   changes, each asked for by name; declined when the census counted no disc;
+   since R362 on a cold drive). Then a disc MusicBrainz does not know (Z10,
+   which you may skip), then the damaged disc (Z1, the tray closed empty first):
+   its part (Z2 to Z6 with Z15 and Z16) and its secure re-read of tracks 1 to 17
+   (N2 to N5, TASKS R360: track 18 alone took 11 h 39 min a re-read round on
+   2026-12-15, and Z16 measures its stall), about an hour and a quarter. Then it
+   asks for the reference disc back (Z17, your last disc change) and, a few
+   minutes later, for one press of the drive's eject button under a locked rip
+   (X7). **Then you can go**: the reference disc runs F to Q alone, about eleven
+   hours on the rig on 2026-12-14, and the run **ends by itself** at Q. If you
+   are not there for the damaged disc, Z1 fails after twelve hours and its
+   steps are recorded as prevented, and Z17 then finds the reference disc still
+   in and the run goes on; nothing before it is lost. Until R362 the swaps came
+   after Q (R356), so on 2026-12-14 the first by-hand step came 10 h 15 min in,
+   at about 4 AM. **The console-close step (Z9, the fork's PP-13) left the Full
+   run**, because closing the console ends a run: it is its own pre-built test,
+   *Close the console mid-rip* (`closeconsole.txt`, about two minutes), run
+   straight after a Full acceptance run with the reference disc still in. The single tests
    (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
    screen as they were, and four bundles join them: Drive tests, All discs
    census, Damaged disc and Short checks. **Full acceptance, one disc** (the
-   owner, 2026-12-09) is this run on the reference disc alone: every section but
-   the damaged disc's (Z1 to Z6, N2 to N5), the census (Z7) and the unknown disc
-   (Z10), so no swap asks for a disc and only Z9's close is by hand.
+   owner, 2026-12-09) is the reference disc's part alone, in the order it always
+   ran: every section but the damaged disc's (Z1 to Z6, N2 to N5), the census
+   (Z7, Z14), the unknown disc (Z10) and Z17, so no swap asks for a disc and
+   only its last step, Z9's close, is by hand.
    It is not evidence; the run a round closes on is the whole one.
 4. **Upload the test bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
@@ -963,7 +973,8 @@ Full acceptance run covers it and in which section (the letters are
 * **Covered** — Full already ran it before R265;
 * **Added** — R265 built it into Full (R1, R2, Y8, and new steps in U, U2 and Z1);
 * **By hand** — it needs a person, so it sits beside a disc swap (Z1), where the
-  person already is, never on a call-back of its own;
+  person already is, never on a call-back of its own (since TASKS R362 every
+  by-hand step of the Full acceptance run is in its first one to two hours);
 * **Disc-gated** — it needs a disc with the feature; the census (Z7) finds one if
   the owner has it;
 * **Needs the fork** — cyanrip asks the drive nothing that answers it yet; asked
@@ -1063,7 +1074,7 @@ so its inactivity multiplier is not read.
 | The per-track re-read time limit | A securing pass must end | **Covered** where it bites: every app rip's securing pass sends `--reread-time-limit`; Z on the damaged disc | — |
 | The chase budget | Secure re-read's reads | **Covered**, N and R | — |
 | A step timeout | A read that hangs must be killed | **Covered**, X4 (`cyanrip-timeout 30` kills a read) | — |
-| A cancel at each phase | Each must leave a signed log and a free drive | **Covered**: the album pass (I), the console closed mid-rip (Z9), SIGKILL (X4), SIGTERM on the damaged disc (Z4); the securing pass is the unknown-disc test's G, in Full since TASKS R277 as Z13 when an unknown disc is put in | Identify: not built (a disc read has no cancel; a rescan replaces it). Verification, encoding and the post-rip checks: not built, they have no cancel and run to their end |
+| A cancel at each phase | Each must leave a signed log and a free drive | **Covered**: the album pass (I), the console closed mid-rip (Z9, since TASKS R362 its own test, *Close the console mid-rip*, since closing the console ends a run), SIGKILL (X4), SIGTERM on the damaged disc (Z4); the securing pass is the unknown-disc test's G, in Full since TASKS R277 as Z13 when an unknown disc is put in | Identify: not built (a disc read has no cancel; a rescan replaces it). Verification, encoding and the post-rip checks: not built, they have no cancel and run to their end |
 
 ### F8. Contention
 
@@ -1119,11 +1130,13 @@ lap 1 S4; R1 keeps relying on the drive's own standby timer meanwhile); 2,
 (Recommended)"*, as built; 5, *"Keep refusing (Recommended)"*. 3 was not asked:
 R1 and R2 stay in the Full acceptance run only, as recommended.
 
-**X7 needs a person, and the Full acceptance run is overnight.** Its software
-request runs unattended, but its button press will most likely find nobody at
-X7 in a Full acceptance run and record "not measured" after two minutes. The
-button check is meant to be run in the *Read-speed cap* single test, or the
-*Drive tests* bundle, while someone is at the drive.
+**X7 needs a person, so since TASKS R362 the Full acceptance run asks for it
+while you are there.** Until then X7 ran about ten hours in, and on 2026-12-14
+its press prompt came at about 4 AM, found nobody and recorded "not measured"
+after two minutes. It is now the last of the Full acceptance run's turns for you, a few
+minutes after the reference disc goes back (Z17); the rest of its rip runs on
+alone. In the *Read-speed cap* single test, the *Drive tests* bundle and the
+one-disc run it is still where it was, mid-run, and needs someone at the drive.
 
 **And only where the lock holds** (TASKS R267). Both X7 steps now wait for the
 live rip's `Tray lock:` row and act only on `held`. On the rig as it stood on

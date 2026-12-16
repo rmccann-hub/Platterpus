@@ -750,31 +750,35 @@ of the run says the same.
 
 - **Pre-built and yours** lists the pre-built tests, then every script in your
   own scripts folder (`~/.config/platterpus/scripts/`), each marked *(yours)*.
-  **Full acceptance** is everything, in one run: start it with the reference
-  disc in and leave it overnight. It rips the disc twice (once fast, once
-  reading every track at least twice) plus shorter partial rips and five repeat
-  rips, then runs every other test that uses the reference disc (Drive mode,
-  Disc ISRC, the over-read probe, Drive speed and Read-speed cap). Then it
-  **asks you to change the disc**, every change in one evening: the tray opens
-  and the test window says which disc to put in, first each disc of the census,
-  then a disc MusicBrainz does not know, and last the damaged disc. It waits
-  for you (up to twelve hours), and carries on by itself once the drive has
-  read the new disc. Putting the same disc back does not count; the tray opens
-  again. To end the census, put the reference disc back, or close the tray with
-  no disc in it. Then it asks for the last disc you put in during the census,
-  and then the reference disc again, so a change of disc is measured apart
-  from heat. To skip the unknown disc, do the same: a skipped part is
-  declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads the
-  whole damaged disc overnight (up to sixteen hours). In the morning the last
-  step asks for the reference disc, starts a rip and asks you to close the test
-  window while the rip reads. The list gives each
-  test's length, worked out from its script at your drive's speed: at the
-  project test rig's recorded speed the Full acceptance run is about 17 to 27
-  hours (19 to 29 while a newer cyanrip build is being tested, when it also
-  compares that build with the approved one), plus the time you take to swap
-  discs and the damaged disc's hard tracks. **Full acceptance, one disc** is the
-  same run on the reference disc alone, with no disc to swap, so it can run with
-  nobody there until its last step; it is not evidence, only the whole run is.
+  **Full acceptance** is everything, in one run, and **your turns come
+  first**: start it with the reference disc in and stay for its first one to
+  two hours. About two minutes in it **asks you to change the disc**: the tray
+  opens and the test window says which disc to put in, first each disc of the
+  census (leave the damaged disc out), then a disc MusicBrainz does not know,
+  then the damaged disc. Each wait is up to twelve hours, and the run carries
+  on by itself once the drive has read the new disc. Putting the same disc
+  back does not count; the tray opens again. To end the census, put the
+  reference disc back, or close the tray with no disc in it. Then it asks for
+  the last disc you put in during the census, and then the reference disc
+  again, so a change of disc is measured apart from heat. To skip the unknown
+  disc, do the same: a skipped part is declined, not failed, and so is a disc
+  MusicBrainz knows. With the damaged disc in, it runs its tests and re-reads
+  tracks 1 to 17 (about an hour and a quarter in all), then asks for the
+  reference disc back, your last disc change, and a few minutes later asks you
+  to press the drive's eject button once while a rip holds the tray locked.
+  Then you can go: it rips the reference disc twice (once fast, once reading
+  every track at least twice) plus shorter partial rips and five repeat rips,
+  runs every other test that uses it (Drive mode, Disc ISRC, the over-read
+  probe, Drive speed and Read-speed cap), about eleven hours on the test rig,
+  and **ends by itself**. The list gives each test's length, worked out from
+  its script at your drive's speed: at the project test rig's recorded speed
+  the Full acceptance run is about 14 to 22 hours (15 to 24 while a newer
+  cyanrip build is being tested, when it also compares that build with the
+  approved one), plus the time you take to swap discs and the damaged disc's
+  re-read and hard tracks. **Full acceptance, one disc** is the reference
+  disc's part alone, with no disc to swap, so it can run with nobody there
+  until its last step, closing the test window while a rip reads; it is not
+  evidence, only the whole run is.
   **Standard acceptance**, an hour or two, answers
   "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
@@ -783,7 +787,7 @@ of the run says the same.
   Read-speed cap, its last step yours), **All discs census**
   (the Disc census of every disc you have, asking for each in turn), **Damaged
   disc** (with the damaged disc in: Read-speed cap's damaged-disc test, then a
-  secure re-read of the whole disc) and **Short checks** (Quick
+  secure re-read of tracks 1 to 17) and **Short checks** (Quick
   check, Drive setup check, Disc ISRC and the over-read probe). Every single test is still there on its own: the **Quick check**
   rips one track before a Full acceptance run; **Repeat
   rips ×5** rips the whole disc five times and checks every track verified in
@@ -831,20 +835,27 @@ is done.
   while the drive is hot, the drive sits for an hour with nothing reading, so it
   cools, then reads tracks 3 and 5 again. It adds about 70 minutes to the run.
   Nothing is wrong; leave the drive alone.
-- **The press-the-eject-button prompt** (section X7): if it appears, press the
-  drive's own eject button once (the tray should stay shut) and click *I
-  pressed the eject button*. It appears only while the tray lock holds, which
-  it never has on the test rig, so you will most likely not see it.
 - **The empty tray** (section Z1): when the tray opens for the damaged disc,
   take out the disc in it, close the tray with nothing in it, wait about
-  20 seconds, then open it again and put the damaged disc in. That is the
-  last disc change until the morning.
-- **After the run:** suspend the computer and wake it, then run **Disc
-  census**; restart it, then run **Disc census**; power it off fully, then run
-  **Disc census**. Send each of the three bundles.
+  20 seconds, then open it again and put the damaged disc in. In about an
+  hour and a quarter the run asks for the reference disc back (section Z17):
+  your last disc change.
+- **The press-the-eject-button prompt** (section X7), a few minutes after the
+  reference disc goes back: press the drive's own eject button once (the tray
+  should stay shut) and click *I pressed the eject button*. It appears only
+  while the tray lock holds, as it did on the test rig on 2026-12-14. Then
+  nothing else needs you until the run ends by itself.
+- **After the run**, with the reference disc still in: run **Close the
+  console mid-rip** (about two minutes: close its test window with its close
+  button while the rip reads; until 2026-12-16 this was the Full acceptance
+  run's last step). Then suspend the computer and wake it, then run **Disc census**;
+  restart it, then run **Disc census**; power it off fully, then run **Disc
+  census**. Send each bundle.
 
 **What the Full acceptance run cannot do**, so you do it by hand or it waits:
-the restart, power-off and suspend above (a run ends with its computer); the
+closing the test window while a rip reads (closing it ends a run, so it is its
+own test, above); the restart, power-off and suspend above (a run ends with
+its computer); the
 Walkthrough pictures (a fresh account, so no real name shows); the eject button
 under a held tray lock (above); discs you may not have (pre-emphasis, a hidden
 track before track 1, CD-TEXT, a data track: the census finds them if you do);

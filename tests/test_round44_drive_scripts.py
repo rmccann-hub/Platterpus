@@ -266,6 +266,8 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     carriers.add("damagedtests.txt")  # cut from drivecapdamaged.txt (Z3, Z15)
     # R324: the one-disc run is joined from the same blocks, so its lines are theirs.
     carriers.add("fullacceptanceonedisc.txt")
+    # TASKS R362: the Full run's Read-speed cap less X7, cut from drivecap.txt.
+    carriers.add("drivecapunattended.txt")
     # TASKS R265, the owner's word of 2026-12-04 ("cool down, heat up, speed low
     # hi ... odd hardware edge cases"): the cold and hot reads (R1, R2) and the
     # speed ends (Y8) record C2 the same way, a measurement in a `cyanrip` step,
