@@ -25,6 +25,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: R369's test of a log printed without its disc's table now names its two cases as literal parameters, which `tests/test_dynamic_sweeps_declare_a_floor.py` requires (a computed population could generate no cases and pass having examined nothing) (TASKS R369).
+
 - For contributors: the EAC-layout log's *TOC of the extracted CD* table now lives whole in `eac_toc_table.py`, beside the whole-disc rows R369 gave it, and `eac_log_export.py` calls it; nothing in the log changes (TASKS R369).
 
 - The roadmap at the top of `TASKS.md` and the EAC parity record's pending list are now generated, not counted by hand. `scripts/emit_roadmap.py` writes each roadmap step's tasks with their live state and counts (and the same data as JSON for the roadmap page), and lists every parity gap one record names and another does not: a grade of Behind with no open task, a status cell that disagrees with the task list, an open parity task that no step or table names, and, read from a clone of the fork, a fork row naming a task of ours that is closed or does not exist. The pre-commit hook runs it and stages both blocks, and CI fails while the blocks are stale or a found item has not been triaged. Five items were found on the first run and wait for the owner's triage (TASKS R367).

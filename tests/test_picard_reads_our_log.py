@@ -175,22 +175,15 @@ def test_picard_reads_the_whole_discs_id_from_a_partial_rips_log(
     assert _disc_id(toc) == _cyanrip_disc_id(raw)
 
 
-@pytest.mark.parametrize(
-    "disc_toc",
-    [
-        pytest.param(None, id="no-toc"),
-        pytest.param(
-            replace(_reference_toc(), lead_out=_reference_toc().lead_out + 1),
-            id="another-discs-toc",
-        ),
-    ],
-)
+@pytest.mark.parametrize("which", ["no-toc", "another-discs-toc"])
 def test_a_partial_rips_log_without_its_own_discs_toc_gives_picard_no_rows(
-    disc_toc: DiscToc | None,
+    which: str,
 ) -> None:
     """Without the disc's own TOC (none, or one whose disc ID is not the rip's),
     the table has no rows and says why: Picard refuses the log, where a table of
     the selected tracks would have given it a shorter disc's ID."""
+    toc = _reference_toc()
+    disc_toc = None if which == "no-toc" else replace(toc, lead_out=toc.lead_out + 1)
     ours = _partial_log((1, 2), disc_toc)
     assert "Not printed: the whole disc's table of contents" in ours
     with pytest.raises(ValueError, match="Empty track list"):
