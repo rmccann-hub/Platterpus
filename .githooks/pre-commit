@@ -142,4 +142,65 @@ if [[ ${#offenders[@]} -gt 0 ]]; then
   exit 1
 fi
 
+# --- Regenerate the roadmap block and the pending parity list ----------------
+#
+# TASKS R367, the owner, 2026-12-16: "can you mke it so that any update to the
+# base file automatically updates any roadmaps and such?" The base file is
+# TASKS.md. scripts/emit_roadmap.py regenerates two blocks from the records (the
+# roadmap's live status in TASKS.md, the pending parity items in
+# docs/eac-parity.md), and this stages them, so a change to a row carries its
+# roadmap numbers in the same commit. CI runs the generator's --check
+# (tests/test_roadmap_emitted.py), which catches a commit made without this hook.
+#
+# Located by the REPOSITORY, not by this hook's directory: core.hooksPath may
+# point every worktree at one checkout's hooks, and each worktree must run its
+# own generator over its own files. A repository without the generator (the
+# throwaway repositories tests/test_media_guard_hook.py commits in) skips this.
+#
+# Only when neither output has unstaged changes. The generator writes the files
+# in the work tree, and `git add` would then stage the person's unstaged edits
+# along with the blocks; so with unstaged edits this says what it skipped and
+# leaves the commit alone, and CI's check is the backstop.
+#
+# Which failure refuses the commit: the generator's exit 2, a record it could
+# not read (a block's markers gone, or a roadmap anchor rewritten, which means
+# scripts/roadmapgen/steps.py's STEPS must move with the prose). That commit
+# would fail CI, and the reason is in the files being committed. A generator
+# that could not run at all (no Python, a crash) only warns: the audio guard
+# above is this hook's hard stop, and CI catches a stale block either way.
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=""
+generator="$top/scripts/emit_roadmap.py"
+if [[ -n "$top" && -f "$generator" ]]; then
+  outputs=()
+  for output in TASKS.md docs/eac-parity.md; do
+    if [[ -e "$top/$output" ]]; then
+      outputs+=("$output")
+    fi
+  done
+  python="$top/.venv/bin/python"
+  [[ -x "$python" ]] || python=$(command -v python3 || true)
+  if [[ -z "$python" ]]; then
+    echo "⚠ roadmap block not regenerated: no python3 on PATH; CI's check catches a stale block." >&2
+  elif ! git -C "$top" diff --quiet -- "${outputs[@]}"; then
+    echo "⚠ roadmap block not regenerated: TASKS.md or docs/eac-parity.md has unstaged changes." >&2
+    echo "  Run python3 scripts/emit_roadmap.py and stage the result, or CI's check will fail." >&2
+  else
+    status=0
+    report=$(cd "$top" && "$python" "$generator" 2>&1) || status=$?
+    if [[ $status -eq 2 ]]; then
+      refuse "scripts/emit_roadmap.py could not read a record, so the roadmap block cannot be regenerated:" \
+        "$report" \
+        "Fix the record it names (or STEPS in scripts/roadmapgen/steps.py, if the roadmap's prose moved) and retry."
+    elif [[ $status -ne 0 ]]; then
+      echo "⚠ roadmap block not regenerated: scripts/emit_roadmap.py exited $status; CI's check catches a stale block." >&2
+      echo "$report" >&2
+    elif ! git -C "$top" diff --quiet -- "${outputs[@]}"; then
+      if ! git -C "$top" add -- "${outputs[@]}"; then
+        refuse "could not stage the regenerated roadmap block." "Stage TASKS.md and docs/eac-parity.md and retry."
+      fi
+      echo "roadmap block regenerated and staged: $report" >&2
+    fi
+  fi
+fi
+
 exit 0

@@ -774,6 +774,11 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   JSON manifest; Back/Booklet full-size image URLs from it are downloaded and
   saved as `back.<ext>` / `booklet-NN.<ext>`. Best-effort, size-capped, never
   fatal.
+- **One image by a link another service named** (`fetch_archive_image`, TASKS
+  R209): CTDB's album details name Cover Art Archive images
+  (`https://coverartarchive.org/release/{mbid}/{n}.jpg`); the link is refused
+  before any request unless it is `http(s)` on the archive's own hosts
+  (`image_url_is_ours`), and the answer gets the same checks as the front cover's.
 
 ## CTDB — CUETools Database (`adapters/ctdb_client.py`)
 
@@ -813,6 +818,46 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   `tests/fixtures/ctdb_lookup_police_classics.xml` (2026-10-21). `syndrome` and
   `stride` are present on the wire and not read: they serve parity repair and
   localisation, not built (TASKS R43, KDD-14).
+
+## CTDB — album details and cover links (`adapters/ctdb_metadata.py`)
+
+TASKS R209, 2026-12-16: a second opinion when MusicBrainz has no release for the
+disc, or the Cover Art Archive has no cover for the one chosen. Asked only after
+MusicBrainz (Critical rule 5), once per disc scan, off the GUI thread.
+
+- **Request:** plain-HTTP GET `lookup2.php` with `version=3, ctdb=0, fuzzy=0,
+  metadata=default, toc=<toc>`. `ctdb=0` asks for no checksum entries and
+  `metadata=default` is CUETools' and the EAC plugin's default level; the EAC
+  plugin's own metadata request is these four values
+  (`gchudov/cuetools.net@f2ec334:CUETools.CTDB.EACPlugin/FormMetadata.cs:67-68`
+  with `CUETools.CTDB/CUEToolsDB.cs:77-83`). The levels are `fast`, `default`,
+  `extensive` (`CUETools.CTDB/CTDBMetadataSearch.cs:5-8`); any other value is
+  refused before the request (`metadata_level_issue`). The `toc=` is the
+  checksum lookup's, built from the MusicBrainz address `cyanrip -I` prints
+  (`submit_url_toc.py`), so the disc is not read again.
+- **What the server does with it** (the `cuetools-database` source the CTDB wiki
+  names, LGPL, as Google Code's archive keeps it, dated 2016-03-18):
+  MusicBrainz by the exact TOC first, then by a near TOC, Discogs, freedb and
+  MusicBrainz CD stubs, stopping at the first that answers
+  (`lookup2.php:14-19,62-77`); a 404 when there is neither an entry nor an album
+  (`lookup2.php:98-104`).
+- **Output we parse** (`ctdb/metadata.py::parse_metadata`): each `<metadata>`
+  element's `source` (`musicbrainz`, `discogs`, `cdstub`, `freedb`), `id`,
+  `artist`, `album`, `year`, `barcode`, `relevance`, its `<track name artist>`
+  children in order, and its `<coverart uri uri150 primary>` children
+  (`CUETools.CTDB.Types/CTDBResponseMeta.cs:56-87`; `lookup2.php:149-187`). A
+  track's `artist` is absent when it is the album's (`lookup2.php:145-146`).
+  Checked at the boundary (`ctdb/metadata_checks.py`): text with a control
+  character or over 300 characters is refused, a year must be four digits, a
+  barcode 8 to 14 digits, and only Cover Art Archive image links are kept. The
+  live answers for the reference disc are committed
+  (`tests/fixtures/ctdb_metadata_police_classics_{default,extensive}.xml`,
+  2026-12-16 03:21 UTC): every one of their 26 cover links was the Cover Art
+  Archive's, and the Discogs and freedb albums carried none; three Discogs
+  barcodes were junk (`314540380201%F`, `none`, `D103515`).
+- **Answers:** a 404 is "no album" (an answer); another 4xx is a refusal; a 5xx,
+  a timeout or no network is "not asked", retried once after 1.5 s. Each is a
+  `CtdbMetadata` with its reason; nothing raises.
 
 ## AccurateRip database — one disc's dBAR file (`adapters/accuraterip_db.py`)
 

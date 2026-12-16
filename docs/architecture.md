@@ -2208,7 +2208,18 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
     the page *Platterpus road to finished* from the roadmap section. Every release, on both sides (the owner, 2026-12-16:
     *"make sure parity data on both sides is updated as a rule on new releases"*; TASKS R364);
     `tests/test_eac_parity_is_current.py` holds H.7 to `TASKS.md` on every commit, and the fork
-    keeps its rows in its own `docs/eac-parity.md` under the same rule;
+    keeps its rows in its own `docs/eac-parity.md` under the same rule. **The roadmap's numbers
+    and the pending parity list are generated, not hand-counted** (TASKS R367; the owner,
+    2026-12-16): `python3 scripts/emit_roadmap.py` writes the block under the roadmap's route in
+    `TASKS.md` (each step's rows with their live state, the counts, and the same data as JSON)
+    and the *H.7a* block in `docs/eac-parity.md` (every gap one record names and another does
+    not); the pre-commit hook runs it on every commit, and `tests/test_roadmap_emitted.py` runs
+    its `--check` in CI and fails on a pending item nobody has triaged. Before a release, read
+    the fork's file too: `git -C <clone of the fork> fetch origin platterpus-fork`, then
+    `python3 scripts/emit_roadmap.py --peer <clone of the fork>`, and commit what it changes
+    (without `--peer` the last read is kept, never invented). The page *Platterpus road to
+    finished* is republished from the block's JSON whenever its `digest` changes, and at every
+    release;
   - **(4)** restamp the docs the cycle touched: run `pytest tests/test_doc_version_stamps.py`; it
     lists every Markdown doc changed since the last release tag whose
     `*Last updated for Platterpus vX.Y.Z.*` footer must move to the new version (`docs/README.md` →
@@ -2497,7 +2508,12 @@ Beyond the *guidance* in the Critical rules above, a few things are **enforced**
   tested by `tests/test_session_start_hook.py`). There is no bypass for audio: a test that needs
   real PCM generates it at test time (or reads it from outside the repo), and
   `git commit --no-verify` does not get past CI, whose required `media-guard` refuses the same file
-  on push.
+  on push. Since 2026-12-16 (TASKS R367) the same hook also runs `scripts/emit_roadmap.py` and
+  stages the two blocks it writes, the roadmap's live status in `TASKS.md` and the pending
+  parity list in `docs/eac-parity.md`, so a change to a row carries its roadmap numbers in the
+  same commit. It skips that step, saying so, while either file has unstaged edits; it refuses
+  the commit only when the generator cannot read a record (exit 2); CI's `--check`
+  (`tests/test_roadmap_emitted.py`) catches a commit made without it.
 - **`.claude/settings.json`** (committed, shared) — permission `deny` for destructive commands
   (`rm -rf`, `git push --force`/`-f`/`--force-with-lease`) and secret reads (`.env*`, `secrets/**`),
   plus a `PreToolUse` hook, **`.claude/hooks/audio_guard.py`**, the Claude-session belt for the same

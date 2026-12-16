@@ -15,7 +15,8 @@ nobody re-reads it. Two checks keep it honest:
   somebody has read the record for that release.
 
 **What counts as closed.** A `TASKS.md` row is closed only when its first status
-marker is `[x]`. A row that is no longer in the table is closed only if the
+marker is `[x]` (read by `scripts/roadmapgen/records.py`, the one reader since
+TASKS R367). A row that is no longer in the table is closed only if the
 archive of closed rows names it; a row cited in the table that exists nowhere
 fails, so a typo cannot pass for an archived row (`CLAUDE.md`: *can it be
 satisfied by the wrong thing?*). Rows whose status lives in prose (*Triaged*,
@@ -26,7 +27,7 @@ those cells say *Open*, *Deferred*, *Decided* or *Built*.
 
 from __future__ import annotations
 
-import re
+import sys
 from pathlib import Path
 from typing import Final
 
@@ -35,62 +36,21 @@ _PARITY: Final[Path] = _ROOT / "docs" / "eac-parity.md"
 _TASKS: Final[Path] = _ROOT / "TASKS.md"
 _ARCHIVE: Final[Path] = _ROOT / "docs" / "archive"
 
-#: Words a cell uses for an item that is not finished (bold, any case).
-_NOT_FINISHED: Final[frozenset[str]] = frozenset(
-    {"open", "deferred", "decided", "built", "planned"}
-)
+# The one reader of a row's state and of Part H.7 (TASKS R367 moved it to
+# `scripts/roadmapgen/` so the roadmap block and the pending parity list read
+# rows exactly as this check does; `docs/testing.md` §5.al).
+sys.path.insert(0, str(_ROOT / "scripts"))
+from roadmapgen.parity_tables import H7Row, h7_problems, read_h7  # noqa: E402
+from roadmapgen.records import read_task_rows, row_closed  # noqa: E402
 
 #: The fewest rows the table must yield, so the check cannot pass on nothing.
 _FLOOR: Final[int] = 15
 
 
-def _row_closed(row: str, tasks: str, archive: str) -> bool | None:
-    """True when ``row`` is closed, False when open, None when it exists nowhere."""
-    found = re.search(rf"^\| {row} \| (.*)$", tasks, re.MULTILINE)
-    if found is None:
-        # Archived rows were closed when they were moved (`TASKS.md`'s header).
-        return True if re.search(rf"\b{row}\b", archive) else None
-    marker = re.search(r"\[( |~|x)\]", found.group(1)[:400])
-    return marker is not None and marker.group(1) == "x"
-
-
-def _h7_rows(text: str) -> list[tuple[str, list[str], str]]:
-    """``(item, cited rows, cell)`` for each line of Part H.7's table."""
-    start = text.index("### H.7")
-    end = text.index("### H.8", start)
-    rows: list[tuple[str, list[str], str]] = []
-    for line in text[start:end].splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3 or cells[0] in ("Item", "") or set(cells[0]) <= {"-"}:
-            continue
-        rows.append((cells[0], re.findall(r"\bR\d+\b", cells[1]), cells[2]))
-    return rows
-
-
-def _problems(
-    table: list[tuple[str, list[str], str]], tasks: str, archive: str
-) -> list[str]:
+def _problems(table: list[H7Row], tasks: str, archive: str) -> list[str]:
     """Each H.7 cell that disagrees with the task list, in words."""
-    problems: list[str] = []
-    for item, rows, cell in table:
-        if not rows:
-            continue
-        states = {row: _row_closed(row, tasks, archive) for row in rows}
-        nowhere = [row for row, state in states.items() if state is None]
-        if nowhere:
-            problems.append(
-                f"{item}: cites {nowhere}, in neither TASKS.md nor the archive"
-            )
-            continue
-        words = {w.lower() for w in re.findall(r"\*\*([A-Za-z]+)", cell)}
-        if all(states.values()) and "open" in words:
-            problems.append(f"{item}: says open, but {rows} are all closed")
-        if not all(states.values()) and not words & _NOT_FINISHED:
-            still = [row for row, closed in states.items() if not closed]
-            problems.append(
-                f"{item}: {still} still open, but the cell says it is finished"
-            )
-    return problems
+    rows = read_task_rows(tasks, archive)
+    return [f"{item}: {problem}" for item, problem in h7_problems(table, rows)]
 
 
 def test_part_h7_agrees_with_the_task_list() -> None:
@@ -99,8 +59,8 @@ def test_part_h7_agrees_with_the_task_list() -> None:
     archive = "\n".join(
         p.read_text(encoding="utf-8") for p in sorted(_ARCHIVE.glob("tasks-*.md"))
     )
-    table = _h7_rows(text)
-    cited = [r for _item, rows, _cell in table for r in rows]
+    table = read_h7(text)
+    cited = [r for line in table for r in line.rows]
     assert len(cited) >= _FLOOR, f"floor: H.7 named only {len(cited)} task rows"
     problems = _problems(table, tasks, archive)
     assert not problems, (
@@ -112,22 +72,33 @@ def test_part_h7_agrees_with_the_task_list() -> None:
 def test_the_check_fires_on_a_stale_cell() -> None:
     """The check above can fail, both ways, on a table built to be stale."""
     tasks = "| R900 | [x] closed\n| R901 | [ ] open\n"
-    assert _row_closed("R900", tasks, "") is True
-    assert _row_closed("R901", tasks, "") is False
-    assert _row_closed("R902", tasks, "") is None
-    assert _row_closed("R902", tasks, "an archived R902 row") is True
-    table = _h7_rows(
+    rows = read_task_rows(tasks, "")
+    assert row_closed("R900", rows) is True
+    assert row_closed("R901", rows) is False
+    assert row_closed("R902", rows) is None
+    assert row_closed("R902", read_task_rows(tasks, "an archived R902 row")) is True
+    table = read_h7(
         "### H.7\n| Item | Row | Where it stands |\n|---|---|---|\n"
         "| Closed but open | R900 | **Open** |\n| Open but done | R901 | **Done** |\n"
         "### H.8\n"
     )
-    assert [(i, r) for i, r, _c in table] == [
+    assert [(line.item, list(line.rows)) for line in table] == [
         ("Closed but open", ["R900"]),
         ("Open but done", ["R901"]),
     ]
     found = _problems(table, tasks, "")
     assert len(found) == 2, found
     assert "says open" in found[0] and "still open" in found[1], found
-    assert _problems([("Typo", ["R902"], "**Done**")], tasks, "") == [
+    assert _problems([H7Row("Typo", ("R902",), "**Done**")], tasks, "") == [
         "Typo: cites ['R902'], in neither TASKS.md nor the archive"
     ]
+
+
+def test_h7_ends_at_the_next_heading() -> None:
+    """The table is read up to the next heading, so the generated pending list
+    under *H.7a*, which names rows too, is never read as H.7's own cells."""
+    table = read_h7(
+        "### H.7\n| Item | Row | Where it stands |\n|---|---|---|\n"
+        "| Real | R900 | **Open** |\n### H.7a Pending\n| Not H.7 | R901 | x |\n"
+    )
+    assert [line.item for line in table] == ["Real"]
