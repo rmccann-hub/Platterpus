@@ -179,12 +179,14 @@ def render_plan(
     *,
     after_rip: Mapping[int, Mapping[str, str]] | None = None,
     cover: str = "",
+    lyrics: str = "",
 ) -> str:
     """The plan as plain text, for the tracks in ``numbers``. Pure.
 
     ``after_rip`` is what Platterpus itself writes once the rip ends (an unknown
     album's tags), by track; each replaces the ripper's value for its name.
-    ``cover`` is a sentence about the front cover, said after the tags.
+    ``cover`` is a sentence about the front cover, said after the tags, and
+    ``lyrics`` one about the lyrics lookup (TASKS R352), said after it.
     """
     if plan.refusal:
         return plan.refusal
@@ -207,8 +209,9 @@ def render_plan(
         + " (DISC_MCN and the disc's own ISRC only where the disc carries them). "
         "FFmpeg, which writes the file for the ripper, adds its own encoder tag."
     )
-    if cover:
-        lines += ["", cover]
+    for sentence in (cover, lyrics):
+        if sentence:
+            lines += ["", sentence]
     return "\n".join(lines)
 
 

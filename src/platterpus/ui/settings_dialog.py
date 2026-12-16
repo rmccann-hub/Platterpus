@@ -564,6 +564,22 @@ class SettingsDialog(CenteredDialog):
         )
         form.addRow("", self._additional_art_check)
 
+        # Lyrics (TASKS R352), OFF by default: the owner's "opt in" of 2026-12-12,
+        # because it sends each track's names and length to an outside service.
+        self._lyrics_check: QCheckBox = QCheckBox(
+            "Look up each track's lyrics on LRCLIB (exact matches only)", self
+        )
+        self._lyrics_check.setChecked(config.fetch_lyrics)
+        self._lyrics_check.setToolTip(
+            "ON: after the rip, each track's title, artist, album and length are "
+            "sent to LRCLIB (lrclib.net, no account), and its lyrics are written "
+            "into the track only when LRCLIB's record matches all four exactly, "
+            "with timed lyrics too where it has them. Only for a disc MusicBrainz "
+            "identified. MP3, Opus, Vorbis, ALAC and AAC copies carry them; WAV "
+            "cannot. OFF (default): nothing is sent and no lyrics are written."
+        )
+        form.addRow("Lyrics:", self._lyrics_check)
+
         # --prefer-disc-isrc (round 35, TASKS R20). Effect-first wording, as above.
         self._prefer_disc_isrc_check: QCheckBox = QCheckBox(
             "Tag each track with the ISRC its disc carries, when it carries one", self
@@ -1435,6 +1451,7 @@ class SettingsDialog(CenteredDialog):
             "verify_flac_after_rip": self._verify_flac_check.isChecked(),
             "write_eac_log_after_rip": self._eac_log_check.isChecked(),
             "save_additional_art": self._additional_art_check.isChecked(),
+            "fetch_lyrics": self._lyrics_check.isChecked(),
             "disc_image": self._disc_image_combo.currentData(),
             "deemphasised_copy": self._deemphasised_copy_check.isChecked(),
             "hdcd_check_after_rip": self._hdcd_check.isChecked(),

@@ -857,6 +857,7 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         cover_art="file",
         cover_art_max_px=1000,
         rip_on_insert=not shipped.rip_on_insert,
+        fetch_lyrics=not shipped.fetch_lyrics,
         save_additional_art=not shipped.save_additional_art,
         disc_image="both",
         deemphasised_copy=not shipped.deemphasised_copy,

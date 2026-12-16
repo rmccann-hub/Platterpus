@@ -427,6 +427,7 @@ class MainWindowShared(_SeamBase):
     flac_verify_done: Signal
     transcode_done: Signal
     derived_extras_done: Signal
+    lyrics_done: Signal  # (generation, lyrics.LyricsResult)
     derived_verify_done: Signal
     evidence_bundle_done: Signal  # (evidence_bundle.BundleResult)
     checksums_done: Signal

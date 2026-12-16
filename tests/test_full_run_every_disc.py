@@ -97,8 +97,11 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # extra formats, the playlist, Opus bitrate, Vorbis quality), line for line
     # with the Full acceptance run's, before its first section, so no cut moved.
     # Was c22eb5b5….
+    # Re-pinned 2026-12-16 for TASKS R352: its baseline gains `set fetch_lyrics
+    # off`, line for line with the Full run's, before its first section, so no
+    # cut moved. Was 8108c798….
     "unknowndiscacceptance.txt": (
-        "8108c798dd870279d9b838c14bb584d95416da812767446330c4ad5348f87f23"
+        "2b39312b42c2e34058c924d91cb84fa58fd1cced48331e0949fc39ef5dc41dd3"
     ),
 }
 

@@ -206,15 +206,19 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: K8, after K8, and `set aac_bitrate_kbps 256` in the baseline: 19 steps more in
 #: each Full acceptance run, 1329 to 1348 (1598 expanded); the one-disc file
 #: 1197 to 1216.
+#: Re-pinned 2026-12-16 for TASKS R352: `set fetch_lyrics off` in the baseline,
+#: the new Lyrics setting at its shipped default, so no run sends anything to
+#: LRCLIB, with its comment: one step more in each Full acceptance run, 1348 to
+#: 1349 (1599 expanded); the one-disc file 1216 to 1217.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "7562463e114a20fadcf48b0c7cac968e9c8118ed2dd9cf6234a708e7eef251c0",
-        1348,
+        "7cf165b957f677cacabdd45be31777dac329c98d784bafa4be5124e82ed0f7d9",
+        1349,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "c0e00f37f1588a42ce36b36745a7b919ec2322726d514cfd792255f6990478d6",
-        1216,
+        "ea5fd5e26d56a79dbc182cb8b358caf471e87259b0ae5c7c6af0cede221778e6",
+        1217,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -412,7 +416,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1598),
+        ("full", "fullacceptance.txt", 1599),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
     ],

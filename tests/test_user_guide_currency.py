@@ -56,6 +56,7 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "cover_art": "Cover art",
     "save_additional_art": "back cover and booklet",
     "cover_art_max_px": "Embedded cover art size",
+    "fetch_lyrics": "Look up each track's lyrics on LRCLIB",
     "rip_on_insert": "Start the rip by itself when a disc MusicBrainz knows goes in",
     "disc_image": "Disc image",
     "deemphasised_copy": "Pre-emphasis",
