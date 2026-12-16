@@ -19,8 +19,10 @@ another place pointing at nothing:
 
 ``tests/test_getting_started.py`` holds the parts to each other.
 
-**Two states, and the module says which.** Until the shoot (KDD-42 W7) the guide is
-text only: :data:`SHOOT_STATUS` is ``"pending"``, the guide references no picture,
+**Two states, and the module says which.** Until the shoot (KDD-42 W7) the guide
+has no photograph: :data:`SHOOT_STATUS` is ``"pending"``, the guide references no
+picture in ``images/`` (its drawn diagrams, :data:`DIAGRAMS_SUBDIR`, are another
+matter: they are generated, and shown in either state),
 and the tests hold the shot list itself to a floor so it cannot be emptied to make
 them pass. On the day, the pictures land in ``guide/images/``, the text gains its
 image references, the size budget is decided, and the status becomes ``"shot"``,
@@ -56,6 +58,12 @@ GUIDE_FILE: Final[Path] = GUIDE_DIR / "getting-started.md"
 #: folder) and, rewritten by :func:`readme_markdown`, on GitHub.
 IMAGES_SUBDIR: Final[str] = "images"
 IMAGES_DIR: Final[Path] = GUIDE_DIR / IMAGES_SUBDIR
+#: The guide's DRAWN pictures (TASKS R314): SVG diagrams written by
+#: ``scripts/emit_diagrams.py``, never hand-edited, shown from ``diagrams/…``. Apart
+#: from :data:`IMAGES_SUBDIR` because they are not the shoot's photographs: they
+#: are in the guide whatever :data:`SHOOT_STATUS` says, and outside its budget.
+DIAGRAMS_SUBDIR: Final[str] = "diagrams"
+DIAGRAMS_DIR: Final[Path] = GUIDE_DIR / DIAGRAMS_SUBDIR
 
 #: The rig script that shoots the ``still`` and ``loop`` pictures.
 WALKTHROUGH_SCRIPT: Final[str] = "walkthrough.txt"
@@ -260,8 +268,8 @@ def readme_markdown(markdown: str) -> str:
     * every heading goes one level down, because the section's own title is the
       README's ``##`` and the guide's steps become its ``###``. The guide's ``#``
       title line is dropped, since the README section supplies that title;
-    * every ``images/…`` target gains the guide folder's path from the repository
-      root, so GitHub finds the same file the app does;
+    * every ``images/…`` and ``diagrams/…`` target gains the guide folder's path
+      from the repository root, so GitHub finds the same file the app does;
     * the guide's version footer is dropped, because the README carries its own and
       a document has exactly one.
     """
@@ -270,8 +278,11 @@ def readme_markdown(markdown: str) -> str:
         lines = lines[1:]
     body = "\n".join(lines).strip("\n")
     body = _HEADING.sub(lambda m: "#" + m.group("hashes") + " ", body)
-    prefix = f"src/platterpus/guide/{IMAGES_SUBDIR}/"
-    return _IMAGE.sub(
-        lambda m: m.group(0).replace(f"]({IMAGES_SUBDIR}/", f"]({prefix}", 1),
-        body,
-    )
+
+    def _from_root(match: re.Match[str]) -> str:
+        found = match.group(0)
+        for sub in (IMAGES_SUBDIR, DIAGRAMS_SUBDIR):
+            found = found.replace(f"]({sub}/", f"](src/platterpus/guide/{sub}/", 1)
+        return found
+
+    return _IMAGE.sub(_from_root, body)

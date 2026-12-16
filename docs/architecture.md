@@ -28,23 +28,19 @@ transparently enters a Distrobox container named `ripping` to do the work.
 `CLAUDE.md` Critical Rule #3) — the GUI is an orchestrator and a user
 interface, not a ripper.
 
-```
-┌────────────────────────────────────────────────────────────┐
-│  Platterpus (this app, runs on the host as PySide6)         │
-│   • picks the MusicBrainz release  • builds the rip command  │
-│   • shows progress + the fidelity verdict  • tags / art      │
-└───────────────┬──────────────────────────────────────────────┘
-                │ subprocess → ~/.local/bin/cyanrip (host export)
-                ▼
-        ┌───────────────────────┐     MusicBrainz / Cover Art Archive /
-        │ Distrobox "ripping"   │     CTDB  ◄─ queried by the GUI on the
-        │ container: cyanrip +  │        host (never the ripper; AccurateRip
-        │                       │        verification happens in-rip, inside
-        │                       │        cyanrip — the GUI only carries the
-        │                       │        bundled offline AR drive-offset list)
-        │ flac                  │
-        └───────────────────────┘
-```
+![The route from Platterpus to cyanrip. On the host, Platterpus builds the rip's command, which assert_metadata_lookup_disabled refuses unless the ripper's own lookup is off (-N), and starts ~/.local/bin/cyanrip, the host export of the container's ripper. That enters the Distrobox container named ripping, where the fork's cyanrip reads the CD drive and writes the rip folder on the host's disk. MusicBrainz, the Cover Art Archive and CTDB are asked by Platterpus on the host, never by the ripper. The one exception to the route: cancelling a rip may stop the reader inside the container, and only when the host saw none.](diagrams/seam-route.svg)
+
+AccurateRip is not in the services box on purpose: its verification happens in the
+rip, inside cyanrip, as the sketch this picture replaced said; the app's own reads
+of the AccurateRip database (`adapters/accuraterip_db.py`, for a repaired track)
+come after the rip.
+
+*The picture is generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
+(`scripts/diagramgen/contributor.py`), and `tests/test_diagrams.py` fails while the
+committed file is stale. Its words for the container, the host export and the
+chokepoint are read from the code that defines them. It replaced an ASCII sketch
+of the same route on 2026-12-16 (TASKS R316). How to add a picture: §4, "Add a
+picture".*
 
 ## 2. The layers (and the dependency direction)
 
@@ -1893,6 +1889,40 @@ release, never the ripper's interactive prompt).
   letters of every menu, submenu and album menu, and
   `tests/test_accessibility_standards.py` the shortcuts of the same set — one
   walk, `tests/conftest.py::window_menus`, so the two agree on what exists.
+
+### Add a picture
+(TASKS R314 to R316, the owner's word of 2026-12-09: *"use them if needed. not
+just for reporting, but for help, FAQ, general help and other files"*.) A
+diagram in the guide or a document, or a chart the app draws, is **SVG written
+by our own code**, never drawn by hand and never with a new dependency
+(`platterpus.svg_picture`; no graphviz, no matplotlib).
+
+- **A diagram shown in a document:** write its builder in `scripts/diagramgen/`
+  (one module per audience; `shapes.py` has the box and the numbered mark),
+  add it to `catalogue.DIAGRAMS` with its file and the document that shows it,
+  show it in that document as a Markdown image whose alt text says what it
+  shows, and run
+  `python3 scripts/emit_diagrams.py`. **The document owns the alt text**: the
+  generator copies it into the picture's `<desc>` and refuses a diagram that no
+  document shows. `tests/test_diagrams.py` fails while a file is stale, and
+  draws each one in both themes.
+- **A word the app shows** (a button, a path, the container's name) is read from
+  the code that defines it, or listed where a test holds it to the app: the
+  guide's in `guide.APP_LABELS`, the main window map's in
+  `window_parts.PARTS`, which the test checks against the real window, words and
+  order both.
+- **Colours are roles, never hex** (`colour_tokens.PICTURE_ROLES`, a light and a
+  dark value each, measured by `tests/test_svg_pictures.py`), and status is never
+  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it.
+- **Both themes in one file, and why the app swaps them.** A picture carries
+  `STYLE_AUTO`: the light values, and the dark ones under
+  `prefers-color-scheme`, which a browser (GitHub) reads. Qt's SVG renderer
+  applies class rules and **ignores the media query** (measured, PySide6 6.11.3),
+  so a window draws `for_theme(svg, theme)` through `ui/svg_render.svg_image`
+  and draws again on a palette change. Every picture paints its own surface, so
+  it reads on a page of the other theme too.
+- **Where it lives:** the guide's in `src/platterpus/guide/diagrams/` (package
+  data, `pyproject.toml`), the contributors' in `docs/diagrams/`.
 
 ## 5. Testing contract (the safety net that lets us refactor fearlessly)
 

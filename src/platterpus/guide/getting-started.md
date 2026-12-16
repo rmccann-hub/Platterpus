@@ -10,6 +10,8 @@ the disc is looked up on MusicBrainz and checked against AccurateRip and CTDB.
 Words in bold, like **Start rip**, are labels you will see in the app, spelled as
 they appear there.
 
+![Four steps in a row. 1, download the AppImage and open it. 2, answer Yes when Platterpus offers to install the ripping tools: cyanrip goes into its own container, in up to 20 minutes. 3, Set up drive opens by itself: press Save offset, once per drive. 4, insert the disc, check the album, press Start rip and read the verdict. After an update, a reinstall or a firmware change, the drive is checked again by itself the next time an audio CD is in.](diagrams/setup-steps.svg)
+
 ## 1. Download Platterpus and open it
 
 Download `platterpus-x86_64.AppImage` from the project's Releases page on GitHub. It
@@ -31,6 +33,8 @@ the rest of your system, and Platterpus installs it for you. Answer **Yes**. The
 time it takes up to twenty minutes and may ask for your password once. When it is
 done, **Set up drive** opens by itself (section 3), with no second question. Nothing
 here needs a terminal.
+
+![How Platterpus reaches its ripping tool. Platterpus, the window you use, hands the rip to cyanrip, which runs in a small container called ripping so it never touches the rest of your system, and reads your CD drive. Platterpus looks the disc up on MusicBrainz, the Cover Art Archive and CTDB itself, and the rip goes into your music folder, one folder per album.](diagrams/how-it-reaches-cyanrip.svg)
 
 If you said no, the main window says the ripping tools are not installed yet, with a
 **Set up…** button; nothing else opens, then or when you next start Platterpus.
@@ -87,6 +91,10 @@ first rip you do not need to change anything:
 Your music goes under **Output directory:**, one folder per album.
 
 ## 5. Insert the disc
+
+This is the main window, part by part. The guide's steps from here on happen in it.
+
+![A numbered map of the main window, top to bottom. 1, the menus: File, Rip, Tools, Settings and Help. 2, the drive list, with Refresh, Rescan disc and Eject. 3, the disc: the MusicBrainz match, the read offset, the cover art and Disc details. 4, the album: Album artist, Album title and Year. 5, the track list. 6, Start rip and Cancel. 7, the progress bar and the status line, where the verdict appears when a rip ends. 8, the Details and Live log tabs. 9, the rip's files: View log, View report, View cue, Open rip folder and Report bundle.](diagrams/main-window.svg)
 
 Put the CD in the drive. If you have more than one drive, choose the one the disc is
 in from the drive list at the top of the window. Platterpus reads the disc and looks it

@@ -1,0 +1,99 @@
+"""Every generated diagram: where its file lives, which document shows it, how to draw it.
+
+**The document that shows a diagram owns its text alternative.** Each diagram is
+shown by exactly one Markdown file, as ``![alt](target)``, and :func:`render`
+reads that alt and writes it into the SVG's ``<desc>``. So the words a screen
+reader hears are written once, where a reader of the Markdown sees them, and
+editing them makes the committed picture stale until it is drawn again: the
+``--check`` of ``scripts/emit_diagrams.py`` says so. A diagram no document shows
+has no alt, and :func:`render` refuses it.
+
+**Where the files live, and why there** (each a file by nature: a picture is not
+text a Markdown page can hold, and GitHub drops inline SVG from Markdown):
+
+* the guide's three, in ``src/platterpus/guide/diagrams/``: app content, shipped
+  in the package like the guide itself (KDD-42 W6), beside the ``images/`` folder
+  the rig shoot fills, and apart from it, because the shoot's pictures are
+  photographs under their own budget and status and these are drawings;
+* the contributors' two, in ``docs/diagrams/``: they explain the code and must not
+  ship to users, so not the package; not ``assets/``, which holds the app's icon
+  for the build.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+from diagramgen import contributor, guide, window_map
+from platterpus.getting_started import image_references
+from platterpus.svg_picture import Picture
+
+GUIDE_MD: Final[str] = "src/platterpus/guide/getting-started.md"
+
+
+@dataclass(frozen=True)
+class Diagram:
+    """One diagram: its file and the document that shows it, both repo-relative."""
+
+    path: str
+    shown_in: str
+    build: Callable[[str], Picture]
+
+    @property
+    def target(self) -> str:
+        """The image's target as its document writes it: relative to the document."""
+        return os.path.relpath(self.path, os.path.dirname(self.shown_in))
+
+
+DIAGRAMS: Final[tuple[Diagram, ...]] = (
+    Diagram(
+        "src/platterpus/guide/diagrams/setup-steps.svg", GUIDE_MD, guide.setup_steps
+    ),
+    Diagram(
+        "src/platterpus/guide/diagrams/how-it-reaches-cyanrip.svg",
+        GUIDE_MD,
+        guide.how_it_reaches_cyanrip,
+    ),
+    Diagram(
+        "src/platterpus/guide/diagrams/main-window.svg",
+        GUIDE_MD,
+        window_map.main_window,
+    ),
+    Diagram(
+        "docs/diagrams/seam-route.svg", "docs/architecture.md", contributor.seam_route
+    ),
+    Diagram(
+        "docs/diagrams/handshake-round.svg",
+        "docs/cyanrip-handshake.md",
+        contributor.handshake_round,
+    ),
+)
+
+
+def alt_text(diagram: Diagram, root: Path) -> str:
+    """The alt its document gives it, or ``""`` when the document does not show it."""
+    try:
+        text = (root / diagram.shown_in).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    found = [r.alt for r in image_references(text) if r.target == diagram.target]
+    return found[0] if found else ""
+
+
+def render(diagram: Diagram, root: Path) -> str:
+    """The diagram's SVG text, with its document's alt as its description.
+
+    Raises ``ValueError`` when the document shows it with no alt, or not at all:
+    a picture with no text alternative is not finished (WCAG 1.1.1).
+    """
+    alt = alt_text(diagram, root)
+    if not alt:
+        raise ValueError(
+            f"{diagram.shown_in} does not show {diagram.target} with alt text; "
+            f"add ![<what it shows>]({diagram.target}) where it belongs"
+        )
+    return diagram.build(alt).svg()

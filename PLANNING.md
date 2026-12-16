@@ -142,6 +142,8 @@ Platterpus/
 │   ├── emit_bom.py                      # generates bom.cdx.json + DEPENDENCIES.md's full-map block (has --check)
 │   ├── bommap/                          # emit_bom.py's readers, one per kind of dependency, and its renderer
 │   ├── emit_getting_started.py          # writes the README's Getting started section from the packaged guide (KDD-42)
+│   ├── emit_diagrams.py                 # draws the guide's and the contributor docs' SVG diagrams (has --check; R314, R316)
+│   ├── diagramgen/                      # emit_diagrams.py's diagrams, by audience, and the catalogue of where each lives
 │   ├── build_walkthrough_media.py       # turns a walkthrough run folder into the guide's pictures (KDD-42 W4)
 │   ├── evidence_manifest.py             # checks the evidence manifest, the `evidence` branch and a move (HR-2 §3-§5, §8a)
 │   ├── evidence_move.py                 # builds the evidence commit for HR-2's move and its manifest rows
@@ -257,7 +259,7 @@ Platterpus/
         ├── offset_search_outcome.py     # what Set up drive says after an offset search is saved or loses (pure; R250)
         ├── help_content.py              # in-code User Guide markdown (avoids AppImage package-data)
         ├── getting_started.py           # the getting-started guide's shot list, text loader and README rendering (KDD-42)
-        ├── guide/                       # the getting-started guide's text and, once shot, its pictures (package data)
+        ├── guide/                       # the getting-started guide's text, its drawn diagrams and, once shot, its pictures (package data)
         ├── colour_tokens.py             # every colour we draw with, light and dark, by role; Qt-free (R315)
         ├── svg_picture.py               # SVG pictures from Python, both themes in one file (pure; R314-R316)
         ├── library_move.py              # move a finished album folder into the user's library folder
@@ -662,6 +664,7 @@ Platterpus/
         │   ├── uninstall_dialog.py      # in-app Uninstaller: keep boxes, preview, live progress, re-scan result
         │   ├── help_dialogs.py          # Help → About + User Guide dialogs
         │   ├── getting_started_dialog.py # Help → Getting started: the guide, non-modal, loops playable and pausable
+        │   ├── svg_render.py            # draws one of our SVG pictures for the window's theme (R314, R315)
         │   └── dialogs/
         │       ├── __init__.py
         │       ├── centering.py         # QDialog base that centres itself on the parent window
@@ -1182,6 +1185,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`dialogs/tag_view_dialog.py`** (2026-12-14, TASKS R351) — `TagViewDialog`: a non-modal, read-only plain-text view of the tags that will be written, then each file's tags read back with `MetaflacAdapter.export_tags` on a daemon thread (a guarded queued signal), every value screened (`inbound_text.screen_line`), the dependency's own sentence for a file it could not read, and *Copy all*.
 - **`dialogs/centering.py`** — `CenteredDialog`, a `QDialog` base that centres itself over the parent window on first show (fixes a multi-monitor "modal on another screen looks frozen" report; best-effort, a no-op under native Wayland), and fits itself to its content and the screen: height grows to what its wrapped text needs at its real width, capped at the screen (2026-09-23 — a picker opened 360 px tall with every paragraph clipped on a 540 px logical screen).
 - **`dialogs/quiet_presentation.py`** — one process-wide switch, `present_quietly`, on for a `--run-script` launch and for any scripted run while it runs: every window is then shown without activating (the app-wide filter in `auto_center.py` marks it) and `bring_to_front`, the one place the app asks for the front, does nothing (TASKS R195, the owner's word of 2026-11-24).
+- **`svg_render.py`** (2026-12-16, TASKS R314, R315) — `svg_image`: one of our SVG pictures drawn as a `QImage` for the theme of a palette (`palette_is_dark`), sharp at the screen's pixel ratio, through `svg_picture.for_theme`. The guide viewer and the drive report window use it; each draws again on a theme change.
 - **`status_colours.py`** — the one place a status colour is chosen: a light-theme and a dark-theme variant per level (ok / warn / neutral / error), picked from the widget's own window colour and each checked at ≥4.5:1 against its side's backgrounds (WCAG 2.2 AA). `SECONDARY_STYLE` de-emphasises with italics rather than dimming. Gated by `tests/test_readable_colours.py`, which also refuses a raw hex colour or `palette(mid)` in any other UI string.
 - **`dialogs/current_page_tabs.py`** — `CurrentPageTabWidget`, the tab widget every window builds (TASKS R252): its size hints answer for the page in view, not the tallest page as Qt's `QTabWidget` does, and choosing a taller page grows a `CenteredDialog` to fit it. Used by Run tests and the rip pane; a plain `QTabWidget(` is refused by `tests/test_ui_opens_full_size.py`.
 - **`dialogs/tick_box_columns.py`** — `ColumnFlowLayout`, a layout for a long list of short tick-boxes (TASKS R256): as many columns as the width holds, filled down each column then across so reading order is Tab order, one column on a narrow screen; it answers height-for-width, so a window `fit_dialog_to_screen` widens at the height cap gets a shorter page. Used by Run tests' Combination tab, which one tick-box a row had put at the cap of a 1,100 px screen; held by `tests/test_tick_box_columns.py` and `tests/test_ui_opens_full_size.py`.
