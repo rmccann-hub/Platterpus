@@ -313,6 +313,14 @@ _OUTPUTS = re.compile(r"^Outputs:\s+(?P<value>\S(?:.*\S)?|[^\S\n])\s*$")
 # when it got a rendered home (the EAC-layout header's encoder line); the value is
 # kept as printed, bounded, because the versions are cyanrip's to state.
 _ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$")
+# `Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0
+# x86_64-pc-linux-gnu`, `.39`+, directly below `Encoder:`: the libraries that READ
+# the disc, as each reports itself at run time (`cyanrip@598772e6:src/cyanrip_log.c:
+# 1575-1587`; the fork's round 46 lap 1 S9). Kept as printed, bounded, as
+# `Encoder:` is: the versions are the libraries' to state. Its rendered home is the
+# EAC-layout header's `Used interface` row, which named the library and no version
+# (our parity table's Part B: "libcdio-paranoia's version is still not printed").
+_READ_LIBRARIES = re.compile(r"^Read libraries:\s+(?P<value>\S.{0,398}?)\s*$")
 _DISC_ID = re.compile(r"^DiscID:\s+(?P<value>\S+)")
 _CDDB_ID = re.compile(r"^CDDB ID:\s+(?P<value>\S+)")
 # "Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0" — the MusicBrainz RELEASE
@@ -2107,6 +2115,7 @@ class _Disc:
     gap_detection: str = ""
     output_formats: str = ""
     encoder: str = ""
+    read_libraries: str = ""
     disc_id: str = ""
     cddb_id: str = ""
     # `Disc MCN:` (`disc_mcn.py`): the code, or the ripper's reason, or not printed.
@@ -2459,6 +2468,10 @@ def _clear_encoder(disc: _Disc) -> None:
     disc.encoder = ""
 
 
+def _clear_read_libraries(disc: _Disc) -> None:
+    disc.read_libraries = ""
+
+
 def _clear_outputs(disc: _Disc) -> None:
     disc.output_formats = ""
 
@@ -2687,6 +2700,11 @@ def _take_addendum_crc(disc: _Disc, match: re.Match[str]) -> bool:
     )
     if number is not None:
         disc.shipped_crcs[number] = match.group("crc").upper()
+    return True
+
+
+def _take_read_libraries(disc: _Disc, match: re.Match[str]) -> bool:
+    disc.read_libraries = match.group("value").strip()
     return True
 
 
@@ -3396,6 +3414,15 @@ _RULES_BEFORE_GAPS: tuple[_LineRule, ...] = (
         disc_level_only=True,
         echo_latch=_ONCE,
         clear=_clear_encoder,
+    ),
+    # `.39`, directly below `Encoder:` (round 46 lap 1 S9); disc-level only.
+    _LineRule(
+        "read_libraries",
+        _READ_LIBRARIES,
+        _take_read_libraries,
+        disc_level_only=True,
+        echo_latch=_ONCE,
+        clear=_clear_read_libraries,
     ),
     # PROPOSED by the fork (round 36 lap 10 S11), below `Retry limit:`, printed
     # only when `--reread-time-limit` was given. Disc-level only: a header row.
@@ -5173,6 +5200,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             gap_detection=disc.gap_detection,
             output_formats=disc.output_formats,
             encoder=disc.encoder,
+            read_libraries=disc.read_libraries,
             accurate_stream=disc.accurate_stream,
             accurate_stream_reason=disc.accurate_stream_reason,
             accurate_stream_measured=disc.accurate_stream_measured,

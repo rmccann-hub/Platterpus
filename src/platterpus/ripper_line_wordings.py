@@ -21,7 +21,8 @@ what cyanrip CAN print but not what means failure. ``.37`` says some old
   (S33), the second Ctrl-C's immediate quit (S30);
 * :data:`KIND_WARNING`, the rip went on: a naming-scheme tag with no value (S29),
   a tray lock not released (lap 5 S5);
-* :data:`KIND_STOP_NOTICE`: the first stop signal's notice (S30), never a failure.
+* :data:`KIND_STOP_NOTICE`: the first stop signal's notice (S30), and ``.39``'s
+  notice of a repeated one (round 46 lap 1 S6), never a failure.
 
 **One deliberate change to the old form's reading.** ``.35``'s ``Unable to get
 AccuRIP DB data: missing entry!`` matched the ``Unable to`` prefix, so a clean rip
@@ -63,6 +64,15 @@ QUIT_NOTICE_NEW: Final[str] = (
 )
 #: Both, old first. A reader of the stop notice compares a stripped line with these.
 QUIT_NOTICES: Final[tuple[str, ...]] = (QUIT_NOTICE_OLD, QUIT_NOTICE_NEW)
+#: ``.39`` (the fork's round 46 lap 1 S6): a repeated SIGTERM or SIGHUP while the
+#: first stop runs is the same request again, said on standard output, and the
+#: stop goes on to its footer, record and exit 143, where ``.38`` died of the
+#: signal; only a second Ctrl-C still quits at once.
+#: ``cyanrip@598772e6:src/cyanrip_main.c:3705-3708``.
+REPEATED_STOP_NOTICE: Final[str] = (
+    "Still stopping after this read: a repeated stop signal asks the same; only a "
+    "second Ctrl-C quits at once."
+)
 
 #: The second signal's notice, before ``_exit(1)``: ``.35``'s
 #: ``cyanrip@52bde2d:src/cyanrip_main.c:2709`` and ``.37``'s
@@ -239,6 +249,11 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
     # --- S30: the first stop signal's notice, never a failure
     Wording("quit_notice", KIND_STOP_NOTICE, "old", _line(QUIT_NOTICE_OLD)),
     Wording("quit_notice", KIND_STOP_NOTICE, "new", _line(QUIT_NOTICE_NEW)),
+    # --- `.39` (round 46 lap 1 S6): a repeated stop signal, the same request
+    # again, never a failure; no old form, since `.38` died of it unannounced
+    Wording(
+        "repeated_stop_notice", KIND_STOP_NOTICE, "new", _line(REPEATED_STOP_NOTICE)
+    ),
     # --- S29: a naming-scheme tag with no value; the rip goes on
     Wording("naming_scheme_tag_missing", KIND_WARNING, "new", _NAMING_SCHEME),
     # --- lap 5 S5: the tray lock not released at exit; the rip has ended

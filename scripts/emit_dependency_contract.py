@@ -225,6 +225,11 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # line (TASKS R220): `cyanrip@ce0be45:src/cyanrip_log.c:1519`. Fork-only:
         # upstream's `master` has no `Encoder:` format string in `src/`.
         "encoder",
+        # `Read libraries:`, `.39`, read from 2026-12-16 for the EAC-layout
+        # header's `Used interface` row (the fork's round 46 lap 1 S9):
+        # `cyanrip@598772e6:src/cyanrip_log.c:1586`. Fork-only: upstream prints
+        # no such row.
+        "read_libraries",
     }
 )
 
