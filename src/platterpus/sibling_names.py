@@ -50,6 +50,9 @@ CTDB_BACKUP_SUFFIX: Final[str] = ".before-ctdb-repair"
 TRANSCODE_TEMP_SUFFIX: Final[str] = ".transcode.tmp"
 #: The temporary file an MP3 is re-tagged into (``adapters/mp3_replaygain.py``).
 REPLAYGAIN_TEMP_SUFFIX: Final[str] = ".replaygain.tmp"
+#: The temporary an MP3 is rewritten into to give its lyrics the ``USLT`` frame
+#: (``adapters/id3_lyrics.py``, TASKS R352).
+LYRICS_TEMP_SUFFIX: Final[str] = ".lyrics.tmp"
 
 # --- Endings that replace ``.log`` on the rip log cyanrip wrote ---------------
 
@@ -100,6 +103,11 @@ def replaygain_temp_name(name: str) -> str:
     return name + REPLAYGAIN_TEMP_SUFFIX
 
 
+def lyrics_temp_name(name: str) -> str:
+    """The temporary the MP3 ``name`` is rewritten into for its lyrics frame."""
+    return name + LYRICS_TEMP_SUFFIX
+
+
 def atomic_temp_name(name: str) -> str:
     """The temporary ``atomic_write`` writes ``name`` through."""
     return name + ATOMIC_TEMP_SUFFIX
@@ -145,7 +153,11 @@ def master_siblings(name: str) -> tuple[str, ...]:
 
 def derived_siblings(name: str) -> tuple[str, ...]:
     """Every name we create beside a derived file (``.mp3``, ``.wv``, ``.wav``)."""
-    return (transcode_temp_name(name), replaygain_temp_name(name))
+    return (
+        transcode_temp_name(name),
+        replaygain_temp_name(name),
+        lyrics_temp_name(name),
+    )
 
 
 def log_siblings(log_name: str) -> tuple[str, ...]:

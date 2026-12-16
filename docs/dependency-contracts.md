@@ -671,6 +671,15 @@ Base: **`ffmpeg -nostdin -y -i <src.flac> … -f <fmt> <tmp>`** (writes to a
     -id3v2_version 3 -metadata REPLAYGAIN_…=<v> … -f mp3 <tmp>`, then `os.replace`. A
     stream copy: measured to decode to the same PCM and sample count, so the LAME
     gapless header survives.
+- **Lyrics** (TASKS R352, measured with ffmpeg 6.1.1 on 2026-12-16): the
+  master's `LYRICS` reaches an MP3 as a `TXXX` frame described `USLT`, which no
+  player reads as lyrics; after the retag, `adapters/id3_lyrics.py` turns it into a
+  real `USLT` frame (language `XXX`, empty descriptor, ISO-8859-1 or UTF-16 with a
+  byte-order mark), every other frame byte for byte, through a `.lyrics.tmp`
+  sibling and `os.replace`. `SYNCEDLYRICS` stays a `TXXX` frame. Opus and Vorbis
+  carry both as Vorbis comments; ALAC and AAC carry `LYRICS` as the `©lyr` atom and
+  drop `SYNCEDLYRICS`; WavPack carries both as APEv2 items; WAV keeps neither; AIFF
+  keeps ffmpeg's `TXXX` "USLT" frame as it is.
 - **WavPack:** `-map_metadata 0 -map 0:a -c:a wavpack -f wv` — the **muxer is `wv`**,
   not `wavpack` (passing `-f wavpack` aborts ffmpeg); audio-only (its muxer rejects
   a second stream, so no embedded cover).

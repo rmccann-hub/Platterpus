@@ -301,6 +301,8 @@ _PARSER_MODULES: tuple[str, ...] = (
     # the modules, not after them. Their properties: test_parsers_property.py.
     "parsers/lrclib_reply.py",
     "adapters/lrclib.py",
+    # The MP3's ID3 tag, read to give its lyrics the USLT frame (TASKS R352).
+    "adapters/id3_lyrics.py",
 )
 
 # Exceptions that make an `int()` call safe to leave bare inside a `try`.

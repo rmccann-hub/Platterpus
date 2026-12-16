@@ -1180,3 +1180,58 @@ def test_the_lrclib_reply_parser_never_raises_on_arbitrary_json(
     """Well-formed JSON of any shape, keyed by the fields the parser reads: what
     plain text never reaches is the field-by-field validation."""
     _check_lrclib_record(json.dumps(document))
+
+
+# --- an MP3's ID3 tag, for its lyrics frame (TASKS R352) -----------------------
+
+
+@given(st.binary(max_size=10), st.binary(max_size=3000))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_id3_lyrics_frame_reader_never_raises(header: bytes, body: bytes) -> None:
+    """ffmpeg wrote the tag, but it is a file's bytes: whatever they are, a new
+    tag, nothing to do, or a reason, never an exception."""
+    from platterpus.adapters.id3_lyrics import converted_tag, tag_size
+
+    size, problem = tag_size(header)
+    assert size is None or size >= 0
+    assert isinstance(problem, str)
+    new, why = converted_tag(b"ID3\x03\x00\x00" + header[6:10], body)
+    assert new is None or (new[:3] == b"ID3" and not why)
+
+
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["USLT", "uslt", "SYNCEDLYRICS", "X"]), st.text(max_size=60)
+        ),
+        max_size=5,
+    )
+)
+@settings(max_examples=200, suppress_health_check=[HealthCheck.too_slow])
+def test_every_txxx_lyrics_frame_becomes_one_uslt(
+    frames: list[tuple[str, str]],
+) -> None:
+    """Well-formed tags of TXXX frames in either encoding: the result is a tag
+    that reads back, with one USLT frame exactly when a lyrics frame was there."""
+    from platterpus.adapters.id3_lyrics import converted_tag, tag_size
+
+    body = b""
+    for description, value in frames:
+        payload = (
+            b"\x01"
+            + description.encode("utf-16")
+            + b"\x00\x00"
+            + value.encode("utf-16")
+        )
+        body += b"TXXX" + len(payload).to_bytes(4, "big") + b"\x00\x00" + payload
+    size = len(body)
+    header = b"ID3\x03\x00\x00" + bytes(
+        ((size >> 21) & 0x7F, (size >> 14) & 0x7F, (size >> 7) & 0x7F, size & 0x7F)
+    )
+    new, problem = converted_tag(header, body)
+    wanted = any(d.casefold() == "uslt" for d, _ in frames)
+    assert (new is not None) is wanted and problem == ""
+    if new is not None:
+        new_size, _ = tag_size(new[:10])
+        assert new_size == len(new) - 10
+        assert new.count(b"USLT\x00") >= 1
