@@ -3491,7 +3491,7 @@
         },
         {
           "name": "platterpus:when",
-          "value": "runtime (lyrics after a rip, only with Settings' Lyrics on)"
+          "value": "runtime (lyrics after a rip, and --doctor, only with Settings' Lyrics on)"
         },
         {
           "name": "platterpus:user-agent-contact",

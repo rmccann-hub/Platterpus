@@ -318,7 +318,7 @@ Details for `cyanrip`:
 | `Flathub` | `https://dl.flathub.org/repo/appstream/org.musicbrainz.Picard.flatpakref` | on request (installing Picard) | src/platterpus/deps/registry.py |
 | `GitHub release downloads (update install)` | `https://github.com/rmccann-hub/Platterpus/releases/download/` | runtime (installing an update) | src/platterpus/update_install.py |
 | `GitHub Releases API (update check)` | `https://api.github.com/repos/rmccann-hub/Platterpus/releases?per_page=5` | runtime (update check) | src/platterpus/update_check.py |
-| `LRCLIB` | `https://lrclib.net/`, `https://lrclib.net/api/get` | runtime (lyrics after a rip, only with Settings' Lyrics on) | src/platterpus/adapters/lrclib.py |
+| `LRCLIB` | `https://lrclib.net/`, `https://lrclib.net/api/get` | runtime (lyrics after a rip, and --doctor, only with Settings' Lyrics on) | src/platterpus/adapters/lrclib.py |
 | `MusicBrainz web service` | `https://musicbrainz.org/ws/2/` | runtime (every disc lookup) | src/platterpus/adapters/musicbrainz_client.py |
 | `PyPI` | not named in Platterpus | release (publishing) and development (installing) | .github/workflows/publish-pypi.yml |
 | `Sigstore public-good instance` | not named in Platterpus | runtime (installing an update) and release (attesting the build) | src/platterpus/update_attestation.py, .github/workflows/release.yml |

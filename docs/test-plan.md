@@ -85,7 +85,7 @@ platterpus --doctor        # or: python scripts/preflight.py
 It verifies everything the rip pipeline needs *except* the disc read: the
 Distrobox→cyanrip routing reaches the backend, the drive is detected +
 accessible, the dependency tools are present, and the host can reach MusicBrainz
-/ Cover Art Archive / CTDB. **Expected:** a report ending `Preflight: … ready`
+/ Cover Art Archive / CTDB (and LRCLIB, only while Settings' Lyrics is on). **Expected:** a report ending `Preflight: … ready`
 (exit 0). Any `✖` blocker means a normal rip won't work yet — fix it (the report
 gives a hint) before continuing. This knocks out the boring environmental
 failures; it does **not** replace the bit-perfect hardware proof below.

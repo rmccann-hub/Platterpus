@@ -943,6 +943,9 @@ documentation, read 2026-12-16 at <https://lrclib.net/docs> (its Markdown copy,
   `LYRICS` (plain) and `SYNCEDLYRICS` (timed) go into the FLAC through
   `MetaflacAdapter.write_tags`, each value refused at the argv if it holds a NUL
   or passes 64 KiB.
+- **`--doctor`** (`preflight.check_lrclib`) asks the base URL `https://lrclib.net/`
+  once through the adapter's `probe`, only with the setting on (a SKIP row says
+  so when it is off); any HTTP answer is "reachable".
 
 ## Version probes — the "is it installed?" contract (`deps/checks.py`)
 

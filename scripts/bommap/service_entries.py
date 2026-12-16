@@ -127,7 +127,7 @@ def _service_entries() -> list[Entry]:
             "LRCLIB",
             "LRCLIB (lrclib.net)",
             sorted({lrclib_query.BASE_URL, lrclib_query.GET_URL}),
-            "runtime (lyrics after a rip, only with Settings' Lyrics on)",
+            "runtime (lyrics after a rip, and --doctor, only with Settings' Lyrics on)",
             ["src/platterpus/adapters/lrclib.py"],
             "Each ripped track's lyrics, written only on an exact match by title, artist, album and length (TASKS R352, approved by the owner on 2026-12-12). No account or key.",
             data=(("outbound", "title, artist, album, length"), ("inbound", "lyrics")),
