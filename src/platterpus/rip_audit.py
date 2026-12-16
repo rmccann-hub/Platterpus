@@ -604,6 +604,29 @@ def _audit_medium(report: dict[str, Any], album: AlbumAudit) -> None:
     """Which disc of a multi-disc release these tags came from."""
     disc = report.get("disc") or {}
     basis = disc.get("medium_basis")
+    if not basis and disc.get("unknown") is True:
+        # **An unknown-disc rip has no release, so no disc of a set to pick**
+        # (the Full acceptance run of 2026-12-14, Z10, the first run to reach it:
+        # the note below failed `expect-album-audit`, which reads a check that
+        # reaches only a note as "verified nothing"). The report SAYS so
+        # (`disc.unknown`), which is a fact, not an absence; the old note stays
+        # for the report that says nothing. Fail-safe against the wrong thing:
+        # unknown mode that still names a MusicBrainz release contradicts itself,
+        # and its tags may be a release's after all, so that warns.
+        release = disc.get("musicbrainz_release_id")
+        if release:
+            album.add(
+                LEVEL_WARN,
+                "recorded as an unknown-disc rip, yet it names the MusicBrainz "
+                f"release {release}: which disc of it this is was not recorded",
+            )
+        else:
+            album.add(
+                LEVEL_OK,
+                "no disc of a set to identify: an unknown-disc rip, with no "
+                "MusicBrainz release (its tags are the ones typed for it)",
+            )
+        return
     if not basis:
         # Speak rather than return. No basis recorded is the pre-v0.6.1 report
         # shape, or a rip with no MusicBrainz release at all — both legitimate,

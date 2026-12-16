@@ -37,7 +37,10 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QMessageBox
 
 from platterpus.ui import message_boxes
-from platterpus.ui.dialogs.quiet_presentation import bring_to_front
+from platterpus.ui.dialogs.quiet_presentation import (
+    bring_to_front,
+    front_events_text,
+)
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript.chosen_test import run_words
@@ -1819,6 +1822,13 @@ class ProvisioningMixin(MainWindowShared):
                             else {}
                         ),
                         "COMPONENTS.json": components,
+                        # The windows of ours that came forward while they must
+                        # not (TASKS R346). Only the script console's own bundle
+                        # carried it until 2026-12-16, so a run started from Run
+                        # tests, the way the owner runs, sent none: the Full
+                        # acceptance run of 2026-12-14 logged 80 such lines and
+                        # its bundle held no record (R361).
+                        "WINDOWS-TO-FRONT.txt": front_events_text(),
                     },
                 )
             except Exception as exc:  # noqa: BLE001 — must never crash the session
