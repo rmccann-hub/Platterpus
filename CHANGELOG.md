@@ -29,6 +29,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: the lyrics reader's test of a reply nested too deep holds the outcome (unreadable, the reason said, no crash), not the name of the exception the interpreter's JSON reader raises inside, which differs on Python 3.14 (TASKS R352).
+
 - The CTDB sender refuses while its gate is shut in the one place that builds and sends the request, not only where a submission is asked for, so no path to it can send while the gate is closed; the gate's own description now says step 1 of the acceptance builds the reference disc's submission for comparison, as the run does (TASKS R43).
 
 - For contributors: `scripts/check.py` now ends a failed test run with every failing test by name, read from the full output. Its printed output keeps only the head and tail, and on 2026-12-16 four real failures sat in the cut middle, so a run was reported clean apart from the expected ones when it was not.

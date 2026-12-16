@@ -452,8 +452,15 @@ def test_a_length_that_is_not_a_finite_number_is_none(body: bytes) -> None:
 
 
 def test_a_reply_nested_too_deep_is_unreadable_not_a_crash() -> None:
+    """Unreadable, with the reason said, and no exception. Which exception the
+    JSON reader raises inside is the interpreter's: 3.12 and 3.13 raise
+    RecursionError on this input and 3.14 a JSONDecodeError (CI, 2026-12-16), so
+    the test holds the outcome, not the exception's name."""
     record = parse_record(b"[" * 100_000)
-    assert not record.readable and "RecursionError" in record.problem
+    assert not record.readable
+    assert "RecursionError" in record.problem or "JSONDecodeError" in record.problem, (
+        record.problem
+    )
 
 
 def test_a_value_that_is_not_text_is_dropped() -> None:
