@@ -53,7 +53,6 @@ if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
 
     from platterpus.config import Config
     from platterpus.deps.host_setup import HostSetup
-    from platterpus.rip_log_tally import RipCount
     from platterpus.screen_inhibit import ScreenInhibitor
     from platterpus.sleep_inhibit import SleepInhibitor
     from platterpus.test_session import SessionLayout
@@ -1239,7 +1238,6 @@ class ProvisioningMixin(MainWindowShared):
         settings_record = ""
         album_roots: list[Path] = []
         readers: tuple[str, ...] = ()
-        rips: RipCount | None = None
         facts["rip at the end of the run"] = rip_note
         facts["post-rip checks at packing"] = post_rip_note
         try:
@@ -1264,11 +1262,6 @@ class ProvisioningMixin(MainWindowShared):
                     log.warning("the acceptance transcript could not be read back")
                     facts["transcript"] = "NOT CAPTURED — the console was destroyed"
             facts.update(self._acceptance_run_facts(report))
-            # The rips the run made, by its own record, for the bundle to set
-            # against the logs it carries (TASKS R355). Pure, on the report.
-            from platterpus import rip_log_tally
-
-            rips = rip_log_tally.rips_made(list(getattr(report, "steps", ()) or ()))
             # The same report, rendered for the morning dialog. Read HERE, while
             # the report is in hand: the bundle finishes seconds-to-minutes later
             # and the payload is not carried through the daemon.
@@ -1340,7 +1333,7 @@ class ProvisioningMixin(MainWindowShared):
             settings_record=settings_record,
             album_roots=album_roots,
             readers=readers,
-            rips=rips,
+            report=report,
         )
 
     def _acceptance_rip_at_end(self) -> str | None:
@@ -1707,7 +1700,7 @@ class ProvisioningMixin(MainWindowShared):
         settings_record: str = "",
         album_roots: list[Path] | None = None,
         readers: tuple[str, ...] = (),
-        rips: RipCount | None = None,
+        report: object = None,
     ) -> None:
         """Pack the session into ONE file, on a daemon thread.
 
@@ -1724,6 +1717,9 @@ class ProvisioningMixin(MainWindowShared):
         than as a traceback nobody sees. ``readers`` are the drives of `cyanrip`
         steps the run stopped mid-read: the daemon waits, bounded, for each to be
         let go before it packs, and the facts say what it found (TASKS R258).
+        ``report`` is the run's own record: the bundle's records are gathered
+        from it here, by the one function the script console's bundle calls
+        (`run_bundle_records.gather`, TASKS R363).
         """
 
         from platterpus.evidence_bundle import BundleResult
@@ -1778,6 +1774,36 @@ class ProvisioningMixin(MainWindowShared):
         components = json.dumps(
             build_info.component_inventory(dep_manager.latest_report()), indent=2
         )
+        # EVERY RECORD FROM THE ONE LIST BOTH BUNDLE PATHS BUILD FROM (TASKS
+        # R363). This path kept its own list of embedded texts, the script
+        # console's bundle another, and they drifted: the Full acceptance run of
+        # 2026-12-14, started here, sent no WINDOWS-TO-FRONT.txt (R361). Now
+        # both call `run_bundle_records.gather`, whose every record is a
+        # required keyword, and `finish_session` writes the late records
+        # (RIPLOGS.txt, UNGRADED.txt, SOURCES.txt's accounting) by the function
+        # the console's bundle calls. Read HERE, on the GUI thread: the windows
+        # record and the drive picker are the GUI thread's.
+        from platterpus import run_bundle_records
+        from platterpus.uiscript.offset_grading import selected_device
+
+        run_records = run_bundle_records.gather(
+            report=report,
+            diagnostics=diagnostics,
+            components=components,
+            # Every user setting before and at the end of the run: the bundle's
+            # config.toml is read after the restore.
+            settings=settings_record,
+            # The windows of ours that came forward while they must not (R346).
+            windows_to_front=front_events_text(),
+            log_path=LOG_PATH,
+            config_path=CONFIG_PATH,
+            run_dir=artifact_dir if artifact_dir is not None else layout.run_dir,
+            device=selected_device(self) or "",
+            why_absent={
+                "SETTINGS.json": "the run's settings could not be read before "
+                "your own were restored (the app log says why)"
+            },
+        )
 
         def work() -> None:
             from platterpus import reader_release
@@ -1811,25 +1837,7 @@ class ProvisioningMixin(MainWindowShared):
                     album_dirs=albums,
                     record_files=records,
                     records_dropped=records_dropped,
-                    rips_made=rips,
-                    embedded_text={
-                        "DIAGNOSTICS.txt": diagnostics,
-                        # Every user setting before and at the end of the run —
-                        # the bundle's config.toml is read after the restore.
-                        **(
-                            {"SETTINGS.json": settings_record}
-                            if settings_record
-                            else {}
-                        ),
-                        "COMPONENTS.json": components,
-                        # The windows of ours that came forward while they must
-                        # not (TASKS R346). Only the script console's own bundle
-                        # carried it until 2026-12-16, so a run started from Run
-                        # tests, the way the owner runs, sent none: the Full
-                        # acceptance run of 2026-12-14 logged 80 such lines and
-                        # its bundle held no record (R361).
-                        "WINDOWS-TO-FRONT.txt": front_events_text(),
-                    },
+                    records=run_records,
                 )
             except Exception as exc:  # noqa: BLE001 — must never crash the session
                 log.exception("could not pack the acceptance session")

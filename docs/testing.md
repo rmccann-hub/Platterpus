@@ -363,6 +363,12 @@ tiers. "I added a happy-path test" is not done.
 - **Outputs to dependencies:** before invoking an external tool, validate that the arguments we hand it satisfy that tool's documented contract (see `docs/dependency-contracts.md` — the single reference for allowable args/syntax/output per dependency). **This includes *range*, not just syntax, and it must be enforced by code at the argv chokepoint — not merely stated here.** Both halves of this rule existed and neither ran when it mattered: a `-t 17=` for a 16-track disc made cyanrip refuse an entire rip in two seconds (2026-08-02, `docs/testing.md` §5.m). Any value derived from something *other than the disc being ripped* — a metadata service, a config file, a previous disc — gets a range check before it becomes an argument. When a dependency fails or emits an error, **capture its stderr/stdout and log it** (never swallow it) so the failure is diagnosable. Parsers of that output still **never raise** (below) — validation and best-effort parsing are complementary, not alternatives.
 - **Diagnostic completeness — capture *everything* the dependency told us, and never drop it silently.** (Added 2026-08-02 after the maintainer asked "*is there any output or error the log file does not capture? it needs them all, and all context to fix anything*" — the audit found three holes, and all three were facts we **had and discarded**, which is worse than facts never obtained because the report looked complete either way.) For every external tool we run, the report must carry: its **exit code** (tri-state — `null` for a child never reaped is a real answer, and must never be written as `0`), the **exact argv** as spawned (read off `Popen.args`, so it cannot drift from what the OS received), and its **complete output**, stderr merged. Where output must be bounded, keep **head *and* tail** — a tool's fatal message is the *last* thing it prints, so a head-only cap drops precisely the line that explains the failure — and mark any elision with a count. **A silent truncation reads as completeness.** And surfacing is part of capture: a diagnosis we captured but never showed the user is the same bug from their side (21 of cyanrip's 45 fatal strings were captured and never surfaced; see `tests/test_ripper_error_surfacing.py` for the miss-vs-false-positive reasoning).
 
+*Pointer, 2026-12-16 (TASKS R363), outside the verbatim text above: the same rule
+reaches what WE hand on. A bundle lists every record it was meant to carry and
+what became of each, names every member of a shortfall, and records what went
+wrong during a run that no step graded; two paths that build one artifact build
+from one list. Full statement and the run that taught it: §5.bx.*
+
 ### 5.x — Test the wiring, at the call site (added 2026-07-28)
 
 The 2026-07-28 whole-application audit found the **same test-shaped hole** behind
@@ -3889,6 +3895,61 @@ Three consecutive releases each fixed a real bug and introduced the next. These 
 - **Am I answering from the artifact, or from my memory of the artifact?** If a committed file can settle the question, *open it* — and name **which** file in the claim. A remembered measurement has no provenance you can re-check and it silently drops its qualifier. **When a committed artifact can settle a question, the test should read the artifact** — anything else pins your belief about it (`docs/testing.md` §5.u).
 - **Did a *correction* get less scrutiny than a claim?** A finding that arrives as "you got this wrong" is not pre-verified. §H2 of a cross-project handshake was well-argued, wrong, and applied faster than any finding made in-house, precisely because it was a correction.
 - **And an APOLOGY can get less scrutiny than a claim, for the same reason nobody argues with it.** The mirror of the rule above: a misattributed cause produces the wrong fix. Ask of any concession: *if this were a claim instead of an apology, would I have verified it?* (`docs/testing.md` §5.ax.)
+
+### §5.bx — A bundle says what it was meant to carry, names what it lacks, and records what went wrong that no step graded
+
+**2026-12-16, the owner:** *"it seems like some effort goes into finding logs or
+files you expect but cannot find, and errors that may be there but you dont expext
+to see, lets make sure these are recorded and fixed on both ends."* Reading the
+bundle of the Full acceptance run of 2026-12-14 (0.7.137; evidence `f83d4637`)
+took searching by hand for four things the bundle should have said itself:
+
+* **A record it did not carry.** `WINDOWS-TO-FRONT.txt` (R346) was packed by the
+  script console's own bundle and not by the acceptance session's, the path the
+  owner runs (R361). Each path kept its own hand-written list of the records it
+  embeds, and the lists drifted. The test that guarded the record read the
+  runner's *source text*, which sees one path and is blind to the other (§5.ap:
+  asking for a thing is not having it, and a source check is not even asking).
+* **A shortfall it counted and did not name.** `RIPLOGS.txt` said *"SHORT BY 2"*.
+  Finding which two rips took the report and the folder list: L1020 and L1024,
+  the overwrite prompt's Cancel and Replace, sharing L1015's folder. A count
+  nobody can act on is a finding withheld.
+* **Errors no step graded.** Two SATA link resets (`ata2: hard resetting link`,
+  08:07:36Z and 08:26:03Z) were only in the session's `kernel*.txt` captures:
+  they fell during `cyanrip` script steps (Y1's `-D dsnospeed2`, Y3's
+  `-D dsspeedtwentyfour2`), and `kernel_link` reads only an APP rip's window. The
+  notice window taking the keyboard twelve times was only INFO lines in the app
+  log (R346, R353). And the app log's warnings and errors are graded by nothing.
+
+**The rule.** A bundle is a deliverable, and its reader should never have to
+search it for what it lacks:
+
+1. **It lists every record it was meant to carry and what became of each**:
+   present (with its size), present but empty, refused by the bundle (with the
+   bundle's reason), or absent (with why). `SOURCES.txt` ends with that
+   accounting (`run_bundle_records.records_section`). An absence somebody can
+   read is a finding; an absence nobody can see reads as a complete bundle (§5.az).
+2. **A shortfall names its members.** Every count of what is missing is followed
+   by the list of what is missing, each with what is known about it
+   (`rip_log_tally.rips_without_log`).
+3. **It records what went wrong that no step graded** (`UNGRADED.txt`,
+   `ungraded_record.py`): the app log's warnings and errors grouped, the
+   kernel's link errors placed against the step running then, the windows that
+   came forward, the rips without a log, and how the run ended, each part saying
+   *not determined* when its source could not be read, never *none*. The
+   script's own step lines are left out: they ARE the grades.
+4. **Two paths that build one kind of artifact build from one list.** Both bundle
+   paths call `run_bundle_records.gather` (one required keyword per in-memory
+   record, so a record added for one path fails the other at the call) and
+   `run_bundle_records.late_records`. The test asserts on what reaches
+   `build_bundle` from each path, with a window recorded during the run, so an
+   empty record cannot satisfy it
+   (`tests/test_ui_acceptance_session.py::test_both_bundle_paths_carry_the_same_records`).
+
+Ask of any bundle, report or record you add: *if a reader could not find a thing
+in it, would the artifact itself say so, and say why?* And of any second route
+that produces the same artifact: *what list do both read from?* (§5.al: do two
+surfaces answer this question, and do they use the same key?)
 
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 

@@ -379,6 +379,20 @@ def _finish(win: MainWindow, process_until, report: object | None = None) -> Non
     process_until(lambda: False, timeout=0.05)  # deliver the queued result
 
 
+def _embedded(captured: dict[str, object]) -> dict[str, str]:
+    """The in-memory records that reached `finish_session`.
+
+    Since TASKS R363 they travel as the run's records
+    (`run_bundle_records.RunRecords`), gathered by the one function both bundle
+    paths call, rather than as an `embedded_text` dict this path wrote by hand.
+    """
+    from platterpus.run_bundle_records import RunRecords
+
+    records = captured.get("records")
+    assert isinstance(records, RunRecords), sorted(captured)
+    return dict(records.texts)
+
+
 # --- The console's seam ---------------------------------------------------
 
 
@@ -1512,8 +1526,8 @@ def test_the_session_bundle_carries_the_diagnostics_blob(
     win = _start(window, session, process_until)
     _finish(win, process_until)
 
-    embedded = captured.get("embedded_text")
-    assert isinstance(embedded, dict) and embedded, (
+    embedded = _embedded(captured)
+    assert embedded, (
         f"the session bundle was built with no embedded text: {captured.keys()}"
     )
     assert "DIAGNOSTICS.txt" in embedded, (
@@ -1551,12 +1565,104 @@ def test_the_session_bundle_carries_the_windows_that_came_forward(
     _finish(win, process_until)
     marker.deleteLater()
 
-    embedded = captured.get("embedded_text")
-    assert isinstance(embedded, dict) and "WINDOWS-TO-FRONT.txt" in embedded, sorted(
-        embedded or {}
-    )
+    embedded = _embedded(captured)
+    assert "WINDOWS-TO-FRONT.txt" in embedded, sorted(embedded)
     body = str(embedded["WINDOWS-TO-FRONT.txt"])
     assert "R346" in body and "R361 marker" in body, body
+
+
+def _console_bundle_kwargs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, report: RunReport
+) -> dict[str, object]:
+    """What the script console's OWN bundle hands `build_bundle` for ``report``.
+
+    The runner's `_write_run_bundle` driven on a stand-in with no dialog: only
+    the bundle method runs, and `build_bundle` is a recorder.
+    """
+    from platterpus import evidence_bundle, paths
+    from platterpus.uiscript import runner as runner_module
+
+    seen: dict[str, object] = {}
+
+    def record(**kwargs: object) -> BundleResult:
+        seen.update(kwargs)
+        return BundleResult()
+
+    monkeypatch.setattr(evidence_bundle, "build_bundle", record)
+    monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
+
+    class _Window:
+        _config = Config()
+
+    class _Runner(runner_module.ScriptRunner):
+        def __init__(self) -> None:  # no dialog: only the bundle method runs
+            self._report = report
+            self._scripted_rip_dirs = []
+            self._window = _Window()  # type: ignore[assignment]  # a config holder
+            self._script_file_name = "fullacceptance.txt"
+            self._bundle_thread = None
+
+        def readers_to_release(self) -> tuple[str, ...]:
+            return ()
+
+    stub = _Runner.__new__(_Runner)
+    _Runner.__init__(stub)
+    run_dir = tmp_path / "consolerun"
+    run_dir.mkdir()
+    stub._write_run_bundle(run_dir)
+    assert stub._bundle_thread is not None
+    stub._bundle_thread.join(60)
+    return seen
+
+
+def test_both_bundle_paths_carry_the_same_records(
+    window, session, process_until, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """TASKS R363 (R361's root): the two bundle paths each kept a hand-written
+    list of records, and they drifted, so a run started from Run tests sent no
+    WINDOWS-TO-FRONT.txt. Both now build from `run_bundle_records`.
+
+    Asserted on what reaches `build_bundle` from EACH path (§5.ap), never on
+    source text: the session's through the real `finish_session`, the script
+    console's through the runner's own bundle method. Each must hand every
+    in-memory record of the one list, and its late records must write every
+    late record of it; and a window recorded during the run must be in each
+    one's WINDOWS-TO-FRONT.txt, so an empty record cannot satisfy it.
+    """
+    from platterpus import run_bundle_records
+    from platterpus.ui.dialogs import quiet_presentation
+
+    texts = {r.name for r in run_bundle_records.TEXT_RECORDS}
+    lates = {r.name for r in run_bundle_records.LATE_RECORDS}
+    assert texts and lates, "floor: the one list names records of both kinds"
+
+    session_seen: dict[str, object] = {}
+
+    def recorder(**kwargs: object) -> BundleResult:
+        session_seen.update(kwargs)
+        return BundleResult(path=Path("/dev/null"))
+
+    monkeypatch.setattr("platterpus.test_session.build_bundle", recorder)
+    win = _start(window, session, process_until)
+    marker = QWidget()
+    marker.setWindowTitle("R363 marker")
+    quiet_presentation._record(marker, "shown")
+    report = _a_run_that_ripped()
+    _finish(win, process_until, report)
+    console_seen = _console_bundle_kwargs(tmp_path, monkeypatch, report)
+    marker.deleteLater()
+
+    for path, seen in (("session", session_seen), ("console", console_seen)):
+        given = seen.get("extra_text")
+        assert isinstance(given, dict), (path, sorted(seen))
+        assert set(given) == texts, (path, sorted(given))
+        assert "R363 marker" in str(given["WINDOWS-TO-FRONT.txt"]), path
+        late = seen.get("late_text")
+        assert callable(late), (path, sorted(seen))
+        written = late(())
+        assert set(written) == lates, (path, sorted(written))
+        sources = str(written[run_bundle_records.SOURCES_NAME])
+        assert "RECORDS THIS BUNDLE WAS MEANT TO CARRY" in sources, path
 
 
 def test_the_session_packs_only_after_a_stopped_cyanrip_steps_reader_lets_go(
@@ -2082,10 +2188,8 @@ def test_the_session_bundle_records_every_setting_before_and_during_the_run(
     win._config = dataclasses.replace(win._config, output_format="wav", max_retries=3)
     _finish(win, process_until)
 
-    embedded = captured.get("embedded_text")
-    assert isinstance(embedded, dict) and "SETTINGS.json" in embedded, sorted(
-        embedded or {}
-    )
+    embedded = _embedded(captured)
+    assert "SETTINGS.json" in embedded, sorted(embedded)
     record = json.loads(str(embedded["SETTINGS.json"]))
     from platterpus.user_settings import user_setting_names
 
