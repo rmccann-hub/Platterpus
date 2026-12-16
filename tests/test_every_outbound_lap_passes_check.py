@@ -18,6 +18,10 @@ is recorded rather than repaired. An entry is excused only while its bytes are
 unchanged and ``--check`` still refuses it; the set may shrink and never grow,
 because a new refusal is a lap of ours the checker rejects, which is exactly what
 this file exists to catch.
+
+**From round 46 lap 4, ``--check`` includes our LSL checker (TASKS R381)**, so
+the sweep above holds every new lap to it; the LSL section at the end sweeps the
+laps before the gate against ``handshake.LSL_REFUSED_RECORDS``.
 """
 
 from __future__ import annotations
@@ -189,3 +193,120 @@ def test_the_sweep_refuses_a_lap_with_its_sections_gone(
     assert flattened != text, "the positive control has no headings to remove"
     (tmp_path / newest.name).write_text(flattened, encoding="utf-8")
     assert newest.name in _refused(hs, tmp_path)
+
+
+# --- Well-formed LSL, from round 46 lap 4 (TASKS R381) ------------------------
+#
+# Our round 46 lap 2 declared `LSL: 4` and went out with 49 refusals from our own
+# checker, because nothing on our release path ran it on a lap of ours (the
+# fork's round 46 lap 3 S11 and S12). From `handshake.LSL_GATE_FROM` on, `--check`
+# and `--announce` refuse such a lap. Every earlier lap of ours with an `LSL:`
+# line is swept here too, one test each so the sweep spreads across workers:
+# well formed, or named in `handshake.LSL_REFUSED_RECORDS` and still refused, so
+# the list of records can go stale in neither direction.
+
+
+def _lsl_laps() -> list[Path]:
+    """Every outbound lap of ours whose body starts with an `LSL: N` line."""
+    return [
+        path
+        for path in _laps(_OUTBOUND)
+        if re.search(r"(?m)^LSL: \d+$", path.read_text(encoding="utf-8"))
+    ]
+
+
+def _held_copy(source: Path, directory: Path, lap: int) -> Path:
+    """``source``'s bytes, held and renumbered as round 46 lap ``lap``."""
+    directory.mkdir(parents=True, exist_ok=True)
+    text = re.sub(
+        r"(?m)^HANDSHAKE-LAP: \d+$", f"HANDSHAKE-LAP: {lap}", source.read_text("utf-8")
+    )
+    text = re.sub(
+        r"(?m)^HANDSHAKE-READY-TO-READ:.*$",
+        "HANDSHAKE-READY-TO-READ: no — not announced; do not read or act on this "
+        "lap yet",
+        text,
+    )
+    path = directory / f"round-46-lap-{lap:02d}.md"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_the_lsl_sweep_has_its_population() -> None:
+    """Floor: 81 of our laps declared `LSL:` on 2026-12-16 (round 28 lap 2 to round
+    46 lap 2), so a broken glob or pattern cannot pass the sweep by finding none."""
+    assert len(_lsl_laps()) >= 81
+
+
+@pytest.mark.parametrize("path", _lsl_laps(), ids=lambda path: path.name)
+def test_every_lsl_lap_of_ours_is_well_formed_or_a_named_record(
+    hs: ModuleType, path: Path
+) -> None:
+    problems = hs.lsl_gate_problems(path, floor=(0, 0))
+    if path.name not in hs.LSL_REFUSED_RECORDS:
+        assert problems == [], "\n".join(problems)
+        return
+    assert problems, f"{path.name} is now well formed: drop it from the records"
+    assert hs._gate_place(path) < hs.LSL_GATE_FROM, (
+        f"{path.name} is at or after the gate, so it is no record: fix it"
+    )
+
+
+def test_each_named_record_is_a_sent_lap_before_the_gate(hs: ModuleType) -> None:
+    names = {path.name for path in _lsl_laps()}
+    assert hs.LSL_REFUSED_RECORDS, "nothing named: drop this test with the dict"
+    for name, why in hs.LSL_REFUSED_RECORDS.items():
+        assert name in names, f"{name} is not an LSL lap of ours"
+        assert hs._gate_place(_OUTBOUND / name) < hs.LSL_GATE_FROM, name
+        assert hs.ready_to_read((_OUTBOUND / name).read_text("utf-8")), name
+        assert why.strip(), name
+
+
+def test_a_lap_shaped_like_round_46_lap_2_is_refused_by_check_and_announce(
+    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Lap 2's own bytes as our held lap 4: every fault the fork counted is named,
+    and `--announce` releases nothing. The same bytes as lap 2, before the gate,
+    draw no LSL problem: the gate binds from its floor, not before."""
+    lap4 = _held_copy(_OUTBOUND / "round-46-lap-02.md", tmp_path / "outbound", 4)
+    # Lap 2's shared-file versions are R382's fault, so they are put right here:
+    # what is left for `--announce` to refuse is the LSL alone.
+    text = lap4.read_text(encoding="utf-8")
+    for v in hs.shared_file_versions():
+        text = re.sub(rf"(?m)^{v.field}: \d+$", f"{v.field}: {v.version}", text)
+    lap4.write_text(text, encoding="utf-8")
+    assert not [p for p in hs.check_outbound_paths(lap4) if "R382" in p]
+    problems = hs.check_outbound_paths(lap4)
+    assert any("refuses it 49 time(s)" in p for p in problems), problems
+    joined = "\n".join(problems)
+    for fault, count in (
+        ("ANSWER is not a kind", 9),
+        ("DID: needs a commit: field", 7),
+        ("ACCEPT: needs a re: field", 4),
+        ("ASK: needs a target: field", 2),
+        ("FACT read: needs a evidence: field", 3),
+        ("VERDICT: needs a basis: field", 1),
+        ("[LSL.syntax]", 20),
+    ):
+        assert joined.count(fault) == count, (fault, joined)
+
+    before = lap4.read_bytes()
+    assert hs.announce_lap(lap4) == 2
+    assert lap4.read_bytes() == before, "--announce changed a lap it refused"
+    assert "Nothing was announced" in capsys.readouterr().err
+
+    lap2 = _held_copy(_OUTBOUND / "round-46-lap-02.md", tmp_path / "lap2", 2)
+    assert not [p for p in hs.check_outbound_paths(lap2) if "R381" in p]
+
+
+def test_a_well_formed_lap_after_the_gate_passes_it(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """The positive control: the skeleton `--emit` writes, as round 47 lap 1,
+    passes both checkers, so the gate refuses a fault rather than every lap."""
+    folder = tmp_path / "outbound"
+    folder.mkdir()
+    path = folder / "round-47-lap-01.md"
+    path.write_text(hs.emit_outbound(47), encoding="utf-8")
+    assert hs.lsl_gate_problems(path) == []
+    assert hs.check_outbound_paths(path) == []

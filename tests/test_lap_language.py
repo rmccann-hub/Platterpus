@@ -2480,3 +2480,43 @@ def test_a_rerun_reads_cited_evidence_placed_at_its_own_path(tmp_path: Path) -> 
     assert any("already holds a different" in p.message for p in clash.problems), [
         (p.rule, p.message) for p in clash.problems
     ]
+
+
+def test_each_ancestry_question_goes_to_git_once_per_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One commit cited at four files asks `merge-base --is-ancestor` once.
+
+    It asked twice per file (`_evidence`, then `_reachable`), which made a sweep of
+    our 81 LSL laps take 94 s, 24.5 s of every 30 in this one call (TASKS R381,
+    measured 2026-12-16); the reports, all 172 LSL laps of both sides, are
+    byte-identical either way. A git that did not answer is not remembered.
+    """
+    asked: list[tuple[str, ...]] = []
+    real = refs.run_git
+
+    def counting(root: Path, *args: str, **kwargs: float) -> object:
+        if args[:2] == ("merge-base", "--is-ancestor"):
+            asked.append(args)
+        return real(root, *args, **kwargs)
+
+    monkeypatch.setattr(refs, "run_git", counting)
+    cited = "".join(
+        f"  evidence: platterpus@da766ca:{name}\n"
+        for name in ("README.md", "CHANGELOG.md", "TASKS.md", "PLANNING.md")
+    )
+    lap = _check(
+        tmp_path,
+        _header(verdict="OPEN") + "LSL: 1\n\n"
+        "S1 FACT measured: Our four records each have a first line.\n"
+        + cited
+        + "S2 VERDICT: OPEN\n  basis: S1\n",
+    )
+    assert lap.refused() == [], _why([p.message for p in lap.refused()])
+    assert len(asked) == len(set(asked)) == 1, asked
+
+    trees = refs.Trees({"platterpus": REPO_ROOT, "cyanrip": None}, {})
+    monkeypatch.setattr(refs, "run_git", lambda *_args, **_kwargs: None)
+    assert trees._is_ancestor(REPO_ROOT, "HEAD", "HEAD") is None
+    monkeypatch.setattr(refs, "run_git", real)
+    assert trees._is_ancestor(REPO_ROOT, "HEAD", "HEAD") == 0  # asked again

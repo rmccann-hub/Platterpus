@@ -436,12 +436,17 @@ def test_the_skeleton_carries_the_inbound_spec_inline(hs: ModuleType) -> None:
 
 def test_the_spec_we_send_is_the_spec_we_enforce(hs: ModuleType) -> None:
     """The asymmetry that rots a protocol: asking for a section nobody checks, or
-    checking one nobody was asked for. Both tables come from one list, and this
-    pins that they still do."""
-    rendered = hs._inbound_spec_markdown()
-    for section in hs.INBOUND_SECTIONS:
-        assert section.title in rendered
-    assert rendered.count("|") >= len(hs.INBOUND_SECTIONS) * 2
+    checking one nobody was asked for. Both come from one list, and this pins that
+    they still do: one LSL `NOTE` per section in the skeleton we send, since a
+    table is not LSL (TASKS R381)."""
+    skeleton = hs.emit_outbound(99)
+    spec = skeleton.split("## The return-file spec\n", 1)[1].split("\n## ", 1)[0]
+    notes = re.findall(r"^S\d+ NOTE: \*\*(\w+)\*\* ([^:]+): (.+)$", spec, re.M)
+    assert [key for key, _title, _why in notes] == [
+        s.key for s in hs.INBOUND_SECTIONS
+    ], notes
+    for (_key, title, why), section in zip(notes, hs.INBOUND_SECTIONS, strict=True):
+        assert title == section.title and why.startswith(section.why), (title, why)
 
 
 def test_the_round_4_outbound_we_actually_sent_is_complete(hs: ModuleType) -> None:
@@ -5392,6 +5397,7 @@ def test_emit_writes_the_versions_the_files_give_never_a_literal(
     monkeypatch.setattr(hs, "shared_file_versions", moved)
     skeleton = hs.emit_outbound(99)
     assert "\nSEAM-RULES-VERSION: 12\nOWNERSHIP-VERSION: 6\n" in skeleton
+    assert "`seam-rules.md` v12 and `OWNERSHIP.md` v6" in skeleton
 
 
 @pytest.mark.parametrize(

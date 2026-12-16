@@ -664,7 +664,9 @@ def check_outbound_paths(*paths: Path) -> list[str]:
             problems.extend(pin_policy_problems(text, path.name))
         problems.extend(pre_commit_problems(text, path.name))
         problems.extend(next_round_opener_problems(text, path.name))
-        # TASKS R382: the shared-file versions the files give themselves.
+        # TASKS R381 and R382, each from its own floor: well-formed LSL, and the
+        # shared-file versions the files give themselves.
+        problems.extend(lsl_gate_problems(path))
         problems.extend(shared_version_problems(path, ours=True))
     return problems
 
@@ -709,27 +711,6 @@ def check_verification_paths(*paths: Path) -> list[str]:
                 "A missing verdict fails closed and leaves the round OPEN."
             )
     return problems
-
-
-def _inbound_spec_markdown() -> str:
-    """The inbound spec as a table, for pasting into the outbound file.
-
-    Generated from ``INBOUND_SECTIONS`` rather than retyped, so the spec we ask
-    them to satisfy is by construction the same one our checker enforces. Asking
-    for a section we do not check, or checking one we never asked for, is the
-    exact asymmetry that makes a protocol rot.
-    """
-    rows = "\n".join(
-        f"| **{s.key}** | {s.title} — {s.why}"
-        + (
-            " **Must be stated explicitly; silence is ambiguous.**"
-            if s.must_be_explicit
-            else ""
-        )
-        + " |"
-        for s in INBOUND_SECTIONS
-    )
-    return "| § | Contents |\n|---|---|\n" + rows
 
 
 def _fork_pin() -> str:
@@ -1202,7 +1183,36 @@ def _unfenced_body(text: str) -> str:
     )
 
 
-# --- The shared-file versions a lap declares, held at the gate ---------------
+# --- The lap language and the shared-file versions, held at the gate -----------
+
+#: The first lap of ours that `--check` passes and `--announce` releases only when
+#: our own LSL checker (`scripts/laplang`) refuses nothing in it (TASKS R381).
+#: Until then NOTHING on our release path ran that checker on a lap of ours:
+#: `--check` held an outbound lap to its sections, wire header, pin policy,
+#: pre-commits and opener; `--announce` to its held prose and K1; and
+#: `tests/test_lap_language.py` swept only the fork's laps. So our round 46 lap 2
+#: declared `LSL: 4` and went out with 49 refusals, which the fork's round 46 lap
+#: 3 S11 counted with their checker and ours.
+LSL_GATE_FROM: Final[tuple[int, int]] = (46, 4)
+
+#: Our laps before :data:`LSL_GATE_FROM` that the checker refuses, and why. Sent
+#: laps are never edited (§4a), so each is a record; every other lap of ours with an
+#: `LSL:` line is well formed (`tests/test_every_outbound_lap_passes_check.py`
+#: checks each lap against this list, so it cannot go stale either way).
+LSL_REFUSED_RECORDS: Final[dict[str, str]] = {
+    "round-30-lap-06.md": (
+        "1 refusal, A3: S15 is a FINDING ours that neither travels nor blocks; the "
+        "fork's round 30 lap 7 S2 found it after the lap was sent, and the check "
+        "was built then"
+    ),
+    "round-46-lap-02.md": (
+        "49 refusals: nine `ANSWER`, a kind LSL does not define; the required "
+        "field missing from seven `DID`, four `ACCEPT`, two `ASK`, three `FACT "
+        "read` and the `VERDICT` (and A4's `holds:` from the three); and S34's "
+        "sample in a fenced block of 20 lines. Released before this gate (the "
+        "fork's round 46 lap 3 S11)"
+    ),
+}
 
 #: The shared files whose versions a lap declares, as `SEAM-RULES-VERSION: N` and
 #: `OWNERSHIP-VERSION: N`, each beside the file that gives itself that number.
@@ -1318,6 +1328,44 @@ def _gate_place(path: Path) -> tuple[int, int]:
     return (_round_of(path), _lap_of(path))
 
 
+def lsl_gate_problems(
+    path: Path, *, floor: tuple[int, int] = LSL_GATE_FROM
+) -> list[str]:
+    """Our LSL checker's refusals of a lap of ours from ``floor`` on.
+
+    The same call `scripts/lap_language.py check` makes, with one difference:
+    our own commits are read against ``HEAD``, the tree that publishes the lap. A
+    lap is checked before its branch reaches `main`, often before it is pushed,
+    and the checker's default ref, `origin/main`, would refuse each commit of its
+    own branch as on no branch. That a cited commit reaches `main` is
+    `tests/test_cited_commits_are_reachable.py`'s check. ``floor`` is a parameter
+    only so the sweep of our records makes this same call on every lap.
+    """
+    if _gate_place(path) < floor:
+        return []
+    _laplang_on_path()
+    from laplang.cli import check_path
+
+    lap = check_path(path, at="HEAD")
+    floor_text = f"round {LSL_GATE_FROM[0]} lap {LSL_GATE_FROM[1]}"
+    cannot = [p.message for p in lap.problems if p.severity == "CANNOT"]
+    if not lap.lsl or cannot:
+        why = "; ".join(cannot) or "it has no 'LSL: N' line"
+        return [
+            f"{path.name}: not an LSL lap our checker can read ({why}); a lap of "
+            f"ours from {floor_text} on is written in LSL (TASKS R381)"
+        ]
+    refused = sorted(lap.refused(), key=lambda problem: problem.line)
+    if not refused:
+        return []
+    return [
+        f"{path.name}: our LSL checker refuses it {len(refused)} time(s), and a lap "
+        f"of ours from {floor_text} on is released only with none (`python3 "
+        f"scripts/lap_language.py check {path}`; TASKS R381)",
+        *(f"{path.name}:{p.line}: [{p.rule}] {p.message}" for p in refused),
+    ]
+
+
 def shared_version_problems(
     path: Path, *, ours: bool, root: Path = _REPO_ROOT
 ) -> list[str]:
@@ -1385,11 +1433,71 @@ LEAVING_BETA_OBJECTIVE: Final[str] = (
 )
 
 
+def _emitted_body(round_number: int) -> str:
+    """The skeleton's body, in LSL, which our checker passes as it stands (R381).
+
+    It was prose, HTML comments and a table, and had no `LSL:` line at all, so
+    from :data:`LSL_GATE_FROM` on our own gate would have refused every skeleton
+    `--emit` wrote. Each section is now a `## ` heading over a `NOTE` saying what
+    goes there, and the one claim the skeleton can make and check is S3: the
+    shared-file versions it declares, each cited at the line its file gives
+    itself, at `HEAD` (R382). The VERDICT rests on it; the author replaces the
+    rest. The `LSL:` version and both numbers are read, never typed.
+    """
+    _laplang_on_path()
+    from laplang.gitio import run_git
+    from laplang.tables import LSL_VERSIONS
+
+    asked = run_git(_REPO_ROOT, "rev-parse", "HEAD")
+    head = asked.stdout.strip() if asked is not None and asked.returncode == 0 else ""
+    files = shared_file_versions(head or None)
+    head = head or "<commit>"  # which the checker refuses: fail closed
+    declared = "\n".join(f"{f.field}: {f.version}" for f in files)
+    named = " and ".join(f"`{Path(f.path).name}` v{f.version}" for f in files)
+    cited = "\n".join(f"  evidence: platterpus@{head}:{f.path}:{f.line}" for f in files)
+    lines = [
+        f"{declared}\n\nLSL: {max(LSL_VERSIONS)}\n\n## The objective\n",
+        f"S1 NOTE: {LEAVING_BETA_OBJECTIVE}.\n",
+        "S2 NOTE: What we need back: one lap answering this one in the return-file "
+        "spec's sections below; we verify every claim in it against the real parser "
+        "and the committed fixtures, then answer with a verification.\n",
+        f"S3 FACT read: This lap is written under {named}, the versions each file "
+        f"gives itself.\n{cited}\n  holds: platterpus@{head}\n",
+    ]
+    number = 4
+    for section in OUTBOUND_SECTIONS[:-2]:
+        lines.append(f"## {section.title}\n\nS{number} NOTE: TODO: {section.why}.\n")
+        number += 1
+    # The inbound spec, generated from `INBOUND_SECTIONS` rather than retyped, so
+    # the spec we ask them to satisfy is by construction the one our checker
+    # enforces: asking for a section we do not check, or checking one we never
+    # asked for, is the asymmetry that makes a protocol rot. A table until R381,
+    # and a table is not LSL, so one NOTE per section.
+    lines.append("## The return-file spec\n")
+    for section in INBOUND_SECTIONS:
+        explicit = " Must be stated explicitly; silence is ambiguous." * (
+            section.must_be_explicit
+        )
+        lines.append(
+            f"S{number} NOTE: **{section.key}** {section.title}: {section.why}."
+            f"{explicit}"
+        )
+        number += 1
+    lines.append(
+        f"\nS{number} NOTE: Then we owe you a verification. If we go quiet after "
+        "your lap, that is a bug in us: chase it, since silence leaves you unable "
+        "to tell verified from not looked at yet.\n"
+    )
+    lines.append(
+        f"## The shared rigour bar\n\nS{number + 1} NOTE: TODO: both sides hold to "
+        "it.\n"
+    )
+    lines.append(f"## Verdict\n\nS{number + 2} VERDICT: OPEN\n  basis: S3\n")
+    return f"# Platterpus → cyanrip fork · Round {round_number}\n\n" + "\n".join(lines)
+
+
 def emit_outbound(round_number: int) -> str:
     """Build a skeleton outbound handshake file for ``round_number``."""
-    sections = "\n\n".join(
-        f"## {s.title}\n\n<!-- {s.why} -->\n\nTODO" for s in OUTBOUND_SECTIONS[:-2]
-    )
     from platterpus import __version__ as _app_version
 
     # THE GENERATOR MUST EMIT A FILE THE CHECKER ACCEPTS, and it did not: this line
@@ -1494,48 +1602,10 @@ def emit_outbound(round_number: int) -> str:
             "CONSUMER-CONTRACT: docs/cyanrip-consumer-contract.md @ <commit>",
         ]
     )
-    # TASKS R382: the shared-file versions, read from the files, never typed.
-    versions = "\n".join(f"{v.field}: {v.version}" for v in shared_file_versions())
-    return f"""{header}
-
-{versions}
-
-# Platterpus → cyanrip fork · Round {round_number}
-
-<!-- Skeleton from scripts/handshake.py. Every section below is required by
-     docs/cyanrip-handshake.md §3; the checker will not let a round go out with
-     one missing. Replace each TODO. -->
-
-## The objective
-
-<!-- TASKS row G12: stated in EVERY lap we write, by the maintainer's instruction
-     in round 8 (docs/handshake/verified/round-08-lap-10.md, §A). -->
-
-{LEAVING_BETA_OBJECTIVE}
-
-**What I need back:** one markdown file matching *The return-file spec* below.
-I will verify every claim in it against the real parser and the committed
-fixtures, then send a short verification file. **Neither project releases until
-both directions are done.**
-
-{sections}
-
-## The return-file spec
-
-One markdown file, these sections, in this order.
-
-{_inbound_spec_markdown()}
-
-**Then I owe you a verification file.** If I go quiet after your return file,
-that is a bug in me — chase it. Silence leaves you unable to distinguish
-"verified" from "not looked at yet".
-
-## The shared rigour bar
-
-<!-- both sides hold to it; see docs/cyanrip-handshake.md §5 -->
-
-TODO
-"""
+    # The objective (TASKS row G12: stated in EVERY lap we write, by the
+    # maintainer's instruction in round 8, `verified/round-08-lap-10.md` §A) and
+    # every section §3 requires are now statements: `_emitted_body`.
+    return f"{header}\n\n{_emitted_body(round_number)}"
 
 
 # --- The file naming convention -----------------------------------------------
@@ -2458,12 +2528,13 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
             )
             return 2
 
-    # REFUSE A LAP NAMING SHARED-FILE VERSIONS NOT THE FILES' OWN (TASKS R382).
-    # Our round 46 lap 2 was announced with `SEAM-RULES-VERSION: 10` under a v11
-    # file, because nothing here asked; the fork's round 46 lap 3 S13 and S14
-    # found it. Asked here, at the release, as well as by `--check`, because the
-    # release is the act that can no longer be taken back.
-    unreleasable = shared_version_problems(path, ours=True)
+    # REFUSE A LAP OUR OWN LSL CHECKER REFUSES, OR ONE NAMING SHARED-FILE VERSIONS
+    # NOT THE FILES' OWN (TASKS R381, R382). Our round 46 lap 2 was announced with
+    # 49 refusals and `SEAM-RULES-VERSION: 10` under a v11 file, because nothing
+    # here asked; the fork's round 46 lap 3 S11 to S14 found both. Asked here, at
+    # the release, as well as by `--check`, because the release is the act that
+    # can no longer be taken back.
+    unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
     if unreleasable:
         sys.stderr.write(
             f"{path.name} is not released: fix these in the held lap, then re-run "

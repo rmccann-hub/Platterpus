@@ -191,6 +191,11 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
     "test_lap_language.py::test_b3_refuses_an_answers_exactly_where_a6_refuses_weight": (
         "test_the_weight_relation_is_not_trivial"
     ),
+    # TASKS R381 (2026-12-16): one case per outbound lap of ours with an `LSL:`
+    # line, read from the record; the floor counts the 81 there that day.
+    "test_every_outbound_lap_passes_check.py::test_every_lsl_lap_of_ours_is_well_formed_or_a_named_record": (
+        "test_the_lsl_sweep_has_its_population"
+    ),
     # Added 2026-09-24 with the one-home-per-setting gate. Both parametrize over
     # `sorted(WINDOW_PATHS)`, the windows that edit settings, so an emptied table
     # would build no window and report the converse ("no second editor anywhere")
