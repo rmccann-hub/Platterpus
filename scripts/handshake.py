@@ -452,6 +452,7 @@ def check_inbound(*paths: Path) -> list[str]:
         if num is not None and num not in THEIR_PRE_HEADER_ROUNDS:
             problems.extend(check_wire_header(path, expect_from="cyanrip-fork"))
         problems.extend(pre_commit_problems(_safe_read(path), path.name))
+        problems.extend(shared_version_problems(path, ours=False))  # TASKS R382
     # A MID-ROUND LAP IS NOT A FULL ROUND FILE, and demanding all ten sections of
     # one is the over-strictness this checker's own notes warn about — the failure
     # whose fix people reach for is switching the checker off. A round opens with a
@@ -663,6 +664,8 @@ def check_outbound_paths(*paths: Path) -> list[str]:
             problems.extend(pin_policy_problems(text, path.name))
         problems.extend(pre_commit_problems(text, path.name))
         problems.extend(next_round_opener_problems(text, path.name))
+        # TASKS R382: the shared-file versions the files give themselves.
+        problems.extend(shared_version_problems(path, ours=True))
     return problems
 
 
@@ -1199,6 +1202,174 @@ def _unfenced_body(text: str) -> str:
     )
 
 
+# --- The shared-file versions a lap declares, held at the gate ---------------
+
+#: The shared files whose versions a lap declares, as `SEAM-RULES-VERSION: N` and
+#: `OWNERSHIP-VERSION: N`, each beside the file that gives itself that number.
+SHARED_VERSION_FILES: Final[tuple[tuple[str, str], ...]] = (
+    ("SEAM-RULES-VERSION", "docs/seam-rules.md"),
+    ("OWNERSHIP-VERSION", "docs/OWNERSHIP.md"),
+)
+
+#: The first lap, either side's, whose declared versions must be the files' own
+#: (TASKS R382): the fork's `VERSION_VALUES_FROM`
+#: (`cyanrip@0c77ceeb:tools/seam-check.py:106`), so both gates start at one lap.
+#: Round 46's laps 1 and 2 declared 10 and 4 while v13, which governs the round,
+#: names v11 and v5 (§21), and no gate on either side read the number, only that
+#: the line was there.
+SHARED_VERSIONS_FROM: Final[tuple[int, int]] = (46, 3)
+
+#: A version line, in a shared file (the fork's rule: anywhere, bold allowed) and
+#: in a lap (once, at column 0). Literals naming both fields, so the regex timing
+#: sweep can time them; `tests/test_handshake_tooling.py` holds the names to
+#: :data:`SHARED_VERSION_FILES`. The two names share no text, so the first match
+#: naming a field is the first place that field's line occurs.
+_VERSION_IN_FILE: Final[re.Pattern[str]] = re.compile(
+    r"(SEAM-RULES-VERSION|OWNERSHIP-VERSION):\**[ \t]*(\d+)"
+)
+_VERSION_IN_LAP: Final[re.Pattern[str]] = re.compile(
+    r"^(SEAM-RULES-VERSION|OWNERSHIP-VERSION):[ \t]*(\d+)[ \t]*$", re.MULTILINE
+)
+
+
+@dataclass(frozen=True)
+class SharedVersion:
+    """The version one shared file gives itself, and the line that says so."""
+
+    field: str
+    path: str
+    #: None when the file could not be read or names no version.
+    version: int | None
+    line: int
+
+
+def shared_file_versions(
+    at: str | None = None, root: Path = _REPO_ROOT
+) -> tuple[SharedVersion, ...]:
+    """The version each shared file gives itself: at commit ``at``, or on disk.
+
+    Read by the fork's rule, so both gates take one number off one set of bytes:
+    the first ``<FIELD>: N`` in the file, bold allowed
+    (`cyanrip@0c77ceeb:tools/seam-check.py:109-122`). In `seam-rules.md` that is
+    line 21; the `SEAM-RULES-VERSION: 10` in its §5 example comes later and is not
+    the file's own.
+    """
+    _laplang_on_path()
+    from laplang.gitio import decode_cited, run_git_bytes
+
+    found: list[SharedVersion] = []
+    for field, rel in SHARED_VERSION_FILES:
+        text = ""
+        if at is None:
+            text = _safe_read(root / rel)
+        else:
+            shown = run_git_bytes(root, "show", f"{at}:{rel}")
+            if shown is not None and shown.returncode == 0:
+                text = decode_cited(shown.stdout)
+        match = next(
+            (m for m in _VERSION_IN_FILE.finditer(text) if m.group(1) == field), None
+        )
+        found.append(
+            SharedVersion(
+                field,
+                rel,
+                int(match.group(2)) if match else None,
+                text.count("\n", 0, match.start()) + 1 if match else 0,
+            )
+        )
+    return tuple(found)
+
+
+def _written_in(path: Path, root: Path = _REPO_ROOT) -> str | None:
+    """The newest commit holding ``path`` with the bytes it has on disk, or None.
+
+    The tree a lap was written in, which is the tree whose shared files it names.
+    A lap not committed, changed since, or outside ``root`` was written in the
+    working tree (None). Read this way, a lap stays checked against the files it
+    was written under once they move on, so the next version step does not turn
+    every lap before it red.
+    """
+    _laplang_on_path()
+    from laplang.gitio import run_git, run_git_bytes
+
+    try:
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        on_disk = path.read_bytes()
+    except (OSError, ValueError):
+        return None
+    log = run_git(root, "log", "-1", "--format=%H", "--", rel)
+    sha = log.stdout.strip() if log is not None and log.returncode == 0 else ""
+    if not sha:
+        return None
+    shown = run_git_bytes(root, "show", f"{sha}:{rel}")
+    if shown is None or shown.returncode != 0 or shown.stdout != on_disk:
+        return None
+    return sha
+
+
+def _gate_place(path: Path) -> tuple[int, int]:
+    """``(round, lap)`` for a gate's floor, header first and name second.
+
+    A lap declared twice with two numbers sorts after every floor, so it is held to
+    every gate (fail closed). A file that declares no round and is not named as a
+    lap is not one any gate reads, and :func:`check_outbound_paths` skips its wire
+    header for the same reason, so it sorts before every floor.
+    """
+    return (_round_of(path), _lap_of(path))
+
+
+def shared_version_problems(
+    path: Path, *, ours: bool, root: Path = _REPO_ROOT
+) -> list[str]:
+    """Each shared-file version a lap declares that is not our file's own.
+
+    From :data:`SHARED_VERSIONS_FROM` on, a lap declares each field of
+    :data:`SHARED_VERSION_FILES` once, at column 0 and outside a fence, as the
+    number our file gives itself in the tree the lap was written in
+    (:func:`_written_in`). A lap of ours that declares another number is refused,
+    as the fork's gate refuses one of theirs. A lap of theirs is held to the same
+    and the mismatch reported: the files are byte-identical in both trees, so a
+    different number means the trees differ or the lap names the wrong version,
+    and neither is excused as a version step (the fork's round 46 lap 3 S13).
+    """
+    if _gate_place(path) < SHARED_VERSIONS_FROM:
+        return []
+    text = _strip_fences(_safe_read(path))
+    at = _written_in(path, root)
+    tree = f"at {at[:12]}" if at else "on disk"
+    problems: list[str] = []
+    for file in shared_file_versions(at, root):
+        declared = [
+            number
+            for name, number in _VERSION_IN_LAP.findall(text)
+            if name == file.field
+        ]
+        if file.version is None:
+            problems.append(
+                f"{path.name}: our {file.path} {tree} gives itself no "
+                f"{file.field}, so the one this lap declares cannot be checked "
+                "(TASKS R382)"
+            )
+        elif len(declared) != 1:
+            problems.append(
+                f"{path.name}: declares {file.field} {len(declared)} time(s); a lap "
+                "declares it once, at column 0 (TASKS R382)"
+            )
+        elif int(declared[0]) != file.version:
+            whose = (
+                "a lap of ours declares the version of the file it was written under"
+                if ours
+                else "the two trees' files differ by version, or the lap names the "
+                "wrong one, and either is reported, never excused as a version step"
+            )
+            problems.append(
+                f"{path.name}: declares {file.field}: {declared[0]}, and our "
+                f"{file.path} {tree} gives itself {file.version} (line "
+                f"{file.line}): {whose} (the fork's round 46 lap 3 S13; TASKS R382)"
+            )
+    return problems
+
+
 #: The maintainer's standing objective, which round 8 lap 10 §A says to carry into
 #: every round after it, in their words (TASKS row G12: rounds 20-24 carried it
 #: once). The skeleton states it so a lap started from `--emit` cannot drop it.
@@ -1323,7 +1494,11 @@ def emit_outbound(round_number: int) -> str:
             "CONSUMER-CONTRACT: docs/cyanrip-consumer-contract.md @ <commit>",
         ]
     )
+    # TASKS R382: the shared-file versions, read from the files, never typed.
+    versions = "\n".join(f"{v.field}: {v.version}" for v in shared_file_versions())
     return f"""{header}
+
+{versions}
 
 # Platterpus → cyanrip fork · Round {round_number}
 
@@ -2282,6 +2457,21 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
                 "--announce. Nothing was announced.\n"
             )
             return 2
+
+    # REFUSE A LAP NAMING SHARED-FILE VERSIONS NOT THE FILES' OWN (TASKS R382).
+    # Our round 46 lap 2 was announced with `SEAM-RULES-VERSION: 10` under a v11
+    # file, because nothing here asked; the fork's round 46 lap 3 S13 and S14
+    # found it. Asked here, at the release, as well as by `--check`, because the
+    # release is the act that can no longer be taken back.
+    unreleasable = shared_version_problems(path, ours=True)
+    if unreleasable:
+        sys.stderr.write(
+            f"{path.name} is not released: fix these in the held lap, then re-run "
+            "--announce. Nothing was announced.\n"
+        )
+        for problem in unreleasable:
+            sys.stderr.write(f"  - {problem}\n")
+        return 2
 
     # The UTC date, like every stamp on a lap (`CLAUDE.md`, *Times*): the local
     # date is a day off in the evening in New York (ruff DTZ011, external

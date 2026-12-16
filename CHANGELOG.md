@@ -36,6 +36,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: from round 46 lap 3, a lap's `SEAM-RULES-VERSION` and `OWNERSHIP-VERSION` must be the number our `docs/seam-rules.md` and `docs/OWNERSHIP.md` give themselves, in the tree the lap was written in: `--check` and `--announce` refuse a lap of ours that says otherwise, and `--check` reports one of the fork's. Round 46's laps 1 and 2 declared 10 and 4 under files at 11 and 5, and neither side's gate read the number (the fork's round 46 lap 3 S13 and S14). `--emit` reads both numbers from the files (TASKS R382).
+
 - For contributors: the handshake gate and the fork-source record move to round 46 (`CURRENT_ROUND`, `PIN_UNDER_REVIEW_ROUND`), the standing status block names round 46's laps and what 0.7.138 waits for, and `.39`'s `Read libraries:` row is guarded against an echoed copy like `Encoder:` and recorded as a fork-only line whose provider contract is not yet filed.
 
 - For contributors: the lyrics reader's test of a reply nested too deep holds the outcome (unreadable, the reason said, no crash), not the name of the exception the interpreter's JSON reader raises inside, which differs on Python 3.14 (TASKS R352).

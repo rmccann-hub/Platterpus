@@ -701,6 +701,16 @@ requires that commit to be on `origin/main`, so a lap cannot name the branch com
 that adds its own rows. The order that works: file the evidence and merge its rows
 first, then point `FROM-COMMIT` at that merge and merge the lap (our #504 then #505).
 
+**The shared-file versions a lap declares are the files' own** (2026-12-16, TASKS
+R382). From round 46 lap 3, either side's (`handshake.SHARED_VERSIONS_FROM`, the
+fork's `VERSION_VALUES_FROM`), a lap declares `SEAM-RULES-VERSION` and
+`OWNERSHIP-VERSION` once each, at column 0, as the number our `docs/seam-rules.md`
+and `docs/OWNERSHIP.md` give themselves in the tree the lap was written in (the newest
+commit holding its bytes, else on disk). `--check` and `--announce` refuse a lap of
+ours that says otherwise; `--check` reports one of theirs, never excused as a version
+step; `--emit` reads both numbers from the files. Round 46's laps 1 and 2 declared 10
+and 4 under v11 and v5 files, and neither gate read the number (their S13).
+
 ### 7.5d A short reading lap — our draft of the fork's D5 (round 30, W4)
 
 **Superseded by the shared text, 2026-09-30: PROTOCOL v7 §6d**
