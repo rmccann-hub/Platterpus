@@ -45,6 +45,7 @@ import logging
 from platterpus.cd_text_offer import CdTextOffer, offer_from_cd_text
 from platterpus.disc_mcn import DiscMcn
 from platterpus.parsers.cd_info import DiscInfo, submittable_url
+from platterpus.submit_url_toc import DiscToc, toc_from_submit_url
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.track_table import AlbumMetadata
 
@@ -82,6 +83,16 @@ class DiscFactsMixin(MainWindowShared):
         if self._current_num_tracks <= 0:
             return None
         return facts[1]
+
+    def _disc_toc_now(self) -> DiscToc | None:
+        """The current scan's whole TOC, read from the MusicBrainz address
+        ``cyanrip -I`` printed, or None (no scan, an older scan, or no address).
+
+        For CTDB's lookup and for a partial rip's EAC-layout log (TASKS R369),
+        which checks it against the rip's own disc ID before printing it.
+        """
+        info = self._disc_facts_now()
+        return toc_from_submit_url(info.musicbrainz_submit_url) if info else None
 
     def _cd_text_offer(self) -> CdTextOffer | None:
         """The disc's CD-TEXT as an offer, when it may be offered; see the docstring."""
