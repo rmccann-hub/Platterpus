@@ -170,3 +170,33 @@ def test_a_none_release_id_is_passed_through_not_raised_on() -> None:
     cleaned = tag_hygiene.clean_tag_only_fields(RipMetadata(), None)  # type: ignore[arg-type]  # the shape real callers use
     assert cleaned.release_id is None and cleaned.fixes == ()
     assert _metadata_args(RipMetadata(album_title="X"), None) == ["-a", "album=X"]  # type: ignore[arg-type]  # same
+
+
+def test_the_classical_tags_are_cleaned_and_named_like_the_isrc() -> None:
+    """TASKS R213: work, movement name and composer come from MusicBrainz and are
+    not editable, so a control character in one is replaced and reported."""
+    from platterpus.classical_tags import ClassicalTags
+
+    track = TrackTag(
+        1,
+        title="T",
+        classical=ClassicalTags(
+            work="Sym\nphony", movement_name="Alle\tgro", composer="Beet\rhoven",
+            movement_number=1,
+        ),
+    )  # fmt: skip
+    cleaned = tag_hygiene.clean_tag_only_fields(RipMetadata(tracks=(track,)), "r")
+    tags = cleaned.metadata.tracks[0].classical
+    assert (tags.work, tags.movement_name, tags.composer) == (
+        "Sym phony",
+        "Alle gro",
+        "Beet hoven",
+    )
+    assert tags.movement_number == 1
+    assert [f.field for f in cleaned.fixes] == [
+        "track 1 work",
+        "track 1 movement name",
+        "track 1 composer",
+    ]
+    args = _metadata_args(RipMetadata(tracks=(track,)), "r")
+    assert not any(is_control_char(ch) for arg in args for ch in arg)

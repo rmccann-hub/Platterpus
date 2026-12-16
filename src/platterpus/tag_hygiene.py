@@ -2,7 +2,9 @@
 
 **The problem.** Seven of the eleven values we hand cyanrip as tags come from
 MusicBrainz and are not editable in the track table: genre, label, catalog number,
-barcode, the year, each track's ISRC, and the release ID. A stray newline in a
+barcode, the year, each track's ISRC, and the release ID. Since TASKS R213 three
+more do too, each track's work, movement name and composer, and are cleaned the
+same way. A stray newline in a
 MusicBrainz entry went straight into the ``-a``/``-t`` argument and the file's tags,
 and the user had no way to fix it before ripping (``TASKS.md`` E12; the
 ``_metadata_args`` fuzz row).
@@ -25,9 +27,11 @@ the same metadata to record what was changed.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from platterpus.adapters.rip_backend import RipMetadata
+from platterpus.classical_tags import ClassicalTags
 from platterpus.report_types import TagFixEntry
 from platterpus.settings_validation import is_control_char
 
@@ -93,7 +97,11 @@ def clean_tag_only_fields(
     }
     cleaned_id = fix("release id", release_id)
     tracks = tuple(
-        replace(track, isrc=fix(f"track {track.number} isrc", track.isrc))
+        replace(
+            track,
+            isrc=fix(f"track {track.number} isrc", track.isrc),
+            classical=_clean_classical(track.number, track.classical, fix),
+        )
         for track in meta.tracks
     )
     cleaned = replace(
@@ -106,6 +114,21 @@ def clean_tag_only_fields(
         tracks=tracks,
     )
     return CleanedTags(cleaned, cleaned_id, tuple(fixes))
+
+
+def _clean_classical(
+    number: int, tags: ClassicalTags, fix: Callable[[str, str], str]
+) -> ClassicalTags:
+    """The three text tags of TASKS R213 cleaned like any MusicBrainz-only tag.
+
+    The movement number and count are integers, so they cannot hold one.
+    """
+    return replace(
+        tags,
+        work=fix(f"track {number} work", tags.work),
+        movement_name=fix(f"track {number} movement name", tags.movement_name),
+        composer=fix(f"track {number} composer", tags.composer),
+    )
 
 
 def fixes_block(fixes: tuple[TagFix, ...]) -> list[TagFixEntry]:

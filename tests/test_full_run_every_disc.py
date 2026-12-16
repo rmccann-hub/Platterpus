@@ -98,7 +98,7 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # with the Full acceptance run's, before its first section, so no cut moved.
     # Was c22eb5b5….
     "unknowndiscacceptance.txt": (
-        "0deef86359a2b051a0c92c66a16bdaf67a75e6cc24758f1ec69f6ac2eca9d058"
+        "8108c798dd870279d9b838c14bb584d95416da812767446330c4ad5348f87f23"
     ),
 }
 

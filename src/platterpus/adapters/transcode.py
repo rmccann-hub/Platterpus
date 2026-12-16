@@ -58,6 +58,21 @@ each with ffmpeg's own encoder and measured on ffmpeg 6.1.1 (2026-12-05):
     (``mp3_replaygain``): Vorbis gets the ``REPLAYGAIN_*`` set, Opus the
     ``R128_*`` gains its specification asks for (RFC 7845 §5.2.1).
 
+One more, TASKS R318 (the parity audit of 2026-12-09; the owner's "One release,
+everything" of 2026-12-16), measured on ffmpeg 6.1.1 the same day:
+  * **AAC** (``.m4a``, lossy) — ffmpeg's own ``aac`` encoder (never libfdk, which
+    distributions do not ship) at the *AAC bitrate* setting, 256 kbit/s by
+    default, in the same ``ipod`` muxer as ALAC, so it keeps exactly what ALAC
+    keeps: the common iTunes tags (composer among them) and the cover, but not
+    ISRC, the MusicBrainz IDs, ReplayGain or the classical work tags. A
+    **bitrate**, not ``-q:a``: the encoder's quality scale changed meaning when
+    newer FFmpeg made a new coder the default (the current manual describes
+    ``q`` for the ``nmr`` coder, which 6.1.1 does not have), while a bitrate
+    means the same on every build. Not measured again for ReplayGain: the
+    ``ipod`` muxer has no tag that holds it, which ``FORMAT_LOSSES`` says.
+    ALAC and AAC share ``.m4a``, so one rip makes at most one of them
+    (:func:`extension_clash`): the second would overwrite the first's files.
+
 **Each encoder setting is checked here, at the argv** (:func:`quality_problem`):
 a value outside its range is refused before ffmpeg runs, whatever the caller
 validated, because this is the one place every encode passes.
@@ -99,6 +114,9 @@ _FORMAT_EXT: dict[str, str] = {
     "aiff": "aiff",
     "opus": "opus",
     "vorbis": "ogg",
+    # TASKS R318: AAC in the same MP4 container as ALAC, so the same ".m4a";
+    # `extension_clash` stops one rip making both.
+    "aac": "m4a",
 }
 # Public so the GUI can tell whether a chosen output_format needs a transcode
 # (anything here) or is the native rip format ("flac" → no-op).
@@ -121,7 +139,7 @@ def extension_for(fmt: str) -> str | None:
 # keep the front cover in the album folder as cover.<ext> instead (the only way
 # those formats get a visible cover). The GUI consults this to force a folder
 # save. (FLAC, the always-kept master, embeds its own cover and isn't here.)
-EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3", "alac", "aiff"})
+EMBEDS_COVER_ART: frozenset[str] = frozenset({"mp3", "alac", "aiff", "aac"})
 #: The derived formats that hold exactly the master's audio, so the verifier
 #: proves each one bit-identical to its FLAC (``adapters/derived_verify.py``).
 #: The rest are lossy, and are proved to decode whole instead.
@@ -144,6 +162,12 @@ FORMAT_LOSSES: dict[str, str] = {
     ),
     "opus": "Opus keeps every tag; its cover goes in the album folder only",
     "vorbis": "Vorbis keeps every tag; its cover goes in the album folder only",
+    # TASKS R318, measured on ffmpeg 6.1.1 (2026-12-16): the same `ipod` muxer as
+    # ALAC, so the same tags kept and lost.
+    "aac": (
+        "AAC keeps the common tags and the cover, but not ISRC, the MusicBrainz "
+        "IDs or ReplayGain"
+    ),
 }
 #: libopus's target bitrate in kbit/s (VBR), Settings' *Opus bitrate*. 160 is the
 #: default: a generous listening copy, about a ninth of the CD's 1411 kbit/s.
@@ -160,6 +184,15 @@ OPUS_BITRATE_KBPS_MAX: Final[int] = 256
 VORBIS_QUALITY_DEFAULT: Final[int] = 6
 VORBIS_QUALITY_MIN: Final[int] = 0
 VORBIS_QUALITY_MAX: Final[int] = 10
+#: ffmpeg's own AAC encoder's bitrate in kbit/s, Settings' *AAC bitrate* (TASKS
+#: R318). 256 is the default, the rate the iTunes Store sells AAC at. The range
+#: keeps to what that encoder does well for stereo music: below 96 it audibly
+#: suffers (the reason FFmpeg's guides point low rates at other encoders), and
+#: 320 is the most a listening copy needs; past that a lossless format is the
+#: better choice. Settings and the validator read these bounds.
+AAC_BITRATE_KBPS_DEFAULT: Final[int] = 256
+AAC_BITRATE_KBPS_MIN: Final[int] = 96
+AAC_BITRATE_KBPS_MAX: Final[int] = 320
 #: MP3's VBR quality range (``-q:a``, == lame ``-V``): 0 best, 9 smallest.
 MP3_QUALITY_MIN: Final[int] = 0
 MP3_QUALITY_MAX: Final[int] = 9
@@ -169,7 +202,11 @@ REMEASURED_FORMATS: Final[frozenset[str]] = frozenset({"mp3", "opus", "vorbis"})
 
 
 def quality_problem(
-    fmt: str, mp3_vbr_quality: int, opus_bitrate_kbps: int, vorbis_quality: int
+    fmt: str,
+    mp3_vbr_quality: int,
+    opus_bitrate_kbps: int,
+    vorbis_quality: int,
+    aac_bitrate_kbps: int = AAC_BITRATE_KBPS_DEFAULT,
 ) -> str:
     """Why ``fmt``'s encoder setting cannot reach ffmpeg, or ``""``. Pure.
 
@@ -186,6 +223,10 @@ def quality_problem(
         "vorbis": (
             "Vorbis quality", vorbis_quality, VORBIS_QUALITY_MIN, VORBIS_QUALITY_MAX,
         ),
+        "aac": (
+            "AAC bitrate (kbit/s)", aac_bitrate_kbps,
+            AAC_BITRATE_KBPS_MIN, AAC_BITRATE_KBPS_MAX,
+        ),
     }  # fmt: skip
     if fmt not in checks:
         return ""
@@ -197,6 +238,25 @@ def quality_problem(
     ):
         return f"{label} {value!r} is outside {low} to {high}; nothing was encoded"
     return ""
+
+
+def extension_clash(fmt: str, made: Sequence[str]) -> str:
+    """The format in ``made`` whose files ``fmt``'s would overwrite, or ``""``. Pure.
+
+    Every derived file is its FLAC's name with the format's extension, so two
+    formats with one extension (ALAC and AAC, both ``.m4a``, TASKS R318) would
+    write the same files and the second would silently replace the first's. The
+    same format named twice is no clash (it is made once). Settings refuses such
+    a pair (``settings_validation``); this is the check where the files are
+    written, whatever the caller checked.
+    """
+    ext = _FORMAT_EXT.get(fmt)
+    if ext is None:
+        return ""
+    return next(
+        (other for other in made if other != fmt and _FORMAT_EXT.get(other) == ext),
+        "",
+    )
 
 
 # Transcoding one CD track is quick (seconds), but give a generous per-file
@@ -301,6 +361,7 @@ def _build_argv(
     mp3_vbr_quality: int,
     opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
     vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
+    aac_bitrate_kbps: int = AAC_BITRATE_KBPS_DEFAULT,
 ) -> list[str]:
     """Build the ffmpeg argv for ``src`` → ``tmp`` in ``fmt``.
 
@@ -349,19 +410,21 @@ def _build_argv(
             "wv",
             str(tmp),
         ]
-    if fmt in ("alac", "aiff"):
-        # Lossless, and both containers hold the cover: `-map 0:v?` takes it when
-        # the FLAC has one (the `?` makes a FLAC without art fine too), copied as
-        # it is and marked as the attached picture. AIFF's tags go in an ID3v2
-        # chunk, which ffmpeg writes only when asked (`-write_id3v2 1`).
-        encoder = (
-            ["-c:a", "alac", "-f", "ipod"]  # the MP4 flavour iTunes expects
-            if fmt == "alac"
-            else [
+    if fmt in ("alac", "aiff", "aac"):
+        # All three containers hold the cover: `-map 0:v?` takes it when the FLAC
+        # has one (the `?` makes a FLAC without art fine too), copied as it is
+        # and marked as the attached picture. AIFF's tags go in an ID3v2 chunk,
+        # which ffmpeg writes only when asked (`-write_id3v2 1`). AAC (TASKS
+        # R318) is ffmpeg's own `aac` encoder at a bitrate, in ALAC's MP4 flavour.
+        encoders = {
+            "alac": ["-c:a", "alac", "-f", "ipod"],  # the MP4 flavour iTunes expects
+            "aiff": [
                 "-c:a", "pcm_s16be",  # AIFF is big-endian PCM
                 "-write_id3v2", "1", "-id3v2_version", "3", "-f", "aiff",
-            ]
-        )  # fmt: skip
+            ],
+            "aac": ["-c:a", "aac", "-b:a", f"{aac_bitrate_kbps}k", "-f", "ipod"],
+        }  # fmt: skip
+        encoder = encoders[fmt]
         return base + [
             "-map", "0:a", "-map", "0:v?", "-map_metadata", "0",
             "-c:v", "copy", "-disposition:v", "attached_pic", *encoder, str(tmp),
@@ -394,6 +457,7 @@ def transcode_files(
     mp3_vbr_quality: int = 0,
     opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
     vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
+    aac_bitrate_kbps: int = AAC_BITRATE_KBPS_DEFAULT,
     binary: str = _FFMPEG_BINARY,
     runner: Runner | None = None,
 ) -> TranscodeResult:
@@ -410,7 +474,9 @@ def transcode_files(
     if fmt not in SUPPORTED_FORMATS:
         # "flac" or anything we don't transcode → nothing to do, cleanly.
         return TranscodeResult()
-    refused = quality_problem(fmt, mp3_vbr_quality, opus_bitrate_kbps, vorbis_quality)
+    refused = quality_problem(
+        fmt, mp3_vbr_quality, opus_bitrate_kbps, vorbis_quality, aac_bitrate_kbps
+    )
     if refused:
         log.error("transcode to %s refused: %s", fmt, refused)
         return TranscodeResult(error=refused)
@@ -426,8 +492,9 @@ def transcode_files(
         dest = src.with_suffix(f".{ext}")
         tmp = dest.with_name(transcode_temp_name(dest.name))
         argv = _build_argv(
-            binary, src, tmp, fmt, mp3_vbr_quality, opus_bitrate_kbps, vorbis_quality
-        )
+            binary, src, tmp, fmt, mp3_vbr_quality, opus_bitrate_kbps,
+            vorbis_quality, aac_bitrate_kbps,
+        )  # fmt: skip
         run = run_cmd(argv)
         if not run.started:
             # ffmpeg is missing: a problem with the whole pass. `started`, not `ran`
@@ -512,6 +579,8 @@ def transcode_formats(
     mp3_vbr_quality: int = 0,
     opus_bitrate_kbps: int = OPUS_BITRATE_KBPS_DEFAULT,
     vorbis_quality: int = VORBIS_QUALITY_DEFAULT,
+    aac_bitrate_kbps: int = AAC_BITRATE_KBPS_DEFAULT,
+    already_made: Sequence[str] = (),
     binary: str = _FFMPEG_BINARY,
     runner: Runner | None = None,
 ) -> tuple[tuple[str, TranscodeResult], ...]:
@@ -521,22 +590,42 @@ def transcode_formats(
     one after another (never two ffmpeg encodes of one album at once), and each
     keeps its own result, so one format failing says so without hiding the
     others. Never raises; an unknown name is its own clean no-op.
+
+    ``already_made`` names the formats this rip made before (the Output
+    format's). A format whose files would overwrite those, or an earlier one in
+    ``fmts`` (:func:`extension_clash`), is not encoded: its result carries the
+    reason, and the files already there are kept.
     """
-    return tuple(
-        (
-            fmt,
-            transcode_files(
-                paths,
-                fmt=fmt,
-                mp3_vbr_quality=mp3_vbr_quality,
-                opus_bitrate_kbps=opus_bitrate_kbps,
-                vorbis_quality=vorbis_quality,
-                binary=binary,
-                runner=runner,
-            ),
+    results: list[tuple[str, TranscodeResult]] = []
+    made: list[str] = list(already_made)
+    for fmt in fmts:
+        clash = extension_clash(fmt, made)
+        if clash:
+            reason = (
+                f"{fmt} would write the same .{_FORMAT_EXT[fmt]} files as {clash}, "
+                f"which this rip already made; not made, so the {clash} files "
+                "are kept"
+            )
+            log.error("transcode to %s refused: %s", fmt, reason)
+            results.append((fmt, TranscodeResult(error=reason)))
+            continue
+        made.append(fmt)
+        results.append(
+            (
+                fmt,
+                transcode_files(
+                    paths,
+                    fmt=fmt,
+                    mp3_vbr_quality=mp3_vbr_quality,
+                    opus_bitrate_kbps=opus_bitrate_kbps,
+                    vorbis_quality=vorbis_quality,
+                    aac_bitrate_kbps=aac_bitrate_kbps,
+                    binary=binary,
+                    runner=runner,
+                ),
+            )
         )
-        for fmt in fmts
-    )
+    return tuple(results)
 
 
 # --- The other files derived from the master (TASKS R201, R203, R205) --------

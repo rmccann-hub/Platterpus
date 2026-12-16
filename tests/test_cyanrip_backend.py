@@ -2668,3 +2668,36 @@ def test_the_rip_argv_chokepoint_refuses_measure_accurate_stream(
             max_retries=5,
             read_offset_override=6,
         )
+
+
+def test_the_classical_tags_reach_the_t_blob_escaped_and_parse_back() -> None:
+    """TASKS R213: each track's work and movement tags go to cyanrip in its `-t`
+    blob, a colon in a work title escaped, and the blob parses back whole."""
+    from platterpus.classical_tags import ClassicalTags
+    from platterpus.cyanrip_cli import split_on_unescaped, unescape_meta_value
+
+    tags = ClassicalTags(
+        work="Five Flower Songs, op. 47",
+        movement_name="No. 1. To Daffodils: a = b",
+        movement_number=1,
+        movement_total=5,
+        composer="Benjamin Britten",
+    )
+    meta = RipMetadata(tracks=(TrackTag(1, title="T", classical=tags),))
+    args = _metadata_args(meta, release_id="", disc_track_total=1)
+    blob = args[args.index("-t") + 1].partition("=")[2]
+    pairs = {}
+    for chunk in split_on_unescaped(blob, ":"):
+        key, value = split_on_unescaped(chunk, "=")
+        pairs[key] = unescape_meta_value(value)
+    assert pairs == {
+        "title": "T",
+        "work": "Five Flower Songs, op. 47",
+        "movementname": "No. 1. To Daffodils: a = b",
+        "movement": "1",
+        "movementtotal": "5",
+        "composer": "Benjamin Britten",
+    }
+    # A track MusicBrainz states nothing for carries none of the keys.
+    plain = _metadata_args(RipMetadata(tracks=(TrackTag(1, title="T"),)), "", 1)
+    assert plain == ["-t", "1=title=T"]
