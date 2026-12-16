@@ -318,6 +318,9 @@ set ctdb_verify_after_rip on
 # strongest entry is repaired after the read. `expect-ctdb` grades the READ either
 # way and names the repair as information, so this changes no step's grade.
 set ctdb_repair_after_rip on
+# The shipped default (TASKS R43, the owner's "Off until the proof passes"):
+# nothing is sent to CTDB. The dry runs build without it, and the gate is shut.
+set ctdb_submit_after_rip off
 set verify_flac_after_rip on
 set write_eac_log_after_rip on
 set output_format flac
@@ -1122,6 +1125,8 @@ screenshot damagedafterrip
 # the run to fail when it succeeded at its own purpose.
 expect-rip-complete
 expect-verification
+log R43 step 2: this rip must be refused for CTDB, with its reason; nothing is built or sent
+ctdb-submission-dry-run refused
 
 
 
@@ -2230,6 +2235,17 @@ expect-verification
 expect-album-audit
 expect-accuraterip
 expect-ctdb whole
+# TASKS R43's acceptance, steps 1 and 3 (the owner's word of 2026-12-16: build the
+# structure, and send nothing until it is proven here). The dry run builds the
+# exact CTDB submission this whole-disc rip would POST and NEVER sends it; the
+# bundle carries it (`ctdbsubmission<line>.json`), and its fingerprint is what two
+# runs compare. `compare`, not `eligible`: on this drive track 5 is usually
+# repaired from CTDB (13 of round 42's 14 rips), which the rule refuses to send,
+# yet the repaired disc equals entry 32115, so the builder is still tested. Then
+# the check, read-only: the same TOC, CRCs and syndrome as CTDB's entry 32115, the
+# parity sample CTDB would compare, and the whole recovery record byte for byte.
+ctdb-submission-dry-run compare
+expect-ctdb-submission 32115
 # Round 39's G3 (2026-11-11): every track's record says how it was verified,
 # and none says Accurately ripped over a repair or OK over disagreeing reads.
 expect-track-records

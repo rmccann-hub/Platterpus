@@ -202,15 +202,25 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `log` lines for four (still 1197): it keeps the order it always had.
 #: Pinned the same day: `closeconsole.txt`, the Close the console mid-rip test
 #: (its opening, three setup blocks and Z9), 49 steps.
+#: Re-pinned 2026-12-16 for TASKS R43's acceptance (the owner's word that day:
+#: build the CTDB submission's structure and send nothing until it is proven on
+#: this PC): N, the reference disc's whole-disc archival rip, ends its CTDB checks
+#: with `ctdb-submission-dry-run compare` and `expect-ctdb-submission 32115`
+#: (steps 1 and 3: the exact submission built, never sent, carried by the
+#: bundle, and compared read-only with CTDB's entry), and N3, the damaged disc's
+#: rip, with a `log` line and `ctdb-submission-dry-run refused` (step 2); and
+#: the baseline sets the new Settings row to its shipped default, `set
+#: ctdb_submit_after_rip off`: 1329 steps to 1334 (1579 to 1584 expanded); the
+#: one-disc file gains N's two and the baseline's one, 1200.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "d3ced2d9abfb3be18b07faa1b64de6ed6fb74901b2371323ede7656ba3f49164",
-        1329,
+        "99f5f44cb1753000217c4b59828fea7f528e6ce45e5866789f3bfe456722d617",
+        1334,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "b2195d0f751ccba676dad38561f776fa20bf9a042151b97d0dd412b7fb673e50",
-        1197,
+        "351c840c3fc538205dfad4ebc66701cb655f5d6cba70006c39bd86b090d427c7",
+        1200,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -408,7 +418,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1579),
+        ("full", "fullacceptance.txt", 1584),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
     ],

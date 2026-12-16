@@ -61,7 +61,7 @@ class _Poster:
 def test_the_gate_is_closed_and_opens_only_on_the_owners_word() -> None:
     """THE PIN. ``SUBMISSION_ALLOWED`` changes only on the owner's word, after the
     acceptance TASKS R43 records: the dry run equal to CTDB's entry 32115, the
-    damaged disc refused, two Full runs identical, then one real confirmation the
+    damaged disc refused, two Full acceptance runs identical, then one real confirmation the
     owner asks for. This test changes in that commit and no other."""
     assert submission_gate.SUBMISSION_ALLOWED is False
     source = (_ROOT / "src/platterpus/ctdb/submission_gate.py").read_text(

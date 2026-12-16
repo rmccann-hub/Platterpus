@@ -59,6 +59,7 @@ from platterpus.uiscript.artifact_verbs import ArtifactVerbsMixin
 from platterpus.uiscript.block_verbs import BlockVerbsMixin
 from platterpus.uiscript.burst_verbs import BurstVerbsMixin
 from platterpus.uiscript.control_verbs import ControlVerbsMixin
+from platterpus.uiscript.ctdb_submission_verbs import CtdbSubmissionVerbsMixin
 from platterpus.uiscript.damaged_read_verbs import DamagedReadVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
@@ -484,6 +485,7 @@ class ScriptRunner(
     DriveStateVerbsMixin,
     AccurateStreamVerbsMixin,
     DamagedReadVerbsMixin,
+    CtdbSubmissionVerbsMixin,
     AlongsideVerbsMixin,
     FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
@@ -728,6 +730,7 @@ class ScriptRunner(
         self._drive_speed_probes = []
         self._declared_snapshots = {}
         self._folder_snapshots = {}
+        self._last_ctdb_dry_run = None  # R43: the dry run expect-ctdb-submission reads
         self._hand_prompt = ""
         self._same_build_skip = ""
         self._accuracies = {}

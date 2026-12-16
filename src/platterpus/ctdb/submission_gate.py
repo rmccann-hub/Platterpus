@@ -17,7 +17,7 @@ after the acceptance TASKS R43 records:
    (``ctdb-submission-dry-run eligible``, then ``expect-ctdb-submission 32115``);
 2. the damaged disc's rip is refused, with its reason
    (``ctdb-submission-dry-run refused``);
-3. two Full runs build the identical submission (the dry run's ``fingerprint``);
+3. two Full acceptance runs build the identical submission (the dry run's ``fingerprint``);
 4. then one real confirmation of entry 32115, on the owner's word, read back from
    CTDB to see it counted. Only after that is the default (off) revisited.
 
