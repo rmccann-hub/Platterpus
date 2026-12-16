@@ -3956,6 +3956,14 @@ search it for what it lacks:
    came forward, the rips without a log, and how the run ended, each part saying
    *not determined* when its source could not be read, never *none*. The
    script's own step lines are left out: they ARE the grades.
+   **Every finding is placed against the step running then, and names only what
+   it is** (R365, the first record's two findings): an ERROR the record grouped
+   without a step, *cyanrip timed out after 30s and was killed*, was the test's
+   own kill (L2783 had said so), found only by reading the app log by hand; and
+   a *shown QLabel ''* was Qt's tooltip, which reached the record under its
+   Python wrapper's name and sent the reader looking for a window of ours that
+   does not exist. Each group now names its first line's step, and a tooltip is
+   not counted as a window coming forward.
 4. **Two paths that build one kind of artifact build from one list.** Both bundle
    paths call `run_bundle_records.gather` (one required keyword per in-memory
    record, so a record added for one path fails the other at the call) and

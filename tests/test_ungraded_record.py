@@ -182,6 +182,35 @@ def test_the_app_logs_problems_are_grouped_and_the_grades_left_out() -> None:
     assert "an older run's warning" not in part
 
 
+def test_each_app_log_group_names_the_step_running_at_its_first_line() -> None:
+    """REGRESSION GUARD (R365): the run of 2026-12-14's ERROR, *cyanrip timed out
+    after 30s and was killed*, read as a fault; the step it fell in (a rip whose
+    kill was the test) was found only by reading the app log by hand. Each group
+    now names the step running at its first line, as the kernel's resets do."""
+    steps = [
+        *_STEPS,
+        _Step(2783, "log the next one's kill is the test", "2026-12-15T08:58:05+00:00"),
+        _Step(2785, "cyanrip -N -l 5 -D dckilled", "2026-12-15T08:58:36+00:00"),
+    ]
+    killed = (
+        "2026-12-15 03:58:35,917-0500 ERROR platterpus.diagnostics: "
+        "platterpus-diagnostic [error] deps.command_failed: cyanrip timed out "
+        "after 30s and was killed — it never reported an exit status"
+    )
+    late = "2026-12-15 04:10:00,000-0500 WARNING platterpus.x: after every step"
+    part = _render(steps=steps, app_log=[killed, late]).split("3. THE APP LOG")[1]
+    part = part.split("4. WINDOWS")[0]
+    assert (
+        "first during L2785 `cyanrip -N -l 5 -D dckilled`, which ended "
+        "2026-12-15T08:58:36Z" in part
+    ), part
+    assert "first after the run's last recorded step ended (2026-12-15T08:58:36Z)" in (
+        part
+    ), part
+    no_times = _render(steps=[], app_log=[killed]).split("3. THE APP LOG")[1]
+    assert "the step running then is not determined (no step times)" in no_times
+
+
 def test_the_windows_that_came_forward_are_counted_by_window_and_kind() -> None:
     part = _render(app_log=_APP_LOG).split("4. WINDOWS")[1]
     assert "2 event(s): 2 activated" in part, part

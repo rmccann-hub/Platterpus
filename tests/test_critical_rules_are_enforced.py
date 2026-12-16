@@ -1076,7 +1076,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # never raises), the step and section running at a moment, the grouping by
     # logger and message shape, and the five parts with their bounded lists.
     # Pure, one record; its readers live in `run_bundle_records.py`.
-    "ungraded_record.py": 513,
+    "ungraded_record.py": 539,  # 2026-12-16 (R365): +26, each app-log group placed against its step, as the kernel part already was; the record's own concern.
     # 2026-12-16 (TASKS R363, the owner's word of that day): crossed 300 when the
     # count of rip logs learned to name each rip without one, by script line,
     # with the album title or `-D` folder it used and what is known (no folder,
@@ -1085,7 +1085,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # the same entries and folders the count does, so splitting it would give
     # the count and its names two homes to disagree in.
     "rip_log_tally.py": 460,
-    "ui/dialogs/quiet_presentation.py": 458,  # 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
+    "ui/dialogs/quiet_presentation.py": 471,  # 2026-12-16 (R365): +13, a tooltip left out of the record of windows coming forward. 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
     "ui/settings_groups.py": 328,  # 2026-12-14 (R282): crossed 300 when the four groups became tabs (a page per group, `show_group`, the Goal's mark on a tab title). Cohesive: how Settings' rows are grouped.
     "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.
     "ripper_standing.py": 336,  # 2026-12-14 (R306): +26, the approved build and the build under test each say one plain sentence, their record in `approved_build_details` / `under_review_details`. 2026-12-14 (R281): crossed 300 with `NOT_YET_APPROVED_IN_REPORT`, the one phrase nine messages use for a build no round has approved. Cohesive: what the installed ripper build means, in words.

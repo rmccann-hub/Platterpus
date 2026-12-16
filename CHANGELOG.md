@@ -33,6 +33,9 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- A test run's `UNGRADED.txt` now names, for each group of the app log's warnings and errors, the script step running at its first line, as it already did for the kernel's link errors. The Full acceptance run of 2026-12-14 had an error, *cyanrip timed out after 30s and was killed*, that read as a fault until the app log was read by hand: it was the run's own test of a killed rip (TASKS R365).
+- A tooltip is no longer recorded as a window that came to the front while it must not. Qt's tooltip reaches Python as an untitled `QLabel`, and the run of 2026-12-14 recorded one, which sent its reader looking for a window of Platterpus's that does not exist (TASKS R365).
+
 - A test of the rig-script generator rewrote the package's own generated blocks while other tests, running beside it under `pytest -n 4` or CI's `-n auto`, read them, so one would now and then see a half-written block and fail (*consoleclose has no steps*); each passed alone. It now generates into a copy of the whole folder and checks that the package was not written (TASKS R370).
 
 - The damaged disc's secure re-read in the Full acceptance run (N3) and the Damaged disc test reads tracks 1 to 17, about an hour, and no longer waits up to sixteen hours. Track 18 alone took 11 hours 39 minutes a re-read round in the run of 2026-12-14, so the step never finished; tracks 12 to 17 still need several reads, which is what the step is for, and track 18's stall is still measured by Z16 (TASKS R360, your choice of 2026-12-16).
