@@ -4231,6 +4231,8 @@ def test_start_rip_worker_snapshots_track_table_metadata(
         log_line = progress = status = current_track = track_completed = error = (
             time_left
         ) = finished = _Sig()
+        # Stop this track's two (TASKS R49), as the real worker declares them.
+        stop_track_ready = track_stopped_on_request = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(
@@ -4289,6 +4291,8 @@ def test_starting_a_rip_blanks_the_disc_panels_accuraterip_row(
         log_line = progress = status = current_track = track_completed = error = (
             time_left
         ) = finished = _Sig()
+        # Stop this track's two (TASKS R49), as the real worker declares them.
+        stop_track_ready = track_stopped_on_request = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(
@@ -4336,6 +4340,8 @@ def test_the_tags_a_rip_was_handed_are_kept_on_its_record(
         log_line = progress = status = current_track = track_completed = error = (
             time_left
         ) = finished = _Sig()
+        # Stop this track's two (TASKS R49), as the real worker declares them.
+        stop_track_ready = track_stopped_on_request = _Sig()
 
     monkeypatch.setattr("platterpus.ui.main_window_rip.RipWorker", _NoopWorker)
     monkeypatch.setattr(
@@ -5909,14 +5915,92 @@ def test_auto_force_stop_frees_the_DEVICE_and_never_ejects(
     # tray). `rescue_after_cancel` has no signal parameter:
     # it sends SIGTERM or nothing, and `tests/test_drive_control.py` holds its
     # argv and `kill` calls to that. With no rip worker, nothing our cancel
-    # signalled is running, so no holder is excluded.
-    assert set(calls[0]) == {"device", "reached"}, calls[0]
+    # signalled is running. Since R377 it is also told which holder is the
+    # cancelled rip's reader (none noted here: no worker) and handed the event a
+    # new rip's Start sets to stop it.
+    assert set(calls[0]) == {"device", "reached", "record_name", "stop"}, calls[0]
     assert calls[0]["reached"] is None, calls[0]
+    assert calls[0]["record_name"] == "", calls[0]
     assert window._force_stop_done is True
     assert eject_calls == [], (
         "the post-cancel rescue ejected the disc. That is what made §J's "
         f"'can we rip again?' proof unanswerable: {eject_calls}"
     )
+
+
+#: A cancelled pass's record, as `cyanrip_backend.diagnostics_record_name` names it.
+_CANCELLED_RECORD = "cyanrip-diagnostics-20261215T101500Z.json"
+
+
+def test_the_rescue_is_told_the_cancelled_rips_own_record_after_its_worker_is_gone(
+    teardown_threads, monkeypatch
+) -> None:
+    """TASKS R377: the rescue signals only the holder whose command line names
+    the cancelled rip's own `--diagnostics` record. The worker is cleared when
+    the rip reports finished, usually inside the 5 s countdown (the wrapper is
+    reaped at once), so the record is noted at the cancel, off the argv the
+    worker spawned, and handed to the rescue when it fires."""
+    calls = _patch_free_device_holders(monkeypatch)
+    window = teardown_threads()
+    window._rip_worker = SimpleNamespace(
+        cancel=lambda: None,
+        abandon_log_wait=lambda: None,
+        stop_signal_reach=lambda: None,
+        ripper_argv=(
+            "/home/u/.local/bin/cyanrip",
+            "-d",
+            "/dev/sr0",
+            "--diagnostics",
+            _CANCELLED_RECORD,
+        ),
+    )
+    window._active_rip_params = SimpleNamespace(drive="/dev/sr0")
+    window._on_rip_cancel()
+    try:
+        window._rip_worker = None  # the rip reported finished; the worker is gone
+        window._auto_force_stop()
+        _join_force_stop(window)
+    finally:
+        window._force_stop_timer.stop()
+    assert len(calls) == 1, calls
+    assert calls[0]["record_name"] == _CANCELLED_RECORD, calls[0]
+
+
+def test_a_new_rip_stops_a_post_cancel_rescue_still_waiting(
+    teardown_threads, monkeypatch
+) -> None:
+    """TASKS R377, the owner's decision of 2026-12-16: the rescue's wait runs up
+    to two minutes past the countdown, and a rip started inside it is not the
+    cancel's to stop. The Start used to disarm only a countdown not yet fired;
+    it now sets the running rescue's stop event too, and forgets the old rip's
+    record. `tests/test_drive_control.py` holds what the rescue does with it."""
+    calls = _patch_free_device_holders(monkeypatch)
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.is_offset_configured", lambda _o: True
+    )
+    window = teardown_threads()
+    _pin_pioneer(window, monkeypatch)
+    started: list[object] = []
+    monkeypatch.setattr(window, "_start_rip_worker", started.append)
+    monkeypatch.setattr(message_boxes, "information", lambda *a, **k: None)
+    monkeypatch.setattr(
+        "platterpus.ui.message_boxes.warning",
+        lambda *a, **k: QMessageBox.StandardButton.No,
+    )
+    window._force_stop_device = "/dev/sr0"
+    window._force_stop_record = _CANCELLED_RECORD
+    window._auto_force_stop()
+    _join_force_stop(window)
+    stop = calls[0]["stop"]
+    assert isinstance(stop, threading.Event) and not stop.is_set(), (
+        "floor: the rescue was handed a stop event that was not already set"
+    )
+
+    window._on_rip_requested(_params_unknown())
+
+    assert started, "floor: the new rip never reached the worker"
+    assert stop.is_set(), "a new rip started and the cancelled rip's rescue ran on"
+    assert window._force_stop_record == ""
 
 
 def test_the_rescue_says_the_ripper_may_take_minutes_while_the_rip_is_running(

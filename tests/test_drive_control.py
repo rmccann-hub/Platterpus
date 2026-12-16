@@ -8,13 +8,22 @@ match can hit the GUI's own command line ("platterpus") or the pkill's own.
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import signal
+import threading
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
 from platterpus import cancel_rescue, drive_control
+from platterpus.adapters.cyanrip_backend import (
+    diagnostics_args as backend_diagnostics_args,
+)
+from platterpus.adapters.cyanrip_backend import (
+    diagnostics_record_name as backend_diagnostics_record_name,
+)
 
 
 class _Recorder:
@@ -930,12 +939,14 @@ def test_the_rescue_signals_a_reader_still_holding_the_drive_after_the_wait(
             outcome = cancel_rescue.rescue_after_cancel(
                 "/dev/sr0",
                 None,
+                record_name=_RECORD,
                 is_held=lambda _d, _r, h=held: h,
                 holders=lambda _d, _r: (4242,),
                 describe=lambda pid: f"pid {pid}: cyanrip -d /dev/sr0",
+                argv=lambda _pid: _READER_ARGV,
                 sleep=clock.sleep,
                 clock=clock,
-                term=lambda _d, _reached, _runner, c=clock, out=sent: (
+                term=lambda _d, _reached, _runner, spare, c=clock, out=sent: (
                     out.append(c.now) or "signalled"
                 ),
             )
@@ -1017,31 +1028,40 @@ def test_the_rescue_names_what_held_the_drive_by_its_command_line(
 def test_the_rescue_names_what_it_will_signal_and_signals_as_before(
     caplog: Any,
 ) -> None:
-    """At the bound the warning names the holders now, then the SAME SIGTERM step
-    runs with the same arguments, once: naming changes nothing that is signalled."""
+    """At the bound the warning names the holders now, then the SIGTERM step runs
+    once, with the same device, reach and runner, and the cancelled rip's own
+    record as what it may signal (R377): naming changes nothing that is signalled."""
     clock = _RescueClock()
     sent: list[tuple[str, object, object]] = []
+    spares: list[Any] = []
     reached = drive_control.SignalledRipper(pid=11, pgid=11, sent_at=0.0)
+    argv = {4242: ("prog4242", "--flag"), 77: _READER_ARGV}
     with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
         outcome = cancel_rescue.rescue_after_cancel(
             "/dev/sr0",
             reached,
             "runner",  # type: ignore[arg-type]  # a marker, passed through untouched
+            record_name=_RECORD,
             is_held=lambda _d, _r: True,
             holders=lambda _d, _r: (4242, 77),
             describe=lambda pid: f"pid {pid}: prog{pid} --flag",
+            argv=argv.get,
             sleep=clock.sleep,
             clock=clock,
-            term=lambda d, r, run: sent.append((d, r, run)) or "signalled",
+            term=lambda d, r, run, spare: (
+                sent.append((d, r, run)) or spares.append(spare) or "signalled"
+            ),
         )
     assert outcome == "signalled"
     assert sent == [("/dev/sr0", reached, "runner")]
+    assert spares[0](77) == "" and "not the cancelled rip's reader" in spares[0](4242)
     warning = next(
         r.getMessage() for r in caplog.records if "SIGTERM now" in r.getMessage()
     )
     assert "what holds it now, by command line: pid 4242: prog4242 --flag; pid 77" in (
         warning
     )
+    assert "pid 77: prog77 --flag [the cancelled rip's own reader]" in warning
 
 
 def test_naming_the_holders_never_signals_anything() -> None:
@@ -1062,11 +1082,13 @@ def test_naming_the_holders_never_signals_anything() -> None:
         "/dev/sr0",
         None,
         runner,
+        record_name=_RECORD,
         wait_s=3.0,
         sleep=clock.sleep,
         clock=clock,
-        term=lambda *_a: "signalled",
+        term=lambda *_a, **_k: "signalled",
         describe=lambda pid: f"pid {pid}",
+        argv=lambda _pid: _READER_ARGV,
     )
     assert any("-s" not in argv for argv in ran), "floor: the holders were named"
     assert all(os.path.basename(argv[0]) == "fuser" for argv in ran), ran
@@ -1091,3 +1113,195 @@ def test_a_command_line_is_read_quoted_bounded_and_never_raises(tmp_path: Any) -
     assert "could not be read" in cancel_rescue.command_line_of(9, tmp_path)
     mine = cancel_rescue.command_line_of(os.getpid())
     assert mine.startswith(f"pid {os.getpid()}: ") and "python" in mine.lower()
+
+
+# --- The rescue signals only the cancelled rip's own reader (TASKS R377) ----------
+#
+# The owner's decision of 2026-12-16, *"Only the cancelled rip (Recommended)"*, with
+# the fork's agreement (its round 46 lap 3 S18). The rescue's SIGTERM was the blind
+# `fuser -s -k -TERM <device>`, which reached every process holding the drive up to
+# 125 s after the cancel: on 2026-12-14 (Z4) the script's own probe held the drive
+# for 35 s of the wait, and a rip started inside the wait was not guarded at all.
+# Driven through the real `term_unsignalled_holders` and `device_holders` on the
+# `_Drive` stand-in, which delivers each signal to the process it reaches.
+
+#: The cancelled pass's record, named by the product's own builder.
+_RECORD = backend_diagnostics_record_name(datetime(2026, 12, 15, 10, 15, 0, tzinfo=UTC))
+#: The cancelled rip's reader, as the host's /proc shows it behind the wrapper.
+_READER_ARGV = (
+    "/usr/bin/cyanrip",
+    "-N",
+    "-d",
+    "/dev/sr0",
+    *backend_diagnostics_args(datetime(2026, 12, 15, 10, 15, 0, tzinfo=UTC)),
+    "-D",
+    "cancel me",
+)
+#: Z4's probe, with the record a script step names (a different second's).
+_PROBE_ARGV = (
+    *_Z4_PROBE,
+    *backend_diagnostics_args(datetime(2026, 12, 15, 10, 18, 30, tzinfo=UTC)),
+)
+
+
+def _rescue_on(drive: _Drive, proc: Any, **kwargs: Any) -> str:
+    """The rescue as the window runs it, on `drive`, to its bound."""
+    clock = _RescueClock()
+    kwargs.setdefault("sleep", clock.sleep)
+    kwargs.setdefault("record_name", _RECORD)
+    return cancel_rescue.rescue_after_cancel(
+        "/dev/sr0",
+        None,
+        drive.run,  # type: ignore[arg-type]  # a fake runner
+        clock=clock,
+        term=functools.partial(
+            drive_control.term_unsignalled_holders,
+            kill=drive.kill,
+            pgid_of=drive.pgid_of,
+        ),
+        describe=lambda pid: cancel_rescue.command_line_of(pid, proc),
+        argv=lambda pid: cancel_rescue.argv_of(pid, proc),
+        **kwargs,
+    )
+
+
+def test_a_holder_that_is_not_the_cancelled_rips_reader_is_never_signalled(
+    caplog: Any, tmp_path: Any
+) -> None:
+    """Z4's probe, had it held the drive past the bound: named, left alone, and
+    no blind `fuser -k` ran. It is not the cancel's to stop."""
+    probe = _Proc(4242, 4242)
+    proc = _proc_with(tmp_path, 4242, list(_PROBE_ARGV))
+    drive = _Drive(probe)
+    with caplog.at_level(logging.INFO):
+        outcome = _rescue_on(drive, proc)
+    assert outcome == "left alone"
+    assert probe.signals == [], f"the probe was signalled: {probe.signals}"
+    assert not any("-k" in argv for argv in drive.calls), drive.calls
+    assert ["fuser", "/dev/sr0"] in [_base(c) for c in drive.calls], "floor: asked"
+    left = [r.getMessage() for r in caplog.records if "left alone" in r.getMessage()]
+    assert any(
+        drive_control.LEFT_ALONE_LINE in line
+        and "cyanrip -N -d /dev/sr0 -I --read-vendor-settings" in line
+        and f"does not name {_RECORD}" in line
+        for line in left
+    ), left
+
+
+def test_the_cancelled_rips_own_reader_is_signalled_and_no_other_holder(
+    caplog: Any, tmp_path: Any
+) -> None:
+    """The reader the cancel never reached (the wrapper path) still holds the
+    drive at the bound, beside the probe: one SIGTERM, to the reader alone."""
+    reader, probe = _Proc(_READER, _READER), _Proc(4242, 4242)
+    proc = _proc_with(tmp_path, _READER, list(_READER_ARGV))
+    _proc_with(tmp_path, 4242, list(_PROBE_ARGV))
+    drive = _Drive(reader, probe)
+    with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+        outcome = _rescue_on(drive, proc)
+    assert outcome == "signalled"
+    assert reader.signals == ["TERM"] and reader.footer_written, reader.signals
+    assert probe.signals == [], f"the probe was signalled: {probe.signals}"
+    warning = next(
+        r.getMessage() for r in caplog.records if "SIGTERM now" in r.getMessage()
+    )
+    assert f"pid {_READER}: /usr/bin/cyanrip" in warning
+    assert "[the cancelled rip's own reader]" in warning
+
+
+def test_a_new_rip_stops_the_rescue_and_nothing_is_signalled(tmp_path: Any) -> None:
+    """A Start 30 s into the wait: the rescue stops at its next ask, before its
+    bound, and signals nothing, not even the cancelled rip's own reader."""
+    reader = _Proc(_READER, _READER)
+    proc = _proc_with(tmp_path, _READER, list(_READER_ARGV))
+    drive = _Drive(reader)
+    clock = _RescueClock()
+    stop = threading.Event()
+
+    def sleep(seconds: float) -> None:
+        clock.sleep(seconds)
+        if clock.now >= 30.0:
+            stop.set()  # the window's `_stop_post_cancel_rescue`, at the Start
+
+    outcome = cancel_rescue.rescue_after_cancel(
+        "/dev/sr0",
+        None,
+        drive.run,  # type: ignore[arg-type]  # a fake runner
+        record_name=_RECORD,
+        stop=stop,
+        sleep=sleep,
+        clock=clock,
+        term=functools.partial(
+            drive_control.term_unsignalled_holders,
+            kill=drive.kill,
+            pgid_of=drive.pgid_of,
+        ),
+        describe=lambda pid: cancel_rescue.command_line_of(pid, proc),
+        argv=lambda pid: cancel_rescue.argv_of(pid, proc),
+    )
+    assert outcome == cancel_rescue.STOPPED
+    assert reader.signals == [], reader.signals
+    assert 30.0 <= clock.now < cancel_rescue.RESCUE_READ_WAIT_S
+
+
+def test_a_stop_that_lands_at_the_bound_still_signals_nothing() -> None:
+    """The step itself refuses once the stop is set: a Start between the
+    rescue's last ask and its SIGTERM cannot have its reader signalled."""
+    stop = threading.Event()
+    stop.set()
+    spare = cancel_rescue.cancelled_reader_only(
+        _RECORD, stop, lambda _pid: _READER_ARGV, lambda pid: f"pid {pid}"
+    )
+    assert "a new rip started" in spare(_READER)
+    assert (
+        cancel_rescue.cancelled_reader_only(
+            _RECORD, threading.Event(), lambda _pid: _READER_ARGV, str
+        )(_READER)
+        == ""
+    )
+
+
+def test_with_no_record_the_reader_cannot_be_told_apart_and_nothing_is_signalled(
+    caplog: Any, tmp_path: Any
+) -> None:
+    """A build that withholds `--diagnostics` (stock cyanrip): no holder can be
+    shown to be the cancelled rip's reader, so none is signalled, and the log
+    says NOT DETERMINED and that Force stop ends it."""
+    reader = _Proc(_READER, _READER)
+    proc = _proc_with(tmp_path, _READER, list(_READER_ARGV))
+    drive = _Drive(reader)
+    with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+        outcome = _rescue_on(drive, proc, record_name="")
+    assert outcome == "not determined"
+    assert reader.signals == []
+    assert cancel_rescue.UNIDENTIFIED_LINE in caplog.text
+    assert "NOT DETERMINED" in caplog.text and "Force stop" in caplog.text
+
+
+def test_the_record_is_read_off_the_argv_as_cyanrip_reads_it(tmp_path: Any) -> None:
+    """The flag's one spelling, the last one wins, a folder is dropped, and an
+    argv naming none, or a /proc entry that cannot be read, names nothing."""
+    assert cancel_rescue.record_name_in(_READER_ARGV) == _RECORD
+    assert cancel_rescue.record_name_in(["x", f"--diagnostics=/rips/{_RECORD}"]) == (
+        _RECORD
+    )
+    assert cancel_rescue.record_name_in(
+        ["x", "--diagnostics", "a.json", "--diagnostics", "b.json"]
+    ) == ("b.json")
+    assert cancel_rescue.record_name_in(["x", "--diagnostics"]) == ""
+    assert cancel_rescue.record_name_in(_Z4_PROBE) == ""
+    proc = _proc_with(tmp_path, 5, list(_READER_ARGV))
+    assert cancel_rescue.argv_of(5, proc) == _READER_ARGV
+    assert cancel_rescue.argv_of(6, proc) is None
+
+
+def test_the_shutdown_stop_still_signals_every_holder_as_before() -> None:
+    """R377 is the rescue's: the shutdown stop passes no `spare`, so with nothing
+    our cancel reached still running it is the same `fuser -s -k -TERM`."""
+    probe = _Proc(4242, 4242)
+    drive = _Drive(probe)
+    assert _rescue(drive, None, now=5.0) == "signalled"
+    assert probe.signals == ["TERM"]
+    assert [_base(c) for c in drive.calls] == [
+        ["fuser", "-s", "-k", "-TERM", "/dev/sr0"]
+    ]

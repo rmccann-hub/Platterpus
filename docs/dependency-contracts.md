@@ -1072,22 +1072,21 @@ never have a rip on another drive killed by a broad name match, #23):
    ignores eject).
 
 **Post-cancel rescue (`term_unsignalled_holders`):** 5 s after a Cancel, the
-holder of the rip's drive gets **SIGTERM**, never SIGKILL (cyanrip writes its
-log's footer and `Log FUN512:` from `atexit`), and never eject. It must be the
-ripper's **first** signal: cyanrip `_exit(1)`s on a second with no footer
-(`cyanrip@174a134:src/cyanrip_main.c:1216-1221`). Behind the Distrobox wrapper
-the cancel's SIGTERM ends the wrapper and does not cross into the container, so
-when nothing the cancel signalled is still running this is the plain
-**`fuser -s -k -TERM <device>`**. A native cyanrip on `PATH` (the
-`composition.build_backend` fallback) *is* what the cancel signalled, so while
-that process is unreaped the rescue lists the holders first, with
-**`fuser <device>`** (exit 0 held, 1 not held; PIDs on stdout, the name and
+cancelled rip's reader gets **SIGTERM**, never SIGKILL (cyanrip writes its
+log's footer and `Log FUN512:` at the end of its normal path, which SIGKILL
+never reaches), and never eject. It must be the ripper's **first** signal:
+cyanrip `_exit(1)`s on a second with no footer
+(`cyanrip@174a134:src/cyanrip_main.c:1216-1221`). The rescue lists the holders
+with **`fuser <device>`** (exit 0 held, 1 not held; PIDs on stdout, the name and
 access letters on stderr, merged here as `/dev/sr0:   4321`, psmisc 23.7) and
-`kill(2)`s with SIGTERM only the holders `second_signal_refusal` allows: not
-the process or process group the cancel reached, until `READER_TERM_GRACE_S`
-(108 s) after it. If fuser names no PID it can read, nothing is signalled and
-the log says NOT DETERMINED. (The fork's round 30 lap 9 S28; a native install
-has not been run on hardware.)
+`kill(2)`s with SIGTERM only the holder that is the cancelled rip's own reader
+(below, TASKS R377) and that `second_signal_refusal` allows: not the process or
+process group the cancel reached, until `READER_TERM_GRACE_S` (108 s) after it.
+A native cyanrip on `PATH` (the `composition.build_backend` fallback) *is* what
+the cancel signalled; behind the Distrobox wrapper the cancel's SIGTERM ends the
+wrapper, and the reader in the container is not in its group. If fuser names no
+PID it can read, nothing is signalled and the log says NOT DETERMINED. (The
+fork's round 30 lap 9 S28; a native install has not been run on hardware.)
 
 **It waits first, and names what it finds** (`cancel_rescue.py`; TASKS R357,
 R376). The SIGTERM comes only if the drive is still held
@@ -1098,40 +1097,64 @@ R376). The SIGTERM comes only if the drive is still held
 is not the cancelled rip's reader is named as what it is: on the Full acceptance
 run of 2026-12-14 (Z4) it was the test script's own
 `cyanrip -N -d /dev/sr0 -I --read-vendor-settings`, for 35 s of the wait. The
-naming only reads; what is signalled, and when, is unchanged.
+naming only reads.
 
-**Why the rescue's SIGTERM reaches every holder of the drive, not cyanrip
-alone** (review of the 2026-11-03 Full acceptance run, B9). On the wrapper path
-`fuser -s -k -TERM <device>` signals every process that has the drive's node
-open at that instant. Podman does not forward the wrapper's SIGTERM into the
-container, so this is the signal that reaches the reader at all. The reach is
-accepted rather than narrowed, and each reason is held by a test:
+**Which holder the rescue signals: the cancelled rip's own reader, and no
+other** (TASKS R377, the owner's decision of 2026-12-16, *"Only the cancelled
+rip"*; the fork agreed in its round 46 lap 3 S18). Until 0.7.138 the rescue's
+SIGTERM was `fuser -s -k -TERM <device>`, which signals every process that has
+the drive's node open, and since R357 that instant is up to 125 s after the
+cancel: on the Full acceptance run of 2026-12-14 (Z4) the script's own probe
+held the drive for 35 s of the wait, and a rip started inside the wait was not
+guarded. That reach had been accepted in review B9 (2026-11-03). Now:
 
-1. **Device-scoped, never by name**: the node of the drive whose rip was just
-   cancelled, so a rip on another drive is never reached (#23)
-   (`tests/test_ui_main_window.py::test_auto_force_stop_frees_the_DEVICE_and_never_ejects`).
-2. **SIGTERM only, no SIGKILL, no eject** on this path: a holder can catch it
-   and exit cleanly
-   (`tests/test_drive_control.py::test_wrapper_path_the_rescue_is_unchanged_once_the_wrapper_is_reaped`).
-3. **Once per Cancel**, 5 s after it, after the status line has said the drive
-   will be stopped
+1. **Only the holder whose command line names the cancelled rip's own record.**
+   Every pass of a rip hands cyanrip `--diagnostics cyanrip-diagnostics-<UTC
+   stamp>.json`, a name built afresh for each pass
+   (`cyanrip_backend.diagnostics_record_name`). The window notes it off the argv
+   the worker spawned (`RipMixin._note_cancelled_rips_record`), and the rescue
+   signals a holder only when its `/proc/<pid>/cmdline` names that record
+   (`cancel_rescue.cancelled_reader_only`, the `spare` of
+   `term_unsignalled_holders`). Every other holder is named by its command line
+   with why, *"was left alone, never signalled"*, and the outcome is
+   `left alone`; a command line that cannot be read is not the reader's
+   (`tests/test_drive_control.py::test_a_holder_that_is_not_the_cancelled_rips_reader_is_never_signalled`,
+   `::test_the_cancelled_rips_own_reader_is_signalled_and_no_other_holder`).
+2. **A new rip stops it.** The Start sets the rescue's stop event
+   (`RipMixin._stop_post_cancel_rescue`); the rescue sees it at its next ask, at
+   most a second later, or per holder before it signals, signals nothing, and
+   ends `stopped: a new rip started`
+   (`tests/test_ui_main_window.py::test_a_new_rip_stops_a_post_cancel_rescue_still_waiting`,
+   `tests/test_drive_control.py::test_a_new_rip_stops_the_rescue_and_nothing_is_signalled`).
+3. **No record, no signal.** A build that withholds `--diagnostics` (stock
+   cyanrip, `diagnostics_args_for_build`) leaves no way to tell its reader from
+   another program, so nothing is signalled and the log says NOT DETERMINED;
+   Force stop still ends it
+   (`tests/test_drive_control.py::test_with_no_record_the_reader_cannot_be_told_apart_and_nothing_is_signalled`).
+4. **Device-scoped, SIGTERM only, once per Cancel**, as before: the node of the
+   drive whose rip was cancelled
+   (`tests/test_ui_main_window.py::test_auto_force_stop_frees_the_DEVICE_and_never_ejects`),
+   5 s after it, after the status line has said the drive will be stopped
    (`tests/test_ui_main_window.py::test_auto_force_stop_is_noop_when_already_done`).
-4. **Platterpus itself is never a holder while any force-stop runs.** The app
+   **Host only**: the rescue signals by PID from the host and has no container
+   step, within Critical rule #3's exception (device-scoped on the host first,
+   the container only if the host saw nothing).
+5. **Platterpus itself is never a holder while any force-stop runs.** The app
    opens the node only for the media-status ioctl (`drive_media.probe_disc_status`),
    and both callers skip it while a force-stop thread is alive
-   (`DriveMixin._drive_being_freed`). Before 2026-11-03 the media poll
-   could open it during the rescue, which would have sent SIGTERM to this app,
-   whose handler closes the window
+   (`DriveMixin._drive_being_freed`). The rescue would no longer signal this app
+   (its command line names no record, and `second_signal_refusal` refuses its
+   own PID), but Force stop and a stuck scan's free still signal every holder
    (`tests/test_ui_main_window.py::test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out`).
 
-Narrowing the signal to the reader by name is possible host-side (rootless
-podman shows in-container processes under their own names, which the
-name-matched `pkill` above already relies on), but it would replace the rescue
-the rig has run (the 2026-10-05 cancel) with one no hardware has. What remains,
-said rather than hidden: another program that has this drive open at that
-instant, a player or a second ripper reading the same disc, gets the SIGTERM
-too. The scoped Critical rule #3 exception is unchanged: no step here enters
-the container.
+**Not yet run on hardware.** The rig has run the blind rescue (the 2026-10-05
+cancel), not this one. The next cancel on the rig (§I, `sigterm-world`) shows
+whether the host reads the in-container reader's `/proc/<pid>/cmdline` with the
+record in it; if it cannot, the rescue names the reader as unreadable and
+leaves it alone, which the log says. The shutdown stop is unchanged: it passes
+no `spare`, so with nothing the cancel reached still running it is still
+`fuser -s -k -TERM <device>`
+(`tests/test_drive_control.py::test_the_shutdown_stop_still_signals_every_holder_as_before`).
 
 **Shutdown contract:** closing the app during a rip stops the reader
 (`stop_reader_gracefully`, no eject) as exit work that `app.main` joins
@@ -1165,4 +1188,4 @@ STILL HELD or NOT DETERMINED.
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*

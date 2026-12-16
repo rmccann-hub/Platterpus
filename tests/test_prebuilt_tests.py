@@ -229,10 +229,14 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: anything, so the owner's uninstall-and-reinstall run reports the first-run
 #: time nobody had measured: one step more in each, 1348 to 1349 (1599
 #: expanded); the one-disc file 1216 to 1217.
+#: Re-pinned 2026-12-16 for TASKS R49: Z18, *Stop this track* on the damaged
+#: disc's track 18 (cut from the secure re-read test's new E2, after N4 and
+#: before N5): 11 steps more, 1355 to 1366 (1605 to 1616 expanded); the one-disc
+#: file, which does not ask for the damaged disc, is unchanged.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "21eff69428be1401e6edb3f62d706758d54e827f55e2dd4a36d4b16a5b888f83",
-        1355,
+        "c2b1b6b75716f8be31e7033df98f61a791e917118bb2aa709d336dfb9d1f27bf",
+        1366,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
@@ -468,7 +472,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1605),
+        ("full", "fullacceptance.txt", 1616),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),

@@ -701,6 +701,36 @@ requires that commit to be on `origin/main`, so a lap cannot name the branch com
 that adds its own rows. The order that works: file the evidence and merge its rows
 first, then point `FROM-COMMIT` at that merge and merge the lap (our #504 then #505).
 
+**A lap of ours is well-formed LSL before it is released** (2026-12-16, TASKS R381).
+From round 46 lap 4 (`handshake.LSL_GATE_FROM`), `--check` and `--announce` run our
+own lap-language checker on a lap of ours, the call `scripts/lap_language.py check`
+makes with our commits read against `HEAD` (the tree that publishes the lap, before
+its branch reaches `main`), and refuse it on any refusal. Nothing on the release path
+ran it before, and our round 46 lap 2 went out with 49 (the fork's round 46 lap 3
+S11). Our earlier laps it refuses are records, named with why in
+`handshake.LSL_REFUSED_RECORDS`, and `tests/test_every_outbound_lap_passes_check.py`
+holds every other earlier LSL lap of ours well formed. `--emit` writes LSL the checker
+passes.
+
+**A sample block goes in a committed file, never in the lap's body.** After `LSL: N`
+every line is a statement, a field, a four-space continuation, a blank or a `## `
+heading: a fence and every line in it are refused, and a field's continuation lines
+join into one line, so no field can carry a block's lines either. Commit the sample
+first (for a lap of ours, under `docs/handshake/outbound/artifacts/`), then cite it
+from the statement that shows it:
+`evidence: platterpus@<that commit>:<path>:<first>-<last> sha256 <64 hex>`. Our
+checker resolves the file at the commit, the line range and the hash.
+
+**The shared-file versions a lap declares are the files' own** (2026-12-16, TASKS
+R382). From round 46 lap 3, either side's (`handshake.SHARED_VERSIONS_FROM`, the
+fork's `VERSION_VALUES_FROM`), a lap declares `SEAM-RULES-VERSION` and
+`OWNERSHIP-VERSION` once each, at column 0, as the number our `docs/seam-rules.md`
+and `docs/OWNERSHIP.md` give themselves in the tree the lap was written in (the newest
+commit holding its bytes, else on disk). `--check` and `--announce` refuse a lap of
+ours that says otherwise; `--check` reports one of theirs, never excused as a version
+step; `--emit` reads both numbers from the files. Round 46's laps 1 and 2 declared 10
+and 4 under v11 and v5 files, and neither gate read the number (their S13).
+
 ### 7.5d A short reading lap — our draft of the fork's D5 (round 30, W4)
 
 **Superseded by the shared text, 2026-09-30: PROTOCOL v7 §6d**
@@ -1469,4 +1499,4 @@ We are the giver here, so the ease and accuracy columns are ours.
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*

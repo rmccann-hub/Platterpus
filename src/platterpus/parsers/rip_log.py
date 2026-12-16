@@ -732,6 +732,11 @@ class RipLog:
     #: Why it did not complete, in the ripper's own words ("interrupted by
     #: user"). Empty on a completed rip and when the footer is absent.
     rip_completed_reason: str = ""
+    #: `.39` rebuilt: the tracks the person's stop file named before a whole read
+    #: finished (`Track N not read whole: stopped on request …`, the fork's round
+    #: 46 lap 3 S7). Not ripped, not a ripping error, and not counted by `Rip
+    #: completed:`. Empty for every earlier build, which prints no such line.
+    tracks_not_read_whole: tuple[int, ...] = ()
     #: FORK-ONLY. The stall watchdog's disc-level verdict, verbatim — e.g.
     #: ``none (no read exceeded 10s)``. ``""`` means the ripper did not print the
     #: line at all (stock cyanrip never does), which is a THIRD state: "no stalls

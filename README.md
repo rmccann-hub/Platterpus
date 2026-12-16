@@ -8,7 +8,7 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 **A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3, ALAC, AIFF, Opus, Vorbis, AAC).** Aims for EAC-equivalent (Exact Audio Copy) archival quality on Linux, packaged as a single-file AppImage. It drives the [`cyanrip`](https://github.com/cyanreg/cyanrip) ripping engine and verifies every rip against AccurateRip and CTDB.
 
-> **Status: v0.7.137, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md), and the longer story is under [Testing status and release history](#testing-status-and-release-history).
+> **Status: v0.7.138, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md), and the longer story is under [Testing status and release history](#testing-status-and-release-history).
 
 ## Installation
 
@@ -237,8 +237,10 @@ Where Platterpus stands against EAC-equivalent archival quality: what it has, wh
 | Bit-perfect audio, CRC-provable | ✅ | Have it — AccurateRip + CTDB CRCs |
 | AccurateRip verify (v1 + v2) | ✅ | Have it |
 | CTDB audio-CRC verify | ✅ | Have it — CRC hardware-validated (KDD-16) |
+| CTDB submission (sending verified rips, as EAC's CTDB plugin does) | ⚠️ | Built and switched off: Platterpus builds a submission exactly as CUETools does and decides which rips qualify, but sends nothing until the proof on our own PC passes and the owner says so (TASKS R43; Settings shows the row greyed out) |
+| A track the drive cannot read: say so, and give up on it | ⚠️ | Built for 0.7.138 with the fork's `.39`: a track nothing verifies is marked *unreadable on this drive*, with each read's own time, and *Stop this track* ends its re-reads and goes on to the next, as EAC lets you (TASKS R49). Not yet confirmed on hardware |
 | EAC-style log + per-track EAC CRC32 column + software-version provenance | ✅ | Have it — written beside every rip by default, as EAC writes its own (Settings can turn it off) |
-| MusicBrainz tags · front/back/booklet art · UPC/catalog/label · ReplayGain | ✅ | Have it |
+| MusicBrainz tags · front/back/booklet art · UPC/catalog/label · ReplayGain | ✅ | Have it; lyrics from LRCLIB too, off unless you turn them on (exact matches only) |
 | AppImage · zero-terminal setup · in-app update · FLAC master + WavPack/MP3/WAV/ALAC/AIFF/Opus/Vorbis/AAC | ✅ | Have it |
 | Gap / `INDEX 00` pre-gap detection | ⚠️ | Have it, on the Platterpus fork, which carries PR **#115**'s sub-channel pregap reader (`pregap.c`). On the reference disc it finds every pregap EAC finds, to the hundredth of a second (`output_reference/cyanrip_fork_flac/`, 2026-08-04, held by `tests/test_fork_rip_eac_parity.py`), and writes them into the cue as `INDEX 00` (on the 2026-10-07 run, the same nine tracks as EAC's cue). **Except track 9:** since round 42 every rip reads its pregap as `94 or 95 frames (undecided)`, where EAC reads 94; the cue writes the earlier bound, 95 frames, with `REM PREGAP_UNDECIDED "94 or 95 frames"` beside it since `.36` (`docs/eac-parity.md` Part H.2, row C2). Stock cyanrip 0.9.3 finds none |
 | HTOA (audio hidden before track 1) | ➖ | Out of scope: such discs are rare, none has been tested, and ripping that audio is not offered ([`docs/eac-parity.md`](docs/eac-parity.md)) |
@@ -1270,4 +1272,4 @@ FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full terms.
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*

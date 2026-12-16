@@ -43,12 +43,15 @@ _TAG_36: Final[str] = "platterpus-fork-ged95bf2"
 _TAG_37: Final[str] = "platterpus-fork-ga815ed3"
 #: `.38`, round 45's build under test from 2026-12-09, not published.
 _TAG_38: Final[str] = "platterpus-fork-g6366c07"
+#: `.39` rebuilt, round 46's build under review from 2026-12-16, not published.
+_TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 #: Each build's filed provider contract.
 _CONTRACTS: Final[dict[str, str]] = {
     _TAG_35: "round-42-lap-01-provider-contract-g11c2d91.md",
     _TAG_36: "round-43-lap-05-provider-contract-g93422c9.md",
     _TAG_37: "round-44-lap-05-provider-contract-g01fbb78.md",
     _TAG_38: "round-45-lap-09-provider-contract-g43349d5.md",
+    _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
 }
 #: Tags that must never be sent a gated option: stock cyanrip, nothing read, a
 #: fork commit we have not read, and an older numbered release.
@@ -82,6 +85,7 @@ def test_each_set_is_the_builds_whose_contract_lists_it(
     # Floor: the two newest contracts were read and do list it.
     assert _TAG_37 in listing, flag
     assert _TAG_38 in listing, flag
+    assert _TAG_39 in listing, flag
     assert members == frozenset(listing), (flag, sorted(members), sorted(listing))
 
 
@@ -91,16 +95,18 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     round 44 closed (2026-12-07), gets none of the three; `.37` was FORK_PIN from
     then until round 45 closed (2026-12-14), when `.38`, its build under test from
     2026-12-09, became FORK_PIN; both keep all three (their contracts' P1), so an
-    app rip on the approved build sends `--lock-tray`."""
+    app rip on the approved build sends `--lock-tray`. `.39` rebuilt, round 46's
+    build under review from 2026-12-16, keeps all three too."""
     assert fork_source.BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING == {
         _TAG_36,
         _TAG_37,
         _TAG_38,
+        _TAG_39,
     }
-    assert fork_source.BUILD_TAGS_ACCEPTING_LOCK_TRAY == {_TAG_37, _TAG_38}
-    assert fork_source.BUILD_TAGS_ACCEPTING_READ_C2 == {_TAG_37, _TAG_38}
+    assert fork_source.BUILD_TAGS_ACCEPTING_LOCK_TRAY == {_TAG_37, _TAG_38, _TAG_39}
+    assert fork_source.BUILD_TAGS_ACCEPTING_READ_C2 == {_TAG_37, _TAG_38, _TAG_39}
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_39
 
 
 @pytest.mark.parametrize(

@@ -88,6 +88,7 @@ from platterpus.ui.main_window_rip import RipMixin, _PendingBundle
 from platterpus.ui.main_window_rip_on_insert import RipOnInsertMixin
 from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
+from platterpus.ui.main_window_stop_track import StopTrackMixin
 from platterpus.ui.main_window_tags import TagViewMixin
 from platterpus.ui.main_window_update import UpdateMixin
 from platterpus.ui.main_window_work_time import WorkTimeMixin
@@ -287,6 +288,7 @@ class MainWindow(
     DriveReportMixin,
     DiscReturnMixin,
     KernelLinkMixin,
+    StopTrackMixin,
     CoverPreviewMixin,
     TagViewMixin,
     ReleasePickerMixin,
@@ -573,6 +575,9 @@ class MainWindow(
         # touching, possibly mid-rip in another window. Empty means "we never
         # armed one; fall back to the picker".
         self._force_stop_device: str = ""
+        # The post-cancel rescue's own (TASKS R377), declared on `RipMixin`.
+        self._force_stop_record = ""
+        self._rescue_stop = None
         self._force_stop_timer: QTimer = QTimer(self)
         self._force_stop_timer.setSingleShot(True)
         self._force_stop_timer.timeout.connect(self._auto_force_stop)
@@ -1475,6 +1480,7 @@ class MainWindow(
         self._rip_controls.rip_requested.connect(self._on_rip_requested)
         self._rip_controls.cancel_requested.connect(self._on_rip_cancel)
         self._rip_controls.force_stop_requested.connect(self._on_force_stop_button)
+        self._rip_controls.stop_track_requested.connect(self._on_stop_track_requested)
 
     # --- Slots: drive selection --------------------------------------------
 

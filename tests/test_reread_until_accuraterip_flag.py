@@ -38,6 +38,8 @@ _TAG_36 = "platterpus-fork-ged95bf2"
 _TAG_37 = "platterpus-fork-ga815ed3"
 #: `.38`, round 45's build under test from 2026-12-09, not published.
 _TAG_38 = "platterpus-fork-g6366c07"
+#: `.39` rebuilt, round 46's build under review from 2026-12-16, not published.
+_TAG_39 = "platterpus-fork-gb01dfff"
 _ARTIFACTS = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
 
 
@@ -56,9 +58,19 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_31_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_31_to_39_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP == frozenset(
-        {_TAG_31, _TAG_32, _TAG_33, _TAG_34, _TAG_35, _TAG_36, _TAG_37, _TAG_38}
+        {
+            _TAG_31,
+            _TAG_32,
+            _TAG_33,
+            _TAG_34,
+            _TAG_35,
+            _TAG_36,
+            _TAG_37,
+            _TAG_38,
+            _TAG_39,
+        }
     )
     row = f"| none | `{REREAD_UNTIL_ACCURATERIP_FLAG}` |"
     for name in (
@@ -70,6 +82,7 @@ def test_only_31_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-43-lap-05-provider-contract-g93422c9.md",  # .36
         "round-44-lap-05-provider-contract-g01fbb78.md",  # .37
         "round-45-lap-09-provider-contract-g43349d5.md",  # .38
+        "round-46-lap-03-provider-contract-g8e710b4.md",  # .39 rebuilt
     ):
         path = _ARTIFACTS / name
         if contract_json_of(path) is not None:
@@ -91,8 +104,9 @@ def test_only_31_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
     # `.38` is FORK_PIN from round 45's close (2026-12-14); `.37`, the pin before
     # it, still runs on rigs 0.7.134 to 0.7.136 installed, and keeps the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
-    # `.38` was also round 45's build under test, from 2026-12-09.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_38
+    # `.38` was also round 45's build under test, from 2026-12-09; `.39` rebuilt is
+    # round 46's build under review from 2026-12-16.
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_39
     assert _TAG_35 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_34 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
@@ -109,6 +123,7 @@ def test_only_31_to_38_are_listed_each_on_its_own_contracts_p1() -> None:
         _TAG_36,
         _TAG_37,
         _TAG_38,
+        _TAG_39,
         _TAG_31 + "-dirty",
         "PLATTERPUS-FORK-GE531A33",
     ],

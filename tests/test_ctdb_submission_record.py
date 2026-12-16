@@ -35,7 +35,7 @@ def test_every_report_with_a_ctdb_check_carries_it_and_says_the_gate_is_shut() -
     assert block["eligible"] is False, "an empty log lists no tracks"
     assert "no tracks" in block["reason"]
     assert report["settings"]["ctdb_submit_after_rip"] is False
-    assert REPORT_SCHEMA_VERSION == 54
+    assert REPORT_SCHEMA_VERSION >= 54  # `ctdb.submission` since v54
 
 
 def test_no_ctdb_check_no_block() -> None:

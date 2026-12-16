@@ -606,6 +606,7 @@ class RipBackend(ABC):
         reread_until_accuraterip: int | None = None,
         overwrite_existing: bool = False,
         lock_tray: bool = False,
+        stop_track_file: str = "",
     ) -> RipHandle:
         """Begin a rip. `release_id` is an MBID, never an interactive prompt.
 
@@ -636,7 +637,11 @@ class RipBackend(ABC):
         replace files already in the rip's folder (the person's Replace, or our
         own re-read; cyanrip's `--overwrite-existing`), and `lock_tray` asks the
         drive to hold its tray shut while the rip runs (`--lock-tray`); a backend
-        or build that cannot honour either sends nothing. The returned handle
+        or build that cannot honour either sends nothing. `stop_track_file`, when
+        not empty, is the rip's own stop file, an absolute path: a track whose
+        number it holds stops being read and the rip goes on (cyanrip `.39`'s
+        `--stop-track-file`, the window's *Stop this track*); a backend or build
+        that cannot honour it sends nothing. The returned handle
         streams the backend's stdout and supports cancel.
         """
 

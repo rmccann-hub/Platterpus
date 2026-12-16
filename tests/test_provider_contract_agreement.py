@@ -509,17 +509,15 @@ def _tool_run(argv: list[str], code: int) -> object:
 #: one. That is a small gap in THEIR contract, not a defect in our declaration —
 #: raised as round 13's, since a `%s%s:` row tells a consumer nothing.
 _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
-    "read_libraries": (
-        "`.39`'s `Read libraries:` (`cyanrip@598772e6:src/cyanrip_log.c:1586`, the "
-        "fork's round 46 lap 1 S9): `.39` is built and not published, so no "
-        "provider contract of it is filed; its own contract retires this entry"
-    ),
     "track_peak_kind_header": (
         "the peak sub-headers are emitted through the generic `cyanrip_log.c:58` "
         "`%s%s:` call site with the label as a runtime argument, so their P2 has no "
         "literal to match and P2a does not reconstruct it; verified against the "
         "committed logs instead, where both spellings appear"
     ),
+    # `.39`'s `Read libraries:` (`read_libraries`, the fork's round 46 lap 1 S9) sat
+    # here from 2026-12-16 until `.39` rebuilt's own contract was filed the same day
+    # (`round-46-lap-03-provider-contract-g8e710b4.md`), which publishes it.
     # The fork's three `.26` lines (`accurate_stream`, `recordable`,
     # `track_pregap_source_two_searches`) sat here from 2026-10-21 until `.26`'s own
     # contract was filed the same day

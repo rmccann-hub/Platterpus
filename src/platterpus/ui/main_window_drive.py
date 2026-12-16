@@ -878,11 +878,11 @@ class DriveMixin(MainWindowShared):
 
     def _drive_being_freed(self) -> bool:
         """Whether a force-stop thread is running: the post-cancel rescue, Force
-        stop, or a stuck scan's free. Each signals EVERY process holding the
-        drive's node (`fuser -k`), so while one runs nothing of ours may open it:
+        stop, or a stuck scan's free. The last two signal EVERY process holding
+        the drive's node (the rescue only the cancelled rip's reader, R377), so
+        while one runs nothing of ours may open it:
         the media probe's open would make this app a holder, and its SIGTERM
-        handler closes the window (`docs/dependency-contracts.md`, why the
-        rescue is device-wide)."""
+        handler closes the window (`docs/dependency-contracts.md`, B9)."""
         freeing = self._force_stop_thread
         return freeing is not None and freeing.is_alive()
 

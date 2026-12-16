@@ -12,8 +12,13 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+## [0.7.138] — 2026-12-16
+
 ### Added
 
+- **Stop this track**, beside Cancel: gives up on the one track being read and goes on to the next, the way EAC lets you skip a track that will not read (TASKS R49; your word of 2026-12-16). cyanrip keeps a whole read of the track if it has one, or leaves it unripped, and Platterpus shows what it did in cyanrip's own words, as your choice, never as an error. The track is not read again in that rip. It needs cyanrip `.39` or later; on an older build the button is greyed out and says why. The Full acceptance run tries it once on the damaged disc's track 18 (section Z18, a few minutes at most).
+- **Platterpus reads what cyanrip `.39` says when you stop one track's reading** (the fork's round 46 lap 3; TASKS R372). If you stop a track after one or more whole reads, the read cyanrip kept is named and the track is described as stopped on request, your choice, never as a drive fault or a disc that would not read; the EAC-layout log says *re-reads stopped on request* in cyanrip's own words. If you stop it before a whole read finished, the track is not ripped and every record names it (*not read whole*), without calling it an error. A log from an earlier cyanrip reads exactly as before.
+- **A track called *unreadable on this drive* now shows each read's own time**, when the ripper's record gives one (cyanrip `.39`'s record, `/17`): its row lists, for each value read, which reads gave it and how long each took, instead of one total for all of them (TASKS R49). The rip report carries those times, where a stop on request ended a track's reads, and the read it stopped midway (schema v55).
 - The EAC-layout log's *Used interface* row names the libraries that read the disc, with their versions, when the ripper prints them (cyanrip `.39`'s `Read libraries:`); a log from an earlier build keeps the row it had. Platterpus also reads `.39`'s notice of a repeated stop signal as a stop, never a failure, and its four `Recordable:` answers from a disc's ATIP (TASKS R372).
 
 - The unknown-disc acceptance test starts by turning *Send verified rips to CTDB* off, its shipped default, line for line with the Full acceptance run, so a run never borrows the setting from your own Settings (TASKS R43). README's *Rip settings at a glance* names the row, and the plan's module map names every new CTDB submission module.
@@ -36,6 +41,11 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- For contributors: `scripts/handshake.py --check` and `--announce` refuse a lap of ours, from round 46 lap 4, that our own lap-language checker (`scripts/lap_language.py`) refuses even once, naming each refusal; nothing on our release path ran it on a lap of ours, so our round 46 lap 2 went out with 49, which the fork found (their round 46 lap 3 S11 and S12). Our two earlier laps it refuses are named as records with why, and a test sweeps the other 79. `--emit` now writes a skeleton in the lap language that the checker passes, where it wrote prose and a table. The checker asks git each ancestry question once per check, which makes a sweep of our laps about three times faster with every report unchanged. A sample block (a log excerpt) goes in a committed file the lap cites with its lines and hash, since the body takes no fenced block (TASKS R381).
+
+- For contributors: from round 46 lap 3, a lap's `SEAM-RULES-VERSION` and `OWNERSHIP-VERSION` must be the number our `docs/seam-rules.md` and `docs/OWNERSHIP.md` give themselves, in the tree the lap was written in: `--check` and `--announce` refuse a lap of ours that says otherwise, and `--check` reports one of the fork's. Round 46's laps 1 and 2 declared 10 and 4 under files at 11 and 5, and neither side's gate read the number (the fork's round 46 lap 3 S13 and S14). `--emit` reads both numbers from the files (TASKS R382).
+
+- **The cyanrip build under test is `.39` as the fork rebuilt it on 2026-12-16** (`b01dfff0`, their round 46 lap 3), with the new per-track stop and each read's own time. It is not published yet: the app offers it as the build being tested, sends it every option its own provider contract lists, and keeps `.38` as the approved build until round 46 closes. For contributors: `PIN_UNDER_REVIEW` moves `6366c07` -> `b01dfff`, its provider contract is filed under `docs/handshake/inbound/artifacts/`, and the message inventory and bill of materials are regenerated from it (TASKS R372).
 - For contributors: the handshake gate and the fork-source record move to round 46 (`CURRENT_ROUND`, `PIN_UNDER_REVIEW_ROUND`), the standing status block names round 46's laps and what 0.7.138 waits for, and `.39`'s `Read libraries:` row is guarded against an echoed copy like `Encoder:` and recorded as a fork-only line whose provider contract is not yet filed.
 
 - For contributors: the lyrics reader's test of a reply nested too deep holds the outcome (unreadable, the reason said, no crash), not the name of the exception the interpreter's JSON reader raises inside, which differs on Python 3.14 (TASKS R352).
@@ -62,6 +72,9 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- In the EAC-compatible log, *Suspicious positions not all listed: N more* now counts only positions in the track that the log does not list. A position cyanrip's record gives a track but that lies outside its read (past its end, for example) was counted there too, so it read as one more unsure place in the track; such positions now have a line of their own, *Suspicious positions outside this track's read: N* (TASKS R380).
+- The EAC-compatible log no longer prints a very slow read as zero speed. A track cyanrip read at 0.030x (track 18 of your damaged disc on 2026-12-14, five reads over eleven and a half hours) was shown as `Extraction speed 0.0 X`; speeds below 0.1x now show the three decimals cyanrip's own log gives (`0.030 X`), and faster ones keep EAC's one decimal (TASKS R379).
+- **After a cancel, the rescue stops only the cancelled rip's own reader** (TASKS R377, your choice of 2026-12-16, *"Only the cancelled rip"*). When a cancelled rip still holds the drive two minutes after you cancel, Platterpus sends a stop signal to that rip's reader alone, recognised by the record file name only that rip uses; any other program holding the drive (a test step's probe, a player, your next rip) is named in the log and left alone. It used to signal every program holding the drive at that moment. Starting a new rip now ends a rescue still waiting. If the rip named no record (a stock cyanrip build), nothing is signalled and the log says so; Force stop still ends it. Help → User Guide's *Stopping a rip* says so, where it said the app escalates on its own after a few seconds. Not yet tried on the test rig.
 - The record of Platterpus windows that come forward during a scripted run (in each test bundle) could miss a window that took the keyboard unasked if it appeared within two seconds of a window you had clicked closing: the new window inherited the old one's click, because the click was remembered by the window's memory address, which Python reuses. The click is now kept on the window itself (TASKS R378).
 - After a cancel, the rescue's log names whatever holds the drive by its command line, and no longer calls it the reader. On the Full acceptance run of 2026-12-14 it said *"the reader holding /dev/sr0 let go of it on its own"* when the cancelled rip had already ended and the test script's own `cyanrip -I` probe held the drive. It now asks which processes hold the drive while it waits and names each (*pid 4321: cyanrip -N -d /dev/sr0 -I …*), and names what still holds it before any signal. What the rescue signals, and when, is unchanged (TASKS R376; the fork's round 46 lap 1 S20).
 - A test run's `RIPLOGS.txt` now counts the verified-read chase's re-reads and says where their logs are. It was titled *every rip's log, counted* and counted only the rips the script's steps name, so the Full acceptance run of 2026-12-14's 105 chase re-reads, each read in a temporary folder of its own, went uncounted, although the bundle carried every one of their logs inside the albums' `.platterpus-verified-read.txt` files. It now sets the reads each rip's report records against the logs each file carries, names every file, says why any falls short, and says what it does not count and why; a chase that falls short is named in `UNGRADED.txt` too (TASKS R375; the fork's round 46 lap 1 S16 and S17).
@@ -20480,7 +20493,8 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
   hardware-bootstrap path has had limited real-world runs.
 - Linux x86-64 only.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...HEAD
+[0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
 [0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
 [0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
 [0.7.135]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.134...v0.7.135
@@ -20588,4 +20602,4 @@ track's Test CRC matching its Copy CRC and "no errors occurred".
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*

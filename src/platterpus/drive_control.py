@@ -309,8 +309,8 @@ def free_device_holders(
     stops the drive by destroying the log has traded one failure for a worse one.
 
     So the post-cancel rescue and the shutdown path SIGTERM the holder (through
-    :func:`term_unsignalled_holders`, which calls this with ``signal="TERM"`` when
-    nothing our own cancel signalled is still running): cyanrip handles SIGTERM
+    :func:`term_unsignalled_holders`; the shutdown path reaches this call with
+    ``signal="TERM"``, the rescue only its reader's PID, R377): cyanrip handles SIGTERM
     (``cyanrip_main.c``, ``quit_signals[] = { SIGINT, SIGTERM }``), so its handler
     runs, the rip unwinds, and the footer is written. The shutdown path's
     :func:`stop_reader_gracefully` follows with a grace, then SIGKILL only if the
@@ -511,10 +511,15 @@ REFUSED_ALREADY_SIGNALLED: Final[str] = (
 )
 REFUSED_GONE: Final[str] = "it exited after fuser listed it"
 REFUSED_OWN_PROCESS: Final[str] = "it is this app's own process"
+#: In the line naming a holder the caller's ``spare`` left out (TASKS R377).
+LEFT_ALONE_LINE: Final[str] = "was left alone, never signalled"
 
 #: What :func:`term_unsignalled_holders` did. ``"refused"``: something held the
 #: drive, and every holder was one our cancel already reached inside the grace.
-HolderOutcome = Literal["signalled", "nothing held it", "refused", "not determined"]
+#: ``"left alone"``: every holder was one the caller's ``spare`` left out.
+HolderOutcome = Literal[
+    "signalled", "nothing held it", "refused", "left alone", "not determined"
+]
 
 # A PID as `fuser` prints it: a run of digits standing alone, optionally followed
 # by its access letters (`c`, `e`, `f`, `F`, `r`, `m`). "Standing alone" is what
@@ -634,31 +639,31 @@ def term_unsignalled_holders(
     clock: Callable[[], float] = time.monotonic,
     pgid_of: Callable[[int], int] = os.getpgid,
     kill: Callable[[int, int], None] = os.kill,
+    spare: Callable[[int], str] | None = None,
 ) -> HolderOutcome:
     """SIGTERM whatever holds ``device``, except a ripper our cancel already reached.
 
     The post-cancel rescue and the shutdown stop both call this, so neither can
     send a ripper its second signal inside the grace (:func:`second_signal_refusal`).
 
-    * ``reached`` is ``None`` (nothing our cancel signalled is still running): the
-      predicate can refuse no holder, so this is the same device-scoped
-      ``fuser -s -k -TERM <device>`` as always. It reaches EVERY holder of the
-      node, not cyanrip alone; why that is accepted, and the precondition that
-      this app is never one (``_drive_being_freed``), is in
-      ``docs/dependency-contracts.md`` (B9). It is the Distrobox path once the
-      wrapper has been reaped, which the 2026-10-05 rig cancel shows happens well
-      inside the 5 s countdown.
+    * ``reached`` and ``spare`` are both ``None`` (the shutdown stop, nothing our
+      cancel signalled still running): the predicate can refuse no holder, so
+      this is the device-scoped ``fuser -s -k -TERM <device>``, which reaches
+      EVERY holder of the node (``docs/dependency-contracts.md``, B9).
     * Otherwise it asks fuser which PIDs hold the device and signals each one the
       predicate allows, with ``kill(2)``, which is what ``fuser -k`` does. If fuser
       cannot say who holds it, nothing is signalled and the log says NOT
       DETERMINED: guessing could be the second signal this exists to prevent.
+    * ``spare`` (the post-cancel rescue's, TASKS R377): a holder it gives a reason
+      for is named with that reason and left alone, and the blind ``fuser -k`` is
+      never used, since it cannot leave one holder out.
 
     Synchronous and best-effort; run it off the GUI thread. Never raises.
     """
     if not device:
         return "not determined"
     run = runner or _default_runner
-    if reached is None:
+    if reached is None and spare is None:
         rc = _fuser_kill_rc(device, run, "TERM")
         if rc == 0:
             return "signalled"
@@ -666,11 +671,12 @@ def term_unsignalled_holders(
     holders = device_holders(device, run)
     if holders is None:
         log.warning(
-            "a process our cancel signalled (pid %d) is still running and fuser "
-            "could not say which processes hold %s, so NOTHING was signalled: "
-            "whether the holder is that ripper is NOT DETERMINED",
-            reached.pid,
+            "fuser could not say which processes hold %s, so NOTHING was "
+            "signalled: whether the holder is %s is NOT DETERMINED",
             device,
+            "the cancelled rip's reader"
+            if reached is None
+            else f"the ripper our cancel signalled (pid {reached.pid}, still running)",
         )
         return "not determined"
     if not holders:
@@ -679,8 +685,15 @@ def term_unsignalled_holders(
         # that never happened (`CLAUDE.md`: an absence is a fact about the logger).
         log.info("nothing holds %s, so no process was signalled", device)
         return "nothing held it"
-    signalled = refused = failed = 0
+    signalled = refused = failed = left = 0
     for pid in holders:
+        aside = spare(pid) if spare is not None else ""
+        if aside:
+            log.info(
+                "pid %d, which holds %s, %s: %s", pid, device, LEFT_ALONE_LINE, aside
+            )
+            left += 1
+            continue
         refusal = second_signal_refusal(
             pid, reached, now=clock(), grace_s=grace_s, pgid_of=pgid_of
         )
@@ -712,7 +725,9 @@ def term_unsignalled_holders(
         return "signalled"
     if refused:
         return "refused"
-    return "not determined" if failed else "nothing held it"
+    if failed:
+        return "not determined"
+    return "left alone" if left else "nothing held it"
 
 
 def stop_reader_gracefully(

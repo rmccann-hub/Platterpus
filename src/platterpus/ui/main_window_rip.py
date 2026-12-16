@@ -627,6 +627,10 @@ class RipMixin(MainWindowShared):
     _last_ripper_log_verification: object | None
     #: cyanrip's own records of the rip, read whole by the worker (TASKS R160).
     _last_ripper_diagnostics: tuple[EmbeddedRecord, ...] | None
+    #: The post-cancel rescue's (R377, set in ``MainWindow.__init__``): the record
+    #: the cancelled rip's reader names, and the event a new rip's Start sets.
+    _force_stop_record: str
+    _rescue_stop: threading.Event | None
 
     # --- Slots: rip flow ----------------------------------------------------
 
@@ -917,10 +921,13 @@ class RipMixin(MainWindowShared):
         # persistent failure can't loop.
         self._auto_retry_done = False
         # Disarm any pending auto-force-stop from a previous cancel, so its
-        # countdown can't fire into this fresh rip.
+        # countdown can't fire into this fresh rip, and stop a rescue already
+        # waiting (TASKS R377): it is the cancelled rip's, not this one's.
         self._force_stop_timer.stop()
+        self._stop_post_cancel_rescue()
         self._force_stop_done = False
         self._force_stop_device = ""
+        self._force_stop_record = ""
 
         self._start_rip_worker(params)
 
@@ -1245,6 +1252,8 @@ class RipMixin(MainWindowShared):
         self._rip_worker.track_completed.connect(self._track_table.mark_track_done)
         self._rip_worker.error.connect(self._on_rip_error)
         self._rip_worker.finished.connect(self._on_rip_finished)
+        # *Stop this track* follows this rip (`main_window_stop_track.py`).
+        self._wire_stop_track(self._rip_worker)
 
         # Standard one-shot teardown + start (finished → quit → deleteLater,
         # rip begins on start_rip when the thread spins up).
@@ -1322,6 +1331,7 @@ class RipMixin(MainWindowShared):
         )
         self._rip_cancelled = True
         self._force_stop_done = False
+        self._note_cancelled_rips_record()
         # Capture the device NOW, not when the timer fires. Prefer the drive this
         # rip is actually using (`params.drive`) over whatever the picker happens
         # to show — the picker is a UI control the user can change during the five
@@ -1360,9 +1370,9 @@ class RipMixin(MainWindowShared):
         drive.
 
         Both directions are satisfied by making the ACTION conditional instead of
-        the arming. `fuser -k <device>` is device-scoped: it kills whatever holds
-        THIS device and finds nothing when the cancel already worked, so it is a
-        no-op in the good case and effective in the bad one. No eject, so the disc
+        the arming. It is device-scoped and, since R377, signals only the holder
+        whose command line names the cancelled rip's own record, so it finds
+        nothing to do when the cancel already worked. No eject, so the disc
         stays in and §J's "can we rip again?" proof still means something — an
         empty tray reads as a failure that is not real.
 
@@ -1409,12 +1419,18 @@ class RipMixin(MainWindowShared):
         # its footer. So the rescue waits for the drive to be let go of first
         # (`cancel_rescue.rescue_after_cancel`, up to RESCUE_READ_WAIT_S) and
         # signals only a reader still holding it after that, saying which.
+        # AND ONLY THE CANCELLED RIP'S OWN READER (TASKS R377, the owner's word of
+        # 2026-12-16): the holder whose command line names this rip's record.
+        self._note_cancelled_rips_record()
+        record = self._force_stop_record
         log.info(
-            "post-cancel rescue: device-scoped SIGTERM to whatever holds %s, only "
-            "if it still holds it after %.0fs (no eject, no SIGKILL: a reader the "
-            "cancel reached signs its log once the read in hand returns, and a "
-            "second signal inside that read would end it first)",
+            "post-cancel rescue: device-scoped SIGTERM to the cancelled rip's own "
+            "reader on %s (its command line names %s), only if it still holds the "
+            "drive after %.0fs; any other holder is left alone (no eject, no SIGKILL: "
+            "a reader the cancel reached signs its log once the read in hand "
+            "returns, and a second signal inside that read would end it first)",
             device,
+            record or "no record, so it cannot be told apart",
             cancel_rescue.RESCUE_READ_WAIT_S,
         )
         # The countdown the status promised has run out, and on a damaged disc the
@@ -1435,13 +1451,47 @@ class RipMixin(MainWindowShared):
             if self._rip_worker is not None
             else None
         )
+        stop = threading.Event()
+        self._rescue_stop = stop
         thread = threading.Thread(
             target=cancel_rescue.rescue_after_cancel,
-            kwargs={"device": device, "reached": reached},
+            kwargs={
+                "device": device,
+                "reached": reached,
+                "record_name": record,
+                "stop": stop,
+            },
             daemon=True,
         )
         self._force_stop_thread = thread
         thread.start()
+
+    def _note_cancelled_rips_record(self) -> None:
+        """Note the ``--diagnostics`` record the cancelled rip's reader names (R377).
+
+        The latest pass's (each pass names its own), off the argv its worker
+        spawned; noted at the cancel, at the finish (the worker is gone before the
+        rescue fires) and where it fires. Read with a default: the cancel path
+        must never fail over the rescue's bookkeeping. None named keeps the last.
+        """
+        argv: tuple[str, ...] = tuple(getattr(self._rip_worker, "ripper_argv", ()))
+        name = cancel_rescue.record_name_in(argv)
+        self._force_stop_record = name or self._force_stop_record
+
+    def _stop_post_cancel_rescue(self) -> None:
+        """Tell a post-cancel rescue still waiting to stop: a new rip starts (R377).
+
+        The owner's decision of 2026-12-16. Sets the event and never waits for the
+        thread (the GUI thread): the rescue sees it within a second, or before it
+        signals, and logs that it stopped.
+        """
+        stop, self._rescue_stop = self._rescue_stop, None
+        if stop is not None and not stop.is_set():
+            stop.set()
+            log.info(
+                "a new rip is starting: the post-cancel rescue of the cancelled rip "
+                "is told to stop, and signals nothing from here"
+            )
 
     def _on_force_stop_button(self) -> None:
         """User pressed Force stop — escalate immediately.
@@ -1892,6 +1942,8 @@ class RipMixin(MainWindowShared):
             self._force_stop_timer.stop()
             self._force_stop_done = True
         else:
+            # The worker is cleared below, before the rescue fires (R377).
+            self._note_cancelled_rips_record()
             log.info(
                 "rip reported finished after a cancel — LEAVING the force-stop "
                 "rescue armed, because the reaped process is the host wrapper "

@@ -95,6 +95,7 @@ from platterpus.failed_reads_report import report_fields as drive_read_fields
 from platterpus.record_block_crcs import READ as BLOCK_CRCS_READ
 from platterpus.record_embed import DESCRIBES_SECURING
 from platterpus.record_reads import report_entries
+from platterpus.record_track_v17 import stopped_read_entry
 from platterpus.report_types import (
     ErrorPositionEntry,
     ErrorPositionsBlock,
@@ -384,6 +385,12 @@ def _block(
                 ),
                 # v49 (`/15`): the reads the drive failed, and the C2 reads.
                 **drive_read_fields(track.drive_reads),
+                # v55 (`/17`): where the person's stop ended the track's reads,
+                # and the read it stopped midway (`record_track_v17`).
+                "stopped_on_request": track.stopped.stopped_on_request,
+                "stopped_on_request_state": track.stopped.stopped_on_request_state,
+                "stopped_read": stopped_read_entry(track.stopped.stopped_read),
+                "stopped_read_state": track.stopped.stopped_read_state,
             }
         )
     return {

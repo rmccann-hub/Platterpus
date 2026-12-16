@@ -150,10 +150,15 @@ STATUS_DONE: str = "done"
 #: A track the rip was reading when it ended without finishing it (a cancel, a
 #: failure). Its row kept "⟳ Ripping" after the rip had stopped (TASKS R113).
 STATUS_STOPPED: str = "stopped"
+#: A track whose reads the person stopped with *Stop this track* (TASKS R49): their
+#: choice, so ⓘ, never ⚠. cyanrip then prints its outcome line, which must not
+#: turn it back into "✓ Done" (`mark_track_done`).
+STATUS_STOPPED_ON_REQUEST: str = "stopped_on_request"
 _STATUS_DISPLAY: dict[str, str] = {
     STATUS_RIPPING: "⟳ Ripping",
     STATUS_DONE: "✓ Done",
     STATUS_STOPPED: "⚠ Stopped",
+    STATUS_STOPPED_ON_REQUEST: "ⓘ Stopped on request",
 }
 
 # --- Column widths: measured once per disc, never during a rip -------------------
@@ -391,6 +396,10 @@ class TrackTableModel(QAbstractTableModel):
         self._status[track_number] = status
         cell = self.index(row, _COL_STATUS)
         self.dataChanged.emit(cell, cell, [Qt.ItemDataRole.DisplayRole])
+
+    def track_status(self, track_number: int) -> str:
+        """The live rip status of `track_number`; pending when none was set."""
+        return self._status.get(track_number, STATUS_PENDING)
 
     def stop_unfinished(self) -> None:
         """Mark every track still "ripping" as stopped: the rip has ended."""
@@ -937,8 +946,19 @@ class TrackTable(QWidget):
         self._model.set_track_status(track_number, STATUS_RIPPING)
 
     def mark_track_done(self, track_number: int) -> None:
-        """Show `track_number` (1-based) as finished ripping."""
+        """Show `track_number` (1-based) as finished ripping.
+
+        A track the person stopped keeps saying so: cyanrip prints its `Track N
+        read with errors.` after the stop's `Done;` line, and "✓ Done" over it
+        would hide the choice that ended its reads.
+        """
+        if self._model.track_status(track_number) == STATUS_STOPPED_ON_REQUEST:
+            return
         self._model.set_track_status(track_number, STATUS_DONE)
+
+    def mark_track_stopped_on_request(self, track_number: int) -> None:
+        """Show `track_number` (1-based) as stopped on the person's request."""
+        self._model.set_track_status(track_number, STATUS_STOPPED_ON_REQUEST)
 
     def end_track_status(self) -> None:
         """The rip has ended: a track still shown as ripping is shown as stopped."""
