@@ -33,6 +33,7 @@ from platterpus.rip_health import (
     health_reads_clean,
 )
 from platterpus.track_proof import contradicted_tracks_sentence
+from platterpus.unreadable_words import status_clause as unreadable_clause
 from platterpus.verdict import (
     accuraterip_contradictions,
     track_accuraterip_contradiction,
@@ -471,8 +472,13 @@ def fidelity_summary(
     replaced_reads: ErrorsInReplacedReads | None = None,
     verdict_level: str | None = None,
     repaired: Collection[object] = (),
+    unreadable: Collection[int] = (),
 ) -> str:
     """One-line rip-quality verdict for the status label.
+
+    ``unreadable`` is the tracks ``unreadable_track.unreadable_tracks`` found
+    unreadable on this drive (TASKS R49); they are named right after the tally,
+    as the one thing on the line a person must act on, never as clean.
 
     ``repaired`` is the tracks a CTDB repair replaced AND a fresh CTDB check
     confirmed: ``reconciled_verdict.repaired_tracks``'s confirmed ones, the one
@@ -658,9 +664,10 @@ def fidelity_summary(
         # named right after the tally: the one thing on this line the user must
         # act on, and the log is the only other place it is said.
         damaged = written_whole.status_clause(rip_log)
+        unreadable_said = unreadable_clause(set(unreadable) - replaced)
         return lead(
-            summary + repaired_clause + damaged + clause + partial,
-            clean=tally_clean and not damaged and not partial,
+            summary + unreadable_said + repaired_clause + damaged + clause + partial,
+            clean=tally_clean and not damaged and not partial and not unreadable_said,
         )
     verified = sum(
         1
@@ -705,6 +712,9 @@ class FinishedLine:
     replaced_reads: ErrorsInReplacedReads | None
     suffix: str
     shown: str
+    #: The tracks unreadable on this drive at the finish (TASKS R49), so a
+    #: rebuild names them less any a confirmed repair has since replaced.
+    unreadable: tuple[int, ...] = ()
 
 
 def _partial_accurate_clause(rip_log: object) -> str:

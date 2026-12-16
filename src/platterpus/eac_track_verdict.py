@@ -20,6 +20,8 @@ Pure; no Qt, no I/O; never raises.
 
 from __future__ import annotations
 
+from platterpus.unreadable_words import EAC_VERDICT as EAC_UNREADABLE_VERDICT
+
 #: The per-track verdict for a track paranoia SKIPPED on (gave up verifying a read
 #: and kept what it had) that AccurateRip did not confirm. Track 18 of the
 #: 2026-10-04 rig run had 2,586 skips, no whole-track AccurateRip match, and this
@@ -65,6 +67,13 @@ DISAGREED_VERIFIED_VERDICT: str = (
     "(see Record above)"
 )
 
+#: The per-track verdict for a track no re-read could secure (TASKS R49): nothing
+#: verifies it, its re-reads ended at a bound, and paranoia counted what it could
+#: not read (``unreadable_track.py`` decides; ``unreadable_words.py`` words it).
+#: Our words, sent to the fork in the round after it is built, since this log is
+#: what they diff against. The ``Unreadable:`` row above it carries every read.
+UNREADABLE_VERDICT: str = EAC_UNREADABLE_VERDICT
+
 
 #: What a repaired track's AccurateRip row starts with in place of EAC's
 #: ``Accurately ripped``, in the one case it could otherwise appear (below).
@@ -103,6 +112,7 @@ def status_line(
     repaired: bool = False,
     reads_disagree: bool | None = None,
     accuraterip_verified: bool = False,
+    unreadable: bool = False,
 ) -> str:
     """Render the track status the way EAC does — but never `Copy OK` for a track
     whose re-reads disagreed.
@@ -181,7 +191,16 @@ def status_line(
     verified re-read), else :data:`DISAGREED_VERDICT`. After ``contradicted``,
     whose bare ``Copy finished`` already reads not clean. **No branch but the
     last can return an ``OK``**, which ``tests/test_track_record.py`` sweeps.
+
+    ``unreadable`` (TASKS R49) is ``unreadable_track.judge`` finding the track
+    unreadable on this drive. It takes the line before everything else, the
+    skip verdict included, because its ``Unreadable:`` row above carries every
+    fact the other verdicts would say (the skip count from paranoia's counters,
+    the reads that did not converge, the limit), and the verdict applies only
+    to a track nothing verifies and no repair rewrote.
     """
+    if unreadable:
+        return UNREADABLE_VERDICT
     if unverified_skips:
         return UNVERIFIED_SKIPS_VERDICT
     if repaired:
