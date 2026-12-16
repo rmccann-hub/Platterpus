@@ -100,9 +100,9 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # Re-pinned 2026-12-16 for TASKS R43: its baseline gains `set
     # ctdb_submit_after_rip off`, the new Settings row's shipped default, line for
     # line with the Full acceptance run's, before its first section, so no cut
-    # moved. Was 0deef863…; with R318's AAC line beside it, 47917e08….
+    # moved. Was 0deef863…; with R318's AAC line beside it, 47917e08…; with R352's `set fetch_lyrics off`, 742ec72c….
     "unknowndiscacceptance.txt": (
-        "47917e085bff27c18f62daf2f20e6595039116f9bc614e4bf92aeaa9574299f7"
+        "742ec72c15518ae78c1aa5f955e907bba9055ea1a03331006bf53e401c0c0d5e"
     ),
 }
 

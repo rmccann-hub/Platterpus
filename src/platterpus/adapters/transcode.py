@@ -21,7 +21,9 @@ docs/archive/mp3-wav-support-2026-06.md §3):
     ``-q4`` noise-shaping bug is CBR/ABR-only, so VBR is unaffected. Tags **and**
     embedded cover art carry over (``-map_metadata 0`` + copying the
     attached-picture stream → ID3 APIC), except the FLAC's ReplayGain figures,
-    which are measured again on the finished MP3 (``mp3_replaygain``).
+    which are measured again on the finished MP3 (``mp3_replaygain``), and the
+    master's ``LYRICS``, which ffmpeg writes as a ``TXXX`` frame named "USLT"
+    and ``id3_lyrics`` turns into the ``USLT`` frame players read (TASKS R352).
   * **WavPack** (``.wv``, lossless) — ``-c:a wavpack`` (lossless by default;
     verified bit-identical PCM round-trip). Text tags carry over to APEv2
     (``-map_metadata 0``), but ffmpeg's WavPack muxer can hold **only the audio
@@ -91,7 +93,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from platterpus.adapters import mp3_replaygain
+from platterpus.adapters import id3_lyrics, mp3_replaygain
 from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
 from platterpus.derived_extras_blocks import DerivedFileBlock
 from platterpus.sibling_names import transcode_temp_name
@@ -563,6 +565,10 @@ def transcode_files(
             runner=runner,
             container=fmt,
         )
+    if fmt == "mp3" and written:
+        # After the ReplayGain retag, whose stream copy would turn a USLT frame
+        # back into ffmpeg's TXXX one. A no-op for an MP3 with no lyrics.
+        id3_lyrics.give_lyrics_frames(written)
     return TranscodeResult(
         transcoded=transcoded,
         failures=tuple(failures),

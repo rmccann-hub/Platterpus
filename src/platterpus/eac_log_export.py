@@ -57,7 +57,7 @@ from platterpus.eac_error_positions import (
 )
 from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
-from platterpus.eac_header_rows import encoder_lines
+from platterpus.eac_header_rows import encoder_lines, used_interface
 from platterpus.eac_header_rows import gap_handling as _gap_handling
 from platterpus.eac_toc_table import toc_block
 from platterpus.eac_track_verdict import (
@@ -656,7 +656,7 @@ def _render(
     )
     lines.append(
         "Used interface                              : "
-        + ("Native Linux SCSI/MMC (libcdio-paranoia)" if cyanrip else _UNREPORTED)
+        + (used_interface(info.read_libraries) if cyanrip else _UNREPORTED)
     )
     lines.append(
         "Gap handling                                : " + _gap_handling(info, cyanrip)

@@ -107,7 +107,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 
 <!-- BEGIN GENERATED: emit_bom.py — do not hand-edit; regenerate with python3 scripts/emit_bom.py -->
 
-**95 components and 14 services**, the same entries as `bom.cdx.json` (CycloneDX 1.7), from the same run of `scripts/emit_bom.py`.
+**95 components and 15 services**, the same entries as `bom.cdx.json` (CycloneDX 1.7), from the same run of `scripts/emit_bom.py`.
 
 | Category | Entries |
 |---|---|
@@ -124,7 +124,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 | GitHub Actions | 6 |
 | CI and build programs | 13 |
 | CI runner images | 1 |
-| External services | 14 |
+| External services | 15 |
 
 ### Languages, runtimes and platforms (4)
 
@@ -166,7 +166,7 @@ Details for `cyanrip`:
 - `installed-at`: /usr/local/bin/cyanrip inside the ripping container
 - `host-export`: ~/.local/bin/cyanrip
 - `exported-from`: /usr/bin/cyanrip, /usr/local/bin/cyanrip (the last export wins)
-- `pin-under-review`: 6366c07 (0.9.4-rc3+platterpus.38, round 45, published: yes)
+- `pin-under-review`: 6366c07 (0.9.4-rc3+platterpus.38, round 46, published: yes)
 - `test-pin`: 3952c03 (0.9.4-rc2+platterpus.12, nominated by round 21)
 - `handshake`: bidirectional release handshake: docs/cyanrip-handshake.md
 
@@ -303,7 +303,7 @@ Details for `cyanrip`:
 |---|---|---|---|---|---|
 | `ubuntu-22.04` | unconstrained | excluded | GitHub-hosted runner image. | .github/workflows/appimage.yml (build), .github/workflows/ci.yml (changelog), .github/workflows/ci.yml (commit-subjects), .github/workflows/ci.yml (gitleaks), .github/workflows/ci.yml (lint), .github/workflows/ci.yml (lock-check), .github/workflows/ci.yml (lock-install), .github/workflows/ci.yml (media-guard), .github/workflows/ci.yml (pip-audit), .github/workflows/ci.yml (sbom), .github/workflows/ci.yml (shellcheck), .github/workflows/ci.yml (test), .github/workflows/ci.yml (tests-touched), .github/workflows/ci.yml (typecheck), .github/workflows/ci.yml (ui-conformance), .github/workflows/ci.yml (workflow-lint), .github/workflows/dependencies.yml (outdated), .github/workflows/dependencies.yml (relock), .github/workflows/mutation.yml (sweep), .github/workflows/publish-pypi.yml (publish), .github/workflows/release.yml (build-and-release) | — |
 
-### External services (14)
+### External services (15)
 
 | Service | Endpoints | When | Used in |
 |---|---|---|---|
@@ -318,6 +318,7 @@ Details for `cyanrip`:
 | `Flathub` | `https://dl.flathub.org/repo/appstream/org.musicbrainz.Picard.flatpakref` | on request (installing Picard) | src/platterpus/deps/registry.py |
 | `GitHub release downloads (update install)` | `https://github.com/rmccann-hub/Platterpus/releases/download/` | runtime (installing an update) | src/platterpus/update_install.py |
 | `GitHub Releases API (update check)` | `https://api.github.com/repos/rmccann-hub/Platterpus/releases?per_page=5` | runtime (update check) | src/platterpus/update_check.py |
+| `LRCLIB` | `https://lrclib.net/`, `https://lrclib.net/api/get` | runtime (lyrics after a rip, and --doctor, only with Settings' Lyrics on) | src/platterpus/adapters/lrclib.py |
 | `MusicBrainz web service` | `https://musicbrainz.org/ws/2/` | runtime (every disc lookup) | src/platterpus/adapters/musicbrainz_client.py |
 | `PyPI` | not named in Platterpus | release (publishing) and development (installing) | .github/workflows/publish-pypi.yml |
 | `Sigstore public-good instance` | not named in Platterpus | runtime (installing an update) and release (attesting the build) | src/platterpus/update_attestation.py, .github/workflows/release.yml |
@@ -330,7 +331,7 @@ absent from the left column has dependencies Platterpus does not record.
 - `container:fedora-toolbox` → `svc:fedora-registry`
 - `container:ripping` → `container:fedora-toolbox`, `svc:fedora-repositories`, `tool-host:distrobox-export`, `tool-host:sudo`
 - `data:accuraterip-drive-offsets` → `svc:accuraterip`
-- `platterpus` → `data:accuraterip-drive-offsets`, `desktop:org.freedesktop.ScreenSaver`, `pypi:cryptography`, `pypi:musicbrainzngs`, `pypi:numpy`, `pypi:pyside6`, `pypi:sigstore`, `pypi:tomli-w`, `ripper:cyanrip-fork`, `ripper:cyanrip-upstream`, `runtime:linux`, `runtime:python`, `runtime:python-appimage-bundled`, `svc:cover-art-archive`, `svc:ctdb`, `svc:fork-release-manifest`, `svc:github-release-downloads`, `svc:github-releases-api`, `tool-host:apt-get`, `tool-host:bash`, `tool-host:distrobox`, `tool-host:distrobox-enter`, `tool-host:dnf`, `tool-host:eject`, `tool-host:flatpak`, `tool-host:fuser`, `tool-host:gio`, `tool-host:journalctl`, `tool-host:kbuildsycoca5`, `tool-host:kbuildsycoca6`, `tool-host:pacman`, `tool-host:pgrep`, `tool-host:pkexec`, `tool-host:pkill`, `tool-host:sh`, `tool-host:systemd-inhibit`, `tool-host:update-desktop-database`, `tool-host:zypper`, `tool:cdparanoia`, `tool:ffmpeg`, `tool:flac`, `tool:metaflac`, `tool:picard`
+- `platterpus` → `data:accuraterip-drive-offsets`, `desktop:org.freedesktop.ScreenSaver`, `pypi:cryptography`, `pypi:musicbrainzngs`, `pypi:numpy`, `pypi:pyside6`, `pypi:sigstore`, `pypi:tomli-w`, `ripper:cyanrip-fork`, `ripper:cyanrip-upstream`, `runtime:linux`, `runtime:python`, `runtime:python-appimage-bundled`, `svc:cover-art-archive`, `svc:ctdb`, `svc:fork-release-manifest`, `svc:github-release-downloads`, `svc:github-releases-api`, `svc:lrclib`, `tool-host:apt-get`, `tool-host:bash`, `tool-host:distrobox`, `tool-host:distrobox-enter`, `tool-host:dnf`, `tool-host:eject`, `tool-host:flatpak`, `tool-host:fuser`, `tool-host:gio`, `tool-host:journalctl`, `tool-host:kbuildsycoca5`, `tool-host:kbuildsycoca6`, `tool-host:pacman`, `tool-host:pgrep`, `tool-host:pkexec`, `tool-host:pkill`, `tool-host:sh`, `tool-host:systemd-inhibit`, `tool-host:update-desktop-database`, `tool-host:zypper`, `tool:cdparanoia`, `tool:ffmpeg`, `tool:flac`, `tool:metaflac`, `tool:picard`
 - `pypi:musicbrainzngs` → `svc:musicbrainz`
 - `pypi:pyside6` → `runtime:qt`
 - `pypi:sigstore` → `svc:sigstore`

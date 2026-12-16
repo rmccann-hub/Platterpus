@@ -9,7 +9,8 @@ itself, so the whole thing runs with **no CD in the drive**:
   * the optical drive is detected and accessible (a drive lists fine empty);
   * the dependency tools are present at a usable version (reusing the ONE
     dependency subsystem — Critical Rule #6);
-  * the host can reach MusicBrainz / the Cover Art Archive / CTDB.
+  * the host can reach MusicBrainz / the Cover Art Archive / CTDB, and LRCLIB
+    when Settings' Lyrics is on (TASKS R352; with it off nothing is sent).
 
 It does not, and cannot, prove a bit-perfect rip — that needs a real disc on
 real hardware (the project's standing hardware gate). What it *does* is knock
@@ -40,6 +41,7 @@ from typing import TYPE_CHECKING, Any
 
 from platterpus import composition, diagnostics
 from platterpus import config as config_module
+from platterpus.adapters import lrclib
 from platterpus.adapters.ctdb_client import CTDBClient, CtdbHttpImpl, CtdbLookupError
 from platterpus.adapters.musicbrainz_client import (
     MusicBrainzClient,
@@ -882,13 +884,34 @@ def check_ctdb(ctdb_client: CTDBClient, *, toc: DiscToc = _PROBE_TOC) -> CheckRe
     return CheckResult("CTDB reachable", Status.OK, f"reachable ({state})")
 
 
+def check_lrclib(cfg: Config, *, fetcher: lrclib.Fetcher | None = None) -> CheckResult:
+    """Prove the host can reach LRCLIB, asked only with Lyrics on (TASKS R352).
+
+    The opt-in reaches ``--doctor`` too: with the setting off, nothing is sent
+    and the row says why. The request is the adapter's (Critical rule 1)."""
+    name = "LRCLIB reachable"
+    if not cfg.fetch_lyrics:
+        return CheckResult(name, Status.SKIP, "skipped (Lyrics is off in Settings)")
+    answered, detail = lrclib.probe(fetcher)
+    if answered:
+        return CheckResult(name, Status.OK, f"reachable ({detail})")
+    return CheckResult(
+        name,
+        Status.WARN,
+        "could not reach LRCLIB",
+        detail=detail,
+        hint="Lyrics are looked up after a rip; rips still succeed without them.",
+    )
+
+
 # --- Orchestration ---------------------------------------------------------
 
-# The three network checks, by name, so --no-network can emit SKIPs for them.
+# The network checks, by name, so --no-network can emit SKIPs for them.
 _NETWORK_CHECK_NAMES = (
     "MusicBrainz reachable",
     "Cover Art Archive reachable",
     "CTDB reachable",
+    "LRCLIB reachable",
 )
 
 
@@ -933,6 +956,7 @@ def run_preflight(
         emit(check_musicbrainz(ctx.mb_client))
         emit(check_cover_art_archive())
         emit(check_ctdb(ctx.ctdb_client))
+        emit(check_lrclib(ctx.cfg))
     else:
         for name in _NETWORK_CHECK_NAMES:
             emit(CheckResult(name, Status.SKIP, "skipped (--no-network)"))

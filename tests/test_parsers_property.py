@@ -1096,3 +1096,142 @@ def test_the_metaflac_tag_export_parser_never_raises(text: str) -> None:
     assert isinstance(tags, tuple) and len(tags) <= MAX_TAGS
     assert all(isinstance(n, str) and isinstance(v, str) for n, v in tags)
     assert all(n and n == n.strip() for n, _ in tags)
+
+
+@given(_any_text)
+def test_the_metaflac_stream_length_parser_never_raises(text: str) -> None:
+    """The lyrics lookup's reading of `metaflac --show-sample-rate
+    --show-total-samples` (TASKS R352): a positive length or None, never raised."""
+    from platterpus.parsers.metaflac_tags import parse_stream_seconds
+
+    seconds = parse_stream_seconds(text)
+    assert seconds is None or (isinstance(seconds, float) and seconds > 0)
+
+
+# --- LRCLIB's answer (TASKS R352) ---------------------------------------------
+
+#: A record of an arbitrary shape, keyed by the fields the parser reads as well
+#: as by random keys, so the field-by-field `isinstance` checks are reached.
+_LRCLIB_FIELDS = st.sampled_from(
+    [
+        "id",
+        "trackName",
+        "artistName",
+        "albumName",
+        "duration",
+        "instrumental",
+        "plainLyrics",
+        "syncedLyrics",
+        "name",
+        "message",
+    ]
+)
+_JSON_VALUE = st.recursive(
+    st.none()
+    | st.booleans()
+    | st.integers()
+    | st.floats(allow_nan=False, allow_infinity=False)
+    | st.text(max_size=200),
+    lambda children: (
+        st.lists(children, max_size=4)
+        | st.dictionaries(st.text(max_size=16), children, max_size=4)
+    ),
+    max_leaves=20,
+)
+
+
+def _check_lrclib_record(raw: bytes | str) -> None:
+    from platterpus.parsers.lrclib_reply import (
+        MAX_LYRICS_BYTES,
+        MAX_NAME_CHARS,
+        parse_error,
+        parse_record,
+    )
+
+    record = parse_record(raw)
+    assert record.readable or record.problem
+    for name in (record.track_name, record.artist_name, record.album_name):
+        assert isinstance(name, str) and len(name) <= MAX_NAME_CHARS
+        assert "\x00" not in name and "\n" not in name
+    for text in (record.plain_lyrics, record.synced_lyrics):
+        assert isinstance(text, str) and "\x00" not in text and "\r" not in text
+        assert len(text.encode("utf-8")) <= MAX_LYRICS_BYTES
+    assert record.duration_s is None or record.duration_s >= 0
+    assert record.record_id is None or type(record.record_id) is int
+    words = parse_error(raw)
+    assert len(words.name) <= MAX_NAME_CHARS and len(words.message) <= MAX_NAME_CHARS
+
+
+@given(st.one_of(_any_text, st.binary(max_size=2000)))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_lrclib_reply_parser_never_raises_on_arbitrary_bytes(
+    raw: bytes | str,
+) -> None:
+    """LRCLIB's answer is a server's bytes: whatever comes back, a screened record
+    (or a reason it could not be read), and LRCLIB's own words for an error."""
+    _check_lrclib_record(raw)
+
+
+@given(st.dictionaries(st.one_of(_LRCLIB_FIELDS, st.text(max_size=8)), _JSON_VALUE))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_lrclib_reply_parser_never_raises_on_arbitrary_json(
+    document: dict[str, object],
+) -> None:
+    """Well-formed JSON of any shape, keyed by the fields the parser reads: what
+    plain text never reaches is the field-by-field validation."""
+    _check_lrclib_record(json.dumps(document))
+
+
+# --- an MP3's ID3 tag, for its lyrics frame (TASKS R352) -----------------------
+
+
+@given(st.binary(max_size=10), st.binary(max_size=3000))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_id3_lyrics_frame_reader_never_raises(header: bytes, body: bytes) -> None:
+    """ffmpeg wrote the tag, but it is a file's bytes: whatever they are, a new
+    tag, nothing to do, or a reason, never an exception."""
+    from platterpus.adapters.id3_lyrics import converted_tag, tag_size
+
+    size, problem = tag_size(header)
+    assert size is None or size >= 0
+    assert isinstance(problem, str)
+    new, why = converted_tag(b"ID3\x03\x00\x00" + header[6:10], body)
+    assert new is None or (new[:3] == b"ID3" and not why)
+
+
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["USLT", "uslt", "SYNCEDLYRICS", "X"]), st.text(max_size=60)
+        ),
+        max_size=5,
+    )
+)
+@settings(max_examples=200, suppress_health_check=[HealthCheck.too_slow])
+def test_every_txxx_lyrics_frame_becomes_one_uslt(
+    frames: list[tuple[str, str]],
+) -> None:
+    """Well-formed tags of TXXX frames in either encoding: the result is a tag
+    that reads back, with one USLT frame exactly when a lyrics frame was there."""
+    from platterpus.adapters.id3_lyrics import converted_tag, tag_size
+
+    body = b""
+    for description, value in frames:
+        payload = (
+            b"\x01"
+            + description.encode("utf-16")
+            + b"\x00\x00"
+            + value.encode("utf-16")
+        )
+        body += b"TXXX" + len(payload).to_bytes(4, "big") + b"\x00\x00" + payload
+    size = len(body)
+    header = b"ID3\x03\x00\x00" + bytes(
+        ((size >> 21) & 0x7F, (size >> 14) & 0x7F, (size >> 7) & 0x7F, size & 0x7F)
+    )
+    new, problem = converted_tag(header, body)
+    wanted = any(d.casefold() == "uslt" for d, _ in frames)
+    assert (new is not None) is wanted and problem == ""
+    if new is not None:
+        new_size, _ = tag_size(new[:10])
+        assert new_size == len(new) - 10
+        assert new.count(b"USLT\x00") >= 1

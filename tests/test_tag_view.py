@@ -399,3 +399,30 @@ def test_the_window_hands_the_releases_work_tags_to_the_rip_and_the_view(
     assert "WORK=Symphony no. 7 in A major, op. 92" in text, text
     assert "MOVEMENTNAME=Allegretto" in text and "MOVEMENT=2" in text
     assert "MOVEMENTTOTAL=4" in text and "COMPOSER=Ludwig van Beethoven" in text
+
+
+def test_the_view_says_whether_lyrics_will_be_looked_up(window: Any) -> None:
+    """TASKS R352, viewable via R351: before the rip the view says what the
+    Lyrics setting will do; after it, the file's own LYRICS is read back."""
+    from dataclasses import replace
+
+    from platterpus import lyrics
+
+    window._current_disc_id = "disc-1"
+    window._on_mb_release_detail("disc-1", _detail())
+    window._track_table.tags_requested.emit([1])
+    assert lyrics.plan_sentence(False, "x") in window._tag_view.text()
+
+    window._config = replace(window._config, fetch_lyrics=True)
+    window._track_table.tags_requested.emit([1])
+    text = window._tag_view.text()
+    assert window._current_release_id  # the floor: the disc is identified
+    assert lyrics.plan_sentence(True, window._current_release_id) in text
+    assert "LYRICS" in text and "SYNCEDLYRICS" in text
+
+
+def test_the_lyrics_sentence_follows_the_cover_sentence() -> None:
+    plan = tag_preview.TagPlan(album=(("ALBUM", "A"),), tracks={1: (("TITLE", "T"),)})
+    text = tag_preview.render_plan(plan, [1], cover="Cover.", lyrics="Lyrics.")
+    assert text.endswith("Cover.\n\nLyrics.")
+    assert tag_preview.render_plan(plan, [1]).count("Lyrics.") == 0

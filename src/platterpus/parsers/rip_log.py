@@ -245,6 +245,11 @@ class RippingInfo:
     #: libavcodec 62.28.102 (8.1.2)`: what encoded every track, in-process (R220).
     #: "" when the log has no such row (a legacy-format log, an older build).
     encoder: str = ""
+    #: cyanrip `.39`'s `Read libraries:` header row as printed, e.g. `libcdio 2.1.0
+    #: x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu`: what
+    #: READ the disc, as the libraries report themselves at run time. "" when the
+    #: log has no such row (a build before `.39`).
+    read_libraries: str = ""
     # The fork's `.26` disc-header lines `Accurate stream:` and `Recordable:`
     # (see the constants at the top of this module for every state and why
     # `not_present` and `unrecognised` exist). The reason is the ripper's own

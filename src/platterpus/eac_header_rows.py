@@ -298,3 +298,18 @@ def encoder_lines(
         noun = "track" if len(repaired) == 1 else "tracks"
         out.append(f"  Re-encoded after a CTDB repair, by {tool}: {noun} {listed}.")
     return out
+
+
+def used_interface(read_libraries: str) -> str:
+    """EAC's ``Used interface`` row: the method, and the libraries that read the disc.
+
+    EAC names the interface it read through; ours named the library and no
+    version, so two rips read through different libcdio-paranoia releases could
+    not be told apart (our parity table's Part B). cyanrip ``.39`` prints
+    ``Read libraries:``, each library as it reports itself at run time (the
+    fork's round 46 lap 1 S9), and the row carries it as printed. A log from an
+    earlier build keeps the row it always had. Pure, never raises.
+    """
+    method = "Native Linux SCSI/MMC"
+    libraries = read_libraries.strip() if isinstance(read_libraries, str) else ""
+    return f"{method} ({libraries})" if libraries else f"{method} (libcdio-paranoia)"

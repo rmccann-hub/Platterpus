@@ -65,6 +65,7 @@ from platterpus import (
     derived_extras,
     drive_control,
     exit_work,
+    lyrics,
     report_writer,
     rip_addendum,
     rip_files,
@@ -2580,6 +2581,12 @@ class RipMixin(MainWindowShared):
             # the metadata actually contains a colon — so a colon-free album
             # (the common case) doesn't spin up the post-rip thread for nothing.
             restore_colons = self._metadata_has_colon()
+            # Lyrics (TASKS R352): only with Settings' Lyrics on and a disc
+            # MusicBrainz identified, decided here on the GUI thread. An
+            # unknown-album rip sends no release (as the tag view says).
+            fetch_lyrics = lyrics.wanted(
+                self._config.fetch_lyrics, "" if tag else self._current_release_id
+            )
             # A user-chosen cover image (Set cover art from file…) overrides the
             # archive fetch for THIS disc. Ensure it's at least embedded even if
             # auto cover-art is off, so an explicit choice is always honoured.
@@ -2594,6 +2601,7 @@ class RipMixin(MainWindowShared):
                 or restore_colons
                 or local_cover
                 or extras_plan.any
+                or fetch_lyrics
             ):
                 self._start_post_rip_processing(
                     rip_dir,
@@ -2608,6 +2616,7 @@ class RipMixin(MainWindowShared):
                     vorbis_quality=self._config.vorbis_quality,
                     aac_bitrate_kbps=self._config.aac_bitrate_kbps,
                     restore_colons=restore_colons,
+                    fetch_lyrics=fetch_lyrics,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
                     local_cover_path=local_cover,
@@ -2834,6 +2843,7 @@ class RipMixin(MainWindowShared):
         vorbis_quality: int = 6,
         aac_bitrate_kbps: int = 256,
         restore_colons: bool = False,
+        fetch_lyrics: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
         local_cover_path: object | None = None,
@@ -2841,8 +2851,9 @@ class RipMixin(MainWindowShared):
         extras_plan: derived_extras.ExtrasPlan | None = None,
         log_file: Path | None = None,
     ) -> None:
-        """Run unknown-mode tagging, then cover art, then an optional transcode,
-        on ONE daemon thread; then the step after it (``derived_extras``).
+        """Run unknown-mode tagging, then cover art, then lyrics (when asked for),
+        then an optional transcode, on ONE daemon thread; then the step after it
+        (``derived_extras``).
 
         ``local_cover_path`` (when set) is a user-chosen image file used as the
         front cover *instead of* fetching from the Cover Art Archive — the "load
@@ -3044,6 +3055,16 @@ class RipMixin(MainWindowShared):
                 # report is current, naming a release that album never used
                 # (audit finding, 2026-07-28).
                 emit_if_current(self.cover_art_done, art_result)
+            # 2b) Lyrics (TASKS R352), when asked for: after the cover, so the two
+            #     never rewrite a FLAC at once, and before the transcode, so every
+            #     copy takes them from its FLAC. A network step; never raises.
+            if fetch_lyrics:
+                emit_if_current(
+                    self.lyrics_done,
+                    lyrics.run_guarded(
+                        _rip_master_paths(rip_dir, rip_log), self._metaflac
+                    ),
+                )
             # 3) Transcode LAST, reading the final FLACs (tagged and arted) to
             #    derive the chosen non-FLAC output.
             #    Writes sibling files and keeps the FLAC as the master; never
@@ -3087,11 +3108,12 @@ class RipMixin(MainWindowShared):
             )
         log.info(
             "post-rip processing in %s "
-            "(tag=%s, cover-art embed=%s save=%s, transcode=%s)",
+            "(tag=%s, cover-art embed=%s save=%s, lyrics=%s, transcode=%s)",
             rip_dir,
             tag,
             embed,
             save_file,
+            fetch_lyrics,
             transcode_fmt or "no",
         )
         thread = threading.Thread(target=work, daemon=True)
@@ -3117,6 +3139,17 @@ class RipMixin(MainWindowShared):
             return
         log.info("%s", message)
         self._rip_progress.append_log_line(message)
+
+    def _on_lyrics_done(self, generation: int, result: object) -> None:
+        """The lyrics step finished (GUI thread): its lines, a summary and each
+        track not written, to the log; to the log view only while its album is
+        on screen."""
+        if not isinstance(result, lyrics.LyricsResult):
+            return
+        for line in result.lines():
+            log.info("%s", line)
+            if generation == self._rip_generation:
+                self._rip_progress.append_log_line(line)
 
     def _rip_emphasis_handling(self) -> str:
         """What the finished rip's argv(s) did to emphasis (``cue_emphasis``)."""

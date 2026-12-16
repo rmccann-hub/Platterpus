@@ -535,6 +535,7 @@ _BAD_VALUES: dict[str, object] = {
     "cover_art": "sometimes",  # bad enum
     "cover_art_max_px": 50,  # below the 100 px floor, and not 0 (TASKS R210)
     "rip_on_insert": "yes",  # a string where a bool belongs (TASKS R214)
+    "fetch_lyrics": "on",  # a string where a bool belongs (TASKS R352)
     "disc_image": "cuesheet",  # bad enum
     "read_speed_mode": "turbo",  # bad enum
     "rip_goal": "nonsense",  # bad enum

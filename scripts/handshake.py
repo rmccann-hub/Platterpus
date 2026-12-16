@@ -1491,7 +1491,7 @@ RETROSPECTIVE_ROUNDS: frozenset[int] = frozenset({1, 2, 3})
 OUR_REPO_URL: Final[str] = "https://github.com/rmccann-hub/Platterpus"
 FORK_REPO_URL: Final[str] = "https://github.com/rmccann-hub/cyanrip"
 
-CURRENT_ROUND: Final[int] = 45
+CURRENT_ROUND: Final[int] = 46  # 2026-12-16: the fork's lap 1 opens round 46
 
 
 # --- The shared wire format (protocol §8) -----------------------------------
@@ -1604,7 +1604,16 @@ def _fenced_lines(lines: list[str]) -> list[bool]:
 #: shapes as HR-2.2 f orders, and wordings. Declaring 12 waits, as every step has, on
 #: both sides' laps saying their gates implement it (:data:`DECLARED_PROTOCOL`): the
 #: fork's round 45 lap 1 S25 says theirs does, and our round 45 lap 2 says ours does.
-PROTOCOL_VERSION: int = 12
+#:
+#: **13 from 2026-12-16** (v13 §21): v13 is v12 with two names corrected (*build
+#: under test*, *trial build*) and nothing else: no field, no rule, no check, no
+#: row of §8, so the step is this constant. Its precondition holds: the file is
+#: byte-identical in both trees (``docs/handshake-protocol.md`` here,
+#: ``docs/handshake/PROTOCOL.md`` there, compared at the fork's ``598772e6``), as are
+#: ``seam-rules.md`` and ``OWNERSHIP.md``. The fork's round 46 lap 1 S26 says
+#: theirs implements it, and our round 46 lap 2 says ours does; declaring 13 then
+#: follows from round 46's later laps (:data:`DECLARED_PROTOCOL`).
+PROTOCOL_VERSION: int = 13
 
 #: The protocol version OUR laps declare, which may trail :data:`PROTOCOL_VERSION`.
 #:

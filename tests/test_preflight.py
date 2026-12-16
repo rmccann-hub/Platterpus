@@ -7,6 +7,7 @@ real-adapter composition root, and the `platterpus --doctor` CLI path.
 
 from __future__ import annotations
 
+import dataclasses
 import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
@@ -687,6 +688,43 @@ def test_check_ctdb_unexpected_warns():
     assert res.status is Status.WARN
 
 
+def test_check_lrclib_sends_nothing_with_lyrics_off():
+    """TASKS R352: the opt-in reaches --doctor; with Lyrics off, no request."""
+    asked: list[str] = []
+    res = preflight.check_lrclib(Config(), fetcher=lambda url: asked.append(url) or b"")
+    assert res.status is Status.SKIP and "Lyrics is off" in res.summary
+    assert asked == []
+
+
+def test_check_lrclib_ok_when_lrclib_answers():
+    cfg = dataclasses.replace(Config(), fetch_lyrics=True)
+    asked: list[str] = []
+    res = preflight.check_lrclib(
+        cfg, fetcher=lambda url: asked.append(url) or b"<html>"
+    )
+    assert res.status is Status.OK
+    assert asked == ["https://lrclib.net/"]
+
+
+def test_check_lrclib_an_http_error_is_still_an_answer():
+    def fetcher(url: str) -> bytes:
+        raise urllib.error.HTTPError(url, 503, "busy", None, None)
+
+    cfg = dataclasses.replace(Config(), fetch_lyrics=True)
+    res = preflight.check_lrclib(cfg, fetcher=fetcher)
+    assert res.status is Status.OK and "503" in res.summary
+
+
+def test_check_lrclib_unreachable_warns():
+    def fetcher(url: str) -> bytes:
+        raise urllib.error.URLError("no route to host")
+
+    cfg = dataclasses.replace(Config(), fetch_lyrics=True)
+    res = preflight.check_lrclib(cfg, fetcher=fetcher)
+    assert res.status is Status.WARN
+    assert "no route" in res.detail and "rips still succeed" in res.hint
+
+
 # --- orchestration ---------------------------------------------------------
 
 
@@ -713,6 +751,7 @@ def test_run_preflight_with_network_runs_all(tmp_path):
     names = [r.name for r in results]
     assert "MusicBrainz reachable" in names
     assert "CTDB reachable" in names
+    assert "LRCLIB reachable" in names  # a SKIP row with Lyrics off (TASKS R352)
     assert seen == results  # on_result fired for each, in order
 
 

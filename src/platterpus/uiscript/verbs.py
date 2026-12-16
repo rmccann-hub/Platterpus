@@ -1153,10 +1153,10 @@ _VERB_LIST: tuple[Verb, ...] = (
         "sigterm-world",
         0,
         0,
-        "sigterm-world — after a cancel-rip: record whether the cancel's own "
-        "SIGTERM reached the ripper in the container, from the post-cancel "
-        "rescue's outcome in this launch's log and the cancelled rip's log footer "
-        "(info; never fails)",
+        "sigterm-world — after a cancel-rip: wait for the post-cancel rescue's last "
+        "line (up to 170 s), then record whether the cancel's own SIGTERM reached the "
+        "ripper in the container, from the rescue's outcome in this launch's log and "
+        "the cancelled rip's log footer (info; never fails)",
     ),
     # The run's own estimate (D6, `estimate_verbs.py`): said when a run starts
     # and logged; this verb says it again once the disc's track lengths are known.
