@@ -44,9 +44,12 @@ from __future__ import annotations
 
 from typing import Final
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
+    QHBoxLayout,
+    QLabel,
     QLineEdit,
     QStyle,
     QWidget,
@@ -62,7 +65,10 @@ ICONS: Final[dict[str, QStyle.StandardPixmap]] = {
 }
 
 #: The object name of the icon a mark adds, so clearing takes off ours alone.
-MARK_ACTION_NAME: Final[str] = "platterpusFieldMark"
+MARK_ICON_NAME: Final[str] = "platterpusFieldMark"
+
+#: The room the icon takes at the field's end, beyond its own width.
+_ICON_GAP_PX: Final[int] = 6
 
 #: The dynamic property the icon keeps its level in, for the tests to read.
 MARK_LEVEL_PROPERTY: Final[str] = "platterpusMarkLevel"
@@ -77,8 +83,11 @@ BORDER_PX: Final[int] = 2
 DESCRIPTION_PROPERTY: Final[str] = "platterpusUnmarkedDescription"
 
 
-def border_style(level: str, root: QWidget) -> str:
-    """The style sheet for a field's border at ``level``, for ``root``'s palette.
+def border_style(level: str, field: QWidget, root: QWidget) -> str:
+    """The style sheet for ``field``'s border at ``level``, for ``root``'s palette.
+
+    Scoped to the field's own class: a bare ``border:`` would also draw round
+    every child, the icon included (measured: a red box round the icon).
 
     Chosen from the WINDOW the form is in, not from the field or its row.
     Measured 2026-12-16 (offscreen, PySide6 6.11.3): when the desktop's palette
@@ -89,7 +98,8 @@ def border_style(level: str, root: QWidget) -> str:
     Under forced colours it is the palette's own text colour.
     """
     colour = status_colour(level, backdrop_palette(root))
-    return f"border: {BORDER_PX}px solid {colour};"
+    selector = field.metaObject().className()
+    return f"{selector} {{ border: {BORDER_PX}px solid {colour}; }}"
 
 
 def icon_host(field: QWidget) -> QLineEdit | None:
@@ -101,26 +111,51 @@ def icon_host(field: QWidget) -> QLineEdit | None:
     return None
 
 
+def _icon_label(host: QLineEdit, *, create: bool) -> QLabel | None:
+    """The icon a mark shows inside ``host``; built, once, when ``create``.
+
+    A plain label holding a picture, laid out at the field's end by a layout on
+    the field itself, so it follows the field's size. Not the line edit's own
+    ``addAction`` icon: Qt draws that as a tool button squeezed below the
+    style's height (measured, `tests/test_ui_conformance.py`'s button floor),
+    and an icon that does nothing should not be a button anyway.
+    """
+    found = host.findChild(
+        QLabel, MARK_ICON_NAME, Qt.FindChildOption.FindDirectChildrenOnly
+    )
+    if found is not None or not create:
+        return found
+    icon = QLabel(host)
+    # It shows a picture, never text; stated all the same, as every label is.
+    icon.setTextFormat(Qt.TextFormat.PlainText)
+    icon.setObjectName(MARK_ICON_NAME)
+    layout = host.layout()
+    if layout is None:
+        row = QHBoxLayout(host)
+        row.setContentsMargins(0, 0, _ICON_GAP_PX // 2, 0)
+        row.addStretch(1)
+        layout = row
+    layout.addWidget(icon)
+    return icon
+
+
 def mark_level(field: QWidget) -> str:
-    """The level of the icon a mark put on ``field``, or ``""`` if it has none."""
+    """The level of the icon a mark shows on ``field``, or ``""`` if none shows."""
     host = icon_host(field)
-    if host is None:
+    icon = _icon_label(host, create=False) if host is not None else None
+    if icon is None or icon.isHidden():
         return ""
-    for action in host.actions():
-        if action.objectName() == MARK_ACTION_NAME:
-            level = action.property(MARK_LEVEL_PROPERTY)
-            return level if isinstance(level, str) else ""
-    return ""
+    level = icon.property(MARK_LEVEL_PROPERTY)
+    return level if isinstance(level, str) else ""
 
 
 def _take_icon_off(field: QWidget) -> None:
     host = icon_host(field)
-    if host is None:
+    icon = _icon_label(host, create=False) if host is not None else None
+    if host is None or icon is None:
         return
-    for action in host.actions():
-        if action.objectName() == MARK_ACTION_NAME:
-            host.removeAction(action)
-            action.deleteLater()
+    icon.hide()
+    host.setTextMargins(0, 0, 0, 0)
 
 
 def _unmarked_description(field: QWidget) -> str:
@@ -136,22 +171,23 @@ def mark_field(field: QWidget, level: str, message: str, root: QWidget) -> None:
     the border is set on it.
     """
     field.setStyleSheet("")
-    field.setStyleSheet(border_style(level, root))
+    field.setStyleSheet(border_style(level, field, root))
     own = _unmarked_description(field)
     field.setProperty(DESCRIPTION_PROPERTY, own)
     field.setAccessibleDescription(f"{message} {own}".strip())
-    _take_icon_off(field)
     host = icon_host(field)
-    if host is not None:
+    icon = _icon_label(host, create=True) if host is not None else None
+    if host is not None and icon is not None:
         known = level if level in ICONS else "error"
-        action = host.addAction(
-            QApplication.style().standardIcon(ICONS[known]),
-            QLineEdit.ActionPosition.TrailingPosition,
-        )
-        action.setObjectName(MARK_ACTION_NAME)
-        action.setProperty(MARK_LEVEL_PROPERTY, known)
+        size = QApplication.style().pixelMetric(QStyle.PixelMetric.PM_SmallIconSize)
+        icon.setPixmap(QApplication.style().standardIcon(ICONS[known]).pixmap(size))
+        icon.setProperty(MARK_LEVEL_PROPERTY, known)
+        icon.setAccessibleName("Error" if known == "error" else "Warning")
         # The banner's sentence may quote what was typed: shown as written.
-        action.setToolTip(plain_tooltip(message))
+        icon.setToolTip(plain_tooltip(message))
+        icon.show()
+        # Typed text stops short of the icon rather than running under it.
+        host.setTextMargins(0, 0, size + _ICON_GAP_PX, 0)
 
 
 def clear_field(field: QWidget) -> None:

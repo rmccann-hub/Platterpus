@@ -313,6 +313,10 @@ _PICTURE_SHOWERS: dict[str, str] = {
     # capture holds a label's artwork (`tests/test_cover_preview.py::
     # test_no_cover_is_drawn_while_a_script_runs`).
     "cover_thumbnail.py": "the disc's front cover; a placeholder in a scripted run",
+    # TASKS R225 (2026-12-16): a refused Settings field shows the desktop's own
+    # error or warning icon. A style's standard icon, never a disc's cover, so
+    # the walkthrough needs no placeholder for it.
+    "field_marks.py": "the desktop's error or warning icon on a refused Settings field",
 }
 _PICTURE_CALL: re.Pattern[str] = re.compile(r"\b(QPixmap|QImage|QMovie)\(|setPixmap\(")
 
