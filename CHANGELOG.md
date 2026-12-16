@@ -14,6 +14,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Added
 
+- The User Guide says that MusicBrainz Picard can look a disc up from the rip's EAC-compatible log, as it does from Exact Audio Copy's: Picard's own reader, run on every filed log, found the rip's own disc ID for every rip of a whole disc. A log of a rip of some tracks lists only those tracks, so Picard reads it as a different disc; that is filed to fix (TASKS R212, R365).
 - A classical disc's tracks carry their work and movement tags. When MusicBrainz says a track performs a work, the rip tags it with the work and its composers (WORK, COMPOSER), and when the work is a numbered movement of a larger one, with the movement's name, number and count too (MOVEMENTNAME, MOVEMENT, MOVEMENTTOTAL), named as MusicBrainz Picard names them. Nothing is guessed: a track MusicBrainz says nothing about gets none of them. The track list's tag view shows them before the rip (TASKS R213).
 - AAC is a new output format, made from the FLAC master like the others: Settings' Output format and *Also make* offer it, with an *AAC bitrate* setting (96 to 320 kbps, 256 by default). ffmpeg's own AAC encoder writes an `.m4a` with the common tags and the cover inside, and each copy is decoded whole to check it. ALAC and AAC both write `.m4a`, so Settings refuses the pair and the encoder refuses to overwrite one with the other (TASKS R318).
 

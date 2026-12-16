@@ -2156,7 +2156,7 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 18 | More metadata sources | dBpoweramp ([product][h-dbp-main]), CUERipper through CTDB, EZ CD | Parity, partial | **Plan** through CTDB; GD3 and gnudb **Skip** | CTDB's answer is a call we already make; GD3 is paid; CDDB is obsolete ([LWN][h-lwn]) | R209 |
 | 19 | Cover art from several sources, with a size limit | dBpoweramp ([help][h-dbp-help]), EZ CD ([ripper][h-ez-rip]), CUERipper | Convenience | **Size limit done 2026-12-05** | Settings → *Embedded cover art size* scales the embedded copy (the saved file keeps the original); more sources follow R209 | R210 |
 | 20 | "Submit this disc ID to MusicBrainz" for an unknown disc | Sound Juicer ([NEWS][h-sj-news]), Picard ([attach][h-picard-attach]) | Convenience | **Done 2026-12-05** | The unknown-album window offers it when MusicBrainz has no release; the address is checked (`cd_info.submittable_url`) and opened only on a click | R211 |
-| 21 | Logs Picard can read | Picard reads EAC, XLD and whipper logs ([Picard][h-picard-log]) | Convenience | **Plan** | Untested whether it reads ours; handing Picard the disc ID may be simpler | R212 |
+| 21 | Logs Picard can read | Picard reads EAC, XLD and whipper logs ([Picard][h-picard-log]), and cyanrip's since 3.0 | Convenience | **Done** 2026-12-16 (*Plan* at the survey): it reads ours | Picard's own EAC reader, run on every filed EAC-layout log, gave the rip's own disc ID for 71 of 71 whole-disc rips (sources in R212). A partial rip's log lists only its tracks, unlike EAC's, so Picard reads a wrong ID from it: R365 | R212, R365 |
 | 22 | AcoustID fingerprints | cyanrip `-k`, dBpoweramp, EAC 1.x by default | — | **Skip** | Privacy, an API key, and chromaprint in the fork build, for no gain to the rip | — |
 | 23 | Tag-tidying rules ("The X" to "X, The", one genre, split "feat.") | dBpoweramp ([advanced][h-dbp-adv]) | Convenience | **Skip** | Low value, a matter of taste, and MusicBrainz's own style already decides these | — |
 | 24 | Classical work and movement tags | dBpoweramp ([help][h-dbp-help]) | Metadata | **Done** 2026-12-16 (*Plan* at the survey) | We wrote none before. WORK and COMPOSER when MusicBrainz says the recording performs a work; MOVEMENTNAME, MOVEMENT and MOVEMENTTOTAL only when that work is a numbered part of one other, by Picard's names; never guessed. Shown in the tag view before the rip | R213 |
@@ -2202,7 +2202,7 @@ read its status there, not here.
 | The tray lock | R223 | **Built** 2026-12-03; **open** until the rig shows it |
 | TOC manipulation | R222 | **Closed** 2026-12-09: the 2026-12-04 census found no protected disc |
 | M3U playlist | R218 | **Done** 2026-12-05 |
-| H.6's other *Plan* items | R212, R213 | **Open**: whether Picard reads our log (R212); classical work and movement tags **done** 2026-12-16 (R213) |
+| H.6's other *Plan* items | R212, R213, R365 | Picard reads our log **done** 2026-12-16 for a whole-disc rip (R212); classical work and movement tags **done** 2026-12-16 (R213); a partial rip's log, which lists only its tracks, **open** (R365) |
 | Check and fix an old rip | R204 | **Built** 2026-12-05; **open** until it is run on real old rips |
 | H.8's checks | R358 | **Open**: each needs a disc, a drive or a source this survey did not have |
 

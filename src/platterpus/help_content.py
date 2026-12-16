@@ -486,6 +486,10 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Picard integration** — off by default. When on, the *open in Picard* box in
   the *Rip as unknown album* dialog starts ticked, so MusicBrainz Picard opens after
   the rip to help you add the disc. Platterpus never opens Picard on its own.
+  Picard can also find a disc from the rip's **(EAC-compatible).log**: its *Lookup
+  CD* from a ripping log file (the wording differs between Picard versions) reads
+  the log's table of contents. That works for a rip of the whole disc; a rip of
+  some tracks lists only those tracks, which Picard reads as a different disc.
 - **Updates offered** (Advanced) — *Stable* by default: **Help → Check for
   updates…** offers finished releases only. *Beta* offers pre-releases too, which
   are published for testing; *Updates* below says what that means.
