@@ -182,10 +182,16 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: it opens (`expect-installed dependencies` after `open dependencies`) instead
 #: of only photographing it: one step more in each Full run
 #: (merged after the work above): 1332 (1582 expanded); the one-disc file 1197.
+#: Re-pinned 2026-12-16 for TASKS R360, the owner's "Tracks 1-17 only
+#: (Recommended)": N3 rips tracks 1 to 17 (`select-tracks 1-17`, its header
+#: saying so) and expects three hours under the ordinary ceiling (`wait-for-rip
+#: 10800`, no `overnight`), with one `log` line saying why; the header and Z1's
+#: comments give its new length: 1332 steps to 1333 (1583 expanded). The
+#: one-disc file has no damaged disc and does not change (1197).
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "79327f9dc19100c22dd8dbb2a055658d1b8a39851dce8a5affaced3f650fde4e",
-        1332,
+        "111b95f5269592d9412e2575751f40269b14cbdb3288bed64d5aba633958d5a1",
+        1333,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
@@ -379,7 +385,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
-    [("full", "fullacceptance.txt", 1582), ("quickcheck", "quickcheck.txt", 81)],
+    [("full", "fullacceptance.txt", 1583), ("quickcheck", "quickcheck.txt", 81)],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
     name: str, file: str, steps: int

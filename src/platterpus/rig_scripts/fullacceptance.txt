@@ -37,9 +37,9 @@
 #                               MusicBrainz does not know (Z10, about 15
 #                               minutes, or skip it) and LAST for the
 #                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
-#                               to 6 hours, then N2 to N5, its whole-disc secure
-#                               re-read, which can take 7 to 16 hours on
-#                               that disc and runs overnight); in the
+#                               to 6 hours, then N2 to N5, its secure
+#                               re-read of tracks 1 to 17, about an hour
+#                               on that disc: TASKS R360); in the
 #                               morning (Z9) it asks for the reference disc
 #                               back, and for you to close the console while
 #                               a rip reads. START IT AND LEAVE IT: everything
@@ -3201,10 +3201,11 @@ run-block unknowndisc ×1 as unknown
 # LAST OF THE SWAPS (TASKS R356, the owner's "Reorder, longer wait" of
 # 2026-12-14). The census (Z7) and the unknown disc (Z10) now come before it, so
 # every disc change you attend falls in one evening, and this one is the last:
-# its secure re-read (N2 to N5) then runs overnight, up to sixteen hours, and in
-# the morning Z9 asks for the reference disc back. On 2026-12-13 the re-read
-# was cancelled at the old ten-hour ceiling, at 96 % of track 18's fourth pass,
-# and the census, the unknown disc and Z9 never ran.
+# its secure re-read (N2 to N5) then runs, and in the morning Z9 asks for the
+# reference disc back. On 2026-12-13 the re-read was cancelled at the old
+# ten-hour ceiling, at 96 % of track 18's fourth pass, and the census, the
+# unknown disc and Z9 never ran; on 2026-12-15 R356's sixteen hours ran out
+# too, so since TASKS R360 it re-reads tracks 1 to 17, about an hour.
 #
 # IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
 # the next swap (Z9's) is recorded as prevented: they need the damaged disc.
@@ -3417,15 +3418,16 @@ snapshot damagedsettingsdone
 # is an unattended run finishing early; the cost of under-budgeting was four
 # cascading failures and an ARCHIVAL section that produced no evidence at all.
 
-log --- N3. Secure re-read, damaged disc D: the rip: every track, read at least twice ---
+log --- N3. Secure re-read, damaged disc D: the rip: tracks 1 to 17, each read at least twice ---
 run-size full
 set rip_goal archival
 expect rip_goal archival
 expect output_format flac
-select-tracks all
+log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes 11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall
+select-tracks 1-17
 album damaged secure reread (run) (ripper)
 rip
-wait-for-rip 57600 overnight
+wait-for-rip 10800
 snapshot damagedafterrip
 screenshot damagedafterrip
 # `expect-status Done` until 0.6.37, and it was the wrong assertion in the ONE

@@ -8,10 +8,11 @@
 # LAST OF THE SWAPS (TASKS R356, the owner's "Reorder, longer wait" of
 # 2026-12-14). The census (Z7) and the unknown disc (Z10) now come before it, so
 # every disc change you attend falls in one evening, and this one is the last:
-# its secure re-read (N2 to N5) then runs overnight, up to sixteen hours, and in
-# the morning Z9 asks for the reference disc back. On 2026-12-13 the re-read
-# was cancelled at the old ten-hour ceiling, at 96 % of track 18's fourth pass,
-# and the census, the unknown disc and Z9 never ran.
+# its secure re-read (N2 to N5) then runs, and in the morning Z9 asks for the
+# reference disc back. On 2026-12-13 the re-read was cancelled at the old
+# ten-hour ceiling, at 96 % of track 18's fourth pass, and the census, the
+# unknown disc and Z9 never ran; on 2026-12-15 R356's sixteen hours ran out
+# too, so since TASKS R360 it re-reads tracks 1 to 17, about an hour.
 #
 # IF NO OTHER DISC COMES IN TWELVE HOURS this step fails, and every step up to
 # the next swap (Z9's) is recorded as prevented: they need the damaged disc.

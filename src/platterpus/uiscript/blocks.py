@@ -179,9 +179,9 @@ BLOCKS: Final[tuple[Block, ...]] = (
     # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
     # THE ORDER IS THE OWNER'S (2026-12-14, TASKS R356, "Reorder, longer wait"):
     # every swap the person attends first, in one evening (the census, then the
-    # unknown disc), and the damaged disc LAST of the swaps, because its
-    # whole-disc secure re-read runs overnight, up to sixteen hours, and nothing
-    # after it needs a person until Z9 asks for the reference disc in the morning.
+    # unknown disc), and the damaged disc LAST of the swaps, because its secure
+    # re-read (tracks 1 to 17 since R360) runs after it, and nothing after that
+    # needs a person until Z9 asks for the reference disc in the morning.
     Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
     # The fork's A (round 45): the reference disc and the census's last disc in
     # turn, so a change of disc is measured apart from heat.

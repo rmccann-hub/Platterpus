@@ -1540,29 +1540,39 @@ def test_no_script_asks_for_a_wait_the_runner_will_clamp(
     )
 
 
-def test_the_overnight_ceiling_is_asked_for_by_the_damaged_discs_reread_alone() -> None:
-    """TASKS R356: sixteen hours for ONE step, never the global cap.
+def test_no_committed_script_asks_for_the_overnight_ceiling() -> None:
+    """TASKS R356 made sixteen hours for ONE step; TASKS R360 took it off again.
 
     The owner chose a longer wait for the damaged disc's whole-disc secure
-    re-read (N3), after the run was reordered so it is the night's last
-    unattended work. A second step quietly using the word would be the global
-    cap raised by another name, so every committed script is swept: the word
-    appears on N3's wait in the Full acceptance run alone (the Damaged disc
-    bundle runs the same block, which is not a file of its own here).
+    re-read (N3) on 2026-12-14, after the run was reordered so it was the
+    night's last unattended work. Sixteen hours ran out too (track 18 alone took
+    11 h 39 min a round), and on 2026-12-16 the owner chose *"Tracks 1-17 only
+    (Recommended)"*: about an hour, under the ordinary ceiling. So no committed
+    script asks for the word now, and a step quietly using it again would be
+    the global cap raised by another name: every committed script is swept, and
+    the Damaged disc bundle runs the same block as Full's N3.
+
+    A sweep that expects to find nothing needs a floor: it must have READ the
+    waits it found nothing in.
     """
     from platterpus.uiscript import runner
 
     assert runner.MAX_OVERNIGHT_RIP_WAIT_S == 16 * 60 * 60, "the owner's number"
     assert runner.MAX_RIP_WAIT_S == 10 * 60 * 60, "the global ceiling did not move"
     users: list[str] = []
+    waits = 0
     for path in _scripts():
         section = ""
         for step in uiscript.parse(path.read_text(encoding="utf-8")):
             if step.verb == "log" and step.joined().startswith("--- "):
                 section = step.joined().split(".")[0].removeprefix("--- ")
-            if step.verb == "wait-for-rip" and runner.OVERNIGHT_WORD in step.args:
+            if step.verb != "wait-for-rip":
+                continue
+            waits += 1
+            if runner.OVERNIGHT_WORD in step.args:
                 users.append(f"{path.name}:{section}")
-    assert users == ["fullacceptance.txt:N3"], users
+    assert waits >= 40, f"floor: only {waits} wait-for-rip steps were read"
+    assert users == [], users
 
 
 def test_the_clamp_check_can_actually_fail() -> None:

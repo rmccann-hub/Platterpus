@@ -198,24 +198,24 @@ MAX_RIP_WAIT_S: float = 10 * 60 * 60
 
 #: **SIXTEEN HOURS, FOR ONE KIND OF STEP ONLY: ``wait-for-rip <s> overnight``**
 #: (the owner, 2026-12-14, TASKS R356: *"Reorder, longer wait (Recommended)"*).
-#: The global ceiling above stays ten hours, and every other wait keeps it. The
-#: one step that needs more is the damaged disc's whole-disc secure re-read (the
-#: Full acceptance run's N3, and the Damaged disc bundle's): on 2026-12-13 it
-#: started at 23:19Z and, at the ten-hour ceiling, was reading track 18's pass 4
-#: at 96 %, so the ceiling cancelled it and ended the run before N4, N5, the
-#: census, the unknown disc and Z9 (evidence ``6c8bb8a2``, L3093). Its time is in
-#: tracks 15 to 18, each re-read up to five times, so it is the disc, not a hang.
+#: The global ceiling above stays ten hours, and every other wait keeps it. It
+#: was made for the damaged disc's whole-disc secure re-read (N3): on 2026-12-13
+#: the ten-hour ceiling cancelled it at 96 % of track 18's pass 4 (evidence
+#: ``6c8bb8a2``, L3093), and on 2026-12-15 sixteen hours ran out too, track 18
+#: alone taking 11 h 39 min a re-read round (``f83d4637``, L3428).
+#: **NO PRE-BUILT TEST ASKS FOR IT SINCE TASKS R360** (the owner, 2026-12-16,
+#: *"Tracks 1-17 only (Recommended)"*): N3 rips tracks 1 to 17, about an hour,
+#: under the ordinary ceiling. The word stays for a person's own script.
 #:
 #: **Why a word on the step and not a higher global cap.** A higher cap would let
 #: EVERY wait in every script run six more hours past a real hang before the run
 #: stopped, and a wedged rip early in the night would then hold the drive for a
-#: whole day. The reorder in R356 is what makes sixteen hours safe for this step
-#: alone: every disc swap the person attends now comes BEFORE the damaged disc
-#: (the census, the alternation, the unknown disc), so N3 is the last unattended
-#: work of the night and nothing waits behind it but Z9, which asks for the
-#: reference disc in the morning. So the allowance is named where it is used, and
-#: ``tests/test_rig_scripts.py`` holds every committed script to using it on that
-#: step alone.
+#: whole day. So the allowance is named where it is used, on one step someone
+#: chose, and ``tests/test_rig_scripts.py`` holds every committed script to NOT
+#: using it: a pre-built test that needs it again is a decision to argue for, as
+#: R356's was, never a word to add. R356's case rested on nothing waiting
+#: behind N3 but Z9, a fact about where the step sat in the run: read where a
+#: step sits now before asking for sixteen hours on it again.
 MAX_OVERNIGHT_RIP_WAIT_S: float = 16 * 60 * 60
 
 #: The word after ``wait-for-rip``'s seconds that asks for the overnight ceiling.

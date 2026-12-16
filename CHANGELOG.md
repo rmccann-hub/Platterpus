@@ -18,6 +18,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Fixed
 
+- The damaged disc's secure re-read in the Full acceptance run (N3) and the Damaged disc test reads tracks 1 to 17, about an hour, and no longer waits up to sixteen hours. Track 18 alone took 11 hours 39 minutes a re-read round in the run of 2026-12-14, so the step never finished; tracks 12 to 17 still need several reads, which is what the step is for, and track 18's stall is still measured by Z16 (TASKS R360, your choice of 2026-12-16).
 - An unknown disc's rip passes its own audit's "which disc of a set" check, because its report says there is no release to pick a disc from. The check used to give the same note it gives an old report that says nothing, and the Full acceptance run counted that note as a check that verified nothing (TASKS R359, the run of 2026-12-14, the first to rip an unknown disc). Unknown mode that still names a release now warns.
 - A test run started from Run tests now sends the record of which Platterpus windows came to the front while they should not have. Only runs started from the script console carried it, so the Full acceptance run of 2026-12-14 sent none, although the app log had the events (TASKS R361).
 

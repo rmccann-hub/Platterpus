@@ -277,7 +277,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "damageddisc",
         "Damaged disc",
         "With the damaged disc in: Read-speed cap's damaged-disc test, then a secure "
-        "re-read of the whole disc.",
+        "re-read of tracks 1 to 17.",
         run_sizes.FULL,
         DAMAGED_DISC,
         uncounted="the damaged disc's hard tracks, which can add hours",

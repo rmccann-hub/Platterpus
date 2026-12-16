@@ -764,8 +764,8 @@ of the run says the same.
   no disc in it. Then it asks for the last disc you put in during the census,
   and then the reference disc again, so a change of disc is measured apart
   from heat. To skip the unknown disc, do the same: a skipped part is
-  declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads the
-  whole damaged disc overnight (up to sixteen hours). In the morning the last
+  declined, not failed, and so is a disc MusicBrainz knows. Then it re-reads
+  tracks 1 to 17 of the damaged disc (about an hour). In the morning the last
   step asks for the reference disc, starts a rip and asks you to close the test
   window while the rip reads. The list gives each
   test's length, worked out from its script at your drive's speed: at the
@@ -783,7 +783,7 @@ of the run says the same.
   Read-speed cap, its last step yours), **All discs census**
   (the Disc census of every disc you have, asking for each in turn), **Damaged
   disc** (with the damaged disc in: Read-speed cap's damaged-disc test, then a
-  secure re-read of the whole disc) and **Short checks** (Quick
+  secure re-read of tracks 1 to 17) and **Short checks** (Quick
   check, Drive setup check, Disc ISRC and the over-read probe). Every single test is still there on its own: the **Quick check**
   rips one track before a Full acceptance run; **Repeat
   rips ×5** rips the whole disc five times and checks every track verified in

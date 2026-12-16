@@ -182,6 +182,14 @@ UNKNOWN_DISC_ASKED: Final[tuple[str, ...]] = (
     "CD-R of your own recordings",
 )
 
+#: Said in N3's transcript, before its rip, so a reader of the run (or of the
+#: Damaged disc bundle) meets the reason the source's "ALL tracks" comment
+#: does not give: why the damaged disc's re-read stops at track 17 (TASKS R360).
+_DAMAGED_TRACKS_WHY: Final[str] = (
+    "log tracks 1 to 17 only (TASKS R360): one re-read round of track 18 takes "
+    "11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall"
+)
+
 #: Before each unknown-disc rip: E's question again, holding only that rip.
 UNKNOWN_DISC_READY: Final[tuple[str, ...]] = (
     "expect-unidentified",
@@ -338,15 +346,33 @@ DERIVED: Final[tuple[Derived, ...]] = (
     # swap of its own. Letters N2 to N5: N's test on the damaged disc. B's
     # stop ends only the section; D pins its goal and format (B set them, but
     # a section's distinguishing property is asserted at the section, §5.bj)
-    # and asserts its post-rip checks as every whole-disc rip of Full does; its
-    # wait EXPECTS the overnight ceiling, sixteen hours, which `overnight` asks
-    # for on this step alone (`MAX_OVERNIGHT_RIP_WAIT_S`, the owner's R356 of
-    # 2026-12-14): on 2026-12-13 the ten-hour ceiling cancelled it at 96 % of
-    # track 18's fourth pass; only the ceiling cancels (R253). Since R356 the
-    # Full run puts every attended swap before the damaged disc, so this is the
-    # night's last unattended work. Its album
-    # carries `(run)` so a second run does not meet the overwrite prompt; its
-    # labels are its own (Full's Q already took `atend`).
+    # and asserts its post-rip checks as every whole-disc rip of Full does. Its
+    # album carries `(run)` so a second run does not meet the overwrite prompt;
+    # its labels are its own (Full's Q already took `atend`).
+    #
+    # TRACKS 1 TO 17, NOT THE WHOLE DISC (TASKS R360, the owner's "Tracks 1-17
+    # only (Recommended)" of 2026-12-16). It read every track until then, and
+    # it never finished: on 2026-12-13 the ten-hour ceiling cancelled it at
+    # 96 % of track 18's fourth pass; R356 (2026-12-14) then asked for sixteen
+    # hours on this step alone (`wait-for-rip 57600 overnight`), and on
+    # 2026-12-15 tracks 1 to 17 took 42 minutes, track 18 alone 11 h 39 min (382
+    # reads held up over 10 s, the longest 64 s at LSN 252816), and the archival
+    # goal's re-read rounds (`--reread-until-accuraterip 2`, up to the retry
+    # limit of 5) began a second round on tracks 12 to 18, which the sixteen
+    # hours ran out in (evidence `f83d4637`, L3428). A round of track 18 costs
+    # 11 to 12 hours, so no wait a run can afford covers it. Tracks 12 to 17
+    # still need several reads each, which is the case N3 exists for, and track
+    # 18's stall is measured by Z16 (`--stall-secs 2`, `record-read-stalls`).
+    # The header says so, and a `log` line says why in the transcript.
+    #
+    # ITS WAIT: 10800, THE ORDINARY CEILING. The number is what the step
+    # EXPECTS (past it the wait goes on and says so; only the ceiling cancels,
+    # R253). The second round, on tracks 12 to 17, took 18 minutes, so five
+    # rounds are about two hours at that drive's speed; three hours is that with
+    # margin. `overnight` is gone from it: the ten-hour ceiling is ten times the
+    # hour it took.
+    #
+    # The Damaged disc bundle runs this block too, so it rips 1 to 17 as well.
     Derived(
         "damagedsecure",
         "securereread.txt",
@@ -360,6 +386,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
                     "set rip_goal archival",
                     "expect rip_goal archival",
                     "expect output_format flac",
+                    _DAMAGED_TRACKS_WHY,
                 ),
                 ("expect-verification",),
             ),
@@ -375,7 +402,14 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 "these settings are not trusted; the run carries on at the next "
                 "section",
             ),
-            ("wait-for-rip 21600", "wait-for-rip 57600 overnight"),
+            (
+                "log --- N3. Secure re-read, damaged disc D: the rip: every track, "
+                "read at least twice ---",
+                "log --- N3. Secure re-read, damaged disc D: the rip: tracks 1 to 17, "
+                "each read at least twice ---",
+            ),
+            ("select-tracks all", "select-tracks 1-17"),
+            ("wait-for-rip 21600", "wait-for-rip 10800"),
             (
                 "album secure reread (ripper)",
                 "album damaged secure reread (run) (ripper)",

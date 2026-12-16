@@ -299,11 +299,16 @@ def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     wait cancels nothing inside the rip's own limits (R253).
 
     TASKS R356, the owner's word of 2026-12-14 (*"Reorder, longer wait"*): it is
-    the last of the swaps, after the census and the unknown disc, so it runs
-    overnight with nobody waiting on it, and its wait expects the OVERNIGHT
-    ceiling, sixteen hours, which the step asks for itself; Z9 alone follows it.
+    the last of the swaps, after the census and the unknown disc; Z9 alone
+    follows it.
+
+    TASKS R360, the owner's word of 2026-12-16 (*"Tracks 1-17 only
+    (Recommended)"*): R356's sixteen hours ran out too, track 18 alone taking
+    11 h 39 min a re-read round, so it rips tracks 1 to 17 (about an hour on
+    2026-12-15) and EXPECTS three hours under the ORDINARY ceiling: no
+    `overnight`. Track 18's stall is Z16's, which must still be there.
     """
-    from platterpus.uiscript.runner import MAX_OVERNIGHT_RIP_WAIT_S, OVERNIGHT_WORD
+    from platterpus.uiscript.runner import MAX_RIP_WAIT_S, OVERNIGHT_WORD
 
     order = blocks.FULL_ORDER
     assert (
@@ -328,15 +333,22 @@ def test_the_damaged_disc_is_secure_reread_while_it_is_still_in() -> None:
     assert len(swaps) == 1, "only Z1's swap stands between Q and the re-read"
     n3 = _section_steps("N3")
     verbs = [s.verb for s in n3]
-    assert verbs.count("rip") == 1 and ("select-tracks", ("all",)) in [
-        (s.verb, s.args) for s in n3
-    ]
+    selections = [s.args for s in n3 if s.verb == "select-tracks"]
+    # Exactly one selection, before the one rip, and it is 1 to 17: a second
+    # `select-tracks all` after it would put track 18 back unseen.
+    assert verbs.count("rip") == 1 and selections == [("1-17",)], selections
+    assert verbs.index("select-tracks") < verbs.index("rip")
     waits = [s.args for s in n3 if s.verb == "wait-for-rip"]
-    assert waits == [(str(int(MAX_OVERNIGHT_RIP_WAIT_S)), OVERNIGHT_WORD)], (
-        "it expects the overnight ceiling, the only cancel, and asks for it"
-    )
+    assert waits == [("10800",)], "it expects three hours, under the ordinary ceiling"
+    assert int(waits[0][0]) < MAX_RIP_WAIT_S and OVERNIGHT_WORD not in waits[0]
     assert "cancel-rip" not in verbs and "cyanrip-timeout" not in verbs
     assert ("set", ("rip_goal", "archival")) in [(s.verb, s.args) for s in n3]
+    # Track 18's stall is still measured, by Z16, on the same disc.
+    z16 = [s.joined() for s in _section_steps("Z16") if s.verb == "cyanrip"]
+    assert any("--stall-secs 2" in line and "-l 18" in line for line in z16), z16
+    # And the transcript says why the selection stops at 17.
+    said = [s.joined() for s in n3 if s.verb == "log"]
+    assert any("tracks 1 to 17 only" in line and "R360" in line for line in said)
 
 
 def test_the_unknown_disc_part_is_asked_for_after_the_census_and_can_be_declined() -> (
@@ -513,7 +525,10 @@ def test_the_damaged_disc_bundle_secure_rereads_the_disc_it_found() -> None:
     verbs = [(s.verb, s.joined()) for s in expand_run_blocks(parse(text)).steps]
     assert ("expect-tracks", "18+") in verbs
     assert ("set", "rip_goal archival") in verbs
-    assert ("select-tracks", "all") in verbs
+    # TASKS R360: the bundle runs the same block as Full's N3, so it re-reads
+    # tracks 1 to 17 too, and never the whole disc.
+    assert ("select-tracks", "1-17") in verbs
+    assert ("select-tracks", "all") not in verbs
     assert ("rescan", "") not in verbs, "it rips the disc it found, without a rescan"
 
 

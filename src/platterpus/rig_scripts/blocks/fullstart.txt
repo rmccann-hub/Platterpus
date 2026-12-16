@@ -37,9 +37,9 @@
 #                               MusicBrainz does not know (Z10, about 15
 #                               minutes, or skip it) and LAST for the
 #                               damaged disc (Z1 to Z6 with Z15 and Z16, 1
-#                               to 6 hours, then N2 to N5, its whole-disc secure
-#                               re-read, which can take 7 to 16 hours on
-#                               that disc and runs overnight); in the
+#                               to 6 hours, then N2 to N5, its secure
+#                               re-read of tracks 1 to 17, about an hour
+#                               on that disc: TASKS R360); in the
 #                               morning (Z9) it asks for the reference disc
 #                               back, and for you to close the console while
 #                               a rip reads. START IT AND LEAVE IT: everything
