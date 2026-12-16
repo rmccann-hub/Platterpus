@@ -1034,7 +1034,7 @@ the log says NOT DETERMINED. (The fork's round 30 lap 9 S28; a native install
 has not been run on hardware.)
 
 **It waits first, and names what it finds** (`cancel_rescue.py`; TASKS R357,
-R374). The SIGTERM comes only if the drive is still held
+R376). The SIGTERM comes only if the drive is still held
 `RESCUE_READ_WAIT_S` (120 s) after the countdown, asked with
 **`fuser -s <device>`** once a second. While it is held, **`fuser <device>`**
 (no `-k`) lists the holders and the log names each by its

@@ -65,7 +65,7 @@ def session_buffer() -> Iterator[log_buffer.SessionLogBuffer]:
 
 
 def _rescue_ends(outcome: str) -> None:
-    """The rescue's last line, as `cancel_rescue` writes it on every path (R372)."""
+    """The rescue's last line, as `cancel_rescue` writes it on every path (R374)."""
     logging.getLogger("platterpus.cancel_rescue").info(
         "%s %s", cancel_rescue.ENDED_LINE, outcome
     )
@@ -252,7 +252,7 @@ def test_sigterm_world_with_no_cancel_is_not_determined(
     assert record.outcome is Outcome.INFO and record.detail.startswith("NOT DETERMINED")
 
 
-# --- TASKS R372: it waits for the rescue's last line (the fork's round 46 lap 1 S21)
+# --- TASKS R374: it waits for the rescue's last line (the fork's round 46 lap 1 S21)
 
 
 #: Z4 of the Full acceptance run of 2026-12-14 on 0.7.137, verbatim from its app

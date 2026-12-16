@@ -402,7 +402,7 @@ def test_counting_and_naming_never_raise(
     assert tally_text([], [Path("/r/a")], rips).startswith("RIP LOGS IN THIS BUNDLE")
 
 
-# --- TASKS R373: the chase re-reads, counted, and where their logs are ----------
+# --- TASKS R375: the chase re-reads, counted, and where their logs are ----------
 #
 # The fork's round 46 lap 1 S16 and S17. The Full acceptance run of 2026-12-14
 # made 105 chase re-reads (the verified-read chase, R7), each into a temporary
@@ -415,7 +415,7 @@ def test_counting_and_naming_never_raise(
 #: A chase log the 2026-12-14 run's bundle carried: repeat rip 1's, byte for
 #: byte (evidence `f83d4637`). Its report records 15 chase attempts
 #: (`read_speed.retried_tracks[1].verified_read_chase.attempts`; all 105 of the
-#: run's were counted against their reports in the R373 reproduction).
+#: run's were counted against their reports in the R375 reproduction).
 _FILED_CHASE_LOG = (
     "docs/handshake/artifactsround45/round45on137repeatrip1verifiedread.txt"
 )
@@ -465,7 +465,7 @@ def test_the_chase_re_reads_are_counted_and_their_files_named(tmp_path: Path) ->
         _rip(tmp_path, "Plain", mtime=3_000.0),
     ]
     text = tally_text(_entries_for(folders), folders, RipCount(2, 0, 0))
-    assert text.startswith("RIP LOGS IN THIS BUNDLE (TASKS R355, R373)")
+    assert text.startswith("RIP LOGS IN THIS BUNDLE (TASKS R355, R375)")
     assert "each count saying what it counts" in text
     assert "Chase re-reads the rips' reports record: 3, in 1 rip(s)." in text
     assert "Their logs carried here: 3, in 1 file(s)." in text

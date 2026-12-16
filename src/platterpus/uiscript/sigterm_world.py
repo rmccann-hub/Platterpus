@@ -1,4 +1,4 @@
-"""``sigterm-world``'s reading of the post-cancel rescue: pure, no Qt (TASKS A4, R372).
+"""``sigterm-world``'s reading of the post-cancel rescue: pure, no Qt (TASKS A4, R374).
 
 Split from ``applog_verbs.py`` (the handler stays there, beside ``app-log``,
 reading the same session log) when the verb learned to WAIT for the rescue's
@@ -33,7 +33,7 @@ _FUSER_TERM: Final[re.Pattern[str]] = re.compile(r"fuser -k TERM \S+ rc=(?P<rc>\
 RESCUE_LINE: Final[str] = "post-cancel rescue"
 
 #: How long ``sigterm-world`` waits, from its start, for the rescue's LAST line
-#: (``cancel_rescue.ENDED_LINE``; TASKS R372, the fork's round 46 lap 1 S21): the
+#: (``cancel_rescue.ENDED_LINE``; TASKS R374, the fork's round 46 lap 1 S21): the
 #: cancel's countdown, the rescue's wait for the drive, and its SIGTERM step,
 #: whose ``fuser`` calls ``drive_control`` bounds at 20 s each (two at most, so
 #: 45 s covers them). Bounded: a rescue that never ends is said, not waited on.
@@ -81,7 +81,7 @@ def rescue_wait_over(
 ) -> str | None:
     """Whether ``sigterm-world`` may read the rescue yet; ``None`` means wait. Pure.
 
-    **Why it waits** (TASKS R372, the fork's round 46 lap 1 S21). The Full
+    **Why it waits** (TASKS R374, the fork's round 46 lap 1 S21). The Full
     acceptance run of 2026-12-14 read the log too early three times: at Z4
     (L3329) 1.2 s before the rescue's first line, and at I2 and I3 3.6 s and
     3.0 s after the cancel, before the 5 s countdown, whose rescue the next

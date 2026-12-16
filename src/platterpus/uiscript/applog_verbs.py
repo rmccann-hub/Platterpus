@@ -17,7 +17,7 @@ the log itself and puts the answer in its transcript:
   cancel's SIGTERM reach the ripper inside the container, or only the host
   wrapper? (TASKS *"If a podman ever forwards the wrapper's SIGTERM"*.) Read
   from the post-cancel rescue's outcome in the log and the cancelled rip's log
-  footer. It waits for the rescue's last line first (TASKS R372), on the
+  footer. It waits for the rescue's last line first (TASKS R374), on the
   runner's deadline; the reading itself is ``uiscript/sigterm_world.py``.
 
 Both GATHER (``INFO``) and never fail a run: they measure what a rig does, which

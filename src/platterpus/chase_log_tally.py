@@ -1,6 +1,6 @@
 """The chase re-reads in a test run's bundle: counted, and where their logs are.
 
-**Why** (TASKS R373; the fork's round 46 lap 1 S16 and S17). ``RIPLOGS.txt``
+**Why** (TASKS R375; the fork's round 46 lap 1 S16 and S17). ``RIPLOGS.txt``
 said *"every rip's log, counted"*, and on the Full acceptance run of 2026-12-14
 it counted 84 rips: the ones the script's own steps name (``rip_log_tally``).
 The run left 227 records of a rip, and 105 of them were the verified-read
@@ -241,7 +241,7 @@ class ChaseCount:
     def section(self) -> list[str]:
         """``RIPLOGS.txt``'s part on the chase re-reads. Never raises."""
         lines = [
-            "CHASE RE-READS (the verified-read chase, TASKS R7, R373): each read one",
+            "CHASE RE-READS (the verified-read chase, TASKS R7, R375): each read one",
             "track alone into a temporary folder of its own, deleted after the read,",
             "so no rip folder holds its log and the counts above leave it out. Its",
             "log, whole and signed as cyanrip wrote it, is one section of its album's",

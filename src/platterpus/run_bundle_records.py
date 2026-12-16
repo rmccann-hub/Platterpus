@@ -514,7 +514,7 @@ def late_records(
     Runs inside ``build_bundle``, on the bundle's thread, once every file has
     been judged. Never raises.
     """
-    # The chase re-reads counted once (R373), so both records name the same rips.
+    # The chase re-reads counted once (R375), so both records name the same rips.
     heads = rip_log_tally.album_heads(album_dirs, extra_heads)
     chases = chase_log_tally.count(entries, heads)
     riplogs = rip_log_tally.tally_text(

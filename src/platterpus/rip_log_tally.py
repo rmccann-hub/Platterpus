@@ -379,7 +379,7 @@ def every_rip_without_log(
     chases: ChaseCount,
 ) -> list[str] | None:
     """:func:`rips_without_log`, then each rip whose chase re-reads' logs fall
-    short (R373), so RIPLOGS.txt and UNGRADED.txt name the same rips."""
+    short (R375), so RIPLOGS.txt and UNGRADED.txt name the same rips."""
     named = rips_without_log(entries, heads, rips)
     return None if named is None else named + chases.short_lines()
 
@@ -431,7 +431,7 @@ def tally_text(
         without = [folder for head, folder in heads if not _carried(names, head)]
         carried = len(heads) - len(without)
         lines = [
-            "RIP LOGS IN THIS BUNDLE (TASKS R355, R373): each kind of rip counted",
+            "RIP LOGS IN THIS BUNDLE (TASKS R355, R375): each kind of rip counted",
             "apart, each count saying what it counts",
             "",
             "RIPS WITH A FOLDER OF THEIR OWN (an app rip's album folder, a scripted",

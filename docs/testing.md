@@ -3950,7 +3950,7 @@ search it for what it lacks:
 2. **A shortfall names its members.** Every count of what is missing is followed
    by the list of what is missing, each with what is known about it
    (`rip_log_tally.rips_without_log`). **And a count says what it counts**
-   (R373, the fork's round 46 lap 1 S16): `RIPLOGS.txt` was titled *every rip's
+   (R375, the fork's round 46 lap 1 S16): `RIPLOGS.txt` was titled *every rip's
    log, counted* and counted the 84 rips the script's steps name, of 227; the
    105 chase re-reads, each in a temporary folder of its own, were invisible to
    it, and their logs, which the bundle carried inside the albums'

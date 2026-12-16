@@ -959,7 +959,7 @@ def test_the_rescue_wait_outlasts_the_longest_read_measured() -> None:
     assert cancel_rescue.rescue_after_cancel("", None) == "not determined"
 
 
-# --- The rescue names what holds the drive by its command line (TASKS R374) -------
+# --- The rescue names what holds the drive by its command line (TASKS R376) -------
 #
 # The fork's round 46 lap 1 S20. The Full acceptance run of 2026-12-14, Z4: the
 # rescue logged "the reader holding /dev/sr0 let go of it on its own ... 36s into

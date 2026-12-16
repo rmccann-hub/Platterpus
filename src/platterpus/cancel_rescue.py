@@ -9,7 +9,7 @@ the same device-scoped SIGTERM the rescue always sent. The window's rescue runs
 :func:`rescue_after_cancel` on its daemon thread (``RipMixin._auto_force_stop``).
 
 **It names what holds the drive by its command line, never as "the reader"**
-(TASKS R374, the fork's round 46 lap 1 S20). On the Full acceptance run of
+(TASKS R376, the fork's round 46 lap 1 S20). On the Full acceptance run of
 2026-12-14 (Z4) the rescue logged that *"the reader holding /dev/sr0 let go of
 it on its own ... 36s into the rescue's wait"*; the cancelled rip's reader had
 ended, signed, at 10:18:28Z, and what held the drive from 10:18:31Z was the
@@ -56,7 +56,7 @@ RELEASED_ON_ITS_OWN_LINE: Final[str] = (
     "let go of it on its own, with no signal of the rescue's"
 )
 
-#: The rescue's LAST line, logged on every path with what it did (TASKS R372).
+#: The rescue's LAST line, logged on every path with what it did (TASKS R374).
 #: `sigterm-world` waits for it: on the Full acceptance run of 2026-12-14 that
 #: verb read the log 1.2 s before the rescue's first line (Z4, L3329), and at I2
 #: and I3 the next rip's Start disarmed a rescue nobody had waited for, so all
@@ -136,7 +136,7 @@ def rescue_after_cancel(
     * let go inside the wait: nothing is signalled, and the log says so
       (:data:`RELEASED_ON_ITS_OWN_LINE`), naming by its command line each
       process that held the drive meanwhile: the cancelled rip's reader, or, as
-      on 2026-12-14, something else (R374). Returns ``"released on its own"``.
+      on 2026-12-14, something else (R376). Returns ``"released on its own"``.
     * still held (or never answered) at the bound: the log names what holds it
       now, and :func:`term_unsignalled_holders` sends the SIGTERM, still
       refusing a process our cancel reached inside its own grace. Returns what
