@@ -2201,9 +2201,11 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
   - **(3)** run **`pytest tests/test_no_stale_version_claims.py`** — the version-bump gate: it fails
     until the CHANGELOG has a section *and* a compare link for the new version, the `[Unreleased]`
     link points at it, and README/SECURITY name the new minor and carry its stamp, **and until
-    `docs/eac-parity.md`'s *Checked for release* line names the new version**: re-check the parity
-    record for the release first (Part H.7's table against `TASKS.md`, and any F3 grade the
-    release changes), then move the line. Every release, on both sides (the owner, 2026-12-16:
+    `docs/eac-parity.md`'s *Checked for release* line and `TASKS.md`'s *Roadmap checked for
+    release* line both name the new version**: re-check the parity data for the release first
+    (Part H.7's table against `TASKS.md`, every F3 grade the release changes, the README's
+    *Capability & EAC-parity matrix*, and the roadmap section), move both lines, and republish
+    the page *Platterpus road to finished* from the roadmap section. Every release, on both sides (the owner, 2026-12-16:
     *"make sure parity data on both sides is updated as a rule on new releases"*; TASKS R364);
     `tests/test_eac_parity_is_current.py` holds H.7 to `TASKS.md` on every commit, and the fork
     keeps its rows in its own `docs/eac-parity.md` under the same rule;

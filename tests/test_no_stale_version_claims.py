@@ -386,6 +386,24 @@ def test_the_parity_record_was_checked_for_this_release() -> None:
     )
 
 
+def test_the_roadmap_was_checked_for_this_release() -> None:
+    """The roadmap is parity data too (the owner, 2026-12-16: *"did this also
+    update all related parity files and such, like the roadmap?"*; TASKS R364):
+    `TASKS.md`'s roadmap section names the release it was re-checked for, and a
+    version bump is refused until it names the new one, so the page drawn from
+    it is republished with each release."""
+    text = (_REPO_ROOT / "TASKS.md").read_text(encoding="utf-8")
+    found = re.findall(
+        r"^\*\*Roadmap checked for release (\d+\.\d+\.\d+)\.\*\*", text, re.MULTILINE
+    )
+    assert len(found) == 1, f"TASKS.md must carry one roadmap check line; found {found}"
+    assert found[0] == __version__, (
+        f"TASKS.md's roadmap was last checked for {found[0]}, and this is "
+        f"{__version__}: re-check the roadmap section and republish its page, "
+        "then move the line"
+    )
+
+
 # --- §3 A version number must be backed by field evidence --------------------
 #
 # Maintainer ruling, 2026-08-19: the gate to 1.0.0 was implicitly "the suite is
