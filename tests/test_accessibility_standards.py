@@ -730,7 +730,8 @@ class TestShortcutsSurviveAQtUpgrade:
 #   more after every transform, and ✓, ⚠ and ⓘ are different shapes. PASS.
 # * a field's mark under forced colours: it was colour alone (a 1 px frame,
 #   recoloured), so it vanished in greyscale and under the person's colours.
-#   FIXED: a word on its label, a 2 px border, the person's colour.
+#   FIXED: the desktop's error or warning icon in the field, a 2 px border,
+#   the person's colour.
 
 #: The palettes measured: Breeze light and dark as the conformance matrix pins
 #: them (Plasma 6), and a white-on-black and a black-on-white high-contrast
@@ -929,6 +930,18 @@ def _across_the_left_edge(dialog: object, field: object) -> list[_RGB]:
         c = image.pixelColor(x, y)
         out.append((c.red(), c.green(), c.blue()))
     return out
+
+
+def test_the_measured_palettes_are_all_there() -> None:
+    """The floor under the sweeps parametrized over the palettes: Breeze light
+    and dark, and two high-contrast schemes, so an empty table cannot pass."""
+    assert len(_HIGH_CONTRAST) == 2
+    assert sorted(_measured_palettes()) == [
+        "Breeze dark",
+        "Breeze light",
+        "high-contrast black",
+        "high-contrast white",
+    ]
 
 
 class TestContrastFromPixels:
@@ -1174,7 +1187,7 @@ class TestGreyscaleAndColourBlindness:
 
 class TestForcedColours:
     """Item 3: under the desktop's high-contrast colours, ours give way, and a
-    marked field still says it is marked, in a word and a shape."""
+    marked field still says it is marked, with an icon and a shape."""
 
     def test_the_platform_hint_can_be_read_again_and_again(self, qapp: object) -> None:
         """PySide6 6.11.3 deleted the hints object under a one-line chain
@@ -1210,39 +1223,68 @@ class TestForcedColours:
         row = _across_the_left_edge(dialog, dialog._output_dir_edit)  # type: ignore[attr-defined]  # a SettingsDialog
         assert _hex(row[3]) == colours["WindowText"], row
 
-    @pytest.mark.parametrize(("severity", "marker"), [("error", "✖"), ("warning", "⚠")])
-    def test_a_marked_field_carries_a_word_and_a_shape(
-        self, painted: list[object], severity: str, marker: str
+    @pytest.mark.parametrize(
+        ("severity", "level"), [("error", "error"), ("warning", "warn")]
+    )
+    def test_a_marked_field_carries_an_icon_and_a_shape(
+        self, painted: list[object], severity: str, level: str
     ) -> None:
         """Greyscale, a colour blindness or forced colours take the colour; the
-        label's marker and the 2 px border are what is left, and both are there."""
+        icon in the field and the 2 px border are what is left, and both are
+        there, drawn: measured from the field's pixels, marked and not."""
         from test_ui_conformance import PALETTES
 
         from platterpus.settings_validation import ValidationIssue
-        from platterpus.ui.field_marks import BORDER_PX, form_label_for
+        from platterpus.ui.field_marks import BORDER_PX, mark_level
 
         dialog = _settings_with_a_marked_field(painted, PALETTES["light"], severity)
         field = dialog._output_dir_edit  # type: ignore[attr-defined]  # a SettingsDialog
-        label = form_label_for(field, dialog)  # type: ignore[arg-type]  # a QWidget
-        assert label is not None
-        assert label.text() == f"{marker} Output directory:"
+        assert mark_level(field) == level
         assert field.accessibleDescription() == "Output directory: not usable."
         row = _across_the_left_edge(dialog, field)
         # Twice the 1 px frame it replaces: a change of shape, not only of colour.
         assert BORDER_PX >= 2
         assert row[3 : 3 + BORDER_PX] == [row[3]] * BORDER_PX and row[3] != row[2], row
-        # A goal's own description survives a mark, during and after.
+        marked = self._field_end(dialog, field)
+        # A goal's own description survives a mark, during and after; a spin box
+        # carries the icon in its own edit.
         spin = dialog._secure_rerip_spin  # type: ignore[attr-defined]  # a SettingsDialog
         assert spin.accessibleDescription() == "A goal sets this option."
         dialog._render_validation(  # type: ignore[attr-defined]  # a SettingsDialog
             [ValidationIssue("secure_rerip_matches", "Matching reads: too many.")]
         )
+        assert mark_level(spin) == "error"
         assert spin.accessibleDescription() == (
             "Matching reads: too many. A goal sets this option."
         )
-        # Fixed, every mark goes, and the label reads exactly as before.
+        # Fixed, every mark goes, the icon with it.
         dialog._render_validation([])  # type: ignore[attr-defined]  # a SettingsDialog
-        assert label.text() == "Output directory:"
+        assert mark_level(field) == "" and mark_level(spin) == ""
         assert field.accessibleDescription() == ""
         assert field.styleSheet() == ""
         assert spin.accessibleDescription() == "A goal sets this option."
+        # The icon was drawn: the field's end held ink that is gone unmarked.
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.processEvents()
+        assert marked != self._field_end(dialog, field)
+
+    @staticmethod
+    def _field_end(dialog: object, field: object) -> list[_RGB]:
+        """The pixels of the field's last 24 px, inside its border, as painted."""
+        rows = _grab_pixels(dialog, field)
+        return [p for row in rows[4:-4] for p in row[-28:-4]]
+
+    def test_error_and_warning_icons_are_two_shapes_in_greyscale(
+        self, painted: list[object]
+    ) -> None:
+        """The icon is a second channel only if the two levels differ without hue."""
+        from test_ui_conformance import PALETTES
+
+        seen = {}
+        for severity in ("error", "warning"):
+            dialog = _settings_with_a_marked_field(painted, PALETTES["light"], severity)
+            field = dialog._output_dir_edit  # type: ignore[attr-defined]  # a SettingsDialog
+            seen[severity] = [_greyscale(p) for p in self._field_end(dialog, field)]
+        assert len(set(seen["error"])) > 2  # a floor: something was drawn there
+        assert seen["error"] != seen["warning"]

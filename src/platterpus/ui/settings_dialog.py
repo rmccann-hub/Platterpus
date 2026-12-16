@@ -1702,7 +1702,7 @@ class SettingsDialog(CenteredDialog):
         self._shown_issues = list(issues)
         # Clear all field marks first so a fixed field loses its mark.
         for widget in self._validated_widgets.values():
-            clear_field(widget, self)
+            clear_field(widget)
         if not issues:
             self._validation_label.clear()
             self._validation_label.setVisible(False)

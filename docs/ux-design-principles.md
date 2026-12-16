@@ -145,7 +145,7 @@ and important settings were scattered across many dialogs.
 | G35 | UX | Whether Setup & Updates replaces the first-run chain of modal questions | A new user meets several questions in a row before the main window | `ui/main_window_provision.py` | M | fixed (decided 2026-12-09, the owner's Q5: keep the first-run chain, which since R311 asks one question; nothing to build) | R167 |
 | G36 | UX | Dialogs that hide behind other windows, or stay in front of the wrong ones, on KDE | A question behind a window that waits on it locks the app | `ui/hold_for_user.py` | S | hardware-gated (built; the owner's KWin desktop confirms) | R96 |
 | G37 | accessibility | Start rip, Cancel and Force stop are left to the style's height, not 44 px | WCAG 2.5.8 and our convention: anything that commits is 44 px | `ui/rip_controls.py:84-92` | S | fixed 2026-12-05 (branch `r45-quickwins`: one shared `COMMIT_HEIGHT_PX`, the three measured on the built widget) | R224 |
-| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | fixed 2026-12-16 (measured from pixels; the field mark that failed is a word, a shape and a colour, `ui/field_marks.py`) | R225 |
+| G38 | accessibility | WCAG items 1 to 3 below: contrast measured from pixels, a greyscale and colour-blindness pass on the track table, forced colours for the validation border | Status that disappears for a colour-blind user or under High Contrast is lost | `ui/status_colours.py`; `ui/track_table.py` | M | fixed 2026-12-16 (measured from pixels; the field mark that failed is an icon, a shape and a colour, `ui/field_marks.py`) | R225 |
 | G39 | accessibility | Other committing buttons are 24 px: Uninstall… (destructive), Save offset and Settings' OK | The 44 px rule is applied to the buttons it names, not to every button that commits | `ui/uninstall_dialog.py:168`; `ui/drive_setup_dialog.py:429` | S | fixed 2026-12-05 (branch `r45-quickwins`, the owner's "Every committing button": each measured on the built window) | R307 |
 | G40 | accessibility | No live screen-reader (Orca) session has run on the real desktop | Names and announcements are proven headless only (G4's remainder) | `ui/accessibility.py` | S | hardware-gated | R308 |
 | G41 | packaging | The AppStream metainfo in `data/` is used by no build, so software centres show nothing for the AppImage | Discovery and the app's description outside the README | `data/` | S | open | R240 |
@@ -246,8 +246,9 @@ first time someone reaches for `setShortcut("R")`.
    6.10+). The status lines passed already (each carries its marker). The
    validation mark did not: it was a 1 px frame recoloured, so in greyscale, to a
    colour-blind reader or under the person's own colours the refused field looked
-   like every other. Now (`ui/field_marks.py`) the field's row label starts with
-   the banner's marker (✖ or ⚠), its accessible description starts with the
+   like every other. Now (`ui/field_marks.py`) the field shows the desktop's own
+   error or warning icon at its end (two shapes, which greyscale leaves:
+   measured), its accessible description and the icon's tooltip start with the
    banner's sentence, its border is 2 px, and under a high-contrast preference
    every status colour, the border's included, is the palette's own text colour
    (`status_colours.forced_colours`). Held by `TestForcedColours`. **Only a desktop

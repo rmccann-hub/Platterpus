@@ -1,10 +1,10 @@
-"""How a form field that fails validation is marked: a word, a shape, and a colour.
+"""How a form field that fails validation is marked: an icon, a shape, and a colour.
 
 **Why this module exists (TASKS R225, WCAG items 2 and 3, measured 2026-12-16).**
 Settings marked a field whose value it refused with one thing: a red or amber
 1 px border, set as a style sheet. Measured from the rendered pixels on the
 offscreen platform (``tests/test_accessibility_standards.py``,
-*TestContrastFromPixels* and *TestFieldMarks*), that mark failed three ways:
+*TestContrastFromPixels* and *TestForcedColours*), that mark failed three ways:
 
 * **Colour alone (1.4.1).** Every field already has a 1 px frame; the error
   changed only its colour. In greyscale, to a person with red-green colour
@@ -21,13 +21,21 @@ offscreen platform (``tests/test_accessibility_standards.py``,
   used the person's.
 
 So a marked field now carries its meaning in three ways, each surviving what
-the others do not: **a word** (its row's label starts with the same marker the
-banner uses, ``✖`` for an error and ``⚠`` for a warning, and its accessible
-description starts with the banner's sentence), **a shape** (a 2 px border, twice the
-frame it replaces), and **a colour**, chosen for the palette in force each time
-it is drawn, or the palette's own text colour under forced colours
-(``status_colours.forced_colours``). The window that owns the fields marks them
-again on every palette or theme change.
+the others do not: **an icon** inside the field, at its end, the desktop's own
+error or warning icon (two different shapes, which greyscale, colour blindness
+and forced colours all leave), with the banner's sentence as its tooltip and as
+the field's accessible description, so a screen reader says it with the field;
+**a shape** (a 2 px border, twice the frame it replaces); and **a colour**,
+chosen for the palette in force each time it is drawn, or the palette's own
+text colour under forced colours (``status_colours.forced_colours``). The window
+that owns the fields marks them again on every palette or theme change.
+
+**Why an icon in the field, not a marker on its label.** The first build put
+``✖`` before the row's label text. That label is built by Qt's form layout, not
+by us, so where its text format is stated cannot be seen, and the project holds
+every label given text later to stating it
+(``tests/test_labels_given_text_later_state_their_format.py``). An icon is not
+text: it has no format to state, and it sits on the field itself.
 
 Qt only, on the GUI thread; no file, process or network access.
 """
@@ -36,43 +44,37 @@ from __future__ import annotations
 
 from typing import Final
 
-from PySide6.QtWidgets import QFormLayout, QLabel, QWidget
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QLineEdit,
+    QStyle,
+    QWidget,
+)
 
+from platterpus.ui.plain_text import plain_tooltip
 from platterpus.ui.status_colours import backdrop_palette, status_colour
 
-#: The marker each level puts before its field's label: the banner's own.
-MARKERS: Final[dict[str, str]] = {"error": "✖", "warn": "⚠"}
+#: The desktop's own icon for each level: two different shapes.
+ICONS: Final[dict[str, QStyle.StandardPixmap]] = {
+    "error": QStyle.StandardPixmap.SP_MessageBoxCritical,
+    "warn": QStyle.StandardPixmap.SP_MessageBoxWarning,
+}
+
+#: The object name of the icon a mark adds, so clearing takes off ours alone.
+MARK_ACTION_NAME: Final[str] = "platterpusFieldMark"
+
+#: The dynamic property the icon keeps its level in, for the tests to read.
+MARK_LEVEL_PROPERTY: Final[str] = "platterpusMarkLevel"
 
 #: The border's width. Twice the 1 px frame it replaces, so the mark is a change
 #: of shape as well as of colour; a shape is what forced colours leave.
 BORDER_PX: Final[int] = 2
 
-#: The dynamic property a marked label keeps its own text in, so unmarking puts
-#: back exactly what the form wrote, whatever it was (a goal's ◆ included).
-LABEL_TEXT_PROPERTY: Final[str] = "platterpusUnmarkedText"
-
-#: The same for the field's own accessible description: a row a goal sets says
-#: so there ("A goal sets this option.", `settings_groups`), and a mark must not
-#: take that away, during or after.
+#: The dynamic property a marked field keeps its own accessible description in:
+#: a row a goal sets says so there ("A goal sets this option.",
+#: `settings_groups`), and a mark must not take that away, during or after.
 DESCRIPTION_PROPERTY: Final[str] = "platterpusUnmarkedDescription"
-
-
-def form_label_for(field: QWidget, root: QWidget) -> QLabel | None:
-    """The label of the form row ``field`` sits in, under ``root``; None if none.
-
-    The field may be the row's own widget or inside it (an edit beside its
-    Choose a folder… button), so each of its ancestors up to ``root`` is asked
-    of every form layout under ``root``.
-    """
-    forms = root.findChildren(QFormLayout)
-    current: QWidget | None = field
-    while current is not None and current is not root:
-        for form in forms:
-            label = form.labelForField(current)
-            if isinstance(label, QLabel):
-                return label
-        current = current.parentWidget()
-    return None
 
 
 def border_style(level: str, root: QWidget) -> str:
@@ -90,9 +92,35 @@ def border_style(level: str, root: QWidget) -> str:
     return f"border: {BORDER_PX}px solid {colour};"
 
 
-def _unmarked_text(label: QLabel) -> str:
-    kept = label.property(LABEL_TEXT_PROPERTY)
-    return kept if isinstance(kept, str) else label.text()
+def icon_host(field: QWidget) -> QLineEdit | None:
+    """Where the icon goes: the field itself, or a spin box's own edit; else none."""
+    if isinstance(field, QLineEdit):
+        return field
+    if isinstance(field, QAbstractSpinBox):
+        return field.lineEdit()
+    return None
+
+
+def mark_level(field: QWidget) -> str:
+    """The level of the icon a mark put on ``field``, or ``""`` if it has none."""
+    host = icon_host(field)
+    if host is None:
+        return ""
+    for action in host.actions():
+        if action.objectName() == MARK_ACTION_NAME:
+            level = action.property(MARK_LEVEL_PROPERTY)
+            return level if isinstance(level, str) else ""
+    return ""
+
+
+def _take_icon_off(field: QWidget) -> None:
+    host = icon_host(field)
+    if host is None:
+        return
+    for action in host.actions():
+        if action.objectName() == MARK_ACTION_NAME:
+            host.removeAction(action)
+            action.deleteLater()
 
 
 def _unmarked_description(field: QWidget) -> str:
@@ -112,18 +140,25 @@ def mark_field(field: QWidget, level: str, message: str, root: QWidget) -> None:
     own = _unmarked_description(field)
     field.setProperty(DESCRIPTION_PROPERTY, own)
     field.setAccessibleDescription(f"{message} {own}".strip())
-    label = form_label_for(field, root)
-    if label is not None:
-        text = _unmarked_text(label)
-        label.setProperty(LABEL_TEXT_PROPERTY, text)
-        label.setText(f"{MARKERS.get(level, MARKERS['error'])} {text}")
+    _take_icon_off(field)
+    host = icon_host(field)
+    if host is not None:
+        known = level if level in ICONS else "error"
+        action = host.addAction(
+            QApplication.style().standardIcon(ICONS[known]),
+            QLineEdit.ActionPosition.TrailingPosition,
+        )
+        action.setObjectName(MARK_ACTION_NAME)
+        action.setProperty(MARK_LEVEL_PROPERTY, known)
+        # The banner's sentence may quote what was typed: shown as written.
+        action.setToolTip(plain_tooltip(message))
 
 
-def clear_field(field: QWidget, root: QWidget) -> None:
-    """Take every mark off ``field`` and put its own words back, label and all.
+def clear_field(field: QWidget) -> None:
+    """Take every mark off ``field`` and put its own description back.
 
     A field never marked returns at once: Settings clears every field on every
-    keystroke, and the label search walks the whole window.
+    keystroke.
     """
     field.setStyleSheet("")
     own = field.property(DESCRIPTION_PROPERTY)
@@ -131,9 +166,4 @@ def clear_field(field: QWidget, root: QWidget) -> None:
         return
     field.setAccessibleDescription(own)
     field.setProperty(DESCRIPTION_PROPERTY, None)
-    label = form_label_for(field, root)
-    if label is not None:
-        kept = label.property(LABEL_TEXT_PROPERTY)
-        if isinstance(kept, str):
-            label.setText(kept)
-            label.setProperty(LABEL_TEXT_PROPERTY, None)
+    _take_icon_off(field)
