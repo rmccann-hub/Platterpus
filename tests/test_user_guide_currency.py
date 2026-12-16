@@ -78,6 +78,7 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "extra_output_formats": "Also make",
     "opus_bitrate_kbps": "Opus bitrate",
     "vorbis_quality": "Vorbis quality",
+    "aac_bitrate_kbps": "AAC bitrate",
     "m3u_playlist": "M3U playlist",
     "rip_goal": "Goal",
     # Unattended testing. Documented, not exempted: it is a visible control in the

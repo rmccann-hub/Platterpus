@@ -113,6 +113,8 @@ class CtdbRepairContext:
     #: "Do all" of 2026-12-05), so a re-made copy matches the first.
     opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT
     vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT
+    #: AAC's bitrate as this rip made it (TASKS R318), for the same reason.
+    aac_bitrate_kbps: int = transcode.AAC_BITRATE_KBPS_DEFAULT
     #: The image and the de-emphasised copy are made from the FLACs too, so a
     #: repair makes them again (TASKS R201, R203); None when none was asked.
     extras_plan: derived_extras.ExtrasPlan | None = None
@@ -462,6 +464,7 @@ class CtdbRepairMixin(MainWindowShared):
                     mp3_vbr_quality=context.mp3_vbr_quality,
                     opus_bitrate_kbps=context.opus_bitrate_kbps,
                     vorbis_quality=context.vorbis_quality,
+                    aac_bitrate_kbps=context.aac_bitrate_kbps,
                 )
             except Exception:  # noqa: BLE001 — must never crash the GUI
                 log.exception("re-deriving after the CTDB repair failed unexpectedly")

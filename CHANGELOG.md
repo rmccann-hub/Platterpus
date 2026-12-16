@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- AAC is a new output format, made from the FLAC master like the others: Settings' Output format and *Also make* offer it, with an *AAC bitrate* setting (96 to 320 kbps, 256 by default). ffmpeg's own AAC encoder writes an `.m4a` with the common tags and the cover inside, and each copy is decoded whole to check it. ALAC and AAC both write `.m4a`, so Settings refuses the pair and the encoder refuses to overwrite one with the other (TASKS R318).
+
 ### Changed
 
 - Every release now re-checks the EAC parity record before it ships. `docs/eac-parity.md` names the release it was last checked for, the release check refuses a new version until it is moved, and a test keeps its status table in step with the task list on every change (TASKS R364, the owner's rule of 2026-12-16). The fork is asked to keep its own parity record the same way.

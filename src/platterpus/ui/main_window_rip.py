@@ -2571,6 +2571,7 @@ class RipMixin(MainWindowShared):
                     mp3_vbr_quality=self._config.mp3_vbr_quality,
                     opus_bitrate_kbps=self._config.opus_bitrate_kbps,
                     vorbis_quality=self._config.vorbis_quality,
+                    aac_bitrate_kbps=self._config.aac_bitrate_kbps,
                     restore_colons=restore_colons,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
@@ -2611,6 +2612,7 @@ class RipMixin(MainWindowShared):
                         mp3_vbr_quality=self._config.mp3_vbr_quality,
                         opus_bitrate_kbps=self._config.opus_bitrate_kbps,
                         vorbis_quality=self._config.vorbis_quality,
+                        aac_bitrate_kbps=self._config.aac_bitrate_kbps,
                         extras_plan=extras_plan,
                         log_file=Path(log_path),
                         flac_verify=bool(
@@ -2795,6 +2797,7 @@ class RipMixin(MainWindowShared):
         mp3_vbr_quality: int = 0,
         opus_bitrate_kbps: int = 160,
         vorbis_quality: int = 6,
+        aac_bitrate_kbps: int = 256,
         restore_colons: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
@@ -3020,6 +3023,7 @@ class RipMixin(MainWindowShared):
                         mp3_vbr_quality=mp3_vbr_quality,
                         opus_bitrate_kbps=opus_bitrate_kbps,
                         vorbis_quality=vorbis_quality,
+                        aac_bitrate_kbps=aac_bitrate_kbps,
                         runner=transcode_counter.counting(TRANSCODE_RUNNER),
                     )
                 except Exception:  # noqa: BLE001 — must never crash the GUI

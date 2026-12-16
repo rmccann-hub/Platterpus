@@ -2163,7 +2163,7 @@ file; **Skip** is recorded and not done, with the reason; **Done** is already ou
 | 25 | Rip on insert, off by default | fre:ac ([discussion][h-freac-auto]), Sound Juicer ([NEWS][h-sj-news]), dBpoweramp Batch Ripper ([batch][h-dbp-batch]) | Convenience | **Done 2026-12-05** | Settings → *When a disc goes in*: a disc MusicBrainz matched after it went in starts after a 10 s countdown with Cancel; never unknown, never during a rip or test run | R214 |
 | 26 | Several drives at once; auto-loaders | fre:ac ([HA][h-freac-ha]), dBpoweramp ([batch][h-dbp-batch]) | Convenience | **Skip**: two drives declined on the owner's word, 2026-11-25; robots out of scope | *"whether to rip from two drives at once (R215) no."* (PLANNING KDD-48) | R215 (closed) |
 | 27 | Several output formats in one rip | dBpoweramp, cyanrip `-o` ([README][h-cy]), Rubyripper, abcde, Asunder ([site][h-asu]) | Convenience | **Done 2026-12-05**: Settings' *Also make* | The transcode adapter loops over the chosen formats | R216 |
-| 28 | More formats: ALAC, Opus, Vorbis, AIFF; AAC | dBpoweramp, XLD, EZ CD, fre:ac, cyanrip, Asunder | Convenience | **Done 2026-12-05** for ALAC, Opus, Vorbis and AIFF (AAC later), approved by the owner 2026-11-25 | *"we can do this"* (PLANNING KDD-48); each derived from the FLAC master through the one transcode adapter, and rule #4's list amended when the first ships | R217 |
+| 28 | More formats: ALAC, Opus, Vorbis, AIFF; AAC | dBpoweramp, XLD, EZ CD, fre:ac, cyanrip, Asunder | Convenience | **Done 2026-12-05** for ALAC, Opus, Vorbis and AIFF, and **2026-12-16** for AAC (R318, ffmpeg's own encoder at a bitrate setting), approved by the owner 2026-11-25 | *"we can do this"* (PLANNING KDD-48); each derived from the FLAC master through the one transcode adapter, and rule #4's list amended when the first ships | R217 |
 | 29 | M3U playlist | whipper ([HA][h-whip-ha]), Rubyripper, Asunder, K3b ([blog][h-k3b-blog]) | Parity | **Done 2026-12-05**, off by default | Trivial | R218 |
 | 30 | Shut down after ripping; eject only when secure; stop after an insecure track | dBpoweramp ([advanced][h-dbp-adv]) | Convenience | **Done** in part; the rest **Skip** | Auto-eject already waits for a successful rip and never ejects a failed or cancelled one (`ui/main_window_rip.py:2564`); whether a rip with an unverified track counts as successful was not checked. Shutting the machine down is the desktop's job | — |
 | 31 | Writing a disc with offset-corrected audio and CD-TEXT | EAC ([features][h-eacorg-feat]), EZ CD, K3b | — | **Skip**, out of scope | Writing a disc is not this project | — |
@@ -2198,7 +2198,7 @@ read its status there, not here.
 | AccurateRip submission | R52 | **Deferred** on the owner's word |
 | HTOA | — | Out of scope on the owner's word |
 | `Track quality` | R221 | **Decided** 2026-12-02: kept as `(not reported by the ripper)` |
-| More encoders | R217, R318 | ALAC, AIFF, Opus and Vorbis **done** 2026-12-05 (R217); AAC **open** (R318) |
+| More encoders | R217, R318 | ALAC, AIFF, Opus and Vorbis **done** 2026-12-05 (R217); AAC **done** 2026-12-16 (R318), not yet made on the rig |
 | The tray lock | R223 | **Built** 2026-12-03; **open** until the rig shows it |
 | TOC manipulation | R222 | **Closed** 2026-12-09: the 2026-12-04 census found no protected disc |
 | M3U playlist | R218 | **Done** 2026-12-05 |

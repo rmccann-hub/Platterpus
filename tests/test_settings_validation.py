@@ -529,6 +529,7 @@ _BAD_VALUES: dict[str, object] = {
     "extra_output_formats": "mp3,flac",  # the master is not an extra format
     "opus_bitrate_kbps": 512,  # past the 256 cap
     "vorbis_quality": -1,  # libvorbis's speech grade, below the 0 floor
+    "aac_bitrate_kbps": 64,  # below the 96 floor (TASKS R318)
     "m3u_playlist": "yes",  # a string where a bool belongs
     "output_format": "ogg",  # bad enum
     "cover_art": "sometimes",  # bad enum
@@ -1295,7 +1296,7 @@ def test_a_hand_edited_impossible_pair_is_reset_whole_and_said_so(
         ("opus;alac", "lowercase"),
         ("opus,,alac", "empty entry"),
         ("flac", "always made"),
-        ("aac", "is not a format"),
+        ("ape", "is not a format"),
         ("opus,opus", "twice"),
     ],
 )
@@ -1321,3 +1322,26 @@ def test_a_good_extra_formats_list_passes_and_the_output_format_is_a_warning() -
         "extra_output_formats"
     ]
     assert not sv.errors_only(whole)
+
+
+@pytest.mark.parametrize(
+    ("output_format", "extras"),
+    [("flac", "alac,aac"), ("alac", "aac"), ("aac", "alac"), ("mp3", "aac, alac")],
+)
+def test_two_formats_that_write_one_extension_are_refused(
+    output_format: str, extras: str
+) -> None:
+    """TASKS R318: ALAC and AAC both write `.m4a` beside the FLAC, so one would
+    overwrite the other's files. An error naming both and the extension, whether
+    the pair is two ticks or the Output format and a tick."""
+    issues = sv.validate_extra_output_formats(extras, output_format)
+    errors = [i for i in issues if i.is_error()]
+    assert len(errors) == 1, issues
+    assert "alac" in errors[0].message and "aac" in errors[0].message
+    assert ".m4a" in errors[0].message
+    whole = sv.validate_config(
+        Config(output_format=output_format, extra_output_formats=extras)
+    )
+    assert any(i.field == "extra_output_formats" for i in sv.errors_only(whole))
+    # AAC on its own, beside any other format, is fine.
+    assert sv.validate_extra_output_formats("aac,opus,wavpack", "flac") == []

@@ -260,6 +260,7 @@ than the UI it stands in for.
 | `extra_output_formats` | text |
 | `opus_bitrate_kbps` | integer |
 | `vorbis_quality` | integer |
+| `aac_bitrate_kbps` | integer |
 | `m3u_playlist` | boolean (on/off) |
 | `rip_goal` | text |
 | `update_channel` | text |
@@ -1479,6 +1480,10 @@ found nothing wrong*.
     },
     {
       "field": "vorbis_quality",
+      "type": "integer"
+    },
+    {
+      "field": "aac_bitrate_kbps",
       "type": "integer"
     },
     {

@@ -103,6 +103,8 @@ OPUS_BITRATE_MIN: int = transcode.OPUS_BITRATE_KBPS_MIN
 OPUS_BITRATE_MAX: int = transcode.OPUS_BITRATE_KBPS_MAX
 VORBIS_QUALITY_MIN: int = transcode.VORBIS_QUALITY_MIN
 VORBIS_QUALITY_MAX: int = transcode.VORBIS_QUALITY_MAX
+AAC_BITRATE_MIN: int = transcode.AAC_BITRATE_KBPS_MIN  # TASKS R318
+AAC_BITRATE_MAX: int = transcode.AAC_BITRATE_KBPS_MAX
 
 # Windows/NTFS/exFAT portability hazards in a naming template's LITERAL text
 # (maintainer-approved warning, 2026-07-21 — see docs/dependency-contracts.md
@@ -248,6 +250,7 @@ def validate_config(config: Config) -> list[ValidationIssue]:
         ("mp3_vbr_quality", MP3_QUALITY_MIN, MP3_QUALITY_MAX, "MP3 VBR quality"),
         ("opus_bitrate_kbps", OPUS_BITRATE_MIN, OPUS_BITRATE_MAX, "Opus bitrate"),
         ("vorbis_quality", VORBIS_QUALITY_MIN, VORBIS_QUALITY_MAX, "Vorbis quality"),
+        ("aac_bitrate_kbps", AAC_BITRATE_MIN, AAC_BITRATE_MAX, "AAC bitrate"),
     ):
         run(
             field_name,
@@ -450,6 +453,7 @@ def validated_field_names() -> frozenset[str]:
             "mp3_vbr_quality",
             "opus_bitrate_kbps",
             "vorbis_quality",
+            "aac_bitrate_kbps",
             "output_format",
             "extra_output_formats",
             "cover_art",
@@ -1258,6 +1262,20 @@ def validate_extra_output_formats(
         elif name in seen:
             issues.append(
                 ValidationIssue(field, f"{EXTRA_FORMATS_LABEL} lists {name} twice.")
+            )
+        elif clash := transcode.extension_clash(
+            name, [str(output_format), *(n for n in names if n in seen)]
+        ):
+            # TASKS R318: ALAC and AAC both write `.m4a` beside the FLAC, so
+            # one would overwrite the other's files. An error, not a warning:
+            # unlike a format named twice, saving it loses one of them.
+            ext = transcode.extension_for(name)
+            issues.append(
+                ValidationIssue(
+                    field,
+                    f"{name} and {clash} both write .{ext} files beside the "
+                    "FLAC, so one would overwrite the other; choose one of them.",
+                )
             )
         elif name == output_format:
             issues.append(
