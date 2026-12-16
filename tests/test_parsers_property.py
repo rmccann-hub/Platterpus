@@ -1096,3 +1096,87 @@ def test_the_metaflac_tag_export_parser_never_raises(text: str) -> None:
     assert isinstance(tags, tuple) and len(tags) <= MAX_TAGS
     assert all(isinstance(n, str) and isinstance(v, str) for n, v in tags)
     assert all(n and n == n.strip() for n, _ in tags)
+
+
+@given(_any_text)
+def test_the_metaflac_stream_length_parser_never_raises(text: str) -> None:
+    """The lyrics lookup's reading of `metaflac --show-sample-rate
+    --show-total-samples` (TASKS R352): a positive length or None, never raised."""
+    from platterpus.parsers.metaflac_tags import parse_stream_seconds
+
+    seconds = parse_stream_seconds(text)
+    assert seconds is None or (isinstance(seconds, float) and seconds > 0)
+
+
+# --- LRCLIB's answer (TASKS R352) ---------------------------------------------
+
+#: A record of an arbitrary shape, keyed by the fields the parser reads as well
+#: as by random keys, so the field-by-field `isinstance` checks are reached.
+_LRCLIB_FIELDS = st.sampled_from(
+    [
+        "id",
+        "trackName",
+        "artistName",
+        "albumName",
+        "duration",
+        "instrumental",
+        "plainLyrics",
+        "syncedLyrics",
+        "name",
+        "message",
+    ]
+)
+_JSON_VALUE = st.recursive(
+    st.none()
+    | st.booleans()
+    | st.integers()
+    | st.floats(allow_nan=False, allow_infinity=False)
+    | st.text(max_size=200),
+    lambda children: (
+        st.lists(children, max_size=4)
+        | st.dictionaries(st.text(max_size=16), children, max_size=4)
+    ),
+    max_leaves=20,
+)
+
+
+def _check_lrclib_record(raw: bytes | str) -> None:
+    from platterpus.parsers.lrclib_reply import (
+        MAX_LYRICS_BYTES,
+        MAX_NAME_CHARS,
+        parse_error,
+        parse_record,
+    )
+
+    record = parse_record(raw)
+    assert record.readable or record.problem
+    for name in (record.track_name, record.artist_name, record.album_name):
+        assert isinstance(name, str) and len(name) <= MAX_NAME_CHARS
+        assert "\x00" not in name and "\n" not in name
+    for text in (record.plain_lyrics, record.synced_lyrics):
+        assert isinstance(text, str) and "\x00" not in text and "\r" not in text
+        assert len(text.encode("utf-8")) <= MAX_LYRICS_BYTES
+    assert record.duration_s is None or record.duration_s >= 0
+    assert record.record_id is None or type(record.record_id) is int
+    words = parse_error(raw)
+    assert len(words.name) <= MAX_NAME_CHARS and len(words.message) <= MAX_NAME_CHARS
+
+
+@given(st.one_of(_any_text, st.binary(max_size=2000)))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_lrclib_reply_parser_never_raises_on_arbitrary_bytes(
+    raw: bytes | str,
+) -> None:
+    """LRCLIB's answer is a server's bytes: whatever comes back, a screened record
+    (or a reason it could not be read), and LRCLIB's own words for an error."""
+    _check_lrclib_record(raw)
+
+
+@given(st.dictionaries(st.one_of(_LRCLIB_FIELDS, st.text(max_size=8)), _JSON_VALUE))
+@settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])
+def test_the_lrclib_reply_parser_never_raises_on_arbitrary_json(
+    document: dict[str, object],
+) -> None:
+    """Well-formed JSON of any shape, keyed by the fields the parser reads: what
+    plain text never reaches is the field-by-field validation."""
+    _check_lrclib_record(json.dumps(document))

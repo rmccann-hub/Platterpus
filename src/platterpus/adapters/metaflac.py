@@ -31,7 +31,7 @@ import subprocess
 from pathlib import Path
 
 from platterpus import diagnostics
-from platterpus.parsers.metaflac_tags import parse_exported_tags
+from platterpus.parsers.metaflac_tags import parse_exported_tags, parse_stream_seconds
 
 log = logging.getLogger(__name__)
 
@@ -107,6 +107,19 @@ class MetaflacAdapter:
         """
         output = self._run(["--export-tags-to=-", str(flac_path)])
         return parse_exported_tags(output)
+
+    def stream_seconds(self, flac_path: Path) -> float | None:
+        """The FLAC's length in seconds, from its own STREAMINFO, or None.
+
+        For the lyrics lookup (TASKS R352), which asks by the track's length: the
+        file's own count of samples is the length of what was ripped. None when
+        metaflac's answer cannot be read. Raises :class:`MetaflacError`, recorded
+        in full first, like every call. Blocking: never on the GUI thread.
+        """
+        output = self._run(
+            ["--show-sample-rate", "--show-total-samples", str(flac_path)]
+        )
+        return parse_stream_seconds(output)
 
     def write_tags(self, flac_path: Path, tags: dict[str, str]) -> None:
         """Set each `key=value` in `tags` on `flac_path`.

@@ -14,7 +14,7 @@ def _service_entries() -> list[Entry]:
     import musicbrainzngs.musicbrainz as mb_library
 
     from platterpus import help_content
-    from platterpus.adapters import accuraterip_db, cover_art, ctdb_client
+    from platterpus.adapters import accuraterip_db, cover_art, ctdb_client, lrclib_query
     from platterpus.deps import fork_source, host_setup, registry, ripper_manifest
     from platterpus.update_attestation import OIDC_ISSUER, PREDICATE_TYPE
     from platterpus.update_check import RELEASES_API_URL, RELEASES_PAGE_URL
@@ -121,6 +121,17 @@ def _service_entries() -> list[Entry]:
             "Front cover images for the identified release.",
             data=(("outbound", "release MBID"), ("inbound", "cover image")),
             props=((_P + "url-template", cover_art.COVER_URL_TEMPLATE),),
+        ),
+        service(
+            "lrclib",
+            "LRCLIB",
+            "LRCLIB (lrclib.net)",
+            sorted({lrclib_query.BASE_URL, lrclib_query.GET_URL}),
+            "runtime (lyrics after a rip, only with Settings' Lyrics on)",
+            ["src/platterpus/adapters/lrclib.py"],
+            "Each ripped track's lyrics, written only on an exact match by title, artist, album and length (TASKS R352, approved by the owner on 2026-12-12). No account or key.",
+            data=(("outbound", "title, artist, album, length"), ("inbound", "lyrics")),
+            props=((_P + "user-agent-contact", help_content.REPO_URL),),
         ),
         service(
             "ctdb",
