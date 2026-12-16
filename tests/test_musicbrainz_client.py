@@ -506,3 +506,152 @@ def test_release_by_mbid_with_no_disc_context_still_returns_a_release(
 
     assert len(detail.tracks) == 18, "the documented fallback is the first medium"
     assert detail.summary.total_discs == 4
+
+
+# --- Classical work and movement tags (TASKS R213) ---------------------------
+
+
+def _classical_release(parents: int = 2, movements: int = 2) -> dict[str, Any]:
+    """A one-disc release whose tracks are movements of ``parents`` works,
+    in musicbrainzngs's shape (measured on a real release, 2026-12-16; see
+    `tests/test_classical_tags.py`)."""
+    tracks = []
+    number = 0
+    for parent in range(1, parents + 1):
+        for movement in range(1, movements + 1):
+            number += 1
+            part_of = {
+                "type": "parts",
+                "direction": "backward",
+                "ordering-key": str(movement),
+                "work": {"id": f"parent-{parent}", "title": f"Work {parent}"},
+            }
+            work = {
+                "id": f"w{number}",
+                "title": f"Work {parent}: Movement {movement}",
+                "work-relation-list": [part_of],
+                "artist-relation-list": [
+                    {"type": "composer", "artist": {"name": f"Composer {parent}"}}
+                ],
+            }
+            tracks.append(
+                {
+                    "position": str(number),
+                    "recording": {
+                        "title": f"Track {number}",
+                        "work-relation-list": [{"type": "performance", "work": work}],
+                    },
+                }
+            )
+    return {
+        "release": {
+            "id": "rel",
+            "title": "Classical",
+            "medium-list": [
+                {"position": "1", "track-count": len(tracks), "track-list": tracks}
+            ],
+        }
+    }
+
+
+def _parts(count: int) -> dict[str, Any]:
+    return {
+        "work": {
+            "work-relation-list": [
+                {"type": "parts", "direction": "forward", "ordering-key": str(n)}
+                for n in range(1, count + 1)
+            ]
+        }
+    }
+
+
+def test_release_by_mbid_reads_the_work_tags_and_asks_each_parent_once(
+    client: MusicBrainzNgsImpl, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (R213): the release fetch asked for no work relationships, so
+    no track could carry WORK, MOVEMENT or COMPOSER. Each parent work is asked
+    for its parts once, through the adapter, for MOVEMENTTOTAL."""
+    captured: dict[str, Any] = {}
+    asked: list[tuple[str, list[str]]] = []
+
+    def release(mbid: str, **kwargs: Any) -> dict[str, Any]:
+        captured.update(kwargs)
+        return _classical_release()
+
+    def work(work_id: str, includes: list[str]) -> dict[str, Any]:
+        asked.append((work_id, includes))
+        return _parts(4)
+
+    monkeypatch.setattr(musicbrainzngs, "get_release_by_id", release)
+    monkeypatch.setattr(musicbrainzngs, "get_work_by_id", work)
+
+    detail = client.release_by_mbid("rel", disc_track_count=4)
+
+    for include in (
+        "recording-level-rels",
+        "work-level-rels",
+        "work-rels",
+        "artist-rels",
+    ):
+        assert include in captured["includes"], include
+    assert asked == [("parent-1", ["work-rels"]), ("parent-2", ["work-rels"])]
+    third = detail.tracks[2].classical
+    assert (third.work, third.movement_name, third.movement_number) == (
+        "Work 2",
+        "Movement 1",
+        1,
+    )
+    assert third.movement_total == 4 and third.composer == "Composer 2"
+
+
+def test_a_failed_parent_lookup_leaves_the_total_out_and_asks_no_more(
+    client: MusicBrainzNgsImpl,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A stalled network must not cost one timeout per work: the first failure
+    stops the lookups, and the release still loads with every other tag."""
+    asked: list[str] = []
+
+    def work(work_id: str, includes: list[str]) -> dict[str, Any]:
+        asked.append(work_id)
+        raise musicbrainzngs.NetworkError("offline")
+
+    monkeypatch.setattr(
+        musicbrainzngs, "get_release_by_id", lambda *a, **kw: _classical_release(3)
+    )
+    monkeypatch.setattr(musicbrainzngs, "get_work_by_id", work)
+
+    with caplog.at_level("WARNING"):
+        detail = client.release_by_mbid("rel", disc_track_count=6)
+
+    assert asked == ["parent-1"]
+    assert all(t.classical.movement_total is None for t in detail.tracks)
+    assert detail.tracks[5].classical.movement_number == 2
+    assert any("MOVEMENTTOTAL left out" in r.getMessage() for r in caplog.records)
+
+
+def test_no_more_than_the_cap_of_parent_works_is_asked_for(
+    client: MusicBrainzNgsImpl, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from platterpus.adapters.musicbrainz_client import MAX_PARENT_LOOKUPS
+
+    asked: list[str] = []
+
+    def work(work_id: str, includes: list[str]) -> dict[str, Any]:
+        asked.append(work_id)
+        return _parts(1)
+
+    many = MAX_PARENT_LOOKUPS + 3
+    monkeypatch.setattr(
+        musicbrainzngs,
+        "get_release_by_id",
+        lambda *a, **kw: _classical_release(many, movements=1),
+    )
+    monkeypatch.setattr(musicbrainzngs, "get_work_by_id", work)
+
+    detail = client.release_by_mbid("rel", disc_track_count=many)
+
+    assert len(asked) == MAX_PARENT_LOOKUPS
+    totals = [t.classical.movement_total for t in detail.tracks]
+    assert totals == [1] * MAX_PARENT_LOOKUPS + [None] * 3

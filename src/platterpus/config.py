@@ -464,6 +464,9 @@ class Config:
     # 10, 6.
     opus_bitrate_kbps: int = 160
     vorbis_quality: int = 6
+    # AAC's bitrate in kbit/s, for every AAC copy (TASKS R318): ffmpeg's own
+    # `aac` encoder, 96 to 320, 256 by default (`transcode.AAC_BITRATE_KBPS_*`).
+    aac_bitrate_kbps: int = 256
     # An M3U playlist beside the tracks, one for the FLACs and one for each other
     # format the rip made (TASKS R218, `playlist.py`). Off by default: it is a
     # file in every album folder nobody asked for, and a music library imports

@@ -438,7 +438,7 @@ def check_ffmpeg(binary_name: str = "ffmpeg") -> ProbeResult:
     (the master), and a non-FLAC choice is a post-rip ffmpeg transcode of that
     FLAC — WavPack (`-c:a wavpack`), MP3 (libmp3lame), WAV (pcm_s16le), and
     since TASKS R217 ALAC (alac), AIFF (pcm_s16be), Opus (libopus) and Vorbis
-    (libvorbis).
+    (libvorbis), and since TASKS R318 AAC (ffmpeg's own aac).
     Optional: its absence just disables non-FLAC output (FLAC ripping is
     unaffected, and the FLAC master is always kept). ffmpeg prints its version
     to `-version` (single dash, unlike the GNU `--version` the other probes use).

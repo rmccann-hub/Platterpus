@@ -27,13 +27,14 @@ import re
 import socket
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, replace
 from typing import Any, Final
 
 import musicbrainzngs
 
-from platterpus import diagnostics
+from platterpus import classical_tags, diagnostics
+from platterpus.classical_tags import ClassicalTags
 from platterpus.medium_select import MediumChoice, select_medium
 
 log = logging.getLogger(__name__)
@@ -136,6 +137,9 @@ class TrackSummary:
     artist_credit: str = ""
     length_ms: int | None = None
     isrc: str = ""  # recording ISRC, when MB has one (requires the "isrcs" include)
+    #: The work and movement tags MusicBrainz's work relationships state for the
+    #: recording (TASKS R213, `classical_tags.py`); empty when it states none.
+    classical: ClassicalTags = ClassicalTags()
 
 
 @dataclass(frozen=True)
@@ -375,6 +379,15 @@ class MusicBrainzNgsImpl(MusicBrainzClient):
                         # track count — so this include is what makes the
                         # authoritative match possible at all.
                         "discids",
+                        # TASKS R213: each recording's performance of a work,
+                        # that work's composers and the work it is a numbered
+                        # part of (`classical_tags.from_recording`). The
+                        # `-level-rels` pair is what makes the two relationship
+                        # includes reach the recordings and their works.
+                        "recording-level-rels",
+                        "work-level-rels",
+                        "work-rels",
+                        "artist-rels",
                     ],
                 )
         except musicbrainzngs.WebServiceError as exc:
@@ -383,11 +396,12 @@ class MusicBrainzNgsImpl(MusicBrainzClient):
             ) from exc
 
         try:
-            return _release_detail(response, disc_id, disc_track_count)
+            detail = _release_detail(response, disc_id, disc_track_count)
         except _MALFORMED as exc:
             raise MusicBrainzQueryError(
                 _record_mb_failure("MB release answer was malformed", exc, mbid)
             ) from exc
+        return _with_movement_totals(detail, _fetch_part_count)
 
     def search_releases(
         self, *, artist: str, title: str, limit: int
@@ -695,6 +709,7 @@ def _tracks_from_medium(medium: _MbObject) -> tuple[TrackSummary, ...]:
                 ),
                 length_ms=length_ms,
                 isrc=_first_isrc(recording),
+                classical=classical_tags.from_recording(recording),
             )
         )
     return tuple(tracks)
@@ -787,3 +802,75 @@ def _safe_int(value: object) -> int | None:
         return int(str(value))
     except (ValueError, TypeError):
         return None
+
+
+# --- Movement counts (TASKS R213) --------------------------------------------
+#
+# A movement's MOVEMENTTOTAL is how many parts its parent work has, and the
+# release answer names the parent without its parts. So each parent work is
+# asked for once, after the release, on the same worker thread and through the
+# same lock and timeout as every other call. Bounded twice, because each call
+# costs MusicBrainz's one-request-a-second limit and, on a stalled network, the
+# whole timeout: at most `MAX_PARENT_LOOKUPS` works, and none after the first
+# that fails. A count not fetched is a tag left out, never a guess.
+
+#: The most parent works asked about for one release. A disc of whole works has
+#: a handful; a disc of single movements from many works (an "adagios" album)
+#: could have twenty, and twenty more seconds of lookup is not worth one tag.
+MAX_PARENT_LOOKUPS: Final[int] = 8
+
+#: Asks MusicBrainz how many numbered parts one work has (None when it cannot
+#: tell). Raises :class:`MusicBrainzQueryError` when the call itself fails.
+type PartCounter = Callable[[str], int | None]
+
+
+def _fetch_part_count(work_id: str) -> int | None:
+    """One parent work's count of numbered parts, from MusicBrainz."""
+    try:
+        with _socket_timeout(_MB_TIMEOUT_S):
+            response = musicbrainzngs.get_work_by_id(work_id, includes=["work-rels"])
+    except musicbrainzngs.WebServiceError as exc:
+        raise MusicBrainzQueryError(
+            _record_mb_failure("MB work lookup failed", exc, work_id)
+        ) from exc
+    return classical_tags.movement_total_from_work(response)
+
+
+def _with_movement_totals(detail: ReleaseDetail, count: PartCounter) -> ReleaseDetail:
+    """``detail`` with each movement's MOVEMENTTOTAL, where MusicBrainz says it.
+
+    Never raises: a failed lookup is logged and leaves the rest unasked.
+    """
+    parents: list[str] = []
+    for track in detail.tracks:
+        work_id = track.classical.parent_work_id
+        if work_id and track.classical.movement_number is not None:
+            if work_id not in parents:
+                parents.append(work_id)
+    if not parents:
+        return detail
+    if len(parents) > MAX_PARENT_LOOKUPS:
+        log.info(
+            "MOVEMENTTOTAL: asking for %d of this release's %d parent works; the "
+            "rest are left without it",
+            MAX_PARENT_LOOKUPS,
+            len(parents),
+        )
+    totals: dict[str, int | None] = {}
+    for work_id in parents[:MAX_PARENT_LOOKUPS]:
+        try:
+            totals[work_id] = count(work_id)
+        except MusicBrainzQueryError as exc:
+            log.warning(
+                "MOVEMENTTOTAL left out: the work lookup failed (%s); no more "
+                "works are asked for this release",
+                exc,
+            )
+            break
+    tracks = tuple(
+        replace(track, classical=track.classical.with_total(totals.get(work_id)))
+        if (work_id := track.classical.parent_work_id) in totals
+        else track
+        for track in detail.tracks
+    )
+    return replace(detail, tracks=tracks)

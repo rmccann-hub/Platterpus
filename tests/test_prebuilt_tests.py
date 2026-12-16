@@ -202,15 +202,19 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: `log` lines for four (still 1197): it keeps the order it always had.
 #: Pinned the same day: `closeconsole.txt`, the Close the console mid-rip test
 #: (its opening, three setup blocks and Z9), 49 steps.
+#: Re-pinned 2026-12-16 for TASKS R318: K9, an AAC rip of track 1 shaped like
+#: K8, after K8, and `set aac_bitrate_kbps 256` in the baseline: 19 steps more in
+#: each Full acceptance run, 1329 to 1348 (1598 expanded); the one-disc file
+#: 1197 to 1216.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "d3ced2d9abfb3be18b07faa1b64de6ed6fb74901b2371323ede7656ba3f49164",
-        1329,
+        "7562463e114a20fadcf48b0c7cac968e9c8118ed2dd9cf6234a708e7eef251c0",
+        1348,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "b2195d0f751ccba676dad38561f776fa20bf9a042151b97d0dd412b7fb673e50",
-        1197,
+        "c0e00f37f1588a42ce36b36745a7b919ec2322726d514cfd792255f6990478d6",
+        1216,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -408,7 +412,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1579),
+        ("full", "fullacceptance.txt", 1598),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
     ],

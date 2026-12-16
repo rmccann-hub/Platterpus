@@ -9,7 +9,7 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 15 minutes  (does it still work?)
 #                     Standard  about an hour     (is a normal rip right?)
-#                     Full      about 14 to 22 hours at the test rig's
+#                     Full      about 14 to 23 hours at the test rig's
 #                               recorded speed (15 to 24 while a newer
 #                               build is tested; Run tests works out
 #                               yours), plus the time you take to swap
@@ -327,6 +327,7 @@ set extra_output_formats ""
 set m3u_playlist off
 set opus_bitrate_kbps 160
 set vorbis_quality 6
+set aac_bitrate_kbps 256
 set update_channel stable
 set ripper_channel stable
 # The session points this at its own rips folder, inside the session folder.
@@ -1978,8 +1979,8 @@ expect-tags
 expect-cover-art
 rig-check
 
-# --- K5-K8. THE FOUR FORMATS ADDED 2026-12-05 (TASKS R217, KDD-48) ---------
-# ALAC, AIFF, Opus and Vorbis, each made from the FLAC master by the one
+# --- K5-K9. THE FIVE FORMATS ADDED 2026-12-05 AND 2026-12-16 (R217, R318) ---
+# ALAC, AIFF, Opus, Vorbis and AAC, each made from the FLAC master by the one
 # transcode adapter. `tests/test_rig_scripts.py` holds this run to ripping in
 # every format the program offers, because a format nobody rips in is a format no
 # hardware run has ever produced. One track each: the transcode is per file, and
@@ -2069,6 +2070,26 @@ expect-tags
 expect-cover-art
 rig-check
 
+log --- K9. AAC: the lossy .m4a, its cover inside ---
+# aac: lossy, so it is proved to decode whole (TASKS R318, added 2026-12-16).
+run-size full
+set output_format aac
+expect output_format aac
+select-tracks 1
+album derived aac (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afteraac
+expect-rip-complete
+expect-derived-output aac
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
 # --- K4. RESTORE THE FORMAT K1-K3 CHANGED ----------------------------------
 # **A restore step, and graded UX accordingly** (regraded 2026-09-14). It was
 # titled "back to FLAC, the archival master" and graded ARCHIVAL, which read as
@@ -2086,7 +2107,7 @@ rig-check
 # FLAC with `verify_flac_after_rip on`, and section N rips it again under the
 # archival preset. Two whole-disc rips are the evidence; a fourth two-track rip
 # here would spend six minutes of drive time re-proving them.
-log --- K4. restore the output format K1-K3 and K5-K8 changed ---
+log --- K4. restore the output format K1-K3 and K5-K9 changed ---
 run-size quick
 set output_format flac
 expect output_format flac

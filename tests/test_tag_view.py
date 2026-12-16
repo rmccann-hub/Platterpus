@@ -343,3 +343,59 @@ def test_after_a_rip_of_this_disc_its_files_are_read_not_another_discs(
     )
     other = window.open_tag_view([1])
     assert NO_RIP_YET in other.text() and len(read) == 1
+
+
+# --- Classical work and movement tags (TASKS R213) ----------------------------
+
+
+def test_the_classical_tags_are_listed_as_the_flac_will_carry_them() -> None:
+    """The tag view lists WORK, MOVEMENTNAME, MOVEMENT, MOVEMENTTOTAL and
+    COMPOSER, read off the rip's own `-t`, under Picard's names."""
+    from platterpus.classical_tags import ClassicalTags
+
+    tags = ClassicalTags(
+        work="Symphony no. 5 in C minor, op. 67",
+        movement_name="Allegro con brio",
+        movement_number=1,
+        movement_total=4,
+        composer="Ludwig van Beethoven",
+    )
+    meta = RipMetadata(tracks=(TrackTag(number=1, title="I", classical=tags),))
+    one = dict(tag_preview.planned_tags(meta, "", 1).tracks[1])
+    assert {k: one[k] for k in ("WORK", "MOVEMENTNAME", "MOVEMENT", "MOVEMENTTOTAL",
+                                "COMPOSER")} == {
+        "WORK": "Symphony no. 5 in C minor, op. 67",
+        "MOVEMENTNAME": "Allegro con brio",
+        "MOVEMENT": "1",
+        "MOVEMENTTOTAL": "4",
+        "COMPOSER": "Ludwig van Beethoven",
+    }  # fmt: skip
+
+
+def test_the_window_hands_the_releases_work_tags_to_the_rip_and_the_view(
+    window: Any,
+) -> None:
+    """From the stored release to the rip's metadata and the tag view: the work
+    tags are MusicBrainz's passthrough, as the ISRC is."""
+    from dataclasses import replace
+
+    from platterpus.classical_tags import ClassicalTags
+
+    detail = _detail()
+    work = ClassicalTags(
+        work="Symphony no. 7 in A major, op. 92",
+        movement_name="Allegretto",
+        movement_number=2,
+        movement_total=4,
+        composer="Ludwig van Beethoven",
+    )
+    detail = replace(
+        detail, tracks=(detail.tracks[0], replace(detail.tracks[1], classical=work))
+    )
+    window._current_disc_id = "disc-1"
+    window._on_mb_release_detail("disc-1", detail)
+    window._track_table.tags_requested.emit([2])
+    text = window._tag_view.text()
+    assert "WORK=Symphony no. 7 in A major, op. 92" in text, text
+    assert "MOVEMENTNAME=Allegretto" in text and "MOVEMENT=2" in text
+    assert "MOVEMENTTOTAL=4" in text and "COMPOSER=Ludwig van Beethoven" in text

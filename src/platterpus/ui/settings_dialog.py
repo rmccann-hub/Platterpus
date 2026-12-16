@@ -75,7 +75,11 @@ from platterpus import (
     option_labels,
     settings_validation,
 )
-from platterpus.adapters.transcode import FORMAT_LOSSES
+from platterpus.adapters.transcode import (
+    FORMAT_LOSSES,
+    extension_clash,
+    extension_for,
+)
 from platterpus.config import Config
 from platterpus.cover_resize import SIZE_CHOICES as COVER_ART_SIZE_CHOICES
 from platterpus.paths import LOG_PATH
@@ -299,6 +303,8 @@ class SettingsDialog(CenteredDialog):
             ("AIFF — lossless PCM, keeps tags and cover art", "aiff"),
             ("Opus — lossy, small, keeps tags; cover beside the files", "opus"),
             ("Vorbis (.ogg) — lossy, keeps tags; cover beside the files", "vorbis"),
+            # TASKS R318: ffmpeg's own AAC encoder, in ALAC's container.
+            ("AAC (.m4a) — lossy, keeps common tags and cover art", "aac"),
         ):
             self._format_combo.addItem(label, value)
         format_index = self._format_combo.findData(config.output_format)
@@ -311,8 +317,8 @@ class SettingsDialog(CenteredDialog):
             "kbps) for portability; WAV is raw PCM with basic tags only (no album "
             "artist, no cover art). ALAC and AIFF are lossless too; Opus (160 "
             "kbps) and Vorbis (quality 6) are lossy, smaller than MP3 for the "
-            "same quality. A line under this box says what the chosen format "
-            "cannot keep."
+            "same quality; AAC (256 kbps) is lossy and plays on Apple devices. A "
+            "line under this box says what the chosen format cannot keep."
         )
         form.addRow("Output format:", self._format_combo)
 
@@ -411,6 +417,20 @@ class SettingsDialog(CenteredDialog):
             "master is always lossless."
         )
         form.addRow("Vorbis quality:", self._vorbis_quality_spin)
+        # AAC's bitrate (TASKS R318): Opus's shape, ffmpeg's own `aac` encoder.
+        self._aac_bitrate_spin: QSpinBox = QSpinBox(self)
+        self._aac_bitrate_spin.setRange(
+            settings_validation.AAC_BITRATE_MIN, settings_validation.AAC_BITRATE_MAX
+        )
+        self._aac_bitrate_spin.setSingleStep(32)
+        self._aac_bitrate_spin.setSuffix(" kbps")
+        self._aac_bitrate_spin.setValue(config.aac_bitrate_kbps)
+        self._aac_bitrate_spin.setToolTip(
+            "AAC encoder bitrate, in kbps: 256 is the default, the rate music "
+            "stores sell AAC at; 96 is the smallest allowed, 320 the largest. "
+            "Only affects AAC copies; the FLAC master is always lossless."
+        )
+        form.addRow("AAC bitrate:", self._aac_bitrate_spin)
         self._update_mp3_quality_enabled()
 
         # --- Made from the kept FLACs after a rip (TASKS R201-R203) ---
@@ -1425,6 +1445,7 @@ class SettingsDialog(CenteredDialog):
             "mp3_vbr_quality": self._mp3_quality_spin.value(),
             "opus_bitrate_kbps": self._opus_bitrate_spin.value(),
             "vorbis_quality": self._vorbis_quality_spin.value(),
+            "aac_bitrate_kbps": self._aac_bitrate_spin.value(),
             "update_channel": self._update_channel_combo.currentData(),
         }
 
@@ -1510,11 +1531,22 @@ class SettingsDialog(CenteredDialog):
         """Grey out the Output format's own box; say what the ticked ones lose."""
         fmt = self._format_combo.currentData()
         self._extra_formats_ticks.set_primary(fmt if isinstance(fmt, str) else "")
-        losses = [
-            f"⚠ {FORMAT_LOSSES[f]}."
-            for f in self._extra_formats_ticks.ticked()
-            if f in FORMAT_LOSSES
-        ]
+        ticked = list(self._extra_formats_ticks.ticked())
+        losses = [f"⚠ {FORMAT_LOSSES[f]}." for f in ticked if f in FORMAT_LOSSES]
+        # TASKS R318: two formats with one file extension (ALAC and AAC, .m4a)
+        # would overwrite each other's files. Said here, as the box is ticked;
+        # Save refuses the pair (`settings_validation`), with the same reason.
+        made = [fmt] if isinstance(fmt, str) else []
+        for f in ticked:
+            clash = extension_clash(f, made)
+            if clash:
+                losses.append(
+                    f"⚠ {f.upper()} and {clash.upper()} both write "
+                    f".{extension_for(f)} files "
+                    "beside the FLAC, so one would overwrite the other; choose "
+                    "one of them."
+                )
+            made.append(f)
         self._extra_formats_warning_label.setText("\n".join(losses))
         self._extra_formats_warning_label.setVisible(bool(losses))
 
@@ -1536,11 +1568,12 @@ class SettingsDialog(CenteredDialog):
 
     def _update_mp3_quality_enabled(self) -> None:
         """Each encoder knob is live only while its format is made: as the
-        Output format, or ticked under Also make (MP3, Opus, Vorbis)."""
+        Output format, or ticked under Also make (MP3, Opus, Vorbis, AAC)."""
         made = {self._format_combo.currentData(), *self._extra_formats_ticks.ticked()}
         self._mp3_quality_spin.setEnabled("mp3" in made)
         self._opus_bitrate_spin.setEnabled("opus" in made)
         self._vorbis_quality_spin.setEnabled("vorbis" in made)
+        self._aac_bitrate_spin.setEnabled("aac" in made)
 
     def _update_read_speed_enabled(self) -> None:
         """The fixed-speed spinner only applies in Fixed mode; in Adaptive-ladder

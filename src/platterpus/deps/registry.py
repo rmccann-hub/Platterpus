@@ -251,8 +251,8 @@ SPECS: list[DependencySpec] = [
         search_string="install ffmpeg Bazzite Fedora host export Distrobox",
         description=(
             "Optional. The encoder for the Output-format feature (KDD-22): "
-            "transcodes the FLAC master to WavPack, MP3, WAV, ALAC, AIFF, Opus or "
-            "Vorbis when a non-FLAC output is selected, AND verifies those derived "
+            "transcodes the FLAC master to WavPack, MP3, WAV, ALAC, AIFF, Opus, "
+            "Vorbis or AAC when a non-FLAC output is selected, AND verifies those derived "
             "files afterward (decode-to-PCM bit-compare for lossless, decode-clean "
             "for the lossy ones). MP3, Opus and Vorbis need the libmp3lame, libopus "
             "and libvorbis encoders, which distribution builds of ffmpeg carry. "
