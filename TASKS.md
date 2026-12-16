@@ -50,7 +50,7 @@ in the archive.
    - **The fork:** `.39`, carrying the repeated stop signal (their round 45 lap 11 S17), what round 46 agrees, and the fork's half of R363. Their lap 1 opens the round.
    - **Ours: one release, 0.7.138, with everything** (the owner, 2026-12-16: *"One release, everything"*):
      - reading `.39` (R322) and the run's fixes: R359 to R362 (done; R360 and R362 built on the owner's decisions of 2026-12-16), R363 (our half built), and R346's notice window;
-     - and the parity and feature rows: R49, R44, R209, R212, R43 (if CTDB accepts us), R318, R213, R137, the pictures (R314 to R316), R292, R225, R352 (lyrics), and R369 (a partial rip's log lists the whole disc's TOC, so Picard reads the right disc ID; found answering R212, placed here on 2026-12-16 when the parity scan listed it).
+     - and the parity and feature rows: R49, R44, R209, R212, R43 (if CTDB accepts us), R318, R213, R137, the pictures (R314 to R316), R292, R225, R352 (lyrics), R369 (a partial rip's log lists the whole disc's TOC, so Picard reads the right disc ID; found answering R212, placed here on 2026-12-16 when the parity scan listed it), and R372 (`.39`'s new lines read in both forms, the fork's round 46 lap 1 S6 to S10; S44 and S45 from their lap 3).
    - **The owner:**
      - the Full acceptance run of `.39` with 0.7.138, the first to reach its end, your turns first (R362);
      - the by-hand session (R96, R293, R308, R302, R55, R204);
@@ -67,13 +67,13 @@ in the archive.
 | Step | Rows | Done | In part | Open | Triaged but open | Not found |
 |---|---|---|---|---|---|---|
 | Round 46, the last planned round: The fork | 1 | 0 | 1 | 0 | 0 | 0 |
-| Round 46, the last planned round: Ours: one release, 0.7.138, with everything | 22 | 10 | 4 | 7 | 1 | 0 |
+| Round 46, the last planned round: Ours: one release, 0.7.138, with everything | 23 | 10 | 5 | 7 | 1 | 0 |
 | Round 46, the last planned round: The owner | 11 | 1 | 2 | 4 | 4 | 0 |
 | After: finished, which is 0.9.0 | 23 | 4 | 2 | 14 | 3 | 0 |
 | Out of scope on the owner's word of 2026-12-09 | 1 | 0 | 0 | 0 | 1 | 0 |
 
 - **Round 46, the last planned round: The fork:** R363 in part.
-- **Round 46, the last planned round: Ours: one release, 0.7.138, with everything:** R322 open, R359 done, R360 done, R361 done, R362 done, R363 in part, R346 in part, R49 in part, R44 done, R209 done, R212 done, R43 in part, R318 done, R213 done, R137 triaged but open, R314 open, R315 open, R316 open, R292 open, R225 open, R352 open, R369 done.
+- **Round 46, the last planned round: Ours: one release, 0.7.138, with everything:** R322 open, R359 done, R360 done, R361 done, R362 done, R363 in part, R346 in part, R49 in part, R44 done, R209 done, R212 done, R43 in part, R318 done, R213 done, R137 triaged but open, R314 open, R315 open, R316 open, R292 open, R225 open, R352 open, R369 done, R372 in part.
 - **Round 46, the last planned round: The owner:** R362 done, R96 triaged but open, R293 open, R308 open, R302 open, R55 triaged but open, R204 in part, R201 in part, R53 triaged but open, R223 triaged but open, R321 open.
 - **After: finished, which is 0.9.0:** R232 open, R233 in part, R234 open, R235 open, R236 done (archived), R237 open, R238 open, R239 done (archived), R240 open, R241 done, R242 open, R158 open, R169 open, R91 triaged but open, R101 triaged but open, R88 triaged but open, R161 open, R162 open, R165 open, R188 in part, R198 open, R199 done, R358 open.
 - **Out of scope on the owner's word of 2026-12-09:** R52 triaged but open.
@@ -86,15 +86,15 @@ The same data for the page *Platterpus road to finished*, republished whenever i
   "generator": "scripts/emit_roadmap.py",
   "source": "TASKS.md",
   "counted": "2026-12-16",
-  "digest": "sha256/16:c5c4b99e55adb673",
+  "digest": "sha256/16:4b3d0e9d6ddc713d",
   "r_table": {"rows": 196, "done": 113, "in_part": 16, "open": 51, "triaged": 16, "missing": 0},
   "steps": [
     {"key": "round46-fork", "title": "Round 46, the last planned round: The fork",
      "counts": {"rows": 1, "done": 0, "in_part": 1, "open": 0, "triaged": 0, "missing": 0},
      "rows": {"R363": "in part"}},
     {"key": "round46-ours", "title": "Round 46, the last planned round: Ours: one release, 0.7.138, with everything",
-     "counts": {"rows": 22, "done": 10, "in_part": 4, "open": 7, "triaged": 1, "missing": 0},
-     "rows": {"R322": "open", "R359": "done", "R360": "done", "R361": "done", "R362": "done", "R363": "in part", "R346": "in part", "R49": "in part", "R44": "done", "R209": "done", "R212": "done", "R43": "in part", "R318": "done", "R213": "done", "R137": "triaged", "R314": "open", "R315": "open", "R316": "open", "R292": "open", "R225": "open", "R352": "open", "R369": "done"}},
+     "counts": {"rows": 23, "done": 10, "in_part": 5, "open": 7, "triaged": 1, "missing": 0},
+     "rows": {"R322": "open", "R359": "done", "R360": "done", "R361": "done", "R362": "done", "R363": "in part", "R346": "in part", "R49": "in part", "R44": "done", "R209": "done", "R212": "done", "R43": "in part", "R318": "done", "R213": "done", "R137": "triaged", "R314": "open", "R315": "open", "R316": "open", "R292": "open", "R225": "open", "R352": "open", "R369": "done", "R372": "in part"}},
     {"key": "round46-owner", "title": "Round 46, the last planned round: The owner",
      "counts": {"rows": 11, "done": 1, "in_part": 2, "open": 4, "triaged": 4, "missing": 0},
      "rows": {"R362": "done", "R96": "triaged", "R293": "open", "R308": "open", "R302": "open", "R55": "triaged", "R204": "in part", "R201": "in part", "R53": "triaged", "R223": "triaged", "R321": "open"}},
