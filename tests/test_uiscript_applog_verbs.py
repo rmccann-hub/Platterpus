@@ -313,7 +313,13 @@ def test_the_rescue_logs_its_last_line_on_every_path(
     )
     for device, held, term, outcome in paths:
         got = cancel_rescue.rescue_after_cancel(
-            device, None, wait_s=0.0, is_held=held, sleep=lambda _s: None, term=term
+            device,
+            None,
+            wait_s=0.0,
+            is_held=held,
+            sleep=lambda _s: None,
+            term=term,
+            holders=lambda _d, _r: (),
         )
         assert got == outcome
         assert last_rescue_line().endswith(f"{cancel_rescue.ENDED_LINE} {outcome}")

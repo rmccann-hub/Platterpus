@@ -906,6 +906,8 @@ def test_the_rescue_sends_nothing_to_a_reader_that_lets_go_inside_the_wait(
             "/dev/sr0",
             None,
             is_held=lambda _d, _r: clock.now < 81.0,
+            holders=lambda _d, _r: (4242,),
+            describe=lambda pid: f"pid {pid}: cyanrip -d /dev/sr0",
             sleep=clock.sleep,
             clock=clock,
             term=lambda d, _reached, _runner: sent.append(d) or "signalled",
@@ -929,6 +931,8 @@ def test_the_rescue_signals_a_reader_still_holding_the_drive_after_the_wait(
                 "/dev/sr0",
                 None,
                 is_held=lambda _d, _r, h=held: h,
+                holders=lambda _d, _r: (4242,),
+                describe=lambda pid: f"pid {pid}: cyanrip -d /dev/sr0",
                 sleep=clock.sleep,
                 clock=clock,
                 term=lambda _d, _reached, _runner, c=clock, out=sent: (
@@ -953,3 +957,137 @@ def test_the_rescue_wait_outlasts_the_longest_read_measured() -> None:
         + drive_control.READER_TERM_GRACE_S
     )
     assert cancel_rescue.rescue_after_cancel("", None) == "not determined"
+
+
+# --- The rescue names what holds the drive by its command line (TASKS R374) -------
+#
+# The fork's round 46 lap 1 S20. The Full acceptance run of 2026-12-14, Z4: the
+# rescue logged "the reader holding /dev/sr0 let go of it on its own ... 36s into
+# the rescue's wait", but the cancelled rip's reader had ended, signed, at
+# 10:18:28Z; what held the drive from 10:18:31Z was the script's own probe
+# (app log, evidence f83d4637, line 33461, started 05:18:30.846 -0500).
+
+#: The probe's argv as the app log gives it (the `--consumer` and record left
+#: out), as `/proc/<pid>/cmdline` holds one: NUL-separated, NUL-terminated.
+_Z4_PROBE = ["cyanrip", "-N", "-d", "/dev/sr0", "-I", "--read-vendor-settings"]
+
+
+def _proc_with(tmp_path: Any, pid: int, argv: list[str], comm: str = "") -> Any:
+    entry = tmp_path / str(pid)
+    entry.mkdir()
+    (entry / "cmdline").write_bytes(b"".join(a.encode() + b"\0" for a in argv))
+    (entry / "comm").write_text(comm or (argv[0] if argv else "x"), encoding="utf-8")
+    return tmp_path
+
+
+def test_the_rescue_names_what_held_the_drive_by_its_command_line(
+    caplog: Any, tmp_path: Any
+) -> None:
+    """Z4, reproduced: a probe holds the drive for 36 s of the wait, then lets go.
+    The log names it by its command line and never calls it the reader."""
+    proc = _proc_with(tmp_path, 4242, _Z4_PROBE)
+    clock = _RescueClock()
+    asked: list[str] = []
+    with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+        outcome = cancel_rescue.rescue_after_cancel(
+            "/dev/sr0",
+            None,
+            is_held=lambda _d, _r: clock.now < 36.0,
+            holders=lambda d, _r: asked.append(d) or (4242,),
+            describe=lambda pid: cancel_rescue.command_line_of(pid, proc),
+            sleep=clock.sleep,
+            clock=clock,
+            term=lambda *_a: "signalled",
+        )
+    assert outcome == "released on its own"
+    assert asked, "floor: the holders were asked while the drive was held"
+    released = next(
+        r.getMessage() for r in caplog.records if "let go" in r.getMessage()
+    )
+    assert cancel_rescue.RELEASED_ON_ITS_OWN_LINE in released, "sigterm-world's key"
+    assert "36s into the rescue's wait" in released
+    assert (
+        "What held it during the wait, by command line: pid 4242: cyanrip -N -d "
+        "/dev/sr0 -I --read-vendor-settings"
+    ) in released, released
+    assert "the reader" not in released, "it named another process the reader"
+    assert "the cancel's own SIGTERM reached it" not in released
+
+
+def test_the_rescue_names_what_it_will_signal_and_signals_as_before(
+    caplog: Any,
+) -> None:
+    """At the bound the warning names the holders now, then the SAME SIGTERM step
+    runs with the same arguments, once: naming changes nothing that is signalled."""
+    clock = _RescueClock()
+    sent: list[tuple[str, object, object]] = []
+    reached = drive_control.SignalledRipper(pid=11, pgid=11, sent_at=0.0)
+    with caplog.at_level(logging.INFO, logger="platterpus.cancel_rescue"):
+        outcome = cancel_rescue.rescue_after_cancel(
+            "/dev/sr0",
+            reached,
+            "runner",  # type: ignore[arg-type]  # a marker, passed through untouched
+            is_held=lambda _d, _r: True,
+            holders=lambda _d, _r: (4242, 77),
+            describe=lambda pid: f"pid {pid}: prog{pid} --flag",
+            sleep=clock.sleep,
+            clock=clock,
+            term=lambda d, r, run: sent.append((d, r, run)) or "signalled",
+        )
+    assert outcome == "signalled"
+    assert sent == [("/dev/sr0", reached, "runner")]
+    warning = next(
+        r.getMessage() for r in caplog.records if "SIGTERM now" in r.getMessage()
+    )
+    assert "what holds it now, by command line: pid 4242: prog4242 --flag; pid 77" in (
+        warning
+    )
+
+
+def test_naming_the_holders_never_signals_anything() -> None:
+    """Through the real `device_holders`: every command the naming runs, and the
+    wait's own asks, are `fuser` without `-k`. Only the SIGTERM step, stood in for
+    here, may signal (Critical rule #3's exception, unchanged)."""
+    import subprocess
+
+    ran: list[list[str]] = []
+
+    def runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        ran.append(argv)
+        out = "/dev/sr0:  4242" if "-s" not in argv else ""
+        return subprocess.CompletedProcess(argv, 0, out, "")
+
+    clock = _RescueClock()
+    cancel_rescue.rescue_after_cancel(
+        "/dev/sr0",
+        None,
+        runner,
+        wait_s=3.0,
+        sleep=clock.sleep,
+        clock=clock,
+        term=lambda *_a: "signalled",
+        describe=lambda pid: f"pid {pid}",
+    )
+    assert any("-s" not in argv for argv in ran), "floor: the holders were named"
+    assert all(os.path.basename(argv[0]) == "fuser" for argv in ran), ran
+    assert not any(
+        "-k" in argv or any(a.startswith("-TERM") for a in argv) for argv in ran
+    )
+
+
+def test_a_command_line_is_read_quoted_bounded_and_never_raises(tmp_path: Any) -> None:
+    proc = _proc_with(tmp_path, 1, ["cyanrip", "-a", "album=two words", "x\x1by"])
+    assert cancel_rescue.command_line_of(1, proc) == (
+        "pid 1: cyanrip -a 'album=two words' 'x?y'"
+    )
+    long = _proc_with(tmp_path, 2, ["cyanrip", "-t", "x" * 2000])
+    bounded = cancel_rescue.command_line_of(2, long)
+    assert bounded.startswith("pid 2: cyanrip -t") and "character(s) omitted" in bounded
+    assert len(bounded) < 400
+    empty = _proc_with(tmp_path, 3, [], comm="kworker")
+    assert cancel_rescue.command_line_of(3, empty) == (
+        "kworker (pid 3), with no command line"
+    )
+    assert "could not be read" in cancel_rescue.command_line_of(9, tmp_path)
+    mine = cancel_rescue.command_line_of(os.getpid())
+    assert mine.startswith(f"pid {os.getpid()}: ") and "python" in mine.lower()
