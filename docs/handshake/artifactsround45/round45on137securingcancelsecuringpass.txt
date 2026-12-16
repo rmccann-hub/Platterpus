@@ -1,0 +1,104 @@
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 1 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1416 --reread-until-accuraterip 2 --overwrite-existing --lock-tray -c 1/1 -a "album=securing cancel 20261214t225352 platterpus-fork-g6366c07:album_artist=Platterpus Acceptance" -t "1=title=Track 01:artist=Platterpus Acceptance" -t "2=title=Track 02:artist=Platterpus Acceptance" -t "3=title=Track 03:artist=Platterpus Acceptance" -t "4=title=Track 04:artist=Platterpus Acceptance" -t "5=title=Track 05:artist=Platterpus Acceptance" -t "6=title=Track 06:artist=Platterpus Acceptance" -t "7=title=Track 07:artist=Platterpus Acceptance" -t "8=title=Track 08:artist=Platterpus Acceptance" -t "9=title=Track 09:artist=Platterpus Acceptance" -t "10=title=Track 10:artist=Platterpus Acceptance" -t "11=title=Track 11:artist=Platterpus Acceptance" -t "12=title=Track 12:artist=Platterpus Acceptance" -t "13=title=Track 13:artist=Platterpus Acceptance" -t "14=title=Track 14:artist=Platterpus Acceptance" -t "15=title=Track 15:artist=Platterpus Acceptance" -t "16=title=Track 16:artist=Platterpus Acceptance" -D "Platterpus Acceptance/securing cancel 20261214t225352 platterpus-fork-g6366c07" -F "{track} - Track {track}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T100832Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Re-read limit:  1416 s a track, checked between whole-track reads
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    16
+Tracks to rip:  1
+DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+CDDB ID:        D30E9010
+Disc MCN:       none (libcdio returned none)
+Album:          securing cancel 20261214t225352 platterpus-fork-g6366c07
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 0024172e-01b08ad1-d30e9010
+AccurateRip:    not found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     62:08.02
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+AccurateRip has no entry for this disc.
+--- end of pre-log output ---
+Gaps:
+    150 frame pregap in track 2, merging into track 1
+    150 frame pregap in track 3, merging into track 2
+    150 frame pregap in track 4, merging into track 3
+    150 frame pregap in track 5, merging into track 4
+    150 frame pregap in track 6, merging into track 5
+    150 frame pregap in track 7, merging into track 6
+    150 frame pregap in track 8, merging into track 7
+    150 frame pregap in track 9, merging into track 8
+    150 frame pregap in track 10, merging into track 9
+    150 frame pregap in track 11, merging into track 10
+    150 frame pregap in track 12, merging into track 11
+    150 frame pregap in track 13, merging into track 12
+    150 frame pregap in track 14, merging into track 13
+    150 frame pregap in track 15, merging into track 14
+    150 frame pregap in track 16, merging into track 15
+
+Pregap searches:
+    track 2: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 1 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 10: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 15: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 16: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+
+Stopping, ripping incomplete!
+Album integrated loudness (R128): unknown (no audio track finished)
+Album loudness range (R128):      unknown (no audio track finished)
+Album sample peak level:          unknown (no audio track finished)
+Album true peak level:            unknown (no audio track finished)
+Paranoia status counts:
+  READ:          1058
+  VERIFY:        71
+  OVERLAP:       13
+
+Ripping errors: 0
+Encoder errors: not applicable; no whole track was encoded
+Partial files:  1 track (1), read not completed; encoder failures: none
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (interrupted by SIGTERM, 0 of 16 tracks)
+Interrupted at: track 1, mid-read
+Output folder:  Platterpus Acceptance/securing cancel 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-15T05:09:06-05:00
+Log FUN512: .X00ajOe4HpLpKtSTHxnZZBkPscxW5.iCB4e6oyWtir1p50RCEQTiL.ek1EsArvCyzp.3kb1Mn3iEv8OSdjMbw

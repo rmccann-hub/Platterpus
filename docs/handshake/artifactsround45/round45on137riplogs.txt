@@ -1,0 +1,6 @@
+RIP LOGS IN THIS BUNDLE (TASKS R355: every rip's log, counted)
+
+Rips this run made, by its own record: 84 rip(s): 32 app rip(s) and 52 cyanrip rip(s) into 50 folder(s); so about 82 rip folder(s) to carry.
+Rip folders this session's scan found: 80.
+Of those, carried here with their log: 80.
+SHORT BY 2: the run's record names 82 rip folder(s) and 80 log(s) are carried. A rip that wrote no log, a folder the scan did not find, or a log the budget refused each shows here; MANIFEST.txt names every member refused and why.

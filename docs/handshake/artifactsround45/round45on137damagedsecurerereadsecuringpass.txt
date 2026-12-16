@@ -1,0 +1,710 @@
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 12,13,14,15,16,17,18 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 83842 --reread-until-accuraterip 2 --overwrite-existing --lock-tray -c 1/4 -a "album=damaged secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=Various Artists:date=2001-10-09:catalognumber=11661-0501-2:barcode=011661050129:label=Rounder:musicbrainz_albumid=53d0f596-95a3-4e60-b4aa-09f5f7532b1e" -t "1=title=Tennessee Mountain Fox Chase:artist=Norman Blake" -t "2=title=Banjo Picking Girl:artist=Hazel Dickens & Alice Gerrard" -t "3=title=Old Corn Liquor:artist=Joe Thompson" -t "4=title=Rain and Snow:artist=Suzanne Thomas & Dry Branch Fire Squad" -t "5=title=The Orphan Child:artist=Jody Stecher & Kate Brislin" -t "6=title=Working on a Building:artist=The Johnson Mountain Boys" -t "7=title=You Better Mind:artist=Bessie Jones:isrc=USRO27501510" -t "8=title=Dry Bones:artist=The Persuasions" -t "9=title=Did You Hear John Hurt?:artist=Dave Van Ronk" -t "10=title=One‐Dime Blues:artist=Etta Baker:isrc=USRO29111201" -t "11=title=All the Way From East St. Louis:artist=Mississippi Fred McDowell" -t "12=title=Juke Medley:artist=Robert Nighthawk & Carey Bell" -t "13=title=Black’s Ball:artist=J.B. Hutto & The New Hawks" -t "14=title=Just a Little While to Stay Here:artist=Rebirth Brass Band" -t "15=title=Iko, Iko:artist=Bo Dollis & The Wild Magnolias:isrc=USRO29009403" -t "16=title=Mai Kai No Kauai:artist=Tau Moe Family" -t "17=title=Texas Cowboy:artist=Glenn Ohrlin" -t "18=title=Streets of Laredo:artist=Brownie Ford" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T224029Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Re-read limit:  83842 s a track, checked between whole-track reads
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    4
+Disc tracks:    18
+Tracks to rip:  12, 13, 14, 15, 16, 17, 18
+DiscID:         zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+Release ID:     53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+CDDB ID:        000DAC12
+Disc MCN:       none (libcdio returned none)
+Album:          damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   Various Artists
+AccurateRip ID: 00244e5e-01e6a7bd-000dac12
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     58:20.25
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    180 frame pregap in track 2, merging into track 1
+    190 frame pregap in track 3, merging into track 2
+    185 frame pregap in track 4, merging into track 3
+    180 frame pregap in track 5, merging into track 4
+    90 frame pregap in track 6, merging into track 5
+    165 frame pregap in track 8, merging into track 7
+    158 frame pregap in track 9, merging into track 8
+    145 frame pregap in track 10, merging into track 9
+    190 frame pregap in track 11, merging into track 10
+    105 frame pregap in track 12, merging into track 11
+    143 frame pregap in track 13, merging into track 12
+    98 frame pregap in track 15, merging into track 14
+    202 frame pregap in track 16, merging into track 15
+    140 frame pregap in track 17, merging into track 16
+    187 frame pregap in track 18, merging into track 17
+
+Pregap searches:
+    track 2: 124 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 114 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 119 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 124 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 139 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 146 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 10: 8 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 114 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 12 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 10 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 15: 55 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 12 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 16: 102 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 16 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 17: 13 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 18: 117 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 21 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+
+Repeating ripping (0 out of 2 matches for current checksum 9F8D3BC9)
+
+Repeating ripping (0 out of 2 matches for current checksum 06AABA1C)
+
+Repeating ripping (0 out of 2 matches for current checksum 8C385C36)
+
+Repeating ripping (0 out of 2 matches for current checksum C299FAF3)
+
+Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+Track 12 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:         -11.2 LUFS
+    Threshold: -21.3 LUFS
+
+  Loudness range:
+    LRA:         2.5 LU
+    Threshold: -31.3 LUFS
+    LRA low:   -12.5 LUFS
+    LRA high:  -10.0 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:       -0.2 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    01:38.20
+    Samples:     4333560
+    Frames:      7370
+    Sample peak level: 97.4% (-0.2 dBFS)
+    True peak level:   -0.2 dBFS
+    Integrated loudness (R128): -11.2 LUFS
+    Loudness range (R128):      2.5 LU (-12.5 to -10.0 LUFS)
+    Extraction speed:  3.5x
+    Elapsed:            122.00 s
+    Kept read began:    2026-12-15T22:42:21Z
+    Pregap LSN:  149155 (duration: 00:01.30)
+    Pregap length: 105 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 12 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   149260 (with offset: 149261)
+    End LSN:     156629 (with offset: 156631)
+
+  EAC CRC32:     0028C3FE (after 5 rips)
+  Secure re-read:  did NOT converge after 5 reads (repeat limit hit)
+  Other read:      9F8D3BC9, read 1 time, differs from the kept read in seconds 13 (00:13), 16 (00:16), 17 (00:17), 18 (00:18), 19 (00:19), 20 (00:20), 21 (00:21), 22 (00:22), and 75 more
+  Other read:      06AABA1C, read 1 time, differs from the kept read in seconds 17 (00:17), 20 (00:20), 21 (00:21), 22 (00:22), 23 (00:23), 24 (00:24), 25 (00:25), 26 (00:26), and 70 more
+  Other read:      8C385C36, read 1 time, differs from the kept read in seconds 17 (00:17), 20 (00:20), 21 (00:21), 22 (00:22), 23 (00:23), 24 (00:24), 25 (00:25), 26 (00:26), and 72 more
+  Other read:      C299FAF3, read 1 time, differs from the kept read in seconds 17 (00:17), 21 (00:21), 22 (00:22), 23 (00:23), 24 (00:24), 25 (00:25), 26 (00:26), 27 (00:27), and 69 more
+  AccurateRip:   disc found in database (max confidence: 28)
+    AccurateRip v1:  9F0A08BC (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  2C24078B (not found, either a new pressing, or bad rip)
+    AccurateRip 450: E360656C (matches AccurateRip, confidence 28, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         12
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Juke Medley
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Robert Nighthawk & Carey Bell
+    CREATION_TIME:                 2026-12-15T17:40:47-05:00
+    REPLAYGAIN_TRACK_GAIN:         -6.80 dB
+    R128_TRACK_GAIN:               -461
+    REPLAYGAIN_TRACK_RANGE:        2.51 dB
+    REPLAYGAIN_TRACK_PEAK:         0.974213
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 5 reads; the disc totals below sum all of them
+    READ:          1778
+    VERIFY:        7969
+    FIXUP_ATOM:    56442
+    SKIP:          1
+    OVERLAP:       3657
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/12 - Juke Medley.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum DA2F1B34)
+
+Repeating ripping (0 out of 2 matches for current checksum C26EFFC0)
+
+Repeating ripping (0 out of 2 matches for current checksum 728E0061)
+
+Repeating ripping (0 out of 2 matches for current checksum FC617953)
+
+Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+Track 13 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:         -12.2 LUFS
+    Threshold: -22.3 LUFS
+
+  Loudness range:
+    LRA:         4.5 LU
+    Threshold: -32.3 LUFS
+    LRA low:   -14.6 LUFS
+    LRA high:  -10.1 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:        0.2 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    02:57.05
+    Samples:     7808640
+    Frames:      13280
+    Sample peak level: 97.7% (-0.2 dBFS)
+    True peak level:   0.2 dBFS
+    Integrated loudness (R128): -12.2 LUFS
+    Loudness range (R128):      4.5 LU (-14.6 to -10.1 LUFS)
+    Extraction speed:  5.1x
+    Elapsed:            188.59 s
+    Kept read began:    2026-12-15T22:45:23Z
+    Pregap LSN:  156487 (duration: 00:01.68)
+    Pregap length: 143 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 10 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   156630 (with offset: 156631)
+    End LSN:     169909 (with offset: 169911)
+
+  EAC CRC32:     D226C95F (after 5 rips)
+  Secure re-read:  did NOT converge after 5 reads (repeat limit hit)
+  Other read:      DA2F1B34, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 3 (00:03), 4 (00:04), 5 (00:05), 6 (00:06), 7 (00:07), and 68 more
+  Other read:      C26EFFC0, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 3 (00:03), 4 (00:04), 5 (00:05), 6 (00:06), 7 (00:07), and 59 more
+  Other read:      728E0061, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 3 (00:03), 4 (00:04), 5 (00:05), 6 (00:06), 7 (00:07), and 68 more
+  Other read:      FC617953, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 3 (00:03), 4 (00:04), 5 (00:05), 6 (00:06), 7 (00:07), and 84 more
+  AccurateRip:   disc found in database (max confidence: 29)
+    AccurateRip v1:  A48D07D1 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  D3E046C0 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 82AB8C94 (matches AccurateRip, confidence 29, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         13
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Black’s Ball
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        J.B. Hutto & The New Hawks
+    CREATION_TIME:                 2026-12-15T17:42:51-05:00
+    REPLAYGAIN_TRACK_GAIN:         -5.84 dB
+    R128_TRACK_GAIN:               -214
+    REPLAYGAIN_TRACK_RANGE:        4.50 dB
+    REPLAYGAIN_TRACK_PEAK:         1.026073
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 5 reads; the disc totals below sum all of them
+    READ:          1923
+    VERIFY:        4064
+    FIXUP_ATOM:    23390
+    OVERLAP:       1686
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/13 - Black’s Ball.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum C70A8A60)
+
+Repeating ripping (0 out of 2 matches for current checksum A3A3118C)
+
+Repeating ripping (0 out of 2 matches for current checksum 9A71AD6E)
+
+Repeating ripping (0 out of 2 matches for current checksum 3B2B5A99)
+
+Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+Track 14 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:         -13.8 LUFS
+    Threshold: -24.3 LUFS
+
+  Loudness range:
+    LRA:         9.5 LU
+    Threshold: -34.3 LUFS
+    LRA low:   -20.0 LUFS
+    LRA high:  -10.5 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    06:17.45
+    Samples:     16652160
+    Frames:      28320
+    Sample peak level: 97.7% (-0.2 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -13.8 LUFS
+    Loudness range (R128):      9.5 LU (-20.0 to -10.5 LUFS)
+    Extraction speed:  6.5x
+    Elapsed:            289.98 s
+    Kept read began:    2026-12-15T22:49:51Z
+    Pregap LSN:  169910 (duration: 00:00.00)
+    Pregap length: 0 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   169910 (with offset: 169911)
+    End LSN:     198229 (with offset: 198231)
+
+  EAC CRC32:     5567CF8C (after 5 rips)
+  Secure re-read:  did NOT converge after 5 reads (repeat limit hit)
+  Other read:      C70A8A60, read 1 time, differs from the kept read in seconds 21 (00:21), 22 (00:22), 23 (00:23), 31 (00:31), 32 (00:32), 36 (00:36), 37 (00:37), 39 (00:39), and 84 more
+  Other read:      A3A3118C, read 1 time, differs from the kept read in seconds 21 (00:21), 22 (00:22), 32 (00:32), 33 (00:33), 43 (00:43), 45 (00:45), 46 (00:46), 48 (00:48), and 80 more
+  Other read:      9A71AD6E, read 1 time, differs from the kept read in seconds 21 (00:21), 23 (00:23), 36 (00:36), 37 (00:37), 43 (00:43), 44 (00:44), 45 (00:45), 46 (00:46), and 62 more
+  Other read:      3B2B5A99, read 1 time, differs from the kept read in seconds 21 (00:21), 31 (00:31), 43 (00:43), 45 (00:45), 46 (00:46), 48 (00:48), 50 (00:50), 51 (00:51), and 66 more
+  AccurateRip:   disc found in database (max confidence: 29)
+    AccurateRip v1:  9F6D2069 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  2AE566FD (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 5719821C (matches AccurateRip, confidence 29, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         14
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Just a Little While to Stay Here
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Rebirth Brass Band
+    CREATION_TIME:                 2026-12-15T17:46:01-05:00
+    REPLAYGAIN_TRACK_GAIN:         -4.17 dB
+    R128_TRACK_GAIN:               213
+    REPLAYGAIN_TRACK_RANGE:        9.49 dB
+    REPLAYGAIN_TRACK_PEAK:         1.092516
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 5 reads; the disc totals below sum all of them
+    READ:          3122
+    VERIFY:        2060
+    FIXUP_ATOM:    5444
+    OVERLAP:       537
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/14 - Just a Little While to Stay Here.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum 7E67632E)
+
+Repeating ripping (0 out of 2 matches for current checksum 565C3DEB)
+
+Repeating ripping (0 out of 2 matches for current checksum 4276BA66)
+
+Repeating ripping (0 out of 2 matches for current checksum 33B78E36)
+
+Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+Track 15 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:         -15.1 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:         6.6 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -20.0 LUFS
+    LRA high:  -13.4 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:       -0.0 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    03:42.47
+    Samples:     9817836
+    Frames:      16697
+    Sample peak level: 97.7% (-0.2 dBFS)
+    True peak level:   -0.0 dBFS
+    Integrated loudness (R128): -15.1 LUFS
+    Loudness range (R128):      6.6 LU (-20.0 to -13.4 LUFS)
+    Extraction speed:  4.4x
+    Elapsed:            249.57 s
+    Kept read began:    2026-12-15T22:54:10Z
+    Pregap LSN:  198132 (duration: 00:01.23)
+    Pregap length: 98 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 55 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 12 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   198230 (with offset: 198231)
+    End LSN:     214926 (with offset: 214928)
+
+  EAC CRC32:     552588A3 (after 5 rips)
+  Secure re-read:  did NOT converge after 5 reads (repeat limit hit)
+  Other read:      7E67632E, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 3 (00:03), 4 (00:04), 5 (00:05), 7 (00:07), 8 (00:08), and 177 more
+  Other read:      565C3DEB, read 1 time, differs from the kept read in seconds 2 (00:02), 3 (00:03), 5 (00:05), 7 (00:07), 8 (00:08), 10 (00:10), 12 (00:12), 13 (00:13), and 170 more
+  Other read:      4276BA66, read 1 time, differs from the kept read in seconds 0 (00:00), 1 (00:01), 2 (00:02), 4 (00:04), 5 (00:05), 7 (00:07), 8 (00:08), 10 (00:10), and 172 more
+  Other read:      33B78E36, read 1 time, differs from the kept read in seconds 0 (00:00), 3 (00:03), 4 (00:04), 5 (00:05), 7 (00:07), 8 (00:08), 13 (00:13), 14 (00:14), and 169 more
+  AccurateRip:   disc found in database (max confidence: 29)
+    AccurateRip v1:  01BF54A2 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  675F6114 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 3D0BD8AD (matches AccurateRip, confidence 29, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         15
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Iko, Iko
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Bo Dollis & The Wild Magnolias
+    ISRC:                          USRO29009403
+    CREATION_TIME:                 2026-12-15T17:50:53-05:00
+    REPLAYGAIN_TRACK_GAIN:         -2.89 dB
+    R128_TRACK_GAIN:               540
+    REPLAYGAIN_TRACK_RANGE:        6.60 dB
+    REPLAYGAIN_TRACK_PEAK:         0.996300
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 5 reads; the disc totals below sum all of them
+    READ:          3267
+    VERIFY:        8358
+    FIXUP_ATOM:    55122
+    SKIP:          1
+    OVERLAP:       3919
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/15 - Iko, Iko.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum 0B225E6A)
+
+Repeating ripping (1 out of 2 matches for current checksum 0B225E6A)
+
+Done; (2 out of 2 matches for current checksum 0B225E6A)
+Track 16 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -11.3 LUFS
+    Threshold: -21.4 LUFS
+
+  Loudness range:
+    LRA:         2.3 LU
+    Threshold: -31.4 LUFS
+    LRA low:   -12.3 LUFS
+    LRA high:  -10.0 LUFS
+
+  Sample peak:
+    Peak:       -1.7 dBFS
+
+  True peak:
+    Peak:       -1.6 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    02:46.48
+    Samples:     7348824
+    Frames:      12498
+    Sample peak level: 82.3% (-1.7 dBFS)
+    True peak level:   -1.6 dBFS
+    Integrated loudness (R128): -11.3 LUFS
+    Loudness range (R128):      2.3 LU (-12.3 to -10.0 LUFS)
+    Extraction speed:  8.5x
+    Elapsed:            61.79 s
+    Kept read began:    2026-12-15T22:55:44Z
+    Pregap LSN:  214725 (duration: 00:02.52)
+    Pregap length: 202 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 102 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 16 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   214927 (with offset: 214928)
+    End LSN:     227424 (with offset: 227426)
+
+  EAC CRC32:     0B225E6A (after 3 rips)
+  Secure re-read:  converged after 3 reads
+  AccurateRip:   disc found in database (max confidence: 29)
+    AccurateRip v1:  53A5B42B (accurately ripped, confidence 12)
+    AccurateRip v2:  01B34686 (accurately ripped, confidence 29)
+
+  Metadata:
+    TRACK:                         16
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Mai Kai No Kauai
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Tau Moe Family
+    CREATION_TIME:                 2026-12-15T17:55:03-05:00
+    REPLAYGAIN_TRACK_GAIN:         -6.73 dB
+    R128_TRACK_GAIN:               -443
+    REPLAYGAIN_TRACK_RANGE:        2.33 dB
+    REPLAYGAIN_TRACK_PEAK:         0.827230
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 3 reads; the disc totals below sum all of them
+    READ:          1010
+    VERIFY:        246
+    OVERLAP:       33
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/16 - Mai Kai No Kauai.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum 958218BF)
+
+Repeating ripping (0 out of 2 matches for current checksum 2CC18EE3)
+
+Repeating ripping (0 out of 2 matches for current checksum 92EB84F4)
+
+Repeating ripping (0 out of 2 matches for current checksum 307C7880)
+
+Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+Track 17 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:         -15.7 LUFS
+    Threshold: -25.8 LUFS
+
+  Loudness range:
+    LRA:         5.8 LU
+    Threshold: -35.8 LUFS
+    LRA low:   -18.6 LUFS
+    LRA high:  -12.8 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:       -0.2 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    03:20.37
+    Samples:     8841756
+    Frames:      15037
+    Sample peak level: 97.7% (-0.2 dBFS)
+    True peak level:   -0.2 dBFS
+    Integrated loudness (R128): -15.7 LUFS
+    Loudness range (R128):      5.8 LU (-18.6 to -12.8 LUFS)
+    Extraction speed:  7.5x
+    Elapsed:            135.73 s
+    Kept read began:    2026-12-15T22:57:53Z
+    Pregap LSN:  227285 (duration: 00:01.65)
+    Pregap length: 140 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 13 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   227425 (with offset: 227426)
+    End LSN:     242461 (with offset: 242463)
+
+  EAC CRC32:     C2F928C9 (after 5 rips)
+  Secure re-read:  did NOT converge after 5 reads (repeat limit hit)
+  Other read:      958218BF, read 1 time, differs from the kept read in seconds 179 (02:59), 187 (03:07), 192 (03:12), 193 (03:13), 194 (03:14), 195 (03:15), 196 (03:16), 197 (03:17), and 3 more
+  Other read:      2CC18EE3, read 1 time, differs from the kept read in seconds 179 (02:59), 185 (03:05), 190 (03:10), 192 (03:12), 193 (03:13), 194 (03:14), 195 (03:15), 196 (03:16), and 4 more
+  Other read:      92EB84F4, read 1 time, differs from the kept read in seconds 179 (02:59), 189 (03:09), 190 (03:10), 193 (03:13), 194 (03:14), 195 (03:15), 196 (03:16), 197 (03:17), and 3 more
+  Other read:      307C7880, read 1 time, differs from the kept read in seconds 179 (02:59), 191 (03:11), 192 (03:12), 193 (03:13), 194 (03:14), 195 (03:15), 196 (03:16), 197 (03:17), and 3 more
+  AccurateRip:   disc found in database (max confidence: 29)
+    AccurateRip v1:  5086B3E8 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  6382BBBC (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 6F607D10 (matches AccurateRip, confidence 29, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         17
+    TRACKTOTAL:                    18
+    MUSICBRAINZ_DISCID:            zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-
+    CDDB:                          000DAC12
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    4
+    TITLE:                         Texas Cowboy
+    DISC:                          1
+    ALBUM:                         damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  Various Artists
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Glenn Ohrlin
+    CREATION_TIME:                 2026-12-15T17:56:06-05:00
+    REPLAYGAIN_TRACK_GAIN:         -2.28 dB
+    R128_TRACK_GAIN:               695
+    REPLAYGAIN_TRACK_RANGE:        5.83 dB
+    REPLAYGAIN_TRACK_PEAK:         0.982111
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    Scope:         the last of 5 reads; the disc totals below sum all of them
+    READ:          1442
+    VERIFY:        658
+    FIXUP_ATOM:    9844
+    OVERLAP:       571
+    FIXUP_DROPPED: 1
+
+  File(s):
+    Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07/17 - Texas Cowboy.flac
+
+
+Repeating ripping (0 out of 2 matches for current checksum AC930CAF)
+
+Stopping, ripping incomplete!
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -13.2 LUFS
+    Threshold: -23.5 LUFS
+
+  Loudness range:
+    LRA:         8.3 LU
+    Threshold: -33.5 LUFS
+    LRA low:   -18.5 LUFS
+    LRA high:  -10.2 LUFS
+
+  Sample peak:
+    Peak:       -0.2 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -13.2 LUFS
+Album loudness range (R128):      8.3 LU (-18.5 to -10.2 LUFS)
+Album sample peak level:          -0.2 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 1/7
+Tracks matched on one frame only: 5/7
+
+Paranoia status counts:
+  READ:          959212
+  VERIFY:        2510879
+  FIXUP_EDGE:    392
+  FIXUP_ATOM:    117148143
+  SKIP:          3573
+  OVERLAP:       5944939
+  FIXUP_DROPPED: 1
+
+Secure re-reads: 5 tracks did not converge (tracks 12, 13, 14, 15, 17)
+Ripping errors: 3573 (3573 paranoia skips)
+Encoder errors: none; 6 tracks encoded
+Partial files:  1 track (18), read not completed; encoder failures: none
+Read stalls:    382 reads exceeded 10s; longest 64s (track 18, LSN 252816)
+Rip completed:  no (interrupted by SIGTERM, 6 of 18 tracks)
+Interrupted at: track 18, mid-read
+Output folder:  Various Artists/damaged secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-15T21:19:23-05:00
+Log FUN512: z288o5HrTxqIN5CpdW1cE.iFVrqdq.tkHFQqAFsvL8u4oy3_h7rPFna84lDgrxX5cbO.IZz9Oxo.L0ZIUGOlXQ

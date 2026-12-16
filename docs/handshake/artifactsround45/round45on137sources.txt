@@ -1,0 +1,36 @@
+PLATTERPUS ACCEPTANCE SESSION — SOURCES
+=======================================
+
+session stamp      20261214T225352Z
+session folder     ~/platterpus-rig/platterpustestsession20261214t225352z
+deliverable        ~/platterpus-rig/bundles/platterpusFull20261214t225352z.tar.gz
+
+Every path this session asked for is listed below, INCLUDING the ones
+that were not there. An absence somebody can read is a finding; an
+absence nobody can see reads as a complete bundle. Each file's line
+says what the bundle did with it, as MANIFEST.txt does.
+
+asked for 9: 8 collected, 0 not archived, 0 absent, 0 failed, 1 older than this session
+
+  ~/platterpus-rig/platterpustestsession20261214t225352z/evidence/transcript.txt
+      in the session folder — archived as session/transcript.txt
+  ~/platterpus-rig/platterpustestsession20261214t225352z/evidence/artifacts
+      in the session folder — archived as session/artifacts
+  ~/.local/share/platterpus/log.txt
+      archived as session/artifacts/02platterpus/log.txt
+  ~/.local/share/platterpus/log.txt.1
+      archived as session/zz-applog-rotations/03platterpus/log.txt.1
+  ~/.local/share/platterpus/log.txt.2
+      NOT COLLECTED — older than this session: last written 20261213T161425Z, before the session began (20261214T225352Z), so it holds none of this run's lines; left on disk, not archived
+  ~/.local/share/platterpus/drive-speed-history.jsonl
+      archived as session/artifacts/05platterpus/drive-speed-history.jsonl
+  ~/.local/share/platterpus/run-section-times.jsonl
+      archived as session/artifacts/06platterpus/run-section-times.jsonl
+  ~/.config/platterpus/config.toml
+      archived as session/artifacts/07platterpus/config.toml
+  ~/platterpus-rig/platterpustestsession20261214t225352z/evidence/run
+      in the session folder — archived as session/run
+
+No audio can be in this archive: everything above passed the
+allowlist in evidence_bundle (see MANIFEST.txt, which names every
+file it refused and why).
