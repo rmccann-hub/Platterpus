@@ -155,10 +155,6 @@ _LITERALS: Final[dict[str, tuple[int, str]]] = {
         9,
         "exact leftover paths in the uninstall section and the paths table",
     ),
-    "docs/test-plan.md": (
-        10,
-        "exact leftover paths in the uninstall and clean-slate checks",
-    ),
     "docs/ux-design-principles.md": (2, "an exact leftover path, stated as not read"),
     "docs/platterpus-session-start.md": (5, "the body of a preserved bootstrap record"),
 }
