@@ -47,9 +47,7 @@ import hashlib
 import hmac
 import logging
 import re
-from collections.abc import Sequence
 from datetime import datetime
-from typing import Final
 
 from platterpus import inbound_text, one_frame_match
 from platterpus.data_tracks import audio_track_totals, is_data_track
@@ -61,7 +59,7 @@ from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
 from platterpus.eac_header_rows import encoder_lines
 from platterpus.eac_header_rows import gap_handling as _gap_handling
-from platterpus.eac_toc_table import TocRow, whole_disc_rows
+from platterpus.eac_toc_table import toc_block
 from platterpus.eac_track_verdict import (
     CONTRADICTED_VERDICT as CONTRADICTED_VERDICT,
 )
@@ -97,7 +95,6 @@ from platterpus.rip_health import CLEAN_HEALTH
 from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
 from platterpus.ripper_track_notes import filter_sentence, undecided_text
-from platterpus.session_gap import end_sentence as session_gap_sentence
 from platterpus.submit_url_toc import DiscToc
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
@@ -666,7 +663,7 @@ def _render(
     )
     lines.append("")
     lines.extend(_output_format_block(cyanrip, info))
-    lines.extend(_toc_block(rip_log, disc_track_total, disc_toc))
+    lines.extend(toc_block(rip_log, disc_track_total, disc_toc))
 
     # --- Per-track blocks ---
     chased = verified_reread_numbers(secure_rerip)
@@ -750,10 +747,6 @@ def _render(
 #: 36: our lap 3 S11, the fork's lap 5 S9, our lap 6 S3. Defined in `rip_health`,
 #: which the report's `health_status` shares (TASKS R112).
 DISC_HAD_ERRORS: str = RIP_HEALTH_DISC_HAD_ERRORS
-
-# The TOC's columns are too narrow for the sentence above, so an unmeasured cell
-# gets this instead. Same rule: name the gap, never compute a value from nothing.
-_UNMEASURED = "  ?"
 
 
 def _real_colons(text: str) -> str:
@@ -1034,161 +1027,6 @@ def _extraction_time_line(track: TrackResult) -> list[str]:
     hours, rest = divmod(total, 3600)
     minutes, secs = divmod(rest, 60)
     return [f"     Extraction time {hours}:{minutes:02d}:{secs:02d}"]
-
-
-def _msf(sectors: int) -> str:
-    """Sector count → EAC's ``M:SS.FF`` (75 sectors == 1 second == 75 frames)."""
-    return f"{sectors // 75 // 60}:{sectors // 75 % 60:02d}.{sectors % 75:02d}"
-
-
-#: EAC's column header and the rule under it, byte for byte.
-_TOC_COLUMNS: Final[tuple[str, str]] = (
-    "     Track |   Start  |  Length  | Start sector | End sector ",
-    "    ---------------------------------------------------------",
-)
-
-
-def _toc_block(
-    rip_log: RipLog,
-    disc_track_total: int | None = None,
-    disc_toc: DiscToc | None = None,
-) -> list[str]:
-    """EAC's "TOC of the extracted CD" table, derived from the per-track sectors.
-
-    EAC's Start and Length columns are pure functions of the disc geometry that
-    cyanrip already reports as each track's Start/End LSN, so this table is
-    *derived*, not approximated: run against a real EAC log of the reference
-    disc it reproduces every row exactly (verified 2026-07-27).
-
-    Rendered only when every track carries its sectors — a partial table would
-    invite the reader to trust a gap. Column widths match EAC's byte for byte.
-
-    **A partial rip** (fewer tracks than the disc has) gets the WHOLE disc's
-    table, as EAC prints it, from ``disc_toc`` (TASKS R369): the selected tracks
-    alone read as a shorter disc, and Picard computed that disc's ID from them.
-    Without a TOC known to be this disc's, it prints no rows and says why.
-    """
-    tracks = rip_log.tracks
-    # EAC always prints the WHOLE disc's TOC. Platterpus can rip a subset (the
-    # per-track "Rip?" column → cyanrip -l), and a 4-row table under EAC's header
-    # would read as a 4-track disc. Say which it is (review finding, 2026-07-28).
-    if disc_track_total and disc_track_total > len(tracks):
-        return _partial_toc_block(rip_log, disc_track_total, disc_toc)
-    if not tracks or all(
-        t.start_sector is None or t.end_sector is None for t in tracks
-    ):
-        return []  # nothing measured at all — no table to draw
-    out = ["TOC of the extracted CD", "", *_TOC_COLUMNS]
-    for track in tracks:
-        number = f"{track.number:>5}" if isinstance(track.number, int) else "    ?"
-        start, end = track.start_sector, track.end_sector
-        if start is None or end is None or end < start:
-            # A data track carries no LSN lines, and a garbled log can invert
-            # them. Keep the row — dropping it would silently renumber the disc —
-            # but say the geometry is unknown rather than print a computed
-            # nonsense duration (review finding, 2026-07-28).
-            out.append(
-                f"    {number}  | {_UNMEASURED:>8} | {_UNMEASURED:>8} | "
-                f"{_UNMEASURED:>9}    | {_UNMEASURED:>8}   "
-            )
-            continue
-        out.append(_toc_row(number, start, end))
-    out.extend(_session_gap_rows(tracks))
-    out.append("")
-    out.append("")
-    return out
-
-
-def _toc_row(number: str, start: int, end: int) -> str:
-    """One measured row of EAC's table, its widths byte for byte."""
-    return (
-        f"    {number}  | {_msf(start):>8} | "
-        f"{_msf(end - start + 1):>8} | {start:>9}    | {end:>8}   "
-    )
-
-
-def _session_gap_rows(tracks: Sequence[object]) -> list[str]:
-    """A row of our own under EAC's table (TASKS R192): an End sector above that
-    `.35` says it cut by assumption (`Session gap:`), so the table does not read
-    as a measured session layout. Only when the log printed the line."""
-    rows: list[str] = []
-    for track in tracks:
-        note = session_gap_sentence(getattr(track, "session_gap", None))
-        number = getattr(track, "number", None)
-        if note and isinstance(number, int):
-            rows.append(f"    Track {number:>2}'s end sector: {note}.")
-    return rows
-
-
-def _partial_toc_block(
-    rip_log: RipLog, disc_track_total: int, disc_toc: DiscToc | None
-) -> list[str]:
-    """The table for a rip of fewer tracks than the disc has (TASKS R369).
-
-    With the disc's own TOC (checked against the rip's disc ID), every track of
-    the disc, as EAC prints it; the selected tracks' sections follow as usual.
-    Without one, no rows at all: a table of the selected tracks alone is read,
-    by Picard and by a person, as the table of a shorter disc.
-    """
-    tracks = rip_log.tracks
-    selected = len(tracks)
-    rows = whole_disc_rows(
-        disc_toc, disc_track_total, getattr(rip_log, "disc_id", None)
-    )
-    if rows is None:
-        if all(t.start_sector is None or t.end_sector is None for t in tracks):
-            return []  # nothing measured and no TOC: no table, as before R369
-        return [
-            f"TOC of the extracted CD  (partial — {selected} of {disc_track_total} "
-            "disc tracks were selected for this rip)",
-            "",
-            "    Not printed: the whole disc's table of contents could not be read",
-            "    for this disc, and a table of the selected tracks alone would",
-            "    describe a shorter disc to a program that reads its disc ID here.",
-            "",
-            "",
-        ]
-    _note_disagreements(tracks, rows)
-    out = [
-        f"TOC of the extracted CD  (the whole disc's; {selected} of its "
-        f"{disc_track_total} tracks were selected for this rip)",
-        "",
-        *_TOC_COLUMNS,
-    ]
-    for number, start, end in rows:
-        if start is None or end is None:
-            out.append(
-                f"    {number:>5}  | {_UNMEASURED:>8} | {_UNMEASURED:>8} | "
-                f"{_UNMEASURED:>9}    | {_UNMEASURED:>8}   "
-            )
-        else:
-            out.append(_toc_row(f"{number:>5}", start, end))
-    out.extend(_session_gap_rows(tracks))
-    out.append("")
-    out.append("")
-    return out
-
-
-def _note_disagreements(tracks: Sequence[object], rows: list[TocRow]) -> None:
-    """Log a selected track whose own sectors differ from the disc's TOC.
-
-    The table prints the TOC's (EAC's table is the drive's TOC too); a
-    difference is worth a line in the app log, not a guess in the archival one.
-    """
-    by_number = {number: (start, end) for number, start, end in rows}
-    for track in tracks:
-        number = getattr(track, "number", None)
-        own = (getattr(track, "start_sector", None), getattr(track, "end_sector", None))
-        if isinstance(number, int) and None not in own:
-            toc = by_number.get(number)
-            if toc is not None and toc != own:
-                log.warning(
-                    "EAC-layout log: track %s's sectors %s differ from the disc's "
-                    "TOC %s; the table prints the TOC's",
-                    number,
-                    own,
-                    toc,
-                )
 
 
 def _status_report(
