@@ -331,6 +331,9 @@ _PICTURE_SHOWERS: dict[str, str] = {
     # guide's diagrams, the drive-speed chart) for the window's theme. Never a
     # disc's cover: it is handed only SVG text our own code wrote.
     "svg_render.py": "our own generated diagrams and charts, never a cover",
+    # TASKS R315 (2026-12-16): Report this drive's window shows the drive-speed
+    # chart `svg_render` drew. Never a cover: the chart is our own SVG.
+    "drive_report_dialog.py": "the drive-speed chart, our own SVG, never a cover",
 }
 _PICTURE_CALL: re.Pattern[str] = re.compile(r"\b(QPixmap|QImage|QMovie)\(|setPixmap\(")
 

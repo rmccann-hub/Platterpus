@@ -42,7 +42,12 @@ SAME_CAP_TOLERANCE_X: Final[float] = 0.5
 
 @dataclass(frozen=True)
 class Probe:
-    """One look at the drive: when, which boot, which disc, its cap, its link."""
+    """One look at the drive: when, which boot, which disc, its cap, its link.
+
+    ``run`` is the ``started_at`` of the script run that took it, so the history
+    can be read run by run (TASKS R315's chart); ``""`` for a probe saved before
+    it was recorded.
+    """
 
     label: str
     at: str
@@ -52,6 +57,7 @@ class Probe:
     cap: SpeedCap = field(default_factory=SpeedCap)
     link: LinkState = field(default_factory=LinkState)
     source: str = ""
+    run: str = ""
 
 
 def utc(stamp: str) -> datetime:
@@ -178,6 +184,7 @@ def probe_from_json(line: str) -> Probe | None:
                 **{k: link[k] for k in LinkState.__dataclass_fields__ if k in link}  # type: ignore[arg-type]  # as above
             ),
             source=str(data.get("source", "")),
+            run=str(data.get("run") or ""),
         )
     except (ValueError, TypeError):
         return None

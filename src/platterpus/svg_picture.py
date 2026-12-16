@@ -1,13 +1,10 @@
 """Pictures drawn as SVG from Python, readable in a light and a dark theme (R314 to R316).
 
 **Why this exists.** The owner, 2026-12-09: *"use them if needed. not just for
-reporting, but for help, FAQ, general help and other files"*. Three kinds of
-picture came of it: the getting-started guide's diagrams (TASKS R314), the
-drive-speed chart in Help → Report this drive and every report bundle (R315),
-and two diagrams for contributors in ``docs/`` (R316). All three are SVG written
-by this module, with no drawing library: the project adds no dependency for a
-picture (no graphviz, no matplotlib), and SVG is text, so a generated file
-diffs, and a test can say whether the committed copy is current.
+reporting, but for help, FAQ, general help and other files"*: the guide's diagrams
+(TASKS R314), the drive-speed chart (R315) and two contributor diagrams (R316).
+No drawing library (no new dependency), and SVG is text: a generated file diffs,
+and a test can say whether the committed copy is current.
 
 **How one file serves both themes.** Every element names a colour ROLE as a
 class (``f-ink`` fills with the ink, ``s-border`` strokes with the border), and
@@ -15,17 +12,14 @@ one style block, :data:`STYLE_AUTO`, gives each role its light value and, inside
 ``@media (prefers-color-scheme: dark)``, its dark one
 (:data:`platterpus.colour_tokens.PICTURE_ROLES`). A browser, so GitHub, picks
 the reader's theme by itself. **Qt's SVG renderer does not**: measured with
-PySide6 6.11.3, it applies the class rules and ignores the media query, so it
-always draws the light values. The app therefore asks :func:`for_theme` for the
-copy to draw: the same text with the style block swapped for the light or the
-dark values alone (``ui/svg_render.py`` does it for the windows). Every picture
-paints its own ``surface`` first, so it stays readable on a page of the other
-theme too.
+PySide6 6.11.3, it applies the class rules and ignores the media query, so a
+window draws :func:`for_theme`'s copy, the style swapped for one theme's values
+(``ui/svg_render.py``). Every picture paints its own ``surface`` first, so it
+stays readable on a page of the other theme too.
 
-**Text is measured by estimate.** There is no font here to measure with, so
-:func:`text_width` reads a table of character widths a little wider than DejaVu
-Sans, the widest of the faces :data:`FONT_FAMILY` names: a label sized by it fits
-in any of them. Layouts leave room on top of that.
+**Text is measured by estimate**, with no font to measure: :func:`text_width`
+reads character widths a little wider than DejaVu Sans, the widest face
+:data:`FONT_FAMILY` names, so a label sized by it fits in any of them.
 
 Pure; no Qt; never raises. Output is deterministic (no clock, no random), so a
 generated picture is the same bytes every time it is generated.
@@ -33,6 +27,7 @@ generated picture is the same bytes every time it is generated.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Final, Literal
 from xml.sax.saxutils import escape
@@ -106,11 +101,8 @@ def text_width(words: str, size: float, *, bold: bool = False) -> float:
 
 
 def wrap(words: str, size: float, width: float, *, bold: bool = False) -> list[str]:
-    """``words`` broken into lines no wider than ``width``, at spaces. Pure.
-
-    A single word wider than ``width`` gets a line of its own rather than being
-    cut: a long name is better overflowing than misspelled.
-    """
+    """``words`` broken at spaces into lines no wider than ``width``. Pure. A word
+    wider than that gets a line of its own: better overflowing than misspelled."""
     lines: list[str] = []
     current = ""
     for word in words.split():
@@ -132,8 +124,18 @@ def num(value: float) -> str:
     return "0" if text == "-0" else text
 
 
-def _attr(text: str) -> str:
-    return escape(text, {'"': "&quot;"})
+#: What XML 1.0 cannot hold: control characters but tab and the newlines, lone
+#: surrogates, U+FFFE and U+FFFF. A drive's own text can carry them (a disc ID with
+#: a backspace, found by the chart's property test); each becomes U+FFFD.
+_NOT_XML: Final[re.Pattern[str]] = re.compile(
+    "[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]"
+)
+
+
+def xml_text(text: str, *, attribute: bool = False) -> str:
+    """``text`` safe inside an SVG: what XML cannot hold replaced, then escaped."""
+    clean = _NOT_XML.sub("\ufffd", text)
+    return escape(clean, {'"': "&quot;"}) if attribute else escape(clean)
 
 
 @dataclass
@@ -245,7 +247,7 @@ class Picture:
         align = f' text-anchor="{anchor}"' if anchor != "start" else ""
         self._parts.append(
             f'<text class="f-{role}" x="{num(x)}" y="{num(y)}" '
-            f'font-size="{num(size)}"{weight}{align}>{escape(words)}</text>'
+            f'font-size="{num(size)}"{weight}{align}>{xml_text(words)}</text>'
         )
 
     def arrow(
@@ -279,17 +281,17 @@ class Picture:
     def svg(self) -> str:
         """The finished file: its comment, title, description, style and parts."""
         head = (
-            f"<!-- Generated by {escape(self.source)}. Edit the generator, not this "
+            f"<!-- Generated by {xml_text(self.source)}. Edit the generator, not this "
             "file. -->\n"
         )
         return (
             head + f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" '
             f'height="{self.height}" viewBox="0 0 {self.width} {self.height}" '
             'role="img" aria-labelledby="title desc">\n'
-            f'<title id="title">{escape(self.title)}</title>\n'
-            f'<desc id="desc">{escape(self.desc)}</desc>\n'
+            f'<title id="title">{xml_text(self.title)}</title>\n'
+            f'<desc id="desc">{xml_text(self.desc)}</desc>\n'
             f"{STYLE_AUTO}\n"
-            f'<g font-family="{_attr(FONT_FAMILY)}">\n'
+            f'<g font-family="{xml_text(FONT_FAMILY, attribute=True)}">\n'
             f'<rect class="f-surface" x="0" y="0" width="{self.width}" '
             f'height="{self.height}" rx="10"/>\n'
             + "\n".join(self._parts)

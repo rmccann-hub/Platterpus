@@ -1922,7 +1922,10 @@ by our own code**, never drawn by hand and never with a new dependency
   and draws again on a palette change. Every picture paints its own surface, so
   it reads on a page of the other theme too.
 - **Where it lives:** the guide's in `src/platterpus/guide/diagrams/` (package
-  data, `pyproject.toml`), the contributors' in `docs/diagrams/`.
+  data, `pyproject.toml`), the contributors' in `docs/diagrams/`. A chart of
+  data the app holds is drawn at run time instead, from the same toolkit
+  (`drive_speed_chart.py`, R315), with the same rules: its title says what it
+  shows, its description carries every number, and no mark is colour alone.
 
 ## 5. Testing contract (the safety net that lets us refactor fearlessly)
 

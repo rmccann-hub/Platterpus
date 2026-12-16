@@ -119,3 +119,14 @@ def test_wrapping_keeps_every_line_within_its_width_but_never_cuts_a_word() -> N
         assert text_width(line, 12) <= 120 or " " not in line
     assert text_width("mmm", 12) > text_width("iii", 12)
     assert text_width("ab", 12, bold=True) > text_width("ab", 12)
+
+
+def test_text_xml_cannot_hold_is_replaced_never_written() -> None:
+    """A drive's own text can carry a control character (the chart's property
+    test found a disc ID with a backspace); the picture must still parse."""
+    pic = Picture(100, 40, "Title\x00", "Desc\x1b", "a test")
+    pic.text(5, 20, "disc\x08id\ud800")
+    svg = pic.svg()
+    root = ET.fromstring(svg.split("-->\n", 1)[1])  # noqa: S314 — our own text, not untrusted input
+    texts = [t.text for t in root.iter("{http://www.w3.org/2000/svg}text")]
+    assert texts == ["disc\ufffdid\ufffd"]

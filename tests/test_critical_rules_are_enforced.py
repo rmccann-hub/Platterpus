@@ -1070,7 +1070,11 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # its rotations, the run's kernel captures, the journal at packing). One
     # job, a run bundle's records; the record's own parsing and wording is
     # `ungraded_record.py`, so the list and the record are not one module.
-    "run_bundle_records.py": 542,
+    # 2026-12-16 (TASKS R315): 542 -> 554, the drive-speed chart joins the late
+    # records both bundle paths write, beside RIPLOGS.txt and UNGRADED.txt, read
+    # from the history this list already names. The chart itself is
+    # `drive_speed_chart.py`; here is only that a test bundle carries it.
+    "run_bundle_records.py": 554,
     # 2026-12-16 (TASKS R363): joined at 513, UNGRADED.txt, what went wrong in a
     # run that no step graded: the app-log and kernel-capture parsers (each
     # never raises), the step and section running at a moment, the grouping by

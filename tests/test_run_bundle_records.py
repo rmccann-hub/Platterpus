@@ -62,6 +62,7 @@ def test_the_one_list_names_each_record_once_in_three_kinds() -> None:
     assert {r.name for r in LATE_RECORDS} == {
         "RIPLOGS.txt",
         ungraded_record.RECORD_NAME,
+        "drive-speed-history.svg",  # TASKS R315: the history, drawn
         SOURCES_NAME,
     }
 
