@@ -5045,6 +5045,9 @@ Install the test tooling with the dev extra: `pip install -e ".[dev]"`
   the measured 93.28%). Each leg also fails if it collected fewer tests than
   `tests/collected-tests-baseline.txt`, which is raised in the change that adds tests. A bare local
   `pytest` stays serial; `scripts/check.py` passes `-n auto` like CI.
+  **Because the workers share one folder, a test never writes into the package or the repository**: it
+  copies what it needs to `tmp_path` and points every reader at the copy. A test that ran the rig-script
+  generator for real rewrote blocks other workers were reading, and they saw half-written files (TASKS R370).
 - Property-based tests (parsers never crash on any input): `pytest tests/test_parsers_property.py`
   (needs `hypothesis`, in the `dev` extra).
 - **Prove a test isn't vacuous:** `python3 scripts/revert_probe.py <spec.json>` — applies a revert,
