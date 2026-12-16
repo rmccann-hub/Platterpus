@@ -3949,7 +3949,14 @@ search it for what it lacks:
    read is a finding; an absence nobody can see reads as a complete bundle (§5.az).
 2. **A shortfall names its members.** Every count of what is missing is followed
    by the list of what is missing, each with what is known about it
-   (`rip_log_tally.rips_without_log`).
+   (`rip_log_tally.rips_without_log`). **And a count says what it counts**
+   (R375, the fork's round 46 lap 1 S16): `RIPLOGS.txt` was titled *every rip's
+   log, counted* and counted the 84 rips the script's steps name, of 227; the
+   105 chase re-reads, each in a temporary folder of its own, were invisible to
+   it, and their logs, which the bundle carried inside the albums'
+   `.platterpus-verified-read.txt` files, were found by nobody. A count titled
+   as a whole is a claim of completeness: name each population it covers, count
+   the others apart, and say which it leaves out and why.
 3. **It records what went wrong that no step graded** (`UNGRADED.txt`,
    `ungraded_record.py`): the app log's warnings and errors grouped, the
    kernel's link errors placed against the step running then, the windows that

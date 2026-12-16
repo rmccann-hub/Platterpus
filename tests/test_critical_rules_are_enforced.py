@@ -1070,7 +1070,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # its rotations, the run's kernel captures, the journal at packing). One
     # job, a run bundle's records; the record's own parsing and wording is
     # `ungraded_record.py`, so the list and the record are not one module.
-    "run_bundle_records.py": 542,
+    "run_bundle_records.py": 544,  # 2026-12-16 (R375): +2, the chase re-reads counted once in `late_records` and handed to RIPLOGS.txt and UNGRADED.txt alike, so the two records name the same rips.
     # 2026-12-16 (TASKS R363): joined at 513, UNGRADED.txt, what went wrong in a
     # run that no step graded: the app-log and kernel-capture parsers (each
     # never raises), the step and section running at a moment, the grouping by
@@ -1084,7 +1084,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # rips a run made set against the logs its bundle carries; the naming reads
     # the same entries and folders the count does, so splitting it would give
     # the count and its names two homes to disagree in.
-    "rip_log_tally.py": 460,
+    "rip_log_tally.py": 490,  # 2026-12-16 (R375, the fork's round 46 lap 1 S16): +30, RIPLOGS.txt says what each count counts: its title, the folder count's heading, the chase re-reads' part (counted in `chase_log_tally.py`), the line naming what it leaves out and why, and `every_rip_without_log`, which adds the chase re-reads that fell short to the rips named without a log. The record's own wording; the counting lives in its own module.
     "ui/dialogs/quiet_presentation.py": 471,  # 2026-12-16 (R365): +13, a tooltip left out of the record of windows coming forward. 2026-12-14 (R346): crossed 300 with the record of windows that come forward (logged, kept for the run's bundle) and the lowering of one shown while another program is in front. Cohesive: windows that must not take focus or the front.
     "ui/settings_groups.py": 328,  # 2026-12-14 (R282): crossed 300 when the four groups became tabs (a page per group, `show_group`, the Goal's mark on a tab title). Cohesive: how Settings' rows are grouped.
     "ui/ripper_picker.py": 314,  # 2026-12-14 (R306): crossed 300 with a Details line under each build's plain sentence. Cohesive: the one window that chooses a cyanrip build.

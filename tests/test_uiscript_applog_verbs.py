@@ -18,6 +18,7 @@ from __future__ import annotations
 import inspect
 import logging
 import subprocess
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -26,11 +27,12 @@ import pytest
 from evidence_paths import FIXTURE_ROOT as EVIDENCE_ROOT
 from test_uiscript_rip_verbs import _run_one, _window
 
-from platterpus import container_gate, drive_control, log_buffer
+from platterpus import cancel_rescue, container_gate, drive_control, log_buffer
 from platterpus.logging_setup import _LOG_FORMAT
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.ui.main_window_rip import RipMixin
 from platterpus.uiscript import applog_verbs as av
+from platterpus.uiscript import sigterm_world as sw
 from platterpus.uiscript.report import Outcome
 
 #: The round-30 run folder moved to the evidence branch (HR-2). The cancelled rip's
@@ -62,6 +64,13 @@ def session_buffer() -> Iterator[log_buffer.SessionLogBuffer]:
         root.setLevel(before[1])
 
 
+def _rescue_ends(outcome: str) -> None:
+    """The rescue's last line, as `cancel_rescue` writes it on every path (R374)."""
+    logging.getLogger("platterpus.cancel_rescue").info(
+        "%s %s", cancel_rescue.ENDED_LINE, outcome
+    )
+
+
 # --- The keys are the product's own words --------------------------------------
 
 
@@ -69,7 +78,7 @@ def test_the_marks_are_the_lines_the_product_writes() -> None:
     cancel = inspect.getsource(RipMixin._on_rip_cancel)
     rescue = inspect.getsource(RipMixin._auto_force_stop)
     assert av.CANCEL_MARK in cancel
-    assert av.RESCUE_MARK in rescue
+    assert sw.RESCUE_MARK in rescue
     gate = inspect.getsource(container_gate.FirstEntryGate)
     # The needle section A uses, in both of the gate's lines (waited / gave up).
     assert gate.count("for the first container command") == 2
@@ -91,13 +100,13 @@ def test_every_rescue_outcome_logs_a_line_the_reader_knows(
         == "signalled"
     )
     signalled = session_buffer.snapshot_excluding([]).lines
-    assert av.rescue_outcome([f"x {av.RESCUE_MARK}", *signalled]) == av.SIGNALLED
+    assert sw.rescue_outcome([f"x {sw.RESCUE_MARK}", *signalled]) == sw.SIGNALLED
     before = len(session_buffer.snapshot_excluding([]).lines)
     assert drive_control.term_unsignalled_holders("/dev/sr0", None, fuser(1)) == (
         "nothing held it"
     )
     free = session_buffer.snapshot_excluding([]).lines[before:]
-    assert av.rescue_outcome([f"x {av.RESCUE_MARK}", *free]) == av.NOTHING_HELD
+    assert sw.rescue_outcome([f"x {sw.RESCUE_MARK}", *free]) == sw.NOTHING_HELD
 
 
 def test_the_empty_holder_arm_now_logs_its_outcome(
@@ -111,7 +120,7 @@ def test_the_empty_holder_arm_now_logs_its_outcome(
         "nothing held it"
     )
     lines = session_buffer.snapshot_excluding([]).lines
-    assert av.rescue_outcome([f"x {av.RESCUE_MARK}", *lines]) == av.NOTHING_HELD
+    assert sw.rescue_outcome([f"x {sw.RESCUE_MARK}", *lines]) == sw.NOTHING_HELD
 
 
 # --- The pure answers ------------------------------------------------------------
@@ -129,21 +138,21 @@ def test_matching_lines_keeps_head_and_tail_and_counts_the_gap() -> None:
 @pytest.mark.parametrize(
     ("rescue", "footer", "says"),
     [
-        (av.SIGNALLED, True, "ONE SIGNAL"),
-        (av.RELEASED_ON_ITS_OWN, True, "FORWARDED (the cancel's own"),
-        (av.RELEASED_ON_ITS_OWN, False, "FORWARDED, YET UNSIGNED"),
-        (av.SIGNALLED, False, "SECOND SIGNAL"),
-        (av.NOTHING_HELD, True, "FORWARDED"),
-        (av.REFUSED, True, "NOT THE CONTAINER PATH"),
-        (av.NOT_LOGGED, True, "NOT DETERMINED"),
-        (av.NO_RESCUE, True, "NOT DETERMINED"),
-        (av.SIGNALLED, None, "NOT DETERMINED"),
+        (sw.SIGNALLED, True, "ONE SIGNAL"),
+        (sw.RELEASED_ON_ITS_OWN, True, "FORWARDED (the cancel's own"),
+        (sw.RELEASED_ON_ITS_OWN, False, "FORWARDED, YET UNSIGNED"),
+        (sw.SIGNALLED, False, "SECOND SIGNAL"),
+        (sw.NOTHING_HELD, True, "FORWARDED"),
+        (sw.REFUSED, True, "NOT THE CONTAINER PATH"),
+        (sw.NOT_LOGGED, True, "NOT DETERMINED"),
+        (sw.NO_RESCUE, True, "NOT DETERMINED"),
+        (sw.SIGNALLED, None, "NOT DETERMINED"),
     ],
 )
 def test_each_world_is_named_and_unknown_is_never_an_answer(
     rescue: str, footer: bool | None, says: str
 ) -> None:
-    assert av.sigterm_world(rescue, footer).startswith(says)
+    assert sw.sigterm_world(rescue, footer).startswith(says)
 
 
 def test_the_filed_2026_10_05_cancel_reads_one_signal() -> None:
@@ -152,11 +161,11 @@ def test_the_filed_2026_10_05_cancel_reads_one_signal() -> None:
     lines = _APPLOG.read_text(encoding="utf-8", errors="replace").splitlines()
     after = av.lines_after_last(lines, av.CANCEL_MARK)
     assert after is not None, "the filed app log holds no cancel"
-    rescue = av.rescue_outcome(after)
-    assert rescue == av.SIGNALLED
+    rescue = sw.rescue_outcome(after)
+    assert rescue == sw.SIGNALLED
     signed = parse_cyanrip_log(_CANCELLED.read_text(encoding="utf-8")).rip_completed
     assert signed is not None, "the filed cancelled log has no footer"
-    assert av.sigterm_world(rescue, signed is not None).startswith("ONE SIGNAL")
+    assert sw.sigterm_world(rescue, signed is not None).startswith("ONE SIGNAL")
 
 
 # --- The handlers ----------------------------------------------------------------
@@ -191,8 +200,9 @@ def test_sigterm_world_reads_a_cancel_and_the_logs_footer(
 ) -> None:
     log = logging.getLogger("platterpus.ui.main_window_rip")
     log.info("%s; arming the 5s force-stop rescue", av.CANCEL_MARK)
-    log.info("%s to whatever holds /dev/sr0", av.RESCUE_MARK)
+    log.info("%s to whatever holds /dev/sr0", sw.RESCUE_MARK)
     logging.getLogger("platterpus.drive_control").info("fuser -k TERM /dev/sr0 rc=0")
+    _rescue_ends("signalled")
     parsed = parse_cyanrip_log(_CANCELLED.read_text(encoding="utf-8"))
     win = _window(last_rip_log=parsed, last_rip_log_file=_CANCELLED)
     record, _runner = _run_one(win, "sigterm-world")
@@ -216,8 +226,9 @@ def test_sigterm_world_reads_past_the_app_log_step_that_echoed_the_cancel(
 
     log = logging.getLogger("platterpus.ui.main_window_rip")
     log.info("%s the user; arming the 5s force-stop rescue", av.CANCEL_MARK)
-    log.info("%s to whatever holds /dev/sr0", av.RESCUE_MARK)
+    log.info("%s to whatever holds /dev/sr0", sw.RESCUE_MARK)
     logging.getLogger("platterpus.drive_control").info("fuser -k TERM /dev/sr0 rc=0")
+    _rescue_ends("signalled")
     parsed = parse_cyanrip_log(_CANCELLED.read_text(encoding="utf-8"))
     win = _window(last_rip_log=parsed, last_rip_log_file=_CANCELLED)
     runner = ScriptRunner(win)
@@ -239,6 +250,191 @@ def test_sigterm_world_with_no_cancel_is_not_determined(
 ) -> None:
     record, _runner = _run_one(_window(), "sigterm-world")
     assert record.outcome is Outcome.INFO and record.detail.startswith("NOT DETERMINED")
+
+
+# --- TASKS R374: it waits for the rescue's last line (the fork's round 46 lap 1 S21)
+
+
+#: Z4 of the Full acceptance run of 2026-12-14 on 0.7.137, verbatim from its app
+#: log (``docs/handshake/artifactsround45/round45on137platterpusapplog.txt``,
+#: evidence ``f83d4637``, sha256 ``afc27805…39f``; lines 33438, 33439, 33443,
+#: 33444, 33460, 33461 and 33466; the ripper's own lines between them left out).
+#: ``sigterm-world`` (L3329) read the log at 05:18:29.455, between the fourth and
+#: the fifth: 1.2 s before the rescue's first line.
+_Z4_BEFORE_THE_READ: list[str] = [
+    "2026-12-15 05:18:25,813-0500 INFO platterpus.ui.main_window_rip: rip cancel requested by a step of the test script (`cancel-rip` (L3324)); arming the 5s force-stop rescue",
+    "2026-12-15 05:18:25,813-0500 INFO platterpus.workers.rip_worker: signalling the ripper to stop (SIGTERM, user cancel)",
+    "2026-12-15 05:18:28,754-0500 INFO platterpus.ui.main_window_rip: rip finished: success=False log=~/platterpus-rig/platterpustestsession20261214t225352z/rips/Various Artists/damaged sigterm 20261214t225352 platterpus-fork-g6366c07/damaged sigterm 20261214t225352 platterpus-fork-g6366c07 CD1.log",
+    "2026-12-15 05:18:28,754-0500 INFO platterpus.ui.main_window_rip: rip reported finished after a cancel — LEAVING the force-stop rescue armed, because the reaped process is the host wrapper and the in-container reader may still hold the drive",
+]
+_Z4_AFTER_THE_READ: list[str] = [
+    "2026-12-15 05:18:30,688-0500 INFO platterpus.ui.main_window_rip: post-cancel rescue: device-scoped SIGTERM to whatever holds /dev/sr0, only if it still holds it after 120s (no eject, no SIGKILL: a reader the cancel reached signs its log once the read in hand returns, and a second signal inside that read would end it first)",
+    "2026-12-15 05:18:30,846-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --read-vendor-settings --consumer platterpus/0.7.137 --diagnostics cyanrip-diagnostics-20261215T101830Z.json (cwd=~/platterpus-rig/platterpustestsession20261214t225352z/rips)",
+    "2026-12-15 05:19:06,759-0500 INFO platterpus.cancel_rescue: post-cancel rescue: the reader holding /dev/sr0 let go of it on its own, with no signal of the rescue's 36s into the rescue's wait: the cancel's own SIGTERM reached it, it finished the read in hand, and no process was signalled",
+]
+
+
+def test_the_filed_z4_was_read_before_its_rescue_began() -> None:
+    """The reproduction: at the moment L3329 read, the log after the cancel held
+    no rescue line, so the old verb answered "no rescue"; the rescue it missed
+    is in the lines that came after. The wait rule says WAIT at that moment, and
+    answers only once the rescue's last line is in."""
+    read = av.lines_after_last(_Z4_BEFORE_THE_READ, av.CANCEL_MARK)
+    assert read is not None and sw.rescue_outcome(read) == sw.NO_RESCUE
+    assert sw.rescue_wait_over(read, waited=0.0, armed=True) is None
+    assert sw.rescue_wait_over(read, waited=0.0, armed=None) is None
+    whole = [*read, *_Z4_AFTER_THE_READ]
+    assert sw.rescue_outcome(whole) == sw.RELEASED_ON_ITS_OWN, "floor: it was there"
+    # 0.7.137 wrote no last line, so its rescue has not ended by this rule...
+    assert sw.rescue_wait_over(whole, waited=40.0, armed=False) is None
+    # ...and the line every path now ends with ends the wait.
+    ended = [*whole, f"x INFO platterpus.cancel_rescue: {cancel_rescue.ENDED_LINE} x"]
+    assert sw.rescue_wait_over(ended, waited=40.0, armed=False) == ""
+
+
+def test_the_rescue_logs_its_last_line_on_every_path(
+    session_buffer: log_buffer.SessionLogBuffer,
+) -> None:
+    """No device, let go inside the wait, signalled at the bound, and a SIGTERM
+    step that raises: each ends with the line `sigterm-world` waits for."""
+
+    def boom(*_a: object) -> str:
+        raise OSError("fuser vanished")
+
+    def last_rescue_line() -> str:
+        lines = session_buffer.snapshot_excluding([]).lines
+        return [ln for ln in lines if "platterpus.cancel_rescue" in ln][-1]
+
+    paths = (
+        ("", None, None, "not determined"),
+        ("/dev/sr0", lambda _d, _r: False, None, "released on its own"),
+        ("/dev/sr0", lambda _d, _r: True, lambda *_a: "signalled", "signalled"),
+        ("/dev/sr0", lambda _d, _r: True, boom, "not determined"),
+    )
+    for device, held, term, outcome in paths:
+        got = cancel_rescue.rescue_after_cancel(
+            device,
+            None,
+            wait_s=0.0,
+            is_held=held,
+            sleep=lambda _s: None,
+            term=term,
+            holders=lambda _d, _r: (),
+        )
+        assert got == outcome
+        assert last_rescue_line().endswith(f"{cancel_rescue.ENDED_LINE} {outcome}")
+
+
+@pytest.mark.parametrize(
+    ("lines", "waited", "armed", "over"),
+    [
+        # Not begun, the countdown running: wait, up to the whole bound.
+        ([], 0.0, True, None),
+        ([], sw.SIGTERM_WORLD_WAIT_S - 1, True, None),
+        ([], sw.SIGTERM_WORLD_WAIT_S, True, "no rescue had begun"),
+        # Not begun, no countdown: none will begin.
+        ([], 0.0, False, "no rescue was armed"),
+        # Not begun, the window cannot say: the countdown and a margin.
+        ([], sw.RESCUE_BEGIN_WAIT_S - 1, None, None),
+        ([], sw.RESCUE_BEGIN_WAIT_S, None, "does not say whether one is armed"),
+        # Begun: wait for its last line, up to the bound, whatever `armed` says.
+        ([sw.RESCUE_MARK], 60.0, False, None),
+        ([sw.RESCUE_MARK], sw.SIGTERM_WORLD_WAIT_S, False, "had not logged its last"),
+        ([sw.RESCUE_MARK, cancel_rescue.ENDED_LINE], 0.0, None, ""),
+        # A last line from an EARLIER rescue does not end this one.
+        ([cancel_rescue.ENDED_LINE, sw.RESCUE_MARK], 0.0, False, None),
+    ],
+)
+def test_the_wait_ends_on_the_rescues_last_line_or_its_bounds(
+    lines: list[str], waited: float, armed: bool | None, over: str | None
+) -> None:
+    got = sw.rescue_wait_over(lines, waited, armed)
+    if over is None:
+        assert got is None
+    else:
+        assert got is not None and over in got, got
+
+
+def test_the_bound_outlasts_the_countdown_and_the_rescues_wait() -> None:
+    """And the verb's own help says the bound the code keeps."""
+    from platterpus.uiscript.verbs import VERBS
+
+    assert sw.SIGTERM_WORLD_WAIT_S > (
+        drive_control.FORCE_STOP_COUNTDOWN_S + cancel_rescue.RESCUE_READ_WAIT_S
+    )
+    assert sw.RESCUE_BEGIN_WAIT_S > drive_control.FORCE_STOP_COUNTDOWN_S
+    assert f"up to {sw.SIGTERM_WORLD_WAIT_S:.0f} s" in VERBS["sigterm-world"].help
+
+
+class _Countdown:
+    """The window's force-stop timer, as `rescue_armed` reads it."""
+
+    def __init__(self, active: bool) -> None:
+        self.active = active
+
+    def isActive(self) -> bool:
+        return self.active
+
+
+def _settle(runner: Any, timeout: float = 5.0) -> Any:
+    end = time.monotonic() + timeout
+    while runner._deadline is not None and time.monotonic() < end:
+        runner._service_deadline()
+        time.sleep(0.01)
+    assert runner._deadline is None, "the step never resolved"
+    return runner._report.steps[-1]
+
+
+def test_sigterm_world_waits_through_the_countdown_and_the_rescue(
+    qapp: Any,
+    session_buffer: log_buffer.SessionLogBuffer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Z4's order, and I2's and I3's: the step runs while the 5 s countdown is
+    still running. It must not answer then; it answers once the rescue, driven
+    through the real `rescue_after_cancel`, has logged its last line."""
+    monkeypatch.setattr(av, "_REREAD_S", 0.0)
+    logging.getLogger("platterpus.ui.main_window_rip").info(
+        "%s a step of the test script; arming the 5s force-stop rescue",
+        av.CANCEL_MARK,
+    )
+    parsed = parse_cyanrip_log(_CANCELLED.read_text(encoding="utf-8"))
+    win = _window(last_rip_log=parsed, last_rip_log_file=_CANCELLED)
+    win._force_stop_timer = _Countdown(active=True)
+    record, runner = _run_one(win, "sigterm-world")
+    assert record is None, "it answered before the rescue began"
+    for _ in range(5):
+        runner._service_deadline()
+    assert runner._deadline is not None, "it stopped waiting with the countdown armed"
+    # The countdown fires: the rescue's first line, then its thread's.
+    win._force_stop_timer.active = False
+    logging.getLogger("platterpus.ui.main_window_rip").info(
+        "%s to whatever holds /dev/sr0", sw.RESCUE_MARK
+    )
+    for _ in range(5):
+        runner._service_deadline()
+    assert runner._deadline is not None, "it answered before the rescue ended"
+    cancel_rescue.rescue_after_cancel(
+        "/dev/sr0", None, is_held=lambda _d, _r: False, sleep=lambda _s: None
+    )
+    record = _settle(runner)
+    assert record.outcome is Outcome.INFO
+    assert record.detail.startswith("FORWARDED (the cancel's own"), record.detail
+    assert "Rescue: let go on its own." in record.detail
+    assert cancel_rescue.ENDED_LINE in record.detail, "the last line is shown"
+
+
+def test_sigterm_world_answers_at_once_when_no_rescue_is_armed(
+    qapp: Any, session_buffer: log_buffer.SessionLogBuffer
+) -> None:
+    logging.getLogger("platterpus.ui.main_window_rip").info(
+        "%s the user; arming the 5s force-stop rescue", av.CANCEL_MARK
+    )
+    win = _window()
+    win._force_stop_timer = _Countdown(active=False)
+    record, _runner = _run_one(win, "sigterm-world")
+    assert record is not None and record.outcome is Outcome.INFO
+    assert "Rescue: no rescue (no rescue was armed" in record.detail, record.detail
 
 
 # --- The closing run carries each check, naming its row ---------------------------
