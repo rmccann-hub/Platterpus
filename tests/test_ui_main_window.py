@@ -1583,6 +1583,42 @@ def test_starting_a_rip_hands_the_worker_the_drives_reading_speed(
     )
 
 
+def test_starting_a_rip_hands_the_worker_each_tracks_length_from_the_scan(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R49 (2026-12-16): the album pass's -Z time limit is 5 x the longest
+    track, from the scanned TOC; lengths that never reach the worker leave the
+    album pass bounded by its read count alone. A scan with no TOC sends none."""
+    from platterpus.ctdb.toc import DiscToc
+
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.is_offset_configured", lambda _o: True
+    )
+    window = teardown_threads()
+    _pin_pioneer(window, monkeypatch)
+    started: list[object] = []
+    monkeypatch.setattr(window, "_start_rip_worker", started.append)
+    monkeypatch.setattr(message_boxes, "information", lambda *a, **k: None)
+    monkeypatch.setattr(
+        "platterpus.ui.message_boxes.warning",
+        lambda *a, **k: QMessageBox.StandardButton.No,
+    )
+    toc = DiscToc(track_offsets=(150, 14637, 28217), leadout=50070)
+    monkeypatch.setattr(window, "_ctdb_disc_toc", lambda: toc)
+
+    window._on_rip_requested(_params_unknown())
+
+    assert started, "floor: the rip never reached the worker"
+    assert getattr(started[0], "disc_track_seconds", None) == (
+        14487 / 75,
+        13580 / 75,
+        21853 / 75,
+    )
+    monkeypatch.setattr(window, "_ctdb_disc_toc", lambda: None)
+    window._on_rip_requested(_params_unknown())
+    assert getattr(started[-1], "disc_track_seconds", None) == ()
+
+
 def test_rip_does_not_heal_a_deliberate_manual_offset(
     teardown_threads, monkeypatch: pytest.MonkeyPatch
 ) -> None:

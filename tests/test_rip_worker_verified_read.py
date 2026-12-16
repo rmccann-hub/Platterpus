@@ -96,6 +96,7 @@ def _run(
     securing: str,
     singles: list[tuple[str, int | None, int]],
     album: str = _ALBUM_PASS,
+    **overrides: object,
 ) -> tuple[RipWorker, _FakeBackend]:
     """Album pass, securing pass, then one scripted single read per later call.
 
@@ -131,6 +132,7 @@ def _run(
             secure_rerip_matches=2,
             secure_rerip_dynamic=True,
             max_retries=5,
+            **overrides,
         ),
     )
     worker.start_rip()
@@ -306,7 +308,11 @@ def _archival_album(values: tuple[str, ...], kept: str, done: str) -> str:
 
 
 def _run_archival(
-    tmp_path: Path, album: str, singles: list[tuple[str, int | None, int]]
+    tmp_path: Path,
+    album: str,
+    singles: list[tuple[str, int | None, int]],
+    log_lines: list[str] | None = None,
+    **overrides: object,
 ) -> tuple[RipWorker, _FakeBackend]:
     """An Archival Exact rip (-Z 2 on every track from the first read), then one
     scripted single read per later call."""
@@ -334,8 +340,11 @@ def _run_archival(
             secure_rerip_matches=2,
             secure_rerip_dynamic=False,
             max_retries=5,
+            **overrides,
         ),
     )
+    if log_lines is not None:
+        worker.log_line.connect(log_lines.append)
     worker.start_rip()
     return worker, backend
 
@@ -451,6 +460,54 @@ def test_the_securing_pass_asks_for_its_time_limit_and_a_chase_read_never_does(
     assert backend.rip_calls[0]["reread_time_limit_s"] is None, "album pass"
     assert backend.rip_calls[1]["reread_time_limit_s"] == 1457, "securing pass"
     assert backend.rip_calls[2]["reread_time_limit_s"] is None, "a chase read"
+
+
+def test_archival_exacts_album_pass_asks_for_the_time_limit_from_the_toc(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """2026-12-16 (the owner's "Same limit on the album pass", TASKS R49): the
+    album pass reads with -Z here, so it asks for rule 2's first term, 5 x the
+    longest track's length from the scanned TOC (one 291.37 s track: ceil(5 x
+    291.37) = 1457), and says so in the live log; the backend range-checks it and
+    sends it only to a listed build. Without the TOC's lengths it asks for none."""
+    album = _archival_album(
+        ("3D8FCF0C", "3D8FCF0C"),
+        "3D8FCF0C",
+        "Done; (2 out of 2 matches for current checksum 3D8FCF0C)",
+    )
+    lines: list[str] = []
+    _worker, backend = _run_archival(
+        tmp_path, album, [], lines, disc_track_seconds=(21853 / 75,)
+    )
+    assert backend.rip_calls, "floor: the album pass ran"
+    assert backend.rip_calls[0]["secure_rerip_matches"] == 2, "it reads with -Z"
+    assert backend.rip_calls[0]["reread_time_limit_s"] == 1457
+    assert any("stop starting after 1457 s" in line for line in lines), lines
+
+    _worker, plain = _run_archival(tmp_path / "no-toc", album, [])
+    assert plain.rip_calls[0]["reread_time_limit_s"] is None
+
+
+def test_fast_verifieds_album_pass_has_no_z_so_it_asks_for_no_time_limit(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """cyanrip refuses --reread-time-limit without -Z (exit 64), so the album pass
+    of Fast Verified, which reads once, never asks for it, though the TOC's
+    lengths are there; its securing pass, which reads with -Z, still does."""
+    album = _ALBUM_PASS.replace(
+        "Track 1 ripped and encoded successfully!\n",
+        "Track 1 ripped and encoded successfully!\n" + _FORK_GEOMETRY,
+    )
+    _worker, backend = _run(
+        tmp_path,
+        _securing_pass(("C96464AB", "4065BECC"), "4065BECC"),
+        [("C96464AB", 200, 0)],
+        album=album,
+        disc_track_seconds=(21853 / 75,),
+    )
+    assert backend.rip_calls[0]["secure_rerip_matches"] == 0, "floor: no -Z"
+    assert backend.rip_calls[0]["reread_time_limit_s"] is None
+    assert backend.rip_calls[1]["reread_time_limit_s"] == 1457, "securing pass"
 
 
 def test_archival_exact_reads_without_printed_values_are_not_determined_not_agreed(
