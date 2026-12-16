@@ -521,3 +521,15 @@ def test_the_members_0_7_137s_full_acceptance_run_added_have_filed_names() -> No
     times = "session/artifacts/06platterpus/run-section-times.jsonl"
     assert staged_name(times) == "runsectiontimes.jsonl"
     assert staged_name("applog/run-section-times.jsonl") == "runsectiontimes.jsonl"
+
+
+def test_the_record_of_what_no_step_graded_has_a_filed_name() -> None:
+    """TASKS R363: every run's bundle carries UNGRADED.txt from 0.7.138, so the
+    filing tool names it and does not refuse the first bundle that carries it.
+    Its name is the one the bundle writes, read from the module, not typed."""
+    from evidence_names import staged_name
+
+    from platterpus.ungraded_record import RECORD_NAME
+
+    assert RECORD_NAME == "UNGRADED.txt"
+    assert staged_name(RECORD_NAME) == "ungraded.txt"

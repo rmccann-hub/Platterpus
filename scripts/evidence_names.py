@@ -22,6 +22,8 @@ FIXED: dict[str, str] = {
     # came to the front while they must not (R346).
     "RIPLOGS.txt": "riplogs.txt",
     "WINDOWS-TO-FRONT.txt": "windowstofront.txt",
+    # 0.7.138's (TASKS R363): what went wrong during the run that no step graded.
+    "UNGRADED.txt": "ungraded.txt",
     # The drive report every bundle carries from 0.7.133 (first filed 2026-12-04).
     "drive-report.txt": "drivereport.txt",
     # A `--run-script` run's own bundle carries the settings file at its top

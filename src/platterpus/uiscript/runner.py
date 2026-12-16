@@ -4683,11 +4683,25 @@ class ScriptRunner(
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
-        # Which windows of ours came forward while they must not, by name (TASKS
-        # R346): read here, on the GUI thread, as a plain string for the closure.
+        from platterpus import run_bundle_records
         from platterpus.ui.dialogs.quiet_presentation import front_events_text
 
-        front_text = front_events_text()
+        config = getattr(self._window, "_config", None)
+        # EVERY RECORD FROM THE ONE LIST BOTH BUNDLE PATHS BUILD FROM (TASKS
+        # R363): this list and the session's drifted once (R361). Read here, on
+        # the GUI thread (the windows record, R346, and the picker are its).
+        run_records = run_bundle_records.gather(
+            report=self._report,
+            diagnostics=diagnostics,
+            components=components,
+            settings=run_bundle_records.console_settings(config),
+            windows_to_front=front_events_text(),
+            log_path=paths.LOG_PATH,
+            config_path=paths.CONFIG_PATH,
+            run_dir=directory,
+            device=selected_device(self._window) or "",
+            why_absent={"SETTINGS.json": "no window, so no settings to record"},
+        )
         # EVERYTHING THE THREAD NEEDS IS READ HERE, on the GUI thread, and the
         # closure below captures only these plain values, never `self` (TASKS
         # R104, 2026-11-03). Capturing `self` made the thread an owner of this
@@ -4715,13 +4729,15 @@ class ScriptRunner(
         # The album folders of the app rips this run made, found on disk as the
         # acceptance session finds them (TASKS R197); read off the window here,
         # the scan itself runs on the bundle thread.
-        config = getattr(self._window, "_config", None)
         roots = run_album_roots(
             getattr(config, "output_dir", None), getattr(config, "library_dir", None)
         )
         since = started_posix(stamp)
         scripted = set(self._scripted_rip_dirs)
         readers = self.readers_to_release()
+        # Each scripted rip folder and the prefix it went under, for RIPLOGS.txt.
+        heads = [(k, f) for k, f in extra_dirs.items() if k != "scriptrun"]
+        sources_head = run_bundle_records.script_run_sources_head(directory)
 
         def work() -> None:
             from platterpus import diagnostics_record, reader_release
@@ -4750,11 +4766,17 @@ class ScriptRunner(
                     **diagnostics_record.bundle_members(records),
                     "config.toml": paths.CONFIG_PATH,
                 },
-                extra_text={
-                    "DIAGNOSTICS.txt": diagnostics,
-                    "COMPONENTS.json": components,
-                    "WINDOWS-TO-FRONT.txt": front_text,
-                },
+                extra_text=dict(run_records.texts),
+                # SOURCES.txt's accounting, RIPLOGS.txt and UNGRADED.txt, by the
+                # one function the session's bundle calls too (R363).
+                late_text=lambda entries: run_bundle_records.late_records(
+                    entries,
+                    run_records,
+                    sources_head=sources_head,
+                    album_dirs=albums,
+                    extra_heads=heads,
+                    until=datetime.now(UTC),
+                ),
             )
             if result.ok and result.path is not None:
                 log.info(

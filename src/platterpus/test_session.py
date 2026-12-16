@@ -69,7 +69,7 @@ import re
 import shutil
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -79,6 +79,7 @@ from platterpus import (
     paths,
     record_fate,
     rip_log_tally,
+    run_bundle_records,
 )
 from platterpus.drive_speed_compare import HISTORY_FILE_NAME as DRIVE_SPEED_HISTORY_NAME
 from platterpus.evidence_bundle import (
@@ -88,6 +89,7 @@ from platterpus.evidence_bundle import (
     bundle_filename,
 )
 from platterpus.rip_log_tally import RipCount
+from platterpus.run_bundle_records import RunRecords
 from platterpus.send_folder import TEST_BUNDLE_KIND, bundle_kind
 from platterpus.session_sources_record import (
     older_than_session_line,
@@ -496,8 +498,9 @@ _NO_LOG_SWEEP: Final[Path] = Path(os.devnull)
 
 #: Archive member holding the record below. Written by us and allowed to
 #: overwrite a caller's key of the same name: it is the omission record, and a
-#: caller must not be able to blank it by accident.
-SOURCES_RECORD_NAME: Final[str] = "SOURCES.txt"
+#: caller must not be able to blank it by accident. Its one home is the list of
+#: a run bundle's records (`run_bundle_records`, TASKS R363).
+SOURCES_RECORD_NAME: Final[str] = run_bundle_records.SOURCES_NAME
 
 
 def _member_slug(name: str) -> str:
@@ -759,6 +762,7 @@ def finish_session(
     record_files: Sequence[Path] | None = None,
     records_dropped: int = 0,
     rips_made: RipCount | None = None,
+    records: RunRecords | None = None,
 ) -> BundleResult:
     """Pack the session into **one file**. Never raises.
 
@@ -797,6 +801,14 @@ def finish_session(
     the rip folders found and the logs carried (TASKS R355). ``None``, when the
     caller has no run record, is said as not determined, never as zero.
 
+    ``records`` is the run's records, gathered by the caller from the ONE list
+    both bundle paths build from (`run_bundle_records.gather`, TASKS R363): its
+    in-memory texts go in beside ``embedded_text``, and the late records,
+    ``RIPLOGS.txt``, ``UNGRADED.txt`` and the accounting at the foot of
+    ``SOURCES.txt``, are written by `run_bundle_records.late_records`, the
+    function the script console's bundle calls too. ``None`` (a caller with no
+    run) still gets every late record, saying what it could not know.
+
     A failure comes back as :attr:`BundleResult.error`. An overnight session that
     has just finished six hours of ripping must not lose its evidence to a bug in
     the packaging step, and a crash at that moment would be indistinguishable
@@ -805,10 +817,17 @@ def finish_session(
     result = BundleResult()
     try:
         staged = _stage(layout, sources)
-        text: dict[str, str] = dict(embedded_text or {})
-        # Written by us after the bundle has judged every file, and it replaces
-        # a caller's key of the same name: it is the omission record.
-        text.pop(SOURCES_RECORD_NAME, None)
+        run = (
+            records
+            if records is not None
+            else run_bundle_records.without_run(dict(embedded_text or {}), rips_made)
+        )
+        rips = run.rips
+        text: dict[str, str] = {**dict(embedded_text or {}), **run.texts}
+        # Written by us after the bundle has judged every file, and they replace
+        # a caller's key of the same name: they are the omission records.
+        for late in run_bundle_records.LATE_RECORDS:
+            text.pop(late.name, None)
         result = build_bundle(
             dest_dir=layout.bundle.parent,
             kind=layout.kind,
@@ -825,8 +844,8 @@ def finish_session(
                 "sources failed": str(staged.failed),
                 **_album_scan_facts(album_dirs),
                 rip_log_tally.FACT_KEY: (
-                    rips_made.sentence()
-                    if rips_made is not None
+                    rips.sentence()
+                    if rips is not None
                     else "not determined: the caller has no run record"
                 ),
                 **(
@@ -842,17 +861,19 @@ def finish_session(
             log_dir=_NO_LOG_SWEEP,
             extra_dirs=staged.extra_dirs,
             extra_text=text,
-            late_text=lambda entries: {
-                SOURCES_RECORD_NAME: _render_sources_record(layout, staged, entries),
-                # Rips made against logs carried, from the bundle's own verdicts
-                # on each member, so a log refused here is counted (R355).
-                rip_log_tally.RECORD_NAME: rip_log_tally.tally_text(
-                    entries,
-                    list(album_dirs),
-                    rips_made,
-                    dropped_by_scan=getattr(album_dirs, "dropped", None),
-                ),
-            },
+            # SOURCES.txt (every path asked for, then every record of the one
+            # list), RIPLOGS.txt (rips made against logs carried, R355, each
+            # rip without one named, R363) and UNGRADED.txt (what went wrong
+            # that no step graded, R363): all from the bundle's own verdicts,
+            # by the one function the script console's bundle calls too.
+            late_text=lambda entries: run_bundle_records.late_records(
+                entries,
+                run,
+                sources_head=_render_sources_record(layout, staged, entries),
+                album_dirs=list(album_dirs),
+                dropped_by_scan=getattr(album_dirs, "dropped", None),
+                until=datetime.now(UTC),
+            ),
         )
     except Exception as exc:  # noqa: BLE001 — must never crash a finished session
         log.exception("could not pack the acceptance session")

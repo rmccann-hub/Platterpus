@@ -475,9 +475,16 @@ def test_the_record_reads_as_the_bundle_carries_it(_fresh_record: None) -> None:
     assert "shown" in text and "QWidget" in text and "UTC" in text
 
 
-def test_a_run_starts_a_fresh_record_and_its_bundle_carries_it() -> None:
-    source = (_SRC / "uiscript" / "runner.py").read_text(encoding="utf-8")
-    assert '"WINDOWS-TO-FRONT.txt": front_text' in source
+def test_a_run_starts_a_fresh_record() -> None:
+    """The guard clears the record when a run starts.
+
+    That the run's BUNDLE carries the record is no longer read off the runner's
+    source here: a source check sees one bundle path and is blind to the other,
+    which is how R361 escaped (the session's bundle sent none). Both paths are
+    now held on what reaches `build_bundle`, with a window recorded during the
+    run (`tests/test_ui_acceptance_session.py::
+    test_both_bundle_paths_carry_the_same_records`, TASKS R363).
+    """
     guard = (_SRC / "uiscript" / "unanswered_dialog_guard.py").read_text(
         encoding="utf-8"
     )
