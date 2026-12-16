@@ -135,6 +135,12 @@ class CtdbHttpSubmitter(CtdbSubmitter):
         self._poster = poster
 
     def _post(self, submission: Submission) -> SubmitOutcome:
+        # The gate again, HERE, where the request is built and sent: `submit`
+        # asks first, and this makes the one place that reaches the network
+        # refuse on its own, whatever calls it (CLAUDE.md: check a precondition
+        # where the thing happens, not only where it was scheduled).
+        if not submission_gate.SUBMISSION_ALLOWED:
+            return SubmitOutcome(False, None, GATE_CLOSED)
         try:
             body, content_type = multipart_body(submission)
         except ValueError as exc:

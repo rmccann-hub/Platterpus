@@ -79,6 +79,15 @@ def test_a_closed_gate_sends_nothing_even_with_the_setting_on() -> None:
     assert poster.calls == []
 
 
+def test_the_one_place_that_sends_refuses_on_its_own_while_the_gate_is_shut() -> None:
+    """The gate is asked again where the request is built and sent (`_post`),
+    so a caller that skips `submit` (none today) still reaches nothing."""
+    poster = _Poster()
+    outcome = CtdbHttpSubmitter(poster)._post(_submission())
+    assert (outcome.sent, outcome.reason) == (False, GATE_CLOSED)
+    assert poster.calls == []
+
+
 def test_the_suites_own_transport_refuses_even_with_the_gate_open(
     monkeypatch: pytest.MonkeyPatch, ctdb_submissions: list[str]
 ) -> None:

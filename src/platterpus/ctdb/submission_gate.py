@@ -14,7 +14,10 @@ after the acceptance TASKS R43 records:
 
 1. a dry run in the Full acceptance run builds the reference disc's submission and
    never sends it, and the run finds it equal to what CTDB holds for entry 32115
-   (``ctdb-submission-dry-run eligible``, then ``expect-ctdb-submission 32115``);
+   (``ctdb-submission-dry-run compare``, then ``expect-ctdb-submission 32115``;
+   ``compare``, not ``eligible``, because on the owner's drive track 5 is usually
+   repaired from CTDB and the rule refuses a repaired rip, so the real submission
+   of step 4 needs a rip whose track 5 was read right: TASKS R43);
 2. the damaged disc's rip is refused, with its reason
    (``ctdb-submission-dry-run refused``);
 3. two Full acceptance runs build the identical submission (the dry run's ``fingerprint``);

@@ -28,6 +28,8 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ### Changed
 
+- The CTDB sender refuses while its gate is shut in the one place that builds and sends the request, not only where a submission is asked for, so no path to it can send while the gate is closed; the gate's own description now says step 1 of the acceptance builds the reference disc's submission for comparison, as the run does (TASKS R43).
+
 - For contributors: `scripts/check.py` now ends a failed test run with every failing test by name, read from the full output. Its printed output keeps only the head and tail, and on 2026-12-16 four real failures sat in the cut middle, so a run was reported clean apart from the expected ones when it was not.
 
 - For contributors: R369's test of a log printed without its disc's table now names its two cases as literal parameters, which `tests/test_dynamic_sweeps_declare_a_floor.py` requires (a computed population could generate no cases and pass having examined nothing) (TASKS R369).
