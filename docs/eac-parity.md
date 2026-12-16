@@ -2211,6 +2211,41 @@ AccurateRip, which overruled an agreeing wrong pair; honest verdicts; the finish
 checked after they are written; the offset checked every rip, with settings chosen for the
 user, an open log, and drive facts EAC never logs.
 
+### H.7a Pending parity items
+
+A gap one record names and another does not, or a closed row still called open, found on every commit by comparing this file's Part F3 and Part H.7, `TASKS.md` and its roadmap, and the fork's own `docs/eac-parity.md` (TASKS R367; the owner, 2026-12-16: *"looks for any new or missing parity items and add them to a pending list"*). Each item is for triage: settle it in the record it names, and the next commit takes it off.
+
+<!-- BEGIN GENERATED: emit_roadmap.py pending; do not hand-edit; regenerate with python3 scripts/emit_roadmap.py -->
+
+**5 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (8 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
+
+1. `f3-closed:21`: graded Behind, and every row it names (R219) is closed, so the gap has no open home. *Where:* docs/eac-parity.md Part F3, row 21 (Pregaps and gaps). *Settled by:* the open row that now holds the gap, named in the regard, or a new grade.
+2. `unstepped:R201`: an open parity row (in part) in no step of the roadmap. *Where:* TASKS.md R201, cited by Part H.7 (Image and single-file cue); Part F3 row 25. *Settled by:* the row placed in a step of TASKS.md's roadmap section, or closed.
+3. `unstepped:R53`: an open parity row (triaged but open) in no step of the roadmap. *Where:* TASKS.md R53, cited by Part H.7 (Drive features measured at setup); Part F3 row 17. *Settled by:* the row placed in a step of TASKS.md's roadmap section, or closed.
+4. `unstepped:R223`: an open parity row (triaged but open) in no step of the roadmap. *Where:* TASKS.md R223, cited by Part H.7 (The tray lock). *Settled by:* the row placed in a step of TASKS.md's roadmap section, or closed.
+5. `unstepped:R358`: an open parity row (open) in no step of the roadmap. *Where:* TASKS.md R358, cited by Part H.7 (H.8's checks). *Settled by:* the row placed in a step of TASKS.md's roadmap section, or closed.
+
+**The fork's file:** read from the fork at `582d50a2` (`origin/platterpus-fork`, committed 2026-12-14) on 2026-12-16: 8 rows, naming our R44. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+
+```json
+{"schema": 1, "fork_read": {
+  "ref": "origin/platterpus-fork", "commit": "582d50a22fd23dd53eda5b3cea4bb4da6ce3873b",
+  "committed": "2026-12-14", "read_on": "2026-12-16",
+  "rows": [
+    {"label": "5", "regard": "A damaged disc", "rows": [], "says_closed": false},
+    {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
+    {"label": "8", "regard": "Saying a wrong track is wrong", "rows": [], "says_closed": false},
+    {"label": "10", "regard": "Where a read was unsure", "rows": ["R44"], "says_closed": false},
+    {"label": "16", "regard": "Accurate stream", "rows": [], "says_closed": false},
+    {"label": "21", "regard": "Pregaps", "rows": [], "says_closed": false},
+    {"label": "23", "regard": "CD-R detection", "rows": [], "says_closed": false},
+    {"label": "—", "regard": "`Extraction speed:` under `-Z`", "rows": [], "says_closed": false}
+  ]
+}}
+```
+
+<!-- END GENERATED: emit_roadmap.py pending -->
+
 ### H.8 Not verified
 
 *As of 2026-11-25. Each item is held open by `TASKS.md` R358 (2026-12-14), which says how it can be checked.*
