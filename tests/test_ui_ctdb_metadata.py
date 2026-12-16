@@ -24,7 +24,7 @@ import pytest
 from conftest import stop_window_threads
 from PySide6.QtCore import QBuffer, QByteArray, QCoreApplication, QEvent, QIODevice, Qt
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication, QDialog, QLabel
+from PySide6.QtWidgets import QApplication, QDialog, QLabel, QListWidget
 from test_hold_for_user import _activate
 from test_ui_main_window import _FakeBackend, _FakeMb, _make_window
 
@@ -300,6 +300,20 @@ def test_ctdbs_box_starts_unticked_when_the_answer_is_already_in(
     section.check.setChecked(True)
     choice = dialog.ctdb_choice()
     assert choice is not None and choice.album.source_id == _MBID
+    dialog.deleteLater()
+
+
+def test_the_album_list_owns_no_height_of_its_own(qapp: QApplication) -> None:
+    """A list sized one row per album was 17 px tall for one album, under the
+    24 px floor for a size we own; it keeps Qt's own height instead."""
+    one = CtdbMetadata(albums=parse_metadata(_ANSWER).albums[:1])
+    dialog = UnknownAlbumDialog(ctdb_offer=offer_from_ctdb(one, 14))
+    section = dialog.ctdb_section()
+    assert section is not None
+    album_list = section.findChild(QListWidget, "ctdbAlbumChoices")
+    assert album_list is not None and album_list.count() == 1
+    assert album_list.minimumHeight() == 0
+    assert album_list.maximumHeight() == 16777215  # QWIDGETSIZE_MAX: not fixed
     dialog.deleteLater()
 
 

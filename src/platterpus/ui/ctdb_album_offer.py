@@ -42,9 +42,6 @@ USE_CTDB_ALBUM: str = (
     "(you can still edit every tag before ripping)"
 )
 
-#: The most rows the list shows before it scrolls.
-_VISIBLE_ROWS: int = 5
-
 
 class CtdbAlbumOffer(QWidget):
     """A state line, then CTDB's albums and a box to use the one chosen."""
@@ -99,10 +96,10 @@ class CtdbAlbumOffer(QWidget):
         if offer is not None:
             for choice in offer.choices:
                 self._list.addItem(choice.label())
+            # No height of ours: a computed one owned a 17 px list for a single
+            # album, under the 24 px floor (CLAUDE.md, accessibility). Qt's own
+            # list height applies, and the list scrolls past it.
             self._list.setCurrentRow(0)
-            rows = min(len(offer.choices), _VISIBLE_ROWS)
-            row_height = max(self._list.sizeHintForRow(0), 1)
-            self._list.setFixedHeight(row_height * rows + 2 * self._list.frameWidth())
         self._list.setVisible(has_offer)
         self._check.setVisible(has_offer)
         if not has_offer:
