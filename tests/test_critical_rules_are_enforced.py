@@ -4043,7 +4043,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # **4602 -> 4623** (2026-11-23, protocol v10 §18): the gate implements 10 (`PROTOCOL_VERSION`) while our laps still declare 9 (`DECLARED_PROTOCOL`), each with the condition that moved it or holds it; the step is the constant, v10 adding no field and no row.
     # **4623 -> 4632** (2026-11-30): the gate implements protocol 11, with the record beside the constant of why it may (v11 byte-identical in both trees, §19), as each version step has carried.
     # **4632 -> 4635** (2026-12-02, round 44): our laps declare 11 (`DECLARED_PROTOCOL`), with the record beside the constant of why they may (our lap 2 S3, their lap 3 S7), as each declared step has carried.
-    "scripts/handshake.py": 4740,  # R45 lap 4 (2026-12-08): DECLARED_PROTOCOL 12, with why, 4736 -> 4740. protocol 12 (2026-12-08): §5b step 5, rows C50 and C51, belongs beside steps 1 to 4, 4635 -> 4736.
+    "scripts/handshake.py": 4749,  # 2026-12-16: +9, why the gate implements protocol 13 (v13 §21: two names, no rule; the precondition checked), beside the note for each earlier step.  # R45 lap 4 (2026-12-08): DECLARED_PROTOCOL 12, with why, 4736 -> 4740. protocol 12 (2026-12-08): §5b step 5, rows C50 and C51, belongs beside steps 1 to 4, 4635 -> 4736.
     # 428 lines when TASKS recorded the gap, 433 by the time the ratchet reached it.
     # **433 -> 455** (2026-10-14, HR-2 §6d): B1 places the evidence a statement
     # cites at its own path in the re-run tree, before running the command.
