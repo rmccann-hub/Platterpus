@@ -1,0 +1,2931 @@
+=== Platterpus verified-read chase: track 5, attempt 1 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013144Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013144Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.01 s
+    Kept read began:    2026-12-15T01:31:55Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:31:55-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:33:05-05:00
+Log FUN512: ANOGHGFtrIrNV426GYAipB1GmMzzCMp..2BqYSL1qKLGKOkDdZKq9xDNdreSeisEmawEgOFTg7jup8_wbOe3xA
+
+=== Platterpus verified-read chase: track 5, attempt 2 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013305Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013305Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.15 s
+    Kept read began:    2026-12-15T01:33:16Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:33:16-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:34:26-05:00
+Log FUN512: 71sOGpcBc95y2JftompmfjV_jSltsCPrRN3wwu_wVUBe8u27uE2yo_bYuKfCShQjLVtrmgPlNSiNZGT4RskT.A
+
+=== Platterpus verified-read chase: track 5, attempt 3 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013426Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013426Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.03 s
+    Kept read began:    2026-12-15T01:34:37Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:34:37-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:35:47-05:00
+Log FUN512: JfkiT6QleXLsyUBcpcrAKSjo66jlsDbQxqUxfWbCYf2bAwYSJ7YhLhsRRbL0q4ANy_d10pDFjwF8RKL8FXWJYA
+
+=== Platterpus verified-read chase: track 5, attempt 4 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013547Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013547Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 261 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 203 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.12 s
+    Kept read began:    2026-12-15T01:35:58Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:35:58-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:37:08-05:00
+Log FUN512: VyP7b1X1sYa6jnCPVoB5xzzh4GUR92mMGzehw5zPelhh_OJ2HPPMq2bghXs7hn9kGiZ8Ha1XoJwzc40j3aF3cg
+
+=== Platterpus verified-read chase: track 5, attempt 5 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013709Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013709Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.12 s
+    Kept read began:    2026-12-15T01:37:19Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:37:19-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:38:29-05:00
+Log FUN512: mMpKiLc6wl.5j5lRsXzks1OfA91KQDTxM9fFvLdfj_gQtlHqBSrfVZV1oDMeNuSzuReoLySJZAVCouNHczmIzw
+
+=== Platterpus verified-read chase: track 5, attempt 6 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013830Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013830Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    95 frame pregap in track 9, merging into track 8
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 91 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 33 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.09 s
+    Kept read began:    2026-12-15T01:38:41Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:38:41-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:39:51-05:00
+Log FUN512: PhRWm.Mh9r49PWbF4d3cN5l21ca62u.N9TsJ4xZStyBZSZmjku1qnK7LagtONxl7LTi_.DMMM.DauafESfQgNw
+
+=== Platterpus verified-read chase: track 5, attempt 7 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T013951Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T013951Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 173 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 115 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.18 s
+    Kept read began:    2026-12-15T01:40:02Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:40:02-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:41:12-05:00
+Log FUN512: TkUr7cuWSS8zcyu23WAawDYe7tPPrcKm2Y6.ilPWcMKffaT17m26ZENCXb6iL5e43rc5LNg6Vqt73pC1Dw4_3A
+
+=== Platterpus verified-read chase: track 5, attempt 8 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014113Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014113Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            69.98 s
+    Kept read began:    2026-12-15T01:41:23Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:41:23-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:42:33-05:00
+Log FUN512: r3hpUz7rBRv0szl1Trer6PBATWWK8JN9xUh5shJpjbatCWUH2AtwazHak3OYFQjuqD9lcmRAOYcEblD_HI40QQ
+
+=== Platterpus verified-read chase: track 5, attempt 9 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014234Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014234Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.66 s
+    Kept read began:    2026-12-15T01:42:44Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:42:44-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:43:55-05:00
+Log FUN512: CQ5a3dA_gq1jYLGn0qRJRUDzJ1n_Th0q.D1OR7CA6i.c5.hgjw22tdme3fWEutBNughHUj791q8WgN3F98gFPw
+
+=== Platterpus verified-read chase: track 5, attempt 10 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014355Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014355Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.24 s
+    Kept read began:    2026-12-15T01:44:06Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:44:06-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:45:18-05:00
+Log FUN512: 009QHSydSs3CaKybpORiK_fXlyXF.S0oTeQVWbRisKMq3bUt9.FMtxcIHPlWNEzh.LBDveAFQhNiYEjucV6gpg
+
+=== Platterpus verified-read chase: track 5, attempt 11 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014519Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014519Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 11 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.25 s
+    Kept read began:    2026-12-15T01:45:29Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     6902BCF0
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  7CE3F6E7 (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  268CCD94 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:45:29-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:46:39-05:00
+Log FUN512: vrIT69_ueR2A9BU8la2gj9TYgoYjiN2PuxPWTLEfemoqxIgGSKr2Qy1yaYj06wQgfdrIJmXcxYnKnnDsTgcyHA
+
+=== Platterpus verified-read chase: track 5, attempt 12 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014640Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014640Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.39 s
+    Kept read began:    2026-12-15T01:46:50Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:46:50-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:48:01-05:00
+Log FUN512: g7tlc2M647dMJwe5ze1EA6SdWqJaD4HkXgKd1Y7UADNX4Nk4QLmSAjvTa3CZMSHltIHK02SRycbNoBh.3pQUjg
+
+=== Platterpus verified-read chase: track 5, attempt 13 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014801Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014801Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 175 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 117 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.4x
+    Elapsed:            70.27 s
+    Kept read began:    2026-12-15T01:48:12Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:48:12-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1538
+    VERIFY:        106
+    OVERLAP:       23
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1538
+  VERIFY:        106
+  OVERLAP:       23
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:49:22-05:00
+Log FUN512: CbXePku.9R7Q5cFofkXxc8Lin23iioyUwThse8qALDnIH1s2j26LFwkFOUw63kUrvq0bJR5m5YKHuz9JhYXAsg
+
+=== Platterpus verified-read chase: track 5, attempt 14 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T014923Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T014923Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            71.94 s
+    Kept read began:    2026-12-15T01:49:33Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:49:33-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:50:45-05:00
+Log FUN512: qRtVvPujF9ogPXObuux8bhS6nnoTdUksP_UCYENKMfQfO8pNQmUPlPE.2MDI0GENig9P2VvRhj5zoG5kdvC2Sg
+
+=== Platterpus verified-read chase: track 5, attempt 15 ===
+argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261215T015046Z.json
+exit status: 0
+cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 5 -N --consumer platterpus/0.7.137 --prefer-disc-isrc --prefer-accuraterip-match --overwrite-existing --lock-tray -c 1/1 -a "album=secure reread 20261214t225352 platterpus-fork-g6366c07:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261215T015046Z.json
+Handshake:      round 45 lap 9 OPEN, verdict OPEN (draft — lap not released for reading) -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.137
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  5
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          secure reread 20261214t225352 platterpus-fork-g6366c07
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    pregap of track 9: 94 or 95 frames (undecided)
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 14 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 261 sectors asked; 372 reads failed the CRC; 1 sectors gave no frame passing it; 203 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     GBAAM8000002
+
+  Properties:
+    Duration:    04:00.72
+    Samples:     10626336
+    Frames:      18072
+    Sample peak level: 94.3% (-0.5 dBFS)
+    True peak level:   0.8 dBFS
+    Integrated loudness (R128): -14.6 LUFS
+    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+    Extraction speed:  3.3x
+    Elapsed:            72.08 s
+    Kept read began:    2026-12-15T01:50:57Z
+    Pregap LSN:  72455 (duration: 00:01.40)
+    Pregap length: 115 frames
+    Pregap source: sub-channel (not signalled by TOC)
+    Pregap search: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    Start LSN:   72570 (with offset: 72571)
+    End LSN:     90641 (with offset: 90643)
+
+  EAC CRC32:     E0036697
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 200)
+    AccurateRip v1:  F5426D5F (not found, either a new pressing, or bad rip)
+    AccurateRip v2:  9EEB8843 (not found, either a new pressing, or bad rip)
+    AccurateRip 450: 4CCBCF89 (matches AccurateRip, confidence 200, one frame only; whole-track checksums not found)
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    14
+    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-
+    CDDB:                          E20DFE0E
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.38
+    TOTALDISCS:                    1
+    TITLE:                         Don’t Stand So Close to Me
+    DISC:                          1
+    ALBUM:                         secure reread 20261214t225352 platterpus-fork-g6366c07
+    ALBUM_ARTIST:                  The Police
+    DATE:                          2003
+    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410
+    ARTIST:                        The Police
+    ISRC:                          GBAAM8000002
+    CREATION_TIME:                 2026-12-14T20:50:57-05:00
+    REPLAYGAIN_TRACK_GAIN:         -3.37 dB
+    R128_TRACK_GAIN:               418
+    REPLAYGAIN_TRACK_RANGE:        14.08 dB
+    REPLAYGAIN_TRACK_PEAK:         1.097202
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     1
+
+  Paranoia status counts:
+    READ:          1586
+    VERIFY:        108
+    FIXUP_ATOM:    4
+    OVERLAP:       24
+
+  File(s):
+    The Police/secure reread 20261214t225352 platterpus-fork-g6366c07/05 - Don’t Stand So Close to Me.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -14.6 LUFS
+    Threshold: -25.4 LUFS
+
+  Loudness range:
+    LRA:        14.1 LU
+    Threshold: -35.4 LUFS
+    LRA low:   -27.0 LUFS
+    LRA high:  -12.9 LUFS
+
+  Sample peak:
+    Peak:       -0.5 dBFS
+
+  True peak:
+    Peak:        0.8 dBFS
+
+Album integrated loudness (R128): -14.6 LUFS
+Album loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)
+Album sample peak level:          -0.5 dBFS
+Album true peak level:            0.8 dBFS
+Tracks ripped accurately: 0/1
+Tracks matched on one frame only: 1/1
+
+Paranoia status counts:
+  READ:          1586
+  VERIFY:        108
+  FIXUP_ATOM:    4
+  OVERLAP:       24
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 14 tracks)
+Output folder:  The Police/secure reread 20261214t225352 platterpus-fork-g6366c07
+Ripping finished at 2026-12-14T20:52:09-05:00
+Log FUN512: SDCbuPIu9ARSBmbaU3N27dkLJZXWdH4DzAKwDnm5SlowKyDLFIWsqpsUWAHXQoWm7rDKnRE2YhnFR5uB6c1vwg
+
