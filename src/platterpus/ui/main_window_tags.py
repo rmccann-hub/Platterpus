@@ -30,7 +30,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 
-from platterpus import cover_preview, tag_preview
+from platterpus import cover_preview, lyrics, tag_preview
 from platterpus.ui.dialogs.tag_view_dialog import TagViewDialog
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.workers.rip_worker import RipParameters
@@ -109,7 +109,13 @@ class TagViewMixin(MainWindowShared):
             if embed
             else "No cover picture goes into the files (Settings: Cover art)."
         )
-        planned = tag_preview.render_plan(plan, wanted, after_rip=after, cover=cover)
+        planned = tag_preview.render_plan(
+            plan,
+            wanted,
+            after_rip=after,
+            cover=cover,
+            lyrics=lyrics.plan_sentence(self._config.fetch_lyrics, release_id),
+        )
         files = self._ripped_files_of_this_disc(wanted)
         title = album.title or "this disc"
         if len(wanted) == len(all_numbers):

@@ -221,15 +221,18 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: and the baseline sets `ctdb_submit_after_rip off`, the new row's shipped
 #: default: 5 steps more, 1348 to 1353 (1598 to 1603 expanded); the one-disc
 #: file gains N's two and the baseline's one, 1216 to 1219.
+#: Re-pinned 2026-12-16 for TASKS R352, merged onto R43's: each baseline sets
+#: `fetch_lyrics off`, the new Lyrics row's shipped default: 1353 to 1354 (1603
+#: to 1604 expanded); the one-disc file 1219 to 1220.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "355e8a89f5444cba1417c730fc3bbb6e53fa967a7b350dba0cf22abfdc665308",
-        1353,
+        "e874efaa18ce32d262cbf61d524a2d09a3ed96b8845bc2df90f4215315ff4df9",
+        1354,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "3df1a67d396208231b0b446f11e0db79fa83653adff58448bab3866ef5506fc2",
-        1219,
+        "72de1b2ea477cce3b7dc76d78e54fa3cd72fab3c1fee2069779a6c365c8dd6ca",
+        1220,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -449,7 +452,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1603),
+        ("full", "fullacceptance.txt", 1604),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
     ],

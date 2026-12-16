@@ -425,6 +425,7 @@ _BOOL_FIELDS: tuple[str, ...] = (
     "verify_flac_after_rip",
     "write_eac_log_after_rip",
     "save_additional_art",
+    "fetch_lyrics",
     "deemphasised_copy",
     "hdcd_check_after_rip",
     "m3u_playlist",

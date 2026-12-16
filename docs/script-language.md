@@ -240,6 +240,7 @@ than the UI it stands in for.
 | `cover_art` | text |
 | `save_additional_art` | boolean (on/off) |
 | `cover_art_max_px` | integer |
+| `fetch_lyrics` | boolean (on/off) |
 | `rip_on_insert` | boolean (on/off) |
 | `max_retries` | integer |
 | `force_overread` | boolean (on/off) |
@@ -1412,6 +1413,10 @@ found nothing wrong*.
     {
       "field": "cover_art_max_px",
       "type": "integer"
+    },
+    {
+      "field": "fetch_lyrics",
+      "type": "boolean (on/off)"
     },
     {
       "field": "rip_on_insert",

@@ -56,6 +56,8 @@ from platterpus.parsers.cyanrip_info import parse_cyanrip_info
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.parsers.drive_list import parse_drive_list
 from platterpus.parsers.eac_log import parse_eac_copy_crcs
+from platterpus.parsers.lrclib_reply import parse_record
+from platterpus.parsers.metaflac_tags import parse_stream_seconds
 from platterpus.parsers.rip_log import parse_rip_log
 from platterpus.rip_timing import parse_eta_to_seconds, parse_hms_to_seconds
 from platterpus.safe_int import int_or_none
@@ -162,6 +164,18 @@ _CASES: list[tuple[str, Callable[[str], object], str]] = [
         "cyanrip_log: read offset",
         parse_cyanrip_log,
         f"cyanrip 0.9.3\nOffset:         +{OVER_THE_LIMIT} samples\n",
+    ),
+    # TASKS R352: LRCLIB's record (`json` itself refuses the digit run) and
+    # metaflac's sample rate and count, read for the lyrics lookup.
+    (
+        "lrclib_reply: record duration",
+        parse_record,
+        f'{{"duration": {OVER_THE_LIMIT}}}',
+    ),
+    (
+        "metaflac_tags: stream sample count",
+        parse_stream_seconds,
+        f"44100\n{OVER_THE_LIMIT}\n",
     ),
 ]
 
@@ -282,6 +296,13 @@ _PARSER_MODULES: tuple[str, ...] = (
     # ripper's own `-t` arguments. Rostered with the modules, not after them.
     "parsers/metaflac_tags.py",
     "tag_preview.py",
+    # Added 2026-12-16 with them (TASKS R352): LRCLIB's answer, a server's
+    # bytes, and the adapter that reads its Retry-After header. Rostered with
+    # the modules, not after them. Their properties: test_parsers_property.py.
+    "parsers/lrclib_reply.py",
+    "adapters/lrclib.py",
+    # The MP3's ID3 tag, read to give its lyrics the USLT frame (TASKS R352).
+    "adapters/id3_lyrics.py",
 )
 
 # Exceptions that make an `int()` call safe to leave bare inside a `try`.

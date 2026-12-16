@@ -105,7 +105,7 @@
       },
       {
         "name": "platterpus:count:service",
-        "value": "14"
+        "value": "15"
       }
     ]
   },
@@ -3458,6 +3458,48 @@
       ]
     },
     {
+      "bom-ref": "svc:lrclib",
+      "provider": {
+        "name": "LRCLIB (lrclib.net)"
+      },
+      "name": "LRCLIB",
+      "description": "Each ripped track's lyrics, written only on an exact match by title, artist, album and length (TASKS R352, approved by the owner on 2026-12-12). No account or key.",
+      "endpoints": [
+        "https://lrclib.net/",
+        "https://lrclib.net/api/get"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "title, artist, album, length"
+        },
+        {
+          "flow": "inbound",
+          "classification": "lyrics"
+        }
+      ],
+      "properties": [
+        {
+          "name": "platterpus:category",
+          "value": "service"
+        },
+        {
+          "name": "platterpus:used-in",
+          "value": "src/platterpus/adapters/lrclib.py"
+        },
+        {
+          "name": "platterpus:when",
+          "value": "runtime (lyrics after a rip, and --doctor, only with Settings' Lyrics on)"
+        },
+        {
+          "name": "platterpus:user-agent-contact",
+          "value": "https://github.com/rmccann-hub/Platterpus"
+        }
+      ]
+    },
+    {
       "bom-ref": "svc:musicbrainz",
       "provider": {
         "name": "MetaBrainz Foundation"
@@ -3624,6 +3666,7 @@
         "svc:fork-release-manifest",
         "svc:github-release-downloads",
         "svc:github-releases-api",
+        "svc:lrclib",
         "tool-host:apt-get",
         "tool-host:bash",
         "tool-host:distrobox",

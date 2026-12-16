@@ -373,6 +373,15 @@ nearest goal, for example "Output format differs from Fast verified".
   for a very large picture. The cover file saved beside the tracks always keeps
   the full-size original, and the rip report says when the embedded copy was
   resized.
+- **Lyrics** — off by default. Tick
+  **Look up each track's lyrics on LRCLIB (exact matches only)** and, after a rip
+  of a disc MusicBrainz identified, each track's title, artist, album and length
+  are sent to LRCLIB (lrclib.net, a free lyrics database, no account). Words are
+  written into the track only when LRCLIB's record matches all four exactly (its
+  length within two seconds), with timed lyrics too where it has them; a near
+  match writes nothing. The log says, track by track, what was found. The MP3,
+  Opus, Vorbis, ALAC and AAC copies carry them; WAV cannot. Right-click a track
+  and choose **Show the tags…** to read them after the rip.
 - **Disc image** — off by default. Also joins the finished tracks into one FLAC
   of the whole disc, with its cue sheet beside it, inside it, or both, in a
   *Disc image* folder; checked sample for sample against the tracks, which stay.

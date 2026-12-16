@@ -639,7 +639,12 @@ maximum compression, so we never re-encode a master after the rip.)*
 
 ## metaflac — tag / picture editing (`adapters/metaflac.py`)
 
-- Read tags: **`metaflac --export-tags-to=- <file>`** (stdout `KEY=value` lines).
+- Read tags: **`metaflac --export-tags-to=- <file>`** (stdout `KEY=value` lines;
+  a value holding a line break, as `LYRICS` does, goes on over the next lines with
+  no `KEY=` in front).
+- Length: **`metaflac --show-sample-rate --show-total-samples <file>`** prints the
+  two numbers on two lines, in that order (metaflac 1.4.3, 2026-12-16); the lyrics
+  lookup asks by their quotient (`stream_seconds`, `parse_stream_seconds`).
 - Write tags: **`metaflac --remove-tag=KEY --set-tag=KEY=value … <file>`**.
 - Cover art: **`metaflac --remove --block-type=PICTURE <file>`** then
   **`metaflac --import-picture-from=<image> <file>`**.
@@ -666,6 +671,15 @@ Base: **`ffmpeg -nostdin -y -i <src.flac> … -f <fmt> <tmp>`** (writes to a
     -id3v2_version 3 -metadata REPLAYGAIN_…=<v> … -f mp3 <tmp>`, then `os.replace`. A
     stream copy: measured to decode to the same PCM and sample count, so the LAME
     gapless header survives.
+- **Lyrics** (TASKS R352, measured with ffmpeg 6.1.1 on 2026-12-16): the
+  master's `LYRICS` reaches an MP3 as a `TXXX` frame described `USLT`, which no
+  player reads as lyrics; after the retag, `adapters/id3_lyrics.py` turns it into a
+  real `USLT` frame (language `XXX`, empty descriptor, ISO-8859-1 or UTF-16 with a
+  byte-order mark), every other frame byte for byte, through a `.lyrics.tmp`
+  sibling and `os.replace`. `SYNCEDLYRICS` stays a `TXXX` frame. Opus and Vorbis
+  carry both as Vorbis comments; ALAC and AAC carry `LYRICS` as the `©lyr` atom and
+  drop `SYNCEDLYRICS`; WavPack carries both as APEv2 items; WAV keeps neither; AIFF
+  keeps ffmpeg's `TXXX` "USLT" frame as it is.
 - **WavPack:** `-map_metadata 0 -map 0:a -c:a wavpack -f wv` — the **muxer is `wv`**,
   not `wavpack` (passing `-f wavpack` aborts ffmpeg); audio-only (its muxer rejects
   a second stream, so no embedded cover).
@@ -929,6 +943,48 @@ match, which the log does not print.
   `not_in_database`. A reply cut short keeps the whole responses it held, counts
   the bytes after them, and a checksum not found in it is `not determined`, never
   "not in the database".
+
+## LRCLIB — lyrics after a rip (`adapters/lrclib.py`, `adapters/lrclib_query.py`)
+
+TASKS R352 (the owner, 2026-12-12: lyrics, off by default, opt in; the outside
+service approved that day under the deviation policy). Asked only with Settings'
+*Lyrics* on and a disc MusicBrainz identified, off the GUI thread, after the cover
+is embedded and before the copies are made. Every fact below is from LRCLIB's own
+documentation, read 2026-12-16 at <https://lrclib.net/docs> (its Markdown copy,
+<https://lrclib.net/docs.md>).
+
+- **Request:** HTTPS GET **`https://lrclib.net/api/get`** with `track_name`,
+  `artist_name`, `album_name` and `duration` (whole seconds, rounded), all four
+  every time, from the FLAC's own `TITLE`, `ARTIST`, `ALBUM` and its length
+  (`metaflac --show-sample-rate --show-total-samples`). LRCLIB requires the first
+  two, recommends the other two, accepts a `duration` from 1 to 3600 and answers
+  only within ±2 seconds of it. A query missing a field or outside that range is
+  refused before any request (`query_problem`; `build_get_url` raises).
+- **Client rules it states, and how they are kept:** a `User-Agent` naming the
+  application, its version and its home page (`Platterpus <version>
+  (https://github.com/rmccann-hub/Platterpus)`); one request at a time with a
+  200 to 500 ms pause (0.3 s); a 429 or 503 carries `Retry-After`, which must be
+  honoured with up to 30 % jitter: a wait of 10 s or less is waited out once, a
+  longer one (or none, or a second busy answer) ends the asking for that rip. A
+  network failure ends it too: the rest are "not asked". No key; registration is
+  optional and not used.
+- **Reply we parse** (`parsers/lrclib_reply.py`, never raises, property-tested):
+  the record's `id`, `trackName`, `artistName`, `albumName`, `duration` (a finite
+  number), `instrumental`, `plainLyrics` and `syncedLyrics` (LRC, a timestamp per
+  line); `null` is "none". Values are screened: line endings become `\n`, other
+  control characters are removed, and a value over 64 KiB (UTF-8) is dropped
+  whole. An error body's `name` and `message` (or the first line of a plain-text
+  rejection) are quoted in the log. At most 1 MiB is read.
+- **Written only on an exact match** (`match_problem`): the record's title, artist
+  and album equal ours without regard to letter case, Unicode form or runs of
+  spaces, and its length is within 2 seconds. An instrumental record, a 404
+  (`TrackNotFound`), a record with no words and anything else write nothing.
+  `LYRICS` (plain) and `SYNCEDLYRICS` (timed) go into the FLAC through
+  `MetaflacAdapter.write_tags`, each value refused at the argv if it holds a NUL
+  or passes 64 KiB.
+- **`--doctor`** (`preflight.check_lrclib`) asks the base URL `https://lrclib.net/`
+  once through the adapter's `probe`, only with the setting on (a SKIP row says
+  so when it is off); any HTTP answer is "reachable".
 
 ## Version probes — the "is it installed?" contract (`deps/checks.py`)
 

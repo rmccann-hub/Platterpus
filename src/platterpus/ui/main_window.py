@@ -331,6 +331,8 @@ class MainWindow(
     transcode_done = Signal(int, object)  # (rip generation, result)
     # The step after it (HDCD, de-emphasised copy, disc image; TASKS R201-R203).
     derived_extras_done = Signal(int, object)  # (generation, ExtrasResult)
+    # The lyrics step, between the cover and the copies (TASKS R352).
+    lyrics_done = Signal(int, object)  # (generation, lyrics.LyricsResult)
     # Emitted (from the evidence-bundle daemon thread; queued to the GUI thread)
     # with the BundleResult, so the "Report bundle" button is enabled on the GUI
     # thread. Fires for EVERY rip outcome — success, partial, cancelled, failed.
@@ -835,6 +837,7 @@ class MainWindow(
         # the rip log view.
         self.transcode_done.connect(self._on_transcoded)
         self.derived_extras_done.connect(self._on_derived_extras_done)
+        self.lyrics_done.connect(self._on_lyrics_done)
         # Derived-file verify outcome (MP3/WavPack/WAV) lands in the rip log view.
         self.derived_verify_done.connect(self._on_derived_verified)
         # The one-file report bundle — enables the "Report bundle" button.

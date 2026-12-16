@@ -655,6 +655,30 @@ def ctdb_submissions(tmp_path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
+def lrclib_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record, never send, every LRCLIB request made without a fetcher.
+
+    TASKS R352: with Settings' Lyrics on, the post-rip daemon asks LRCLIB about
+    every track a rip wrote, so a window test that rips with it on would
+    otherwise reach the internet. Autouse for `accuraterip_requests`' reason. The
+    stand-in raises ``OSError`` at once, as a machine with no network does, and
+    the pause between requests is zero. A test that wants an answer passes a
+    fetcher. Returns the URLs asked for.
+    """
+    from platterpus.adapters import lrclib
+
+    asked: list[str] = []
+
+    def _offline(url: str) -> bytes:
+        asked.append(url)
+        raise OSError("tests must not reach the internet (tests/conftest.py)")
+
+    monkeypatch.setattr(lrclib, "_default_fetcher", _offline)
+    monkeypatch.setattr(lrclib, "DELAY_BETWEEN_REQUESTS_S", 0.0)
+    return asked
+
+
+@pytest.fixture(autouse=True)
 def _no_test_leaves_the_crash_dialog_armed() -> Generator[None, None, None]:
     """No test may leave the PRODUCT's fatal-error excepthook installed.
 
