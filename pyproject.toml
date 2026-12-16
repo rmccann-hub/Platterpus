@@ -71,7 +71,7 @@ dependencies = [
     # the ceiling excluded. pip-audit resolves the HIGHEST version a range allows,
     # so it picked the vulnerable 49.0.0 and CI went red with no change to our
     # code. A ceiling that can exclude the only fix is not a safety margin.
-    "cryptography>=50.0.0,<51",
+    "cryptography>=50.0.0,<52",
     # Verifies a release's build-provenance attestation before an in-app update
     # installs (src/platterpus/update_attestation.py; PLANNING.md KDD-37, D9 —
     # added with the maintainer's yes on 2026-09-25). MINOR-PINNED like PySide6,
