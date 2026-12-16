@@ -269,7 +269,20 @@ def note_window_activated(widget: QWidget) -> None:
 
 
 def note_window_shown(widget: QWidget) -> None:
-    """``widget``, a top-level window, appeared while it must not come forward."""
+    """``widget``, a top-level window, appeared while it must not come forward.
+
+    A tooltip is not one (TASKS R365): it never takes the keyboard, and it opens
+    only under the pointer over a window already showing. Qt's tooltip is a
+    private ``QLabel`` subclass, so it was recorded as an untitled ``QLabel``
+    (the run of 2026-12-14, at 10:19:03Z, 18 s after the main window was
+    activated under the pointer), a line that sent a reader looking for a window
+    of ours that does not exist.
+    """
+    try:
+        if widget.windowType() == Qt.WindowType.ToolTip:
+            return
+    except RuntimeError:  # its C++ side already gone: nothing to record
+        return
     if should_not_take_focus():
         _record(widget, "shown")
 

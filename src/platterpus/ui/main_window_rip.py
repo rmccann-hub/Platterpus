@@ -4653,6 +4653,9 @@ class RipMixin(MainWindowShared):
                     if isinstance(disc_block, dict)
                     else None
                 ),
+                # The whole disc's TOC, so a partial rip's table is the whole
+                # disc's, as EAC prints it (TASKS R369).
+                disc_toc=self._disc_toc_now(),
             )
             text, defused = render.render()
             target = log_file.with_name(eac_log_name(log_file.name))

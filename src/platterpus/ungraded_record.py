@@ -328,11 +328,36 @@ def _kernel_part(
     return out + _bounded(rows, "incident(s)")
 
 
+def _first_step_line(steps: Sequence[object], moment: datetime | None) -> str:
+    """Where a group's first line fell: the step running then (TASKS R365).
+
+    The run of 2026-12-14 left an ERROR, *cyanrip timed out after 30s and was
+    killed*, that read as a fault until the app log showed the step: L2783 had
+    just said *the next one's kill is the test*. Placed, the reader sees that at
+    once, as the kernel's link errors already were (part 2).
+    """
+    if moment is None:
+        return (
+            "            the step running then is not determined (the line has no time)"
+        )
+    step, _section, ended = _step_at(steps, moment)
+    if step is not None:
+        return (
+            f"            first during {_describe_step(step)}, which ended {_z(ended)}"
+        )
+    if ended is not None:
+        return (
+            f"            first after the run's last recorded step ended ({_z(ended)})"
+        )
+    return "            the step running then is not determined (no step times)"
+
+
 def _app_part(
     app_log: Sequence[str] | None,
     note: str,
     start: datetime | None,
     until: datetime | None,
+    steps: Sequence[object] = (),
 ) -> tuple[list[str], list[AppLine]]:
     out = ["3. THE APP LOG: WARNINGS AND ERRORS, GROUPED BY LOGGER AND MESSAGE SHAPE"]
     out.append(f"   read: {note}")
@@ -394,6 +419,7 @@ def _app_part(
             [
                 f"   {level:<8} {logger}  {len(lines)} line(s), {when}",
                 f"            {_quote(lines[0].message)}",
+                _first_step_line(steps, lines[0].at),
             ]
         )
     out.append(f"   {len(groups)} group(s), most severe first, then the most often:")
@@ -490,7 +516,7 @@ def render(
         out.append("")
         out += _kernel_part(kernel, kernel_note, steps, start, end)
         out.append("")
-        app, in_window = _app_part(app_log, app_log_note, start, end)
+        app, in_window = _app_part(app_log, app_log_note, start, end, steps)
         out += app
         out.append("")
         out += _front_part(in_window, app_log is not None)

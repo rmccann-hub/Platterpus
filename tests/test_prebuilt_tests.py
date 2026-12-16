@@ -14,13 +14,21 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 from typing import Final
 
 import pytest
+from conftest import repo_files
 
-from platterpus.uiscript import blocks, prebuilt, run_sizes, script_files
+from platterpus.uiscript import (
+    blocks,
+    derived_blocks,
+    prebuilt,
+    run_sizes,
+    script_files,
+)
 from platterpus.uiscript.find_script import packaged_scripts_dir
 from platterpus.uiscript.run_block import expand_run_blocks
 from platterpus.uiscript.script import parse
@@ -373,19 +381,41 @@ def test_the_generator_check_passes_and_catches_a_hand_edit(
     spec.loader.exec_module(module)
     assert module.main(["--check"]) == 0
     # A hand-edited copy is stale: point the generator at a copy and edit it.
+    #
+    # The WHOLE folder is copied, blocks and all, and every reader of it is
+    # pointed at the copy (TASKS R370). Writing must never reach the package:
+    # `main([])` rewrites the derived blocks as well as the joined files, and
+    # under `pytest -n 4` another worker reading a block while it was being
+    # rewritten saw an empty file ("consoleclose has no steps"). The monkeypatch
+    # reaches only this worker's process, and is undone when the test ends.
+    package = packaged_scripts_dir()
+    before = _mtimes(package)
     copy = tmp_path / "rig_scripts"
-    copy.mkdir()
+    shutil.copytree(package, copy)
     for name in blocks.GENERATED_FILES:
-        (copy / name).write_text(
-            (packaged_scripts_dir() / name).read_text(encoding="utf-8") + "# hand\n",
-            encoding="utf-8",
-        )
-    # Only the generator's OUTPUT folder moves; the blocks are still read from
-    # the package, which `blocks.blocks_dir` resolves on its own.
-    monkeypatch.setattr(module, "packaged_scripts_dir", lambda: copy)
+        with (copy / name).open("a", encoding="utf-8") as handle:
+            handle.write("# hand\n")
+    for owner in (module, blocks, derived_blocks):
+        monkeypatch.setattr(owner, "packaged_scripts_dir", lambda: copy)
     assert module.main(["--check"]) == 1
     assert module.main([]) == 0
     assert module.main(["--check"]) == 0
+    # The floor: the copy really was written, so the check above was not
+    # satisfied by a generator that wrote nowhere.
+    assert "# hand" not in (copy / next(iter(blocks.GENERATED_FILES))).read_text(
+        encoding="utf-8"
+    )
+    assert _mtimes(package) == before, "the generator wrote into the package"
+
+
+def _mtimes(folder: Path) -> dict[str, int]:
+    """Every file under ``folder`` and when it was last written, in nanoseconds."""
+    # `repo_files`, not `rglob`: a parallel worker can delete a cache folder
+    # mid-walk (TASKS R18/R28), and the shared walker skips one that vanishes.
+    return {
+        str(path.relative_to(folder)): path.stat().st_mtime_ns
+        for path in repo_files(folder)
+    }
 
 
 # --- The pre-built tests ------------------------------------------------------

@@ -59,6 +59,7 @@ from platterpus.eac_error_positions import track_lines as suspicious_lines
 from platterpus.eac_header_rows import UNREPORTED as _UNREPORTED
 from platterpus.eac_header_rows import encoder_lines
 from platterpus.eac_header_rows import gap_handling as _gap_handling
+from platterpus.eac_toc_table import toc_block
 from platterpus.eac_track_verdict import (
     CONTRADICTED_VERDICT as CONTRADICTED_VERDICT,
 )
@@ -94,7 +95,7 @@ from platterpus.rip_health import CLEAN_HEALTH
 from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
 from platterpus.ripper_track_notes import filter_sentence, undecided_text
-from platterpus.session_gap import end_sentence as session_gap_sentence
+from platterpus.submit_url_toc import DiscToc
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
     PROOF_VERIFIED_REREAD,
@@ -356,6 +357,7 @@ def render_eac_style_log(
     retried_tracks: object | None = None,
     error_positions: object | None = None,
     kernel_link: object | None = None,
+    disc_toc: DiscToc | None = None,
 ) -> str:
     """The rendered log text; see :func:`render_eac_style_log_and_defused`."""
     text, _defused = render_eac_style_log_and_defused(
@@ -372,6 +374,7 @@ def render_eac_style_log(
         retried_tracks=retried_tracks,
         error_positions=error_positions,
         kernel_link=kernel_link,
+        disc_toc=disc_toc,
     )
     return text
 
@@ -391,6 +394,7 @@ def render_eac_style_log_and_defused(
     retried_tracks: object | None = None,
     error_positions: object | None = None,
     kernel_link: object | None = None,
+    disc_toc: DiscToc | None = None,
 ) -> tuple[str, list[str]]:
     """Return an EAC-layout, clearly-attributed text rendering of ``rip_log``,
     and the lines rewritten so metadata could not forge a signature (D16).
@@ -429,6 +433,11 @@ def render_eac_style_log_and_defused(
       rip (:class:`platterpus.kernel_link.LinkCheck`, TASKS R254), for a ``SATA
       link`` line in the status report; ``None`` (the check has not landed)
       prints none.
+    * ``disc_toc`` — the disc's own table of contents, from the scan's
+      MusicBrainz address (:mod:`platterpus.submit_url_toc`), so a partial rip's
+      *TOC of the extracted CD* lists every track of the disc as EAC's does
+      (TASKS R369, :mod:`platterpus.eac_toc_table`); used only when its disc ID
+      is the rip's own. ``None`` prints no rows for a partial rip, and says why.
 
     The honesty gate still holds: any value not supplied is **omitted, never
     invented**, the cyanrip source line is left exactly as parsed, and EAC's own
@@ -456,6 +465,7 @@ def render_eac_style_log_and_defused(
             retried_tracks=retried_tracks,
             error_positions=error_positions,
             kernel_link=kernel_link,
+            disc_toc=disc_toc,
         )
     except Exception:  # noqa: BLE001 — a formatter must never crash a caller
         log.exception("EAC-style log render failed; emitting minimal stub")
@@ -481,6 +491,7 @@ def _render(
     retried_tracks: object | None = None,
     error_positions: object | None = None,
     kernel_link: object | None = None,
+    disc_toc: DiscToc | None = None,
 ) -> tuple[str, list[str]]:
     """Build the log body in **EAC's own section order and row layout**.
 
@@ -652,7 +663,7 @@ def _render(
     )
     lines.append("")
     lines.extend(_output_format_block(cyanrip, info))
-    lines.extend(_toc_block(rip_log, disc_track_total))
+    lines.extend(toc_block(rip_log, disc_track_total, disc_toc))
 
     # --- Per-track blocks ---
     chased = verified_reread_numbers(secure_rerip)
@@ -736,10 +747,6 @@ def _render(
 #: 36: our lap 3 S11, the fork's lap 5 S9, our lap 6 S3. Defined in `rip_health`,
 #: which the report's `health_status` shares (TASKS R112).
 DISC_HAD_ERRORS: str = RIP_HEALTH_DISC_HAD_ERRORS
-
-# The TOC's columns are too narrow for the sentence above, so an unmeasured cell
-# gets this instead. Same rule: name the gap, never compute a value from nothing.
-_UNMEASURED = "  ?"
 
 
 def _real_colons(text: str) -> str:
@@ -1020,71 +1027,6 @@ def _extraction_time_line(track: TrackResult) -> list[str]:
     hours, rest = divmod(total, 3600)
     minutes, secs = divmod(rest, 60)
     return [f"     Extraction time {hours}:{minutes:02d}:{secs:02d}"]
-
-
-def _msf(sectors: int) -> str:
-    """Sector count → EAC's ``M:SS.FF`` (75 sectors == 1 second == 75 frames)."""
-    return f"{sectors // 75 // 60}:{sectors // 75 % 60:02d}.{sectors % 75:02d}"
-
-
-def _toc_block(rip_log: RipLog, disc_track_total: int | None = None) -> list[str]:
-    """EAC's "TOC of the extracted CD" table, derived from the per-track sectors.
-
-    EAC's Start and Length columns are pure functions of the disc geometry that
-    cyanrip already reports as each track's Start/End LSN, so this table is
-    *derived*, not approximated: run against a real EAC log of the reference
-    disc it reproduces every row exactly (verified 2026-07-27).
-
-    Rendered only when every track carries its sectors — a partial table would
-    invite the reader to trust a gap. Column widths match EAC's byte for byte.
-    """
-    tracks = rip_log.tracks
-    if not tracks or all(
-        t.start_sector is None or t.end_sector is None for t in tracks
-    ):
-        return []  # nothing measured at all — no table to draw
-    # EAC always prints the WHOLE disc's TOC. Platterpus can rip a subset (the
-    # per-track "Rip?" column → cyanrip -l), and a 4-row table under EAC's header
-    # would read as a 4-track disc. Say which it is (review finding, 2026-07-28).
-    header = "TOC of the extracted CD"
-    if disc_track_total and disc_track_total > len(tracks):
-        header += (
-            f"  (partial — {len(tracks)} of {disc_track_total} disc tracks "
-            "were selected for this rip)"
-        )
-    out = [
-        header,
-        "",
-        "     Track |   Start  |  Length  | Start sector | End sector ",
-        "    ---------------------------------------------------------",
-    ]
-    for track in tracks:
-        number = f"{track.number:>5}" if isinstance(track.number, int) else "    ?"
-        start, end = track.start_sector, track.end_sector
-        if start is None or end is None or end < start:
-            # A data track carries no LSN lines, and a garbled log can invert
-            # them. Keep the row — dropping it would silently renumber the disc —
-            # but say the geometry is unknown rather than print a computed
-            # nonsense duration (review finding, 2026-07-28).
-            out.append(
-                f"    {number}  | {_UNMEASURED:>8} | {_UNMEASURED:>8} | "
-                f"{_UNMEASURED:>9}    | {_UNMEASURED:>8}   "
-            )
-            continue
-        out.append(
-            f"    {number}  | {_msf(start):>8} | "
-            f"{_msf(end - start + 1):>8} | {start:>9}    | {end:>8}   "
-        )
-    # A row of our own under EAC's table (TASKS R192): an End sector above that
-    # `.35` says it cut by assumption (`Session gap:`), so the table does not read
-    # as a measured session layout. Only when the log printed the line.
-    for track in tracks:
-        note = session_gap_sentence(getattr(track, "session_gap", None))
-        if note and isinstance(track.number, int):
-            out.append(f"    Track {track.number:>2}'s end sector: {note}.")
-    out.append("")
-    out.append("")
-    return out
 
 
 def _status_report(

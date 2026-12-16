@@ -303,6 +303,43 @@ def _excerpt(text: str) -> str:
     )
 
 
+#: Most failing tests listed by name after the table; past it, head and tail
+#: with the rest counted, as every bounded output here is.
+_FAILING_LIST_MAX: Final[int] = 60
+
+
+def failing_tests(output: str) -> list[str]:
+    """Every ``FAILED``/``ERROR`` line of pytest's short summary in ``output``.
+
+    Read from the gate's FULL output, not the excerpt: the excerpt keeps only its
+    head and tail, and on 2026-12-16 four real failures sat in the cut middle of
+    a run whose printed list showed only the eleven expected ones, so the run was
+    reported clean apart from those (TASKS R369's merge).
+    """
+    return [
+        line.rstrip()
+        for line in output.splitlines()
+        if line.startswith(("FAILED ", "ERROR "))
+    ]
+
+
+def failing_list(output: str) -> list[str]:
+    """The lines printed after the table for a failed tests gate."""
+    found = failing_tests(output)
+    if not found:
+        return ["  no FAILED or ERROR line in its output: read the full log above"]
+    lines = [f"  every failing test ({len(found)}), read from the full output:"]
+    if len(found) <= _FAILING_LIST_MAX:
+        return lines + [f"    {line}" for line in found]
+    half = _FAILING_LIST_MAX // 2
+    return (
+        lines
+        + [f"    {line}" for line in found[:half]]
+        + [f"    [... {len(found) - 2 * half} more, in the full log ...]"]
+        + [f"    {line}" for line in found[-half:]]
+    )
+
+
 def _captured_text(captured: bytes | str | None) -> str:
     """What a timed-out child printed before it was killed, as text.
 
@@ -489,6 +526,9 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 62)
     # Always print the denominator, so "no failures" carries a count with it.
     print(f"{len(gates) - len(failed)}/{len(gates)} gates passed")
+    if tests_gate is not None and tests_gate.code not in (0, None):
+        for line in failing_list(tests_gate.output):
+            print(line)
     if tests_gate is not None and tests_gate.passed:
         for line in tests_gate.output.splitlines():
             if "Required test coverage" in line or line.startswith("TOTAL"):

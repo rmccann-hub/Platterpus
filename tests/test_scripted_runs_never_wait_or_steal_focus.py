@@ -19,7 +19,7 @@ import pytest
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QMessageBox,
     QPushButton,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -425,6 +426,47 @@ def test_a_window_shown_while_another_program_is_in_front_is_lowered_under_it(
         else:
             assert events == [], "a window shown with Platterpus in front was logged"
     finally:
+        app.removeEventFilter(flt)
+        window.hide()
+        window.deleteLater()
+
+
+def test_a_tooltip_is_not_a_window_coming_forward(
+    monkeypatch: pytest.MonkeyPatch, _fresh_record: None
+) -> None:
+    """REGRESSION GUARD (R365): the run of 2026-12-14 recorded *shown QLabel ''*
+    at 10:19:03Z. It was a tooltip: Qt's is a private ``QLabel`` subclass, so it
+    reached the record as an untitled QLabel, and no window of ours is one. A
+    tooltip never takes the keyboard and opens only under the pointer over a
+    window already showing, so it is left out; a real window still is not."""
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    centering.present_quietly(True)
+    window = QWidget()
+    window.setWindowTitle("Main")
+    try:
+        window.show()
+        _settle(50)
+        QToolTip.showText(window.mapToGlobal(QPoint(5, 5)), "a tooltip", window)
+        _settle(50)
+        tip = [
+            w
+            for w in QApplication.topLevelWidgets()
+            if w.isVisible() and w.windowType() == Qt.WindowType.ToolTip
+        ]
+        assert tip, "the tooltip never showed, so this test proves nothing"
+        assert type(tip[0]).__name__ == "QLabel", "the record's own spelling of it"
+        shown = [
+            (e.class_name, e.title)
+            for e in centering.front_events()
+            if e.what == "shown"
+        ]
+        assert ("QLabel", "") not in shown, shown
+        assert ("QWidget", "Main") in shown, "a real window must still be recorded"
+    finally:
+        QToolTip.hideText()
         app.removeEventFilter(flt)
         window.hide()
         window.deleteLater()

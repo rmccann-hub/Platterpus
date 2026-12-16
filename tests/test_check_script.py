@@ -90,6 +90,32 @@ def test_an_elided_excerpt_keeps_the_head_and_the_tail_and_says_so() -> None:
     assert re.search(r"\d+ characters elided", out), "the elision was not counted"
 
 
+def test_every_failing_test_is_listed_even_when_the_excerpt_cuts_it() -> None:
+    """REGRESSION GUARD (2026-12-16): four real failures sat in the middle of a
+    run's output, which the excerpt cut, and the run was reported clean apart
+    from the eleven expected ones. The list after the table reads the full
+    output, so a failure in the middle is named."""
+    check = _load_check()
+    filler = "." * 72 + "\n"
+    output = (
+        filler * 100
+        + "FAILED tests/test_a.py::test_middle - AssertionError\n"
+        + filler * 100
+        + "FAILED tests/test_b.py::test_end\nERROR tests/test_c.py::test_setup\n"
+        + "3 failed, 10 passed in 1.0s\n"
+    )
+    assert "test_middle" not in check._excerpt(output), "the motivating cut"
+    listed = "\n".join(check.failing_list(output))
+    for name in ("test_middle", "test_end", "test_setup"):
+        assert name in listed, listed
+    assert "every failing test (3)" in listed
+    many = "".join(f"FAILED tests/t.py::test_{n}\n" for n in range(100))
+    bounded = check.failing_list(many)
+    assert "test_0" in bounded[1] and "test_99" in bounded[-1]
+    assert any("40 more" in line for line in bounded), bounded
+    assert "no FAILED or ERROR line" in check.failing_list("1 error")[0]
+
+
 def test_a_short_output_is_not_elided_at_all() -> None:
     """The floor on the previous test: it must not pass by eliding everything."""
     out = check._excerpt("brief")
@@ -302,6 +328,32 @@ def test_the_gates_run_at_the_same_time(
     order = [printed.index(f"==> {gate.name}") for gate in fakes]
     assert order == sorted(order), "the report is not in the fixed gate order"
     assert all(gate.code == 0 for gate in fakes)
+
+
+def test_main_lists_every_failing_test_after_the_table(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """At the call site (docs/testing.md §5.x): a failed tests gate whose one
+    failure sits in the excerpt's cut middle is still named after the table."""
+    output = (
+        "." * 4000
+        + "\nFAILED tests/test_hidden.py::test_in_the_middle\n"
+        + "." * 4000
+        + "\n1 failed, 9 passed\n"
+    )
+    fake = check.Gate("tests (x)", [sys.executable, "-c", "pass"])
+
+    def fake_run(gate: object) -> None:
+        gate.code = 1  # type: ignore[attr-defined]
+        gate.output = output  # type: ignore[attr-defined]
+
+    monkeypatch.setattr(check, "_build_gates", lambda only, coverage: [fake])
+    monkeypatch.setattr(check, "_run", fake_run)
+    monkeypatch.setattr(check, "SENTINEL", tmp_path / "no-sentinel")
+    assert check.main(["--log-dir", str(tmp_path)]) == 1
+    printed = capsys.readouterr().out
+    after_table = printed[printed.index("gates passed") :]
+    assert "tests/test_hidden.py::test_in_the_middle" in after_table, after_table
 
 
 # --- The stale-clone preflight (2026-09-29 configuration re-check, A21) ---------
