@@ -18,6 +18,7 @@ from __future__ import annotations
 import inspect
 import logging
 import subprocess
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -109,6 +110,52 @@ def test_every_rescue_outcome_logs_a_line_the_reader_knows(
     assert sw.rescue_outcome([f"x {sw.RESCUE_MARK}", *free]) == sw.NOTHING_HELD
 
 
+def test_the_rescues_r377_outcomes_log_lines_the_reader_knows(
+    session_buffer: log_buffer.SessionLogBuffer,
+) -> None:
+    """TASKS R377: a holder left alone, a rescue a new rip stopped, and one that
+    could not tell the reader apart, each from the line the product writes, so
+    `sigterm-world` never reads them as a refusal or as no outcome at all."""
+
+    def fuser(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(argv, 0, "/dev/sr0:  4242\n", "")
+
+    def lines_of(run: Any) -> list[str]:
+        before = len(session_buffer.snapshot_excluding([]).lines)
+        run()
+        return [
+            f"x {sw.RESCUE_MARK}",
+            *session_buffer.snapshot_excluding([]).lines[before:],
+        ]
+
+    left = lines_of(
+        lambda: drive_control.term_unsignalled_holders(
+            "/dev/sr0", None, fuser, spare=lambda pid: f"pid {pid}: a probe"
+        )
+    )
+    assert sw.rescue_outcome(left) == sw.LEFT_ALONE
+    assert any(drive_control.LEFT_ALONE_LINE in line for line in sw.signal_lines(left))
+    stop = threading.Event()
+    stop.set()
+    stopped = lines_of(
+        lambda: cancel_rescue.rescue_after_cancel(
+            "/dev/sr0", None, record_name="r.json", stop=stop, is_held=lambda *_a: True
+        )
+    )
+    assert sw.rescue_outcome(stopped) == sw.STOPPED_BY_A_NEW_RIP
+    unidentified = lines_of(
+        lambda: cancel_rescue.rescue_after_cancel(
+            "/dev/sr0",
+            None,
+            wait_s=0.0,
+            is_held=lambda *_a: True,
+            holders=lambda *_a: (4242,),
+            describe=lambda pid: f"pid {pid}: a reader",
+        )
+    )
+    assert sw.rescue_outcome(unidentified) == sw.NOT_IDENTIFIED
+
+
 def test_the_empty_holder_arm_now_logs_its_outcome(
     session_buffer: log_buffer.SessionLogBuffer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -144,6 +191,10 @@ def test_matching_lines_keeps_head_and_tail_and_counts_the_gap() -> None:
         (sw.SIGNALLED, False, "SECOND SIGNAL"),
         (sw.NOTHING_HELD, True, "FORWARDED"),
         (sw.REFUSED, True, "NOT THE CONTAINER PATH"),
+        (sw.LEFT_ALONE, True, "FORWARDED, probably (TASKS R377)"),
+        (sw.LEFT_ALONE, False, "NOT DETERMINED, UNSIGNED"),
+        (sw.STOPPED_BY_A_NEW_RIP, True, "NOT DETERMINED: a new rip started"),
+        (sw.NOT_IDENTIFIED, True, "NOT DETERMINED: the cancelled rip named no"),
         (sw.NOT_LOGGED, True, "NOT DETERMINED"),
         (sw.NO_RESCUE, True, "NOT DETERMINED"),
         (sw.SIGNALLED, None, "NOT DETERMINED"),
@@ -295,34 +346,43 @@ def test_the_filed_z4_was_read_before_its_rescue_began() -> None:
 def test_the_rescue_logs_its_last_line_on_every_path(
     session_buffer: log_buffer.SessionLogBuffer,
 ) -> None:
-    """No device, let go inside the wait, signalled at the bound, and a SIGTERM
-    step that raises: each ends with the line `sigterm-world` waits for."""
+    """No device, let go inside the wait, signalled at the bound, a SIGTERM step
+    that raises, no record to tell the reader by, and a new rip's stop (R377):
+    each ends with the line `sigterm-world` waits for."""
 
-    def boom(*_a: object) -> str:
+    def boom(*_a: object, **_k: object) -> str:
         raise OSError("fuser vanished")
 
     def last_rescue_line() -> str:
         lines = session_buffer.snapshot_excluding([]).lines
         return [ln for ln in lines if "platterpus.cancel_rescue" in ln][-1]
 
+    stopped = threading.Event()
+    stopped.set()
+    record = "cyanrip-diagnostics-20261215T101500Z.json"
+    signalled = lambda *_a, **_k: "signalled"  # noqa: E731 — a stand-in step
     paths = (
-        ("", None, None, "not determined"),
-        ("/dev/sr0", lambda _d, _r: False, None, "released on its own"),
-        ("/dev/sr0", lambda _d, _r: True, lambda *_a: "signalled", "signalled"),
-        ("/dev/sr0", lambda _d, _r: True, boom, "not determined"),
+        ("", None, None, record, None, "not determined"),
+        ("/dev/sr0", lambda _d, _r: False, None, record, None, "released on its own"),
+        ("/dev/sr0", lambda _d, _r: True, signalled, record, None, "signalled"),
+        ("/dev/sr0", lambda _d, _r: True, boom, record, None, "not determined"),
+        ("/dev/sr0", lambda _d, _r: True, signalled, "", None, "not determined"),
+        ("/dev/sr0", lambda _d, _r: True, signalled, record, stopped, "stopped"),
     )
-    for device, held, term, outcome in paths:
+    for device, held, term, name, stop, outcome in paths:
         got = cancel_rescue.rescue_after_cancel(
             device,
             None,
+            record_name=name,
+            stop=stop,
             wait_s=0.0,
             is_held=held,
             sleep=lambda _s: None,
             term=term,
             holders=lambda _d, _r: (),
         )
-        assert got == outcome
-        assert last_rescue_line().endswith(f"{cancel_rescue.ENDED_LINE} {outcome}")
+        assert got.startswith(outcome), (got, outcome)
+        assert last_rescue_line().endswith(f"{cancel_rescue.ENDED_LINE} {got}")
 
 
 @pytest.mark.parametrize(

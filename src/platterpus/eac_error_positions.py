@@ -17,9 +17,10 @@ unsure sectors, under its track, the time from the track's start to the second,
     ``     Suspicious position 0:02:20``
     ``     Suspicious position 0:02:20 - 0:02:21``
 
-and, where positions were not listed, a line EAC does not have:
+and, where positions were not listed, two lines EAC does not have:
 
     ``     Suspicious positions not all listed: N more``
+    ``     Suspicious positions outside this track's read: N``
 
 **The subtraction** is the fork's answer to our round 36 question (their lap 5
 S7): a position is the sector paranoia passed, and every read of a track seeks to
@@ -35,11 +36,19 @@ is ``lsn - N`` where the line carries ``N``, else ``lsn - Start LSN``
   position is a place, so sectors are de-duplicated before runs are made.
 * Two runs that fall in the same second would print the same line twice; a run
   that starts in a second the previous line already covers is merged into it.
-* ``N more`` counts every position this log does not time: the fork's dropped
-  entries (it keeps the first 500 and the last 500, ``error_positions_dropped``),
-  entries we could not read (``error_positions_not_kept``), and distinct
-  sectors outside the track's read (a skip at sector 0 means paranoia had
-  verified nothing, ``error_positions.py``), which have no time in this track.
+* ``N more`` counts the positions of this track this log does not list: the
+  fork's dropped entries (it keeps the first 500 and the last 500,
+  ``error_positions_dropped``), entries we could not read
+  (``error_positions_not_kept``), and, when the log gives the track no start,
+  every sector, since none can be placed.
+* **Sectors outside the track's read are counted apart** (TASKS R380, the
+  fork's round 46 lap 3 S22). The record's row for this track can name a sector
+  past its end or before its start (a skip at sector 0 means paranoia had
+  verified nothing, ``error_positions.py``). Counted in ``N more`` they told a
+  reader that one more position IN the track was left out (0:05:00, past track
+  18's end, read as *"1 more"*). EAC's ``Suspicious position`` lines are only
+  ever a place in the track, so ``N more`` keeps that meaning, and the sectors
+  outside get a line of their own, which says where they are not.
 * An empty list prints nothing, as EAC prints nothing for a clean track; the
   report's note says what an empty list does not mean.
 
@@ -72,8 +81,12 @@ SECTORS_PER_SECOND: Final[int] = 75
 #: EAC's own prefix, five spaces and all (the fork read it in OPS's checker,
 #: ``src/Parser/EAC/languages/en.json:14``, their round 36 lap 5 S6).
 EAC_PREFIX: Final[str] = "     Suspicious position "
-#: Ours, for positions this log does not time: EAC has no such line.
+#: Ours, for positions of the track this log does not list: EAC has no such line.
 NOT_ALL_LISTED: Final[str] = "     Suspicious positions not all listed: {count} more"
+#: Ours, for sectors the row names outside the track's read (R380): nor this one.
+OUTSIDE_THE_READ: Final[str] = (
+    "     Suspicious positions outside this track's read: {count}"
+)
 
 #: Who replaced the album pass's read, by ``kept_read`` value.
 _REPLACED_BY: Final[dict[str, str]] = {
@@ -151,8 +164,9 @@ def _was_read(row: Mapping[str, object] | None) -> bool:
 
 def _timed(
     row: Mapping[str, object] | None, track: TrackResult
-) -> tuple[list[str], int] | None:
-    """A row's times (one per run of sectors) and how many it does not time.
+) -> tuple[list[str], int, int] | None:
+    """A row's times (one per run of sectors), how many of the track's positions
+    it does not list, and how many sectors fall outside the track's read (R380).
 
     ``None`` when the row was not read or names nothing at all.
     """
@@ -164,8 +178,11 @@ def _timed(
     )
     if not sectors and not unlisted:
         return None
-    placed, outside = _place(sectors, track)
-    return [_span(first, last) for first, last in _runs(placed)], unlisted + outside
+    placed = _place(sectors, track)
+    if placed is None:  # no start: none can be placed, and none shown outside
+        return [], unlisted + len(sectors), 0
+    offsets, outside = placed
+    return [_span(first, last) for first, last in _runs(offsets)], unlisted, outside
 
 
 def _eac_section(row: Mapping[str, object] | None, track: TrackResult) -> list[str]:
@@ -173,10 +190,12 @@ def _eac_section(row: Mapping[str, object] | None, track: TrackResult) -> list[s
     timed = _timed(row, track)
     if timed is None:
         return []
-    times, unlisted = timed
+    times, unlisted, outside = timed
     out = [f"{EAC_PREFIX}{time}" for time in times]
     if unlisted:
         out.append(NOT_ALL_LISTED.format(count=unlisted))
+    if outside:
+        out.append(OUTSIDE_THE_READ.format(count=outside))
     return [*out, ""]
 
 
@@ -187,11 +206,13 @@ def _ours_section(
     timed = _timed(row, track)
     if timed is None:
         return []
-    times, unlisted = timed
+    times, unlisted, outside = timed
     out = [f"     {heading}"]
     out.extend(f"       {time}" for time in times)
     if unlisted:
         out.append(f"       not all listed: {unlisted} more")
+    if outside:
+        out.append(f"       outside this track's read: {outside}")
     return [*out, ""]
 
 
@@ -218,18 +239,19 @@ def _distinct_sectors(positions: object) -> list[int]:
     return sorted(found)
 
 
-def _place(sectors: Sequence[int], track: TrackResult) -> tuple[list[int], int]:
+def _place(sectors: Sequence[int], track: TrackResult) -> tuple[list[int], int] | None:
     """Each sector's offset into the track's read, and how many fell outside it.
 
     The read starts at ``(with offset: N)`` when the log printed it, else at
     ``Start LSN:``; it is as long as the track (``End LSN - Start LSN``). With no
-    start at all, no sector can be placed, and every one is counted outside.
+    start at all, no sector can be placed: ``None``, and the caller counts them
+    as not listed, since whether one lies outside cannot be said.
     """
     start = track.read_start_sector
     if start is None:
         start = track.start_sector
     if not isinstance(start, int):
-        return [], len(sectors)
+        return None
     length: int | None = None
     if isinstance(track.start_sector, int) and isinstance(track.end_sector, int):
         length = track.end_sector - track.start_sector

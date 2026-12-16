@@ -218,12 +218,60 @@ def test_two_runs_in_one_second_print_one_line() -> None:
 
 
 def test_positions_not_listed_are_counted_with_the_agreed_line() -> None:
-    """The fork's dropped entries, ours, and a sector outside the track (a skip at
-    sector 0) are all positions this log does not time."""
+    """The fork's dropped entries and ours are positions of the track this log
+    does not list; a sector outside the track (a skip at sector 0) is counted
+    apart, never among them (TASKS R380)."""
     row = _row(0, 1000 + 75, error_positions_dropped=1076, error_positions_not_kept=2)
     assert track_lines(row, _TRACK) == [
         "     Suspicious position 0:00:01",
-        "     Suspicious positions not all listed: 1079 more",
+        "     Suspicious positions not all listed: 1078 more",
+        "     Suspicious positions outside this track's read: 1",
+        "",
+    ]
+
+
+#: Track 18 of the owner's damaged disc, 2026-12-14: `Start LSN:   242462 (with
+#: offset: 242463)`, `End LSN:     262524` (the fork's filed log, `cyanrip@decfeb69`,
+#: `... CD1.log:1676-1677`).
+_TRACK_18: Final[TrackResult] = TrackResult(
+    number=18, start_sector=242462, end_sector=262524, read_start_sector=242463
+)
+
+
+def _at(seconds: int) -> int:
+    """The sector `seconds` into track 18's read."""
+    return 242463 + 75 * seconds
+
+
+def test_a_position_past_the_tracks_end_is_not_one_more_in_the_track() -> None:
+    """TASKS R380, the fork's round 46 lap 3 S22, on our round 46 lap 2 S34's own
+    sample: 0:05:00 lies past track 18's end (4:27), and was printed as
+    *"Suspicious positions not all listed: 1 more"*, which tells a reader one
+    more position IN the track was left out. EAC's lines are only ever a place
+    in the track; the sector outside is counted on a line that says so."""
+    album = _row(_at(61), _at(62), _at(300), kept_read="first_read")
+    securing = _row(_at(61), _at(300))
+    lines = track_lines(album, _TRACK_18, securing)
+    assert lines == [
+        "     Suspicious position 0:01:01",
+        "     Suspicious position 0:01:02",
+        "     Suspicious positions outside this track's read: 1",
+        "",
+        "     Securing pass's unsure positions (not this file's read: its re-read "
+        "was not kept):",
+        "       0:01:01",
+        "       outside this track's read: 1",
+        "",
+    ]
+    assert not any("not all listed" in line for line in lines)
+
+
+def test_with_no_start_no_sector_is_called_outside_the_track() -> None:
+    """A log that gives the track no start cannot place any sector, so none is
+    said to lie outside it: each is one of the track's positions not listed."""
+    row = _row(_at(61), _at(300))
+    assert track_lines(row, TrackResult(number=18)) == [
+        "     Suspicious positions not all listed: 2 more",
         "",
     ]
 

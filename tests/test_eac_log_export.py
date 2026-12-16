@@ -1073,6 +1073,61 @@ def test_peak_level_and_speed_rows_stay_labelled_for_todays_cyanrip() -> None:
     assert not re.search(r"Peak level \d", text)
 
 
+#: Track 18 as cyanrip wrote it on the owner's damaged-disc rip of 2026-12-14:
+#: its first two lines, its Properties and its CRC, byte for byte, under a
+#: header of ours, the lines between left out (the fork's filed log, `cyanrip@decfeb69:docs/
+#: rig-2026-12-14-6366c07/album/damaged secure reread ... CD1.log:1639-1640` and
+#: `:1661-1670`, `:1680`).
+_TRACK_18_OF_2026_12_14: str = (
+    "cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07)\n"
+    "Tracks to rip:  18\n\n"
+    "Track 18 read with errors.\n"
+    "Summary:\n\n"
+    "  Properties:\n"
+    "    Duration:    04:27.38\n"
+    "    Samples:     11797044\n"
+    "    Frames:      20063\n"
+    "    Sample peak level: 85.5% (-1.4 dBFS)\n"
+    "    True peak level:   -1.4 dBFS\n"
+    "    Integrated loudness (R128): -17.8 LUFS\n"
+    "    Loudness range (R128):      4.9 LU (-20.8 to -15.9 LUFS)\n"
+    "    Extraction speed:  0.030x\n"
+    "    Elapsed:            41920.89 s\n\n"
+    "  EAC CRC32:     64E7E247 (after 5 rips)\n"
+)
+
+
+def test_a_slow_read_prints_cyanrips_digits_not_zero() -> None:
+    """TASKS R379 (the fork's round 46 lap 3 S21): 0.7.137 printed this track's
+    `Extraction speed:  0.030x` as `Extraction speed 0.0 X` (the fork's filed
+    EAC-layout log of the same rip, line 473): a slow read read as no read."""
+    parsed = parse_cyanrip_log(_TRACK_18_OF_2026_12_14)
+    assert [t.extraction_speed for t in parsed.tracks] == [0.03], "floor: parsed"
+    text = render_eac_style_log(parsed)
+    assert "     Extraction speed 0.030 X" in text.splitlines(), text
+    assert "Extraction speed 0.0 X" not in text
+
+
+@pytest.mark.parametrize(
+    ("cyanrip_prints", "row"),
+    [
+        ("7.6x", "7.6 X"),  # track 17 of the same rip: EAC's one decimal
+        ("1.0x", "1.0 X"),
+        ("0.96x", "1.0 X"),  # cyanrip's two decimals in [0.1, 1): EAC's one
+        ("0.10x", "0.1 X"),
+        ("0.099x", "0.099 X"),  # below 0.1x: cyanrip's three decimals, as given
+        ("0.001x", "0.001 X"),
+        ("0.0x", "0.0 X"),  # zero: no precision the log never had
+    ],
+)
+def test_the_speed_row_keeps_eacs_decimal_from_a_tenth_up(
+    cyanrip_prints: str, row: str
+) -> None:
+    text = _TRACK_18_OF_2026_12_14.replace("0.030x", cyanrip_prints)
+    rendered = render_eac_style_log(parse_cyanrip_log(text))
+    assert f"     Extraction speed {row}" in rendered.splitlines()
+
+
 def test_a_reported_elapsed_adds_an_extraction_time_row() -> None:
     """An EXTRA row (EAC has none), rendered only when the ripper measured it.
 
