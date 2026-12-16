@@ -250,6 +250,14 @@ def _fetch_front_cover_detailed(
     # fetch; quoting with safe="" turns those into %2F/%3F/%23 so the id can only
     # ever address a (possibly non-existent → 404) release, never escape the path.
     url = url_template.format(mbid=urllib.parse.quote(mbid, safe=""))
+    return _fetch_checked(url, mbid, fetcher)
+
+
+def _fetch_checked(
+    url: str, mbid: str, fetcher: Fetcher | None
+) -> tuple[bytes | None, str, str]:
+    """GET ``url`` and check it is an image; :func:`_fetch_front_cover_detailed`'s
+    reasons and details, ``mbid`` naming the release in the log. Never raises."""
     fetch = fetcher or _default_fetcher
     try:
         data = fetch(url)
@@ -294,6 +302,21 @@ def fetch_front_cover_preview(
     if reason == "404":
         return _fetch_front_cover_detailed(release_id, fetcher=fetcher)
     return data, reason, detail
+
+
+def fetch_archive_image(
+    url: str, fetcher: Fetcher | None = None
+) -> tuple[bytes | None, str, str]:
+    """One image the Cover Art Archive serves, by its link: ``(data, reason, detail)``.
+
+    For a cover link another service named (CTDB's album details, TASKS R209):
+    a link that is not ``http(s)`` on the archive's own hosts is refused before
+    any request (:func:`image_url_is_ours`), reason ``"refused"``. Otherwise the
+    reasons and details are :func:`_fetch_front_cover_detailed`'s. Never raises.
+    """
+    if not image_url_is_ours(url):
+        return None, "refused", "the link is not the Cover Art Archive's"
+    return _fetch_checked(url, url, fetcher)
 
 
 def fetch_front_cover(release_id: str, fetcher: Fetcher | None = None) -> bytes | None:

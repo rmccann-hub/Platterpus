@@ -43,12 +43,14 @@ from PySide6.QtWidgets import (
 
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
 from platterpus.tag_preview import unknown_album_tags
+from platterpus.ui.ctdb_album_offer import CtdbAlbumOffer
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.external_open import OpenUrlFn, open_web_url
 
 if TYPE_CHECKING:  # avoid importing Qt-heavy track_table at runtime
     from platterpus.adapters.musicbrainz_client import TrackSummary
     from platterpus.cd_text_offer import CdTextOffer
+    from platterpus.ctdb_metadata_offer import CtdbAlbumChoice, CtdbMetadataOffer
     from platterpus.ui.track_table import AlbumMetadata
 
 log = logging.getLogger(__name__)
@@ -96,6 +98,8 @@ class UnknownAlbumDialog(CenteredDialog):
         cd_text_offer: CdTextOffer | None = None,
         submit_url: str = "",
         open_url: OpenUrlFn | None = None,
+        ctdb_offer: CtdbMetadataOffer | None = None,
+        ctdb_sentence: str = "",
     ) -> None:
         super().__init__(parent)
         # The disc's MusicBrainz submit page (R211), already checked by
@@ -136,6 +140,16 @@ class UnknownAlbumDialog(CenteredDialog):
             )
             self._cd_text_check.setChecked(True)
             root.addWidget(self._cd_text_check)
+
+        # CTDB's albums (R209), when the window asked CTDB or is asking; the
+        # window hands a late answer to `ctdb_section().set_state`.
+        self._ctdb_section: CtdbAlbumOffer | None = None
+        if ctdb_offer is not None or ctdb_sentence:
+            self._ctdb_section = CtdbAlbumOffer(ctdb_sentence, self)
+            self._ctdb_section.set_state(ctdb_offer, ctdb_sentence)
+            root.addWidget(self._ctdb_section)
+            if self._cd_text_check is not None:
+                self._ctdb_section.exclusive_with(self._cd_text_check)
 
         # SUBMIT THE DISC ID (R211). Only when the ripper printed an address and
         # it passed the check, and the page opens only when this button is
@@ -184,6 +198,15 @@ class UnknownAlbumDialog(CenteredDialog):
     def use_cd_text(self) -> bool:
         """Whether the user chose the disc's CD-TEXT; False when none was offered."""
         return self._cd_text_check is not None and self._cd_text_check.isChecked()
+
+    def ctdb_section(self) -> CtdbAlbumOffer | None:
+        """The CTDB section, or None when CTDB was not asked (R209)."""
+        return self._ctdb_section
+
+    def ctdb_choice(self) -> CtdbAlbumChoice | None:
+        """The CTDB album the person chose to fill the table from, or None."""
+        section = self._ctdb_section
+        return section.chosen() if section is not None else None
 
     def offers_submit(self) -> bool:
         """Whether the window offers to submit the disc ID (R211)."""

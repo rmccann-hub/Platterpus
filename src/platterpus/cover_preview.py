@@ -58,6 +58,8 @@ class CoverImage:
     it came from, or why there is none, in words a person can act on.
     ``thumbnail`` and ``large`` are scaled copies (``None`` without a picture);
     ``pixels`` is the decoded picture's own ``(width, height)``.
+    ``archive_has_none`` is True only for the archive's own "no cover for this
+    release" (HTTP 404), the answer that makes CTDB's cover worth offering (R209).
     """
 
     source: str
@@ -66,6 +68,7 @@ class CoverImage:
     thumbnail: QImage | None = None
     large: QImage | None = None
     pixels: tuple[int, int] | None = None
+    archive_has_none: bool = False
 
 
 def planned_actions(mode: str, release_id: str, manual_path: str) -> tuple[bool, bool]:
@@ -160,7 +163,12 @@ def load_from_archive(
     data, reason, detail = cover_art.fetch_front_cover_preview(mbid, fetcher=fetcher)
     if data is None:
         log.info("cover preview for %r: none (%s; %s)", mbid, reason, detail or "-")
-        return CoverImage(SOURCE_ARCHIVE, False, _archive_miss(mbid, reason, detail))
+        return CoverImage(
+            SOURCE_ARCHIVE,
+            False,
+            _archive_miss(mbid, reason, detail),
+            archive_has_none=reason == "404",
+        )
     thumbnail, large, pixels = decode(data)
     if thumbnail is None:
         log.warning(
@@ -200,8 +208,12 @@ def _archive_miss(mbid: str, reason: str, detail: str) -> str:
     )
 
 
-def load_from_file(path: str) -> CoverImage:
-    """Read and decode an image the user chose (WORKER THREAD). Never raises."""
+def load_from_file(path: str, ctdb_source: str = "") -> CoverImage:
+    """Read and decode an image the user chose (WORKER THREAD). Never raises.
+
+    ``ctdb_source`` names where CTDB's cover came from when the person took it
+    with *Use CTDB's cover* (R209), so the panel does not call it their file.
+    """
     name = Path(path).name
     try:
         data = Path(path).read_bytes()
@@ -222,10 +234,13 @@ def load_from_file(path: str) -> CoverImage:
             f"⚠ Your file {name} could not be shown here; the rip still uses it.",
         )
     width, height = pixels
+    origin = (
+        f"CTDB, {ctdb_source}, chosen by you" if ctdb_source else f"your file {name}"
+    )
     return CoverImage(
         SOURCE_FILE,
         True,
-        f"✓ Front cover from your file {name} ({width} × {height} pixels).",
+        f"✓ Front cover from {origin} ({width} × {height} pixels).",
         thumbnail,
         large,
         pixels,

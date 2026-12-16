@@ -20,6 +20,8 @@ lookup finds nothing, the offer to rip the disc as an unknown album can hold too
 It is keyed on the disc scan rather than the disc, one offer per scan, and a
 newer scan drops it.
 
+**So do CTDB's albums (TASKS R209)**, under CD-TEXT's conditions (below).
+
 **The disc's CD-TEXT rides along (TASKS R206).** The no-match offer proposes
 the disc's own text as tags, when `DiscFactsMixin._cd_text_offer`
 (`ui/main_window_disc_facts.py`) says it may: MusicBrainz asked and found no
@@ -42,7 +44,7 @@ from PySide6.QtWidgets import QDialog
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
 from platterpus.ui.hold_for_user import hold_until_free
-from platterpus.ui.main_window_disc_facts import DiscFactsMixin
+from platterpus.ui.main_window_ctdb_cover import CtdbCoverMixin
 from platterpus.ui.release_picker import ReleasePickerDialog
 from platterpus.ui.unknown_album import UnknownAlbumDialog
 from platterpus.ui.window_modality import run_window_modal
@@ -50,11 +52,12 @@ from platterpus.ui.window_modality import run_window_modal
 log = logging.getLogger(__name__)
 
 
-class ReleasePickerMixin(DiscFactsMixin):
+class ReleasePickerMixin(CtdbCoverMixin):
     """Open the release picker when the main window is free, and act on its answer.
 
-    Built on :class:`DiscFactsMixin`, so the window's class list needs no line for
-    the disc facts the offers read.
+    Built on :class:`CtdbCoverMixin` (on :class:`CtdbMetadataMixin`, on
+    :class:`DiscFactsMixin`), so the window's class list needs no line for the disc
+    facts or CTDB's second opinion.
     """
 
     #: The disc scan whose "no match" offer is waiting for the main window, or is
@@ -75,20 +78,34 @@ class ReleasePickerMixin(DiscFactsMixin):
         box ticked writes it, and every cell stays editable before the rip.
         """
         offer = self._cd_text_offer()
+        ctdb_offer, ctdb_sentence = self._ctdb_album_state()
         dialog = UnknownAlbumDialog(
             auto_launch_picard_default=self._config.auto_launch_picard,
             cd_text_offer=offer,
             parent=self,
             # The disc's MusicBrainz submit page (R211); "" offers no button.
             submit_url=self._mb_submit_url(),
+            ctdb_offer=ctdb_offer,
+            ctdb_sentence=ctdb_sentence,
         )
-        if run_window_modal(dialog) != QDialog.DialogCode.Accepted:
+        # A late CTDB answer reaches the section while the dialog is open (R209);
+        # asked of the dialog only when it has one, as `use_cd_text` is below.
+        offers_ctdb = ctdb_offer is not None or bool(ctdb_sentence)
+        self._ctdb_open_section = dialog.ctdb_section() if offers_ctdb else None
+        try:
+            accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
+        finally:
+            self._ctdb_open_section = None
+        if not accepted:
             return False
         self._rip_controls.set_unknown_mode(True)
         # Stash the user's Picard preference until after the rip finishes.
         self._pending_picard_launch = dialog.auto_launch_picard()
+        ctdb_choice = dialog.ctdb_choice() if offers_ctdb else None
         if offer is not None and dialog.use_cd_text():
             self._apply_cd_text_offer(offer)
+        elif ctdb_choice is not None:
+            self._apply_ctdb_album(ctdb_choice)
         elif offer is not None:
             log.info("the user declined the disc's CD-TEXT; placeholder tags stay")
         return True
@@ -113,6 +130,7 @@ class ReleasePickerMixin(DiscFactsMixin):
         scan" is written, which the CD-TEXT offer requires (R206).
         """
         self._mb_found_no_release_for = self._disc_retries.request
+        self._ask_ctdb_for_album()  # MusicBrainz first, then CTDB (R209)
         if self._rip_controls.is_unknown_mode():
             return  # accepted already this session; never re-prompt
         scan = self._disc_retries.request
