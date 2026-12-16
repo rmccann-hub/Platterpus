@@ -122,10 +122,13 @@ AccurateRip for a track it rejects (a CTDB match does not clear it), CTDB for a
 track a CTDB repair replaced and a fresh CTDB check confirmed, and a note where
 CTDB questions a track AccurateRip found nothing wrong with.
 
-Each track's result is in the track list: **Status** (✓ Done, or ⚠ Wrong
-(AccurateRip) for a track AccurateRip contradicts) and **Verified** (✓ 200
-matching rips, ⚠ Mismatch, ⓘ Not in database, or ✓ CTDB where only CTDB has an
-answer). Point at a cell for the detail. Right-click a column heading and choose
+Each track's result is in the track list: **Status** (✓ Done, ⚠ Wrong
+(AccurateRip) for a track AccurateRip contradicts, or ⚠ Unreadable on this drive
+for a track no re-read could secure, where the drive kept failing to read it) and
+**Verified** (✓ 200 matching rips, ⚠ Mismatch, ⓘ Not in database, or ✓ CTDB
+where only CTDB has an answer). Point at a cell for the detail: an unreadable
+track's lists every read, its checksum and time, and the skips cdparanoia
+counted. Another drive, or a clean disc, may read it. Right-click a column heading and choose
 **Show AccurateRip and CRC columns** for the AccurateRip v1 and v2 results and
 each track's EAC CRC, the view an EAC user knows.
 

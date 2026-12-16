@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **A track no re-read could secure is called what it is: "Not verified: unreadable on this drive"** (TASKS R49, EAC parity Part F row 5). When nothing verifies a track (no AccurateRip or CTDB match, no two reads alike), its re-reads ran out at a limit, and cdparanoia counted reads it could not finish, the track table's Status reads **⚠ Unreadable on this drive**, the status line names the tracks, the EAC-layout log adds an `Unreadable:` row above `Copy NOT confirmed — not verified: unreadable on this drive`, and the rip report carries it per track (`unreadable_on_this_drive`, schema v53) with a warning. Each says what every pass did: how many reads, how long, each checksum it read and which one the file keeps, and the skips cdparanoia counted over every read. On your damaged disc of 2026-12-14 that is tracks 12, 13, 15, 17 and 18; track 18's album pass read it 5 times in 11 h 39 min with 13,838 skips. cyanrip times a track's secure re-reads together, so their total is given, not each one's. Stopping one track's re-reads during a rip is not here yet: cyanrip can only stop the whole run, so it is asked of the fork.
+
 ### Changed
 
 - The evidence filing tool names everything 0.7.137's Full acceptance run brought: the six new rip folders (the three stops at new moments, the second reader, the cancelled securing pass and the unknown disc), the bundle's count of rip logs and the section times the estimate learns from. The run of 2026-12-14 is on evidence at `f83d4637`.

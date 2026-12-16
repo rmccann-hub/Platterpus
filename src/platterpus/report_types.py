@@ -29,6 +29,7 @@ from platterpus.secure_rereads_footer import SecureRereadsBlock
 from platterpus.securing_exit import SecuringExitsBlock
 from platterpus.session_gap import SessionGapBlock
 from platterpus.tray_lock_report import TrayLockBlock
+from platterpus.unreadable_words import UnreadableBlock
 
 
 class GeneratorBlock(TypedDict):
@@ -943,6 +944,10 @@ class TrackBlock(TypedDict):
     proof: TrackProofBlock
     #: v45: how this copy was verified (`track_record.track_record`).
     record: TrackRecordBlock
+    #: v53 (TASKS R49): "Not verified: unreadable on this drive", every pass's
+    #: reads and paranoia's counts (`unreadable_words.UnreadableBlock`); null
+    #: when the verdict does not apply.
+    unreadable_on_this_drive: UnreadableBlock | None
     #: v49: how many of the track's encoders failed, from cyanrip's record; None
     #: unless the record was embedded and its row carries a count (TASKS R160).
     encode_failures: int | None

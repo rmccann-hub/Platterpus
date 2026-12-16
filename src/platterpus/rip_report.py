@@ -117,6 +117,10 @@ from platterpus.track_record_sources import (
 )
 from platterpus.tray_lock_report import findings as tray_lock_findings
 from platterpus.tray_lock_report import report_block as tray_lock_block
+from platterpus.unreadable_track import unreadable_tracks
+from platterpus.unreadable_words import UnreadableBlock
+from platterpus.unreadable_words import block_for as unreadable_block
+from platterpus.unreadable_words import findings as unreadable_findings
 from platterpus.user_settings import user_settings
 from platterpus.verdict import (
     VERDICT_BASIS_READS_AGREE,
@@ -991,6 +995,18 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `kept_read` saying whether the file holds that pass's read; absent when
 #      no securing pass record was kept. Its positions raise the same issues,
 #      worded as the securing pass's.
+#      Also v53, still unreleased, additions only (TASKS R49): per track
+#      `unreadable_on_this_drive`, "Not verified: unreadable on this drive",
+#      for a track nothing verifies whose re-reads ended at a bound (the repeat
+#      limit, our time limit, the securing pass's unverified re-read, or the
+#      chase's limits) after paranoia counted a skip or a hard read error
+#      (`unreadable_track.py`): `verdict`, `sentence`, `stopped` (`by`, `words`)
+#      and `passes`, one per pass that read the track (`name`, `reads`,
+#      `seconds` for all its reads together, or per read for the chase,
+#      `skips`, `read_errors`, `counted` (`every_read` or `one_read`),
+#      `finished`, and `seen`: each value read with `crc`, `times`, `kept`,
+#      `seconds`). Null otherwise. Each raises the warning
+#      `track_unreadable_on_this_drive`.
 REPORT_SCHEMA_VERSION: int = 53
 
 
@@ -2248,6 +2264,16 @@ def _build(
     # empty unless the record was embedded and carries them, so every track then
     # reads null ("not determined"), never 0.
     _encode_state, encode_counts = encode_failures(album_record(ripper_diagnostics))
+    # v53 (TASKS R49): which tracks no re-read could secure, by the one decision
+    # the EAC-layout log and the track table ask (`unreadable_track.py`).
+    unreadable = unreadable_tracks(
+        rip_log,
+        error_positions=(disc or {}).get("error_positions"),
+        retried_tracks=(read_speed_block or {}).get("retried_tracks"),
+        chased=chased,
+        ctdb_rows=ctdb_rows,
+        repaired=set(repairs),
+    )
     track_blocks = [
         _track(
             t,
@@ -2264,6 +2290,7 @@ def _build(
             ),
             # Empty unless the state is `read`, so None otherwise.
             encode_failures=count_for(encode_counts, getattr(t, "number", None)),
+            unreadable=unreadable_block(unreadable, getattr(t, "number", None)),
         )
         for t in (getattr(rip_log, "tracks", ()) or ())
     ]
@@ -2281,6 +2308,7 @@ def _build(
         heavy_reread_first_pass=first_pass_sentences(rip_log),
         health_findings=(
             health_findings(rip_log)
+            + unreadable_findings(unreadable)
             + written_whole.findings(rip_log)
             # A second format's failure is as visible as the first's (R216).
             + extra_format_findings(_derived_extras(derived_extras_result))
@@ -2765,6 +2793,7 @@ def _track(
     record: TrackRecordBlock | None = None,
     *,
     encode_failures: int | None = None,
+    unreadable: UnreadableBlock | None = None,
 ) -> dict:
     """One track's block. ``proof`` is from :func:`track_proof.track_proof`, with
     the chase and CTDB facts only the report holds; without it (a caller that has
@@ -2940,6 +2969,11 @@ def _track(
         # row prints, with whether its reads disagreed and whether a repair
         # rewrote it (`track_record.py`).
         "record": record,
+        # v53 (TASKS R49): "Not verified: unreadable on this drive", with every
+        # pass's reads, their time and paranoia's counts, and the bound that
+        # ended the re-reads (`unreadable_words.UnreadableBlock`); null when the
+        # verdict does not apply.
+        "unreadable_on_this_drive": unreadable,
         # v49 (TASKS R160): how many of this track's encoders failed, from
         # cyanrip's own record; null when the record was not embedded, is older
         # than `/8`, or its row carries no count. Never 0 for "not known".

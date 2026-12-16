@@ -1834,6 +1834,75 @@ def test_a_replaced_reads_errors_are_placed_on_every_surface_the_finish_writes(
     assert handed and set(handed) == {"the securing pass's reading"}
 
 
+def test_a_track_unreadable_on_this_drive_is_said_on_every_surface_the_finish_writes(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """TASKS R49, through the finish handler: track 18 of the 2026-12-14 damaged
+    rip, its log counting no skip in its one counted read and its record 13,838
+    over every read, so only the record's block decides it. The status line,
+    the track table, the EAC-layout log and the report each say it: a block
+    computed and not handed to one of them leaves that surface silent."""
+    from types import SimpleNamespace
+
+    from test_unreadable_track import _ALBUM_18, _damaged
+
+    import platterpus.ui.main_window_rip as main_window_rip
+    from platterpus.read_speed_ladder import SpeedAttempt
+    from platterpus.unreadable_words import CELL_TEXT, EAC_VERDICT, ISSUE_UNREADABLE
+
+    window = teardown_threads(
+        config=Config(
+            host_setup_prompted=True,
+            drive_setup_prompted=True,
+            ctdb_verify_after_rip=False,
+            verify_flac_after_rip=False,
+            write_eac_log_after_rip=True,
+        )
+    )
+    window._rip_worker = SimpleNamespace(  # type: ignore[assignment]
+        needs_unknown_retry=False,
+        failure_hint="",
+        retried_tracks=[],
+        speed_attempts=[SpeedAttempt(1, 0, 0, clean=False)],
+    )
+
+    def _block(
+        _reading: object, _retried: object = None, securing: object = None
+    ) -> object:
+        return {"state": "read", "tracks": [{"number": 18, **_ALBUM_18}]}
+
+    monkeypatch.setattr(main_window_rip, "error_positions_block", _block)
+    rip_log = RipLog(
+        log_creator="cyanrip 0.9.4-rc3+platterpus.38",
+        tracks=(_damaged(paranoia_counts={"SKIP": 0}),),
+    )
+    monkeypatch.setattr(window, "parse_rip_log_from_disk", lambda _path: rip_log)
+    window._active_rip_params = None
+    window._rip_cancelled = False
+    window._auto_retry_done = True
+    statuses: list[str] = []
+    monkeypatch.setattr(window._rip_progress, "set_status", statuses.append)
+    log_file = tmp_path / "Album.log"
+    log_file.write_text("cyanrip 0.9.3\n", encoding="utf-8")
+
+    window._on_rip_finished(True, str(log_file))
+    report_writer.writer().flush()
+    if window._post_rip_thread is not None:
+        window._post_rip_thread.join(timeout=10)
+    report_writer.writer().flush()
+
+    assert any(
+        "⚠ Not verified: unreadable on this drive: track 18." in s for s in statuses
+    ), statuses
+    assert window._rip_progress.track_results()[18].status.text == CELL_TEXT
+    eac = (tmp_path / "Album (EAC-compatible).log").read_text(encoding="utf-8")
+    assert f"     {EAC_VERDICT}" in eac
+    report = json.loads((tmp_path / "Album.platterpus.json").read_text("utf-8"))
+    assert [i["code"] for i in report["issues"] if i["code"] == ISSUE_UNREADABLE] == [
+        ISSUE_UNREADABLE
+    ]
+
+
 def test_a_cancelled_rips_track_does_not_stay_ripping(
     teardown_threads, monkeypatch: pytest.MonkeyPatch
 ) -> None:
