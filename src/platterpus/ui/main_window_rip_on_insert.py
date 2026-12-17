@@ -54,6 +54,7 @@ from PySide6.QtWidgets import (
 
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.status_notes import add_to_status_area
 
 log = logging.getLogger(__name__)
 
@@ -276,11 +277,9 @@ class RipOnInsertMixin(MainWindowShared):
 
 
 def _new_rip_on_insert_note(bar: QStatusBar, on_cancel: Callable[[], None]) -> QLabel:
-    """Build the countdown line and return its label (the line is its parent).
-
-    A widget rather than ``showMessage`` for the reason the cache-check note is
-    one (`main_window_cache_check._new_cache_check_note`): a temporary message is
-    wiped by any menu's empty status tip, and this one must stay until it ends.
+    """Build the countdown line and return its label (the line is its parent):
+    a widget, not ``showMessage``, which any menu's empty status tip wipes (as
+    `main_window_cache_check._new_cache_check_note`), on a row of its own (R386).
     """
     note = QWidget(bar)
     row = QHBoxLayout(note)
@@ -295,6 +294,6 @@ def _new_rip_on_insert_note(bar: QStatusBar, on_cancel: Callable[[], None]) -> Q
     cancel.setMinimumHeight(COMMIT_HEIGHT_PX)
     cancel.clicked.connect(on_cancel)
     row.addWidget(cancel)
-    bar.addWidget(note, 1)
+    add_to_status_area(bar, note)
     note.setVisible(False)
     return label

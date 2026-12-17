@@ -137,6 +137,9 @@ class PendingInstallsDialog(CenteredDialog):
         self._results: list[InstallResult] = []
         self._checkboxes: dict[str, QCheckBox] = {}
         self._status_labels: dict[str, QLabel] = {}
+        # dep_id → the line under its row that shows a failed install's whole
+        # message (R384); hidden until a failure has one to show.
+        self._error_labels: dict[str, QLabel] = {}
         # dep_id → human display name, so the live row-status announcements
         # (mark_in_progress / mark_result) can speak the name, not the id.
         self._display_names: dict[str, str] = {
@@ -176,13 +179,15 @@ class PendingInstallsDialog(CenteredDialog):
             row.addWidget(checkbox, stretch=1)
 
             status_label = QLabel("", row_widget)
-            # PlainText: `mark_result` puts the installer's own error message
-            # here, and Qt's default AutoText would read a `<` in it as markup.
+            # One word ("installing…", "OK", "FAILED"); the installer's own
+            # message goes on the line under the row (`_error_label`). PlainText
+            # all the same: a label set later states its format.
             status_label.setTextFormat(Qt.TextFormat.PlainText)
             self._status_labels[item.spec.dep_id] = status_label
             row.addWidget(status_label)
 
             root.addWidget(row_widget)
+            root.addWidget(self._error_label(item))
 
         # Button box. We start with Install Selected (default) + Cancel;
         # after the user starts an install, the caller can swap us into
@@ -233,14 +238,24 @@ class PendingInstallsDialog(CenteredDialog):
         label = self._status_labels.get(dep_id)
         if label is None:
             return
+        # The installer's WHOLE message, on its own line under the row (R384).
+        # It used to be cut to 57 characters beside the tick-box, so the owner
+        # saw "FAILED: install failed: error: Failed to install org.musicbr…" and
+        # not the part that said why; the dependency's own sentence is what the
+        # person needs to act on, and what we capture we show.
+        error = self._error_labels[dep_id]
         if success:
             label.setText("OK")
+            error.clear()
         else:
-            # Compact rendering — the full message lives in the log.
-            short = message if len(message) <= 60 else message[:57] + "…"
-            label.setText(f"FAILED: {short}" if short else "FAILED")
+            label.setText("FAILED")
+            error.setText(message)
+        # Shown only with something to say. Showing it grows the window (the
+        # base class grows a window whose prose a new row squeezed, R383).
+        error.setVisible(bool(error.text()))
         name = self._display_names.get(dep_id, dep_id)
-        announce(label, f"{name}: {label.text()}")
+        said = f": {message}" if message and not success else ""
+        announce(label, f"{name}: {label.text()}{said}")
 
     def set_install_phase_active(self, active: bool) -> None:
         """Lock down the picker during the install loop.
@@ -414,6 +429,26 @@ class PendingInstallsDialog(CenteredDialog):
             message="not selected for install",
             user_declined=True,
         )
+
+    def _error_label(self, item: MissingItem) -> QLabel:
+        """The line under ``item``'s row for a failed install's whole message.
+
+        Word-wrapped across the window's width rather than beside the tick-box,
+        so a long flatpak error reads as sentences; PlainText, because the text
+        is the installer's and a ``<`` in it is not markup; selectable, so the
+        person can copy it into a search or a report.
+        """
+        error = QLabel("", self)
+        error.setTextFormat(Qt.TextFormat.PlainText)
+        error.setWordWrap(True)
+        error.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+            | Qt.TextInteractionFlag.TextSelectableByKeyboard
+        )
+        error.setAccessibleName(f"{item.spec.display_name}: what the install said")
+        error.setVisible(False)
+        self._error_labels[item.spec.dep_id] = error
+        return error
 
     def _row_label(self, item: MissingItem) -> str:
         version = ".".join(str(part) for part in item.spec.min_version)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import logging
+import re
 import shutil
 import subprocess
 import threading
@@ -502,35 +503,70 @@ def check_libdiscid() -> ProbeResult:
     return ProbeResult(present=False, version=None, location=None)
 
 
+#: Picard's Flatpak application id, as the probe asks about it. Spelled out
+#: in each module that names Picard (the launcher, the uninstaller's list), so
+#: the bill of materials, which reads the literal, lists every one of them.
+PICARD_APP_ID: Final[str] = "org.musicbrainz.Picard"
+
+#: Where the probe looks for Picard, in this order (R385). ``user`` is the
+#: user's own installation, where Platterpus installs it (``registry.py``);
+#: ``system`` is where a desktop's app store puts it (Discover, on Bazzite).
+#: ``flatpak run`` starts either, so either counts.
+FLATPAK_INSTALLATIONS: Final[tuple[str, ...]] = ("user", "system")
+
+#: The ``Version:`` line of a ``flatpak info`` record, and only that line: the
+#: app's summary above it is free text. Digits bounded as in
+#: ``version.DEFAULT_VERSION_PATTERN``, so a run of digits cannot overflow int().
+_FLATPAK_VERSION_LINE: Final[re.Pattern[str]] = re.compile(
+    r"^\s*Version:\s*v?(?P<major>\d{1,10})\.(?P<minor>\d{1,10})"
+    r"(?:\.(?P<patch>\d{1,10}))?",
+    re.MULTILINE,
+)
+
+
 def check_picard_flatpak() -> ProbeResult:
-    """Probe MusicBrainz Picard via Flathub.
+    """Probe MusicBrainz Picard in both Flatpak installations (R385).
 
-    Uses `flatpak info --user org.musicbrainz.Picard`. If flatpak itself
-    isn't installed, returns `present=False` (which the registry can
-    treat as a tier-(a) install opportunity for the Flatpak system).
+    Asks ``flatpak info --user org.musicbrainz.Picard``, then ``--system``,
+    and reports the first that has it, naming that installation in
+    ``location`` (``flatpak (system): org.musicbrainz.Picard``). It asked
+    ``--user`` only until 0.7.138, so on the owner's Bazzite, where Discover had
+    installed Picard 3.0.6 for the whole system, Platterpus said Picard was
+    missing and offered to install a copy of its own. If flatpak itself is not
+    installed, the answer is ``present=False``.
     """
-    ran, output, _ = _run_version_command(
-        ["flatpak", "info", "--user", "org.musicbrainz.Picard"]
-    )
-    if not ran:
-        return ProbeResult(present=False, version=None, location=None)
-
-    # `flatpak info` returns non-zero when the app isn't installed (that case is
-    # now caught by the exit-code check above, which is where it belongs). This
-    # stays as the belt for the opposite shape: a zero exit whose output isn't
-    # the record we expected. A real "app is installed" answer always contains a
-    # "Version:" line, and without one there is nothing trustworthy to parse.
-    if "Version:" not in output:
-        return ProbeResult(
-            present=False, version=None, location=None, raw_output=_capture(output)
+    answers: list[str] = []
+    for where in FLATPAK_INSTALLATIONS:
+        # log_failure=False: "not in the user installation" is not "missing"
+        # while the system one is still to be asked; absence is logged once,
+        # below, with both answers.
+        ran, output, binary = _run_version_command(
+            ["flatpak", "info", f"--{where}", PICARD_APP_ID], log_failure=False
         )
-
-    version = parse_version(output)
+        if binary is None:  # no flatpak at all: nothing more to ask
+            return ProbeResult(present=False, version=None, location=None)
+        # The exit code says whether flatpak answered. A zero exit whose output
+        # has no "Version:" line is not the record we expected, and has nothing
+        # trustworthy to parse, so it does not count as installed.
+        if ran and "Version:" in output:
+            return ProbeResult(
+                present=True,
+                version=parse_version(output, _FLATPAK_VERSION_LINE),
+                location=f"flatpak ({where}): {PICARD_APP_ID}",
+                raw_output=_capture(output),
+            )
+        answers.append(f"--{where}: {_summarize_output(output) or '(no output)'}")
+    log.warning(
+        "probe: %s is in neither Flatpak installation — treating it as "
+        "unavailable. flatpak info said %s",
+        PICARD_APP_ID,
+        "; ".join(answers),
+    )
     return ProbeResult(
-        present=True,
-        version=version,
-        location="flatpak: org.musicbrainz.Picard",
-        raw_output=_capture(output),
+        present=False,
+        version=None,
+        location=None,
+        raw_output=_capture("\n".join(answers)),
     )
 
 

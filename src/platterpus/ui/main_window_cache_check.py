@@ -38,6 +38,7 @@ from platterpus import cache_check_plan
 from platterpus.ui.accessibility import announce
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.status_notes import add_to_status_area
 
 log = logging.getLogger(__name__)
 
@@ -169,7 +170,8 @@ def _new_cache_check_note(bar: QStatusBar) -> QLabel:
     is wiped by any menu's empty status tip. Dismissible because it is advice,
     not state: the user may know and not care, and it must not sit there
     nagging. PlainText because it is set later; the ``ⓘ`` carries its meaning
-    without colour.
+    without colour. On a row of its own in the status area, as wide as the
+    window, and the bar grows to show every line (`ui/status_notes.py`, R386).
     """
     note = QWidget(bar)
     row = QHBoxLayout(note)
@@ -183,6 +185,6 @@ def _new_cache_check_note(bar: QStatusBar) -> QLabel:
     dismiss.setAccessibleName("Dismiss the audio-cache check note")
     dismiss.clicked.connect(lambda: note.setVisible(False))
     row.addWidget(dismiss)
-    bar.addWidget(note, 1)
+    add_to_status_area(bar, note)
     note.setVisible(False)
     return label

@@ -41,7 +41,7 @@ from platterpus.deps.resolvers import (
 from platterpus.deps.version import format_version
 from platterpus.paths import LOG_PATH
 from platterpus.ui import dependency_check_status as dep_status
-from platterpus.ui import message_boxes
+from platterpus.ui import message_boxes, status_notes
 from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.manual_install import ManualInstallDialog
 from platterpus.ui.dialogs.pending_installs import PendingInstallsDialog
@@ -96,7 +96,7 @@ def _new_dependency_status_label(bar: QStatusBar) -> QLabel:
     """
     label = QLabel(bar)
     label.setTextFormat(Qt.TextFormat.PlainText)
-    bar.addWidget(label, 1)
+    status_notes.add_to_status_area(bar, label)  # a row of its own (R386)
     return label
 
 

@@ -17,6 +17,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from platterpus.deps import checks
 from platterpus.deps.checks import (
@@ -457,6 +459,164 @@ def test_check_picard_flatpak_not_installed(
 
     probe = check_picard_flatpak()
     assert probe.present is False
+
+
+# R385, the owner's Bazzite on 0.7.138 (2026-12-16): Discover had installed
+# Picard 3.0.6 for the whole system, `flatpak run org.musicbrainz.Picard` ran it,
+# and Platterpus, asking the user installation only, said it was missing and
+# offered to install its own. Both answers below are flatpak's own, word for word.
+_OWNERS_USER_ANSWER = (
+    "error: org.musicbrainz.Picard/*unspecified*/*unspecified* not installed\n"
+)
+_OWNERS_SYSTEM_RECORD = """
+MusicBrainz Picard - Picard is a cross-platform music tagger powered by the
+MusicBrainz database
+
+            ID: org.musicbrainz.Picard
+           Ref: app/org.musicbrainz.Picard/x86_64/stable
+          Arch: x86_64
+        Branch: stable
+       Version: 3.0.6
+       License: GPL-2.0-or-later
+        Origin: flathub
+    Collection: org.flathub.Stable
+  Installation: system
+Installed Size: 61.1 MB
+       Runtime: org.kde.Platform/x86_64/6.11
+           Sdk: org.kde.Sdk/x86_64/6.11
+"""
+
+
+def _flatpak_answers(
+    monkeypatch: pytest.MonkeyPatch, answers: dict[str, Any]
+) -> list[list[str]]:
+    """Answer `flatpak info --user|--system` from ``answers``; record each argv."""
+    asked: list[list[str]] = []
+    monkeypatch.setattr(checks.shutil, "which", lambda _: "/usr/bin/flatpak")
+
+    def fake_run(argv: list[str], *a: Any, **kw: Any) -> Any:
+        asked.append(list(argv))
+        return answers[argv[2]]
+
+    monkeypatch.setattr(checks.VERSION_PROBE, "run", fake_run)
+    return asked
+
+
+def test_a_picard_installed_for_the_whole_system_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """REGRESSION (R385): the owner's case. Not in the user installation, in
+    the system one: present, its version read from its Version line, and the
+    installation it was found in named."""
+    asked = _flatpak_answers(
+        monkeypatch,
+        {
+            "--user": _fake_run(stderr=_OWNERS_USER_ANSWER, returncode=1),
+            "--system": _fake_run(stdout=_OWNERS_SYSTEM_RECORD),
+        },
+    )
+    probe = check_picard_flatpak()
+    assert probe.present is True
+    assert probe.version == (3, 0, 6), "a number above the Version line was read"
+    assert probe.location == "flatpak (system): org.musicbrainz.Picard"
+    assert asked == [
+        ["flatpak", "info", "--user", "org.musicbrainz.Picard"],
+        ["flatpak", "info", "--system", "org.musicbrainz.Picard"],
+    ]
+
+
+def test_a_picard_in_the_user_installation_is_reported_as_the_users(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked = _flatpak_answers(
+        monkeypatch,
+        {"--user": _fake_run(stdout=_OWNERS_SYSTEM_RECORD.replace("system", "user"))},
+    )
+    probe = check_picard_flatpak()
+    assert probe.present is True
+    assert probe.location == "flatpak (user): org.musicbrainz.Picard"
+    assert len(asked) == 1, "the system installation is asked only when needed"
+
+
+def test_the_version_is_read_from_the_version_line_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The record's first line is the app's own summary, free text: a dotted
+    number in it is not Picard's version. (Synthetic summary; the rest is the
+    owner's record.)"""
+    record = _OWNERS_SYSTEM_RECORD.replace(
+        "cross-platform music tagger",
+        "cross-platform music tagger (MusicBrainz 2.0 data)",
+    )
+    _flatpak_answers(monkeypatch, {"--user": _fake_run(stdout=record)})
+    assert check_picard_flatpak().version == (3, 0, 6)
+
+
+def test_picard_in_neither_installation_is_missing_and_logged_once(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    missing = _fake_run(stderr=_OWNERS_USER_ANSWER, returncode=1)
+    asked = _flatpak_answers(monkeypatch, {"--user": missing, "--system": missing})
+    with caplog.at_level("DEBUG", logger="platterpus.deps.checks"):
+        probe = check_picard_flatpak()
+    assert probe.present is False
+    assert [argv[2] for argv in asked] == ["--user", "--system"]
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1, warnings
+    assert "--user" in warnings[0] and "--system" in warnings[0]
+    assert "not installed" in warnings[0], "flatpak's own words are in the line"
+
+
+def test_no_flatpak_at_all_asks_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[list[str]] = []
+
+    def missing_binary(argv: list[str], *a: Any, **kw: Any) -> Any:
+        asked.append(argv)
+        raise FileNotFoundError(argv[0])
+
+    monkeypatch.setattr(checks.VERSION_PROBE, "run", missing_binary)
+    probe = check_picard_flatpak()
+    assert probe.present is False
+    assert len(asked) == 1
+
+
+def test_a_system_picard_is_never_offered_for_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """REGRESSION (R385), through the one dependency subsystem: the registry's
+    Picard spec, checked by the manager, is OK, not a missing item to install."""
+    from platterpus.deps.manager import DependencyManager
+    from platterpus.deps.registry import SPECS
+
+    _flatpak_answers(
+        monkeypatch,
+        {
+            "--user": _fake_run(stderr=_OWNERS_USER_ANSWER, returncode=1),
+            "--system": _fake_run(stdout=_OWNERS_SYSTEM_RECORD),
+        },
+    )
+    picard = [spec for spec in SPECS if spec.dep_id == "picard"]
+    assert len(picard) == 1
+    report = DependencyManager(picard).check_all()
+    assert [spec.dep_id for spec in report.ok] == ["picard"]
+    assert report.missing == []
+
+
+@given(text=st.text(max_size=400), code=st.sampled_from([0, 1]))
+@settings(max_examples=60, suppress_health_check=[HealthCheck.function_scoped_fixture])
+def test_the_picard_probe_never_raises(
+    monkeypatch: pytest.MonkeyPatch, text: str, code: int
+) -> None:
+    """Parsers of external output never raise: any `flatpak info` text."""
+    _flatpak_answers(
+        monkeypatch,
+        {
+            "--user": _fake_run(stdout=text, returncode=code),
+            "--system": _fake_run(stdout=text, returncode=code),
+        },
+    )
+    probe = check_picard_flatpak()
+    assert isinstance(probe.present, bool)
 
 
 # --- check_python_pkg ---

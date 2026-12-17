@@ -171,7 +171,7 @@ class HostTeardown:
     def _observe(self, item: FootprintItem) -> Observation:
         kind = item.kind
         if kind in (Kind.FILE, Kind.TREE, Kind.EXPORT, Kind.VENV_LINK):
-            return self._observe_path(item)
+            return self.flatpak.held_by_system_picard(self._observe_path(item))
         if kind in (Kind.MATCHING_FILES, Kind.MATCHING_TREES):
             return Observation(item, present=self._matches(item))
         if kind is Kind.CONTAINER:

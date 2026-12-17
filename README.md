@@ -890,6 +890,8 @@ Every optical drive reads audio slightly off from where it "should" — by a pos
 
 Picard is what you'll use to manually fix tags for discs MusicBrainz doesn't recognize. The GUI installs it as a Flatpak and opens it via `flatpak run`. Picard is optional, so the app never asks about it on its own: choose **Tools → Check dependencies**, which offers a one-click install.
 
+**Already have Picard from your app store?** If Discover, GNOME Software or another app store installed Picard as a Flatpak, Platterpus finds it (it looks in your own Flatpak installation and in the system's), says which one it found, and never offers to install a second copy. The uninstaller never removes a Picard it did not install, and keeps that Picard's settings.
+
 > **Ubuntu/Debian prerequisite:** the GUI installs Picard through **Flatpak**, which isn't installed on Ubuntu by default. Install it once and the GUI's auto-install works as-is afterwards (the GUI's install command points at a `.flatpakref` that adds the Flathub remote for you, so you don't need a separate `flatpak remote-add` step):
 >
 > ```bash
@@ -898,11 +900,13 @@ Picard is what you'll use to manually fix tags for discs MusicBrainz doesn't rec
 >
 > Bazzite, Fedora Silverblue, and most KDE/GNOME spins already ship Flatpak. Picard is optional — if you skip it, the GUI simply lists it as "Optional (not installed)" and never nags; you only need it for hand-editing tags on unrecognized discs.
 
-To pre-install Picard yourself rather than letting the GUI do it:
+To pre-install Picard yourself rather than letting the GUI do it, run the command the GUI runs:
 
 ```bash
-flatpak install --user flathub org.musicbrainz.Picard
+flatpak install --user -y https://dl.flathub.org/repo/appstream/org.musicbrainz.Picard.flatpakref
 ```
+
+It names Flathub by its address rather than as `flathub`, because on Bazzite and other Atomic desktops `flathub` is set up for the whole system, and a `--user` install cannot see it: `flatpak install --user flathub org.musicbrainz.Picard` fails there with *No remote refs found for 'flathub'*. Installing Picard from your app store works too.
 
 Verify:
 
@@ -1170,7 +1174,7 @@ sudo dnf system-upgrade reboot   # inside the container only
 
 ## Uninstalling
 
-**Easiest — no terminal:** open the app and use **Tools → Uninstall Platterpus…**, or click the **Uninstall Platterpus** entry the AppImage adds to your application menu (under System). By default it removes **everything Platterpus created**, so a reinstall starts fresh: the `ripping` container and its Fedora toolbox image (the image only when no other container uses it), the cyanrip/metaflac/flac/cd-paranoia commands in `~/.local/bin` (only the ones Distrobox wrote), menu and desktop shortcuts, the AppImages in `~/Applications` and any interrupted download, the cyanrip source and build cache in `~/.cache/platterpus`, MusicBrainz Picard with its data (its runtime and the flathub remote too, when nothing else uses them), test-run folders under `~/platterpus-rig`, leftovers from older versions, and the app's own settings and logs. Tick boxes keep **settings and measured drive data**, **logs, test runs and bundles**, or **Picard**. Before anything is removed it shows a preview of exactly what will go, and afterwards it checks again and names anything still on disk. **Kept unless you ask:** your rips (a box deletes the folder your settings name, never anything else), and Distrobox/podman (offered only when Platterpus installed them). The same uninstaller can be launched from a terminal with `./platterpus-x86_64.AppImage --uninstall` (or `platterpus --uninstall` on a pipx install).
+**Easiest — no terminal:** open the app and use **Tools → Uninstall Platterpus…**, or click the **Uninstall Platterpus** entry the AppImage adds to your application menu (under System). By default it removes **everything Platterpus created**, so a reinstall starts fresh: the `ripping` container and its Fedora toolbox image (the image only when no other container uses it), the cyanrip/metaflac/flac/cd-paranoia commands in `~/.local/bin` (only the ones Distrobox wrote), menu and desktop shortcuts, the AppImages in `~/Applications` and any interrupted download, the cyanrip source and build cache in `~/.cache/platterpus`, the MusicBrainz Picard Platterpus installed, with its data (its runtime and the flathub remote too, when nothing else uses them; a Picard from your app store is never removed, and its settings are kept), test-run folders under `~/platterpus-rig`, leftovers from older versions, and the app's own settings and logs. Tick boxes keep **settings and measured drive data**, **logs, test runs and bundles**, or **Picard**. Before anything is removed it shows a preview of exactly what will go, and afterwards it checks again and names anything still on disk. **Kept unless you ask:** your rips (a box deletes the folder your settings name, never anything else), and Distrobox/podman (offered only when Platterpus installed them). The same uninstaller can be launched from a terminal with `./platterpus-x86_64.AppImage --uninstall` (or `platterpus --uninstall` on a pipx install).
 
 **Script alternative** (source checkouts, or if you prefer the terminal): [`uninstall.sh`](uninstall.sh) runs the same uninstaller as the app, reading the same list, and also removes the checkout's `.venv/`. It shows the plan, asks once, then removes. The cloned repo itself is never touched.
 

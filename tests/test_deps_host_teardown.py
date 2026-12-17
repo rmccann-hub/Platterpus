@@ -356,12 +356,20 @@ class _Flatpak:
         if other_ref and other_ref not in self.refs:
             self.refs[other_ref] = ("", "", "flathub")
         self.remotes: set[str] = {"flathub"}
+        #: Apps in the SYSTEM installation (a desktop app store's), which no
+        #: call of the uninstaller may change (R385); `None` makes the listing
+        #: fail, as a flatpak that cannot read the system installation would.
+        self.system_apps: list[str] | None = []
         runner.present.add("flatpak")
         runner.answers[("flatpak",)] = self.answer
 
     def answer(self, argv: list[str]) -> tuple[int, str]:
         args = argv[1:]
         apps = [(a, rt) for a, rt, _ in self.refs.values() if a]
+        if args[:2] == ["list", "--system"]:
+            if self.system_apps is None:
+                return 1, "error: simulated: cannot read the system installation"
+            return 0, "".join(f"{a}\n" for a in self.system_apps)
         if args[:2] == ["list", "--user"] and "--columns=application" in args:
             return 0, "".join(f"{a}\n" for a, _ in apps)
         if args[:2] == ["list", "--user"] and "--columns=application,runtime" in args:
@@ -410,6 +418,59 @@ def test_picard_its_runtime_and_the_remote_go_when_nothing_else_uses_them(
         runner.calls
     )
     assert ["flatpak", "remote-delete", "--user", "flathub"] in runner.calls
+
+
+def _picard_settings(tmp_path: Path) -> Path:
+    """Picard's settings folder, which Flatpak keeps whichever installation runs it."""
+    folder = _locations(tmp_path).home / ".var" / "app" / PICARD_APP_ID
+    _touch(folder / "config" / "MusicBrainz" / "Picard.ini")
+    return folder
+
+
+def test_a_system_picards_settings_are_never_removed(tmp_path: Path) -> None:
+    """REGRESSION (R385): with Picard installed for the whole system (Discover's,
+    on the owner's Bazzite) and none in the user installation, the uninstaller
+    removes no Picard and keeps its settings: Platterpus made neither."""
+    runner = _FakeRunner()
+    flatpak = _Flatpak(runner)
+    del flatpak.refs[f"{PICARD_APP_ID}/x86_64/stable"]  # not in the user's
+    flatpak.system_apps = [PICARD_APP_ID]
+    settings = _picard_settings(tmp_path)
+    engine = _engine(tmp_path, runner)
+    plan = build_plan(engine.scan(), Choices())
+    kept = {obs.item.item_id: why for obs, why in plan.kept}
+    assert "installed for the whole system" in kept["picard:data"]
+    engine.run(Choices())
+    assert settings.is_dir(), "the system Picard's settings were deleted"
+    assert not any(
+        c[:2] == ["flatpak", "uninstall"] and PICARD_APP_ID in c for c in runner.calls
+    )
+    # The system installation is only ever listed, never changed.
+    assert all(c[:2] == ["flatpak", "list"] for c in runner.calls if "--system" in c), [
+        c for c in runner.calls if "--system" in c
+    ]
+
+
+def test_our_own_picards_settings_still_go(tmp_path: Path) -> None:
+    """The other direction: no system Picard, so the folder is ours to remove."""
+    runner = _picard_runner()
+    settings = _picard_settings(tmp_path)
+    report = _engine(tmp_path, runner).run(Choices())
+    assert report.complete, (report.failed, report.leftovers)
+    assert not settings.exists()
+
+
+def test_picards_settings_are_kept_when_the_system_cannot_be_asked(
+    tmp_path: Path,
+) -> None:
+    """Fail-safe for the person's data: unanswered is kept, never removed."""
+    runner = _FakeRunner()
+    _Flatpak(runner).system_apps = None
+    settings = _picard_settings(tmp_path)
+    plan = build_plan(_engine(tmp_path, runner).scan(), Choices())
+    assert "picard:data" in {o.item.item_id for o in plan.unchecked}
+    _engine(tmp_path, runner).run(Choices())
+    assert settings.is_dir()
 
 
 def test_a_shared_runtime_and_a_used_remote_are_kept(tmp_path: Path) -> None:

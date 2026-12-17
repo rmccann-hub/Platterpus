@@ -29,6 +29,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from platterpus.ui.dialogs.fit_reassert import height_cap
+
 #: How many times :func:`fit_dialog_to_screen` re-measures a scrolling body after
 #: growing the window. More than one because a scrollbar appearing or going changes
 #: the width the text wraps at (see the loop for the measured case); a small fixed
@@ -228,7 +230,7 @@ def fit_dialog_to_screen(dialog: QDialog, avail: QSize, margin: int) -> None:
     # chose; the maintainer ruled the other way on 2026-10-05 (KDD-41), because
     # a window as wide as the screen has its frame off it.
     max_w = max(avail.width() - 2 * SIDE_MARGIN_PX, 320)
-    max_h = max(avail.height() - margin, 240)
+    max_h = height_cap(avail, margin)
     if dialog.minimumWidth() > max_w:
         dialog.setMinimumWidth(max_w)
     if dialog.minimumHeight() > max_h:

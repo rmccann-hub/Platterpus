@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QRect, QSize
+from PySide6.QtCore import QEvent, QRect, QSize
 from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
@@ -232,6 +232,20 @@ class CenteredDialog(QDialog):
             self.windowTitle(),
         )
         center_on_anchor(self)
+
+    def event(self, event: QEvent) -> bool:
+        # After a layout pass of the window on screen: content that grew since
+        # the fit (a progress row, a status line) grows the window, up to the
+        # screen, rather than squeezing the prose above it (R383).
+        handled = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest and self._width_floor_applied:
+            fit.grow_if_prose_clipped(
+                self,
+                self.available_screen_size(),
+                self.SCREEN_MARGIN_PX,
+                self._fit_content_to_screen,
+            )
+        return handled
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 — Qt override
         # A window system that shrinks us below the content's size is asked back.
