@@ -16,6 +16,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 - **Round 46: the fork's lap 3 is filed and our lap 4, the answer to it, is written and released on the owner's word of 2026-12-16** (contributor-facing). Lap 4 names 0.7.138 as out and reading cyanrip `.39` rebuilt in both forms, with *Stop this track*; sends our cell for `--stop-track-file` in `seam-commands.md` (`90fadd3b…`, the row moved to the table of flags every rip sends); answers the fork's four questions (our laps now pass our own statement checker and declare the shared files' real versions; a slow read's speed and the positions outside a track in the EAC-layout log); and records the owner's four answers of 2026-12-16. The collected-tests floor is set to the 13,927 CI collected for 0.7.138.
 
+### Fixed
+
+- **Set up drive no longer cuts off its own explanation when its check starts** (TASKS R383, your screenshot of 0.7.138). Opened for a drive review with a CD in, the window started its check after it had sized itself, so the progress bar and the *Analyzing drive cache · About 1–10 min left* line took their room from the paragraphs at the top, which were cut mid-sentence. Now any window of Platterpus whose text would be squeezed by something that appears after it opened (a progress bar, a status line, a notice) grows to fit, up to the height of your screen.
+
 ## [0.7.138] — 2026-12-16
 
 ### Added

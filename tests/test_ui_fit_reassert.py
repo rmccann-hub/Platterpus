@@ -222,3 +222,111 @@ def test_the_pure_rule() -> None:
             is None
         )
     assert fit_reassert.floor_for(QSize(500, 700), QSize(560, 132)) == QSize(560, 700)
+
+
+# --- R383: content that grows after the fit grows the window -----------------
+#
+# The owner's Set up drive on 0.7.138: the drive review's check started after the
+# window was fitted, so its progress bar and status line took their room from the
+# opening paragraphs, which were cut mid-sentence. The fit had run; nothing ran it
+# again for those rows.
+
+
+class _LateRowDialog(CenteredDialog):
+    """Prose at the top and a row that appears after the window opened, with
+    no refit called for it, as Set up drive's progress row was."""
+
+    def __init__(self) -> None:
+        super().__init__(None)
+        self.setWindowTitle("Set up drive")
+        layout = QVBoxLayout(self)
+        self.intro: QLabel = QLabel(_PROSE[:420])
+        self.intro.setWordWrap(True)
+        layout.addWidget(self.intro)
+        self.late: QLabel = QLabel("")
+        self.late.setWordWrap(True)
+        self.late.setVisible(False)
+        layout.addWidget(self.late)
+        self.refits: int = 0
+
+    def _fit_content_to_screen(self) -> None:
+        self.refits += 1
+        super()._fit_content_to_screen()
+
+
+def test_a_row_that_appears_after_the_fit_grows_the_window(
+    shown: list[QWidget], caplog: pytest.LogCaptureFixture
+) -> None:
+    """REGRESSION (R383): the window grows for the new row by itself; no prose
+    is squeezed, the new height is the floor, and the log says it grew."""
+    dialog = _LateRowDialog()
+    fitted = _show(shown, dialog)
+    assert not fit_reassert.clipped_prose(dialog), "the premise: it opens whole"
+    with caplog.at_level(logging.INFO, logger="platterpus.ui.dialogs.fit_reassert"):
+        dialog.late.setText(_PROSE[:300])
+        dialog.late.setVisible(True)
+        _settle()
+    assert dialog.height() > fitted.height(), "the window did not grow"
+    assert not fit_reassert.clipped_prose(dialog), [
+        f"{lbl.height()}px of {lbl.heightForWidth(lbl.width())}px: {lbl.text()[:40]!r}"
+        for lbl in fit_reassert.clipped_prose(dialog)
+    ]
+    assert dialog.minimumSize().height() == dialog.height()
+    assert any("growing it" in r.getMessage() for r in caplog.records)
+
+
+def test_growth_stops_at_the_screen_and_is_not_retried_there(
+    shown: list[QWidget],
+) -> None:
+    """Bounded by the screen: at the cap the window stays, and later layout
+    passes (a status line ticking) do not refit it again and again."""
+    dialog = _LateRowDialog()
+    dialog.available_screen_size = lambda: QSize(1024, 330)  # type: ignore[method-assign]
+    _show(shown, dialog)
+    cap = fit_reassert.height_cap(QSize(1024, 330), dialog.SCREEN_MARGIN_PX)
+    dialog.late.setText(_PROSE)
+    dialog.late.setVisible(True)
+    _settle()
+    assert dialog.height() <= cap
+    at_cap = dialog.refits
+    for tick in range(3):
+        dialog.late.setText(_PROSE + f" {tick}")
+        _settle(5)
+    assert dialog.refits == at_cap, "a window at the screen's height was refitted"
+
+
+class _Wish(QWidget):
+    """A widget that wishes for more height and can do with less (a log view)."""
+
+    want: int = 40
+
+    def sizeHint(self) -> QSize:
+        return QSize(200, self.want)
+
+
+def test_a_view_that_wishes_for_more_does_not_pull_the_window_taller(
+    shown: list[QWidget],
+) -> None:
+    """Only clipped prose grows the window: a view that would like more room,
+    while every sentence is whole, leaves the window as it is."""
+    dialog = _LateRowDialog()
+    wish = _Wish(dialog)
+    layout = dialog.layout()
+    assert layout is not None
+    layout.addWidget(wish)
+    fitted = _show(shown, dialog)
+    wish.want = 900
+    wish.updateGeometry()
+    _settle()
+    assert not fit_reassert.clipped_prose(dialog)
+    assert dialog.size() == fitted
+    assert dialog.refits == 1, "only the first show's fit"
+
+
+def test_the_pure_growth_rule() -> None:
+    """Shorter than the content and below the cap: grow. At the cap: never."""
+    assert fit_reassert.outgrown(430, 459, 976)
+    assert not fit_reassert.outgrown(459, 459, 976)
+    assert not fit_reassert.outgrown(416, 459, 416), "at the cap, content scrolls"
+    assert fit_reassert.height_cap(QSize(1920, 1040), 64) == 976
+    assert fit_reassert.height_cap(QSize(800, 200), 64) == fit_reassert.HEIGHT_FLOOR_PX

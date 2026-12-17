@@ -504,6 +504,72 @@ def test_the_dialog_has_exactly_one_scroll_surface(qapp: QApplication) -> None:
     )
 
 
+class _FinderBackend(_StubBackend):
+    """cyanrip from 2026-11-25: it finds the offset AND measures the cache."""
+
+    def supports_cache_analysis(self) -> bool:  # type: ignore[override]
+        return True
+
+
+def test_a_review_run_starting_after_the_fit_does_not_clip_the_prose(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (R383, the owner's screenshot of 0.7.138): Set up drive opened
+    as a drive review with a CD in; the run started on show, after the fit, and
+    its progress bar and its "Analyzing drive cache · About 1–10 min left" line
+    took their room from the intro, cut at the top and mid-sentence. The window
+    must grow for them, at the owner's screen height, with no refit asked for.
+    """
+    import time
+
+    from PySide6.QtCore import QSize
+
+    from platterpus.ui import drive_setup_dialog as module
+
+    # The run's worker is built and wired, never started: no thread, no disc.
+    monkeypatch.setattr(module, "start_worker_thread", lambda *a, **k: None)
+    dialog = DriveSetupDialog(
+        _FinderBackend(),
+        "/dev/sr0",
+        known_offset=667,
+        drive_label="PIONEER BD-RW BDR-209D",
+        saved_offset=667,
+        offset_saved=True,
+        declarations_saved=True,
+        cache_verdict="measured",
+        audio_disc_present=True,
+        review_reasons=(
+            "Platterpus 0.7.137 → 0.7.138",
+            "the Linux kernel 6.17.7 → 6.17.8",
+        ),
+    )
+    dialog.available_screen_size = lambda: QSize(1920, 1040)  # type: ignore[method-assign]
+
+    def settle() -> None:
+        for _ in range(20):
+            qapp.processEvents()
+            time.sleep(0.005)
+
+    try:
+        dialog.show()
+        settle()
+        # The premise: the review note and the run's rows are all on screen.
+        assert "older setup" in dialog._auto_note_label.text()
+        assert dialog._progress is not None and dialog._progress.isVisible()
+        assert dialog._worker is not None
+        assert not _clipped_labels(dialog)
+        dialog._worker.status.emit(
+            "Analyzing drive cache · About 1–10 min left (finishes about 6:37–6:46 PM)"
+        )
+        settle()
+        assert dialog._status_label.text().startswith("Analyzing drive cache")
+        assert not _clipped_labels(dialog)
+        assert dialog.height() >= dialog.heightForWidth(dialog.width())
+    finally:
+        dialog.reject()
+        dialog.deleteLater()
+
+
 # --- F5 (UX review of 0.7.127): the read-offset step --------------------------
 #
 # The review's screenshot: a ~200 px empty results box between the explanation

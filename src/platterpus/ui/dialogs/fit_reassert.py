@@ -36,10 +36,11 @@ or above the minimum resets the count.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import Final
 
 from PySide6.QtCore import QSize, QTimer
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QLabel, QWidget
 
 log = logging.getLogger(__name__)
 
@@ -50,6 +51,79 @@ ASKS_PROPERTY: Final[str] = "platterpus_shrink_asks"
 #: The most asks in a row for one dialog. A resize at or above the minimum
 #: resets the count, so a later shrink is asked back again.
 MAX_REASSERTS: Final[int] = 2
+
+#: The least height a fit ever caps a window at, however short the screen.
+HEIGHT_FLOOR_PX: Final[int] = 240
+
+
+def height_cap(avail: QSize, margin: int) -> int:
+    """The tallest a fit makes a window: the screen's usable height less
+    ``margin`` (the taskbar and the title bar), never below the floor. The one
+    copy of the rule, for the first fit (`fit_scroll_area.fit_dialog_to_screen`)
+    and for the growth after it (:func:`grow_if_prose_clipped`)."""
+    return max(avail.height() - margin, HEIGHT_FLOOR_PX)
+
+
+def clipped_prose(window: QWidget) -> list[QLabel]:
+    """Every word-wrapped label on show in ``window`` with less height than its
+    text needs at its width: the conformance matrix's ``clipped_text`` rule
+    (`tests/test_ui_conformance.py`), asked by the window itself at run time."""
+    return [
+        label
+        for label in window.findChildren(QLabel)
+        if label.wordWrap()
+        and label.text()
+        and label.isVisibleTo(window)
+        and label.height() < label.heightForWidth(label.width())
+    ]
+
+
+def outgrown(height: int, need: int, ceiling: int) -> bool:
+    """Whether a window ``height`` tall is shorter than its content needs.
+
+    ``need`` is the content's height at the window's width, ``ceiling`` the
+    tallest the window may be (:func:`height_cap`, and its own maximum). A
+    window at the ceiling has not outgrown it: there, content scrolls.
+    """
+    return height < min(need, ceiling)
+
+
+def grow_if_prose_clipped(
+    window: QWidget, avail: QSize, margin: int, refit: Callable[[], None]
+) -> bool:
+    """After a layout pass of a shown ``window``: ``refit`` it if its content
+    grew past it and squeezed its prose (R383). Returns whether it refitted.
+
+    Both conditions, because each alone is the wrong trigger: a label can be
+    short inside a window already at the screen's height (refitting cannot
+    help, and doing it on every status line would only flicker), and a window
+    can be shorter than a scroll view's wish while every sentence is whole.
+    """
+    if not window.isVisible() or window.isMaximized():
+        return False
+    width = window.width()
+    need = (
+        window.heightForWidth(width)
+        if window.hasHeightForWidth()
+        else window.sizeHint().height()
+    )
+    ceiling = min(height_cap(avail, margin), window.maximumHeight())
+    if not outgrown(window.height(), need, ceiling):
+        return False
+    clipped = clipped_prose(window)
+    if not clipped:
+        return False
+    log.info(
+        "dialog %r: its content grew to %d px at %d px wide, past its %d px "
+        "(%d label(s) short of their text); growing it",
+        window.windowTitle(),
+        need,
+        width,
+        window.height(),
+        len(clipped),
+    )
+    refit()
+    return True
 
 
 def floor_for(fitted: QSize, current_minimum: QSize) -> QSize:
