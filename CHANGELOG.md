@@ -19,6 +19,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 ### Fixed
 
 - **Set up drive no longer cuts off its own explanation when its check starts** (TASKS R383, your screenshot of 0.7.138). Opened for a drive review with a CD in, the window started its check after it had sized itself, so the progress bar and the *Analyzing drive cache · About 1–10 min left* line took their room from the paragraphs at the top, which were cut mid-sentence. Now any window of Platterpus whose text would be squeezed by something that appears after it opened (a progress bar, a status line, a notice) grows to fit, up to the height of your screen.
+- **A failed install now shows the installer's whole message** (TASKS R384, your report of 0.7.138). *Pending installs* cut it to 57 characters beside the tick-box, so you saw *FAILED: install failed: error: Failed to install org.musicbr…* and not the part that said why. The row now says *FAILED*, and the installer's own words follow on a line of their own under it, wrapped to the window's width, as plain text you can select and copy; the window grows to fit them. The log keeps its line, as before.
 
 ## [0.7.138] — 2026-12-16
 

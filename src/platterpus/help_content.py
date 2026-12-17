@@ -1052,7 +1052,8 @@ an older commit is rebuilt rather than accepted.
 
 - Project & issues: see **Help → About Platterpus** for links.
 - Dependencies (cyanrip, MusicBrainz Picard, etc.) are checked automatically at
-  launch and from Tools → Check dependencies.
+  launch and from Tools → Check dependencies. If an install fails, the window
+  shows the installer's whole message under its row, ready to copy.
 
 ## How it's wired
 

@@ -164,28 +164,79 @@ def test_mark_result_success_renders_ok(qapp: QApplication) -> None:
     assert dialog._status_labels["a"].text() == "OK"
 
 
-def test_mark_result_failure_renders_error_short(
+def test_mark_result_failure_says_failed_and_shows_the_message(
     qapp: QApplication,
 ) -> None:
     dialog = PendingInstallsDialog([_item("a")])
 
     dialog.mark_result("a", success=False, message="boom")
 
-    assert dialog._status_labels["a"].text() == "FAILED: boom"
+    assert dialog._status_labels["a"].text() == "FAILED"
+    assert dialog._error_labels["a"].text() == "boom"
+    assert not dialog._error_labels["a"].isHidden()
 
 
-def test_mark_result_failure_truncates_long_messages(
+#: The owner's failed install of MusicBrainz Picard on 0.7.138 (2026-12-16), as
+#: the installer reported it and the log kept it, word for word.
+_OWNERS_FLATPAK_ERROR = (
+    "install failed: error: Failed to install org.musicbrainz.Picard: While "
+    "pulling app/org.musicbrainz.Picard/x86_64/stable from remote flathub: "
+    "mmap: Invalid argument"
+)
+
+
+def test_a_long_install_error_is_shown_whole_wrapped_and_copyable(
     qapp: QApplication,
 ) -> None:
+    """REGRESSION (R384): the owner saw "FAILED: install failed: error: Failed
+    to install org.musicbr…", 57 characters of the dependency's sentence, and
+    not the part that said why. The whole message is shown, word-wrapped, as
+    plain text the person can select, and the window grows until no line of it
+    is cut off."""
+    import time
+
+    from PySide6.QtCore import Qt
+
+    from platterpus.ui.dialogs import fit_reassert
+
+    dialog = PendingInstallsDialog([_item("picard"), _item("b")])
+    try:
+        dialog.show()
+        for _ in range(10):
+            qapp.processEvents()
+        before = dialog.height()
+        dialog.mark_result("picard", success=False, message=_OWNERS_FLATPAK_ERROR)
+        for _ in range(20):
+            qapp.processEvents()
+            time.sleep(0.005)
+        error = dialog._error_labels["picard"]
+        assert error.text() == _OWNERS_FLATPAK_ERROR, "the message was altered"
+        assert "mmap: Invalid argument" in error.text()
+        assert error.isVisible()
+        assert error.wordWrap()
+        assert error.textFormat() == Qt.TextFormat.PlainText
+        flags = error.textInteractionFlags()
+        assert flags & Qt.TextInteractionFlag.TextSelectableByMouse
+        assert flags & Qt.TextInteractionFlag.TextSelectableByKeyboard
+        # It wraps across the window, not into a column beside the tick-box.
+        assert error.width() >= dialog.width() // 2
+        assert error.height() >= error.heightForWidth(error.width())
+        assert not fit_reassert.clipped_prose(dialog)
+        assert dialog.height() > before, "the window did not grow for the message"
+        # The other row has nothing to say, so no empty line under it.
+        assert dialog._error_labels["b"].isHidden()
+    finally:
+        dialog.hide()
+        dialog.deleteLater()
+
+
+def test_a_later_success_clears_an_earlier_message(qapp: QApplication) -> None:
     dialog = PendingInstallsDialog([_item("a")])
-    long_message = "x" * 200
-
-    dialog.mark_result("a", success=False, message=long_message)
-
-    label = dialog._status_labels["a"].text()
-    assert label.startswith("FAILED: ")
-    assert label.endswith("…")
-    assert len(label) <= len("FAILED: ") + 60
+    dialog.mark_result("a", success=False, message=_OWNERS_FLATPAK_ERROR)
+    dialog.mark_result("a", success=True)
+    assert dialog._status_labels["a"].text() == "OK"
+    assert dialog._error_labels["a"].text() == ""
+    assert dialog._error_labels["a"].isHidden()
 
 
 def test_mark_result_unknown_dep_id_is_safe(qapp: QApplication) -> None:
@@ -470,7 +521,9 @@ def test_install_row_updates_are_announced_by_display_name(
 
     assert heard[0] == f"Installing {name}…"
     assert heard[1] == f"{name}: OK"
-    assert heard[2].startswith(f"{name}: FAILED")
+    assert heard[2] == f"{name}: FAILED: network unreachable", (
+        "the whole message is spoken, not only the word FAILED"
+    )
 
 
 def test_destroying_the_dialog_mid_install_does_not_destroy_a_running_qthread(
