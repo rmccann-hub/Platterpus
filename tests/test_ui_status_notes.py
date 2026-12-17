@@ -107,6 +107,17 @@ def _clipping(window: Any, labels: list[QLabel]) -> list[str]:
     return bad
 
 
+def _row_in(area: QWidget, label: QLabel) -> QWidget:
+    """The area's row that holds ``label``: its ancestor directly under the area."""
+    child: QWidget = label
+    parent = child.parentWidget()
+    while parent is not None and parent is not area:
+        child = parent
+        parent = child.parentWidget()
+    assert parent is area, f"not in the note area: {label.text()[:40]!r}"
+    return child
+
+
 @pytest.mark.parametrize("width", [996, 760, 600])
 def test_every_note_shows_its_whole_text_together(
     window: Any, qapp: QApplication, width: int
@@ -120,9 +131,25 @@ def test_every_note_shows_its_whole_text_together(
     assert window.width() <= width + 1, "the premise: the window is that narrow"
     assert len(labels) == 5, "a note's builder changed: this sweep must see it"
     assert not _clipping(window, labels), _clipping(window, labels)
-    # Readable rows, not a column: each wrapped note gets most of the width.
-    for label in labels:
-        assert label.width() >= width // 2, (label.text()[:40], label.width())
+    # Rows, not a column (the owner's screenshot, where five notes split one row's
+    # width): each note is a row of its own, as wide as the area, and no two rows
+    # overlap. Asserted as that structure, not as a share of the window: the label
+    # also shares its row with its own buttons, whose width follows the font, so
+    # "half the window" failed by 2 px in CI's font at 600 px (Python 3.13) with
+    # the rows exactly as built.
+    area = window.statusBar().findChild(StatusNoteArea, "statusNoteArea")
+    assert area is not None, "the bar has no note area"
+    rows = [_row_in(area, label) for label in labels]
+    assert len({id(row) for row in rows}) == len(rows), "two notes share a row"
+    for label, row in zip(labels, rows, strict=True):
+        assert row.width() >= area.contentsRect().width() - 1, (
+            label.text()[:40],
+            row.width(),
+            area.width(),
+        )
+    spans = sorted((row.y(), row.y() + row.height()) for row in rows)
+    for (_, above_bottom), (below_top, _) in zip(spans, spans[1:], strict=False):
+        assert below_top >= above_bottom, f"rows overlap: {spans}"
 
 
 def test_the_bar_follows_the_window_when_it_narrows_and_widens(
