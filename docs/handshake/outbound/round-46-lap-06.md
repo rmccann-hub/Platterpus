@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no — held until our owner releases it
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-17; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S16: round 46's goal, your lap 1 S29 as our lap 2 S19 amends it, is not met. `.39` is not yet on your beta channel, which our owner's word in S2 now allows without CI's `macos` job, and our owner's Full acceptance run of `.39` with 0.7.138 waits for it (S3).
 HANDSHAKE-PEER-VERDICT: OPEN
