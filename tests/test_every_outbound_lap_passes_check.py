@@ -269,14 +269,11 @@ def test_a_lap_shaped_like_round_46_lap_2_is_refused_by_check_and_announce(
     and `--announce` releases nothing. The same bytes as lap 2, before the gate,
     draw no LSL problem: the gate binds from its floor, not before."""
     lap4 = _held_copy(_OUTBOUND / "round-46-lap-02.md", tmp_path / "outbound", 4)
-    # Lap 2's shared-file versions are R382's fault, so they are put right here:
-    # what is left for `--announce` to refuse is the LSL alone.
-    text = lap4.read_text(encoding="utf-8")
-    for v in hs.shared_file_versions():
-        text = re.sub(rf"(?m)^{v.field}: \d+$", f"{v.field}: {v.version}", text)
-    lap4.write_text(text, encoding="utf-8")
-    assert not [p for p in hs.check_outbound_paths(lap4) if "R382" in p]
+    # Lap 2 declares protocol 12 and `seam-rules.md` 10 and `OWNERSHIP.md` 4, which
+    # v12 names, so its versions are right (TASKS R387) and what is left for
+    # `--announce` to refuse is the LSL alone.
     problems = hs.check_outbound_paths(lap4)
+    assert not [p for p in problems if "R382" in p or "R387" in p], problems
     assert any("refuses it 49 time(s)" in p for p in problems), problems
     joined = "\n".join(problems)
     for fault, count in (

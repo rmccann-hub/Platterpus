@@ -452,7 +452,7 @@ def check_inbound(*paths: Path) -> list[str]:
         if num is not None and num not in THEIR_PRE_HEADER_ROUNDS:
             problems.extend(check_wire_header(path, expect_from="cyanrip-fork"))
         problems.extend(pre_commit_problems(_safe_read(path), path.name))
-        problems.extend(shared_version_problems(path, ours=False))  # TASKS R382
+        problems.extend(shared_version_problems(path, ours=False))  # R382, R387
     # A MID-ROUND LAP IS NOT A FULL ROUND FILE, and demanding all ten sections of
     # one is the over-strictness this checker's own notes warn about — the failure
     # whose fix people reach for is switching the checker off. A round opens with a
@@ -665,7 +665,7 @@ def check_outbound_paths(*paths: Path) -> list[str]:
         problems.extend(pre_commit_problems(text, path.name))
         problems.extend(next_round_opener_problems(text, path.name))
         # TASKS R381 and R382, each from its own floor: well-formed LSL, and the
-        # shared-file versions the files give themselves.
+        # shared-file versions the protocol the lap declares names (R387).
         problems.extend(lsl_gate_problems(path))
         problems.extend(shared_version_problems(path, ours=True))
     return problems
@@ -1215,106 +1215,122 @@ LSL_REFUSED_RECORDS: Final[dict[str, str]] = {
 }
 
 #: The shared files whose versions a lap declares, as `SEAM-RULES-VERSION: N` and
-#: `OWNERSHIP-VERSION: N`, each beside the file that gives itself that number.
+#: `OWNERSHIP-VERSION: N`, each beside the file that number is the version of.
 SHARED_VERSION_FILES: Final[tuple[tuple[str, str], ...]] = (
     ("SEAM-RULES-VERSION", "docs/seam-rules.md"),
     ("OWNERSHIP-VERSION", "docs/OWNERSHIP.md"),
 )
 
-#: The first lap, either side's, whose declared versions must be the files' own
-#: (TASKS R382): the fork's `VERSION_VALUES_FROM`
-#: (`cyanrip@0c77ceeb:tools/seam-check.py:106`), so both gates start at one lap.
-#: Round 46's laps 1 and 2 declared 10 and 4 while v13, which governs the round,
-#: names v11 and v5 (§21), and no gate on either side read the number, only that
-#: the line was there.
+#: The first lap, either side's, whose declared versions the gate checks (TASKS
+#: R382): the fork's `VERSION_VALUES_FROM`
+#: (`cyanrip@97f59878:tools/seam-check.py:113`), so both gates start at one lap.
+#: No gate on either side read the number before it, only that the line was there.
+#: Every earlier lap is read by the same rule in
+#: `tests/test_handshake_tooling.py`, and the ones it refuses are
+#: :data:`VERSION_REFUSED_RECORDS`.
 SHARED_VERSIONS_FROM: Final[tuple[int, int]] = (46, 3)
 
-#: A version line, in a shared file (the fork's rule: anywhere, bold allowed) and
-#: in a lap (once, at column 0). Literals naming both fields, so the regex timing
-#: sweep can time them; `tests/test_handshake_tooling.py` holds the names to
-#: :data:`SHARED_VERSION_FILES`. The two names share no text, so the first match
-#: naming a field is the first place that field's line occurs.
-_VERSION_IN_FILE: Final[re.Pattern[str]] = re.compile(
-    r"(SEAM-RULES-VERSION|OWNERSHIP-VERSION):\**[ \t]*(\d+)"
+#: Laps before :data:`SHARED_VERSIONS_FROM` whose versions are not the ones their
+#: declared protocol names, by folder and name, and why. Sent laps are never edited
+#: (§4a), so each is a record; the sweep holds every other lap that declares a
+#: protocol naming versions to them, so this list can go stale in neither direction.
+#: Our round 46 lap 2 is not here: it declared protocol 12 and 10 and 4, which v12
+#: names, so it passes; it is a record only of `LSL_REFUSED_RECORDS`.
+VERSION_REFUSED_RECORDS: Final[dict[str, str]] = {
+    "inbound/round-44-lap-01.md": (
+        "declares protocol 10, which names `seam-rules.md` v9, and "
+        "SEAM-RULES-VERSION 10, the number the file gave itself once v11 had landed "
+        "with it, as `seam-rules.md`'s history says of round 44 (v10 *binds from "
+        "round 44*); no gate read the number then"
+    ),
+    "outbound/round-44-lap-02.md": (
+        "the fork's lap 1's case: protocol 10, which names `seam-rules.md` v9, and "
+        "SEAM-RULES-VERSION 10, beside shared hashes of the v11 protocol file, "
+        "which names 10; no gate read the number then"
+    ),
+}
+
+#: The sentence each "Changes in vN" section of the protocol carries from v10 on,
+#: *"**The versions vN names**: `seam-rules.md` vA … `OWNERSHIP.md` vB"*, read as
+#: the fork's gate reads it (`cyanrip@97f59878:tools/seam-check.py:115-135`), so
+#: both gates take one number off one sentence: the first sentence naming vN, then
+#: the first naming of each file in the 400 characters after its colon. Literals
+#: naming both files, so the regex timing sweep can time them;
+#: `tests/test_handshake_tooling.py` holds the names to :data:`SHARED_VERSION_FILES`.
+_PROTOCOL_NAMES: Final[re.Pattern[str]] = re.compile(
+    r"\*\*The versions v(\d+) names\*\*:(.{0,400})", re.DOTALL
 )
+_NAMED_FILE: Final[re.Pattern[str]] = re.compile(r"`(seam-rules|OWNERSHIP)\.md` v(\d+)")
+
+#: A version line in a lap: once, at column 0. A literal naming both fields, held
+#: to :data:`SHARED_VERSION_FILES` by the same test.
 _VERSION_IN_LAP: Final[re.Pattern[str]] = re.compile(
     r"^(SEAM-RULES-VERSION|OWNERSHIP-VERSION):[ \t]*(\d+)[ \t]*$", re.MULTILINE
 )
 
 
 @dataclass(frozen=True)
-class SharedVersion:
-    """The version one shared file gives itself, and the line that says so."""
+class NamedVersion:
+    """The version one protocol names for one shared file, and where it says so."""
 
     field: str
     path: str
-    #: None when the file could not be read or names no version.
+    #: None when the protocol names no version for the file: every protocol before
+    #: v10, and one our protocol file does not have.
     version: int | None
+    #: The protocol file's line holding the sentence; 0 when it names none.
     line: int
 
 
-def shared_file_versions(
-    at: str | None = None, root: Path = _REPO_ROOT
-) -> tuple[SharedVersion, ...]:
-    """The version each shared file gives itself: at commit ``at``, or on disk.
+def _whole_number(digits: str) -> int | None:
+    """``digits`` as a number, or None past the interpreter's limit on digits.
 
-    Read by the fork's rule, so both gates take one number off one set of bytes:
-    the first ``<FIELD>: N`` in the file, bold allowed
-    (`cyanrip@0c77ceeb:tools/seam-check.py:109-122`). In `seam-rules.md` that is
-    line 21; the `SEAM-RULES-VERSION: 10` in its §5 example comes later and is not
-    the file's own.
+    The gate reports what it reads and never raises on content
+    (:func:`check_inbound`), and ``int`` raises on a run of digits longer than that
+    limit, which ``\\d+`` matches.
     """
-    _laplang_on_path()
-    from laplang.gitio import decode_cited, run_git_bytes
+    try:
+        return int(digits)
+    except ValueError:
+        return None
 
-    found: list[SharedVersion] = []
+
+def protocol_named_versions(
+    protocol: int, spec: Path = PROTOCOL_SPEC
+) -> tuple[NamedVersion, ...]:
+    """The version ``protocol`` names for each shared file, from its own sentence.
+
+    THE NUMBER A LAP DECLARES IS THE ONE ITS DECLARED PROTOCOL NAMES (TASKS R387,
+    the fork's round 46 lap 5 S5). Our round 46 lap 4 S13 showed what the rule
+    before it, the file's own number, does across a version that lands inside a
+    round: our round 45 laps 8, 10 and 12 declared `seam-rules.md` 10 under
+    protocol 12, which names 10, while our file already said 11, and it would have
+    refused them. Every version's sentence stays in the protocol file as later
+    versions land, so a lap's own header fixes the numbers it is checked against,
+    and no later step turns it red.
+    """
+    text = _safe_read(spec)
+    sentence = next(
+        (
+            match
+            for match in _PROTOCOL_NAMES.finditer(text)
+            if _whole_number(match.group(1)) == protocol
+        ),
+        None,
+    )
+    named: dict[str, int | None] = {}
+    line = 0
+    if sentence is not None:
+        line = text.count("\n", 0, sentence.start()) + 1
+        for match in _NAMED_FILE.finditer(sentence.group(2)):
+            named.setdefault(f"{match.group(1)}.md", _whole_number(match.group(2)))
+    found: list[NamedVersion] = []
     for field, rel in SHARED_VERSION_FILES:
-        text = ""
-        if at is None:
-            text = _safe_read(root / rel)
-        else:
-            shown = run_git_bytes(root, "show", f"{at}:{rel}")
-            if shown is not None and shown.returncode == 0:
-                text = decode_cited(shown.stdout)
-        match = next(
-            (m for m in _VERSION_IN_FILE.finditer(text) if m.group(1) == field), None
-        )
+        name = Path(rel).name
         found.append(
-            SharedVersion(
-                field,
-                rel,
-                int(match.group(2)) if match else None,
-                text.count("\n", 0, match.start()) + 1 if match else 0,
-            )
+            NamedVersion(field, rel, named.get(name), line if name in named else 0)
         )
     return tuple(found)
-
-
-def _written_in(path: Path, root: Path = _REPO_ROOT) -> str | None:
-    """The newest commit holding ``path`` with the bytes it has on disk, or None.
-
-    The tree a lap was written in, which is the tree whose shared files it names.
-    A lap not committed, changed since, or outside ``root`` was written in the
-    working tree (None). Read this way, a lap stays checked against the files it
-    was written under once they move on, so the next version step does not turn
-    every lap before it red.
-    """
-    _laplang_on_path()
-    from laplang.gitio import run_git, run_git_bytes
-
-    try:
-        rel = path.resolve().relative_to(root.resolve()).as_posix()
-        on_disk = path.read_bytes()
-    except (OSError, ValueError):
-        return None
-    log = run_git(root, "log", "-1", "--format=%H", "--", rel)
-    sha = log.stdout.strip() if log is not None and log.returncode == 0 else ""
-    if not sha:
-        return None
-    shown = run_git_bytes(root, "show", f"{sha}:{rel}")
-    if shown is None or shown.returncode != 0 or shown.stdout != on_disk:
-        return None
-    return sha
 
 
 def _gate_place(path: Path) -> tuple[int, int]:
@@ -1367,53 +1383,72 @@ def lsl_gate_problems(
 
 
 def shared_version_problems(
-    path: Path, *, ours: bool, root: Path = _REPO_ROOT
+    path: Path,
+    *,
+    ours: bool,
+    spec: Path = PROTOCOL_SPEC,
+    floor: tuple[int, int] = SHARED_VERSIONS_FROM,
 ) -> list[str]:
-    """Each shared-file version a lap declares that is not our file's own.
+    """Each shared-file version a lap declares that its declared protocol does not name.
 
-    From :data:`SHARED_VERSIONS_FROM` on, a lap declares each field of
-    :data:`SHARED_VERSION_FILES` once, at column 0 and outside a fence, as the
-    number our file gives itself in the tree the lap was written in
-    (:func:`_written_in`). A lap of ours that declares another number is refused,
-    as the fork's gate refuses one of theirs. A lap of theirs is held to the same
-    and the mismatch reported: the files are byte-identical in both trees, so a
-    different number means the trees differ or the lap names the wrong version,
-    and neither is excused as a version step (the fork's round 46 lap 3 S13).
+    From ``floor`` on, a lap declares each field of :data:`SHARED_VERSION_FILES`
+    once, at column 0 and outside a fence (TASKS R382), as the number the protocol
+    it declares names for that file (:func:`protocol_named_versions`, TASKS R387).
+    A lap of ours that declares another number is refused; one of theirs is
+    reported, never excused as a version step (the fork's round 46 lap 3 S13). A lap
+    whose protocol names no version for a file, v9 or earlier, is reported as not
+    determined and never passed, as the fork's gate reports it `UNPROBED`
+    (`cyanrip@97f59878:tools/seam-check.py:323-329`). ``floor`` is a parameter
+    only so the sweep of the records makes this same call on every lap.
+
+    The tree a lap was written in is no longer read (it was until R387): it was
+    there so the next version step left every earlier lap green, and the
+    sentence of the protocol a lap declares does that from the lap's own header.
     """
-    if _gate_place(path) < SHARED_VERSIONS_FROM:
+    if _gate_place(path) < floor:
         return []
-    text = _strip_fences(_safe_read(path))
-    at = _written_in(path, root)
-    tree = f"at {at[:12]}" if at else "on disk"
+    raw = _safe_read(path)
+    text = _strip_fences(raw)
+    protocol = declared_protocol(raw)
+    expected = {
+        named.field: named
+        for named in (
+            protocol_named_versions(protocol, spec) if protocol is not None else ()
+        )
+    }
+    under = f"protocol {protocol}" if protocol is not None else "no usable protocol"
     problems: list[str] = []
-    for file in shared_file_versions(at, root):
+    for field, rel in SHARED_VERSION_FILES:
+        name = Path(rel).name
         declared = [
-            number
-            for name, number in _VERSION_IN_LAP.findall(text)
-            if name == file.field
+            number for key, number in _VERSION_IN_LAP.findall(text) if key == field
         ]
-        if file.version is None:
+        want = expected.get(field)
+        if len(declared) != 1:
             problems.append(
-                f"{path.name}: our {file.path} {tree} gives itself no "
-                f"{file.field}, so the one this lap declares cannot be checked "
-                "(TASKS R382)"
-            )
-        elif len(declared) != 1:
-            problems.append(
-                f"{path.name}: declares {file.field} {len(declared)} time(s); a lap "
+                f"{path.name}: declares {field} {len(declared)} time(s); a lap "
                 "declares it once, at column 0 (TASKS R382)"
             )
-        elif int(declared[0]) != file.version:
+        elif want is None or want.version is None:
+            problems.append(
+                f"{path.name}: declares {field}: {declared[0]} under {under}, and "
+                f"our {spec.name} names no `{name}` version for it, so the number "
+                "is not determined: not checked, and never passed (TASKS R387)"
+            )
+        # Compared as written, as the fork's gate compares them
+        # (`cyanrip@97f59878:tools/seam-check.py:137-145`): `011` is refused.
+        elif declared[0] != str(want.version):
             whose = (
-                "a lap of ours declares the version of the file it was written under"
+                "a lap of ours declares the version the protocol it declares names"
                 if ours
-                else "the two trees' files differ by version, or the lap names the "
-                "wrong one, and either is reported, never excused as a version step"
+                else "the lap names another version than its protocol does, and "
+                "that is reported, never excused as a version step"
             )
             problems.append(
-                f"{path.name}: declares {file.field}: {declared[0]}, and our "
-                f"{file.path} {tree} gives itself {file.version} (line "
-                f"{file.line}): {whose} (the fork's round 46 lap 3 S13; TASKS R382)"
+                f"{path.name}: declares {field}: {declared[0]}, and protocol "
+                f"{protocol}, which it declares, names `{name}` v{want.version} "
+                f"({spec.name}:{want.line}): {whose} (the fork's round 46 lap 5 "
+                "S5; TASKS R387)"
             )
     return problems
 
@@ -1433,16 +1468,17 @@ LEAVING_BETA_OBJECTIVE: Final[str] = (
 )
 
 
-def _emitted_body(round_number: int) -> str:
+def _emitted_body(round_number: int, protocol: int) -> str:
     """The skeleton's body, in LSL, which our checker passes as it stands (R381).
 
     It was prose, HTML comments and a table, and had no `LSL:` line at all, so
     from :data:`LSL_GATE_FROM` on our own gate would have refused every skeleton
     `--emit` wrote. Each section is now a `## ` heading over a `NOTE` saying what
     goes there, and the one claim the skeleton can make and check is S3: the
-    shared-file versions it declares, each cited at the line its file gives
-    itself, at `HEAD` (R382). The VERDICT rests on it; the author replaces the
-    rest. The `LSL:` version and both numbers are read, never typed.
+    shared-file versions it declares, the ones ``protocol`` (the one its header
+    declares) names, cited at that protocol's sentence at `HEAD` (R387; the
+    files' own numbers until then, R382). The VERDICT rests on it; the author
+    replaces the rest. The `LSL:` version and both numbers are read, never typed.
     """
     _laplang_on_path()
     from laplang.gitio import run_git
@@ -1450,19 +1486,25 @@ def _emitted_body(round_number: int) -> str:
 
     asked = run_git(_REPO_ROOT, "rev-parse", "HEAD")
     head = asked.stdout.strip() if asked is not None and asked.returncode == 0 else ""
-    files = shared_file_versions(head or None)
     head = head or "<commit>"  # which the checker refuses: fail closed
-    declared = "\n".join(f"{f.field}: {f.version}" for f in files)
-    named = " and ".join(f"`{Path(f.path).name}` v{f.version}" for f in files)
-    cited = "\n".join(f"  evidence: platterpus@{head}:{f.path}:{f.line}" for f in files)
+    named = protocol_named_versions(protocol)
+    # A protocol naming none writes a value the gate refuses: fail closed.
+    declared = "\n".join(
+        f"{v.field}: {v.version if v.version is not None else '<not determined>'}"
+        for v in named
+    )
+    names = " and ".join(f"`{Path(v.path).name}` v{v.version}" for v in named)
+    spec = PROTOCOL_SPEC.relative_to(_REPO_ROOT).as_posix()
+    line = min(v.line for v in named)  # one sentence names both; 0 when none
     lines = [
         f"{declared}\n\nLSL: {max(LSL_VERSIONS)}\n\n## The objective\n",
         f"S1 NOTE: {LEAVING_BETA_OBJECTIVE}.\n",
         "S2 NOTE: What we need back: one lap answering this one in the return-file "
         "spec's sections below; we verify every claim in it against the real parser "
         "and the committed fixtures, then answer with a verification.\n",
-        f"S3 FACT read: This lap is written under {named}, the versions each file "
-        f"gives itself.\n{cited}\n  holds: platterpus@{head}\n",
+        f"S3 FACT read: This lap declares protocol {protocol}, which names {names}, "
+        f"the versions it declares.\n  evidence: platterpus@{head}:{spec}:{line}\n"
+        f"  holds: platterpus@{head}\n",
     ]
     number = 4
     for section in OUTBOUND_SECTIONS[:-2]:
@@ -1509,10 +1551,13 @@ def emit_outbound(round_number: int) -> str:
     # through the checker; `test_the_emitted_skeleton_satisfies_our_own_checker` is
     # the standing version of that, derived from the required-field tuple rather than
     # from this list, so the next added field cannot go missing here quietly.
+    # One read for the header and the versions S3 declares, so the two cannot
+    # name different protocols (TASKS R387).
+    protocol = protocol_to_declare(round_number)
     header = "\n".join(
         [
             # What we DECLARE, not what we implement: v6 §14 separates the two.
-            f"HANDSHAKE-PROTOCOL: {protocol_to_declare(round_number)}",
+            f"HANDSHAKE-PROTOCOL: {protocol}",
             f"HANDSHAKE-ROUND: {round_number}",
             "HANDSHAKE-LAP: 1",
             "HANDSHAKE-FROM: platterpus",
@@ -1605,7 +1650,7 @@ def emit_outbound(round_number: int) -> str:
     # The objective (TASKS row G12: stated in EVERY lap we write, by the
     # maintainer's instruction in round 8, `verified/round-08-lap-10.md` §A) and
     # every section §3 requires are now statements: `_emitted_body`.
-    return f"{header}\n\n{_emitted_body(round_number)}"
+    return f"{header}\n\n{_emitted_body(round_number, protocol)}"
 
 
 # --- The file naming convention -----------------------------------------------
@@ -2533,11 +2578,10 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
             return 2
 
     # REFUSE A LAP OUR OWN LSL CHECKER REFUSES, OR ONE NAMING SHARED-FILE VERSIONS
-    # NOT THE FILES' OWN (TASKS R381, R382). Our round 46 lap 2 was announced with
-    # 49 refusals and `SEAM-RULES-VERSION: 10` under a v11 file, because nothing
-    # here asked; the fork's round 46 lap 3 S11 to S14 found both. Asked here, at
-    # the release, as well as by `--check`, because the release is the act that
-    # can no longer be taken back.
+    # ITS DECLARED PROTOCOL DOES NOT NAME (TASKS R381, R382, R387). Our round 46
+    # lap 2 was announced with 49 refusals, because nothing here asked; the fork's
+    # round 46 lap 3 S11 to S14 found it. Asked here, at the release, as well as by
+    # `--check`, because the release is the act that can no longer be taken back.
     unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
     if unreleasable:
         sys.stderr.write(
