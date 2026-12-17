@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus import hard_exit
-from platterpus.ui import message_boxes
+from platterpus.ui import message_boxes, status_notes
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 
@@ -1263,5 +1263,5 @@ def _new_rebuild_note(bar: QStatusBar, text: str, rebuild: object) -> QWidget:
     dismiss.setAccessibleName("Dismiss the rebuild cyanrip note")
     dismiss.clicked.connect(lambda: note.setVisible(False))
     row.addWidget(dismiss)
-    bar.addWidget(note, 1)
+    status_notes.add_to_status_area(bar, note)  # a row of its own (R386)
     return note

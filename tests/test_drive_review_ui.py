@@ -436,3 +436,47 @@ def test_a_plain_opening_is_not_a_review(
     assert process_until(lambda: backend.devices == ["/dev/sr0"], timeout=5.0)
     assert process_until(lambda: dialog._thread is None, timeout=5.0)
     assert reviewed == []
+
+
+# --- R386: the review note is readable in the status area ----------------------------
+
+
+def test_the_review_note_is_not_clipped_at_the_owners_window_width(
+    window: Any, qapp: QApplication
+) -> None:
+    """REGRESSION (R386, the owner's screenshot of 0.7.138): at a window about
+    996 px wide, with the dependency sentence on the status bar, the note
+    "✓ Drive review done …" wrapped into a column about 150 px wide beside its
+    Dismiss button, and the status bar's height cut its first and last lines."""
+    import time
+
+    window.resize(996, 700)
+    window.show()
+    window._show_dependency_status(
+        "Dependency check finished: ✓ All required tools present. Optional not "
+        "installed: MusicBrainz Picard (Flatpak)."
+    )
+    window._show_drive_review_note(
+        "✓ Drive review done (2 the same or new, 1 changed). It is saved with the "
+        "drive's profile and in the log; Set up drive shows each part.",
+        offer_recheck=False,
+    )
+    for _ in range(30):
+        qapp.processEvents()
+        time.sleep(0.005)
+    label = window._drive_review_note_label
+    assert label is not None and label.isVisible()
+    assert window.width() <= 1000, "the premise: the owner's window width"
+    need = label.heightForWidth(label.width())
+    assert label.height() >= need, (
+        f"the note has {label.height()} px of the {need} px its text needs at "
+        f"{label.width()} px wide"
+    )
+    # Readable, not a column: at most two lines at this width.
+    line = label.fontMetrics().lineSpacing()
+    assert need <= 2 * line + 2, f"the note wraps to {need // line} lines"
+    # Every line of it inside the status bar, none under the window's edge.
+    bar = window.statusBar()
+    top = label.mapTo(bar, label.rect().topLeft()).y()
+    assert top >= 0 and top + need <= bar.height(), (top, need, bar.height())
+    window.hide()

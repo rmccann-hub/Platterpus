@@ -51,6 +51,7 @@ from platterpus import drive_review, drive_setup_stamp
 from platterpus.drive_profiles import DriveProfile, has_measurements
 from platterpus.ui.accessibility import announce
 from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.status_notes import add_to_status_area
 
 if TYPE_CHECKING:
     from platterpus.drive_setup_stamp import SetupStamp, Staleness
@@ -371,7 +372,8 @@ class DriveReviewMixin(MainWindowShared):
     # --- The note -------------------------------------------------------------
 
     def _show_drive_review_note(self, text: str, *, offer_recheck: bool) -> None:
-        """Show ``text`` in the status-area note (a widget, like the cache note)."""
+        """Show ``text`` in the status-area note (a widget, like the cache note),
+        on a row of its own, as wide as the window (`ui/status_notes.py`, R386)."""
         if not isinstance(self, QMainWindow):
             return  # a test double; the log line is the record
         if self._drive_review_note is None or self._drive_review_note_label is None:
@@ -420,6 +422,6 @@ def _new_drive_review_note(bar: QStatusBar, window: DriveReviewMixin) -> QLabel:
     dismiss.setAccessibleName("Dismiss the drive review note")
     dismiss.clicked.connect(lambda: note.setVisible(False))
     row.addWidget(dismiss)
-    bar.addWidget(note, 1)
+    add_to_status_area(bar, note)
     note.setVisible(False)
     return label

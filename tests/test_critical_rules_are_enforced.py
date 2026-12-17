@@ -1120,7 +1120,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # 2026-12-05 (TASKS R310): the window's half of the drive review, one
     # concern (notice stale, say once, start the review, save it) in its own
     # mixin rather than in `main_window_drive.py`, already past 1,100 lines.
-    "ui/main_window_drive_review.py": 425,
+    # **425 -> 427** (2026-12-17, TASKS R386): the note goes into the status area, a row of its own (`ui/status_notes.py`), and its docstring says so.
+    "ui/main_window_drive_review.py": 427,
     # **328 -> 334** (2026-12-16, TASKS R318: the plan carries the AAC bitrate and the Output format, so an AAC copy never overwrites an ALAC Output format's `.m4a`)
     "derived_extras.py": 334,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
