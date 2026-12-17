@@ -338,14 +338,19 @@ _TEST_PIN_NONE: Final[re.Pattern[str]] = re.compile(
 #: banner and ``HANDSHAKE-PIN`` name the approved `.38`, ``HANDSHAKE-TEST-PIN`` is
 #: ``none``, and the build the round reviews is named in the verdict source, not
 #: the pin policy: lap 1 *"Round 46 reviews `.39`, built for it at `ab41c79f`"*,
-#: lap 3 *"`.39` is rebuilt with S44 and S45 at `b01dfff0`"*. Read only where the
-#: pin-policy form is absent and TEST-PIN is ``none``. Until 2026-12-16 neither
-#: form matched round 46's laps, so `.39` at either commit turned nothing red.
+#: lap 3 *"`.39` is rebuilt with S44 and S45 at `b01dfff0`"*, lap 5 *"`.39` is proved
+#: as a release candidate at `b01dfff0`"*. Read only where the pin-policy form is
+#: absent and TEST-PIN is ``none``. Until 2026-12-16 neither form matched round
+#: 46's laps, so `.39` at either commit turned nothing red. **No verb is required
+#: between the build and its commit** (2026-12-17): the first version wanted
+#: *built* or *rebuilt*, lap 5 said *proved*, and CI read `.38` as the build under
+#: review; each lap words it its own way, so the pattern keys on the shape, the
+#: build in backticks and *at* its commit, not on a word.
 #: Bounded (`tests/test_regex_bounded_time.py`'s rule): the words between the
 #: build and its commit are at most 80 characters, no backtick, no line break.
 _BUILD_UNDER_REVIEW_IN_VERDICT: Final[re.Pattern[str]] = re.compile(
     r"^HANDSHAKE-VERDICT-SOURCE:[^\n]*?`\.(?P<n>\d{1,4})`[^`\n]{0,80}?"
-    r"\b(?:re)?built\b[^`\n]{0,80}?\bat `(?P<sha>[0-9a-f]{7,40})`",
+    r"\bat `(?P<sha>[0-9a-f]{7,40})`",
     re.MULTILINE,
 )
 
@@ -580,6 +585,7 @@ def test_round_46s_form_reads_the_build_each_filed_lap_names() -> None:
     expected = {
         "round-46-lap-01.md": ("39", "ab41c79f"),
         "round-46-lap-03.md": ("39", "b01dfff0"),
+        "round-46-lap-05.md": ("39", "b01dfff0"),
     }
     for name, (number, sha) in expected.items():
         text = (_INBOUND / name).read_text(encoding="utf-8")

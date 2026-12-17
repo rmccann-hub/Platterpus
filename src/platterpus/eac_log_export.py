@@ -1008,13 +1008,13 @@ def speed_figure(speed: float) -> str:
 
     **Below 0.1x, the three decimals cyanrip's own log gives** (TASKS R379, the
     fork's round 46 lap 3 S21). One decimal printed ``Extraction speed 0.0 X`` for
-    track 18 of the damaged disc on 2026-12-14, which cyanrip measured at
-    ``0.030x`` (five reads in 41,920.89 s): a slow read read as no read at all,
-    and a slow read is the one this row exists for. cyanrip prints three decimals
-    below 0.1x (``cyanrip@a7634717:src/cyanrip_log.c:1063-1064``), so the value
-    parsed from its line prints back as the same digits. Exactly 0 keeps one
-    decimal: builds before the fork's round 30 printed one decimal there too, and
-    ``0.000`` would claim a precision such a log never had.
+    track 18 of the damaged disc on 2026-12-14, ``0.030x``: a slow read shown as none.
+    Under ``-Z`` that is the kept read's own speed, about 8,900 s for 4:27.38; its
+    ``Elapsed:`` 41,920.89 s is five reads and the encode (the fork's round 46 lap 5 S9,
+    ``cyanrip@97f59878:src/cyanrip_log.c:1059``). cyanrip prints three decimals
+    below 0.1x (``cyanrip@a7634717:src/cyanrip_log.c:1063-1064``), so the parsed
+    value prints back as its digits. Exactly 0 keeps one decimal: builds before
+    round 30 printed one there, and ``0.000`` claims a precision they never had.
     """
     if speed >= 0.1 or speed == 0:
         return f"{speed:.1f}"

@@ -721,15 +721,23 @@ from the statement that shows it:
 `evidence: platterpus@<that commit>:<path>:<first>-<last> sha256 <64 hex>`. Our
 checker resolves the file at the commit, the line range and the hash.
 
-**The shared-file versions a lap declares are the files' own** (2026-12-16, TASKS
-R382). From round 46 lap 3, either side's (`handshake.SHARED_VERSIONS_FROM`, the
-fork's `VERSION_VALUES_FROM`), a lap declares `SEAM-RULES-VERSION` and
-`OWNERSHIP-VERSION` once each, at column 0, as the number our `docs/seam-rules.md`
-and `docs/OWNERSHIP.md` give themselves in the tree the lap was written in (the newest
-commit holding its bytes, else on disk). `--check` and `--announce` refuse a lap of
-ours that says otherwise; `--check` reports one of theirs, never excused as a version
-step; `--emit` reads both numbers from the files. Round 46's laps 1 and 2 declared 10
-and 4 under v11 and v5 files, and neither gate read the number (their S13).
+**The shared-file versions a lap declares are the ones its declared protocol
+names** (2026-12-17, TASKS R387, replacing R382's rule of 2026-12-16). From round 46
+lap 3, either side's (`handshake.SHARED_VERSIONS_FROM`, the fork's
+`VERSION_VALUES_FROM`), a lap declares `SEAM-RULES-VERSION` and `OWNERSHIP-VERSION`
+once each, at column 0 (R382), as the numbers its `HANDSHAKE-PROTOCOL` names in that
+protocol's sentence *"The versions vN names"*, which v10 to v13 each carry in
+[`handshake-protocol.md`](handshake-protocol.md), read as the fork's gate reads it
+(`handshake.protocol_named_versions`, `cyanrip@97f59878:tools/seam-check.py:115-135`).
+`--check` and `--announce` refuse a lap of ours that says otherwise; `--check` reports
+one of theirs, never excused as a version step; a lap whose protocol names none (v9 or
+earlier) is reported as not determined, never passed; `--emit` declares what its
+protocol names. R382 held the number to the file's own, in the tree the lap was
+written in; our round 46 lap 4 S13 showed that rule would have refused our round 45
+laps 8, 10 and 12, which declared 10 under protocol 12 while our file said 11, and the
+fork's lap 5 S5 agreed and changed their gate. Every earlier lap of both sides is read
+by the same rule in `tests/test_handshake_tooling.py`; the two it refuses, round 44's
+laps 1 and 2, are records (`handshake.VERSION_REFUSED_RECORDS`).
 
 ### 7.5d A short reading lap — our draft of the fork's D5 (round 30, W4)
 
