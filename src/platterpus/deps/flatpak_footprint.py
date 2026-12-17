@@ -17,7 +17,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from platterpus.deps.install_footprint import PICARD_APP_ID, FootprintItem, Kind
+from platterpus.deps.install_footprint import (
+    PICARD_APP_ID,
+    FootprintItem,
+    Group,
+    Kind,
+)
 from platterpus.deps.uninstall_plan import Observation
 from platterpus.deps.uninstall_runner import REMOVE_TIMEOUT_S, TeardownRunner
 
@@ -76,6 +81,36 @@ class FlatpakFootprint:
         if item.kind is Kind.FLATPAK_RUNTIME:
             return self._observe_runtime(item)
         return self._observe_remote(item, leaving=(PICARD_APP_ID,))
+
+    def held_by_system_picard(self, seen: Observation) -> Observation:
+        """``seen``, held when it is Picard's own folder and a Picard installed
+        for the whole system also uses it (R385).
+
+        Flatpak keeps an app's settings in ``~/.var/app/<id>`` whichever
+        installation runs it, so with a system Picard (Discover's, on Bazzite)
+        the folder is that Picard's settings, and Platterpus did not make them.
+        Kept, too, when flatpak cannot list the system's apps: a folder left
+        behind costs nothing, and settings deleted cannot be got back.
+        """
+        if seen.item.group is not Group.PICARD or not seen.present or seen.held:
+            return seen
+        if not self.runner.which(_FLATPAK):
+            return seen
+        ok, rows, why = self._list("list", "--system", "--app", "--columns=application")
+        if not ok:
+            return Observation(
+                seen.item,
+                seen.present,
+                unchecked=f"could not ask flatpak for the system's apps: {why}",
+            )
+        if any(row and row[0] == PICARD_APP_ID for row in rows):
+            return Observation(
+                seen.item,
+                seen.present,
+                held="also the settings of the MusicBrainz Picard installed for "
+                "the whole system, which Platterpus did not install",
+            )
+        return seen
 
     def _observe_runtime(self, item: FootprintItem) -> Observation:
         rc, out = self.runner.run(

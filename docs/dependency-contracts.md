@@ -1001,7 +1001,7 @@ contract has three parts.
 | metaflac | `metaflac --version` | |
 | flac | `flac --version` | |
 | ffmpeg | `ffmpeg -version` | single dash, unlike the GNU tools |
-| Picard | `flatpak info --user org.musicbrainz.Picard` | not a version flag — a record lookup; must contain a `Version:` line |
+| Picard | `flatpak info --user org.musicbrainz.Picard`, then `flatpak info --system org.musicbrainz.Picard` | not a version flag — a record lookup; **both installations, in that order** (`checks.FLATPAK_INSTALLATIONS`, R385): the user's is where Platterpus installs Picard, the system's is where an app store (Discover, on Bazzite) puts it, and `flatpak run` starts either. The first record with a `Version:` line counts, its version read from that line only, and `location` names the installation (`flatpak (system): org.musicbrainz.Picard`). Absence is logged once, with both answers |
 
 **2. Both streams are read.** The version banner is not reliably on stdout —
 `cd-paranoia` prints its to stderr — so stdout+stderr are concatenated before

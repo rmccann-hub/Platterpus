@@ -656,11 +656,13 @@ in the folder of files to send (Help → Report a problem → Open the folder of
 Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
 commands, the ripping container, and the app's own settings and logs. Under
 **Keep**, tick what to leave in place: *My settings and measured drive data*,
-*Logs, test runs and report bundles*, and *MusicBrainz Picard*. Under **Also
-remove**, nothing goes unless you tick it: **Your rips are kept** unless you tick
-*Delete my rips*, and *Distrobox and podman* is offered only when Platterpus
-installed them (left alone, other containers keep working). The list below the
-boxes shows exactly what will go, and you confirm before anything is removed.
+*Logs, test runs and report bundles*, and *MusicBrainz Picard* (only a Picard
+Platterpus installed is ever removed; one from your app store stays, with its
+settings). Under **Also remove**, nothing goes unless you tick it: **Your rips
+are kept** unless you tick *Delete my rips*, and *Distrobox and podman* is
+offered only when Platterpus installed them (left alone, other containers keep
+working). The list below the boxes shows exactly what will go, and you confirm
+before anything is removed.
 
 **Uninstalling to test a clean reinstall?** The project's test plan has the whole
 run, three steps and the Full acceptance run, with every check and who makes it:
@@ -1052,8 +1054,10 @@ an older commit is rebuilt rather than accepted.
 
 - Project & issues: see **Help → About Platterpus** for links.
 - Dependencies (cyanrip, MusicBrainz Picard, etc.) are checked automatically at
-  launch and from Tools → Check dependencies. If an install fails, the window
-  shows the installer's whole message under its row, ready to copy.
+  launch and from Tools → Check dependencies. A Picard your app store installed
+  counts: Platterpus looks in your own Flatpak installation and the system's, and
+  offers to install Picard only when neither has it. If an install fails, the
+  window shows the installer's whole message under its row, ready to copy.
 
 ## How it's wired
 
