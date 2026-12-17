@@ -2278,15 +2278,10 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # Their lap 3 landed 51ecf83d… byte for byte (its S10), added their row for
     # `--stop-track-file` and declared b60922ea…; we landed that byte for byte on
     # 2026-12-16, which retired this entry.
-    # Round 46, 2026-12-16: their lap 3 declares seam-commands=b60922ea…, their
-    # `--stop-track-file` row with our cell `?`. Our cell (YES, on the album pass
-    # of every app rip to `.39`, from our 0.7.138) moved the row to §1 and our
-    # file to 90fadd3b…, which our lap 4 declares for them to land; their lap 5,
-    # declaring it, retires this entry.
-    "round-46-lap-03.md": (
-        "our lap 4: our cell for --stop-track-file, the row moved to §1 as every "
-        "app rip to .39 sends it; 90fadd3b… for them to land"
-    ),
+    # Round 46, 2026-12-16: their lap 3 declared seam-commands=b60922ea…; our
+    # cell moved our file to 90fadd3b…, declared by our lap 4. Their lap 5
+    # landed it byte for byte (its S4, `cyanrip@e58e764e`) and declares it,
+    # which retired this entry on 2026-12-17.
 }
 
 
