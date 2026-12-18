@@ -1,0 +1,116 @@
+{
+  "kind": "platterpus-ctdb-submission-dry-run",
+  "format": 1,
+  "platterpus": "0.7.138",
+  "built_at": "2026-12-18T20:46:43Z",
+  "sent": false,
+  "never_sent_because": "a dry run never sends; and sending to CTDB is not available in this version: it opens once a test submission has been checked (TASKS R43)",
+  "url": "http://db.cuetools.net/submit2.php",
+  "user_agent": "platterpus/0.7.138 (https://github.com/rmccann-hub/Platterpus)",
+  "eligibility": {
+    "eligible": false,
+    "reason": "not eligible: a track was repaired from CTDB, and CTDB's own data is never sent back; AccurateRip rejects track 5",
+    "refusals": [
+      {
+        "code": "repaired_from_ctdb",
+        "sentence": "a track was repaired from CTDB, and CTDB's own data is never sent back"
+      },
+      {
+        "code": "accuraterip_rejected",
+        "sentence": "AccurateRip rejects track 5"
+      }
+    ]
+  },
+  "built_for_comparison_only": true,
+  "user_id": {
+    "created_now": true,
+    "sha256_prefix": "d32dd28daa5e"
+  },
+  "toc": "0:14487:28067:49920:72570:90642:109175:128757:145662:159237:178332:200862:224510:246527:268707",
+  "tocid": "rbv6HzZ9MTKJWoGvgrfulbDjYqI-",
+  "lookup": {
+    "entries": 102,
+    "max_id": 13217548
+  },
+  "built": true,
+  "not_built_because": "",
+  "submissions": [
+    {
+      "kind": "confirmation",
+      "confirm_id": "32115",
+      "offset": -7,
+      "content_type": "multipart/form-data; boundary=----------509e7a55dcb8702f",
+      "body_bytes": 1704,
+      "body_sha256": "43e22ecd0559a885de101a2af4d674507bed0212ee59c851c693b142f614f364",
+      "fields": [
+        [
+          "parity",
+          "mqsC0EWeKyMa4BDljeNiig=="
+        ],
+        [
+          "syndrome",
+          "E6pok2xJ7AQWkwTwf9P/737iW1bttHrVjRi7vcvY4Qo="
+        ],
+        [
+          "confirmid",
+          "32115"
+        ],
+        [
+          "ctdb",
+          "2"
+        ],
+        [
+          "npar",
+          "16"
+        ],
+        [
+          "maxid",
+          "13217548"
+        ],
+        [
+          "toc",
+          "0:14487:28067:49920:72570:90642:109175:128757:145662:159237:178332:200862:224510:246527:268707"
+        ],
+        [
+          "crc32",
+          "1351805259"
+        ],
+        [
+          "trackcrcs",
+          "71d6992b 6c1a3870 ba71189b 1d0facdc 1cb564cc b3f60f41 fa90cf6e 77b7183e 498cb4a1 1eec0b2e 89b0e632 aea88d66 90750f82 527e3562"
+        ],
+        [
+          "confidence",
+          "1"
+        ],
+        [
+          "userid",
+          "(redacted: this install's random ID, 43 characters)"
+        ],
+        [
+          "quality",
+          "100"
+        ],
+        [
+          "drivename",
+          "PIONEER  - BD-RW   BDR-209D"
+        ],
+        [
+          "artist",
+          "The Police"
+        ],
+        [
+          "title",
+          "secure reread 20261218t174111 platterpus-fork-gb01dfff"
+        ]
+      ],
+      "parity_file": {
+        "npar": 16,
+        "bytes": 376320,
+        "sha256": "f3363ddda62b687748a4b0128e1c917a24a369a8119feec5ac4d2facba78a348"
+      },
+      "fingerprint": "605ff1e45f0b93db227a2c055ec31ccf5518ee05278b474cbb8e3e1545243fdc"
+    }
+  ],
+  "fingerprint": "1367ea18abc99c336c08ff852b1b0751cb1f5d2c8024c961ee3a5e4e44082c88"
+}

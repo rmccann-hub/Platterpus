@@ -1,0 +1,123 @@
+WHAT WENT WRONG IN THIS RUN THAT NO STEP GRADED (TASKS R363)
+============================================================
+
+Each step of the run graded its own check (the transcript, report.json).
+This record is what the run's own records hold that no step graded. A
+part that could not be read says 'not determined', never 'none'.
+
+Run window: 2026-12-18T17:41:11Z to 2026-12-19T05:47:28Z (UTC).
+
+1. HOW THE RUN ENDED
+   it reached its last step.
+
+2. THE KERNEL: LINK ERRORS ABOUT THE DRIVE, AGAINST THE STEP RUNNING THEN
+   read: 5 capture(s) of record-kernel-log; the journal at packing: 8 line(s) about ata2
+   1 incident(s), 5 link-error line(s) (kernel_link.LINK_ERROR, the words a rip's own report reads):
+   2026-12-19T03:57:22Z  a link RESET (5 line(s)); then: ata2: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+       during L2511 `cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagn…`, which ended 2026-12-19T03:58:50Z
+       in section 'Y5. Drive speed F: no speed set, after'
+       first: ata2.00: exception Emask 0x10 SAct 0x0 SErr 0x0 action 0x6 frozen
+
+3. THE APP LOG: WARNINGS AND ERRORS, GROUPED BY LOGGER AND MESSAGE SHAPE
+   read: log.txt.1, log.txt (2 file(s) from the run)
+   338 warning or error line(s) in the run's window; 145 of the script's own step lines (ui script L…) left out, since those ARE the grades.
+   26 group(s), most severe first, then the most often:
+   ERROR    platterpus.diagnostics  1 line(s), at 2026-12-19T04:23:53Z
+            platterpus-diagnostic [error] deps.command_failed: cyanrip timed out after 30s and was killed — it never reported an exit status
+            first during L2595 `cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (…`, which ended 2026-12-19T04:23:53Z
+   WARNING  platterpus.workers.rip_worker  119 line(s), first 2026-12-18T18:01:58Z, last 2026-12-19T05:44:18Z
+            securing pass: computed 71940s remaining for the current read, outside the 0-21600s sanity range — showing no estimate rather than a number the user cannot tell from a bug (read at 0.01%, window dt=0.0s dpct=0.00)
+            first during L619 `wait-for-rip 21600`, which ended 2026-12-18T18:28:29Z
+   WARNING  platterpus.eac_header_rows  119 line(s), first 2026-12-18T18:32:41Z, last 2026-12-19T05:46:48Z
+            cyanrip could not decide every pregap (track 9's pregap undecided: 94 or 95 frames), so EAC's Gap handling row names those tracks beside the policy the measured ones show
+            first during L757 `wait-for-rip 3600`, which ended 2026-12-18T18:32:41Z
+   WARNING  platterpus.ui.main_window_drive_review  41 line(s), first 2026-12-18T17:44:32Z, last 2026-12-19T04:53:03Z
+            this rip's drive measurements were taken with an older setup (the cyanrip build cyanrip 0.9.4-rc3+platterpus.38 (platterpus-fork-g6366c07) → cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)); the rip goes ahead and its report say…
+            first during L618 `rip`, which ended 2026-12-18T17:44:32Z
+   WARNING  platterpus.rip_report  22 line(s), first 2026-12-18T18:49:48Z, last 2026-12-18T21:26:10Z
+            config.rip_goal is 'fast_verified' but the settings actually describe 'archival'; recording the derived goal and keeping the stored one as settings.rip_goal_stored
+            first during L1000 `wait-for-status 600 ripping track 3`, which ended 2026-12-18T18:50:08Z
+   WARNING  platterpus.diagnostics  8 line(s), first 2026-12-18T18:07:48Z, last 2026-12-19T01:29:38Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+            first during L619 `wait-for-rip 21600`, which ended 2026-12-18T18:28:29Z
+   WARNING  platterpus.ui.main_window_rip  8 line(s), first 2026-12-18T18:28:29Z, last 2026-12-19T05:45:22Z
+            ⚠ Read stability: track 5 still didn't read identically even after an automatic re-rip — the album keeps the whole-disc pass's read, which may not be bit-perfect. Clean the disc and try again for a verified copy. See the report.
+            first during L619 `wait-for-rip 21600`, which ended 2026-12-18T18:28:29Z
+   WARNING  platterpus.diagnostics  2 line(s), first 2026-12-18T19:31:40Z, last 2026-12-19T00:30:43Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on 3D8FCF0C overruled by AccurateRip; last read 73FC008A, not kept)
+            first during L1481 `wait-for-rip 21600`, which ended 2026-12-18T20:45:18Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: read_offset = 99999 — Read offset must be between -5000 and 5000.
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: read_offset = -99999 — Read offset must be between -5000 and 5000.
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: max_retries = 101 — Max retries must be between 0 and 100.
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: secure_rerip_matches = 11 — Extra matching reads to trust a track must be between 0 and 10.
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: mp3_vbr_quality = 10 — MP3 VBR quality must be between 0 and 9.
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-18T17:41:28Z
+            settings input refused: max_retries = 2 — Max retries (2) must be more than Extra matching reads to trust a track (2). A track is trusted once 3 of its reads are identical, and Max retries lets cyanrip read it only 2 times, so no track cou…
+            first during L298 `log --- C. validation: every guard must refuse and not write ---`, which ended 2026-12-18T17:41:28Z
+   WARNING  platterpus.workers  1 line(s), at 2026-12-18T17:41:33Z
+            worker thread DriveSetupWorker did not stop within 4000ms — abandoning it (reference retained; process exit must now bypass teardown)
+            first during L329 `cancel`, which ended 2026-12-18T17:41:33Z
+   WARNING  platterpus.deps.checks  1 line(s), at 2026-12-18T17:41:34Z
+            probe: flatpak info --user org.musicbrainz.Picard exited 1 — treating the tool as unavailable, NOT parsing a version out of its error output. Captured output: error: org.musicbrainz.Picard/*unspecified*/*unspecified* not installed
+            first during L331 `screenshot dialogsettings`, which ended 2026-12-18T17:41:34Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-18T18:37:38Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 64: owrefusal/Unknown disc (PNTI).log already exists and this rip would overwrite it; nothing was read. Pass --overwrite-existing to replace it, or choose another folder w…
+            first during L831 `cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 1 -D owrefusal (consumer) (diagnostics)`, which ended 2026-12-18T18:37:38Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-18T20:50:50Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 64: Offset is unset! To continue with an offset of 0, run with -s 0!
+            first during L1669 `cyanrip -N -d (device) -l 1`, which ended 2026-12-18T20:50:51Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-18T20:50:52Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 74: Unable to open device: /dev/sr99
+            first during L1695 `cyanrip -N -d /dev/sr99 -I (consumer) (diagnostics)`, which ended 2026-12-18T20:50:52Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-18T20:51:05Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 64: Invalid track number 99, list has 14 tracks!
+            first during L1696 `cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)`, which ended 2026-12-18T20:51:05Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-18T23:37:06Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (read 5 matches AccurateRip at confidence 200; agreement on 3D8FCF0C overruled by AccurateRip; kept 59D352DD, read 1 time)
+            first during L2128 `wait-for-rip 21600`, which ended 2026-12-19T00:03:59Z
+   WARNING  platterpus.killable  1 line(s), at 2026-12-19T04:23:53Z
+            ripper info probe: timed out after 30.0s; keeping the 5499 character(s) it had already written — see the diagnostic record
+            first during L2595 `cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (…`, which ended 2026-12-19T04:23:53Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-19T04:45:01Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+            first during L2678 `press-eject-button 120`, which ended 2026-12-19T04:46:53Z
+   WARNING  platterpus.uiscript.pregap_verbs  1 line(s), at 2026-12-19T04:52:56Z
+            acceptance: ⚠ the pregap lists DIFFER between rips of one disc, at track(s) 9: 94 log(s) compared
+            first during L2797 `expect-pregaps-agree`, which ended 2026-12-19T04:52:56Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-19T05:18:27Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 2 reads agreed; kept 59D352DD, read 2 times, which AccurateRip matches at confidence 200; last read 52DFDF7D, not kept)
+            first during L2968 `wait-for-rip 21600`, which ended 2026-12-19T05:45:22Z
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-19T05:24:35Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on 6902BCF0 overruled by AccurateRip; last read E0036697, not kept)
+            first during L2968 `wait-for-rip 21600`, which ended 2026-12-19T05:45:22Z
+
+4. WINDOWS OF OURS THAT CAME FORWARD WHILE THEY MUST NOT (R346)
+   counted from the app log's R346 lines (every one is logged); WINDOWS-TO-FRONT.txt lists each with its time.
+   22 event(s): 1 activated, 3 lowered, 18 shown ('activated': it took the keyboard with no click or key in it first).
+   shown     QMessageBox: 'Album already ripped'  3 time(s), first 2026-12-18T18:30:05Z, last 2026-12-18T18:34:26Z
+   shown     ReleasePickerDialog: 'Pick a MusicBrainz release'  3 time(s), first 2026-12-18T17:43:48Z, last 2026-12-18T19:16:12Z
+   shown     RunNoticeWindow: 'Drive test in progress'  3 time(s), first 2026-12-19T04:24:44Z, last 2026-12-19T04:29:56Z
+   lowered   RunNoticeWindow: 'Drive test in progress'  2 time(s), first 2026-12-19T04:27:19Z, last 2026-12-19T04:29:56Z
+   shown     SettingsDialog: 'Settings'  2 time(s), first 2026-12-18T17:41:34Z, last 2026-12-18T17:41:41Z
+   activated ScriptConsoleDialog: 'Edit script'  1 time(s), first 2026-12-18T17:41:11Z, last 2026-12-18T17:41:11Z
+   lowered   RunNoticeWindow: 'Your turn'  1 time(s), first 2026-12-19T04:33:32Z, last 2026-12-19T04:33:32Z
+   shown     AboutDialog: 'About Platterpus'  1 time(s), first 2026-12-18T17:41:36Z, last 2026-12-18T17:41:36Z
+   shown     DiagnosticsDialog: 'Diagnostics'  1 time(s), first 2026-12-18T17:41:36Z, last 2026-12-18T17:41:36Z
+   shown     DriveSetupDialog: 'Set up drive'  1 time(s), first 2026-12-18T17:41:29Z, last 2026-12-18T17:41:29Z
+   shown     HelpDialog: 'Platterpus — User Guide'  1 time(s), first 2026-12-18T17:41:37Z, last 2026-12-18T17:41:37Z
+   shown     HostSetupDialog: 'Set up Platterpus'  1 time(s), first 2026-12-18T17:41:37Z, last 2026-12-18T17:41:37Z
+   shown     QMessageBox: 'Optional components'  1 time(s), first 2026-12-18T17:41:35Z, last 2026-12-18T17:41:35Z
+   shown     RunNoticeWindow: 'Your turn'  1 time(s), first 2026-12-19T04:33:32Z, last 2026-12-19T04:33:32Z
+
+5. RIPS THAT LEFT NO LOG OF THEIR OWN (RIPLOGS.txt has the counts)
+   L795, L800, L804: app rip(s) of 'overwrite answers 20261218t174111 platterpus-fork-gb01dfff' (title set at L794): 3 rip step(s) and 1 folder(s) found for this title (1 with its log carried), so 2 of these steps left no folder of their own: a rip the overwrite prompt sent into an earlier step's folder, or one it cancelled, leaves one log for several steps
