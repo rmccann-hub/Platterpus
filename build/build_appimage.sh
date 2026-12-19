@@ -10,7 +10,10 @@
 #   4. Drops in a placeholder icon if no real one is present yet.
 #   5. Invokes `python -m python_appimage build app …` to bundle the
 #      Python interpreter + the wheel + its deps into a single .AppImage
-#      at the repo root.
+#      at the repo root, with the recipe's usr/ tree (the icon sizes) as
+#      --extra-data.
+#   6. Checks the AppImage carries its .desktop file, AppStream file and every
+#      icon, then embeds the zsync update-information.
 #
 # Reproducibility: we pin every timestamp the build embeds via
 # SOURCE_DATE_EPOCH (below), so two builds of the *same commit* on the same
@@ -411,6 +414,17 @@ open(path, "w", encoding="utf-8").write(new)
 print(f"  requirements.txt: platterpus -> {wheel}")
 PIN
 
+# THE ICON SIZES (TASKS R395, the owner's "Standard places, drop duplicates" of
+# 2026-12-19). python-appimage installs ONE icon on its own: the first
+# <Icon=>.png or .svg in the recipe, at usr/share/icons/hicolor/<W>x<H>/apps/,
+# its size read from the PNG (python_appimage 1.4.7, commands/build/app.py:
+# 193-225), so our 512 px one. The smaller sizes desktops pick for menus and
+# panels live in the recipe's own usr/ tree, laid out as they land, and go in
+# through python-appimage's `--extra-data`, which copies a folder under $APPDIR/
+# by its own name, merging into the AppDir's usr/ (app.py:293-301, and
+# utils/fs.py:51-75, which copies file by file into folders that already exist).
+EXTRA_DATA=(--extra-data "$RECIPE_DIR/usr")
+
 # Optional offline / rate-limit escape hatch: by default python-appimage hits
 # the GitHub API to discover and download a CPython base AppImage. On a host
 # where api.github.com is unreachable or rate-limited (HTTP 403), pre-download
@@ -437,10 +451,10 @@ if [ -n "${PLATTERPUS_BASE_IMAGE:-}" ]; then
     # A pre-downloaded base image already fixes the interpreter version, so
     # --python-version is neither needed nor passed here.
     python3 -m python_appimage build app "$RECIPE_DIR" \
-        --base-image "$PLATTERPUS_BASE_IMAGE"
+        --base-image "$PLATTERPUS_BASE_IMAGE" "${EXTRA_DATA[@]}"
 else
     python3 -m python_appimage build app "$RECIPE_DIR" \
-        --python-version "$PLATTERPUS_PYTHON_VERSION"
+        --python-version "$PLATTERPUS_PYTHON_VERSION" "${EXTRA_DATA[@]}"
 fi
 
 # python-appimage emits the AppImage at the current directory, named after
@@ -503,7 +517,48 @@ find_appimagetool() {
     return 1
 }
 
-echo "[4/4] Embedding zsync update-information…"
+# --- Check what the AppImage carries for desktops (TASKS R395) ---------------
+# python-appimage places the .desktop file, the AppStream file and the 512 px icon
+# by its own rules, and the smaller icons from the recipe's usr/ tree. A rule that
+# changed in a python-appimage release would drop one of them in silence, and the
+# AppImage would still start and pass --version. So the unpacked AppImage is
+# checked for each one, and for the base Python's AppStream entry, which
+# python-appimage removes only when it bundles ours, before it is repacked below.
+# Every file under the recipe's usr/ is expected, so a size added there is checked
+# with no change here. The function sits between the DESKTOP_FILES markers so
+# tests/test_build_harness.py can run exactly this text against a tree it builds.
+# >>> DESKTOP_FILES
+check_desktop_files() {
+    local root="$1" recipe="$2" id="io.github.rmccann_hub.Platterpus"
+    local missing=0 rel stray
+    local expected=(
+        "usr/share/applications/$id.desktop"
+        "usr/share/metainfo/$id.appdata.xml"
+        "usr/share/icons/hicolor/512x512/apps/$id.png"
+    )
+    while IFS= read -r rel; do
+        expected+=("$rel")
+    done < <(cd "$recipe" && find usr -type f | LC_ALL=C sort)
+    for rel in "${expected[@]}"; do
+        if [ ! -f "$root/$rel" ]; then
+            echo "error: the AppImage has no $rel" >&2
+            missing=$((missing + 1))
+        fi
+    done
+    for stray in "$root"/usr/share/metainfo/python*.appdata.xml; do
+        if [ -e "$stray" ]; then
+            echo "error: the AppImage still carries the base Python's AppStream entry, ${stray#"$root"/}" >&2
+            missing=$((missing + 1))
+        fi
+    done
+    if [ "$missing" -ne 0 ]; then
+        return 1
+    fi
+    echo "The AppImage carries its .desktop file, AppStream file and ${#expected[@]} desktop files in all."
+}
+# <<< DESKTOP_FILES
+
+echo "[4/4] Checking the desktop files, then embedding zsync update-information…"
 if tool="$(find_appimagetool)"; then
     chmod +x "$canonical"
     workdir="$(mktemp -d)"
@@ -511,6 +566,7 @@ if tool="$(find_appimagetool)"; then
         cd "$workdir"
         # Extract-and-repack keeps working on FUSE-less hosts (CI).
         APPIMAGE_EXTRACT_AND_RUN=1 "$canonical" --appimage-extract >/dev/null
+        check_desktop_files squashfs-root "$RECIPE_DIR"
         ARCH="$arch" APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream \
             -u "$UPDATE_INFO" squashfs-root "$canonical"
     )

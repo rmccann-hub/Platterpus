@@ -163,7 +163,7 @@ Platterpus/
 │       ├── README.md                    # kit map, and why the colon half was retired (2026-12-14, TASKS R241)
 │       └── issue-encoder-opts.md        # paste artifact for the encoder-arguments ask (no doc stamp by design)
 │
-├── assets/                              # the SVG logo + rendered icon sizes (make_icon.py output)
+├── assets/                              # the SVG logo, the one source of every icon size (make_icon.py renders them into build/python-appimage/)
 │
 ├── output_reference/                    # backend×format rip proofs: committed EAC baseline + placeholders
 │                                        #   (per-track CRCs prove bit-perfection; never commit audio — see its README)
@@ -178,7 +178,8 @@ Platterpus/
 │       ├── entrypoint.sh                # executable AppRun script (needs .sh extension — T31)
 │       ├── io.github.rmccann_hub.Platterpus.desktop   # desktop integration
 │       ├── io.github.rmccann_hub.Platterpus.appdata.xml # AppStream metainfo → usr/share/metainfo/ (data/ until 2026-12-19, R395)
-│       ├── io.github.rmccann_hub.Platterpus.png       # committed app icon
+│       ├── io.github.rmccann_hub.Platterpus.png       # committed app icon, 512 px (python-appimage installs it itself)
+│       ├── usr/share/icons/hicolor/<N>x<N>/apps/      # the 16 to 256 px icons, passed as --extra-data (assets/icons/ until 2026-12-19, R395)
 │       └── README.md                    # build-time prerequisites and gotchas
 │
 ├── tests/                               # pytest test tree (runs offscreen, no real hardware/network)

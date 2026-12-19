@@ -2153,9 +2153,16 @@ python-appimage 1.4.7, the release lock's version, `python_appimage/commands/bui
 |---|---|---|
 | `usr/share/applications/io.github.rmccann_hub.Platterpus.desktop` | the `.desktop` file | the first `*.desktop`, through its template step (`:169-190`) |
 | `usr/share/metainfo/io.github.rmccann_hub.Platterpus.appdata.xml` | the AppStream file | the first `*.appdata.xml`, and no other ending; it removes the base Python's own entry (`:228-240`) |
+| `usr/share/icons/hicolor/512x512/apps/io.github.rmccann_hub.Platterpus.png` | `io.github.rmccann_hub.Platterpus.png` | the first `<Icon=>.png` or `.svg`, at the size its PNG header gives; **one icon only** (`:193-225`) |
+| `usr/share/icons/hicolor/<N>x<N>/apps/io.github.rmccann_hub.Platterpus.png`, N = 16 to 256 | the recipe's `usr/` tree | `build app --extra-data`, which copies a folder under `$APPDIR/` by its name, merging into what is there (`:293-301`); `build_appimage.sh` passes `--extra-data "$RECIPE_DIR/usr"` |
 
 Its template step replaces any word written between two pairs of curly braces in
-those two files, so neither uses them. At a release the AppStream file gains the new
+the `.desktop` and AppStream files, so neither uses them. After python-appimage
+packs the AppImage, `build_appimage.sh` unpacks it for the zsync step and, before
+repacking, checks every file above is there and the base Python's AppStream entry
+is not (`check_desktop_files`; `tests/test_build_harness.py` runs that function's
+text against a tree missing one icon). `build/make_icon.py` draws all seven icons
+from `assets/platterpus-logo.svg`, one file per size. At a release the AppStream file gains the new
 version as its first `<release>` line (*Testing the release flow*, step 1, below).
 
 **Testing `main`.** Every push to `main` runs the **AppImage** workflow. Confirm

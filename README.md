@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icons/io.github.rmccann_hub.Platterpus-256.png" alt="Platterpus" width="120">
+  <img src="build/python-appimage/usr/share/icons/hicolor/256x256/apps/io.github.rmccann_hub.Platterpus.png" alt="Platterpus" width="120">
 </p>
 
 # Platterpus
@@ -1248,7 +1248,7 @@ Build / dev tooling:
 - [`dev-setup.sh`](dev-setup.sh) — one-command post-clone setup (venv + pip + editable install + app-menu shortcut)
 - [`uninstall.sh`](uninstall.sh) — tear-down counterpart (use `--help` for options)
 - [`build/build_appimage.sh`](build/build_appimage.sh) — produce the AppImage locally
-- [`build/make_icon.py`](build/make_icon.py) — regenerate the app icon
+- [`build/make_icon.py`](build/make_icon.py) — regenerate the app icon at every size the AppImage carries
 - [`build/python-appimage/README.md`](build/python-appimage/README.md) — AppImage recipe details
 - **CI / releases:** `.github/workflows/ci.yml` runs the tests on every push/PR; `.github/workflows/release.yml` builds the AppImage and publishes it to a GitHub Release when a `vX.Y.Z` tag is pushed or the workflow is dispatched with the tag as input — after bumping `__version__` and rolling the `CHANGELOG.md` `[Unreleased]` section (see `CLAUDE.md` → *CI / release*; the build fails if the version and tag disagree). No local build or manual upload.
 
