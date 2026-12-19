@@ -146,14 +146,17 @@ def _resolve(root: Path, tokens: list[str]) -> tuple[dict[str, str | None], int]
     )
     resolved: dict[str, str | None] = {}
     filed = evidence_commits(root)
-    for token, line in zip(tokens, out.splitlines(), strict=True):
+    for token, query, line in zip(tokens, asked, out.splitlines(), strict=True):
         name, _, kind = line.partition(" ")
         resolved[token] = name if kind == "commit" else None
         if resolved[token] is None:
             # HR-2 §6a: an evidence commit is on the `evidence` branch, which a
             # session does not fetch (§7). The manifest on this branch names it,
             # and CI's evidence job checks every row against the real branch.
-            matches = [sha for sha in filed if sha.startswith(token)]
+            # Matched by the ID the map answered (`query`), not the token: after
+            # the evidence rewrite of 2026-12-19 (R394) the manifest names only
+            # the new IDs, so an old citation is found through its new one.
+            matches = [sha for sha in filed if sha.startswith(query)]
             if len(matches) == 1:
                 resolved[token] = matches[0]
     through_map = sum(1 for t, q in zip(tokens, asked, strict=True) if q != t)
