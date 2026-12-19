@@ -5053,6 +5053,20 @@ Install the test tooling with the dev extra: `pip install -e ".[dev]"`
 (brings in `pytest`, `pytest-cov`, `pytest-xdist`, `hypothesis`,
 `cyclonedx-python-lib`, `ruff`, `mypy`).
 
+**After filing a lap or editing a handshake record, run every test that reads
+one, not a hand-picked few** (2026-12-17 and 2026-12-19): about sixty-six test
+files read the laps, and a hand-picked set missed the one that pins each lap's
+build under test, which turned CI red after a merge.
+
+```bash
+pytest -n auto $(grep -l 'inbound' tests/*.py) tests/test_standing_status_is_current.py
+```
+
+**A property test that fails once and then passes is a finding, not a flake**
+(TASKS R393): `hypothesis` reaches a value like infinity only sometimes, so a
+never-raises test that failed in one run has found an input; pin that input as
+a plain test before calling the failure noise.
+
 ### Moved from `CLAUDE.md` (2026-09-26): the test-command notes in full
 
 *Verbatim from `CLAUDE.md` at `f5305a7` (Project operations → Test commands), moved here when that file was trimmed to its rules and pointers. Inside it, “here” and “this file” mean `CLAUDE.md`, and “above” / “below” mean the neighbouring entries of that section.*
