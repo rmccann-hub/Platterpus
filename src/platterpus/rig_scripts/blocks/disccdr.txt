@@ -1,0 +1,22 @@
+# --- Z19. A CD-R YOU BURNED: THE DRIVE AND THE RIP'S REPORT SAY IT IS ONE ----
+# TASKS R388 ("1 disk that was burned if you have it", the owner, 2026-12-19: a CD-R).
+# The drive's own answer for a burned disc reached the rip's report through the
+# fork's `Recordable:` line (`.26`) and the report's `recordable_disc` note
+# (schema v39), and no acceptance run had ever met a CD-R (`docs/eac-parity.md`
+# E6, Not covered). One track is ripped; `expect-recordable-disc` then reads the
+# report: `rip.recordable` must say CD-R or CD-RW, and the note must be there
+# for a reader weighing a "not in database" result. On a disc MusicBrainz does
+# not know it rips as an unknown album, as the window is set up to.
+log --- Z19. a CD-R you burned: the drive and the rip's report say it is one ---
+run-size full
+if-disc fills cdr a burned disc's own answer, read end to end
+select-tracks 1
+album burned disc (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot aftercdrrip
+expect-rip-complete
+expect-verification
+expect-recordable-disc
+
+

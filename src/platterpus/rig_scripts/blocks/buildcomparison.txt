@@ -140,9 +140,14 @@ expect secure_rerip_dynamic on
 # slower. Bounded at 6 x 45 minutes of install and 8 x 30 minutes of rip; past
 # a bound the step fails and the batch continues. The last line puts back the
 # build section A accepted, so section Q and the next run are on it.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- P6. paired rips of track 3: does the build decide its accuracy? ---
 run-size full
 skip-if-same-build (fork-pin) (under-test)
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under test), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off

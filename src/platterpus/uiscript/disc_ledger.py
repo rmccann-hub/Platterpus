@@ -40,13 +40,21 @@ DECLINED: Final[str] = "declined"
 #: The ledger's label for the disc the run starts with.
 START_LABEL: Final[str] = "start"
 
+#: Each fact's name as a person reads it (``disc_roles.facts_of``'s keys).
+FACT_WORDS: Final[dict[str, str]] = {
+    "musicbrainz": "MusicBrainz",
+    "cdr": "CD-R",
+    "damaged": "damaged",
+    "set": "a set",
+}
+
 #: What each need's part is called in the summary, so a person reads "the
 #: unknown-album rips", not a section letter alone. ``rig`` is the sections
 #: written for this rig's own discs (``if-disc is``).
 PART_NAMES: Final[dict[str, str]] = {
     NEED_START: "the run's own sections",
     "unknown": "the unknown-album rips",
-    "burned": "the burned-disc check",
+    "cdr": "the CD-R check",
     "damaged": "the damaged-disc reads",
     NEED_SET: "the disc-set check",
     "rig": "this rig's own sections",
@@ -273,9 +281,9 @@ def _disc_lines(disc: Mapping[str, object]) -> list[str]:
     facts = about.get("facts")
     if isinstance(facts, Mapping):
         known = [
-            f"{name}: {fact.get('said')} ({fact.get('how')})"
+            f"{FACT_WORDS[name]}: {fact.get('said')} ({fact.get('how')})"
             for name, fact in facts.items()
-            if isinstance(fact, Mapping) and name in ("burned", "damaged", "set")
+            if isinstance(fact, Mapping) and name in ("cdr", "damaged", "set")
         ]
         if known:
             lines.append("      " + "; ".join(known))
@@ -330,7 +338,7 @@ def render_summary(data: Mapping[str, object]) -> list[str]:
         elif required:
             tail = "NOT FILLED (required)"
         else:
-            tail = "still open"
+            tail = "not asked for: this run did not reach the disc loop"
         why = need.get("why")
         lines.append(
             f"  {_mark(state, required)} {need.get('name')}: {tail}"

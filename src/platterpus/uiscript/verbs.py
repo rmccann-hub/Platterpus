@@ -277,10 +277,14 @@ _VERB_LIST: tuple[Verb, ...] = (
         # release is an error that survives into the archive.
         "pick-release",
         1,
-        2,
-        "pick-release <mbid|prefix|N> [seconds] — answer the MusicBrainz release "
+        None,
+        "pick-release <mbid|prefix|N|started> [or <mbid|prefix|N>]… [seconds] — "
+        "answer the MusicBrainz release "
         "picker when a disc has more than one candidate, so an unattended run "
-        "does not stop at a modal. Passes without choosing only if no picker "
+        "does not stop at a modal. Each `or` alternative is tried in turn; "
+        "`started` is the release start-disc read (the disc the run started "
+        "with), or else the first release this run picked. Passes without "
+        "choosing only if no picker "
         "appears AND tracks are loaded (the disc was unambiguous). Never answers "
         "a picker an older, superseded scan left open",
     ),
@@ -795,17 +799,6 @@ _VERB_LIST: tuple[Verb, ...] = (
         "expect-unknown-record — the last rip's report records an unknown-album "
         "rip with no release id and no failed tagging pass (waits for it to settle)",
     ),
-    # TASKS R277: the Full acceptance run's unknown-disc part, which a person may
-    # answer with a disc MusicBrainz knows; that declines the part, never fails it.
-    Verb(
-        "decline-if-known",
-        0,
-        None,
-        "decline-if-known [reason] — after a rescan: unless MusicBrainz does not "
-        "know the disc in the drive, close what it opened with Cancel and decline "
-        "the rest of this run-block (outside one, this section): not run, and not "
-        "failed (INFO); a disc it does not know passes",
-    ),
     Verb(
         # `expect-refused` — the ONLY way a script can assert that validation
         # WORKED. `set` reports FAIL when the pure validator refuses a value, and
@@ -1107,6 +1100,76 @@ _VERB_LIST: tuple[Verb, ...] = (
         "With again it asks, the same way, for the last disc a census counted in "
         "this run (the fork's A); with none counted, the rest of its section is "
         "declined",
+    ),
+    # TASKS R388 (the owner, 2026-12-19): the Full run asks for discs by what
+    # they are, in any order; one disc fills every need it meets.
+    Verb(
+        "start-disc",
+        0,
+        0,
+        "start-disc — after the disc is read and identified: record it as the "
+        "disc the run started with, and pass when the run can start on it "
+        "(MusicBrainz knows it, at least 5 tracks), saying whether it is one of "
+        "this rig's own discs; fails otherwise. Its release is what "
+        "`pick-release started` picks again",
+    ),
+    Verb(
+        "next-disc",
+        0,
+        1,
+        "next-disc [minutes] — the disc loop's ask: say in plain words what the "
+        "run still wants, open the tray and take any disc this run has not read "
+        "(default 240 minutes, at most 1440), then ready it to rip (a release "
+        "picker answered with the release of the disc before it if offered, "
+        "else its first row; the unknown-album offer accepted). The tray closed "
+        "empty, a disc already read put back, or no new disc in time ends the "
+        "loop: the rest of its run-block is not run and every optional need "
+        "still open is declined, not failed. While it waits the console offers "
+        "'This disc is damaged'",
+    ),
+    Verb(
+        "classify-disc",
+        1,
+        1,
+        "classify-disc <label> — after the loop's cyanrip -I probe: say which "
+        "open needs the disc in the drive fills (one disc fills every need it "
+        "meets), each fact with how it is known: measured, offered by you, "
+        "recognised as this rig's own disc, or not determined (info)",
+    ),
+    Verb(
+        "if-disc",
+        2,
+        None,
+        "if-disc fills <need> | is <disc id>[,<disc id>] | not <disc id>[,<disc "
+        "id>] [reason] — decline the rest of this section, not failed, unless the "
+        "disc in the drive is the one it is for: the disc classify-disc gave "
+        "<need> (unknown, cdr, damaged or set), one of these MusicBrainz disc "
+        "IDs (a section written for this rig's own disc), or none of them",
+    ),
+    Verb(
+        "disc-needs",
+        0,
+        0,
+        "disc-needs — after the disc loop: every need, filled by which disc or "
+        "declined and why, and which parts ran on each disc; a required need "
+        "still open fails (info otherwise)",
+    ),
+    Verb(
+        "expect-recordable-disc",
+        0,
+        0,
+        "expect-recordable-disc — the last rip's report says the drive read a "
+        "CD-R or CD-RW and carries its recordable_disc note (waits for it to "
+        "settle)",
+    ),
+    Verb(
+        "expect-disc-set",
+        0,
+        0,
+        "expect-disc-set — after a set disc's rip: its FLAC's DISCNUMBER is its "
+        "position in the release, its total the release's disc count, and it "
+        "has an ALBUM tag; on the second disc of a pair, also that the two "
+        "numbers differ and the album names agree (waits for the report)",
     ),
     Verb(
         "skip-rest-if-failed",

@@ -1,0 +1,58 @@
+# --- Z7. EVERY OTHER DISC YOU HAVE, IN ANY ORDER: THE RUN SAYS WHAT IT WANTS --
+# TASKS R388, the owner's words of 2026-12-19: "make it so you can use the order
+# in any way ... other users will not have the exact same disks as me ... do not
+# ask for specific disk, as not all people have that", and the same day: "we
+# are doing a lot of cd rotation here, try to amalgomize what you can into one
+# and keep the test as easy and simple as possible".
+#
+# ONE LOOP, EACH DISC ONCE. Each run of `discloop` opens the tray and lists, in
+# plain words, what the run still wants: a disc MusicBrainz does not know, a
+# CD-R you burned, a scratched or damaged disc, two discs from one set one after
+# the other. You put in ANY disc you have, in any order. The run reads it
+# (one `cyanrip -I` probe, nothing ripped, the drive's read-speed cap with it:
+# the Disc census, Z8), works out what it is (`classify-disc`), and runs every
+# part that disc fills before it asks for the next one: one disc fills every
+# need it meets (a CD-R of your own recordings is both "a disc MusicBrainz does
+# not know" and "a CD-R you burned"), and no need is filled twice. A disc that
+# fills nothing still wanted is counted, and that is all. If a disc is
+# scratched or damaged, click "This disc is damaged" in the console before you
+# close the tray on it: the run cannot measure damage before it has read the
+# disc the slow way, so it records the mark as yours, never as measured.
+#
+# YOU END IT: close the tray with no disc in it, or put back a disc this run has
+# already read. Six discs at most (the needs take five at most; the All discs
+# census counts more). Whatever is still wanted is then DECLINED, not failed:
+# a run with only the disc it started with is as green as one with every kind.
+# Z21 says which disc filled which need, which were declined and why.
+#
+# WHAT IT REPLACED (until R388): the census of every other disc (Z7, Z8), then
+# the reference disc and the census's last disc in turn (Z14, two changes), a
+# disc MusicBrainz does not know (Z10), the damaged disc by title (Z1, after
+# closing the tray empty), and the reference disc back (Z17): eight disc
+# changes with the owner's five discs, in a fixed order, and two of them only
+# to put the first disc back. With the same discs this loop is four, and Z17 is
+# the one return (`referenceback`).
+#
+# THE RIG'S OWN SECTIONS: the parts that read the owner's own damaged disc's
+# tracks 17 and 18 run only on that disc, recognised by its MusicBrainz disc ID
+# (`if-disc is`); on any other damaged disc they are declined.
+log --- Z7. every other disc you have, in any order: the run says what it still wants ---
+run-size full
+log >>> YOUR TURN, FOR AN HOUR OR TWO: the tray opens for each disc, and the console says what the run still wants. Put in any disc you have, one at a time, in any order; one disc can be several of the things it asks for. If a disc is scratched or damaged, click "This disc is damaged" in the console before you close the tray on it. When you have no more discs, close the tray with no disc in it (or put back a disc this run has already read): whatever is still wanted is declined, not failed.
+run-block discloop ×6 as disc
+
+# --- Z21. WHAT THE RUN ASKED FOR, AND WHAT EACH DISC WAS USED FOR -----------
+# Every need, filled by which disc (each said by its MusicBrainz title, or as a
+# disc MusicBrainz does not know, with its disc ID) or declined and why, and
+# which parts ran on each disc. The disc the run started with is the one
+# required need, and E stops the run before here if it is not met, so in a run
+# that reaches here this step fails only if that changed. The same summary is
+# at the foot of the transcript and in the report (`discs`).
+#
+# `record-kernel-log emptytray`: the kernel's lines about the drive since the
+# run began, so a reset around the tray closed empty shows (TASKS R265: observed,
+# never caused).
+log --- Z21. what the run asked for, and what each disc was used for ---
+run-size full
+disc-needs
+record-kernel-log emptytray

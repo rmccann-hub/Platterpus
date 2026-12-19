@@ -14,15 +14,13 @@
 # `expect-unidentified` fails naming the reason, so the run stops here.
 log --- Z11. Unknown-disc acceptance E: disc: scan, and confirm it rips as an unknown album ---
 run-size full
-swap-disc 720 optional a disc MusicBrainz does not know, with at least two tracks (for example, a CD-R of your own recordings)
-rescan
-decline-if-known this part needs a disc MusicBrainz does not know, such as a CD-R of your own recordings
+if-disc fills unknown the unknown-album path needs a disc MusicBrainz does not know
 run-size full
 rescan
 answer-dialog ok 180 Rip as unknown album
 expect-tracks 2+
 expect-unidentified
-snapshot (label)
+snapshot (label)unidentified
 log Z12 and Z13 each ask again whether the disc is ready to rip as an unknown album, and hold their own rip if it is not
 
 
@@ -52,6 +50,7 @@ log Z12 and Z13 each ask again whether the disc is ready to rip as an unknown al
 #                          release id and no failed tagging pass.
 log --- Z12. Unknown-disc acceptance F: rip two tracks as an unknown album ---
 run-size full
+if-disc fills unknown the unknown-album path needs a disc MusicBrainz does not know
 expect-unidentified
 skip-rest-if-failed the disc is not ready to rip as an unknown album (Z11 says why), so nothing is ripped here; the run carries on at the next section
 run-size full
@@ -90,6 +89,7 @@ rig-check
 # did the album pass's log survive as an intact, signed record.
 log --- Z13. Unknown-disc acceptance G: cancel a rip during its securing pass ---
 run-size full
+if-disc fills unknown the unknown-album path needs a disc MusicBrainz does not know
 expect-unidentified
 skip-rest-if-failed the disc is not ready to rip as an unknown album (Z11 says why), so nothing is ripped here; the run carries on at the next section
 run-size full

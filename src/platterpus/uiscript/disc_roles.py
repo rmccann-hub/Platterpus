@@ -2,7 +2,7 @@
 
 **Why** (the owner, 2026-12-19): *"other users will not have the exact same disks
 as me. so instead of saying reference or such, give generic names and ask for '2
-disks in a set, in a row', '1 disk that was burned if you have it', etc. keep it
+disks in a set, in a row', '1 disk that was burned if you have it' (a CD-R), etc. keep it
 generic, but specific to what you need ... do not ask for specific disk, as not all
 people have that."* And the same day: *"we are doing a lot of cd rotation here, try
 to amalgomize what you can into one and keep the test as easy and simple as
@@ -33,7 +33,7 @@ feed both are ``uiscript/disc_need_verbs.py``.
 4. Any order: the run asks for "another disc" and lists what it still wants.
 
 **Tri-state honesty.** Each fact says HOW it is known (:data:`MEASURED`,
-:data:`OFFERED`, :data:`RECOGNISED` or :data:`NOT_DETERMINED`). "Burned" is
+:data:`OFFERED`, :data:`RECOGNISED` or :data:`NOT_DETERMINED`). "A CD-R" is
 measured (the drive's own current profile, which the fork's ``cyanrip -I``
 prints as ``Recordable:``). "Damaged" cannot be measured before the disc is read
 the slow way, so it is either RECOGNISED (this rig's own damaged disc) or OFFERED
@@ -63,7 +63,7 @@ NEED_START: Final[str] = "start"
 #: A disc MusicBrainz does not know (the unknown-album path).
 NEED_UNKNOWN: Final[str] = "unknown"
 #: A CD-R or CD-RW (the drive's recordable-disc answer, end to end).
-NEED_BURNED: Final[str] = "burned"
+NEED_CDR: Final[str] = "cdr"
 #: A scratched or damaged disc (the secure re-read where it matters).
 NEED_DAMAGED: Final[str] = "damaged"
 #: Two discs of one set, one straight after the other (disc number and total).
@@ -110,7 +110,7 @@ NEEDS: Final[tuple[Need, ...]] = (
         "MusicBrainz offers no release for it, and it has at least 2 tracks",
     ),
     Need(
-        NEED_BURNED,
+        NEED_CDR,
         "a CD-R you burned",
         "A CD-R you burned, if you have one.",
         "the run checks that the drive and the rip's report both say it is a "
@@ -298,7 +298,7 @@ def recordable_from_probe(output: str) -> str:
     return "" if state == DRIVE_FACT_NOT_PRESENT else str(state)
 
 
-def burned_fact(recordable: str) -> Fact:
+def cdr_fact(recordable: str) -> Fact:
     """Is the disc a CD-R or CD-RW? MEASURED from the drive's own profile."""
     if recordable in (RECORDABLE_CDR, RECORDABLE_CDRW):
         name = "CD-RW" if recordable == RECORDABLE_CDRW else "CD-R"
@@ -349,7 +349,7 @@ def facts_of(facts: DiscFacts) -> dict[str, Fact]:
     """Each property the needs test, with how it is known."""
     return {
         "musicbrainz": musicbrainz_fact(facts),
-        "burned": burned_fact(facts.recordable),
+        "cdr": cdr_fact(facts.recordable),
         "damaged": damaged_fact(facts.disc_id, facts.offered_damaged),
         "set": set_fact(facts),
     }
@@ -376,8 +376,8 @@ def meets(key: str, facts: DiscFacts) -> tuple[bool, str]:
         if facts.tracks < UNKNOWN_MIN_TRACKS:
             return False, f"it has {facts.tracks} track(s), and the part rips two"
         return True, "MusicBrainz has no release for it"
-    if key == NEED_BURNED:
-        fact = burned_fact(facts.recordable)
+    if key == NEED_CDR:
+        fact = cdr_fact(facts.recordable)
         return fact.value is True, fact.said
     if key == NEED_DAMAGED:
         fact = damaged_fact(facts.disc_id, facts.offered_damaged)

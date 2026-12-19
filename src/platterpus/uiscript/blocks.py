@@ -42,8 +42,8 @@ from platterpus.uiscript.find_script import packaged_scripts_dir
 BLOCKS_DIR_NAME: Final[str] = "blocks"
 
 #: The setup blocks, in the order a combination runs them. The last two are for
-#: the drive tests, which need the reference disc by name, and for the Damaged
-#: disc bundle (TASKS R260).
+#: the Drive tests bundle, which needs this rig's own start disc by its release,
+#: and for the Damaged disc bundle (TASKS R260); no Full run step uses them.
 NEED_RIPPER: Final[str] = "needripper"
 NEED_OFFSET: Final[str] = "needoffset"
 NEED_DISC: Final[str] = "needdisc"
@@ -180,21 +180,16 @@ BLOCKS: Final[tuple[Block, ...]] = (
         combinable=True,
     ),
     Block("defaults", "Leave on defaults", KIND_FULL, _OFFSET, combinable=True),
-    # The parts that need another disc, each asked for in the console
-    # (`swap-disc`; R277 the re-read and Z10). Never on the Combination tab.
-    # Listed here in the order they run; WHERE they run in the Full acceptance
-    # run is :data:`YOUR_TURNS`, below (TASKS R362: first, while you are there).
-    Block("censusloop", "Disc census of every other disc", KIND_EXTRA),
-    # The fork's A (round 45): the reference disc and the census's last disc in
-    # turn, so a change of disc is measured apart from heat.
-    Block("censusalternate", "The census, alternating discs", KIND_EXTRA),
-    Block("unknownswap", "An unknown disc, asked for", KIND_EXTRA),
-    Block("damagedswap", "The damaged disc, asked for", KIND_EXTRA),
-    Block("damagedtests", "Read-speed cap, damaged disc", KIND_EXTRA, _DAMAGED),
-    Block("damagedsecure", "Secure re-read of the damaged disc", KIND_EXTRA, _DAMAGED),
-    # Your last turn (TASKS R362): the reference disc back, then the run goes on
-    # alone and ends by itself.
-    Block("referenceback", "The reference disc, back", KIND_EXTRA),
+    # The parts that need another disc (TASKS R388, the owner's words of
+    # 2026-12-19: ask for discs by what they are, in any order, with the fewest
+    # changes). Never on the Combination tab. WHERE they run in the Full
+    # acceptance run is :data:`YOUR_TURNS`, below (TASKS R362: first, while you
+    # are there): the disc loop, which asks for every other disc you have, in
+    # any order, and runs each part a disc fills while it is in (`discloop`,
+    # joined from its parts by `derived_blocks.COMPOSED`); then the disc you
+    # started with, back, the run's one return.
+    Block("discsasked", "Every other disc you have, in any order", KIND_EXTRA),
+    Block("referenceback", "The disc you started with, back", KIND_EXTRA),
     # Read-speed cap's last section: closing the console ends the run, so it is
     # LAST of the one-disc run and the Drive tests bundle. Not in the Full run
     # since TASKS R362, whose end needs nobody: it is its own pre-built test.
@@ -211,10 +206,24 @@ BLOCKS: Final[tuple[Block, ...]] = (
     # --- For `run-block <name> ×N as <label>`; then the bundles' own parts ---
     Block("repeatrip", "One repeat rip", KIND_REPEAT, _ALL),
     Block("censusdisc", "One more census disc", KIND_REPEAT, (NEED_RIPPER,)),
-    Block("unknowndisc", "An unknown disc, as an unknown album", KIND_REPEAT, _RO),
+    # The disc loop's one run (TASKS R388): the next disc, what it is, and every
+    # part it fills, joined from the six parts below by the generator.
+    Block("discloop", "One more disc, and every part it fills", KIND_REPEAT, _RO),
+    Block("discnext", "The next disc: what it is", KIND_PART),
+    Block("discset", "Two discs from one set", KIND_PART),
+    Block("discunknown", "A disc MusicBrainz does not know", KIND_PART),
+    Block("disccdr", "A CD-R you burned", KIND_PART),
+    Block("discdamagedcap", "Read-speed cap, a damaged disc", KIND_PART),
+    Block("discdamagedsecure", "Secure re-read, a damaged disc", KIND_PART),
     Block(
         "censushere", "Disc census of the disc in the drive", KIND_PART, (NEED_RIPPER,)
     ),
+    # The bundles' own parts since TASKS R388: the All discs census's loop and
+    # the Damaged disc bundle's two, which the Full run no longer runs (its
+    # disc loop has its own copies, each section opened by its gate).
+    Block("censusloop", "Disc census of every other disc", KIND_PART),
+    Block("damagedtests", "Read-speed cap, damaged disc", KIND_PART, _DAMAGED),
+    Block("damagedsecure", "Secure re-read of the damaged disc", KIND_PART, _DAMAGED),
     # The Close the console mid-rip test's own opening (TASKS R362).
     Block("closeconsolestart", "Close the console mid-rip: what it is", KIND_PART),
     Block(
@@ -236,31 +245,24 @@ BY_NAME: Final[dict[str, Block]] = {block.name: block for block in BLOCKS}
 
 #: **YOUR TURNS, FIRST** (TASKS R362, the owner's *"Your turns first
 #: (Recommended)"* of 2026-12-16). Every part of the Full acceptance run that
-#: needs the person, in the order it asks: the census of every other disc (Z7,
-#: Z8) and its alternation with the reference disc (Z14), the unknown disc
-#: (Z10), the damaged disc's part (Z1 to Z6 with Z15 and Z16, then its secure
-#: re-read N2 to N5), the reference disc back (Z17) and last the eject-button
-#: press under a locked rip (X7). They run straight after the opening, in the
-#: run's first one to two hours, so the person is there for all of them.
+#: needs the person, in the order it asks, straight after the opening, in the
+#: run's first hour or two, so the person is there for all of them and the long
+#: part runs alone and ends by itself.
 #:
-#: **X7 last, on purpose.** It rips the reference disc, so it goes where that
-#: disc is in and costs no swap: after Z14, or after Z17. After Z17 the press
-#: comes a few minutes after the disc goes back, and the rest of its rip (37
-#: minutes on 2026-12-14, track 3 re-read) runs with nobody waiting; after Z14
-#: the person would wait through that rip before Z10 could ask for a disc.
+#: **Since TASKS R388** (the owner, 2026-12-19: *"try to amalgomize what you can
+#: into one and keep the test as easy and simple as possible"*): the disc loop
+#: (`discsasked`: every other disc, in any order, each read once and every part
+#: it fills run while it is in), then the disc you started with, back (Z17, the
+#: run's one return, with Z14's probe after it), and last the eject-button press
+#: under a locked rip (X7). Until R388 it was the census, Z14's two extra swaps,
+#: the unknown disc, the damaged disc by title, then the reference disc back.
 #:
-#: **Why this replaced R356's order** (2026-12-14: the reference disc first, the
-#: swaps after Q, in one evening). The run of 2026-12-14 reached its first
-#: by-hand step after 10 h 15 min, not the 6 to 9 h it estimated for itself, so
-#: the owner's disc changes fell at 4 to 5 AM. Put first, they cannot drift with
-#: the estimate: the long part runs after them, alone, and ends by itself.
+#: **X7 last, on purpose.** It rips the disc the run started with, so it goes
+#: where that disc is in and costs no swap: after Z17. The press comes a few
+#: minutes after the disc goes back, and the rest of its rip runs with nobody
+#: waiting.
 YOUR_TURNS: Final[tuple[str, ...]] = (
-    "censusloop",
-    "censusalternate",
-    "unknownswap",
-    "damagedswap",
-    "damagedtests",
-    "damagedsecure",
+    "discsasked",
     "referenceback",
     "lockedeject",
 )
@@ -275,10 +277,10 @@ YOUR_TURNS_TITLE: Final[str] = "Your turns: every disc, the eject button"
 
 #: Where the Full run's opening ends and YOUR_TURNS begin: after U and U3, so
 #: the drive's cap and accurate stream are read before anything else reads, as
-#: their sections say ("the drive as the run found it"), and the census's first
-#: disc is compared with the reference disc U probed. Before it: the header, the
-#: baseline, A (the ripper, which stops the run), B and E (the offset and the
-#: reference disc identified, which stop it too), about two minutes.
+#: their sections say ("the drive as the run found it"), and the loop's first
+#: disc is compared with the disc U probed. Before it: the header, the baseline,
+#: A (the ripper, which stops the run), B and E (the offset and the disc you
+#: started with identified, which stop it too), about two minutes.
 FULL_OPENING_ENDS_AFTER: Final[str] = "drivespeedstart"
 
 #: The Full run's own version of a block the other runs keep whole: Read-speed
@@ -330,10 +332,7 @@ EXTRAS: Final[frozenset[str]] = frozenset(
 #: run leaves them out (the owner, 2026-12-09: *"split up full acceptance into the
 #: primary which will be mutiple disks and such, and one that is 1 disk at a
 #: time"*). Read by the test that holds the one-disc run to "no swap".
-MULTI_DISC: Final[frozenset[str]] = frozenset(
-    {"damagedswap", "damagedtests", "damagedsecure", "censusloop", "unknownswap"}
-    | {"censusalternate", "referenceback"}
-)
+MULTI_DISC: Final[frozenset[str]] = frozenset({"discsasked", "referenceback"})
 
 #: Blocks a test's "Runs, in order" line does not name: each is the second half
 #: of a header the block before it already names (R324). Naming it too made the
@@ -341,8 +340,10 @@ MULTI_DISC: Final[frozenset[str]] = frozenset(
 UNTITLED: Final[frozenset[str]] = frozenset({"fullbaseline"})
 
 #: The one-disc Full acceptance run, in order: its own header, then the
-#: reference-disc run as it always ran (R362 left it as it was: it swaps nothing,
-#: and its last step, Z9, is still the person's). Joined, these ARE
+#: run on the disc you start with, as the Full run reads it after the disc loop
+#: (it swaps nothing, and its last step, Z9, is still the person's). Since TASKS
+#: R388 it runs on any disc MusicBrainz knows with five tracks or more, and the
+#: rig's own sections are declined on any other. Joined, these ARE
 #: ``fullacceptanceonedisc.txt``.
 ONE_DISC_ORDER: Final[tuple[str, ...]] = ("onediscstart",) + REFERENCE_RUN
 

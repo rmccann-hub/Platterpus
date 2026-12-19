@@ -11,12 +11,14 @@ tests, each defined once, here, as data.
   extras** (TASKS R260, the owner's *"Everything, one run"*): every other
   pre-built test that uses the reference disc, once, cut from its own file
   (``uiscript/derived_blocks.py``) less what Full already does, and the parts
-  that need another disc, each asked for in the console (``swap-disc``): the
-  Disc census of every other disc, a disc MusicBrainz does not know (TASKS R277,
-  which the person may skip), and the damaged disc with its secure re-read of
-  tracks 1 to 17 (TASKS R360). **Every part that needs the person runs first**
-  (TASKS R362, the owner's *"Your turns first"*: ``blocks.YOUR_TURNS``), then
-  the reference disc runs the rest alone and the run ends by itself; Read-speed
+  that need another disc. **Since TASKS R388** those are one disc loop: it asks
+  for every other disc the person has, in any order, says what it still wants
+  (a disc MusicBrainz does not know, a CD-R, a damaged disc, two discs of one
+  set), and runs every part a disc fills while it is in; a part nobody has a
+  disc for is declined, not failed. **Every part that needs the person runs
+  first** (TASKS R362, the owner's *"Your turns first"*: ``blocks.YOUR_TURNS``),
+  then the disc the run started with runs the rest alone and the run ends by
+  itself; Read-speed
   cap's console-close step, which ends a run, is its own test since. Each extra
   section is Full-size, so Standard and Quick decline them (and never ask for a
   disc), and their lists leave them out, so a person reads only what those
@@ -215,6 +217,11 @@ ALL_DISCS_CENSUS: Final[tuple[str, ...]] = (
 #: hour on 2026-12-15) is left out of the figure, as the hard tracks always were.
 _DAMAGED_UNCOUNTED: Final[str] = "the damaged disc's hour or more"
 
+#: What the Full run cannot count of its disc loop (TASKS R388): the parts run
+#: on whichever discs the person has, so a damaged disc's reads, if one is put
+#: in, are said in words, as the damaged disc's always were.
+_LOOP_UNCOUNTED: Final[str] = "a damaged disc's reads, an hour or more"
+
 #: The Damaged disc bundle: everything that uses the damaged disc.
 DAMAGED_DISC: Final[tuple[str, ...]] = (
     blocks.NEED_RIPPER,
@@ -239,21 +246,21 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         FULL_TEST,
         "Full acceptance",
-        "First, for about two hours, it asks you for each census disc, a disc "
-        "MusicBrainz does not know and the damaged disc; then every test runs on "
-        "the reference disc alone. The one run that counts as evidence.",
+        "First, for an hour or two, it asks for your other discs in any order "
+        "and says what it still wants; then every test runs on the disc you "
+        "started with, alone. The one run that counts as evidence.",
         run_sizes.FULL,
         blocks.FULL_ORDER,
-        uncounted=_DAMAGED_UNCOUNTED,
+        uncounted=_LOOP_UNCOUNTED,
         when="Before a release or a handshake close, when you can stay for its "
-        "first two hours with the damaged, census and unknown discs to hand.",
+        "first hour or two with your other discs to hand.",
     ),
     PrebuiltTest(
         "fullonedisc",
         "Full acceptance, one disc",
-        "Every test on the reference disc once, overnight, with no disc to swap: "
-        "the Full acceptance run without the damaged, census and unknown discs. "
-        "Its last step is yours.",
+        "Every test on the disc you start with, once, overnight, with no disc to "
+        "change: the Full acceptance run without your other discs. Its last step "
+        "is yours.",
         run_sizes.FULL,
         blocks.ONE_DISC_ORDER,
         when="Overnight when nobody can swap discs; it is not evidence.",

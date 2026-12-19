@@ -1,47 +1,67 @@
-# --- Z17. THE REFERENCE DISC BACK: YOUR LAST DISC CHANGE --------------------
-# TASKS R362, the owner's "Your turns first (Recommended)" of 2026-12-16. Every
-# step that needs you comes first, while you are there: the census (Z7, Z8),
-# its alternation with the reference disc (Z14), the unknown disc (Z10), the
-# damaged disc's part (Z1 to Z6 with Z15 and Z16, then N2 to N5), this, and the
-# eject-button press (X7). This is your last disc change: the tray opens, you
-# put the reference disc back, and a few minutes later X7 asks you to press the
-# drive's eject button once (only while the tray lock holds, as it did on
-# 2026-12-14, when the question came at about 4 AM and nobody was there to
-# answer it). After that the run reads the reference disc alone for about eleven
-# hours (F to Q) and ENDS BY ITSELF.
+# --- Z17. THE DISC YOU STARTED WITH, BACK: YOUR LAST DISC CHANGE ------------
+# TASKS R362, the owner's "Your turns first (Recommended)" of 2026-12-16, and
+# TASKS R388, the owner's "keep it to one return at most" of 2026-12-19. Every
+# step that needs you comes first, while you are there: the disc loop (Z7, Z8,
+# each disc's parts), this, and the eject-button press (X7). This is your last
+# disc change and the run's ONE return: the tray opens, you put back the disc
+# you started with (if it is in already, nothing happens), and a few minutes
+# later X7 may ask you to press the drive's eject button once (only while the
+# tray lock holds). After that the run reads that disc alone for many hours (F
+# to Q) and ENDS BY ITSELF.
+#
+# WHY THERE IS A RETURN AT ALL. The long part (F to Q, about eleven hours on the
+# rig) needs a disc MusicBrainz knows with at least five tracks, and the disc
+# you started with is the one E identified and the run compares every rip with.
+# Putting the long part before the other discs would need no return, but then
+# your disc changes would come eleven hours in (on 2026-12-14 that was 4 to
+# 5 AM), which is why R362 put your turns first. One return is the price of
+# letting you go after the first hour or two. If you end the loop by putting
+# this disc back, the return asks for nothing.
 #
 # WHY IT ASKS FOR THE DISC AND STOPS THE RUN IF IT NEVER COMES. Every section
-# after it rips or probes the reference disc and grades it against its release,
-# as E did at the start, so this asks E's question again: `pick-release` by
-# MusicBrainz ID, and five tracks or more. `swap-disc back` passes at once if
-# the reference disc is already in (the damaged disc never came, say); with no
-# reference disc in twelve hours it fails, and `abort-if-failed` then ends the
-# run here, as E would, because every rip after it would be about another disc.
-# What ran before is kept, and Full acceptance, one disc, runs the
-# reference-disc part on its own.
+# after it rips or probes this disc and grades it against its release, as E did
+# at the start, so this asks E's question again: `pick-release started` (the
+# release E chose), and five tracks or more. With the disc not back in twelve
+# hours it fails, and `abort-if-failed` then ends the run here, as E would.
+# What ran before is kept, and Full acceptance, one disc, runs the rest alone.
 #
-# WHAT THE PARTS BEFORE IT CHANGED, PUT BACK FOR THE PARTS AFTER IT. The census
-# and the damaged disc's part set `cyanrip-timeout` (600, then 900); the
-# reference-disc part always started from the runner's own 300 seconds, so it
-# is set back, before X7 (whose one probe needs no more). N5 put the goal back,
-# which is asserted; and debug logging must still be on (the baseline's reason:
-# a defect found at 4 AM is only as diagnosable as the log), which is asserted
-# too, because N5's own source turns it off and only the Full acceptance run's
-# copy of it does not (uiscript/derived_blocks.py).
+# WHAT THE PARTS BEFORE IT CHANGED, PUT BACK FOR THE PARTS AFTER IT. The loop and
+# a damaged disc's part set `cyanrip-timeout` (600, then 900); the long part
+# always started from the runner's own 300 seconds, so it is set back. A damaged
+# disc's N5 put the goal back, which is asserted; and debug logging must still
+# be on (the baseline's reason: a defect found at 4 AM is only as diagnosable as
+# the log), which is asserted too.
 #
-# AFTER THE RUN, BY HAND: said here, the last moment you are at the drive. Until
-# R362 the run's last step (Z9, closing the console mid-rip) was yours too, and
-# these were said at Z1; Z9 is now its own short test, run with them.
-log --- Z17. the reference disc back: your last disc change; after X7 the run goes on alone ---
+# AFTER THE RUN, BY HAND: said here, the last moment you are at the drive.
+log --- Z17. the disc you started with, back: your last disc change; after X7 the run goes on alone ---
 run-size full
-log >>> YOUR LAST DISC CHANGE: when the tray opens, take out the damaged disc and put the reference disc back. Stay about five minutes more: X7 may ask you to press the drive's eject button once. Then the run reads the reference disc alone for about eleven hours and ends by itself; nothing after that needs you.
-log >>> AFTER THE RUN, BY HAND, with the reference disc still in: run the Close the console mid-rip test (about two minutes). Then suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), which this run began with: the rest of the run reads it alone
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+log >>> YOUR LAST DISC CHANGE: when the tray opens, put back the disc you started with (if it is in already, the tray stays shut). Stay about five minutes more: X7 may ask you to press the drive's eject button once. Then the run reads that disc alone for many hours and ends by itself; nothing after that needs you.
+log >>> AFTER THE RUN, BY HAND, with that disc still in: run the Close the console mid-rip test (about two minutes). Then suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
+swap-disc 720 back the disc you started with: the rest of the run reads it alone
+pick-release started 600
 expect-tracks 5+
-abort-if-failed the reference disc is not back in the drive, so every rip after this would be about another disc; the run ends here (Full acceptance, one disc, runs the rest on its own)
+abort-if-failed the disc you started with is not back in the drive, so every rip after this would be about another disc; the run ends here (Full acceptance, one disc, runs the rest on its own)
 expect rip_goal fast_verified
 expect debug_logging on
 cyanrip-timeout 300
-snapshot referenceback
+snapshot startback
 
+# --- Z14. THE DISC YOU STARTED WITH, PROBED AGAIN AFTER THE OTHERS ----------
+# The fork's A (round 45 lap 1 S16 and S28; our lap 2 S26): what moves the
+# drive's read-speed cap is a change of disc or heat, and a census alone cannot
+# tell them apart. Until TASKS R388 Z14 alternated the reference disc and the
+# census's last disc (two more disc changes). Since R388 the alternation is the
+# run's own order, with no change added: U and U3 probe the disc you started
+# with, minutes later Z8 probes the first other disc, the last other disc is
+# probed by its own Z8, and minutes later this probes the disc you started with
+# again. So each end of the loop is a change of disc minutes apart, at the heat
+# the drive had then; R4's hour of cooling, hours later, is the heat side.
+# With no other disc read, this probe is the same disc minutes after U3.
+#
+# A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Z14).
+log --- Z14. the disc you started with, probed again after the others: a change of disc measured apart from heat ---
+run-size full
+cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
+record-drive-speed startagain
+compare-drive-speed
+record-kernel-log discsdone

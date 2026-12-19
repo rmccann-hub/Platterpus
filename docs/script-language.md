@@ -68,7 +68,7 @@ text is taken verbatim as one value.
 | `expect-contains` | 2+ (rest of line) | ready | expect-contains <config-field> <text> — assert a setting contains text |
 | `expect-config-saved` | 0–1 | ready | expect-config-saved [seconds] — the settings file on disk holds every running setting, read back without repairing it; with <seconds>, it was also written within that many seconds (up to 600) |
 | `rescan` | 0 | ready | rescan — re-read the disc in the drive, and wait (up to 660 s) until the read has identified it or its own release picker is open |
-| `pick-release` | 1–2 | ready | pick-release <mbid|prefix|N> [seconds] — answer the MusicBrainz release picker when a disc has more than one candidate, so an unattended run does not stop at a modal. Passes without choosing only if no picker appears AND tracks are loaded (the disc was unambiguous). Never answers a picker an older, superseded scan left open |
+| `pick-release` | 1+ (rest of line) | ready | pick-release <mbid|prefix|N|started> [or <mbid|prefix|N>]… [seconds] — answer the MusicBrainz release picker when a disc has more than one candidate, so an unattended run does not stop at a modal. Each `or` alternative is tried in turn; `started` is the release start-disc read (the disc the run started with), or else the first release this run picked. Passes without choosing only if no picker appears AND tracks are loaded (the disc was unambiguous). Never answers a picker an older, superseded scan left open |
 | `album` | 1+ (rest of line) | ready | album <title> — set the album title, so repeat rips land in separate folders |
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
 | `select-tracks` | 1 | ready | select-tracks <all|none|1,3,5-7> — choose which tracks the rip covers (this is cyanrip's -l) |
@@ -106,7 +106,6 @@ text is taken verbatim as one value.
 | `expect-identified` | 0 | ready | expect-identified — assert the disc was identified against MusicBrainz (a well-formed release MBID is held), not merely that the track table has rows, which placeholder rows also satisfy |
 | `expect-unidentified` | 0 | ready | expect-unidentified — assert the disc was NOT identified and will rip as an unknown album: no release id, placeholder rows loaded, the 'Rip as unknown album' confirmation accepted, Picard not set to launch |
 | `expect-unknown-record` | 0 | ready | expect-unknown-record — the last rip's report records an unknown-album rip with no release id and no failed tagging pass (waits for it to settle) |
-| `decline-if-known` | 0+ (rest of line) | ready | decline-if-known [reason] — after a rescan: unless MusicBrainz does not know the disc in the drive, close what it opened with Cancel and decline the rest of this run-block (outside one, this section): not run, and not failed (INFO); a disc it does not know passes |
 | `expect-refused` | 2+ (rest of line) | ready | expect-refused <setting> <value> — assert the validator REFUSES this value and leaves the setting unchanged (the pass condition is a refusal) |
 | `keep` | 1 | ready | keep <config-field> — leave this setting as it is for the run, on purpose, and record its value (the baseline sets or keeps every setting) |
 | `expect-kept` | 1 | ready | expect-kept <config-field> — assert the setting still has the value the last `keep` of it recorded (fails when it changed; an error with no keep) |
@@ -129,6 +128,13 @@ text is taken verbatim as one value.
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
 | `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none | optional | back | again] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait. With again it asks, the same way, for the last disc a census counted in this run (the fork's A); with none counted, the rest of its section is declined |
+| `start-disc` | 0 | ready | start-disc — after the disc is read and identified: record it as the disc the run started with, and pass when the run can start on it (MusicBrainz knows it, at least 5 tracks), saying whether it is one of this rig's own discs; fails otherwise. Its release is what `pick-release started` picks again |
+| `next-disc` | 0–1 | ready | next-disc [minutes] — the disc loop's ask: say in plain words what the run still wants, open the tray and take any disc this run has not read (default 240 minutes, at most 1440), then ready it to rip (a release picker answered with the release of the disc before it if offered, else its first row; the unknown-album offer accepted). The tray closed empty, a disc already read put back, or no new disc in time ends the loop: the rest of its run-block is not run and every optional need still open is declined, not failed. While it waits the console offers 'This disc is damaged' |
+| `classify-disc` | 1 | ready | classify-disc <label> — after the loop's cyanrip -I probe: say which open needs the disc in the drive fills (one disc fills every need it meets), each fact with how it is known: measured, offered by you, recognised as this rig's own disc, or not determined (info) |
+| `if-disc` | 2+ (rest of line) | ready | if-disc fills <need> | is <disc id>[,<disc id>] | not <disc id>[,<disc id>] [reason] — decline the rest of this section, not failed, unless the disc in the drive is the one it is for: the disc classify-disc gave <need> (unknown, cdr, damaged or set), one of these MusicBrainz disc IDs (a section written for this rig's own disc), or none of them |
+| `disc-needs` | 0 | ready | disc-needs — after the disc loop: every need, filled by which disc or declined and why, and which parts ran on each disc; a required need still open fails (info otherwise) |
+| `expect-recordable-disc` | 0 | ready | expect-recordable-disc — the last rip's report says the drive read a CD-R or CD-RW and carries its recordable_disc note (waits for it to settle) |
+| `expect-disc-set` | 0 | ready | expect-disc-set — after a set disc's rip: its FLAC's DISCNUMBER is its position in the release, its total the release's disc count, and it has an ALBUM tag; on the second disc of a pair, also that the two numbers differ and the album names agree (waits for the report) |
 | `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
@@ -443,16 +449,17 @@ found nothing wrong*.
       "set",
       "expect",
       "expect-contains",
+      "pick-release",
       "album",
       "album-artist",
       "expect-status",
       "wait-for-status",
       "expect-album-audit",
       "track-title",
-      "decline-if-known",
       "expect-refused",
       "cyanrip-alongside",
       "swap-disc",
+      "if-disc",
       "skip-rest-if-failed",
       "app-log",
       "tier",
@@ -610,10 +617,10 @@ found nothing wrong*.
     {
       "name": "pick-release",
       "min_args": 1,
-      "max_args": 2,
+      "max_args": null,
       "takes_paths": false,
       "implemented": true,
-      "help": "pick-release <mbid|prefix|N> [seconds] \u2014 answer the MusicBrainz release picker when a disc has more than one candidate, so an unattended run does not stop at a modal. Passes without choosing only if no picker appears AND tracks are loaded (the disc was unambiguous). Never answers a picker an older, superseded scan left open"
+      "help": "pick-release <mbid|prefix|N|started> [or <mbid|prefix|N>]\u2026 [seconds] \u2014 answer the MusicBrainz release picker when a disc has more than one candidate, so an unattended run does not stop at a modal. Each `or` alternative is tried in turn; `started` is the release start-disc read (the disc the run started with), or else the first release this run picked. Passes without choosing only if no picker appears AND tracks are loaded (the disc was unambiguous). Never answers a picker an older, superseded scan left open"
     },
     {
       "name": "album",
@@ -912,14 +919,6 @@ found nothing wrong*.
       "help": "expect-unknown-record \u2014 the last rip's report records an unknown-album rip with no release id and no failed tagging pass (waits for it to settle)"
     },
     {
-      "name": "decline-if-known",
-      "min_args": 0,
-      "max_args": null,
-      "takes_paths": false,
-      "implemented": true,
-      "help": "decline-if-known [reason] \u2014 after a rescan: unless MusicBrainz does not know the disc in the drive, close what it opened with Cancel and decline the rest of this run-block (outside one, this section): not run, and not failed (INFO); a disc it does not know passes"
-    },
-    {
       "name": "expect-refused",
       "min_args": 2,
       "max_args": null,
@@ -1094,6 +1093,62 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "swap-disc [minutes] [until-none | optional | back | again] <which disc, in words> \u2014 open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait. With again it asks, the same way, for the last disc a census counted in this run (the fork's A); with none counted, the rest of its section is declined"
+    },
+    {
+      "name": "start-disc",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "start-disc \u2014 after the disc is read and identified: record it as the disc the run started with, and pass when the run can start on it (MusicBrainz knows it, at least 5 tracks), saying whether it is one of this rig's own discs; fails otherwise. Its release is what `pick-release started` picks again"
+    },
+    {
+      "name": "next-disc",
+      "min_args": 0,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "next-disc [minutes] \u2014 the disc loop's ask: say in plain words what the run still wants, open the tray and take any disc this run has not read (default 240 minutes, at most 1440), then ready it to rip (a release picker answered with the release of the disc before it if offered, else its first row; the unknown-album offer accepted). The tray closed empty, a disc already read put back, or no new disc in time ends the loop: the rest of its run-block is not run and every optional need still open is declined, not failed. While it waits the console offers 'This disc is damaged'"
+    },
+    {
+      "name": "classify-disc",
+      "min_args": 1,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "classify-disc <label> \u2014 after the loop's cyanrip -I probe: say which open needs the disc in the drive fills (one disc fills every need it meets), each fact with how it is known: measured, offered by you, recognised as this rig's own disc, or not determined (info)"
+    },
+    {
+      "name": "if-disc",
+      "min_args": 2,
+      "max_args": null,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "if-disc fills <need> | is <disc id>[,<disc id>] | not <disc id>[,<disc id>] [reason] \u2014 decline the rest of this section, not failed, unless the disc in the drive is the one it is for: the disc classify-disc gave <need> (unknown, cdr, damaged or set), one of these MusicBrainz disc IDs (a section written for this rig's own disc), or none of them"
+    },
+    {
+      "name": "disc-needs",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "disc-needs \u2014 after the disc loop: every need, filled by which disc or declined and why, and which parts ran on each disc; a required need still open fails (info otherwise)"
+    },
+    {
+      "name": "expect-recordable-disc",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "expect-recordable-disc \u2014 the last rip's report says the drive read a CD-R or CD-RW and carries its recordable_disc note (waits for it to settle)"
+    },
+    {
+      "name": "expect-disc-set",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "expect-disc-set \u2014 after a set disc's rip: its FLAC's DISCNUMBER is its position in the release, its total the release's disc count, and it has an ALBUM tag; on the second disc of a pair, also that the two numbers differ and the album names agree (waits for the report)"
     },
     {
       "name": "skip-rest-if-failed",

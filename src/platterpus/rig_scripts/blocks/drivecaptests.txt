@@ -33,6 +33,7 @@ record-drive-speed aftercacheprobe
 
 log --- X3. Read-speed cap E: track 3 alone, then track 5 alone, each followed by the cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics) (read-c2)
 record-accuracy capthree dcthree
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -54,6 +55,7 @@ record-drive-speed afterfive
 
 log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 30 planned
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
 cyanrip-timeout 900
@@ -75,17 +77,17 @@ log --- X5. Read-speed cap G: the tray opened and closed with the disc in, three
 run-size full
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray1
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray2
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray3
 
@@ -149,7 +151,7 @@ press-eject-button 120
 # 2026-12-12 (TASKS R347).
 expect-no-rip
 record-accuracy lockedeject
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterlockedeject
 

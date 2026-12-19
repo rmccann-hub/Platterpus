@@ -5,10 +5,14 @@
 log --- E. disc: scan and identify ---
 run-size quick
 rescan
-# The BMG club release, by MBID: the owner's choice for this disc (2026-11-05:
-# "make sure you are choosing the correct album"); row 1 is the 2003 GB release,
-# and MusicBrainz's row order is not stable. The read does not depend on it.
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+# ANY DISC MUSICBRAINZ KNOWS (TASKS R388, the owner's words of 2026-12-19: "do
+# not ask for specific disk, as not all people have that"). On this rig's own
+# start disc its BMG club release, by MBID, as before: the owner's choice
+# (2026-11-05: "make sure you are choosing the correct album"; row 1 is the 2003
+# GB release, and MusicBrainz's row order is not stable), so their runs stay
+# comparable with every run before them. On any other disc, the first release
+# MusicBrainz offers. The read does not depend on it.
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600
 expect-dialog none
 expect-tracks 2+
 # AND THE GATE THAT COUNTING COULD NOT BE. `expect-tracks` is satisfied by
@@ -19,6 +23,13 @@ expect-tracks 2+
 # the fact instead of a symptom of it: a well-formed MusicBrainz release MBID is
 # actually held.
 expect-identified
+# THE DISC YOU START WITH (TASKS R388): the one need the run cannot do without.
+# `start-disc` records this disc as the one the run started with (its release is
+# what `pick-release started` picks again later) and fails unless MusicBrainz
+# knows it and it has at least five tracks (several sections select tracks 1 to
+# 3; Z17 asks for five). It says whether it is one of this rig's own discs: the
+# sections written for those run only on them.
+start-disc
 snapshot discidentified
 
 # STOP HERE IF THE DISC WAS NOT IDENTIFIED. The section header above has said
@@ -37,7 +48,7 @@ snapshot discidentified
 # resolve inside its 120 s, or the disc loaded no tracks. Both mean the night is
 # already lost — five minutes in, which is the whole point of putting the cheap
 # sections first.
-abort-if-failed the disc was never identified — the picker did not resolve or no tracks loaded, so every rip after this would be about an unknown release
+abort-if-failed the disc was never identified, or is not one the run can start on (start-disc says why), so every rip after this would be about the wrong disc
 
 # HOW LONG THE REST WILL TAKE (TASKS "The acceptance run's overall estimate").
 # The run states its estimate when it starts, but it usually starts before the

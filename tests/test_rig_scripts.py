@@ -827,6 +827,33 @@ _ACCEPTANCE_RUNS: Final[tuple[str, ...]] = (
 )
 
 
+def _run_lines(name: str) -> list[str]:
+    """An acceptance run's lines as it runs them: each ``run-block`` expanded once.
+
+    TASKS R388: the Full run's disc loop (`run-block discloop ×6 as disc`) holds
+    real sections (the census of each disc, and the parts a disc fills), so a
+    sweep over the file's own lines alone would not see them. Each block a
+    ``run-block`` runs is read ONCE, in its place, from its committed file, with
+    its comments, so every section in it is swept like any other.
+    """
+    from platterpus.uiscript.blocks import block_text
+    from platterpus.uiscript.run_block import parse_run_block
+
+    text = (RIG_SCRIPTS / name).read_text(encoding="utf-8")
+    lines: list[str] = []
+    for line in text.splitlines():
+        words = line.split()
+        if words[:1] == ["run-block"]:
+            run, problem = parse_run_block(words[1:])
+            assert run is not None, problem
+            block, problem = block_text(run.block)
+            assert block is not None, problem
+            lines += block.replace("(label)", f"{run.label}1").splitlines()
+            continue
+        lines.append(line)
+    return lines
+
+
 def _script_sections() -> list[str]:
     """Section letters derived from the acceptance runs, not typed here.
 
@@ -834,8 +861,7 @@ def _script_sections() -> list[str]:
     """
     found: list[str] = []
     for name in _ACCEPTANCE_RUNS:
-        text = (RIG_SCRIPTS / name).read_text(encoding="utf-8")
-        for line in text.splitlines():
+        for line in _run_lines(name):
             m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
             if m and m.group(1) not in found:
                 found.append(m.group(1))
@@ -925,10 +951,9 @@ def _section_bodies() -> dict[str, list[str]]:
     `_script_sections` is: a hand-kept list of sections is a second map that goes
     stale the first time one is added.
     """
-    text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
     bodies: dict[str, list[str]] = {}
     current: str | None = None
-    for line in text.splitlines():
+    for line in _run_lines("fullacceptance.txt"):
         m = re.match(r"^log --- ([A-Z][0-9]*)\.\s", line)
         if m:
             current = m.group(1)
@@ -1115,6 +1140,12 @@ _NO_COMPLETED_VERIFICATION: dict[str, str] = {
         "I's shape on the damaged disc (TASKS R260, Read-speed cap, damaged disc's E): "
         "the rip of track 18 is cancelled 60 s in on purpose, so no post-rip check "
         "starts; Z5 states its claim, the log the stop left."
+    ),
+    "Z13": (
+        "Unknown-disc acceptance's G (the disc loop's unknown-disc part, TASKS "
+        "R388; swept since the sweep reads the sections a `run-block` runs): the "
+        "rip is cancelled on purpose in its securing pass, so no post-rip check "
+        "starts; `expect-log-well-formed` states its claim, the log the cancel left."
     ),
     "Z18": (
         "TASKS R49's Stop this track on the damaged disc's track 18, pressed about a "

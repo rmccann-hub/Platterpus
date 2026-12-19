@@ -2,7 +2,7 @@
 
 The owner, 2026-12-19: *"other users will not have the exact same disks as me ...
 give generic names and ask for '2 disks in a set, in a row', '1 disk that was
-burned if you have it' ... do not ask for specific disk, as not all people have
+burned if you have it' (a CD-R) ... do not ask for specific disk, as not all people have
 that"*. The catalogue, the classifier, the ledger (one disc fills every need it
 meets; no need filled twice; a set is two discs in a row) and the ``if-disc``
 grammar, all pure.
@@ -34,7 +34,7 @@ from platterpus.uiscript.disc_roles import (
     MB_NOT_DETERMINED,
     MB_UNKNOWN,
     MEASURED,
-    NEED_BURNED,
+    NEED_CDR,
     NEED_DAMAGED,
     NEED_SET,
     NEED_START,
@@ -70,7 +70,7 @@ def test_every_need_is_said_in_generic_words_with_its_why_and_test() -> None:
     assert [n.key for n in NEEDS] == [
         NEED_START,
         NEED_UNKNOWN,
-        NEED_BURNED,
+        NEED_CDR,
         NEED_DAMAGED,
         NEED_SET,
     ]
@@ -83,7 +83,7 @@ def test_every_need_is_said_in_generic_words_with_its_why_and_test() -> None:
     short = disc_ledger.short_wanted(disc_roles.LOOP_NEEDS)
     for words in (asked, short):
         assert not any(owner in words.lower() for owner in _OWNERS), words
-    # The owner's own words, in the run's: two discs of a set in a row, a burned
+    # The owner's own words, in the run's: two discs of a set in a row, a CD-R
     # disc if you have one, and how to say a disc is damaged.
     assert "one after the other" in short and "CD-R you burned" in short
     assert "if you have one" in asked and "This disc is damaged" in asked
@@ -92,13 +92,13 @@ def test_every_need_is_said_in_generic_words_with_its_why_and_test() -> None:
 # --- The facts: tri-state, and how each is known -------------------------------
 
 
-def test_burned_is_measured_from_the_drive_and_never_guessed() -> None:
-    assert disc_roles.burned_fact(RECORDABLE_CDR).value is True
-    assert disc_roles.burned_fact(RECORDABLE_CDRW).value is True
-    pressed = disc_roles.burned_fact(RECORDABLE_CDROM)
+def test_a_cd_r_is_measured_from_the_drive_and_never_guessed() -> None:
+    assert disc_roles.cdr_fact(RECORDABLE_CDR).value is True
+    assert disc_roles.cdr_fact(RECORDABLE_CDRW).value is True
+    pressed = disc_roles.cdr_fact(RECORDABLE_CDROM)
     assert (pressed.value, pressed.how) == (False, MEASURED)
     for unknown in ("", RECORDABLE_UNKNOWN, "unrecognised"):
-        fact = disc_roles.burned_fact(unknown)
+        fact = disc_roles.cdr_fact(unknown)
         assert (fact.value, fact.how) == (None, NOT_DETERMINED), unknown
 
 
@@ -147,9 +147,9 @@ def test_one_disc_fills_every_need_it_meets() -> None:
     ledger = NeedLedger()
     own = DiscFacts(OWN, 16, MB_UNKNOWN, recordable=RECORDABLE_CDR)
     entry = ledger.assign("disc1", own)
-    assert entry.fills == (NEED_UNKNOWN, NEED_BURNED)
+    assert entry.fills == (NEED_UNKNOWN, NEED_CDR)
     assert ledger.needs[NEED_UNKNOWN].state == FILLED
-    assert ledger.needs[NEED_BURNED].by == ("disc1",)
+    assert ledger.needs[NEED_CDR].by == ("disc1",)
     assert ledger.open_needs() == (NEED_DAMAGED, NEED_SET)
 
 
@@ -203,7 +203,7 @@ def test_ending_declines_the_optional_needs_and_never_the_required_one() -> None
     ledger = NeedLedger()
     ledger.assign("disc1", _set_disc("a" * 27 + "-", 1))
     declined = ledger.decline_open("the tray was closed with no disc in it")
-    assert declined == [NEED_UNKNOWN, NEED_BURNED, NEED_DAMAGED, NEED_SET]
+    assert declined == [NEED_UNKNOWN, NEED_CDR, NEED_DAMAGED, NEED_SET]
     assert all(ledger.needs[k].state == DECLINED for k in declined)
     assert "no other disc of that set" in ledger.needs[NEED_SET].why
     assert ledger.required_open() == (NEED_START,), "the start disc never declined"
@@ -221,7 +221,7 @@ def test_the_summary_says_which_disc_filled_what_and_what_ran_on_each() -> None:
     text = "\n".join(render_summary(ledger.as_dict()))
     assert "the disc you started with: Album, disc ID " + POLICE in text
     assert "disc 1: a disc MusicBrainz does not know" in text
-    assert "burned: the drive's profile says CD-R (measured)" in text
+    assert "CD-R: the drive's profile says CD-R (measured)" in text
     assert "ran: the unknown-album rips (Z11)" in text
     assert "declined: the damaged-disc reads (Z2)" in text
     assert "✓ a CD-R you burned: filled by disc 1" in text
@@ -300,3 +300,19 @@ def test_parsing_a_gate_never_raises(words: list[str]) -> None:
     assert (gate is None) == bool(problem)
     if gate is not None and gate.disc_ids:
         assert all(re.fullmatch(r"[A-Za-z0-9._]{27}-", d) for d in gate.disc_ids)
+
+
+def test_the_transcript_ends_with_the_summary_whatever_its_steps_say() -> None:
+    """The report's own `discs` block is rendered at the transcript's foot, not
+    only quoted in `disc-needs`'s step: a run stopped before Z21 still says
+    which discs it read (TASKS R388)."""
+    from platterpus.uiscript.report import RunReport, render
+
+    ledger = NeedLedger()
+    ledger.register_start(_known(POLICE, title="Album"))
+    report = RunReport(started_at="t", app_version="test", discs=ledger.as_dict())
+    text = render(report)
+    assert "Discs, and what each was used for:" in text
+    assert "the disc you started with: Album" in text
+    assert text.index("Discs, and what") < text.index("RESULT:")
+    assert "Discs, and what" not in render(RunReport(started_at="t", app_version="x"))

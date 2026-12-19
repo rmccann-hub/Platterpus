@@ -63,6 +63,9 @@ from platterpus.uiscript.ctdb_submission_verbs import CtdbSubmissionVerbsMixin
 from platterpus.uiscript.damaged_read_verbs import DamagedReadVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
+from platterpus.uiscript.disc_loop_verbs import DiscLoopVerbsMixin
+from platterpus.uiscript.disc_need_verbs import DiscNeedVerbsMixin
+from platterpus.uiscript.disc_part_verbs import DiscPartVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_declared_verbs import DriveDeclaredVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
@@ -504,6 +507,9 @@ class ScriptRunner(
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
     DiscSwapVerbsMixin,
+    DiscNeedVerbsMixin,
+    DiscLoopVerbsMixin,
+    DiscPartVerbsMixin,
     StopTrackVerbsMixin,
     RunNoticeMixin,
     QObject,
@@ -737,6 +743,9 @@ class ScriptRunner(
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()
+        # TASKS R388: every need open, no disc read, no set disc's rip kept.
+        self._reset_disc_needs()
+        self._reset_disc_parts()
         self._kept = {}
         self._report = RunReport(
             started_at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -3704,18 +3713,21 @@ class ScriptRunner(
         # `joined()` returns "d14a7546… 60" and the MBID would match nothing.
         # Caught by a test that passes the timeout, which the first version
         # of this verb did not have.
-        wanted = step.args[0].strip()
-        if not wanted:
-            self._record(
-                step, Outcome.ERROR, "pick-release needs an MBID or a row number"
-            )
+        #
+        # TASKS R388: `<a> or <b>` tries each in turn (the rig's own release
+        # where the disc offers it, else the first row, so the owner's runs
+        # stay comparable and anyone else's disc is picked too), and `started`
+        # is the release `start-disc` read: the disc the run started with.
+        wanted, rest, problem = _pick_alternatives(
+            step.args, getattr(self, "_start_release", "")
+        )
+        if problem:
+            self._record(step, Outcome.ERROR, problem)
             return
         try:
-            seconds = float(step.args[1]) if len(step.args) > 1 else 120.0
+            seconds = float(rest[0]) if rest else 120.0
         except ValueError:
-            self._record(
-                step, Outcome.ERROR, f"{step.args[1]!r} is not a number of seconds"
-            )
+            self._record(step, Outcome.ERROR, f"{rest[0]!r} is not a number of seconds")
             return
         if seconds <= 0:
             self._record(step, Outcome.ERROR, "the timeout must be positive")
@@ -3726,6 +3738,18 @@ class ScriptRunner(
             f"no release picker appeared within {seconds:.0f}s and no tracks "
             "loaded either — the disc scan did not finish, so nothing was chosen"
         )
+
+    def _note_first_release(self, mbid: str) -> None:
+        """The release ``pick-release started`` picks, when no ``start-disc`` ran.
+
+        TASKS R388: the Full and one-disc runs set it at E (``start-disc``); a
+        bundle that sets up the disc with its own ``pick-release`` (the Drive
+        tests bundle, Close the console mid-rip) has the first release this run
+        picked instead, so its later ``pick-release started`` means the disc it
+        began with too. Never overrides ``start-disc``'s.
+        """
+        if not getattr(self, "_start_release", "") and _MBID_RE.match(mbid or ""):
+            self._start_release = mbid
 
     def _loaded_track_count(self) -> int:
         """How many track rows the window is showing right now.
@@ -3739,7 +3763,7 @@ class ScriptRunner(
         tracks = getattr(table, "tracks", None)
         return len(tracks()) if callable(tracks) else 0
 
-    def _try_pick_release(self, wanted: str) -> bool:
+    def _try_pick_release(self, wanted: tuple[str, ...]) -> bool:
         """One poll: choose in the picker if it is up, then wait for the tracks.
 
         Returns True when the wait is over. Sets `_deadline_outcome` /
@@ -3794,6 +3818,7 @@ class ScriptRunner(
                 f"chose {mbid} ({title}) — row {row} of {total}; "
                 f"{loaded} track(s) loaded"
             )
+            self._note_first_release(mbid)
             return True
 
         dialog = _release_picker()
@@ -3824,6 +3849,7 @@ class ScriptRunner(
                     f"release {release_id} — the disc identified "
                     "unambiguously, so there was nothing to pick"
                 )
+                self._note_first_release(release_id)
                 return True
             if loaded > 0:
                 # Rows, but no release: the arming message ("no tracks loaded")
@@ -3840,43 +3866,33 @@ class ScriptRunner(
             self._deadline_timeout_detail = f"nothing chosen: {stale}"
             return False
         releases = list(getattr(dialog, "_releases", []))
-        index = _match_release(releases, wanted)
+        index = next(
+            (
+                found
+                for one in wanted
+                if (found := _match_release(releases, one)) is not None
+            ),
+            None,
+        )
         if index is None:
             offered = ", ".join(getattr(r, "mbid", "?") for r in releases) or "none"
+            asked = " or ".join(repr(one) for one in wanted)
             self._deadline_outcome = Outcome.FAIL
             self._deadline_detail = (
-                f"{wanted!r} is not among the {len(releases)} release(s) offered: "
+                f"{asked} is not among the {len(releases)} release(s) offered: "
                 f"{offered}. Leaving the picker open rather than choosing something "
                 "else — a rip tagged from the wrong release is worse than a failed step."
             )
             return True
 
         chosen = releases[index]
-        # `getattr`, not `dialog._table`: mypy types this as a bare `QDialog`
-        # (the module is imported *by* the picker, so the real class cannot be
-        # imported here without a cycle) and a private attribute on it is an
-        # `attr-defined` error. It is also the honest shape — the attribute is
-        # reached duck-typed, so a rename should be a legible failure rather
-        # than an AttributeError inside an unattended batch.
-        table = getattr(dialog, "_table", None)
-        # `setCurrentCell(row, 0)`, NOT `setCurrentRow`. The picker's table is a
-        # `QTableWidget`, which has no `setCurrentRow` — that is `QListWidget`'s
-        # API. Shipped in 0.6.12b4 and raised `AttributeError` on the rig 25
-        # times in one step (2026-08-13). Checked against the real class here
-        # rather than written from memory a second time.
-        select = getattr(table, "setCurrentCell", None) if table is not None else None
-        if select is None:
+        problem = _accept_release_row(dialog, index)
+        if problem:
             self._deadline_outcome = Outcome.ERROR
-            self._deadline_detail = (
-                "the release picker's table has no `setCurrentCell` — its "
-                "internals changed and this verb needs updating; refusing rather "
-                "than guessing"
-            )
+            self._deadline_detail = problem
             return True
-        select(index, 0)
         mbid = getattr(chosen, "mbid", "?")
         title = getattr(chosen, "title", "") or "?"
-        dialog.accept()
         # Hand off to phase 2 rather than declaring victory: the window has only
         # just *asked* for the release detail. See this method's docstring.
         self._picked_release = (mbid, title, index + 1, len(releases))
@@ -5079,6 +5095,83 @@ def _unknown_album_dialog() -> QDialog | None:
         if type(widget).__name__ == "UnknownAlbumDialog" and widget.isVisible():
             return widget if isinstance(widget, QDialog) else None
     return None
+
+
+def _pick_alternatives(
+    args: Sequence[str], started: str
+) -> tuple[tuple[str, ...], list[str], str]:
+    """``(releases to try, the rest, problem)`` for ``pick-release``'s words.
+
+    ``<mbid|prefix|N> [or <mbid|prefix|N>]… [seconds]`` (TASKS R388): each
+    alternative is tried in order, so ``pick-release <the rig's release> or 1``
+    picks the rig's own release where the disc offers it and the first row on
+    anyone else's. ``started`` stands for the release ``start-disc`` read (the
+    disc the run started with), or else the first release this run picked
+    (:meth:`ScriptRunner._note_first_release`); with none read it is refused,
+    not guessed.
+    Never raises.
+    """
+    words = [str(word).strip() for word in args]
+    wanted: list[str] = []
+    while words:
+        one = words.pop(0)
+        if not one:
+            return (), [], "pick-release needs an MBID or a row number"
+        if one.lower() == "started":
+            if not started:
+                return (
+                    (),
+                    [],
+                    (
+                        "'started' names the release of the disc the run started with, "
+                        "and neither a start-disc step nor an earlier "
+                        "pick-release has read one in this run"
+                    ),
+                )
+            one = started
+        wanted.append(one)
+        if len(words) >= 2 and words[0].lower() == "or":
+            words.pop(0)
+            continue
+        break
+    if not wanted:
+        return (), [], "pick-release needs an MBID or a row number"
+    if len(words) > 1:
+        return (
+            (),
+            [],
+            (
+                "write it as: pick-release <mbid|prefix|N> [or <mbid|prefix|N>]… "
+                "[seconds]"
+            ),
+        )
+    return tuple(wanted), words, ""
+
+
+def _accept_release_row(dialog: QDialog, index: int) -> str:
+    """Choose row ``index`` in the release picker and accept it; why not, or ""."""
+    # `getattr`, not `dialog._table`: mypy types this as a bare `QDialog`
+    # (the module is imported *by* the picker, so the real class cannot be
+    # imported here without a cycle) and a private attribute on it is an
+    # `attr-defined` error. It is also the honest shape — the attribute is
+    # reached duck-typed, so a rename should be a legible failure rather
+    # than an AttributeError inside an unattended batch.
+    table = getattr(dialog, "_table", None)
+    # `setCurrentCell(row, 0)`, NOT `setCurrentRow`. The picker's table is a
+    # `QTableWidget`, which has no `setCurrentRow` — that is `QListWidget`'s
+    # API. Shipped in 0.6.12b4 and raised `AttributeError` on the rig 25
+    # times in one step (2026-08-13). Checked against the real class here
+    # rather than written from memory a second time.
+    select = getattr(table, "setCurrentCell", None) if table is not None else None
+    if select is None:
+        return (
+            "the release picker's table has no `setCurrentCell` — its "
+            "internals changed and this verb needs updating; refusing rather "
+            "than guessing"
+        )
+    select(index, 0)
+    dialog.accept()
+    return ""
 
 
 def _match_release(releases: list[object], wanted: str) -> int | None:

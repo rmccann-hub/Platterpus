@@ -28,8 +28,13 @@ cache-probe
 #
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R4), as
 # R1 and R2 are: info, except a rip that did not finish.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- R4. Thermal: an hour awake with nothing reading, then the same two tracks ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 cyanrip -N -d (device) -I (stop-disc-at-exit) (consumer) (diagnostics)
 expect-exit 0

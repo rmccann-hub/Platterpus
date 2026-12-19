@@ -890,45 +890,78 @@ has happened here:
    otherwise waste the disc pass.
 3. **Run Tools → Run tests…, choosing Full acceptance** (324 steps at v0.6.65; 1,005 from TASKS R260, 1,204 once the census's twenty runs are counted, and the run states its own estimate when it starts)
    end to end. Only a Full acceptance run counts as evidence. Do not stop at the first failure.
-   **Since TASKS R260 (2026-12-04) Full is every pre-built test on the reference
-   disc, once, and the disc swaps; since TASKS R362 (the owner's *"Your turns
-   first (Recommended)"*, 2026-12-16) every step that needs you comes first.**
-   Start it with the reference disc in and **stay for its first one to two
-   hours**. After the opening (A to E2, U and U3, about two minutes) the tray
-   opens and the console asks for each disc of the census in turn (Z7, about 2
-   minutes a disc; leave the damaged disc out); each swap waits up to twelve
-   hours, and carries on by itself once the drive has read a disc other than
-   the one taken out (the same disc put back does not count, and the tray opens
-   again). **To end the census**, put the reference disc back (a disc already
-   counted ends it, and Z14 straight after it starts from it), or close the
-   tray with nothing in it. Then the census alternates (Z14, the fork's A, round
-   45): the last disc the census counted, then the reference disc again, one
-   cap probe each, so a change of disc is measured apart from heat (two more
-   changes, each asked for by name; declined when the census counted no disc;
-   since R362 on a cold drive). Then a disc MusicBrainz does not know (Z10,
-   which you may skip), then the damaged disc (Z1, the tray closed empty first):
-   its part (Z2 to Z6 with Z15 and Z16) and its secure re-read of tracks 1 to 17
-   (N2 to N5, TASKS R360: track 18 alone took 11 h 39 min a re-read round on
-   2026-12-15, and Z16 measures its stall), about an hour and a quarter. Then it
-   asks for the reference disc back (Z17, your last disc change) and, a few
-   minutes later, for one press of the drive's eject button under a locked rip
-   (X7). **Then you can go**: the reference disc runs F to Q alone, about eleven
-   hours on the rig on 2026-12-14, and the run **ends by itself** at Q. If you
-   are not there for the damaged disc, Z1 fails after twelve hours and its
-   steps are recorded as prevented, and Z17 then finds the reference disc still
-   in and the run goes on; nothing before it is lost. Until R362 the swaps came
-   after Q (R356), so on 2026-12-14 the first by-hand step came 10 h 15 min in,
-   at about 4 AM. **The console-close step (Z9, the fork's PP-13) left the Full
+   **Since TASKS R260 (2026-12-04) Full is every pre-built test once, and the
+   discs it asks you for; since TASKS R362 (the owner's *"Your turns first
+   (Recommended)"*, 2026-12-16) every step that needs you comes first; since
+   TASKS R388 (the owner's words of 2026-12-19, *"do not ask for specific disk,
+   as not all people have that"* and *"keep the test as easy and simple as
+   possible"*) it asks for discs by what they are, in any order, each in once.**
+
+   **The discs it asks for, in its own words** (`uiscript/disc_roles.py`):
+
+   | What the run asks for | Why | Needed |
+   |---|---|---|
+   | A CD that MusicBrainz knows, with at least 5 tracks, in the drive when you start (one AccurateRip knows too lets every accuracy check give a verdict) | most of the run rips and re-reads this disc | **required**: E stops the run without it |
+   | A disc MusicBrainz does not know, if you have one (a CD-R of your own recordings is the surest) | the run rips two of its tracks as an unknown album (Z11 to Z13) | optional |
+   | A CD-R you burned, if you have one | the run checks that the drive and the rip's report both say it is a recordable disc (Z19) | optional |
+   | A scratched or damaged disc, if you have one: click *This disc is damaged* in the test console before you close the tray on it | the run reads it with the secure re-read and records what the drive does (Z2, Z6, N2 to N6) | optional |
+   | Two discs from the same set (disc 1 and disc 2 of one album, say), one straight after the other, if you have a set | the run checks each disc's number, the set's total, and that both carry the same album name (Z20) | optional |
+
+   One disc fills every need it meets: a CD-R of your own recordings is both
+   the second row and the third. Start the run with the first row's disc in and
+   **stay for its first hour or two**. After the opening (A to E2, U and U3,
+   about two minutes) the tray opens and the console lists what the run still
+   wants (Z7). Put in any disc you have, one at a time, in any order: the run
+   reads each once (Z8: one `cyanrip -I` probe with the drive's read-speed cap,
+   the Disc census of that disc), says what it is and how each fact is known
+   (measured: MusicBrainz's answer, the track count, the drive's CD-R answer;
+   offered by you: damaged; recognised: this rig's own disc), and runs every
+   part it fills before it asks for the next disc; a disc that fills nothing
+   still wanted is counted, and that is all. Each wait is up to twelve hours.
+   **When you have no more discs, close the tray with nothing in it** (or put
+   back a disc this run has already read): whatever is still wanted is
+   declined, not failed, and Z21 says which disc filled which need and which
+   were declined and why. Then it asks for the disc you started with, back
+   (Z17, your last disc change and the run's one return; nothing if it is in
+   already), probes it once more (Z14, the fork's A: the loop's two ends are
+   each a change of disc minutes apart), and a few minutes later asks for one
+   press of the drive's eject button under a locked rip (X7). **Then you can
+   go**: that disc runs F to Q alone, about eleven hours on the rig on
+   2026-12-14, and the run **ends by itself** at Q. If you are not there, the
+   loop ends after twelve hours with no disc, its needs are declined, and Z17
+   finds the disc you started with still in and the run goes on.
+
+   **The sections written for this rig's own discs** (the owner's decision of
+   2026-12-19, *"Rig section if recognised"*) run only when the run recognises
+   the disc by its MusicBrainz disc ID (`if-disc is`), and are declined, not
+   failed, on anyone else's: on this rig's start disc (`pNtImOkdBm9RMBIalzx0w9cfsYY-`),
+   the drive tests on its tracks 3 and 5, which this drive reads oddly (R1, R2,
+   R4, P6, W1 to W3, Y1 to Y8, X3, X4: the fork's open drive rows); on this
+   rig's damaged disc (`zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-`, disc 1 of a four-disc
+   set, 18 tracks), tracks 17 and 18 (Z3, Z15, Z16, Z4, Z5, Z18) and the re-read
+   of tracks 1 to 17 (N3); any other damaged disc gets N6, every track.
+
+   **Disc changes, with the owner's discs** (their start disc, one burned CD-R and
+   three discs of one four-disc set, one of them the damaged disc 1): until
+   R388, eight (two census discs, the start disc back to end the census, Z14's
+   two, the CD-R for Z10, the damaged disc by title, the start disc back at Z17;
+   the CD-R left out of the census, or Z10 would have declined it as a disc
+   already read); now five (the four other discs, each once, then the start
+   disc back at Z17, the one return). Put the three discs of the set in a row
+   and the first two of them fill the set's need. Until R362 the swaps came after
+   Q (R356), so on 2026-12-14 the first by-hand step came 10 h 15 min in, at
+   about 4 AM. **The console-close step (Z9, the fork's PP-13) left the Full
    run**, because closing the console ends a run: it is its own pre-built test,
    *Close the console mid-rip* (`closeconsole.txt`, about two minutes), run
-   straight after a Full acceptance run with the reference disc still in. The single tests
-   (Read-speed cap, Drive speed, the Disc census and the rest) stay on the Run tests
-   screen as they were, and four bundles join them: Drive tests, All discs
-   census, Damaged disc and Short checks. **Full acceptance, one disc** (the
-   owner, 2026-12-09) is the reference disc's part alone, in the order it always
-   ran: every section but the damaged disc's (Z1 to Z6, N2 to N5), the census
-   (Z7, Z14), the unknown disc (Z10) and Z17, so no swap asks for a disc and
-   only its last step, Z9's close, is by hand.
+   straight after a Full acceptance run with the disc you started with still
+   in. The single tests (Read-speed cap, Drive speed, the Disc census and the
+   rest) stay on the Run tests screen as they were, and four bundles join them:
+   Drive tests, All discs census, Damaged disc and Short checks. **Full
+   acceptance, one disc** (the owner, 2026-12-09) is the part on the disc you
+   start with, alone: every section but the disc loop (Z7, Z8, each disc's
+   parts, Z21) and Z17, so no swap asks for a disc and only its last step, Z9's
+   close, is by hand; since R388 it runs on any disc MusicBrainz knows with at
+   least five tracks, declining this rig's own sections on any other.
    It is not evidence; the run a round closes on is the whole one.
 4. **Upload the test bundle**, not a transcript. One file, self-describing,
    with the exit code (tri-state — `null` for a child never reaped is a real
@@ -978,7 +1011,7 @@ Full acceptance run covers it and in which section (the letters are
 
 * **Covered** — Full already ran it before R265;
 * **Added** — R265 built it into Full (R1, R2, Y8, and new steps in U, U2 and Z1);
-* **By hand** — it needs a person, so it sits beside a disc swap (Z1), where the
+* **By hand** — it needs a person, so it sits beside a disc change (Z7 or Z17), where the
   person already is, never on a call-back of its own (since TASKS R362 every
   by-hand step of the Full acceptance run is in its first one to two hours);
 * **Disc-gated** — it needs a disc with the feature; the census (Z7) finds one if
@@ -1034,9 +1067,9 @@ so its inactivity multiplier is not read.
 | Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | —. **Asking is not holding** (TASKS R267): on 2026-12-04 every rip asked and none held (`Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`); whether a lock can hold on Linux at all is the fork's to answer (round 44 lap 7 S7), and every tray step now reads the rip's own row before it relies on a lock |
 | Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Added**, X7 (Read-speed cap's G2), on the owner's *"Allow, as a measurement"*; its second step is **by hand** | Two steps under one app rip of tracks 1 to 3 that reads with `--lock-tray`, the one argued exception to `cycle-tray`'s refusal under a rip, and only for a locked rip of this script's on a build that lists the flag. First `eject-while-ripping`, a software request by `eject`'s CD-ROM method alone (its SCSI method allows removal first and would lift any lock). As we read the Linux cdrom driver (`drivers/cdrom/cdrom.c`, `cdrom_ioctl_eject`; not re-read here), CDROMEJECT is refused with EBUSY while another program has the drive open, before the drive is asked, so that request measures the kernel; a refusal in those words is said as "refused by the kernel (the device is open), so the drive's lock was not reached". Then the real check, `press-eject-button 120`: a person presses the drive's own front-panel button once, which is what PREVENT MEDIUM REMOVAL guards, and clicks *I pressed the eject button* in the console; nobody there is "not measured". Each says whether the tray moved and how the rip ended, closes a tray that opened once the rip is over, and never fails; `record-accuracy` records the rip's CRCs and AccurateRip results, and X6's kernel log covers the moment. **Only over a lock that holds** (TASKS R267): both first wait for the live rip's own `Tray lock:` row and go on only if it says held. On 2026-12-04 no rip's lock held (every row, 132 at a line start in 34 filed files, `not held: libcdio returned "driver operation not permitted", with no sense data`; the fork's round 44 lap 7 S7 reads it as libcdio opening the drive read-only, which we have not verified), so on that rig both record "not measured" and the prompt never appears |
 | A lock left after a SIGKILL (HW-26) | SIGKILL runs no release | **Covered**, X4 then X5 | —. G's `held-is-measured` never assumed the lock held, but its line said the tray stayed shut because of the lock; since R267 it names the SIGKILLed rip's `Tray lock:` row as where to read whether one held. With every row `not held` on 2026-12-04, X4 and X5 measured no lock |
-| The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z1 (added) | Before the damaged disc goes in: close the tray empty, wait 20 s, then open it; the swap waits on through it, and `record-kernel-log emptytray` keeps the kernel's lines |
+| The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z7 (added; Z1 until TASKS R388) | The disc loop ends when you close the tray with nothing in it; Z21's `record-kernel-log emptytray` then keeps the kernel's lines |
 | The same disc put back | A reload may reset the cap or the disc read | **Covered**, X5 (three cycles with the disc in); Z7 never counts a disc twice | — |
-| A fast swap | The window must see the new disc, not keep the old one | **Covered in effect**, Z1 and every Z7 swap: `swap-disc` passes only when a different disc ID shows | A deliberately timed fast swap: not built; nothing can time a person's hand |
+| A fast swap | The window must see the new disc, not keep the old one | **Covered in effect**, every Z8 ask and Z17: `next-disc` and `swap-disc` pass only when a different disc ID shows | A deliberately timed fast swap: not built; nothing can time a person's hand |
 | The tray open at the start | The window's first disc read finds no disc | Not built | An unattended run cannot start with its tray open and still read the reference disc; Z1's empty-tray close exercises the same no-disc path |
 
 ### F4. Power and link
@@ -1044,7 +1077,7 @@ so its inactivity multiplier is not read.
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
 | The drive in standby, then woken by a read | Spin-up, focus and the cache start empty | **Added**, R1, by the drive's own standby timer | An explicit START STOP UNIT (stop, then a read wakes it): **Needs the fork**, on the owner's answer to decision 1 (round 45 lap 1 S4); nothing persistent either way; X7's button press (F3) is this table's other by-hand step |
-| Host suspend and wake, restart, full power-off | The cap moved across deep sleeps (HW-12) | **By hand**, after the run: Z1 now says it, each followed by a Disc census run | Read-speed cap's own after-run steps; Full's last section ends the run, so Z1 is where a person reads them |
+| Host suspend and wake, restart, full power-off | The cap moved across deep sleeps (HW-12) | **By hand**, after the run: Z17 says it, each followed by a Disc census run | Read-speed cap's own after-run steps; Full's last section ends the run, so Z17, the person's last disc change, is where a person reads them |
 | A SATA link reset, observed passively | A reset or a link stepped down to UDMA/33 between reads (HW-24) would explain a read difference | **Covered**: `record-kernel-log` (U2, X6, Y7, Z6, each census disc) and `record-drive-speed`'s SATA link from sysfs; **Added**: R2 (`thermal`) and Z1 (`emptytray`) | Inducing one: **Rejected (unsafe)** |
 
 ### F5. Cache
@@ -1182,7 +1215,9 @@ costs no swap) and the unknown-disc path (Z10: after the census the run asks for
 a disc MusicBrainz does not know; skipping it, or a disc MusicBrainz knows,
 declines it, never fails it; the census of 2026-12-04 found one, the 16-track
 disc `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` that neither MusicBrainz nor AccurateRip
-knows, first met in the round 30 runs, our round 30 lap 8 S17). What is left
+knows, first met in the round 30 runs, our round 30 lap 8 S17; since TASKS R388
+the unknown-disc path runs in the disc loop, on whichever disc MusicBrainz does
+not know, and nothing keys on this disc's ID). What is left
 below is each thing Full still cannot do, why, and what to do instead. The
 User Guide's *Running the full acceptance test* carries a short version
 (`help_content.py`).
@@ -1209,7 +1244,7 @@ runs, and Full-size unless said):
 | Several output formats in one rip (R216) and ALAC, Opus, Vorbis and AIFF (R217) | A two-track rip with every derived format chosen at once, after K3: `expect-derived-output <fmt>` for each, each checked against the FLAC master; then K4 restores FLAC alone. ARCHIVAL for each lossless format (its decoded audio must match the master), UX for the lossy ones, as K1 |
 | An M3U playlist beside the rip (R218) | After F: the playlist exists, lists every track file of F's rip in order, by relative path, and each path resolves. UX |
 | A cover size limit or resize on embed (R210) | In K or after it: a rip with the limit set below the release's cover, then `expect-cover-art` reading the embedded picture's size within the limit, and the limit back. UX |
-| The MusicBrainz submit link for an unknown disc (R211) | In Z10, after Z11: the link is offered for the unknown disc and is the disc's own `musicbrainz_submit_url` (read, never opened). UX |
+| The MusicBrainz submit link for an unknown disc (R211) | In the disc loop's unknown-disc part (Z10 until TASKS R388), after Z11: the link is offered for the unknown disc and is the disc's own `musicbrainz_submit_url` (read, never opened). UX |
 | Rip on insert (R214) | At a swap: turn it on before the census's first swap and off after, so the disc put in starts its own rip; then `wait-for-rip` and `expect-rip-complete`. Better as its own section after Z7 with one disc, so the census still reads rather than rips |
 | Finding a release by hand (R207) | After E, on the reference disc: search for it by text and by a pasted release URL, and `expect-identified` with the reference release; on Z10's unknown disc, a search that finds nothing says so. UX |
 | Checking an old rip (R204) | After R: check F's whole-disc rip from its files (AccurateRip and CTDB) and expect the same per-track results as F's own log; a copy with a deliberate offset error is found and named. ARCHIVAL |

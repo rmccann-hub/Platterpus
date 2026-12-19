@@ -7,6 +7,7 @@
 
 log --- Y1. Drive speed C: no speed set ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 # The first rip also asks the drive for its own settings (read-only; see the
 # header): its -j record then carries the drive's PureRead answer.
@@ -34,6 +35,7 @@ snapshot afternospeed
 
 log --- Y2. Drive speed D: speed 4 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour1 dsspeedfour1
@@ -61,6 +63,7 @@ snapshot afterspeedfour
 
 log --- Y3. Drive speed E: speed 24 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour1 dsspeedtwentyfour1
@@ -103,6 +106,7 @@ snapshot afterspeedtwentyfour
 
 log --- Y4. Drive speed E2: speed 48, above the drive's declared 40x (HW-9) ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedfortyeight1 dsspeedfortyeight1
 record-drive-speed speedfortyeight
@@ -116,6 +120,7 @@ snapshot afterspeedfortyeight
 
 log --- Y5. Drive speed F: no speed set, after ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeedafter1 dsnospeedafter1
@@ -129,6 +134,7 @@ record-drive-speed nospeedafter
 
 log --- Y6. Drive speed F2: track 5, -Z 4 -r 12 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 12 -Z 4 --cache-probe -l 5 -D dsfivemanyreads1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivemanyreads1 dsfivemanyreads1
@@ -139,6 +145,7 @@ record-accuracy fivemanyreads1 dsfivemanyreads1
 
 log --- Y7. Drive speed G: per speed, per track, and the drive's own cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 record-kernel-log drivespeed
 compare-drive-speed
 compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 speedfortyeight1 nospeedafter1

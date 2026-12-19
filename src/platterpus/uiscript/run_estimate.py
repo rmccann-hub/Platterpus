@@ -46,6 +46,7 @@ from platterpus.config import Config
 from platterpus.goal_presets import GOAL_CUSTOM, apply_preset
 from platterpus.rip_estimate import ReadRate, rough
 from platterpus.uiscript import run_sizes, step_costs
+from platterpus.uiscript.disc_gates import decide, parse_gate
 from platterpus.uiscript.script import Step
 from platterpus.uiscript.script_values import coerce_setting, parse_track_spec
 from platterpus.uiscript.timing_verbs import section_will_skip
@@ -276,8 +277,16 @@ def estimate_run(
     wait_cap_s: float,
     start_index: int = 0,
     section_factors: Mapping[str, float] | None = None,
+    disc_id: str = "",
 ) -> RunEstimate:
     """The estimate for ``steps[start_index:]``, as the runner would run them.
+
+    ``disc_id`` is the disc in the drive, when the window has identified one
+    (TASKS R388): a section written for one rig's own disc (``if-disc is`` or
+    ``not``) is then counted only where it will run, as the runner decides it,
+    so a run on anyone else's disc is not told of hours it will decline. Only
+    outside a ``run-block``: the disc loop's discs are not in the drive yet.
+    With no disc identified, every section is counted, as before.
 
     Every step from the first is walked, because a ``run-size`` or a ``set``
     before ``start_index`` decides what the later steps do; only steps from
@@ -294,6 +303,10 @@ def estimate_run(
     selection: list[int] | None = None
     counted: set[str] = set()
     census_sections: set[str] = set()
+    # TASKS R388: a section opened by `if-disc fills <need>` runs on one disc
+    # of the loop at most (no need is filled twice), so it is counted once,
+    # however many of the loop's runs carry it.
+    once_sections: set[str] = set()
     repeat_census = False
     walk = _Walk()
     skipping = False
@@ -308,7 +321,9 @@ def estimate_run(
             skipping = False
             # A census section repeats once per disc (a run-block of it); only
             # the first disc is counted, the rest are said in words.
-            repeat_census = section in census_sections and section in counted
+            repeat_census = (
+                section in census_sections or section in once_sections
+            ) and section in counted
         elif skipping and verb not in STRUCTURAL_VERBS:
             continue  # N/A in the run: P5 and P6 with one build (TASKS R109)
         if verb == "run-size" and args:
@@ -323,6 +338,15 @@ def estimate_run(
         if counting:
             walk.ticks += tick_s
             walk.add(tick_s)
+        if verb == "if-disc" and args and args[0].lower() == "fills":
+            once_sections.add(section)
+        elif verb == "if-disc" and disc_id and not step.source.startswith("["):
+            # Not inside a `run-block` (its steps' sources carry their run's
+            # label): the disc loop's discs are not the one in the drive now.
+            gate, _problem = parse_gate(args)
+            if gate is not None:
+                skipping = not decide(gate, disc_id, False)[0]
+                continue
         if verb == "skip-if-same-build":
             skipping = section_will_skip(args)
             continue
@@ -429,6 +453,16 @@ def _count_step(
         waited = min(max(seconds, 0.0), wait_cap_s) if math.isfinite(seconds) else 0.0
         walk.waits += waited
         walk.add(waited)
+        return
+    if verb == "next-disc":
+        # The disc loop's ask (TASKS R388): a census's, each further disc a few
+        # minutes and said in words; the person's time is not counted.
+        walk.swaps += 1
+        walk.census = True
+        census_sections.add(section)
+        if walk.sections:
+            walk.sections[-1].waits_on_a_person = True
+        counted.add(section)
         return
     if verb == "swap-disc":
         if any(a.lower() == "back" for a in args[:2]):

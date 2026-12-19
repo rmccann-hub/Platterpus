@@ -303,9 +303,13 @@ def test_the_console_shows_the_button_only_while_the_step_waits(qapp: Any) -> No
             answer_hand_prompt=lambda: answered.append(True),
             # The real runner's R353 surface: no notice, so no notice window.
             current_notice=lambda: None,
+            # TASKS R388's: no disc loop asking, so no damaged-disc offer.
+            disc_offer_open=lambda: False,
+            disc_offered_damaged=lambda: False,
         )
         console._refresh_status()
         assert not console._pressed_button.isHidden()
+        assert console._damaged_button.isHidden(), "offered only while the loop asks"
         assert le.PRESS_PROMPT in console.status_text()
         console._pressed_button.click()
         assert answered == [True] and console._pressed_button.isHidden()

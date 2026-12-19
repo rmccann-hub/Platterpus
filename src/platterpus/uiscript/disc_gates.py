@@ -5,10 +5,10 @@ run asks for discs by what they are, in any order, and one disc fills every need
 it meets (``uiscript/disc_roles.py``). So each part of the run that needs a kind
 of disc opens every one of its sections with a gate, and the gate declines the
 rest of the section unless the disc in the drive is the one that part is for.
-The steps written for the owner's own drive and discs (tracks 3 and 5 of his
-start disc, which his drive reads oddly; tracks 17 and 18 of his damaged disc)
+The steps written for the owner's own drive and discs (tracks 3 and 5 of their
+start disc, which their drive reads oddly; tracks 17 and 18 of their damaged disc)
 stay too, behind a gate that names the disc by its MusicBrainz disc ID: they run
-on his discs and are declined on everyone else's, recorded, never failed.
+on their discs and are declined on everyone else's, recorded, never failed.
 
 **The grammar**, read by :func:`parse_gate`::
 
