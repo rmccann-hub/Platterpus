@@ -467,6 +467,13 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   its own status, and so does a `-9` nobody here sent. Why: on the round-29 Full acceptance run
   (2026-09-28) a Rescan superseded the disc probe, and `cyanrip exited -9` was
   recorded as a dependency failure that every rip report of the session carried.
+  **A timeout kill the caller planned is not a failure either**, and only the
+  caller can say so: `run_capture(..., kill_is_planned=True)` records it as an
+  `info` (`deps.command_killed_as_planned`), never read off the argv, since the
+  same command line can be killed on purpose or by accident. Why: the acceptance
+  run's X4 kills a rip 30 s in to test what a kill leaves behind, and on the
+  owner's run of 2026-12-18 that planned kill set the bundle's worst level to
+  error (TASKS R390).
 - **One `KillableCommand` slot per logical operation, and a slot tracks EVERY
   live child it spawned.** Runs through one slot can overlap (a superseded disc
   probe is still dying while its replacement starts), so the slot keys each live

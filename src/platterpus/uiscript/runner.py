@@ -375,6 +375,9 @@ class _CyanripJob:
     #: Started by `cyanrip-alongside` while an app rip reads (the fork's Q): its
     #: drive is the app rip's, so a kill of this job never frees the drive.
     alongside: bool = False
+    #: `cyanrip-timeout N planned` came before it: its kill is the test (R313,
+    #: R390), so `run_capture` records the kill as info and the step as info.
+    kill_planned: bool = False
 
 
 @dataclass
@@ -662,7 +665,8 @@ class ScriptRunner(
         #: `cyanrip-timeout` verb sets it for the rest of a run (TASKS R123).
         self._cyanrip_timeout_s: float = CYANRIP_VERB_TIMEOUT_S
         #: The next `cyanrip` step's kill is the test (``cyanrip-timeout N
-        #: planned``, X4; TASKS R313). Consumed by that step, whatever its end.
+        #: planned``, X4; TASKS R313). Consumed by that step when it starts,
+        #: whatever its end, and carried on its job (R390).
         self._cyanrip_kill_planned: bool = False
         #: The fork's release manifest D3 (`expect-newest-pair`) read this run, so a
         #: later grade can place the build under review (TASKS R389).
@@ -2028,6 +2032,10 @@ class ScriptRunner(
         from platterpus.paths import CYANRIP_BINARY_DEFAULT
 
         self._forget_last_cyanrip_result()
+        # Taken now, whatever this step's end: a step refused below must not pass
+        # the planned kill on to the next one, where a real timeout would read as
+        # planned (R390).
+        kill_planned, self._cyanrip_kill_planned = self._cyanrip_kill_planned, False
         args = list(step.args)
         # `(offset)` is the drive's read offset, the one `set-drive-offset` set:
         # a script that typed a number here would be right for one drive only.
@@ -2151,6 +2159,7 @@ class ScriptRunner(
             note="; ".join(identity_notes),
             timeout_s=self._cyanrip_timeout_s,
             alongside=self._cyanrip_alongside,
+            kill_planned=kill_planned,
         )
 
         timeout_s = job.timeout_s
@@ -2172,6 +2181,7 @@ class ScriptRunner(
                     timeout=timeout_s,
                     stdin_devnull=True,  # cyanrip reads stdin; it must be closed
                     cwd=workdir,
+                    kill_is_planned=job.kill_planned,
                 )
             except RipError as exc:
                 job.error = str(exc)
@@ -2226,8 +2236,7 @@ class ScriptRunner(
             )
             return
         self._pending_cyanrip = None
-        planned = self._cyanrip_kill_planned
-        self._cyanrip_kill_planned = False
+        planned = job.kill_planned
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
             # the container reads on unless its drive is freed.

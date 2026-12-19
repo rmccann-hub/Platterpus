@@ -204,6 +204,7 @@ def run_capture(
     stdin_devnull: bool = False,
     cwd: Path | None = None,
     slot: ProbeSlot = "info",
+    kill_is_planned: bool = False,
 ) -> tuple[int, str]:
     """Run a one-shot ripper subprocess; return (returncode, combined output).
 
@@ -238,6 +239,13 @@ def run_capture(
     stopped by :func:`cancel_info_probe`) or ``"version"`` (the version probe,
     stopped by :func:`cancel_ripper_version_probe`). One slot per logical operation,
     so cancelling one never kills the other.
+
+    ``kill_is_planned`` is the CALLER's word that the timeout kill is the point
+    (the acceptance run's X4, ``cyanrip-timeout 30 planned``; TASKS R390). The
+    kill is then recorded as ``info``, saying it was planned, never as the
+    ``error`` an unplanned timeout is: the owner's run of 2026-12-18 had its
+    worst level set to error by its own planned kill. Declared, never read off
+    the argv: the same command line can be killed on purpose or by accident.
     """
     argv: list[str] = [binary, *args]
     log.debug("%s: %s (cwd=%s)", tool_name, " ".join(argv), cwd or "inherited")
@@ -290,6 +298,18 @@ def run_capture(
         captured = _text(getattr(exc, "stdout", None)) + _text(
             getattr(exc, "stderr", None)
         )
+        if kill_is_planned:
+            diagnostics.info(
+                "deps.command_killed_as_planned",
+                f"{tool_name} was killed after {timeout:.0f}s, as its caller "
+                f"planned: the kill is the test, not a failure of {tool_name}",
+                tool=tool_name,
+                argv=argv,
+                exit_code=None,  # tri-state: nothing was reaped here
+                detail=diagnostics.bounded_output(captured),
+                where="adapters.rip_backend.run_capture",
+            )
+            raise RipError(f"{tool_name} timed out after {timeout:.0f}s") from exc
         diagnostics.error(
             "deps.command_failed",
             f"{tool_name} timed out after {timeout:.0f}s and was killed — it never "

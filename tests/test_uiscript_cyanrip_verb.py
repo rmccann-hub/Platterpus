@@ -99,8 +99,9 @@ class _FakeCapture:
         timeout: float,
         stdin_devnull: bool = False,
         cwd: Path | None = None,
+        kill_is_planned: bool = False,
     ) -> tuple[int, str]:
-        del tool_name, timeout, stdin_devnull
+        del tool_name, timeout, stdin_devnull, kill_is_planned
         self.calls.append([binary, *args])
         self.cwds.append(cwd)
         self.entered.set()
