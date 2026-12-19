@@ -61,11 +61,11 @@ _FOOTER_RE: re.Pattern[str] = re.compile(
     re.MULTILINE,
 )
 
-# The only Markdown files allowed to omit the footer: the ready-to-paste
-# upstream issue/PR bodies, where a Platterpus footer would pollute the paste
-# (see docs/README.md → "Doc version stamps").
-_EXEMPT_DIR: str = "scripts/cyanrip/"
-_EXEMPT_BASENAME_PREFIXES: tuple[str, ...] = ("issue-", "pr-")
+# Ready-to-paste upstream issue and pull-request bodies were exempt here, as
+# files of their own in the former `scripts/cyanrip/` kit, because a Platterpus
+# footer would have gone into cyanrip's tracker with the paste. The last one
+# moved into docs/cyanrip-fork.md Part B §3 on 2026-12-19 (TASKS R395), inside a
+# code fence the footer sits outside of, and the kit and its exemption went.
 
 # GENERATED docs. Their content is a pure function of the code, so a version
 # stamp would make every unrelated release produce a spurious diff and train
@@ -202,12 +202,7 @@ def _is_exempt(rel_path: str) -> bool:
         return True
     if rel_path in _EXEMPT_MOVED_CORRESPONDENCE:
         return True
-    if rel_path in _EXEMPT_ARCHIVED_CORRESPONDENCE:
-        return True
-    if not rel_path.startswith(_EXEMPT_DIR):
-        return False
-    basename = rel_path.rsplit("/", 1)[-1]
-    return basename.startswith(_EXEMPT_BASENAME_PREFIXES)
+    return rel_path in _EXEMPT_ARCHIVED_CORRESPONDENCE
 
 
 def test_an_evidence_fixture_is_exempt_exactly_when_its_original_is() -> None:

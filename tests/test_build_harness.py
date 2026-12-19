@@ -8,8 +8,14 @@ references the right files.
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import re
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -70,6 +76,7 @@ def test_recipe_dir_has_required_files() -> None:
         "requirements.txt",
         "entrypoint.sh",
         "io.github.rmccann_hub.Platterpus.desktop",
+        "io.github.rmccann_hub.Platterpus.appdata.xml",
     }
     actual = {p.name for p in RECIPE_DIR.iterdir() if p.is_file()}
     missing = expected - actual
@@ -510,3 +517,272 @@ def test_appdir_is_made_readable_by_everyone_before_appimagetool_packs_it(
     assert stat.S_IMODE(outside.stat().st_mode) == 0o600
     # Floor: the fake saw the whole tree, so the checks above examined something.
     assert len(modes) >= 5, modes
+
+
+# --- AppStream metainfo: what software centres show (TASKS R240, R395) -----
+#
+# python-appimage 1.4.7 bundles the FIRST `*.appdata.xml` beside the recipe's
+# .desktop file into `usr/share/metainfo/`, removing the base Python's own entry
+# there, and recognises no other ending (python_appimage/commands/build/app.py:
+# 228-240). Until 2026-12-19 the file sat in `data/` as `*.metainfo.xml`, which no
+# build read, so the AppImage shipped Python's entry instead of ours (gap G41).
+
+APPSTREAM = RECIPE_DIR / "io.github.rmccann_hub.Platterpus.appdata.xml"
+DESKTOP = RECIPE_DIR / "io.github.rmccann_hub.Platterpus.desktop"
+
+
+def _desktop_field(key: str) -> str:
+    """One ``Key=value`` field of the recipe's .desktop file."""
+    for line in DESKTOP.read_text(encoding="utf-8").splitlines():
+        if line.startswith(f"{key}="):
+            return line[len(key) + 1 :].strip()
+    pytest.fail(f"no {key}= line in {DESKTOP.name}")
+
+
+def _appstream_root() -> ET.Element:
+    """The AppStream file, parsed. Raises if it is not well-formed XML."""
+    return ET.fromstring(APPSTREAM.read_bytes())  # noqa: S314 — our own committed file, not untrusted input
+
+
+def test_the_appstream_file_is_the_one_python_appimage_bundles() -> None:
+    """One file, under the one ending python-appimage reads, and nothing its
+    template step would rewrite. A second `*.appdata.xml` would be a coin toss
+    (it takes `glob(...)[0]`); a `*.metainfo.xml` would be left out in silence."""
+    assert sorted(p.name for p in RECIPE_DIR.glob("*.appdata.xml")) == [APPSTREAM.name]
+    assert not list(RECIPE_DIR.glob("*.metainfo.xml")), (
+        "python-appimage ignores *.metainfo.xml; name it *.appdata.xml"
+    )
+    # Its template step replaces `{{ word }}` with a value, or with the bare word
+    # (python_appimage/utils/template.py:12-28), so braces would not survive.
+    assert "{{" not in APPSTREAM.read_text(encoding="utf-8")
+    # The old home holds no copy, so nothing can edit a file the build never reads.
+    assert not list((REPO_ROOT / "data").glob("*.xml"))
+
+
+def test_the_appstream_file_names_the_desktop_file_it_describes() -> None:
+    """Its id is the freedesktop app-id, which is the .desktop file's name and
+    the icon's, and its launchable is that file. A software centre that cannot
+    tie the two together shows the entry without a way to start it."""
+    from platterpus.paths import APP_ID
+
+    root = _appstream_root()
+    assert root.tag == "component"
+    assert root.get("type") == "desktop-application"
+    assert root.findtext("id") == APP_ID == DESKTOP.stem == _desktop_field("Icon")
+    launchable = root.find("launchable")
+    assert launchable is not None
+    assert launchable.get("type") == "desktop-id"
+    assert launchable.text == DESKTOP.name
+    # Two surfaces answer "what is this app called and what is it": one answer.
+    assert root.findtext("name") == _desktop_field("Name")
+    assert root.findtext("summary") == _desktop_field("Comment")
+
+
+def test_the_appstream_file_carries_what_the_spec_asks_of_an_app() -> None:
+    """The fields the AppStream specification asks of a desktop application,
+    with the project licence read from `pyproject.toml`, not restated here."""
+    root = _appstream_root()
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    licence = re.search(r'^license = "(?P<spdx>[^"]+)"$', pyproject, re.MULTILINE)
+    assert licence is not None, "pyproject.toml states no SPDX `license`"
+    assert root.findtext("project_license") == licence.group("spdx")
+    assert root.findtext("metadata_license") == "CC0-1.0"
+    description = root.find("description")
+    assert description is not None and len(description.findall("p")) >= 1
+    rating = root.find("content_rating")
+    assert rating is not None and rating.get("type") == "oars-1.1"
+    urls = {u.get("type"): u.text for u in root.findall("url")}
+    assert (urls.get("homepage") or "").startswith("https://github.com/"), urls
+    releases = root.findall("releases/release")
+    assert releases, "no <release>: software centres show no version"
+    for release in releases:
+        assert re.fullmatch(r"\d+\.\d+\.\d+", release.get("version", "")), (
+            release.attrib
+        )
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", release.get("date", "")), (
+            release.attrib
+        )
+
+
+def test_the_appstream_file_passes_appstreamcli_where_it_is_installed() -> None:
+    """The validator software centres use, run where it exists (it is not in CI's
+    image). Pedantic notes pass; a warning or an error fails. Measured
+    2026-12-19 with appstreamcli 1.0.2: one pedantic note, that the id has a
+    capital letter, which the app-id has had since 0.1 and every user's menu
+    entry carries."""
+    tool = shutil.which("appstreamcli")
+    if tool is None:
+        pytest.skip("appstreamcli is not installed here")
+    result = subprocess.run(
+        [tool, "validate", "--no-net", str(APPSTREAM)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+# --- The icon sizes, in the folders desktops read (TASKS R395) -------------
+#
+# python-appimage 1.4.7 installs ONE icon on its own: the first `<Icon=>.png` or
+# `.svg` in the recipe, at `usr/share/icons/hicolor/<W>x<H>/apps/`, its size read
+# from the PNG header (commands/build/app.py:193-225). The smaller sizes live in
+# the recipe's `usr/` tree, laid out as they land, and the build hands that tree to
+# python-appimage as `--extra-data`, which copies it into the AppDir's `usr/`
+# (app.py:293-301). Until 2026-12-19 they sat in `assets/icons/` as `-<N>.png`,
+# with a copy of the 512 px icon and a `favicon.png` equal to the 32 px one, and
+# no build read any of them (the R366 sweep).
+
+APP_ID_NAME = "io.github.rmccann_hub.Platterpus"
+ICON_TREE = RECIPE_DIR / "usr"
+_HICOLOR_ICON = re.compile(
+    rf"usr/share/icons/hicolor/(?P<w>\d+)x(?P<h>\d+)/apps/{re.escape(APP_ID_NAME)}\.png"
+)
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    """Width and height from a PNG's IHDR, which is how python-appimage reads it."""
+    head = path.read_bytes()[:24]
+    assert head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR", path
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def _tree_icons() -> list[Path]:
+    return sorted(p for p in ICON_TREE.rglob("*") if p.is_file())
+
+
+def _load_make_icon() -> ModuleType:
+    """`build/make_icon.py` by path: `build/` is not a package."""
+    spec = importlib.util.spec_from_file_location(
+        "make_icon", BUILD_DIR / "make_icon.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_each_icon_in_the_tree_is_the_size_its_folder_names() -> None:
+    """A desktop picks the icon by its folder; a 32 px file in `48x48/` would be
+    scaled, blurred, where a sharp one was promised. Nothing but icons is in the
+    tree, since everything under it is copied into the AppImage."""
+    icons = _tree_icons()
+    assert len(icons) >= 6, f"only {len(icons)} files in the icon tree"
+    for icon in icons:
+        rel = icon.relative_to(RECIPE_DIR).as_posix()
+        match = _HICOLOR_ICON.fullmatch(rel)
+        assert match is not None, f"{rel} is not an icon at a hicolor path"
+        size = (int(match.group("w")), int(match.group("h")))
+        assert size[0] == size[1], rel
+        assert _png_size(icon) == size, f"{rel} is {_png_size(icon)}"
+
+
+def test_one_icon_per_size_and_the_recipe_icon_is_the_512() -> None:
+    """python-appimage takes `glob(<Icon=>.*)` and the first .png or .svg in it,
+    so a second one would be a coin toss. Its 512 px icon fills `512x512/`, so the
+    tree does not repeat it, and no two icons anywhere are the same bytes."""
+    recipe_icons = [
+        p
+        for p in RECIPE_DIR.glob(f"{_desktop_field('Icon')}.*")
+        if p.suffix in (".png", ".svg")
+    ]
+    assert [p.name for p in recipe_icons] == [f"{APP_ID_NAME}.png"]
+    assert _png_size(recipe_icons[0]) == (512, 512)
+    assert not (ICON_TREE / "share" / "icons" / "hicolor" / "512x512").exists()
+    every = [recipe_icons[0], *_tree_icons()]
+    digests = [hashlib.sha256(p.read_bytes()).hexdigest() for p in every]
+    assert len(set(digests)) == len(digests), "two icons are the same file"
+    # The old folder is gone, so no copy waits there to be edited instead.
+    assert not list((REPO_ROOT / "assets" / "icons").glob("*.png"))
+
+
+def test_make_icon_writes_exactly_the_icons_that_are_committed() -> None:
+    """The script's outputs and the committed icons are one set, each at the size
+    the script draws it. Otherwise the next `make_icon.py` run brings back a
+    deleted file, or leaves a committed size behind un-redrawn."""
+    make_icon = _load_make_icon()
+    outputs: list[tuple[Path, int]] = make_icon.outputs()
+    written = {path: size for path, size in outputs}
+    committed = {RECIPE_DIR / f"{APP_ID_NAME}.png", *_tree_icons()}
+    assert set(written) == committed
+    for path, size in written.items():
+        assert _png_size(path) == (size, size), path
+
+
+def test_the_readme_logo_is_a_committed_icon() -> None:
+    """The README's logo was the one `assets/icons/` file anything read; it now
+    points into the tree, and must keep pointing at a file that exists."""
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    src = re.search(r'<img src="(?P<src>[^"]+)"', readme)
+    assert src is not None, "the README shows no logo"
+    assert (REPO_ROOT / src.group("src")).is_file(), src.group("src")
+    assert src.group("src").startswith("build/python-appimage/usr/share/icons/")
+
+
+def test_the_build_hands_python_appimage_the_icon_tree() -> None:
+    """Both ways the build runs python-appimage (downloaded base image, or one
+    named by PLATTERPUS_BASE_IMAGE) pass the tree, so neither ships without it."""
+    script = (BUILD_DIR / "build_appimage.sh").read_text(encoding="utf-8")
+    assert 'EXTRA_DATA=(--extra-data "$RECIPE_DIR/usr")' in script
+    calls = re.findall(
+        r'python3 -m python_appimage build app "\$RECIPE_DIR" \\\n([^\n]*)', script
+    )
+    assert len(calls) == 2, calls
+    assert all(call.rstrip().endswith('"${EXTRA_DATA[@]}"') for call in calls), calls
+
+
+def _desktop_files_check(script: str) -> str:
+    """The `check_desktop_files` function, exactly as the build defines it."""
+    start = script.index("# >>> DESKTOP_FILES\n")
+    return script[start : script.index("# <<< DESKTOP_FILES\n", start)]
+
+
+def test_the_build_refuses_an_appimage_missing_a_desktop_file(tmp_path: Path) -> None:
+    """The build unpacks the finished AppImage and checks it carries the
+    .desktop file, the AppStream file and every icon, and not the base Python's
+    AppStream entry, before it repacks it. This runs that function's own text
+    against a tree laid out from the recipe: whole, then one icon short, then
+    with Python's entry left in."""
+    script = (BUILD_DIR / "build_appimage.sh").read_text(encoding="utf-8")
+    zsync = script[script.index('echo "[4/4]') :]
+    assert zsync.index("check_desktop_files squashfs-root") < zsync.index(
+        '"$tool" --no-appstream'
+    ), "the check must run on the unpacked AppImage before it is repacked"
+
+    root = tmp_path / "squashfs-root"
+    wanted = [
+        f"usr/share/applications/{APP_ID_NAME}.desktop",
+        f"usr/share/metainfo/{APP_ID_NAME}.appdata.xml",
+        f"usr/share/icons/hicolor/512x512/apps/{APP_ID_NAME}.png",
+        *(p.relative_to(RECIPE_DIR).as_posix() for p in _tree_icons()),
+    ]
+    for rel in wanted:
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(b"x")
+    program = _desktop_files_check(script) + 'check_desktop_files "$1" "$2"\n'
+
+    def run() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", "-c", program, "check", str(root), str(RECIPE_DIR)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+
+    whole = run()
+    assert whole.returncode == 0, whole.stdout + whole.stderr
+    assert f"carries all {len(wanted)} desktop files" in whole.stdout
+
+    missing = f"usr/share/icons/hicolor/48x48/apps/{APP_ID_NAME}.png"
+    (root / missing).unlink()
+    short = run()
+    assert short.returncode == 1
+    assert f"the AppImage has no {missing}" in short.stderr
+    (root / missing).write_bytes(b"x")
+
+    (root / "usr/share/metainfo/python3.14.9.appdata.xml").write_text("x")
+    stray = run()
+    assert stray.returncode == 1
+    assert "base Python's AppStream entry" in stray.stderr

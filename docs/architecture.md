@@ -2144,6 +2144,27 @@ substitution snippet). It was found by the bundled-verifier step, which asked a
 branch build for a module the branch had added. **Any hardware test run on a
 non-release AppImage artifact before this date tested the previous release.**
 
+**What the AppImage carries for desktops and software centres** (TASKS R395, the
+owner's *"Standard places, drop duplicates"* of 2026-12-19). python-appimage builds
+these from the recipe folder, `build/python-appimage/`, by its own rules (read in
+python-appimage 1.4.7, the release lock's version, `python_appimage/commands/build/app.py`):
+
+| In the AppImage | From the recipe | python-appimage's rule |
+|---|---|---|
+| `usr/share/applications/io.github.rmccann_hub.Platterpus.desktop` | the `.desktop` file | the first `*.desktop`, through its template step (`:169-190`) |
+| `usr/share/metainfo/io.github.rmccann_hub.Platterpus.appdata.xml` | the AppStream file | the first `*.appdata.xml`, and no other ending; it removes the base Python's own entry (`:228-240`) |
+| `usr/share/icons/hicolor/512x512/apps/io.github.rmccann_hub.Platterpus.png` | `io.github.rmccann_hub.Platterpus.png` | the first `<Icon=>.png` or `.svg`, at the size its PNG header gives; **one icon only** (`:193-225`) |
+| `usr/share/icons/hicolor/<N>x<N>/apps/io.github.rmccann_hub.Platterpus.png`, N = 16 to 256 | the recipe's `usr/` tree | `build app --extra-data`, which copies a folder under `$APPDIR/` by its name, merging into what is there (`:293-301`); `build_appimage.sh` passes `--extra-data "$RECIPE_DIR/usr"` |
+
+Its template step replaces any word written between two pairs of curly braces in
+the `.desktop` and AppStream files, so neither uses them. After python-appimage
+packs the AppImage, `build_appimage.sh` unpacks it for the zsync step and, before
+repacking, checks every file above is there and the base Python's AppStream entry
+is not (`check_desktop_files`; `tests/test_build_harness.py` runs that function's
+text against a tree missing one icon). `build/make_icon.py` draws all seven icons
+from `assets/platterpus-logo.svg`, one file per size. At a release the AppStream file gains the new
+version as its first `<release>` line (*Testing the release flow*, step 1, below).
+
 **Testing `main`.** Every push to `main` runs the **AppImage** workflow. Confirm
 it's green in the **Actions** tab. To test the actual binary, open the latest
 `AppImage` run and download the `platterpus-x86_64.AppImage` artifact, then:
@@ -2171,8 +2192,11 @@ AppImage. Two ways to get one:
 
 **Testing the release flow.**
 
-1. Bump `__version__` in `src/platterpus/__init__.py` and add a `CHANGELOG.md`
-   entry.
+1. Bump `__version__` in `src/platterpus/__init__.py`, add a `CHANGELOG.md`
+   entry, and add the version, dated as that entry's heading, as the first
+   `<release>` line of `build/python-appimage/io.github.rmccann_hub.Platterpus.appdata.xml`
+   (software centres show it; `tests/test_no_stale_version_claims.py` fails until
+   it is there).
 2. `git tag vX.Y.Z && git push origin vX.Y.Z` — or, from a cloud session
    (tag pushes are proxy-blocked), dispatch the **Release** workflow with the
    tag as input (it creates the tag itself).
@@ -2270,10 +2294,14 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
   - **(1)** bump the version in **`src/platterpus/__init__.py` (`__version__`)** — the *single
     source*; `pyproject.toml` reads it dynamically, so do **not** add a version there;
   - **(2)** move the `CHANGELOG.md` `[Unreleased]` entries under a new `## [X.Y.Z] — <date>` heading
-    with a matching compare link;
+    with a matching compare link, and add `<release version="X.Y.Z" date="<date>"/>` as the first
+    line of `<releases>` in the AppImage's AppStream file,
+    `build/python-appimage/io.github.rmccann_hub.Platterpus.appdata.xml` (what software centres
+    show as the version; TASKS R395);
   - **(3)** run **`pytest tests/test_no_stale_version_claims.py`** — the version-bump gate: it fails
     until the CHANGELOG has a section *and* a compare link for the new version, the `[Unreleased]`
-    link points at it, and README/SECURITY name the new minor and carry its stamp, **and until
+    link points at it, the AppStream file's first `<release>` names it with the CHANGELOG's date,
+    and README/SECURITY name the new minor and carry its stamp, **and until
     `docs/eac-parity.md`'s *Checked for release* line and `TASKS.md`'s *Roadmap checked for
     release* line both name the new version**: re-check the parity data for the release first
     (Part H.7's table against `TASKS.md`, every F3 grade the release changes, the README's

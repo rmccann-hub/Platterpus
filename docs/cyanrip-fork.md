@@ -7,7 +7,7 @@ Why Platterpus maintains a fork of cyanrip at all, what the alternatives were, h
 - **[Part A — Engine strategy](#part-a--engine-strategy--fork--combine--upgrade-feasibility)** — long-horizon *research*: a menu of options, explicitly not a commitment, including the licensing analysis that gates all of it and the §10 per-gap option menu.
 - **[Part B — Soft-fork mechanics](#part-b--soft-fork-mechanics--setup-patches-re-merge-discipline)** — the concrete, executable half: branch layout, the patches we carry, how the container builds it, and the re-merge discipline that keeps the diff small.
 - **[Part C — What we want from upstream](#part-c--what-we-want-from-upstream--the-ranked-ask-list)** — the ranked ask list: every improvement we want from cyanrip, each with the evidence that motivates it, and an explicit list of asks we decided **not** to make. **Part C §6 is worth reading on its own:** corrections to our **own** record found while assembling the list. **Part C §7** holds the asks from the 2026-11-25 audit.
-- **[Part D — The upstream PR roadmap](#part-d--the-upstream-pr-roadmap-contributor-instructions)** — *how* an ask becomes a merged pull request: the contributor-facing roadmap, in priority order, with the uncertainties flagged rather than smoothed over. The `scripts/cyanrip/` kit executes it.
+- **[Part D — The upstream PR roadmap](#part-d--the-upstream-pr-roadmap-contributor-instructions)** — *how* an ask becomes a merged pull request: the contributor-facing roadmap, in priority order, with the uncertainties flagged rather than smoothed over.
 - **[Part E — Known issues](#part-e--known-issues-handed-to-the-fork-outside-the-handshake-closed-2026-08-15)** — **CLOSED 2026-08-15, a record, not a live list:** the ten evidence-backed issues handed to the fork on 2026-08-14 (not a handshake lap), how each was dispositioned, and what we checked and dropped.
 
 For the **binding release protocol** with the fork see [`cyanrip-handshake.md`](cyanrip-handshake.md); for the arguments we hand cyanrip and the output we parse see [`dependency-contracts.md`](dependency-contracts.md) and the generated [`cyanrip-consumer-contract.md`](cyanrip-consumer-contract.md).
@@ -163,7 +163,7 @@ fork/combine option open.
 
 ### 6. Open research tasks (append findings here as we learn)
 
-- [x] **Gauge cyanrip upstream's activity + PR responsiveness (gates Option 0) — done 2026-07-08.** *Development:* `master` is live (last commit 2026-03-25; ~25–30 commits/yr). *Releases:* stalled — last tag v0.9.3.1 is ~2 yr old. *Responsiveness:* the maintainer **does merge external PRs, but slowly** (contact/cadence facts live in the roadmap's **Process** block — [Part D](#part-d--the-upstream-pr-roadmap-contributor-instructions) of this file — the canonical home; PR #115, pregap/HTOA, is open and actively reviewed). **Conclusion — a fork is NOT warranted for "slow releases":** because Platterpus owns the `ripping` Distrobox container, we can build cyanrip **from any git commit** (our own topic branch *before* a merge, or upstream `master` *after*), so cyanrip's release cadence never gates us — the "slow releases → must fork" reasoning dissolves. The real, smaller decision is **build-cyanrip-from-source in the container vs. a distro package** (a maintenance choice, not a fork). Escalate to a **soft fork** (upstream `master` + our small rebased patch set) only if a needed PR is *declined or stalls indefinitely*; a **hard fork / consolidated tree (§7)** stays behind the §5 gates + a KDD-18 amendment. (Upstream conventions/CI: see the roadmap's Process block.) **The soft fork now exists** (decided 2026-07-08): runbook in [Part B](#part-b--soft-fork-mechanics--setup-patches-re-merge-discipline) of this file, execution kit in `scripts/cyanrip/` — two contributions prepared (the `-a`/`-t` colon fix ⭐ and full encoder opts). The "map cyanrip's FFmpeg flag surface" question below was answered **negatively** the same day: cyanrip hardcodes `compression_level` and opens encoders with no options dict — hence the prepared encoder-opts contribution.
+- [x] **Gauge cyanrip upstream's activity + PR responsiveness (gates Option 0) — done 2026-07-08.** *Development:* `master` is live (last commit 2026-03-25; ~25–30 commits/yr). *Releases:* stalled — last tag v0.9.3.1 is ~2 yr old. *Responsiveness:* the maintainer **does merge external PRs, but slowly** (contact/cadence facts live in the roadmap's **Process** block — [Part D](#part-d--the-upstream-pr-roadmap-contributor-instructions) of this file — the canonical home; PR #115, pregap/HTOA, is open and actively reviewed). **Conclusion — a fork is NOT warranted for "slow releases":** because Platterpus owns the `ripping` Distrobox container, we can build cyanrip **from any git commit** (our own topic branch *before* a merge, or upstream `master` *after*), so cyanrip's release cadence never gates us — the "slow releases → must fork" reasoning dissolves. The real, smaller decision is **build-cyanrip-from-source in the container vs. a distro package** (a maintenance choice, not a fork). Escalate to a **soft fork** (upstream `master` + our small rebased patch set) only if a needed PR is *declined or stalls indefinitely*; a **hard fork / consolidated tree (§7)** stays behind the §5 gates + a KDD-18 amendment. (Upstream conventions/CI: see the roadmap's Process block.) **The soft fork now exists** (decided 2026-07-08): runbook in [Part B](#part-b--soft-fork-mechanics--setup-patches-re-merge-discipline) of this file, execution kit in the former `scripts/cyanrip/` (retired 2026-12-19, TASKS R395; its paste text is Part B §3) — two contributions prepared (the `-a`/`-t` colon fix ⭐ and full encoder opts). The "map cyanrip's FFmpeg flag surface" question below was answered **negatively** the same day: cyanrip hardcodes `compression_level` and opens encoders with no options dict — hence the prepared encoder-opts contribution.
 - [ ] Inventory exactly what the previous backend does that cyanrip doesn't (gap-detection
       method, log fields, `.cue`/`.toc` output) — gates Option 3.
 - [x] Map cyanrip's FFmpeg flag surface for what we want (FLAC compression level,
@@ -585,19 +585,22 @@ which is the `ripping`-container / real-hardware environment, not the cloud
 session. Treat every patch here as **reviewed-but-unbuilt** until it compiles in
 that environment and passes a smoke rip.
 
-**Execution kit.** [`scripts/cyanrip/`](../scripts/cyanrip/) holds the paste text
-for the one prepared contribution still open, §3's encoder arguments
-(`issue-encoder-opts.md`). This doc stays the *rationale + reference*; **the kit's
-`issue-*.md` file is the canonical (and only) paste text**; since 2026-07-21 this
-doc links to it instead of carrying a copy (a one-word drift between the old
-duplicate copies is what forced the choice). *Retired 2026-12-14 (TASKS R241):*
+**The paste text is in §3 (*Upstream issue text*), and only there.** Until
+2026-12-19 it was a kit of its own, the former `scripts/cyanrip/` (a README and the
+former `issue-encoder-opts.md`), which this doc linked to rather than copied
+(a one-word drift between two copies forced that choice on 2026-07-21). The kit
+had shrunk to that one issue and restated this Part around it, and by 2026-12-19
+the two disagreed on the flag's name; on the owner's word of that day (*"remove
+them … keep it simple, standard, easy"*, TASKS R395) the issue text moved into §3,
+inside a code fence so it can be copied whole, and the kit was deleted. Everything
+it held is in §0, §1, §3 and §5. *Retired 2026-12-14 (TASKS R241):*
 the colon half of the kit, which upstream's own fix had superseded (§2) and the
 setup wizard's fork build had replaced: the fork-setup script (the former
 `setup-fork.sh`), the verified, dry-run-first colon patcher and its tests (the
 former `apply-colon-fix.py`), the meson/ninja build script (the former
 `build.sh`), the colon issue and pull-request bodies (the former `issue-colon.md`
 and `pr-colon.md`) and the proof harness (the former `verify-meta-colon.c`). All
-are in git history; the kit's README says why each went.
+are in git history, with the kit's README, which said why each went.
 
 ---
 
@@ -826,34 +829,59 @@ text are the three touch points):
    /* leftover unrecognised opts remain in `opts` → warn, then av_dict_free */
    ```
 3. Keep `avctx->compression_level = cfmt->compression_level` as the default; a
-   user `-O compression_level=…` overrides it via the dict (options applied in
-   `avcodec_open2` win). Document that unknown options warn but don't abort.
+   user `--enc-opt compression_level=…` overrides it via the dict (options applied
+   in `avcodec_open2` win). Document that unknown options warn but don't abort.
 
-> **The letter in this sketch cannot be used:** `-O` is cyanrip's overread flag, on
-> 0.9.3.x and on every later build (`cyanrip@64bc315e:src/cyanrip_main.c:2430` on the
-> fork). The correction, and how to pick a name, is Part C §2.7;
+> **Why not `-O`, the letter this sketch first used:** `-O` is cyanrip's overread
+> flag, on 0.9.3.x and on every later build (`cyanrip@64bc315e:src/cyanrip_main.c:2430`
+> on the fork). The correction, and how to pick a name, is Part C §2.7;
 > since genopt replaced getopt, every option also has a long name, so a long-only
-> `--enc-opt` is available on `master`.
+> `--enc-opt` is available on `master`. (The sketch said `-O` in three more places
+> until 2026-12-19, TASKS R395.)
 
-This preserves every current default (no `-O` → identical output) and adds the
-full encoder surface.
+This preserves every current default (no `--enc-opt` → identical output) and adds
+the full encoder surface.
 
 #### Upstream issue text
 
-The canonical, paste-ready issue body lives in the kit:
-**[`scripts/cyanrip/issue-encoder-opts.md`](../scripts/cyanrip/issue-encoder-opts.md)**
-(sanity-check the flag name with the maintainer first — see the kit README).
+The one paste-ready copy (the former `issue-encoder-opts.md`, moved here word for
+word on 2026-12-19, TASKS R395). **Before you paste it,** ask the maintainer about
+the flag's name (IRC `#cyanrip`, or this issue itself): the wiring touches the
+option parser, the settings structs and `--help`, so the name is worth settling
+before a pull request is built. Then follow §1's layout: a `feat/encoder-opts`
+topic branch off upstream `master`, one focused commit, the issue before the pull
+request. The issue goes in from a browser or from a session seeded with the fork
+(§0 says why not from here); copy the title and the body inside the fence, and
+nothing else, so no Platterpus footer goes with it.
+
+```markdown
+Title: Allow passing arbitrary libavcodec encoder options (e.g. FLAC `compression_level`) instead of only the hardcoded per-format default
+
+`setup_out_avctx()` sets `avctx->compression_level = cfmt->compression_level`
+from the format table and `cyanrip_init_track_encoding()` calls
+`avcodec_open2(…, NULL)`, so there's no way to change the FLAC compression level
+or set any other libavcodec encoder option. For archival vs. speed trade-offs
+(and codec tuning generally) it'd help to expose the encoder option surface.
+
+**Proposal:** a repeatable long option, `--enc-opt key=value` (`-O` is already overread, so it cannot be reused), that builds an `AVDictionary` passed to
+`avcodec_open2` (per track, via `av_dict_copy`). Generic across codecs; defaults
+unchanged when unused; unknown keys warn rather than abort. Happy to open a PR if
+this direction is acceptable — worth a quick sanity-check on the flag
+name/behaviour first.
+```
+
 In brief: `setup_out_avctx()` hardcodes `compression_level` and
 `cyanrip_init_track_encoding()` opens the encoder with `avcodec_open2(…, NULL)`,
 so no libavcodec encoder option is reachable; the proposal is the repeatable
 `--enc-opt key=value` → `AVDictionary` design from §3 above (`-O` is cyanrip's
-over-read flag, `cyanrip@49cabfc8:src/cyanrip_main.c:4752`; the kit had it right).
+over-read flag, `cyanrip@49cabfc8:src/cyanrip_main.c:4752`).
 
 #### Platterpus-side use — AFTER it's live
 
 Add a validated Settings field (e.g. FLAC compression level, and/or a raw
 encoder-options string) that flows through `RipParameters` → the cyanrip argv
-builder as `-O …`, routed like every other flag (`docs/dependency-contracts.md`).
+builder as `--enc-opt …` (or whatever name upstream accepts), routed like every
+other flag (`docs/dependency-contracts.md`).
 Keep FLAC-as-max the default so archival output is unchanged unless the user opts
 out.
 
@@ -978,7 +1006,7 @@ cyanrip built it.
 > |---|---|
 > | **Part D** (below) | The **process** — do you need collaborator access (no), who the maintainer is, upstream style/CI/responsiveness, and the ranked *PR* list as of 2026-07-07 |
 > | **Part B** (above) | The **runbook** — fork/branch layout, re-merge discipline, and the two already-prepared patches |
-> | [`scripts/cyanrip/`](../scripts/cyanrip/) | The **execution kit** — the canonical paste-ready issue body for the encoder-arguments ask (the colon half was retired 2026-12-14, TASKS R241) |
+> | **Part B §3** (above) | The **paste text** — the one paste-ready issue body for the encoder-arguments ask (in the former `scripts/cyanrip/` kit until 2026-12-19, TASKS R395; the colon half was retired 2026-12-14, TASKS R241) |
 > | **Part A** (above) | The **long-horizon options** — fork/combine feasibility, licensing, the §10 per-gap menu |
 > | This part (Part C) | The **ask list** — *what* we want changed in cyanrip, ranked, with first-party evidence and an honest audio-vs-record verdict per item |
 >
@@ -1585,10 +1613,10 @@ side first. Do not write code against this.
 #### 2.7 The two already-prepared asks — pointers, plus one correction
 
 Both were researched, patched and paste-ready; this file does not restate them.
-Runbook: Part B §2 and §3. Paste text:
-[`scripts/cyanrip/issue-encoder-opts.md`](../scripts/cyanrip/issue-encoder-opts.md)
-(the colon fix's issue and pull-request bodies were retired on 2026-12-14, TASKS
-R241, with the rest of the colon kit).
+Runbook: Part B §2 and §3. Paste text: Part B §3, *Upstream issue text* (the former
+`issue-encoder-opts.md` until 2026-12-19, TASKS R395; the colon fix's issue and
+pull-request bodies were retired on 2026-12-14, TASKS R241, with the rest of the
+colon kit).
 
 - **⭐ The `-a`/`-t` metadata colon fix** — a confirmed bug *at v0.9.3.1*;
   `append_missing_keys()` tokenises with `av_strtok(src, ":")` before
@@ -1622,9 +1650,11 @@ R241, with the rest of the colon kit).
   registers every option as `--<field name>` with `_` read as `-`
   (`cyanrip@b40c1f0:src/genopt.h:160`, `:472-479`), so `--acoustid-key` exists
   beside `-k` and a long-only option is possible. 0.9.3.x, on getopt, has no
-  long options.)* The kit
-  README already says to sanity-check the flag name with the maintainer first;
-  this is the specific reason why.
+  long options.)* Part B §3
+  already says to sanity-check the flag name with the maintainer first;
+  this is the specific reason why. *(Both now say `--enc-opt`: the kit had it
+  right, and the runbook's sketch was corrected on 2026-12-19, TASKS R366 and
+  R395.)*
 
 - **Structured/machine-readable output (`--json`)** — already recorded as the
   runner-up in `TASKS.md`. Unchanged assessment: valuable to every GUI
@@ -1912,8 +1942,7 @@ absence of any real `-Z` rip log in the repository.
 
 *Companion to **Part D below** (process + the
 2026-07 ranked PR list), **Part B above**
-(runbook + prepared patches), [`scripts/cyanrip/`](../scripts/cyanrip/)
-(execution kit), and
+(runbook + prepared patches, with the paste text in §3), and
 [`eac-parity.md`](eac-parity.md)
 (the external standard these rows are measured against). PR-first, adaptable to
 the upstream maintainer's call, and we never fake provenance.*
@@ -1981,10 +2010,11 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 > cyanrip contributions now exist *alongside* this ranked list — the `-a`/`-t`
 > **meta-colon parsing fix** (⭐ do first; verified patch + ASan/UBSan proof)
 > and **full libavcodec encoder options**. Runbook:
-> Part B of this file; one-command execution kit:
-> `scripts/cyanrip/` (paste-ready issue/PR bodies live there). *Since 2026-12-14
-> (TASKS R241) it holds only the encoder-options issue: the colon fix was
-> superseded upstream and its kit retired.*
+> Part B of this file; one-command execution kit: the former
+> `scripts/cyanrip/` (paste-ready issue/PR bodies lived there). *Since 2026-12-14
+> (TASKS R241) it held only the encoder-options issue: the colon fix was
+> superseded upstream and its kit retired. Since 2026-12-19 (TASKS R395) that
+> issue is in Part B §3 and the kit is gone.*
 
 > **What this is.** The concrete, *ordered* answer to "which upstream pull
 > requests would close our remaining ripper-engine gaps, in what order, and how
