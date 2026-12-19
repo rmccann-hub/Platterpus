@@ -812,7 +812,9 @@ Sketch (exact wiring to be finished against the full source when building — th
 getopt loop, the `cyanrip_settings`/`cyanrip_out_fmt` structs, and the `--help`
 text are the three touch points):
 
-1. A repeatable option, e.g. `-O key=value` (or `--enc-opt key=value`), parsed
+1. A repeatable option, `--enc-opt key=value` (not `-O`, which is cyanrip's
+   over-read flag: `cyanrip@49cabfc8:src/cyanrip_main.c:4752`; see the correction
+   further down), parsed
    into `AVDictionary *enc_opts` on the settings struct via
    `av_dict_set(&s->enc_opts, key, val, 0)`.
 2. Thread `enc_opts` into `cyanrip_init_track_encoding()` and open with a
@@ -844,7 +846,8 @@ The canonical, paste-ready issue body lives in the kit:
 In brief: `setup_out_avctx()` hardcodes `compression_level` and
 `cyanrip_init_track_encoding()` opens the encoder with `avcodec_open2(…, NULL)`,
 so no libavcodec encoder option is reachable; the proposal is the repeatable
-`-O key=value` → `AVDictionary` design from §3 above.
+`--enc-opt key=value` → `AVDictionary` design from §3 above (`-O` is cyanrip's
+over-read flag, `cyanrip@49cabfc8:src/cyanrip_main.c:4752`; the kit had it right).
 
 #### Platterpus-side use — AFTER it's live
 
@@ -3371,4 +3374,4 @@ The one thing worth asking of you, and it is §4 and §5 rather than a new item:
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*
