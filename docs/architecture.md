@@ -473,11 +473,18 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   child by its run's sequence number, a run removes only its own entry, and
   `cancel()` kills every child its watermark covers. Two operations never share a
   slot: the disc probe is `rip_backend.INFO_PROBE`, the version probe
-  `rip_backend.RIPPER_VERSION_PROBE` (`run_capture(..., slot="version")`), so one
-  operation's cancel never reaches the other. Why: the slot held one child and the
-  two probes shared it, so an overlapping run that finished first left the older
-  child where no cancel could find it, and on the owner's rig (2026-11-05) two
-  `cyanrip -I` read one drive until both timed out. A loop that retries on failure
+  `rip_backend.RIPPER_VERSION_PROBE` (`run_capture(..., slot="version")`), the
+  test script's `cyanrip` verb `rip_backend.SCRIPT_RIPPER_STEP` (`slot="script"`,
+  stopped by every path that stops a script step: `ScriptRunner.stop`, which the
+  console's Stop and close and the window's close reach, and the overdue kill),
+  so one operation's cancel never reaches the other, and a log names the
+  operation it is about. Why the verb's slot (TASKS R371, 2026-12-19): sharing
+  the disc probe's, a script rip killed at its limit was logged `ripper info
+  probe: timed out`, and a Rescan's cancel could kill a script's step. Why one
+  slot per operation at all: the slot held one child and the two probes shared
+  it, so an overlapping run that finished first left the older child where no
+  cancel could find it, and on the owner's rig (2026-11-05) two `cyanrip -I` read
+  one drive until both timed out. A loop that retries on failure
   (`CyanripImpl.version` trying each version flag) must stop on its own cancel
   (`ProbeCancelled`) rather than retry in a child the cancel did not cover.
 - **Every path that kills a ripper child also frees its drive.** A
