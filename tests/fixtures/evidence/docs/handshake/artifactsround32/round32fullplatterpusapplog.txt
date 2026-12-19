@@ -306,8 +306,8 @@
 2026-10-13 12:20:22,627 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (14 of 14 tracks)
 2026-10-13 12:20:22,629 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-10-13T12:20:22-04:00
 2026-10-13 12:20:22,689 INFO platterpus.workers.rip_worker: read-speed ladder: no step after pass 1: the drive reported no read errors
-2026-10-13 12:20:22,689 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -V (cwd=inherited)
-2026-10-13 12:20:22,979 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: /home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 3 -N --consumer platterpus/0.7.104 -c 1/1 -a album=secure reread 20261013t112919 platterpus-fork-g200530e:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261013T162022Z.json (cwd=/tmp/platterpus-refix-2fzw2by8)
+2026-10-13 12:20:22,689 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-10-13 12:20:22,979 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 3 -N --consumer platterpus/0.7.104 -c 1/1 -a album=secure reread 20261013t112919 platterpus-fork-g200530e:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261013T162022Z.json (cwd=/tmp/platterpus-refix-2fzw2by8)
 2026-10-13 12:20:23,268 DEBUG platterpus.workers.rip_worker: cyanrip │ Checking /dev/sr0 for cdrom...
 2026-10-13 12:20:23,269 DEBUG platterpus.workers.rip_worker: cyanrip │ 		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
 2026-10-13 12:20:23,269 DEBUG platterpus.workers.rip_worker: cyanrip │ 
@@ -493,41 +493,41 @@
 2026-10-13 12:41:20,649 DEBUG platterpus.workers.rip_worker: cyanrip │ Read stalls:    none (no read exceeded 10s)
 2026-10-13 12:41:20,649 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (1 of 14 tracks)
 2026-10-13 12:41:20,649 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-10-13T12:41:20-04:00
-2026-10-13 12:41:20,693 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -V (cwd=inherited)
-2026-10-13 12:41:21,221 INFO platterpus.ui.main_window_rip: rip finished: success=True log=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log
+2026-10-13 12:41:20,693 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-10-13 12:41:21,221 INFO platterpus.ui.main_window_rip: rip finished: success=True log=~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log
 2026-10-13 12:41:21,222 INFO platterpus.ui.main_window_rip: rip elapsed (actual): 3h 7m 59s; estimated before it began: 3h 7m 29s
-2026-10-13 12:41:21,246 DEBUG platterpus.drive_profile_store: drive profiles saved to /home/rmccann/.config/platterpus/drive_profiles.json
-2026-10-13 12:41:21,249 DEBUG platterpus.drive_profile_store: drive profiles saved to /home/rmccann/.config/platterpus/drive_profiles.json
-2026-10-13 12:41:21,296 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e (EAC-compatible).log
+2026-10-13 12:41:21,246 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-10-13 12:41:21,249 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-10-13 12:41:21,296 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e (EAC-compatible).log
 2026-10-13 12:41:21,296 WARNING platterpus.ui.main_window_rip: ⚠ Read stability: track 3 still didn't read identically even after an automatic re-rip — the album keeps the whole-disc pass's read, which may not be bit-perfect. Clean the disc and try again for a verified copy. See the report.
 2026-10-13 12:41:21,313 INFO platterpus.ui.main_window_rip: completion notification posted: Platterpus — rip complete — ⚠ Read stability: track 3 still didn't read identically even after an automatic re-rip — the album keeps the whole-disc pass's read, which may not be bit-perfect. Clean the disc and try again for a verified copy. See the report.
-2026-10-13 12:41:21,314 INFO platterpus.ui.main_window_rip: post-rip processing in /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e (tag=False, cover-art embed=True save=False, transcode=no)
-2026-10-13 12:41:21,314 INFO platterpus.ui.main_window_rip: starting CTDB verify for /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
-2026-10-13 12:41:21,330 INFO platterpus.ui.main_window_rip: starting FLAC verify for /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
-2026-10-13 12:41:21,351 INFO platterpus.ui.main_window_rip: computing SHA256 digests for /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:21,314 INFO platterpus.ui.main_window_rip: post-rip processing in ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e (tag=False, cover-art embed=True save=False, transcode=no)
+2026-10-13 12:41:21,314 INFO platterpus.ui.main_window_rip: starting CTDB verify for ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:21,330 INFO platterpus.ui.main_window_rip: starting FLAC verify for ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:21,351 INFO platterpus.ui.main_window_rip: computing SHA256 digests for ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
 2026-10-13 12:41:21,684 INFO platterpus.ui.main_window_rip: re-rip comparison: 2 track(s) identical; this rip has track(s) 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 the previous rip didn't.
-2026-10-13 12:41:23,314 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:23,314 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
 2026-10-13 12:41:31,043 INFO platterpus.ui.main_window_rip: Cover art: embedded in 14 track(s).
-2026-10-13 12:41:31,044 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
-2026-10-13 12:41:31,113 DEBUG platterpus.rip_files: rip file list taken from /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log (14 files)
-2026-10-13 12:41:31,116 DEBUG platterpus.rip_files: rip file list taken from /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log (14 files)
-2026-10-13 12:41:31,117 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
-2026-10-13 12:41:31,117 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:31,044 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:31,113 DEBUG platterpus.rip_files: rip file list taken from ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log (14 files)
+2026-10-13 12:41:31,116 DEBUG platterpus.rip_files: rip file list taken from ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e/secure reread 20261013t112919 platterpus-fork-g200530e.log (14 files)
+2026-10-13 12:41:31,117 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+2026-10-13 12:41:31,117 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
 2026-10-13 12:41:31,474 INFO platterpus.ui.main_window_rip: digests: 14 file(s) hashed (SHA256), 14 FLAC audio MD5(s) read
 2026-10-13 12:41:34,293 INFO platterpus.adapters.ctdb_client: CTDB lookup: http://db.cuetools.net/lookup2.php?version=3&ctdb=1&fuzzy=0&metadata=none&toc=0%3A14487%3A28067%3A49920%3A72570%3A90642%3A109175%3A128757%3A145662%3A159237%3A178332%3A200862%3A224510%3A246527%3A268707
 2026-10-13 12:41:38,168 INFO platterpus.ui.main_window_rip: FLAC verify: all 14 file(s) decode cleanly.
 2026-10-13 12:41:44,338 INFO platterpus.ui.main_window_rip: CTDB verify verdict: no_match
-2026-10-13 12:41:46,371 INFO platterpus.evidence_bundle: evidence bundle written: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/ripbundles/platterpusbundle20261013t164121z.tar.gz (14 file(s) in, 18 excluded, 3679979 bytes)
+2026-10-13 12:41:46,371 INFO platterpus.evidence_bundle: evidence bundle written: ~/platterpus-rig/platterpustestsession20261013t112919z/ripbundles/platterpusbundle20261013t164121z.tar.gz (14 file(s) in, 18 excluded, 3679979 bytes)
 2026-10-13 12:41:46,748 DEBUG platterpus.config: config carries setting(s) this version retired, ignored: ['recompress_flac_after_rip', 'test_script_allow_unsafe']
-2026-10-13 12:41:47,747 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -N -f (cwd=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips)
-2026-10-13 12:42:22,223 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -N --cache-probe -I (cwd=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips)
+2026-10-13 12:41:47,747 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -f (cwd=~/platterpus-rig/platterpustestsession20261013t112919z/rips)
+2026-10-13 12:42:22,223 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N --cache-probe -I (cwd=~/platterpus-rig/platterpustestsession20261013t112919z/rips)
 2026-10-13 12:43:41,671 INFO platterpus.adapters.cache_probe: cache probe on /dev/sr0: defeat=True cache_sectors=144 exit=0
 2026-10-13 12:43:41,774 WARNING platterpus.uiscript.runner: ui script L1347 info: cd-paranoia -A: cache 144 sectors, defeated, exit 0; output in cacheprobe1347.txt
-2026-10-13 12:43:42,273 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -N -l 1 (cwd=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips)
+2026-10-13 12:43:42,273 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -l 1 (cwd=~/platterpus-rig/platterpustestsession20261013t112919z/rips)
 2026-10-13 12:43:47,090 WARNING platterpus.diagnostics: platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 1
   tool: cyanrip
   exit code: 1
-  argv: /home/rmccann/.local/bin/cyanrip -N -l 1
+  argv: ~/.local/bin/cyanrip -N -l 1
   where: adapters.rip_backend.run_capture
   detail:
 Checking /dev/cdrom for cdrom...
@@ -544,21 +544,21 @@ Encoder errors: not applicable; no track was encoded
 Read stalls:    none (no read exceeded 10s)
 Rip completed:  no (aborted, 0 of 14 tracks)
 Ripping finished at 2026-10-13T12:43:47-04:00
-2026-10-13 12:43:47,898 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon (cwd=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips)
-2026-10-13 12:46:45,648 DEBUG platterpus.adapters.rip_backend: cyanrip: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff (cwd=/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips)
-2026-10-13 12:49:43,938 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:44,303 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:44,554 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:44,678 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:44,803 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:45,050 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
-2026-10-13 12:49:45,304 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
+2026-10-13 12:43:47,898 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon (cwd=~/platterpus-rig/platterpustestsession20261013t112919z/rips)
+2026-10-13 12:46:45,648 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff (cwd=~/platterpus-rig/platterpustestsession20261013t112919z/rips)
+2026-10-13 12:49:43,938 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:44,303 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:44,554 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:44,678 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:44,803 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:45,050 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-10-13 12:49:45,304 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
 2026-10-13 12:49:47,672 INFO platterpus.uiscript.runner: ui script run finished: {'pass': 424, 'fail': 0, 'error': 0, 'skipped': 0, 'blocked': 0, 'unreachable': 1, 'info': 5}
-2026-10-13 12:49:47,680 INFO platterpus.uiscript.runner: ui script run saved to /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run
+2026-10-13 12:49:47,680 INFO platterpus.uiscript.runner: ui script run saved to ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run
 2026-10-13 12:49:47,685 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
 2026-10-13 12:49:47,687 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
 2026-10-13 12:49:47,687 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
 2026-10-13 12:49:47,687 INFO platterpus.logging_setup: debug logging ENABLED
-2026-10-13 12:49:47,695 DEBUG platterpus.config: config saved to /home/rmccann/.config/platterpus/config.toml
+2026-10-13 12:49:47,695 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
 2026-10-13 12:49:47,695 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir, auto_launch_picard, debug_logging, force_overread, secure_rerip_dynamic, write_eac_log_after_rip, rip_goal, update_channel, ripper_channel)
 [evidence extract: 28005 cyanrip progress line(s) removed from docs/handshake/artifactsround32/round32fullplatterpusapplog.txt]

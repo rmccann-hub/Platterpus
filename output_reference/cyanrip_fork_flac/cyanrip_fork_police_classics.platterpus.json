@@ -15,7 +15,7 @@
     },
     "ripper_exit_code": 0,
     "ripper_argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -67,7 +67,7 @@
       "{track} - {title}"
     ],
     "ripper_argv_first_pass": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -114,7 +114,7 @@
       "-F",
       "{track} - {title}"
     ],
-    "ripper_command_display": "/home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 5 -N -c 1/1 -a album=Every Breath You Take∶ The Classics:album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title}"
+    "ripper_command_display": "~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 5 -N -c 1/1 -a album=Every Breath You Take∶ The Classics:album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title}"
   },
   "timing": {
     "elapsed_seconds": 4736,
@@ -133,13 +133,13 @@
       "cyanrip": {
         "present": true,
         "version": "0.9.4",
-        "location": "/home/rmccann/.local/bin/cyanrip",
+        "location": "~/.local/bin/cyanrip",
         "min_version_met": true
       },
       "metaflac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/metaflac",
+        "location": "~/.local/bin/metaflac",
         "min_version_met": true
       },
       "picard": {
@@ -157,7 +157,7 @@
       "flac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/flac",
+        "location": "~/.local/bin/flac",
         "min_version_met": true
       },
       "ffmpeg": {
@@ -169,7 +169,7 @@
       "cdparanoia": {
         "present": true,
         "version": "10.2",
-        "location": "/home/rmccann/.local/bin/cd-paranoia",
+        "location": "~/.local/bin/cd-paranoia",
         "min_version_met": true
       }
     }
@@ -6556,7 +6556,7 @@
       "2026-08-04 00:56:34,464 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (14 of 14 tracks)",
       "2026-08-04 00:56:34,464 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-08-04T00:56:34",
       "2026-08-04 00:56:34,753 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 5 unrecognised top-level line(s); first 5: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0']",
-      "2026-08-04 00:56:34,755 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: /home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 5 -N -c 1/1 -a album=Every Breath You Take∶ The Classics:album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} (cwd=/tmp/platterpus-refix-p0ihs6dt)",
+      "2026-08-04 00:56:34,755 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 5 -N -c 1/1 -a album=Every Breath You Take∶ The Classics:album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} (cwd=/tmp/platterpus-refix-p0ihs6dt)",
       "2026-08-04 00:56:35,026 DEBUG platterpus.workers.rip_worker: cyanrip │ Checking /dev/sr0 for cdrom...",
       "2026-08-04 00:56:35,027 DEBUG platterpus.workers.rip_worker: cyanrip │ \t\tCDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM",
       "2026-08-04 00:56:35,027 DEBUG platterpus.workers.rip_worker: cyanrip │ ",
@@ -15314,47 +15314,47 @@
       "2026-08-04 01:16:53,550 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (1 of 14 tracks)",
       "2026-08-04 01:16:53,550 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-08-04T01:16:53",
       "2026-08-04 01:16:53,705 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 5 unrecognised top-level line(s); first 5: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0']",
-      "2026-08-04 01:16:53,756 INFO platterpus.ui.main_window_rip: rip finished: success=True log=/home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log",
+      "2026-08-04 01:16:53,756 INFO platterpus.ui.main_window_rip: rip finished: success=True log=~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log",
       "2026-08-04 01:16:53,756 INFO platterpus.ui.main_window_rip: rip elapsed (actual): 1h 18m 56s",
       "2026-08-04 01:16:53,766 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 12 unrecognised top-level line(s); first 10: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0', '========================================================================', '[Platterpus auto-fix addendum]', 'The whole-disc log above records the FIRST read pass. The track(s)', \"below didn't match AccurateRip on the first pass and were re-ripped to secure them; the improved read was\", \"swapped in. Each CRC below is the SHIPPED file's and supersedes the\"]",
-      "2026-08-04 01:16:53,775 DEBUG platterpus.drive_profile_store: drive profiles saved to /home/rmccann/.config/platterpus/drive_profiles.json",
-      "2026-08-04 01:16:53,777 DEBUG platterpus.drive_profile_store: drive profiles saved to /home/rmccann/.config/platterpus/drive_profiles.json",
+      "2026-08-04 01:16:53,775 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json",
+      "2026-08-04 01:16:53,777 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json",
       "2026-08-04 01:16:53,823 WARNING platterpus.eac_log_export: unrecognised cyanrip gap mode(s) in '160 frame pregap in track 2, merging into track 1; 158 frame pregap in track 4, merging into track 3; 115 frame pregap i' — leaving EAC's Gap handling row unreported rather than guessing the policy",
-      "2026-08-04 01:16:53,824 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics (EAC-compatible).log",
+      "2026-08-04 01:16:53,824 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: ~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics (EAC-compatible).log",
       "2026-08-04 01:16:53,824 INFO platterpus.ui.main_window_rip: ✓ Auto-fix: track 5 read inconsistently, so it was re-ripped on its own — it now reads consistently and the better copy was kept.",
       "2026-08-04 01:16:53,828 INFO platterpus.ui.main_window_rip: completion notification posted: Platterpus — rip complete — Done — all 14 tracks ripped cleanly, no read errors. AccurateRip: 13/14 verified. 1 track partially accurate (offset-variant match).",
-      "2026-08-04 01:16:53,828 INFO platterpus.ui.main_window_rip: post-rip processing in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics (tag=False, cover-art embed=True save=False, recompress=False, transcode=no)",
-      "2026-08-04 01:16:53,828 INFO platterpus.ui.main_window_rip: starting CTDB verify for /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:16:53,829 INFO platterpus.ui.main_window_rip: starting FLAC verify for /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:16:53,830 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:16:53,830 INFO platterpus.ui.main_window_rip: computing SHA256 digests for /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:16:54,226 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/01 - Roxanne.flac",
-      "2026-08-04 01:16:54,613 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/02 - Can’t Stand Losing You.flac",
-      "2026-08-04 01:16:55,004 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/03 - Message in a Bottle.flac",
-      "2026-08-04 01:16:55,390 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/04 - Walking on the Moon.flac",
-      "2026-08-04 01:16:55,784 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/05 - Don’t Stand So Close to Me.flac",
-      "2026-08-04 01:16:56,173 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/06 - De Do Do Do, De Da Da Da.flac",
-      "2026-08-04 01:16:56,561 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/07 - Every Little Thing She Does Is Magic.flac",
-      "2026-08-04 01:16:56,949 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/08 - Invisible Sun.flac",
-      "2026-08-04 01:16:57,340 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/09 - Spirits in the Material World.flac",
-      "2026-08-04 01:16:57,730 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/10 - Every Breath You Take.flac",
-      "2026-08-04 01:16:58,120 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/11 - King of Pain.flac",
-      "2026-08-04 01:16:58,506 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/12 - Wrapped Around Your Finger.flac",
-      "2026-08-04 01:16:58,895 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/13 - Don’t Stand So Close to Me ’86.flac",
-      "2026-08-04 01:16:59,286 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/14 - Message in a Bottle (new classic rock mix).flac",
+      "2026-08-04 01:16:53,828 INFO platterpus.ui.main_window_rip: post-rip processing in ~/Music/rips/The Police/Every Breath You Take∶ The Classics (tag=False, cover-art embed=True save=False, recompress=False, transcode=no)",
+      "2026-08-04 01:16:53,828 INFO platterpus.ui.main_window_rip: starting CTDB verify for ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:16:53,829 INFO platterpus.ui.main_window_rip: starting FLAC verify for ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:16:53,830 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:16:53,830 INFO platterpus.ui.main_window_rip: computing SHA256 digests for ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:16:54,226 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/01 - Roxanne.flac",
+      "2026-08-04 01:16:54,613 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/02 - Can’t Stand Losing You.flac",
+      "2026-08-04 01:16:55,004 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/03 - Message in a Bottle.flac",
+      "2026-08-04 01:16:55,390 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/04 - Walking on the Moon.flac",
+      "2026-08-04 01:16:55,784 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/05 - Don’t Stand So Close to Me.flac",
+      "2026-08-04 01:16:56,173 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/06 - De Do Do Do, De Da Da Da.flac",
+      "2026-08-04 01:16:56,561 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/07 - Every Little Thing She Does Is Magic.flac",
+      "2026-08-04 01:16:56,949 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/08 - Invisible Sun.flac",
+      "2026-08-04 01:16:57,340 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/09 - Spirits in the Material World.flac",
+      "2026-08-04 01:16:57,730 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/10 - Every Breath You Take.flac",
+      "2026-08-04 01:16:58,120 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/11 - King of Pain.flac",
+      "2026-08-04 01:16:58,506 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/12 - Wrapped Around Your Finger.flac",
+      "2026-08-04 01:16:58,895 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/13 - Don’t Stand So Close to Me ’86.flac",
+      "2026-08-04 01:16:59,286 DEBUG platterpus.adapters.metaflac: wrote 1 tag(s) to ~/Music/rips/The Police/Every Breath You Take∶ The Classics/14 - Message in a Bottle (new classic rock mix).flac",
       "2026-08-04 01:16:59,286 INFO platterpus.ui.main_window_rip: colon-restore: fixed tags in 14 file(s)",
-      "2026-08-04 01:17:05,137 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:17:05,137 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
       "2026-08-04 01:17:13,977 INFO platterpus.adapters.cover_art: saved 1 extra cover image(s) for d14a7546-815b-43c6-8af6-35cff6cee1d0: ['back.jpg']",
       "2026-08-04 01:17:13,977 INFO platterpus.ui.main_window_rip: Cover art: embedded in 14 track(s).",
       "2026-08-04 01:17:13,988 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 12 unrecognised top-level line(s); first 10: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0', '========================================================================', '[Platterpus auto-fix addendum]', 'The whole-disc log above records the FIRST read pass. The track(s)', \"below didn't match AccurateRip on the first pass and were re-ripped to secure them; the improved read was\", \"swapped in. Each CRC below is the SHIPPED file's and supersedes the\"]",
-      "2026-08-04 01:17:13,988 DEBUG platterpus.rip_files: rip file list taken from /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
+      "2026-08-04 01:17:13,988 DEBUG platterpus.rip_files: rip file list taken from ~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
       "2026-08-04 01:17:13,998 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 12 unrecognised top-level line(s); first 10: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0', '========================================================================', '[Platterpus auto-fix addendum]', 'The whole-disc log above records the FIRST read pass. The track(s)', \"below didn't match AccurateRip on the first pass and were re-ripped to secure them; the improved read was\", \"swapped in. Each CRC below is the SHIPPED file's and supersedes the\"]",
-      "2026-08-04 01:17:13,998 DEBUG platterpus.rip_files: rip file list taken from /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
+      "2026-08-04 01:17:13,998 DEBUG platterpus.rip_files: rip file list taken from ~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
       "2026-08-04 01:17:14,007 DEBUG platterpus.parsers.cyanrip_log: cyanrip log: 12 unrecognised top-level line(s); first 10: ['Handshake:      round 7 lap 7 OPEN, verdict HOLD -- NOT a released build', 'Consumer:       not identified (no --consumer given)', 'Disc number:    1', 'Total discs:    1', 'Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0', '========================================================================', '[Platterpus auto-fix addendum]', 'The whole-disc log above records the FIRST read pass. The track(s)', \"below didn't match AccurateRip on the first pass and were re-ripped to secure them; the improved read was\", \"swapped in. Each CRC below is the SHIPPED file's and supersedes the\"]",
-      "2026-08-04 01:17:14,007 DEBUG platterpus.rip_files: rip file list taken from /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
-      "2026-08-04 01:17:14,009 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:17:14,009 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
-      "2026-08-04 01:17:14,010 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in /home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:17:14,007 DEBUG platterpus.rip_files: rip file list taken from ~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log (14 files)",
+      "2026-08-04 01:17:14,009 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:17:14,009 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
+      "2026-08-04 01:17:14,010 INFO platterpus.rip_files: verifying 14 file(s) this rip wrote in ~/Music/rips/The Police/Every Breath You Take∶ The Classics",
       "2026-08-04 01:17:14,248 INFO platterpus.ui.main_window_rip: SHA256 digests: 14 file(s) hashed",
       "2026-08-04 01:17:16,894 INFO platterpus.adapters.ctdb_client: CTDB lookup: http://db.cuetools.net/lookup2.php?version=3&ctdb=1&fuzzy=0&metadata=none&toc=0%3A14487%3A28067%3A49920%3A72570%3A90642%3A109175%3A128757%3A145662%3A159237%3A178332%3A200862%3A224510%3A246527%3A268707",
       "2026-08-04 01:17:20,760 INFO platterpus.ui.main_window_rip: FLAC verify: all 14 file(s) decode cleanly.",
@@ -15364,7 +15364,7 @@
   "artifacts": {
     "note": "Verbatim text of the files written beside this report, so this one file is enough to diagnose a rip without asking for the others. Text only — never audio (see CLAUDE.md critical rule #8).",
     "rip_log": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log",
+      "path": "~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.log",
       "exists": true,
       "bytes": 39244,
       "sha256": "d089f9edb34a0b42e795c8c314bf6db99efb59b519020b1b392e54776f91fd52",
@@ -15377,7 +15377,7 @@
       "source": "captured from the ripper's stdout (progress redraws excluded); complete even when the ripper was killed"
     },
     "eac_log": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics (EAC-compatible).log",
+      "path": "~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics (EAC-compatible).log",
       "exists": true,
       "bytes": 8620,
       "sha256": "1b186a9643b89e5ea454aa058e07d2a84c2660760de1db2baa872efc6da3ae68",
@@ -15385,7 +15385,7 @@
       "text": "Exact Audio Copy-compatible log generated by Platterpus\n  Rendered from a rip by cyanrip 0.9.4-rc1+platterpus.5-beta.1.\n  Ripper build: platterpus-fork-g9003e6f — the Platterpus fork of cyanrip. Pre-gap, sample-peak and per-track timing rows below come from fork-only output.\n  Generated by Platterpus 0.6.4b3 (build 1671c21).\n  FLAC encoder: flac 1.5.0, metaflac 1.5.0.\n  This is NOT a genuine EAC log, carries no EAC log checksum, and must\n  not be presented as an EAC rip. It mirrors EAC's layout — section\n  order, row wording and column alignment — so the two can be compared\n  directly. Rows the ripper does not report say so instead of guessing.\n\nExtraction logfile from 4. August 2026, 00:56\n\nThe Police / Every Breath You Take: The Classics\n\nUsed drive  : PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\nRead mode               : Secure\nUtilize accurate stream : (not reported by the ripper)\nDefeat audio cache      : Yes  (measured for this drive with cd-paranoia -A, not asserted from the ripper's log)\nMake use of C2 pointers : No\n\nRead offset correction                      : 667\nOverread into Lead-In and Lead-Out          : No\nFill up missing offset samples with silence : Yes\nDelete leading and trailing silent blocks   : No\nNull samples used in CRC calculations       : Yes\nUsed interface                              : Native Linux SCSI/MMC (libcdio-paranoia)\nGap handling                                : (not reported by the ripper)\n\nUsed output format              : FLAC\nSelected bitrate                : (n/a — lossless)\nQuality                         : (n/a — lossless)\nAdd ID3 tag                     : No\nCommand line compressor         : (none — cyanrip encodes in-process via libavcodec)\nAdditional command line options : (none — no external compressor is invoked)\n\n\nTOC of the extracted CD\n\n     Track |   Start  |  Length  | Start sector | End sector \n    ---------------------------------------------------------\n        1  |  0:00.00 |  3:13.12 |         0    |    14486   \n        2  |  3:13.12 |  3:01.05 |     14487    |    28066   \n        3  |  6:14.17 |  4:51.28 |     28067    |    49919   \n        4  | 11:05.45 |  5:02.00 |     49920    |    72569   \n        5  | 16:07.45 |  4:00.72 |     72570    |    90641   \n        6  | 20:08.42 |  4:07.08 |     90642    |   109174   \n        7  | 24:15.50 |  4:21.07 |    109175    |   128756   \n        8  | 28:36.57 |  3:45.30 |    128757    |   145661   \n        9  | 32:22.12 |  3:01.00 |    145662    |   159236   \n       10  | 35:23.12 |  4:14.45 |    159237    |   178331   \n       11  | 39:37.57 |  5:00.30 |    178332    |   200861   \n       12  | 44:38.12 |  5:15.23 |    200862    |   224509   \n       13  | 49:53.35 |  4:53.42 |    224510    |   246526   \n       14  | 54:47.02 |  4:55.55 |    246527    |   268706   \n\n\nTrack  1\n\n     Filename The Police/Every Breath You Take∶ The Classics/01 - Roxanne.flac\n\n     Pre-gap length  0:00:02.00\n\n     Peak level 94.3 %\n     Extraction speed 0.9 X\n     Extraction time 0:03:34\n     Track quality (not reported by the ripper)\n     Copy CRC B0D122E7\n     Accurately ripped (confidence 200)  [22B9924D]  (AR v2)\n     Copy OK\n\nTrack  2\n\n     Filename The Police/Every Breath You Take∶ The Classics/02 - Can’t Stand Losing You.flac\n\n     Pre-gap length  0:00:02.13\n\n     Peak level 94.3 %\n     Extraction speed 0.9 X\n     Extraction time 0:03:12\n     Track quality (not reported by the ripper)\n     Copy CRC 985AAE32\n     Accurately ripped (confidence 200)  [31C28378]  (AR v2)\n     Copy OK\n\nTrack  3\n\n     Filename The Police/Every Breath You Take∶ The Classics/03 - Message in a Bottle.flac\n\n     Peak level 97.6 %\n     Extraction speed 1.0 X\n     Extraction time 0:05:03\n     Track quality (not reported by the ripper)\n     Copy CRC 59D352DD\n     Accurately ripped (confidence 200)  [96DF8C22]  (AR v2)\n     Copy OK\n\nTrack  4\n\n     Filename The Police/Every Breath You Take∶ The Classics/04 - Walking on the Moon.flac\n\n     Pre-gap length  0:00:02.10\n\n     Peak level 98.9 %\n     Extraction speed 1.0 X\n     Extraction time 0:05:05\n     Track quality (not reported by the ripper)\n     Copy CRC 60D796AE\n     Accurately ripped (confidence 200)  [BB959D84]  (AR v2)\n     Copy OK\n\nTrack  5\n\n     Filename The Police/Every Breath You Take∶ The Classics/05 - Don’t Stand So Close to Me.flac\n\n     Pre-gap length  0:00:01.53\n\n     Peak level 94.3 %\n     Extraction speed 1.0 X\n     Extraction time 0:04:03\n     Track quality (not reported by the ripper)\n     Test CRC E0036697\n     Copy CRC E0036697  (Test and Copy CRC identical — confirmed across 5 secure re-reads)\n     Matched an offset-variant pressing — partially accurate (confidence 200)  [4CCBCF89]  (AR +450)\n     Copy OK\n\nTrack  6\n\n     Filename The Police/Every Breath You Take∶ The Classics/06 - De Do Do Do, De Da Da Da.flac\n\n     Peak level 97.6 %\n     Extraction speed 1.0 X\n     Extraction time 0:04:02\n     Track quality (not reported by the ripper)\n     Copy CRC B32769D6\n     Accurately ripped (confidence 200)  [34DA67DB]  (AR v2)\n     Copy OK\n\nTrack  7\n\n     Filename The Police/Every Breath You Take∶ The Classics/07 - Every Little Thing She Does Is Magic.flac\n\n     Pre-gap length  0:00:01.40\n\n     Peak level 98.9 %\n     Extraction speed 1.0 X\n     Extraction time 0:04:15\n     Track quality (not reported by the ripper)\n     Copy CRC CCBFF669\n     Accurately ripped (confidence 200)  [154797B6]  (AR v2)\n     Copy OK\n\nTrack  8\n\n     Filename The Police/Every Breath You Take∶ The Classics/08 - Invisible Sun.flac\n\n     Pre-gap length  0:00:01.13\n\n     Peak level 98.9 %\n     Extraction speed 1.0 X\n     Extraction time 0:03:37\n     Track quality (not reported by the ripper)\n     Copy CRC D723C1B0\n     Accurately ripped (confidence 200)  [1BF9F320]  (AR v2)\n     Copy OK\n\nTrack  9\n\n     Filename The Police/Every Breath You Take∶ The Classics/09 - Spirits in the Material World.flac\n\n     Pre-gap length  0:00:01.25\n\n     Peak level 98.9 %\n     Extraction speed 1.0 X\n     Extraction time 0:02:53\n     Track quality (not reported by the ripper)\n     Copy CRC 6F6E4A5F\n     Accurately ripped (confidence 200)  [2916AB38]  (AR v2)\n     Copy OK\n\nTrack 10\n\n     Filename The Police/Every Breath You Take∶ The Classics/10 - Every Breath You Take.flac\n\n     Pre-gap length  0:00:01.96\n\n     Peak level 98.9 %\n     Extraction speed 1.1 X\n     Extraction time 0:04:02\n     Track quality (not reported by the ripper)\n     Copy CRC 3A33519F\n     Accurately ripped (confidence 200)  [0A992ABA]  (AR v2)\n     Copy OK\n\nTrack 11\n\n     Filename The Police/Every Breath You Take∶ The Classics/11 - King of Pain.flac\n\n     Peak level 98.9 %\n     Extraction speed 1.1 X\n     Extraction time 0:04:43\n     Track quality (not reported by the ripper)\n     Copy CRC 56BFC63D\n     Accurately ripped (confidence 200)  [CC3B6091]  (AR v2)\n     Copy OK\n\nTrack 12\n\n     Filename The Police/Every Breath You Take∶ The Classics/12 - Wrapped Around Your Finger.flac\n\n     Peak level 98.9 %\n     Extraction speed 1.1 X\n     Extraction time 0:04:54\n     Track quality (not reported by the ripper)\n     Copy CRC D78CEAEF\n     Accurately ripped (confidence 200)  [FDA33730]  (AR v2)\n     Copy OK\n\nTrack 13\n\n     Filename The Police/Every Breath You Take∶ The Classics/13 - Don’t Stand So Close to Me ’86.flac\n\n     Pre-gap length  0:00:01.20\n\n     Peak level 98.9 %\n     Extraction speed 1.1 X\n     Extraction time 0:04:31\n     Track quality (not reported by the ripper)\n     Copy CRC DA6A4DAF\n     Accurately ripped (confidence 200)  [4FDBEAA8]  (AR v2)\n     Copy OK\n\nTrack 14\n\n     Filename The Police/Every Breath You Take∶ The Classics/14 - Message in a Bottle (new classic rock mix).flac\n\n     Pre-gap length  0:00:01.56\n\n     Peak level 96.6 %\n     Extraction speed 1.1 X\n     Extraction time 0:04:31\n     Track quality (not reported by the ripper)\n     Copy CRC 787BA2D6\n     Accurately ripped (confidence 200)  [A5AB0AE9]  (AR v2)\n     Copy OK\n\n\n13 track(s) accurately ripped\n 1 track(s) could not be verified as accurate\n 1 track(s) matched only an offset-variant pressing (partially accurate)\n\nSome tracks could not be verified as accurate\n\nNo errors occurred\n\nAppended silence    : track(s) 14 (2 frame(s)) end in silence the ripper appended because the drive could not read that far — those final frames are not disc audio\n\nEnd of status report\n\n==== This log was generated by Platterpus and is NOT signed by Exact Audio Copy ====\n==== Platterpus log checksum (SHA-256 of the text above; NOT an EAC checksum): 179db9cf3cfcdfe771d2096c4f7064c3c66904718a4c7652a69d1783ac9dc7be ====\n"
     },
     "cue": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.cue",
+      "path": "~/Music/rips/The Police/Every Breath You Take∶ The Classics/Every Breath You Take∶ The Classics.cue",
       "exists": true,
       "bytes": 2810,
       "sha256": "f2bc6c475ca2b8057165c87d2b63006cc1ae905a24186fe958b9ff3a701bab1a",

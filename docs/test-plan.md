@@ -1798,7 +1798,7 @@ test on this sheet cheaper for you: that one file is now enough.
 
 ⚠️ **The path-quoting trap that bit you last time.** Your album folder has spaces in it, so
 an unquoted `$HOME/Music/rips/The Police/...` splits into three arguments and Python tries to
-open `/home/rmccann/Music/rips/The`. **Every path below is quoted** — paste them exactly, or
+open `~/Music/rips/The`. **Every path below is quoted** — paste them exactly, or
 drag the file from Dolphin into the terminal, which quotes it for you.
 
 Run this against **any** `.platterpus.json`, including the cancelled one from last time:
@@ -2233,7 +2233,7 @@ head -n -1 *"(EAC-compatible).log" | sha256sum   # must match the last line
 grep -E "output_dir|read_offset|library_dir" ~/.config/platterpus/config.toml
 ```
 
-Expected, unchanged across v0.5.12 → v0.5.18: `output_dir = "/home/rmccann/Music/rips"`,
+Expected, unchanged across v0.5.12 → v0.5.18: `output_dir = "~/Music/rips"`,
 working dir `~/.cache/platterpus`, `read_offset = 667` with "Apply this read offset to
 every rip" ticked (in *Set up drive…* since 2026-09-24; it was a Settings tick-box
 called "…to rips" before), the drive's *"confirmed — two independent sources agree"* trust line, and the

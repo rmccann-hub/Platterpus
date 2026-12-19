@@ -266,7 +266,7 @@ worse one. We had the device-scoped fix working before noticing that.
 
 The `-j` record's filename was fixed, on our comment claiming the child's cwd is
 the rip's own folder. It is not: the cwd is our output **root** (that run's log
-says `cwd=/home/rmccann/Music/rips` for all eight rips) and you create the album
+says `cwd=~/Music/rips` for all eight rips) and you create the album
 folder from `-D` below it. So the record landed above every album folder, all
 eight rips overwrote one file, and it never entered our evidence bundle at all.
 Ours; fixed with a per-rip stamp. Mentioned only because it is the same flag as

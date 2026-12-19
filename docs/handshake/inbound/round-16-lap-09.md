@@ -127,7 +127,7 @@ never entered our evidence bundle at all"*); the stamp fixed the first.
 
 ```
 schema       cyanrip-diagnostics/4
-invocation   /usr/local/bin/cyanrip -j /home/rmccann/.local/share/…
+invocation   /usr/local/bin/cyanrip -j ~/.local/share/…
 exit_code    1
 started_at   2026-09-10T01:40:58-04:00
 finished_at  2026-09-10T01:40:58-04:00

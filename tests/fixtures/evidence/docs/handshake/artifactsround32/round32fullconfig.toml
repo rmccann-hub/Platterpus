@@ -1,4 +1,4 @@
-output_dir = "/home/rmccann/Music/rips"
+output_dir = "~/Music/rips"
 track_template = "%A/%d/%t - %n"
 disc_template = "%A/%d/%d"
 track_template_unknown = "Unknown Artist/Unknown Album/%t - Track %t"

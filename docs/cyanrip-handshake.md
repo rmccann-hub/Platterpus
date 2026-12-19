@@ -493,6 +493,68 @@ LANDING, PLATTERPUS
    checking whether rip_estimate takes its timing from them.
 ```
 
+### 7.4c HR-2.3: the `evidence` branch rewritten once, and the home folder out of `main`'s tip (2026-12-19)
+
+**On the owner's word of 2026-12-19** (TASKS R394, *"Purge evidence, clean main"*).
+The owner's local user name, which is also the first word of their GitHub account,
+stood in home-folder paths on both sides' `evidence` branches and on `main`. Only
+a rewrite takes it out of a branch's history. `main`'s history cannot be rewritten:
+35 releases (v0.7.104 to v0.7.138) are immutable, so their tags cannot move, and
+644 pull requests hold refs to its commits. So `main`'s **tip** was cleaned and its
+history stays; the `evidence` branch, which has no such locks, was rewritten
+whole. This breaks HR-2 §3 (never rewritten) and §4 (append-only) **once**, on the
+owner's word, and in no other way.
+
+**Done on our side** (KDD-44's amendment of 2026-12-19 in `PLANNING.md`):
+
+| What | Where |
+|---|---|
+| The rewrite, 38 commits, 302 files | `git filter-repo --replace-text` (`a40bce548d2c`) on a fresh single-branch clone at `b2b68bd2`; tip `c5548474`, then one commit adding the branch's `README.md` and the map. Authors, committers, dates, paths unchanged; each changed file is exactly its old bytes with the rule applied |
+| Old IDs to new | `docs/handshake/commit-map-2026-12-19.txt`, HR-1.5's shape, read by HR-1.6's rule (`scripts/laplang/commit_map.py`) |
+| The manifest | every row's `evidence_commit` moved through the map, and `bytes`/`sha256` for the 302 changed files; `evidence_manifest.py format` accepts a row changed only that way (`_rewritten_once`), and `rows` checks each against its new file |
+| Before the swap | pushed as `evidence-purged`, which every reader takes as a second name for `evidence` (`laplang.evidence.EVIDENCE_BRANCH_STAGED`) until the owner swaps it in; `evidence_file.py commit` refuses a rewritten parent, so nothing is filed onto the old branch meanwhile |
+| `main`'s tip | 158 files: 137 evidence fixtures (their sidecars' source hashes moved too), 12 handshake records, 9 others. The records' hashes before and after: `docs/handshake/README.md` → *The one edit*, read by `round_digest.py` (every declared digest still reproduces) and `tests/test_sent_laps_are_immutable.py` |
+| It stays out | `tests/test_export_redaction.py::test_no_tracked_file_names_a_home_folder_but_a_generic_one`: a home folder in a tracked file names a generic name or nobody |
+
+**Signed logs.** A signed log that named the folder inside its signed bytes no
+longer passes its check, and it is not re-signed, which would forge it. Measured
+with `platterpus.fun512` and the EAC footer check before and after: none of ours
+did, so no result changed (101 embedded cyanrip logs on `evidence`, 100 on `main`,
+99 EAC-compatible footers on `main`).
+
+```text
+HR-2.3 (proposed by Platterpus 2026-12-19, on the owner's word; for adoption by
+both sides as written)
+
+1. The rule. In every file on a side's evidence branch, at every commit, and in
+   every tracked file on its default branch's tip, replace, as literal bytes and
+   in this order: `/var/home/<owner>` with `~`, then `/home/<owner>` with `~`,
+   where <owner> is the owner's local user name (the first word of the owner's
+   GitHub account). Nothing else changes: no other path, no hostname, no file
+   name, no commit's author, committer or date. A `HANDSHAKE-` wire line is
+   replaced like any other line.
+2. The evidence branch is rewritten once with git filter-repo --replace-text on
+   a fresh single-branch clone, and pushed under a new name, `evidence-purged`,
+   which the owner swaps in for `evidence`. Nothing is filed between the push
+   and the swap. Until the swap, each checker reads `evidence-purged` as a
+   second name for `evidence`; after it, `evidence` alone.
+3. The map. The side commits filter-repo's commit map for its evidence branch on
+   its default branch as docs/handshake/commit-map-2026-12-19.txt, in HR-1.5's
+   shape, and every checker resolves an old evidence ID through it by HR-1.6.
+   Every manifest row moves to its commit's new ID; a row whose file changed
+   takes the new bytes and SHA-256, and nothing else in a row changes.
+4. Signed logs are never re-signed. A signed log whose signed bytes named the
+   folder fails its own check after the rewrite; the branch's README says so.
+5. Records. Each side applies the rule to the other side's laps and records it
+   holds, so both trees hold the same bytes again, and lists each changed
+   record with its SHA-256 before and after in one place its checkers read. A
+   round digest is computed over a listed record's SHA-256 before, so every
+   digest declared before the rewrite still reproduces; a hash the peer declared
+   for a listed record is checked against its SHA-256 before.
+6. A guard keeps it out: no tracked file on the default branch names a home
+   folder but a generic one.
+```
+
 ### 7.5 A verification declares a verdict, and the verdict is what closes the round
 
 Every verification file from round 4 on opens with a bolded declaration at the start of a

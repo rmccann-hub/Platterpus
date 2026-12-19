@@ -7,17 +7,17 @@ build              3577be6
 rip outcome        acceptance test session
 ripper build wanted platterpus-fork-g200530e ONLY — the build under review
 album folders      11, each archived under album/ unless marked otherwise:
-  r16deemphoff         /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/r16deemphoff
-  r16deemphon          /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/r16deemphon
-  secure reread 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
-  derived wav 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wav 20261013t112919 platterpus-fork-g200530e
-  derived wavpack 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wavpack 20261013t112919 platterpus-fork-g200530e
-  derived mp3 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived mp3 20261013t112919 platterpus-fork-g200530e
-  permutations 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch/permutations 20261013t112919 platterpus-fork-g200530e
-  after cancel 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/after cancel 20261013t112919 platterpus-fork-g200530e
-  cancel me 20261013t112919 platterpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/cancel me 20261013t112919 platterpus-fork-g200530e
-  full acceptance_ angle_bracket 20261013t11__us-fork-g200530e _2_ /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e (2)
-  full acceptance_ angle_bracket 20261013t11__terpus-fork-g200530e /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e
+  r16deemphoff         ~/platterpus-rig/platterpustestsession20261013t112919z/rips/r16deemphoff
+  r16deemphon          ~/platterpus-rig/platterpustestsession20261013t112919z/rips/r16deemphon
+  secure reread 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+  derived wav 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wav 20261013t112919 platterpus-fork-g200530e
+  derived wavpack 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wavpack 20261013t112919 platterpus-fork-g200530e
+  derived mp3 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived mp3 20261013t112919 platterpus-fork-g200530e
+  permutations 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch/permutations 20261013t112919 platterpus-fork-g200530e
+  after cancel 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/after cancel 20261013t112919 platterpus-fork-g200530e
+  cancel me 20261013t112919 platterpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/cancel me 20261013t112919 platterpus-fork-g200530e
+  full acceptance_ angle_bracket 20261013t11__us-fork-g200530e _2_ ~/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e (2)
+  full acceptance_ angle_bracket 20261013t11__terpus-fork-g200530e ~/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e
 
 Raw facts this outcome was derived from (a label can be wrong; these
 are what it was computed from):
@@ -33,7 +33,7 @@ are what it was computed from):
   run size               full
   run verdict            pass 424, fail 0, error 0, skipped 0, blocked 0, unreachable 1, info 5
   screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
-  session folder         /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z
+  session folder         ~/platterpus-rig/platterpustestsession20261013t112919z
   sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
   sources absent         0
   sources collected      15

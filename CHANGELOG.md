@@ -21,6 +21,7 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 ### Changed
 
 - For contributors: the cyanrip issue kit, `scripts/cyanrip/`, is gone; the paste-ready issue for cyanrip's encoder options is now in `docs/cyanrip-fork.md` Part B §3, word for word and inside a code fence, so it can be copied whole without our footer (TASKS R241, R395; your word of 2026-12-19, *"remove them … keep it simple, standard, easy"*). The kit had shrunk to that one issue and a README restating Part B, and the two had drifted: three places in Part B §3 still proposed `-O` as the option's name, where the issue said `--enc-opt` (`-O` is cyanrip's over-read flag); they now say `--enc-opt`. What the kit's README said beyond Part B (ask on IRC `#cyanrip` first, a `feat/encoder-opts` branch, the issue before the pull request) is in §3. `docs/README.md`, `PLANNING.md`, `.gitignore` and the fork document no longer point at the kit, and `tests/test_doc_version_stamps.py` drops the exemption that existed only for its issue files.
+- For contributors: your home folder's name is out of every file on `main` and out of the whole history of the `evidence` branch (TASKS R394, your word of 2026-12-19, *"Purge evidence, clean main"*). Every `/var/home/<you>` and `/home/<you>` became `~`, the placeholder the export already writes. On `main` that touched 158 files: copies of old evidence used by tests, 12 handshake records (their hashes before and after are listed in `docs/handshake/README.md`, so every round digest and sent-lap check still matches), and a few docs and comments. The `evidence` branch was rewritten in a scratch copy, ready to push as `evidence-purged` for you to swap in for `evidence`; `docs/handshake/commit-map-2026-12-19.txt` maps its old commit IDs to the new ones, and the evidence manifest now names the new ones. `main`'s own older history keeps the old paths, because its releases are immutable. A test now refuses any tracked file that names a home folder other than a generic one such as `/home/user`.
 - For contributors: `docs/cyanrip-fork.md` no longer proposes `-O key=value` for cyanrip's encoder options in two places; `-O` is cyanrip's over-read flag, so the proposal is `--enc-opt key=value`, as the issue kit in `scripts/cyanrip/` and the same document's own correction already said (found by the repository sweep, TASKS R366).
 - For contributors: the logo is kept twice, as the source the AppImage's desktop icon is drawn from (`assets/`) and as the copy the window shows (`src/platterpus/resources/`); a test now fails if the two differ, so the two icons cannot drift apart. Found by the repository sweep of 2026-12-19, whose list of files linked from nowhere waits for the owner's word before anything is removed (TASKS R366).
 - For contributors: the evidence filing tool (`scripts/evidence_file.py`) no longer files a signed cyanrip log that names a home folder, a hostname or a person as it was written. It still checks the signature first, then replaces those details, and the filing record says the check passed on the original bytes (and gives their sha256) and that the filed copy no longer passes it. 0.7.138's *Stop this track* gives cyanrip a file path inside your home folder, and cyanrip copies that into the log it signs, so the first bundle from 0.7.138 would have put the home folder's name on the public evidence branch 153 times; nothing was published. The tool also has a name for AAC's rip folder and leaves out the drive's speed chart, which is drawn from a history file that is filed (TASKS R392).
@@ -6939,7 +6940,7 @@ reported and we had just fixed.
   *"the directory is already per-rip"* and that the record *"lands with the other
   artifacts and the evidence bundle collects it"*. The child runs with
   `cwd=output_dir` — the rips **root**; that run's app log records
-  `cwd=/home/rmccann/Music/rips` for all eight rips — while cyanrip creates the album
+  `cwd=~/Music/rips` for all eight rips — while cyanrip creates the album
   folder itself from `-D` one or two levels below. So the record landed above every
   album folder, all eight rips wrote the same file in turn, and `cyanrip-diagnostics`
   appears **0 times** in the bundle's `MANIFEST.txt`: neither collected nor refused,
@@ -15133,7 +15134,7 @@ produced. Both of my earlier guesses were wrong — this is what it actually was
   does not: the value arrived as a positional argument and the script did `src="$1"`,
   and **parameter expansion does not recurse** — so `$HOME` stayed five literal
   characters and every path became relative to a directory *named* `$HOME`. The user's
-  log said so in plain text: `Source dir: /home/rmccann/$HOME/.cache/platterpus/
+  log said so in plain text: `Source dir: ~/$HOME/.cache/platterpus/
   cyanrip-fork`.
   - **The build otherwise succeeded** — correct commit (`9003e6f`), correct version,
     31/31 targets, installed and exported. Clone, configure, compile and install all

@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "cyanrip progress lines",
   "removed_count": 35601,
-  "source_bytes": 8388496,
+  "source_bytes": 8385616,
   "source_path": "docs/handshake/artifactsround32/round32fullplatterpusapplog2.txt",
-  "source_sha256": "3d222415131b0a3f06021604b4d5123274cf5f77b68ef631df1eb36ce83676fb"
+  "source_sha256": "8d6e84e2d9e8199d2e93c93ac244f9f87af71ce82233357e4dbedfd271bd323a"
 }

@@ -2635,7 +2635,12 @@ Beyond the *guidance* in the Critical rules above, a few things are **enforced**
   fetches its commit by hash into a temporary bare repository (`scripts/laplang/evidence.py`), never
   into the working clone, because a `--depth` fetch makes a full clone shallow. A test reads
   evidence only through a fixture (`tests/evidence_paths.py`);
-  `tests/test_no_new_evidence_readers.py` refuses a new reader.
+  `tests/test_no_new_evidence_readers.py` refuses a new reader. **The branch was rewritten
+  once, on the owner's word of 2026-12-19** (TASKS R394, `docs/cyanrip-handshake.md` §7.4c), so
+  that no file on it names the owner's home folder: every commit got a new ID
+  (`docs/handshake/commit-map-2026-12-19.txt`), the manifest moved to them, and the new branch
+  waits as `evidence-purged` until the owner swaps it in. HR-2 §3 still forbids any other
+  rewrite, and `scripts/evidence_file.py commit` refuses to file onto a rewritten commit.
 
 #### Artifact filenames that cross machines
 

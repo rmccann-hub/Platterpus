@@ -3705,7 +3705,7 @@ def target_for_commit(
 #: beginning with a directory literally named ``$HOME``. The user's log said so in
 #: plain text and nobody had ever read it::
 #:
-#:     Source dir: /home/rmccann/$HOME/.cache/platterpus/cyanrip-fork
+#:     Source dir: ~/$HOME/.cache/platterpus/cyanrip-fork
 #:     ninja: Entering directory `$HOME/.cache/platterpus/cyanrip-fork/build'
 #:
 #: **Why it went unnoticed for so long:** the clone, the configure, the compile and

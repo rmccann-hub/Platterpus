@@ -43,7 +43,7 @@
       },
       {
         "level": "note",
-        "text": "command: /home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.6.63 -c 1/1 -a album=cancel me 20260928t223356 platterpus-fork-g51cc789:album_artist=Platterpus Acceptance:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20260929T000751Z.json"
+        "text": "command: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.6.63 -c 1/1 -a album=cancel me 20260928t223356 platterpus-fork-g51cc789:album_artist=Platterpus Acceptance:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20260929T000751Z.json"
       },
       {
         "level": "ok",
@@ -116,7 +116,7 @@
     },
     "ripper_exit_code": 1,
     "ripper_argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -173,7 +173,7 @@
       "cyanrip-diagnostics-20260929T000751Z.json"
     ],
     "ripper_argv_first_pass": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -229,7 +229,7 @@
       "-j",
       "cyanrip-diagnostics-20260929T000751Z.json"
     ],
-    "ripper_command_display": "/home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.6.63 -c 1/1 -a album=cancel me 20260928t223356 platterpus-fork-g51cc789:album_artist=Platterpus Acceptance:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20260929T000751Z.json"
+    "ripper_command_display": "~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.6.63 -c 1/1 -a album=cancel me 20260928t223356 platterpus-fork-g51cc789:album_artist=Platterpus Acceptance:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20260929T000751Z.json"
   },
   "verdict": {
     "level": "neutral",
@@ -253,7 +253,7 @@
     "scope": "process session (not only this rip)",
     "truncated": false,
     "dropped_count": 0,
-    "log_grep_hint": "grep 'platterpus-diagnostic' /home/rmccann/.local/share/platterpus/log.txt",
+    "log_grep_hint": "grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt",
     "items": [
       {
         "severity": "warning",
@@ -263,7 +263,7 @@
         "detail": "Starting container...                   \t\u001b[32m [ OK ]\n\u001b[0mInstalling basic packages...            \t\u001b[32m [ OK ]\n\u001b[0mSettn pra-rt ons.                       \t",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-I",
           "-N",
           "-d",
@@ -331,14 +331,14 @@
   "ripper_log_verification": {
     "verdict": "verified",
     "detail": "the ripper verified cancel me 20260928t223356 platterpus-fork-g51cc789.log against its own FUN512 checksum — the log is a faithful, unmodified record of this rip",
-    "log": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log",
+    "log": "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log",
     "exit_code": 0,
     "argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "--verify-log",
-      "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log"
+      "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log"
     ],
-    "output": "Log \"/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log\" checksum valid."
+    "output": "Log \"~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log\" checksum valid."
   },
   "timing": {
     "elapsed_seconds": 98,
@@ -358,13 +358,13 @@
       "cyanrip": {
         "present": true,
         "version": "0.9.4",
-        "location": "/home/rmccann/.local/bin/cyanrip",
+        "location": "~/.local/bin/cyanrip",
         "min_version_met": true
       },
       "metaflac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/metaflac",
+        "location": "~/.local/bin/metaflac",
         "min_version_met": true
       },
       "picard": {
@@ -382,7 +382,7 @@
       "flac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/flac",
+        "location": "~/.local/bin/flac",
         "min_version_met": true
       },
       "ffmpeg": {
@@ -394,7 +394,7 @@
       "cdparanoia": {
         "present": true,
         "version": "10.2",
-        "location": "/home/rmccann/.local/bin/cd-paranoia",
+        "location": "~/.local/bin/cd-paranoia",
         "min_version_met": true
       }
     },
@@ -418,7 +418,7 @@
       "effective": 667
     },
     "every_setting": {
-      "output_dir": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips",
+      "output_dir": "~/platterpus-rig/platterpustestsession20260928t223356z/rips",
       "track_template": "%A/%d/%t - %n",
       "disc_template": "%A/%d/%d",
       "track_template_unknown": "Unknown Artist/Unknown Album/%t - Track %t",
@@ -673,7 +673,7 @@
   "artifacts": {
     "note": "Verbatim text of the files written beside this report, so this one file is enough to diagnose a rip without asking for the others. Text only — never audio (see CLAUDE.md critical rule #8).",
     "rip_log": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log",
+      "path": "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.log",
       "exists": true,
       "bytes": 4750,
       "sha256": "f195866993ad102b3eeabc7bc11c3e33e05a968ffaa3dd9b7d87bc14212c1640",
@@ -690,7 +690,7 @@
       "text": "Checking /dev/sr0 for cdrom...\n\t\tCDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\n\nOpening drive...\nNo MusicBrainz release ID at cover art lookup, cannot search Cover Art DB!\ncyanrip 0.9.4-rc2+platterpus.18 (platterpus-fork-g51cc789)\nInvoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.6.63 -c 1/1 -a \"album=cancel me 20260928t223356 platterpus-fork-g51cc789:album_artist=Platterpus Acceptance:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410\" -t \"1=title=Roxanne:artist=Platterpus Acceptance:isrc=GBAAM0201086\" -t \"2=title=Can’t Stand Losing You:artist=Platterpus Acceptance:isrc=GBAAM0201089\" -t \"3=title=Message in a Bottle:artist=Platterpus Acceptance:isrc=GBAAM0201170\" -t \"4=title=Walking on the Moon:artist=Platterpus Acceptance:isrc=GBAAM0201175\" -t \"5=title=Don’t Stand So Close to Me:artist=Platterpus Acceptance:isrc=GBAAM0201148\" -t \"6=title=De Do Do Do, De Da Da Da:artist=Platterpus Acceptance:isrc=GBAAM0201154\" -t \"7=title=Every Little Thing She Does Is Magic:artist=Platterpus Acceptance:isrc=GBAAM0201127\" -t \"8=title=Invisible Sun:artist=Platterpus Acceptance:isrc=GBAAM0201128\" -t \"9=title=Spirits in the Material World:artist=Platterpus Acceptance:isrc=GBAAM0201126\" -t \"10=title=Every Breath You Take:artist=Platterpus Acceptance:isrc=GBAAM0201110\" -t \"11=title=King of Pain:artist=Platterpus Acceptance:isrc=GBAAM0201111\" -t \"12=title=Wrapped Around Your Finger:artist=Platterpus Acceptance:isrc=GBAAM0201112\" -t \"13=title=Don’t Stand So Close to Me ’86:artist=Platterpus Acceptance:isrc=GBAAM0201252\" -t \"14=title=Message in a Bottle (new classic rock mix):artist=Platterpus Acceptance:isrc=GBAAM0201253\" -D {album_artist}/{album} -F \"{track} - {title}\" -G -j cyanrip-diagnostics-20260929T000751Z.json\nHandshake:      round 28 lap 8 closed, verdict GO -- released build\n                (declared at build time, not verified by cyanrip)\nConsumer:       platterpus/0.6.63\n                (reported by the caller, not verified by cyanrip)\nDrive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)\nSystem device:  /dev/sr0\nDevice model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\nOffset:         +667 samples\nOverread:       +2 frames\nOverread mode:  fill with silence in lead-in/lead-out\nSpeed:          default (unchangeable)\nC2 errors:      unsupported by drive\nCD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)\nEncoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)\nParanoia level: max\nRetry limit:    5 (per frame, and per whole-track re-read)\nCache model:    1200 sectors (drive cache size not probed)\nHDCD decoding:  disabled\nAlbum Art:      none\nOutputs:        flac\nDisc number:    1\nTotal discs:    1\nDisc tracks:    14\nTracks to rip:  1, 2, 3\nDiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-\nRelease ID:     65282302-368b-4ba2-953a-483bcdef2410\nCDDB ID:        E20DFE0E\nAlbum:          cancel me 20260928t223356 platterpus-fork-g51cc789\nAlbum artist:   Platterpus Acceptance\nAccurateRip:    found\nTotal time:     59:42.57\n\nGaps:\n    160 frame pregap in track 2, merging into track 1\n    158 frame pregap in track 4, merging into track 3\n    115 frame pregap in track 5, merging into track 4\n    105 frame pregap in track 7, merging into track 6\n    85 frame pregap in track 8, merging into track 7\n    94 frame pregap in track 9, merging into track 8\n    147 frame pregap in track 10, merging into track 9\n    90 frame pregap in track 13, merging into track 12\n    117 frame pregap in track 14, merging into track 13\n\nTracks:\nRipping and encoding track 1, progress - 39.77%, ETA - 10m   "
     },
     "eac_log": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789 (EAC-compatible).log",
+      "path": "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789 (EAC-compatible).log",
       "exists": true,
       "bytes": 2591,
       "sha256": "6c3c03f4f65222de8e139702fe6efdcd071232593353a599f1ea75cb84dcb4c9",
@@ -698,7 +698,7 @@
       "text": "Platterpus rip log in EAC's layout, not produced by Exact Audio Copy\n  Rendered from a rip by cyanrip 0.9.4-rc2+platterpus.18.\n  Ripper build: platterpus-fork-g51cc789 — the Platterpus fork of cyanrip. Pre-gap, sample-peak and per-track timing rows below come from fork-only output.\n  Generated by Platterpus 0.6.63 (build d226c03).\n  FLAC encoder: flac 1.5.0, metaflac 1.5.0.\n  This is NOT a genuine EAC log, carries no EAC log checksum, and must\n  not be presented as an EAC rip. It mirrors EAC's layout — section\n  order, row wording and column alignment — so the two can be compared\n  directly. Rows the ripper does not report say so instead of guessing.\n\n*** INCOMPLETE RIP (cancelled) — this log covers 0 of 14 disc tracks. The rip was asked for 3 track(s): 1, 2, 3. Track 1 was being read when the rip stopped (the ripper records \"Interrupted at: track 1, mid-read\"), so it was only partly read: its file is incomplete, and it is absent below. The remaining 2 track(s) were never extracted and are absent below. ***\n\nExtraction logfile from 28. September 2026, 20:09 (UTC-04:00)\n\nPlatterpus Acceptance / cancel me 20260928t223356 platterpus-fork-g51cc789\n\nUsed drive  : PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\nRead mode               : Secure\nUtilize accurate stream : (not reported by the ripper)\nDefeat audio cache      : Yes  (measured for this drive with cd-paranoia -A, not asserted from the ripper's log)\nMake use of C2 pointers : No\n\nRead offset correction                      : 667\nOverread into Lead-In and Lead-Out          : No\nFill up missing offset samples with silence : Yes\nDelete leading and trailing silent blocks   : No\nNull samples used in CRC calculations       : Yes\nUsed interface                              : Native Linux SCSI/MMC (libcdio-paranoia)\nGap handling                                : Appended to previous track\n\nUsed output format              : FLAC\nSelected bitrate                : (n/a — lossless)\nQuality                         : (n/a — lossless)\nAdd ID3 tag                     : No\nCommand line compressor         : (none — cyanrip encodes in-process via libavcodec)\nAdditional command line options : (none — no external compressor is invoked)\n\n\n\n1 ripping errors\n\nRipper's own completion record : no (interrupted by SIGTERM)\nInterrupted at : track 1, mid-read\n\nEnd of status report\n\n==== This log was generated by Platterpus and is NOT signed by Exact Audio Copy ====\n==== Platterpus log checksum (SHA-256 of the text above; NOT an EAC checksum): c7b5e3c4ec8ee607081687968f8659269180e365372ed475319a8a7a3f0fb6a6 ====\n"
     },
     "cue": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.cue",
+      "path": "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.cue",
       "exists": true,
       "bytes": 372,
       "sha256": "07127be3448bde57210ef9b590ec292bfb8726fe3dfd6dec1b1b83c6b90df22d",
@@ -706,9 +706,9 @@
       "text": "REM MUSICBRAINZ_ID \"pNtImOkdBm9RMBIalzx0w9cfsYY-\"\nREM DISCID \"E20DFE0E\"\nREM MEDIA \"CD\"\nREM COMMENT \"cyanrip 0.9.4-rc2+platterpus.18\"\nREM TOTALDISCS \"1\"\nREM DISC \"1\"\nREM DATE \"2003\"\nREM MUSICBRAINZ_ALBUMID \"65282302-368b-4ba2-953a-483bcdef2410\"\nREM ARTIST \"Platterpus Acceptance\"\nPERFORMER \"Platterpus Acceptance\"\nTITLE \"cancel me 20260928t223356 platterpus-fork-g51cc789\"\n"
     },
     "addendum": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.platterpus-addendum.txt",
+      "path": "~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.platterpus-addendum.txt",
       "exists": false,
-      "error": "[Errno 2] No such file or directory: '/home/rmccann/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.platterpus-addendum.txt'",
+      "error": "[Errno 2] No such file or directory: '~/platterpus-rig/platterpustestsession20260928t223356z/rips/Platterpus Acceptance/cancel me 20260928t223356 platterpus-fork-g51cc789/cancel me 20260928t223356 platterpus-fork-g51cc789.platterpus-addendum.txt'",
       "missing": true
     }
   },

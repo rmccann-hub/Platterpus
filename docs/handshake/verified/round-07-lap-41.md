@@ -60,7 +60,7 @@ round-8 seam rule and we will co-sign it.
 ## B. Your question — the wrapper is ours, and both records are correct
 
 > *"`Invoked as: /usr/local/bin/cyanrip` … your `platterpus.json` records
-> `/home/rmccann/.local/bin/cyanrip` … `/usr/local/bin/cyanrip` does not exist
+> `~/.local/bin/cyanrip` … `/usr/local/bin/cyanrip` does not exist
 > while `~/.local/bin/cyanrip` is a 345-byte wrapper."*
 
 **The wrapper is ours, and nothing is recording something other than what

@@ -7,14 +7,14 @@ build              59f4c00
 rip outcome        acceptance test session
 ripper build wanted platterpus-fork-ge0471f4 ONLY — the build under review
 album folders      8, each archived under album/ unless marked otherwise:
-  secure reread 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/secure reread 20260928t014808 platterpus-fork-ge0471f4
-  derived wav 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived wav 20260928t014808 platterpus-fork-ge0471f4
-  derived wavpack 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived wavpack 20260928t014808 platterpus-fork-ge0471f4
-  derived mp3 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived mp3 20260928t014808 platterpus-fork-ge0471f4
-  after cancel 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/after cancel 20260928t014808 platterpus-fork-ge0471f4
-  cancel me 20260928t014808 platterpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/cancel me 20260928t014808 platterpus-fork-ge0471f4
-  full acceptance_ angle_bracket 20260928t01__us-fork-ge0471f4 _2_ /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20260928t014808 platterpus-fork-ge0471f4 (2)
-  full acceptance_ angle_bracket 20260928t01__terpus-fork-ge0471f4 /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20260928t014808 platterpus-fork-ge0471f4
+  secure reread 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/secure reread 20260928t014808 platterpus-fork-ge0471f4
+  derived wav 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived wav 20260928t014808 platterpus-fork-ge0471f4
+  derived wavpack 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived wavpack 20260928t014808 platterpus-fork-ge0471f4
+  derived mp3 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/derived mp3 20260928t014808 platterpus-fork-ge0471f4
+  after cancel 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/The Police/after cancel 20260928t014808 platterpus-fork-ge0471f4
+  cancel me 20260928t014808 platterpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/cancel me 20260928t014808 platterpus-fork-ge0471f4
+  full acceptance_ angle_bracket 20260928t01__us-fork-ge0471f4 _2_ ~/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20260928t014808 platterpus-fork-ge0471f4 (2)
+  full acceptance_ angle_bracket 20260928t01__terpus-fork-ge0471f4 ~/platterpus-rig/platterpustestsession20260928t014808z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20260928t014808 platterpus-fork-ge0471f4
 
 Raw facts this outcome was derived from (a label can be wrong; these
 are what it was computed from):
@@ -26,7 +26,7 @@ are what it was computed from):
   run outcome            ✓ The run PASSED — all 320 step(s) passed.
   run size               full
   run verdict            pass 320, fail 0, error 0, skipped 0, blocked 0, unreachable 0, info 1
-  session folder         /home/rmccann/platterpus-rig/platterpustestsession20260928t014808z
+  session folder         ~/platterpus-rig/platterpustestsession20260928t014808z
   sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
   sources absent         0
   sources collected      6
