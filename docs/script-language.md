@@ -154,7 +154,7 @@ text is taken verbatim as one value.
 | `cyanrip-timeout` | 1–2 | ready | cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
-| `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter |
+| `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter or cannot be placed; a build our record lacks is placed by the fork's manifest an earlier expect-newest-pair read |
 | `rig-check` | 0+ (rest of line) | ready | rig-check [album-folder] — run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only |
 
 A verb marked **NOT IMPLEMENTED** is listed on purpose rather than
@@ -1301,7 +1301,7 @@ found nothing wrong*.
       "max_args": 2,
       "takes_paths": false,
       "implemented": true,
-      "help": "expect-deemphasis-pair <forced-folder> <disabled-folder> \u2014 read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter"
+      "help": "expect-deemphasis-pair <forced-folder> <disabled-folder> \u2014 read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter or cannot be placed; a build our record lacks is placed by the fork's manifest an earlier expect-newest-pair read"
     },
     {
       "name": "rig-check",

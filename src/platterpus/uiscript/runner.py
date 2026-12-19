@@ -135,6 +135,7 @@ if TYPE_CHECKING:  # pragma: no cover — types only
     # Imported for annotations only. The runtime imports stay lazy and
     # inside the handlers, keeping the ui-script layer free of a hard
     # dependency on the parsers while still giving mypy a real type.
+    from platterpus.deps.ripper_manifest import RipperManifest
     from platterpus.deps.ripper_wrapper_probe import WrapperReport
     from platterpus.parsers.rip_log import RipLog
     from platterpus.uiscript.accuracy_grading import AccuracyRecord
@@ -663,6 +664,9 @@ class ScriptRunner(
         #: The next `cyanrip` step's kill is the test (``cyanrip-timeout N
         #: planned``, X4; TASKS R313). Consumed by that step, whatever its end.
         self._cyanrip_kill_planned: bool = False
+        #: The fork's release manifest D3 (`expect-newest-pair`) read this run, so a
+        #: later grade can place the build under review (TASKS R389).
+        self._fork_manifest_read: RipperManifest | None = None
         #: The folders this run's `cyanrip -D` steps wrote, in order, so the run's
         #: bundle carries each rip's own log, cue and record
         #: (`uiscript/scripted_rip_dirs.py`, 2026-11-04).
@@ -713,6 +717,7 @@ class ScriptRunner(
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
         self._cyanrip_kill_planned = False
+        self._fork_manifest_read = None
         self._scripted_rip_dirs = []
         self._readers_to_release = []
         # A new run starts with no tier, no dependency and an empty ledger. Reset
