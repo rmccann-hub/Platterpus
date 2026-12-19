@@ -3970,7 +3970,13 @@ search it for what it lacks:
    a *shown QLabel ''* was Qt's tooltip, which reached the record under its
    Python wrapper's name and sent the reader looking for a window of ours that
    does not exist. Each group now names its first line's step, and a tooltip is
-   not counted as a window coming forward.
+   not counted as a window coming forward. **And its section, by the one rule
+   both parts use** (R363, read on the Full acceptance run of 2026-12-18): that
+   run's same kill was placed at L2595, `cyanrip … -D dckilled`, and the step
+   did not say the kill was meant; its section's title did (*X4. Read-speed cap
+   F: a rip of track 5 killed 30 s in*), and only the kernel's part named
+   sections. A placement rule given to one part of a record is owed to the
+   others.
 4. **Two paths that build one kind of artifact build from one list.** Both bundle
    paths call `run_bundle_records.gather` (one required keyword per in-memory
    record, so a record added for one path fails the other at the call) and

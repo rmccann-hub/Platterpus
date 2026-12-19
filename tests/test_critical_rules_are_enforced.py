@@ -1084,7 +1084,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # never raises), the step and section running at a moment, the grouping by
     # logger and message shape, and the five parts with their bounded lists.
     # Pure, one record; its readers live in `run_bundle_records.py`.
-    "ungraded_record.py": 539,  # 2026-12-16 (R365): +26, each app-log group placed against its step, as the kernel part already was; the record's own concern.
+    "ungraded_record.py": 550,  # 2026-12-19 (R363, read on the run of 2026-12-18): +11, each app-log group names the section its first line fell in, by the kernel part's rule; the record's own concern.  # 2026-12-16 (R365): +26, each app-log group placed against its step, as the kernel part already was; the record's own concern.
     # 2026-12-16 (TASKS R363, the owner's word of that day): crossed 300 when the
     # count of rip logs learned to name each rip without one, by script line,
     # with the album title or `-D` folder it used and what is known (no folder,
