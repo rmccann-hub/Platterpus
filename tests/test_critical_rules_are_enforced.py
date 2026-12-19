@@ -1116,7 +1116,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # boundary, and the rip report's record of it: one job, read together.
     # Joined 2026-12-05 (TASKS R216, R218): the post-rip step after the format copy gains the extra formats and the playlists; each is its own module (`extra_formats.py`, `playlist.py`) and only the plan fields, the result fields and the two calls are here, so the step keeps one plan and one result.
     # **315 -> 328** (2026-12-07, TASKS R217: the plan carries Opus bitrate and Vorbis quality)
-    "drive_review.py": 323,
+    "drive_review.py": 328,  # 2026-12-19 (R391): +5, why the tray's *locked now* is left out of the comparison beside the current speed, and *can lock* kept.
     # 2026-12-05 (TASKS R310): the window's half of the drive review, one
     # concern (notice stale, say once, start the review, save it) in its own
     # mixin rather than in `main_window_drive.py`, already past 1,100 lines.
