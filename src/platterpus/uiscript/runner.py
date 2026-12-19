@@ -790,10 +790,10 @@ class ScriptRunner(
         # ends; if the child is unreapable the thread is abandoned deliberately,
         # which is safe precisely because it is not a QThread.
         if self._pending_cyanrip is not None:
-            from platterpus.adapters.rip_backend import cancel_info_probe
+            from platterpus.adapters.rip_backend import cancel_script_ripper_step
 
             log.info("ui script stopping with a cyanrip call in flight; killing it")
-            cancel_info_probe()
+            cancel_script_ripper_step()  # the step's own slot (TASKS R371)
             self._free_reader(
                 self._pending_cyanrip, "ui script stopped with a cyanrip call in flight"
             )
@@ -2167,6 +2167,7 @@ class ScriptRunner(
                     timeout=timeout_s,
                     stdin_devnull=True,  # cyanrip reads stdin; it must be closed
                     cwd=workdir,
+                    slot="script",  # its own slot, never the disc probe's (R371)
                 )
             except RipError as exc:
                 job.error = str(exc)
@@ -2203,9 +2204,9 @@ class ScriptRunner(
             # case where SIGKILL does not land. Ask for the kill anyway, report an
             # unreapable child (tri-state: the exit code is null, never 0), and
             # abandon the thread rather than waiting on it forever.
-            from platterpus.adapters.rip_backend import cancel_info_probe
+            from platterpus.adapters.rip_backend import cancel_script_ripper_step
 
-            cancel_info_probe()
+            cancel_script_ripper_step()
             self._free_reader(job, "a cyanrip verb did not return after its kill")
             self._pending_cyanrip = None
             self._last_cyanrip_exit = None

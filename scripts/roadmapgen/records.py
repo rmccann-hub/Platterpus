@@ -15,6 +15,12 @@ checkbox may follow it. Those are **triaged but open**: their live state is in
 words, which is why the roadmap counted them apart (its hand count of 2026-12-16
 read 54 open, 12 in part, 19 triaged but open). A row whose first checkbox is
 ``[x]`` is done wherever that checkbox stands, as the R364 check always read it.
+**From TASKS R373 (2026-12-19) every row opens with its marker**, each of the 15
+triaged rows read by hand and given the one its text says, and
+``tests/test_tasks_rows_are_unique.py`` holds every row to it; so *triaged* now
+reads none, and stays as this reader's answer for a row that loses its marker,
+which that test refuses. The fork's ``tools/items-delta.py`` reads our rows by
+this same rule.
 
 A row that is not in the table any more was moved to the archive of closed rows
 (``TASKS.md``'s header), so a number the archive names is **archived**, which is
