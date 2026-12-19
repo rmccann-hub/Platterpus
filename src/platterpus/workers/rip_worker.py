@@ -2770,12 +2770,19 @@ class RipWorker(QObject):
                 # (`cyanrip_log.is_ripper_error_line`), so a line is a fatal on
                 # both paths or on neither.
                 elif cyanrip_log.is_ripper_error_line(line):
+                    # The hint is SHOWN (the status line, the failure banner) and
+                    # stored (the report's `failure_hint`), so it is the screened
+                    # line, `shown`, as the log pane's is; the predicates above
+                    # still read the raw `line`. Taken raw, a control character in
+                    # the sentence (a disc's CD-TEXT in a folder name) reached the
+                    # status line as an invisible byte while the pane showed its
+                    # escape (TASKS R332, `tests/test_ripper_sentence_reaches_the_user.py`).
                     if not self._failure_hint:
-                        self._failure_hint = line.strip()
+                        self._failure_hint = shown.strip()
                     elif ripper_line_wordings.is_open_failure_cause(line):
                         # `.37`'s cause and next step after a failed open (S20),
                         # in its own words after the line it explains.
-                        self._failure_hint = f"{self._failure_hint} — {line.strip()}"
+                        self._failure_hint = f"{self._failure_hint} — {shown.strip()}"
                     # EVERY matched fatal is recorded, not only the first. The hint is
                     # deliberately "first error wins" because a status label holds one
                     # sentence — but the *report* should carry all of them: a rip that
@@ -2783,7 +2790,7 @@ class RipWorker(QObject):
                     # the later ones are often the consequence that explains the first.
                     diagnostics.error(
                         "ripper.fatal_message",
-                        line.strip(),
+                        shown.strip(),
                         tool="cyanrip",
                         where="workers.rip_worker.RipWorker._run_rip",
                     )
@@ -2795,7 +2802,7 @@ class RipWorker(QObject):
                     # lock not released): shown with the rip's messages, never fatal.
                     diagnostics.warning(
                         "ripper.warning",
-                        line.strip(),
+                        shown.strip(),
                         tool="cyanrip",
                         where="workers.rip_worker.RipWorker._run_rip",
                     )
