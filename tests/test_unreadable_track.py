@@ -17,7 +17,6 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -424,21 +423,22 @@ def test_judge_never_raises(
         report_block(verdict)
 
 
-@pytest.mark.parametrize("elapsed", [float("inf"), float("nan"), 10**400, -1.0])
-def test_judge_never_raises_on_a_time_no_clock_can_print(elapsed: object) -> None:
+def test_judge_never_raises_on_a_time_no_clock_can_print() -> None:
     """Pinned from the property test above, which found it by chance on
     2026-12-19: an infinite elapsed time reached ``_clock``'s ``int()`` and
     raised OverflowError. A time that is not a finite number at or above zero
-    is no time at all."""
-    verdict = judge(
-        _damaged(extraction_elapsed_seconds=elapsed),
-        album_row={},
-        securing_row={},
-        retried={},
-    )
-    if verdict is not None:
-        assert "inf" not in verdict.sentence and "nan" not in verdict.sentence
-        report_block(verdict)
+    is no time at all. One plain loop over the four, so the cases cannot
+    quietly vanish (a computed parametrize would need a floor)."""
+    for elapsed in (float("inf"), float("nan"), 10**400, -1.0):
+        verdict = judge(
+            _damaged(extraction_elapsed_seconds=elapsed),
+            album_row={},
+            securing_row={},
+            retried={},
+        )
+        if verdict is not None:
+            assert "inf" not in verdict.sentence and "nan" not in verdict.sentence
+            report_block(verdict)
 
 
 @given(_JSON, _JSON)
