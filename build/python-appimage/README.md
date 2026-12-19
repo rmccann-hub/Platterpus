@@ -23,6 +23,7 @@ AppImage. The actual build is driven by `../build_appimage.sh`.
 | `requirements.lock` | **Generated** by `../lock-requirements.sh`; do not hand-edit. The exact version and sha256s of every third-party package `requirements.txt` resolves to, for the CPython this AppImage bundles. The build installs only what it names (see *Reproducible dependency bytes* below). |
 | `entrypoint.sh` | Launch script. AppImage runtime sets `$APPDIR`; we run `$APPDIR/opt/python*/bin/python -m platterpus`. **Must keep an extension** — python-appimage globs `entrypoint.*` and silently ignores a bare `entrypoint`. |
 | `io.github.rmccann_hub.Platterpus.desktop` | Desktop integration metadata (named for the freedesktop app-id). |
+| `io.github.rmccann_hub.Platterpus.appdata.xml` | The AppStream metainfo software centres show: name, summary, description, licence, links and releases. python-appimage bundles the first `*.appdata.xml` here into `usr/share/metainfo/` and reads no other ending, so it is not `*.metainfo.xml` (it was, in `data/`, where no build read it, until 2026-12-19; TASKS R240). **At a release, add the version as the first `<release>` line, dated as the CHANGELOG heading;** the version-bump gate fails until you do. Check it with `appstreamcli validate`. |
 | `io.github.rmccann_hub.Platterpus.png` | App icon (512×512). `build_appimage.sh` generates a grey placeholder if missing; regenerate the real one with `build/make_icon.py`. |
 
 ## Building
@@ -130,4 +131,4 @@ is in place. That can't be done in a sandbox that can't run the AppImage build.
 
 ---
 
-*Last updated for Platterpus v0.7.120.*
+*Last updated for Platterpus v0.7.138.*

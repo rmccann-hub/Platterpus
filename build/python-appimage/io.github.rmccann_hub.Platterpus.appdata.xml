@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AppStream metainfo. Validate with: appstreamcli validate this-file.
-     The <id> matches the .desktop filename and the freedesktop app-id. -->
+<!-- AppStream metainfo: what software centres and app stores show for Platterpus.
+
+     WHY IT IS HERE, AND WHY IT ENDS IN .appdata.xml. python-appimage bundles the
+     first `*.appdata.xml` it finds beside the recipe's .desktop file, and only that
+     ending, into the AppImage's usr/share/metainfo/ (python_appimage 1.4.7,
+     commands/build/app.py:228-240; it also removes the base Python's own entry
+     there). A `*.metainfo.xml` here would be silently left out. AppStream still
+     reads the .appdata.xml ending, and the AppImage documentation uses it.
+
+     The <id> is the freedesktop app-id, the same as the .desktop file's name, and
+     the <launchable> names that file; tests/test_appstream_metainfo.py holds both.
+     Validate with: appstreamcli validate io.github.rmccann_hub.Platterpus.appdata.xml
+
+     AT A RELEASE, add the new version as the first <release> line, dated as the
+     CHANGELOG heading dates it. The version-bump gate
+     (tests/test_no_stale_version_claims.py) fails until it is there.
+
+     python-appimage copies this file through its template step, which replaces
+     any word written between two pairs of curly braces, so none is used here. -->
 <component type="desktop-application">
   <id>io.github.rmccann_hub.Platterpus</id>
   <launchable type="desktop-id">io.github.rmccann_hub.Platterpus.desktop</launchable>
@@ -23,7 +40,7 @@
     <p>Features:</p>
     <ul>
       <li>Secure, EAC-equivalent extraction with read-offset calibration</li>
-      <li>FLAC (lossless archival master), plus WavPack, MP3, and WAV outputs</li>
+      <li>FLAC as the lossless archival master, always kept, with WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis and AAC made from it</li>
       <li>AccurateRip v1/v2 and CTDB verification, shown as an at-a-glance verdict</li>
       <li>MusicBrainz tagging and embedded cover art</li>
       <li>Single-file AppImage — no terminal needed</li>
@@ -47,10 +64,15 @@
 
   <url type="homepage">https://github.com/rmccann-hub/Platterpus</url>
   <url type="bugtracker">https://github.com/rmccann-hub/Platterpus/issues</url>
+  <url type="vcs-browser">https://github.com/rmccann-hub/Platterpus</url>
 
   <developer id="io.github.rmccann_hub">
     <name>rmccann-hub</name>
   </developer>
 
   <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.7.138" date="2026-12-16"/>
+  </releases>
 </component>

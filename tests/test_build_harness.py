@@ -9,6 +9,9 @@ references the right files.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -70,6 +73,7 @@ def test_recipe_dir_has_required_files() -> None:
         "requirements.txt",
         "entrypoint.sh",
         "io.github.rmccann_hub.Platterpus.desktop",
+        "io.github.rmccann_hub.Platterpus.appdata.xml",
     }
     actual = {p.name for p in RECIPE_DIR.iterdir() if p.is_file()}
     missing = expected - actual
@@ -510,3 +514,107 @@ def test_appdir_is_made_readable_by_everyone_before_appimagetool_packs_it(
     assert stat.S_IMODE(outside.stat().st_mode) == 0o600
     # Floor: the fake saw the whole tree, so the checks above examined something.
     assert len(modes) >= 5, modes
+
+
+# --- AppStream metainfo: what software centres show (TASKS R240, R395) -----
+#
+# python-appimage 1.4.7 bundles the FIRST `*.appdata.xml` beside the recipe's
+# .desktop file into `usr/share/metainfo/`, removing the base Python's own entry
+# there, and recognises no other ending (python_appimage/commands/build/app.py:
+# 228-240). Until 2026-12-19 the file sat in `data/` as `*.metainfo.xml`, which no
+# build read, so the AppImage shipped Python's entry instead of ours (gap G41).
+
+APPSTREAM = RECIPE_DIR / "io.github.rmccann_hub.Platterpus.appdata.xml"
+DESKTOP = RECIPE_DIR / "io.github.rmccann_hub.Platterpus.desktop"
+
+
+def _desktop_field(key: str) -> str:
+    """One ``Key=value`` field of the recipe's .desktop file."""
+    for line in DESKTOP.read_text(encoding="utf-8").splitlines():
+        if line.startswith(f"{key}="):
+            return line[len(key) + 1 :].strip()
+    pytest.fail(f"no {key}= line in {DESKTOP.name}")
+
+
+def _appstream_root() -> ET.Element:
+    """The AppStream file, parsed. Raises if it is not well-formed XML."""
+    return ET.fromstring(APPSTREAM.read_bytes())  # noqa: S314 — our own committed file, not untrusted input
+
+
+def test_the_appstream_file_is_the_one_python_appimage_bundles() -> None:
+    """One file, under the one ending python-appimage reads, and nothing its
+    template step would rewrite. A second `*.appdata.xml` would be a coin toss
+    (it takes `glob(...)[0]`); a `*.metainfo.xml` would be left out in silence."""
+    assert sorted(p.name for p in RECIPE_DIR.glob("*.appdata.xml")) == [APPSTREAM.name]
+    assert not list(RECIPE_DIR.glob("*.metainfo.xml")), (
+        "python-appimage ignores *.metainfo.xml; name it *.appdata.xml"
+    )
+    # Its template step replaces `{{ word }}` with a value, or with the bare word
+    # (python_appimage/utils/template.py:12-28), so braces would not survive.
+    assert "{{" not in APPSTREAM.read_text(encoding="utf-8")
+    # The old home holds no copy, so nothing can edit a file the build never reads.
+    assert not list((REPO_ROOT / "data").glob("*.xml"))
+
+
+def test_the_appstream_file_names_the_desktop_file_it_describes() -> None:
+    """Its id is the freedesktop app-id, which is the .desktop file's name and
+    the icon's, and its launchable is that file. A software centre that cannot
+    tie the two together shows the entry without a way to start it."""
+    from platterpus.paths import APP_ID
+
+    root = _appstream_root()
+    assert root.tag == "component"
+    assert root.get("type") == "desktop-application"
+    assert root.findtext("id") == APP_ID == DESKTOP.stem == _desktop_field("Icon")
+    launchable = root.find("launchable")
+    assert launchable is not None
+    assert launchable.get("type") == "desktop-id"
+    assert launchable.text == DESKTOP.name
+    # Two surfaces answer "what is this app called and what is it": one answer.
+    assert root.findtext("name") == _desktop_field("Name")
+    assert root.findtext("summary") == _desktop_field("Comment")
+
+
+def test_the_appstream_file_carries_what_the_spec_asks_of_an_app() -> None:
+    """The fields the AppStream specification asks of a desktop application,
+    with the project licence read from `pyproject.toml`, not restated here."""
+    root = _appstream_root()
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    licence = re.search(r'^license = "(?P<spdx>[^"]+)"$', pyproject, re.MULTILINE)
+    assert licence is not None, "pyproject.toml states no SPDX `license`"
+    assert root.findtext("project_license") == licence.group("spdx")
+    assert root.findtext("metadata_license") == "CC0-1.0"
+    description = root.find("description")
+    assert description is not None and len(description.findall("p")) >= 1
+    rating = root.find("content_rating")
+    assert rating is not None and rating.get("type") == "oars-1.1"
+    urls = {u.get("type"): u.text for u in root.findall("url")}
+    assert (urls.get("homepage") or "").startswith("https://github.com/"), urls
+    releases = root.findall("releases/release")
+    assert releases, "no <release>: software centres show no version"
+    for release in releases:
+        assert re.fullmatch(r"\d+\.\d+\.\d+", release.get("version", "")), (
+            release.attrib
+        )
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", release.get("date", "")), (
+            release.attrib
+        )
+
+
+def test_the_appstream_file_passes_appstreamcli_where_it_is_installed() -> None:
+    """The validator software centres use, run where it exists (it is not in CI's
+    image). Pedantic notes pass; a warning or an error fails. Measured
+    2026-12-19 with appstreamcli 1.0.2: one pedantic note, that the id has a
+    capital letter, which the app-id has had since 0.1 and every user's menu
+    entry carries."""
+    tool = shutil.which("appstreamcli")
+    if tool is None:
+        pytest.skip("appstreamcli is not installed here")
+    result = subprocess.run(
+        [tool, "validate", "--no-net", str(APPSTREAM)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

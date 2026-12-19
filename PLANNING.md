@@ -164,7 +164,6 @@ Platterpus/
 │       └── issue-encoder-opts.md        # paste artifact for the encoder-arguments ask (no doc stamp by design)
 │
 ├── assets/                              # the SVG logo + rendered icon sizes (make_icon.py output)
-├── data/                                # AppStream metainfo (io.github.rmccann_hub.Platterpus.metainfo.xml)
 │
 ├── output_reference/                    # backend×format rip proofs: committed EAC baseline + placeholders
 │                                        #   (per-track CRCs prove bit-perfection; never commit audio — see its README)
@@ -178,6 +177,7 @@ Platterpus/
 │       ├── requirements.txt             # pip deps bundled into the AppImage
 │       ├── entrypoint.sh                # executable AppRun script (needs .sh extension — T31)
 │       ├── io.github.rmccann_hub.Platterpus.desktop   # desktop integration
+│       ├── io.github.rmccann_hub.Platterpus.appdata.xml # AppStream metainfo → usr/share/metainfo/ (data/ until 2026-12-19, R395)
 │       ├── io.github.rmccann_hub.Platterpus.png       # committed app icon
 │       └── README.md                    # build-time prerequisites and gotchas
 │
