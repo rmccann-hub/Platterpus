@@ -17,8 +17,13 @@
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R2):
 # info, except a rip that did not finish, or a comparison that could not be
 # made because one of its readings is missing.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- R2. Thermal: the same two tracks after a heat soak ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thheatthree (consumer) (diagnostics) (read-c2)
 expect-exit 0

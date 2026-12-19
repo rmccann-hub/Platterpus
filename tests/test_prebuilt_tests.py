@@ -233,15 +233,32 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: disc's track 18 (cut from the secure re-read test's new E2, after N4 and
 #: before N5): 11 steps more, 1355 to 1366 (1605 to 1616 expanded); the one-disc
 #: file, which does not ask for the damaged disc, is unchanged.
+#: Re-pinned 2026-12-19 for TASKS R388, the owner's words of that day ("use the
+#: order in any way ... do not ask for specific disk"; "amalgomize what you can
+#: into one and keep the test as easy and simple as possible") and their four
+#: decisions: the swaps after U3 (the census, Z14's two, the unknown disc, the
+#: damaged disc by title) are one disc loop (Z7, `run-block discloop ×6 as disc`,
+#: each disc's Z8 and the parts it fills: Z20 a set, Z11 to Z13 an unknown disc,
+#: Z19 a CD-R, Z2 to Z6 with N2 to N6 a damaged disc, every section opened by its
+#: `if-disc` gate) and Z21's summary; Z17 is the one return, with Z14's probe
+#: after it and no swap of its own; E picks the rig's release `or 1` and runs
+#: `start-disc`; X5, X7, Z17 and Z9 pick `started`; the drive tests on tracks 3
+#: and 5 of the rig's own disc (R1, R2, R4, P6, W1 to W3, Y1 to Y8, X3, X4) open
+#: with `if-disc is` its disc ID; the header and the banner say it in generic
+#: words. 1366 steps to 1251 (1616 to 2738 expanded: six runs of the loop, of
+#: which a run uses one per disc and declines the rest). The one-disc file
+#: gains `start-disc` and the 17 rig gates, 1221 to 1239, and its header's
+#: words; Close the console mid-rip's Z9 says "the disc you started with" and
+#: picks `started`, still 49.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "c2b1b6b75716f8be31e7033df98f61a791e917118bb2aa709d336dfb9d1f27bf",
-        1366,
+        "a47c09c292888937912c5870d7e71e683da66756affa7ac9397b9b7689bd2c11",
+        1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "424c1f061a0727e2409ae4f5d8c52951560ed98305a3dce26dee67d7c9c705c9",
-        1221,
+        "4e024d9eba2b455d7823a68d56534df3df3510f0069092d1490354197126eaeb",
+        1239,
     ),
     "quickcheck.txt": (
         "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
@@ -249,7 +266,7 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     ),
     # TASKS R362: the Full run's old last step, Z9, on its own.
     "closeconsole.txt": (
-        "10b4c9ef701ae1e029dd8a4434af7732b0b643227b25b38d993540bbf08e1acd",
+        "43d38b7d6ba78c9260c6ce0cfd99d12c06419e135e586282596e5eb4d7da578d",
         49,
     ),
     # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any
@@ -278,16 +295,12 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "disc",
         "drivespeedstart",
         # TASKS R362 (the owner, 2026-12-16, "Your turns first"): every part that
-        # needs the person, straight after the opening, in their first one to
-        # two hours; X7's press last, a few minutes after the reference disc is
-        # back. Then the reference disc alone, and the run ends by itself at Q.
-        "censusloop",
-        "censusalternate",  # the fork's A (round 45): Z14
-        "unknownswap",
-        "damagedswap",
-        "damagedtests",
-        "damagedsecure",
-        "referenceback",  # Z17
+        # needs the person, straight after the opening, in their first hour or
+        # two; X7's press last, a few minutes after the disc the run started with
+        # is back. Then that disc alone, and the run ends by itself at Q.
+        # TASKS R388 (2026-12-19): the swaps are one disc loop, any order.
+        "discsasked",  # Z7 (the loop, Z8 and each disc's parts) and Z21
+        "referenceback",  # Z17, the one return, and Z14's probe
         "lockedeject",  # X7, cut alone
         "wholedisc",
         "overwrite",
@@ -472,7 +485,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 1616),
+        ("full", "fullacceptance.txt", 2738),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),

@@ -29,9 +29,15 @@ Each cut's reason is beside it in :data:`DERIVED`. Pure; no Qt; only
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
+from platterpus.uiscript.disc_roles import (
+    RIG_DAMAGED_DISC,
+    RIG_START_DISC,
+    RIG_START_RELEASE,
+)
 from platterpus.uiscript.find_script import packaged_scripts_dir
 
 #: A section header in a packaged script: ``log --- C. title ---``.
@@ -39,8 +45,10 @@ _HEADER: Final[re.Pattern[str]] = re.compile(
     r"^log --- (?P<letter>[A-Z0-9]+)\. (?P<title>.*?) ---\s*$"
 )
 
-#: The reference disc's release (the owner's choice of 2026-11-05).
-REFERENCE_RELEASE: Final[str] = "d14a7546-815b-43c6-8af6-35cff6cee1d0"
+#: The reference disc's release (the owner's choice of 2026-11-05). Since TASKS
+#: R388 no step of the Full or one-disc run picks it by name: they pick
+#: `started`, the release of the disc the run started with (`start-disc`).
+REFERENCE_RELEASE: Final[str] = RIG_START_RELEASE
 
 
 @dataclass(frozen=True)
@@ -53,6 +61,10 @@ class Cut:
     new: str
     insert: tuple[str, ...] = ()
     append: tuple[str, ...] = ()
+    #: Exact whole-line replacements made in THIS section only, before the
+    #: spec's own: the one way two cuts of one source section can differ
+    #: (TASKS R388: the rig's own N3 and any other damaged disc's N6).
+    replace: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -119,6 +131,12 @@ def derive(text: str, spec: Derived) -> tuple[str, str]:
         section = lines[start:end]
         while section and not section[-1].strip():
             section.pop()
+        for old, replacement in cut.replace:
+            hits = [i for i, line in enumerate(section) if line == old]
+            if not hits:
+                return "", f"{spec.source} {cut.letter}: no line {old!r} to replace"
+            for i in hits:
+                section[i] = replacement
         for index, line in enumerate(section):
             match = _HEADER.match(line)
             if match is None:
@@ -149,39 +167,55 @@ _BOUNDED_OVERREAD: Final[tuple[str, ...]] = (
     "this read could hold the drive; the run carries on at the next section",
 )
 
-#: The reference disc, named as a person reads it on the box (the owner's
-#: choice of 2026-11-05: the BMG club release of this album), so every swap
-#: that asks for it names it (TASKS R353: a script names its discs).
-REFERENCE_DISC_WORDS: Final[str] = (
-    "the reference disc (The Police, Every Breath You Take: The Classics)"
-)
+#: The disc the run started with, as every step that asks for it says it
+#: (TASKS R388, the owner's words of 2026-12-19: *"do not ask for specific disk,
+#: as not all people have that"*). Until then it was the reference disc, by its
+#: title (TASKS R353).
+STARTED_WITH_WORDS: Final[str] = "the disc you started with"
 
-#: The census's instruction, said in the console at each disc (`swap-disc`).
-#: It is the same words in the Full acceptance run and in the All discs census
-#: bundle, so each run's own case is said in brackets. How it ENDS matters to
-#: what follows. Since TASKS R362 (2026-12-16, "Your turns first") the census is
-#: the Full run's FIRST disc change, and Z14 straight after it starts from the
-#: reference disc, so that is still the disc to put back to end it: it ends the
-#: census (a disc already read) and Z14's first swap then asks for nothing. The
-#: unknown disc or the damaged disc cannot end it, being new discs the census
-#: would count; each is asked for by name later, so Full does not count them.
+#: The All discs census's instruction, said in the console at each disc
+#: (`swap-disc`). Since TASKS R388 the Full acceptance run counts its discs in
+#: its own disc loop (`discloop`), so these words are the bundle's alone.
 CENSUS_SWAP: Final[str] = (
-    "swap-disc 720 until-none the next disc to count (in a Full acceptance run, "
-    "not the damaged disc: the run asks for it after the census). When none are "
-    "left, put back a disc already counted (in a Full acceptance run, "
-    f"{REFERENCE_DISC_WORDS}: the steps after the census start from it)"
+    "swap-disc 720 until-none the next disc to count. When none are left, put "
+    "back a disc already counted, or close the tray with no disc in it"
 )
 
-#: The Full acceptance run's unknown-disc part asks for its disc, then asks
-#: MusicBrainz again and declines on a disc it knows (TASKS R277). The disc the
-#: owner's census of 2026-12-04 found (16 tracks, unknown to MusicBrainz and to
-#: AccurateRip) is one; a CD-R of one's own recordings is the reliable kind.
-UNKNOWN_DISC_ASKED: Final[tuple[str, ...]] = (
-    "swap-disc 720 optional a disc MusicBrainz does not know, with at least two "
-    "tracks (for example, a CD-R of your own recordings)",
-    "rescan",
-    "decline-if-known this part needs a disc MusicBrainz does not know, such as a "
-    "CD-R of your own recordings",
+#: Each part of the disc loop (TASKS R388) opens every one of its sections with
+#: one of these gates, so a section runs only on the disc the run gave its need
+#: (one disc fills every need it meets; no need is filled twice).
+GATE_UNKNOWN: Final[str] = (
+    "if-disc fills unknown the unknown-album path needs a disc MusicBrainz does "
+    "not know"
+)
+GATE_DAMAGED: Final[str] = (
+    "if-disc fills damaged the secure re-read matters on a scratched or damaged disc"
+)
+
+#: The rig's own sections (the owner's decision 2 of 2026-12-19, "Rig section if
+#: recognised"): each runs only on the owner's disc, recognised by its
+#: MusicBrainz disc ID, and is declined (not failed) on anyone else's. Tracks 3
+#: and 5 of their start disc, which their drive reads oddly (the fork's open drive
+#: rows HW-25 and HW-8/9/28/31); tracks 17 and 18 of their damaged disc.
+RIG_START_GATE: Final[str] = (
+    f"if-disc is {RIG_START_DISC} it reads tracks 3 and 5 of this rig's own start "
+    "disc, which this rig's drive reads oddly (the fork's open drive rows)"
+)
+RIG_DAMAGED_GATE: Final[str] = (
+    f"if-disc is {RIG_DAMAGED_DISC} it reads tracks 17 and 18 of this rig's own "
+    "damaged disc, where its damage is"
+)
+#: The other side of the damaged disc's N3: every other damaged disc's re-read.
+NOT_RIG_DAMAGED_GATE: Final[str] = (
+    f"if-disc not {RIG_DAMAGED_DISC} this rig's own damaged disc has its own "
+    "re-read (N3), which leaves out the track a run cannot wait for"
+)
+
+#: The release `start-disc` read: what every step that used to pick the
+#: reference release by name picks now (TASKS R388).
+_PICK_STARTED: Final[tuple[str, str]] = (
+    f"pick-release {REFERENCE_RELEASE} 600",
+    "pick-release started 600",
 )
 
 #: Said in N3's transcript, before its rip, so a reader of the run (or of the
@@ -192,14 +226,14 @@ _DAMAGED_TRACKS_WHY: Final[str] = (
     "11 to 12 hours on this disc, more than a run can wait; Z16 measures its stall"
 )
 
-#: Before the Full run's X7 (TASKS R362): the reference disc read and identified,
-#: which Read-speed cap's earlier sections left it, asked again at the section,
-#: since X7 now runs hours before them, last of your turns.
+#: Before the Full run's X7 (TASKS R362): the disc the run started with read
+#: and identified, which Read-speed cap's earlier sections left it, asked again
+#: at the section, since X7 now runs hours before them, last of your turns.
 _LOCKED_EJECT_READY: Final[tuple[str, ...]] = (
-    f"pick-release {REFERENCE_RELEASE} 600",
+    "pick-release started 600",
     "expect-tracks 5+",
-    "skip-rest-if-failed the reference disc is not in the drive, so there is no "
-    "rip to lock the tray on; the run carries on at the next section",
+    f"skip-rest-if-failed {STARTED_WITH_WORDS} is not in the drive, so there is "
+    "no rip to lock the tray on; the run carries on at the next section",
 )
 
 #: Before each unknown-disc rip: E's question again, holding only that rip.
@@ -209,14 +243,58 @@ UNKNOWN_DISC_READY: Final[tuple[str, ...]] = (
     "says why), so nothing is ripped here; the run carries on at the next section",
 )
 
+#: After the damaged disc's re-read (N3, and N6 since TASKS R388): its checks,
+#: and TASKS R43's acceptance, step 2: the damaged disc is refused for CTDB with
+#: its reason; nothing is built, looked up or sent.
+_DAMAGED_SECURE_AFTER: Final[tuple[str, ...]] = (
+    "expect-verification",
+    "log R43 step 2: this rip must be refused for CTDB, with its "
+    "reason; nothing is built or sent",
+    "ctdb-submission-dry-run refused",
+)
+
+#: The secure re-read's lines every cut of it changes the same way: B's stop
+#: ends only its section, its labels are its own (Full's Q took `atend`), Z18's
+#: album carries `(run)`, and N5 leaves debug logging on (TASKS R362).
+_DAMAGED_SECURE_SHARED: Final[tuple[tuple[str, str], ...]] = (
+    (
+        "abort-if-failed the read offset for this drive is not known — set "
+        "the drive up once (Settings, Set up drive), then "
+        "run again",
+        "skip-rest-if-failed the read offset for this drive is not known, so "
+        "these settings are not trusted; the run carries on at the next "
+        "section",
+    ),
+    ("snapshot settingsdone", "snapshot damagedsettingsdone"),
+    ("snapshot afterrigcheck", "snapshot damagedafterrigcheck"),
+    (
+        "album secure reread stop track (ripper)",
+        "album damaged stop track (run) (ripper)",
+    ),
+    ("snapshot afterstoptrack", "snapshot damagedafterstoptrack"),
+    ("snapshot atend", "snapshot damagedatend"),
+    (
+        "set debug_logging off",
+        "log debug logging stays as the run set it: a Full acceptance "
+        "run turns it off in Q, its last section, and every run puts "
+        "your own setting back when it ends",
+    ),
+)
+
 #: Every derived block. Its source file is never changed by being cut.
 DERIVED: Final[tuple[Derived, ...]] = (
     # Drive mode: C, D and E. B set `cyanrip-timeout 1800`; C asks it again.
+    # Every section reads tracks 3 and 5 of the rig's own disc: a rig section
+    # (TASKS R388), declined on anyone else's disc.
     Derived(
         "drivemodetests",
         "drivemode.txt",
         "Drive mode",
-        (Cut("C", "W1", ("cyanrip-timeout 1800",)), Cut("D", "W2"), Cut("E", "W3")),
+        (
+            Cut("C", "W1", (RIG_START_GATE, "cyanrip-timeout 1800")),
+            Cut("D", "W2", (RIG_START_GATE,)),
+            Cut("E", "W3", (RIG_START_GATE,)),
+        ),
     ),
     # Disc ISRC: 3, 4 and 5 (1 and 2 are Full's A and E); each rip asserts its
     # post-rip checks, as every ripping section of Full does (2026-09-22).
@@ -260,19 +338,24 @@ DERIVED: Final[tuple[Derived, ...]] = (
         "drivespeedtests",
         "drivespeed.txt",
         "Drive speed",
+        # Tracks 3 and 5 of the rig's own disc at each speed: a rig section
+        # (TASKS R388), declined on anyone else's disc.
         (
-            Cut("C", "Y1", ("cyanrip-timeout 1800",)),
-            Cut("D", "Y2"),
-            Cut("E", "Y3"),
-            Cut("E2", "Y4"),
-            Cut("F", "Y5"),
-            Cut("F2", "Y6"),
-            Cut("G", "Y7"),
+            Cut("C", "Y1", (RIG_START_GATE, "cyanrip-timeout 1800")),
+            Cut("D", "Y2", (RIG_START_GATE,)),
+            Cut("E", "Y3", (RIG_START_GATE,)),
+            Cut("E2", "Y4", (RIG_START_GATE,)),
+            Cut("F", "Y5", (RIG_START_GATE,)),
+            Cut("F2", "Y6", (RIG_START_GATE,)),
+            Cut("G", "Y7", (RIG_START_GATE,)),
         ),
     ),
     # Read-speed cap: C to H. J (closing the console) is its own block, LAST of all.
     # `start` is the Full acceptance run's U probe; Read-speed cap's first probe is `capstart`.
     # The one-disc run, the Drive tests bundle and the Combination tab run it whole.
+    # TASKS R388: X3 and X4 read tracks 3 and 5 of the rig's own disc, so they
+    # are rig sections; X5 and X7 pick the release of the disc the run started
+    # with (`started`), not the rig's by name.
     Derived(
         "drivecaptests",
         "drivecap.txt",
@@ -280,13 +363,13 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             Cut("C", "X1", ("cyanrip-timeout 900",)),
             Cut("D", "X2"),
-            Cut("E", "X3"),
-            Cut("F", "X4"),
+            Cut("E", "X3", (RIG_START_GATE,)),
+            Cut("F", "X4", (RIG_START_GATE,)),
             Cut("G", "X5"),
             Cut("G2", "X7"),  # R265: the eject under a live lock
             Cut("H", "X6"),
         ),
-        (("record-drive-speed start", "record-drive-speed capstart"),),
+        (("record-drive-speed start", "record-drive-speed capstart"), _PICK_STARTED),
     ),
     # The Full acceptance run's Read-speed cap since TASKS R362 (the owner's
     # "Your turns first"): the same sections less G2 (X7), whose eject-button
@@ -300,12 +383,12 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (
             Cut("C", "X1", ("cyanrip-timeout 900",)),
             Cut("D", "X2"),
-            Cut("E", "X3"),
-            Cut("F", "X4"),
+            Cut("E", "X3", (RIG_START_GATE,)),
+            Cut("F", "X4", (RIG_START_GATE,)),
             Cut("G", "X5"),
             Cut("H", "X6"),
         ),
-        (("record-drive-speed start", "record-drive-speed capstart"),),
+        (("record-drive-speed start", "record-drive-speed capstart"), _PICK_STARTED),
     ),
     # X7 alone, for the Full run's attended start (TASKS R362): last of your
     # turns, right after Z17 puts the reference disc back, so the press comes a
@@ -320,6 +403,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
         "drivecap.txt",
         "Read-speed cap",
         (Cut("G2", "X7", _LOCKED_EJECT_READY),),
+        (_PICK_STARTED,),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
     # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
@@ -372,11 +456,10 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 "J",
                 "Z9",
                 (
-                    f"swap-disc 720 back {REFERENCE_DISC_WORDS}, which this run "
-                    "began with, for its last step",
-                    f"pick-release {REFERENCE_RELEASE} 600",
+                    f"swap-disc 720 back {STARTED_WITH_WORDS}, for its last step",
+                    "pick-release started 600",
                     "expect-tracks 5+",
-                    "abort-if-failed the reference disc is not in the drive, so "
+                    f"abort-if-failed {STARTED_WITH_WORDS} is not in the drive, so "
                     "there is no rip for you to stop; the run ends here",
                     "set rip_goal fast_verified",
                     "expect output_format flac",
@@ -444,14 +527,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
                     "expect output_format flac",
                     _DAMAGED_TRACKS_WHY,
                 ),
-                (
-                    "expect-verification",
-                    # TASKS R43's acceptance, step 2: the damaged disc is refused
-                    # for CTDB with its reason; nothing is built, looked up or sent.
-                    "log R43 step 2: this rip must be refused for CTDB, with its "
-                    "reason; nothing is built or sent",
-                    "ctdb-submission-dry-run refused",
-                ),
+                _DAMAGED_SECURE_AFTER,
             ),
             Cut("E", "N4"),
             # TASKS R49 (2026-12-16): Stop this track on track 18, while the
@@ -462,14 +538,6 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("F", "N5"),
         ),
         (
-            (
-                "abort-if-failed the read offset for this drive is not known — set "
-                "the drive up once (Settings, Set up drive), then "
-                "run again",
-                "skip-rest-if-failed the read offset for this drive is not known, so "
-                "these settings are not trusted; the run carries on at the next "
-                "section",
-            ),
             (
                 "log --- N3. Secure re-read, damaged disc D: the rip: every track, "
                 "read at least twice ---",
@@ -482,50 +550,56 @@ DERIVED: Final[tuple[Derived, ...]] = (
                 "album secure reread (ripper)",
                 "album damaged secure reread (run) (ripper)",
             ),
-            ("snapshot settingsdone", "snapshot damagedsettingsdone"),
             ("snapshot afterrip", "snapshot damagedafterrip"),
             ("screenshot afterrip", "screenshot damagedafterrip"),
-            ("snapshot afterrigcheck", "snapshot damagedafterrigcheck"),
-            (
-                "album secure reread stop track (ripper)",
-                "album damaged stop track (run) (ripper)",
-            ),
-            ("snapshot afterstoptrack", "snapshot damagedafterstoptrack"),
-            ("snapshot atend", "snapshot damagedatend"),
-            (
-                "set debug_logging off",
-                "log debug logging stays as the run set it: a Full acceptance "
-                "run turns it off in Q, its last section, and every run puts "
-                "your own setting back when it ends",
-            ),
+            *_DAMAGED_SECURE_SHARED,
         ),
     ),
-    # Unknown-disc acceptance's E, F and G (TASKS R277), run once by the Full
-    # acceptance run's Z10 (`run-block unknowndisc ×1 as unknown`), so a part
-    # the person skips or a disc MusicBrainz knows declines all of it, as a
-    # census the person ends is declined. E first asks for the disc (`optional`:
-    # put back a disc already read, or close the tray empty, to skip), rescans,
-    # and declines on a disc MusicBrainz knows (`decline-if-known`). E's stop
-    # would end the whole run, so it becomes a line saying where the check is:
-    # F and G each ask E's question again and hold their own rip if it fails.
-    # A and B are Full's A and B; Q is Full's Q. After it the run asks for the
-    # damaged disc (Z1), and after the damaged disc's part, for the reference
-    # disc back (Z17, `swap-disc back`; TASKS R362).
+    # --- The Full run's disc loop (TASKS R388) -----------------------------
+    # Its first section, once per disc: the ask (`next-disc`: any disc this run
+    # has not read, the needs still open said in plain words; it readies the
+    # disc to rip), then Disc census's B for this disc, as the census bundle
+    # runs it, then `classify-disc`: what the disc is, from the probe's
+    # `Recordable:` line and what MusicBrainz said, and every open need it meets.
     Derived(
-        "unknowndisc",
+        "discnext",
+        "disccensus.txt",
+        "Disc census",
+        (Cut("B", "Z8", ("next-disc 720",), ("classify-disc (label)",)),),
+        (
+            ("record-drive-speed census", "record-drive-speed (label)"),
+            ("record-kernel-log census", "record-kernel-log (label)"),
+            ("snapshot census", "snapshot (label)"),
+        ),
+    ),
+    # Each part below runs inside `run-block discloop ×6 as disc`, once per disc
+    # the person puts in, and every section opens with its gate, so it runs only
+    # on the disc the run gave its need (and the rig's own sections only on the
+    # rig's own disc). A part that does not run is declined, not failed. Labels
+    # in a part that runs on one disc at most stay as they were (no need is
+    # filled twice); a label each disc needs carries `(label)`.
+    #
+    # Unknown-disc acceptance's E, F and G (TASKS R277; Z10 until R388, when the
+    # run asked for the disc with `swap-disc optional` and `decline-if-known`):
+    # the loop has already taken the disc and asked MusicBrainz, so each section
+    # opens with the gate instead. E's stop would end the whole run, so it
+    # becomes a line saying where the check is: F and G each ask E's question
+    # again and hold their own rip if it fails. A and B are Full's A and B; Q
+    # is Full's Q.
+    Derived(
+        "discunknown",
         "unknowndiscacceptance.txt",
         "Unknown-disc acceptance",
         (
-            Cut("E", "Z11", UNKNOWN_DISC_ASKED),
-            Cut("F", "Z12", UNKNOWN_DISC_READY),
-            Cut("G", "Z13", UNKNOWN_DISC_READY),
+            Cut("E", "Z11", (GATE_UNKNOWN,)),
+            Cut("F", "Z12", (GATE_UNKNOWN, *UNKNOWN_DISC_READY)),
+            Cut("G", "Z13", (GATE_UNKNOWN, *UNKNOWN_DISC_READY)),
         ),
         (
             # Each source section declares Quick size; here every one is
             # Full-size, so Standard and Quick decline the whole part.
             ("run-size quick", "run-size full"),
-            # A block a run-block runs carries its run's label (`unknown1`).
-            ("snapshot discunidentified", "snapshot (label)"),
+            ("snapshot discunidentified", "snapshot (label)unidentified"),
             (
                 "abort-if-failed the disc was identified, or the unknown-album "
                 "confirmation was not accepted — this run needs a disc MusicBrainz "
@@ -535,10 +609,138 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ),
         ),
     ),
+    # Read-speed cap, damaged disc's C to F (Z2 to Z6, Z15, Z16 as before R388),
+    # on the disc the loop gave "damaged". C and F ask nothing of a track, so
+    # they run on any damaged disc; D, D2, D3, E and E2 read tracks 17 and 18 of
+    # the rig's own damaged disc, so they are rig sections too.
+    Derived(
+        "discdamagedcap",
+        "drivecapdamaged.txt",
+        "Read-speed cap, damaged disc",
+        (
+            Cut("C", "Z2", (GATE_DAMAGED, "cyanrip-timeout 900")),
+            Cut("D", "Z3", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("D2", "Z15", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("D3", "Z16", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("E", "Z4", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("E2", "Z5", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("F", "Z6", (GATE_DAMAGED,)),
+        ),
+    ),
+    # The secure re-read of the damaged disc (N2 to N5, Z18; `damagedsecure`'s
+    # sections, which the Damaged disc bundle runs). Two cuts of its D: N3, the
+    # rig's own damaged disc, tracks 1 to 17 (TASKS R360: a re-read round of
+    # its track 18 takes 11 to 12 hours), and N6, any other damaged disc, every
+    # track, whose wait the runner's ten-hour ceiling bounds. Z18 stops track 18
+    # of the rig's own disc. Each cut's own lines are its `replace`, so the two
+    # cuts of D keep their own folders and labels.
+    Derived(
+        "discdamagedsecure",
+        "securereread.txt",
+        "Secure re-read, damaged disc",
+        (
+            Cut("B", "N2", (GATE_DAMAGED,)),
+            Cut(
+                "D",
+                "N3",
+                (
+                    GATE_DAMAGED,
+                    RIG_DAMAGED_GATE,
+                    "set rip_goal archival",
+                    "expect rip_goal archival",
+                    "expect output_format flac",
+                    _DAMAGED_TRACKS_WHY,
+                ),
+                _DAMAGED_SECURE_AFTER,
+                (
+                    (
+                        "log --- D. the rip: every track, read at least twice ---",
+                        "log --- D. the rip: tracks 1 to 17, each read at least "
+                        "twice ---",
+                    ),
+                    ("select-tracks all", "select-tracks 1-17"),
+                    ("wait-for-rip 21600", "wait-for-rip 10800"),
+                    (
+                        "album secure reread (ripper)",
+                        "album damaged secure reread (run) (ripper)",
+                    ),
+                    ("snapshot afterrip", "snapshot damagedafterrip"),
+                    ("screenshot afterrip", "screenshot damagedafterrip"),
+                ),
+            ),
+            Cut(
+                "D",
+                "N6",
+                (
+                    GATE_DAMAGED,
+                    NOT_RIG_DAMAGED_GATE,
+                    "set rip_goal archival",
+                    "expect rip_goal archival",
+                    "expect output_format flac",
+                    "log every track of this damaged disc, each read at least "
+                    "twice; the runner's ten-hour ceiling bounds the wait",
+                ),
+                _DAMAGED_SECURE_AFTER,
+                (
+                    (
+                        "album secure reread (ripper)",
+                        "album damaged any secure reread (run) (ripper)",
+                    ),
+                    ("snapshot afterrip", "snapshot damagedanyafterrip"),
+                    ("screenshot afterrip", "screenshot damagedanyafterrip"),
+                ),
+            ),
+            Cut("E", "N4", (GATE_DAMAGED,)),
+            Cut("E2", "Z18", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("F", "N5", (GATE_DAMAGED,)),
+        ),
+        _DAMAGED_SECURE_SHARED,
+    ),
 )
 
 #: Name → derived block.
 DERIVED_BY_NAME: Final[dict[str, Derived]] = {d.name: d for d in DERIVED}
+
+#: Blocks JOINED from other blocks, written by the generator (TASKS R388). A
+#: block that `run-block` runs may not run another block, so the disc loop's
+#: one run is the texts of its parts joined, in the order they run on a disc:
+#: the next disc and what it is first; then the set part while the album title
+#: is still MusicBrainz's (the other parts type their own); then the unknown,
+#: CD-R and damaged parts. Each part's sections open with their gate, so a
+#: disc runs only the parts it fills. Edit the parts, never the joined file.
+COMPOSED: Final[dict[str, tuple[str, ...]]] = {
+    "discloop": (
+        "discnext",
+        "discset",
+        "discunknown",
+        "disccdr",
+        "discdamagedcap",
+        "discdamagedsecure",
+    ),
+}
+
+
+def compose(name: str, override: Mapping[str, str]) -> tuple[str, str]:
+    """``(block text, problem)`` for a :data:`COMPOSED` block. Never raises.
+
+    ``override`` holds the derived blocks' texts as just rendered, so a joined
+    block is built from them and not from what is on disk.
+    """
+    from platterpus.uiscript.blocks import joined_text
+
+    parts = COMPOSED.get(name)
+    if parts is None:
+        return "", f"no composed block called {name!r}"
+    text, problem = joined_text(parts, override)
+    if problem:
+        return "", problem
+    head = (
+        f"# GENERATED by scripts/emit_rig_scripts.py, joined from the blocks "
+        f"{', '.join(parts)} (TASKS R388).\n"
+        "# Edit those blocks, never this file. Why it is joined:\n"
+        "# uiscript/derived_blocks.py, COMPOSED.\n\n"
+    )
+    return head + text, ""
 
 
 def render(spec: Derived) -> tuple[str, str]:

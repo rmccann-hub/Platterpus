@@ -443,13 +443,13 @@ def test_a_swap_counts_down_while_it_waits_and_stops_when_it_ends(
     assert runner.swap_countdown_line() == "", "the countdown outlived its swap"
 
 
-# --- TASKS R277: `optional`, `back` and `decline-if-known` ------------------------
+# --- TASKS R277: `optional` and `back` --------------------------------------------
 #
 # The owner's word of 2026-12-05, "make the full acceptance run test for
-# everything it can": the Full acceptance run asks for a disc MusicBrainz does not
-# know after the census, which the person may skip, and its last step asks for the
-# reference disc back. Skipping, or a disc MusicBrainz knows, DECLINES the part:
-# never a failure.
+# everything it can": a swap the person may skip, and the disc the run began with,
+# back. Skipping DECLINES the part: never a failure. (Since TASKS R388 the Full
+# run's unknown-disc part is a part of its disc loop, tested in
+# `tests/test_disc_need_verbs.py`; `decline-if-known` went with the old part.)
 
 
 def test_the_grammar_reads_optional_and_back_and_says_how_to_skip() -> None:
@@ -551,129 +551,6 @@ def test_the_first_swap_records_the_disc_the_run_began_with(
 
     _run_steps(runner, parse("swap-disc 720 the damaged disc"), clock, person)
     assert (runner._swap_started, runner._swap_first) == (True, REFERENCE)
-
-
-def _unknown_part_steps() -> list[Step]:
-    """Full's own Z10, as the run expands it, then Z9's heading."""
-    from platterpus.uiscript import blocks
-    from platterpus.uiscript.run_block import expand_run_blocks
-
-    text, problem = blocks.block_text("unknownswap")
-    assert text is not None, problem
-    steps = expand_run_blocks(parse(text)).steps
-    return [*steps, *parse("\n" * 99 + "log --- Z9. the last step ---")]
-
-
-@pytest.mark.parametrize(
-    "how", ["the reference disc put back", "the tray closed empty"]
-)
-def test_full_s_unknown_disc_part_is_declined_when_the_person_skips_it(
-    qapp: Any, clock: _Clock, trays: list[str], how: str
-) -> None:
-    win = _swap_window(REFERENCE)
-    runner, said = _runner(win)
-    start = clock.now
-
-    def person(now: float) -> None:
-        _wait_for_threads()
-        if now - start < 30:
-            win._media_watcher.last_status = drive_media.OPEN
-            win._current_disc_id, win._current_num_tracks = "", 0
-        elif how == "the tray closed empty":
-            win._media_watcher.last_status = drive_media.EMPTY
-        else:
-            win._media_watcher.last_status = drive_media.DISC
-            win._current_disc_id, win._current_num_tracks = REFERENCE, 14
-
-    _run_steps(runner, _unknown_part_steps(), clock, person)
-    rows = runner._report.steps
-    swap = next(r for r in rows if r.source.startswith("[unknown1] swap-disc"))
-    assert swap.outcome is Outcome.INFO and swap.detail.startswith("skipped: ")
-    after = rows[rows.index(swap) + 1 : -1]
-    assert len(after) >= 30, "the floor: the whole part was there to decline"
-    assert {(r.outcome, r.declined_by_census) for r in after} == {
-        (Outcome.SKIPPED, True)
-    }
-    assert rows[-1].outcome is Outcome.PASS, "Z9 runs: the decline ends with the part"
-    assert runner._report.ok, "a skipped part is declined, never failed"
-    assert any("To skip this part" in line for line in said)
-
-
-def test_full_s_unknown_disc_part_is_declined_on_a_disc_musicbrainz_knows(
-    qapp: Any, clock: _Clock, trays: list[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    rescans: list[int] = []
-
-    def rescan(self: ScriptRunner, step: Step) -> None:
-        rescans.append(1)
-        self._record(step, Outcome.PASS)
-
-    monkeypatch.setattr(ScriptRunner, "_do_rescan", rescan)
-    win = _swap_window(REFERENCE)
-    runner, _said = _runner(win)
-    start = clock.now
-
-    def person(now: float) -> None:
-        _wait_for_threads()
-        if now - start < 30:
-            win._media_watcher.last_status = drive_media.OPEN
-            win._current_disc_id, win._current_num_tracks = "", 0
-        else:  # a disc never read before, which MusicBrainz knows
-            win._media_watcher.last_status = drive_media.DISC
-            win._current_disc_id, win._current_num_tracks = OTHER, 11
-            win._current_release_id = "4d5c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"
-
-    _run_steps(runner, _unknown_part_steps(), clock, person)
-    rows = runner._report.steps
-    decline = next(r for r in rows if "decline-if-known" in r.source)
-    assert decline.outcome is Outcome.INFO and "MusicBrainz knows" in decline.detail
-    after = rows[rows.index(decline) + 1 : -1]
-    assert len(after) >= 30 and rescans == [1], "E's own rescan never ran"
-    assert {(r.outcome, r.declined_by_census) for r in after} == {
-        (Outcome.SKIPPED, True)
-    }
-    assert runner._report.ok, "a known disc declines the part, never fails it"
-
-
-def test_decline_if_known_lets_the_part_run_on_a_disc_musicbrainz_does_not_know(
-    qapp: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from platterpus.uiscript import runner as runner_module
-
-    offer = SimpleNamespace(rejected=False)
-    offer.reject = lambda: setattr(offer, "rejected", True)
-    monkeypatch.setattr(runner_module, "_unknown_album_dialog", lambda: offer)
-    runner, _ = _runner(_swap_window(OTHER, 16))
-    for step in parse("decline-if-known x\nlog runs"):
-        runner._execute(step)
-    rows = runner._report.steps
-    assert rows[0].outcome is Outcome.PASS and "does not know" in rows[0].detail
-    assert offer.rejected, "the offer is closed; the part's own rescan asks again"
-    assert rows[1].outcome is Outcome.PASS
-
-
-def test_decline_if_known_outside_a_run_block_declines_the_rest_of_its_section(
-    qapp: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from platterpus.uiscript import runner as runner_module
-
-    picker = SimpleNamespace(rejected=False, _releases=[1, 2])
-    picker.reject = lambda: setattr(picker, "rejected", True)
-    monkeypatch.setattr(runner_module, "_release_picker", lambda: picker)
-    runner, _ = _runner(_swap_window(OTHER, 11))
-    script = "\n".join(
-        ["log --- A. a part ---", "decline-if-known", "log declined", "log too"]
-        + ["log --- B. the next ---", "log runs"]
-    )
-    for step in parse(script):
-        runner._execute(step)
-    rows = runner._report.steps
-    assert rows[1].outcome is Outcome.INFO and "2 release(s)" in rows[1].detail
-    assert picker.rejected
-    assert [(r.outcome, r.declined_by_census) for r in rows[2:4]] == [
-        (Outcome.SKIPPED, True)
-    ] * 2
-    assert [r.outcome for r in rows[4:]] == [Outcome.PASS, Outcome.PASS]
 
 
 # --- `again` (the fork's A, round 45; our lap 2 S26) --------------------------

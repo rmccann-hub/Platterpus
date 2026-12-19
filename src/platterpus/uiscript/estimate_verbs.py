@@ -91,6 +91,8 @@ def run_estimate_for_window(
         section_factors=section_history.factors_for(
             steps, section_history.read_lines(section_history.history_path())
         ),
+        # TASKS R388: a rig section is counted only on the disc it runs on.
+        disc_id=str(getattr(window, "_current_disc_id", "") or ""),
     )
     return est, assumed
 

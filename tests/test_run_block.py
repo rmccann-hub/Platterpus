@@ -185,11 +185,12 @@ def test_no_block_runs_another_block() -> None:
                 target, _ = blocks.block_text(step.args[0])
                 assert target is not None
                 assert not any(t.verb == "run-block" for t in parse(target))
-    # TASKS R277: Z10 runs the unknown-disc block once, as the census runs its own.
+    # TASKS R388: the Full run's disc loop runs `discloop`, the parts of one
+    # disc joined into one block by the generator (it runs no block itself).
     # TASKS R137: the Any drive test's three whole-disc rips, one `run-block` of
     # Repeat rips ×5's own block, which runs none; between its speed block and
     # U2, so it is a block and not the test's `repeats`, which run last.
-    assert holding == ["censusloop", "unknownswap", "anydriverepeats"]
+    assert holding == ["discsasked", "censusloop", "anydriverepeats"]
     refused = run_block.expand_run_blocks(parse("run-block censusloop ×2 as x")).steps
     assert refused[0].error == "a block may not run another block"
 

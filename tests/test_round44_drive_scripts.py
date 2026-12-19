@@ -264,6 +264,9 @@ def test_read_c2_is_in_no_other_shipped_script() -> None:
     }
     carriers = {"fullacceptance.txt", "drivecaptests.txt", "drivespeedtests.txt"}
     carriers.add("damagedtests.txt")  # cut from drivecapdamaged.txt (Z3, Z15)
+    # TASKS R388: the Full acceptance run's disc loop cuts the same sections
+    # (`discdamagedcap`) and joins them into its one run (`discloop`).
+    carriers.update({"discdamagedcap.txt", "discloop.txt"})
     # R324: the one-disc run is joined from the same blocks, so its lines are theirs.
     carriers.add("fullacceptanceonedisc.txt")
     # TASKS R362: the Full run's Read-speed cap less X7, cut from drivecap.txt.

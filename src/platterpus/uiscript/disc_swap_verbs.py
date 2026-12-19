@@ -59,6 +59,16 @@ _MARGIN_S: Final[float] = 60.0
 #: The swap's own clock: the monotonic one, named so a test can move it.
 _clock: Callable[[], float] = time.monotonic
 
+#: ``finish(outcome, detail) -> True``: ends a swap with its row's answer.
+_Finish = Callable[[Outcome, str], bool]
+#: A new disc's settling: ``(request, disc, state, now, finish, started)``.
+_Settle = Callable[
+    [SwapRequest, str, dict[str, float | str], float, _Finish, float], bool
+]
+#: A swap that ends without a disc: ``(step, request, verdict, disc, waited,
+#: finish)``.
+_Over = Callable[["Step", SwapRequest, Verdict | None, str, float, _Finish], bool]
+
 
 class DiscSwapVerbsMixin(StepHoldsMixin):
     """``swap-disc``; the steps it holds back are ``StepHoldsMixin``'s."""
@@ -91,6 +101,9 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
 
     #: The last disc a census (`until-none`) counted, for `swap-disc again`.
     _swap_census_last: str = ""
+    #: The wait is the disc loop's (`next-disc`, TASKS R388): the console then
+    #: offers "This disc is damaged" while it waits.
+    _loop_asking: bool = False
     #: The swap being waited for, for the console's countdown (TASKS R263):
     #: the disc asked for, when the wait runs out (monotonic), and the step's
     #: index, so a countdown never outlives its step. None between swaps.
@@ -138,10 +151,26 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             scanning,
         )
 
-    def _do_swap_disc(self, step: Step) -> None:
-        from platterpus import drive_tray
+    def _tray_may_open(self, step: Step) -> str:
+        """The selected drive, or ``""`` having recorded why the tray stays shut.
+
+        Asked by ``swap-disc`` and ``next-disc`` (TASKS R388) alike, before
+        either opens the tray.
+        """
         from platterpus.uiscript.offset_grading import selected_device
 
+        device = selected_device(self._window) or ""
+        if not device:
+            self._record(step, Outcome.FAIL, "no drive is selected")
+            return ""
+        if getattr(self._window, "_rip_worker", None) is not None:
+            self._record(
+                step, Outcome.FAIL, "a rip is reading the disc; the tray stays shut"
+            )
+            return ""
+        return device
+
+    def _do_swap_disc(self, step: Step) -> None:
         if not hasattr(self, "_swap_seen"):
             self._reset_swap_state()
         # A swap starts a new disc's steps: whatever an earlier swap held back
@@ -151,14 +180,8 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
         if request is None:
             self._record(step, Outcome.ERROR, problem)
             return
-        device = selected_device(self._window) or ""
+        device = self._tray_may_open(step)
         if not device:
-            self._record(step, Outcome.FAIL, "no drive is selected")
-            return
-        if getattr(self._window, "_rip_worker", None) is not None:
-            self._record(
-                step, Outcome.FAIL, "a rip is reading the disc; the tray stays shut"
-            )
             return
         before = self._drive_view()
         taken_out = before.disc_id
@@ -185,6 +208,40 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 self._record(step, Outcome.PASS, f"{said}; the tray stays shut")
                 return
             wanted = str(getattr(self, "_swap_census_last", ""))
+        self._loop_asking = False
+        self._wait_for_disc(
+            step,
+            request,
+            device,
+            taken_out,
+            wanted,
+            announcement=request.announcement(),
+            settle=self._settle,
+            over=self._census_over,
+        )
+
+    def _wait_for_disc(
+        self,
+        step: Step,
+        request: SwapRequest,
+        device: str,
+        taken_out: str,
+        wanted: str,
+        *,
+        announcement: str,
+        settle: _Settle,
+        over: _Over,
+    ) -> None:
+        """Open the tray, say ``announcement``, and wait for the next disc.
+
+        The one wait both ``swap-disc`` and ``next-disc`` (TASKS R388) use, so a
+        disc is "new" by one rule and the tray is opened one way. ``settle``
+        answers what MusicBrainz opened for a new disc a census-like swap took;
+        ``over`` ends a swap that may end without a disc. Each returns True
+        when the step is over, as the deadline's predicate does.
+        """
+        from platterpus import drive_tray
+
         if not self._swap_started:  # the disc the run began with, for `back`
             self._swap_started, self._swap_first = True, taken_out
         if taken_out and taken_out not in self._swap_seen:
@@ -201,8 +258,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             opened.pop("result", None)
             threading.Thread(target=open_tray, name="swap-disc", daemon=True).start()
 
-        announcement = request.announcement()
-        log.info("ui script L%s: swap-disc: %s", step.line_no, announcement)
+        log.info("ui script L%s: %s: %s", step.line_no, step.verb, announcement)
         self.announced.emit(f"L{step.line_no:>3} {announcement}")
         start_opening()
         started = _clock()
@@ -230,7 +286,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             now = _clock()
             settling = state.get("settling_disc")
             if isinstance(settling, str):
-                return self._settle(request, settling, state, now, finish, started)
+                return settle(request, settling, state, now, finish, started)
             verdict, disc = watch.observe(self._drive_view(), now)
             waited = now - started
             if verdict is Verdict.NEW:
@@ -243,7 +299,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                     # the unknown-album offer it opens is closed here.
                     state["settling_disc"] = disc
                     state["settle_from"] = now
-                    return self._settle(request, disc, state, now, finish, started)
+                    return settle(request, disc, state, now, finish, started)
                 return finish(
                     Outcome.PASS, self._new_disc_said(disc, taken_out, waited)
                 )
@@ -261,10 +317,10 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 start_opening()
                 return False
             if verdict in (Verdict.DONE_REPEAT, Verdict.DONE_EMPTY):
-                return self._census_over(step, request, verdict, disc, waited, finish)
+                return over(step, request, verdict, disc, waited, finish)
             if waited >= limit_s:
                 if request.may_end_without_disc:
-                    return self._census_over(step, request, None, "", waited, finish)
+                    return over(step, request, None, "", waited, finish)
                 self._swap_missing = (
                     f"{request.words} was never put in (swap-disc L{step.line_no} "
                     f"waited {request.limit_text()}), and this step needs that disc"

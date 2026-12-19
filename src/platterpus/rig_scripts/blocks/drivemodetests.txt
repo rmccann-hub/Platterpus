@@ -7,6 +7,7 @@
 
 log --- W1. Drive mode C: early: track 5 then track 3, three times ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 # The first rip also asks the drive for its own settings (read-only; see the
 # header): its -j record then carries the drive's PureRead answer.
@@ -36,6 +37,7 @@ snapshot afterearly
 
 log --- W2. Drive mode D: late: track 5 then track 3, three times ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfivelate1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy fivelate1 dmfivelate1
@@ -64,5 +66,6 @@ snapshot afterlate
 
 log --- W3. Drive mode E: early against late, per track ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 compare-conditions 5 fiveearly1 fiveearly2 fiveearly3 fivelate1 fivelate2 fivelate3
 compare-conditions 3 threeearly1 threeearly2 threeearly3 threelate1 threelate2 threelate3

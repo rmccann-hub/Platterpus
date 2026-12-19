@@ -1232,6 +1232,30 @@ test's file, never the derived block. A part that needs another disc is asked fo
 with `swap-disc` (`uiscript/disc_swap.py`): every step after it, to the next
 swap, belongs to the disc it asked for.
 
+**The Full acceptance run asks for discs by what they are, never by title** (TASKS R388,
+the owner's words of 2026-12-19: *"other users will not have the exact same
+disks as me ... do not ask for specific disk"*). Its other discs come through
+one **disc loop**, `run-block discloop ×6 as disc`: each run asks for ANY disc
+(`next-disc`), says what it is (`classify-disc`, against the catalogue of needs
+in `uiscript/disc_roles.py`), and then runs every part that disc fills, each of
+whose sections opens with a **gate**, `if-disc fills <need>`, which declines
+the rest of the section (recorded, never failed) unless the disc in the drive
+is the one the run gave that need. One disc fills every need it meets and no
+need is filled twice (`uiscript/disc_ledger.py`), and every fact says how it is
+known: measured, offered by the person, recognised, or not determined. **To add
+a need**: a `Need` row in `disc_roles.NEEDS` (its generic name, the request a
+person reads, why, the property, and its `meets` arm), its part as a block whose
+every section opens with `if-disc fills <key>`, the part added to
+`derived_blocks.COMPOSED["discloop"]` in the order it must run on a disc, and a
+severity and tier row per section. **Steps written for one rig's own disc** (a
+drive investigation on that disc's tracks) stay, behind `if-disc is <disc ID>`,
+so they run on that disc and are declined on anyone else's; the IDs live in
+`disc_roles.RIG_DISCS`. A block `run-block` runs may not run another, so the
+loop's one run is **joined** from its parts by the generator
+(`derived_blocks.COMPOSED`); edit the parts, never `discloop.txt`. Sweeps that
+read a run's sections read each `run-block`'s block once, in its place, so the
+loop's sections are classified like any other (`tests/test_rig_scripts.py`).
+
 Three entry points, **one method**: Tools → Run tests… → Edit script…, `--run-script FILE`, and
 the config's `test_script_autorun` all call
 `MainWindow.open_script_console(autorun=...)`. Adding a fourth (a D-Bus hook, a

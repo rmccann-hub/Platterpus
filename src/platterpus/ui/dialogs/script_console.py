@@ -269,6 +269,18 @@ class ScriptConsoleDialog(CenteredDialog):
         self._pressed_button.setVisible(False)
         self._pressed_button.clicked.connect(self._on_pressed)
         layout.addWidget(self._pressed_button)
+        # TASKS R388: while the disc loop asks for another disc (`next-disc`),
+        # the person may say the disc going in is scratched or damaged. The run
+        # never waits for this: unclicked, the disc is simply not marked, and
+        # the run records the mark as offered by the person, never as measured.
+        self._damaged_button: QPushButton = QPushButton("This disc is &damaged", self)
+        self._damaged_button.setToolTip(
+            "Click before you close the tray on a scratched or damaged disc, so "
+            "the run reads it as one. The run does not wait for this."
+        )
+        self._damaged_button.setVisible(False)
+        self._damaged_button.clicked.connect(self._on_damaged)
+        layout.addWidget(self._damaged_button)
         #: R353's notice window, built when a run first needs one.
         self._run_notice: run_notice_window.RunNoticeWindow | None = None
         self._status_timer: QTimer = QTimer(self)
@@ -427,6 +439,7 @@ class ScriptConsoleDialog(CenteredDialog):
             self._status_timer.stop()
             self._status_line.setVisible(False)
             self._pressed_button.setVisible(False)
+            self._damaged_button.setVisible(False)
             self._run_notice = run_notice_window.refresh(self, self._run_notice, None)
             return
         hand = runner.hand_prompt_line()
@@ -438,6 +451,15 @@ class ScriptConsoleDialog(CenteredDialog):
         self._status_line.setText("\n".join(lines))
         self._status_line.setVisible(bool(lines))
         self._pressed_button.setVisible(bool(hand))
+        # R388: offered only while the disc loop waits for a disc; once clicked
+        # it says so and cannot be clicked again for that disc.
+        offering = runner.disc_offer_open()
+        marked = runner.disc_offered_damaged()
+        self._damaged_button.setVisible(offering)
+        self._damaged_button.setEnabled(offering and not marked)
+        self._damaged_button.setText(
+            "Marked as damaged ✓" if marked else "This disc is &damaged"
+        )
         # R353: the drive is moving, or it is your turn, in a window of its own.
         self._run_notice = run_notice_window.refresh(
             self, self._run_notice, runner.current_notice()
@@ -448,6 +470,12 @@ class ScriptConsoleDialog(CenteredDialog):
         if self._runner is not None:
             self._runner.answer_hand_prompt()
         self._pressed_button.setVisible(False)
+
+    def _on_damaged(self) -> None:
+        """The person marks the disc going in as damaged (`next-disc`, R388)."""
+        if self._runner is not None:
+            self._runner.offer_damaged()
+        self._refresh_status()
 
     @property
     def runner(self) -> ScriptRunner | None:
