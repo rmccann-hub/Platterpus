@@ -1454,7 +1454,10 @@ def test_schema_version_is_27() -> None:
     # stop (`rip.tracks_not_read_whole`, the limit stop's `request` with
     # `request_point` and `during_read`) and the record's `/17` fields
     # (`tests/test_round46_dot39_stop_lines.py`). Additions only; v54 unreleased.
-    assert REPORT_SCHEMA_VERSION == 55
+    # v56 (2026-12-19, TASKS R334, D13 A) added `kept_tracks`, a cancelled rip's
+    # kept tracks and their checksums (`tests/test_kept_tracks.py`). Additions
+    # only; v55 shipped in 0.7.138.
+    assert REPORT_SCHEMA_VERSION == 56
 
 
 def _issue_codes(report: dict) -> set[str]:

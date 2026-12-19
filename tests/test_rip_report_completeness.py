@@ -77,6 +77,9 @@ _EXPECTED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         # v52: the kernel's SATA link errors about the drive during the rip
         # (TASKS R254), null until its post-rip check lands.
         "kernel_link",
+        # v56: a cancelled rip's kept tracks and their checksums (TASKS R334,
+        # D13 A); null for a rip that was not cancelled.
+        "kept_tracks",
     }
 )
 

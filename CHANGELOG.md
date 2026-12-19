@@ -12,6 +12,10 @@ version that has no tag on GitHub; see *Earlier versions* near the end. (Design 
 
 ## [Unreleased]
 
+### Added
+
+- **A cancelled rip's report now names the tracks it kept, with their checksums** (TASKS R334; your decision D13 A of 2026-09-25: *the JSON report only*, cyanrip's own log left exact and no extra file). Cancel a rip partway and the tracks cyanrip finished stay in the album folder; the `.platterpus.json` beside them now lists them under `kept_tracks`, each with its file, cyanrip's CRC32 and the file's SHA-256 and audio MD5, and says which track's read the cancel stopped (its partial file is not a kept track). Before, the SHA-256 step ran only after a rip that finished, so on your run of 2026-12-18 the `cancel me` rip's report said `checksums: null` for the track it kept. The report's schema is now v56.
+
 ### Changed
 
 - **Round 46: the fork's lap 5 is filed and our lap 6, the answer to it, is written and released on the owner's word of 2026-12-17** (contributor-facing). Lap 6 carries the owner's word that the fork may publish cyanrip `.39` on its beta channel without its macOS test, which GitHub has given no machine since December 14; says the Full acceptance run waits for `.39` on that channel, since its first section requires the newest published pair; records that both projects' gates now check a lap's shared-file versions the same way; corrects our lap 4, which had accepted that our lap 2 declared the wrong versions; and asks the fork which rule governs when the protocol steps.
