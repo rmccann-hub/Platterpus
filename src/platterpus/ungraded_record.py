@@ -15,7 +15,8 @@ the app log's warnings and errors are graded by nothing at all.
 bundle is packed): how the run ended; the kernel's link errors about the drive,
 each placed against the script step running at that moment and its section;
 the app log's warnings and errors, grouped by logger and message shape with a
-count and the first and last time; the windows that came forward; and the rips
+count and the first and last time, each group placed the same way at its first
+line (R365, and its section since the run of 2026-12-18); the windows that came forward; and the rips
 that left no log (``rip_log_tally.rips_without_log``). A part that could not
 be read says *not determined* and why, never *none* (`CLAUDE.md`: an absence
 in a log is a fact about the logger before it is a fact about the subject).
@@ -328,28 +329,38 @@ def _kernel_part(
     return out + _bounded(rows, "incident(s)")
 
 
-def _first_step_line(steps: Sequence[object], moment: datetime | None) -> str:
-    """Where a group's first line fell: the step running then (TASKS R365).
+def _first_step_lines(steps: Sequence[object], moment: datetime | None) -> list[str]:
+    """Where a group's first line fell: the step running then (TASKS R365), and
+    the section it ran in (TASKS R363, read on the run of 2026-12-18).
 
     The run of 2026-12-14 left an ERROR, *cyanrip timed out after 30s and was
     killed*, that read as a fault until the app log showed the step: L2783 had
     just said *the next one's kill is the test*. Placed, the reader sees that at
     once, as the kernel's link errors already were (part 2).
+
+    **The section too, as part 2 gives it.** On the run of 2026-12-18 the same
+    ERROR was placed at L2595 (`cyanrip … -D dckilled`), and the step alone did
+    not say the kill was meant; its section's own title did (*X4. Read-speed cap
+    F: a rip of track 5 killed 30 s in, then the cap*), and only part 2 named
+    sections. One placement rule for both parts.
     """
     if moment is None:
-        return (
+        return [
             "            the step running then is not determined (the line has no time)"
-        )
-    step, _section, ended = _step_at(steps, moment)
+        ]
+    step, section, ended = _step_at(steps, moment)
     if step is not None:
-        return (
+        out = [
             f"            first during {_describe_step(step)}, which ended {_z(ended)}"
-        )
+        ]
+        if section:
+            out.append(f"            in section {section!r}")
+        return out
     if ended is not None:
-        return (
+        return [
             f"            first after the run's last recorded step ended ({_z(ended)})"
-        )
-    return "            the step running then is not determined (no step times)"
+        ]
+    return ["            the step running then is not determined (no step times)"]
 
 
 def _app_part(
@@ -419,7 +430,7 @@ def _app_part(
             [
                 f"   {level:<8} {logger}  {len(lines)} line(s), {when}",
                 f"            {_quote(lines[0].message)}",
-                _first_step_line(steps, lines[0].at),
+                *_first_step_lines(steps, lines[0].at),
             ]
         )
     out.append(f"   {len(groups)} group(s), most severe first, then the most often:")

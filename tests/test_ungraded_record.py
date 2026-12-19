@@ -211,6 +211,46 @@ def test_each_app_log_group_names_the_step_running_at_its_first_line() -> None:
     assert "the step running then is not determined (no step times)" in no_times
 
 
+def test_each_app_log_group_names_the_section_its_first_line_fell_in() -> None:
+    """REGRESSION GUARD (R363, read on the Full acceptance run of 2026-12-18):
+    that run's planned kill, *cyanrip timed out after 30s and was killed*, was
+    placed at L2595 (`cyanrip … -D dckilled`), and only the section's own title
+    said the kill was meant (*X4. Read-speed cap F: a rip of track 5 killed 30 s
+    in, then the cap*). Part 2 named a reset's section; part 3 named none. The
+    steps and the line are that run's own (report.json L2592 to L2596)."""
+    steps = [
+        *_STEPS,
+        _Step(
+            2592,
+            "log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, "
+            "then the cap ---",
+            "2026-12-19T04:23:23+00:00",
+        ),
+        _Step(2594, "cyanrip-timeout 30 planned", "2026-12-19T04:23:23+00:00"),
+        _Step(2595, "cyanrip -N -l 5 -D dckilled", "2026-12-19T04:23:53+00:00"),
+        _Step(2596, "cyanrip-timeout 900", "2026-12-19T04:23:53+00:00"),
+    ]
+    killed = (
+        "2026-12-18 23:23:53,412-0500 ERROR platterpus.diagnostics: "
+        "platterpus-diagnostic [error] deps.command_failed: cyanrip timed out "
+        "after 30s and was killed — it never reported an exit status"
+    )
+    text = _render(steps=steps, app_log=[killed], until="2026-12-19T05:47:28+00:00")
+    part = _part(text, "3. THE APP LOG", "4. WINDOWS")
+    at = part.index("first during L2595")
+    assert (
+        "in section 'X4. Read-speed cap F: a rip of track 5 killed 30 s in, then "
+        "the cap'" in part[at:]
+    ), part
+    # Before any heading, no section is claimed: the line is left out, not guessed.
+    bare = _part(
+        _render(steps=[steps[-2]], app_log=[killed], until="2026-12-19T05:47:28Z"),
+        "3. THE APP LOG",
+        "4. WINDOWS",
+    )
+    assert "first during L2595" in bare and "in section" not in bare, bare
+
+
 def test_the_windows_that_came_forward_are_counted_by_window_and_kind() -> None:
     part = _render(app_log=_APP_LOG).split("4. WINDOWS")[1]
     assert "2 event(s): 2 activated" in part, part

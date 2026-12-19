@@ -2750,6 +2750,19 @@ class RipMixin(MainWindowShared):
             # off): armed here, executed only once EVERY post-rip worker above
             # has settled — nothing may verify/hash/rewrite a file mid-move.
             self._maybe_schedule_library_move(rip_dir, params)
+        elif self._rip_cancelled and params is not None and rip_dir is not None:
+            # A CANCELLED RIP'S KEPT TRACKS GET THEIR CHECKSUMS TOO (TASKS R334,
+            # D13 A: "which tracks were kept, and their checksums", in the JSON
+            # report only). The tracks cyanrip finished before the cancel stay in
+            # the album folder and the person keeps them, and the SHA-256 step ran
+            # only after a rip that succeeded, so a kept file had nothing to be
+            # checked against later (the Full acceptance run of 2026-12-18:
+            # `cancel me …` held track 1 with `checksums: null`). Only this step:
+            # nothing here tags, converts, verifies or moves a cancelled rip's
+            # files. Scoped to the album folder the log names, never the output
+            # root (`rip_dir` is None without a log, so this does not run); the
+            # report's `kept_tracks` reads the digests when they land.
+            self._start_checksums(rip_dir, wait_for=None)
 
         # Auto-eject on a clean finish if the user opted in. Only on success —
         # a failed/cancelled rip leaves the disc in so the user can retry, and

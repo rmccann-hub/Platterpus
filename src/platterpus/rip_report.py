@@ -28,6 +28,7 @@ from platterpus import (
     build_info,
     diagnostics,
     disc_mcn,
+    kept_tracks,
     secure_rereads_footer,
     sibling_names,
     written_whole,
@@ -1026,7 +1027,20 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `request`, the person's stop (S5, S6), with `request_point`
 #      (`between_reads` / `during_read`) and `during_read`, null for the limits.
 #      Additions only.
-REPORT_SCHEMA_VERSION: int = 55
+# v56 (2026-12-19, after 0.7.138 shipped v55; TASKS R334, D13 A of 2026-09-25):
+#      `kept_tracks`, a cancelled rip's kept tracks and their checksums, in the
+#      JSON report only (`kept_tracks.py`): `state` (`read`, or `not_determined`
+#      when the log could not be read for it), `tracks` (one row per track the
+#      ripper's log gives a block: `number`, `file` as the log names it, `crc32`
+#      the ripper's CRC of the kept read, `sha256` and `audio_md5` of the file
+#      after the cancel, each null until the checksum step answers),
+#      `interrupted_at` (the log's `Interrupted at:`, verbatim), `partial_track`
+#      (the track it names, whose partial file is not kept), `checksums`
+#      (`recorded` / `not_recorded`) and `sentence`. Null for a rip that was not
+#      cancelled. And the checksum step (`checksums`, `audio_md5`) now runs after
+#      a cancelled rip whose log was found, as after a finished one. Additions
+#      only.
+REPORT_SCHEMA_VERSION: int = 56
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2551,6 +2565,17 @@ def _build(
         # questions and a reader must not mistake one for the other: a SHA256
         # mismatch after a retag is expected, an audio-MD5 mismatch never is.
         "audio_md5": (dict(audio_md5) if audio_md5 else None),
+        # v56 (TASKS R334, D13 A): a CANCELLED rip's kept tracks and their
+        # checksums, here and nowhere else (cyanrip's signed log is left exact,
+        # and no sidecar is written). Built from the same two digest maps as the
+        # keys above, so a kept file's SHA-256 here is the one `checksums` holds.
+        # Null for every rip that was not cancelled.
+        "kept_tracks": kept_tracks.block(
+            rip_log,
+            str(outcome.get("status") or "") if isinstance(outcome, dict) else "",
+            checksums,
+            audio_md5,
+        ),
         # Bulky, so it sits last: the embedded session log that makes this
         # report a self-contained debug record (None when not captured), and
         # the verbatim text of the companion files written beside it (None when

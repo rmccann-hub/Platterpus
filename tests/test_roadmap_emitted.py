@@ -169,18 +169,18 @@ def test_the_date_moves_only_when_the_numbers_do() -> None:
     a changed row dates the numbers today."""
     tasks = emit_roadmap.TASKS_PATH.read_text(encoding="utf-8")
     assert _real("2099-01-01").tasks == tasks
-    assert "| R363 | [~]" in tasks, (
+    assert "| R346 | [~]" in tasks, (
         "this test's row moved; pick another row not yet done"
     )
     changed = emit_roadmap.build(
-        tasks.replace("| R363 | [~]", "| R363 | [x]"),
+        tasks.replace("| R346 | [~]", "| R346 | [x]"),
         emit_roadmap.PARITY_PATH.read_text(encoding="utf-8"),
         emit_roadmap.read_archive(),
         "2099-01-01",
     )
     block = committed(changed.tasks, ROADMAP_BEGIN, ROADMAP_END)
     assert '"counted": "2099-01-01"' in block
-    assert "R363 done" in block
+    assert "R346 done" in block
 
 
 # --- Each kind fires, and nothing else does ------------------------------------
@@ -633,10 +633,10 @@ def test_the_hook_regenerates_the_real_block_in_the_same_commit(tmp_path: Path) 
     _git(repo, "commit", "-q", "--no-verify", "-m", "base")
     tasks = (repo / "TASKS.md").read_text(encoding="utf-8")
     (repo / "TASKS.md").write_text(
-        tasks.replace("| R363 | [~]", "| R363 | [x]"), encoding="utf-8"
+        tasks.replace("| R346 | [~]", "| R346 | [x]"), encoding="utf-8"
     )
     _git(repo, "add", "TASKS.md")
     result = _hook(repo)
     assert result.returncode == 0, result.stderr
     staged = _git(repo, "show", ":TASKS.md")
-    assert "- **Round 46, the last planned round: The fork:** R363 done." in staged
+    assert "R346 done, R49 in part" in staged, "the row is listed in its step as done"
