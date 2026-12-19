@@ -554,7 +554,7 @@ check_desktop_files() {
     if [ "$missing" -ne 0 ]; then
         return 1
     fi
-    echo "The AppImage carries its .desktop file, AppStream file and ${#expected[@]} desktop files in all."
+    echo "The AppImage carries all ${#expected[@]} desktop files: the .desktop file, the AppStream file and every icon."
 }
 # <<< DESKTOP_FILES
 

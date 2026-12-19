@@ -773,7 +773,7 @@ def test_the_build_refuses_an_appimage_missing_a_desktop_file(tmp_path: Path) ->
 
     whole = run()
     assert whole.returncode == 0, whole.stdout + whole.stderr
-    assert f"{len(wanted)} desktop files" in whole.stdout
+    assert f"carries all {len(wanted)} desktop files" in whole.stdout
 
     missing = f"usr/share/icons/hicolor/48x48/apps/{APP_ID_NAME}.png"
     (root / missing).unlink()
