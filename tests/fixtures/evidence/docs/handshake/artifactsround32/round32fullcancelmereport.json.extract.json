@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 951,
-  "source_bytes": 212579,
+  "source_bytes": 210995,
   "source_path": "docs/handshake/artifactsround32/round32fullcancelmereport.json",
-  "source_sha256": "3c83665199df1e34020ebe6f03972dd68b3b40b8082fbf3c0eff187f1049a487"
+  "source_sha256": "0198ac1385d1e4960869c55bd52d82cad98925565a56d4e775921eda99291e76"
 }

@@ -10,14 +10,14 @@
       "present": true,
       "version": "0.9.4",
       "version_text": "0.9.4-rc2+platterpus.22",
-      "location": "/home/rmccann/.local/bin/cyanrip",
+      "location": "~/.local/bin/cyanrip",
       "min_version_met": true
     },
     "metaflac": {
       "present": true,
       "version": "1.5.0",
       "version_text": null,
-      "location": "/home/rmccann/.local/bin/metaflac",
+      "location": "~/.local/bin/metaflac",
       "min_version_met": true
     },
     "picard": {
@@ -38,7 +38,7 @@
       "present": true,
       "version": "1.5.0",
       "version_text": null,
-      "location": "/home/rmccann/.local/bin/flac",
+      "location": "~/.local/bin/flac",
       "min_version_met": true
     },
     "ffmpeg": {
@@ -52,7 +52,7 @@
       "present": true,
       "version": "10.2",
       "version_text": null,
-      "location": "/home/rmccann/.local/bin/cd-paranoia",
+      "location": "~/.local/bin/cd-paranoia",
       "min_version_met": true
     }
   },

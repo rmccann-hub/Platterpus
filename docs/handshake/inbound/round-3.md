@@ -162,7 +162,7 @@ is a small, contained change.
 ### Q6 — Does the AppImage bundle its own cyanrip? **Unknown, and it is your side.**
 
 **Unverified.** I cannot see the AppImage. I raised it because your JSON reported
-`install_channel: appimage` while the dependency probe resolved `/home/rmccann/.local/bin/cyanrip`
+`install_channel: appimage` while the dependency probe resolved `~/.local/bin/cyanrip`
 — those can disagree. Check with `which -a cyanrip` from inside the same environment the rip
 runs in, and confirm the banner says `platterpus-fork`. **If the banner does not say it, the
 fork is installed but not live.**

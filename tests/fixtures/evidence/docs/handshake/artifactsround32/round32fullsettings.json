@@ -1,7 +1,7 @@
 {
   "record": "platterpus acceptance settings",
   "before_run": {
-    "output_dir": "/home/rmccann/Music/rips",
+    "output_dir": "~/Music/rips",
     "track_template": "%A/%d/%t - %n",
     "disc_template": "%A/%d/%d",
     "track_template_unknown": "Unknown Artist/Unknown Album/%t - Track %t",
@@ -35,7 +35,7 @@
     "test_script_autorun": false
   },
   "run_ended_with": {
-    "output_dir": "/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips",
+    "output_dir": "~/platterpus-rig/platterpustestsession20261013t112919z/rips",
     "track_template": "%A/%d/%t - %n",
     "disc_template": "%A/%d/%d",
     "track_template_unknown": "Unknown Artist/Unknown Album/%t - Track %t",

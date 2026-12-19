@@ -9,21 +9,30 @@ genuine log that fails its own check is worse evidence than one naming a folder.
 
 The real data is the floor: our own filing of that run, under
 ``docs/handshake/artifactsround32/`` (read here through its fixtures in
-``tests/fixtures/evidence/``), still carries the home paths, so the
-redaction is run over it and must both find them and leave every signed log
-verifiable.
+``tests/fixtures/evidence/``). It carried the owner's home paths until the
+owner's word of 2026-12-19 (TASKS R394) replaced them with ``~`` everywhere, on
+``main`` and on the ``evidence`` branch. So the test puts a generic home back
+where each ``~/`` stands and the redaction must find every one and return the
+filed bytes exactly, and leave every signed log verifiable.
+
+The same rule holds for the repository itself: no tracked file names a home
+folder but a generic one (*the repository itself*, at the end).
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
+import subprocess
 import tarfile
 from pathlib import Path
+from typing import Final
 
 from evidence_paths import evidence_dir
 from hypothesis import given
 from hypothesis import strategies as st
 
+from platterpus import fun512
 from platterpus.bundle_integrity import HOME_FOLDERS_HEADING
 from platterpus.eac_log_export import verify_eac_style_log_checksum
 from platterpus.evidence_bundle import build_bundle
@@ -207,12 +216,16 @@ _SIDECAR = ".extract.json"
 def test_the_filed_round_32_run_is_redacted_and_its_signed_logs_stay_verifiable() -> (
     None
 ):
-    """Run over our own filing of the 2026-10-13 bundle, which still names home.
+    """Run over our own filing of the 2026-10-13 bundle, with a home put back.
 
-    Floors, so "nothing went wrong" cannot be satisfied by "nothing was looked
-    at": eleven cyanrip logs recognised as signed, nine EAC-compatible logs
-    recognised by their footer and STILL verifying after the export, and home
-    paths actually found and replaced in the unsigned members.
+    The filing named the owner's home folder until 2026-12-19, when the owner's
+    word (TASKS R394) made every such path ``~``. A generic home is put back where
+    each ``~/`` stands, and the export must find every one and give back the filed
+    bytes exactly: a round trip over real material that cannot pass by finding
+    nothing. Floors, so "nothing went wrong" cannot be satisfied by "nothing was
+    looked at": eleven cyanrip logs recognised as signed and kept byte for byte,
+    nine EAC-compatible logs recognised by their footer and STILL verifying after
+    the export, and hundreds of home paths found in the unsigned members.
     """
     # An extract's sidecar records where the fixture came from; it was never part
     # of the filed run, so it is not a member.
@@ -226,26 +239,30 @@ def test_the_filed_round_32_run_is_redacted_and_its_signed_logs_stay_verifiable(
     changed_members = 0
     for path in members:
         data = path.read_bytes()
+        assert not HOME_PATH.findall(data.decode("utf-8", errors="surrogateescape")), (
+            f"{path.name} names a home folder again"
+        )
         done = redact_member(data)
         if done.kept_reason == KEPT_CYANRIP_SIGNED:
             signed_cyanrip += 1
             assert done.data == data, path.name
+            assert fun512.verify(data) == fun512.VALID, path.name
         elif done.kept_reason == KEPT_PLATTERPUS_CHECKSUM:
             assert done.data == data, path.name
             if verify_eac_style_log_checksum(done.data.decode("utf-8")) is True:
                 eac_still_verifies += 1
         else:
             assert not done.kept_reason, (path.name, done.kept_reason)
-            remaining = HOME_PATH.findall(
-                done.data.decode("utf-8", errors="surrogateescape")
-            )
-            assert not remaining, f"{path.name} still names {len(remaining)} home(s)"
-            if done.replaced:
+            put_back = data.replace(b"~/", b"/home/someone/")
+            again = redact_member(put_back)
+            assert again.data == data, f"{path.name}: a home put back was not all found"
+            if again.replaced:
                 changed_members += 1
-                replaced_total += done.replaced
+                replaced_total += again.replaced
     assert signed_cyanrip >= 11, signed_cyanrip
     assert eac_still_verifies >= 9, eac_still_verifies
-    assert changed_members >= 5 and replaced_total >= 20, (
+    # Measured 2026-12-19: 684 paths in 23 members.
+    assert changed_members >= 20 and replaced_total >= 600, (
         changed_members,
         replaced_total,
     )
@@ -336,3 +353,119 @@ def test_home_path_starts_each_unix_arm_with_the_shared_prefix() -> None:
     from platterpus.export_redaction import ESCAPE_AWARE_START, HOME_PATH
 
     assert HOME_PATH.pattern.count(ESCAPE_AWARE_START) == 2
+
+
+# --- the repository itself ------------------------------------------------------
+#
+# The owner's word of 2026-12-19 (TASKS R394): the owner's home folder came out of
+# every tracked file on `main`, and out of the `evidence` branch's whole history,
+# each one becoming `~`. `main`'s older history keeps it, because its releases are
+# immutable and pull requests hold its commits. This guard keeps it from coming
+# back, and keeps every other real home out too: a home folder may be named in a
+# tracked file only with one of the generic names below.
+
+_REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
+
+#: A home folder in a tracked file's bytes, anywhere: ``/home/<name>``, which
+#: ``/var/home/<name>`` contains. The name is what a user name is made of, so a
+#: placeholder by its shape (``<name>``, ``{name}``, ``$USER``) is not one.
+_TRACKED_HOME: Final[re.Pattern[bytes]] = re.compile(rb"/home/([A-Za-z0-9._-]+)")
+
+#: The names a tracked file may put in a home folder, each with why it names
+#: nobody. **May shrink; grows only with a name that names nobody**, and
+#: `test_every_generic_home_name_is_still_used` drops a name nothing uses.
+GENERIC_HOME_NAMES: Final[dict[str, str]] = {
+    "user": "the cloud session container's home, in docs, hooks and test fixtures, "
+    "and in the golden-reference logs the fork made in its own container",
+    "u": "a one-letter stand-in in tests and in settings_validation's examples",
+    "x": "a one-letter stand-in in tests and in bommap's docstring",
+    "me": "a stand-in in a test of cyanrip's disc-image refusal",
+    "rig": "the test rig, as tests set HOME for it",
+    "someone": "a stand-in in tests, the redaction round trip's among them",
+    "someuser": "a stand-in in a test of a dialog's size",
+    "alice": "the conventional stand-in in the redaction tests",
+    "bob": "the conventional second stand-in in the redaction tests",
+    "ann": "a stand-in HOME in the Stop this track tests",
+    "notahome": "a redaction test's path that must NOT be read as a home",
+    "maximilian-schwarzenegger-lindqvist": "a made-up long name that tests a "
+    "message box's width",
+}
+
+#: Floors, so the scan cannot pass by reading nothing: tracked files read, and
+#: generic home names found in them. Measured 2026-12-19: 2,521 tracked files,
+#: 99 of them naming a generic home.
+_MIN_TRACKED_FILES: Final[int] = 2000
+_MIN_FILES_NAMING_A_GENERIC_HOME: Final[int] = 60
+
+
+def _homes_in_tracked_files() -> tuple[dict[str, set[str]], int]:
+    """Every home-folder name in a tracked file -> the files naming it, and how
+    many tracked files were read. Binary files are read too: a name in one is
+    as public as a name in a text file."""
+    listed = subprocess.run(
+        ["git", "-C", str(_REPO_ROOT), "ls-files", "-z"],
+        capture_output=True,
+        check=True,
+        timeout=60,
+    ).stdout.split(b"\0")
+    found: dict[str, set[str]] = {}
+    read = 0
+    for raw in listed:
+        if not raw:
+            continue
+        name = raw.decode("utf-8", errors="surrogateescape")
+        try:
+            data = (_REPO_ROOT / name).read_bytes()
+        except OSError:
+            continue  # listed but absent from the working tree
+        read += 1
+        for match in _TRACKED_HOME.finditer(data):
+            home = match.group(1).decode("ascii")
+            found.setdefault(home, set()).add(name)
+    return found, read
+
+
+def test_no_tracked_file_names_a_home_folder_but_a_generic_one() -> None:
+    found, read = _homes_in_tracked_files()
+    assert read >= _MIN_TRACKED_FILES, f"read only {read} tracked files"
+    named = sum(
+        len(files) for home, files in found.items() if home in GENERIC_HOME_NAMES
+    )
+    assert named >= _MIN_FILES_NAMING_A_GENERIC_HOME, named
+    real = {
+        home: files for home, files in found.items() if home not in GENERIC_HOME_NAMES
+    }
+    assert not real, (
+        "a tracked file names a home folder that is not a generic one. Replace "
+        "`/var/home/<name>` and `/home/<name>` with `~` (the owner's rule of "
+        "2026-12-19, TASKS R394); add a name to GENERIC_HOME_NAMES only if it "
+        "names nobody: "
+        + "; ".join(
+            f"{home!r} in {sorted(files)[:3]}" for home, files in sorted(real.items())
+        )
+    )
+
+
+def test_every_generic_home_name_is_still_used() -> None:
+    """A name nothing uses is dead weight that would let a real home with that
+    name in later unnoticed; the list shrinks when its last use goes."""
+    found, _ = _homes_in_tracked_files()
+    unused = sorted(set(GENERIC_HOME_NAMES) - set(found))
+    assert not unused, f"generic home names no tracked file uses: {unused}"
+
+
+def test_the_home_guard_finds_a_home_in_any_spelling() -> None:
+    """The guard's pattern against the shapes the 2026-12-19 rule replaced, and
+    against placeholders it must not read as names. Each text is put together
+    here, so that this file never holds a home the guard above would refuse."""
+    home = b"/home/"
+    for text, name in (
+        (b"cwd=/var" + home + b"somebody\n", b"somebody"),
+        (b"argv: " + home + b"some.body/.local/bin/cyanrip -N", b"some.body"),
+        (b'"path": "' + home + b'some-body/Music/rips/x.flac"', b"some-body"),
+        (b"Source dir: " + home + b"somebody/$HOME/.cache", b"somebody"),
+        (b"prompt somebody@host:/var" + home + b"somebody$ ls", b"somebody"),
+    ):
+        assert [m.group(1) for m in _TRACKED_HOME.finditer(text)] == [name], text
+    for tail in (b"<name>/x", b"{name}/x", b"$USER/x", b" x"):
+        assert _TRACKED_HOME.search(home + tail) is None, tail

@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 3281,
-  "source_bytes": 527834,
+  "source_bytes": 525326,
   "source_path": "docs/handshake/artifactsround30/round30oct06fullderivedwavpackreport.json",
-  "source_sha256": "170403936a5d3bdfde8b15ae3544a1c54843e8efbe14ac3486dfc5159ee33bb9"
+  "source_sha256": "5a8a875a5cbd9226e7c9e632df6e46b6306c54aaee759c2c4210d5781ebd50c0"
 }

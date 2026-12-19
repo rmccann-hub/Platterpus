@@ -102,8 +102,8 @@ if [ -z "$CRIP" ]; then
 fi
 if [ -z "$CRIP" ] || [ ! -x "$CRIP" ]; then
     echo "cannot find a cyanrip binary. Pass its path, and optionally a device:" >&2
-    echo "    sh tools/rig-c1-probe.sh /home/rmccann/.local/bin/cyanrip" >&2
-    echo "    sh tools/rig-c1-probe.sh /home/rmccann/.local/bin/cyanrip /dev/cdrom" >&2
+    echo "    sh tools/rig-c1-probe.sh ~/.local/bin/cyanrip" >&2
+    echo "    sh tools/rig-c1-probe.sh ~/.local/bin/cyanrip /dev/cdrom" >&2
     exit 2
 fi
 

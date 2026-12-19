@@ -496,6 +496,46 @@ Do not edit a file here after it has been sent or received. If something in it
 was wrong, that belongs in the **next** round's Corrections section — which is
 the mechanism, and most of the errors found so far arrived that way.
 
+## The one edit: the home-folder redaction of 2026-12-19
+
+**On the owner's word of 2026-12-19 (TASKS R394), every file here that named the
+owner's home folder was edited once**: `/var/home/<the owner's name>` and
+`/home/<the owner's name>` became `~`, the placeholder the export uses
+(`export_redaction.PLACEHOLDER`), and nothing else in any file changed. The same
+rule rewrote the `evidence` branch and cleaned every other file on `main`
+(`../cyanrip-handshake.md` §7.4c, HR-2.3); `tests/test_export_redaction.py`
+keeps any home folder but a generic one out of every tracked file. The fork holds
+byte copies of these records and applies the same rule to its own, so both trees
+agree again.
+
+A sent lap stays what was sent: its **sha256 before** is what both sides pinned,
+declared and digested, and the table is how a check that holds the old value reads
+the new file. `scripts/round_digest.py` digests a record listed here by its hash
+before, so every round digest declared before the edit still reproduces;
+`tests/test_sent_laps_are_immutable.py` accepts a hash the peer declared for one of
+ours when it is the hash before. A row here is honoured only while the file hashes
+to its **sha256 after**, so any later edit is caught as before. The last column
+counts the paths replaced.
+
+| Record | sha256 before | sha256 after | Paths |
+|---|---|---|---|
+| `inbound/artifacts/round-14-lap-11-rigc1probe.sh` | `c14f6dbc17cf19d1c70dbb386363d31318de9610cbe1142403094401de5ebb42` | `a3faf47dd42f114d6419b149f5e4641d45fe184ba71f3980d2f2c1a5e1f07b16` | 2 |
+| `inbound/round-07-note-ripper-commit-correction.md` | `6d5bcd2bbf57f336fb470eea77a991975be9822c5274e31403b4946305398e8e` | `fe3fd6608930c8bb0c9f705d6e369d30f0eec037fd941848b5aa07ff63a84a81` | 1 |
+| `inbound/round-08-lap-07.md` | `f57fa483d62c91a182f3531bfbd1809d2ed4b349688bff8f8973994a2d58d05e` | `7de53d06c05534c686a02a06cb5c5aab25687974488d63fccec9189998cc2c85` | 1 |
+| `inbound/round-1.md` | `868d977476fc5ce45218087bb333c44fbaeb6dedd485168eb6295a05bcd70174` | `71a66349dcccf347b303ff380c228a7529f6274ffa31db6ba1dba6b24abfbdd1` | 1 |
+| `inbound/round-16-lap-09.md` | `0b05e8d4a5f37b63b8721805cf0d1840271d7db6d4388c801931e9a26263456b` | `fbfbafb0811d97f2446580f2c43a5f14929d7e32845a88f7c6303f7de07c88a2` | 1 |
+| `inbound/round-20-lap-01.md` | `2d8113129aa5bcd603771c03f2c9d5b95735b8f1cbe49c05a8e615150e86a5c6` | `f2a4347d6b269169edcd3c625fbcc13fe4f3d5058a239922df5fd423dd95b706` | 1 |
+| `inbound/round-21-lap-05.md` | `9c69fce540f8e75115baa95f3fdd6930c7e64ab484cb16e79b67384b875d8ba0` | `8c7d33be9b7ab9e5d267ff8ed39ecdc9fc4febec9986b92c1ea6849fb756594d` | 1 |
+| `inbound/round-3.md` | `33511f99072b79bc17738952f13503af872d7789bfef31f2003f407e456393bf` | `86cb7c745e6b332f29c43c7c1d337b66e497866c04ebaa7749c976a39baafd78` | 1 |
+| `outbound/round-16-lap-03.md` | `47368738c317f9302adcc7f4f67734965f88c26a04cb71aaadd07ae7d1f69330` | `6bb4ae474ccfcfd8d317ef6f91862111989044651d98f5238b7e71e8ac2baf5a` | 1 |
+| `outbound/round-16-lap-10.md` | `c5ab86e5fedfc33c7e69c7e56d112ec180e74c122bbbaf9f4ab3f9a18e233d39` | `744857a0903d32baaf8800b0dd65e6cfb5e8eb285f3a2e6a42296a209f613f8e` | 7 |
+| `outbound/round-5.md` | `f34ad4b8970c41f3c77961f8cd097b4d1e5f35884f597bc58ff4278a7f614988` | `db479472e3ca531a4bfd7370857789bcd5f0beec164e0f82f5ecd1eefb2b4ea3` | 1 |
+| `verified/round-07-lap-41.md` | `044e1c0dd00ec1a076ea4a41f34d8b4adfa1798c7d844494886f9c57491db80b` | `b06994f8e14b4ecbbcecab6e003099e51f32e087ea3f887f02881cfc37b43470` | 1 |
+
+The two quoted cyanrip logs (in `inbound/round-3.md` and `inbound/round-20-lap-01.md`)
+are excerpts whose `Log FUN512:` line was already shortened, so neither verified
+before the edit either.
+
 ## Amendments
 
 `round-6b.md` is **round 6**, not round 6b. A round may be amended — round 6 was,

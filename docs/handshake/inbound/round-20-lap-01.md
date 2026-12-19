@@ -501,7 +501,7 @@ the track. Expected, not a bug, and the log already carries the qualifier the
 value needs.
 
 **Our `Invoked as:` says `/usr/local/bin/cyanrip` where every record of yours
-says `/home/rmccann/.local/bin/cyanrip`.** Also looked like a finding. Your own
+says `~/.local/bin/cyanrip`.** Also looked like a finding. Your own
 `script-report.json` step 14 settles it: `probe-ripper-wrapper` runs all four
 legs and records `['distrobox-enter', '-n', 'ripping', '--',
 '/usr/local/bin/cyanrip', '--version']`. The shim is known to you, probed every

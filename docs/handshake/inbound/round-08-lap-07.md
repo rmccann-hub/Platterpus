@@ -784,7 +784,7 @@ drive, and §E is how it was checked. It failed. Said plainly.
   and verbatim, from the shell immediately after:
 
   ```
-  rmccann@bazzite:/var/home/rmccann$ platterpus --install-ripper 2ce8993
+  rmccann@bazzite:~$ platterpus --install-ripper 2ce8993
   bash: platterpus: command not found
   ```
 

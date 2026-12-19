@@ -79,6 +79,43 @@ _HANDSHAKE: Final[Path] = _REPO_ROOT / "docs" / "handshake"
 #: Where a round's laps live. Both directions, which is the point.
 _DIRECTIONS: Final[tuple[str, ...]] = ("inbound", "outbound")
 
+#: One row of the redaction ledger in `docs/handshake/README.md` → *The one edit*:
+#: a record's path under `docs/handshake/`, its sha256 before the edit, its sha256
+#: after, and how many paths were replaced. Read by `redactions`.
+_LEDGER_ROW: Final[re.Pattern[str]] = re.compile(
+    r"^\| `(?P<path>[A-Za-z0-9._/-]+)` \| `(?P<before>[0-9a-f]{64})` \| "
+    r"`(?P<after>[0-9a-f]{64})` \| \d+ \|$"
+)
+
+
+def redactions(handshake: Path | None = None) -> dict[str, tuple[str, str]]:
+    """Each record the 2026-12-19 home-folder redaction edited: path -> (before, after).
+
+    **Why a digest reads it.** On the owner's word of 2026-12-19 (TASKS R394) every
+    handshake record that named the owner's home folder was edited once, the folder
+    becoming ``~``. A round digest names the record AS EXCHANGED, and both sides
+    declared theirs over the bytes before the edit, so a record listed here is
+    digested by its hash before, while (and only while) it still hashes to its
+    hash after. Any other edit changes the digest exactly as it always did.
+
+    The ledger is the table in ``docs/handshake/README.md``, the one place both
+    this tool and ``tests/test_sent_laps_are_immutable.py`` read it from. Under
+    ``docs/handshake/``, so the LSL-RERUN marker above still holds. Never raises:
+    no README, or no table, is an empty ledger.
+    """
+    root = _HANDSHAKE if handshake is None else handshake
+    try:
+        text = (root / "README.md").read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    found: dict[str, tuple[str, str]] = {}
+    for line in text.splitlines():
+        match = _LEDGER_ROW.match(line)
+        if match is not None:
+            found[match["path"]] = (match["before"], match["after"])
+    return found
+
+
 #: `HANDSHAKE-FROM: <value>` at column 0. Anchored to the exact key so
 #: `HANDSHAKE-FROM-COMMIT:` and `HANDSHAKE-FROM-REPO:` cannot satisfy it — they
 #: share the prefix and mean something else entirely.
@@ -297,10 +334,14 @@ def _row_for(path: Path) -> Row:
     name_match = _LAP_NAME.match(path.name)
     if name_match is None:  # pragma: no cover — the glob already constrains this
         raise DigestError(f"{path.name} is not a lap filename")
+    sha = hashlib.sha256(raw).hexdigest()
+    # The record as exchanged: a lap the 2026-12-19 redaction edited is digested by
+    # its hash before the edit, but only while it is still exactly the edited file.
+    before, after = redactions().get(f"{path.parent.name}/{path.name}", ("", ""))
     return Row(
         lap=int(name_match.group("lap")),
         sender=match.group("value"),
-        sha256=hashlib.sha256(raw).hexdigest(),
+        sha256=before if sha == after else sha,
         path=path,
     )
 

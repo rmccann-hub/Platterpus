@@ -108,7 +108,7 @@
     },
     "ripper_exit_code": 0,
     "ripper_argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -165,7 +165,7 @@
       "cyanrip-diagnostics-20261005T030249Z.json"
     ],
     "ripper_argv_first_pass": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -221,7 +221,7 @@
       "-j",
       "cyanrip-diagnostics-20261005T030249Z.json"
     ],
-    "ripper_command_display": "/home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2 -N --consumer platterpus/0.6.65 -c 1/1 -a album=derived wav 20261005t010835 platterpus-fork-g174a134:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20261005T030249Z.json"
+    "ripper_command_display": "~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2 -N --consumer platterpus/0.6.65 -c 1/1 -a album=derived wav 20261005t010835 platterpus-fork-g174a134:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title} -G -j cyanrip-diagnostics-20261005T030249Z.json"
   },
   "verdict": {
     "level": "ok",
@@ -244,7 +244,7 @@
     "scope": "process session (not only this rip)",
     "truncated": false,
     "dropped_count": 0,
-    "log_grep_hint": "grep 'platterpus-diagnostic' /home/rmccann/.local/share/platterpus/log.txt",
+    "log_grep_hint": "grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt",
     "items": [
       {
         "severity": "warning",
@@ -288,14 +288,14 @@
   "ripper_log_verification": {
     "verdict": "verified",
     "detail": "the ripper verified derived wav 20261005t010835 platterpus-fork-g174a134.log against its own FUN512 checksum — the log is a faithful, unmodified record of this rip",
-    "log": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log",
+    "log": "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log",
     "exit_code": 0,
     "argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "--verify-log",
-      "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log"
+      "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log"
     ],
-    "output": "Log \"/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log\" checksum valid."
+    "output": "Log \"~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log\" checksum valid."
   },
   "timing": {
     "elapsed_seconds": 333,
@@ -314,13 +314,13 @@
       "cyanrip": {
         "present": true,
         "version": "0.9.4",
-        "location": "/home/rmccann/.local/bin/cyanrip",
+        "location": "~/.local/bin/cyanrip",
         "min_version_met": true
       },
       "metaflac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/metaflac",
+        "location": "~/.local/bin/metaflac",
         "min_version_met": true
       },
       "picard": {
@@ -338,7 +338,7 @@
       "flac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/flac",
+        "location": "~/.local/bin/flac",
         "min_version_met": true
       },
       "ffmpeg": {
@@ -350,7 +350,7 @@
       "cdparanoia": {
         "present": true,
         "version": "10.2",
-        "location": "/home/rmccann/.local/bin/cd-paranoia",
+        "location": "~/.local/bin/cd-paranoia",
         "min_version_met": true
       }
     },
@@ -375,7 +375,7 @@
       "effective": 667
     },
     "every_setting": {
-      "output_dir": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips",
+      "output_dir": "~/platterpus-rig/platterpustestsession20261005t010835z/rips",
       "track_template": "%A/%d/%t - %n",
       "disc_template": "%A/%d/%d",
       "track_template_unknown": "Unknown Artist/Unknown Album/%t - Track %t",
@@ -1156,7 +1156,7 @@
   "artifacts": {
     "note": "Verbatim text of the files written beside this report, so this one file is enough to diagnose a rip without asking for the others. Text only — never audio (see CLAUDE.md critical rule #8).",
     "rip_log": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log",
+      "path": "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.log",
       "exists": true,
       "bytes": 9196,
       "sha256": "5684beb45a0acf0bbfe2cecef0382ec8926040b0131f976dbdc0b6c8e9135aad",
@@ -1173,7 +1173,7 @@
       "text": "Checking /dev/sr0 for cdrom...\n\t\tCDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\n\nOpening drive...\nNo MusicBrainz release ID at cover art lookup, cannot search Cover Art DB!\ncyanrip 0.9.4-rc2+platterpus.19 (platterpus-fork-g174a134)\nInvoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2 -N --consumer platterpus/0.6.65 -c 1/1 -a \"album=derived wav 20261005t010835 platterpus-fork-g174a134:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410\" -t \"1=title=Roxanne:artist=The Police:isrc=GBAAM0201086\" -t \"2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089\" -t \"3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170\" -t \"4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175\" -t \"5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148\" -t \"6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154\" -t \"7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127\" -t \"8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128\" -t \"9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126\" -t \"10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110\" -t \"11=title=King of Pain:artist=The Police:isrc=GBAAM0201111\" -t \"12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112\" -t \"13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252\" -t \"14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253\" -D {album_artist}/{album} -F \"{track} - {title}\" -G -j cyanrip-diagnostics-20261005T030249Z.json\nHandshake:      round 29 lap 3 closed, verdict GO -- released build\n                (declared at build time, not verified by cyanrip)\nConsumer:       platterpus/0.6.65\n                (reported by the caller, not verified by cyanrip)\nDrive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)\nSystem device:  /dev/sr0\nDevice model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\nOffset:         +667 samples\nOverread:       +2 frames\nOverread mode:  fill with silence in lead-in/lead-out\nSpeed:          default (unchangeable)\nC2 errors:      unsupported by drive\nCD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)\nEncoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)\nParanoia level: max\nRetry limit:    5 (per frame, and per whole-track re-read)\nCache model:    1200 sectors (drive cache size not probed)\nHDCD decoding:  disabled\nAlbum Art:      none\nOutputs:        flac\nDisc number:    1\nTotal discs:    1\nDisc tracks:    14\nTracks to rip:  1, 2\nDiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-\nRelease ID:     65282302-368b-4ba2-953a-483bcdef2410\nCDDB ID:        E20DFE0E\nAlbum:          derived wav 20261005t010835 platterpus-fork-g174a134\nAlbum artist:   The Police\nAccurateRip:    found\nTotal time:     59:42.57\n\nGaps:\n    160 frame pregap in track 2, merging into track 1\n    158 frame pregap in track 4, merging into track 3\n    115 frame pregap in track 5, merging into track 4\n    105 frame pregap in track 7, merging into track 6\n    85 frame pregap in track 8, merging into track 7\n    95 frame pregap in track 9, merging into track 8\n    147 frame pregap in track 10, merging into track 9\n    90 frame pregap in track 13, merging into track 12\n    117 frame pregap in track 14, merging into track 13\n\nTracks:\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -13.9 LUFS\n    Threshold: -24.3 LUFS\n\n  Loudness range:\n    LRA:         6.5 LU\n    Threshold: -34.3 LUFS\n    LRA low:   -18.3 LUFS\n    LRA high:  -11.7 LUFS\n\n  Sample peak:\n    Peak:       -0.5 dBFS\n\n  True peak:\n    Peak:        0.3 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    03:13.12\n    Samples:     8518356\n    Frames:      14487\n    Sample peak level: 94.3% (-0.5 dBFS)\n    True peak level:   0.3 dBFS\n    Integrated loudness (R128): -13.9 LUFS\n    Loudness range (R128):      6.5 LU (-18.3 to -11.7 LUFS)\n    Extraction speed:  1.1x\n    Elapsed:            170.51 s\n    Pregap LSN:  0 (duration: 00:02.00)\n    Pregap length: 150 frames\n    Pregap source: lead-in\n    Start LSN:   0 (with offset: 1)\n    End LSN:     14486 (with offset: 14488)\n\n  EAC CRC32:     B0D122E7\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  5D3C90CB (accurately ripped, confidence 129)\n    Accurip v2:  22B9924D (accurately ripped, confidence 200)\n\n  Metadata:\n    TRACK:                         1\n    TRACKTOTAL:                    14\n    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    CDDB:                          E20DFE0E\n    MEDIA:                         CD\n    COMMENT:                       cyanrip 0.9.4-rc2+platterpus.19\n    TOTALDISCS:                    1\n    TITLE:                         Roxanne\n    DISC:                          1\n    ALBUM:                         derived wav 20261005t010835 platterpus-fork-g174a134\n    ALBUM_ARTIST:                  The Police\n    DATE:                          2003\n    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410\n    ARTIST:                        The Police\n    ISRC:                          GBAAM0201086\n    CREATION_TIME:                 2026-10-04T23:02:54-04:00\n    REPLAYGAIN_TRACK_GAIN:         -4.10 dB\n    R128_TRACK_GAIN:               229\n    REPLAYGAIN_TRACK_RANGE:        6.54 dB\n    REPLAYGAIN_TRACK_PEAK:         1.029445\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n    DISCTOTAL:                     1\n\n  Paranoia status counts:\n    READ:          1250\n    VERIFY:        85\n    OVERLAP:       17\n\n  File(s):\n    The Police/derived wav 20261005t010835 platterpus-fork-g174a134/01 - Roxanne.flac\n\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -13.1 LUFS\n    Threshold: -23.3 LUFS\n\n  Loudness range:\n    LRA:         6.1 LU\n    Threshold: -33.3 LUFS\n    LRA low:   -17.2 LUFS\n    LRA high:  -11.1 LUFS\n\n  Sample peak:\n    Peak:       -0.5 dBFS\n\n  True peak:\n    Peak:        0.1 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    03:01.05\n    Samples:     7985040\n    Frames:      13580\n    Sample peak level: 94.3% (-0.5 dBFS)\n    True peak level:   0.1 dBFS\n    Integrated loudness (R128): -13.1 LUFS\n    Loudness range (R128):      6.1 LU (-17.2 to -11.1 LUFS)\n    Extraction speed:  1.2x\n    Elapsed:            156.60 s\n    Pregap LSN:  14327 (duration: 00:02.10)\n    Pregap length: 160 frames\n    Pregap source: sub-channel (not signalled by TOC)\n    Start LSN:   14487 (with offset: 14488)\n    End LSN:     28066 (with offset: 28068)\n\n  EAC CRC32:     985AAE32\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  A3019EB3 (accurately ripped, confidence 131)\n    Accurip v2:  31C28378 (accurately ripped, confidence 200)\n\n  Metadata:\n    TRACK:                         2\n    TRACKTOTAL:                    14\n    MUSICBRAINZ_DISCID:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    CDDB:                          E20DFE0E\n    MEDIA:                         CD\n    COMMENT:                       cyanrip 0.9.4-rc2+platterpus.19\n    TOTALDISCS:                    1\n    TITLE:                         Can’t Stand Losing You\n    DISC:                          1\n    ALBUM:                         derived wav 20261005t010835 platterpus-fork-g174a134\n    ALBUM_ARTIST:                  The Police\n    DATE:                          2003\n    MUSICBRAINZ_ALBUMID:           65282302-368b-4ba2-953a-483bcdef2410\n    ARTIST:                        The Police\n    ISRC:                          GBAAM0201089\n    CREATION_TIME:                 2026-10-04T23:05:44-04:00\n    REPLAYGAIN_TRACK_GAIN:         -4.88 dB\n    R128_TRACK_GAIN:               32\n    REPLAYGAIN_TRACK_RANGE:        6.07 dB\n    REPLAYGAIN_TRACK_PEAK:         1.008499\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n    DISCTOTAL:                     1\n\n  Paranoia status counts:\n    READ:          1105\n    VERIFY:        71\n    OVERLAP:       22\n\n  File(s):\n    The Police/derived wav 20261005t010835 platterpus-fork-g174a134/02 - Can’t Stand Losing You.flac\n\nAlbum Loudness Summary:\n\n  Integrated loudness:\n    I:         -13.5 LUFS\n    Threshold: -23.8 LUFS\n\n  Loudness range:\n    LRA:         6.6 LU\n    Threshold: -33.8 LUFS\n    LRA low:   -17.8 LUFS\n    LRA high:  -11.3 LUFS\n\n  Sample peak:\n    Peak:       -0.5 dBFS\n\n  True peak:\n    Peak:        0.3 dBFS\n\nAlbum integrated loudness (R128): -13.5 LUFS\nAlbum loudness range (R128):      6.6 LU (-17.8 to -11.3 LUFS)\nAlbum sample peak level:          -0.5 dBFS\nAlbum true peak level:            0.3 dBFS\nTracks ripped accurately: 2/14\n\nParanoia status counts:\n  READ:          2355\n  VERIFY:        156\n  OVERLAP:       39\n\nRipping errors: 0\nEncoder errors: none; 2 tracks encoded\nRead stalls:    none (no read exceeded 10s)\nRip completed:  yes (2 of 14 tracks)\nRipping finished at 2026-10-04T23:08:21-04:00"
     },
     "eac_log": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134 (EAC-compatible).log",
+      "path": "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134 (EAC-compatible).log",
       "exists": true,
       "bytes": 3390,
       "sha256": "0dece4b95146391b87741ab0dfb6b369d5a6ee54efdb505d3de8fd532604ce7e",
@@ -1181,7 +1181,7 @@
       "text": "Platterpus rip log in EAC's layout, not produced by Exact Audio Copy\n  Rendered from a rip by cyanrip 0.9.4-rc2+platterpus.19.\n  Ripper build: platterpus-fork-g174a134 — the Platterpus fork of cyanrip. Pre-gap, sample-peak and per-track timing rows below come from fork-only output.\n  Generated by Platterpus 0.6.65 (build 0981c69).\n  FLAC encoder: flac 1.5.0, metaflac 1.5.0.\n  Derived-format encoder: ffmpeg 8.1.3.\n  This is NOT a genuine EAC log, carries no EAC log checksum, and must\n  not be presented as an EAC rip. It mirrors EAC's layout — section\n  order, row wording and column alignment — so the two can be compared\n  directly. Rows the ripper does not report say so instead of guessing.\n\nExtraction logfile from 4. October 2026, 23:08 (UTC-04:00)\n\nThe Police / derived wav 20261005t010835 platterpus-fork-g174a134\n\nUsed drive  : PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\nRead mode               : Secure\nUtilize accurate stream : (not reported by the ripper)\nDefeat audio cache      : Yes  (measured for this drive with cd-paranoia -A, not asserted from the ripper's log)\nMake use of C2 pointers : No\n\nRead offset correction                      : 667\nOverread into Lead-In and Lead-Out          : No\nFill up missing offset samples with silence : Yes\nDelete leading and trailing silent blocks   : No\nNull samples used in CRC calculations       : Yes\nUsed interface                              : Native Linux SCSI/MMC (libcdio-paranoia)\nGap handling                                : Appended to previous track\n\nUsed output format              : FLAC\nSelected bitrate                : (n/a — lossless)\nQuality                         : (n/a — lossless)\nAdd ID3 tag                     : No\nCommand line compressor         : (none — cyanrip encodes in-process via libavcodec)\nAdditional command line options : (none — no external compressor is invoked)\n\n\nTOC of the extracted CD  (partial — 2 of 14 disc tracks were selected for this rip)\n\n     Track |   Start  |  Length  | Start sector | End sector \n    ---------------------------------------------------------\n        1  |  0:00.00 |  3:13.12 |         0    |    14486   \n        2  |  3:13.12 |  3:01.05 |     14487    |    28066   \n\n\nTrack  1\n\n     Filename The Police/derived wav 20261005t010835 platterpus-fork-g174a134/01 - Roxanne.flac\n\n     Pre-gap length  0:00:02.00\n\n     Peak level 94.3 %\n     Extraction speed 1.1 X\n     Extraction time 0:02:50\n     Track quality (not reported by the ripper)\n     Copy CRC B0D122E7\n     Accurately ripped (confidence 200)  [22B9924D]  (AR v2)\n     Copy OK\n\nTrack  2\n\n     Filename The Police/derived wav 20261005t010835 platterpus-fork-g174a134/02 - Can’t Stand Losing You.flac\n\n     Pre-gap length  0:00:02.13\n\n     Peak level 94.3 %\n     Extraction speed 1.2 X\n     Extraction time 0:02:36\n     Track quality (not reported by the ripper)\n     Copy CRC 985AAE32\n     Accurately ripped (confidence 200)  [31C28378]  (AR v2)\n     Copy OK\n\n\n 2 track(s) accurately ripped\n\nAll ripped tracks accurately ripped — this log covers 2 of 14 disc tracks\n\nNo errors occurred\n\nRipper's own completion record : yes\n\nEnd of status report\n\n==== This log was generated by Platterpus and is NOT signed by Exact Audio Copy ====\n==== Platterpus log checksum (SHA-256 of the text above; NOT an EAC checksum): 6f7a2f34df920b3025c398fd6116025242315fd2614e67f0ea7ff6e509ce3b66 ====\n"
     },
     "cue": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.cue",
+      "path": "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.cue",
       "exists": true,
       "bytes": 684,
       "sha256": "2bb628ba150fa9f5b881a1a445344e390032f787c720ce77b09b851d153b992a",
@@ -1189,9 +1189,9 @@
       "text": "REM MUSICBRAINZ_ID \"pNtImOkdBm9RMBIalzx0w9cfsYY-\"\nREM DISCID \"E20DFE0E\"\nREM MEDIA \"CD\"\nREM COMMENT \"cyanrip 0.9.4-rc2+platterpus.19\"\nREM TOTALDISCS \"1\"\nREM DISC \"1\"\nREM DATE \"2003\"\nREM MUSICBRAINZ_ALBUMID \"65282302-368b-4ba2-953a-483bcdef2410\"\nREM ARTIST \"The Police\"\nPERFORMER \"The Police\"\nTITLE \"derived wav 20261005t010835 platterpus-fork-g174a134\"\nFILE \"01 - Roxanne.flac\" WAVE\n  TRACK 01 AUDIO\n    TITLE \"Roxanne\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201086\n    INDEX 01 00:00:00\n  TRACK 02 AUDIO\n    TITLE \"Can’t Stand Losing You\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201089\n    INDEX 00 03:11:02\nFILE \"02 - Can’t Stand Losing You.flac\" WAVE\n    INDEX 01 00:00:00\n"
     },
     "addendum": {
-      "path": "/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.platterpus-addendum.txt",
+      "path": "~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.platterpus-addendum.txt",
       "exists": false,
-      "error": "[Errno 2] No such file or directory: '/home/rmccann/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.platterpus-addendum.txt'",
+      "error": "[Errno 2] No such file or directory: '~/platterpus-rig/platterpustestsession20261005t010835z/rips/The Police/derived wav 20261005t010835 platterpus-fork-g174a134/derived wav 20261005t010835 platterpus-fork-g174a134.platterpus-addendum.txt'",
       "missing": true
     }
   },

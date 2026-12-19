@@ -100,7 +100,7 @@
     },
     "ripper_exit_code": 0,
     "ripper_argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -150,7 +150,7 @@
       "{track} - {title}"
     ],
     "ripper_argv_first_pass": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "-d",
       "/dev/sr0",
       "-s",
@@ -199,7 +199,7 @@
       "-F",
       "{track} - {title}"
     ],
-    "ripper_command_display": "/home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -l 1,3,5,6,7 -N -c 1/1 -a album=Every Breath You Take (round 8 joint, pass 1):album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title}"
+    "ripper_command_display": "~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -l 1,3,5,6,7 -N -c 1/1 -a album=Every Breath You Take (round 8 joint, pass 1):album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086 -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089 -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170 -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175 -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148 -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154 -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127 -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128 -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126 -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110 -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111 -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112 -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252 -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253 -D {album_artist}/{album} -F {track} - {title}"
   },
   "verdict": {
     "level": "warn",
@@ -223,7 +223,7 @@
     "scope": "process session (not only this rip)",
     "truncated": false,
     "dropped_count": 0,
-    "log_grep_hint": "grep 'platterpus-diagnostic' /home/rmccann/.local/share/platterpus/log.txt",
+    "log_grep_hint": "grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt",
     "items": [
       {
         "severity": "warning",
@@ -233,7 +233,7 @@
         "detail": "Missing discnumber",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "-d",
           "/dev/sr0",
@@ -253,7 +253,7 @@
         "detail": "Missing discnumber",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "-d",
           "/dev/sr0",
@@ -273,7 +273,7 @@
         "detail": "Missing track idx for pregap",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "-d",
           "/dev/sr0",
@@ -293,7 +293,7 @@
         "detail": "Missing track idx for pregap",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "-d",
           "/dev/sr0",
@@ -313,7 +313,7 @@
         "detail": "Error parsing \"1-2\" as a int32_t for argument \"tracks\"",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "-d",
           "/dev/sr0",
@@ -333,7 +333,7 @@
         "detail": "Unable to parse command line argument: --no-such-flag-exists",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "--no-such-flag-exists"
         ],
@@ -347,13 +347,13 @@
         "code": "deps.command_failed",
         "subsystem": "deps",
         "message": "cyanrip exited 1",
-        "detail": "No FUN512 checksum found in \"/home/rmccann/Music/rips/The Police/Every Breath You Take - Archive files/EAC flac/The Police - Every Breath You Take- The Classics.log\"!",
+        "detail": "No FUN512 checksum found in \"~/Music/rips/The Police/Every Breath You Take - Archive files/EAC flac/The Police - Every Breath You Take- The Classics.log\"!",
         "tool": "cyanrip",
         "argv": [
-          "/home/rmccann/.local/bin/cyanrip",
+          "~/.local/bin/cyanrip",
           "-N",
           "--verify-log",
-          "/home/rmccann/Music/rips/The Police/Every Breath You Take - Archive files/EAC flac/The Police - Every Breath You Take- The Classics.log"
+          "~/Music/rips/The Police/Every Breath You Take - Archive files/EAC flac/The Police - Every Breath You Take- The Classics.log"
         ],
         "exit_code": 1,
         "at": "2026-08-13T23:47:32+00:00",
@@ -389,12 +389,12 @@
     {
       "severity": "warning",
       "code": "artifact_unavailable",
-      "message": "the eac_log artifact could not be embedded in this report ([Errno 2] No such file or directory: '/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log') — it may still exist on disk"
+      "message": "the eac_log artifact could not be embedded in this report ([Errno 2] No such file or directory: '~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log') — it may still exist on disk"
     },
     {
       "severity": "warning",
       "code": "artifact_unavailable",
-      "message": "the addendum artifact could not be embedded in this report ([Errno 2] No such file or directory: '/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt') — it may still exist on disk"
+      "message": "the addendum artifact could not be embedded in this report ([Errno 2] No such file or directory: '~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt') — it may still exist on disk"
     }
   ],
   "health_status": "No errors occurred",
@@ -404,14 +404,14 @@
   "ripper_log_verification": {
     "verdict": "verified",
     "detail": "the ripper verified Every Breath You Take (round 8 joint, pass 1).log against its own FUN512 checksum — the log is a faithful, unmodified record of this rip",
-    "log": "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log",
+    "log": "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log",
     "exit_code": 0,
     "argv": [
-      "/home/rmccann/.local/bin/cyanrip",
+      "~/.local/bin/cyanrip",
       "--verify-log",
-      "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log"
+      "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log"
     ],
-    "output": "Log \"/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log\" checksum valid."
+    "output": "Log \"~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log\" checksum valid."
   },
   "timing": {
     "elapsed_seconds": 1270,
@@ -430,13 +430,13 @@
       "cyanrip": {
         "present": true,
         "version": "0.9.4",
-        "location": "/home/rmccann/.local/bin/cyanrip",
+        "location": "~/.local/bin/cyanrip",
         "min_version_met": true
       },
       "metaflac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/metaflac",
+        "location": "~/.local/bin/metaflac",
         "min_version_met": true
       },
       "picard": {
@@ -454,7 +454,7 @@
       "flac": {
         "present": true,
         "version": "1.5.0",
-        "location": "/home/rmccann/.local/bin/flac",
+        "location": "~/.local/bin/flac",
         "min_version_met": true
       },
       "ffmpeg": {
@@ -466,7 +466,7 @@
       "cdparanoia": {
         "present": true,
         "version": "10.2",
-        "location": "/home/rmccann/.local/bin/cd-paranoia",
+        "location": "~/.local/bin/cd-paranoia",
         "min_version_met": true
       }
     }
@@ -2580,7 +2580,7 @@
   "artifacts": {
     "note": "Verbatim text of the files written beside this report, so this one file is enough to diagnose a rip without asking for the others. Text only — never audio (see CLAUDE.md critical rule #8).",
     "rip_log": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log",
+      "path": "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).log",
       "exists": true,
       "bytes": 16796,
       "sha256": "59b91ccbdd6844cd712f5aa2b686372072d27265bd711bb4e7215d9354ce39d8",
@@ -2597,12 +2597,12 @@
       "text": "Checking /dev/sr0 for cdrom...\n\t\tCDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\n\n\nOpening drive...\nNo MusicBrainz release ID at cover art lookup, cannot search Cover Art DB!\ncyanrip 0.9.4-rc1+platterpus.6-beta.4 (platterpus-fork-g2ce8993)\nInvoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -l 1,3,5,6,7 -N -c 1/1 -a \"album=Every Breath You Take (round 8 joint, pass 1):album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:label=A&M Records:musicbrainz_albumid=d14a7546-815b-43c6-8af6-35cff6cee1d0\" -t \"1=title=Roxanne:artist=The Police:isrc=GBAAM0201086\" -t \"2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089\" -t \"3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170\" -t \"4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175\" -t \"5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148\" -t \"6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154\" -t \"7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127\" -t \"8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128\" -t \"9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126\" -t \"10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110\" -t \"11=title=King of Pain:artist=The Police:isrc=GBAAM0201111\" -t \"12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112\" -t \"13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252\" -t \"14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253\" -D {album_artist}/{album} -F \"{track} - {title}\"\nHandshake:      round 8 lap 7 OPEN, verdict OPEN -- NOT a released build\nConsumer:       not identified (no --consumer given)\nDrive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)\nSystem device:  /dev/sr0\nDevice model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM\nOffset:         +667 samples\nOverread:       +2 frames\nOverread mode:  fill with silence in lead-in/lead-out\nSpeed:          default (unchangeable)\nC2 errors:      unsupported by drive\nCD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)\nEncoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)\nParanoia level: max\nFrame retries:  5\nCache model:    1200 sectors (drive cache size not probed)\nHDCD decoding:  disabled\nAlbum Art:      none\nOutputs:        flac\nDisc number:    1\nTotal discs:    1\nDisc tracks:    14\nTracks to rip:  1, 3, 5, 6, 7\nDiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-\nRelease ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0\nCDDB ID:        E20DFE0E\nAlbum:          Every Breath You Take (round 8 joint, pass 1)\nAlbum artist:   The Police\nAccurateRip:    found\nTotal time:     59:42.57\n\nGaps:\n    160 frame pregap in track 2, merging into track 1\n    158 frame pregap in track 4, merging into track 3\n    115 frame pregap in track 5, merging into track 4\n    105 frame pregap in track 7, merging into track 6\n    85 frame pregap in track 8, merging into track 7\n    94 frame pregap in track 9, merging into track 8\n    147 frame pregap in track 10, merging into track 9\n    90 frame pregap in track 13, merging into track 12\n    117 frame pregap in track 14, merging into track 13\n\nTracks:\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -13.9 LUFS\n    Threshold: -24.3 LUFS\n\n  Loudness range:\n    LRA:         6.5 LU\n    Threshold: -34.3 LUFS\n    LRA low:   -18.3 LUFS\n    LRA high:  -11.7 LUFS\n\n  Sample peak:\n    Peak:       -0.5 dBFS\n\n  True peak:\n    Peak:        0.3 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    03:13.12\n    Samples:     8518356\n    Frames:      14487\n    Sample peak level: 94.3% (-0.5 dBFS)\n    True peak level:   0.3 dBFS\n    Integrated loudness (R128): -13.9 LUFS\n    Loudness range (R128):      6.5 LU (-18.3 to -11.7 LUFS)\n    Extraction speed:  0.9x\n    Elapsed:            214.29 s\n    Pregap LSN:  0 (duration: 00:02.00)\n    Pregap length: 150 frames\n    Pregap source: lead-in\n    Start LSN:   0 (with offset: 1)\n    End LSN:     14486 (with offset: 14488)\n\n  EAC CRC32:     B0D122E7\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  5D3C90CB (accurately ripped, confidence 129)\n    Accurip v2:  22B9924D (accurately ripped, confidence 200)\n\n  Metadata:\n    track:                         1\n    tracktotal:                    14\n    musicbrainz_discid:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    cddb:                          E20DFE0E\n    media:                         CD\n    comment:                       cyanrip 0.9.4-rc1+platterpus.6-beta.4\n    totaldiscs:                    1\n    title:                         Roxanne\n    disc:                          1\n    album:                         Every Breath You Take (round 8 joint, pass 1)\n    album_artist:                  The Police\n    date:                          1995-09-12\n    catalognumber:                 31454 0380 2\n    label:                         A&M Records\n    musicbrainz_albumid:           d14a7546-815b-43c6-8af6-35cff6cee1d0\n    artist:                        The Police\n    isrc:                          GBAAM0201086\n    creation_time:                 2026-08-13T19:47:38\n    REPLAYGAIN_TRACK_GAIN:         -4.10 dB\n    R128_TRACK_GAIN:               229\n    REPLAYGAIN_TRACK_RANGE:        6.54 dB\n    REPLAYGAIN_TRACK_PEAK:         1.029445\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n\n  Paranoia status counts:\n    READ:          1250\n    VERIFY:        94\n    FIXUP_ATOM:    16\n    OVERLAP:       17\n\n  File(s):\n    The Police/Every Breath You Take (round 8 joint, pass 1)/01 - Roxanne.flac\n\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -12.4 LUFS\n    Threshold: -22.6 LUFS\n\n  Loudness range:\n    LRA:         6.5 LU\n    Threshold: -32.6 LUFS\n    LRA low:   -16.7 LUFS\n    LRA high:  -10.2 LUFS\n\n  Sample peak:\n    Peak:       -0.2 dBFS\n\n  True peak:\n    Peak:        0.5 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    04:51.28\n    Samples:     12849564\n    Frames:      21853\n    Sample peak level: 97.6% (-0.2 dBFS)\n    True peak level:   0.5 dBFS\n    Integrated loudness (R128): -12.4 LUFS\n    Loudness range (R128):      6.5 LU (-16.7 to -10.2 LUFS)\n    Extraction speed:  0.9x\n    Elapsed:            307.52 s\n    Pregap LSN:  28067 (duration: 00:00.00)\n    Pregap length: 0 frames\n    Pregap source: sub-channel (not signalled by TOC)\n    Start LSN:   28067 (with offset: 28068)\n    End LSN:     49919 (with offset: 49921)\n\n  EAC CRC32:     28D42AE3\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  A4996B1E (not found, either a new pressing, or bad rip)\n    Accurip v2:  FEE8B906 (not found, either a new pressing, or bad rip)\n    Accurip 450: BF62B1DA (matches Accurip DB, confidence 200, track is partially accurately ripped)\n\n  Metadata:\n    track:                         3\n    tracktotal:                    14\n    musicbrainz_discid:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    cddb:                          E20DFE0E\n    media:                         CD\n    comment:                       cyanrip 0.9.4-rc1+platterpus.6-beta.4\n    totaldiscs:                    1\n    title:                         Message in a Bottle\n    disc:                          1\n    album:                         Every Breath You Take (round 8 joint, pass 1)\n    album_artist:                  The Police\n    date:                          1995-09-12\n    catalognumber:                 31454 0380 2\n    label:                         A&M Records\n    musicbrainz_albumid:           d14a7546-815b-43c6-8af6-35cff6cee1d0\n    artist:                        The Police\n    isrc:                          GBAAM0201170\n    creation_time:                 2026-08-13T19:51:12\n    REPLAYGAIN_TRACK_GAIN:         -5.62 dB\n    R128_TRACK_GAIN:               -159\n    REPLAYGAIN_TRACK_RANGE:        6.47 dB\n    REPLAYGAIN_TRACK_PEAK:         1.058175\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n\n  Paranoia status counts:\n    READ:          1874\n    VERIFY:        204\n    FIXUP_ATOM:    18\n    OVERLAP:       47\n\n  File(s):\n    The Police/Every Breath You Take (round 8 joint, pass 1)/03 - Message in a Bottle.flac\n\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -14.6 LUFS\n    Threshold: -25.4 LUFS\n\n  Loudness range:\n    LRA:        14.1 LU\n    Threshold: -35.4 LUFS\n    LRA low:   -27.0 LUFS\n    LRA high:  -12.9 LUFS\n\n  Sample peak:\n    Peak:       -0.5 dBFS\n\n  True peak:\n    Peak:        0.8 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    04:00.72\n    Samples:     10626336\n    Frames:      18072\n    Sample peak level: 94.3% (-0.5 dBFS)\n    True peak level:   0.8 dBFS\n    Integrated loudness (R128): -14.6 LUFS\n    Loudness range (R128):      14.1 LU (-27.0 to -12.9 LUFS)\n    Extraction speed:  1.0x\n    Elapsed:            245.47 s\n    Pregap LSN:  72455 (duration: 00:01.40)\n    Pregap length: 115 frames\n    Pregap source: sub-channel (not signalled by TOC)\n    Start LSN:   72570 (with offset: 72571)\n    End LSN:     90641 (with offset: 90643)\n\n  EAC CRC32:     E0036697\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  F5426D5F (not found, either a new pressing, or bad rip)\n    Accurip v2:  9EEB8843 (not found, either a new pressing, or bad rip)\n    Accurip 450: 4CCBCF89 (matches Accurip DB, confidence 200, track is partially accurately ripped)\n\n  Metadata:\n    track:                         5\n    tracktotal:                    14\n    musicbrainz_discid:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    cddb:                          E20DFE0E\n    media:                         CD\n    comment:                       cyanrip 0.9.4-rc1+platterpus.6-beta.4\n    totaldiscs:                    1\n    title:                         Don’t Stand So Close to Me\n    disc:                          1\n    album:                         Every Breath You Take (round 8 joint, pass 1)\n    album_artist:                  The Police\n    date:                          1995-09-12\n    catalognumber:                 31454 0380 2\n    label:                         A&M Records\n    musicbrainz_albumid:           d14a7546-815b-43c6-8af6-35cff6cee1d0\n    artist:                        The Police\n    isrc:                          GBAAM0201148\n    creation_time:                 2026-08-13T19:56:20\n    REPLAYGAIN_TRACK_GAIN:         -3.37 dB\n    R128_TRACK_GAIN:               418\n    REPLAYGAIN_TRACK_RANGE:        14.08 dB\n    REPLAYGAIN_TRACK_PEAK:         1.097202\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n\n  Paranoia status counts:\n    READ:          1586\n    VERIFY:        169\n    OVERLAP:       41\n\n  File(s):\n    The Police/Every Breath You Take (round 8 joint, pass 1)/05 - Don’t Stand So Close to Me.flac\n\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -14.0 LUFS\n    Threshold: -24.1 LUFS\n\n  Loudness range:\n    LRA:         6.5 LU\n    Threshold: -34.1 LUFS\n    LRA low:   -18.5 LUFS\n    LRA high:  -11.9 LUFS\n\n  Sample peak:\n    Peak:       -0.2 dBFS\n\n  True peak:\n    Peak:        0.8 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    04:07.08\n    Samples:     10897404\n    Frames:      18533\n    Sample peak level: 97.6% (-0.2 dBFS)\n    True peak level:   0.8 dBFS\n    Integrated loudness (R128): -14.0 LUFS\n    Loudness range (R128):      6.5 LU (-18.5 to -11.9 LUFS)\n    Extraction speed:  1.0x\n    Elapsed:            242.34 s\n    Pregap LSN:  90642 (duration: 00:00.00)\n    Pregap length: 0 frames\n    Pregap source: sub-channel (not signalled by TOC)\n    Start LSN:   90642 (with offset: 90643)\n    End LSN:     109174 (with offset: 109176)\n\n  EAC CRC32:     B32769D6\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  92B4C7B4 (accurately ripped, confidence 129)\n    Accurip v2:  34DA67DB (accurately ripped, confidence 200)\n\n  Metadata:\n    track:                         6\n    tracktotal:                    14\n    musicbrainz_discid:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    cddb:                          E20DFE0E\n    media:                         CD\n    comment:                       cyanrip 0.9.4-rc1+platterpus.6-beta.4\n    totaldiscs:                    1\n    title:                         De Do Do Do, De Da Da Da\n    disc:                          1\n    album:                         Every Breath You Take (round 8 joint, pass 1)\n    album_artist:                  The Police\n    date:                          1995-09-12\n    catalognumber:                 31454 0380 2\n    label:                         A&M Records\n    musicbrainz_albumid:           d14a7546-815b-43c6-8af6-35cff6cee1d0\n    artist:                        The Police\n    isrc:                          GBAAM0201154\n    creation_time:                 2026-08-13T20:00:25\n    REPLAYGAIN_TRACK_GAIN:         -3.99 dB\n    R128_TRACK_GAIN:               259\n    REPLAYGAIN_TRACK_RANGE:        6.52 dB\n    REPLAYGAIN_TRACK_PEAK:         1.093319\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n\n  Paranoia status counts:\n    READ:          1489\n    VERIFY:        95\n    OVERLAP:       30\n\n  File(s):\n    The Police/Every Breath You Take (round 8 joint, pass 1)/06 - De Do Do Do, De Da Da Da.flac\n\nFlushing encoders...\nSummary:\n\n  Integrated loudness:\n    I:         -14.0 LUFS\n    Threshold: -24.4 LUFS\n\n  Loudness range:\n    LRA:         6.4 LU\n    Threshold: -34.4 LUFS\n    LRA low:   -18.4 LUFS\n    LRA high:  -12.0 LUFS\n\n  Sample peak:\n    Peak:       -0.1 dBFS\n\n  True peak:\n    Peak:        0.3 dBFS\n\n  Preemphasis:   none detected\n\n  Properties:\n    Duration:    04:21.07\n    Samples:     11514216\n    Frames:      19582\n    Sample peak level: 98.9% (-0.1 dBFS)\n    True peak level:   0.3 dBFS\n    Integrated loudness (R128): -14.0 LUFS\n    Loudness range (R128):      6.4 LU (-18.4 to -12.0 LUFS)\n    Extraction speed:  1.0x\n    Elapsed:            253.56 s\n    Pregap LSN:  109070 (duration: 00:01.30)\n    Pregap length: 105 frames\n    Pregap source: sub-channel (not signalled by TOC)\n    Start LSN:   109175 (with offset: 109176)\n    End LSN:     128756 (with offset: 128758)\n\n  EAC CRC32:     CCBFF669\n  Secure re-read:  not attempted\n  Accurip:       disc found in database (max confidence: 200)\n    Accurip v1:  DE379389 (accurately ripped, confidence 127)\n    Accurip v2:  154797B6 (accurately ripped, confidence 200)\n\n  Metadata:\n    track:                         7\n    tracktotal:                    14\n    musicbrainz_discid:            pNtImOkdBm9RMBIalzx0w9cfsYY-\n    cddb:                          E20DFE0E\n    media:                         CD\n    comment:                       cyanrip 0.9.4-rc1+platterpus.6-beta.4\n    totaldiscs:                    1\n    title:                         Every Little Thing She Does Is Magic\n    disc:                          1\n    album:                         Every Breath You Take (round 8 joint, pass 1)\n    album_artist:                  The Police\n    date:                          1995-09-12\n    catalognumber:                 31454 0380 2\n    label:                         A&M Records\n    musicbrainz_albumid:           d14a7546-815b-43c6-8af6-35cff6cee1d0\n    artist:                        The Police\n    isrc:                          GBAAM0201127\n    creation_time:                 2026-08-13T20:04:28\n    REPLAYGAIN_TRACK_GAIN:         -4.02 dB\n    R128_TRACK_GAIN:               251\n    REPLAYGAIN_TRACK_RANGE:        6.44 dB\n    REPLAYGAIN_TRACK_PEAK:         1.035161\n    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS\n\n  Paranoia status counts:\n    READ:          1585\n    VERIFY:        106\n    OVERLAP:       33\n\n  File(s):\n    The Police/Every Breath You Take (round 8 joint, pass 1)/07 - Every Little Thing She Does Is Magic.flac\n\nAlbum Loudness Summary:\n\n  Integrated loudness:\n    I:         -13.6 LUFS\n    Threshold: -24.0 LUFS\n\n  Loudness range:\n    LRA:         8.2 LU\n    Threshold: -34.0 LUFS\n    LRA low:   -19.2 LUFS\n    LRA high:  -10.9 LUFS\n\n  Sample peak:\n    Peak:       -0.1 dBFS\n\n  True peak:\n    Peak:        0.8 dBFS\n\nTracks ripped accurately: 3/14\nTracks ripped partially accurately: 2/14\n\nParanoia status counts:\n  READ:          7784\n  VERIFY:        668\n  FIXUP_ATOM:    34\n  OVERLAP:       168\n\nRipping errors: 0\nRead stalls:    none (no read exceeded 10s)\nRip completed:  yes (5 of 14 tracks)\nRipping finished at 2026-08-13T20:08:41"
     },
     "eac_log": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log",
+      "path": "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log",
       "exists": false,
-      "error": "[Errno 2] No such file or directory: '/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log'"
+      "error": "[Errno 2] No such file or directory: '~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1) (EAC-compatible).log'"
     },
     "cue": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).cue",
+      "path": "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).cue",
       "exists": true,
       "bytes": 1306,
       "sha256": "bd6b8651d6c45cf3c4e9e3b83dbc13d0a19fdeb01522564f49732c2d77f5645a",
@@ -2610,9 +2610,9 @@
       "text": "REM MUSICBRAINZ_ID \"pNtImOkdBm9RMBIalzx0w9cfsYY-\"\nREM DISCID \"E20DFE0E\"\nREM MEDIA \"CD\"\nREM COMMENT \"cyanrip 0.9.4-rc1+platterpus.6-beta.4\"\nREM TOTALDISCS \"1\"\nREM DISC \"1\"\nREM DATE \"1995-09-12\"\nREM CATALOGNUMBER \"31454 0380 2\"\nREM LABEL \"A&M Records\"\nREM MUSICBRAINZ_ALBUMID \"d14a7546-815b-43c6-8af6-35cff6cee1d0\"\nREM ARTIST \"The Police\"\nPERFORMER \"The Police\"\nTITLE \"Every Breath You Take (round 8 joint, pass 1)\"\nFILE \"01 - Roxanne.flac\" WAVE\n  TRACK 01 AUDIO\n    TITLE \"Roxanne\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201086\n    INDEX 01 00:00:00\nFILE \"03 - Message in a Bottle.flac\" WAVE\n  TRACK 03 AUDIO\n    TITLE \"Message in a Bottle\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201170\n    INDEX 01 00:00:00\n  TRACK 05 AUDIO\n    TITLE \"Don’t Stand So Close to Me\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201148\n    INDEX 00 05:00:35\nFILE \"05 - Don’t Stand So Close to Me.flac\" WAVE\n    INDEX 01 00:00:00\nFILE \"06 - De Do Do Do, De Da Da Da.flac\" WAVE\n  TRACK 06 AUDIO\n    TITLE \"De Do Do Do, De Da Da Da\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201154\n    INDEX 01 00:00:00\n  TRACK 07 AUDIO\n    TITLE \"Every Little Thing She Does Is Magic\"\n    PERFORMER \"The Police\"\n    ISRC GBAAM0201127\n    INDEX 00 04:05:53\nFILE \"07 - Every Little Thing She Does Is Magic.flac\" WAVE\n    INDEX 01 00:00:00\n"
     },
     "addendum": {
-      "path": "/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt",
+      "path": "~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt",
       "exists": false,
-      "error": "[Errno 2] No such file or directory: '/home/rmccann/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt'"
+      "error": "[Errno 2] No such file or directory: '~/Music/rips/The Police/Every Breath You Take (round 8 joint, pass 1)/Every Breath You Take (round 8 joint, pass 1).platterpus-addendum.txt'"
     }
   },
   "debug": {

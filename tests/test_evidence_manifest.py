@@ -508,3 +508,86 @@ def test_the_committed_manifest_has_six_fields_and_its_default_copies_match() ->
     problems, examined = evidence_trees.check_default_copies(root, "HEAD")
     assert examined >= 10, f"only {examined} row(s) on the default branch were read"
     assert problems == [], problems
+
+
+# --- the one rewrite: 2026-12-19, the owner's word (TASKS R394) ----------------
+#
+# The evidence branch was rewritten once so that no file on it names the owner's
+# home folder. Every commit got a new ID (a commit map, HR-1's shape), files that
+# named the folder got new bytes, and the new branch waits under a second name
+# until the owner swaps it in. These build that in miniature.
+
+STAGED = "evidence-purged"
+
+
+def _rewritten(moved: dict[str, str | Path]) -> tuple[Path, str]:
+    """`moved`, after a rewrite: a `STAGED` branch holding the folder with
+    `full.log` changed, its map, and the manifest moved to it. Not committed, so
+    `--base HEAD` is the manifest from before the rewrite."""
+    root = _root(moved)
+    _git(root, "checkout", "-q", "--orphan", STAGED, str(moved["evidence"]))
+    (root / FOLDER / "full.log").write_bytes(b"track 1 ok\n")
+    _git(root, "add", FOLDER)
+    _git(root, "commit", "-q", "-m", "evidence: round 99")
+    new = _git(root, "rev-parse", "HEAD")
+    _git(root, "checkout", "-q", "-f", "main")
+    maps = root / "docs" / "handshake"
+    (maps / "commit-map-2099-01-01.txt").write_text(
+        f"old new\n{moved['evidence']} {new}\n"
+    )
+    after = dict(FILES)
+    after[f"{FOLDER}/full.log"] = b"track 1 ok\n"
+    (root / "docs" / "evidence-manifest.tsv").write_text(
+        _rows(new, str(moved["last"]), after)
+    )
+    return root, new
+
+
+def test_a_row_carried_through_the_rewrite_keeps_append_only(
+    moved: dict[str, str | Path],
+) -> None:
+    root, _ = _rewritten(moved)
+    assert _run(root, "format", "--base", "HEAD")[0] == 0
+    code, out = _run(root, "rows", "--since", "HEAD")
+    assert code == 0 and "3 examined" in out, out
+    code, out = _run(root, "branch")
+    assert code == 0 and "2 examined" in out, out  # both names, one commit each
+
+
+def test_a_row_changed_any_other_way_still_breaks_append_only(
+    moved: dict[str, str | Path],
+) -> None:
+    """The map moves a row's commit; it does not license any other edit."""
+    root, new = _rewritten(moved)
+    manifest = root / "docs" / "evidence-manifest.tsv"
+    # A commit the map does not name: the old row, with only its hash changed.
+    manifest.write_text(manifest.read_text().replace(new, str(moved["evidence"])))
+    code, out = _run(root, "format", "--base", "HEAD")
+    assert code == 1 and "full.log: its row at HEAD has been changed" in out, out
+    # The mapped commit, with a different last_default_commit.
+    manifest.write_text(
+        manifest.read_text()
+        .replace(str(moved["evidence"]), new)
+        .replace(str(moved["last"]), "f" * 40)
+    )
+    code, out = _run(root, "format", "--base", "HEAD")
+    assert code == 1 and out.count("has been changed") == 3, out
+
+
+def test_a_rewritten_row_is_checked_against_its_new_file(
+    moved: dict[str, str | Path],
+) -> None:
+    """`format` trusts nothing about the new bytes; `rows` reads them."""
+    root, _ = _rewritten(moved)
+    manifest = root / "docs" / "evidence-manifest.tsv"
+    manifest.write_text(manifest.read_text().replace("\t11\t", "\t12\t"))
+    code, out = _run(root, "rows", "--since", "HEAD")
+    assert code == 1 and "full.log: 11 bytes, its row says 12" in out, out
+
+
+def test_after_the_swap_only_evidence_answers(moved: dict[str, str | Path]) -> None:
+    """Without the staged name, a commit only it reached is off the branch."""
+    root, _ = _rewritten(moved)
+    _git(root, "branch", "-q", "-D", STAGED)
+    code, out = _run(root, "rows", "--since", "HEAD")
+    assert code == 1 and "no origin to read the evidence branch from" in out, out

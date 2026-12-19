@@ -1802,7 +1802,7 @@ def test_the_diagnostics_path_is_relative_and_UNIQUE_per_rip() -> None:
     relative name *"puts the record beside the other artifacts and the evidence
     bundle picks it up"*. Both halves are false, and the rig run of 2026-09-07
     measured it: the child runs with `cwd=output_dir`, which is the rips ROOT —
-    its own app log says `cwd=/home/rmccann/Music/rips` for all eight rips —
+    its own app log says `cwd=~/Music/rips` for all eight rips —
     while cyanrip creates the album folder itself from `-D` one or two levels
     below. So the record landed *above* every album folder; `cyanrip-diagnostics`
     appears **0 times** in that run's bundle MANIFEST, neither collected nor

@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 1883,
-  "source_bytes": 342521,
+  "source_bytes": 340317,
   "source_path": "docs/handshake/artifactsround31/round31fullpermutationsreport.json",
-  "source_sha256": "5bef22fb55a03bc7209f39c33ebf888ea78993245ead5397a634f4cea12a946c"
+  "source_sha256": "a82472d6a6ca6b474a71b41ff63d8f411c6a46d4c62dfe72dbfaaa6a30bfdb6f"
 }

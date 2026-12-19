@@ -218,7 +218,7 @@ observations.
 was identical without `-l`):
 
 ```
-/home/rmccann/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 3,5 -N
+~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -r 5 -Z 2 -l 3,5 -N
   -a album=…:album_artist=The Police:date=1995-09-12:catalognumber=31454 0380 2:
      label=A&M Records:musicbrainz_albumid=d14a7546-…
   -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086

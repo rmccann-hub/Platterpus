@@ -130,7 +130,7 @@ scope: process session (not only this rip)
   cyanrip exited 1
   tool: cyanrip
   exit code: 1
-  argv: /home/rmccann/.local/bin/cyanrip -N -l 1
+  argv: ~/.local/bin/cyanrip -N -l 1
   where: adapters.rip_backend.run_capture
   detail:
     Checking /dev/cdrom for cdrom...
@@ -149,5 +149,5 @@ scope: process session (not only this rip)
     Ripping finished at 2026-10-13T12:43:47-04:00
 
 --- Where the rest lives ---
-app log: /home/rmccann/.local/share/platterpus/log.txt
+app log: ~/.local/share/platterpus/log.txt
 per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.

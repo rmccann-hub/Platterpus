@@ -132,7 +132,7 @@ raw invocations through our script's `cyanrip` verb, which writes to its own
 ```
 transcript L1142  [  ok  ] L926  log --- P3. R16 CC2: -H -E (forced de-emphasis) ---
 transcript L1144  [  ok  ] L927  cyanrip -N -s 667 -l 1 -H -E -D r16deemphon   (221.2s)
-                    argv: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
+                    argv: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
                     exit: 0
                     Invoked as:  /usr/local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
                     HDCD decoding:  enabled
@@ -140,7 +140,7 @@ transcript L1144  [  ok  ] L927  cyanrip -N -s 667 -l 1 -H -E -D r16deemphon   (
 
 transcript L1363  [  ok  ] L931  log --- P3. R16 CC2: -H -W (de-emphasis disabled), the control ---
 transcript L1365  [  ok  ] L932  cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff   (220.7s)
-                    argv: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
+                    argv: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
                     exit: 0
                     Preemphasis:    none detected
 ```
@@ -157,11 +157,11 @@ The complete set of raw invocations in the run, deduplicated from the
 transcript's own `argv:` lines — `-x` is in it too:
 
 ```
-/home/rmccann/.local/bin/cyanrip --version
-/home/rmccann/.local/bin/cyanrip -N -l 1
-/home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
-/home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
-/home/rmccann/.local/bin/cyanrip -N -x -I
+~/.local/bin/cyanrip --version
+~/.local/bin/cyanrip -N -l 1
+~/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
+~/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
+~/.local/bin/cyanrip -N -x -I
 ```
 
 **And their OUTPUT did not travel either**, which is the same defect one step
