@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 0,
-  "source_bytes": 60815,
+  "source_bytes": 60571,
   "source_path": "docs/handshake/artifactsround08/round08pinscriptreport.json",
-  "source_sha256": "fc67732a06e5bdd62821e50e99cb5264257a4e87ecee9343932f64266a425811"
+  "source_sha256": "ec5b5cb0f31e79bb78891c277bf5d83d6c182ebc653cac11819195523f1b7b34"
 }

@@ -3,7 +3,7 @@ Platterpus UI script run — 2026-10-13T11:29:19+00:00
 app: 0.7.104
 run size: full
 Run estimate (full): at least 5h 10m, up to 16h 10m if reads disagree and tracks need re-reading at the retry ceiling: 9 rip(s) about 5h at 1.0x (the speed the project's rig measured for this drive model), and the other steps 13m (measured on the 2026-10-05 Full run, plus this script's waits); NOT counted, so the figure is a floor: section(s) E2, J2, O, never measured on a filed run.
-saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run
+saved to: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run
   (transcript.txt, report.json, and any screenshots)
 ================================================================
 [  ok  ] L196  log =============================================================
@@ -65,7 +65,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L232  set ripper_channel stable
            ripper_channel = 'stable'
 [  ok  ] L234  keep output_dir
-           kept: output_dir = '/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips'
+           kept: output_dir = '~/platterpus-rig/platterpustestsession20261013t112919z/rips'
 [  ok  ] L236  keep library_dir
            kept: library_dir = ''
 [  ok  ] L238  keep read_offset
@@ -96,8 +96,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L287  run-size quick
            run size: quick (and every larger run)
 [  ok  ] L288  cyanrip --version   (0.4s)
-           argv: /home/rmccann/.local/bin/cyanrip --version
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip --version
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 0
            cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)
 [  ok  ] L289  expect-exit 0
@@ -131,12 +131,12 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              blames the wrapper: False
            
              [host export, stdin open] exits
-               argv: ['/home/rmccann/.local/bin/cyanrip', '--version']
+               argv: ['~/.local/bin/cyanrip', '--version']
                exit: 0   elapsed: 0.273s
                output: cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)
            
              [host export, stdin closed] exits
-               argv: ['/home/rmccann/.local/bin/cyanrip', '--version']
+               argv: ['~/.local/bin/cyanrip', '--version']
                exit: 0   elapsed: 0.261s
                output: cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)
            
@@ -264,7 +264,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdrive.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdrive.png
 [  ok  ] L466  cancel
            cancelled 'Set up drive'
 [  ok  ] L467  open settings
@@ -287,7 +287,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogsettings.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogsettings.png
 [  ok  ] L469  cancel
            cancelled 'Settings'
 [  ok  ] L470  open dependencies   (1.1s)
@@ -305,7 +305,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdependencies.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdependencies.png
 [  ok  ] L472  cancel
            cancelled 'Dependency check complete'
 [  ok  ] L473  open about
@@ -327,7 +327,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdiagnostics.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/dialogdiagnostics.png
 [  ok  ] L477  cancel
            cancelled 'Diagnostics'
 [  ok  ] L478  open guide
@@ -442,7 +442,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterfullrip.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterfullrip.png
 [  ok  ] L685  expect-rip-complete
            the ripper's own log records the rip as complete — 14 track(s) in the log; read stability: track(s) 3 did NOT converge — a property of the disc, reported here and deliberately not graded by this step
 [  ok  ] L695  expect-verification   (26.5s)
@@ -463,8 +463,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            run size: standard (and every larger run)
 [  ok  ] L740  rig-check   (1.0s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -476,7 +476,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 14 track(s) from full acceptance∶ angle‹bracket 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L741  snapshot afterrigcheck
            snapshot 'afterrigcheck':
              dialog on top: (none)
@@ -524,7 +524,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afteroverwrite.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afteroverwrite.png
 [  ok  ] L788  expect-rip-complete
            the ripper's own log records the rip as complete — 2 track(s) in the log; convergence not measured (no secure re-read in this rip)
 [  ok  ] L792  expect-verification   (6.6s)
@@ -597,11 +597,11 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftercancel.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftercancel.png
 [  ok  ] L866  rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/cancel me 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/Platterpus Acceptance/cancel me 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -612,7 +612,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            INFO  parser/interrupted  the ripper recorded where it stopped: 'track 1, mid-read' (rip_completed=False)
            SKIP  parser/log  cancel me 20261013t112919 platterpus-fork-g200530e.log parsed to zero tracks, and this rip's own report says it was CANCELLED — the ripper was stopped before any track record was written, so there is nothing for the parser to find and this log is not a subject for the check. Rip a disc to completion to exercise it.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L867  snapshot aftercancelrigcheck
            snapshot 'aftercancelrigcheck':
              dialog on top: (none)
@@ -662,7 +662,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterrecovery.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterrecovery.png
 [  ok  ] L892  expect-rip-complete
            the ripper's own log records the rip as complete — 2 track(s) in the log; convergence not measured (no secure re-read in this rip)
 [  ok  ] L895  expect-verification   (5.1s)
@@ -679,8 +679,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            mode 'embed': front cover embedded in all 2 FLAC(s)
 [  ok  ] L901  rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/after cancel 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/after cancel 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -692,7 +692,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 2 track(s) from after cancel 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L938  log --- J2. permutations: no -r, no -Z, a fixed speed, filed into a library ---
            --- J2. permutations: no -r, no -Z, a fixed speed, filed into a library ---
 [  ok  ] L939  run-size standard
@@ -716,7 +716,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L948  expect read_speed 0
            read_speed is 0
 [  ok  ] L949  set-library-scratch
-           library_dir = '/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch'
+           library_dir = '~/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch'
 [  ok  ] L950  expect-contains library_dir libraryscratch
            library_dir contains 'libraryscratch'
 [  ok  ] L951  select-tracks 1
@@ -727,7 +727,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            start requested
 [  ok  ] L954  wait-for-rip 3600   (176.6s)
 [  ok  ] L955  expect-library-move   (4.4s)
-           filed in the library as /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch/permutations 20261013t112919 platterpus-fork-g200530e, with its log and report; nothing is left at /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/permutations 20261013t112919 platterpus-fork-g200530e
+           filed in the library as ~/platterpus-rig/platterpustestsession20261013t112919z/rips/libraryscratch/permutations 20261013t112919 platterpus-fork-g200530e, with its log and report; nothing is left at ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/permutations 20261013t112919 platterpus-fork-g200530e
 [  ok  ] L956  expect-rip-complete
            the ripper's own log records the rip as complete — 1 track(s) in the log; convergence not measured (no secure re-read in this rip)
 [  ok  ] L957  expect-verification   (0.1s)
@@ -800,7 +800,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftermp3.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftermp3.png
 [  ok  ] L1034 expect-rip-complete
            the ripper's own log records the rip as complete — 2 track(s) in the log; convergence not measured (no secure re-read in this rip)
 [  ok  ] L1035 expect-derived-output mp3   (6.8s)
@@ -819,8 +819,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            mode 'embed': front cover embedded in all 2 FLAC(s)
 [  ok  ] L1045 rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived mp3 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived mp3 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -832,7 +832,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 2 track(s) from derived mp3 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L1047 log --- K2. WavPack: the second lossless format ---
            --- K2. WavPack: the second lossless format ---
 [  ok  ] L1048 run-size full
@@ -879,8 +879,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            mode 'file': nothing embedded; folder copy present
 [  ok  ] L1072 rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wavpack 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wavpack 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -892,7 +892,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 2 track(s) from derived wavpack 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L1074 log --- K3. WAV: raw PCM, no tags, no art - the UI must say so ---
            --- K3. WAV: raw PCM, no tags, no art - the UI must say so ---
 [  ok  ] L1075 run-size full
@@ -935,7 +935,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterwav.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/afterwav.png
 [  ok  ] L1088 expect-rip-complete
            the ripper's own log records the rip as complete — 2 track(s) in the log; convergence not measured (no secure re-read in this rip)
 [  ok  ] L1089 expect-derived-output wav   (3.3s)
@@ -954,8 +954,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            mode 'complete': front cover embedded in all 2 FLAC(s); folder copy present
 [  ok  ] L1099 rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wav 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/derived wav 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -967,7 +967,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 2 track(s) from derived wav 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L1118 log --- K4. restore the output format K1-K3 changed ---
            --- K4. restore the output format K1-K3 changed ---
 [  ok  ] L1119 run-size quick
@@ -1094,7 +1094,7 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
              QMenu '' visible=False platform_window=yes exposed=False modal=False geom=1961,23 250x106 on_a_screen=True -> no picture: not on screen
              QMenu '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
              QFrame '' visible=False platform_window=NO (never shown) exposed=n/a modal=False geom=0,0 100x30 on_a_screen=False -> no picture: not on screen
-           -> /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftersecurereread.png
+           -> ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/aftersecurereread.png
 [  ok  ] L1244 expect-rip-complete
            the ripper's own log records the rip as complete — 14 track(s) in the log; read stability: track(s) 3 did NOT converge — a property of the disc, reported here and deliberately not graded by this step
 [  ok  ] L1253 expect-secure-rerip
@@ -1113,8 +1113,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            mode 'embed': front cover embedded in all 14 FLAC(s)
 [  ok  ] L1264 rig-check   (0.6s)
            exit: 0
-           manifest under /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
-           INFO  album/discovery  newest rip found: /var/home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
+           manifest under ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check
+           INFO  album/discovery  newest rip found: ~/platterpus-rig/platterpustestsession20261013t112919z/rips/The Police/secure reread 20261013t112919 platterpus-fork-g200530e
            INFO  platterpus/version  0.7.104 (build 3577be6)
            INFO  ripper/version  cyanrip 0.9.4-rc2+platterpus.22 (platterpus-fork-g200530e)  [ripper-version.txt]
            INFO  ripper/handshake  unapproved — ripper build platterpus-fork-g200530e is NOT the build this Platterpus was verified against (platterpus-fork-gca3f3ea, approved by handshake round 31). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 200530e is the build handshake round 32 reviews; no handshake round has approved it yet.
@@ -1126,14 +1126,14 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
            OK    parser/log  parsed 14 track(s) from secure reread 20261013t112919 platterpus-fork-g200530e.log
            INFO  parser/cache-probe  no Cache probe: line in this log, and there never will be one — `--cache-probe` is not in the rip argv builder at all, so no Platterpus rip probes the cache. The probe is a separate `cyanrip -N --cache-probe -I` invocation (round 14 T3), whose exact argv, exit code and complete output are recorded in the SCRIPT REPORT and transcript, not here. Look there, not for an absence in this manifest.
            SKIP  device  no --device given
-           manifest: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
+           manifest: ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/MANIFEST.txt
 [  ok  ] L1284 log --- O. S24: cyanrip -f, its own offset finder, against the known offset ---
            --- O. S24: cyanrip -f, its own offset finder, against the known offset ---
 [  ok  ] L1285 run-size standard
            run size: standard (and every larger run)
 [  ok  ] L1286 cyanrip -N -f   (33.9s)
-           argv: /home/rmccann/.local/bin/cyanrip -N -f
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip -N -f
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 0
            Searching for drive offset, enabling AccuRip and disabling MusicBrainz and Cover art fetching...
            Checking /dev/cdrom for cdrom...
@@ -1206,8 +1206,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L1343 run-size standard
            run size: standard (and every larger run)
 [  ok  ] L1344 cyanrip -N --cache-probe -I   (7.6s)
-           argv: /home/rmccann/.local/bin/cyanrip -N --cache-probe -I
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip -N --cache-probe -I
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 0
            Checking /dev/cdrom for cdrom...
            		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
@@ -1492,8 +1492,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L1393 run-size standard
            run size: standard (and every larger run)
 [  ok  ] L1394 cyanrip -N -l 1   (4.9s)
-           argv: /home/rmccann/.local/bin/cyanrip -N -l 1
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip -N -l 1
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 1
            Checking /dev/cdrom for cdrom...
            		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
@@ -1527,8 +1527,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L1514 run-size full
            run size: full (and every larger run)
 [  ok  ] L1515 cyanrip -N -s (offset) -l 1 -H -E -D r16deemphon   (177.1s)
-           argv: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -E -D r16deemphon
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 0
            Checking /dev/cdrom for cdrom...
            		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
@@ -1752,8 +1752,8 @@ saved to: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evi
 [  ok  ] L1520 run-size full
            run size: full (and every larger run)
 [  ok  ] L1521 cyanrip -N -s (offset) -l 1 -H -W -D r16deemphoff   (177.6s)
-           argv: /home/rmccann/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
-           cwd: /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/rips
+           argv: ~/.local/bin/cyanrip -N -s 667 -l 1 -H -W -D r16deemphoff
+           cwd: ~/platterpus-rig/platterpustestsession20261013t112919z/rips
            exit: 0
            Checking /dev/cdrom for cdrom...
            		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM

@@ -754,7 +754,7 @@ def test_the_source_subpath_carries_no_shell_variable() -> None:
     characters and every path became relative to a directory *named* ``$HOME``. The
     user's own log said::
 
-        Source dir: /home/rmccann/$HOME/.cache/platterpus/cyanrip-fork
+        Source dir: ~/$HOME/.cache/platterpus/cyanrip-fork
 
     The build still succeeded — right commit, right version, 31/31 targets — because
     clone, configure, compile and install all used the same wrong string and agreed

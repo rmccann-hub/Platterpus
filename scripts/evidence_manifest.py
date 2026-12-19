@@ -56,8 +56,11 @@ from pathlib import Path
 from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from laplang.commit_map import CommitMap
+from laplang.commit_map import load as load_commit_map
 from laplang.evidence import (  # needs the path line above
     EVIDENCE_BRANCH,
+    EVIDENCE_BRANCHES,
     MANIFEST_PATH,
     Fetcher,
     Row,
@@ -127,15 +130,20 @@ def manifest_text(root: Path, ref: str | None) -> str | None:
     return shown.stdout if shown.returncode == 0 else None
 
 
-def evidence_ref(root: Path) -> str | None:
-    """The `evidence` branch this clone holds: local, else origin's."""
-    for ref in (
-        f"refs/heads/{EVIDENCE_BRANCH}",
-        f"refs/remotes/origin/{EVIDENCE_BRANCH}",
-    ):
+def evidence_ref(root: Path, name: str = EVIDENCE_BRANCH) -> str | None:
+    """The evidence branch `name` this clone holds: local, else origin's."""
+    for ref in (f"refs/heads/{name}", f"refs/remotes/origin/{name}"):
         if git(root, "rev-parse", "--verify", "--quiet", ref).returncode == 0:
             return ref
     return None
+
+
+def evidence_refs(root: Path) -> list[str]:
+    """Every evidence branch this clone holds, under each of its names: the
+    branch of record and, until the owner swaps it in, the rewritten one
+    (`laplang.evidence.EVIDENCE_BRANCH_STAGED`, R394). Each must keep HR-2 §3."""
+    found = [evidence_ref(root, name) for name in EVIDENCE_BRANCHES]
+    return [ref for ref in found if ref is not None]
 
 
 def check_format(root: Path, base: str | None) -> list[str]:
@@ -154,13 +162,16 @@ def _base_rows_kept(root: Path, base: str, rows: dict[str, Row]) -> list[str]:
     if before is None:
         return []
     old, _ = parse_manifest(before)
+    rewritten = load_commit_map(root)[0]
     problems: list[str] = []
     for path, row in old.items():
         if path not in rows:
             problems.append(f"{path}: its row at {base} has been removed")
             continue
         now = rows[path]
-        if not now.same_but_correcting(row):
+        if not now.same_but_correcting(row) and not _rewritten_once(
+            row, now, rewritten
+        ):
             problems.append(f"{path}: its row at {base} has been changed")
         elif row.correcting_commit and not now.correcting_commit:
             # HR-2.2 b: correcting_commit may be filled, and later replaced by a
@@ -169,6 +180,26 @@ def _base_rows_kept(root: Path, base: str, rows: dict[str, Row]) -> list[str]:
                 f"{path}: its correcting_commit at {base} has been emptied (HR-2.2 b)"
             )
     return problems
+
+
+def _rewritten_once(old: Row, now: Row, rewritten: CommitMap) -> bool:
+    """Is `now` exactly `old` carried through a history rewrite of `evidence`?
+
+    The one change to a filed row that append-only allows besides HR-2.2 b's
+    `correcting_commit`. On the owner's word of 2026-12-19 (TASKS R394) the
+    evidence branch was rewritten once so that no file on it names the owner's
+    home folder: every commit got a new ID, written in
+    `docs/handshake/commit-map-2026-12-19.txt`, and every file that named the
+    folder got new bytes. So a row may move to the commit its old one maps to,
+    and take that file's new size and hash; nothing else about it may change.
+    The new bytes and hash are not trusted here: `rows --since` checks every
+    changed row against its file at its new commit. `correcting_commit` keeps
+    HR-2.2 b's own rule, which the caller checks for every row.
+    """
+    return rewritten.current(old.evidence_commit) == now.evidence_commit and (
+        old.path,
+        old.last_default_commit,
+    ) == (now.path, now.last_default_commit)
 
 
 def check_rows(root: Path, since: str | None) -> tuple[list[str], int]:
@@ -214,10 +245,18 @@ def check_rows(root: Path, since: str | None) -> tuple[list[str], int]:
 
 
 def check_branch(root: Path) -> tuple[list[str], int]:
-    """HR-2 §3 over the whole branch; (problems, commits examined)."""
-    ref = evidence_ref(root)
-    if ref is None:
-        return [], 0
+    """HR-2 §3 over every evidence branch held; (problems, commits examined)."""
+    problems: list[str] = []
+    examined = 0
+    for ref in evidence_refs(root):
+        said, count = _check_one_branch(root, ref)
+        problems += said
+        examined += count
+    return problems, examined
+
+
+def _check_one_branch(root: Path, ref: str) -> tuple[list[str], int]:
+    """HR-2 §3 over one branch: one root, a line of commits, files only added."""
     listed = git(root, "rev-list", "--parents", "--reverse", ref)
     if listed.returncode != 0:
         return [f"git could not list {ref}: {listed.stderr.strip()}"], 0
@@ -250,10 +289,9 @@ def check_branch(root: Path) -> tuple[list[str], int]:
 
 def check_tags(root: Path) -> list[str]:
     """No tag points at or reaches an evidence commit (§3, §8a)."""
-    ref = evidence_ref(root)
-    if ref is None:
-        return []
-    roots = git(root, "rev-list", "--max-parents=0", ref).stdout.split()
+    roots: list[str] = []
+    for ref in evidence_refs(root):
+        roots += git(root, "rev-list", "--max-parents=0", ref).stdout.split()
     problems: list[str] = []
     for first in roots:
         tagged = git(

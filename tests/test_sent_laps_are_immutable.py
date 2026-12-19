@@ -33,14 +33,22 @@ this map assert a send that never happened. Rows record the second.
 
 **The map may grow and may never change an existing value.** Adding a row records
 a new send; editing one would be the very thing this file forbids, performed on
-the guard itself.
+the guard itself. **One exception, on the owner's word of 2026-12-19 (TASKS
+R394):** the laps that named the owner's home folder were edited once, the folder
+becoming ``~``, and their rows moved to the edited bytes. Each such row says so
+and keeps the hash that was sent; the ledger of every edited record, before and
+after, is ``docs/handshake/README.md`` → *The one edit*, and
+``test_every_pin_of_a_redacted_lap_is_its_hash_after`` holds the two together.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import re
+import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Final
 
 import pytest
@@ -518,8 +526,13 @@ SENT_LAPS: dict[str, str] = {
     # the only place it can be validated: we can round-trip it here all day and
     # only prove our own two implementations agree. Their line 11 also quotes its
     # `HANDSHAKE-VERDICT`, so the document is confirmed twice by two constructions.
+    #
+    # **Redacted 2026-12-19 on the owner's word (TASKS R394)**: seven paths naming
+    # the owner's home folder became `~`. Sent, held by the peer and confirmed as
+    # `c5ab86e5fedfc33c7e69c7e56d112ec180e74c122bbbaf9f4ab3f9a18e233d39`; both
+    # hashes are in `docs/handshake/README.md` → *The one edit*.
     "outbound/round-16-lap-10.md": (
-        "c5ab86e5fedfc33c7e69c7e56d112ec180e74c122bbbaf9f4ab3f9a18e233d39"
+        "744857a0903d32baaf8800b0dd65e6cfb5e8eb285f3a2e6a42296a209f613f8e"
     ),
     # Round 16 lap 7. **Peer-confirmed, delivered unedited.** Their lap 8 line 24
     # declares holding it at sha256/16 `990bb6bb7d25ee4b`, *"split with your
@@ -554,8 +567,13 @@ SENT_LAPS: dict[str, str] = {
     #
     # `test_every_lap_the_peer_confirms_holding_is_pinned_or_ratcheted` found this
     # on its own, off their enumeration, before I had finished reading their lap.
+    #
+    # **Redacted 2026-12-19 on the owner's word (TASKS R394)**: one path naming the
+    # owner's home folder became `~`. Sent, and restored, as
+    # `47368738c317f9302adcc7f4f67734965f88c26a04cb71aaadd07ae7d1f69330`; both
+    # hashes are in `docs/handshake/README.md` → *The one edit*.
     "outbound/round-16-lap-03.md": (
-        "47368738c317f9302adcc7f4f67734965f88c26a04cb71aaadd07ae7d1f69330"
+        "6bb4ae474ccfcfd8d317ef6f91862111989044651d98f5238b7e71e8ac2baf5a"
     ),
     "verified/round-08-lap-10.md": (
         "c125acd1c8a5bd2c5a2db47827998da24f6554fdab5e5937a3d5b49ea51d0898"
@@ -754,6 +772,60 @@ HANDSHAKE: Path = REPO_ROOT / "docs" / "handshake"
 
 def _digest(relative: str) -> str:
     return hashlib.sha256((HANDSHAKE / relative).read_bytes()).hexdigest()
+
+
+def _round_digest() -> ModuleType:
+    """`scripts/round_digest.py`, by path: it holds the one reader of the ledger."""
+    name = "round_digest"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(
+        name, REPO_ROOT / "scripts" / "round_digest.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # dataclasses needs it importable
+    spec.loader.exec_module(module)
+    return module
+
+
+def _as_exchanged(relative: str, actual: str) -> set[str]:
+    """The hashes `relative`'s bytes stand for: its own, and, for a record the
+    2026-12-19 redaction edited that is still exactly the edited file, the hash
+    it had before, which is what was sent and what the peer holds or held."""
+    before, after = _round_digest().redactions().get(relative, ("", ""))
+    return {actual, before} if before and actual == after else {actual}
+
+
+#: The records the 2026-12-19 redaction edited, measured that day: twelve.
+MIN_REDACTED_RECORDS: Final[int] = 12
+
+
+def test_every_redacted_record_is_still_exactly_its_edit() -> None:
+    """A ledger row is honoured only while the file hashes to its hash after.
+    So this is the immutability check for every edited record, ours and theirs
+    alike, and the floor keeps an unread ledger from passing it."""
+    ledger = _round_digest().redactions()
+    assert len(ledger) >= MIN_REDACTED_RECORDS, (
+        f"the ledger in docs/handshake/README.md reads {len(ledger)} rows; the "
+        f"redaction of 2026-12-19 edited {MIN_REDACTED_RECORDS}"
+    )
+    for relative, (before, after) in sorted(ledger.items()):
+        assert before != after, relative
+        assert _digest(relative) == after, (
+            f"{relative} was redacted to {after[:16]}… and now hashes to "
+            f"{_digest(relative)[:16]}…: an edit after the redaction (protocol v4 §4a)"
+        )
+
+
+def test_every_pin_of_a_redacted_lap_is_its_hash_after() -> None:
+    """A redacted lap of ours keeps one pin, at the edited bytes; the sent bytes'
+    hash lives in the ledger, so the two cannot drift apart unnoticed."""
+    ledger = _round_digest().redactions()
+    pinned = sorted(set(SENT_LAPS) & set(ledger))
+    assert pinned, "no pinned lap is in the ledger; two were on 2026-12-19"
+    for relative in pinned:
+        assert SENT_LAPS[relative] == ledger[relative][1], relative
 
 
 def test_there_are_sent_laps_to_check() -> None:
@@ -1012,10 +1084,13 @@ def test_a_hash_the_peer_DECLARES_for_our_lap_matches_our_copy() -> None:
         if path is None:
             continue  # a lap of theirs, or one we never filed — not our identity
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        # The peer declared the hash of the bytes they received; for a lap the
+        # 2026-12-19 redaction edited, that is the ledger's hash before.
+        held = _as_exchanged(f"{path.parent.name}/{name}", actual)
         # ANY, not ALL: a line may carry digests for several artifacts (lap 14
         # publishes one for our lap and one for `fullacceptance.txt`), so the
         # question is whether ours is among them.
-        assert any(actual.startswith(h) for h in hashes), (
+        assert any(mine.startswith(h) for mine in held for h in hashes), (
             f"{source} declares {hashes} for our {name}, and our copy hashes to "
             f"{actual[:16]}…. Either the file was edited after it was sent — which "
             "protocol v4 §4a forbids, a correction being a NEW LAP — or the peer is "

@@ -2767,6 +2767,23 @@ The owner then ran one script on their own machine. It worked in a temporary fol
 checked the result before pushing, and pushed all-or-nothing with a lease on every ref.
 Its map matched the rehearsal's, sha256 `d576bdc6…`.
 
+**Amendment, 2026-12-19 (the owner's word, TASKS R394): the home paths come out after all,
+wherever a rewrite can reach.** Asked again, the owner chose *"Full purge, GitHub's way"*, then,
+told that `main`'s history cannot be rewritten (35 immutable releases lock their tags, and 644
+pull requests hold refs), *"Purge evidence, clean main"*. So the decision above that "the home
+paths stay" holds only for `main`'s history:
+- `/var/home/<the owner's user name>` and `/home/<the owner's user name>` became `~` in every
+  tracked file on `main`'s tip (158 files), the same placeholder the export writes.
+- The `evidence` branch was rewritten whole with `git filter-repo --replace-text`: 38 commits,
+  302 files, every commit a new ID, mapped in `docs/handshake/commit-map-2026-12-19.txt` by the
+  rule above. It is pushed as `evidence-purged` and the owner swaps it in for `evidence`.
+- Content hashes moved this time. Sent laps keep their sent hash in the ledger of
+  `docs/handshake/README.md` → *The one edit*, which the round digest and the sent-lap checks read,
+  so no digest or declaration on record stops reproducing.
+- `tests/test_export_redaction.py` refuses any tracked file naming a home folder but a generic one.
+- The fork applies the same rule to its own evidence branch and to its copies of our laps:
+  `docs/cyanrip-handshake.md` §7.4c, HR-2.3.
+
 
 ### KDD-45 — The review of 2026-10-27 answered, and C3's held amendments brought up to date (decided 2026-10-27)
 

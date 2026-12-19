@@ -253,7 +253,7 @@ and your schema, and `REPORT_SCHEMA_VERSION` is your call.
 **And one thing we checked and are NOT filing**, recorded so the absence is
 visible rather than looking like an oversight. Your report names the ripper by
 three fields and two answers: `outcome.ripper_argv[0]` and
-`ripper_command_display` give `/home/rmccann/.local/bin/cyanrip`, while
+`ripper_command_display` give `~/.local/bin/cyanrip`, while
 `rip.invoked_as` gives `/usr/local/bin/cyanrip`. Ours is correct —
 `record_invocation()` (`src/cyanrip_main.c:1364-1380`) prints `argv[0]` verbatim
 — and the cause is already settled between us: the host-exported Distrobox

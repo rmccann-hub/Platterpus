@@ -432,3 +432,68 @@ def test_an_ordinary_citation_still_needs_no_hash(tmp_path: Path) -> None:
     assert isinstance(clone, Path)
     head = _git(clone, "rev-parse", "HEAD")
     assert _lap_citing(tmp_path, clone, f"platterpus@{head[:8]}:README.md") == []
+
+
+# --- the 2026-12-19 rewrite (TASKS R394) ----------------------------------------
+#
+# On the owner's word the evidence branch was rewritten once, so that no file on
+# it names the owner's home folder. Every commit got a new ID, written in a commit
+# map on `main`; the rewritten branch is pushed as `evidence-purged`, and the owner
+# then swaps it in for `evidence`. A sent lap keeps citing the OLD ID. It must
+# resolve before the swap, when only the staged name reaches the new commit, and
+# after it, when only `evidence` does.
+
+
+def _rewrite(world: dict[str, object]) -> str:
+    """On the remote: the evidence commit rebuilt as a new commit on
+    `evidence-purged`, and `main`'s map and manifest moved to it. Returns it."""
+    remote = world["remote"]
+    assert isinstance(remote, Path)
+    old = str(world["evidence"])
+    _git(remote, "checkout", "-q", "--orphan", "evidence-purged", old)
+    _git(remote, "commit", "-q", "-m", "evidence: one run, rewritten")
+    new = _git(remote, "rev-parse", "HEAD")
+    _git(remote, "checkout", "-q", "-f", "main")
+    maps = remote / "docs" / "handshake"
+    maps.mkdir(parents=True, exist_ok=True)
+    (maps / "commit-map-2099-01-01.txt").write_text(f"old new\n{old} {new}\n")
+    (remote / "docs" / "evidence-manifest.tsv").write_text(_manifest([(RUN, LOG, new)]))
+    _git(remote, "add", "docs")
+    _git(remote, "commit", "-q", "-m", "the map, and the manifest moved")
+    clone = world["clone"]
+    assert isinstance(clone, Path)
+    _git(clone, "pull", "-q", "--ff-only")
+    return new
+
+
+def test_an_old_evidence_id_resolves_before_and_after_the_swap(
+    tmp_path: Path,
+) -> None:
+    world = _world(tmp_path)
+    remote, clone = world["remote"], world["clone"]
+    assert isinstance(remote, Path) and isinstance(clone, Path)
+    _rewrite(world)
+    citation = f"platterpus@{world['evidence']}:{RUN}:2-3"
+    # Before the swap: the new commit is on the staged name only.
+    outcome, message = _resolve(clone, citation)
+    assert outcome == "ok", message
+    # The owner's swap: the old branch goes, the rewritten one takes its name.
+    _git(remote, "branch", "-q", "-D", "evidence")
+    _git(remote, "branch", "-q", "-m", "evidence-purged", "evidence")
+    outcome, message = _resolve(clone, citation)
+    assert outcome == "ok", message
+
+
+def test_without_the_staged_name_a_rewritten_commit_is_off_the_branch(
+    tmp_path: Path,
+) -> None:
+    """The staged name is what lets the new commit count before the swap: with it
+    gone and `evidence` still the old branch, the same citation is refused."""
+    world = _world(tmp_path)
+    remote, clone = world["remote"], world["clone"]
+    assert isinstance(remote, Path) and isinstance(clone, Path)
+    new = _rewrite(world)
+    _git(remote, "branch", "-q", "-D", "evidence-purged")
+    outcome, message = _resolve(clone, f"platterpus@{world['evidence']}:{RUN}:2-3")
+    assert outcome == "refused", message
+    assert f"{new[:12]} is not reachable from refs/heads/evidence" in message, message

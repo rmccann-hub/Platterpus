@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 3144,
-  "source_bytes": 489121,
+  "source_bytes": 487693,
   "source_path": "docs/handshake/artifactsround31/v07103fulloverwritereport.json",
-  "source_sha256": "43c70c009c78beb960dd175c688d8f2a53b81145723eddc523a8958d53eeca20"
+  "source_sha256": "cd77bf8a1470034e367f9a0bacc0083ac36b73f8b4c2bca73e6c51c4b31a4c20"
 }

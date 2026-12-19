@@ -5581,7 +5581,7 @@ test goes through the thing that was wrong.
 The `-j` record's name was fixed, justified by a comment wrong on both halves:
 *"the directory is already per-rip"* and *"lands with the other artifacts and the
 evidence bundle collects it"*. `cwd=output_dir` is the rips **root** — the app log
-says `cwd=/home/rmccann/Music/rips` for all eight rips — and cyanrip makes the
+says `cwd=~/Music/rips` for all eight rips — and cyanrip makes the
 album folder itself from `-D`. So it landed above every album folder, eight rips
 overwrote one file, and `cyanrip-diagnostics` appears **0 times** in the bundle's
 MANIFEST: not collected, not refused, never in a directory the bundler reads.
@@ -9926,7 +9926,7 @@ jointly-verified records into unverified ones.
 
   `FORK_SOURCE_DIR` was the literal string `"$HOME/.cache/platterpus/cyanrip-fork"`, carrying a comment that said *"`$HOME` is expanded by the shell inside the container, not here."* **That comment was false.** The value arrived as a positional argument and the script did `src="$1"` — and **parameter expansion does not recurse**, so `$HOME` stayed five literal characters. Every path derived from it was *relative*, under a directory named `$HOME`. The user's log:
 
-      Source dir: /home/rmccann/$HOME/.cache/platterpus/cyanrip-fork
+      Source dir: ~/$HOME/.cache/platterpus/cyanrip-fork
       ninja: Entering directory `$HOME/.cache/platterpus/cyanrip-fork/build'
 
   **Why nobody saw it for months.** The build *worked*. Right commit, right version, 31 of 31 targets, installed, exported, all exit 0 — because the clone, the configure, the compile and the install all used the **same wrong string** and therefore agreed with one another. The only casualty was meson's `vcs_tag`, which cannot resolve a git revision from that path and falls back to upstream cyanrip's literal `release`. So the binary reported `platterpus-fork-grelease`: a build tag naming **no commit**, refused (correctly) by our verify.
@@ -10748,4 +10748,4 @@ jointly-verified records into unverified ones.
 
 ---
 
-*Last updated for Platterpus v0.7.126.*
+*Last updated for Platterpus v0.7.138.*

@@ -231,6 +231,18 @@ def test_commit_builds_an_evidence_commit_and_its_rows(tmp_path: Path) -> None:
     assert len(rows) == len(filed) and all(r.split("\t")[3] == sha for r in rows)
 
 
+def test_commit_refuses_a_parent_the_2026_12_19_rewrite_replaced(
+    tmp_path: Path,
+) -> None:
+    """The evidence tip before the rewrite: filing onto it would grow the branch
+    the owner's swap replaces (TASKS R394)."""
+    old_tip = "b2b68bd29000f28513a96e7c14dba7ec07956eb5"
+    with pytest.raises(SystemExit, match="was replaced by c5548474f9e7"):
+        evidence_file.commit(
+            tmp_path, tmp_path, "docs/handshake/artifactsround99", old_tip, "x"
+        )
+
+
 def _chase_wrapper(signed: bytes, attempts: int = 2) -> bytes:
     """The verified-read chase's record, as `verified_read_chase.py` writes it."""
     out = b""

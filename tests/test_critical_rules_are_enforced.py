@@ -3965,13 +3965,13 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # types; splitting the turn line from the decision it phrases would put one
     # answer in two files.
     "scripts/lap_turn.py": 304,
-    "scripts/evidence_manifest.py": 365,  # HR-2.2 d (2026-12-08): the `defaults` command, run in CI, 359 -> 365. R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
+    "scripts/evidence_manifest.py": 403,  # R394 (2026-12-19): 365 -> 403, the one rewrite of `evidence`: `format` accepts a row moved only through the commit map (`_rewritten_once`, with why), and `branch`/`tags` read both of the branch's names until the owner's swap. HR-2.2 d (2026-12-08): the `defaults` command, run in CI, 359 -> 365. R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # 2026-10-14, HR-2 §6-§7: the manifest's parser and the by-hash fetcher a
     # checker reads evidence through. Splitting the fetcher from the parser
     # would leave each needing the other's types.
     # 348 from 333 (2026-11-17): the evidence-branch fetch keeps older
     # commits reachable after the tip is read; that fix is the fetcher's own.
-    "scripts/laplang/evidence.py": 380,  # R269 (2026-12-08): the six-field manifest shape, read beside the five-field one (HR-2.2 f), 348 -> 380.
+    "scripts/laplang/evidence.py": 411,  # R394 (2026-12-19): 380 -> 411, `evidence-purged` read as a second name for `evidence` until the owner swaps the rewritten branch in, with why, in the one module that fetches the branch. R269 (2026-12-08): the six-field manifest shape, read beside the five-field one (HR-2.2 f), 348 -> 380.
     # **632** (2026-10-12): joined at birth, recorded with its reason rather than
     # split. One job, judging one Bash call against Critical rule #8, run by Claude
     # Code as a single script; about half its lines are comments and docstrings for
@@ -4026,7 +4026,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     "scripts/emit_envelope.py": 991,  # 2026-12-17: +1, the envelope leads with round 46 lap 6, released.  # 2026-12-16: +1, the envelope leads with round 46 lap 4, released.  # 2026-12-16: the envelope leads with round 46 lap 2, with the line saying why, as each earlier lap has.  # R45 lap 12 (2026-12-14): the envelope leads with lap 12, with why it moved, 982 -> 988. R45 lap 10 (2026-12-10): the envelope leads with lap 10, with why it moved, 976 -> 982. R45 lap 8 (2026-12-09): the envelope leads with lap 8, with why it moved, 971 -> 976. R45 lap 6 (2026-12-08): the envelope leads with lap 6, with why it moved, 965 -> 971. R45 lap 4 (2026-12-08): the envelope leads with lap 4, with why it moved, 959 -> 965. R45 (2026-12-08): the envelope leads with round 45 lap 2, with why it moved, 952 -> 959.
     # **new at 341** (2026-10-26): `scripts/evidence_file.py` stages, verifies, redacts and commits a run's evidence; the round 36 runs added the verified-read chase's record, filed by verifying each embedded log. One job, the filing.
     # **341 -> 370** (2026-11-17, R186): `filing_hosts` and `--skip-host`, so a filing can leave the filing machine's own name alone when it is also a word the app writes (`vm`, the drive-profile prefix); one small function beside the stage step it feeds.
-    "scripts/evidence_file.py": 411,  # R392 (2026-12-19): 372 -> 411, a signed log that names a home, host or name is redacted after its check and its row says so, in one place for both a log and a chase record's embedded logs. HR-2.2 a (2026-12-08): six-field rows, with why, 370 -> 372.
+    "scripts/evidence_file.py": 429,  # R394 (2026-12-19): 411 -> 429, `commit` refuses a parent the evidence rewrite replaced, with why, beside the parent it checks. R392 (2026-12-19): 372 -> 411, a signed log that names a home, host or name is redacted after its check and its row says so, in one place for both a log and a chase record's embedded logs. HR-2.2 a (2026-12-08): six-field rows, with why, 370 -> 372.
     "scripts/emit_ripper_inventory.py": 321,  # 2026-12-14 (TASKS R329): `_ROW` rewritten linear (it was cubic on a row of blanks), with why, 316 -> 321.
     "scripts/emit_script_language.py": 506,  # R356 (2026-12-14): +2, the overnight ceiling in the limits table.
     # **4365 -> 4368** (2026-10-05): `_WIRE_FIELD` rewritten greedy (linear in a
@@ -4102,7 +4102,7 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # fence rule, moved here from `handshake.py` (which shrank by more) so the gate,
     # this digest and the lap-language checker share one function. It lives here
     # because this file depends on nothing and the gate already loads it.
-    "scripts/round_digest.py": 620,  # 2026-12-14 (TASKS R329): `_LAP_NAME` rewritten linear in a run of zeros, with why, 618 -> 620.
+    "scripts/round_digest.py": 661,  # R394 (2026-12-19): 620 -> 661, `redactions`, the reader of the home-folder redaction's ledger, and a row digested by its hash before the edit, so every declared digest still reproduces; the digest is the one place that needs it at row level. 2026-12-14 (TASKS R329): `_LAP_NAME` rewritten linear in a run of zeros, with why, 618 -> 620.
     "scripts/verify_log_surface.py": 362,
 }
 

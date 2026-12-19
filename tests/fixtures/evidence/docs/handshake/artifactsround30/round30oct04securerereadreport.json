@@ -128,7 +128,7 @@
     "scope": "process session (not only this rip)",
     "truncated": false,
     "dropped_count": 0,
-    "log_grep_hint": "grep 'platterpus-diagnostic' /home/rmccann/.local/share/platterpus/log.txt",
+    "log_grep_hint": "grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt",
     "items": [
       {
         "severity": "warning",

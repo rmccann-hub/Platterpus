@@ -921,7 +921,7 @@ _COLON_SUBSTITUTE: str = "∶"  # ∶
 #: is spawned with ``cwd=output_dir`` (the rips ROOT) and creates the album
 #: folder itself from ``-D``, so a relative path lands in the root, ABOVE every
 #: album folder. Derived from the rig run of 2026-09-07, whose own app log
-#: records ``cwd=/home/rmccann/Music/rips`` for all eight rips.
+#: records ``cwd=~/Music/rips`` for all eight rips.
 #:
 #: Two consequences, both measured in that run's bundle:
 #:

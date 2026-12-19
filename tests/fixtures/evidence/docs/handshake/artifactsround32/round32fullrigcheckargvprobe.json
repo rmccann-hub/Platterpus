@@ -7,7 +7,7 @@
     "handshake": "round 32 lap 1 OPEN, verdict OPEN (draft — lap not released for reading)",
     "released_build_declared": true
   },
-  "invocation": "/usr/local/bin/cyanrip --diagnostics /home/rmccann/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/argv-probe.json -d /nonexistent-platterpus-rig-check.cue -s 667 -o flac -T unicode -r 5 -Z 2 -l 1,2 -N --consumer platterpus/0.7.104 -c 1/1 -a \"album=Rig Check:album_artist=Platterpus:date=2026\" -t 1=title=One -t 2=title=Two -F \"{track} - {title}\" -G -U -W",
+  "invocation": "/usr/local/bin/cyanrip --diagnostics ~/platterpus-rig/platterpustestsession20261013t112919z/evidence/run/rig-check/argv-probe.json -d /nonexistent-platterpus-rig-check.cue -s 667 -o flac -T unicode -r 5 -Z 2 -l 1,2 -N --consumer platterpus/0.7.104 -c 1/1 -a \"album=Rig Check:album_artist=Platterpus:date=2026\" -t 1=title=One -t 2=title=Two -F \"{track} - {title}\" -G -U -W",
   "started_at": "2026-10-13T12:41:47-04:00",
   "finished_at": "2026-10-13T12:41:47-04:00",
   "exit_code": 1,

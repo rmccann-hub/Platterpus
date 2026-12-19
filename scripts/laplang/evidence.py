@@ -50,6 +50,18 @@ HEADER: Final[str] = "path\tbytes\tsha256\tevidence_commit\tlast_default_commit"
 #: empty. Every row has as many fields as the header line names.
 HEADER_SIX: Final[str] = HEADER + "\tcorrecting_commit"
 EVIDENCE_BRANCH: Final[str] = "evidence"
+#: The rewritten `evidence` branch's name between its push and the owner's swap
+#: (TASKS R394, 2026-12-19). On the owner's word the branch was rewritten once
+#: with `git filter-repo`, so that no file on it names the owner's home folder;
+#: every commit got a new ID (`docs/handshake/commit-map-2026-12-19.txt`). The
+#: new branch is pushed under this name, and the owner then swaps it in for
+#: `evidence` in GitHub's settings. Until then the manifest already names the new
+#: commits, which only this branch reaches, so every reader below treats it as a
+#: second name for `evidence`. After the swap the name resolves to nothing, and
+#: `evidence` alone answers, exactly as before the rewrite.
+EVIDENCE_BRANCH_STAGED: Final[str] = "evidence-purged"
+#: Every name an evidence branch may have, the branch of record first.
+EVIDENCE_BRANCHES: Final[tuple[str, ...]] = (EVIDENCE_BRANCH, EVIDENCE_BRANCH_STAGED)
 STRICT_ENV: Final[str] = "HR2_EVIDENCE_STRICT"
 #: The bound on anything that talks to a remote: a fetch, and a `show` in a
 #: blobless repository, which fetches the blob it reads. Not the local 30 s: a
@@ -173,14 +185,14 @@ def manifest_at(root: Path, commit: str) -> dict[str, Row] | None:
 
 
 def _local_evidence_refs(root: Path) -> list[str]:
-    """The refs in `root` that name an `evidence` branch, local or fetched."""
-    listed = run_git(
-        root,
-        "for-each-ref",
-        "--format=%(refname)",
-        f"refs/heads/{EVIDENCE_BRANCH}",
-        f"refs/remotes/*/{EVIDENCE_BRANCH}",
-    )
+    """The refs in `root` that name an `evidence` branch, local or fetched,
+    under either of its names (`EVIDENCE_BRANCHES`)."""
+    patterns = [
+        pattern
+        for name in EVIDENCE_BRANCHES
+        for pattern in (f"refs/heads/{name}", f"refs/remotes/*/{name}")
+    ]
+    listed = run_git(root, "for-each-ref", "--format=%(refname)", *patterns)
     if listed is None or listed.returncode != 0:
         return []
     return [line.strip() for line in listed.stdout.splitlines() if line.strip()]
@@ -311,8 +323,8 @@ class Fetcher:
         return there.stdout.strip()
 
     def reachable_from_evidence(self, root: Path, sha: str) -> bool | str:
-        """Is `sha` on the cited repository's `evidence` branch? True, False, or
-        why it could not be told."""
+        """Is `sha` on the cited repository's `evidence` branch, under either of
+        its names (`EVIDENCE_BRANCHES`)? True, False, or why it could not be told."""
         if on_local_evidence(root, sha):
             return True
         url = self._remote_url(root)
@@ -328,24 +340,43 @@ class Fetcher:
             # met this when it cited the evidence tip after an older commit. So
             # the branch is fetched with its whole history (`--unshallow`), its
             # commits and trees only; blobs stay where they are until read.
-            shallow = (temp / "shallow").exists()
-            fetched = run_git(
-                temp,
-                "fetch",
-                "-q",
-                "--filter=blob:none",
-                *(["--unshallow"] if shallow else []),
-                "origin",
-                f"+refs/heads/{EVIDENCE_BRANCH}:refs/heads/{EVIDENCE_BRANCH}",
-                timeout=NETWORK_TIMEOUT_S,
-            )
-            if fetched is None or fetched.returncode != 0:
-                return f"could not fetch the {EVIDENCE_BRANCH} branch from {url}"
+            why = self._fetch_branch(temp, url, EVIDENCE_BRANCH)
+            if why is not None:
+                return why
+            # The staged name (R394) exists only between the rewritten branch's
+            # push and the owner's swap, so a fetch that finds no such branch is
+            # the normal case, not a failure: `evidence` alone then answers.
+            self._fetch_branch(temp, url, EVIDENCE_BRANCH_STAGED)
             self._evidence_fetched[url] = True
-        result = run_git(temp, "merge-base", "--is-ancestor", sha, EVIDENCE_BRANCH)
-        if result is None:
-            return "git did not answer"
-        return result.returncode == 0
+        for name in EVIDENCE_BRANCHES:
+            held = run_git(
+                temp, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}"
+            )
+            if held is None or held.returncode != 0:
+                continue
+            result = run_git(temp, "merge-base", "--is-ancestor", sha, name)
+            if result is None:
+                return "git did not answer"
+            if result.returncode == 0:
+                return True
+        return False
+
+    def _fetch_branch(self, temp: Path, url: str, name: str) -> str | None:
+        """Fetch branch `name`'s commits and trees into `temp`; None, or why not."""
+        shallow = (temp / "shallow").exists()
+        fetched = run_git(
+            temp,
+            "fetch",
+            "-q",
+            "--filter=blob:none",
+            *(["--unshallow"] if shallow else []),
+            "origin",
+            f"+refs/heads/{name}:refs/heads/{name}",
+            timeout=NETWORK_TIMEOUT_S,
+        )
+        if fetched is None or fetched.returncode != 0:
+            return f"could not fetch the {name} branch from {url}"
+        return None
 
 
 def check_citation(

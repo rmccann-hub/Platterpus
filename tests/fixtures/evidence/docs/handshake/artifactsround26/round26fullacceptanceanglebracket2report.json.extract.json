@@ -2,7 +2,7 @@
   "made_by": "scripts/evidence_fixtures.py",
   "removed": "debug.lines",
   "removed_count": 3039,
-  "source_bytes": 481268,
+  "source_bytes": 480336,
   "source_path": "docs/handshake/artifactsround26/round26fullacceptanceanglebracket2report.json",
-  "source_sha256": "b79bb91f0f71c013d1507e730316d4d11c4dc339ddfe6bb0901dcaefe4032af5"
+  "source_sha256": "d9fe3a8fbc83b7d6977e34e7932da311a3b51bec3489e53efb90539e66a297e3"
 }

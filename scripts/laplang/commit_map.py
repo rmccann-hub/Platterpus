@@ -14,6 +14,12 @@ commit, `<old 40-hex ID> <new 40-hex ID>`, committed at
 `docs/handshake/commit-map-<YYYY-MM-DD>.txt`. The handshake amendment that
 agreed this with the fork is in `docs/cyanrip-handshake.md`.
 
+**A second map, 2026-12-19, is the `evidence` branch's** (TASKS R394). On the
+owner's word that branch was rewritten once, so that no file on it names the
+owner's home folder, and all 38 of its commits got new IDs. Laps cite evidence
+by commit too, so its map lives here beside the first and is read the same way:
+an old evidence ID answers its new one, which the manifest names.
+
 **Who calls this.** Everything that asks "does this commit ID name one of our
 commits?" about a citation: `tests/test_cited_commits_are_reachable.py`, the
 `HANDSHAKE-OUR-PIN` check in `tests/test_handshake_tooling.py`, and the lap

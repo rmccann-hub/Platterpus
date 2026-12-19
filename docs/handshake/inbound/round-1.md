@@ -184,7 +184,7 @@ That path matches the binary Platterpus already probes.
 
 ### Pointing Platterpus at the branch
 
-Platterpus resolves cyanrip via a dependency probe and reported `/home/rmccann/.local/bin/cyanrip` with `min_version_met: true`. Installing to the same prefix means the probe picks up the fork with no config change — which is convenient but makes it invisible which build is in use.
+Platterpus resolves cyanrip via a dependency probe and reported `~/.local/bin/cyanrip` with `min_version_met: true`. Installing to the same prefix means the probe picks up the fork with no config change — which is convenient but makes it invisible which build is in use.
 
 Make it explicit instead:
 

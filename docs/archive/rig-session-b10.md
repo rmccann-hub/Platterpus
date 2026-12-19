@@ -10,7 +10,7 @@ round 7     OPEN, HOLD both sides — nothing here is a release
 **You are already on both.** Confirmed from your own log, not assumed:
 
 ```
-19:38:36  /home/rmccann/.local/bin/cyanrip -V
+19:38:36  ~/.local/bin/cyanrip -V
           cyanrip 0.9.4-rc1+platterpus.5-beta.5 (platterpus-fork-g9048082)
 19:35:41  platterpus 0.6.4b10 (build f8dbedd) starting
 ```
@@ -223,4 +223,4 @@ specific rather than a bare failure.
 
 ---
 
-*Last updated for Platterpus v0.6.4b13.*
+*Last updated for Platterpus v0.7.138.*
