@@ -1374,7 +1374,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "run's cyanrip log in each -D folder (de-emphasis forced first): pass when "
         "every EAC CRC32 agrees and the integrated loudness differs by at least "
         "0.3 LU; fail when either does not hold; blocked (not determined) when a "
-        "log or value is missing or the build measures loudness before the filter",
+        "log or value is missing or the build measures loudness before the filter "
+        "or cannot be placed; a build our record lacks is placed by the fork's "
+        "manifest an earlier expect-newest-pair read",
     ),
     Verb(
         "rig-check",

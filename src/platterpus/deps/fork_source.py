@@ -453,6 +453,15 @@ FORK_RELEASE_SEQ_BY_PIN: Final[dict[str, int]] = {
     # Without it the Full acceptance run of 2026-12-12 could not place `.38`,
     # and its de-emphasis pair was BLOCKED (L1618).
     "6366c07": 54,
+    # Round 46's build under review, the rebuilt `.39`: `release_seq` 56,
+    # `handshake_round` 46, `round_closed: false`, on BETA (stable `.38` at 55),
+    # read off their `release-manifest.json` at `8ece7925` ("Publish
+    # 0.9.4-rc3+platterpus.39 at b01dfff, beta, without macOS", 2026-12-17,
+    # merged at `30e7855e`; the same bytes at their tip `49cabfc8`), filed as
+    # `tests/fixtures/fork_release_manifest_8ece792.json` (TASKS R389). Without it
+    # the owner's one-disc Full acceptance run of 2026-12-18 BLOCKED its
+    # de-emphasis pair (L1793): *the build platterpus-fork-gb01dfff cannot be placed*.
+    "b01dfff": 56,
     # Round 41's subject from its lap 3 (2026-11-16), on BETA only: `release_seq`
     # 46, `handshake_round` 41, `round_closed: false`, version
     # `0.9.4-rc3+platterpus.34`. Read off their `release-manifest.json` at
@@ -1336,7 +1345,8 @@ FORK_RELEASE_4_COMMIT: Final[str] = "5bc654d"
 #: `g8e710b4`, whose `src/` and `meson.build` equal `b01dfff0`'s: `git diff
 #: --shortstat 8e710b44 b01dfff0 -- src meson.build` is empty) is filed as
 #: `round-46-lap-03-provider-contract-g8e710b4.md`, beside its `.json`.
-#: **`FORK_PIN` stays `6366c07` until round 46 closes.**
+#: **`FORK_PIN` stays `6366c07` until round 46 closes.** Published on beta at
+#: `release_seq` 56 on 2026-12-17 (see :data:`PIN_UNDER_REVIEW_IS_PUBLISHED`).
 PIN_UNDER_REVIEW: Final[str] = "b01dfff"
 
 #: The ``meson setup`` options the fork's manifest names for
@@ -1349,6 +1359,7 @@ PIN_UNDER_REVIEW: Final[str] = "b01dfff"
 #: (`b01dfff`, from 2026-12-16), also with no row: the fork's laps 1 and 3 state
 #: no options for it, and every row of their manifest at `b01dfff0` names
 #: `-Ddeclare_released=true`, so the wizard builds it the one way it builds `.38`.
+#: Its beta row at `8ece7925` (2026-12-17) names the same options.
 PIN_UNDER_REVIEW_MESON_OPTIONS: Final[tuple[str, ...]] = ("-Ddeclare_released=true",)
 
 #: The round :data:`PIN_UNDER_REVIEW` belongs to. **Stated, like
@@ -1476,7 +1487,11 @@ PIN_UNDER_REVIEW_ROUND: Final[int] = 46
 #: rebuilt at `b01dfff0` the build under review and says it goes on beta only
 #: after our 0.7.138 reads it (their S2); their manifest at `b01dfff0` resolves
 #: both channels to `.38`. When they publish it, this flips with its row.
-PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = False
+#: **`True` from 2026-12-19** (TASKS R389): their `8ece7925` published `.39` on
+#: beta at `release_seq` 56 on 2026-12-17, and its row is in
+#: :data:`FORK_RELEASE_SEQ_BY_PIN`. 0.7.138 shipped with `False`, so the owner's
+#: run of 2026-12-18 could not place the build it was testing (L1793).
+PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = True
 
 #: The fork's **test pin** — a build designated to gather the hardware evidence a
 #: close requires, which is *not* a release and never moves :data:`FORK_PIN`.
@@ -3500,7 +3515,9 @@ UNDER_REVIEW_TARGET: Final[ForkTarget] = ForkTarget(
     # **Round 46's build under review from 2026-12-16, `.39` rebuilt**: not
     # published, so no manifest entry; `commit` `b01dfff0`, `version`
     # `0.9.4-rc3+platterpus.39`, as `meson.build` line 21 there declares and their
-    # lap 3 S2 states ("version unchanged" from `ab41c79f`'s `.39`).
+    # lap 3 S2 states ("version unchanged" from `ab41c79f`'s `.39`). Published
+    # 2026-12-17: their manifest's beta entry at `8ece7925` names the same
+    # commit and version (TASKS R389).
     version="0.9.4-rc3+platterpus.39",
     # **DERIVED, NOT ASSERTED.** This sentence used to read "round 14 is the round
     # that would [approve it], and it is open" — a hard-coded claim about round

@@ -285,6 +285,43 @@ def test_the_review_says_what_changed_and_what_stayed() -> None:
     assert not review.changed
 
 
+def test_the_tray_locked_now_is_not_a_changed_declaration_and_can_lock_is() -> None:
+    """REGRESSION (TASKS R391): the owner's drive review printed the tray lock as
+    changed, *locked now yes* then *no*. Locked now (page 2Ah byte 6 bit 1) is
+    the tray at that moment, held while a rip runs; can lock (bit 0) is what the
+    drive declares. Rendered through the drive report's own lines, so a reworded
+    line fails here rather than reading as a change."""
+    from platterpus.drive_report import declaration_lines
+
+    def review(
+        before: DriveDeclarations, after: DriveDeclarations
+    ) -> drive_review.ReviewItem:
+        return drive_review.build_review(
+            reviewed_at="2026-12-18T18:00:00+00:00",
+            because=(),
+            declarations_before=declaration_lines(before),
+            declarations_after=declaration_lines(after),
+            cache_asked=False,
+            cache_before=None,
+            cache_after=None,
+            offset_asked=False,
+            offset_saved=None,
+            offset_found=None,
+        ).items[0]
+
+    held = DriveDeclarations(
+        max_read_kb=7056, current_read_kb=7056, lock_supported=True, lock_state=True
+    )
+    assert "locked now yes" in "; ".join(declaration_lines(held)), "the floor"
+    released = replace(held, lock_state=False, current_read_kb=1411)
+    same = review(held, released)
+    assert same.outcome == drive_review.SAME, same.line()
+    assert "can lock yes" in same.line()
+    cannot = review(held, replace(held, lock_supported=False))
+    assert cannot.outcome == drive_review.CHANGED
+    assert "can lock no" in cannot.after
+
+
 def test_a_different_offset_is_shown_beside_the_saved_one_never_replacing_it() -> None:
     review = drive_review.build_review(
         reviewed_at="2026-12-05T18:00:00+00:00",

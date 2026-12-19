@@ -41,6 +41,7 @@ from platterpus.uiscript.report import Outcome
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
+    from platterpus.deps.ripper_manifest import RipperManifest
     from platterpus.uiscript.report import RunReport
     from platterpus.uiscript.script import Step
 
@@ -74,6 +75,7 @@ class DeemphasisVerbsMixin:
         _deadline_outcome: Outcome
         _deadline_detail: str
         _deadline_timeout_detail: str
+        _fork_manifest_read: RipperManifest | None
 
         def _record(
             self,
@@ -120,10 +122,13 @@ class DeemphasisVerbsMixin:
             )
             return
 
+        # D3's read of the fork's manifest places a build our record lacks (R389).
+        manifest = self._fork_manifest_read
+
         def work() -> grading.PairVerdict:
             forced = read_arm(root, forced_name, since=since)
             disabled = read_arm(root, disabled_name, since=since)
-            return grading.grade_pair(forced, disabled)
+            return grading.grade_pair(forced, disabled, manifest=manifest)
 
         job = _start(work, "deemphasis")
         outcomes: dict[str, Outcome] = {

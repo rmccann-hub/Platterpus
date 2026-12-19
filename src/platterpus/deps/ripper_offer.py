@@ -592,25 +592,20 @@ def _seq_from_manifest(installed: str, manifest: RipperManifest | None) -> int |
     against anything, and the caller must report "not determined" rather than guess a
     direction.
     """
-    if manifest is None:
+    # One lookup, shared with the acceptance run's de-emphasis grade (TASKS R389).
+    # It reads OUR channel tuple rather than the dict, so the order two channels
+    # are consulted in is fixed by this codebase, not by a document we did not write.
+    row = manifest.row_for_commit(installed) if manifest is not None else None
+    if row is None:
         return None
-    # Iterate OUR channel tuple rather than the dict, so the order two channels are
-    # consulted in is fixed by this codebase instead of by JSON key order in a
-    # document we did not write. Both channels usually name the same commit, so the
-    # order rarely matters — "rarely matters" is precisely when a non-deterministic
-    # answer goes unnoticed.
-    for name in CHANNELS:
-        row = manifest.channel(name)
-        if row is not None and fork_source.same_commit(installed, row.commit):
-            log.info(
-                "ripper update: build %s is release %d per the fork's manifest "
-                "(%s channel) — not in our own record",
-                installed,
-                row.release_seq,
-                name,
-            )
-            return row.release_seq
-    return None
+    log.info(
+        "ripper update: build %s is release %d per the fork's manifest "
+        "(%s channel) — not in our own record",
+        installed,
+        row.release_seq,
+        row.channel,
+    )
+    return row.release_seq
 
 
 def evaluate_offer(

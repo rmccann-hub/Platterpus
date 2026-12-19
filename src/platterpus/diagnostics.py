@@ -144,6 +144,8 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         "deps.command_failed",
         # NOT a failure: a probe our own cancel ended (a rescan, a closed dialog).
         "deps.command_cancelled",
+        # NOT a failure: a timeout kill its caller declared was the test (X4, R390).
+        "deps.command_killed_as_planned",
         "setup.step_failed",
         # Our own plumbing. An internal error is still the user's problem.
         "config.invalid_value",

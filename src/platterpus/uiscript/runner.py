@@ -135,6 +135,7 @@ if TYPE_CHECKING:  # pragma: no cover — types only
     # Imported for annotations only. The runtime imports stay lazy and
     # inside the handlers, keeping the ui-script layer free of a hard
     # dependency on the parsers while still giving mypy a real type.
+    from platterpus.deps.ripper_manifest import RipperManifest
     from platterpus.deps.ripper_wrapper_probe import WrapperReport
     from platterpus.parsers.rip_log import RipLog
     from platterpus.uiscript.accuracy_grading import AccuracyRecord
@@ -374,6 +375,9 @@ class _CyanripJob:
     #: Started by `cyanrip-alongside` while an app rip reads (the fork's Q): its
     #: drive is the app rip's, so a kill of this job never frees the drive.
     alongside: bool = False
+    #: `cyanrip-timeout N planned` came before it: its kill is the test (R313,
+    #: R390), so `run_capture` records the kill as info and the step as info.
+    kill_planned: bool = False
 
 
 @dataclass
@@ -661,8 +665,12 @@ class ScriptRunner(
         #: `cyanrip-timeout` verb sets it for the rest of a run (TASKS R123).
         self._cyanrip_timeout_s: float = CYANRIP_VERB_TIMEOUT_S
         #: The next `cyanrip` step's kill is the test (``cyanrip-timeout N
-        #: planned``, X4; TASKS R313). Consumed by that step, whatever its end.
+        #: planned``, X4; TASKS R313). Consumed by that step when it starts,
+        #: whatever its end, and carried on its job (R390).
         self._cyanrip_kill_planned: bool = False
+        #: The fork's release manifest D3 (`expect-newest-pair`) read this run, so a
+        #: later grade can place the build under review (TASKS R389).
+        self._fork_manifest_read: RipperManifest | None = None
         #: The folders this run's `cyanrip -D` steps wrote, in order, so the run's
         #: bundle carries each rip's own log, cue and record
         #: (`uiscript/scripted_rip_dirs.py`, 2026-11-04).
@@ -713,6 +721,7 @@ class ScriptRunner(
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
         self._cyanrip_kill_planned = False
+        self._fork_manifest_read = None
         self._scripted_rip_dirs = []
         self._readers_to_release = []
         # A new run starts with no tier, no dependency and an empty ledger. Reset
@@ -2023,6 +2032,10 @@ class ScriptRunner(
         from platterpus.paths import CYANRIP_BINARY_DEFAULT
 
         self._forget_last_cyanrip_result()
+        # Taken now, whatever this step's end: a step refused below must not pass
+        # the planned kill on to the next one, where a real timeout would read as
+        # planned (R390).
+        kill_planned, self._cyanrip_kill_planned = self._cyanrip_kill_planned, False
         args = list(step.args)
         # `(offset)` is the drive's read offset, the one `set-drive-offset` set:
         # a script that typed a number here would be right for one drive only.
@@ -2146,6 +2159,7 @@ class ScriptRunner(
             note="; ".join(identity_notes),
             timeout_s=self._cyanrip_timeout_s,
             alongside=self._cyanrip_alongside,
+            kill_planned=kill_planned,
         )
 
         timeout_s = job.timeout_s
@@ -2168,6 +2182,7 @@ class ScriptRunner(
                     stdin_devnull=True,  # cyanrip reads stdin; it must be closed
                     cwd=workdir,
                     slot="script",  # its own slot, never the disc probe's (R371)
+                    kill_is_planned=job.kill_planned,
                 )
             except RipError as exc:
                 job.error = str(exc)
@@ -2222,8 +2237,7 @@ class ScriptRunner(
             )
             return
         self._pending_cyanrip = None
-        planned = self._cyanrip_kill_planned
-        self._cyanrip_kill_planned = False
+        planned = job.kill_planned
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
             # the container reads on unless its drive is freed.

@@ -55,10 +55,13 @@ Pure and Qt-free; every function returns, none raises. The verb is
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from platterpus.data_tracks import is_data_track
 from platterpus.parsers.rip_log import RipLog
+
+if TYPE_CHECKING:
+    from platterpus.deps.ripper_manifest import RipperManifest
 
 #: The smallest integrated-loudness difference that counts as the filter having
 #: acted, in LU. See the module docstring for the derivation.
@@ -144,13 +147,21 @@ def arm_from_log(name: str, source: str, log: RipLog) -> Arm:
     )
 
 
-def measures_delivered_audio(build_tag: str) -> bool | None:
+def measures_delivered_audio(
+    build_tag: str, manifest: RipperManifest | None = None
+) -> bool | None:
     """Whether ``build_tag``'s loudness is measured after the filter graph.
 
     ``True`` for a fork release from ``.20``; ``False`` for an earlier fork
     release or stock cyanrip; ``None`` when the build cannot be placed (an
     unknown tag, a fork commit outside the release list): not determined, never
     a guess in either direction. Never raises.
+
+    ``manifest`` is the fork's release manifest this run read (D3's
+    ``expect-newest-pair``), asked when our record has no row for the commit
+    (TASKS R389, R343 before it). The fork publishes the build a round reviews
+    only after our release has read it, so the release a Full acceptance run uses never
+    has that build's row; D3 has just read the fork's own statement of it.
     """
     from platterpus.deps.fork_source import release_seq_for_commit
     from platterpus.ripper_identity import identify_ripper
@@ -165,6 +176,9 @@ def measures_delivered_audio(build_tag: str) -> bool | None:
         return None
     commit = tag.casefold().removesuffix("-dirty").rsplit(_FORK_COMMIT_SEPARATOR, 1)[-1]
     seq = release_seq_for_commit(commit)
+    if seq is None and manifest is not None:
+        row = manifest.row_for_commit(commit)
+        seq = row.release_seq if row is not None else None
     if seq is None:
         return None
     return seq >= FIRST_RELEASE_MEASURING_DELIVERED_AUDIO
@@ -175,9 +189,16 @@ def _not_determined(why: str, lines: list[str]) -> PairVerdict:
 
 
 def grade_pair(
-    forced: Arm, disabled: Arm, *, floor: float = LOUDNESS_DIFFERENCE_FLOOR_LU
+    forced: Arm,
+    disabled: Arm,
+    *,
+    floor: float = LOUDNESS_DIFFERENCE_FLOOR_LU,
+    manifest: RipperManifest | None = None,
 ) -> PairVerdict:
-    """Grade the ``-H -E`` arm against the ``-H -W`` arm. Never raises."""
+    """Grade the ``-H -E`` arm against the ``-H -W`` arm. Never raises.
+
+    ``manifest`` places a build our record lacks (:func:`measures_delivered_audio`).
+    """
     lines = [f"  forced:   {forced.describe()}", f"  disabled: {disabled.describe()}"]
     for arm in (forced, disabled):
         if arm.problem:
@@ -188,11 +209,12 @@ def grade_pair(
             "cannot be put down to the filter",
             lines,
         )
-    measured_after = measures_delivered_audio(forced.build)
+    measured_after = measures_delivered_audio(forced.build, manifest)
     if measured_after is None:
+        read = "" if manifest is None else ", nor in the release manifest this run read"
         return _not_determined(
             f"the build {forced.build or '(none named)'} cannot be placed in the "
-            "fork's release list, so where it measures loudness is not known",
+            f"fork's release list{read}, so where it measures loudness is not known",
             lines,
         )
     if not measured_after:

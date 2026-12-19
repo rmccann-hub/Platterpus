@@ -35,6 +35,7 @@ from platterpus.uiscript.report import Outcome
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
+    from platterpus.deps.ripper_manifest import RipperManifest
     from platterpus.uiscript.script import Step
 
 log = logging.getLogger(__name__)
@@ -88,6 +89,7 @@ class ProbeVerbsMixin:
         _deadline_detail: str
         _deadline_timeout_detail: str
         _deadline_cancel: Callable[[], None] | None
+        _fork_manifest_read: RipperManifest | None
 
         def _record(
             self,
@@ -135,6 +137,10 @@ class ProbeVerbsMixin:
                 )
                 return True
             manifest, ours = job.value
+            # Kept for the run: the fork's own statement of where the build under
+            # review sits, which our record cannot hold yet (TASKS R389).
+            if isinstance(manifest, ripper_manifest.RipperManifest):
+                self._fork_manifest_read = manifest
             grade = probe_grading.grade_newest_pair(
                 manifest,
                 ours,

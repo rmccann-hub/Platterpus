@@ -454,6 +454,45 @@ def test_a_planned_kill_is_info_and_an_unplanned_timeout_stays_an_error(
     assert "never reaped" in later.detail
 
 
+def test_the_planned_kill_reaches_the_diagnostics_and_a_refused_step_uses_it_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (TASKS R390): R313 graded X4's step as info, but `run_capture`,
+    which the test above replaces, still recorded the kill as an error, and the
+    owner's bundle of 2026-12-18 said `worst: error`. Here the real `run_capture`
+    kills a stand-in ripper that never answers. The planned kill is recorded as
+    info; a step refused before it starts uses the plan up, so the next timeout,
+    which nothing planned, is still an error."""
+    from test_uiscript_cyanrip_verb import _pump, _window_with_rips_folder
+
+    from platterpus import diagnostics
+    from platterpus.uiscript import runner as runner_mod
+
+    silent = tmp_path / "cyanrip"
+    silent.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8")
+    silent.chmod(0o755)
+    monkeypatch.setattr("platterpus.paths.CYANRIP_BINARY_DEFAULT", silent)
+
+    def severities(script: str) -> list[tuple[str, str]]:
+        diagnostics.clear()
+        run = runner_mod.ScriptRunner(_window_with_rips_folder(str(tmp_path)))
+        monkeypatch.setattr(run, "_free_reader", lambda *_a, **_k: None)
+        run.start(parse(script))
+        _pump(run, until=15.0)
+        return [(d.code, d.severity) for d in diagnostics.default_log().items()]
+
+    try:
+        planned = severities("cyanrip-timeout 1 planned\ncyanrip -N --version")
+        assert planned == [("deps.command_killed_as_planned", diagnostics.INFO)]
+        # `-l 1` without `-N` is refused before anything runs.
+        used_up = severities(
+            "cyanrip-timeout 1 planned\ncyanrip -l 1\ncyanrip -N --version"
+        )
+        assert used_up == [("deps.command_failed", diagnostics.ERROR)]
+    finally:
+        diagnostics.clear()
+
+
 def test_cyanrip_timeout_refuses_a_second_word_that_is_not_planned(
     tmp_path: Path,
 ) -> None:

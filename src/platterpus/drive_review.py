@@ -53,9 +53,16 @@ _PART_LABELS: Final[dict[str, str]] = {
 _MAX_ITEMS: Final[int] = 8
 _MAX_REASONS: Final[int] = 8
 
-#: The drive's CURRENT read speed varies with the disc and how long it has been
-#: spinning; it is not a declaration that can "change", so it is not compared.
-_CURRENT_SPEED_RE: Final[re.Pattern[str]] = re.compile(r", current [0-9.]+x")
+#: What a declaration line says about the moment it was read, not about the
+#: drive, so it is never compared: the CURRENT read speed (it varies with the
+#: disc and how long it has spun) and whether the tray is LOCKED NOW (page 2Ah
+#: byte 6 bit 1: locked while a rip holds it; TASKS R391). *Can lock* (bit 0) is
+#: the declaration, and stays compared. Each is a part of a line
+#: ``drive_report.declaration_lines`` writes, and the review's test renders
+#: through it, so a reworded line fails there rather than reading as a change.
+_MOMENTARY_RE: Final[re.Pattern[str]] = re.compile(
+    r", current [0-9.]+x|, locked now (?:yes|no|not read)"
+)
 
 
 @dataclass(frozen=True)
@@ -117,9 +124,7 @@ class DriveReview:
 def _comparable(lines: Sequence[str]) -> list[str]:
     """Declaration lines with what varies between readings taken out."""
     return [
-        _CURRENT_SPEED_RE.sub("", line)
-        for line in lines
-        if not line.startswith("Record:")
+        _MOMENTARY_RE.sub("", line) for line in lines if not line.startswith("Record:")
     ]
 
 
