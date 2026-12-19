@@ -423,6 +423,24 @@ def test_judge_never_raises(
         report_block(verdict)
 
 
+def test_judge_never_raises_on_a_time_no_clock_can_print() -> None:
+    """Pinned from the property test above, which found it by chance on
+    2026-12-19: an infinite elapsed time reached ``_clock``'s ``int()`` and
+    raised OverflowError. A time that is not a finite number at or above zero
+    is no time at all. One plain loop over the four, so the cases cannot
+    quietly vanish (a computed parametrize would need a floor)."""
+    for elapsed in (float("inf"), float("nan"), 10**400, -1.0):
+        verdict = judge(
+            _damaged(extraction_elapsed_seconds=elapsed),
+            album_row={},
+            securing_row={},
+            retried={},
+        )
+        if verdict is not None:
+            assert "inf" not in verdict.sentence and "nan" not in verdict.sentence
+            report_block(verdict)
+
+
 @given(_JSON, _JSON)
 def test_the_rip_wide_call_never_raises(block: object, retried: object) -> None:
     found = unreadable_tracks(

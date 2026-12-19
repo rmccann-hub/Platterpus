@@ -1,0 +1,37 @@
+# --- Z20. TWO DISCS FROM ONE SET: EACH DISC'S NUMBER, THE TOTAL, THE ALBUM ----
+# TASKS R388, the owner's decision 4 of 2026-12-19 ("2 disks in a set, in a
+# row"): nothing in the run had tested a multi-disc set. On every disc of a
+# MusicBrainz release with two or more discs, while this need is open, one
+# track is ripped and `expect-disc-set` reads that FLAC's own tags: its
+# DISCNUMBER is its position in the release, its total (TOTALDISCS or
+# DISCTOTAL) the release's disc count, and it has an ALBUM tag. When the very
+# next disc is another disc of the same release, it does the same and grades
+# the pair: the two numbers differ and the album names agree. Any other disc
+# between them breaks the pair ("in a row"); the next set disc starts a new one.
+#
+# Before the other parts of the disc, so the album title is still MusicBrainz's
+# (the unknown, CD-R and damaged parts type their own). The folder carries the
+# disc number (`Disc %N`) and the album artist this run's stamp, so the two
+# discs, and a second run, never meet "Album already ripped"; the templates go
+# back to the baseline's after it.
+log --- Z20. two discs from one set: each disc's number, the set's total and the album ---
+run-size full
+if-disc fills set one disc of a set, ripped so its own tags can be read
+set track_template %A/%d/Disc %N/%t - %n
+expect track_template %A/%d/Disc %N/%t - %n
+set disc_template %A/%d/Disc %N/%d
+expect disc_template %A/%d/Disc %N/%d
+select-tracks 1
+album-artist Platterpus Acceptance set (run)
+rip
+wait-for-rip 3600
+snapshot (label)setrip
+expect-rip-complete
+expect-verification
+expect-disc-set
+set track_template %A/%d/%t - %n
+expect track_template %A/%d/%t - %n
+set disc_template %A/%d/%d
+expect disc_template %A/%d/%d
+
+

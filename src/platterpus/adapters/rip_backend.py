@@ -102,8 +102,9 @@ class ProbeCancelled(RipError):
 # **One killable slot per logical operation**, module-level so `cancel()` is
 # reachable from the GUI thread without plumbing a handle through every caller.
 #
-# `INFO_PROBE` is the disc probe (`cyanrip -I`, `CyanripImpl.disc_info`) and the
-# ui-script `cyanrip` verb; `RIPPER_VERSION_PROBE` is the version/build-tag probe
+# `INFO_PROBE` is the disc probe (`cyanrip -I`, `CyanripImpl.disc_info`);
+# `SCRIPT_RIPPER_STEP` the test script's `cyanrip` verb (TASKS R371, below);
+# `RIPPER_VERSION_PROBE` is the version/build-tag probe
 # (`CyanripImpl.version`, which a rip's start, `--verify-log`, `--doctor` and the
 # `install-ripper` verb all reach).
 #
@@ -117,6 +118,12 @@ class ProbeCancelled(RipError):
 # child, and the two operations no longer share one.
 INFO_PROBE: KillableCommand = KillableCommand("ripper info probe")
 RIPPER_VERSION_PROBE: KillableCommand = KillableCommand("ripper version probe")
+#: The test script's `cyanrip` verb (TASKS R371). It shared `INFO_PROBE` until
+#: 2026-12-19, so a script rip killed at its limit was logged as *ripper info
+#: probe* and a rescan's cancel killed a script's step. Every path that stops a
+#: script step (`ScriptRunner.stop`, its overdue kill) calls
+#: :func:`cancel_script_ripper_step`.
+SCRIPT_RIPPER_STEP: KillableCommand = KillableCommand("test script cyanrip step")
 #: Set up drive's offset search (``cyanrip -f``, TASKS R150): its own slot, so
 #: *Skip check* stops it without touching a disc read or a version probe.
 OFFSET_SEARCH_PROBE: KillableCommand = KillableCommand("ripper offset search")
@@ -129,7 +136,7 @@ DECLARATIONS_PROBE: KillableCommand = KillableCommand("ripper drive declarations
 #: module-level slot for its own (``monkeypatch.setattr(rip_backend,
 #: "INFO_PROBE", ...)``) is then honoured, where a default argument would have
 #: bound the original at import.
-ProbeSlot = Literal["info", "version", "offset", "declarations"]
+ProbeSlot = Literal["info", "version", "offset", "declarations", "script"]
 
 
 def _slot(which: ProbeSlot) -> KillableCommand:
@@ -138,6 +145,8 @@ def _slot(which: ProbeSlot) -> KillableCommand:
         return OFFSET_SEARCH_PROBE
     if which == "declarations":
         return DECLARATIONS_PROBE
+    if which == "script":
+        return SCRIPT_RIPPER_STEP
     return RIPPER_VERSION_PROBE if which == "version" else INFO_PROBE
 
 
@@ -162,6 +171,11 @@ def cancel_ripper_version_probe() -> None:
     ``CyanripImpl.version()`` after the install.
     """
     RIPPER_VERSION_PROBE.cancel()
+
+
+def cancel_script_ripper_step() -> None:
+    """Stop the test script's in-flight `cyanrip` step. Thread-safe, non-blocking."""
+    SCRIPT_RIPPER_STEP.cancel()
 
 
 def _raise_if_cwd_failed(
@@ -204,6 +218,7 @@ def run_capture(
     stdin_devnull: bool = False,
     cwd: Path | None = None,
     slot: ProbeSlot = "info",
+    kill_is_planned: bool = False,
 ) -> tuple[int, str]:
     """Run a one-shot ripper subprocess; return (returncode, combined output).
 
@@ -234,10 +249,18 @@ def run_capture(
     arrive from ``Popen`` as the same exception type.
 
     ``slot`` names which killable slot the child runs in, and so which cancel
-    reaches it: ``"info"`` (the default: the disc probe and the ui-script verb,
-    stopped by :func:`cancel_info_probe`) or ``"version"`` (the version probe,
+    reaches it: ``"info"`` (the default: the disc probe, stopped by
+    :func:`cancel_info_probe`), ``"script"`` (the test script's verb, stopped by
+    :func:`cancel_script_ripper_step`) or ``"version"`` (the version probe,
     stopped by :func:`cancel_ripper_version_probe`). One slot per logical operation,
     so cancelling one never kills the other.
+
+    ``kill_is_planned`` is the CALLER's word that the timeout kill is the point
+    (the acceptance run's X4, ``cyanrip-timeout 30 planned``; TASKS R390). The
+    kill is then recorded as ``info``, saying it was planned, never as the
+    ``error`` an unplanned timeout is: the owner's run of 2026-12-18 had its
+    worst level set to error by its own planned kill. Declared, never read off
+    the argv: the same command line can be killed on purpose or by accident.
     """
     argv: list[str] = [binary, *args]
     log.debug("%s: %s (cwd=%s)", tool_name, " ".join(argv), cwd or "inherited")
@@ -290,6 +313,18 @@ def run_capture(
         captured = _text(getattr(exc, "stdout", None)) + _text(
             getattr(exc, "stderr", None)
         )
+        if kill_is_planned:
+            diagnostics.info(
+                "deps.command_killed_as_planned",
+                f"{tool_name} was killed after {timeout:.0f}s, as its caller "
+                f"planned: the kill is the test, not a failure of {tool_name}",
+                tool=tool_name,
+                argv=argv,
+                exit_code=None,  # tri-state: nothing was reaped here
+                detail=diagnostics.bounded_output(captured),
+                where="adapters.rip_backend.run_capture",
+            )
+            raise RipError(f"{tool_name} timed out after {timeout:.0f}s") from exc
         diagnostics.error(
             "deps.command_failed",
             f"{tool_name} timed out after {timeout:.0f}s and was killed — it never "
@@ -638,8 +673,8 @@ class RipBackend(ABC):
         own re-read; cyanrip's `--overwrite-existing`), and `lock_tray` asks the
         drive to hold its tray shut while the rip runs (`--lock-tray`); a backend
         or build that cannot honour either sends nothing. `stop_track_file`, when
-        not empty, is the rip's own stop file, an absolute path: a track whose
-        number it holds stops being read and the rip goes on (cyanrip `.39`'s
+        not empty, is the rip's own stop file, an absolute path in no home folder
+        (R392): a track whose number it holds stops being read (cyanrip `.39`'s
         `--stop-track-file`, the window's *Stop this track*); a backend or build
         that cannot honour it sends nothing. The returned handle
         streams the backend's stdout and supports cancel.

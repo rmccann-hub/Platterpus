@@ -808,38 +808,42 @@ of the run says the same.
 - **Pre-built and yours** lists the pre-built tests, then every script in your
   own scripts folder (`~/.config/platterpus/scripts/`), each marked *(yours)*.
   **Full acceptance** is everything, in one run, and **your turns come
-  first**: start it with the reference disc in and stay for its first one to
-  two hours. About two minutes in it **asks you to change the disc**: the tray
-  opens and the test window says which disc to put in, first each disc of the
-  census (leave the damaged disc out), then a disc MusicBrainz does not know,
-  then the damaged disc. Each wait is up to twelve hours, and the run carries
-  on by itself once the drive has read the new disc. Putting the same disc
-  back does not count; the tray opens again. To end the census, put the
-  reference disc back, or close the tray with no disc in it. Then it asks for
-  the last disc you put in during the census, and then the reference disc
-  again, so a change of disc is measured apart from heat. To skip the unknown
-  disc, do the same: a skipped part is declined, not failed, and so is a disc
-  MusicBrainz knows. With the damaged disc in, it runs its tests and re-reads
-  tracks 1 to 17 (about an hour and a quarter in all), then asks for the
-  reference disc back, your last disc change, and a few minutes later asks you
-  to press the drive's eject button once while a rip holds the tray locked.
-  Then you can go: it rips the reference disc twice (once fast, once reading
-  every track at least twice) plus shorter partial rips and five repeat rips,
-  runs every other test that uses it (Drive mode, Disc ISRC, the over-read
-  probe, Drive speed and Read-speed cap), about eleven hours on the test rig,
-  and **ends by itself**. The list gives each test's length, worked out from
+  first**: start it with a CD MusicBrainz knows, with at least 5 tracks, in the
+  drive (one AccurateRip knows too lets every accuracy check give a verdict),
+  and stay for its first hour or two. About two minutes in, the tray opens and
+  the test window says **what the run still wants**: a disc MusicBrainz does not
+  know, a CD-R you burned, a scratched or damaged disc, and two discs from the
+  same set, one after the other. Put in **any disc you have, one at a time, in
+  any order**: the run reads each one once and runs every part it is good for
+  while it is in, and one disc can be several of these (a CD-R of your own
+  recordings is both a CD-R and a disc MusicBrainz does not know). If a disc is
+  scratched or damaged, click **This disc is damaged** in the test window before
+  you close the tray on it. Any other disc is counted too. Each wait is up to
+  twelve hours, and the run carries on by itself once the drive has read the
+  disc. When you have no more discs, close the tray with no disc in it (or put
+  back a disc this run has already read): whatever is still wanted is declined,
+  not failed, so a run with only one disc is not made harder. The run then asks
+  for the disc you started with, back (if it is in already, nothing happens),
+  your last disc change, and a few minutes later may ask you to press the
+  drive's eject button once while a rip holds the tray locked. Then you can go:
+  it rips that disc twice (once fast, once reading every track at least twice)
+  plus shorter partial rips and five repeat rips, runs every other test that
+  reads it (Disc ISRC, the over-read probe and Read-speed cap; Drive mode and
+  Drive speed only on the test rig's own disc), about eleven hours on the test
+  rig, and **ends by itself**. Its transcript says which disc filled which need
+  and which were declined. The list gives each test's length, worked out from
   its script at your drive's speed: at the project test rig's recorded speed
-  the Full acceptance run is about 14 to 23 hours (15 to 24 while a newer
-  cyanrip build is being tested, when it also compares that build with the
-  approved one), plus the time you take to swap discs and the damaged disc's
-  re-read and hard tracks. **Full acceptance, one disc** is the reference
-  disc's part alone, with no disc to swap, so it can run with nobody there
-  until its last step, closing the test window while a rip reads; it is not
-  evidence, only the whole run is.
+  the Full acceptance run is about 18 to 28 hours with every kind of disc it
+  asks for (less with fewer discs; about an hour more while a newer cyanrip
+  build is being tested, when it also compares that build with the approved
+  one), plus the time you take to change discs and a damaged disc's reads. **Full acceptance, one disc** is the part on the disc you start with,
+  alone, with no disc to change, so it can run with nobody there until its last
+  step, closing the test window while a rip reads; it is not evidence, only the
+  whole run is.
   **Standard acceptance**, an hour or two, answers
   "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
-  reference disc only: they never ask for another disc. **Four bundles** put
+  disc you start with only: they never ask for another disc. **Four bundles** put
   related tests in one run: **Drive tests** (Drive mode, Drive speed and
   Read-speed cap, its last step yours), **All discs census**
   (the Disc census of every disc you have, asking for each in turn), **Damaged
@@ -868,9 +872,10 @@ Run tests uses:
 {tests}
 
 **A disc MusicBrainz does not know has a test of its own, and a part of Full.**
-The Full acceptance run stops when it cannot identify the reference disc,
+The Full acceptance run stops when it cannot identify the disc it starts with,
 because every rip after that would be about a release nobody chose; its
-unknown-disc part comes after the census, on a disc you put in for it.
+unknown-disc part runs on whichever disc you put in that MusicBrainz does not
+know.
 **Unknown-disc acceptance** runs the same path on its own: put in a disc
 MusicBrainz does not know, with at least two tracks (a CD-R of your own
 recordings is the reliable choice), and it accepts *Rip as unknown album*, rips
@@ -892,17 +897,15 @@ is done.
   while the drive is hot, the drive sits for an hour with nothing reading, so it
   cools, then reads tracks 3 and 5 again. It adds about 70 minutes to the run.
   Nothing is wrong; leave the drive alone.
-- **The empty tray** (section Z1): when the tray opens for the damaged disc,
-  take out the disc in it, close the tray with nothing in it, wait about
-  20 seconds, then open it again and put the damaged disc in. In about an
-  hour and a quarter the run asks for the reference disc back (section Z17):
-  your last disc change.
+- **Your other discs** (sections Z7 and Z8): one at a time, in any order, as
+  above; close the tray with nothing in it when you have no more. Then the run
+  asks for the disc you started with, back (section Z17): your last disc change.
 - **The press-the-eject-button prompt** (section X7), a few minutes after the
-  reference disc goes back: press the drive's own eject button once (the tray
+  disc you started with goes back: press the drive's own eject button once (the tray
   should stay shut) and click *I pressed the eject button*. It appears only
   while the tray lock holds, as it did on the test rig on 2026-12-14. Then
   nothing else needs you until the run ends by itself.
-- **After the run**, with the reference disc still in: run **Close the
+- **After the run**, with that disc still in: run **Close the
   console mid-rip** (about two minutes: close its test window with its close
   button while the rip reads; until 2026-12-16 this was the Full acceptance
   run's last step). Then suspend the computer and wake it, then run **Disc census**;
@@ -915,7 +918,8 @@ own test, above); the restart, power-off and suspend above (a run ends with
 its computer); the
 Walkthrough pictures (a fresh account, so no real name shows); the eject button
 under a held tray lock (above); discs you may not have (pre-emphasis, a hidden
-track before track 1, CD-TEXT, a data track: the census finds them if you do);
+track before track 1, CD-TEXT, a data track: the run's disc loop finds them if
+you do);
 a drive AccurateRip does not list; a second computer and distro; **Tools →
 Uninstall Platterpus…**, a real update to a newer release, and a first-run setup without the
 container. The project's test plan says why for each.

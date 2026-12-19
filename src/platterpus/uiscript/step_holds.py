@@ -9,10 +9,11 @@ to leave steps unrun, each RECORDED, never dropped:
   (the steps that share the block's line number) is SKIPPED, declined by the
   person, who chose how many discs to count, so ``RunReport.ok`` forgives them
   as it forgives a size's declined step (``StepRecord.declined_by_census``);
-* an ``optional`` swap the person skipped, or ``decline-if-known`` meeting a
-  disc MusicBrainz knows (TASKS R277): the rest of the run-block as for a
-  census and, outside one, the rest of the SECTION, each step SKIPPED and
-  declined, never failed (``_section_declined``);
+* an ``optional`` swap the person skipped (TASKS R277), or an ``if-disc`` gate
+  whose disc is not the one its section is for (TASKS R388): the rest of the
+  SECTION (an optional swap: inside a run-block, the rest of the run-block, as
+  for a census), each step SKIPPED and declined, never failed
+  (``_section_declined``);
 * ``skip-rest-if-failed [reason]``, ``abort-if-failed``'s smaller sibling for a
   block inside a long run: when a step of this section has failed, the rest of
   the SECTION is prevented and the run carries on at the next section. The Full
@@ -63,8 +64,8 @@ class StepHoldsMixin:
     _swap_done_why: str
     #: Set by ``skip-rest-if-failed``: why the rest of this section is held.
     _section_held: str
-    #: Set by an optional swap skipped or ``decline-if-known`` (TASKS R277): why
-    #: the rest of this section is declined.
+    #: Set by an optional swap skipped (TASKS R277) or an ``if-disc`` gate (TASKS
+    #: R388): why the rest of this section is declined.
     _section_declined: str
     #: A swap has run in this run, and the disc its first one took out, which
     #: ``swap-disc back`` asks for (TASKS R277).

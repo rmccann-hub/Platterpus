@@ -63,6 +63,9 @@ from platterpus.uiscript.ctdb_submission_verbs import CtdbSubmissionVerbsMixin
 from platterpus.uiscript.damaged_read_verbs import DamagedReadVerbsMixin
 from platterpus.uiscript.deemphasis_verbs import DeemphasisVerbsMixin
 from platterpus.uiscript.dependency_verbs import DependencyVerbsMixin
+from platterpus.uiscript.disc_loop_verbs import DiscLoopVerbsMixin
+from platterpus.uiscript.disc_need_verbs import DiscNeedVerbsMixin
+from platterpus.uiscript.disc_part_verbs import DiscPartVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_declared_verbs import DriveDeclaredVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
@@ -135,6 +138,7 @@ if TYPE_CHECKING:  # pragma: no cover — types only
     # Imported for annotations only. The runtime imports stay lazy and
     # inside the handlers, keeping the ui-script layer free of a hard
     # dependency on the parsers while still giving mypy a real type.
+    from platterpus.deps.ripper_manifest import RipperManifest
     from platterpus.deps.ripper_wrapper_probe import WrapperReport
     from platterpus.parsers.rip_log import RipLog
     from platterpus.uiscript.accuracy_grading import AccuracyRecord
@@ -374,6 +378,9 @@ class _CyanripJob:
     #: Started by `cyanrip-alongside` while an app rip reads (the fork's Q): its
     #: drive is the app rip's, so a kill of this job never frees the drive.
     alongside: bool = False
+    #: `cyanrip-timeout N planned` came before it: its kill is the test (R313,
+    #: R390), so `run_capture` records the kill as info and the step as info.
+    kill_planned: bool = False
 
 
 @dataclass
@@ -504,6 +511,9 @@ class ScriptRunner(
     UnansweredDialogGuardMixin,
     DependencyVerbsMixin,
     DiscSwapVerbsMixin,
+    DiscNeedVerbsMixin,
+    DiscLoopVerbsMixin,
+    DiscPartVerbsMixin,
     StopTrackVerbsMixin,
     RunNoticeMixin,
     QObject,
@@ -661,8 +671,12 @@ class ScriptRunner(
         #: `cyanrip-timeout` verb sets it for the rest of a run (TASKS R123).
         self._cyanrip_timeout_s: float = CYANRIP_VERB_TIMEOUT_S
         #: The next `cyanrip` step's kill is the test (``cyanrip-timeout N
-        #: planned``, X4; TASKS R313). Consumed by that step, whatever its end.
+        #: planned``, X4; TASKS R313). Consumed by that step when it starts,
+        #: whatever its end, and carried on its job (R390).
         self._cyanrip_kill_planned: bool = False
+        #: The fork's release manifest D3 (`expect-newest-pair`) read this run, so a
+        #: later grade can place the build under review (TASKS R389).
+        self._fork_manifest_read: RipperManifest | None = None
         #: The folders this run's `cyanrip -D` steps wrote, in order, so the run's
         #: bundle carries each rip's own log, cue and record
         #: (`uiscript/scripted_rip_dirs.py`, 2026-11-04).
@@ -713,6 +727,7 @@ class ScriptRunner(
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
         self._cyanrip_kill_planned = False
+        self._fork_manifest_read = None
         self._scripted_rip_dirs = []
         self._readers_to_release = []
         # A new run starts with no tier, no dependency and an empty ledger. Reset
@@ -737,6 +752,9 @@ class ScriptRunner(
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()
+        # TASKS R388: every need open, no disc read, no set disc's rip kept.
+        self._reset_disc_needs()
+        self._reset_disc_parts()
         self._kept = {}
         self._report = RunReport(
             started_at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -790,10 +808,10 @@ class ScriptRunner(
         # ends; if the child is unreapable the thread is abandoned deliberately,
         # which is safe precisely because it is not a QThread.
         if self._pending_cyanrip is not None:
-            from platterpus.adapters.rip_backend import cancel_info_probe
+            from platterpus.adapters.rip_backend import cancel_script_ripper_step
 
             log.info("ui script stopping with a cyanrip call in flight; killing it")
-            cancel_info_probe()
+            cancel_script_ripper_step()  # the step's own slot (TASKS R371)
             self._free_reader(
                 self._pending_cyanrip, "ui script stopped with a cyanrip call in flight"
             )
@@ -2023,6 +2041,10 @@ class ScriptRunner(
         from platterpus.paths import CYANRIP_BINARY_DEFAULT
 
         self._forget_last_cyanrip_result()
+        # Taken now, whatever this step's end: a step refused below must not pass
+        # the planned kill on to the next one, where a real timeout would read as
+        # planned (R390).
+        kill_planned, self._cyanrip_kill_planned = self._cyanrip_kill_planned, False
         args = list(step.args)
         # `(offset)` is the drive's read offset, the one `set-drive-offset` set:
         # a script that typed a number here would be right for one drive only.
@@ -2146,6 +2168,7 @@ class ScriptRunner(
             note="; ".join(identity_notes),
             timeout_s=self._cyanrip_timeout_s,
             alongside=self._cyanrip_alongside,
+            kill_planned=kill_planned,
         )
 
         timeout_s = job.timeout_s
@@ -2167,6 +2190,8 @@ class ScriptRunner(
                     timeout=timeout_s,
                     stdin_devnull=True,  # cyanrip reads stdin; it must be closed
                     cwd=workdir,
+                    slot="script",  # its own slot, never the disc probe's (R371)
+                    kill_is_planned=job.kill_planned,
                 )
             except RipError as exc:
                 job.error = str(exc)
@@ -2203,9 +2228,9 @@ class ScriptRunner(
             # case where SIGKILL does not land. Ask for the kill anyway, report an
             # unreapable child (tri-state: the exit code is null, never 0), and
             # abandon the thread rather than waiting on it forever.
-            from platterpus.adapters.rip_backend import cancel_info_probe
+            from platterpus.adapters.rip_backend import cancel_script_ripper_step
 
-            cancel_info_probe()
+            cancel_script_ripper_step()
             self._free_reader(job, "a cyanrip verb did not return after its kill")
             self._pending_cyanrip = None
             self._last_cyanrip_exit = None
@@ -2221,8 +2246,7 @@ class ScriptRunner(
             )
             return
         self._pending_cyanrip = None
-        planned = self._cyanrip_kill_planned
-        self._cyanrip_kill_planned = False
+        planned = job.kill_planned
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
             # the container reads on unless its drive is freed.
@@ -3704,18 +3728,21 @@ class ScriptRunner(
         # `joined()` returns "d14a7546… 60" and the MBID would match nothing.
         # Caught by a test that passes the timeout, which the first version
         # of this verb did not have.
-        wanted = step.args[0].strip()
-        if not wanted:
-            self._record(
-                step, Outcome.ERROR, "pick-release needs an MBID or a row number"
-            )
+        #
+        # TASKS R388: `<a> or <b>` tries each in turn (the rig's own release
+        # where the disc offers it, else the first row, so the owner's runs
+        # stay comparable and anyone else's disc is picked too), and `started`
+        # is the release `start-disc` read: the disc the run started with.
+        wanted, rest, problem = _pick_alternatives(
+            step.args, getattr(self, "_start_release", "")
+        )
+        if problem:
+            self._record(step, Outcome.ERROR, problem)
             return
         try:
-            seconds = float(step.args[1]) if len(step.args) > 1 else 120.0
+            seconds = float(rest[0]) if rest else 120.0
         except ValueError:
-            self._record(
-                step, Outcome.ERROR, f"{step.args[1]!r} is not a number of seconds"
-            )
+            self._record(step, Outcome.ERROR, f"{rest[0]!r} is not a number of seconds")
             return
         if seconds <= 0:
             self._record(step, Outcome.ERROR, "the timeout must be positive")
@@ -3726,6 +3753,18 @@ class ScriptRunner(
             f"no release picker appeared within {seconds:.0f}s and no tracks "
             "loaded either — the disc scan did not finish, so nothing was chosen"
         )
+
+    def _note_first_release(self, mbid: str) -> None:
+        """The release ``pick-release started`` picks, when no ``start-disc`` ran.
+
+        TASKS R388: the Full and one-disc runs set it at E (``start-disc``); a
+        bundle that sets up the disc with its own ``pick-release`` (the Drive
+        tests bundle, Close the console mid-rip) has the first release this run
+        picked instead, so its later ``pick-release started`` means the disc it
+        began with too. Never overrides ``start-disc``'s.
+        """
+        if not getattr(self, "_start_release", "") and _MBID_RE.match(mbid or ""):
+            self._start_release = mbid
 
     def _loaded_track_count(self) -> int:
         """How many track rows the window is showing right now.
@@ -3739,7 +3778,7 @@ class ScriptRunner(
         tracks = getattr(table, "tracks", None)
         return len(tracks()) if callable(tracks) else 0
 
-    def _try_pick_release(self, wanted: str) -> bool:
+    def _try_pick_release(self, wanted: tuple[str, ...]) -> bool:
         """One poll: choose in the picker if it is up, then wait for the tracks.
 
         Returns True when the wait is over. Sets `_deadline_outcome` /
@@ -3794,6 +3833,7 @@ class ScriptRunner(
                 f"chose {mbid} ({title}) — row {row} of {total}; "
                 f"{loaded} track(s) loaded"
             )
+            self._note_first_release(mbid)
             return True
 
         dialog = _release_picker()
@@ -3824,6 +3864,7 @@ class ScriptRunner(
                     f"release {release_id} — the disc identified "
                     "unambiguously, so there was nothing to pick"
                 )
+                self._note_first_release(release_id)
                 return True
             if loaded > 0:
                 # Rows, but no release: the arming message ("no tracks loaded")
@@ -3840,43 +3881,33 @@ class ScriptRunner(
             self._deadline_timeout_detail = f"nothing chosen: {stale}"
             return False
         releases = list(getattr(dialog, "_releases", []))
-        index = _match_release(releases, wanted)
+        index = next(
+            (
+                found
+                for one in wanted
+                if (found := _match_release(releases, one)) is not None
+            ),
+            None,
+        )
         if index is None:
             offered = ", ".join(getattr(r, "mbid", "?") for r in releases) or "none"
+            asked = " or ".join(repr(one) for one in wanted)
             self._deadline_outcome = Outcome.FAIL
             self._deadline_detail = (
-                f"{wanted!r} is not among the {len(releases)} release(s) offered: "
+                f"{asked} is not among the {len(releases)} release(s) offered: "
                 f"{offered}. Leaving the picker open rather than choosing something "
                 "else — a rip tagged from the wrong release is worse than a failed step."
             )
             return True
 
         chosen = releases[index]
-        # `getattr`, not `dialog._table`: mypy types this as a bare `QDialog`
-        # (the module is imported *by* the picker, so the real class cannot be
-        # imported here without a cycle) and a private attribute on it is an
-        # `attr-defined` error. It is also the honest shape — the attribute is
-        # reached duck-typed, so a rename should be a legible failure rather
-        # than an AttributeError inside an unattended batch.
-        table = getattr(dialog, "_table", None)
-        # `setCurrentCell(row, 0)`, NOT `setCurrentRow`. The picker's table is a
-        # `QTableWidget`, which has no `setCurrentRow` — that is `QListWidget`'s
-        # API. Shipped in 0.6.12b4 and raised `AttributeError` on the rig 25
-        # times in one step (2026-08-13). Checked against the real class here
-        # rather than written from memory a second time.
-        select = getattr(table, "setCurrentCell", None) if table is not None else None
-        if select is None:
+        problem = _accept_release_row(dialog, index)
+        if problem:
             self._deadline_outcome = Outcome.ERROR
-            self._deadline_detail = (
-                "the release picker's table has no `setCurrentCell` — its "
-                "internals changed and this verb needs updating; refusing rather "
-                "than guessing"
-            )
+            self._deadline_detail = problem
             return True
-        select(index, 0)
         mbid = getattr(chosen, "mbid", "?")
         title = getattr(chosen, "title", "") or "?"
-        dialog.accept()
         # Hand off to phase 2 rather than declaring victory: the window has only
         # just *asked* for the release detail. See this method's docstring.
         self._picked_release = (mbid, title, index + 1, len(releases))
@@ -5079,6 +5110,83 @@ def _unknown_album_dialog() -> QDialog | None:
         if type(widget).__name__ == "UnknownAlbumDialog" and widget.isVisible():
             return widget if isinstance(widget, QDialog) else None
     return None
+
+
+def _pick_alternatives(
+    args: Sequence[str], started: str
+) -> tuple[tuple[str, ...], list[str], str]:
+    """``(releases to try, the rest, problem)`` for ``pick-release``'s words.
+
+    ``<mbid|prefix|N> [or <mbid|prefix|N>]… [seconds]`` (TASKS R388): each
+    alternative is tried in order, so ``pick-release <the rig's release> or 1``
+    picks the rig's own release where the disc offers it and the first row on
+    anyone else's. ``started`` stands for the release ``start-disc`` read (the
+    disc the run started with), or else the first release this run picked
+    (:meth:`ScriptRunner._note_first_release`); with none read it is refused,
+    not guessed.
+    Never raises.
+    """
+    words = [str(word).strip() for word in args]
+    wanted: list[str] = []
+    while words:
+        one = words.pop(0)
+        if not one:
+            return (), [], "pick-release needs an MBID or a row number"
+        if one.lower() == "started":
+            if not started:
+                return (
+                    (),
+                    [],
+                    (
+                        "'started' names the release of the disc the run started with, "
+                        "and neither a start-disc step nor an earlier "
+                        "pick-release has read one in this run"
+                    ),
+                )
+            one = started
+        wanted.append(one)
+        if len(words) >= 2 and words[0].lower() == "or":
+            words.pop(0)
+            continue
+        break
+    if not wanted:
+        return (), [], "pick-release needs an MBID or a row number"
+    if len(words) > 1:
+        return (
+            (),
+            [],
+            (
+                "write it as: pick-release <mbid|prefix|N> [or <mbid|prefix|N>]… "
+                "[seconds]"
+            ),
+        )
+    return tuple(wanted), words, ""
+
+
+def _accept_release_row(dialog: QDialog, index: int) -> str:
+    """Choose row ``index`` in the release picker and accept it; why not, or ""."""
+    # `getattr`, not `dialog._table`: mypy types this as a bare `QDialog`
+    # (the module is imported *by* the picker, so the real class cannot be
+    # imported here without a cycle) and a private attribute on it is an
+    # `attr-defined` error. It is also the honest shape — the attribute is
+    # reached duck-typed, so a rename should be a legible failure rather
+    # than an AttributeError inside an unattended batch.
+    table = getattr(dialog, "_table", None)
+    # `setCurrentCell(row, 0)`, NOT `setCurrentRow`. The picker's table is a
+    # `QTableWidget`, which has no `setCurrentRow` — that is `QListWidget`'s
+    # API. Shipped in 0.6.12b4 and raised `AttributeError` on the rig 25
+    # times in one step (2026-08-13). Checked against the real class here
+    # rather than written from memory a second time.
+    select = getattr(table, "setCurrentCell", None) if table is not None else None
+    if select is None:
+        return (
+            "the release picker's table has no `setCurrentCell` — its "
+            "internals changed and this verb needs updating; refusing rather "
+            "than guessing"
+        )
+    select(index, 0)
+    dialog.accept()
+    return ""
 
 
 def _match_release(releases: list[object], wanted: str) -> int | None:

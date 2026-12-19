@@ -5,12 +5,19 @@
 #   The owner, 2026-12-09: "split up full acceptance into the primary which will
 #   be multiple disks and such, and one that is 1 disk at a time".
 #
-#   What it is: every section of the Full acceptance run that needs only the
-#   reference disc, in the same order, with the same baseline and the same
-#   checks. What it leaves out: the five parts that ask for another disc (the
-#   damaged disc's Read-speed cap and secure re-read, the Disc census of every
-#   other disc, and an unknown disc), so nobody needs to be there to swap one.
-#   The last section, closing the console mid-rip, is still yours by hand.
+#   What it is: every section of the Full acceptance run that reads the disc
+#   it starts with, in the same order, with the same baseline and the same
+#   checks. What it leaves out: the disc loop (every other disc, in any order)
+#   and the disc you started with, back, so nobody needs to be there to change
+#   one. The last section, closing the console mid-rip, is still yours by hand.
+#
+#   ANY DISC MUSICBRAINZ KNOWS, WITH AT LEAST 5 TRACKS (TASKS R324's "Left",
+#   done in TASKS R388, the owner's words of 2026-12-19: "do not ask for
+#   specific disk, as not all people have that"). Section E picks this rig's
+#   own release where its own start disc offers it, and the first release
+#   otherwise; the sections written for this rig's own disc (the drive tests on
+#   its tracks 3 and 5) run only when the run recognises it by its MusicBrainz
+#   disc ID, and are declined, not failed, on any other disc.
 #
 #   Not evidence: only the whole Full acceptance run, with its swaps, counts
 #   toward a version or a handshake close (`uiscript/run_sizes.py`).
@@ -21,11 +28,11 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log FULL ACCEPTANCE RUN, ONE DISC - the reference disc only, no swaps
+log FULL ACCEPTANCE RUN, ONE DISC - the disc you start with only, no changes
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
-log then every other reference-disc test (W1 to X6), and the console's
-log close by hand last; the damaged, census and unknown discs are left out
+log then the drive tests (on this rig's own disc only), and the console's
+log close by hand last; the other discs the Full acceptance run asks for are left out
 log =============================================================
 
 # THE BASELINE: every user setting, SET to its shipped default or KEPT on purpose.
@@ -400,10 +407,14 @@ expect override_read_offset on
 log --- E. disc: scan and identify ---
 run-size quick
 rescan
-# The BMG club release, by MBID: the owner's choice for this disc (2026-11-05:
-# "make sure you are choosing the correct album"); row 1 is the 2003 GB release,
-# and MusicBrainz's row order is not stable. The read does not depend on it.
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+# ANY DISC MUSICBRAINZ KNOWS (TASKS R388, the owner's words of 2026-12-19: "do
+# not ask for specific disk, as not all people have that"). On this rig's own
+# start disc its BMG club release, by MBID, as before: the owner's choice
+# (2026-11-05: "make sure you are choosing the correct album"; row 1 is the 2003
+# GB release, and MusicBrainz's row order is not stable), so their runs stay
+# comparable with every run before them. On any other disc, the first release
+# MusicBrainz offers. The read does not depend on it.
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600
 expect-dialog none
 expect-tracks 2+
 # AND THE GATE THAT COUNTING COULD NOT BE. `expect-tracks` is satisfied by
@@ -414,6 +425,13 @@ expect-tracks 2+
 # the fact instead of a symptom of it: a well-formed MusicBrainz release MBID is
 # actually held.
 expect-identified
+# THE DISC YOU START WITH (TASKS R388): the one need the run cannot do without.
+# `start-disc` records this disc as the one the run started with (its release is
+# what `pick-release started` picks again later) and fails unless MusicBrainz
+# knows it and it has at least five tracks (several sections select tracks 1 to
+# 3; Z17 asks for five). It says whether it is one of this rig's own discs: the
+# sections written for those run only on them.
+start-disc
 snapshot discidentified
 
 # STOP HERE IF THE DISC WAS NOT IDENTIFIED. The section header above has said
@@ -432,7 +450,7 @@ snapshot discidentified
 # resolve inside its 120 s, or the disc loaded no tracks. Both mean the night is
 # already lost — five minutes in, which is the whole point of putting the cheap
 # sections first.
-abort-if-failed the disc was never identified — the picker did not resolve or no tracks loaded, so every rip after this would be about an unknown release
+abort-if-failed the disc was never identified, or is not one the run can start on (start-disc says why), so every rip after this would be about the wrong disc
 
 # HOW LONG THE REST WILL TAKE (TASKS "The acceptance run's overall estimate").
 # The run states its estimate when it starts, but it usually starts before the
@@ -1934,9 +1952,14 @@ expect secure_rerip_dynamic on
 # slower. Bounded at 6 x 45 minutes of install and 8 x 30 minutes of rip; past
 # a bound the step fails and the batch continues. The last line puts back the
 # build section A accepted, so section Q and the next run are on it.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- P6. paired rips of track 3: does the build decide its accuracy? ---
 run-size full
 skip-if-same-build (fork-pin) (under-test)
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 log P6 rips track 3 alone, eight times in ABBA order (A=approved, B=under test), offset as set, no securing pass (-Z off), fixed read speed 0, shipped retries
 set secure_rerip_dynamic off
 expect secure_rerip_dynamic off
@@ -2039,8 +2062,13 @@ expect secure_rerip_dynamic on
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R1):
 # each rip's AccurateRip result is recorded (info); what can go red is a rip
 # that did not finish.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- R1. Thermal: a cold start, after the drive sat idle ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 expect-drive-free 60
 log the drive now sits idle for thirty minutes, so its own standby timer stops it; nothing is wrong (the User Guide, Running the full acceptance test, By hand)
@@ -2171,8 +2199,13 @@ expect-track-records
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R2):
 # info, except a rip that did not finish, or a comparison that could not be
 # made because one of its readings is missing.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- R2. Thermal: the same two tracks after a heat soak ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D thheatthree (consumer) (diagnostics) (read-c2)
 expect-exit 0
@@ -2218,8 +2251,13 @@ cache-probe
 #
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, R4), as
 # R1 and R2 are: info, except a rip that did not finish.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- R4. Thermal: an hour awake with nothing reading, then the same two tracks ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 cyanrip -N -d (device) -I (stop-disc-at-exit) (consumer) (diagnostics)
 expect-exit 0
@@ -2254,6 +2292,7 @@ record-kernel-log thermalcool
 
 log --- W1. Drive mode C: early: track 5 then track 3, three times ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 # The first rip also asks the drive for its own settings (read-only; see the
 # header): its -j record then carries the drive's PureRead answer.
@@ -2283,6 +2322,7 @@ snapshot afterearly
 
 log --- W2. Drive mode D: late: track 5 then track 3, three times ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 5 -D dmfivelate1 (consumer) (diagnostics)
 expect-exit 0
 record-accuracy fivelate1 dmfivelate1
@@ -2311,6 +2351,7 @@ snapshot afterlate
 
 log --- W3. Drive mode E: early against late, per track ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 compare-conditions 5 fiveearly1 fiveearly2 fiveearly3 fivelate1 fivelate2 fivelate3
 compare-conditions 3 threeearly1 threeearly2 threeearly3 threelate1 threelate2 threelate3
 # GENERATED by scripts/emit_rig_scripts.py from isrcdisc.txt, sections 3, 4, 5 (TASKS R260).
@@ -2399,6 +2440,7 @@ expect-kept force_overread
 
 log --- Y1. Drive speed C: no speed set ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 # The first rip also asks the drive for its own settings (read-only; see the
 # header): its -j record then carries the drive's PureRead answer.
@@ -2426,6 +2468,7 @@ snapshot afternospeed
 
 log --- Y2. Drive speed D: speed 4 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour1 dsspeedfour1
@@ -2453,6 +2496,7 @@ snapshot afterspeedfour
 
 log --- Y3. Drive speed E: speed 24 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour1 dsspeedtwentyfour1
@@ -2495,6 +2539,7 @@ snapshot afterspeedtwentyfour
 
 log --- Y4. Drive speed E2: speed 48, above the drive's declared 40x (HW-9) ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedfortyeight1 dsspeedfortyeight1
 record-drive-speed speedfortyeight
@@ -2508,6 +2553,7 @@ snapshot afterspeedfortyeight
 
 log --- Y5. Drive speed F: no speed set, after ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -l 3 -D dsnospeedafter1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy nospeedafter1 dsnospeedafter1
@@ -2521,6 +2567,7 @@ record-drive-speed nospeedafter
 
 log --- Y6. Drive speed F2: track 5, -Z 4 -r 12 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 12 -Z 4 --cache-probe -l 5 -D dsfivemanyreads1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy fivemanyreads1 dsfivemanyreads1
@@ -2531,6 +2578,7 @@ record-accuracy fivemanyreads1 dsfivemanyreads1
 
 log --- Y7. Drive speed G: per speed, per track, and the drive's own cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 record-kernel-log drivespeed
 compare-drive-speed
 compare-conditions 3 nospeed1 nospeed2 nospeed3 speedfour1 speedfour2 speedfour3 speedtwentyfour1 speedtwentyfour2 speedtwentyfour3 speedfortyeight1 nospeedafter1
@@ -2570,6 +2618,7 @@ record-drive-speed aftercacheprobe
 
 log --- X3. Read-speed cap E: track 3 alone, then track 5 alone, each followed by the cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D dcthree (consumer) (diagnostics) (read-c2)
 record-accuracy capthree dcthree
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
@@ -2591,6 +2640,7 @@ record-drive-speed afterfive
 
 log --- X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 30 planned
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (read-c2)
 cyanrip-timeout 900
@@ -2612,17 +2662,17 @@ log --- X5. Read-speed cap G: the tray opened and closed with the disc in, three
 run-size full
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray1
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray2
 cycle-tray 1 held-is-measured
 wait 120
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed aftertray3
 
@@ -2686,7 +2736,7 @@ press-eject-button 120
 # 2026-12-12 (TASKS R347).
 expect-no-rip
 record-accuracy lockedeject
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterlockedeject
 
@@ -2718,8 +2768,13 @@ compare-drive-speed
 #
 # A MEASUREMENT, NOT A VERDICT (docs/testing.md, Acceptance severity, Y8):
 # every result is info; what can go red is a comparison with a reading missing.
+# A RIG SECTION (TASKS R388, the owner's "Rig section if recognised" of
+# 2026-12-19): it reads tracks 3 and 5 of this rig's own start disc, which this
+# rig's drive reads oddly, so it runs only on that disc, recognised by its
+# MusicBrainz disc ID, and is declined (not failed) on anyone else's.
 log --- Y8. Speed ends: track 3 at -S 1 and at -S 40 ---
 run-size full
+if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip-timeout 1800
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 1 -l 3 -D despeedone1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedone1 despeedone1
@@ -2953,10 +3008,10 @@ log =============================================================
 
 log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
 run-size full
-swap-disc 720 back the reference disc (The Police, Every Breath You Take: The Classics), which this run began with, for its last step
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+swap-disc 720 back the disc you started with, for its last step
+pick-release started 600
 expect-tracks 5+
-abort-if-failed the reference disc is not in the drive, so there is no rip for you to stop; the run ends here
+abort-if-failed the disc you started with is not in the drive, so there is no rip for you to stop; the run ends here
 set rip_goal fast_verified
 expect output_format flac
 select-tracks all

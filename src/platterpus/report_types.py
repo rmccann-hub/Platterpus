@@ -14,6 +14,7 @@ from platterpus.derived_extras_blocks import DerivedExtrasBlock
 from platterpus.disc_identity import DiscIdentityBlock
 from platterpus.disc_mcn import DiscMcnBlock
 from platterpus.failed_reads_report import TrackDriveReadsFields
+from platterpus.kept_tracks import KeptTracksBlock
 from platterpus.other_reads import OtherReadsBlock
 from platterpus.parsers.pregap_peak import PregapPeakBlock
 from platterpus.pregap_reread import PregapRereadBlock
@@ -1409,6 +1410,9 @@ class RipReport(TypedDict):
     #: v52 (TASKS R254): the kernel's SATA link errors during the rip's window;
     #: None until the post-rip read lands (`kernel_link.py`).
     kernel_link: KernelLinkBlock | None
+    #: v56 (TASKS R334, D13 A): a cancelled rip's kept tracks and their checksums
+    #: (`kept_tracks.py`); None for a rip that was not cancelled.
+    kept_tracks: KeptTracksBlock | None
     #: Added by `write_report` after `_build`, so it is absent from an in-memory
     #: report and present in every written one. See :class:`SelfCheckBlock`.
     self_check: NotRequired[SelfCheckBlock]

@@ -10,7 +10,9 @@ exists once and every pre-built test is an ordered list of them
 joined in order, byte for byte.
 
 TASKS R260: the other way round for the single drive, census, damaged-disc,
-over-read, ISRC and secure re-read tests. Each one's own file stays as it is and
+over-read, ISRC and secure re-read tests. TASKS R388: and blocks joined from
+other blocks (``derived_blocks.COMPOSED``, the Full run's disc loop), written
+after the derived ones they join. Each one's own file stays as it is and
 is the source; the sections the Full run and the bundles need are cut from it
 into blocks (``uiscript/derived_blocks.py``), written here first. Edit a block
 or a single test's file, then run this.
@@ -54,6 +56,14 @@ def rendered() -> dict[Path, str]:
             raise ValueError(problem)
         derived[spec.name] = text
         out[blocks.block_path(spec.name)] = text
+    # TASKS R388: blocks joined from other blocks (the disc loop), from the
+    # texts rendered above.
+    for name in derived_blocks.COMPOSED:
+        text, problem = derived_blocks.compose(name, derived)
+        if problem:
+            raise ValueError(problem)
+        derived[name] = text
+        out[blocks.block_path(name)] = text
     for name, order in blocks.GENERATED_FILES.items():
         text, problem = blocks.joined_text(order, derived)
         if problem:

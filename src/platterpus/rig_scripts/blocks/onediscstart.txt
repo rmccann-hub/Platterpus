@@ -5,12 +5,19 @@
 #   The owner, 2026-12-09: "split up full acceptance into the primary which will
 #   be multiple disks and such, and one that is 1 disk at a time".
 #
-#   What it is: every section of the Full acceptance run that needs only the
-#   reference disc, in the same order, with the same baseline and the same
-#   checks. What it leaves out: the five parts that ask for another disc (the
-#   damaged disc's Read-speed cap and secure re-read, the Disc census of every
-#   other disc, and an unknown disc), so nobody needs to be there to swap one.
-#   The last section, closing the console mid-rip, is still yours by hand.
+#   What it is: every section of the Full acceptance run that reads the disc
+#   it starts with, in the same order, with the same baseline and the same
+#   checks. What it leaves out: the disc loop (every other disc, in any order)
+#   and the disc you started with, back, so nobody needs to be there to change
+#   one. The last section, closing the console mid-rip, is still yours by hand.
+#
+#   ANY DISC MUSICBRAINZ KNOWS, WITH AT LEAST 5 TRACKS (TASKS R324's "Left",
+#   done in TASKS R388, the owner's words of 2026-12-19: "do not ask for
+#   specific disk, as not all people have that"). Section E picks this rig's
+#   own release where its own start disc offers it, and the first release
+#   otherwise; the sections written for this rig's own disc (the drive tests on
+#   its tracks 3 and 5) run only when the run recognises it by its MusicBrainz
+#   disc ID, and are declined, not failed, on any other disc.
 #
 #   Not evidence: only the whole Full acceptance run, with its swaps, counts
 #   toward a version or a handshake close (`uiscript/run_sizes.py`).
@@ -21,10 +28,10 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log FULL ACCEPTANCE RUN, ONE DISC - the reference disc only, no swaps
+log FULL ACCEPTANCE RUN, ONE DISC - the disc you start with only, no changes
 log order: cheapest and least likely to fail first
 log the first rip is section F; the long one is section N
-log then every other reference-disc test (W1 to X6), and the console's
-log close by hand last; the damaged, census and unknown discs are left out
+log then the drive tests (on this rig's own disc only), and the console's
+log close by hand last; the other discs the Full acceptance run asks for are left out
 log =============================================================
 

@@ -178,3 +178,37 @@ def test_a_child_that_exited_before_the_cancel_keeps_its_own_status(
         assert cmd._cancel_through >= 1, "the floor: the cancel must cover this run"
     assert result.returncode == 3
     assert not was_cancelled(result)
+
+
+@pytest.mark.parametrize(
+    ("planned", "expected"),
+    [
+        (True, ("deps.command_killed_as_planned", diagnostics.INFO)),
+        (False, ("deps.command_failed", diagnostics.ERROR)),
+    ],
+)
+def test_a_planned_kill_is_info_and_the_same_unplanned_timeout_stays_an_error(
+    monkeypatch: pytest.MonkeyPatch, planned: bool, expected: tuple[str, str]
+) -> None:
+    """REGRESSION (TASKS R390): the owner's run of 2026-12-18 killed cyanrip 30 s
+    into X4 on purpose (`cyanrip-timeout 30 planned`), and `run_capture` recorded
+    `[error] deps.command_failed ... timed out after 30s and was killed`, so the
+    bundle's worst level was error. A real child, the same argv both ways: only
+    the caller's declared intent decides, and an unplanned timeout stays an error."""
+    monkeypatch.setattr(rip_backend, "INFO_PROBE", KillableCommand("planned kill"))
+    diagnostics.clear()
+    try:
+        with pytest.raises(rip_backend.RipError, match="timed out"):
+            rip_backend.run_capture(
+                "cyanrip",
+                "sh",
+                ["-c", "echo reading; sleep 30"],
+                timeout=0.5,
+                kill_is_planned=planned,
+            )
+        items = diagnostics.default_log().items()
+        assert [(d.code, d.severity) for d in items] == [expected]
+        assert items[0].exit_code is None, "nothing was reaped: never 0"
+        assert ("as its caller planned" in items[0].message) is planned
+    finally:
+        diagnostics.clear()

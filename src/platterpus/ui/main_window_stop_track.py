@@ -15,10 +15,10 @@ each pass spawns it says whether the ripper was handed it (``stop_track_ready``)
 The button ADDS the current track's number to that file, and cyanrip reads it
 within about a second, or when the read it is waiting on returns.
 
-**Never on the GUI thread.** The file lives in the rips folder, which may be a
-share that stalls (CLAUDE.md, *Never block the GUI thread*), so the write runs on
-a daemon thread and its answer comes back through a queued signal; the slot only
-reads two values and starts the thread.
+**Never on the GUI thread.** The write is file I/O (CLAUDE.md, *Never block the
+GUI thread*), so it runs on a daemon thread and its answer comes back through a
+queued signal; the slot only reads two values and starts the thread. The path is
+the one the pass's argv carries, absolute, in the system's temporary folder.
 """
 
 from __future__ import annotations

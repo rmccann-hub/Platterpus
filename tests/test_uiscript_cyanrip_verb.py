@@ -23,7 +23,9 @@ child, so nothing here proves the *kill* reaches a real process. What it does
 prove is the runner's half — that a kill is requested, that the step is recorded
 once and only once, and that a never-returning command is reported as an
 unreapable child rather than stranding the batch. The kill's effect on a real
-child is ``KillableCommand``'s own tested behaviour.
+child is ``KillableCommand``'s own tested behaviour, and, for the verb's own
+slot (TASKS R371), :class:`TestTheVerbHasASlotOfItsOwn`'s, which runs a real
+stand-in child.
 """
 
 from __future__ import annotations
@@ -87,6 +89,8 @@ class _FakeCapture:
         self.calls: list[list[str]] = []
         #: The working folder each call was handed, in call order.
         self.cwds: list[Path | None] = []
+        #: The killable slot each call was handed, in call order (TASKS R371).
+        self.slots: list[str] = []
         self._result: tuple[int, str] = result or (0, "cyanrip 0.9.4-rc1\n")
         self.raise_riperror: str = ""
 
@@ -99,10 +103,13 @@ class _FakeCapture:
         timeout: float,
         stdin_devnull: bool = False,
         cwd: Path | None = None,
+        slot: str = "info",
+        kill_is_planned: bool = False,
     ) -> tuple[int, str]:
-        del tool_name, timeout, stdin_devnull
+        del tool_name, timeout, stdin_devnull, kill_is_planned
         self.calls.append([binary, *args])
         self.cwds.append(cwd)
+        self.slots.append(slot)
         self.entered.set()
         # Bounded so a broken test cannot hang the suite; the assertions below
         # all release it explicitly long before this expires.
@@ -274,7 +281,7 @@ class TestFailurePaths:
         monkeypatch.setattr(runner_mod, "CYANRIP_VERB_TIMEOUT_S", 0.05)
         monkeypatch.setattr(runner_mod, "CYANRIP_VERB_GRACE_S", 0.05)
         monkeypatch.setattr(
-            "platterpus.adapters.rip_backend.cancel_info_probe",
+            "platterpus.adapters.rip_backend.cancel_script_ripper_step",
             lambda: killed.append(True),
         )
         run = runner_mod.ScriptRunner(window)
@@ -305,7 +312,7 @@ class TestStopWhileInFlight:
         """
         killed: list[bool] = []
         monkeypatch.setattr(
-            "platterpus.adapters.rip_backend.cancel_info_probe",
+            "platterpus.adapters.rip_backend.cancel_script_ripper_step",
             lambda: killed.append(True),
         )
         run = runner_mod.ScriptRunner(window)
@@ -340,7 +347,7 @@ class TestStopWhileInFlight:
         from platterpus import exit_work
 
         monkeypatch.setattr(
-            "platterpus.adapters.rip_backend.cancel_info_probe", lambda: None
+            "platterpus.adapters.rip_backend.cancel_script_ripper_step", lambda: None
         )
         run = runner_mod.ScriptRunner(window)
         run.start(_steps("cyanrip -N -I -d /dev/sr9"))
@@ -364,7 +371,7 @@ class TestStopWhileInFlight:
         from platterpus import exit_work
 
         monkeypatch.setattr(
-            "platterpus.adapters.rip_backend.cancel_info_probe", lambda: None
+            "platterpus.adapters.rip_backend.cancel_script_ripper_step", lambda: None
         )
         # A drive IS selected, so the only thing that can keep it untouched is
         # the probe-only rule, not the absence of a device to free.
@@ -477,7 +484,7 @@ class TestTheBundleWaitsForAStoppedStepsReader:
 
         monkeypatch.setattr("platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt")
         monkeypatch.setattr(
-            "platterpus.adapters.rip_backend.cancel_info_probe", lambda: None
+            "platterpus.adapters.rip_backend.cancel_script_ripper_step", lambda: None
         )
         monkeypatch.setattr(reader_release, "await_reader_released", order.ask)
         monkeypatch.setattr(evidence_bundle, "build_bundle", order.pack)
@@ -1044,3 +1051,217 @@ def test_a_refused_rips_summary_is_not_latched_as_the_build_tag(
         "noise\ncyanrip 0.9.4-rc3+platterpus.26 (platterpus-fork-gabc1234)\n"
     )
     assert run._ripper_build_tag == "platterpus-fork-gabc1234"
+
+
+# --- The verb's own killable slot (TASKS R371) ---------------------------------
+#
+# The verb ran in the disc probe's slot (`rip_backend.INFO_PROBE`), so a script
+# rip killed at its limit was logged `ripper info probe: timed out after 30.0s`,
+# and a Rescan's cancel of the disc probe killed a script's step. It now runs in
+# `rip_backend.SCRIPT_RIPPER_STEP`, and every path that stops a script step
+# (`ScriptRunner.stop`, which the console's Stop and close and the main window's
+# close reach, and the overdue kill above) cancels that slot. These run a REAL
+# child, a stand-in `cyanrip` that says one line and reads for 30 s, so the kill
+# and the log line are the killable slot's own, not a fake's.
+
+
+def _sleepy_cyanrip(tmp_path: Path) -> Path:
+    """A stand-in host-exported ``cyanrip``: one line, then 30 s of "reading"."""
+    script = tmp_path / "bin" / "cyanrip"
+    script.parent.mkdir(parents=True)
+    script.write_text(
+        "#!/bin/sh\necho 'cyanrip 0.9.4-rc3 (a stand-in)'\nexec sleep 30\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    return script
+
+
+@pytest.fixture
+def real_cyanrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The stand-in, where the verb runs ``cyanrip``, with fresh slots of the
+    shipped names, so no other test's children are in play (each slot is read
+    when a call is made, ``rip_backend._slot``)."""
+    from platterpus.adapters import rip_backend
+    from platterpus.killable import KillableCommand
+
+    script = _sleepy_cyanrip(tmp_path)
+    monkeypatch.setattr("platterpus.paths.CYANRIP_BINARY_DEFAULT", script)
+    for slot in ("SCRIPT_RIPPER_STEP", "INFO_PROBE"):
+        shipped = getattr(rip_backend, slot)
+        monkeypatch.setattr(rip_backend, slot, KillableCommand(shipped.name))
+    return script
+
+
+def _first_group(slot_name: str, tick: Any = None, *, until: float = 10.0) -> int:
+    """The process group of the first live child in ``rip_backend.<slot_name>``,
+    ticking ``tick`` while waiting. Fails the test if none appears in time."""
+    from platterpus.adapters import rip_backend
+
+    deadline = time.monotonic() + until
+    while time.monotonic() < deadline:
+        groups = getattr(rip_backend, slot_name).live_process_groups()
+        if groups:
+            return groups[0]
+        if tick is not None:
+            tick()
+        time.sleep(0.01)
+    pytest.fail(f"no child appeared in {slot_name}")
+
+
+def _alive(group: int) -> bool:
+    """Whether a process group still has a member a signal can reach."""
+    import os
+
+    try:
+        os.killpg(group, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def _gone(group: int, *, until: float = 10.0) -> bool:
+    """Whether ``group`` is gone (killed and reaped) within ``until`` seconds."""
+    deadline = time.monotonic() + until
+    while time.monotonic() < deadline:
+        if not _alive(group):
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def _disc_probe_beside(binary: Path) -> tuple[threading.Event, list[object]]:
+    """An app disc probe, ``cyanrip -I`` in the disc probe's slot, on a thread."""
+    from platterpus.adapters import rip_backend
+
+    done = threading.Event()
+    result: list[object] = []
+
+    def _probe() -> None:
+        try:
+            result.append(
+                rip_backend.run_capture(
+                    "cyanrip", str(binary), ["-I"], timeout=30.0, stdin_devnull=True
+                )
+            )
+        except rip_backend.RipError as exc:
+            result.append(exc)
+        finally:
+            done.set()
+
+    threading.Thread(target=_probe, name="test-disc-probe", daemon=True).start()
+    return done, result
+
+
+class TestTheVerbHasASlotOfItsOwn:
+    def test_a_step_killed_at_its_limit_is_logged_as_the_scripts_step(
+        self,
+        window: QWidget,
+        real_cyanrip: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """The row's symptom: the killable slot's own timeout line named the disc
+        probe. It names the script's step now, and nothing names the probe."""
+        import logging
+
+        del real_cyanrip
+        monkeypatch.setattr(runner_mod, "CYANRIP_VERB_TIMEOUT_S", 0.5)
+        caplog.set_level(logging.INFO)
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps("cyanrip -N --version"))
+        _pump(run, until=20.0)
+        assert not run.running
+        record = run._report.steps[0]
+        assert record.outcome is Outcome.ERROR and "timed out" in record.detail, (
+            record.detail
+        )
+        said = [r.getMessage() for r in caplog.records]
+        timed_out = [line for line in said if "timed out after" in line]
+        assert any(
+            line.startswith("test script cyanrip step: timed out after")
+            for line in timed_out
+        ), timed_out
+        assert not [line for line in said if "ripper info probe" in line], said
+
+    def test_stopping_the_run_kills_the_steps_real_child(
+        self, window: QWidget, real_cyanrip: Path
+    ) -> None:
+        del real_cyanrip
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps("cyanrip -N --version\nlog never reached"))
+        group = _first_group("SCRIPT_RIPPER_STEP", run._tick)
+        run.stop("stopped by the user")
+        assert _gone(group), "stop() left the script step's child running"
+        assert [s.outcome for s in run._report.steps] == [
+            Outcome.ERROR,
+            Outcome.BLOCKED,
+        ]
+
+    def test_closing_the_console_kills_the_steps_real_child(
+        self, window: QWidget, real_cyanrip: Path, qapp: QApplication
+    ) -> None:
+        """The path the main window's close takes: it closes the console first
+        (`main_window.closeEvent`), whose close stops the run."""
+        from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
+
+        del real_cyanrip
+        console = ScriptConsoleDialog(window)
+        try:
+            console._editor.setPlainText("cyanrip -N --version\n")
+            assert console.run_now()
+            runner = console._runner
+            assert runner is not None
+            group = _first_group("SCRIPT_RIPPER_STEP", runner._tick)
+            console.close_for("the main window was closed")
+            qapp.processEvents()
+            assert not runner.running
+            assert _gone(group), "closing the console left the step's child running"
+        finally:
+            console.deleteLater()
+
+    def test_the_steps_stop_does_not_reach_a_disc_probe(
+        self, window: QWidget, real_cyanrip: Path
+    ) -> None:
+        from platterpus.adapters import rip_backend
+
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps("cyanrip -N --version"))
+        step = _first_group("SCRIPT_RIPPER_STEP", run._tick)
+        done, result = _disc_probe_beside(real_cyanrip)
+        probe = _first_group("INFO_PROBE")
+        run.stop("stopped by the user")
+        assert _gone(step), "stop() left the script step's child running"
+        assert _alive(probe) and not done.is_set(), (
+            "stopping a script killed the app's disc probe beside it"
+        )
+        rip_backend.cancel_info_probe()
+        assert done.wait(10.0) and _gone(probe)
+        assert isinstance(result[0], rip_backend.ProbeCancelled), result
+
+    def test_a_disc_probes_cancel_does_not_reach_the_step(
+        self, window: QWidget, real_cyanrip: Path
+    ) -> None:
+        """A Rescan cancels the disc probe it supersedes; before R371 the same
+        cancel killed a script's `cyanrip` step, which shared the slot."""
+        from platterpus.adapters import rip_backend
+
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps("cyanrip -N --version"))
+        step = _first_group("SCRIPT_RIPPER_STEP", run._tick)
+        done, _result = _disc_probe_beside(real_cyanrip)
+        probe = _first_group("INFO_PROBE")
+        rip_backend.cancel_info_probe()
+        assert done.wait(10.0) and _gone(probe)
+        assert _alive(step) and run.running, "a disc probe's cancel killed the step"
+        run.stop("stopped by the user")
+        assert _gone(step)
+
+    def test_the_verb_asks_for_the_scripts_slot(
+        self, window: QWidget, fake_capture: _FakeCapture
+    ) -> None:
+        fake_capture.released.set()
+        run = runner_mod.ScriptRunner(window)
+        run.start(_steps("cyanrip -N --version"))
+        _pump(run)
+        assert fake_capture.slots == ["script"], fake_capture.slots

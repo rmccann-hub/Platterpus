@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from typing import ClassVar
 
+from platterpus.uiscript.disc_ledger import render_summary
 from platterpus.uiscript.run_sizes import counts_as_evidence
 from platterpus.uiscript.run_timing import Comparison, compare
 from platterpus.uiscript.tiers import is_sweep
@@ -255,6 +256,12 @@ class RunReport:
     #: ``run-estimate`` step, each stamped with its line. The first is the one
     #: the run's time is compared with (``timing`` in :meth:`as_dict`).
     estimates: list[dict[str, object]] = field(default_factory=list)
+    #: The discs the run read and the needs each filled (TASKS R388,
+    #: ``disc_ledger.NeedLedger.as_dict``): which disc filled which need, which
+    #: needs were declined and why, which parts ran on each disc. Written each
+    #: time it changes, so a run stopped early still says. ``{}`` for a run
+    #: that asked for no disc this way.
+    discs: dict[str, object] = field(default_factory=dict)
 
     #: Verbs whose EXECUTION can leave a file outside the transcript. A run that
     #: reached none of them has produced nothing the archive exists to carry:
@@ -443,6 +450,8 @@ class RunReport:
             "preflight": list(self.preflight),
             "estimate": self.estimate or None,
             "estimates": list(self.estimates),
+            # Which disc filled which need, and what ran on each (TASKS R388).
+            "discs": self.discs or None,
             # What each section took, set against the estimate (TASKS R263).
             "timing": self.timing().as_dict(),
             "counts": self.counts(),
@@ -557,8 +566,13 @@ def render(report: RunReport) -> str:
     # What each section took against the estimate (TASKS R263): one table,
     # read from the same records the steps above are.
     timing = report.timing().table() if report.steps else []
+    # Which disc filled which need, and what ran on each (TASKS R388): read
+    # from the same ledger the report carries.
+    discs = render_summary(report.discs) if report.discs else []
     tail = [
         "=" * 64,
+        *discs,
+        "=" * 64 if discs else "",
         *timing,
         "=" * 64 if timing else "",
         "  ".join(f"{name}={count}" for name, count in tally.items()),

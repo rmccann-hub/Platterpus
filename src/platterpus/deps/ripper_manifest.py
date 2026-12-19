@@ -217,6 +217,23 @@ class RipperManifest:
             return None
         return row if row.release_seq > installed_seq else None
 
+    def row_for_commit(self, commit: str) -> RipperRelease | None:
+        """The channel row that names ``commit``, or ``None``. Never raises.
+
+        The fork's own statement of where a build sits, for a build our record
+        (``FORK_RELEASE_SEQ_BY_PIN``) does not hold yet: the update offer
+        (``ripper_offer._seq_from_manifest``) and the acceptance run's de-emphasis
+        grade (TASKS R389) both ask it. Channels are read in :data:`CHANNELS`
+        order, so the answer never depends on the JSON's key order.
+        """
+        from platterpus.deps.fork_source import same_commit
+
+        for name in CHANNELS:
+            row = self.channel(name)
+            if row is not None and same_commit(commit, row.commit):
+                return row
+        return None
+
 
 def _clean_int(value: Any, *, field: str, maximum: int = _MAX_SEQ) -> int | None:
     """A non-negative ``int`` within range, or ``None`` with a reason logged.

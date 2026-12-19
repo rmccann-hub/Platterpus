@@ -45,9 +45,9 @@
 
 log --- X7. Read-speed cap G2: the tray asked to open while a rip holds it locked (HW-26, live; BY HAND: press the drive's eject button) ---
 run-size full
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 expect-tracks 5+
-skip-rest-if-failed the reference disc is not in the drive, so there is no rip to lock the tray on; the run carries on at the next section
+skip-rest-if-failed the disc you started with is not in the drive, so there is no rip to lock the tray on; the run carries on at the next section
 select-tracks 1-3
 album drivecap locked eject (run) (ripper)
 rip
@@ -64,6 +64,6 @@ press-eject-button 120
 # 2026-12-12 (TASKS R347).
 expect-no-rip
 record-accuracy lockedeject
-pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
+pick-release started 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterlockedeject

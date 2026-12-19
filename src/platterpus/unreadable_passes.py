@@ -21,6 +21,7 @@ heuristic. Pure; no Qt, no I/O; never raises.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 
 from platterpus.unreadable_words import (
@@ -191,6 +192,16 @@ def whole(value: object) -> int | None:
 
 
 def number(value: object) -> float | None:
+    """A time or count from a record: a finite number at or above zero, else None.
+
+    Infinite and too-large values are refused as well as negative ones and NaN:
+    the words print a time with ``int()``, which raises on infinity, and a
+    record's JSON can hold an integer too large for a float. Never raises.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value) if value >= 0 and value == value else None
+    try:
+        as_float = float(value)
+    except OverflowError:  # an integer larger than any float
+        return None
+    return as_float if as_float >= 0 and math.isfinite(as_float) else None

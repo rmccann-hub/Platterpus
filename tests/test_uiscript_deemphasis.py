@@ -177,6 +177,22 @@ def test_where_a_build_measures_loudness(tag: str, expected: bool | None) -> Non
     assert grading.measures_delivered_audio(tag) is expected
 
 
+def test_the_2026_12_18_run_places_the_build_it_was_testing() -> None:
+    """REGRESSION (TASKS R389): the owner's one-disc Full acceptance run of 0.7.138 with
+    `.39` BLOCKED its de-emphasis pair (L1793), *the build platterpus-fork-gb01dfff
+    cannot be placed in the fork's release list*: the fork published `.39` on
+    beta at release 56 on 2026-12-17 (their `8ece7925`) and 0.7.138 had no row
+    for it. The same pair, on that build, is graded."""
+    build = "platterpus-fork-gb01dfff"
+    assert grading.measures_delivered_audio(build) is True
+    verdict = grading.grade_pair(
+        _arm(build=build, lufs="-20.7"),
+        _arm("r16deemphoff", build=build, lufs="-19.9"),
+    )
+    assert verdict.state == grading.PASS, verdict.detail
+    assert "cannot be placed" not in verdict.detail
+
+
 @given(st.text(), st.text())
 def test_grading_never_raises_on_any_log_text(forced: str, disabled: str) -> None:
     """The logs are the ripper's output, external input (Critical rule #12)."""
@@ -274,6 +290,61 @@ def test_the_verb_fails_when_forcing_changed_nothing(
     _dated_after_the_run_starts(tmp_path)
     step = _run_verb(tmp_path, qapp, process_until)
     assert step.outcome is Outcome.FAIL, step.detail
+
+
+#: A fork build our record has no row for, as each round's build under review is
+#: when the Full acceptance run starts: the fork publishes it after our release
+#: read it.
+_NEWLY_PUBLISHED: str = "1234abc"
+
+
+def _pair_on_a_build_our_record_lacks(
+    tmp_path: Path, qapp: Any, process_until: Any, script: str
+) -> Any:
+    from test_uiscript_rip_verbs import _step_outcome, _window
+
+    from platterpus.uiscript.runner import ScriptRunner
+
+    build = f"platterpus-fork-g{_NEWLY_PUBLISHED}"
+    _write(tmp_path, "r16deemphon", _log(build=build, lufs="-20.7"))
+    _write(
+        tmp_path, "r16deemphoff", _log(folder="r16deemphoff", build=build, lufs="-19.9")
+    )
+    _dated_after_the_run_starts(tmp_path)
+    win = _window(config=Config(output_dir=str(tmp_path)))
+    return _step_outcome(ScriptRunner(win), qapp, process_until, script)
+
+
+def test_the_run_places_the_build_under_review_by_the_manifest_d3_read(
+    tmp_path: Path, qapp: Any, process_until: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (TASKS R389, which is R343 again): the de-emphasis pair was
+    BLOCKED on the owner's runs of 2026-12-10 (`.38`) and 2026-12-18 (`.39`),
+    *cannot be placed in the fork's release list*. Each time the fork had
+    published the build after our release read it, so no release of ours could
+    carry its row, and each time the run's own D3 had just read the fork's
+    manifest naming it. The grade now asks that manifest; without D3 it is
+    still not determined, never a guess."""
+    from test_uiscript_probe_verbs import _manifest, _ours, _row
+
+    from platterpus.deps import fork_source, ripper_manifest
+
+    assert fork_source.release_seq_for_commit(_NEWLY_PUBLISHED) is None, "the floor"
+    monkeypatch.setattr(fork_source, "PIN_UNDER_REVIEW", _NEWLY_PUBLISHED)
+    monkeypatch.setattr(
+        ripper_manifest,
+        "fetch_manifest",
+        lambda: _manifest(_row("beta", _NEWLY_PUBLISHED, 99)),
+    )
+    monkeypatch.setattr("platterpus.update_check.latest_release", lambda **_: _ours())
+    pair = "expect-deemphasis-pair r16deemphon r16deemphoff"
+    step = _pair_on_a_build_our_record_lacks(
+        tmp_path, qapp, process_until, f"expect-newest-pair\n{pair}"
+    )
+    assert step.outcome is Outcome.PASS, step.detail
+    alone = _pair_on_a_build_our_record_lacks(tmp_path, qapp, process_until, pair)
+    assert alone.outcome is Outcome.BLOCKED, alone.detail
+    assert "cannot be placed" in alone.detail
 
 
 def test_the_verb_is_blocked_when_an_arm_left_no_log(
