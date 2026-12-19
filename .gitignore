@@ -106,8 +106,8 @@ scratch/
 *.dsf
 *.dff
 
-# Local cyanrip soft-fork checkout (scripts/cyanrip/README.md) - never committed.
-# Root-anchored so scripts/cyanrip/ (the contribution kit) stays tracked.
+# Local cyanrip soft-fork checkout (docs/cyanrip-fork.md Part B) - never committed.
+# Root-anchored: only a checkout at the top of the repository is ignored.
 /cyanrip/
 
 # Per-gate output from `scripts/check.py` (the full logs it keeps so the printed
