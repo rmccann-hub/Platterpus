@@ -54,6 +54,11 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R392 (2026-12-19): no word of a maximal rip argv names a home, over
+    # every build we gate a flag on; one floor test counts them.
+    "test_stop_this_track.py::test_no_word_of_a_maximal_rip_argv_names_a_home": (
+        "test_the_maximal_argv_sweep_covers_every_gated_build"
+    ),
     # TASKS R225 (2026-12-16): the WCAG pixel measurements, over the palettes
     # measured; one floor test counts them.
     "test_accessibility_standards.py::test_a_marked_fields_border_is_3_to_1_against_both_sides": (
