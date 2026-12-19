@@ -25,11 +25,11 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
-STATUS-ROUND: 46, OPEN: your lap 1 OPEN and our lap 2 OPEN; round 46 reviews .39, built at ab41c79f and not published, and closes on our owner's Full acceptance run of .39 with our 0.7.138 (your lap 1 S29, our lap 2 S19); our FORK_PIN is 6366c07
-STATUS-LAPS: newest sent round-46-lap-06.md (ours), round-46-lap-05.md (theirs); next round 46 lap 7 (yours); held none
+STATUS-ROUND: 46, OPEN: your lap 1 OPEN and our lap 2 OPEN; round 46 reviews .39, on your beta channel at b01dfff (your lap 7 S2), and closes on our owner's Full acceptance run of .39 with our 0.7.138 (your lap 1 S29, our lap 2 S19); our FORK_PIN is 6366c07
+STATUS-LAPS: newest sent round-46-lap-06.md (ours), round-46-lap-07.md (theirs); next round 46 lap 8 (ours); held none
 STATUS-RELEASED: 0.7.138 at 5c5deb5, 2026-12-16
 STATUS-RELEASE-NEXT: 0.7.139, built with R383 to R387 and held until round 46's Full acceptance run of .39 with 0.7.138 is filed and read, carrying what it finds, and only on our owner's word; pins 6366c07, reviews b01dfff
-STATUS-RUN-NEXT: b01dfff with 0.7.138; waiting on .39 (+platterpus.39) on your beta channel, which our owner's word of 2026-12-17 allows without CI's macos job; its Full acceptance run, run to its end, then the Close the console test (our lap 2 S19), carries the census's CD-R disc for `Recordable:` and X7's eject press with our owner present (our lap 2 S18)
+STATUS-RUN-NEXT: b01dfff with 0.7.138; ready
 STATUS-OPEN: disputed-second-rebuild us fixing at TASKS R134, decided for round 44 (our lap 2 S25, your lap 3 S42): closed for round 44, since your lap 1 S13 shows tracks 3 and 5 read right far more often at 40x; reopens as a new row if .37's run reads them wrong at 40x too
 STATUS-OPEN: drive-setup-probes us fixing at TASKS R151, R152, R163 and R250, built for 0.7.133 (round 44): Set up drive reads the drive's declarations once (-I --read-vendor-settings: accurate stream, C2, the read-speed cap and page 2Ah's lock bits) and saves them per drive; the profile and the EAC-layout log name the cache probe and when; a second disc confirms the offset; closes when the round's run shows them on the rig
 STATUS-OPEN: j-record-embedded us fixing at TASKS R160, built for 0.7.133 (report schema 49): each .platterpus.json embeds the album pass's and the securing pass's --diagnostics records whole as ripper_diagnostics, with their files' sha256, and reads encode_failures into rip.encode_failures; closes when the round's run's reports carry both records
@@ -45,6 +45,7 @@ STATUS-OPEN: sata-link-resets us fixing at TASKS R254: two ATA link hard resets 
 STATUS-OPEN: round44-sends us fixing at our round 44 lap 4 S10, built for 0.7.133: --lock-tray on every app rip to a build that lists it (TASKS R223), --overwrite-existing only on our overwrite guard's consent, and --read-c2 with --diagnostics only from drivecap.txt and drivespeed.txt; closes on the round's run
 STATUS-OPEN: stop-this-track us fixing at TASKS R49, built for 0.7.138 (your lap 3 S4 to S7, our lap 4 S3, S4): Stop this track on .39's --stop-track-file; closes when the Full acceptance run's Z18 stops track 18 of the damaged disc on the rig (your US-76)
 STATUS-OPEN: fork-parity-row-10 them fixing at your lap after round 46's run (your lap 3 S24; our lap 4 S21; our TASKS R44, R367): your row 10 is Open until the run shows our R44 on the damaged disc; our pending parity item is settled with it
+STATUS-OPEN: signed-log-home us fixing at TASKS R392: 0.7.138 hands cyanrip --stop-track-file with an absolute path in the rips folder, and your Invoked as: line copies it into the log you sign, so every rip log of 0.7.138 names our owner's home folder; a filing that keeps signed logs as written publishes it. Ours now verifies each signed log first and then redacts it, saying so in its row (evidence b2b68bd2); please do the same, or hold, before you file any bundle of 0.7.138; our 0.7.139 stops the path at the source
 
 **Each line is checked, not trusted** (`tests/test_standing_status_is_current.py`):
 the round and its state against the gate's own `round_status()`; the laps against

@@ -17,9 +17,15 @@ into a README. This is the committed tool. It never pushes.
 rather than guessed. Then, per member:
 
 * a **signed log** (cyanrip's ``Log FUN512:``, our EAC-compatible log's SHA-256
-  footer) is verified **before** anything, and kept byte for byte: replacing a
-  path in it would make a genuine log fail its own check. Its result and hash
-  are recorded, with what it still names;
+  footer) is verified **before** anything, and kept byte for byte when it names
+  nobody: replacing a path in it would make a genuine log fail its own check.
+  Its result and hash are recorded. **A signed log that names a home folder, a
+  hostname or the owner is redacted all the same, after the check** (TASKS
+  R392): the evidence branch is public, and HR-2 point 9 puts privacy first. Its
+  row then says the check passed on the bytes as written (their sha256 is the
+  row's "before"), what was replaced, and that this copy no longer passes the
+  check. 0.7.138's ``--stop-track-file`` put the first home folder into a
+  signed log, through cyanrip's ``Invoked as:`` line;
 * any other text member has home folders, hostnames and the owner's names
   replaced (``export_redaction.redact_all``), each counted, with the hash before
   and after.
@@ -149,8 +155,6 @@ def _file_chase_wrapper(
     before = hashlib.sha256(data).hexdigest()
     done, logs = redact_chase_record(text, homes=homes, hosts=hosts, names=names)
     verdicts = [fun512.verify(log.encode("utf-8", "surrogateescape")) for log in logs]
-    new = done.text.encode("utf-8", "surrogateescape")
-    dest.write_bytes(new)
     valid = sum(1 for v in verdicts if v == "valid")
     verdict = (
         f"verified-read wrapper: {len(verdicts)} embedded cyanrip log(s), "
@@ -158,15 +162,37 @@ def _file_chase_wrapper(
     )
     if valid != len(verdicts) or not verdicts:
         verdict += f", mismatch in {len(verdicts) - valid}"
+    # The embedded logs were verified as written; any person they still name is
+    # replaced now (R392), and the row says so.
+    inner = redact_all(done.text, homes=homes, hosts=hosts, names=names)
+    new = inner.text.encode("utf-8", "surrogateescape")
+    dest.write_bytes(new)
+    verdict += _redacted_after_check(inner.homes, inner.hosts, inner.names, "theirs")
     return Filed(
         dest.name,
         rel,
         before,
         hashlib.sha256(new).hexdigest(),
         verdict,
-        done.homes,
-        done.hosts,
-        done.names,
+        done.homes + inner.homes,
+        done.hosts + inner.hosts,
+        done.names + inner.names,
+    )
+
+
+def _redacted_after_check(homes: int, hosts: int, names: int, whose: str) -> str:
+    """The words a row adds when a signed log was redacted after its check.
+
+    ``""`` when nothing was replaced, so a log that names nobody keeps the plain
+    verdict. ``whose`` is "its" for one log and "theirs" for a chase record's
+    embedded logs. Pure; never raises.
+    """
+    if not (homes or hosts or names):
+        return ""
+    return (
+        f"; then {homes} home, {hosts} host and {names} name replaced after the "
+        f"check (R392: the branch is public), so this copy no longer passes "
+        f"{whose}; as written it is the row's sha256 before"
     )
 
 
@@ -179,7 +205,7 @@ def file_member(
     hosts: Sequence[str],
     names: Sequence[str] | None,
 ) -> Filed:
-    """Verify first; then keep a signed log as written, or redact and count."""
+    """Verify first; keep a signed log that names nobody as written; else redact."""
     text = data.decode("utf-8", "surrogateescape")
     if CHASE_RECORD.match(text):
         return _file_chase_wrapper(
@@ -188,10 +214,23 @@ def file_member(
     before = hashlib.sha256(data).hexdigest()
     verdict = verification(data)
     done = redact_all(text, homes=homes, hosts=hosts, names=names)
-    if verdict:
+    if verdict and not (done.homes or done.hosts or done.names):
         dest.write_bytes(data)
-        left = f"; still names {done.homes} home, {done.hosts} host, {done.names} name"
-        return Filed(dest.name, rel, before, before, verdict + left)
+        return Filed(dest.name, rel, before, before, verdict)
+    if verdict:
+        # Verified as written above; privacy wins over the signature (R392).
+        new = done.text.encode("utf-8", "surrogateescape")
+        dest.write_bytes(new)
+        return Filed(
+            dest.name,
+            rel,
+            before,
+            hashlib.sha256(new).hexdigest(),
+            verdict + _redacted_after_check(done.homes, done.hosts, done.names, "it"),
+            done.homes,
+            done.hosts,
+            done.names,
+        )
     new = done.text.encode("utf-8", "surrogateescape")
     dest.write_bytes(new)
     return Filed(

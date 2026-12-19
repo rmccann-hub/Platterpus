@@ -9,9 +9,11 @@ Full run's export has and file it.
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -20,14 +22,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import evidence_file
 
-_SIGNED = Path(__file__).parent / "fixtures" / "cyanrip_fork_golden_reference.log"
+_GOLDEN = Path(__file__).parent / "fixtures" / "cyanrip_fork_golden_reference.log"
+
+
+def _resigned(transform: Callable[[bytes], bytes]) -> bytes:
+    """The golden log with ``transform`` applied to its body, signed again.
+
+    cyanrip's ``Log FUN512:`` signature is computable (``platterpus.fun512``),
+    so a test can make a genuine-looking signed log with the content it needs.
+    """
+    from platterpus import fun512
+
+    data = _GOLDEN.read_bytes()
+    at = data.rfind(fun512.MARK)
+    body = transform(data[:at])
+    sig = fun512.fun512(hashlib.sha512(body).digest(), 0)
+    signed = body + fun512.MARK + sig.encode("ascii") + b"\n"
+    assert fun512.verify(signed) == fun512.VALID
+    return signed
+
+
+#: A signed log that names nobody: the golden log was signed in the fork's own
+#: cloud session, whose `Invoked as:` line names its build folder under /home/,
+#: so the binary is moved to where the rig's container has it and re-signed.
+#: Since R392 a signed log naming a home by shape is redacted after its check.
+_SIGNED_BYTES: bytes = _resigned(
+    lambda body: body.replace(
+        b"/home/user/cyanrip/build/src/cyanrip", b"/usr/local/bin/cyanrip"
+    )
+)
 
 
 def _bundle(root: Path) -> Path:
     raw = root / "bundle"
     album = raw / "album" / "full acceptance (2026)"
     album.mkdir(parents=True)
-    (album / "Album.log").write_bytes(_SIGNED.read_bytes())
+    (album / "Album.log").write_bytes(_SIGNED_BYTES)
     (raw / "DIAGNOSTICS.txt").write_text(
         "Linux rigbox 6.11.4-bazzite #1 SMP\nconfig in /var/home/someone/.config\n"
         "ripped by Ada Lovelace on rigbox\n",
@@ -81,10 +111,47 @@ def test_a_signed_log_is_verified_first_and_kept_byte_for_byte(tmp_path: Path) -
     out = tmp_path / "staged"
     evidence_file.main(["stage", str(_bundle(tmp_path)), str(out), "--prefix", "r"])
 
-    assert (out / "rwholedisc.log").read_bytes() == _SIGNED.read_bytes()
+    assert (out / "rwholedisc.log").read_bytes() == _SIGNED_BYTES
     assert _rows(out)["rwholedisc.log"]["verification"].startswith(
         "cyanrip FUN512 valid"
     )
+
+
+def _signed_with_home(home: str) -> bytes:
+    """A signed log with ``home`` in its ``Invoked as:`` line.
+
+    The shape 0.7.138 brought (TASKS R392): ``--stop-track-file`` takes an
+    absolute path in the rips folder, and cyanrip copies its argv into the log
+    it signs, so the home folder sits inside the signature.
+    """
+    stop = f" --stop-track-file {home}/Music/stop.txt".encode()
+    return _resigned(
+        lambda body: body.replace(
+            b"/home/user/cyanrip/build/src/cyanrip", b"/usr/local/bin/cyanrip"
+        ).replace(b" -d pregap.cue", b" -d pregap.cue" + stop, 1)
+    )
+
+
+def test_a_signed_log_naming_a_home_is_checked_then_redacted(tmp_path: Path) -> None:
+    """R392: a signed log that names a home folder is verified as written, then
+    the home is replaced anyway, since the evidence branch is public. The row
+    keeps the check's result, the hash as written, and says the copy no longer
+    passes; a signed log naming nobody is still kept byte for byte (above)."""
+    raw = _bundle(tmp_path)
+    signed = _signed_with_home("/var/home/someone")
+    next((raw / "album").rglob("*.log")).write_bytes(signed)
+    out = tmp_path / "staged"
+
+    assert evidence_file.main(["stage", str(raw), str(out), "--prefix", "r"]) == 0
+
+    filed = (out / "rwholedisc.log").read_bytes()
+    assert b"/var/home/someone" not in filed
+    row = _rows(out)["rwholedisc.log"]
+    assert row["verification"].startswith("cyanrip FUN512 valid; then 1 home")
+    assert "no longer passes it" in row["verification"]
+    assert row["sha256 before"] == hashlib.sha256(signed).hexdigest()
+    assert row["sha256 after"] == hashlib.sha256(filed).hexdigest()
+    assert row["homes"] == "1"
 
 
 def test_a_tampered_signed_log_fails_the_filing(tmp_path: Path) -> None:
@@ -187,7 +254,7 @@ def test_a_chase_wrapper_keeps_each_log_and_redacts_around_them(
     raw = _bundle(tmp_path)
     folder = next((raw / "album").iterdir())
     (folder / "Album.platterpus-verified-read.txt").write_bytes(
-        _chase_wrapper(_SIGNED.read_bytes())
+        _chase_wrapper(_SIGNED_BYTES)
     )
     out = tmp_path / "staged"
 
@@ -197,7 +264,7 @@ def test_a_chase_wrapper_keeps_each_log_and_redacts_around_them(
     row = _rows(out)["rwholediscverifiedread.txt"]
     assert code == 0
     assert b"/var/home/someone" not in filed
-    assert filed.count(_SIGNED.read_bytes()) == 2, "an embedded log was altered"
+    assert filed.count(_SIGNED_BYTES) == 2, "an embedded log was altered"
     assert row["verification"] == (
         "verified-read wrapper: 2 embedded cyanrip log(s), 2 FUN512 valid"
     )
@@ -209,7 +276,7 @@ def test_a_tampered_log_inside_a_chase_wrapper_fails_the_filing(
 ) -> None:
     raw = _bundle(tmp_path)
     folder = next((raw / "album").iterdir())
-    data = bytearray(_SIGNED.read_bytes())
+    data = bytearray(_SIGNED_BYTES)
     data[100] ^= 1
     (folder / "Album.platterpus-verified-read.txt").write_bytes(
         _chase_wrapper(bytes(data), attempts=1)
@@ -495,6 +562,15 @@ def test_the_folders_of_0_7_134s_full_acceptance_run_have_filed_names() -> None:
         "damagedsecurereread.log"
     )
     assert staged_name(f"album/derived opus{tag}/x.log") == "derivedopus.log"
+    # 0.7.138's one-disc run (2026-12-18): the speed chart is left out on
+    # purpose, since the history it is drawn from is filed.
+    from evidence_names import skip_reason
+
+    assert skip_reason("drive-speed-history.svg") is not None
+    # 0.7.138's one-disc run (2026-12-18): AAC's rip folder has a name too.
+    assert staged_name(f"album/derived aac{tag}/x (EAC-compatible).log") == (
+        "derivedaaceac.log"
+    )
     # A folder with anything but lowercase letters and digits is not guessed at.
     assert staged_name("album/Some Album/x.log") is None
 

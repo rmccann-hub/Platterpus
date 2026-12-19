@@ -49,6 +49,9 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     ("second reader", "secondreader"),
     ("securing cancel", "securingcancel"),
     ("unknown disc", "unknowndisc"),
+    # 0.7.138's one-disc run (filed 2026-12-19): AAC, the derived format
+    # added in 0.7.137 (rule 4), whose rip folder no earlier bundle carried.
+    ("derived aac", "derivedaac"),
     # 0.7.134's Full acceptance run (filed 2026-12-08): K5 to K8's four formats
     # (TASKS R217), X7's locked-eject rip (R265) and the ISRC pair. "without"
     # before "with", since folders are matched by how they begin.
@@ -121,6 +124,11 @@ def skip_reason(rel: str) -> str | None:
     """Why a member is left out on purpose, or ``None`` to file it."""
     if rel.endswith(".png"):
         return "a screenshot: not text evidence"
+    # 0.7.138's bundles carry the drive's read-speed chart (TASKS R315), which
+    # `drive_speed_chart` draws from drive-speed-history.jsonl, filed beside it:
+    # filing the drawing too would file the same facts twice.
+    if rel.endswith("drive-speed-history.svg"):
+        return "a chart drawn from drive-speed-history.jsonl, which is filed"
     if rel == "session/transcript.txt":
         return "the same file as session/run/transcript.txt"
     return None
