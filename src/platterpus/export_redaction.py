@@ -216,6 +216,17 @@ def redact_text(text: str, *, homes: Sequence[str] = ()) -> tuple[str, int, int]
     return done.text, done.homes, done.wire_kept
 
 
+def names_a_home(text: str, *, homes: Sequence[str] = ()) -> bool:
+    """Whether the export would replace a home folder in ``text``. Pure.
+
+    Asked of :func:`redact_text` itself, so a check that keeps a home folder out
+    of something we cannot redact later (a path cyanrip copies into the log it
+    signs: ``adapters/stop_track_file_args.py``, TASKS R392) and the export that
+    redacts it cannot disagree about what a home folder is.
+    """
+    return redact_text(str(text), homes=homes)[1] > 0
+
+
 def _redact(
     text: str,
     exact: Sequence[re.Pattern[str]],

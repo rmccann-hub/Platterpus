@@ -9,15 +9,28 @@ rebuilt reads a file we name with ``--stop-track-file`` and stops reading a trac
 once the file holds its number; the rip goes on to the next track.
 
 **The file is ours, one per rip** (the owner's word of 2026-12-16, *"use the new
-per-track stop option"*): created empty in the rips folder beside the rip's
-``cyanrip-diagnostics-<stamp>.json``, named for the same moment, outside the
-repository and outside every album folder, so cyanrip inside the container sees
-the same path (the rips folder is where it writes). Every pass of the rip is
-handed the same absolute path (``adapters/stop_track_file_args.py`` says why it
-must be absolute), and *Stop this track* ADDS the track's number to it, so a
-track once stopped stays named for any later pass that would read it. The file
-is removed when the rip ends; a stop that remains on file names no track of the
-next rip, which has its own.
+per-track stop option"*): created empty before the first pass, its name unique
+(``mkstemp``: made new, readable by this user only, so nothing another account
+left in the folder can name a track; cyanrip in the container reads it as this
+user, as it writes into the securing pass's folder, which ``mkdtemp`` makes
+this user's only), and removed when the rip ends; a stop that
+remains on file names no track of the next rip, which has its own. Every pass of
+the rip is handed the same absolute path (``adapters/stop_track_file_args.py``
+says why it must be absolute), and *Stop this track* ADDS the track's number to
+it, so a track once stopped stays named for any later pass that would read it.
+
+**Where it lives: the system's temporary folder, never the rips folder** (TASKS
+R392). cyanrip copies its argv into the log it signs, so the path must name no
+home folder, and the rips folder is usually in one (0.7.138 put the file there,
+and every signed log of that release named the home). The temporary folder is
+the one the securing pass and the verified-read chase already run in
+(``tempfile.mkdtemp`` with no folder named), and cyanrip inside the container is
+known to see it at the same path: those passes' ``--diagnostics`` records, which
+cyanrip writes relative to its working folder there, have been found and kept by
+the host on the rig (``securing_pass_record`` ``kept``, the 2026-10-22 and
+2026-11-14 Full acceptance runs). A temporary folder that is itself in a home
+folder (``TMPDIR`` set to one) gives no stop file: the rip goes on, and the
+control says why it is greyed out.
 
 **What a stop did, in cyanrip's words** (S5 and S7): :func:`stop_said` reads a
 line of the rip's output and answers ``(track, cyanrip's line)`` for the two
@@ -35,13 +48,18 @@ from __future__ import annotations
 
 import logging
 import os
+import tempfile
 from collections.abc import Collection, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from platterpus.adapters.stop_track_file_args import STOP_TRACK_FILE_FLAG
+from platterpus.adapters.stop_track_file_args import (
+    STOP_TRACK_FILE_FLAG,
+    stop_track_file_problem,
+)
+from platterpus.export_redaction import this_machines_homes
 from platterpus.parsers.cyanrip_log import secure_rerip_limit_stop, track_not_read_whole
 from platterpus.reread_limit import stopped_on_request
 
@@ -50,7 +68,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-#: The file's name, before the moment's stamp, beside the rip's diagnostics record.
+#: The file's name, before the moment's stamp and its random part.
 STOP_FILE_PREFIX: Final[str] = "platterpus-stop-track"
 #: The highest track number a CD has (Red Book): a number past it names no track.
 MAX_TRACK: Final[int] = 99
@@ -63,33 +81,64 @@ NOT_THIS_BUILD: Final[str] = (
     "or later, which lists --stop-track-file); Cancel stops the whole rip."
 )
 NO_STOP_FILE: Final[str] = (
-    "The rip's stop file could not be made in the rips folder (see the live "
-    "log); Cancel stops the whole rip."
+    "The rip's stop file could not be made in the temporary folder (see the "
+    "live log); Cancel stops the whole rip."
 )
 
 
 def stop_file_name(moment: datetime | None = None) -> str:
-    """``platterpus-stop-track-<UTC stamp>.txt``: unique per rip, a test can pin it."""
+    """``platterpus-stop-track-<UTC stamp>``: the name's stem, a test can pin it.
+
+    :func:`create_stop_file` adds a random part and ``.txt``, so two rips in one
+    second cannot share a file.
+    """
     when = moment or datetime.now(UTC)
-    return f"{STOP_FILE_PREFIX}-{when.strftime('%Y%m%dT%H%M%SZ')}.txt"
+    return f"{STOP_FILE_PREFIX}-{when.strftime('%Y%m%dT%H%M%SZ')}"
+
+
+def stop_file_folder() -> Path:
+    """The system's temporary folder: where the securing pass and the chase run.
+
+    ``tempfile.gettempdir()``, the folder their ``tempfile.mkdtemp`` calls use,
+    so the stop file is wherever those passes already are (the module docstring
+    says what shows cyanrip sees it). Raises ``OSError`` only when the system
+    has no usable temporary folder, which :func:`create_stop_file` catches.
+    """
+    return Path(tempfile.gettempdir())
 
 
 def create_stop_file(
-    folder: Path, moment: datetime | None = None
+    folder: Path | None = None,
+    moment: datetime | None = None,
+    homes: Sequence[str] | None = None,
 ) -> tuple[Path | None, str]:
-    """Create the rip's stop file, empty, in ``folder``: ``(path, "")`` or ``(None, why)``.
+    """Create the rip's stop file, empty: ``(path, "")`` or ``(None, why)``.
 
-    Empty means no track is named, which is how cyanrip is told to go on. An
-    existing file of the same name (two rips in one second) is emptied, since a
-    stale number in it would stop a track nobody asked to. Never raises.
+    In ``folder``, by default :func:`stop_file_folder`. Empty means no track is
+    named, which is how cyanrip is told to go on. Refused, before anything is
+    made, when the path would be one the argv chokepoint refuses (a home folder,
+    above all), asked of that same check with this machine's ``homes`` (read
+    when not given), so the worker never hands the chokepoint a path it raises
+    on. Never raises.
     """
-    path = Path(folder).resolve() / stop_file_name(moment)
     try:
-        path.write_text("", encoding="ascii")
+        where = Path(folder if folder is not None else stop_file_folder()).resolve()
+    except (OSError, RuntimeError) as exc:
+        log.warning("could not find the folder for the rip's stop file: %s", exc)
+        return None, f"could not find the temporary folder: {exc}"
+    known_homes = this_machines_homes() if homes is None else list(homes)
+    stem = stop_file_name(moment)
+    problem = stop_track_file_problem(str(where / f"{stem}.txt"), known_homes)
+    if problem:
+        log.warning("no stop file for this rip: %s is %s", where, problem)
+        return None, f"a stop file in {where} would be {problem}"
+    try:
+        handle, name = tempfile.mkstemp(prefix=f"{stem}-", suffix=".txt", dir=where)
+        os.close(handle)
     except OSError as exc:
-        log.warning("could not create the rip's stop file %s: %s", path, exc)
-        return None, f"could not create {path}: {exc.strerror or exc}"
-    return path, ""
+        log.warning("could not create the rip's stop file in %s: %s", where, exc)
+        return None, f"could not create a stop file in {where}: {exc.strerror or exc}"
+    return Path(name), ""
 
 
 def request_stop(path: Path, track: int) -> str:
@@ -98,8 +147,8 @@ def request_stop(path: Path, track: int) -> str:
     Appends, a space and the number and a newline, so every track stopped in
     this rip stays named. A number outside 1 to 99 is refused, because cyanrip
     would read it and match nothing, and the person would be told it was asked
-    for. Never raises; called from a daemon thread, never the GUI's (a rips
-    folder on a share can stall).
+    for. Never raises; called from a daemon thread, never the GUI's (file I/O,
+    CLAUDE.md: never block the GUI thread).
     """
     if (
         isinstance(track, bool)

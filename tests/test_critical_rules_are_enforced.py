@@ -1231,7 +1231,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # directly before the path; the escape-aware start that fixes it is shared by
     # every boundary here and in `export_identity`, and must stay beside them.
     # **306 -> 367** (2026-10-26, the 2026-10-22 11:45 UTC Full run exported the rig's home folder in the verified-read chase's record): `CHASE_RECORD`, `EMBEDDED_LOG` and `redact_chase_record`, which redact around a record's embedded signed logs, and the branch in `redact_member` that uses it. One redaction for the export and the filing tool, so it lives where both already look.
-    "export_redaction.py": 367,
+    # **367 -> 378** (2026-12-19, TASKS R392, a stop-file path in cyanrip's signed log named the home): `names_a_home`, asked of `redact_text` itself, so the argv chokepoint's refusal of a home folder and the export's redaction of one cannot disagree about what a home folder is. It belongs beside the patterns it reads.
+    "export_redaction.py": 378,
     # 352 lines on arrival (2026-10-14, TASKS R9). **One job, kept as one module**:
     # what became of each ripper invocation's `--diagnostics` record. Its two
     # halves are one fact seen from two places: the worker keeping the securing

@@ -1996,12 +1996,12 @@ class RipWorker(QObject):
             self.error.emit(refusal)
             self.finished.emit(False, "")
             return
-        # *Stop this track*'s file, made empty in the rips folder beside the
-        # diagnostics record, here on the worker's thread (a share can stall).
-        # A rip goes on without it; the control then says why it is greyed out.
-        self._stop_file, self._stop_file_problem = stop_track.create_stop_file(
-            Path(self._params.output_dir)
-        )
+        # *Stop this track*'s file, in the system's temporary folder, never the
+        # rips folder (its path lands in cyanrip's signed log, R392). A rip goes
+        # on without it; the live log says why and the control greys out.
+        self._stop_file, self._stop_file_problem = stop_track.create_stop_file()
+        if self._stop_file_problem:
+            self.log_line.emit(f"[stop this track] {self._stop_file_problem}")
 
         # Stamp the wall-clock start once (album-ETA baseline spans all passes).
         self._started_monotonic = time.monotonic()

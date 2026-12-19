@@ -673,8 +673,8 @@ class RipBackend(ABC):
         own re-read; cyanrip's `--overwrite-existing`), and `lock_tray` asks the
         drive to hold its tray shut while the rip runs (`--lock-tray`); a backend
         or build that cannot honour either sends nothing. `stop_track_file`, when
-        not empty, is the rip's own stop file, an absolute path: a track whose
-        number it holds stops being read and the rip goes on (cyanrip `.39`'s
+        not empty, is the rip's own stop file, an absolute path in no home folder
+        (R392): a track whose number it holds stops being read (cyanrip `.39`'s
         `--stop-track-file`, the window's *Stop this track*); a backend or build
         that cannot honour it sends nothing. The returned handle
         streams the backend's stdout and supports cancel.

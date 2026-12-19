@@ -218,7 +218,7 @@ class CyanripImpl(RipBackend):
         overwrite_existing: bool = False,
         lock_tray: bool = False,
         # `.39` rebuilt's per-track stop (the fork's round 46 lap 3 S4): the rip's
-        # own stop file, an absolute path, or "" for none.
+        # own stop file, an absolute path in no home folder, or "" for none.
         stop_track_file: str = "",
         # The build tag of the ripper we are about to run, when known. Empty means
         # "unknown", and an unknown build gets NO capability-gated flags — see
@@ -382,7 +382,7 @@ class CyanripImpl(RipBackend):
         argv += lock_tray_args(ripper_build_tag, lock_tray)
         # `.39` rebuilt (round 46 lap 3 S4): the rip's stop file, so *Stop this
         # track* can end one track's reads and the rip goes on. Its checks (an
-        # absolute path, no control characters, bounded) and its gate:
+        # absolute path in no home folder, the log is signed: R392) and gate:
         # `stop_track_file_args.py`; a build that does not list it gets nothing.
         argv += stop_track_file_args_for_build(ripper_build_tag, stop_track_file)
         # Checked once: `-c` and the %N/%M template tokens below read the same
