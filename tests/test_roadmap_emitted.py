@@ -63,10 +63,14 @@ from roadmapgen.steps import STEPS, Step, read_steps, roadmap_section  # noqa: E
 #: Floors, measured 2026-12-16 (34 regards in F3, 18 items in H.7, 188 rows in
 #: the R table with 85 not done, 8 rows in the fork's file), set under today's
 #: counts. The R table's floors sit under its open rows: a sweep that moves the
-#: closed rows to the archive is ordinary work and must not trip them.
+#: closed rows to the archive is ordinary work and must not trip them, and nor
+#: must closing a row. The not-done floor was 70 until 2026-12-19, when the open
+#: rows had come down to exactly 70 and closing R240 and R366 (TASKS R395) took
+#: them to 68 with the scan reading every row; it is now 50, well under them,
+#: and still far above the zero a broken scan reads.
 _MIN_F3: Final[int] = 30
 _MIN_H7: Final[int] = 15
-_MIN_NOT_DONE: Final[int] = 70
+_MIN_NOT_DONE: Final[int] = 50
 _MIN_FORK: Final[int] = 5
 
 #: What the scan found on 2026-12-16, the day it began, each waiting for the

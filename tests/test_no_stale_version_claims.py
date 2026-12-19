@@ -327,6 +327,40 @@ def test_the_unreleased_compare_link_points_at_the_current_version() -> None:
     )
 
 
+#: The AppStream file the AppImage carries into software centres (TASKS R395).
+_APPSTREAM = (
+    _REPO_ROOT
+    / "build"
+    / "python-appimage"
+    / "io.github.rmccann_hub.Platterpus.appdata.xml"
+)
+
+
+def test_the_appstream_file_names_the_current_release() -> None:
+    """A software centre shows the version and date of the first ``<release>``
+    in the AppImage's AppStream file, so a release that did not add its own line
+    would be listed under the previous one's number. The date is the
+    CHANGELOG heading's, read from it rather than typed twice."""
+    text = _APPSTREAM.read_text(encoding="utf-8")
+    first = re.search(r'<release version="(?P<ver>[^"]+)" date="(?P<date>[^"]+)"', text)
+    assert first is not None, f"{_APPSTREAM.name} carries no <release> line"
+    assert first.group("ver") == __version__, (
+        f"{_APPSTREAM.name}'s newest release is {first.group('ver')}, and this is "
+        f'{__version__}: add <release version="{__version__}" date="…"/> as the '
+        "first line of its <releases>, dated as the CHANGELOG heading"
+    )
+    heading = re.search(
+        rf"^## \[{re.escape(__version__)}\] — (?P<date>\d{{4}}-\d{{2}}-\d{{2}})",
+        _CHANGELOG.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    assert heading is not None, f"CHANGELOG.md has no dated [{__version__}] heading"
+    assert first.group("date") == heading.group("date"), (
+        f"{_APPSTREAM.name} dates {__version__} {first.group('date')}; the "
+        f"CHANGELOG dates it {heading.group('date')}"
+    )
+
+
 @pytest.mark.parametrize("doc", USER_FACING_DOCS)
 def test_each_release_facing_doc_names_the_current_minor(doc: str) -> None:
     """The positive form of §1: not merely "nothing stale", but "the current
