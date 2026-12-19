@@ -307,3 +307,140 @@ def test_a_well_formed_lap_after_the_gate_passes_it(
     path.write_text(hs.emit_outbound(47), encoding="utf-8")
     assert hs.lsl_gate_problems(path) == []
     assert hs.check_outbound_paths(path) == []
+
+
+# --- A `GO` owes the §5e ledger before it is sent (TASKS R327) ----------------
+#
+# `close_blockers` refuses a `GO` with no `HANDSHAKE-AGREED-CHANGES` from protocol
+# v6 (row C44). Round 31 asked for that before the send, not only at the close.
+# `--check` and the sweep above already asked it, through `check_wire_header`,
+# which folds the close blockers into the check of a `GO`; R327's reading of
+# 2026-12-09 missed that hop, and the tests below pin it. `--announce` did not
+# ask it, and from R327 it does (`handshake.agreed_changes_blockers`).
+
+_VERIFIED: Final[Path] = _REPO_ROOT / "docs" / "handshake" / "verified"
+_LEDGER_LINE: Final[re.Pattern[str]] = re.compile(r"(?m)^HANDSHAKE-AGREED-CHANGES:.*\n")
+
+
+def _newest_go(hs: ModuleType, folder: Path) -> Path:
+    """Our newest lap in ``folder`` that declares `GO` and passes `--check`."""
+    gos = [
+        path
+        for path in _laps(folder)
+        if hs.wire_verdict(path.read_text(encoding="utf-8")) == "GO"
+        and not (
+            hs.check_outbound_paths(path)
+            if folder.name == "outbound"
+            else hs.check_verification_paths(path)
+        )
+    ]
+    assert gos, f"no GO lap in {folder} passes --check, so there is no source"
+    return max(gos, key=lambda path: hs.name_round_and_lap(path) or (0, 0))
+
+
+def _held_go_lap(hs: ModuleType, folder: Path, *, ledger: bool) -> Path:
+    """Our newest sent `GO` lap's bytes, held again, with or without its ledger
+    line: the one fault the test is about, on a lap that otherwise passes."""
+    source = _newest_go(hs, _OUTBOUND)
+    folder.mkdir(parents=True, exist_ok=True)
+    text = re.sub(
+        r"(?m)^HANDSHAKE-READY-TO-READ:.*$",
+        "HANDSHAKE-READY-TO-READ: no — not announced; do not read or act on this "
+        "lap yet",
+        source.read_text(encoding="utf-8"),
+    )
+    if not ledger:
+        text, count = _LEDGER_LINE.subn("", text)
+        assert count == 1, f"{source.name} does not declare the ledger once"
+    path = folder / source.name
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _names_the_ledger(problems: list[str] | str) -> bool:
+    joined = problems if isinstance(problems, str) else "\n".join(problems)
+    return "HANDSHAKE-AGREED-CHANGES" in joined and "row C44" in joined
+
+
+def test_a_go_lap_of_ours_without_the_ledger_is_refused_by_check(
+    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
+    problems = hs.check_outbound_paths(missing)
+    assert _names_the_ledger(problems), problems
+    # What the command line prints, read off `main` as `--check` runs it.
+    assert hs.main(["--check", str(missing)]) == 1
+    assert _names_the_ledger(capsys.readouterr().err)
+    # The positive control: the same `GO` with its ledger passes, so the refusal
+    # is the ledger and nothing else about the lap.
+    kept = _held_go_lap(hs, tmp_path / "kept" / "outbound", ledger=True)
+    assert hs.check_outbound_paths(kept) == []
+    # A `HOLD` owes none (§5e makes the ledger a property of a closing lap).
+    text = missing.read_text(encoding="utf-8")
+    hold = re.sub(r"(?m)^HANDSHAKE-VERDICT: GO\b.*$", "HANDSHAKE-VERDICT: HOLD", text)
+    assert hold != text, "the lap's verdict line moved"
+    missing.write_text(hold, encoding="utf-8")
+    assert not _names_the_ledger(hs.check_outbound_paths(missing))
+
+
+def test_announce_releases_no_go_lap_without_the_ledger(
+    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
+    before = missing.read_bytes()
+    assert hs.announce_lap(missing, on="2026-12-19") == 2
+    assert missing.read_bytes() == before, "--announce changed a lap it refused"
+    err = capsys.readouterr().err
+    assert "Nothing was announced" in err and _names_the_ledger(err), err
+    # The positive control: with its ledger, the same lap is released.
+    kept = _held_go_lap(hs, tmp_path / "kept" / "outbound", ledger=True)
+    assert hs.announce_lap(kept, on="2026-12-19") == 0, capsys.readouterr().err
+    assert hs.ready_to_read(kept.read_text(encoding="utf-8")) is True
+
+
+def test_a_go_verification_of_ours_without_the_ledger_is_refused(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """A verification is the file that closes a round. Ours stop at round 21,
+    under protocol 4, before the ledger existed; our newest `GO` one, declaring
+    6 instead, is refused without the ledger and passes with it."""
+    newest = _newest_go(hs, _VERIFIED)
+    text = newest.read_text(encoding="utf-8")
+    six, count = re.subn(
+        r"(?m)^HANDSHAKE-PROTOCOL: \d+$",
+        f"HANDSHAKE-PROTOCOL: {hs.V6_FIELDS_FROM_PROTOCOL}",
+        text,
+    )
+    assert count == 1, f"{newest.name} does not declare its protocol once"
+    assert "HANDSHAKE-AGREED-CHANGES" not in six, newest.name
+    folder = tmp_path / "verified"
+    folder.mkdir()
+    copy = folder / newest.name
+    copy.write_text(six, encoding="utf-8")
+    assert _names_the_ledger(hs.check_verification_paths(copy))
+    copy.write_text(
+        six.replace(
+            f"HANDSHAKE-PROTOCOL: {hs.V6_FIELDS_FROM_PROTOCOL}\n",
+            f"HANDSHAKE-PROTOCOL: {hs.V6_FIELDS_FROM_PROTOCOL}\n"
+            "HANDSHAKE-AGREED-CHANGES: none\n",
+            1,
+        ),
+        encoding="utf-8",
+    )
+    assert hs.check_verification_paths(copy) == []
+
+
+def test_no_lap_we_have_sent_lacks_the_ledger(hs: ModuleType) -> None:
+    """History, measured 2026-12-19: 35 of our outbound laps and 19 of our
+    verifications declare `GO`, and every one carries the ledger, so R327 needed
+    no sent lap named as a record. The outbound half is also the sweep above."""
+    for folder, floor in ((_OUTBOUND, 35), (_VERIFIED, 19)):
+        texts = {path.name: path.read_text("utf-8") for path in _laps(folder)}
+        gos = [name for name, text in texts.items() if hs.wire_verdict(text) == "GO"]
+        assert len(gos) >= floor, (folder.name, len(gos))
+        refused = {
+            name: problems
+            for name, text in texts.items()
+            if (problems := hs.agreed_changes_blockers(text))
+        }
+        assert not refused, refused

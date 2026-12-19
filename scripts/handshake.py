@@ -2583,6 +2583,10 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
     # round 46 lap 3 S11 to S14 found it. Asked here, at the release, as well as by
     # `--check`, because the release is the act that can no longer be taken back.
     unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
+    # And a `GO` without the §5e ledger (TASKS R327, row C44): `--check` asks it,
+    # through `check_wire_header`'s close blockers, and this did not, so a held
+    # `GO` lap nobody had checked could be released and refused only at the close.
+    unreleasable += [f"{path.name}: {b}" for b in agreed_changes_blockers(text)]
     if unreleasable:
         sys.stderr.write(
             f"{path.name} is not released: fix these in the held lap, then re-run "
