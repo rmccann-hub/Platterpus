@@ -142,8 +142,11 @@ _LITERALS: Final[dict[str, tuple[int, str]]] = {
     # Mixed files are counted, not exempted, so their live sections stay clean:
     # a new mention anywhere in them fails.
     "PLANNING.md": (
-        123,
-        "the KDD decision log, plus exact leftover paths in the module map",
+        128,
+        "the KDD decision log, plus exact leftover paths in the module map; and"
+        " from 2026-12-20 (+5, TASKS R234), the KDD status table, whose Decision"
+        " column repeats KDD-02's, 07's, 15's (twice) and 18's headings word for"
+        " word, as tests/test_planning_kdd_table.py requires",
     ),
     # 142 until 2026-11-16, when the closed sections moved to docs/archive/.
     "TASKS.md": (3, "completed rows and dated history; live rows were swept"),
