@@ -1713,7 +1713,7 @@ Fourth EAC gap, and the maintainer's explicit direction: *"for the gap we need t
 
 **The fork's target set (this KDD makes it the standing plan, PR-first — the fork is the staging area/fallback, never the goal):**
 1. **`fix/meta-colon`** ⭐ — the `-a`/`-t` colon-parsing bug (removes our U+2236 workaround). Verified patch + ASan/UBSan proof ready.
-2. **`feat/encoder-opts`** — libavcodec encoder-options dictionary (`-O key=value`) so FLAC compression et al. are reachable.
+2. **`feat/encoder-opts`** — libavcodec encoder-options dictionary (`--enc-opt key=value`; `-O` is cyanrip's over-read flag) so FLAC compression et al. are reachable.
 3. **`feat/pregap` (carry PR #115)** — subchannel pre-gap / INDEX 00 / HTOA. We do **not** open a rival PR; we help land #115 (hardware-test on the BDR-209D, review) and carry it on the integration branch meanwhile — the INDEX-00 driver for this KDD.
 4. **Future rider — AccurateRip-CRC primitive** for the from-scratch offset finder deferred in **KDD-31**: if/when we build an AR-CRC calculator, it can live as a cyanrip patch (or a Platterpus module) and the finder rides on it. Recorded so the deferral has a home.
 
