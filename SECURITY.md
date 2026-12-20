@@ -9,8 +9,8 @@ Replace / Rip-to-new-folder / Cancel confirmation, hardened in v0.6.24 after
 the known-disc guard predicted the destination folder from an incomplete
 character table, missed a real collision, and let a finished rip be
 overwritten — it now resolves that prediction against what is on disk. All
-recorded in `CHANGELOG.md`, with the earlier review in the 2026-07-08 trust
-audit).
+recorded in the changelog, these releases in `docs/archive/changelog-to-0.6.66.md`,
+with the earlier review in the 2026-07-08 trust audit).
 
 ## Reporting a vulnerability
 

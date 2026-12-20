@@ -4903,7 +4903,7 @@ def _r6_lap(round_no: int, lap_no: int, body: str, verdict: str = "OPEN") -> str
         # Absent from lap 5 on.
         ("We have nothing to promise.", "OPEN", "carries no pre-commit"),
         # Our reading: a lap that is itself GO has nothing left to promise, and
-        # is exempt from BOTH halves, as the CHANGELOG says (R12).
+        # is exempt from BOTH halves, as the CHANGELOG says (R12, in 0.6.62).
         ("We have nothing to promise.", "GO", None),
         ("Our lap 15 is `GO` unless the rerun fails.", "GO", None),
     ],

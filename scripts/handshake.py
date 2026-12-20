@@ -1107,7 +1107,7 @@ def pre_commit_problems(text: str, where: str) -> list[str]:
     :data:`R6_FROM_LAP` and above. **One exemption, our gate's reading and said out
     loud:** a lap whose own verdict is `GO` is exempt from R6, from both of its
     halves, because it has already declared what a pre-commit would promise. That
-    is what the CHANGELOG told contributors, and until review finding R12
+    is what the CHANGELOG told contributors (0.6.62), and until review finding R12
     (2026-09-28) the code exempted such a lap only from NEEDING a pre-commit and
     still refused its wording — and a `GO` lap is the one most likely to recall
     the pre-commit it is honouring (the fork's round 21 lap 5 does). Fenced blocks

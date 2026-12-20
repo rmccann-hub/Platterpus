@@ -333,7 +333,7 @@ count — so "did this rip match EAC?" is one command. **✅ Done** (the outcome
   step (large; CTDB verify already exists, repair does not). Evaluated in
   Part C §2 below (repair deferred; its CRC-validation gate cleared 2026-07-07).
   What did ship for this gap: the per-track auto-fix re-read, and `--compare` /
-  `--assemble-best-of` (CHANGELOG 0.4.24). **✅ The
+  `--assemble-best-of` (CHANGELOG 0.4.24, in [`archive/changelog-to-0.6.66.md`](archive/changelog-to-0.6.66.md)). **✅ The
   manual workflow is written: [`ctdb-crc-algorithm.md` → Part 2](ctdb-crc-algorithm.md#part-2--manual-ctdb-repair--the-power-user-escape-hatch-cuetools--ctdb-cli)
   (2026-07-21).**
 - (c) First, simply **re-rip track 3** to see if the near-miss was transient.
