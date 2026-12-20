@@ -574,6 +574,10 @@ def test_the_folders_of_0_7_134s_full_acceptance_run_have_filed_names() -> None:
         "damagedsecurereread.log"
     )
     assert staged_name(f"album/derived opus{tag}/x.log") == "derivedopus.log"
+    # 0.7.138's Full run (2026-12-19): Z18's stop-track rip has a name too.
+    assert staged_name(f"album/damaged stop track{tag}/x CD1 (EAC-compatible).log") == (
+        "damagedstoptrackeac.log"
+    )
     # 0.7.138's one-disc run (2026-12-18): the speed chart is left out on
     # purpose, since the history it is drawn from is filed.
     from evidence_names import skip_reason
