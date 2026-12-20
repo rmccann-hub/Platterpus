@@ -2282,6 +2282,17 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # cell moved our file to 90fadd3b…, declared by our lap 4. Their lap 5
     # landed it byte for byte (its S4, `cyanrip@e58e764e`) and declares it,
     # which retired this entry on 2026-12-17.
+    # Round 46, 2026-12-20: their lap 7 declares seam-commands=90fadd3b…, the
+    # text both trees held. Our cell for `--stop-track-file` was wrong twice
+    # (every pass of 0.7.138 sends it, not the album pass alone, and from our
+    # 0.7.139 the file is in the temporary folder, not beside the run files), so
+    # our lap 8 corrects it (its S6, TASKS R392) and declares dc5a8a51… for them
+    # to land byte for byte; their lap 9, declaring it, retires this entry.
+    "round-46-lap-07.md": (
+        "our lap 8: our cell for --stop-track-file corrected, every pass of "
+        "every app rip and the file in the temporary folder; dc5a8a51… for them "
+        "to land"
+    ),
 }
 
 
