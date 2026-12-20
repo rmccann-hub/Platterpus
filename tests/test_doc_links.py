@@ -49,9 +49,11 @@ _EXTERNAL_PREFIXES = ("http://", "https://", "//", "mailto:", "tel:")
 #: written with, so they resolve against the directory it was WRITTEN in, not the
 #: one it now sits in. Every link is still resolved; only the base moves. (2026-11-16:
 #: the closed sections of the root `TASKS.md` moved unchanged to `docs/archive/`,
-#: CLAUDE.md Critical rule #7; the archive's header says so to its reader.)
+#: CLAUDE.md Critical rule #7; the archive's header says so to its reader. 2026-12-20:
+#: the root `CHANGELOG.md`'s releases 0.6.66 and older, the same way, TASKS R237.)
 _WRITTEN_RELATIVE_TO: dict[str, str] = {
     "docs/archive/tasks-closed-to-2026-11-16.md": ".",
+    "docs/archive/changelog-to-0.6.66.md": ".",
 }
 
 

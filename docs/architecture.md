@@ -2294,7 +2294,10 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
   - **(1)** bump the version in **`src/platterpus/__init__.py` (`__version__`)** — the *single
     source*; `pyproject.toml` reads it dynamically, so do **not** add a version there;
   - **(2)** move the `CHANGELOG.md` `[Unreleased]` entries under a new `## [X.Y.Z] — <date>` heading
-    with a matching compare link, and add `<release version="X.Y.Z" date="<date>"/>` as the first
+    with a matching compare link, both in `CHANGELOG.md`, which holds `[Unreleased]` and the 0.7
+    releases (0.6.66 and older moved word for word, with their compare links, to
+    `docs/archive/changelog-to-0.6.66.md` on 2026-12-20, TASKS R237; that file is a record and a
+    release never edits it), and add `<release version="X.Y.Z" date="<date>"/>` as the first
     line of `<releases>` in the AppImage's AppStream file,
     `build/python-appimage/io.github.rmccann_hub.Platterpus.appdata.xml` (what software centres
     show as the version; TASKS R395);
@@ -2554,6 +2557,15 @@ they're established. Keep entries terse.*
   authoritative update log; Keep-a-Changelog style). Add a bullet to its `[Unreleased]` section **in
   the same commit** as the change. `PLANNING.md` (KDDs) and `docs/session-log.md` are for *design
   decisions and session history*, not the user-facing change record.
+
+  *Amendment, 2026-12-20 (TASKS R237): `CHANGELOG.md` had reached 20,643 lines and 1.9 MB, so it
+  now holds `[Unreleased]` and the 0.7 releases, from 0.7.100. Every release from 0.6.66 back to
+  0.0.1 moved word for word, with its compare link, to `docs/archive/changelog-to-0.6.66.md`, as the
+  fork moved its releases before `+platterpus.23` to an archive file in October; that file is a
+  record and is not edited. A bullet, a release section and its compare link always go in
+  `CHANGELOG.md`. `tests/test_no_stale_version_claims.py` checks the compare links of both files,
+  each against itself, and that the oldest one left in `CHANGELOG.md` starts from the archive's
+  newest release; `release.yml`'s changelog gate reads `CHANGELOG.md` only.*
 
 #### Run commands
 
