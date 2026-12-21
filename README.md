@@ -301,7 +301,7 @@ Where Platterpus stands against EAC-equivalent archival quality: what it has, wh
 | AccurateRip verify (v1 + v2) | ✅ | Have it |
 | CTDB audio-CRC verify | ✅ | Have it — CRC hardware-validated (KDD-16) |
 | CTDB submission (sending verified rips, as EAC's CTDB plugin does) | ⚠️ | Built and switched off: Platterpus builds a submission exactly as CUETools does and decides which rips qualify, but sends nothing until the proof on our own PC passes and the owner says so (TASKS R43; Settings shows the row greyed out) |
-| A track the drive cannot read: say so, and give up on it | ⚠️ | Built for 0.7.138 with the fork's `.39`: a track nothing verifies is marked *unreadable on this drive*, with each read's own time, and *Stop this track* ends its re-reads and goes on to the next, as EAC lets you (TASKS R49). Not yet confirmed on hardware |
+| A track the drive cannot read: say so, and give up on it | ⚠️ | Built for 0.7.138 with the fork's `.39`: a track nothing verifies is marked *unreadable on this drive*, with each read's own time, and *Stop this track* ends its re-reads and goes on to the next, as EAC lets you (TASKS R49). *Stop this track* confirmed on a damaged disc on the reference drive on 2026-12-19 |
 | EAC-style log + per-track EAC CRC32 column + software-version provenance | ✅ | Have it — written beside every rip by default, as EAC writes its own (Settings can turn it off) |
 | MusicBrainz tags · front/back/booklet art · UPC/catalog/label · ReplayGain | ✅ | Have it; lyrics from LRCLIB too, off unless you turn them on (exact matches only) |
 | AppImage · zero-terminal setup · in-app update · FLAC master + WavPack/MP3/WAV/ALAC/AIFF/Opus/Vorbis/AAC | ✅ | Have it |
@@ -1368,7 +1368,7 @@ Platterpus installs one approved build of its own fork of cyanrip, and a new bui
 Core project documents (in this directory):
 
 - [`CLAUDE.md`](CLAUDE.md) — project rules and conventions (read before contributing); Project operations section has current build/run/test/uninstall commands
-- [`PLANNING.md`](PLANNING.md) — architecture, directory tree, per-module responsibilities, keyed design decisions (KDD-01 through KDD-52)
+- [`PLANNING.md`](PLANNING.md) — architecture, directory tree, per-module responsibilities, keyed design decisions (KDD-01 through KDD-53)
 - [`TASKS.md`](TASKS.md) — active task checklist, live work only: the ranked open rows and the R-table first, then every section that still holds an open row, P2 and Out of scope. Closed sections (the original P0, T01-T32, the closed rounds and dated runs) are in [`docs/archive/tasks-closed-to-2026-11-16.md`](docs/archive/tasks-closed-to-2026-11-16.md).
 - [`DEPENDENCIES.md`](DEPENDENCIES.md) — pinned versions, last upstream release dates, replacement plans, retirement-review log
 

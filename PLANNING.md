@@ -1270,6 +1270,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-50 | Set up drive measures the offset with cyanrip's `-f`: by itself only for a drive with no offset, saved only when two tracks agree (decided 2026-11-25) | in force | — |
 | KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | in force | — |
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
+| KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
 
 ### KDD-01 — PySide6, not PyQt6
 
@@ -2838,6 +2839,30 @@ candidate is 0.8.1 (KDD-35's ladder); no release before it qualifies, each havin
 
 **How to change it later.** The criteria are the owner's to change, here and in §6.3a; a
 checkpoint already made stays, since removing the ruleset is the only way to touch one.
+
+### KDD-53 — We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21)
+
+**Context.** Asked how Platterpus reaches EAC parity, or better, and at least never worse, the
+owner answered on 2026-12-21: *"we cant know what we don't know, like other drives, what we can
+do is make the code and error reporting robust so we can learn. and we can try and fix what we
+know."* EAC's breadth is twenty years on thousands of drives; ours is one drive on one machine
+(`docs/eac-parity.md` Part F row 29), and no amount of testing here closes that.
+
+**Decision.** Two halves, and neither waits on the other:
+1. **Learn from the field.** Every rip, on any drive, records what it met fully enough that a
+   person who sends it to us, with a drive we have never seen, teaches us something: the drive's
+   own answers kept raw, every error with its code and the dependency's own sentence, output we
+   did not recognise kept and shown rather than dropped, and nothing private in what they send.
+   A gap in that path is a defect, found by reading it as a stranger would, not by our rig.
+2. **Fix what we know.** Each parity gap the record names (`docs/eac-parity.md` Part F3 and
+   Part H.7) is worked on as it is known, ahead of guessing at drives we cannot test.
+
+**What it rules out.** Claiming a drive, disc or behaviour works because ours does; and calling
+an area finished because nothing has reported a problem, since an absence of reports is a fact
+about who has tried it (`docs/testing.md` §5.az).
+
+**How to change it later.** The owner's to change. It does not amend the 0.8.1 gate (KDD-35),
+which still asks for two machines and two distros.
 
 ## 9. Working with the maintainer, and the deviation policy — moved from `CLAUDE.md` (2026-11-16)
 
