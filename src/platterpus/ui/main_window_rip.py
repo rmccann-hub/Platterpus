@@ -70,6 +70,7 @@ from platterpus import (
     rip_addendum,
     rip_files,
     tag_hygiene,
+    unrecognised_output,
 )
 from platterpus.adapters import cover_art
 from platterpus.adapters.cache_probe import active_probe_groups
@@ -2365,9 +2366,10 @@ class RipMixin(MainWindowShared):
             self._rip_progress.set_log_path(log_file)
             # Parse and render AR results if the file exists.
             try:
-                # ONE parse, shared with `parse_rip_log_from_disk` below, so a
-                # later re-read of the same file cannot answer differently.
+                # ONE parse (`parse_rip_log_from_disk`), so a re-read cannot answer
+                # differently; the lines no rule read are recorded once, here.
                 rip_log = self.parse_rip_log_from_disk(log_file)
+                unrecognised_output.record(rip_log, log_path=log_file)  # R405
                 # The disc's own track count and the rip's outcome, both already
                 # known here (`_last_outcome` is built above, at build_outcome).
                 # Without them the trust headline's denominator is the number of
@@ -3860,8 +3862,7 @@ class RipMixin(MainWindowShared):
             )
             return
         if path is not None:
-            included = len(getattr(result, "included", []) or [])
-            excluded = len(getattr(result, "skipped", []) or [])
+            from platterpus.bundle_integrity import bundle_summary
             from platterpus.help_content import WHERE_TO_SEND
             from platterpus.paths import SEND_DIR
 
@@ -3879,8 +3880,7 @@ class RipMixin(MainWindowShared):
                 "the same: send that one when the run ends."
             )
             self._rip_progress.append_log_line(
-                f"ⓘ Report bundle written — {path} "
-                f"({included} file(s) included, {excluded} excluded; no audio). "
+                f"ⓘ Report bundle written — {path} ({bundle_summary(result)}). "
                 f"{what_to_send}"
             )
 

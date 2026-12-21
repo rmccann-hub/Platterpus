@@ -1891,8 +1891,8 @@ class ProvisioningMixin(MainWindowShared):
                 open_path=self._acceptance_root,
             )
             return
-        included = len(getattr(result, "included", []) or [])
-        excluded = len(getattr(result, "skipped", []) or [])
+        from platterpus.bundle_integrity import bundle_summary  # R405
+
         # THE RUN'S OUTCOME LEADS, THE FILE FOLLOWS. This message used to open
         # with "✓ Send this one file" on the strength of the *bundle* having been
         # written — a tick over a run that had aborted in section A or recorded
@@ -1924,7 +1924,7 @@ class ProvisioningMixin(MainWindowShared):
             ),
             f"{verdict}\n\n"
             f"{send_folder_lines(path)}\n\n"
-            f"{included} file(s) included, {excluded} excluded; no audio.\n\n"
+            f"{bundle_summary(result)}.\n\n"
             "The run's working files (its rips, and each rip's own report "
             f"bundle in {RIP_BUNDLES_DIR}) stay in its session folder:\n"
             f"{self._acceptance_root}\n"

@@ -5,7 +5,9 @@ renders the part of its ``MANIFEST.txt`` that lets a receiver check the bytes
 they extracted against the bytes we wrote: one SHA-256 per member, in
 ``sha256sum``'s own format (the cyanrip fork's round 32 lap 9 S8), and the record
 of what the export changed in them: every home-folder path replaced with ``~``,
-and every member kept byte for byte although it names one (their S10).
+and every member kept byte for byte although it names one (their S10). And the
+one-line summary a person reads when the bundle is written (:func:`bundle_summary`),
+so the signed members that keep a home folder are counted there too (TASKS R405).
 
 **Why it is its own module.** `evidence_bundle` is far past the ~300-line
 cohesion heuristic and is held there by a ratchet
@@ -166,3 +168,41 @@ def home_folders_section(
             "are (wire values of the shared protocol)"
         )
     return lines
+
+
+def kept_signed_with_home(included: Sequence[BundleEntry]) -> int:
+    """How many included members still name a home folder because they are signed.
+
+    The export keeps a signed member byte for byte (``export_redaction``: cyanrip's
+    signed log, our checksummed EAC-compatible log), so the home paths in it stay,
+    and ``redact_member`` counted them as the member was written
+    (``BundleEntry.home_paths_left``). This is that count, by member.
+    """
+    return sum(
+        1
+        for e in included
+        if getattr(e, "kept_as_written", "") and getattr(e, "home_paths_left", 0)
+    )
+
+
+def bundle_summary(result: object) -> str:
+    """The bundle's counts for the line a person reads when it is written.
+
+    ``"12 file(s) included, 0 excluded; no audio"``, and, when a signed log kept a
+    home folder (TASKS R405, the audit of 2026-12-21), how many, before the person
+    sends the file: the line said only "no audio" while every bundle of a rip
+    carried the person's home folder, and so their user name, in its signed logs.
+    Read off a :class:`~platterpus.evidence_bundle.BundleResult` by attribute, so a
+    partial result reads as zero rather than raising. Never raises.
+    """
+    included = list(getattr(result, "included", None) or [])
+    excluded = len(getattr(result, "skipped", None) or [])
+    text = f"{len(included)} file(s) included, {excluded} excluded; no audio"
+    signed = kept_signed_with_home(included)
+    if signed:
+        text += (
+            f"; {signed} signed log(s) in it still show your home folder, and so "
+            "your user name, because changing a signed log makes its own check "
+            "fail (MANIFEST.txt names them)"
+        )
+    return text

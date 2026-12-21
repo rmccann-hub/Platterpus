@@ -860,6 +860,11 @@ class RipLog:
     # `.29`'s proposed `Secure re-reads:` footer line (`secure_rereads_footer`);
     # None when not printed, never "every track converged". Not a read error.
     secure_rereads: SecureRereads | None = None
+    # Column-0 lines of cyanrip's log that no rule read, counted and sampled (head
+    # and tail, bounded, screened; `parsers/cyanrip_unclaimed.py`, TASKS R405).
+    # Total None = not counted (another parser), never "every line was read".
+    unrecognised_lines: tuple[str, ...] = ()
+    unrecognised_lines_total: int | None = None
 
     @property
     def drive_read_errors(self) -> int | None:

@@ -306,6 +306,51 @@ def test_the_rip_panes_report_bundle_line_says_where_it_goes(
     assert WHERE_TO_SEND in written[0]
 
 
+def test_the_rip_panes_bundle_line_counts_signed_logs_that_keep_a_home_folder(
+    window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """TASKS R405 (KDD-53, the audit of 2026-12-21): the line said only "no
+    audio" while the bundle kept the person's home folder, and so their user
+    name, in every signed log (byte for byte, by design: ``export_redaction``).
+    A real bundle, built by the real builder, read off the pane after the real
+    handler: one signed log keeps its home, the unsigned file beside it does not."""
+    album = tmp_path / "album"
+    album.mkdir()
+    (album / "rip.log").write_text(
+        "cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)\n"
+        "Invoked as:     /usr/local/bin/cyanrip -N -D /home/alice/Music/x\n"
+        "Log FUN512: abcDEF012._\n",
+        encoding="utf-8",
+    )
+    (album / "rip.cue").write_text('FILE "/home/alice/Music/x/01.flac" WAVE\n')
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    result = build_bundle(
+        dest_dir=tmp_path / "out",
+        stamp="20261221T000000Z",
+        app_version="0.7.139",
+        outcome="success",
+        album_dir=album,
+        log_dir=logs,
+        homes=[],
+        hosts=[],
+        names_list=tmp_path / "no-names-list",
+    )
+    assert result.path is not None, result.error
+    written: list[str] = []
+    monkeypatch.setattr(window._rip_progress, "append_log_line", written.append)
+    window._on_evidence_bundle_done(result)
+    assert len(written) == 1, written
+    assert (
+        "no audio; 1 signed log(s) in it still show your home folder" in (written[0])
+    ), written[0]
+    # A bundle whose signed logs name no home says nothing more than before.
+    clean = evidence_bundle.BundleResult(path=result.path, entries=[])
+    from platterpus.bundle_integrity import bundle_summary
+
+    assert bundle_summary(clean) == "0 file(s) included, 0 excluded; no audio"
+
+
 def test_the_help_menu_opens_the_send_folder(
     window: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

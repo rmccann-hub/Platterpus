@@ -823,6 +823,9 @@ class CoverArtBlock(TypedDict):
 class LogParseBlock(TypedDict):
     ok: bool
     note: str | None
+    #: v57 (TASKS R405): the log's lines no rule read, and those kept.
+    unrecognised_lines: int | None
+    unrecognised_sample: list[str]
 
 
 class IssueBlock(TypedDict):
