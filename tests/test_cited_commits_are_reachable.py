@@ -35,12 +35,13 @@ and the commit it maps to is the one that must resolve and be reachable. Old
 before new: in a clone made before the rewrite, the old ID still resolves to the
 old commit, which `HEAD` no longer reaches.
 
-**The `evidence` branch was rewritten too, on 2026-12-19** (the owner's word,
-TASKS R394), so that no file on it names the owner's home folder. Its 38 commits
-got new IDs, written in `docs/handshake/commit-map-2026-12-19.txt` by the same
-rule, and the manifest names the new ones. A lap that cites an old evidence ID
-therefore maps to a new one, which this clone does not hold (a session never
-fetches `evidence`) and which the manifest names: that is how it counts here.
+**The `evidence` branch was rewritten on 2026-12-19, and the rewrite was
+withdrawn on 2026-12-21** (TASKS R394; the owner's word, *"Stay append-only"*).
+It was pushed as `evidence-purged` and never swapped in, so `evidence` keeps its
+IDs, its map (`docs/handshake/commit-map-2026-12-19.txt`) resolves nothing
+(`commit_map.WITHDRAWN`), and the manifest names `evidence`'s commits again. A lap
+that cites an evidence ID is found through the manifest, since this clone does
+not hold the branch (a session never fetches `evidence`).
 """
 
 from __future__ import annotations
@@ -153,9 +154,8 @@ def _resolve(root: Path, tokens: list[str]) -> tuple[dict[str, str | None], int]
             # HR-2 §6a: an evidence commit is on the `evidence` branch, which a
             # session does not fetch (§7). The manifest on this branch names it,
             # and CI's evidence job checks every row against the real branch.
-            # Matched by the ID the map answered (`query`), not the token: after
-            # the evidence rewrite of 2026-12-19 (R394) the manifest names only
-            # the new IDs, so an old citation is found through its new one.
+            # Matched by the ID the map answered (`query`), which for an
+            # evidence ID is the token itself: no active map names one.
             matches = [sha for sha in filed if sha.startswith(query)]
             if len(matches) == 1:
                 resolved[token] = matches[0]
@@ -180,10 +180,11 @@ def evidence_commits(root: Path) -> set[str]:
         "--format=%(refname)",
         "refs/heads/evidence",
         "refs/remotes/*/evidence",
-        # The rewritten branch under its staged name until our owner swaps it in
-        # for `evidence` (R394; `scripts/laplang/evidence.py`'s
-        # EVIDENCE_BRANCH_STAGED): a clone that fetched it holds commits only it
-        # reaches, cited by our status block and lap 8. Gone after the swap.
+        # The withdrawn rewrite (R394; `laplang.evidence.WITHDRAWN_BRANCH`),
+        # never swapped in and kept on the remote, unused. Our round 46 lap 8,
+        # the status block and TASKS cite its commits as a record, so a clone
+        # that fetched it must find them; the lap checker refuses a NEW
+        # citation of it, which is the rule that matters (HR-2 §6a).
         "refs/heads/evidence-purged",
         "refs/remotes/*/evidence-purged",
     ).split()
@@ -300,14 +301,12 @@ def test_the_examples_are_still_only_examples(
 
 
 def test_the_commit_map_is_well_formed_and_complete() -> None:
-    """The maps the rewrites left must read cleanly, be the size the rewrites
-    were, and name only commits this clone has or the evidence manifest names.
+    """The map the 2026-10-12 rewrite left must read cleanly, be the size the
+    rewrite was, and name only commits this clone has.
 
     `scripts/laplang/commit_map.py` reports a malformed map as sentences rather
     than raising, so a checker keeps working; this is where those sentences fail.
-    The evidence branch's map (2026-12-19) names commits only `evidence` reaches,
-    which a session does not fetch; the manifest is what vouches for them here,
-    and CI's evidence job checks every row against the real branch.
+    The withdrawn map (2026-12-19) is not loaded here; the test below reads it.
     """
     _require_full_history(REPO_ROOT)
     cmap, problems = commit_map_module().load(REPO_ROOT)
@@ -323,31 +322,26 @@ def test_the_commit_map_is_well_formed_and_complete() -> None:
         "--batch-check=%(objecttype)",
         stdin="".join(f"{n}\n" for n in news),
     ).splitlines()
-    filed = evidence_commits(REPO_ROOT)
-    absent = [
-        n[:12]
-        for n, k in zip(news, kinds, strict=True)
-        if k != "commit" and n not in filed
-    ]
+    absent = [n[:12] for n, k in zip(news, kinds, strict=True) if k != "commit"]
     assert not absent, (
         f"{len(absent)} new ID(s) in the commit map name no commit here, so every "
         f"citation that maps to them is lost: {absent[:10]}"
     )
 
 
-#: The evidence branch's rewrite (2026-12-19, TASKS R394): its map's file, and the
-#: number of commits the branch held, every one of which got a new ID.
+#: The evidence branch's withdrawn rewrite (2026-12-19, TASKS R394): its map's
+#: file, and the number of commits `evidence` held, every one given a new ID.
 EVIDENCE_MAP: Final[Path] = (
     REPO_ROOT / "docs" / "handshake" / "commit-map-2026-12-19.txt"
 )
 EVIDENCE_COMMITS_REWRITTEN: Final[int] = 38
 
 
-def test_the_manifest_names_the_rewritten_evidence_commits_and_no_old_one() -> None:
-    """The manifest moved to the new IDs whole: every commit the evidence map
-    rewrote is a commit some row names now, and no row names an old one. A
-    manifest still naming an old ID would point at a branch that no longer holds
-    it once the owner swaps the rewritten one in."""
+def test_the_manifest_names_evidence_commits_and_none_the_rewrite_made() -> None:
+    """`evidence` is the branch of record (the owner's word of 2026-12-21): every
+    commit the withdrawn map calls old is one some row names again, and no row
+    names one it calls new, which only the branch never swapped in holds."""
+    assert EVIDENCE_MAP.name in commit_map_module().WITHDRAWN
     pairs, problems = commit_map_module().parse_map(
         EVIDENCE_MAP.read_text(encoding="ascii"), EVIDENCE_MAP.name
     )
@@ -362,8 +356,8 @@ def test_the_manifest_names_the_rewritten_evidence_commits_and_no_old_one() -> N
         named.add(line.split("\t")[3])
     old = {o for o, _ in pairs}
     new = {n for _, n in pairs}
-    assert not named & old, f"rows still name old IDs: {sorted(named & old)[:5]}"
-    assert new <= named, f"rewritten commits no row names: {sorted(new - named)[:5]}"
+    assert not named & new, f"rows name rewritten IDs: {sorted(named & new)[:5]}"
+    assert old <= named, f"evidence commits no row names: {sorted(old - named)[:5]}"
 
 
 def test_citations_written_before_the_rewrite_reach_their_commit_through_the_map(

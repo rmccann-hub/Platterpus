@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal
 
+from .commit_map import load as load_commit_map
 from .gitio import run_git, run_git_bytes
 
 MANIFEST_PATH: Final[str] = "docs/evidence-manifest.tsv"
@@ -50,18 +51,28 @@ HEADER: Final[str] = "path\tbytes\tsha256\tevidence_commit\tlast_default_commit"
 #: empty. Every row has as many fields as the header line names.
 HEADER_SIX: Final[str] = HEADER + "\tcorrecting_commit"
 EVIDENCE_BRANCH: Final[str] = "evidence"
-#: The rewritten `evidence` branch's name between its push and the owner's swap
-#: (TASKS R394, 2026-12-19). On the owner's word the branch was rewritten once
-#: with `git filter-repo`, so that no file on it names the owner's home folder;
-#: every commit got a new ID (`docs/handshake/commit-map-2026-12-19.txt`). The
-#: new branch is pushed under this name, and the owner then swaps it in for
-#: `evidence` in GitHub's settings. Until then the manifest already names the new
-#: commits, which only this branch reaches, so every reader below treats it as a
-#: second name for `evidence`. After the swap the name resolves to nothing, and
-#: `evidence` alone answers, exactly as before the rewrite.
-EVIDENCE_BRANCH_STAGED: Final[str] = "evidence-purged"
-#: Every name an evidence branch may have, the branch of record first.
-EVIDENCE_BRANCHES: Final[tuple[str, ...]] = (EVIDENCE_BRANCH, EVIDENCE_BRANCH_STAGED)
+#: `evidence` rewritten once (TASKS R394, 2026-12-19) and pushed under this name
+#: for the owner to swap in, which they declined on 2026-12-21 (*"Stay
+#: append-only"*): HR-2 §3 never rewrites the branch, and §6a rests a citation on
+#: `refs/heads/evidence` (the fork's round 46 lap 9, S4 and S6). It stays on the
+#: remote, unused; no reader takes it for `evidence`.
+WITHDRAWN_BRANCH: Final[str] = "evidence-purged"
+#: The two commits made on `WITHDRAWN_BRANCH` after the rewrite, which no map
+#: names: its README and map, and its tip, the owner's Full acceptance run of
+#: 2026-12-19. `evidence_manifest.py branch` refuses any other commit there.
+WITHDRAWN_FILINGS: Final[frozenset[str]] = frozenset(
+    {
+        "2400e73220622c4e8e9da9d32224b57f0e2ae3c3",
+        "d79118534b859bedd7cf50b38f379820c385bd48",
+    }
+)
+#: The one lap that rests evidence citations on `WITHDRAWN_BRANCH`: our round 46
+#: lap 8, released 2026-12-20, citing 26 files of its tip. A sent lap is never
+#: edited (protocol §4a), so each file is still checked against its row and the
+#: answer is `offrecord`, never `ok`; our round 46 lap 10 corrects them.
+WITHDRAWN_BRANCH_CITED_BY: Final[frozenset[tuple[str, int, int]]] = frozenset(
+    {("platterpus", 46, 8)}
+)
 STRICT_ENV: Final[str] = "HR2_EVIDENCE_STRICT"
 #: The bound on anything that talks to a remote: a fetch, and a `show` in a
 #: blobless repository, which fetches the blob it reads. Not the local 30 s: a
@@ -74,7 +85,9 @@ NETWORK_TIMEOUT_S: Final[float] = 900.0
 _SHA40: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{40}$")
 _SHA256: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{64}$")
 
-Outcome = Literal["ok", "refused", "unchecked"]
+#: `offrecord` is `laplang.refs`'s: the file is right, and its commit is on a
+#: branch other than the side's evidence branch (`WITHDRAWN_BRANCH_CITED_BY`).
+Outcome = Literal["ok", "refused", "unchecked", "offrecord"]
 
 
 @dataclass(frozen=True)
@@ -184,15 +197,22 @@ def manifest_at(root: Path, commit: str) -> dict[str, Row] | None:
     return parse_manifest(shown.stdout.decode("utf-8", errors="replace"))[0]
 
 
+def withdrawn_commits(root: Path) -> frozenset[str]:
+    """Every commit only `WITHDRAWN_BRANCH` holds: the new IDs of `root`'s
+    withdrawn commit map, and `WITHDRAWN_FILINGS`."""
+    rewrite, _ = load_commit_map(root, withdrawn=True)
+    return frozenset(rewrite.pairs.values()) | WITHDRAWN_FILINGS
+
+
 def _local_evidence_refs(root: Path) -> list[str]:
-    """The refs in `root` that name an `evidence` branch, local or fetched,
-    under either of its names (`EVIDENCE_BRANCHES`)."""
-    patterns = [
-        pattern
-        for name in EVIDENCE_BRANCHES
-        for pattern in (f"refs/heads/{name}", f"refs/remotes/*/{name}")
-    ]
-    listed = run_git(root, "for-each-ref", "--format=%(refname)", *patterns)
+    """The refs in `root` that name an `evidence` branch, local or fetched."""
+    listed = run_git(
+        root,
+        "for-each-ref",
+        "--format=%(refname)",
+        f"refs/heads/{EVIDENCE_BRANCH}",
+        f"refs/remotes/*/{EVIDENCE_BRANCH}",
+    )
     if listed is None or listed.returncode != 0:
         return []
     return [line.strip() for line in listed.stdout.splitlines() if line.strip()]
@@ -323,8 +343,8 @@ class Fetcher:
         return there.stdout.strip()
 
     def reachable_from_evidence(self, root: Path, sha: str) -> bool | str:
-        """Is `sha` on the cited repository's `evidence` branch, under either of
-        its names (`EVIDENCE_BRANCHES`)? True, False, or why it could not be told."""
+        """Is `sha` on the cited repository's `evidence` branch? True, False, or
+        why it could not be told. `WITHDRAWN_BRANCH` is never asked."""
         if on_local_evidence(root, sha):
             return True
         url = self._remote_url(root)
@@ -340,49 +360,49 @@ class Fetcher:
             # met this when it cited the evidence tip after an older commit. So
             # the branch is fetched with its whole history (`--unshallow`), its
             # commits and trees only; blobs stay where they are until read.
-            why = self._fetch_branch(temp, url, EVIDENCE_BRANCH)
-            if why is not None:
-                return why
-            # The staged name (R394) exists only between the rewritten branch's
-            # push and the owner's swap, so a fetch that finds no such branch is
-            # the normal case, not a failure: `evidence` alone then answers.
-            self._fetch_branch(temp, url, EVIDENCE_BRANCH_STAGED)
-            self._evidence_fetched[url] = True
-        for name in EVIDENCE_BRANCHES:
-            held = run_git(
-                temp, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}"
+            shallow = (temp / "shallow").exists()
+            fetched = run_git(
+                temp,
+                "fetch",
+                "-q",
+                "--filter=blob:none",
+                *(["--unshallow"] if shallow else []),
+                "origin",
+                f"+refs/heads/{EVIDENCE_BRANCH}:refs/heads/{EVIDENCE_BRANCH}",
+                timeout=NETWORK_TIMEOUT_S,
             )
-            if held is None or held.returncode != 0:
-                continue
-            result = run_git(temp, "merge-base", "--is-ancestor", sha, name)
-            if result is None:
-                return "git did not answer"
-            if result.returncode == 0:
-                return True
-        return False
-
-    def _fetch_branch(self, temp: Path, url: str, name: str) -> str | None:
-        """Fetch branch `name`'s commits and trees into `temp`; None, or why not."""
-        shallow = (temp / "shallow").exists()
-        fetched = run_git(
-            temp,
-            "fetch",
-            "-q",
-            "--filter=blob:none",
-            *(["--unshallow"] if shallow else []),
-            "origin",
-            f"+refs/heads/{name}:refs/heads/{name}",
-            timeout=NETWORK_TIMEOUT_S,
-        )
-        if fetched is None or fetched.returncode != 0:
-            return f"could not fetch the {name} branch from {url}"
-        return None
+            if fetched is None or fetched.returncode != 0:
+                return f"could not fetch the {EVIDENCE_BRANCH} branch from {url}"
+            self._evidence_fetched[url] = True
+        result = run_git(temp, "merge-base", "--is-ancestor", sha, EVIDENCE_BRANCH)
+        if result is None:
+            return "git did not answer"
+        return result.returncode == 0
 
 
 def check_citation(
-    fetcher: Fetcher, root: Path, row: Row, sha: str, label: str
+    fetcher: Fetcher,
+    root: Path,
+    row: Row,
+    sha: str,
+    label: str,
+    *,
+    record: bool = False,
 ) -> Answer:
-    """Resolve an evidence citation whose path has manifest row `row` (§6a, §6b)."""
+    """Resolve an evidence citation whose path has manifest row `row` (§6a, §6b).
+
+    A commit only `WITHDRAWN_BRANCH` holds is refused before anything is fetched,
+    unless `record` says the lap is one `WITHDRAWN_BRANCH_CITED_BY` names: its
+    file is then checked against its row and the answer is `offrecord`.
+    """
+    withdrawn = sha in withdrawn_commits(root)
+    if withdrawn and not record:
+        return Answer(
+            "refused",
+            f"{label}: {sha[:12]} is on `{WITHDRAWN_BRANCH}`, the rewrite never "
+            "swapped in (the owner's word of 2026-12-21); a citation rests only on "
+            f"refs/heads/{EVIDENCE_BRANCH} (HR-2 §6a)",
+        )
     data = fetcher.read(root, sha, row.path)
     if isinstance(data, str):
         return _unfetchable(f"{label}: {data}")
@@ -392,6 +412,13 @@ def check_citation(
             "refused",
             f"{label}: the file at {sha[:12]} hashes {got[:16]}…, its manifest row "
             f"says {row.sha256[:16]}…",
+        )
+    if withdrawn:
+        return Answer(
+            "offrecord",
+            f"{label}: on `{WITHDRAWN_BRANCH}` only, which was never swapped in for "
+            f"`{EVIDENCE_BRANCH}`: a sent lap's citation, read as a record (HR-2 §6a)",
+            data,
         )
     on_branch = fetcher.reachable_from_evidence(root, sha)
     if isinstance(on_branch, str):

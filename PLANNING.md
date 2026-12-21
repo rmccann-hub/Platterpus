@@ -2518,6 +2518,16 @@ paths stay" holds only for `main`'s history:
 - The fork applies the same rule to its own evidence branch and to its copies of our laps:
   `docs/cyanrip-handshake.md` §7.4c, HR-2.3.
 
+**Amendment, 2026-12-21 (the owner's word, *"Stay append-only"*): the `evidence` half is
+withdrawn.** The fork's round 46 lap 9 pointed out that the shared protocol's HR-2 §3 never
+rewrites the evidence branch and §6a rests a citation on `refs/heads/evidence`, so the swap would
+have broken both, and our lap 8's 26 citations of `evidence-purged` already rested on a branch
+§6a refuses. `evidence` (tip `b2b68bd2`) stays the branch of record and keeps the folder in what
+was filed before; `evidence-purged` stays on the remote, unused; the manifest's rows name
+`evidence`'s commits again; the map resolves nothing; HR-2.3 is not asked of the fork. A change
+to either side's evidence history is a change to the shared protocol, which both owners decide.
+The cleaning of `main`'s tip stands.
+
 
 ### KDD-45 — The review of 2026-10-27 answered, and C3's held amendments brought up to date (decided 2026-10-27)
 

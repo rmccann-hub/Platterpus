@@ -33,7 +33,9 @@ Two kinds, told apart by a sidecar:
 source, an extract's sidecar must name the source's hash. The source is read from
 the working tree while it is still there; after the move it is read from
 ``docs/evidence-manifest.tsv`` (HR-2 §4). A fixture whose source cannot be found
-either way is refused, never passed.
+either way is refused, never passed. A fixture main's home-folder cleaning
+redacted (TASKS R394) may instead match its source as that cleaning left it
+(``REDACTED_SOURCES_AT``).
 
     python3 scripts/evidence_fixtures.py copy docs/handshake/artifactsround32/a.log
     python3 scripts/evidence_fixtures.py slim-report docs/handshake/.../b.json
@@ -46,8 +48,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
+import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -56,8 +60,17 @@ from typing import Final
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 FIXTURE_ROOT: Final[Path] = REPO_ROOT / "tests" / "fixtures" / "evidence"
-MANIFEST: Final[Path] = REPO_ROOT / "docs" / "evidence-manifest.tsv"
+MANIFEST_REL: Final[str] = "docs/evidence-manifest.tsv"
+MANIFEST: Final[Path] = REPO_ROOT / MANIFEST_REL
 SIDECAR_SUFFIX: Final[str] = ".extract.json"
+#: The merge of TASKS R394 (#646, 2026-12-19). Its manifest names each evidence
+#: file as the rewrite left it, the owner's home folder replaced by `~`, on
+#: `evidence-purged` (CI's evidence job checked each row there), and R394 remade
+#: 137 fixtures from those bytes. On the owner's word of 2026-12-21 that rewrite
+#: was never swapped in and the manifest names `evidence`'s files again, while
+#: main's cleaning stands; so a fixture may match its source's row as it stood
+#: at this commit instead. Read from history: a clone without it refuses them.
+REDACTED_SOURCES_AT: Final[str] = "bed9b655bb9f3f17194fca946f283da0451ab2f5"
 
 #: cyanrip's progress line, as the app log and the report's debug block carry it.
 #: Matched anywhere in the line, because the app log prefixes a timestamp and a
@@ -171,15 +184,29 @@ def make_slim_applog(original: str) -> Path:
     return _write_extract(original, data, body, "cyanrip progress lines", count)
 
 
-def manifest_rows() -> dict[str, Source]:
-    """The manifest's rows by path, or an empty map before the manifest exists."""
-    if not MANIFEST.is_file():
-        return {}
+def manifest_rows(text: str | None = None) -> dict[str, Source]:
+    """The manifest's rows by path (`text`, else the file), or none before it exists."""
+    if text is None:
+        if not MANIFEST.is_file():
+            return {}
+        text = MANIFEST.read_text(encoding="utf-8")
     rows: dict[str, Source] = {}
-    with MANIFEST.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle, delimiter="\t"):
-            rows[row["path"]] = Source(row["path"], row["sha256"], int(row["bytes"]))
+    for row in csv.DictReader(io.StringIO(text, newline=""), delimiter="\t"):
+        rows[row["path"]] = Source(row["path"], row["sha256"], int(row["bytes"]))
     return rows
+
+
+def redacted_rows() -> dict[str, Source]:
+    """The manifest's rows at `REDACTED_SOURCES_AT`, or none where git lacks it."""
+    shown = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "show", f"{REDACTED_SOURCES_AT}:{MANIFEST_REL}"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    return manifest_rows(shown.stdout) if shown.returncode == 0 else {}
 
 
 def source_of(original: str, manifest: dict[str, Source]) -> Source | None:
@@ -204,6 +231,7 @@ def fixtures() -> list[str]:
 def check() -> list[str]:
     """Every problem with every fixture; an empty list means all verified."""
     manifest = manifest_rows()
+    redacted = redacted_rows()
     problems: list[str] = []
     for original in fixtures():
         source = source_of(original, manifest)
@@ -213,10 +241,12 @@ def check() -> list[str]:
                 "docs/evidence-manifest.tsv, so nothing can say what it was made from"
             )
             continue
+        cleaned = redacted.get(original)
+        made_from = {source.sha256} | ({cleaned.sha256} if cleaned else set())
         sidecar = sidecar_path(original)
         if sidecar.is_file():
             record = json.loads(sidecar.read_text(encoding="utf-8"))
-            if record.get("source_sha256") != source.sha256:
+            if record.get("source_sha256") not in made_from:
                 problems.append(
                     f"{original}: extract names source sha256 "
                     f"{record.get('source_sha256')}, the source is {source.sha256}"
@@ -227,7 +257,7 @@ def check() -> list[str]:
                 )
             continue
         actual = sha256_of(fixture_path(original).read_bytes())
-        if actual != source.sha256:
+        if actual not in made_from:
             problems.append(
                 f"{original}: a copy must be byte for byte, but hashes {actual}, "
                 f"the source {source.sha256}"

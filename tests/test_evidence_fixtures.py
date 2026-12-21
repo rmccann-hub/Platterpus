@@ -135,6 +135,9 @@ def test_a_path_outside_the_repository_is_refused(ef: ModuleType) -> None:
 #: The committed fixtures, counted 2026-12-19 (TASKS R394): 279 copies and 130
 #: extracts. A check that examined none would report none wrong.
 _MIN_COMMITTED_FIXTURES: Final[int] = 400
+#: The evidence files R394's rewrite changed, whose rows are back on `evidence`'s
+#: bytes since 2026-12-21.
+_ROWS_R394_CLEANED: Final[int] = 302
 
 
 def test_every_committed_fixture_matches_its_manifest_row() -> None:
@@ -144,7 +147,11 @@ def test_every_committed_fixture_matches_its_manifest_row() -> None:
     row. The 2026-12-19 rewrite (TASKS R394) changed 302 rows' bytes and hashes
     together with 137 fixtures and 126 extract sidecars; a fixture or sidecar
     left behind by such a change, or a row edited without its fixture, fails
-    here instead of passing every test that reads the fixture.
+    here instead of passing every test that reads the fixture. On the owner's
+    word of 2026-12-21 the rows went back to `evidence`'s bytes and main's
+    cleaned fixtures stayed, so each of those matches its row as R394 left it
+    (`REDACTED_SOURCES_AT`); the 302 rows that differ are counted, so the
+    exception cannot be what lets the rest through unread.
     """
     spec = importlib.util.spec_from_file_location("evidence_fixtures_real", _SCRIPT)
     assert spec is not None and spec.loader is not None
@@ -153,3 +160,6 @@ def test_every_committed_fixture_matches_its_manifest_row() -> None:
     spec.loader.exec_module(module)
     assert len(module.fixtures()) >= _MIN_COMMITTED_FIXTURES
     assert module.check() == []
+    now, cleaned = module.manifest_rows(), module.redacted_rows()
+    moved_back = [p for p, row in cleaned.items() if now[p].sha256 != row.sha256]
+    assert len(moved_back) == _ROWS_R394_CLEANED, len(moved_back)

@@ -14,11 +14,15 @@ commit, `<old 40-hex ID> <new 40-hex ID>`, committed at
 `docs/handshake/commit-map-<YYYY-MM-DD>.txt`. The handshake amendment that
 agreed this with the fork is in `docs/cyanrip-handshake.md`.
 
-**A second map, 2026-12-19, is the `evidence` branch's** (TASKS R394). On the
-owner's word that branch was rewritten once, so that no file on it names the
-owner's home folder, and all 38 of its commits got new IDs. Laps cite evidence
-by commit too, so its map lives here beside the first and is read the same way:
-an old evidence ID answers its new one, which the manifest names.
+**A second map, 2026-12-19, is the `evidence` branch's, and it is WITHDRAWN**
+(TASKS R394). That branch was rewritten once, so that no file on it named the
+owner's home folder, and pushed as `evidence-purged` for the owner to swap in.
+On the owner's word of 2026-12-21 (*"Stay append-only"*) it never was: HR-2 §3
+says the evidence branch is never rewritten, and §6a that a citation rests on
+`refs/heads/evidence`. So the IDs that map calls old are `evidence`'s IDs today,
+and `load` leaves the file out (`WITHDRAWN`); it stays as the record of the
+rewrite, and `load(root, withdrawn=True)` reads it for the readers that must
+recognise the rewrite's commits (`laplang.evidence.withdrawn_commits`).
 
 **Who calls this.** Everything that asks "does this commit ID name one of our
 commits?" about a citation: `tests/test_cited_commits_are_reachable.py`, the
@@ -49,6 +53,16 @@ MAP_DIR: Final[str] = "docs/handshake"
 MAP_NAME_RE: Final[re.Pattern[str]] = re.compile(
     r"^commit-map-(?P<date>\d{4}-\d{2}-\d{2})\.txt$"
 )
+
+#: Maps a rewrite wrote that was never put in place, by file name, with why.
+#: `load` leaves each one out, so no citation is resolved through it.
+WITHDRAWN: Final[dict[str, str]] = {
+    "commit-map-2026-12-19.txt": (
+        "the `evidence` branch's rewrite (TASKS R394), never swapped in: on the "
+        "owner's word of 2026-12-21, `evidence` stays the branch of record (HR-2 "
+        "§3), so the IDs this map calls old are its IDs today"
+    ),
+}
 
 #: The first line `git filter-repo` writes to `.git/filter-repo/commit-map`.
 HEADER: Final[str] = "old new"
@@ -153,11 +167,12 @@ def parse_map(text: str, source: str) -> tuple[list[tuple[str, str]], list[str]]
     return pairs, problems
 
 
-def load(root: Path) -> tuple[CommitMap, list[str]]:
+def load(root: Path, *, withdrawn: bool = False) -> tuple[CommitMap, list[str]]:
     """Every map under `root`'s `docs/handshake`, oldest first, and their problems.
 
     A repository that was never rewritten has no map, and gets an empty one:
-    every lookup then answers None and callers behave exactly as before.
+    every lookup then answers None and callers behave exactly as before. A map
+    `WITHDRAWN` names is left out; `withdrawn=True` reads those maps alone.
     """
     found = CommitMap()
     problems: list[str] = []
@@ -167,6 +182,8 @@ def load(root: Path) -> tuple[CommitMap, list[str]]:
     except OSError as exc:
         return found, [f"{directory}: could not be listed ({exc})"]
     for path in candidates:
+        if (path.name in WITHDRAWN) is not withdrawn:
+            continue
         if MAP_NAME_RE.match(path.name) is None:
             problems.append(
                 f"{path.name}: a map must be named commit-map-YYYY-MM-DD.txt"

@@ -510,84 +510,149 @@ def test_the_committed_manifest_has_six_fields_and_its_default_copies_match() ->
     assert problems == [], problems
 
 
-# --- the one rewrite: 2026-12-19, the owner's word (TASKS R394) ----------------
+# --- the rewrite of 2026-12-19, withdrawn (TASKS R394) -------------------------
 #
-# The evidence branch was rewritten once so that no file on it names the owner's
-# home folder. Every commit got a new ID (a commit map, HR-1's shape), files that
-# named the folder got new bytes, and the new branch waits under a second name
-# until the owner swaps it in. These build that in miniature.
+# The evidence branch was rewritten once so that no file on it named the owner's
+# home folder: every commit got a new ID (a commit map, HR-1's shape), files that
+# named the folder got new bytes, the manifest moved to them, and the new branch
+# waited as `evidence-purged` for the owner to swap in. On the owner's word of
+# 2026-12-21 ("Stay append-only") it never was: `evidence` stays the branch of
+# record, and the rows come back to it. These build that in miniature.
 
-STAGED = "evidence-purged"
+WITHDRAWN = "evidence-purged"
+WITHDRAWN_MAP = "commit-map-2026-12-19.txt"
+REDACTED_LOG = b"track 1 ok\n"
 
 
-def _rewritten(moved: dict[str, str | Path]) -> tuple[Path, str]:
-    """`moved`, after a rewrite: a `STAGED` branch holding the folder with
-    `full.log` changed, its map, and the manifest moved to it. Not committed, so
-    `--base HEAD` is the manifest from before the rewrite."""
+def _rewritten(
+    moved: dict[str, str | Path], map_name: str = WITHDRAWN_MAP, *, commit: bool
+) -> tuple[Path, str]:
+    """`moved`, as R394 left it: a `WITHDRAWN` branch holding the folder with
+    `full.log` changed, its map, and the manifest moved to it. Committed when
+    `commit`, so `--base HEAD` is that state; otherwise the state before it."""
     root = _root(moved)
-    _git(root, "checkout", "-q", "--orphan", STAGED, str(moved["evidence"]))
-    (root / FOLDER / "full.log").write_bytes(b"track 1 ok\n")
+    _git(root, "checkout", "-q", "--orphan", WITHDRAWN, str(moved["evidence"]))
+    (root / FOLDER / "full.log").write_bytes(REDACTED_LOG)
     _git(root, "add", FOLDER)
     _git(root, "commit", "-q", "-m", "evidence: round 99")
     new = _git(root, "rev-parse", "HEAD")
     _git(root, "checkout", "-q", "-f", "main")
-    maps = root / "docs" / "handshake"
-    (maps / "commit-map-2099-01-01.txt").write_text(
+    (root / "docs" / "handshake" / map_name).write_text(
         f"old new\n{moved['evidence']} {new}\n"
     )
     after = dict(FILES)
-    after[f"{FOLDER}/full.log"] = b"track 1 ok\n"
+    after[f"{FOLDER}/full.log"] = REDACTED_LOG
     (root / "docs" / "evidence-manifest.tsv").write_text(
         _rows(new, str(moved["last"]), after)
     )
+    if commit:
+        _git(root, "add", "docs")
+        _git(root, "commit", "-q", "-m", "the rewrite, as R394 filed it")
     return root, new
 
 
-def test_a_row_carried_through_the_rewrite_keeps_append_only(
-    moved: dict[str, str | Path],
-) -> None:
-    root, _ = _rewritten(moved)
-    assert _run(root, "format", "--base", "HEAD")[0] == 0
-    code, out = _run(root, "rows", "--since", "HEAD")
-    assert code == 0 and "3 examined" in out, out
-    code, out = _run(root, "branch")
-    assert code == 0 and "2 examined" in out, out  # both names, one commit each
-
-
-def test_a_row_changed_any_other_way_still_breaks_append_only(
-    moved: dict[str, str | Path],
-) -> None:
-    """The map moves a row's commit; it does not license any other edit."""
-    root, new = _rewritten(moved)
-    manifest = root / "docs" / "evidence-manifest.tsv"
-    # A commit the map does not name: the old row, with only its hash changed.
-    manifest.write_text(manifest.read_text().replace(new, str(moved["evidence"])))
-    code, out = _run(root, "format", "--base", "HEAD")
-    assert code == 1 and "full.log: its row at HEAD has been changed" in out, out
-    # The mapped commit, with a different last_default_commit.
-    manifest.write_text(
-        manifest.read_text()
-        .replace(str(moved["evidence"]), new)
-        .replace(str(moved["last"]), "f" * 40)
+def _restore(moved: dict[str, str | Path], files: dict[str, bytes] = FILES) -> Path:
+    """The rows back on `evidence`'s commit, in the working tree."""
+    root = _root(moved)
+    (root / "docs" / "evidence-manifest.tsv").write_text(
+        _rows(str(moved["evidence"]), str(moved["last"]), files)
     )
+    return root
+
+
+@pytest.mark.parametrize("map_name", ["commit-map-2099-01-01.txt", WITHDRAWN_MAP])
+def test_a_row_moved_to_a_rewrite_breaks_append_only(
+    moved: dict[str, str | Path], map_name: str
+) -> None:
+    """HR-2 §4 is append-only and §3 never rewrites the branch: no map, the
+    withdrawn one or a later one, licenses moving a filed row."""
+    root, _ = _rewritten(moved, map_name, commit=False)
     code, out = _run(root, "format", "--base", "HEAD")
     assert code == 1 and out.count("has been changed") == 3, out
 
 
-def test_a_rewritten_row_is_checked_against_its_new_file(
+def test_rows_restored_from_the_withdrawn_rewrite_keep_append_only(
     moved: dict[str, str | Path],
 ) -> None:
-    """`format` trusts nothing about the new bytes; `rows` reads them."""
-    root, _ = _rewritten(moved)
+    _rewritten(moved, commit=True)
+    root = _restore(moved)
+    assert _run(root, "format", "--base", "HEAD") == (
+        0,
+        "evidence format: 0 problem(s)\n",
+    )
+    code, out = _run(root, "rows", "--since", "HEAD")
+    assert code == 0 and "3 examined" in out, out
+    code, out = _run(root, "branch")
+    assert code == 0 and "1 examined" in out, out  # `evidence` alone
+
+
+def test_a_restored_row_names_the_commit_it_was_mapped_from_and_nothing_else(
+    moved: dict[str, str | Path],
+) -> None:
+    _rewritten(moved, commit=True)
+    root = _restore(moved)
     manifest = root / "docs" / "evidence-manifest.tsv"
-    manifest.write_text(manifest.read_text().replace("\t11\t", "\t12\t"))
-    code, out = _run(root, "rows", "--since", "HEAD")
-    assert code == 1 and "full.log: 11 bytes, its row says 12" in out, out
+    restored = manifest.read_text()
+    manifest.write_text(restored.replace(str(moved["evidence"]), str(moved["last"])))
+    code, out = _run(root, "format", "--base", "HEAD")
+    assert code == 1 and out.count("has been changed") == 3, out
+    manifest.write_text(restored.replace(str(moved["last"]), "f" * 40))
+    code, out = _run(root, "format", "--base", "HEAD")
+    assert code == 1 and out.count("has been changed") == 3, out
 
 
-def test_after_the_swap_only_evidence_answers(moved: dict[str, str | Path]) -> None:
-    """Without the staged name, a commit only it reached is off the branch."""
-    root, _ = _rewritten(moved)
-    _git(root, "branch", "-q", "-D", STAGED)
+def test_a_restored_row_is_checked_against_its_file_on_evidence(
+    moved: dict[str, str | Path],
+) -> None:
+    """`format` trusts nothing about the bytes; `rows` reads them."""
+    _rewritten(moved, commit=True)
+    wrong = dict(FILES)
+    wrong[f"{FOLDER}/full.log"] = REDACTED_LOG  # the rewritten size, kept
+    root = _restore(moved, wrong)
+    assert _run(root, "format", "--base", "HEAD")[0] == 0
     code, out = _run(root, "rows", "--since", "HEAD")
-    assert code == 1 and "no origin to read the evidence branch from" in out, out
+    assert code == 1 and "full.log: 22 bytes, its row says 11" in out, out
+
+
+def test_a_row_on_the_withdrawn_branch_is_off_evidence(
+    moved: dict[str, str | Path],
+) -> None:
+    """Holding `evidence-purged` makes none of its commits evidence (HR-2 §6a)."""
+    root, _ = _rewritten(moved, commit=False)
+    code, out = _run(root, "rows")
+    assert code == 1 and out.count("evidence branch") == 3, out
+
+
+def test_branch_refuses_a_filing_on_the_withdrawn_branch(
+    moved: dict[str, str | Path],
+) -> None:
+    root, _ = _rewritten(moved, commit=True)
+    code, out = _run(root, "branch")
+    assert code == 0 and "1 examined" in out, out
+    _git(root, "checkout", "-q", WITHDRAWN)
+    (root / FOLDER / "later.log").write_bytes(b"a later run\n")
+    _git(root, "add", FOLDER)
+    _git(root, "commit", "-q", "-m", "evidence: filed on the wrong branch")
+    stray = _git(root, "rev-parse", "HEAD")
+    _git(root, "checkout", "-q", "-f", "main")
+    code, out = _run(root, "branch")
+    assert code == 1 and f"{stray[:12]} is on {WITHDRAWN}" in out, out
+
+
+def test_a_row_of_the_withdrawn_tips_filing_may_move_once_onto_evidence() -> None:
+    """The owner's Full acceptance run of 2026-12-19 was filed on the withdrawn
+    branch alone, with no map entry; filed again on `evidence`, its rows may
+    move there, keeping their path and last default commit."""
+    from laplang.evidence import Row
+
+    filing, again, other = "1" * 40, "2" * 40, "3" * 40
+    old = Row(f"{FOLDER}/full.log", 11, "a" * 64, filing, "")
+    now = Row(f"{FOLDER}/full.log", 12, "b" * 64, again, "")
+    withdrawn = frozenset({filing, other})
+    assert em._back_on_evidence(old, now, withdrawn, {})
+    assert not em._back_on_evidence(old, now, withdrawn, {filing: other})
+    moved_within = Row(now.path, now.size, now.sha256, other, "")
+    assert not em._back_on_evidence(old, moved_within, withdrawn, {})
+    renamed = Row(f"{FOLDER}/other.log", now.size, now.sha256, again, "")
+    assert not em._back_on_evidence(old, renamed, withdrawn, {})
+    assert not em._back_on_evidence(now, old, withdrawn, {}), "once, not back again"

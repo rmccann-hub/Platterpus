@@ -56,7 +56,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from evidence_names import SAFE_NAME, skip_reason, staged_name
-from laplang.commit_map import load as load_commit_map
+from laplang.evidence import WITHDRAWN_BRANCH, withdrawn_commits
 
 from platterpus import fun512
 from platterpus.drive_serial import declared_serials
@@ -322,21 +322,18 @@ def write_record(
 def commit(clone: Path, out: Path, folder: str, parent: str, date: str) -> str:
     """Build the evidence commit with plumbing in a temporary index; never pushes.
 
-    Refuses a parent that a history rewrite replaced. On the owner's word of
-    2026-12-19 (TASKS R394) the evidence branch was rewritten once, every commit
-    getting a new ID (``docs/handshake/commit-map-2026-12-19.txt``), and the new
-    branch waits under ``evidence-purged`` until the owner swaps it in. A filing
-    onto an old ID in that window would grow the branch that is about to be
-    replaced, and the manifest rows it writes would name a commit the swap drops.
+    Files onto ``evidence``, the branch of record, at its tip. Refuses a parent
+    only ``evidence-purged`` holds: TASKS R394 rewrote the branch under that name
+    (2026-12-19), and on the owner's word of 2026-12-21 (*"Stay append-only"*)
+    it was never swapped in, so a filing there would rest on a branch no citation
+    may rest on (HR-2 §6a), and its manifest rows would name such a commit.
     """
-    replaced_by = load_commit_map(Path(__file__).resolve().parents[1])[0].current(
-        parent
-    )
-    if replaced_by is not None:
+    withdrawn = withdrawn_commits(Path(__file__).resolve().parents[1])
+    if len(parent) >= 7 and any(sha.startswith(parent) for sha in withdrawn):
         raise SystemExit(
-            f"--parent {parent[:12]} was replaced by {replaced_by[:12]} in a history "
-            "rewrite (docs/handshake/commit-map-*.txt). File onto the rewritten "
-            "`evidence` branch's tip, once the owner has swapped it in."
+            f"--parent {parent[:12]} is on {WITHDRAWN_BRANCH}, which was never "
+            "swapped in for `evidence` (the owner's word of 2026-12-21). File "
+            "onto the `evidence` branch's tip."
         )
     env = dict(os.environ, GIT_INDEX_FILE=str(clone / ".git" / "evidence-file-index"))
     for role in ("AUTHOR", "COMMITTER"):
