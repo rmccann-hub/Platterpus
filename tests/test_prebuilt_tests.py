@@ -252,9 +252,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: picks `started`, still 49. Re-pinned 2026-12-21 for the header's Quick time,
 #: "about 15 minutes" to "about 10 minutes", the run estimate's 8 to 12 at the
 #: test rig's speed and prebuilt.py's own "about ten minutes"; still 1251 steps.
+#: Re-pinned 2026-12-21 for the header's Standard time, "about an hour" to "an
+#: hour or two", the run estimate's 1 h 40 min to 2 h 30 min at the test rig's
+#: speed and prebuilt.py's own words (TASKS R399); still 1251 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "cea86a78f84df72f69db0ce7f4bc4dc99435879026d4c03f8b07b624ec416f3d",
+        "e41f7838744ddcd1c14433f5e6c66708f147ede401ab43841e019de97e414049",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
