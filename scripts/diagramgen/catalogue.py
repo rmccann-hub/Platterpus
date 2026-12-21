@@ -15,9 +15,9 @@ text a Markdown page can hold, and GitHub drops inline SVG from Markdown):
   in the package like the guide itself (KDD-42 W6), beside the ``images/`` folder
   the rig shoot fills, and apart from it, because the shoot's pictures are
   photographs under their own budget and status and these are drawings;
-* the contributors' two, in ``docs/diagrams/``: they explain the code and must not
-  ship to users, so not the package; not ``assets/``, which holds the app's icon
-  for the build.
+* the contributors' eight, in ``docs/diagrams/`` (two from 2026-12-16, six from
+  2026-12-21): they explain the code and must not ship to users, so not the
+  package; not ``assets/``, which holds the app's icon for the build.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from diagramgen import contributor, guide, window_map
+from diagramgen import code_map, contributor, guide, window_map, workflow
 from platterpus.getting_started import image_references
 from platterpus.svg_picture import Picture
 
@@ -70,6 +70,32 @@ DIAGRAMS: Final[tuple[Diagram, ...]] = (
         "docs/diagrams/handshake-round.svg",
         "docs/cyanrip-handshake.md",
         contributor.handshake_round,
+    ),
+    # The contributor guides' six (the owner, 2026-12-21: "add options, diagrams,
+    # flow charts, whatever to make our readme and such easy to use").
+    Diagram(
+        "docs/diagrams/code-layers.svg", "docs/architecture.md", code_map.code_layers
+    ),
+    Diagram(
+        "docs/diagrams/worker-threads.svg",
+        "docs/architecture.md",
+        code_map.worker_threads,
+    ),
+    Diagram(
+        "docs/diagrams/release-prep.svg", "docs/architecture.md", workflow.release_prep
+    ),
+    Diagram(
+        "docs/diagrams/release-workflow.svg",
+        "docs/architecture.md",
+        workflow.release_workflow,
+    ),
+    Diagram(
+        "docs/diagrams/test-gates.svg", "docs/testing.md", workflow.where_tests_run
+    ),
+    Diagram(
+        "docs/diagrams/branch-flow.svg",
+        "docs/github-workflow-sop.md",
+        workflow.branch_flow,
     ),
 )
 

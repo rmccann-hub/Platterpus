@@ -10,13 +10,13 @@ Single source of truth for what's being worked on next. Update status as work pr
 Every row of the R table opens with one of these markers, before any bold or dated note: the fork's `tools/items-delta.py` and our roadmap generator read a row's status there, and `tests/test_tasks_rows_are_unique.py` holds every row to it (R373).
 
 The **bullet** task lists below use `[ ]`/`[x]` (GitHub renders these as real
-checkboxes). The **numbered** sections ("Current plan & priorities", "Ranked
-execution order") use the emoji equivalents instead — GitHub only renders
-checkboxes in bullet lists, so a numbered `1. [x]` would show as literal text;
-the emoji means the same status and keeps the rank numbers (referenced elsewhere
-as "item N" / "TASKS #N") intact.
+checkboxes). The emoji equivalents belonged to the **numbered** lists ("Current plan &
+priorities", "Ranked execution order"), since GitHub renders checkboxes only in bullet
+lists and the emoji kept the rank numbers that other text cites as "item N" / "TASKS #N";
+those lists are records now, in the archive named below (since 2026-11-16 and 2026-12-09),
+so a new row takes a checkbox.
 
-Execute tasks in priority order. P0 shipped 2026-06-01 as v0.1.0; the P1 backlog has been the active queue since.
+Execute tasks in priority order. P0 shipped 2026-06-01 as v0.1.0, and the P1 backlog was the active queue after it; since 2026-12-09 the order is *the roadmap to finished*, the next section, and every open numbered row is in the R table under it.
 
 When a task changes status, update it here in the same commit as the code change. When a task uncovers a new sub-task, add it to this file; don't let it live only in chat.
 
