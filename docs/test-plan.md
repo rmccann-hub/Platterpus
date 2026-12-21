@@ -57,28 +57,14 @@ the list there is `uiscript/prebuilt.py`'s. Pick it, press **Run**, and send the
 one test bundle it leaves. The window gives each test's estimated time when
 you pick it, worked out from the script.
 
-```mermaid
-flowchart TD
-  q1{"Is the run for a release<br/>or a handshake close?"}
-  full["⭐ Full acceptance (recommended):<br/>stay its first hour or two;<br/>the only run that is evidence"]
-  q3{"What do you want to know?"}
-  onedisc["Full acceptance, one disc:<br/>everything, overnight,<br/>no disc to change"]
-  quick["Quick acceptance:<br/>after an update, does a rip still work?"]
-  standard["Standard acceptance:<br/>after a change to how a rip is made"]
-  drive["Drive setup check or Any drive:<br/>a new drive, or not the test rig's"]
-  short["Short checks or Quick check:<br/>just before a long run"]
-  single["A single test from the list:<br/>when we ask you to"]
-  q1 -- yes --> full
-  q1 -- no --> q3
-  q3 -- "everything, nobody there" --> onedisc
-  q3 -- "an update" --> quick
-  q3 -- "a rip change" --> standard
-  q3 -- "a drive" --> drive
-  q3 -- "a long run next" --> short
-  q3 -- "something specific" --> single
-```
+![Which test should I run? From Tools, Run tests: is the run for a release or a handshake close? Yes: Full acceptance, recommended, before a release or a handshake close, when you can stay for its first hour or two with your other discs to hand; it counts as evidence toward a version or a handshake close. No: pick the one whose when fits. Full acceptance, one disc: overnight when nobody can swap discs; it is not evidence. Quick acceptance: after an update, to see that a rip still works, in about ten minutes. Standard acceptance: after a change to how a rip is made, with an hour or two to spare. Drive setup check: once for each new drive, and again after its firmware changes. Any drive: with a drive that is not the test rig's, to see how it reads and to send us its test bundle. Short checks: before a long run, to catch a setup problem in minutes. Quick check: just before a Full acceptance run, to see one rip come out right. Any other test in the list: its line in Help, User Guide, Running the full acceptance test, says when, and most are for when we ask you to; not evidence, only the whole Full acceptance run is.](diagrams/test-chooser.svg)
 
-*The chooser, in words:* for a release or a handshake close, run **Full
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
+(`scripts/diagramgen/acceptance.py`); each test's title and when line are read
+from `uiscript/prebuilt.py`, and `tests/test_diagrams.py` fails while the committed
+file is stale.*
+
+*In words:* for a release or a handshake close, run **Full
 acceptance** and stay for its first hour or two: it is the only run that counts
 as evidence. Otherwise run **Full acceptance, one disc** overnight when nobody can
 change discs, **Quick acceptance** after an update, **Standard acceptance** after
@@ -86,28 +72,43 @@ a change to how a rip is made, **Drive setup check** or **Any drive** for a driv
 **Short checks** or **Quick check** before a long run, and a single test when we
 ask for it. Each answer is that test's *when* line in `uiscript/prebuilt.py`.
 
-| Test | Discs it needs | What it tells you | Evidence? |
+| Test | Discs it needs | What it is | Evidence? |
 |---|---|---|---|
-| **⭐ Full acceptance** | Any CD MusicBrainz knows, at least 5 tracks; your other discs if you have them (E3) | Everything a script can test, in one run (E3, Part F). About 18 to 28 hours at the test rig's speed with every kind of disc it asks for, less with fewer, plus your disc changes | **Yes, the only one** |
-| Full acceptance, one disc | A CD MusicBrainz knows, at least 5 tracks | The same run without your other discs; its last step is yours | No |
-| Standard acceptance | A CD MusicBrainz knows, at least 5 tracks | Full's sections that say whether a normal rip is right | No |
-| Quick acceptance | A CD MusicBrainz knows, at least 5 tracks | Full's quickest sections: does it still work? | No |
-| Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips | No |
-| Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe | No |
-| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache | No |
-| Any drive | Any disc AccurateRip knows | What your drive declares, its offset and cache, a set speed, three whole-disc rips compared | No |
-| All discs census | Every disc you have, one at a time | What each disc declares and the drive's read-speed cap; nothing ripped | No |
-| Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified, each CRC the same | No |
-| Drive tests, Damaged disc | The test rig's reference disc, or its damaged disc | The rig's drive tests; written for that drive and those discs | No |
+| **⭐ Full acceptance** | Any CD MusicBrainz knows, at least 5 tracks; your other discs if you have them (E3) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with, alone. The one run that counts as evidence. | **Yes, the only one** |
+| Full acceptance, one disc | A CD MusicBrainz knows, at least 5 tracks | Every test on the disc you start with, once, overnight, with no disc to change: the Full acceptance run without your other discs. Its last step is yours. | No |
+| Standard acceptance | A CD MusicBrainz knows, at least 5 tracks | The Full acceptance run's sections that say whether a normal rip is right. | No |
+| Quick acceptance | A CD MusicBrainz knows, at least 5 tracks | The Full acceptance run's quickest sections: does it still work? | No |
+| Drive tests | The test rig's reference disc | Drive mode, Drive speed and Read-speed cap on the reference disc, in one run; its last step is yours. | No |
+| All discs census | Every disc you have, one at a time | The Disc census of every disc you have, in one run: it asks for each. | No |
+| Damaged disc | The test rig's damaged disc | With the damaged disc in: Read-speed cap's damaged-disc test, then a secure re-read of tracks 1 to 17. | No |
+| Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe, in one run. | No |
+| Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips, before you start one. | No |
+| Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified in every run, and each track's CRC the same in all five. | No |
+| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache. | No |
+| Any drive | Any disc AccurateRip knows | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared. | No |
+| Over-read probe | A CD MusicBrainz knows | One bounded -O read of the last track, then of track 1. | No |
+| Disc ISRC | A disc whose sub-channel carries ISRCs | For a disc whose sub-channel carries ISRCs: two tracks, with and without --prefer-disc-isrc. | No |
+| Drive mode | The test rig's reference disc | Do tracks 3 and 5 read the same way every time? Twelve rips. | No |
+| Drive speed | The test rig's reference disc | Does a set speed change track 3, or the drive's own cap? 18 rips. | No |
+| Read-speed cap | The test rig's reference disc | What moves the drive's read-speed cap: idle, cache probe, hard tracks, tray. | No |
+| Read-speed cap, damaged disc | The test rig's damaged disc | With the damaged disc: track 17 at -P 0 and with C2, 18 timed, one stop. | No |
+| Close the console mid-rip | The test rig's reference disc | With the reference disc in, a rip starts and you close the test window while it reads (the fork's PP-13): two minutes if you close it. | No |
+| Disc census | Any disc | What one disc declares, and the drive's read-speed cap. Nothing ripped. | No |
+| Secure re-read | Any audio CD MusicBrainz knows | The whole-disc secure re-read on its own: one disc, one rip. | No |
+| Cancel and over-read | Any audio CD MusicBrainz knows | The cancel path, the completed re-rip after it, and the PlainText fix. | No |
+| Unknown-disc acceptance | A disc MusicBrainz does not know, at least 2 tracks | With a disc MusicBrainz does not know: the unknown-album path. | No |
+| Walkthrough pictures | A commercial disc AccurateRip and CTDB both know, in a fresh account | Shoots the getting-started guide's pictures. Not acceptance evidence. | No |
 
-The single tests (Drive mode, Drive speed, Read-speed cap and its damaged-disc
-test, Disc census, Secure re-read, Cancel and over-read, Disc ISRC, Over-read
-probe, Unknown-disc acceptance, Close the console mid-rip, Walkthrough pictures)
-each have one line, with when to run it, in **Help → User Guide → *Running the
-full acceptance test***, generated from the same list. The window says for each
-whether it counts: *✓ Counts as evidence toward a version or a handshake close*
-for the whole Full acceptance run, *ⓘ Not evidence: only the whole Full
-acceptance run is* for every other (`prebuilt.evidence_sentence`).
+Its rows are `uiscript/prebuilt.py`'s list in the window's order, and *What it
+is* is each test's own line there (`tests/test_prebuilt_tests.py` fails if a test
+is missing from this table). The disc each needs is read from its setup blocks
+(`needdisc`, `needreference`, `needdamaged`) and its script's own header; *the test
+rig's reference disc* and *its damaged disc* mean that the test was written for
+that drive and those discs. The window says for each whether it counts: *✓ Counts
+as evidence toward a version or a handshake close* for the whole Full acceptance
+run, *ⓘ Not evidence: only the whole Full acceptance run is* for every other
+(`prebuilt.evidence_sentence`). Each test's line in **Help → User Guide →
+*Running the full acceptance test*** adds when to run it.
 
 ## 0. Before you start — record your environment
 
@@ -1039,28 +1040,15 @@ has happened here:
 
 ### E3a. The Full acceptance run's discs, at a glance
 
-```mermaid
-flowchart TD
-  start["Start with a CD MusicBrainz knows,<br/>at least 5 tracks (E: start-disc)"]
-  stop["E stops the run:<br/>the one need it cannot do without"]
-  opening["A to E2, U and U3:<br/>about two minutes"]
-  ask["next-disc: the tray opens and the<br/>console lists what is still wanted"]
-  choice{"What goes in?"}
-  probe["Z8: one cyanrip -I probe,<br/>then classify-disc"]
-  parts["Every part this disc fills runs: set Z20,<br/>unknown Z11 to Z13, CD-R Z19, damaged<br/>Z2 to Z6 and N2 to N6 (some on this rig's disc only)"]
-  ended["The loop ends: every need still<br/>wanted is declined, not failed"]
-  summary["Z21 disc-needs: which disc<br/>filled which need"]
-  back["Z17: the disc you started with,<br/>back, the one return"]
-  long["F to Q on that disc, alone;<br/>the run ends by itself"]
-  start -- "not known, or under 5 tracks" --> stop
-  start -- "known, 5 tracks or more" --> opening --> ask --> choice
-  choice -- "a disc this run has not read" --> probe --> parts --> ask
-  choice -- "nothing, a disc already read,<br/>no disc in 12 hours, or 6 discs done" --> ended
-  ended --> summary --> back
-  back -- "a few more minutes with you (E3)" --> long
-```
+![The Full acceptance run's discs, top to bottom. The disc you start with: a CD that MusicBrainz knows, with at least 5 tracks, in the drive when you start; section E stops the run without it, the one need it cannot do without. Sections A, B, C, D, D2, E, E2, U and U3 take about two minutes. Z7, next-disc: the tray opens and the console lists what is still wanted, the 4 needs below; put in any disc, one at a time, in any order, and click This disc is damaged first for a damaged one. Z8: one cyanrip -I probe, then classify-disc; one disc fills every need it meets, and no need is filled twice. Every part the disc fills runs, then the next ask: Z11, Z12 and Z13 for a disc MusicBrainz does not know; Z19 for a CD-R you burned; Z2 to Z6, Z15, Z16, Z18 and N2 to N6 for a scratched or damaged disc, some only on this rig's own disc; Z20 for two discs from one set. When you have no more discs the loop ends: the tray closed empty, a disc already read put back, no disc in 12 hours, or 6 discs read; every need still wanted is declined, not failed. Z21, disc-needs: which disc filled which need, and which were declined and why. Z17: the disc you start with, back, the run's one return, then a few more minutes with you. F to Q: that disc, alone, and the run ends by itself.](diagrams/full-run-discs.svg)
 
-*The same, in words* (from `rig_scripts/fullacceptance.txt`, its blocks
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
+(`scripts/diagramgen/disc_flow.py`); the needs are read from
+`uiscript/disc_roles.py`, the verbs from `uiscript/verbs.py`, and the sections,
+the loop's count and its wait from `rig_scripts/fullacceptance.txt` and its block
+`discloop.txt`, so a renamed section or need makes the generator fail.*
+
+*In words* (from `rig_scripts/fullacceptance.txt`, its blocks
 `discloop.txt` and `referenceback.txt`, and `uiscript/disc_roles.py` and
 `disc_ledger.py`): the run starts on any CD MusicBrainz knows with at least five
 tracks, and section E stops it if the disc is not one. After about two minutes

@@ -44,32 +44,25 @@ parsed-output contract of its own, it gains a section here like the rest.
 Invoked as the host-exported `~/.local/bin/cyanrip` (Distrobox routing, Critical
 rule #3). Argv is built in `adapters/cyanrip_backend.py::_build_rip_argv`.
 
-```mermaid
-flowchart LR
-  gui["Platterpus<br/>(on the host)"]
-  build["_build_rip_argv<br/>adapters/cyanrip_backend.py"]
-  choke{{"argv chokepoint: -N present,<br/>values range-checked,<br/>no drive-test flag in a rip"}}
-  wrap["~/.local/bin/cyanrip<br/>(distrobox-export wrapper)"]
-  box["the ripping<br/>container"]
-  cy["/usr/local/bin/cyanrip<br/>(the fork's build)"]
-  drive[("CD drive")]
-  rescue["drive_control.py<br/>(the one exception)"]
-  gui --> build --> choke -- "Popen, no shell" --> wrap -- "enters" --> box --> cy --> drive
-  gui -. "a cancel the reader ignores" .-> rescue
-  rescue -. "kill the reader: on the host first,<br/>inside the container only if the host saw none" .-> cy
-```
+![What a rip's arguments pass before cyanrip runs, top to bottom; any refusal is a RipError and the rip does not start. CyanripImpl._build_rip_argv builds every rip's arguments from the settings and your tags, -N always, and refuses a value the disc or cyanrip cannot take: _tracks_on_disc, _disc_position, _reject_path_reference_values, assert_names_fit. assert_metadata_lookup_disabled, the argv chokepoint, refuses a rip without -N, then runs, in order, assert_consumer_tag_is_sane, assert_numeric_args_in_range, assert_secure_reread_can_converge, assert_meta_args_are_parseable and assert_output_paths_stay_put; a script's cyanrip step goes through it too. Then three flags only a drive test may send are refused in a rip: assert_no_read_c2, assert_no_measure_accurate_stream and assert_no_stop_disc_at_exit. Then subprocess.Popen with the argument list and no shell, to ~/.local/bin/cyanrip, which enters the container; the route is architecture.md section 1's picture.](diagrams/rip-argv-checks.svg)
 
-*The route, in words:* every rip's arguments are built in one place and checked
-there before anything runs (`assert_metadata_lookup_disabled`, the range checks in
-the builder, and `assert_no_read_c2`, `assert_no_measure_accurate_stream` and
-`assert_no_stop_disc_at_exit`, which keep the drive tests' flags out of a rip). The
-checked list goes to the wrapper in `~/.local/bin`, which the setup wizard made with
-`distrobox-export --bin /usr/local/bin/cyanrip` (`deps/fork_source.export_command`);
-the wrapper enters the `ripping` container and runs the fork's build there, which
-reads the drive. Platterpus never calls into the container to rip. The one approved
-exception (2026-05-31, Critical rule #3) is `drive_control.py`: when a cancelled rip
-will not let go of the drive, it kills the reader, on the host where it can see it,
-and from inside the container only when the host saw nothing.
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
+(`scripts/diagramgen/contracts.py`); every check is read in order from the source of
+`_build_rip_argv` and `assert_metadata_lookup_disabled`, so a check added, renamed
+or removed redraws the picture or stops the generator, and `tests/test_diagrams.py`
+fails while the committed file is stale.*
+
+*In words:* every rip's arguments are built in one place and checked there before
+anything runs. The builder refuses a value the disc cannot take; the chokepoint,
+`assert_metadata_lookup_disabled`, refuses a rip without `-N` and then runs the
+range, pair, shape and path checks named above; and three more asserts keep the
+drive tests' flags out of a rip. The checked list goes to the wrapper in
+`~/.local/bin`, which the setup wizard made with `distrobox-export --bin
+/usr/local/bin/cyanrip` (`deps/fork_source.export_command`); the wrapper enters the
+`ripping` container and runs the fork's build there, which reads the drive. That
+route, with the one approved exception (`drive_control.py`'s rescue on a cancel
+that will not let go, Critical rule 3), is the picture *How Platterpus reaches cyanrip* in
+`docs/architecture.md` §1.
 
 **Flags we pass (rip):**
 

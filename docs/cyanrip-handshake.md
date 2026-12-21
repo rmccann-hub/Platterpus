@@ -41,48 +41,29 @@ Every row above is a case where the check, not the claim, was what found the tru
 drawn by hand; `tests/test_diagrams.py` fails while it is stale (TASKS R316).*
 
 **The states behind the picture.** The shared protocol names every state a lap and
-a round can be in, and the only moves between them (`handshake-protocol.md` §4a);
-these two charts are that section, nothing added.
+a round can be in, and the only moves between them (`handshake-protocol.md` §4a).
 
-```mermaid
-stateDiagram-v2
-  direction LR
-  DRAFT --> SENT: on its default branch with READY-TO-READ yes, the owner's word (handshake.py --announce)
-  SENT --> RECEIVED: the other side lists it in HANDSHAKE-INBOUND-HELD
-  RECEIVED --> ANSWERED: the other side's next lap replies to it
-  DRAFT --> DRAFT: revised or renumbered while held
-```
+![A lap's states and a round's, from handshake-protocol.md §4a. A lap goes DRAFT, SENT, RECEIVED, ANSWERED. It is sent when it is on its side's default branch with HANDSHAKE-READY-TO-READ: yes, which handshake.py --announce sets on the owner's word, and only the side that receives it may mark it received. A round is OPEN or RECONCILE while it lives, and ends CLOSED, WITHDRAWN or EXPIRED, each final. The numbered moves: 1, OPEN to RECONCILE, when either side's HANDSHAKE-ROUND-DIGEST disagrees; 2, RECONCILE to OPEN, when both digests agree again after exchanging the missing laps; 3, OPEN to CLOSED, when §5 is satisfied on both sides; 4, OPEN to WITHDRAWN, when either side declares WITHDRAWN; 5, OPEN to EXPIRED, when CLOSE-BY passes while still OPEN; 6, RECONCILE to WITHDRAWN, when either side declares WITHDRAWN. A round starts OPEN when the opener sends lap 1, and a terminal state is final: new evidence opens a new round. Our gate, scripts/handshake.py, reads the verdicts GO, HOLD and OPEN and prints a round CLOSED only on GO from both sides, else OPEN.](diagrams/handshake-states.svg)
 
-*A lap, in words:* a lap committed and pushed with `HANDSHAKE-READY-TO-READ: no` is
-still a draft, and may be revised or renumbered. It is sent, and its lap number
-claimed, only when it is on its side's default branch with `yes`, which
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
+(`scripts/diagramgen/protocol_states.py`); the states, their meanings and every move with
+its trigger are read from §4a's tables in `handshake-protocol.md`, which is never
+edited here, and our gate's verdicts from `scripts/handshake.py`, so a changed table
+redraws the picture or stops the generator.*
+
+*In words:* a lap committed and pushed with `HANDSHAKE-READY-TO-READ: no` is still a
+draft, and may be revised or renumbered. It is sent, and its lap number claimed,
+only when it is on its side's default branch with `yes`, which
 `scripts/handshake.py --announce` sets on the owner's word alone. From then it is
 never edited. Only the receiving side can say it was received, by listing it in its
-own next lap's `HANDSHAKE-INBOUND-HELD`, and that side's next lap answers it.
-
-```mermaid
-stateDiagram-v2
-  [*] --> OPEN: the opener sends lap 1
-  OPEN --> RECONCILE: the two round digests disagree
-  RECONCILE --> OPEN: both digests agree again
-  OPEN --> CLOSED: GO on both sides, every close field present
-  OPEN --> WITHDRAWN: either side withdraws
-  RECONCILE --> WITHDRAWN: either side withdraws
-  OPEN --> EXPIRED: the close-by date passes
-  CLOSED --> [*]
-  WITHDRAWN --> [*]
-  EXPIRED --> [*]
-```
-
-*A round, in words:* the side that opens a round sends lap 1 and the round is
-OPEN. It closes only when both sides declare `GO` with every §5 field present; it
-can never close while the two sides' round digests disagree (RECONCILE). Either
-side may withdraw it, and a round whose close-by date passes expires. Closed,
-withdrawn and expired are final: new evidence opens a new round. The pin
-(`FORK_PIN`) moves only when a round closes. Our gate, `scripts/handshake.py
---status`, prints each round as `OPEN` or `CLOSED` (`CLOSED` only for `GO` on both
-sides, `_grade_round`); it implements no `WITHDRAWN`, `RECONCILE` or `EXPIRED` of
-its own, so any of those reads as not closed.
+own next lap's `HANDSHAKE-INBOUND-HELD`, and that side's next lap answers it. A
+round is OPEN from its lap 1 and closes only when both sides declare `GO` with
+every §5 field present; it can never close while the two sides' round digests
+disagree (RECONCILE). Either side may withdraw it, and a round whose close-by date
+passes expires. Closed, withdrawn and expired are final. The pin (`FORK_PIN`) moves
+only when a round closes. Our gate prints each round as `OPEN` or `CLOSED`
+(`_grade_round`), and implements no `WITHDRAWN`, `RECONCILE` or `EXPIRED` of its own,
+so any of those reads as not closed.
 
 Fixed order. Steps 3 and 5 are the ones people skip; they are the entire point.
 

@@ -867,3 +867,36 @@ def test_any_drive_is_offered_is_not_evidence_and_has_a_plain_file_name() -> Non
     for name in blocks.ANY_DRIVE_ORDER:
         assert name.isascii() and name.isalnum(), name
     assert "h" in test.duration, test.duration  # worked out, not "not known yet"
+
+
+def _test_plan_table_titles() -> list[str]:
+    """The first cell of each row of the test plan's *Which test should I run?* table."""
+    text = (_REPO / "docs" / "test-plan.md").read_text(encoding="utf-8")
+    section = text.split("## Which test should I run?", 1)[1].split("\n## ", 1)[0]
+    titles: list[str] = []
+    in_table = False
+    for line in section.splitlines():
+        if line.startswith("| Test | Discs it needs |"):
+            in_table = True
+            continue
+        if in_table and line.startswith("|---"):
+            continue
+        if in_table and line.startswith("| "):
+            cell = line.split("|")[1].strip()
+            titles.append(cell.replace("**", "").replace("⭐", "").strip())
+        elif in_table:
+            break
+    return titles
+
+
+def test_the_test_plan_table_lists_every_prebuilt_test_by_its_title() -> None:
+    """The owner, 2026-12-21: *"add options … make it accurate"*. The test plan's
+    chooser table is written by hand, so it is held to the list the window shows:
+    every pre-built test by its title, in the window's order, and nothing else."""
+    titles = _test_plan_table_titles()
+    assert len(titles) >= 20, titles  # the table was found, not an empty match
+    assert titles == [test.title for test in prebuilt.PREBUILT], (
+        "docs/test-plan.md's 'Which test should I run?' table does not list "
+        "uiscript/prebuilt.py's tests by title in the window's order: "
+        f"{titles}"
+    )
