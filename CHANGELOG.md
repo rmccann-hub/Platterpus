@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.139] — 2026-12-21
+
 ### Added
 
 - **The README shows how to choose, set up, rip and fix, in charts and tables** (TASKS R399, your word of 2026-12-21: *"add options, diagrams, flow charts, whatever to make our readme and such easy to use. make it accurate"*). Three pictures, each followed by the same steps in words: which way to install (the AppImage, recommended; pipx; or from source, with where each ends up and how it updates), what the first launch sets up (the menu offer, *Install the ripping tools and set up your drive?*, the eight steps of *Set up Platterpus*, and *Set up drive*), and what happens when you rip, from the MusicBrainz lookup to the report. New tables: the goals; every setting with its default, which is the recommended value; the dependency check's fixes; the pre-built tests most people need; and what each `--doctor` line means with the fix it prints. The output-format table now marks FLAC as the default and says WAV keeps basic tags, where it said none. In the app, *Getting started* shows its settings and its verdict banners as tables. For contributors: the pictures are SVG drawn by `scripts/emit_diagrams.py` (`scripts/diagramgen/readme.py`), like the guide's and the contributor docs'; each reads its names from the code (the setup plan's own step titles and order, the first-run questions' titles and the order `_make_first_run_offers` asks them, the labels in the UI source, the flags the argv builder sends, and every module it names), so a rename makes the generator fail rather than draw a stale box, and `tests/test_diagrams.py` holds that.
@@ -2661,7 +2663,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...HEAD
+[0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
 [0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
 [0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
 [0.7.136]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.135...v0.7.136
@@ -2704,4 +2707,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.138.*
+*Last updated for Platterpus v0.7.139.*
