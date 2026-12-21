@@ -929,9 +929,19 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   track. A list whose length is not the disc's track count is ignored for
   per-track purposes (`ctdb/matching.py`), as CUETools' `DBEntry` ignores it. The
   live answer for the reference disc is committed as
-  `tests/fixtures/ctdb_lookup_police_classics.xml` (2026-10-21). `syndrome` and
-  `stride` are present on the wire and not read: they serve parity repair and
-  localisation, not built (TASKS R43, KDD-14).
+  `tests/fixtures/ctdb_lookup_police_classics.xml` (2026-10-21). `syndrome` (base64
+  of 16-bit words, `adapters/ctdb_parity.parse_syndrome`) and `stride` are read too,
+  for the localisation and repair built since (TASKS R43, `PLANNING.md` KDD-47); *this
+  line said "not read … not built" until 2026-12-21.*
+- **The parity record** (`adapters/ctdb_parity.py`, `CtdbClient.fetch_parity`): an
+  HTTP GET of the entry's `hasparity` URL with a `Range: bytes=0-<n>` header, for the
+  first 4, 8 or 16 rows of `stride` little-endian 16-bit words, as CUETools fetches
+  them (`MAX_NPAR` 16). The URL comes from the answer, so `parity_url` refuses any
+  that is not http(s) on `cuetools.net` or a subdomain, with a bounded path; the body
+  is read to the size asked for plus one byte; a server that ignores `Range` and
+  answers 200 is allowed for. Never raises: a failure is a `ParityFetch` whose
+  `error` the localisation reports as not determined. Checked against the live
+  server on 2026-10-26 (the module's docstring).
 
 ## CTDB — album details and cover links (`adapters/ctdb_metadata.py`)
 
