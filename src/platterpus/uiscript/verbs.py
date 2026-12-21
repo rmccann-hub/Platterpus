@@ -1340,8 +1340,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "not in database, no lookup), CRC32, extraction speed and FIXUP_ATOM, "
         "the log's Cache probe: line, and the build its log names, under <label>; "
         "with <folder>, the rip is the one cyanrip log a `cyanrip ... -D <folder>` "
-        "step wrote this run in the rips folder (info; a log naming no build, or "
-        "not exactly one log, is an error, not determined)",
+        "step wrote this run in the rips folder (info; a log naming no build or "
+        "holding no audio track is prevented, not determined; not exactly one "
+        "log is an error)",
     ),
     Verb(
         "compare-accuracy",

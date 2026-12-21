@@ -88,6 +88,13 @@ class _Run:
     #: Why a press step measured nothing ("" when it asked): it still waits for
     #: its rip to end, so the step after it never meets a rip (TASKS R347).
     not_measured: str = ""
+    #: What the press step reads besides the person (TASKS R397): the rip's
+    #: worker, kept so its output is read once the window lets it go; when the
+    #: step saw the rip end, and how long after that the media poll (which sleeps
+    #: while a rip holds the drive) first read the tray open.
+    worker: object = None
+    rip_ended_at: float = 0.0
+    opened_after_s: float | None = None
 
 
 class LockedEjectVerbsMixin:
@@ -189,14 +196,33 @@ class LockedEjectVerbsMixin:
         reader = getattr(progress, "current_status", None)
         return str(reader()) if callable(reader) else ""
 
-    def _rip_output_lines(self) -> list[str]:
-        """The live rip's retained output so far (its head). GUI thread only.
+    def _rip_output_lines(self, worker: object = None) -> list[str]:
+        """The rip's retained output so far (head, then tail). GUI thread only.
 
-        The worker appends to ``_stdout_lines`` on its own thread; a copy of an
-        append-only list is taken whole under the interpreter lock.
+        The live rip's, or ``worker``'s once the window has let it go. The worker
+        appends on its own thread; a copy of an append-only list is taken whole
+        under the interpreter lock.
         """
-        worker = getattr(self._window, "_rip_worker", None)
-        return list(getattr(worker, "_stdout_lines", ()) or ())
+        worker = worker or getattr(self._window, "_rip_worker", None)
+        try:
+            head = list(getattr(worker, "_stdout_lines", ()) or ())
+            return head + list(getattr(worker, "_stdout_tail", ()) or ())
+        except (RuntimeError, TypeError):  # a worker Qt already deleted: no lines
+            return []
+
+    def _watch_tray(self, run: _Run, now: float) -> None:
+        """Each tick after the rip: when the app's media poll read open (R397)."""
+        from platterpus import drive_media
+
+        if getattr(self._window, "_rip_worker", None) is not None:
+            return  # the poll sleeps while a rip holds the drive: nothing to read
+        run.rip_ended_at = run.rip_ended_at or now
+        watcher = getattr(self._window, "_media_watcher", None)
+        if (
+            getattr(watcher, "last_status", None) == drive_media.OPEN
+            and run.opened_after_s is None
+        ):
+            run.opened_after_s = now - run.rip_ended_at
 
     def _arm_x7(self, step: Step, run: _Run, hand_s: float) -> None:
         from platterpus import drive_media, drive_tray
@@ -210,6 +236,7 @@ class LockedEjectVerbsMixin:
                 return
             self._hand_prompt, self._hand_answered = le.PRESS_PROMPT, False
             self.announced.emit(f"L{step.line_no:>3} {le.PRESS_PROMPT}")
+            run.worker = getattr(self._window, "_rip_worker", None)
             run.phase = "pressing"
 
         def finish() -> bool:
@@ -220,13 +247,20 @@ class LockedEjectVerbsMixin:
                     run.opened_by_request or run.tray_open, run.said
                 )
             else:
-                first = le.press_words(self._hand_answered, run.seconds, run.tray_open)
+                first = le.press_words(
+                    self._hand_answered,
+                    run.seconds,
+                    run.tray_open,
+                    changed=le.media_changed(self._rip_output_lines(run.worker)),
+                    opened_after_s=run.opened_after_s,
+                )
             closed = run.closing.value if run.closing is not None else None
             rest = le.rest_words(
                 rip_ended=run.rip_ended,
                 rip_status=run.rip_status,
                 tray_open=run.tray_open,
                 closed=closed if isinstance(closed, TrayCycle) else None,
+                shut_again=run.opened_after_s is not None and not run.tray_open,
             )
             self._deadline_outcome = Outcome.INFO
             self._deadline_detail = f"{first}; {rest}"
@@ -234,6 +268,8 @@ class LockedEjectVerbsMixin:
 
         def predicate() -> bool:  # the runner's tick, on the GUI thread
             now = time.monotonic()
+            if run.kind == "press" and run.phase not in ("gating", "closing"):
+                self._watch_tray(run, now)
             if run.phase == "gating":
                 reading = getattr(self._window, "_rip_worker", None) is not None
                 line = le.lock_line(self._rip_output_lines()) if reading else None
@@ -281,6 +317,10 @@ class LockedEjectVerbsMixin:
                 reading = getattr(self._window, "_rip_worker", None) is not None
                 if reading and now - run.since < le.RIP_WAIT_S:
                     return False
+                if run.kind == "press" and not reading:
+                    # The drive may act on a press once the lock is let go (R397).
+                    if now - (run.rip_ended_at or now) < le.AFTER_RIP_WATCH_S:
+                        return False
                 run.rip_ended = not reading
                 run.rip_status = self._rip_status_now()
                 if not run.rip_ended:
