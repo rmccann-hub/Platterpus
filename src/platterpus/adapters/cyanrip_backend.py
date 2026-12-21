@@ -14,11 +14,11 @@ scan, and `disc_info` via ``-I -N`` (parsed by `parsers/cyanrip_info.py` — the
 DiscID/CDDB ID are computed locally from the TOC, so identification needs no
 network), plus `analyze_drive` — cyanrip itself has no cache-analysis command, but
 its read engine IS libcdio-paranoia, so we measure the cache verdict with the
-standalone ``cd-paranoia -A`` via `adapters/cache_probe.py` (KDD-29). **Not**
-implemented: `find_offset` — cyanrip's own finder (``-f``) has not yet been
-measured against a known offset, so it inherits ``NotImplementedError`` (the read
-offset comes from the AccurateRip drive-model list + manual entry, and is
-re-confirmed by an AccurateRip-matching rip, KDD-31).
+standalone ``cd-paranoia -A`` via `adapters/cache_probe.py` (KDD-29), the drive's
+declarations (R152), and, since 2026-11-25, `find_offset` (``-N -d <device> -f``, TASKS
+R150, KDD-50): kept only when two or more tracks agree, never over an offset the user
+typed or one confirmed (`drive_profiles.reconcile_offset`). The drive-model list and
+manual entry are the other sources; a matching rip re-confirms the offset (KDD-31).
 
 cyanrip CLI (from its README): ``-d`` device, ``-s`` sample offset, ``-o``
 codec list (flac default), ``-r`` retries, ``-N`` disable MusicBrainz

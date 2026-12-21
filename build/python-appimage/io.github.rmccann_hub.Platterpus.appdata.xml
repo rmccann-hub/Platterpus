@@ -9,7 +9,10 @@
      reads the .appdata.xml ending, and the AppImage documentation uses it.
 
      The <id> is the freedesktop app-id, the same as the .desktop file's name, and
-     the <launchable> names that file; tests/test_appstream_metainfo.py holds both.
+     the <launchable> names that file; tests/test_build_harness.py holds both, and
+     holds the <summary> equal to the .desktop file's Comment and to the one
+     summary the app keeps (platterpus.paths.APP_SUMMARY). The nine output
+     formats are in the <description>: a summary is one short line.
      Validate with: appstreamcli validate io.github.rmccann_hub.Platterpus.appdata.xml
 
      AT A RELEASE, add the new version as the first <release> line, dated as the
@@ -23,7 +26,7 @@
   <launchable type="desktop-id">io.github.rmccann_hub.Platterpus.desktop</launchable>
 
   <name>Platterpus</name>
-  <summary>A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)</summary>
+  <summary>Rip and verify audio CDs</summary>
 
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>

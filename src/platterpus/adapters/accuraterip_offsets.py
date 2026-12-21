@@ -6,8 +6,8 @@ The ripper older versions used had an ``offset find`` command, documented
 upstream as "primitive": it ripped trial offsets and compared them against
 AccurateRip *for the inserted disc*, inside the Distrobox container. In
 practice it failed often — it failed on a Pioneer BDR-209D even with a disc
-that IS in AccurateRip. (cyanrip has no offset finder at all; its ``-f`` is
-force-overread.)
+that IS in AccurateRip. (cyanrip's ``-f``, ``--find-offset``, is the search Set up
+drive runs from 2026-11-25 for a drive this list lacks: TASKS R150, KDD-50.)
 
 EAC and dBpoweramp don't probe a disc to learn the read offset at all.
 They look it up by **drive model** in AccurateRip's published drive-offset

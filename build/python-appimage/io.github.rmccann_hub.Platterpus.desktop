@@ -2,7 +2,7 @@
 Type=Application
 Name=Platterpus
 GenericName=CD Audio Ripper
-Comment=A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)
+Comment=Rip and verify audio CDs
 Exec=platterpus
 Icon=io.github.rmccann_hub.Platterpus
 Categories=AudioVideo;Audio;

@@ -13,8 +13,10 @@
 #      (venv + editable install + desktop launcher).
 #
 # It does NOT calibrate the drive (Step 5) — that's the in-GUI drive setup
-# wizard (Settings -> Set up drive...) — and it does NOT install Picard (Step 6),
-# which the GUI's dependency manager offers on first run.
+# wizard (Settings -> Set up drive...) — and it does NOT install Picard (Step 6).
+# Picard is optional, so the GUI never offers it by itself; instead,
+# Tools -> Check dependencies offers a one-click install (until 2026-12-21
+# this said the GUI offers it on first run, which it does not; TASKS R399).
 #
 # Safe to re-run: every step checks current state first (idempotent).
 #
@@ -55,8 +57,9 @@ Steps performed:
   4. Export cyanrip/metaflac/flac to ~/.local/bin on the host.
   5. Clone the repo (if needed) and run dev-setup.sh.
 
-Not done here: drive calibration (use the GUI's drive setup wizard) and
-Picard (the GUI offers it on first run).
+Not done here: drive calibration (in the GUI, Settings → Set up drive…)
+and MusicBrainz Picard, which is optional: the GUI never offers it by
+itself, but Tools → Check dependencies offers a one-click install.
 
 Idempotent: re-running skips work that's already done.
 

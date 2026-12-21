@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from platterpus.adapters.musicbrainz_client import TrackSummary
 from platterpus.ui import unknown_album as unknown_module
 from platterpus.ui.track_table import AlbumMetadata
 from platterpus.ui.unknown_album import (
+    LAUNCH_PICARD_LABEL,
     UnknownAlbumDialog,
     apply_placeholder_tags,
     apply_track_tags,
@@ -41,6 +43,30 @@ def test_dialog_picard_toggle_round_trips(qapp: QApplication) -> None:
     dialog = UnknownAlbumDialog(auto_launch_picard_default=False)
     dialog._picard_check.setChecked(True)
     assert dialog.auto_launch_picard() is True
+
+
+def test_every_surface_names_the_picard_box_by_its_own_words(
+    qapp: QApplication,
+) -> None:
+    """TASKS R399. Picard opens one way: this dialog's tick-box, after the rip.
+    The dependency registry's description of Picard (shown in the optional-
+    extras offer and the BOM) said it was "Auto-launched on unknown discs when
+    the 'Auto-launch Picard' setting is enabled", a setting that does not
+    exist; Settings' tooltip and the User Guide called the box "open in
+    Picard". Each now names the box by the words the dialog shows."""
+    from platterpus.config import Config
+    from platterpus.deps.registry import SPECS
+    from platterpus.help_content import user_guide
+    from platterpus.ui.settings_dialog import SettingsDialog
+
+    assert UnknownAlbumDialog()._picard_check.text() == LAUNCH_PICARD_LABEL
+    (picard,) = [spec for spec in SPECS if spec.dep_id == "picard"]
+    assert LAUNCH_PICARD_LABEL in picard.description
+    assert "Auto-launch" not in picard.description
+    tooltip = SettingsDialog(Config())._auto_picard_check.toolTip()
+    assert LAUNCH_PICARD_LABEL in tooltip and "open in Picard" not in tooltip
+    guide = re.sub(r"\s+", " ", user_guide().replace("*", ""))
+    assert LAUNCH_PICARD_LABEL in guide and "open in Picard" not in guide
 
 
 def test_dialog_ok_accepts(qapp: QApplication) -> None:

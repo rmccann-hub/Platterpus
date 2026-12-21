@@ -4,7 +4,10 @@
 # An AppImage is a single portable binary: by design it does NOT add itself
 # to your application menu or drop a desktop icon (unlike the source install
 # via dev-setup.sh). This script does that integration for a downloaded
-# AppImage, so it behaves like an installed app — and `--uninstall` undoes it.
+# AppImage, so it behaves like an installed app: it copies the AppImage into
+# ~/Applications and adds a menu entry (and a Desktop icon, if you have a
+# Desktop folder) and an "Uninstall Platterpus" menu entry. `--uninstall`
+# removes those and the icon file, and leaves the AppImage itself.
 #
 # It's standalone: it needs only the AppImage (not a repo checkout), and it
 # pulls the icon out of the AppImage itself.
@@ -38,7 +41,10 @@ UNINSTALL_SCRIPT="$APPS_DIR/platterpus-uninstall.sh"
 REPO_RAW="https://raw.githubusercontent.com/rmccann-hub/Platterpus/main"
 
 usage() {
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+    # The header comment only: from line 2 to the first line that is not a
+    # comment, the way dev-setup.sh prints its own. A fixed `sed -n '2,20p'`
+    # ran past the header's end into `set -euo pipefail` (TASKS R399).
+    awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"
 }
 
 # Refresh the freedesktop + KDE menu caches so the entry appears/disappears
@@ -173,7 +179,7 @@ do_install() {
 Type=Application
 Name=$APP_NAME
 GenericName=CD Audio Ripper
-Comment=Rip audio CDs to FLAC with cyanrip
+Comment=Rip and verify audio CDs
 Exec=$appimage
 Icon=$icon_value
 Terminal=false
