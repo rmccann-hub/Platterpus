@@ -1061,7 +1061,7 @@ class MainWindow(
             return "the acceptance test"
         return ""
 
-    def _confirm_close_mid_work(self) -> bool:
+    def _confirm_close_mid_work(self, asked_by: str = "File → Quit") -> bool:
         """Ask before a close ends a rip or the acceptance test. True to close.
 
         Asked only for closes a person or the desktop makes, never for our own:
@@ -1085,6 +1085,7 @@ class MainWindow(
             f"Quitting now stops {work}.{detail} Quit anyway?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
+            in_answer_to=asked_by,  # a run's guard records it as declined (R398)
         )
         return answer == QMessageBox.StandardButton.Yes
 
@@ -1111,7 +1112,8 @@ class MainWindow(
         from platterpus.workers import ShutdownDeadline, stop_thread
 
         spontaneous = isinstance(event, QCloseEvent) and event.spontaneous()
-        if spontaneous and not self._confirm_close_mid_work():
+        outside = "a close of the window from outside the app"
+        if spontaneous and not self._confirm_close_mid_work(outside):
             event.ignore()  # type: ignore[attr-defined]  # a QCloseEvent here
             log.info("window close from outside the app declined: work in flight")
             return

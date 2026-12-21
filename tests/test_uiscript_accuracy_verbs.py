@@ -39,7 +39,7 @@ from platterpus.uiscript.accuracy_grading import (
     compare_accuracy,
     label_problem,
 )
-from platterpus.uiscript.report import Outcome
+from platterpus.uiscript.report import VERDICTS, Outcome
 from platterpus.uiscript.runner import ScriptRunner
 from platterpus.uiscript.script import parse
 from platterpus.verdict import AR_STATES, track_accuraterip_state
@@ -316,7 +316,10 @@ def test_record_then_compare_through_the_runner(tmp_path: Path) -> None:
     assert f"track 3, {NEW}: right in 0 of 1 rip(s) (B1)" in step.detail
 
 
-def test_record_accuracy_of_a_log_naming_no_build_is_an_error(tmp_path: Path) -> None:
+def test_record_accuracy_of_a_log_naming_no_build_is_not_determined(
+    tmp_path: Path,
+) -> None:
+    """BLOCKED, "prevented", since TASKS R397: the step ran and found no build."""
     text = _log_text(OLD, VERIFIED).replace(f" ({OLD})", "", 1)
     runner = ScriptRunner(
         _window(
@@ -325,7 +328,35 @@ def test_record_accuracy_of_a_log_naming_no_build_is_an_error(tmp_path: Path) ->
     )
     runner._execute(parse("record-accuracy A1")[0])
     step = runner._report.steps[-1]
-    assert step.outcome is Outcome.ERROR and "not determined" in step.detail
+    assert step.outcome is Outcome.BLOCKED and "not determined" in step.detail
+
+
+def test_record_accuracy_of_a_rip_that_ripped_no_track_is_prevented_not_an_error(
+    tmp_path: Path,
+) -> None:
+    """X7 on 2026-12-19 (L1307): the locked-eject rip stopped on the drive's media
+    change before track 1 was whole, and its log holds no audio track. 0.7.138
+    graded that ERROR, "the harness failed", a verdict (`report.VERDICTS`); the
+    step had run and read the rip's own account. It is BLOCKED: prevented, no
+    verdict reached, as the pregap and de-emphasis graders say it."""
+    text = (
+        f"cyanrip 0.9.4-rc3+platterpus.39 ({NEW})\n"
+        "Tracks to rip:  3\n\nTracks:\n\n"
+        "cdio error: 007: Unknown, unrecoverable error reading data\n\n"
+        "Drive media changed, stopping!\n"
+        "Error ripping: Input/output error\n"
+        "Rip completed:  no (aborted, 0 of 14 tracks)\n"
+    )
+    runner = ScriptRunner(
+        _window(
+            last_rip_log=parse_cyanrip_log(text), last_rip_log_file=tmp_path / "x.log"
+        )
+    )
+    runner._execute(parse("record-accuracy lockedeject")[0])
+    step = runner._report.steps[-1]
+    assert "0 audio track(s)" in step.detail, step.detail
+    assert step.outcome is Outcome.BLOCKED and "not determined" in step.detail
+    assert step.outcome not in VERDICTS
 
 
 def test_record_accuracy_with_no_rip_records_the_readers_failure() -> None:

@@ -15757,6 +15757,37 @@ def test_a_close_from_outside_mid_rip_asks_and_no_keeps_the_rip(
     window._rip_thread = None  # let the fixture's teardown close it normally
 
 
+def test_the_quit_question_says_who_asked_so_a_run_can_record_it(
+    teardown_threads, monkeypatch
+) -> None:
+    """TASKS R398: a close from outside and File → Quit each mark the question
+    with the request it answers (`message_boxes.IN_ANSWER_TO_PROPERTY`), which a
+    scripted run's 90 s guard records as a request the run declined."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from platterpus.ui import message_boxes
+
+    marks: list[str] = []
+
+    def _question(_parent, _title, _text, *_a, in_answer_to: str = "", **_k):
+        marks.append(in_answer_to)
+        return QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(message_boxes, "question", _question)
+    _patch_graceful_stop(monkeypatch)
+    window = teardown_threads()
+    window._rip_worker = SimpleNamespace(
+        cancel=lambda: None,
+        abandon_log_wait=lambda: None,
+        stop_signal_reach=lambda: None,
+    )
+    window._rip_thread = SimpleNamespace()
+    window.closeEvent(_spontaneous_close())
+    window._on_quit_requested()
+    assert marks == ["a close of the window from outside the app", "File → Quit"]
+    window._rip_thread = None  # let the fixture's teardown close it normally
+
+
 def test_quit_mid_rip_asks_and_yes_closes(teardown_threads, monkeypatch) -> None:
     graceful = _patch_graceful_stop(monkeypatch)
     asked = _answer(monkeypatch, "Yes")

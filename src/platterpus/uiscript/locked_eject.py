@@ -32,6 +32,13 @@ lock:`` row, read by the rip log's own reader
 (``parsers.cyanrip_run_notes.read_tray_lock``), and :func:`lock_gate` lets only
 ``held`` through: ``not held``, an unknown wording, or no row at all is "not
 measured", in the line's own words, with nothing sent and nobody asked.
+
+**A press is read from the drive and the rip, not only the console's button**
+(TASKS R397): on 2026-12-19 the owner pressed it and clicked nothing, cyanrip
+stopped on *Drive media changed* at 16:25:43Z, the app read the tray open 2 s
+after the rip ended, and the step said *nobody pressed the button*. So
+:func:`press_words` weighs cyanrip's line (:func:`media_changed`) and the app's
+media poll after the rip, and says what neither can tell.
 """
 
 from __future__ import annotations
@@ -62,6 +69,17 @@ LOCK_LINE_WAIT_S: Final[float] = 300.0
 #: The most of a line kept in the step's words.
 _MAX_LINE_CHARS: Final[int] = 400
 
+#: cyanrip's own words when the drive reports a media change mid-read: its audio
+#: read loop asks ``get_media_changed`` (libcdio's ``cdio_get_media_changed``, at
+#: most once a second) before each frame and stops the rip on a change
+#: (cyanrip@b01dfff:src/cyanrip_main.c:3123-3128, :196-205; exit 74, I/O error).
+MEDIA_CHANGED_WORDS: Final[str] = "Drive media changed, stopping!"
+_MEDIA_CHANGED: Final[re.Pattern[str]] = re.compile(r"^\s*Drive media changed\b")
+
+#: How long ``press-eject-button`` watches the tray after its rip ends, before it
+#: asks the drive: on 2026-12-19 the tray opened about 2 s after the rip let go
+#: (TASKS R397), and the app's media poll reads every 2.5 s.
+AFTER_RIP_WATCH_S: Final[float] = 10.0
 #: ``press-eject-button``'s time box when the script names none, and its most.
 PRESS_DEFAULT_S: Final[int] = 120
 PRESS_MAX_S: Final[int] = 600
@@ -106,6 +124,17 @@ def lock_line(lines: Iterable[object]) -> str | None:
     except (TypeError, RuntimeError):  # a list another thread changed: next tick
         return None
     return None
+
+
+def media_changed(lines: Iterable[object]) -> bool:
+    """Whether a rip's output carries cyanrip's media-change stop. Never raises."""
+    try:
+        return any(
+            isinstance(line, str) and len(line) <= 8192 and _MEDIA_CHANGED.match(line)
+            for line in lines
+        )
+    except (TypeError, RuntimeError):  # a list another thread changed: not seen
+        return False
 
 
 def lock_gate(line: str | None, *, rip_reading: bool) -> tuple[bool, str]:
@@ -185,28 +214,63 @@ def request_words(opened: bool, said: str) -> str:
     )
 
 
-def press_words(answered: bool, seconds: int, tray_open: bool) -> str:
-    """The button press's clause, from the person's answer and the tray."""
-    if tray_open:
-        who = (
-            "after the button was pressed"
-            if answered
-            else "(nobody said they pressed the button)"
+def press_words(
+    answered: bool,
+    seconds: int,
+    tray_open: bool,
+    *,
+    changed: bool = False,
+    opened_after_s: float | None = None,
+) -> str:
+    """The press's clause (R397). ``tray_open``: found open after the rip;
+    ``changed``: :data:`MEDIA_CHANGED_WORDS` in its output; ``opened_after_s``:
+    when, after the rip ended, the app's media poll first read the tray open. The
+    poll sleeps while a rip holds the drive, so neither says when it opened."""
+    said = (
+        "you said you pressed it" if answered else "nobody clicked the console's button"
+    )
+    opened = opened_after_s is not None or tray_open
+    when = (
+        f"the tray was first read open {opened_after_s:.0f} s after the rip ended"
+        if opened_after_s is not None
+        else "the tray was found open after the rip ended"
+    )
+    unknown = (
+        "the app does not read the tray while a rip holds the drive, so whether "
+        "the lock kept it shut until the rip let go is not determined"
+    )
+    if changed:
+        head = (
+            "a press reached the drive under the lock: cyanrip stopped the rip on "
+            f"the drive's media-change report ('{MEDIA_CHANGED_WORDS}') after the "
+            f"press was asked for ({said})"
         )
+        if opened:
+            return f"{head}; {when}; {unknown}"
+        return f"{head}; the tray stayed SHUT: the drive's lock held"
+    if opened:
         return (
-            f"THE TRAY OPENED {who} while the rip held --lock-tray: the drive's "
-            "lock did not hold against its own button"
+            f"THE TRAY WAS OPEN after the rip ({said}; the rip reported no media "
+            f"change); {when}; {unknown}"
         )
     if answered:
         return (
             "the drive's eject button was pressed and the tray stayed SHUT: the "
             "drive's lock held"
         )
-    return f"not measured: nobody pressed the button within {seconds} s (the tray stayed shut)"
+    return (
+        f"not measured: nobody said they pressed the button within {seconds} s, the "
+        "rip reported no media change, and the tray stayed shut"
+    )
 
 
 def rest_words(
-    *, rip_ended: bool, rip_status: str, tray_open: bool, closed: TrayCycle | None
+    *,
+    rip_ended: bool,
+    rip_status: str,
+    tray_open: bool,
+    closed: TrayCycle | None,
+    shut_again: bool = False,
 ) -> str:
     """How the rip ended, and what became of a tray that opened."""
     if rip_ended:
@@ -226,4 +290,6 @@ def rest_words(
             )
         else:
             parts.append(f"closing the tray after the rip: {closed.problem}")
+    elif shut_again:
+        parts.append("the tray was shut again by the time the step looked")
     return "; ".join(parts)

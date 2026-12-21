@@ -73,9 +73,47 @@ def test_a_busy_refusal_is_the_kernels_and_never_the_drives_lock() -> None:
 def test_the_press_says_held_opened_or_not_measured() -> None:
     assert "the drive's lock held" in le.press_words(True, 120, tray_open=False)
     assert le.press_words(False, 120, tray_open=False) == (
-        "not measured: nobody pressed the button within 120 s (the tray stayed shut)"
+        "not measured: nobody said they pressed the button within 120 s, the rip "
+        "reported no media change, and the tray stayed shut"
     )
-    assert le.press_words(True, 120, tray_open=True).startswith("THE TRAY OPENED")
+    # R397: a tray found open AFTER the rip says nothing about the lock while it
+    # held, since the app does not read the tray while a rip holds the drive.
+    opened = le.press_words(True, 120, tray_open=True)
+    assert opened.startswith("THE TRAY WAS OPEN after the rip")
+    assert "whether the lock kept it shut until the rip let go is not determined" in (
+        opened
+    )
+    assert "did not hold" not in opened
+
+
+def test_a_media_change_is_a_press_the_drive_reported_not_nobody_pressing() -> None:
+    """R397, the 2026-12-19 run: nobody clicked, cyanrip stopped on the drive's
+    media change, and the app read the tray open 2 s after the rip ended."""
+    words = le.press_words(
+        False, 120, tray_open=False, changed=True, opened_after_s=2.2
+    )
+    assert words.startswith("a press reached the drive under the lock")
+    assert f"('{le.MEDIA_CHANGED_WORDS}')" in words
+    assert "nobody clicked the console's button" in words
+    assert "the tray was first read open 2 s after the rip ended" in words
+    assert "is not determined" in words and "not measured" not in words
+    shut = le.press_words(True, 120, tray_open=False, changed=True)
+    assert shut.endswith("the tray stayed SHUT: the drive's lock held")
+    assert "you said you pressed it" in shut
+
+
+def test_cyanrip_s_media_change_stop_is_found_in_its_output() -> None:
+    assert le.media_changed(["Ripping track 1", "", "Drive media changed, stopping!"])
+    assert le.media_changed(["Drive media changed, stopping!\n"])
+    assert not le.media_changed(["Drive media change query failed (libcdio error -2)"])
+    assert not le.media_changed(["said: Drive media changed, stopping!"])
+    assert not le.media_changed([None, 7, b"Drive media changed"])
+
+
+@given(st.lists(st.one_of(st.text(), st.none(), st.integers(), st.binary())))
+@settings(max_examples=200, deadline=None)
+def test_reading_any_output_for_a_media_change_never_raises(lines: list[Any]) -> None:
+    assert le.media_changed(lines) in (True, False)
 
 
 def test_the_time_box_is_bounded() -> None:
@@ -159,6 +197,7 @@ def lockable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         drive_flags_args, "lock_tray_args_for_build", lambda _t: ["--lock-tray"]
     )
+    monkeypatch.setattr(le, "AFTER_RIP_WATCH_S", 0.0)  # R397's watch, off here
 
 
 def _step(verb: str, *args: str) -> Any:
@@ -259,7 +298,9 @@ def test_nobody_pressing_is_not_measured_and_the_run_goes_on(
     run.mixin._do_press_eject_button(_step("press-eject-button"))
     outcome, detail = run.settle(end_rip_after=5)
     assert outcome is Outcome.INFO
-    assert detail.startswith("not measured: nobody pressed the button within 0 s")
+    assert detail.startswith(
+        "not measured: nobody said they pressed the button within 0 s"
+    )
 
 
 def test_a_tray_found_open_after_the_press_is_said_and_closed(
@@ -278,8 +319,48 @@ def test_a_tray_found_open_after_the_press_is_said_and_closed(
 
     outcome, detail = run.settle(end_rip_after=5, on_tick=person)
     assert outcome is Outcome.INFO
-    assert detail.startswith("THE TRAY OPENED after the button was pressed")
+    assert detail.startswith("THE TRAY WAS OPEN after the rip (you said you pressed it")
     assert "disc back after 5.0s" in detail
+
+
+def test_the_owner_s_press_of_2026_12_19_reads_as_a_press_not_nobody(
+    lockable: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R397 through the step: the lock row held, the prompt shown, nobody clicks
+    the console's button; cyanrip's output ends with its media-change stop and
+    the window lets the worker go; two ticks later the media poll reads the tray
+    open, then the person pushes it back with the disc in, before the step looks.
+    0.7.138 said "nobody pressed the button (the tray stayed shut)" here."""
+    monkeypatch.setattr(drive_media, "probe_disc_status", lambda d: drive_media.DISC)
+    monkeypatch.setattr(le, "PRESS_DEFAULT_S", 0)
+    monkeypatch.setattr(le, "AFTER_RIP_WATCH_S", 0.2)  # ~60 ticks of the harness
+    run = _Runner(_LOCKED)
+    win = run.mixin._window
+    win._media_watcher = SimpleNamespace(last_status=drive_media.DISC)  # stale
+    worker = win._rip_worker
+    run.mixin._do_press_eject_button(_step("press-eject-button"))
+
+    def drive(tick: int) -> None:
+        if tick == 4:  # the rip's last lines, before the window lets it go
+            worker._stdout_lines += [
+                "cdio error: 007: Unknown, unrecoverable error reading data",
+                "Drive media changed, stopping!",
+                "Error ripping: Input/output error",
+            ]
+        if win._rip_worker is None:
+            ended = drive.__dict__.setdefault("ended", tick)
+            if tick == ended + 2:
+                win._media_watcher.last_status = drive_media.OPEN
+            if tick == ended + 6:
+                win._media_watcher.last_status = drive_media.DISC
+
+    outcome, detail = run.settle(end_rip_after=5, on_tick=drive)
+    assert outcome is Outcome.INFO
+    assert detail.startswith("a press reached the drive under the lock"), detail
+    assert "nobody clicked the console's button" in detail
+    assert "the tray was first read open 0 s after the rip ended" in detail
+    assert "the tray was shut again by the time the step looked" in detail
+    assert "nobody said they pressed" not in detail and "not measured" not in detail
 
 
 # --- The console's button --------------------------------------------------------
