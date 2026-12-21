@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no — held until our owner releases it
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-21; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S36: round 46's goal, your lap 1 S29 as our lap 2 S19 amends it, is not met. G1 and G2 are met. Our owner's Full acceptance run of `.39` with 0.7.138 ran to its end on 2026-12-19 and is filed and read by both sides (S27, S34), and neither reading finds in it a defect in `.39` that makes the pin unsafe; but our *Close the console* test after it has not run (G3). G4 is yours to read.
 HANDSHAKE-PEER-VERDICT: OPEN
