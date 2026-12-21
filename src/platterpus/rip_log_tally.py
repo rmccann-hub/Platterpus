@@ -32,6 +32,10 @@ names each rip that left no log of its own, by script line, with the album
 title or ``-D`` folder the step used and what is known: no folder found on
 disk, a folder found without a log, or a log the bundle refused.
 
+**And a rip owes what the overwrite prompt's answer left it** (TASKS R401):
+a Cancel no folder, a Replace into an earlier rip's folder none of its own,
+read from the run's record by ``overwrite_answers.py`` and named as by design.
+
 Pure; no Qt; never raises.
 """
 
@@ -41,13 +45,14 @@ import ast
 import logging
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Final
 
-from platterpus import chase_log_tally
+from platterpus import chase_log_tally, overwrite_answers
 from platterpus.chase_log_tally import ChaseCount
 from platterpus.naming import SUBSTITUTION_SOURCES
+from platterpus.overwrite_answers import CANCELLED, REPLACED
 from platterpus.sibling_names import SECURING_PASS_LOG_SUFFIX
 
 log = logging.getLogger(__name__)
@@ -111,6 +116,10 @@ class MadeRip:
     name: str
     #: The line of the ``album`` step that set that title (app only).
     named_at: int | None = None
+    #: What the overwrite prompt's answer did to it (R401,
+    #: ``overwrite_answers.effect``), and the line whose folder a Replace used.
+    answer: str = ""
+    into: int | None = None
 
     def where(self) -> str:
         """``L1020``, or ``(no line)`` for a record without one."""
@@ -121,12 +130,17 @@ class MadeRip:
 class RipCount:
     """The rips a run made, by its own record."""
 
-    #: ``rip`` steps that started an app rip (each writes one album folder).
+    #: ``rip`` steps that started an app rip (each writes one album folder but
+    #: an :attr:`app_replaced` one; a cancelled one started none).
     app_rips: int = 0
     #: ``cyanrip`` steps that ran with a ``-D`` folder (scripted rips).
     cyanrip_rips: int = 0
     #: The distinct ``-D`` folders those wrote into.
     cyanrip_folders: int = 0
+    #: ``rip`` steps the overwrite prompt's Cancel stopped, and app rips its
+    #: Replace sent into an earlier step's folder (R401).
+    app_cancelled: int = 0
+    app_replaced: int = 0
     #: Each of those rips, in run order (R363). Left out of equality: the counts
     #: are the record's claim, this is the detail that names them.
     made: tuple[MadeRip, ...] = field(default=(), compare=False)
@@ -138,17 +152,18 @@ class RipCount:
 
     @property
     def folders(self) -> int:
-        """The rip folders those rips should have left: one per app rip, one per
-        ``-D`` folder."""
-        return self.app_rips + self.cyanrip_folders
+        """The rip folders those rips should have left: one per app rip that did
+        not replace an earlier step's folder, one per ``-D`` folder."""
+        return self.app_rips - self.app_replaced + self.cyanrip_folders
 
     def sentence(self) -> str:
-        """``"126 rips: 41 app rips and 85 cyanrip rips into 83 folders"``."""
+        """``"126 rips: 41 app rips and 85 cyanrip rips into 83 folders"``, and
+        the overwrite prompt's answers when the run had any (R401)."""
         return (
             f"{self.total} rip(s): {self.app_rips} app rip(s) and "
             f"{self.cyanrip_rips} cyanrip rip(s) into {self.cyanrip_folders} "
             "folder(s)"
-        )
+        ) + overwrite_answers.summary(self.app_cancelled, self.app_replaced)
 
 
 def _verb_and_words(source: str) -> tuple[str, list[str]]:
@@ -169,6 +184,29 @@ def _title_from(detail: str) -> str | None:
     return value if isinstance(value, str) else None
 
 
+def _answered(made: list[MadeRip], answer: str) -> MadeRip:
+    """The last rip of ``made`` with what the overwrite prompt's ``answer`` did
+    to it (R401). A Replace's folder is the first rip of the same title in the
+    run that owes one; an untitled rip names none."""
+    rip = made[-1]
+    key = _title_key(rip.name)
+    owner = next(
+        (
+            m
+            for m in made[:-1]
+            if m.kind == APP
+            and not m.answer
+            and m.name
+            and rip.name
+            and _title_key(m.name) == key
+        ),
+        None,
+    )
+    done = overwrite_answers.effect(answer, earlier_rip_of_title=owner is not None)
+    into = owner.line if owner is not None and done == REPLACED else None
+    return replace(rip, answer=done, into=into) if done else rip
+
+
 def _line_of(step: object) -> int | None:
     line = getattr(step, "line_no", None)
     return line if isinstance(line, int) and not isinstance(line, bool) else None
@@ -184,12 +222,19 @@ def rips_made(steps: Sequence[object]) -> RipCount:
     argv as spawned) with a ``-D`` folder and was not an ``-I`` probe. Each is
     also kept as a :class:`MadeRip`, an app rip with the title the last
     ``album`` step set (none once a release is loaded afresh).
+
+    An ``answer-dialog`` step that PASSED on the overwrite prompt after an app
+    rip records that rip's answer (R401, :func:`_answered`): a Cancel is no rip
+    at all, and a Replace into an earlier step's folder is a rip that leaves no
+    folder of its own.
     """
-    app = scripted = 0
     folders: set[str] = set()
     made: list[MadeRip] = []
     title: str = ""
     title_line: int | None = None
+    # True while the last rip is an app rip the overwrite prompt may still
+    # answer: one answer per rip, and none for a scripted rip.
+    open_to_answer = False
     try:
         for step in steps:
             source = getattr(step, "source", "")
@@ -208,8 +253,14 @@ def rips_made(steps: Sequence[object]) -> RipCount:
                 title, title_line = "", None
                 continue
             if verb == "rip" and outcome == "pass":
-                app += 1
                 made.append(MadeRip(_line_of(step), APP, title, title_line))
+                open_to_answer = True
+                continue
+            if verb == "answer-dialog" and outcome == "pass" and open_to_answer:
+                answer = overwrite_answers.prompt_answer(detail)
+                if answer is not None:
+                    made[-1] = _answered(made, answer)
+                    open_to_answer = False
                 continue
             if verb != "cyanrip" or "-D" not in words or "-I" in words:
                 continue
@@ -218,12 +269,31 @@ def rips_made(steps: Sequence[object]) -> RipCount:
             at = words.index("-D")
             if at + 1 >= len(words):
                 continue
-            scripted += 1
             folders.add(words[at + 1])
             made.append(MadeRip(_line_of(step), CYANRIP, words[at + 1]))
+            open_to_answer = False
     except Exception:  # noqa: BLE001 — a count for a bundle must never raise
         log.exception("could not count the run's rips")
-    return RipCount(app, scripted, len(folders), tuple(made))
+    apps = [m for m in made if m.kind == APP]
+    return RipCount(
+        app_rips=sum(1 for m in apps if m.answer != CANCELLED),
+        cyanrip_rips=len(made) - len(apps),
+        cyanrip_folders=len(folders),
+        app_cancelled=sum(1 for m in apps if m.answer == CANCELLED),
+        app_replaced=sum(1 for m in apps if m.answer == REPLACED),
+        made=tuple(made),
+    )
+
+
+def by_design_lines(rips: RipCount | None) -> list[str]:
+    """RIPLOGS.txt's part naming each ``rip`` step the overwrite prompt's answer
+    left owing no folder of its own (R401), by script line; [] for none."""
+    lines = (
+        overwrite_answers.by_design_line(m.where(), m.name, m.answer, m.into)
+        for m in (rips.made if rips is not None else ())
+    )
+    named = [f"  {line}" for line in lines if line]
+    return [overwrite_answers.BY_DESIGN_HEADING, *named] if named else []
 
 
 def _carried(entry_names: Sequence[tuple[str, bool, str]], head: str) -> bool:
@@ -299,7 +369,15 @@ def rips_without_log(
         by_folder: dict[str, list[MadeRip]] = {}
         by_title: dict[str, list[MadeRip]] = {}
         untitled: list[MadeRip] = []
+        # A Cancel owes no folder; a Replace is named with the rip whose folder
+        # it used, since its log went there (R401).
+        replaced: dict[str, list[MadeRip]] = {}
         for rip in rips.made:
+            if rip.answer == CANCELLED:
+                continue
+            if rip.answer == REPLACED:
+                replaced.setdefault(_title_key(rip.name), []).append(rip)
+                continue
             if rip.kind == CYANRIP:
                 by_folder.setdefault(Path(rip.name).name, []).append(rip)
             elif rip.name:
@@ -336,6 +414,11 @@ def rips_without_log(
             what = f"app rip(s) of {title!r}" + (
                 f" (title set at L{set_at})" if set_at is not None else ""
             )
+            if key in replaced:
+                what += (
+                    f", and {_lines_of(replaced[key])}, which the overwrite "
+                    "prompt's Replace sent into that rip's folder"
+                )
             for head, folder in found:
                 if head not in carried:
                     out.append(
@@ -349,9 +432,10 @@ def rips_without_log(
                         f"{len(group)} rip step(s) and {len(found)} folder(s) "
                         f"found for this title ({len(carried)} with its log "
                         f"carried), so {spare} of these steps left no folder of "
-                        "their own: a rip the overwrite prompt sent into an "
-                        "earlier step's folder, or one it cancelled, leaves one "
-                        "log for several steps"
+                        "their own, and the run's record has no overwrite answer "
+                        "for them (R401): a rip that wrote nothing, a folder the "
+                        "scan did not find, or an answer the record does not "
+                        "name (`answer-dialog ok`)"
                     )
                 else:
                     said = (
@@ -443,6 +527,7 @@ def tally_text(
                 else "Rips this run made: NOT DETERMINED (the run's record could "
                 "not be read), so there is nothing to count the logs against."
             ),
+            *by_design_lines(rips),
             f"Rip folders this session's scan found: {len(heads)}"
             + (
                 f" ({dropped_by_scan} more dropped by the scan's cap)"

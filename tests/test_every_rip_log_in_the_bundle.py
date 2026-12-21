@@ -24,10 +24,16 @@ from evidence_paths import evidence
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from platterpus import chase_log_tally, evidence_bundle, rip_log_tally
+from platterpus import (
+    chase_log_tally,
+    evidence_bundle,
+    overwrite_answers,
+    rip_log_tally,
+)
 from platterpus.chase_record import attempt_block
 from platterpus.evidence_bundle import BundleEntry, build_bundle
 from platterpus.rip_log_tally import RipCount, rips_made, tally_text
+from platterpus.run_bundle_records import gather
 from platterpus.test_session import (
     ALBUM_FOLDER_LIMIT,
     finish_session,
@@ -35,7 +41,7 @@ from platterpus.test_session import (
     prepare_session,
     session_album_dirs,
 )
-from platterpus.uiscript.report import Outcome
+from platterpus.uiscript.report import Outcome, RunReport, StepRecord
 from platterpus.verified_read_chase import chase_log_section
 from platterpus.workers.chase_passes import keep_chase_logs
 
@@ -377,14 +383,28 @@ def test_the_session_bundle_names_the_rips_without_a_log(tmp_path: Path) -> None
     assert "L11" not in record.split("WHICH RIPS")[1], record
 
 
+#: What `answer-dialog` records for the overwrite prompt's Cancel and Replace
+#: (`runner._do_answer_dialog`), byte for byte as the Full acceptance runs of
+#: rounds 40 to 43 recorded them at L900 and L904 (`evidence` branch,
+#: `docs/handshake/artifactsround43/round43fullscriptreport.json`, read
+#: 2026-12-21; no fixture carries one). The round 32 run's record of the third
+#: answer, a fixture, holds the shape below.
+_CANCEL = "clicked 'Cancel' on 'Album already ripped' (matched 'Album already ripped')"
+_REPLACE = (
+    "clicked 'Replace' on 'Album already ripped' (matched 'Album already ripped')"
+)
+
+
 @settings(max_examples=200, deadline=None)
 @given(
     st.lists(
         st.tuples(
-            st.sampled_from(["album", "rip", "cyanrip -D", "pick-release", "x"]),
+            st.sampled_from(
+                ["album", "rip", "cyanrip -D", "pick-release", "answer-dialog", "x"]
+            ),
             st.text(max_size=40),
             st.sampled_from(list(Outcome)),
-            st.text(max_size=60),
+            st.one_of(st.text(max_size=60), st.sampled_from([_CANCEL, _REPLACE])),
         ),
         max_size=12,
     )
@@ -397,9 +417,218 @@ def test_counting_and_naming_never_raise(
         for n, (verb, words, outcome, detail) in enumerate(rows)
     ]
     rips = rips_made(steps)
+    assert 0 <= rips.app_replaced <= rips.app_rips, rips
     heads = rip_log_tally.album_heads([Path("/r/a"), Path("/r/b (2)")])
     assert rip_log_tally.rips_without_log([], heads, rips) is not None
     assert tally_text([], [Path("/r/a")], rips).startswith("RIP LOGS IN THIS BUNDLE")
+
+
+# --- TASKS R401: the overwrite prompt's Cancel and Replace owe no folder ---------
+#
+# The owner's Full acceptance run of 0.7.138 with `.39`, 2026-12-19: RIPLOGS.txt
+# said "SHORT BY 2: the run's record names 94 rip folder(s) and 92 log(s) are
+# carried", and the two were section H2's, by design: L1576 rips the title,
+# L1581's Cancel starts nothing, L1585's Replace rips into L1576's folder. The
+# first three tests go through the real bundle builder (`gather` reads the run's
+# report, `finish_session` packs it), so the count is the one a bundle carries.
+
+_OW = "overwrite answers 20261219t130318 platterpus-fork-gb01dfff"
+
+
+def _step(line: int, source: str, detail: str = "") -> StepRecord:
+    return StepRecord(line, source, Outcome.PASS, detail)
+
+
+def _overwrite_steps(*, answers: bool, title: str = _OW) -> list[StepRecord]:
+    """Section H2's steps as the 2026-12-19 run recorded them, after a plain rip
+    of another title; with ``answers`` False, the same three `rip` steps and no
+    overwrite answer in the record (the floor case)."""
+    steps = [
+        _step(1500, "album Other", "album title set to 'Other'"),
+        _step(1501, "rip", "start requested"),
+        _step(
+            1575,
+            "album overwrite answers (run) (ripper)",
+            f"album title set to {title!r}",
+        ),
+        _step(1576, "rip", "start requested"),
+        _step(1577, "wait-for-rip 3600", "the rip finished"),
+        _step(1581, "rip", "start requested"),
+        _step(1582, "answer-dialog click=cancel 120 Album already ripped", _CANCEL),
+        _step(1583, "expect-no-rip", "no rip started"),
+        _step(1585, "rip", "start requested"),
+        _step(1586, "answer-dialog click=replace 120 Album already ripped", _REPLACE),
+        _step(1587, "wait-for-rip 3600", "the rip finished"),
+    ]
+    return [s for s in steps if answers or not s.source.startswith("answer-dialog")]
+
+
+def _riplogs_of_run(
+    tmp_path: Path, steps: list[StepRecord], folders: list[str]
+) -> tuple[str, str, str]:
+    """RIPLOGS.txt, UNGRADED.txt and MANIFEST.txt of the bundle a run with these
+    steps and these rip folders on disk gets, through `gather` and
+    `finish_session`."""
+    for name in folders:
+        _rip(tmp_path / "out", name, mtime=3_000.0)
+    report = RunReport(started_at="2026-12-19T13:03:18+00:00", app_version="v")
+    report.steps.extend(steps)
+    records = gather(
+        report=report,
+        diagnostics="diagnostics",
+        components="{}",
+        settings="{}",
+        windows_to_front="none\n",
+        log_path=None,
+        config_path=None,
+        run_dir=None,
+        device="",
+    )
+    layout = plan_session(home=tmp_path / "home", stamp="20261219T130318Z")
+    prepare_session(layout)
+    result = finish_session(
+        layout,
+        sources=[],
+        album_dirs=session_album_dirs([tmp_path / "out"], since=2_000.0),
+        records=records,
+    )
+    assert result.ok and result.path is not None, result.error
+    return (
+        _text(result.path, rip_log_tally.RECORD_NAME),
+        _text(result.path, "UNGRADED.txt"),
+        _text(result.path, "MANIFEST.txt"),
+    )
+
+
+def test_the_overwrite_prompts_cancel_and_replace_owe_no_folder(
+    tmp_path: Path,
+) -> None:
+    """The regression, in the 2026-12-19 run's shape: three `rip` steps of one
+    title, a Cancel and a Replace recorded, one folder. Complete, not short, and
+    the two steps named as the design they are."""
+    riplogs, ungraded, manifest = _riplogs_of_run(
+        tmp_path, _overwrite_steps(answers=True), ["Other", _OW]
+    )
+    assert "SHORT BY" not in riplogs, riplogs
+    assert (
+        "Every rip folder the run's record names has its log here (2 carried for 2)."
+        in riplogs
+    ), riplogs
+    assert (
+        f"L1581: app rip of {_OW!r}: the overwrite prompt's Cancel started no rip, "
+        "so no folder" in riplogs
+    ), riplogs
+    assert (
+        f"L1585: app rip of {_OW!r}: the overwrite prompt's Replace ripped into "
+        "L1576's folder, so no folder of its own" in riplogs
+    ), riplogs
+    which = riplogs.split("WHICH RIPS LEFT NO LOG HERE")[1]
+    assert "none: every rip of the run's record has its folder's log here" in which
+    assert "L1581" not in ungraded and "L1585" not in ungraded, ungraded
+    assert (
+        "3 rip(s): 3 app rip(s) and 0 cyanrip rip(s) into 0 folder(s); by design, "
+        "1 app rip(s) went into an earlier step's folder" in manifest
+    ), manifest
+
+
+def test_three_rips_of_one_title_with_no_answer_recorded_are_still_short(
+    tmp_path: Path,
+) -> None:
+    """The floor: the same three `rip` steps and one folder, and no overwrite
+    answer in the run's record. Nothing explains the missing two, so the count
+    still says so and names them; a fix that matched on the title alone, or
+    found no answer and called that design, fails here."""
+    riplogs, _ungraded, _manifest = _riplogs_of_run(
+        tmp_path, _overwrite_steps(answers=False), ["Other", _OW]
+    )
+    assert "SHORT BY 2: the run's record names 4 rip folder(s) and 2 log(s)" in (
+        riplogs
+    ), riplogs
+    assert "By design" not in riplogs, riplogs
+    assert (
+        f"L1576, L1581, L1585: app rip(s) of {_OW!r} (title set at L1575): 3 rip "
+        "step(s) and 1 folder(s) found" in riplogs
+    ), riplogs
+    assert "2 of these steps left no folder of their own" in riplogs, riplogs
+
+
+def test_a_replace_whose_folder_is_missing_is_still_short(tmp_path: Path) -> None:
+    """A Replace owes no folder of its OWN, never no folder at all: the folder it
+    went into is still owed. Here L1576's folder is not on disk (so L1585's log
+    is missing with it), and a Replace with no earlier rip of its title in the
+    run (L1601: the folder it replaced was there before the run) owes that
+    folder as any rip does. Two short, each named."""
+    steps = [
+        *_overwrite_steps(answers=True),
+        _step(1600, "album Before the run", "album title set to 'Before the run'"),
+        _step(1601, "rip", "start requested"),
+        _step(1602, "answer-dialog click=replace 120 Album already ripped", _REPLACE),
+    ]
+    riplogs, ungraded, _manifest = _riplogs_of_run(tmp_path, steps, ["Other"])
+    assert "SHORT BY 2: the run's record names 3 rip folder(s) and 1 log(s)" in (
+        riplogs
+    ), riplogs
+    assert (
+        f"L1576: app rip(s) of {_OW!r} (title set at L1575), and L1585, which the "
+        "overwrite prompt's Replace sent into that rip's folder: no folder named "
+        "for this title was found on disk" in riplogs
+    ), riplogs
+    assert (
+        "L1601: app rip(s) of 'Before the run' (title set at L1600): no folder "
+        "named for this title" in riplogs
+    ), riplogs
+    assert "L1601: app rip of" not in riplogs, "no earlier rip: not by design"
+    assert "L1576" in ungraded and "L1601" in ungraded, ungraded
+
+
+def test_a_real_run_records_its_overwrite_answer_in_the_shape_read() -> None:
+    """The answer is read from what a run REALLY recorded, not from a string a
+    test wrote: the round 32 Full acceptance run answered the prompt with *Rip
+    to a new folder* (L783), which leaves a folder of its own, so it is read
+    and owes one."""
+    path = evidence("docs/handshake/artifactsround32/round32fullscriptreport.json")
+    raw = json.loads(path.read_text(encoding="utf-8"))["steps"]
+    steps = [
+        StepRecord(s["line_no"], s["source"], Outcome(s["outcome"]), s["detail"])
+        for s in raw
+    ]
+    answer = next(s for s in steps if s.line_no == 783)
+    assert answer.source.startswith("answer-dialog click=new"), answer.source
+    assert overwrite_answers.prompt_answer(answer.detail) == "rip to a new folder"
+    rips = rips_made(steps)
+    assert rips.app_cancelled == 0 and rips.app_replaced == 0, rips
+    new_folder = next(m for m in rips.made if m.line == 782)
+    assert new_folder.answer == "" and new_folder.kind == rip_log_tally.APP
+    # The same record, its answer turned into the other two, is read as each.
+    assert (
+        overwrite_answers.prompt_answer(
+            answer.detail.replace("'Rip to a new folder'", "'Cancel'")
+        )
+        == "cancel"
+    )
+    assert overwrite_answers.prompt_answer(_REPLACE) == "replace"
+
+
+@settings(max_examples=300, deadline=None)
+@given(
+    st.one_of(
+        st.text(max_size=120),
+        st.builds(
+            lambda verb, label, title, tail: (
+                f"{verb} {label!r} on {title} (matched {tail}"
+            ),
+            st.sampled_from(["clicked", "dismissed", "accepted"]),
+            st.text(max_size=30),
+            st.one_of(st.just(repr(overwrite_answers.OVERWRITE_PROMPT)), st.text()),
+            st.text(max_size=20),
+        ),
+    )
+)
+def test_reading_an_overwrite_answer_never_raises(detail: str) -> None:
+    """The answer's reader parses a step's recorded detail: it never raises, and
+    what it returns is a casefolded label or None."""
+    got = overwrite_answers.prompt_answer(detail)
+    assert got is None or got == got.casefold()
 
 
 # --- TASKS R375: the chase re-reads, counted, and where their logs are ----------
