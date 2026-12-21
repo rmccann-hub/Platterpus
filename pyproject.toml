@@ -30,7 +30,6 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -257,7 +256,7 @@ extend-exclude = ["src/platterpus/adapters/accuraterip_offsets_data.py", "*.md"]
 
 [tool.ruff.lint]
 # E/W=pycodestyle, F=pyflakes, I=isort (import order), B=flake8-bugbear
-# (likely-bug patterns), UP=pyupgrade (modern 3.11+ syntax).
+# (likely-bug patterns), UP=pyupgrade (modern syntax for `target-version`, 3.12+).
 select = ["E", "F", "W", "I", "B", "UP", "N801", "N802", "N804", "N805", "S", "DTZ", "BLE001", "RUF100"]
 # `S` (flake8-bandit, security) and `DTZ` (naive datetimes) ON since 2026-10-27,
 # external review item 3.4, ruff 0.15.22. Measured before turning them on: 80

@@ -673,6 +673,27 @@ def test_every_copy_of_the_one_line_summary_is_the_same_sentence(
     assert APP_SUMMARY in capsys.readouterr().out
 
 
+def test_the_python_classifiers_start_at_the_supported_floor() -> None:
+    """TASKS R399: `pyproject.toml` still listed "Python :: 3.11" seven weeks
+    after 3.12 became the floor (PLANNING KDD-46, 2026-11-02), so the package's
+    own metadata claimed a version `requires-python` refuses. The classifiers
+    start at the floor and name no version below it."""
+    import tomllib
+
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text("utf-8"))
+    floor = re.fullmatch(r">=3\.(?P<minor>\d+)", project["project"]["requires-python"])
+    assert floor is not None, project["project"]["requires-python"]
+    minors = [
+        int(m.group("minor"))
+        for c in project["project"]["classifiers"]
+        if (
+            m := re.fullmatch(r"Programming Language :: Python :: 3\.(?P<minor>\d+)", c)
+        )
+    ]
+    assert minors, "no `Programming Language :: Python :: 3.N` classifier"
+    assert min(minors) == int(floor.group("minor")), minors
+
+
 # --- The icon sizes, in the folders desktops read (TASKS R395) -------------
 #
 # python-appimage 1.4.7 installs ONE icon on its own: the first `<Icon=>.png` or
