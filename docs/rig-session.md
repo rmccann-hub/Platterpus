@@ -19,31 +19,25 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 41's run: one Full acceptance run with `.34`, then the over-read probe.** Round 41 is
-open on the fork's `.34` (`0.9.4-rc3+platterpus.34`, `cyanrip@fb28088`), which its
-pin moved to at the fork's lap 3 S9 and our lap 4 S4; Platterpus 0.7.127 names it as
-the build under test. The round closes on G1 to G4 (the fork's lap 3 S10, our lap 4
-S5); the run supplies G1 to G3, and G4 is protocol v10 landing in both trees.
+**Round 46's run is done; the next one is named by the round's newest lap.** Round 46
+is open on the fork's `.39` (`cyanrip@b01dfff`), the build Platterpus 0.7.138 names as
+under review. Its run, the owner's Full acceptance run of `.39` with 0.7.138, ran from
+2026-12-19T13:03:18Z to its last step at 2026-12-20T03:37:17Z and is filed (the
+manifest rows of `902c28a9`). What the round still asks of the rig, if anything, is in
+its newest laps under [`docs/handshake/`](handshake/); `python3 scripts/handshake.py
+--status` says which round is open and what blocks its close.
 
-1. **Update to 0.7.127 and install `.34`** (*A Full acceptance run, in general* below):
-   **Help → About Platterpus** must show `commit fb28088` on its *Installed* line.
-2. **Tools → Run tests…**, **Full acceptance**, on the reference disc in
-   the BDR-209D. Its default whole-disc rip is the round's rip: G1 reads
-   `drive_declared.read_performance` from its record, G2 its AccurateRip verdicts.
-   Section P runs the cache probe, so no separate cache test is asked for. Upload the
-   bundle as usual; the fork files it for G3.
-3. **Then, and only after the Full acceptance run's bundle is uploaded, the over-read probe**
-   (**Tools → Run tests…**, **Over-read probe**, **Run**; or
-   `--run-script overreadprobe` on the AppImage; the exception in *Before any run*
-   below): one bounded `-O` read
-   of the last track and one of track 1, which the fork's round 41 lap 1 S20 asked
-   for and STATUS-OPEN `overread-bounded` waits on. It is not one of G1 to G4. It
-   runs last so that a drive that stalls cannot cost the Full acceptance run.
+The steps a Full acceptance run leaves to a person afterwards are the User Guide's
+*By hand, during and after a Full acceptance run* (**Help → User Guide**): **Close the
+console mid-rip** with the disc you started with still in, then **Disc census** after
+a suspend, after a restart and after a power-off, sending each bundle.
 
 ## Earlier rounds' sheets
 
-Round 39's five-rip run (run 2026-11-11) and round 38's drive test (run 2026-11-09 and
-2026-11-10) moved to [`archive/rig-session-e531a33.md`](archive/rig-session-e531a33.md)
+Round 41's run (one Full acceptance run with `.34` through 0.7.127, then the over-read
+probe, both run on 2026-11-17) was this sheet's subject until 2026-12-21; that text is
+`git show 8163c123:docs/rig-session.md`. Round 39's five-rip run (run 2026-11-11) and
+round 38's drive test (run 2026-11-09 and 2026-11-10) moved to [`archive/rig-session-e531a33.md`](archive/rig-session-e531a33.md)
 and [`archive/rig-session-5cc1c6b.md`](archive/rig-session-5cc1c6b.md) on 2026-11-16,
 after their rounds closed, as earlier sheets did.
 
@@ -86,8 +80,7 @@ settle*.
 
 ## A Full acceptance run, in general
 
-When a handshake round asks for a Full acceptance run (phase 4 above is one), the steps are phase
-4's: update, install the build under test if the round names one (**Settings → Change cyanrip build…**, then check **Help → About Platterpus** shows the same
+When a handshake round asks for a Full acceptance run, the steps are: update, install the build under test if the round names one (**Settings → Change cyanrip build…**, then check **Help → About Platterpus** shows the same
 commit on its *Installed* line as on its *Build under test* line), then **Tools → Run tests…**, **Full acceptance**. Only a Full acceptance run counts as evidence; Quick
 and Standard check the setup. The next version gate is **0.8.1**: two `full-green` rows
 on at least two machines and two distros (`docs/testing.md` §5B). `-Z` is on in dynamic
@@ -98,4 +91,4 @@ hours, so a damaged disc's re-reads end by their own limits rather than by the r
 
 ---
 
-*Last updated for Platterpus v0.7.137.*
+*Last updated for Platterpus v0.7.138.*

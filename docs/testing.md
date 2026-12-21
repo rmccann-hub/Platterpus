@@ -49,7 +49,7 @@ the point: **we do not pretend CI proves the app rips a disc.**
 | **Startup smoke** | `pytest` + offscreen Qt | the real `app.main()` entry point comes up headless (composition root, real adapters, a turn of the real event loop), with probes stubbed for hermeticity. `test_app_smoke.py` asserts the window composes (menus + widgets) and the launch dependency check applies **on the GUI thread** with no cross-thread Qt warnings — it caught a real off-thread-apply bug unit tests couldn't. |
 | **Property-based** | `hypothesis` | invariants over huge input spaces — see §4. |
 | **Packaging smoke** | `appimage.yml` | the built AppImage starts and answers `--version` (which exits before any Qt window), and its bundled `sigstore` verifier runs on a genuine attestation (`scripts/check_bundled_verifier.py`); `test_build_harness.py` guards the recipe. |
-| **Supply-chain / audit** | `ci.yml` + `mutation.yml` | gating `pip-audit` (dependency CVEs), the server-side media-guard (rule 9's CI backstop), the `tests-touched` gate (rule 1's backstop: it fails when `src/platterpus` changes with no change under `tests/` and no `[no-test-needed] <reason>`; advisory when the 2026-07-08 audit added it, gating since 2026-08-20), the gating `gitleaks` job (secret scanning over the full history) and the gating `sbom` job (a CycloneDX inventory of what ships, with a component floor), and the weekly non-gating mutation run — from the 2026-07-08 trust audit ([trust-audit-2026-07-08.md](archive/trust-audit-2026-07-08.md)). |
+| **Supply-chain / audit** | `ci.yml` + `mutation.yml` | gating `pip-audit` (dependency CVEs), the server-side media-guard (rule 9's CI backstop), the `tests-touched` gate (rule 1's backstop: it fails when `src/platterpus` changes with no change under `tests/` and no `[no-test-needed] <reason>`; advisory when the 2026-07-08 audit added it, gating since 2026-08-20), the gating `gitleaks` job (secret scanning over the full history), the gating `sbom` job (a CycloneDX inventory of what ships, with a component floor), the gating `lock-check` and `lock-install` jobs (every hashed lock regenerates byte for byte and installs with `--require-hashes`, required since 2026-10-28), and the weekly non-gating mutation run — from the 2026-07-08 trust audit ([trust-audit-2026-07-08.md](archive/trust-audit-2026-07-08.md)). |
 | **Manual / hardware** | [test-plan.md](test-plan.md) | a real rip, CTDB verify CRC, the drive-setup wizard screens (Test 3), the read-effort/CD-Extra/companion-log cases (Tests 12–14), the GUI screenshot. Gated work that the cloud env can't validate. |
 
 ## 3. The five-tier case taxonomy (apply to every feature)
@@ -5032,6 +5032,10 @@ is about. The gates written on the day are
 
 ## 7. Commands
 
+![Where the tests run, in three columns. On your machine, python3 scripts/check.py runs lint (ruff check), format (ruff format --check), types (mypy) and tests (pytest) with the coverage floor. CI, on every push and pull request, runs the test job on each supported Python, with the coverage floor on the newest and a floor on the number of tests collected; ui-conformance once; and lint, typecheck and the rest of the ruleset's required checks, read live. Beyond the gate: the weekly mutation sweep, scripts/mutation_sweep.py, which never gates a merge; scripts/revert_probe.py, which reverts a fix and runs its tests and answers detected, VACUOUS, REFUSED or NO EVIDENCE; and real hardware, the Full acceptance run, the only run that counts as evidence.](diagrams/test-gates.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/workflow.py`); `check.py`'s gate names and coverage floor and CI's Python versions are read from `scripts/check.py` and `ci.yml` (the collected-tests floor is named by its file, not its number, which rises with nearly every change), and `tests/test_diagrams.py` fails while the committed file is stale.* In words: run `scripts/check.py` before a push; CI runs the same gates on every supported Python with the two floors; mutation testing, revert probes and the hardware run answer what a green suite cannot.
+
 ```bash
 # Fast local loop (no coverage overhead):
 pytest
@@ -5051,7 +5055,8 @@ python3 scripts/mutation_sweep.py --target src/platterpus/verdict.py \
 
 Install the test tooling with the dev extra: `pip install -e ".[dev]"`
 (brings in `pytest`, `pytest-cov`, `pytest-xdist`, `hypothesis`,
-`cyclonedx-python-lib`, `ruff`, `mypy`).
+`cyclonedx-python-lib`, `ruff`, `mypy` and `pip-audit`; the list is `pyproject.toml`'s
+`dev` extra).
 
 **After filing a lap or editing a handshake record, run every test that reads
 one, not a hand-picked few** (2026-12-17 and 2026-12-19): about sixty-six test

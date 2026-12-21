@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Post-clone setup for Platterpus development.
 #
-# Run this once after cloning the repo. It creates a Python virtual
-# environment in .venv/, upgrades pip, and installs the package in
-# editable mode so changes to src/platterpus/ are picked up live.
+# Run this once after cloning the repo. It turns on the repository's git
+# hooks, creates a Python virtual environment in .venv/, upgrades pip,
+# installs the package in editable mode so changes to src/platterpus/ are
+# picked up live, links ~/.local/bin/platterpus to it, and adds a
+# Platterpus entry to your application menu (and Desktop, if you have one).
 #
 # Usage:
 #   bash dev-setup.sh             # set up venv + install runtime deps
-#   bash dev-setup.sh --dev       # also install pytest (for running tests)
+#   bash dev-setup.sh --dev       # also install the dev tools (pytest,
+#                                 # ruff, mypy: the dev extra)
+#   bash dev-setup.sh --help      # this text
 #
 # Re-running is safe — uses an existing .venv if present.
 
@@ -21,7 +25,10 @@ for arg in "$@"; do
     case "$arg" in
         --dev)  INSTALL_DEV=1 ;;
         -h|--help)
-            sed -n 's/^# \?//p' "$0" | head -15
+            # The header comment only: from line 2 to the first line that is
+            # not a comment (the old `head -15` of every comment in the file
+            # printed the shebang and the section markers below).
+            awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"
             exit 0
             ;;
         *)
@@ -57,7 +64,7 @@ pip install --upgrade pip --quiet
 
 # --- Install the package ---
 if [ "$INSTALL_DEV" -eq 1 ]; then
-    echo "Installing platterpus in editable mode (with dev extras: pytest)..."
+    echo "Installing platterpus in editable mode (with the dev extra: pytest, ruff, mypy)..."
     pip install -e ".[dev]"
 else
     echo "Installing platterpus in editable mode..."

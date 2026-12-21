@@ -156,8 +156,8 @@ focus.
 - 🟡 **Amber — "M of N tracks verified"** — some tracks matched and some didn't.
   When some tracks matched, the disc is in AccurateRip, so the banner names each
   track that differs from AccurateRip's entry: most likely a misread this time.
-  Check the per-track table and consider re-ripping (the **Max reads to confirm
-  a shaky track** setting helps marginal discs). If AccurateRip has an entry for
+  Check the per-track table and consider re-ripping (the **Extra matching reads
+  to trust a track** setting helps marginal discs). If AccurateRip has an entry for
   the disc and *no* track matched it, the banner is amber too: a wrong read
   offset or misreads look like that.
 - ⚪ **Grey — "no tracks matched the database"** — normal for a disc nobody has
@@ -320,8 +320,8 @@ nearest goal, for example "Output format differs from Fast verified".
 
 - **Goal** — pick what you want the rip to be and the format/verification/quality
   options snap to good values for it: *Fast verified* (lossless, fully verified
-  — the recommended default), *Archival exact* (the same checks, plus the
-  smallest lossless files), or *Portable* (an MP3 copy for phones). You can still
+  — the recommended default), *Archival exact* (the same checks, with every
+  track read again until three reads are identical, EAC's Test & Copy; slower), or *Portable* (an MP3 copy for phones). You can still
   tweak any individual option below — that switches the Goal to *Custom*.
 - **Output format** — *FLAC* (the lossless archival master, always produced),
   *WavPack* (also lossless, with tags), *MP3* (best-quality VBR for phones), or
@@ -479,7 +479,7 @@ nearest goal, for example "Output format differs from Fast verified".
   The original is kept beside it as `<name>.flac.before-ctdb-repair`, the logs are
   left as the record of the read, and the Details tab says what was repaired — or,
   when it could not be, why, and what you can do (clean the disc and rip again, or
-  try another drive). Any MP3, WavPack or WAV copies are made again from the
+  try another drive). Any copies in other formats are made again from the
   repaired FLAC. Off: a difference is reported and the files are left as ripped.
 - **Send verified rips to CTDB** — **off, and greyed out in this version.** It
   will send each whole-disc rip that AccurateRip verified on every track, with no
@@ -653,8 +653,8 @@ in the folder of files to send (Help → Report a problem → Open the folder of
 
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
-Removes everything the app installed: shortcuts, the cyanrip/metaflac/flac
-commands, the ripping container, and the app's own settings and logs. Under
+Removes everything the app installed: shortcuts, the
+cyanrip/metaflac/flac/cd-paranoia commands, the ripping container, and the app's own settings and logs. Under
 **Keep**, tick what to leave in place: *My settings and measured drive data*,
 *Logs, test runs and report bundles*, and *MusicBrainz Picard* (only a Picard
 Platterpus installed is ever removed; one from your app store stays, with its
@@ -683,8 +683,8 @@ this disc**. Once the drive has an offset, that button reads **Check the offset
 with this disc** and checks the saved value against the disc. A searched value
 is saved only when two or more of the disc's tracks agree on it, and it never
 replaces an offset you typed or one a rip has already confirmed. You can always
-type an offset into **Read offset (samples)** by hand. The value is saved to the
-app's own settings and applied to every rip (cyanrip's read-offset option). Do
+type an offset into **Read offset (samples)** by hand. The value is saved for this
+drive and applied to every rip it makes (cyanrip's read-offset option). Do
 this once per drive.
 
 This window is the one place the offset is changed; Settings only shows it. Below
@@ -984,7 +984,7 @@ copy it out of the window.
 There is also **`--run-script FILE`** to run one batch for a single launch
 without changing your settings, and **`--rig-session FOLDER`**, which runs the
 whole unattended hardware-session harness — both versions, `--doctor`, the
-ripper's own `--cache-probe` probe (a rip never sends it) and its `--diagnostics` record, pre-gap screening,
+ripper's own `--diagnostics` record (a rip never sends it; not its `--cache-probe`, which rips the whole disc), pre-gap screening,
 a library audit and the handshake status — writing one artifact per step into
 FOLDER. Neither needs a source checkout; they work from the AppImage.
 
