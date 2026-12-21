@@ -19,9 +19,9 @@ with nothing sent and nobody asked (INFO, never FAIL).
 A request that opened the tray, and the button step always, then wait for the
 rip to end, read how it ended, and ask the drive off the GUI thread whether its
 tray is open; an open tray is said plainly, closed and waited for. Threading:
-the eject, the status read and the close run on daemon threads; the waits and
-the reads of the rip's output and status line run in the step's predicate, on
-the GUI thread (the runner's tick).
+the eject, the status read, the rip's record (R402) and the close are read or
+run on daemon threads; the waits and the reads of the rip's output and status
+line run in the step's predicate, on the GUI thread (the runner's tick).
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, Final
 
 from platterpus.drive_tray import TrayCycle
 from platterpus.uiscript import locked_eject as le
+from platterpus.uiscript import locked_eject_record as ler
 from platterpus.uiscript.report import Outcome
 
 if TYPE_CHECKING:
@@ -95,6 +96,8 @@ class _Run:
     worker: object = None
     rip_ended_at: float = 0.0
     opened_after_s: float | None = None
+    #: The rip's own record, read on a helper thread once the rip ends (R402).
+    record: _Job | None = None
 
 
 class LockedEjectVerbsMixin:
@@ -253,6 +256,7 @@ class LockedEjectVerbsMixin:
                     run.tray_open,
                     changed=le.media_changed(self._rip_output_lines(run.worker)),
                     opened_after_s=run.opened_after_s,
+                    record=ler.as_reading(run.record.value if run.record else None),
                 )
             closed = run.closing.value if run.closing is not None else None
             rest = le.rest_words(
@@ -327,10 +331,14 @@ class LockedEjectVerbsMixin:
                     run.tray_open = run.opened_by_request
                     return finish()
                 run.probing = _start(lambda: drive_media.probe_disc_status(run.device))
+                if run.kind == "press" and not run.not_measured:  # R402: off the GUI
+                    paths = ler.record_paths(run.worker)
+                    run.record = _start(lambda: ler.load_records(paths))
                 run.phase = "probing"
                 return False
             if run.phase == "probing":
-                if run.probing is None or not run.probing.done.is_set():
+                pending = [j for j in (run.probing, run.record) if j is not None]
+                if run.probing is None or not all(j.done.is_set() for j in pending):
                     return False
                 found = run.probing.value == drive_media.OPEN
                 run.tray_open = found or run.opened_by_request

@@ -140,21 +140,46 @@ def lock_bits(record: object) -> tuple[bool | None, bool | None]:
         if not isinstance(pages, list):
             return None, None
         for reply in pages:
-            if (
-                isinstance(reply, Mapping)
-                and reply.get("page_control") == "current"
-                and reply.get("answered")
-                and isinstance(reply.get("bytes"), str)
-            ):
-                page = drive_speed_state.capabilities_page(reply["bytes"])
-                if page is not None and len(page) > _LOCK_BYTE:
-                    byte = page[_LOCK_BYTE]
-                    return bool(byte & _LOCK_SUPPORTED_BIT), bool(
-                        byte & _LOCK_STATE_BIT
-                    )
+            if isinstance(reply, Mapping) and reply.get("page_control") == "current":
+                bits = _reply_lock_bits(reply)
+                if bits is not None:
+                    return bits
         return None, None
     except (AttributeError, TypeError, ValueError):
         return None, None
+
+
+def lock_bits_at_exit(record: object) -> tuple[bool | None, bool | None]:
+    """``(lock supported, lock state)`` from ``declared_at_exit``'s page 2Ah. Never raises.
+
+    ``/16``'s; cyanrip asks it before it lets its own lock go
+    (``cyanrip@b01dfff:src/cyanrip_main.c:6333``, then ``cyanrip_ctx_end`` at
+    ``:6350``, whose ``crip_tray_unlock`` is at ``:609``; TASKS R402). ``(None,
+    None)`` with no answered page: a run that did not reach its end, or older.
+    """
+    try:
+        declared = record.get("drive_declared") if isinstance(record, Mapping) else None
+        at_exit = (
+            declared.get("declared_at_exit") if isinstance(declared, Mapping) else None
+        )
+        reply = (
+            at_exit.get("capabilities_page") if isinstance(at_exit, Mapping) else None
+        )
+        return _reply_lock_bits(reply) or (None, None)
+    except (AttributeError, TypeError, ValueError):
+        return None, None
+
+
+def _reply_lock_bits(reply: object) -> tuple[bool, bool] | None:
+    """Page 2Ah byte 6's two bits from one answered MODE SENSE (10) reply, or None."""
+    if not isinstance(reply, Mapping) or not reply.get("answered"):
+        return None
+    data = reply.get("bytes")
+    page = drive_speed_state.capabilities_page(data) if isinstance(data, str) else None
+    if page is None or len(page) <= _LOCK_BYTE:
+        return None
+    byte = page[_LOCK_BYTE]
+    return bool(byte & _LOCK_SUPPORTED_BIT), bool(byte & _LOCK_STATE_BIT)
 
 
 def from_probe(
