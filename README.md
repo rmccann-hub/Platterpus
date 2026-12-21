@@ -212,7 +212,7 @@ full, and how to compare the new rip with the last one.
 
 ## At a glance
 
-**What is in it.** **No-terminal first-run setup** (the AppImage adds itself to your menu; a guided wizard installs the ripping stack), **read-offset auto-fill** from the bundled AccurateRip drive list, **cyanrip as the single ripping backend** (KDD-18; the Platterpus fork is KDD-32/33), **multiple output formats** (FLAC is always the lossless master; WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis and AAC are derived from it), **goal presets** (Fast Verified / Archival Exact / Portable), an at-a-glance **verification verdict** (AccurateRip + CTDB) with a JSON rip report beside the log, **in-app updates**, **cover art** from the Cover Art Archive, **filing finished rips into your library folder**, and an **EAC-compatible companion log**, written beside every rip by default (as Exact Audio Copy writes its own), with a per-track EAC CRC32 column. It is validated on real hardware (Bazzite, Pioneer BDR-209D). This is an early release for wider testing: expect rough edges, and please [open an issue](https://github.com/rmccann-hub/Platterpus/issues) for anything you hit.
+**What is in it.** **No-terminal first-run setup** (the AppImage adds itself to your menu; a guided wizard installs the ripping stack), **read-offset auto-fill** from the bundled AccurateRip drive list, **cyanrip as the single ripping backend** (KDD-18; the Platterpus fork is KDD-32/33), **multiple output formats** (FLAC is always the lossless master; WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis and AAC are derived from it), **goal presets** (Fast verified / Archival exact / Portable), an at-a-glance **verification verdict** (AccurateRip + CTDB) with a JSON rip report beside the log, **in-app updates**, **cover art** from the Cover Art Archive, **filing finished rips into your library folder**, and an **EAC-compatible companion log**, written beside every rip by default (as Exact Audio Copy writes its own), with a per-track EAC CRC32 column. It is validated on real hardware (Bazzite, Pioneer BDR-209D). This is an early release for wider testing: expect rough edges, and please [open an issue](https://github.com/rmccann-hub/Platterpus/issues) for anything you hit.
 
 - **Linux only.** Primary target is Bazzite KDE Plasma 6; should work on any modern desktop Linux running Qt 6 (Fedora, Arch, Ubuntu, Tumbleweed).
 - **Runs cyanrip inside Distrobox.** The GUI calls the host-exported `cyanrip` binary; it never bundles cyanrip, and the guided wizard installs it inside the container. This is intentional — see [PLANNING.md §8 KDD-07](PLANNING.md).
@@ -224,7 +224,7 @@ full, and how to compare the new rip with the last one.
 
 ### Overread on the Pioneer BDR-209D
 
-> **On the Pioneer BDR-209D, leave Overread (`-O`) off.** With it on, cyanrip stopped at the last track's lead-out for about 23 minutes (2026-07-22, reproduced the next day; stock cyanrip 0.9.3, before the fork). Platterpus only passes the flag: the read that stalled is cyanrip's. What is not yet settled is the split between the drive refusing to read past the end of the disc and cyanrip retrying that refused read for so long. It has not yet been tried on the fork's builds: the fork's `.24` reads past the edge once and writes a refused frame as silence, and `--run-script overreadprobe` is the one bounded `-O` read that will test that on this drive; it was planned for round 35, which closed on 2026-10-20 with that run still open at the drive, and no run of it is on record ([`docs/dependency-contracts.md`](docs/dependency-contracts.md)).
+> **On the Pioneer BDR-209D, leave Overread (`-O`) off: it gains nothing there.** With stock cyanrip 0.9.3, before the fork, it stopped a rip at the last track's lead-out for about 23 minutes (2026-07-22, reproduced the next day; [`docs/dependency-contracts.md`](docs/dependency-contracts.md)). The fork's builds from `.24` read past the edge once and write a refused frame as silence, and on 2026-11-17 the over-read probe (`--run-script overreadprobe`) ran `.34` with `-O` at both edges of the reference disc on this drive: each track read in under 90 seconds with no read stall, the drive refused every frame outside the disc, and the last track's CRC was the same as without `-O` ([round 41 lap 6](docs/handshake/outbound/round-41-lap-06.md), S11). Platterpus only passes the flag; the read is cyanrip's.
 
 ---
 
@@ -263,7 +263,7 @@ Mapped directly to the settings the *Archival-Grade Extraction* master guide cal
 | **Accurate Stream** drive feature | no equivalent setting. On the Platterpus fork the EAC-compatible log shows what the drive *declares*, never a measured use: `(not determined; the drive declares it supported, not measured)` (or `unsupported`). A ripper that prints no declaration, such as stock cyanrip, still reads `(not reported by the ripper)` | ➖ |
 | **Drive caches audio data** → flush cache between re-reads (cache-defeat) | libcdio-paranoia attempts cache-defeat every rip, and *Set up drive* **measures** the verdict with `cd-paranoia -A` — libcdio's own copy of that same read engine — recording a real Yes/No per drive into the EAC-compatible log (KDD-29). Since 2026-11-12 the measurement starts **by itself, once per drive**, when *Set up drive* opens with an audio CD in (it used to wait for *Analyze cache* to be pressed, so most drives never had one); the rig has not yet confirmed it. A drive not yet measured, or inconclusive, stays honestly "(unknown)", never a faked "Yes" (KDD-25) | ⚠️ |
 | **C2 error info — leave UNCHECKED** (disable, even if supported) | We don't use C2 → **exactly what the guide prescribes** | ✅ |
-| **Read sample offset correction** | applied via cyanrip `-s`, value from the bundled AccurateRip drive DB (by model, e.g. `+667`) or manual entry. Instead of EAC's one-shot "Key Disc" probe, **every rip that matches the AccurateRip consensus re-confirms the offset on your own drive** and promotes its trust line to *confirmed* (KDD-31) — the same corrected result, continuously re-proven | ✅ |
+| **Read sample offset correction** | applied via cyanrip `-s`, value from the bundled AccurateRip drive DB (by model, e.g. `+667`), found from a disc AccurateRip knows (cyanrip's `-f`, in *Set up drive* since 2026-11-25), or typed by hand. Beyond EAC's one-shot "Key Disc" probe, **every rip that matches the AccurateRip consensus re-confirms the offset on your own drive** and promotes its trust line to *confirmed* (KDD-31) — the same corrected result, continuously re-proven | ✅ |
 | **Overread into Lead-In/Lead-Out** — off unless firmware-verified | off by default, as the guide says: the few samples the read offset pushes past the disc's edge are filled with silence, which is what EAC does with overread off (tracks 1 and 14 match EAC and AccurateRip). **Settings → Configure Platterpus… → Overread** reads the real outermost samples (cyanrip `-O`) for a drive that supports it; the BDR-209D does not (above) | ✅ |
 | **Allow speed reduction** on scratches | Platterpus's adaptive read-speed ladder: a pass with read errors is re-ripped a rung slower (8×, 4×, 2×, through cyanrip `-S`). Whole-disc passes. EAC slows the drive during its own read; how, its *Extraction Technology* page does not say. A drive that takes no speed setting, like the BDR-209D, gets re-reads at its one speed | ✅ |
 | **Gap/Index — Detection Method A, Secure** | the Platterpus fork reads each pregap from the sub-channel (PR #115's reader, carried) and finds every pregap EAC finds on the reference disc, to the hundredth of a second; they are written into the cue as `INDEX 00`. **Except track 9:** since round 42 every rip reads its pregap as `94 or 95 frames (undecided)`, where EAC reads 94; the cue writes the earlier bound, 95 frames, with `REM PREGAP_UNDECIDED "94 or 95 frames"` beside it since `.36` (`docs/eac-parity.md` Part H.2, row C2) | ⚠️ |
@@ -404,12 +404,12 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **Pre-emphasis** — when a disc has pre-emphasised tracks, also make a de-emphasised copy to play (on by default; the FLAC master keeps the disc's audio as it is)
 - **HDCD** — check the finished tracks for HDCD and record the result in the log and report (on by default; the audio is never decoded)
 - **Playlist** — an M3U playlist beside the tracks, one per format made (off by default)
-- **Cover art** — fetch + embed in FLAC, save next to it, or both (defaults to *embed*); optionally also save back cover and booklet images
+- **Cover art** — fetch + embed in FLAC, save next to it, or both (defaults to *embed*); the back cover and booklet images are saved beside the files too (on by default)
 - **Embedded cover art size** — embed the cover as found (default) or scale the embedded copy down to 500–2000 px; the saved cover file keeps the original
 - **Lyrics** — off by default; when on, each track of a disc MusicBrainz identified is looked up on LRCLIB (lrclib.net, no account) after the rip, and its lyrics, timed where LRCLIB has them, are written only on an exact match by title, artist, album and length
 - **Disc ISRC** — tag each track with the ISRC its disc carries, when it carries one, instead of MusicBrainz's (on by default; the report records both)
 - **EAC-style log** — write an EAC-compatible log beside each rip (on by default; marked as generated by Platterpus, never a signed EAC log)
-- **Read offset** — shown, not edited here: it is set per drive in the drive-setup wizard (the *Set up drive…* button beside it)
+- **Read offset** — shown, not edited here: it is set per drive in the drive-setup wizard, **Settings → Set up drive…** in the menu bar
 - **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
 - **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.
 - **Also re-read tracks where only one frame matched AccurateRip** (on by default) — such a track is re-ripped like one that did not match at all.
@@ -426,7 +426,7 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 - **Picard integration** — whether *open in Picard* starts ticked in the Rip as unknown album window (off by default; it launches nothing on its own)
 - **Track template**, **Disc template (.log/.cue)**, **Track template (unknown)** and **Disc template (unknown)** (Advanced) — the folder and file names, for identified discs and for unknown ones; the Naming scheme fills the first two
 - **metaflac path** (Advanced) — the `metaflac` the app tags with; leave it as `metaflac` for the host-exported command
-- **Overread:** *Read the disc's outermost samples (overread lead-in/out)* (off by default) — ask the drive to read the disc's real outermost samples instead of writing them as silence (cyanrip `-O`). Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D it stalled a rip for about 23 minutes.
+- **Overread:** *Read the disc's outermost samples (overread lead-in/out)* (off by default) — ask the drive to read the disc's real outermost samples instead of writing them as silence (cyanrip `-O`). Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there (above).
 - **Logging** — debug logging, a verbose log for bug reports (off by default)
 - **Updates offered** (Advanced) — *Stable*, finished releases only (the default), or *Beta*, pre-releases too: what **Help → Check for updates…** offers
 
@@ -877,12 +877,13 @@ Then open a new terminal.
 
 Every optical drive reads audio slightly off from where it "should" — by a positive or negative number of samples. For bit-perfect archival rips that match AccurateRip's database, the offset for your drive has to be known so cyanrip can correct for it.
 
-**This is a one-time, in-app step for each drive — there's no terminal command for it.** cyanrip reads no config file of its own; Platterpus saves the offset for that drive, in `~/.config/platterpus/drive_profiles.json`, and passes it to cyanrip at rip time via the `-s` flag. Each drive keeps its own: a drive in the AccurateRip list gets its value on its first rip, and a drive the list does not carry asks to be set up rather than borrowing another drive's. You set it through the **drive-setup wizard**, offered once, at the first launch that finds the ripping setup ready and no offset set (on a fresh machine, the launch after *Set up Platterpus* finishes), or anytime from **Settings → Set up drive…**, which gives you two ways to get the value:
+**This is a one-time, in-app step for each drive — there's no terminal command for it.** cyanrip reads no config file of its own; Platterpus saves the offset for that drive, in `~/.config/platterpus/drive_profiles.json`, and passes it to cyanrip at rip time via the `-s` flag. Each drive keeps its own: a drive in the AccurateRip list gets its value on its first rip, and a drive the list does not carry asks to be set up rather than borrowing another drive's. You set it through the **drive-setup wizard**. On a fresh machine it opens by itself when setup finishes, if you answered **Yes** to *Install the ripping tools and set up your drive?*; on a machine whose ripping setup is already in place it is offered once, at the first launch that finds no offset set. It is always on **Settings → Set up drive…**, which gives you three ways to get the value:
 
 - **Automatic, no disc needed** — if Platterpus recognises your drive model, it fills the offset in from the bundled AccurateRip drive-offset list (e.g. `+667` for the Pioneer BDR-209D). Click **Save offset**.
-- **Enter it by hand** — look your drive up in the [AccurateRip offset list](https://www.accuraterip.com/driveoffsets.htm) and type the value into the wizard's manual-entry field. Handy if your model isn't recognised, or if you only have CD-Rs.
+- **Find it from a disc** — with an audio CD that AccurateRip knows in the drive, a drive with no offset from anywhere is searched by itself, or press **Find offset from this disc** (cyanrip's own finder, `-f`, used since 2026-11-25). A found value is saved only when two or more of the disc's tracks agree on it, and it never replaces an offset you typed or one a rip has confirmed. Once the drive has an offset, the same button reads **Check the offset with this disc**.
+- **Enter it by hand** — look your drive up in the [AccurateRip offset list](https://www.accuraterip.com/driveoffsets.htm) and type the value into **Read offset (samples):**. Handy if your model isn't recognised, or if you only have CD-Rs.
 
-> **Why no "detect from a disc" button?** cyanrip does have an offset finder (`-f`, which needs a disc AccurateRip knows), and on the reference drive it found the listed +667 (the 2026-10-07 run). Platterpus does not offer it yet. The drive-offset list is the reliable, disc-free source, and a rip that then verifies against AccurateRip is what confirms the offset is right for your unit.
+Whichever way it came, a rip that then verifies against AccurateRip confirms the offset is right for your unit.
 
 > **What about `~/.config/whipper/whipper.conf`?** That file is a leftover from older versions, if it exists at all. Platterpus no longer reads it, and neither does cyanrip — the offset lives only in Platterpus's own per-drive record, set in the drive-setup wizard. There's nothing to create or edit there, and the uninstaller removes it if present.
 
@@ -1021,10 +1022,12 @@ platterpus
 
 To leave the venv: `deactivate`.
 
-To build an AppImage from your local checkout:
+To build an AppImage from your local checkout, inside the activated venv, install
+the build tools at the exact versions the release job uses (checked by hash), then
+build:
 
 ```bash
-pip install --user build "python-appimage>=1.4,<2"
+python3 -m pip install --require-hashes --only-binary=:all: -r build/locks/release.lock
 bash build/build_appimage.sh
 ```
 
@@ -1072,7 +1075,7 @@ If you plan to **push changes**, GitHub deprecated HTTPS password auth in 2021, 
 
 ### Where is my drive's read offset stored?
 
-cyanrip uses **no config file** of its own. Platterpus stores your drive's read offset in its own config at `~/.config/platterpus/config.toml` and passes it to cyanrip at rip time. Set or change it in the GUI via **Settings → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
+cyanrip uses **no config file** of its own. Platterpus stores each drive's read offset in its own per-drive record, `~/.config/platterpus/drive_profiles.json`, and passes it to cyanrip at rip time (`-s`). Set or change it in the GUI via **Settings → Set up drive…** (a `~/.config/whipper/whipper.conf` left over from older versions is not read by Platterpus or cyanrip; the uninstaller removes it if present.)
 
 ### `cyanrip: command not found`
 
@@ -1208,8 +1211,8 @@ Your music at `~/Music/rips/` (or wherever Settings points) is never touched by 
 | `~/.local/bin/metaflac` | The Distrobox-exported tag-editor wrapper. **Don't edit.** |
 | `~/.local/bin/whipper` | Leftover from older versions, if present — no longer used; safe to remove. |
 | `~/Applications/platterpus-x86_64.AppImage` | The app itself, after menu integration moves it out of Downloads. |
-| `~/.config/platterpus/config.toml` | The GUI's own settings (output dir, templates, toggles) **and your drive's read offset**. The real settings file. |
-| `~/.config/whipper/whipper.conf` | Leftover from older versions, if present — Platterpus no longer reads it (the offset lives in `config.toml` above); the uninstaller removes it. |
+| `~/.config/platterpus/config.toml` | The GUI's own settings (output dir, templates, toggles). The real settings file. Each drive's read offset is in `drive_profiles.json`, below. |
+| `~/.config/whipper/whipper.conf` | Leftover from older versions, if present — Platterpus no longer reads it (the offset lives in `drive_profiles.json`, below); the uninstaller removes it. |
 | `~/.local/share/platterpus/log.txt` | GUI log file. Check here when something goes sideways. |
 | `~/Music/rips/` *(default)* | Where rips land, under `Artist/Album/`. Configurable in Settings. |
 | `…/Artist/Album/` | The rip itself: the FLAC tracks **plus** the sidecars — cyanrip's own `.log` and `.cue`, Platterpus's `<Album>.platterpus.json` report, the optional `<Album> (EAC-compatible).log`, `<Album>.platterpus-securing-pass.txt` and `<log stem>.platterpus-addendum.txt` when a re-read ran, and any saved `cover.<ext>` / `back.<ext>` / `booklet-NN.<ext>` artwork. |

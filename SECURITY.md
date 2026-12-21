@@ -62,10 +62,11 @@ reproduce on the newest release before reporting.
   server-side guard rejects committed audio, every GitHub Action is pinned to a
   full commit SHA, a gating `pip-audit` job scans the dependency graph, and
   Dependabot watches the `pip` and `github-actions` surfaces to keep the pins
-  current — **with a deliberate exception for `ruff` and `mypy`**, which are pinned
-  to the minor they were measured against because they gate CI, and whose
-  `version-update` PRs are therefore ignored (`.github/dependabot.yml`). Security
-  advisories for them still come through.
+  current — **with a deliberate exception for the tools CI and the release run**
+  (`ruff`, `mypy`, `pip-audit`, `build`, `twine`, `python-appimage`, `cyclonedx-bom`
+  and the workflow linters), which are pinned to the minor they were measured
+  against, and whose version updates are therefore ignored by name
+  (`.github/dependabot.yml`). Security advisories for them still come through.
 - **Secret scanning** (`gitleaks`, gating), over the full history on every run since
   2026-10-05. The job installs the gitleaks CLI at a pinned version, checks the release
   tarball against its published sha256, and scans every commit reachable from the
