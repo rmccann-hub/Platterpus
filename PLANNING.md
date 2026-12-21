@@ -179,14 +179,14 @@ Platterpus/
 `update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
 `verified_read_chase.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (85):
+**`src/platterpus/uiscript/`** (86):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
 `ctdb_submission_grading.py`, `ctdb_submission_verbs.py`, `damaged_read_verbs.py`,
 `deemphasis_grading.py`, `deemphasis_verbs.py`, `dependency_verbs.py`, `derived_blocks.py`,
 `derived_grading.py`, `disc_gates.py`, `disc_ledger.py`, `disc_loop_verbs.py`, `disc_need_verbs.py`,
-`disc_part_verbs.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
+`disc_part_verbs.py`, `disc_put_back.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
 `drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
 `estimate_verbs.py`, `expected_warnings.py`, `find_script.py`, `folder_files_verbs.py`,
 `folder_logs.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`, `locked_eject.py`,
@@ -383,6 +383,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/disc_gates.py`** — `if-disc`'s grammar and decision, pure (TASKS R388): `fills <need>`, `is <disc id>[,…]` (a section written for this rig's own disc) and `not <disc id>[,…]`, each disc ID validated against `disc_identity.MB_DISC_ID` at the boundary, so a mistyped ID is refused at its own line instead of declining every section it guards.
 - **`uiscript/disc_need_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R388), holding the run's ledger of needs and discs and writing it into the run report each time it changes: `start-disc` (the disc the run starts with: MusicBrainz knows it, at least five tracks; its release is what `pick-release started` picks again), `classify-disc <label>` (which open needs the disc fills, from the window's disc ID, track count, MusicBrainz answer and release, and the probe's `Recordable:` line), `if-disc` (a section's gate) and `disc-needs` (the summary; a required need open fails).
 - **`uiscript/disc_loop_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R388): `next-disc [minutes]`, the disc loop's ask: the needs still open in plain words, any disc this run has not read, through `swap-disc`'s own wait, then the disc readied to rip (a picker answered with the release of the disc before it, else its first row; the unknown-album offer accepted); the tray closed empty or a disc already read ends the loop and declines what is still optional. While it waits the console offers *This disc is damaged* (`offer_damaged`), recorded as offered, never measured, and never waited for.
+- **`uiscript/disc_put_back.py`** — a **mixin** of the two swaps (TASKS R396): a disc put back to end a swap (a census's or the disc loop's end, an optional part skipped) has the question MusicBrainz opens for it answered by the step that ended on it, in its row, after waiting up to `SETTLE_S` for it (`answer_put_back`). `swap-disc` closes the picker or the unknown-album offer with Cancel; `next-disc` answers a picker with the release the run read for that disc (the disc you started with keeps its release for Z17's `pick-release started`), else Cancel, and closes the offer with Cancel. Until R396 the step ended on the disc ID, and the dialog sat for the run's 90 s guard.
 - **`uiscript/disc_part_verbs.py`** — a **mixin** on `ScriptRunner`, with its pure graders (TASKS R388): `expect-recordable-disc` (the last rip's report says CD-R or CD-RW and carries its `recordable_disc` note) and `expect-disc-set` (a set disc's FLAC: DISCNUMBER its position, its total the release's, an ALBUM tag; on the second disc of a pair, the two numbers differ and the album names agree).
 - **`uiscript/step_holds.py`** — a **mixin** on `ScriptRunner`: the steps a swap holds back (to the next swap after a required swap ran out, prevented; the rest of a census's `run-block`, declined, `StepRecord.declined_by_census`), and `skip-rest-if-failed`, which holds back the rest of a section, not the run.
 - **`uiscript/drive_free_verbs.py`** — a **mixin** on `ScriptRunner`: `expect-drive-free [seconds]` asks `fuser -s` through `reader_release.await_reader_released` on a daemon thread, the step waiting through the runner's deadline: PASS free, FAIL still held at the bound, INFO when not determined (not a pass). Section J, after the cancel, before the drive is asked to read again.

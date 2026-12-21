@@ -1095,7 +1095,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "tray closed empty, a disc this run already read put back, or no new disc "
         "in time; the rest of its run-block is then not run. With optional it ends "
         "the same ways and the rest of its run-block (outside one, its section) is "
-        "declined, not failed. With back it asks for the disc the run began with, "
+        "declined, not failed. A disc already read that ends either has its release "
+        "picker or unknown-album offer closed with Cancel, said in the row. With "
+        "back it asks for the disc the run began with, "
         "passes at once if that disc is in, and only that disc ends the wait. "
         "With again it asks, the same way, for the last disc a census counted in "
         "this run (the fork's A); with none counted, the rest of its section is "
@@ -1124,7 +1126,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "else its first row; the unknown-album offer accepted). The tray closed "
         "empty, a disc already read put back, or no new disc in time ends the "
         "loop: the rest of its run-block is not run and every optional need "
-        "still open is declined, not failed. While it waits the console offers "
+        "still open is declined, not failed; a disc put back has its picker "
+        "answered with the release this run read for it (else Cancel) and its "
+        "unknown-album offer closed with Cancel, said in the row. While it waits the console offers "
         "'This disc is damaged'",
     ),
     Verb(
