@@ -171,8 +171,10 @@ _HEAD_ITEMS: Final[int] = 150
 _TAIL_ITEMS: Final[int] = 250
 #: Per-item detail cap. Generous — a meson failure or a Python traceback is worth
 #: keeping whole — but not unbounded, because `detail` can be a tool's entire
-#: stdout.
+#: stdout. Kept as a head AND a tail (TASKS R403): a failing rip's FATAL line is
+#: the last thing it printed, and a head-only cap dropped exactly that line.
 _MAX_DETAIL_CHARS: Final[int] = 20_000
+_DETAIL_TAIL_CHARS: Final[int] = 12_000
 
 
 def _safe_str(value: object, limit: int | None = None) -> str:
@@ -470,7 +472,13 @@ class DiagnosticLog:
             code=code_text,
             subsystem=_safe_str(subsystem, 100).strip() or code_text.split(".")[0],
             message=_safe_str(message, 2000).strip() or f"({code_text}, no message)",
-            detail=_safe_str(detail, _MAX_DETAIL_CHARS) if detail else "",
+            detail=bounded_chars(
+                detail,
+                head=_MAX_DETAIL_CHARS - _DETAIL_TAIL_CHARS,
+                tail=_DETAIL_TAIL_CHARS,
+            )
+            if detail
+            else "",
             tool=_safe_str(tool, 100) if tool else None,
             argv=argv_tuple,
             exit_code=exit_code,
@@ -535,7 +543,9 @@ class DiagnosticLog:
         """Record an unexpected exception **with its traceback** in ``detail``.
 
         The traceback is the point. A caught-and-summarised exception loses the
-        line that raised it, which is the only part that locates the bug.
+        line that raised it, which is the only part that locates the bug. So it
+        goes FIRST, before a caller's detail (a tool's whole stdout, say), where
+        the detail's bound cannot cut it out (TASKS R403).
         """
         try:
             tb = "".join(
@@ -544,7 +554,7 @@ class DiagnosticLog:
         except Exception:  # noqa: BLE001 — rule 2
             tb = f"{type(exc).__name__}: {_safe_str(exc)}"
         existing = _safe_str(kw.pop("detail", ""))
-        detail = f"{existing}\n{tb}".strip() if existing else tb
+        detail = f"{tb}\n{existing}".strip() if existing else tb
         return self.record(ERROR, code, message, detail=detail, **kw)
 
     # --- Reading ------------------------------------------------------------

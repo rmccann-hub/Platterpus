@@ -21,7 +21,7 @@ from PySide6.QtWidgets import QApplication
 from test_preflight import _ctx
 from test_ui_main_window import _PIONEER, _make_window, _pin_pioneer
 
-from platterpus import __version__, drive_report, preflight
+from platterpus import __version__, drive_report, drive_setup_record, preflight
 from platterpus.config import Config
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_profile_store import DriveProfileStore
@@ -213,9 +213,13 @@ def test_report_this_drive_copies_the_same_report_and_sends_nothing(
     window._on_report_this_drive()
 
     copied = QGuiApplication.clipboard().text()
+    # With drive setup's kept raw records (KDD-53, R404): none here, said so.
     expected = drive_report.render(
-        window._drive_profiles.all(), app_version=__version__
+        window._drive_profiles.all(),
+        app_version=__version__,
+        kept=drive_setup_record.kept_in_logs(),
     )
+    assert "Raw setup record: none kept" in expected
     # The report as --doctor and every bundle give it, then (TASKS R315) the
     # drive-speed history it charts, which says when there is none.
     assert copied.startswith(expected)

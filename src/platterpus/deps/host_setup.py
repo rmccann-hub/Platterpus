@@ -151,6 +151,24 @@ MANUAL_INSTALL_HINTS: dict[str, str] = {
 }
 
 
+@dataclass(frozen=True)
+class FailedCommand:
+    """The command a setup step stopped at, and everything it said (KDD-53)."""
+
+    argv: tuple[str, ...]
+    #: The runner's code, always an int (its protocol): ``SubprocessRunner`` reaps
+    #: every child it starts, and says a binary that never started as the shell's
+    #: 127 and a timeout as 124, with output naming which.
+    exit_code: int
+    #: Stdout and stderr merged, whole; the diagnostic bounds it head and tail.
+    output: str
+
+    @property
+    def row_line(self) -> str:
+        """The one line the wizard's row has room for: the last thing it said."""
+        return _last_meaningful_line(self.output) or f"exit {self.exit_code}"
+
+
 # --- Orchestrator -----------------------------------------------------------
 
 
@@ -560,7 +578,9 @@ class HostSetup:
                     "setup.step_failed",
                     f"setup step “{title}” has no install plan on this system",
                     subsystem="setup",
-                    detail=no_plan,
+                    # Which distribution it was, as /etc/os-release names it: the
+                    # one fact that teaches us how to add the plan (KDD-53).
+                    detail=f"{no_plan}\n{self._host_line()}",
                     where=f"host_setup step {step_id!r}",
                 )
                 stop = True
@@ -577,31 +597,39 @@ class HostSetup:
                     step_id, title, StepStatus.RUNNING, self._running_hint(step_id)
                 )
             )
-            ok, detail = self._run_commands(commands)
-            if ok and step_id in _SYSTEM_PACKAGE_STEPS:
+            failed = self._run_commands(commands)
+            if failed is None and step_id in _SYSTEM_PACKAGE_STEPS:
                 system_packages_marker.record_installed(
                     _SYSTEM_PACKAGE_STEPS[step_id], self.install_note
                 )
-            if ok:
+            if failed is None:
                 record(
                     StepResult(
                         step_id,
                         title,
                         StepStatus.RAN,
-                        self._ran_detail(step_id, detail),
+                        self._ran_detail(step_id, "installed"),
                     )
                 )
             else:
+                detail = failed.row_line
                 record(StepResult(step_id, title, StepStatus.FAILED, detail))
                 # Also record it as a DIAGNOSTIC, so a setup failure is findable
                 # from the one place that enumerates problems — and so it shows up
                 # in the next rip report, which is where the consequence lands ("my
                 # ripper is unapproved" is usually "the fork build failed earlier").
-                diagnostics.error(
+                # The whole of it (KDD-53): this recorded the row's one line, no
+                # argv, no exit code, so a stranger's distribution taught us one
+                # line. Now the argv, the code, the output bounded head and tail
+                # and the host's os-release IDs, through the one helper every
+                # external-tool failure uses.
+                diagnostics.record_command_failure(
                     "setup.step_failed",
-                    f"setup step “{title}” failed: {detail}",
-                    subsystem="setup",
-                    detail=detail,
+                    Path(failed.argv[0]).name,
+                    failed.argv,
+                    failed.exit_code,
+                    f"{self._host_line()}\n{diagnostics.bounded_output(failed.output)}",
+                    message=f"setup step “{title}” failed: {detail}",
                     where=f"host_setup step {step_id!r}",
                 )
                 stop = True
@@ -676,13 +704,22 @@ class HostSetup:
             )
         return "working…"
 
-    def _run_commands(self, commands: list[list[str]]) -> tuple[bool, str]:
-        """Run each argv in order; stop at the first non-zero exit."""
+    def _run_commands(self, commands: list[list[str]]) -> FailedCommand | None:
+        """Run each argv in order; the first to exit non-zero, or ``None``."""
         for argv in commands:
             rc, out = self.runner.run(argv)
             if rc != 0:
-                return False, _last_meaningful_line(out) or f"exit {rc}"
-        return True, "installed"
+                return FailedCommand(tuple(argv), rc, out)
+        return None
+
+    def _host_line(self) -> str:
+        """``host: os-release ID and ID_LIKE "fedora rhel fedora"``, or "not read"."""
+        ids = _os_release_ids(self.os_release).strip()
+        return (
+            f'host: os-release ID and ID_LIKE "{ids}"'
+            if ids
+            else f"host: os-release not read ({self.os_release})"
+        )
 
 
 def cyanrip_on_host(cyanrip_path: Path = CYANRIP_BINARY_DEFAULT) -> bool:

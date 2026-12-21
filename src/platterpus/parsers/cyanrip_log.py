@@ -97,6 +97,7 @@ from platterpus.parsers import cyanrip_echo_guard as _echo
 from platterpus.parsers import cyanrip_run_notes as _run_notes
 from platterpus.parsers import pregap_peak as _pregap_peak
 from platterpus.parsers.cyanrip_preemphasis import PREEMPHASIS_LABEL, preemphasis_text
+from platterpus.parsers.cyanrip_unclaimed import UnclaimedLines
 from platterpus.parsers.rip_log import (
     ACCURATE_STREAM_DECLARED_SUPPORTED,
     ACCURATE_STREAM_DECLARED_UNSUPPORTED,
@@ -4063,10 +4064,6 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
 _ERROR_LINE_KEEP: Final[int] = 10
 _ERROR_LINE_CHARS: Final[int] = 400
 
-# How many unclaimed top-level lines to keep as evidence for the debug log. A
-# corrupt or enormous input must not turn diagnostics into unbounded memory use.
-_UNCLAIMED_SAMPLE_LIMIT = 10
-
 
 def _apply_line_rules(
     rules: tuple[_LineRule, ...],
@@ -4220,11 +4217,9 @@ def parse_cyanrip_log(text: str) -> RipLog:
     # Set when a track gave us its peak as a direct percentage, so the dBFS
     # sub-header cannot overwrite a more precise value with a rounded one.
     peak_from_percentage = False
-    # Evidence for the debug line at the end: top-level rows nothing claimed.
-    # A bounded sample plus a full count, so a corrupt or enormous input cannot
-    # turn diagnostics into unbounded memory use.
-    unclaimed_sample: list[str] = []
-    unclaimed_total = 0
+    # Top-level rows nothing claimed: a full count and a bounded head-and-tail
+    # sample, carried on the RipLog to the report and a diagnostic (TASKS R405).
+    unclaimed = UnclaimedLines()
     # The ripper's own diagnostic lines (`is_ripper_error_line`), for `rip_health`
     # to compare with the `Ripping errors:` summary. Head and tail, bounded, with
     # the full count beside them so an elision is visible (CLAUDE.md: a silent
@@ -5190,13 +5185,11 @@ def parse_cyanrip_log(text: str) -> RipLog:
         # deliberately skim (metadata, timings, sub-headers), but a line starting
         # in COLUMN 0 is one of cyanrip's structural rows — so an unlisted one
         # means upstream changed its output and we are quietly dropping a fact.
-        # That is the exact failure mode every bug in this file had, so it goes
-        # to the log where a bug report will carry it. Debug level, not warning:
-        # it is diagnostics, and a stray line is not a rip failure.
+        # That is the exact failure mode every bug in this file had, so it is
+        # counted onto the RipLog, which the report and an info diagnostic carry
+        # (`unrecognised_output.py`, R405): a measurement, not a rip failure.
         if line and not line[0].isspace() and not _is_ignored_disc_line(line):
-            unclaimed_total += 1
-            if len(unclaimed_sample) < _UNCLAIMED_SAMPLE_LIMIT:
-                unclaimed_sample.append(line[:120])
+            unclaimed.note(line)
 
     if expect_gaps and gap_lines:
         # EOF inside the block — a truncated log must not lose what it did say.
@@ -5236,12 +5229,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
             "break, so those rows are not cyanrip's own",
             echoed_verdict_rows,
         )
-    if unclaimed_total:
+    if unclaimed.counted():
         log.debug(
-            "cyanrip log: %d unrecognised top-level line(s); first %d: %r",
-            unclaimed_total,
-            len(unclaimed_sample),
-            unclaimed_sample,
+            "cyanrip log: %d unrecognised top-level line(s); kept %d: %r",
+            unclaimed.counted(),
+            len(unclaimed.sample()),
+            unclaimed.sample(),
         )
     # Apply the swap addendum last, over the finished track list: it is the only
     # statement in the file about which bytes actually shipped.
@@ -5344,4 +5337,6 @@ def parse_cyanrip_log(text: str) -> RipLog:
         not_written_whole=disc.not_written_whole.paths(),
         not_written_whole_total=disc.not_written_whole.total,
         secure_rereads=disc.secure_rereads,
+        unrecognised_lines=unclaimed.sample(),
+        unrecognised_lines_total=unclaimed.counted(),
     )

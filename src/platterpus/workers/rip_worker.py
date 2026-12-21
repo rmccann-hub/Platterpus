@@ -46,6 +46,7 @@ from platterpus import (
     reader_release,
     record_fate,
     rip_estimate,
+    rip_failure_evidence,
     ripper_exit,
     ripper_exit_class,
     ripper_line_wordings,
@@ -2964,6 +2965,17 @@ class RipWorker(QObject):
                     + (f" — {self._failure_hint}" if self._failure_hint else "")
                 ),
                 where="workers.rip_worker.RipWorker._run_rip",
+            )
+        elif self._cancelled:
+            # A CANCEL KEEPS WHAT THE RIPPER SAID (TASKS R403). Every ripper line
+            # goes to the log at DEBUG, so a rip cancelled before cyanrip opened its
+            # log left an INFO app log with none of them and no record of the stop.
+            rip_failure_evidence.record_cancelled_rip(
+                pass_name=said_by.removesuffix(": ") or "the album pass",
+                argv=self._ripper_argv,
+                exit_code=exit_code,
+                output=self.captured_stdout,
+                where="workers.rip_worker.RipWorker._rip_once",
             )
         log_path = self._find_log_path(out_dir, since=self._rip_started_at)
         return success, str(log_path) if log_path else ""

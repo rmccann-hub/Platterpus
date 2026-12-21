@@ -31,7 +31,7 @@ import traceback
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from platterpus import __version__, exit_work, hard_exit, help_content
+from platterpus import __version__, diagnostics, exit_work, hard_exit, help_content
 from platterpus.paths import APP_ID, APP_NAME, APP_SUMMARY
 
 if TYPE_CHECKING:
@@ -503,6 +503,39 @@ def _install_termination_handlers(
     return timer
 
 
+def _record_crash(
+    exc: BaseException | None, exc_type: type[BaseException] | None, where: str
+) -> None:
+    """Record an uncaught exception in the diagnostics. Never raises (KDD-53).
+
+    **Why.** Both excepthooks only logged, so a crash left nothing in the one
+    collector Help → Report a problem → Copy diagnostics reads, while the crash
+    dialog tells the user to send exactly that (the audit of 2026-12-21). The
+    person on a drive or distribution we have never seen copied a report that
+    said nothing went wrong. The traceback goes in the diagnostic's detail
+    (``diagnostics.exception``), so the line that raised travels with it.
+
+    The message names only the type: ``str()`` of a broken exception can raise,
+    and the traceback in the detail already carries its text, formatted by the
+    standard library, which survives that.
+    """
+    try:
+        name = exc_type.__name__ if exc_type is not None else "an exception"
+        message = f"uncaught {name} on {where}"
+        if exc is None:
+            diagnostics.error(
+                "internal.unexpected_exception",
+                f"{message} (no exception object)",
+                where=where,
+            )
+        else:
+            diagnostics.exception(
+                "internal.unexpected_exception", message, exc, where=where
+            )
+    except Exception:  # noqa: BLE001 — the crash handler must never crash
+        log.exception("could not record the uncaught exception as a diagnostic")
+
+
 def _install_excepthook(*, unattended: bool = False) -> None:
     """Route otherwise-uncaught exceptions (e.g. raised inside a Qt slot
     during the event loop) to the log file and an on-screen dialog,
@@ -518,6 +551,8 @@ def _install_excepthook(*, unattended: bool = False) -> None:
             sys.__excepthook__(exc_type, exc_value, exc_tb)
             return
         log.error("uncaught exception", exc_info=(exc_type, exc_value, exc_tb))
+        # Recorded BEFORE the dialog, which tells the user to Copy diagnostics.
+        _record_crash(exc_value, exc_type, "the main thread (sys.excepthook)")
         _show_fatal_dialog("Platterpus — error", exc_value, unattended=unattended)
 
     sys.excepthook = hook
@@ -540,12 +575,14 @@ def _install_excepthook(*, unattended: bool = False) -> None:
             log.error(
                 "uncaught exception on thread %s (no exception object)", thread_name
             )
+            _record_crash(None, args.exc_type, f"thread {thread_name}")
             return
         log.error(
             "uncaught exception on thread %s",
             thread_name,
             exc_info=(args.exc_type, args.exc_value, args.exc_traceback),
         )
+        _record_crash(args.exc_value, args.exc_type, f"thread {thread_name}")
 
     threading.excepthook = thread_hook
 

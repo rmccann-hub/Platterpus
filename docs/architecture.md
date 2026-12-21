@@ -823,7 +823,10 @@ per-rip JSON is the richer bundle, but it exists only for a rip and is reachable
 only from the rip pane. A setup failure, a dependency-check crash, a failed update
 or a drive probe had no copyable surface at all. This one renders the version
 **pair**, the environment and every diagnostic recorded this session, from the same
-collector.
+collector. What it shows and copies has been through the report bundle's own
+replacement since 2026-12-21 (TASKS R405, `paste_redaction.py`): every error box
+sends the person to paste it into a public issue, so home folders become `~` and the
+computer's name `host`, and the text ends by saying how many were replaced.
 
 #### The severity contract
 

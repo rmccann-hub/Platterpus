@@ -642,3 +642,75 @@ def test_saving_shows_offset_applied_beside_the_field(qapp: QApplication) -> Non
     assert dialog._saved_label.text() == "✓ Offset applied"
     dialog._apply_offset_check.setChecked(False)
     assert dialog._saved_label.text() == ""
+
+
+# --- KDD-53 (TASKS R404): an untested drive, and a failure, say how to tell us -
+
+
+_UNTESTED = "HL-DT-ST DVDRAM GH24NSD1"
+
+
+def test_an_untested_drive_is_told_so_and_how_to_report_it(
+    qapp: QApplication,
+) -> None:
+    """Regression (the audit of 2026-12-21): no screen said the project has not
+    tested a drive. Drive setup finishing on one now says so, plain text, the
+    status carried by a glyph and words, never colour."""
+    from PySide6.QtCore import Qt
+
+    from platterpus.tested_drives import UNTESTED_DRIVE_LINE
+
+    dialog = DriveSetupDialog(_CacheOnlyBackend(), "/dev/sr0", drive_label=_UNTESTED)
+    dialog._on_finished(DriveSetupResult(can_defeat_cache=True))
+
+    text = dialog._results_label.toPlainText()
+    assert UNTESTED_DRIVE_LINE in text, text
+    assert "Help → Report a problem → Report this drive" in text, text
+    assert UNTESTED_DRIVE_LINE.startswith("ⓘ ")
+    assert dialog._status_label.textFormat() == Qt.TextFormat.PlainText
+    # A run that went well is not a problem to report.
+    assert "Copy diagnostics" not in text, text
+
+
+@pytest.mark.parametrize(
+    "label",
+    ["PIONEER BD-RW  BDR-209D", "pioneer bd-rw bdr-209d", "", "   "],
+)
+def test_the_tested_drive_and_an_unnamed_one_are_not_called_untested(
+    qapp: QApplication, label: str
+) -> None:
+    """Floor: the project's own drive (however its vendor pads the model) is not
+    called untested, and a drive with no name is not determined, never
+    "untested"."""
+    from platterpus.tested_drives import UNTESTED_DRIVE_LINE
+
+    dialog = DriveSetupDialog(_CacheOnlyBackend(), "/dev/sr0", drive_label=label)
+    dialog._on_finished(DriveSetupResult(can_defeat_cache=True))
+    assert UNTESTED_DRIVE_LINE not in dialog._results_label.toPlainText()
+
+
+def test_a_setup_that_raised_ends_on_its_words_and_how_to_report_it(
+    qapp: QApplication,
+) -> None:
+    """The worker's result for an exception none of its steps expected reaches the
+    window in the exception's own words, and the window ends on what to send.
+    Through the real worker, into the slot the window connects it to."""
+    from platterpus import diagnostics
+    from platterpus.help_content import REPORT_NEXT_STEP
+    from platterpus.workers.drive_setup_worker import DriveSetupWorker
+
+    class _Denied(_CacheOnlyBackend):
+        def analyze_drive(self, device: str) -> bool | None:  # type: ignore[override]
+            raise PermissionError(13, "Permission denied", "/x/cyanrip")
+
+    dialog = DriveSetupDialog(_Denied(), "/dev/sr0", drive_label=_UNTESTED)
+    worker = DriveSetupWorker(_Denied(), "/dev/sr0")
+    worker.finished.connect(dialog._on_finished)
+    worker.run()
+    diagnostics.clear()
+
+    text = dialog._results_label.toPlainText()
+    assert dialog._status_label.text() == "Finished with issues."
+    assert "✖ Drive setup stopped: PermissionError: " in text, text
+    assert "Permission denied" in text, text
+    assert text.rstrip().endswith(REPORT_NEXT_STEP), text

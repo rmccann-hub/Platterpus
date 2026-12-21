@@ -25,7 +25,10 @@ the two printed lines are all that come back.
 **Where the record goes.** cyanrip writes ``--diagnostics``'s record relative to
 its working directory, so the child runs in a fresh temporary folder, the record
 is read from there, and the folder is removed. The facts are what the profile
-keeps; the record itself is not.
+keeps. The record itself, the drive's raw answers, used to go with the folder;
+since 2026-12-21 a copy is kept in the logs folder, the newest three per drive,
+so the drive report can point at it and every bundle carries it
+(:mod:`platterpus.drive_setup_record`, KDD-53, TASKS R404).
 
 BLOCKING (a cold container takes tens of seconds): only the setup worker's
 thread calls :func:`probe`, and Set up drive's cancel kills its child through
@@ -41,7 +44,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
-from platterpus import drive_declarations
+from platterpus import drive_declarations, drive_setup_record, paths
 from platterpus.adapters.cyanrip_backend import (
     assert_metadata_lookup_disabled,
     consumer_args_for_build,
@@ -132,6 +135,15 @@ def probe(
         except RipError as exc:
             return drive_declarations.DeclarationsReading(error=str(exc))
         record, why = (None, "") if not name else _read_record(Path(folder) / name)
+        if name:
+            # Kept BEFORE the folder goes: the drive's own answers, named by the
+            # drive as its INQUIRY names it (the profile's key), else the device.
+            drive_setup_record.keep(
+                Path(folder) / name,
+                drive=drive_setup_record.inquiry_name(record)
+                or f"{drive_setup_record.UNIDENTIFIED} {device}",
+                folder=paths.LOG_DIR,
+            )
     declared = drive_declarations.from_probe(
         output, record, read_at=read_at, probe=words, note=why
     )

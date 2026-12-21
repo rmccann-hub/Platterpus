@@ -1038,9 +1038,15 @@ def test_log_parse_block_flags_thin_parse() -> None:
     assert build_report(_sample_log())["log_parse"]["ok"] is True
     # An empty log (nothing parsed) → ok False, so a thin report is explained.
     assert build_report(RipLog())["log_parse"]["ok"] is False
-    # An explicit override is honoured verbatim.
+    # An explicit override is honoured for every key it gives; the v57 keys stay
+    # present beside it (TASKS R405), so the block keeps its contracted shape.
     report = build_report(_sample_log(), log_parse={"ok": False, "note": "degraded"})
-    assert report["log_parse"] == {"ok": False, "note": "degraded"}
+    assert report["log_parse"] == {
+        "ok": False,
+        "note": "degraded",
+        "unrecognised_lines": None,  # a RipLog built by hand: not counted
+        "unrecognised_sample": [],
+    }
 
 
 def _clean_log() -> RipLog:
@@ -1457,7 +1463,10 @@ def test_schema_version_is_27() -> None:
     # v56 (2026-12-19, TASKS R334, D13 A) added `kept_tracks`, a cancelled rip's
     # kept tracks and their checksums (`tests/test_kept_tracks.py`). Additions
     # only; v55 shipped in 0.7.138.
-    assert REPORT_SCHEMA_VERSION == 56
+    # v57 (2026-12-21, TASKS R405, KDD-53) added `log_parse.unrecognised_lines`
+    # and `unrecognised_sample`, the ripper's lines no rule read
+    # (`tests/test_unrecognised_output.py`). Additions only; v56 unreleased.
+    assert REPORT_SCHEMA_VERSION == 57
 
 
 def _issue_codes(report: dict) -> set[str]:
