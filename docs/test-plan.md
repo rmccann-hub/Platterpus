@@ -37,7 +37,8 @@
 >   2026-07-21** (maintainer-approved): Test 3 is now the wizard success-screens
 >   capture (absorbing Test 4, retired), Test 8 is the cyanrip parity record,
 >   Test 10 is retired (feature inert under the sole backend), A8 is retired
->   into A6, and Tests 12–14 add the newer hardware-gated features. Test
+>   into A6, and Tests 12–14 add the newer hardware-gated features. Test 9,
+>   the deep uninstall, was merged into Part A on 2026-12-16 (TASKS R292). Test
 >   numbers are stable IDs — retired numbers are kept as one-line stubs so
 >   cross-references stay valid.
 >
@@ -48,6 +49,65 @@
 > **Status marker** in each case heading (same convention as `TASKS.md`):
 > `[ ]` = not yet run · `[x]` = passed · `[?]` = failed / needs rework (note it
 > in the **Record** box).
+
+## Which test should I run?
+
+Every test below is on **Tools → Run tests…**, tab *Pre-built and yours*, and
+the list there is `uiscript/prebuilt.py`'s. Pick it, press **Run**, and send the
+one test bundle it leaves. The window gives each test's estimated time when
+you pick it, worked out from the script.
+
+```mermaid
+flowchart TD
+  q1{"Is the run for a release<br/>or a handshake close?"}
+  full["⭐ Full acceptance (recommended):<br/>stay its first hour or two;<br/>the only run that is evidence"]
+  q3{"What do you want to know?"}
+  onedisc["Full acceptance, one disc:<br/>everything, overnight,<br/>no disc to change"]
+  quick["Quick acceptance:<br/>after an update, does a rip still work?"]
+  standard["Standard acceptance:<br/>after a change to how a rip is made"]
+  drive["Drive setup check or Any drive:<br/>a new drive, or not the test rig's"]
+  short["Short checks or Quick check:<br/>just before a long run"]
+  single["A single test from the list:<br/>when we ask you to"]
+  q1 -- yes --> full
+  q1 -- no --> q3
+  q3 -- "everything, nobody there" --> onedisc
+  q3 -- "an update" --> quick
+  q3 -- "a rip change" --> standard
+  q3 -- "a drive" --> drive
+  q3 -- "a long run next" --> short
+  q3 -- "something specific" --> single
+```
+
+*The chooser, in words:* for a release or a handshake close, run **Full
+acceptance** and stay for its first hour or two: it is the only run that counts
+as evidence. Otherwise run **Full acceptance, one disc** overnight when nobody can
+change discs, **Quick acceptance** after an update, **Standard acceptance** after
+a change to how a rip is made, **Drive setup check** or **Any drive** for a drive,
+**Short checks** or **Quick check** before a long run, and a single test when we
+ask for it. Each answer is that test's *when* line in `uiscript/prebuilt.py`.
+
+| Test | Discs it needs | What it tells you | Evidence? |
+|---|---|---|---|
+| **⭐ Full acceptance** | Any CD MusicBrainz knows, at least 5 tracks; your other discs if you have them (E3) | Everything a script can test, in one run (E3, Part F). About 18 to 28 hours at the test rig's speed with every kind of disc it asks for, less with fewer, plus your disc changes | **Yes, the only one** |
+| Full acceptance, one disc | A CD MusicBrainz knows, at least 5 tracks | The same run without your other discs; its last step is yours | No |
+| Standard acceptance | A CD MusicBrainz knows, at least 5 tracks | Full's sections that say whether a normal rip is right | No |
+| Quick acceptance | A CD MusicBrainz knows, at least 5 tracks | Full's quickest sections: does it still work? | No |
+| Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips | No |
+| Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe | No |
+| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache | No |
+| Any drive | Any disc AccurateRip knows | What your drive declares, its offset and cache, a set speed, three whole-disc rips compared | No |
+| All discs census | Every disc you have, one at a time | What each disc declares and the drive's read-speed cap; nothing ripped | No |
+| Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified, each CRC the same | No |
+| Drive tests, Damaged disc | The test rig's reference disc, or its damaged disc | The rig's drive tests; written for that drive and those discs | No |
+
+The single tests (Drive mode, Drive speed, Read-speed cap and its damaged-disc
+test, Disc census, Secure re-read, Cancel and over-read, Disc ISRC, Over-read
+probe, Unknown-disc acceptance, Close the console mid-rip, Walkthrough pictures)
+each have one line, with when to run it, in **Help → User Guide → *Running the
+full acceptance test***, generated from the same list. The window says for each
+whether it counts: *✓ Counts as evidence toward a version or a handshake close*
+for the whole Full acceptance run, *ⓘ Not evidence: only the whole Full
+acceptance run is* for every other (`prebuilt.evidence_sentence`).
 
 ## 0. Before you start — record your environment
 
@@ -111,9 +171,12 @@ BDR-209D, on its default settings: nothing here asks for a setting to be changed
    *Getting started* step 1 says. Answer **Yes** to *Add app shortcut?* and to
    *Install the ripping tools and set up your drive?* (A3, A4). When setup ends,
    **Set up drive** opens by itself showing **+667**: press **Save offset** (A5).
-3. **Run the file.** With the reference disc in, **Tools → Run tests…**, choose
-   **Full acceptance**, press **Run**, and stay for its first two hours. Send its
-   one test bundle as the window says when it ends.
+3. **Run the file.** With a CD MusicBrainz knows in the drive (at least 5
+   tracks; one AccurateRip knows too lets every accuracy check give a verdict),
+   **Tools → Run tests…**, choose **Full acceptance**, press **Run**, and stay
+   for its first hour or two: it asks for your other discs by what it needs, in
+   any order (Part E, E3). Send its one test bundle as the window says when it
+   ends.
 
 The checks below say who makes each one. Most are made by the app itself, or by
 the Full acceptance run in its transcript; the few only your desktop can show say
@@ -310,8 +373,9 @@ assuming a bug:
   not a global switch; `drop` deletes pregap audio and breaks cyanrip's
   no-discontinuities guarantee, so it isn't an archival option.) Tracks with no
   surrounding gap (most of a typical album) are unaffected either way.
-- **Lead-in/out overread** — EAC: **No** overread here. Keep "Force overread"
-  off to match.
+- **Lead-in/out overread** — EAC: **No** overread here. Keep Settings'
+  **Overread** box (*Read the disc's outermost samples*) unticked, its default,
+  to match.
 - **Null samples in CRC** — EAC: **Yes**. (cyanrip CRCs the decoded PCM,
   which includes nulls — consistent.)
 - **A genuine disc defect** — e.g. our reference disc's **track 5** mismatches in
@@ -558,7 +622,9 @@ full text in git history.)*
 ## Test 5 — [ ] GUI screenshot
 
 **Goal:** confirm the GUI looks right on Bazzite KDE Plasma 6 and add a
-screenshot to the top of the README.
+screenshot to the top of the README. Still open as gap G30 (TASKS R302): the
+picture is taken after a verified rip, on a real desktop, with no copyrighted
+cover art in it.
 
 **Steps**
 1. Launch the published AppImage on Bazzite/KDE.
@@ -971,6 +1037,43 @@ has happened here:
    (E0.1). Report the count of *causes*, not the count of *symptoms*.
 6. **Then, and only then, scrutinise the passes** — E4.
 
+### E3a. The Full acceptance run's discs, at a glance
+
+```mermaid
+flowchart TD
+  start["Start with a CD MusicBrainz knows,<br/>at least 5 tracks (E: start-disc)"]
+  stop["E stops the run:<br/>the one need it cannot do without"]
+  opening["A to E2, U and U3:<br/>about two minutes"]
+  ask["next-disc: the tray opens and the<br/>console lists what is still wanted"]
+  choice{"What goes in?"}
+  probe["Z8: one cyanrip -I probe,<br/>then classify-disc"]
+  parts["Every part this disc fills runs: set Z20,<br/>unknown Z11 to Z13, CD-R Z19, damaged<br/>Z2 to Z6 and N2 to N6 (some on this rig's disc only)"]
+  ended["The loop ends: every need still<br/>wanted is declined, not failed"]
+  summary["Z21 disc-needs: which disc<br/>filled which need"]
+  back["Z17: the disc you started with,<br/>back, the one return"]
+  long["F to Q on that disc, alone;<br/>the run ends by itself"]
+  start -- "not known, or under 5 tracks" --> stop
+  start -- "known, 5 tracks or more" --> opening --> ask --> choice
+  choice -- "a disc this run has not read" --> probe --> parts --> ask
+  choice -- "nothing, a disc already read,<br/>no disc in 12 hours, or 6 discs done" --> ended
+  ended --> summary --> back
+  back -- "a few more minutes with you (E3)" --> long
+```
+
+*The same, in words* (from `rig_scripts/fullacceptance.txt`, its blocks
+`discloop.txt` and `referenceback.txt`, and `uiscript/disc_roles.py` and
+`disc_ledger.py`): the run starts on any CD MusicBrainz knows with at least five
+tracks, and section E stops it if the disc is not one. After about two minutes
+the disc loop (Z7, `run-block discloop ×6`) asks for any other disc: each new
+disc is probed once (Z8), classified (`classify-disc`, one disc filling every need
+it meets), and every part it fills runs before the next ask. Click *This disc is
+damaged* in the console before you close the tray on a damaged disc. Closing the
+tray empty, putting back a disc already read, twelve hours with no disc or six
+discs read ends the loop, and whatever is still wanted is declined, never failed.
+Z21 then says which disc filled which need, Z17 asks once for the disc you
+started with, and the long part runs on it alone. The rig's own sections run only
+on a disc the run recognises by its MusicBrainz disc ID (`if-disc is`).
+
 ### E4. Scrutinising a pass (the part that is usually skipped)
 
 A pass is a claim, and this project's record is that a wrong pass costs more than a
@@ -1010,7 +1113,8 @@ Full acceptance run covers it and in which section (the letters are
 *Acceptance severity* and *Acceptance tiers*), and the plan. A case is one of:
 
 * **Covered** — Full already ran it before R265;
-* **Added** — R265 built it into Full (R1, R2, Y8, and new steps in U, U2 and Z1);
+* **Added** — R265 built it into Full (R1, R2, Y8, and new steps in U, U2 and Z1;
+  since TASKS R388 Z1's steps are in the disc loop's Z7, Z21 and Z17);
 * **By hand** — it needs a person, so it sits beside a disc change (Z7 or Z17), where the
   person already is, never on a call-back of its own (since TASKS R362 every
   by-hand step of the Full acceptance run is in its first one to two hours);
@@ -1070,7 +1174,7 @@ so its inactivity multiplier is not read.
 | The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z7 (added; Z1 until TASKS R388) | The disc loop ends when you close the tray with nothing in it; Z21's `record-kernel-log emptytray` then keeps the kernel's lines |
 | The same disc put back | A reload may reset the cap or the disc read | **Covered**, X5 (three cycles with the disc in); Z7 never counts a disc twice | — |
 | A fast swap | The window must see the new disc, not keep the old one | **Covered in effect**, every Z8 ask and Z17: `next-disc` and `swap-disc` pass only when a different disc ID shows | A deliberately timed fast swap: not built; nothing can time a person's hand |
-| The tray open at the start | The window's first disc read finds no disc | Not built | An unattended run cannot start with its tray open and still read the reference disc; Z1's empty-tray close exercises the same no-disc path |
+| The tray open at the start | The window's first disc read finds no disc | Not built | An unattended run cannot start with its tray open and still read the disc it starts with; Z7's empty-tray close (Z1's until TASKS R388) exercises the same no-disc path |
 
 ### F4. Power and link
 
@@ -1078,7 +1182,7 @@ so its inactivity multiplier is not read.
 |---|---|---|---|
 | The drive in standby, then woken by a read | Spin-up, focus and the cache start empty | **Added**, R1, by the drive's own standby timer | An explicit START STOP UNIT (stop, then a read wakes it): **Needs the fork**, on the owner's answer to decision 1 (round 45 lap 1 S4); nothing persistent either way; X7's button press (F3) is this table's other by-hand step |
 | Host suspend and wake, restart, full power-off | The cap moved across deep sleeps (HW-12) | **By hand**, after the run: Z17 says it, each followed by a Disc census run | Read-speed cap's own after-run steps; Full's last section ends the run, so Z17, the person's last disc change, is where a person reads them |
-| A SATA link reset, observed passively | A reset or a link stepped down to UDMA/33 between reads (HW-24) would explain a read difference | **Covered**: `record-kernel-log` (U2, X6, Y7, Z6, each census disc) and `record-drive-speed`'s SATA link from sysfs; **Added**: R2 (`thermal`) and Z1 (`emptytray`) | Inducing one: **Rejected (unsafe)** |
+| A SATA link reset, observed passively | A reset or a link stepped down to UDMA/33 between reads (HW-24) would explain a read difference | **Covered**: `record-kernel-log` (U2, X6, Y7, Z6, each census disc) and `record-drive-speed`'s SATA link from sysfs; **Added**: R2 (`thermal`) and Z21 (`emptytray`, in Z1 until TASKS R388) | Inducing one: **Rejected (unsafe)** |
 
 ### F5. Cache
 
@@ -1224,7 +1328,7 @@ User Guide's *Running the full acceptance test* carries a short version
 
 | What | Why Full cannot do it | What to do instead |
 |---|---|---|
-| A restart, a full power-off and a suspend of this computer, each followed by a Disc census | A test run cannot carry on across a reboot or a suspend of its own computer: the app, its runner and the session end with the machine, and nothing restarts them. The cap moving across deep sleeps (HW-12) is what each would measure | **By hand, after the run** (Z1's by-hand lines, TASKS R265 F4): suspend and wake, then run *Disc census*; restart, then *Disc census*; power off fully, then *Disc census*. Send each run's bundle: three bundles, each `record-drive-speed census` and the kernel's lines |
+| A restart, a full power-off and a suspend of this computer, each followed by a Disc census | A test run cannot carry on across a reboot or a suspend of its own computer: the app, its runner and the session end with the machine, and nothing restarts them. The cap moving across deep sleeps (HW-12) is what each would measure | **By hand, after the run** (Z17's by-hand lines, Z1's until TASKS R388; TASKS R265 F4): suspend and wake, then run *Disc census*; restart, then *Disc census*; power off fully, then *Disc census*. Send each run's bundle: three bundles, each `record-drive-speed census` and the kernel's lines |
 | The Walkthrough pictures (`walkthrough.txt`) | They must be taken in a fresh Linux account after first-run setup, so no real name, path or library shows in a picture (KDD-42 W2). A run in the owner's account cannot be that, and the pictures are not acceptance evidence | Run *Walkthrough pictures* in a `demo` account on the rig, on a commercial disc AccurateRip and CTDB both know (KDD-42 W5) |
 | The drive's own eject button under a tray lock that holds (X7's second step) | It can be measured only while the lock holds, and on this rig it never has: every `Tray lock:` row of the owner's run of 2026-12-04 (132 at the start of a line in 34 filed files, re-counted for our round 44 lap 8 S5) read `not held: libcdio returned "driver operation not permitted", with no sense data` (the fork's round 44 lap 7 S7; HW-26). Since R267 both X7 steps act only on `held`, so Full records "not measured" | Nothing until the fork's fix makes the lock hold; then X7 runs in Full, and its button press is best run in *Read-speed cap* or *Drive tests* with someone at the drive |
 | Discs the owner may not have: pre-emphasis, a track before track 1 (HTOA), CD-TEXT, an MCN, a data track or Enhanced CD, a non-ISO ISRC | Each needs a disc that carries it. Full's census (Z7) reads every disc the owner has and records each of these when present; the census of 2026-12-04 found none | Lend or buy such a disc and run Full (or *Disc census* then the test that uses it); a pre-emphasised disc also lets P3 grade real de-emphasis |
@@ -1238,6 +1342,16 @@ User Guide's *Running the full acceptance test* carries a short version
 section once it merges; the section each should get, so the follow-up is
 mechanical (each is UX or ARCHIVAL as declared in `docs/testing.md` before it
 runs, and Full-size unless said):
+
+*Where they stand, 2026-12-21:* every one has merged (TASKS R216, R217, R218,
+R210, R211, R214 and R207 done; R204 built, in progress until it is run on real
+old rips). Only R217's formats have their Full sections, K5 to K9, one track in
+each (with R318's AAC); the run's baseline, before section A, sets extra
+formats, the playlist, the cover size limit and rip on insert to their shipped
+defaults (none, off, no limit, off). The other rows below are still to build. Since TASKS
+R388 the census and Z10 are the disc loop (Z7, Z8, each disc's parts), so a row
+that says *census* or *Z10* means the loop's disc and its unknown-disc part
+(Z11 to Z13).
 
 | Feature (TASKS) | The section Full should get |
 |---|---|
