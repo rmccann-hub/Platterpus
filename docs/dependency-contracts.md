@@ -732,7 +732,7 @@ maximum compression, so we never re-encode a master after the rip.)*
 - Non-zero exit → `MetaflacError` carrying the last stderr line + full output.
   Binary is `config.metaflac_path` (default bare `metaflac`, resolved on PATH).
 
-## ffmpeg — transcode FLAC → MP3/WavPack/WAV (`adapters/transcode.py`)
+## ffmpeg — transcode FLAC → MP3, WavPack, WAV, ALAC, AIFF, AAC, Opus, Vorbis (`adapters/transcode.py`)
 
 Base: **`ffmpeg -nostdin -y -i <src.flac> … -f <fmt> <tmp>`** (writes to a
 `.transcode.tmp`, then atomic `os.replace`). Per format:
@@ -764,8 +764,27 @@ Base: **`ffmpeg -nostdin -y -i <src.flac> … -f <fmt> <tmp>`** (writes to a
 - **WavPack:** `-map_metadata 0 -map 0:a -c:a wavpack -f wv` — the **muxer is `wv`**,
   not `wavpack` (passing `-f wavpack` aborts ffmpeg); audio-only (its muxer rejects
   a second stream, so no embedded cover).
-- **WAV:** `-map 0:a -c:a pcm_s16le -f wav` — 16-bit LE PCM, audio-only (RIFF
-  carries neither cover nor tags).
+- **WAV:** `-map 0:a -c:a pcm_s16le -f wav` — 16-bit LE PCM, audio-only, so no
+  cover. No `-map_metadata`, but ffmpeg copies the global tags by default and the RIFF
+  INFO chunk keeps the six it has a field for: title, artist, album, track number,
+  year and genre (measured with ffmpeg 6.1.1; the code's comment). *This line said
+  "RIFF carries neither cover nor tags" until 2026-12-21.*
+- **ALAC, AIFF, AAC** (TASKS R217, R318): `-map 0:a -map 0:v? -map_metadata 0 -c:v
+  copy -disposition:v attached_pic`, then `-c:a alac -f ipod` (ALAC), `-c:a pcm_s16be
+  -write_id3v2 1 -id3v2_version 3 -f aiff` (AIFF, its tags in an ID3v2 chunk) or `-c:a
+  aac -b:a <N>k -f ipod` (AAC, ffmpeg's own encoder, 96 to 320 kbit/s, 256 by
+  default). All three carry the cover; `0:v?` makes a FLAC without one fine.
+- **Opus, Vorbis** (TASKS R217): `-map 0:a -map_metadata 0`, the same nine
+  `-metadata KEY=` deletions as MP3, then `-c:a libopus -b:a <N>k -f opus` (64 to 256
+  kbit/s, 160 by default) or `-c:a libvorbis -q:a <N> -f ogg` (0 to 10, 6 by
+  default). Audio only, so the cover goes in the album folder. Their loudness is
+  measured on the copy as MP3's is (`transcode.REMEASURED_FORMATS`,
+  `mp3_replaygain.MUXERS`), and Opus takes it as `R128_*` tags, Vorbis as
+  `REPLAYGAIN_*`.
+
+Every encoder setting is range-checked before it becomes argv
+(`transcode.quality_problem`, the argv chokepoint for ffmpeg), with the bounds
+Settings' spin boxes read.
 
 **Output validation:** the runner captures ffmpeg's **stderr** and logs its tail
 on any non-zero exit (so a failed transcode is diagnosable from the log file); a
