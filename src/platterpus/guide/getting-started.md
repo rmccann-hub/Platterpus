@@ -79,14 +79,14 @@ changed. **Later** puts it off until the next start.
 Open **Settings → Configure Platterpus…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
-- **Output format:** is FLAC, lossless, and the file every other format is made from.
-- The rip is checked against AccurateRip, and **Verify with CTDB after a rip** is on.
-- A track AccurateRip cannot confirm is read again until three reads are identical (the default).
-- **Cover art:** is embedded in every file.
-- **Write an EAC-compatible log beside each rip** is on: a log in the layout Exact
-  Audio Copy users know, written beside every rip as EAC writes its own. Platterpus
-  always keeps cyanrip's own log and its report as well; untick this if you do not
-  want the third file.
+| Setting | Default | What it gives you |
+|---|---|---|
+| **Output format:** | FLAC | Lossless, and the file every other format is made from |
+| AccurateRip | always on | Every rip is checked against other people's rips of the disc |
+| **Verify with CTDB after a rip** | on | A second check, against the CUETools database |
+| **Extra matching reads to trust a track** | 2 | A track AccurateRip cannot confirm is read again until three reads are identical |
+| **Cover art:** | embedded | The front cover inside every file |
+| **Write an EAC-compatible log beside each rip** | on | A log in the layout Exact Audio Copy users know, beside cyanrip's own log and the report; untick it if you do not want the third file |
 
 Your music goes under **Output directory:**, one folder per album.
 
@@ -123,13 +123,13 @@ estimate of the time left. You can press **Cancel** at any time.
 ## 7. Read the verdict
 
 When the rip finishes, a verification banner appears above the results and stays
-there:
+there. Its words say the result; the colour only repeats them:
 
-- green, *Bit-perfect*: every track matches other people's rips of the same disc in
-  AccurateRip. This is the archival standard.
-- amber: some tracks matched and some did not. The table says which.
-- grey: AccurateRip has no rips of this disc to compare with. That is not a failure,
-  but the audio has not been checked against anyone else's.
+| Banner | What it means | What to do |
+|---|---|---|
+| Green, *Bit-perfect* | Every track matches other people's rips of the same disc in AccurateRip. This is the archival standard. | Nothing: keep the files, the logs and the report together. |
+| Amber | Some tracks matched and some did not. The table below the banner says which. | Read section 9. |
+| Grey | AccurateRip has no rips of this disc to compare with. That is not a failure, but the audio has not been checked against anyone else's. | Look at the CTDB result, the other check. |
 
 The per-track results are in the table below the banner, and the CTDB result is on
 the **Details** tab.

@@ -12,8 +12,34 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 ## Installation
 
-Two ways to get Platterpus. Either way it sets itself up the first time it opens, and
-[Getting started](#getting-started), just below, walks through that and your first rip.
+Two ways to get Platterpus, and a third for contributors. Every way sets itself up the
+first time it opens, and [Getting started](#getting-started), just below, walks through
+that and your first rip.
+
+### Which way to install
+
+```mermaid
+flowchart TD
+  q1{"Will you change Platterpus's own code?"}
+  q1 -- "Yes" --> src["From source: git clone, then bash dev-setup.sh (Method C)"]
+  q1 -- "No" --> q2{"Do you want a platterpus command in your terminal, and have Python 3.12 or newer?"}
+  q2 -- "No, or not sure" --> app["The AppImage: one file, no terminal (recommended)"]
+  q2 -- "Yes" --> pipx["pipx install platterpus (Method B)"]
+```
+
+*The chart in words:* if you will change Platterpus's own code, install from source. If
+not, and you want a `platterpus` command in your terminal and have Python 3.12 or newer,
+use pipx. Otherwise, and if you are not sure, use the AppImage, which is the recommended
+way.
+
+| Way | For | What you do | Where it ends up | How it updates |
+|---|---|---|---|---|
+| **AppImage** (recommended) | Most people: no terminal, nothing else to install | Download one file, allow it to run, double-click it | `~/Applications/platterpus-x86_64.AppImage`, once you accept its offer to add itself to your menu | **Help → Check for updates…** |
+| **pipx** | People at home in a terminal who want `platterpus` on their `PATH` | `pipx install platterpus` (Python 3.12 or newer) | pipx's own environment, with `platterpus` on your `PATH` | `pipx upgrade platterpus` |
+| **From source** | Contributors | `git clone`, then `bash dev-setup.sh` | The checkout's `.venv/`, linked as `~/.local/bin/platterpus`, with a menu entry | `git pull && pip install -e .` |
+
+Every way runs the same first-run setup of the ripping tools, shown in
+[What the first launch sets up](#what-the-first-launch-sets-up).
 
 ### Easiest — download one file, no terminal (recommended)
 
@@ -42,6 +68,64 @@ unreleased/dev code from a checkout instead, see
 [Method B](#method-b--pipx-recommended-for-technical-users).)
 
 Testing, developing, or setting up by hand? [Manual setup (for testers and developers)](#manual-setup-for-testers-and-developers) has the one-command installer, the supported distributions and the seven manual steps.
+
+## What the first launch sets up
+
+```mermaid
+flowchart TD
+  open["Open Platterpus"] --> menu{"An AppImage not in your menu yet: Add app shortcut?"}
+  menu -- "Yes" --> moved["It moves itself to ~/Applications and adds a menu entry"]
+  menu -- "No, or not an AppImage" --> tools
+  moved --> tools{"Can it reach cyanrip from your computer?"}
+  tools -- "No" --> ask{"Install the ripping tools and set up your drive?"}
+  ask -- "No" --> notice["The main window says the tools are missing, with a Set up… button"]
+  ask -- "Yes" --> setup["Set up Platterpus installs the ripping tools (eight steps, below)"]
+  setup -- "then, by itself" --> drive["Set up drive: save the read offset"]
+  tools -- "Yes" --> offset{"Does the selected drive have a read offset?"}
+  offset -- "No: asks once, Set up your drive?" --> drive
+  offset -- "Yes" --> rip["Insert a CD and rip"]
+  drive --> rip
+```
+
+*The chart in words:* when you open it, an AppImage that is not in your applications
+menu yet offers **Add app shortcut?**; yes moves it to `~/Applications` and adds the menu
+entry. Then, if Platterpus cannot reach cyanrip, it asks **Install the ripping tools and
+set up your drive?** No leaves a **Set up…** button in the main window and opens
+nothing else. Yes runs the setup window and then opens **Set up drive** by itself. If
+cyanrip is already reachable but the selected drive has no read offset, Platterpus asks
+once whether to set the drive up. After that, you insert a CD and rip. (The order is
+`ui/main_window_provision.py`'s `_make_first_run_offers`; the drive offer is
+`ui/main_window_drive.py`.)
+
+The setup window, **Set up Platterpus**, runs these steps in order. Each one checks
+first and is skipped when it is already done, and setup stops at the first step that
+fails (`deps/host_setup.py`). **Settings → Run setup again…** opens the same window.
+
+| Step | What it puts in place |
+|---|---|
+| 1. Distrobox | The tool that runs another Linux's programs in a container |
+| 2. Container backend (podman) | What Distrobox runs containers with |
+| 3. The `ripping` container | A Fedora container, kept apart from your system |
+| 4. flac + metaflac (in container) | FLAC decoding and tag writing |
+| 5. cyanrip ripper (in container) | The stock cyanrip package, which brings every library the fork needs |
+| 6. Export tools to `~/.local/bin` | The wrappers your computer calls to reach the container |
+| 7. Platterpus fork of cyanrip (build + export) | The approved fork build, made from source; if it fails, the stock cyanrip from step 5 keeps working |
+| 8. cd-paranoia cache probe (optional) | Measures your drive's audio cache; without it only that verdict stays unmeasured |
+
+**Every time it starts**, Platterpus checks in the background the programs and libraries
+it uses (cyanrip, metaflac, MusicBrainz Picard, musicbrainzngs, flac, ffmpeg,
+cd-paranoia and numpy; `deps/registry.py`), and interrupts only when one a rip needs is
+missing. A missing one comes with its fix:
+
+| What is missing | How Platterpus offers to fix it |
+|---|---|
+| MusicBrainz Picard (optional) | Installs it after one OK, as a Flatpak |
+| The ripping tools: cyanrip, flac, metaflac, cd-paranoia | **Settings → Run setup again…** |
+| Anything else, such as ffmpeg | A search string to copy into your system's package manager |
+
+Those are the dependency subsystem's three tiers (`Tier` in `deps/registry.py`): install
+after one OK, a queue of pending installs, and a copyable search string. No dependency
+uses the queue today.
 
 <!-- getting-started:begin — generated by scripts/emit_getting_started.py from src/platterpus/guide/getting-started.md; edit that file, not this -->
 ## Getting started
@@ -125,14 +209,14 @@ changed. **Later** puts it off until the next start.
 Open **Settings → Configure Platterpus…**: the defaults are already the archival ones, so for your
 first rip you do not need to change anything:
 
-- **Output format:** is FLAC, lossless, and the file every other format is made from.
-- The rip is checked against AccurateRip, and **Verify with CTDB after a rip** is on.
-- A track AccurateRip cannot confirm is read again until three reads are identical (the default).
-- **Cover art:** is embedded in every file.
-- **Write an EAC-compatible log beside each rip** is on: a log in the layout Exact
-  Audio Copy users know, written beside every rip as EAC writes its own. Platterpus
-  always keeps cyanrip's own log and its report as well; untick this if you do not
-  want the third file.
+| Setting | Default | What it gives you |
+|---|---|---|
+| **Output format:** | FLAC | Lossless, and the file every other format is made from |
+| AccurateRip | always on | Every rip is checked against other people's rips of the disc |
+| **Verify with CTDB after a rip** | on | A second check, against the CUETools database |
+| **Extra matching reads to trust a track** | 2 | A track AccurateRip cannot confirm is read again until three reads are identical |
+| **Cover art:** | embedded | The front cover inside every file |
+| **Write an EAC-compatible log beside each rip** | on | A log in the layout Exact Audio Copy users know, beside cyanrip's own log and the report; untick it if you do not want the third file |
 
 Your music goes under **Output directory:**, one folder per album.
 
@@ -169,13 +253,13 @@ estimate of the time left. You can press **Cancel** at any time.
 ### 7. Read the verdict
 
 When the rip finishes, a verification banner appears above the results and stays
-there:
+there. Its words say the result; the colour only repeats them:
 
-- green, *Bit-perfect*: every track matches other people's rips of the same disc in
-  AccurateRip. This is the archival standard.
-- amber: some tracks matched and some did not. The table says which.
-- grey: AccurateRip has no rips of this disc to compare with. That is not a failure,
-  but the audio has not been checked against anyone else's.
+| Banner | What it means | What to do |
+|---|---|---|
+| Green, *Bit-perfect* | Every track matches other people's rips of the same disc in AccurateRip. This is the archival standard. | Nothing: keep the files, the logs and the report together. |
+| Amber | Some tracks matched and some did not. The table below the banner says which. | Read section 9. |
+| Grey | AccurateRip has no rips of this disc to compare with. That is not a failure, but the audio has not been checked against anyone else's. | Look at the CTDB result, the other check. |
 
 The per-track results are in the table below the banner, and the CTDB result is on
 the **Details** tab.
@@ -284,6 +368,38 @@ The GUI drives a single ripping engine: [**cyanrip**](https://github.com/cyanreg
 
 The GUI does the MusicBrainz lookup itself and then runs cyanrip **offline** — with `-N` (no network metadata lookup) and the chosen release's tags fed in via `-a`/`-t` — so cyanrip's own interactive prompt never surfaces and the rip needs no in-container network. Cover art is fetched separately by the GUI from the Cover Art Archive.
 
+### What happens when you rip
+
+```mermaid
+flowchart TD
+  subgraph host["On your computer"]
+    mb["1. Look the disc up on MusicBrainz (adapters/musicbrainz_client.py)"]
+    start["2. You check the tags and press Start rip"]
+    argv["3. Build cyanrip's command: -N, your tags by -a and -t, the offset by -s (workers/rip_worker.py, adapters/cyanrip_backend.py)"]
+    wrap["4. ~/.local/bin/cyanrip, the Distrobox export"]
+  end
+  subgraph box["Inside the Distrobox container named ripping"]
+    cy["5. cyanrip reads the CD drive"]
+  end
+  out["6. FLAC master, cue sheet and cyanrip's log; cyanrip checks AccurateRip v1 and v2"]
+  again["A track AccurateRip did not confirm is read again (-Z)"]
+  post["7. Cover art and tags; other formats made from the FLAC, which is kept (adapters/cover_art.py, adapters/transcode.py)"]
+  checks["8. CTDB check, FLAC integrity check, checksums (workers/ctdb_worker.py, workers/flac_verify_worker.py)"]
+  report["9. Report and EAC-style log beside the music (rip_report.py, eac_log_export.py)"]
+  mb --> start --> argv --> wrap --> cy --> out
+  out -- "not confirmed" --> again --> argv
+  out --> post --> checks --> report
+```
+
+*The chart in words:* Platterpus looks the disc up on MusicBrainz itself, and you check
+the tags. It then runs cyanrip through the `~/.local/bin/cyanrip` wrapper, which enters
+the `ripping` container, with `-N` so cyanrip makes no lookup of its own, your tags
+passed in, and the drive's offset. cyanrip writes the FLAC master, the cue sheet and
+its log, and checks each track against AccurateRip; a track AccurateRip did not confirm
+is read again. Then, on your computer, the cover art and tags go in, any other format
+is made from the FLAC (which is always kept), the rip is checked against CTDB, the FLACs
+are checked, and the report and the EAC-style log are written beside the music.
+
 ## Audio output: what you get, what you don't
 
 **Output format** is chosen in **Settings → Configure Platterpus… → Output format**: **FLAC** (default),
@@ -296,10 +412,10 @@ same rip: ALAC for the computer and Opus for the phone, say, from one read of th
 
 | Format | Lossless? | Tags | Cover art | Use it for |
 |--------|-----------|------|-----------|------------|
-| **FLAC** | ✅ (verified bit-perfect) | ✅ | ✅ embedded | The archive. The master copy. |
+| **FLAC** (default, recommended) | ✅ (verified bit-perfect) | ✅ | ✅ embedded | The archive. The master copy, always made and always kept. |
 | **WavPack** (`.wv`) | ✅ | ✅ | folder `cover.jpg`¹ | A lossless library in a different container |
 | **MP3** | ❌ best-quality VBR (~245 kbps) | ✅ | ✅ embedded | Phones, cars, portability |
-| **WAV** | ✅ | ❌ | ❌ | Raw PCM interchange only (the GUI warns) |
+| **WAV** | ✅ | ⚠ basic only: title, artist, album, track number, year, genre | ❌ | Raw PCM interchange only (the GUI warns) |
 | **ALAC** (`.m4a`) | ✅ | common tags² | ✅ embedded | iTunes, Apple Music, iPhones |
 | **AIFF** | ✅ | ✅ (ID3) | ✅ embedded | Mac tools that want PCM with tags |
 | **Opus** | ❌ 160 kbps VBR (a setting) | ✅ (R128 gain³) | folder `cover.jpg`¹ | The smallest good copy |
@@ -392,43 +508,60 @@ Bit-perfection here is proven the open way — AccurateRip and CTDB CRCs, checka
 
 ### Rip settings at a glance
 
-**Now in Settings** (surfaced in the Settings dialog):
+**Pick a goal first.** The *Goal* at the top of **Settings → Configure Platterpus…**
+sets the options marked **◆** in the dialog; changing one of them makes the goal
+*Custom*. Every goal keeps the FLAC master, checks every rip against AccurateRip and
+CTDB, checks every FLAC, re-reads a track AccurateRip matched on one frame only, and
+reads at full speed unless a disc needs slower (`goal_presets.py`).
 
-- **Goal** preset — *Fast verified* / *Archival exact* / *Portable* snaps the format/verification/quality controls to your intent; editing any of them switches the goal to *Custom*
-- **Output directory** — where rips land (default `~/Music/rips/`)
-- **Naming scheme** — a shortcut that fills the track and disc templates (under Advanced) with a common folder layout, such as Artist/Album/01 - Title; the *Example* line beside it shows the real filename it gives
-- **Output format** — FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis or AAC
-- **Also make** — more formats in the same rip, beside the Output format (tick any of them; the disc is read once and each copy is checked against the FLAC)
-- **MP3 VBR quality** (0–9, default 0 = LAME `-V0`), **Opus bitrate** (64–256 kbps, default 160), **Vorbis quality** (0–10, default 6) and **AAC bitrate** (96–320 kbps, default 256) — each used only for copies in that format
-- **Disc image** — also join the finished tracks into one FLAC of the whole disc with its cue sheet, beside it, inside it as a tag, or both (off by default; made from the track files, never a second read)
-- **Pre-emphasis** — when a disc has pre-emphasised tracks, also make a de-emphasised copy to play (on by default; the FLAC master keeps the disc's audio as it is)
-- **HDCD** — check the finished tracks for HDCD and record the result in the log and report (on by default; the audio is never decoded)
-- **Playlist** — an M3U playlist beside the tracks, one per format made (off by default)
-- **Cover art** — fetch + embed in FLAC, save next to it, or both (defaults to *embed*); the back cover and booklet images are saved beside the files too (on by default)
-- **Embedded cover art size** — embed the cover as found (default) or scale the embedded copy down to 500–2000 px; the saved cover file keeps the original
-- **Lyrics** — off by default; when on, each track of a disc MusicBrainz identified is looked up on LRCLIB (lrclib.net, no account) after the rip, and its lyrics, timed where LRCLIB has them, are written only on an exact match by title, artist, album and length
-- **Disc ISRC** — tag each track with the ISRC its disc carries, when it carries one, instead of MusicBrainz's (on by default; the report records both)
-- **EAC-style log** — write an EAC-compatible log beside each rip (on by default; marked as generated by Platterpus, never a signed EAC log)
-- **Read offset** — shown, not edited here: it is set per drive in the drive-setup wizard, **Settings → Set up drive…** in the menu bar
-- **Max retries** (default 5) — cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number
-- **Extra matching reads to trust a track** — rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, i.e. N+1 identical reads (cyanrip's `-Z`; **on by default**, 2, so three identical reads). See "How ripping works" below.
-- **Also re-read tracks where only one frame matched AccurateRip** (on by default) — such a track is re-ripped like one that did not match at all.
-- **Read every track twice when AccurateRip can't vouch for the disc** (on by default) — for a disc AccurateRip does not have, or a failed lookup, every track is read again and the reads compared; matching reads show the drive gave the same audio twice, not an AccurateRip verification.
-- **Verify every track with a second read (EAC-style Test & Copy)** (off by default) — runs the matching-reads check on the whole disc, not only on tracks that need it.
-- **Read speed** — the adaptive ladder (recommended: full speed, slower only if a disc needs it) or a **Fixed speed (×)** you choose (cyanrip's `-S`; *Max* lets the drive pick)
-- **CTDB** — verify with CTDB after a rip (a second, whole-disc verification path alongside AccurateRip; the CRC is hardware-validated — a match means verified)
-- **CTDB repair** — when CTDB shows a track differs from most copies, repair it from CTDB's recovery data, only once the result is proven; the original is kept beside it (on by default)
-- **CTDB submission** — send each whole-disc rip AccurateRip verified on every track to CTDB, as EAC's plugin does (off, and greyed out in this version: nothing is sent; CTDB would keep your IP address, a random ID made once for this install and your drive's name)
-- **Verify FLACs** — after a rip, decode-test each output against its stored MD5
-- **When a disc goes in** — rip on insert, off by default; when on, a disc MusicBrainz knows starts ripping by itself after a 10-second countdown you can cancel (never an unknown disc, never during a rip or a test run)
-- **Move finished rips to** a library folder (empty = off) — once every post-rip check has settled (verification, transcode, checksums, the rip report), the album folder is filed into your library; a name collision lands in a "(2)" sibling, never an overwrite
-- **After rip** — eject the disc after a successful rip (off by default), and show a desktop notification when a rip finishes (on by default)
-- **Picard integration** — whether *open in Picard* starts ticked in the Rip as unknown album window (off by default; it launches nothing on its own)
-- **Track template**, **Disc template (.log/.cue)**, **Track template (unknown)** and **Disc template (unknown)** (Advanced) — the folder and file names, for identified discs and for unknown ones; the Naming scheme fills the first two
-- **metaflac path** (Advanced) — the `metaflac` the app tags with; leave it as `metaflac` for the host-exported command
-- **Overread:** *Read the disc's outermost samples (overread lead-in/out)* (off by default) — ask the drive to read the disc's real outermost samples instead of writing them as silence (cyanrip `-O`). Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there (above).
-- **Logging** — debug logging, a verbose log for bug reports (off by default)
-- **Updates offered** (Advanced) — *Stable*, finished releases only (the default), or *Beta*, pre-releases too: what **Help → Check for updates…** offers
+| Goal | Output | How the tracks are read | Pick it for |
+|---|---|---|---|
+| **Fast verified** (default, recommended) | FLAC | Once at full speed; a track AccurateRip does not confirm is read again until three reads are identical | Everyday archival rips |
+| **Archival exact** | FLAC | Every track read until three reads are identical, as EAC's Test & Copy does; slower | Maximum assurance |
+| **Portable** | MP3, made from the verified FLAC, which is kept | As Fast verified | Phones and cars |
+| **Custom** | What you set | What you set | Shown when you change a marked option |
+
+**Every setting, and its default.** The defaults are the recommended values: they are
+what the project's own rips use. Defaults are read from `config.py`, and ranges from
+`settings_validation.py` and `adapters/transcode.py`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Goal** | Fast verified | Snaps the format, verification and effort options to the goal above |
+| **Output directory** | `~/Music/rips/` | Where rips land |
+| **Naming scheme** | Artist / Album / 01 - Title | Fills the track and disc templates (under Advanced) with a common layout; the *Example* line beside it shows the real file name it gives |
+| **Output format** | FLAC | FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis or AAC |
+| **Also make** | none | More formats in the same rip; the disc is read once and each copy is checked against the FLAC |
+| **MP3 VBR quality**, **Opus bitrate**, **Vorbis quality**, **AAC bitrate** | 0 (LAME `-V0`), 160 kbps, 6, 256 kbps | Each used only for copies in that format; ranges 0–9, 64–256 kbps, 0–10 and 96–320 kbps |
+| **Disc image** | off | Also joins the finished tracks into one FLAC of the whole disc with its cue sheet, beside it, inside it as a tag, or both; made from the track files, never a second read |
+| **Pre-emphasis** | on | When a disc has pre-emphasised tracks, also makes a de-emphasised copy to play; the FLAC master keeps the disc's audio as it is |
+| **HDCD** | on | Checks the finished tracks for HDCD and records the result in the log and report; the audio is never decoded |
+| **Playlist** | off | An M3U playlist beside the tracks, one per format made |
+| **Cover art** | embed | Fetches the front cover from the Cover Art Archive and embeds it in the FLACs, saves it next to them, or both; the back cover and booklet images are saved beside the files too (on by default) |
+| **Embedded cover art size** | As found | Or scale the embedded copy down to 500–2000 px; the saved cover file keeps the original |
+| **Lyrics** | off | When on, each track of a disc MusicBrainz identified is looked up on LRCLIB (lrclib.net, no account) after the rip, and written only on an exact match by title, artist, album and length |
+| **Disc ISRC** | on | Tags each track with the ISRC its disc carries, when it carries one, instead of MusicBrainz's; the report records both |
+| **EAC-style log** | on | Writes an EAC-compatible log beside each rip, marked as generated by Platterpus, never a signed EAC log |
+| **Read offset** | per drive | Shown, not edited here: it is set per drive in the drive-setup wizard, **Settings → Set up drive…** in the menu bar |
+| **Max retries** | 5 | cyanrip's `-r`: how often a sector that won't read is retried, **and** the most times a whole track may be read while the next setting looks for identical reads, so keep it above that number (0–100; 0 leaves it to cyanrip's own 10) |
+| **Extra matching reads to trust a track** | 2 | cyanrip's `-Z`: rip once at full speed, then re-read *only* the tracks that didn't match AccurateRip until this many further reads match one, so 2 means three identical reads (0–10; 0 is *Off*). See [How ripping works](#how-ripping-works) |
+| Also re-read tracks where only one frame matched AccurateRip | on | Such a track is re-ripped like one that did not match at all |
+| Read every track twice when AccurateRip can't vouch for the disc | on | For a disc AccurateRip does not have, or a failed lookup, every track is read again and the reads compared; matching reads show the drive gave the same audio twice, not an AccurateRip verification |
+| Verify every track with a second read (EAC-style Test & Copy) | off | Runs the matching-reads check on the whole disc, not only on tracks that need it |
+| **Read speed** | Adaptive ladder | Full speed, slower only if a disc needs it; or a **Fixed speed (×)** you choose (cyanrip's `-S`; *Max* lets the drive pick) |
+| **CTDB** | on | Verifies with CTDB after a rip: a second, whole-disc check beside AccurateRip, whose CRC is hardware-validated |
+| **CTDB repair** | on | When CTDB shows a track differs from most copies, repairs it from CTDB's recovery data, only once the result is proven; the original is kept beside it |
+| **CTDB submission** | off, greyed out | Would send each whole-disc rip AccurateRip verified on every track to CTDB, as EAC's plugin does; nothing is sent in this version (CTDB would keep your IP address, a random ID made once for this install and your drive's name) |
+| **Verify FLACs** | on | After a rip, decode-tests each FLAC against its stored MD5 |
+| **When a disc goes in** | off | Rip on insert: a disc MusicBrainz knows starts ripping after a 10-second countdown you can cancel (never an unknown disc, never during a rip or a test run) |
+| **Move finished rips to** | empty (off) | Once every post-rip check has settled, files the album folder into your library; a name collision lands in a "(2)" sibling, never an overwrite |
+| **After rip** | eject off, notification on | Ejects the disc after a successful rip; shows a desktop notification when a rip finishes |
+| **Picard integration** | off | Whether *open in Picard* starts ticked in the Rip as unknown album window; it launches nothing on its own |
+| **Track template**, **Disc template (.log/.cue)**, **Track template (unknown)**, **Disc template (unknown)** | the Naming scheme's | Advanced: the folder and file names, for identified discs and for unknown ones |
+| **metaflac path** | `metaflac` | Advanced: the `metaflac` the app tags with; leave it for the host-exported command |
+| **Overread** | off | Advanced: *Read the disc's outermost samples (overread lead-in/out)*, cyanrip `-O`. Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there ([above](#overread-on-the-pioneer-bdr-209d)) |
+| **Logging** | off | Advanced: debug logging, a verbose log for bug reports |
+| **Updates offered** | Stable | Advanced: *Stable*, finished releases only, or *Beta*, pre-releases too: what **Help → Check for updates…** offers |
 
 *(Of the three toggles removed with the previous backend (KDD-18) — force overread, keep-going-on-track-failure, and continue-ripping-CD-Rs — the last two stay gone: cyanrip handles track failures and CD-Rs natively with no equivalent flag. Force overread returned in v0.5.0, rebuilt cyanrip-native as the Overread toggle above.)*
 
@@ -439,6 +572,28 @@ After a rip, the results pane shows an at-a-glance **verification verdict** (gre
 Platterpus rips the disc **once at full speed** and checks every track against AccurateRip. A track that matches the database on that first read is already proven bit-perfect, so it's left alone. Only the tracks that *didn't* match (and, by default, a track where AccurateRip matched only one frame) are then **secure-re-ripped** — re-read until enough reads are identical — *Extra matching reads to trust a track* plus one, so three at the default of 2 (cyanrip's `-Z`, on by default; *Max retries* caps how many reads that may take) — and the better read is kept. So a clean disc is a single fast pass (roughly real-time), and the careful, slow work happens only where it's actually needed. If read errors appear, an adaptive read-speed ladder also re-reads the disc more slowly. The FLAC master is always kept and, unless disabled, decode-verified against its stored MD5; any non-FLAC output is derived from that verified master.
 
 See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-closed-to-2026-11-16.md) for the history.
+
+## Checking your setup: the pre-built tests
+
+**Tools → Run tests…** runs a test with the real window on screen, holds off sleep while
+it runs, and packs everything into one file to send, in `~/platterpus-rig/bundles/`.
+These are the tests most people need; the screen lists every one, and the User Guide's
+*What each test is for* gives each one's purpose and when to run it (both read from
+`uiscript/prebuilt.py`). *Full acceptance* is the one selected when the screen opens.
+
+| Test | What it does | When to run it |
+|---|---|---|
+| **Full acceptance** (selected first) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with | Before a release or a handshake close, when you can stay for its first hour or two |
+| **Quick check** | One track, graded like the Full acceptance run's rips | Just before a Full acceptance run |
+| **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in about ten minutes |
+| **Standard acceptance** | The Full acceptance run's sections that say whether a normal rip is right | After a change to how a rip is made, with an hour or two to spare |
+| **Full acceptance, one disc** | Every test on the disc you start with, with no disc to change | Overnight when nobody can swap discs; it is not evidence |
+| **Unknown-disc acceptance** | The unknown-album path, on a disc MusicBrainz does not know | With such a disc, for example a CD-R of your own |
+| **Any drive** | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared | With a drive that is not the test rig's |
+| **Drive setup check** | The drive's read offset, cyanrip's own offset finder, its cache | Once for each new drive, and again after its firmware changes |
+
+Only the whole Full acceptance run counts as evidence toward a version or a handshake
+close; every other test says so at the top of its transcript.
 
 ---
 
@@ -1036,6 +1191,27 @@ The resulting `platterpus-x86_64.AppImage` appears at the repo root. See [`build
 ---
 
 ## Troubleshooting
+
+### Start here: what `--doctor` says
+
+`--doctor` (`./platterpus-x86_64.AppImage --doctor`, or `platterpus --doctor`) checks
+the ripping setup without a CD and prints one line per check, `[✓]` passed, `[!]` worth
+a look, `[✖]` blocks a rip. Each fix below is the one `src/platterpus/preflight.py`
+prints for that line.
+
+| If `--doctor` says | Check or do |
+|---|---|
+| `[✖] Dependencies — … required tool(s) missing` | **Settings → Run setup again…**, or install the missing tools, then run `--doctor` again |
+| `[!] Dependencies — check incomplete` | Run it again in a minute: the first check after a restart starts the ripping container, which can be slow |
+| `[✖] cyanrip reachable — could not run cyanrip` | The `~/.local/bin/cyanrip` wrapper or the container: see [`cyanrip: command not found`](#cyanrip-command-not-found), then **Settings → Run setup again…** |
+| `[!] cyanrip build — … not the Platterpus fork` | Rips still work and are bit-perfect; **Settings → Run setup again…** builds the pinned fork, which the log's archival detail needs |
+| `[!] Optical drive detected — no optical drive found` | Connect and power on the drive (no disc is needed for this check), then [no drives found](#no-drives-found-when-launching-the-gui) |
+| `[!] Drive access` | **Tools → Diagnose drive access…**, which names the `usermod` command to run when it is a permissions problem |
+| `[!] Read offset — no read offset configured` | **Settings → Set up drive…**, once for each drive, and keep *Apply this read offset to every rip* ticked |
+| `[✖] Output location` | Pick a different output folder in Settings, or fix its permissions |
+| `[!] Container owner` | Close Platterpus and the app or terminal named, run `distrobox stop -Y ripping`, then open Platterpus again |
+| `[!] MusicBrainz reachable` | Your network: identified rips need MusicBrainz; unknown-disc rips still work |
+| `[!] Cover Art Archive`, `CTDB` or `LRCLIB reachable` | Nothing urgent: rips still succeed without them |
 
 ### `pip install` fails with "does not appear to be a Python project"
 
