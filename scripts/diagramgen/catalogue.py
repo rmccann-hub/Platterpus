@@ -17,7 +17,10 @@ text a Markdown page can hold, and GitHub drops inline SVG from Markdown):
   photographs under their own budget and status and these are drawings;
 * the contributors' eight, in ``docs/diagrams/`` (two from 2026-12-16, six from
   2026-12-21): they explain the code and must not ship to users, so not the
-  package; not ``assets/``, which holds the app's icon for the build.
+  package; not ``assets/``, which holds the app's icon for the build;
+* the README's three, beside them in ``docs/diagrams/`` (2026-12-21, TASKS R399):
+  the README is read on GitHub and in a source checkout, never inside the app, so
+  they are not package content either.
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from diagramgen import code_map, contributor, guide, window_map, workflow
+from diagramgen import code_map, contributor, guide, readme, window_map, workflow
 from platterpus.getting_started import image_references
 from platterpus.svg_picture import Picture
 
@@ -97,6 +100,10 @@ DIAGRAMS: Final[tuple[Diagram, ...]] = (
         "docs/github-workflow-sop.md",
         workflow.branch_flow,
     ),
+    # The README's three (the same word of the owner's; TASKS R399).
+    Diagram("docs/diagrams/install-ways.svg", "README.md", readme.install_ways),
+    Diagram("docs/diagrams/first-launch.svg", "README.md", readme.first_launch),
+    Diagram("docs/diagrams/rip-path.svg", "README.md", readme.rip_path),
 )
 
 

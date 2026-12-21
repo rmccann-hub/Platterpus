@@ -6,8 +6,8 @@ and the caller reads back via `to_config()` and persists through
 `platterpus.config.save()`. This keeps the dialog testable without
 touching `~/.config`.
 
-It opens one other window: the drive wizard, from **Set up drive…** beside the
-read offset (TASKS R180, the UX review's S2, 2026-11-23). It used to carry two
+It opens no other window: the read offset's row names **Settings → Set up drive…**
+(R348); a *Set up drive…* button stood there from R180 to 0.7.136. It once carried two
 doors to other windows — a "Check dependencies" button and a "Re-detect…"
 button beside the read offset — and both were removed on 2026-09-23
 (maintainer: *"this probably doesnt need multiple access points"*). Each
@@ -17,8 +17,8 @@ this dialog still showed the old one, so pressing OK wrote the old one back.
 Both of those causes are gone: OK writes only what was changed HERE
 (:func:`apply_user_edits`), and the window re-reads the offset into this row
 when the wizard closes (:meth:`SettingsDialog.set_drive_offset`). What is left
-is the review's finding that the row was a sentence naming a path three menus
-deep, which the owner's wave-2 plan answers with this one button.
+was the review's finding that the row named a path three menus deep (R180's
+button); R348's menus made it one menu deep, and the button went.
 
 **Four headed groups** (TASKS R180, findings S1 and L3): *Output*, *Accuracy*,
 *After a rip* and *Advanced*, laid out by :mod:`platterpus.ui.settings_groups`,

@@ -18,16 +18,9 @@ that and your first rip.
 
 ### Which way to install
 
-```mermaid
-flowchart TD
-  q1{"Will you change Platterpus's own code?"}
-  q1 -- "Yes" --> src["From source: git clone, then bash dev-setup.sh (Method C)"]
-  q1 -- "No" --> q2{"Do you want a platterpus command in your terminal, and have Python 3.12 or newer?"}
-  q2 -- "No, or not sure" --> app["The AppImage: one file, no terminal (recommended)"]
-  q2 -- "Yes" --> pipx["pipx install platterpus (Method B)"]
-```
+![Three ways to install Platterpus, side by side. The AppImage, recommended and outlined: for most people, no terminal and nothing else to install; download one file, allow it to run, double-click it; it ends up in ~/Applications once you accept its offer to add itself to your menu; it updates through Help, Check for updates. pipx: for people at home in a terminal with Python 3.12 or newer; pipx install platterpus; it updates with pipx upgrade. From source: for contributors; git clone, then bash dev-setup.sh; it lives in the checkout's .venv folder and updates with git pull.](docs/diagrams/install-ways.svg)
 
-*The chart in words:* if you will change Platterpus's own code, install from source. If
+In words: if you will change Platterpus's own code, install from source. If
 not, and you want a `platterpus` command in your terminal and have Python 3.12 or newer,
 use pipx. Otherwise, and if you are not sure, use the AppImage, which is the recommended
 way.
@@ -71,23 +64,9 @@ Testing, developing, or setting up by hand? [Manual setup (for testers and devel
 
 ## What the first launch sets up
 
-```mermaid
-flowchart TD
-  open["Open Platterpus"] --> menu{"An AppImage not in your menu yet: Add app shortcut?"}
-  menu -- "Yes" --> moved["It moves itself to ~/Applications and adds a menu entry"]
-  menu -- "No, or not an AppImage" --> tools
-  moved --> tools{"Can it reach cyanrip from your computer?"}
-  tools -- "No" --> ask{"Install the ripping tools and set up your drive?"}
-  ask -- "No" --> notice["The main window says the tools are missing, with a Set up… button"]
-  ask -- "Yes" --> setup["Set up Platterpus installs the ripping tools (eight steps, below)"]
-  setup -- "then, by itself" --> drive["Set up drive: save the read offset"]
-  tools -- "Yes" --> offset{"Does the selected drive have a read offset?"}
-  offset -- "No: asks once, Set up your drive?" --> drive
-  offset -- "Yes" --> rip["Insert a CD and rip"]
-  drive --> rip
-```
+![What the first launch sets up. On the left, the questions in the order Platterpus asks them: 1, Add app shortcut?, only for an AppImage not in your menu yet; 2, Install the ripping tools and set up your drive?, only when cyanrip cannot be reached, where No leaves a Set up… button and opens nothing else; 3, the Set up Platterpus window; 4, Set up drive, which opens by itself when setup finishes, or is asked about once for a drive with no read offset; 5, insert a CD and rip. On the right, the setup window's eight steps in order: Distrobox, the container backend podman, the ripping container, flac and metaflac in the container, the cyanrip ripper in the container, the export of the tools to ~/.local/bin, the Platterpus fork of cyanrip, and the optional cd-paranoia cache probe. Each is skipped when it is done already, and setup stops at the first that fails.](docs/diagrams/first-launch.svg)
 
-*The chart in words:* when you open it, an AppImage that is not in your applications
+In words: when you open it, an AppImage that is not in your applications
 menu yet offers **Add app shortcut?**; yes moves it to `~/Applications` and adds the menu
 entry. Then, if Platterpus cannot reach cyanrip, it asks **Install the ripping tools and
 set up your drive?** No leaves a **Set up…** button in the main window and opens
@@ -370,35 +349,16 @@ The GUI does the MusicBrainz lookup itself and then runs cyanrip **offline** —
 
 ### What happens when you rip
 
-```mermaid
-flowchart TD
-  subgraph host["On your computer"]
-    mb["1. Look the disc up on MusicBrainz (adapters/musicbrainz_client.py)"]
-    start["2. You check the tags and press Start rip"]
-    argv["3. Build cyanrip's command: -N, your tags by -a and -t, the offset by -s (workers/rip_worker.py, adapters/cyanrip_backend.py)"]
-    wrap["4. ~/.local/bin/cyanrip, the Distrobox export"]
-  end
-  subgraph box["Inside the Distrobox container named ripping"]
-    cy["5. cyanrip reads the CD drive"]
-  end
-  out["6. FLAC master, cue sheet and cyanrip's log; cyanrip checks AccurateRip v1 and v2"]
-  again["A track AccurateRip did not confirm is read again (-Z)"]
-  post["7. Cover art and tags; other formats made from the FLAC, which is kept (adapters/cover_art.py, adapters/transcode.py)"]
-  checks["8. CTDB check, FLAC integrity check, checksums (workers/ctdb_worker.py, workers/flac_verify_worker.py)"]
-  report["9. Report and EAC-style log beside the music (rip_report.py, eac_log_export.py)"]
-  mb --> start --> argv --> wrap --> cy --> out
-  out -- "not confirmed" --> again --> argv
-  out --> post --> checks --> report
-```
+![One rip in nine numbered steps, in three dashed groups. On your computer: 1, Platterpus looks the disc up on MusicBrainz itself; 2, you check the tags and press Start rip; 3, it builds cyanrip's command, with -N so cyanrip makes no lookup of its own, your tags and the drive's offset; 4, ~/.local/bin/cyanrip, the Distrobox export, enters the container. Inside the Distrobox container named ripping: 5, cyanrip reads the CD into the FLAC master, the cue sheet and its own log, and checks each track against AccurateRip; 6, a track AccurateRip did not confirm is read again. Back in Platterpus, after the rip: 7, cover art, tags and the other formats, made from the FLAC, which is always kept; 8, the CTDB check, the FLAC check and the copies' check; 9, the report and the EAC-style log, beside the music.](docs/diagrams/rip-path.svg)
 
-*The chart in words:* Platterpus looks the disc up on MusicBrainz itself, and you check
+In words: Platterpus looks the disc up on MusicBrainz itself, and you check
 the tags. It then runs cyanrip through the `~/.local/bin/cyanrip` wrapper, which enters
 the `ripping` container, with `-N` so cyanrip makes no lookup of its own, your tags
 passed in, and the drive's offset. cyanrip writes the FLAC master, the cue sheet and
 its log, and checks each track against AccurateRip; a track AccurateRip did not confirm
-is read again. Then, on your computer, the cover art and tags go in, any other format
-is made from the FLAC (which is always kept), the rip is checked against CTDB, the FLACs
-are checked, and the report and the EAC-style log are written beside the music.
+is read again. Then Platterpus puts in the cover art and tags, makes any other format
+from the FLAC (which is always kept), checks the rip against CTDB, checks the FLACs
+and the copies, and writes the report and the EAC-style log beside the music.
 
 ## Audio output: what you get, what you don't
 
