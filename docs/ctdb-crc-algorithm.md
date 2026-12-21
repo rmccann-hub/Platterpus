@@ -147,6 +147,15 @@ stubborn disc isn't stuck waiting on that decision.
 > CRCs before any file is replaced, with the original kept beside the repaired
 > file. It has no button or script verb yet, so until it does this page remains
 > the way for a user to repair a disc by hand.
+>
+> **2026-12-21: it needs no button.** Since 2026-11-05 the repair runs by itself
+> after every rip whose CTDB check finds a track that differs (Settings → *CTDB
+> repair*, *Repair from CTDB after a rip*, on by default; `Config.ctdb_repair_after_rip`;
+> `PLANNING.md` KDD-47 as amended that day), and since TASKS R204 **File → Check an
+> old rip…** offers the same repair on an old rip, on copies in a new folder
+> (`old_rip/repair_copy.py`). Neither uses CUETools or `ctdb-cli`. This page is now
+> for a rip the built-in repair refused, or for a user who wants the external tools'
+> own answer.
 
 ### When to reach for this
 
@@ -246,8 +255,10 @@ mathematically, without re-reading the disc. It operates on the **whole disc**
 - These tools are **not** Platterpus dependencies: nothing in the app
   installs, invokes, or depends on them, and this page confers no support
   promise. If in-app repair ever ships (KDD-14 Phase 2), it will route through
-  the dependency subsystem and its own validation first.
+  the dependency subsystem and its own validation first. *(2026-12-21: it
+  shipped another way, in Python with no external tool, KDD-47; see the note at
+  the top of this part.)*
 
 ---
 
-*Last updated for Platterpus v0.7.132.*
+*Last updated for Platterpus v0.7.138.*
