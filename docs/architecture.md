@@ -59,6 +59,10 @@ pieces independently testable and replaceable.
 | **Qt-free domain modules** | The flat top level, 148 modules on 2026-11-25 (`verdict.py`, `rip_report.py`, `parity.py`, `rip_compare.py`, `naming.py`, `settings_validation.py`, …) | One pure, Qt-free concern each (verdicts, reports, parity, naming, validation, timing, …). **The canonical per-module map is PLANNING.md §2** — look there, not here, for what each does. | parsers, adapters, stdlib |
 | **Core** | `config.py`, `paths.py`, `logging_setup.py`, `app.py`, `composition.py` | Config schema, well-known paths, app entry, and the composition root. | everything (composition) |
 
+![The layers of Platterpus's code, top to bottom: ui/ (the windows, the dialogs and MainWindow's mixins, where only the GUI thread touches a widget and nothing blocks) calls workers/ (one QObject per slow job, on its own QThread, its results coming back as queued signals), which calls adapters/ (the only code that runs an external tool: RipBackend, which cyanrip's adapter fills, MusicBrainzClient, transcode.py for every derived format, and the rest), which runs the external programs and services (~/.local/bin/cyanrip, ffmpeg, flac and metaflac; MusicBrainz, the Cover Art Archive, CTDB and AccurateRip). Beside them: app.py and composition.py build every adapter once and hand it in, so a test can hand in a fake; deps/ with DependencyManager is the one place that checks a tool is there and new enough; parsers/ turn a tool's text into dataclasses with named-group patterns and never raise.](diagrams/code-layers.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/code_map.py`); the package names are checked against the folders, and the adapter, client, manager and builder names are read from the code, and `tests/test_diagrams.py` fails while the committed file is stale.* In words: a slow job goes down from the window to a worker to an adapter to the program; the composition root builds the adapters, `deps/` checks the tools, and `parsers/` reads their output. The table above lists every import each layer may make; the picture shows the usual path.
+
 `app.py` is the **composition root**, with the reusable construction logic in
 `composition.py`: `build_backend(cfg)` (constructs the sole cyanrip backend — KDD-18 — + the
 host-exported-path fallback) and `build_musicbrainz_client()`. `app.py` injects
@@ -132,6 +136,10 @@ fire-and-forget `Popen`.
 > the GUI thread**. The same anti-pattern lurked in `_mark_trusted` (a 15 s
 > `gio` call) and the launch dependency probe (the ripper's `--version`, which
 > enters the container). All three were the *same class* of bug.
+
+![A slow job, off the GUI thread, in two lanes. 1, on the GUI thread: build the worker, a QObject, never a QThread subclass, move it to a QThread and start it (start_worker_thread). 2, on the worker's thread: the job runs, its program started with subprocess.Popen(argv, start_new_session=True), never shell=True. 3, back on the GUI thread: its signals arrive queued, connected to bound methods, never a lambda, and only this thread touches a widget. A warning: to cancel, the GUI thread calls worker.cancel(), which kills the program's whole process group, and a cancel that only sets a flag the blocked call never reads is a false promise. Below it, on close, each worker thread in turn through stop_thread: cancel() first; then quit(), which reaches only a thread in its event loop; then a wait out of one ShutdownDeadline, one budget for every worker together; and a thread still running is abandoned with its reference kept. Then, once, after app.exec(), the exit work runs, and hard_exit leaves without teardown if any thread was abandoned.](diagrams/worker-threads.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/code_map.py`); `start_worker_thread`, `stop_thread`, `ShutdownDeadline`, the shutdown budget and the `hard_exit` call are read from `workers/__init__.py` and `hard_exit.py`, and `tests/test_diagrams.py` fails while the committed file is stale.* In words: the job runs on its own thread and talks back only by signals; a cancel kills its program's whole process group; and a close stops each worker in turn, cancel then quit then a wait from one shared budget, abandoning (never dropping) a thread that will not stop.
 
 Worker mechanics, all demonstrated in `workers/`:
 
@@ -1969,14 +1977,23 @@ by our own code**, never drawn by hand and never with a new dependency
 (`platterpus.svg_picture`; no graphviz, no matplotlib).
 
 - **A diagram shown in a document:** write its builder in `scripts/diagramgen/`
-  (one module per audience; `shapes.py` has the box and the numbered mark),
-  add it to `catalogue.DIAGRAMS` with its file and the document that shows it,
+  (one module per audience, split by subject when one would pass ~300 lines:
+  the contributors' are `contributor.py`, `code_map.py` and `workflow.py`;
+  `shapes.py` has the box, the numbered mark, and `column`, a top-to-bottom flow
+  of `Step`s), add it to `catalogue.DIAGRAMS` with its file and the document that
+  shows it,
   show it in that document as a Markdown image whose alt text says what it
   shows, and run
   `python3 scripts/emit_diagrams.py`. **The document owns the alt text**: the
   generator copies it into the picture's `<desc>` and refuses a diagram that no
   document shows. `tests/test_diagrams.py` fails while a file is stale, and
   draws each one in both themes.
+- **A name in the code or the repository** (a class, a function, a workflow step,
+  a script's path) is read from the code that defines it, or checked to exist
+  when the picture is drawn, so a rename fails `emit_diagrams.py` rather than
+  leaving a stale picture: `code_map.py` and `workflow.py` do both (2026-12-21).
+  A number that moves with nearly every change (the collected-tests floor) is
+  named by its file, not drawn.
 - **A word the app shows** (a button, a path, the container's name) is read from
   the code that defines it, or listed where a test holds it to the app: the
   guide's in `guide.APP_LABELS`, the main window map's in
@@ -2152,6 +2169,12 @@ the design:
   checklist in [testing.md §6](testing.md) and a CI `changelog` job as the
   mechanical backstop. The design + rationale is **KDD-20** in
   [PLANNING.md](../PLANNING.md).
+
+![Before a release is dispatched, top to bottom: the owner's word, for this one release, since releases are held from 2026-10-12 and each word covers only the release it names; bump __version__ in src/platterpus/__init__.py, the single source; move CHANGELOG.md's Unreleased section under a heading for the new version, with its compare link, and add the release to the AppStream file; run pytest tests/test_no_stale_version_claims.py, the version-bump gate, and restamp what tests/test_doc_version_stamps.py lists; re-run the three generators after the bump; merge the pull request with a merge commit; wait for main's own CI on the merge commit, not the pull request's run; and dispatch release.yml with the tag, which makes the tag itself.](diagrams/release-prep.svg)
+
+![What release.yml runs, in order, by its step names: Handshake record, which prints every open round and refuses nothing; the CI gate, which refuses a commit whose own CI is not green; the branch gate, which refuses a commit not on main; the changelog gate, which refuses a non-empty Unreleased section; Build the AppImage; Sanity-check the built AppImage, whose version must name the tag; Check the bundled attestation verifier works; Attest AppImage build provenance; Check the attestation as the updater will, and stage it; Tag the release commit, annotated and made last; Publish to GitHub Release, a draft with every file and then published; and Trigger the PyPI publish.](diagrams/release-workflow.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/workflow.py`); the files each step names are checked to exist, and the second picture's step names are read from `release.yml` itself, in its order, and `tests/test_diagrams.py` fails while the committed file is stale.* In words: the owner's word comes first, then the version, the CHANGELOG and the generators, a merge, `main`'s own green CI and the dispatch; `release.yml` then prints the open rounds, passes three gates, builds and proves the AppImage, attests it, tags the commit and publishes. `CLAUDE.md` → *CI / release* holds the steps, and §6.3 the reason for each.
 
 ### 6.1 AppImage build & testing procedure
 

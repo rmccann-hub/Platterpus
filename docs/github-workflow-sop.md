@@ -36,6 +36,10 @@
 > naming, atomic commits, the 7 commit-message rules, PR anatomy, merge
 > strategies, conflict resolution); defer to `CLAUDE.md` for *this* repo's policy.
 
+![One change, from a branch to main, top to bottom: git switch -C to a session branch from origin/main, since GitHub deleted the last one when it merged; atomic commits, each test-green, with a lowercase type(scope) subject, the CHANGELOG bullet in the same commit and both trailers; git push, which the proxy allows only fast-forward, with no force-push, branch delete or tag; a pull request when one is asked for, never a push to main; every required check green, read from the default-branch ruleset with scripts/pr_steward.py --pr; merge with a merge commit, since squash and rebase are off and laps cite the branch's own commits; then judge main's merge commit with scripts/pr_steward.py --sha, which answers GREEN, FAILED, PENDING, BLOCKED or CANCELLED.](diagrams/branch-flow.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/workflow.py`); the steward's verdicts are read from `scripts/pr_steward.py`, and `tests/test_diagrams.py` fails while the committed file is stale.* In words: branch from `origin/main`, commit in small test-green units, push, open a pull request when asked, merge it with a merge commit once every required check is green, then judge `main`'s merge commit.
+
 ---
 
 ## 0. This repository's commit and PR practice — `CLAUDE.md` *Commit & PR hygiene* in full (moved 2026-11-16)

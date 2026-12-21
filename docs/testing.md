@@ -5032,6 +5032,10 @@ is about. The gates written on the day are
 
 ## 7. Commands
 
+![Where the tests run, in three columns. On your machine, python3 scripts/check.py runs lint (ruff check), format (ruff format --check), types (mypy) and tests (pytest) with the coverage floor. CI, on every push and pull request, runs the test job on each supported Python, with the coverage floor on the newest and a floor on the number of tests collected; ui-conformance once; and lint, typecheck and the rest of the ruleset's required checks, read live. Beyond the gate: the weekly mutation sweep, scripts/mutation_sweep.py, which never gates a merge; scripts/revert_probe.py, which reverts a fix and runs its tests and answers detected, VACUOUS, REFUSED or NO EVIDENCE; and real hardware, the Full acceptance run, the only run that counts as evidence.](diagrams/test-gates.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/workflow.py`); `check.py`'s gate names and coverage floor and CI's Python versions are read from `scripts/check.py` and `ci.yml` (the collected-tests floor is named by its file, not its number, which rises with nearly every change), and `tests/test_diagrams.py` fails while the committed file is stale.* In words: run `scripts/check.py` before a push; CI runs the same gates on every supported Python with the two floors; mutation testing, revert probes and the hardware run answer what a green suite cannot.
+
 ```bash
 # Fast local loop (no coverage overhead):
 pytest
