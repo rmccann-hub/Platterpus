@@ -231,15 +231,32 @@ def test_commit_builds_an_evidence_commit_and_its_rows(tmp_path: Path) -> None:
     assert len(rows) == len(filed) and all(r.split("\t")[3] == sha for r in rows)
 
 
-def test_commit_refuses_a_parent_the_2026_12_19_rewrite_replaced(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    "parent",
+    [
+        "c5548474f9e76565eaca0b0baf1a4fdb7c1fd993",  # the rewrite's own tip
+        "d79118534b859bedd7cf50b38f379820c385bd48",  # the run filed on it
+        "d7911853",  # as a person types it
+    ],
+)
+def test_commit_refuses_a_parent_only_the_withdrawn_branch_holds(
+    tmp_path: Path, parent: str
 ) -> None:
-    """The evidence tip before the rewrite: filing onto it would grow the branch
-    the owner's swap replaces (TASKS R394)."""
-    old_tip = "b2b68bd29000f28513a96e7c14dba7ec07956eb5"
-    with pytest.raises(SystemExit, match="was replaced by c5548474f9e7"):
+    """`evidence-purged` was never swapped in (the owner's word of 2026-12-21),
+    so a filing onto it would rest on a branch no citation may (HR-2 §6a)."""
+    with pytest.raises(SystemExit, match="is on evidence-purged"):
         evidence_file.commit(
-            tmp_path, tmp_path, "docs/handshake/artifactsround99", old_tip, "x"
+            tmp_path, tmp_path, "docs/handshake/artifactsround99", parent, "x"
+        )
+
+
+def test_commit_files_onto_the_evidence_branchs_tip(tmp_path: Path) -> None:
+    """`evidence`'s tip, which R394's map named as replaced, is where a filing
+    goes: the guard passes it, and only git, given no repository here, stops."""
+    tip = "b2b68bd29000f28513a96e7c14dba7ec07956eb5"
+    with pytest.raises(subprocess.CalledProcessError):
+        evidence_file.commit(
+            tmp_path, tmp_path, "docs/handshake/artifactsround99", tip, "x"
         )
 
 

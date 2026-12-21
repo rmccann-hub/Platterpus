@@ -140,9 +140,14 @@ class Trees:
         roots: dict[Side, Path | None],
         at: dict[Side, str],
         manifest_at: dict[Side, str] | None = None,
+        *,
+        withdrawn_record: bool = False,
     ) -> None:
         self.roots = roots
         self.at = at
+        #: The lap is one `evidence.WITHDRAWN_BRANCH_CITED_BY` names, whose
+        #: citations of the withdrawn branch are read as a record (`offrecord`).
+        self.withdrawn_record = withdrawn_record
         #: The commit whose `docs/evidence-manifest.tsv` decides whether a path
         #: is evidence (HR-2 §6b): the lap's FROM-COMMIT for its author, the ref
         #: of record for the other side. Missing means the ref of record.
@@ -313,10 +318,13 @@ class Trees:
                 f"{label}: a file on the evidence branch is cited by its full "
                 "40-character commit (HR-2 §6a)",
             )
-        answer = check_citation(self._fetcher, root, row, sha, label)
-        if answer.outcome == "ok" and answer.data is not None:
+        answer = check_citation(
+            self._fetcher, root, row, sha, label, record=self.withdrawn_record
+        )
+        if answer.outcome in ("ok", "offrecord") and answer.data is not None:
             self._evidence_data[(ref.side, ref.sha, ref.path)] = answer.data
-            return (line_count(decode_cited(answer.data)), Resolution("ok"))
+            reach = Resolution(answer.outcome, answer.message)
+            return (line_count(decode_cited(answer.data)), reach)
         return Resolution(answer.outcome, answer.message)
 
     def _commit_exists(self, root: Path, side: Side, sha: str) -> Resolution:

@@ -518,6 +518,15 @@ keeps any home folder but a generic one out of every tracked file. The fork hold
 byte copies of these records and applies the same rule to its own, so both trees
 agree again.
 
+**2026-12-21: the `evidence` rewrite was not swapped in.** On the owner's word
+(*"Stay append-only"*), the rewritten branch, pushed as `evidence-purged`, never
+replaced `evidence`: HR-2 §3 says the evidence branch is never rewritten, and
+§6a rests every citation on `refs/heads/evidence` (the fork's round 46 lap 9, S4
+and S6). `evidence` (tip `b2b68bd2`) stays the branch of record, its files as
+they were filed, and the manifest's rows name its commits again; `evidence-purged`
+stays on the remote, unused (`../cyanrip-handshake.md` §7.4c). The edit to the
+records on `main`, below, stands.
+
 A sent lap stays what was sent: its **sha256 before** is what both sides pinned,
 declared and digested, and the table is how a check that holds the old value reads
 the new file. `scripts/round_digest.py` digests a record listed here by its hash

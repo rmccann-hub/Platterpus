@@ -520,6 +520,29 @@ LANDING, PLATTERPUS
 
 ### 7.4c HR-2.3: the `evidence` branch rewritten once, and the home folder out of `main`'s tip (2026-12-19)
 
+**The `evidence` half is WITHDRAWN, on the owner's word of 2026-12-21: *"Stay
+append-only"*.** The rewritten branch was never swapped in. HR-2 §3, in the
+protocol both sides ship, says the evidence branch *"is never merged, rebased,
+force-pushed, deleted or tagged"*, and §6a that a citation *"resolves at the
+commit it names, which must be reachable from that repository's
+refs/heads/evidence"*. The fork's round 46 lap 9 showed that the swap broke the
+first (its S6) and had already left 26 citations in our lap 8 resting on a branch
+the second refuses (its S4). So HR-2.3 below is not a rule for the fork, and its
+points 2 and 3 do not hold for us either: a change to the evidence branch's
+history would be a change to the shared protocol, which both owners decide. What
+stands and what changed:
+
+| What | Now |
+|---|---|
+| `evidence` | the branch of record, unchanged, tip `b2b68bd2`; filings go there (`evidence_file.py commit` refuses a parent only `evidence-purged` holds) |
+| `evidence-purged` | stays on the remote, unused; no reader takes it for `evidence`. Its commits are `laplang.evidence.withdrawn_commits`, and `evidence_manifest.py branch` refuses any new one |
+| The map | `docs/handshake/commit-map-2026-12-19.txt` stays as the record, and resolves nothing (`laplang.commit_map.WITHDRAWN`) |
+| The manifest | every row R394 moved came back to its `evidence` commit and bytes, exactly as before #646; `format` accepts a row moved back off the withdrawn branch, once (`_back_on_evidence`), and no longer one moved onto a rewrite. The 660 rows of the run filed on `evidence-purged` alone (`d7911853`) wait for its filing on `evidence`, and may move there once |
+| Our lap 8 | sent and never edited: its 26 citations of `d7911853` are read as a record, each file still checked against its row, and warn `offrecord` (`WITHDRAWN_BRANCH_CITED_BY`); any other lap's citation of that branch is refused |
+| `main`'s tip | unchanged: the home folder stays out of every tracked file, and *The one edit* in `handshake/README.md` stands. The 137 evidence fixtures it redacted match their rows as #646 left them, which `evidence_fixtures.py check` reads at #646's merge (`REDACTED_SOURCES_AT`) |
+
+The record of 2026-12-19, as it was written:
+
 **On the owner's word of 2026-12-19** (TASKS R394, *"Purge evidence, clean main"*).
 The owner's local user name, which is also the first word of their GitHub account,
 stood in home-folder paths on both sides' `evidence` branches and on `main`. Only
@@ -535,9 +558,9 @@ owner's word, and in no other way.
 | What | Where |
 |---|---|
 | The rewrite, 38 commits, 302 files | `git filter-repo --replace-text` (`a40bce548d2c`) on a fresh single-branch clone at `b2b68bd2`; tip `c5548474`, then one commit adding the branch's `README.md` and the map. Authors, committers, dates, paths unchanged; each changed file is exactly its old bytes with the rule applied |
-| Old IDs to new | `docs/handshake/commit-map-2026-12-19.txt`, HR-1.5's shape, read by HR-1.6's rule (`scripts/laplang/commit_map.py`) |
-| The manifest | every row's `evidence_commit` moved through the map, and `bytes`/`sha256` for the 302 changed files; `evidence_manifest.py format` accepts a row changed only that way (`_rewritten_once`), and `rows` checks each against its new file |
-| Before the swap | pushed as `evidence-purged`, which every reader takes as a second name for `evidence` (`laplang.evidence.EVIDENCE_BRANCH_STAGED`) until the owner swaps it in; `evidence_file.py commit` refuses a rewritten parent, so nothing is filed onto the old branch meanwhile |
+| Old IDs to new | `docs/handshake/commit-map-2026-12-19.txt`, HR-1.5's shape, read by HR-1.6's rule (`scripts/laplang/commit_map.py`). **Withdrawn 2026-12-21:** kept as the record, resolves nothing |
+| The manifest | every row's `evidence_commit` moved through the map, and `bytes`/`sha256` for the 302 changed files; `evidence_manifest.py format` accepts a row changed only that way (`_rewritten_once`), and `rows` checks each against its new file. **Withdrawn 2026-12-21:** every row moved back, and `_rewritten_once` is gone |
+| Before the swap | pushed as `evidence-purged`, which every reader takes as a second name for `evidence` (`laplang.evidence.EVIDENCE_BRANCH_STAGED`) until the owner swaps it in; `evidence_file.py commit` refuses a rewritten parent, so nothing is filed onto the old branch meanwhile. **Withdrawn 2026-12-21:** there was no swap; `evidence-purged` is no second name, and filings go to `evidence` |
 | `main`'s tip | 158 files: 137 evidence fixtures (their sidecars' source hashes moved too), 12 handshake records, 9 others. The records' hashes before and after: `docs/handshake/README.md` → *The one edit*, read by `round_digest.py` (every declared digest still reproduces) and `tests/test_sent_laps_are_immutable.py` |
 | It stays out | `tests/test_export_redaction.py::test_no_tracked_file_names_a_home_folder_but_a_generic_one`: a home folder in a tracked file names a generic name or nobody |
 
@@ -546,6 +569,9 @@ longer passes its check, and it is not re-signed, which would forge it. Measured
 with `platterpus.fun512` and the EAC footer check before and after: none of ours
 did, so no result changed (101 embedded cyanrip logs on `evidence`, 100 on `main`,
 99 EAC-compatible footers on `main`).
+
+Proposed to the fork in our round 46 lap 8 S10, answered *not adopted* in their
+lap 9 S6, and **withdrawn by us on 2026-12-21**; kept here as proposed:
 
 ```text
 HR-2.3 (proposed by Platterpus 2026-12-19, on the owner's word; for adoption by

@@ -105,6 +105,24 @@ def test_an_id_rewritten_twice_reaches_todays_id(
     assert found.current(A[:9]) == C
 
 
+def test_a_withdrawn_map_resolves_nothing_and_is_read_only_when_asked(
+    cm: ModuleType, tmp_path: Path
+) -> None:
+    """The evidence rewrite of 2026-12-19 was never swapped in (the owner's word
+    of 2026-12-21): the IDs its map calls old are `evidence`'s IDs today, so no
+    citation may be turned into one only `evidence-purged` holds. Its file stays
+    as the record, and `withdrawn=True` reads it, and only it."""
+    assert "commit-map-2026-12-19.txt" in cm.WITHDRAWN
+    _write(tmp_path, "commit-map-2026-10-12.txt", f"old new\n{A} {B}\n")
+    _write(tmp_path, "commit-map-2026-12-19.txt", f"old new\n{C} {'d' * 40}\n")
+    found, problems = cm.load(tmp_path)
+    assert problems == [] and found.sources == ["commit-map-2026-10-12.txt"]
+    assert found.current(C) is None and found.current(A) == B
+    withdrawn, problems = cm.load(tmp_path, withdrawn=True)
+    assert problems == [] and withdrawn.sources == ["commit-map-2026-12-19.txt"]
+    assert withdrawn.pairs == {C: "d" * 40}
+
+
 def test_a_cycle_across_files_answers_nothing(cm: ModuleType, tmp_path: Path) -> None:
     _write(tmp_path, "commit-map-2026-10-12.txt", f"old new\n{A} {B}\n")
     _write(tmp_path, "commit-map-2031-01-01.txt", f"old new\n{B} {A}\n")
