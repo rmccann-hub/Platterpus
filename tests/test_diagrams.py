@@ -306,3 +306,37 @@ def test_the_readme_shows_the_guide_s_pictures_from_the_repository_root() -> Non
     for diagram in catalogue.DIAGRAMS:
         if diagram.shown_in == catalogue.GUIDE_MD:
             assert re.search(rf"\]\({re.escape(diagram.path)}\)", readme), diagram.path
+
+
+def test_a_readme_picture_refuses_a_name_or_an_order_the_code_no_longer_has() -> None:
+    """TASKS R399: the README's pictures are drawn from the code, so a renamed label,
+    a lost file or constant, or a reordered first-run question stops the draw
+    rather than shipping a stale box."""
+    from diagramgen import code_words
+
+    with pytest.raises(ValueError, match="no longer holds"):
+        code_words.label(code_words.MAIN_WINDOW, "Check for nothing…")
+    with pytest.raises(ValueError, match="in this order"):
+        code_words.in_order(
+            code_words.PROVISION,
+            "_make_first_run_offers",
+            ("_maybe_offer_drive_setup", "_maybe_offer_appimage_integration"),
+        )
+    with pytest.raises(ValueError, match="does not exist"):
+        code_words.existing("src/platterpus/no_such_module.py")
+    with pytest.raises(ValueError, match="no string constant"):
+        code_words.constant(code_words.PROVISION, "NO_SUCH_TITLE")
+
+
+def test_the_first_launch_picture_numbers_every_setup_step_in_the_plan_s_order() -> (
+    None
+):
+    """The right-hand column is the setup plan's own steps, one box each, in order."""
+    from diagramgen import code_words
+
+    titles = code_words.setup_step_titles()
+    assert len(titles) >= 6 and titles[0] == "Distrobox", titles
+    first = next(d for d in catalogue.DIAGRAMS if d.path.endswith("/first-launch.svg"))
+    svg = catalogue.render(first, REPO_ROOT)
+    places = [svg.find(f">{number}. ") for number in range(1, len(titles) + 1)]
+    assert -1 not in places and places == sorted(places), places

@@ -56,8 +56,9 @@ refuses the same file on push.
 EAC is the baseline for each format; the backend dirs hold a documented
 hardware rip's **log** (+ `.cue`) with its result stated honestly. **Priority order: FLAC (1) → WAV (2) →
 MP3 (3)** — FLAC is the archival master and the first parity target; the
-WavPack/MP3/WAV *output formats* now ship (KDD-22), but their per-backend parity
-*proofs* still await real-hardware rips (see `TASKS.md`).
+derived *output formats* ship (WavPack, MP3 and WAV since KDD-22; ALAC, AIFF, Opus,
+Vorbis and AAC since), but their per-backend parity *proofs* still await
+real-hardware rips (see `TASKS.md`).
 
 | | FLAC (priority 1) | WAV (priority 2) | MP3 (priority 3) |
 |---|---|---|---|
@@ -256,4 +257,4 @@ That commit is the durable evidence the backend is bit-perfect against EAC.
 
 ---
 
-*Last updated for Platterpus v0.7.124.*
+*Last updated for Platterpus v0.7.138.*

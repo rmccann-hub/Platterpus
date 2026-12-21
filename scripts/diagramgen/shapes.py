@@ -109,3 +109,50 @@ def text_block(
         pic.text(x, cursor, row, role=role, size=size, bold=bold)
         cursor += LINE_GAP
     return cursor
+
+
+def heading(pic: Picture, title: str, subtitle: str) -> None:
+    """A diagram's title in bold and one muted line under it, at the top left."""
+    pic.text(20, 30, title, size=16, bold=True)
+    pic.text(20, 50, subtitle, role="muted", size=12)
+
+
+@dataclass(frozen=True)
+class Step:
+    """One box of a :func:`column`: its title, a muted detail, and its outline role.
+
+    The outline is never the only sign of anything: a step that refuses or warns
+    says so in its words (the accessibility convention, status never by colour).
+    """
+
+    title: str
+    detail: str = ""
+    stroke: str = "border"
+
+
+def column(
+    pic: Picture,
+    x: float,
+    y: float,
+    width: float,
+    steps: tuple[Step, ...],
+    *,
+    gap: float = 24.0,
+) -> list[tuple[float, float]]:
+    """``steps`` as boxes from ``y`` down, an arrow from each to the next.
+
+    Returns each box's top and bottom, so a caller can label an arrow or line a
+    box up beside one.
+    """
+    spans: list[tuple[float, float]] = []
+    middle = x + width / 2
+    for step in steps:
+        if spans:
+            pic.arrow(middle, spans[-1][1], middle, y)
+        lines = (Line(step.detail, "muted"),) if step.detail else ()
+        bottom = box(
+            pic, x, y, width, title=step.title, lines=lines, stroke=step.stroke
+        )
+        spans.append((y, bottom))
+        y = bottom + gap
+    return spans

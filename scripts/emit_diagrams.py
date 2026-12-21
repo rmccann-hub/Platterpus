@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Draw the guide's and the contributor docs' diagrams as SVG (TASKS R314, R316).
 
-Five pictures, each a committed file that this script writes and nobody edits:
-the getting-started guide's setup steps, its map of the main window and its
-picture of how the app reaches the ripper (``src/platterpus/guide/diagrams/``),
-and the seam's route and a handshake round for contributors (``docs/diagrams/``).
-``scripts/diagramgen/catalogue.py`` lists them, and says where each lives and why.
+Every picture ``scripts/diagramgen/catalogue.py`` lists, each a committed file that
+this script writes and nobody edits: the getting-started guide's three
+(``src/platterpus/guide/diagrams/``) and the contributor documents' (``docs/diagrams/``),
+the test plan's, the dependency contract's and the handshake's among them. The
+catalogue says where each lives and why.
 Each takes its text alternative from the document that shows it, so edit the
 alt there, then run this.
 

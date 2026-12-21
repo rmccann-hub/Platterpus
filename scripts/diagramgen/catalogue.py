@@ -15,9 +15,12 @@ text a Markdown page can hold, and GitHub drops inline SVG from Markdown):
   in the package like the guide itself (KDD-42 W6), beside the ``images/`` folder
   the rig shoot fills, and apart from it, because the shoot's pictures are
   photographs under their own budget and status and these are drawings;
-* the contributors' two, in ``docs/diagrams/``: they explain the code and must not
-  ship to users, so not the package; not ``assets/``, which holds the app's icon
-  for the build.
+* the contributors' twelve, in ``docs/diagrams/`` (two from 2026-12-16, ten from
+  2026-12-21): they explain the code and must not ship to users, so not the
+  package; not ``assets/``, which holds the app's icon for the build;
+* the README's three, beside them in ``docs/diagrams/`` (2026-12-21, TASKS R399):
+  the README is read on GitHub and in a source checkout, never inside the app, so
+  they are not package content either.
 """
 
 from __future__ import annotations
@@ -28,7 +31,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from diagramgen import contributor, guide, window_map
+from diagramgen import (
+    acceptance,
+    code_map,
+    contracts,
+    contributor,
+    disc_flow,
+    guide,
+    protocol_states,
+    readme,
+    window_map,
+    workflow,
+)
 from platterpus.getting_started import image_references
 from platterpus.svg_picture import Picture
 
@@ -70,6 +84,55 @@ DIAGRAMS: Final[tuple[Diagram, ...]] = (
         "docs/diagrams/handshake-round.svg",
         "docs/cyanrip-handshake.md",
         contributor.handshake_round,
+    ),
+    # The contributor guides' six (the owner, 2026-12-21: "add options, diagrams,
+    # flow charts, whatever to make our readme and such easy to use").
+    Diagram(
+        "docs/diagrams/code-layers.svg", "docs/architecture.md", code_map.code_layers
+    ),
+    Diagram(
+        "docs/diagrams/worker-threads.svg",
+        "docs/architecture.md",
+        code_map.worker_threads,
+    ),
+    Diagram(
+        "docs/diagrams/release-prep.svg", "docs/architecture.md", workflow.release_prep
+    ),
+    Diagram(
+        "docs/diagrams/release-workflow.svg",
+        "docs/architecture.md",
+        workflow.release_workflow,
+    ),
+    Diagram(
+        "docs/diagrams/test-gates.svg", "docs/testing.md", workflow.where_tests_run
+    ),
+    Diagram(
+        "docs/diagrams/branch-flow.svg",
+        "docs/github-workflow-sop.md",
+        workflow.branch_flow,
+    ),
+    # The README's three (the same word of the owner's; TASKS R399).
+    Diagram("docs/diagrams/install-ways.svg", "README.md", readme.install_ways),
+    Diagram("docs/diagrams/first-launch.svg", "README.md", readme.first_launch),
+    Diagram("docs/diagrams/rip-path.svg", "README.md", readme.rip_path),
+    # The reference documents' four (the same words of the owner's, 2026-12-21).
+    Diagram(
+        "docs/diagrams/test-chooser.svg", "docs/test-plan.md", acceptance.test_chooser
+    ),
+    Diagram(
+        "docs/diagrams/full-run-discs.svg",
+        "docs/test-plan.md",
+        disc_flow.full_run_discs,
+    ),
+    Diagram(
+        "docs/diagrams/rip-argv-checks.svg",
+        "docs/dependency-contracts.md",
+        contracts.rip_argv_checks,
+    ),
+    Diagram(
+        "docs/diagrams/handshake-states.svg",
+        "docs/cyanrip-handshake.md",
+        protocol_states.handshake_states,
     ),
 )
 

@@ -7,7 +7,11 @@
 >
 > For work **on the Platterpus repo itself**, the authoritative rules live in
 > **`CLAUDE.md`** and win wherever they differ from this SOP:
-> - The cloud sessions use the **git CLI + GitHub MCP**, not GitHub Desktop.
+> - The cloud sessions use the **git CLI and GitHub's REST API** (`gh api`, the
+>   route `CLAUDE.md` names for reading the rulesets; `scripts/pr_steward.py` reads a
+>   commit's checks from the same API), not GitHub Desktop. (Until 2026-12-21 this
+>   line said *git CLI + GitHub MCP*; the sessions are no longer offered GitHub's MCP
+>   server.)
 > - The agent git proxy is **fast-forward-only**: **no force-push**, no branch
 >   delete, no tag push (releases go via the `release.yml` `workflow_dispatch`).
 > - Feature work goes on the **designated branch** the session is given
@@ -16,7 +20,9 @@
 >   (session branches since 2026-09-26, every PR since 2026-10-12, when squash
 >   and rebase merging were turned off; §7.1 below says why).
 > - `main` and the `v*` tags are protected by **repository rulesets** (since
->   2026-10-12; §7.2 below).
+>   2026-10-12; §7.2 below), and so are the `evidence` branch (2026-10-14) and every
+>   `checkpoint/*` branch (2026-12-12, `PLANNING.md` KDD-52): four rulesets, read
+>   live with `gh api repos/rmccann-hub/Platterpus/rulesets`.
 > - GitHub **deletes a merged head branch automatically** (since 2026-09-30), so
 >   start the next change with `git switch -C <branch> origin/main`; the push
 >   recreates the branch.
@@ -29,6 +35,10 @@
 > Read this for the *mechanics and etiquette* (identity, SSH, forking, branch
 > naming, atomic commits, the 7 commit-message rules, PR anatomy, merge
 > strategies, conflict resolution); defer to `CLAUDE.md` for *this* repo's policy.
+
+![One change, from a branch to main, top to bottom: git switch -C to a session branch from origin/main, since GitHub deleted the last one when it merged; atomic commits, each test-green, with a lowercase type(scope) subject, the CHANGELOG bullet in the same commit and both trailers; git push, which the proxy allows only fast-forward, with no force-push, branch delete or tag; a pull request when one is asked for, never a push to main; every required check green, read from the default-branch ruleset with scripts/pr_steward.py --pr; merge with a merge commit, since squash and rebase are off and laps cite the branch's own commits; then judge main's merge commit with scripts/pr_steward.py --sha, which answers GREEN, FAILED, PENDING, BLOCKED or CANCELLED.](diagrams/branch-flow.svg)
+
+*Generated, never drawn by hand: `python3 scripts/emit_diagrams.py` (`scripts/diagramgen/workflow.py`); the steward's verdicts are read from `scripts/pr_steward.py`, and `tests/test_diagrams.py` fails while the committed file is stale.* In words: branch from `origin/main`, commit in small test-green units, push, open a pull request when asked, merge it with a merge commit once every required check is green, then judge `main`'s merge commit.
 
 ---
 
@@ -264,7 +274,7 @@ the instant CI passes.
 
 ### 7.2 Branch protection (admin, server-enforced on `main`/`release/*`)
 
-> **IN THIS REPO: RULESETS, NOT CLASSIC BRANCH RULES (2026-10-12).** The owner decided on 2026-10-12 to turn on repository rulesets, replacing the 2026-09-11 decline, whose premise (that protection costs money) does not hold for a public repository on GitHub Free. `main` has a default-branch ruleset: no deletion, no force push, a pull request required with **no approvals** (one maintainer), and the CI gating jobs as required status checks. `v*` tags have a release-tag ruleset that blocks updates and deletion but not creation, because `release.yml` creates each tag. Two settings below do NOT apply here: *Require approvals* (there is one maintainer) and *Require linear history* (every pull request merges with a merge commit, `CLAUDE.md` divergence (6); squash and rebase merging are off in the repository settings since 2026-10-12). `CLAUDE.md` → *Commit & PR hygiene* divergence (5) is the authority, and `PLANNING.md` KDD-43 records what the rulesets touch. The rest of this section is the **upstream** playbook, for contributing to other people's repositories.
+> **IN THIS REPO: RULESETS, NOT CLASSIC BRANCH RULES (2026-10-12).** The owner decided on 2026-10-12 to turn on repository rulesets, replacing the 2026-09-11 decline, whose premise (that protection costs money) does not hold for a public repository on GitHub Free. `main` has a default-branch ruleset: no deletion, no force push, a pull request required with **no approvals** (one maintainer), and the CI gating jobs as required status checks. `v*` tags have a release-tag ruleset that blocks updates and deletion but not creation, because `release.yml` creates each tag. Two more came later: *Evidence branch* (2026-10-14) blocks the `evidence` branch's deletion and force pushes, and *Checkpoint branches* (2026-12-12, `PLANNING.md` KDD-52, `docs/architecture.md` §6.3a) refuses every update, deletion and force push to a `checkpoint/*` branch, with no bypass (all four active, read 2026-12-21). Two settings below do NOT apply here: *Require approvals* (there is one maintainer) and *Require linear history* (every pull request merges with a merge commit, `CLAUDE.md` divergence (6); squash and rebase merging are off in the repository settings since 2026-10-12). `CLAUDE.md` → *Commit & PR hygiene* divergence (5) is the authority, and `PLANNING.md` KDD-43 records what the rulesets touch. The rest of this section is the **upstream** playbook, for contributing to other people's repositories.
 Settings → **Branches** → **Add rule** → branch pattern → enable: **Require a
 pull request before merging** (blocks direct `git push` to `main`), **Require
 approvals** (≥1–2; blocks self-merge), **Require review from Code Owners** (via
@@ -313,4 +323,4 @@ what order.*
 
 ---
 
-*Last updated for Platterpus v0.7.136.*
+*Last updated for Platterpus v0.7.138.*

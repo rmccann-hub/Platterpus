@@ -9,11 +9,17 @@ product's gap invisible.
 > **Tools → Run tests…** inside the app (directly under
 > **Tools** on v0.6.61 and earlier), and that is the route to use. It makes the
 > session folder, holds off sleep, runs the batch, releases the lock and packs
-> one `.tar.gz` into the session's own folder under `~/platterpus-rig/` (it went to
-> `~/Downloads` until the one-folder rule of 2026-09-24, `test_session.plan_session`)
-> — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
+> one `.tar.gz` into the one folder of files to send, `~/platterpus-rig/bundles/`
+> (`paths.SEND_DIR`, since TASKS R270 on 2026-12-05; before that the session's own
+> folder under `~/platterpus-rig/`, and `~/Downloads` until the one-folder rule of
+> 2026-09-24) — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
+> Every pre-built test, with what it is for and when to run it, is listed in the
+> app's User Guide under *What each test is for*, generated from
+> `uiscript/prebuilt.py`; this page covers the scripts that need more than a line.
 >
-> Check the ripper first: **Help → Check for updates…** — and *which*
+> Check the ripper first. **Settings → Change cyanrip build…** opens with the
+> build the run needs already selected (`fork_source.pin_the_rig_should_install`):
+> press **Install**. Through **Help → Check for updates…** instead, *which*
 > offer to take depends on whether a handshake round is open, which is the thing
 > this note got backwards until v0.6.35.
 >

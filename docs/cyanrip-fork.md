@@ -962,6 +962,15 @@ in the container instead of a distro package, and rebuilding when we rebase.
 Pin an exact commit; record it (a build-info line) so a rip report can say which
 cyanrip built it.
 
+*As built (2026-12-21):* the setup wizard and `platterpus --install-ripper` drive
+one step engine (`deps/host_setup.py`), which runs
+`deps/fork_source.fork_build_commands`, in order: the build dependencies, the build
+at the chosen commit (`FORK_PIN`, or the build under test) with the `meson setup`
+options the fork's release manifest names for it (`-Ddeclare_released=true` today,
+`FORK_PIN_MESON_OPTIONS`), the install to `/usr/local/bin/cyanrip`, the export with
+`distrobox-export --bin`, and a check that the installed binary prints the expected
+build tag. The branch is merged forward, never rebased (§1).
+
 ---
 
 ### 5. Re-merge / cleanup discipline (so the owner's life is easy)
@@ -2475,6 +2484,13 @@ never fake provenance — the signed EAC checksum stays permanently out of scope
 > source is one implementation copied twice, and the seam's whole value is two
 > independent ones catching each other. So contract coverage still matters more
 > than contract accuracy; *"because we cannot look"* was never the reason.
+>
+> **Note, 2026-12-21: two citations here name lines of `CHANGELOG.md` as it was.**
+> §8's `CHANGELOG.md:1355-1357` and §9's `CHANGELOG.md:3254-3255` point into the
+> file before 2026-12-20, when every release before 0.7.100 moved word for word to
+> `docs/archive/changelog-to-0.6.66.md` (TASKS R237). The quoted words are there
+> now: §8's at lines 11444 to 11447, in 0.6.4b10's section, and §9's at 13351 to
+> 13354, in 0.6.1's.
 
 **What this is.** A list of concrete, evidence-backed problems that Platterpus has hit, measured, or worked around, where the fix belongs on the cyanrip side (fork or upstream). It is offered as useful information, nothing more.
 
