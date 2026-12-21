@@ -2287,12 +2287,8 @@ _PEER_HASHES_SUPERSEDED_BY_OUR_LANDING: dict[str, str] = {
     # (every pass of 0.7.138 sends it, not the album pass alone, and from our
     # 0.7.139 the file is in the temporary folder, not beside the run files), so
     # our lap 8 corrects it (its S6, TASKS R392) and declares dc5a8a51… for them
-    # to land byte for byte; their lap 9, declaring it, retires this entry.
-    "round-46-lap-07.md": (
-        "our lap 8: our cell for --stop-track-file corrected, every pass of "
-        "every app rip and the file in the temporary folder; dc5a8a51… for them "
-        "to land"
-    ),
+    # to land byte for byte. Their lap 9 landed dc5a8a51… byte for byte (its S2)
+    # and declares it, which retired this entry on 2026-12-21.
 }
 
 
