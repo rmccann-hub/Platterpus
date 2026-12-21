@@ -12,6 +12,8 @@ what a user pastes into a bug report, and it should be assertable without a widg
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from PySide6.QtWidgets import QApplication
 
@@ -268,3 +270,99 @@ def test_an_incomplete_check_names_what_it_did_not_reach() -> None:
         "a check that ran and reached nothing was described as never having run"
     )
     assert "2 not checked" in text
+
+
+# --- What is pasted in public names no one (TASKS R405, KDD-53) -----------------
+#
+# The audit of 2026-12-21: `REPORT_NEXT_STEP` tells a person to paste this text
+# into a public issue, and it carried their home folder (and so their user name)
+# in every argv, detail and path, where the report bundle had replaced it since
+# 2026-10-14. One replacement now serves both (`paste_redaction`).
+
+
+def _a_failure_naming_alice() -> None:
+    """A recorded failure whose argv, output and where name a home, a host, a name."""
+    diagnostics.record_command_failure(
+        "ripper.nonzero_exit",
+        "cyanrip",
+        ["/home/alice/.local/bin/cyanrip", "-D", "/home/alice/Music/The Police"],
+        1,
+        "Linux rigbox 6.18.1 #1 SMP x86_64\n"
+        "wrote /var/home/alice/Music/01.flac\n"
+        "host: rigbox\n"
+        "tagged for Alice Example\n"
+        "copied to /srv/people/alice/backup\n",
+        where="/home/alice/src/platterpus/rip_worker.py",
+    )
+
+
+def test_copied_diagnostics_replace_home_folders_hosts_and_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every home shape, the machine's own home exactly, the hostname, and a name
+    from the list kept outside the repository; each counted, the count said."""
+    from platterpus.ui.dialogs import diagnostics_dialog
+
+    _a_failure_naming_alice()
+    # The app log's own path, in the user's home as it is outside the tests.
+    monkeypatch.setattr(
+        diagnostics_dialog, "LOG_PATH", Path("/home/alice/.local/share/p/log.txt")
+    )
+    names = tmp_path / "redact-names"
+    names.write_text("Alice Example\n", encoding="utf-8")
+    text = build_diagnostics_text(
+        homes=["/srv/people/alice"], hosts=["rigbox"], names_list=names
+    )
+    for private in ("/home/alice", "/srv/people/alice", "rigbox", "Alice Example"):
+        assert private not in text, private
+    assert "argv: ~/.local/bin/cyanrip -D ~/Music/The Police" in text
+    assert "wrote ~/Music/01.flac" in text
+    assert "app log: ~/.local/share/p/log.txt" in text
+    tail = text.split("--- Before you paste this ---", 1)[1]
+    # argv 2, the output 2, `where`, and the app log path: six homes.
+    assert "6 home-folder path(s) with ~" in tail, tail
+    assert "2 mention(s) of this computer's name with `host`" in tail, tail
+    assert "1 name(s) replaced" in tail, tail
+
+
+def test_the_dialog_shows_and_copies_the_replaced_text_and_says_so(
+    qapp: QApplication,
+) -> None:
+    """The surface the person copies from, read off the widget and the clipboard."""
+    from PySide6.QtWidgets import QLabel
+
+    _a_failure_naming_alice()
+    dialog = DiagnosticsDialog()
+    try:
+        shown = dialog.text()
+        assert "/home/alice" not in shown
+        assert "~/Music/The Police" in shown
+        assert "--- Before you paste this ---" in shown
+        intro = " ".join(label.text() for label in dialog.findChildren(QLabel))
+        assert "Home folders are shown as ~" in intro, intro
+        dialog._on_copy()
+        clipboard = QApplication.clipboard()
+        if clipboard is not None:  # headless CI may have none
+            assert "/home/alice" not in clipboard.text()
+            assert "~/Music/The Police" in clipboard.text()
+    finally:
+        dialog.deleteLater()
+
+
+def test_a_replacement_that_fails_is_said_not_hidden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The protected thing is privacy in a public paste. Unreachable by
+    construction, so it is forced here: the text still opens, and it says at its
+    end that nothing was replaced, so a reader can decide what to paste."""
+    from platterpus import paste_redaction
+
+    def _broken(*_args: object, **_kwargs: object) -> object:
+        raise RuntimeError("forced")
+
+    monkeypatch.setattr(paste_redaction, "redact_all", _broken)
+    _a_failure_naming_alice()
+    text = build_diagnostics_text(hosts=[], homes=[])
+    assert "=== Platterpus diagnostics ===" in text
+    tail = text.split("--- Before you paste this ---", 1)[1]
+    assert "could NOT be replaced" in tail, tail

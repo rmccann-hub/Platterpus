@@ -31,6 +31,7 @@ from platterpus import (
     kept_tracks,
     secure_rereads_footer,
     sibling_names,
+    unrecognised_output,
     written_whole,
 )
 from platterpus import other_reads as other_reads_line
@@ -1040,7 +1041,14 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      cancelled. And the checksum step (`checksums`, `audio_md5`) now runs after
 #      a cancelled rip whose log was found, as after a finished one. Additions
 #      only.
-REPORT_SCHEMA_VERSION: int = 56
+# v57 (2026-12-21, after v56, both unreleased; TASKS R405, KDD-53): `log_parse`
+#      gains `unrecognised_lines`, the column-0 lines of the ripper's log no rule
+#      read (null when the log's parser does not count them), and
+#      `unrecognised_sample`, those lines head and tail, each bounded and
+#      screened, with a counted elision mark (`unrecognised_output.py`). Indented
+#      lines are not counted (`parsers/cyanrip_unclaimed.py` says why). Additions
+#      only.
+REPORT_SCHEMA_VERSION: int = 57
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -3487,9 +3495,12 @@ def _log_parse(rip_log: object, override: dict | None) -> dict:
     The GUI can pass an explicit ``{ok, note}`` (e.g. it caught a decode that
     needed ``errors="replace"``); otherwise we infer ``ok`` from whether the
     parse produced any tracks or a creator line. A False here explains a thin
-    report without implying the *rip* failed. Pure; never raises."""
+    report without implying the *rip* failed. Every form carries the lines of the
+    log no rule read (v57, `unrecognised_output.report_fields`). Pure; never
+    raises."""
+    unrecognised = unrecognised_output.report_fields(rip_log)
     if isinstance(override, dict):
-        return override
+        return {**unrecognised, **override}
     tracks = getattr(rip_log, "tracks", ()) or ()
     ok = bool(tracks) or bool(getattr(rip_log, "log_creator", ""))
     # A truncated log parses "fine" — that was the whole problem. cyanrip's
@@ -3507,8 +3518,9 @@ def _log_parse(rip_log: object, override: dict | None) -> dict:
                 "ripped and verified — this report's track list is a floor, not "
                 "a complete account"
             ),
+            **unrecognised,
         }
-    return {"ok": ok, "note": None}
+    return {"ok": ok, "note": None, **unrecognised}
 
 
 def _setting_was_on(settings: dict | None, key: str) -> bool | None:

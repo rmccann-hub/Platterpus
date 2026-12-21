@@ -66,6 +66,7 @@ from platterpus.parsers.cyanrip_log import (
     secure_rerip_verdict_converged,
     track_not_read_whole,
 )
+from platterpus.parsers.cyanrip_unclaimed import SAMPLE_HEAD, SAMPLE_TAIL
 from platterpus.parsers.drive_list import DriveDescriptor, parse_drive_list
 from platterpus.parsers.eac_log import (
     eac_log_producer,
@@ -829,6 +830,41 @@ def test_parse_cyanrip_log_never_raises(text: str) -> None:
         for ar in (track.accuraterip_v1, track.accuraterip_v2):
             if ar is not None:
                 assert ar.confidence is None or isinstance(ar.confidence, int)
+    # The lines no rule read (TASKS R405): always counted by this parser, the
+    # sample bounded (head and tail, each line cut) and never longer than the
+    # count, so the report's elision mark can never claim a negative gap.
+    total = result.unrecognised_lines_total
+    assert isinstance(total, int) and total >= 0
+    kept = result.unrecognised_lines
+    assert len(kept) <= min(total, SAMPLE_HEAD + SAMPLE_TAIL), (total, kept)
+    for line in kept:
+        assert isinstance(line, str) and "\n" not in line and len(line) < 1000
+
+
+#: A column-0 row no rule claims and no ignore lists: a label of our own coining.
+_UNKNOWN_ROW = st.text(
+    alphabet=st.characters(codec="utf-8", exclude_categories=("Cc", "Cs", "Zl", "Zp")),
+    max_size=80,
+).map(lambda value: f"Zq9 unknown row: {value}")
+
+
+@_SETTINGS
+@given(st.lists(_UNKNOWN_ROW, max_size=40), st.booleans())
+def test_every_unclaimed_row_is_counted_and_the_addendum_never_is(
+    rows: list[str], with_addendum: bool
+) -> None:
+    """The count is exact, the sample is its head and tail, and Platterpus's own
+    addendum after cyanrip's lines adds nothing to it (TASKS R405)."""
+    text = "cyanrip 0.9.4\n" + "".join(f"{row}\n" for row in rows)
+    if with_addendum:
+        text += "\n" + "=" * 72 + "\n[Platterpus auto-fix addendum]\n" + "=" * 72
+        text += "\nOur prose at column 0.\n  Track 1 (01.flac): CRC 0A1B2C3D\n"
+    result = parse_cyanrip_log(text)
+    assert result.unrecognised_lines_total == len(rows)
+    if len(rows) <= SAMPLE_HEAD + SAMPLE_TAIL:
+        assert len(result.unrecognised_lines) == len(rows)
+    else:
+        assert len(result.unrecognised_lines) == SAMPLE_HEAD + SAMPLE_TAIL
 
 
 @_SETTINGS

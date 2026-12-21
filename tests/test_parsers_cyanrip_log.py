@@ -905,7 +905,9 @@ def test_truncated_log_keeps_completed_tracks() -> None:
 
 
 def test_empty_and_garbage_inputs_degrade_to_empty() -> None:
-    assert parse_cyanrip_log("") == RipLog()
+    # Empty, except that this parser COUNTED its unread lines and found none;
+    # the default None means "not counted" (TASKS R405).
+    assert parse_cyanrip_log("") == RipLog(unrecognised_lines_total=0)
     garbage = parse_cyanrip_log("::::\nTrack x ripped\nEAC CRC32 nope\n")
     assert garbage.tracks == ()
 

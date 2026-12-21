@@ -26,7 +26,9 @@ because they come from the same collector rather than a second rendering of it.
 diagnostics collector, the build/environment probe and the log path — the same facts
 already written to ``log.txt``. It deliberately does not read the log file itself: a
 log can be long, and quietly putting a whole file on the clipboard is not what a
-"Copy" button implies.
+"Copy" button implies. **And nothing private in what is pasted** (TASKS R405): the
+text goes through the report bundle's own replacement (``paste_redaction``), home
+folders to ``~`` and hostnames to ``host``, and ends by saying what was replaced.
 
 Pure Qt widget work on the GUI thread: everything shown is already in memory (the
 collector is a list; the environment probe is cached by the caller), so there is no
@@ -37,6 +39,8 @@ from CLAUDE.md does not apply, and it must stay that way.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
+from pathlib import Path
 
 from PySide6.QtWidgets import (
     QDialogButtonBox,
@@ -51,6 +55,7 @@ from PySide6.QtWidgets import (
 from platterpus import __version__, build_info, diagnostics, handshake_approval
 from platterpus.deps import build_notes
 from platterpus.deps import manager as dep_manager
+from platterpus.paste_redaction import privacy_lines, redact_for_paste
 from platterpus.paths import LOG_PATH
 from platterpus.ui.dialogs.centering import CenteredDialog
 
@@ -67,13 +72,19 @@ def _yes_no(value: object) -> str:
     return "yes" if value is True else "no" if value is False else "unknown"
 
 
-def build_diagnostics_text() -> str:
-    """Render the copyable report. **Pure and never raises.**
+def build_diagnostics_text(
+    *,
+    homes: Sequence[str] | None = None,
+    hosts: Sequence[str] | None = None,
+    names_list: Path | None = None,
+) -> str:
+    """Render the copyable report, redacted for a public paste. **Never raises.**
 
     Separate from the dialog so it is unit-testable without a QApplication, and so
     the same text can be reused (a future ``--diagnostics`` CLI flag would call this
     rather than reimplementing it — the mistake this project keeps paying for is a
-    second rendering of the same facts).
+    second rendering of the same facts). ``homes``, ``hosts`` and ``names_list``
+    default to this machine's (``paste_redaction.redact_for_paste``).
     """
     lines: list[str] = ["=== Platterpus diagnostics ==="]
 
@@ -228,7 +239,10 @@ def build_diagnostics_text() -> str:
         text = text[:_MAX_CHARS] + (
             f"\n… [{dropped} character(s) omitted — the full detail is in {LOG_PATH}]\n"
         )
-    return text
+    # Replaced AFTER the bound, so the marker's log path is replaced too and the
+    # counts describe the text shown; then said, whatever the length (R405).
+    done = redact_for_paste(text, homes=homes, hosts=hosts, names_list=names_list)
+    return done.text + "\n".join(privacy_lines(done)) + "\n"
 
 
 class DiagnosticsDialog(CenteredDialog):
@@ -252,7 +266,9 @@ class DiagnosticsDialog(CenteredDialog):
         root = QVBoxLayout(self)
         intro = QLabel(
             "Everything Platterpus knows about this session: the version pair, the "
-            "environment, and every problem it noticed. Copy this into a bug report.",
+            "environment, and every problem it noticed. Copy this into a bug report. "
+            "Home folders are shown as ~ and this computer's name as `host`, the way "
+            "the report bundle shows them; the end of the text says how many.",
             self,
         )
         intro.setWordWrap(True)

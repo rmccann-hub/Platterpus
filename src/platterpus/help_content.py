@@ -773,10 +773,14 @@ Three steps, in this order:
 1. **Copy** — choose **Help → Report a problem → Copy diagnostics** and press **Copy to
    clipboard**. The block names your versions and every problem the app
    noticed this session, with the exact command that failed and what it printed.
+   Your home folder shows as `~` and this computer's name as `host`, and the
+   block ends by saying how many it replaced, so it is fit to paste in public.
 2. **Attach, if it was a rip** — press **Report bundle** under the finished
    rip's results. It packs the rip's log, its report and the app's log into one
    file in the folder of files to send (**Help → Report a problem → Open the
    folder of files to send**). A test run packs its own test bundle there by itself.
+   Home folders are replaced in it too, except in the signed logs, which must stay
+   exactly as written; the line about the bundle says how many keep yours.
 3. **Send** — open a new issue at
    https://github.com/rmccann-hub/Platterpus/issues/new, paste what you copied,
    and attach the bundle. If GitHub says the file is too large to attach, put it

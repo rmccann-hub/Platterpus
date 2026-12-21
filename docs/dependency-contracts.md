@@ -505,6 +505,19 @@ shapes, `track %i, mid-read` and `between tracks, no read in progress`; a third
 shape reads as *not determined*. The EAC-compatible log's incomplete-rip banner
 and the rip audit's audio-file check both read that one classifier.
 
+**A line nothing reads is counted, kept and said** (TASKS R405, PLANNING KDD-53,
+2026-12-21). A column-0 line that no line rule, section header or
+`_IGNORED_DISC_LINES` entry claims goes to `RipLog.unrecognised_lines_total`, with
+its first and last ten lines kept, bounded and screened, in
+`RipLog.unrecognised_lines` (`parsers/cyanrip_unclaimed.py`); the report carries
+them as `log_parse.unrecognised_lines` and `unrecognised_sample` (schema v57), and
+the finish handler records one info diagnostic, `ripper.parse_degraded`, per rip
+(`unrecognised_output.py`). It is a measurement, not a failure: a drive we never
+tested can make cyanrip print a row we do not read, and this is how we learn of
+it. Platterpus's own auto-fix addendum, appended when a log is read back, is not
+counted. Indented lines are not counted either: the tag echo's keys are whatever
+tags were supplied, so no list of them can be complete.
+
 **Cache handling — attempted by cyanrip, measured by `cd-paranoia -A` (KDD-29).**
 cyanrip has no cache-defeat flag and emits no cache-defeat verdict in its log.
 Its engine, **libcdio-paranoia**, *attempts* cache defeat on every rip (readahead
