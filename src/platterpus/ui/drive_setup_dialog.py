@@ -183,15 +183,15 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         """
         super().__init__(parent)
         self._backend: RipBackend = backend
-        # Whether this backend can genuinely measure the offset from a disc. When
-        # False (cyanrip), we do NOT show a "Detect" button that can only fail —
-        # the offset comes from the AccurateRip drive list (pre-filled below) or
-        # manual entry. Honest UI: never present a non-working path as working.
+        # Whether this backend can genuinely measure the offset from a disc (cyanrip's
+        # `-f` from 2026-11-25, R150). When False, we do NOT show an offset button that
+        # can only fail — the offset comes from the AccurateRip drive list (pre-filled
+        # below) or manual entry. Honest UI: never present a non-working path as working.
         self._can_detect: bool = backend.supports_offset_detection()
         # Whether this backend can MEASURE the drive's audio-cache behaviour
-        # (cd-paranoia -A for cyanrip — KDD-29). Distinct from offset detection:
-        # cyanrip can do this even though it can't auto-detect the offset, so the
-        # calibration action is offered when EITHER capability is present.
+        # (cd-paranoia -A for cyanrip — KDD-29). Distinct from offset detection: a
+        # backend can have one without the other (cyanrip had only this until 2026-11-25),
+        # so the calibration action is offered when EITHER capability is present.
         self._can_analyze: bool = backend.supports_cache_analysis()
         self._device: str = device
         self._known_offset: int | None = known_offset
@@ -266,9 +266,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
                 "AccurateRip database — then click Detect. This can take a minute."
             )
         elif self._can_analyze:
-            # cyanrip: no offset finder, but we CAN measure the audio cache with
-            # cd-paranoia -A (KDD-29). Offer that as its own action; the offset
-            # still comes from the AccurateRip list / manual entry below.
+            # A backend with no offset finder that CAN measure the audio cache (cyanrip
+            # before 2026-11-25, with cd-paranoia -A, KDD-29). Offer that as its own
+            # action; the offset still comes from the AccurateRip list / manual entry below.
             intro_text = (
                 "The read offset is what makes a rip bit-perfect. Platterpus "
                 "applies it to cyanrip on every rip; it comes from the AccurateRip "
@@ -281,8 +281,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
                 "Analyze cache runs it again."
             )
         else:
-            # cyanrip can't measure the offset from a disc, so we don't pretend
-            # to. The read offset — what makes a rip bit-perfect — comes from the
+            # A backend that measures neither, so we don't pretend it can. The
+            # read offset — what makes a rip bit-perfect — comes from the
             # AccurateRip drive list (pre-filled below when your drive is known)
             # or is entered by hand. It's saved to Platterpus's settings and
             # applied to cyanrip on every rip.
@@ -327,19 +327,19 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         if self._known_offset_label is not None:
             root.addWidget(self._known_offset_label)
 
-        # The "Detect" action + its busy bar only exist when the backend can
-        # actually measure an offset from a disc. cyanrip can't, so we don't show
-        # a button that would only ever report "can't do it" — honest UI (the
-        # offset comes from the AccurateRip list / manual entry below instead).
+        # The action buttons + their busy bar exist only when the backend can measure
+        # something: the cache, the offset from a disc, or both (cyanrip from 2026-11-25).
+        # One that can do neither gets no button that would only ever report "can't do
+        # it" — honest UI (the offset comes from the AccurateRip list / manual entry).
         self._detect_button: QPushButton | None = None
         self._offset_button: QPushButton | None = None
         self._skip_button: QPushButton | None = None
         self._progress: QProgressBar | None = None
         if self._can_detect or self._can_analyze:
-            # "Detect" when there's a real offset finder (offset + cache);
-            # "Analyze cache" when only the cache probe runs (cyanrip), and
-            # "Re-analyze" once this drive already has a saved verdict, so the
-            # button says that pressing it measures again.
+            # "Detect" when the backend finds the offset but has no cache probe;
+            # "Analyze cache" when it has one (cyanrip, whose offset search is the
+            # second button below), and "Re-analyze" once this drive already has a
+            # saved verdict, so the button says that pressing it measures again.
             if not self._can_analyze:
                 label = "&Detect"
             elif cache_verdict == cache_check_plan.MEASURED:
@@ -397,13 +397,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         results_policy.setVerticalPolicy(QSizePolicy.Policy.Maximum)
         self._results_label.setSizePolicy(results_policy)
         root.addWidget(self._results_label)
-        # HIDDEN UNTIL IT HAS SOMETHING TO SAY, when no offset finder exists. The
-        # box holds a detection's or a cache check's outcome; with no offset
-        # finder (cyanrip) it sat empty, ~200 px of white between the
-        # explanation and the field the user came here to fill (UX review of
-        # 0.7.127, F5). A cache check's result still lands in it and shows it
-        # (`_show_results`). With an offset finder the box stays, because Detect
-        # is the main action there and its output is what the user waits for.
+        # HIDDEN UNTIL IT HAS SOMETHING TO SAY, unless Detect is the window's one action
+        # (an offset finder with no cache probe). The box holds a run's outcome; with no
+        # offset finder (cyanrip until 2026-11-25) it sat empty, ~200 px of white between
+        # the explanation and the field the user came here to fill (UX review of
+        # 0.7.127, F5). Every finished run puts its result in it and shows it
+        # (`_show_results`). Where Detect is the one action the box stays, because
+        # its output is what the user waits for.
         if not self._can_detect or self._can_analyze:
             self._results_label.setVisible(False)
 
