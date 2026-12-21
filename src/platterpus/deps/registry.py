@@ -203,9 +203,9 @@ SPECS: list[DependencySpec] = [
         search_string=(
             "install MusicBrainz Picard Flathub user org.musicbrainz.Picard"
         ),
-        description=(
-            "Optional. Auto-launched on unknown discs when the "
-            "'Auto-launch Picard' setting is enabled."
+        description=(  # how `unknown_album.launch_picard_for` is reached (R399)
+            "Optional. Used to tag a disc MusicBrainz does not know: Rip as unknown album "
+            "opens it on the rip folder if you tick 'Launch MusicBrainz Picard when the rip finishes'."
         ),
         optional=True,  # not required — don't nag if it's absent
     ),

@@ -36,6 +36,17 @@ APP_NAME: str = "platterpus"
 # contain hyphens. Distinct from APP_NAME (which is the CLI/config slug).
 APP_ID: str = "io.github.rmccann_hub.Platterpus"
 
+# What Platterpus is, in one line: `platterpus --help`, the menu entry's
+# Comment (all four .desktop files we write or ship), the AppStream <summary>
+# and `pyproject.toml`'s description all say exactly this, and
+# `tests/test_build_harness.py` holds every copy outside Python equal to it.
+# Short on purpose: AppStream asks for a summary under about 35 characters
+# (Flathub's quality guidelines call 10 to 25 ideal), so the nine output
+# formats are in the long descriptions, not here. Until 2026-12-21 it named
+# four of them, "(FLAC, WAV, WavPack, MP3)", which went stale as five more
+# were added (TASKS R399).
+APP_SUMMARY: str = "Rip and verify audio CDs"
+
 # Where our own settings live.
 CONFIG_DIR: Path = _XDG_CONFIG_HOME / APP_NAME
 CONFIG_PATH: Path = CONFIG_DIR / "config.toml"

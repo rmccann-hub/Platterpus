@@ -8,6 +8,7 @@ and that --uninstall is safe to run when nothing is installed.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -44,6 +45,20 @@ def test_help_shows_usage() -> None:
     assert result.returncode == 0
     assert "install-appimage.sh" in result.stdout
     assert "--uninstall" in result.stdout
+
+
+def test_help_is_the_header_comment_and_no_code() -> None:
+    """TASKS R399: `--help` printed lines 2 to 20 of the file, which ran past
+    the header into `set -euo pipefail`. It now prints the header comment, from
+    line 2 to the first line that is not a comment, and nothing else."""
+    result = _run(["--help"])
+    assert result.returncode == 0
+    lines = SCRIPT.read_text(encoding="utf-8").splitlines()
+    end = next(i for i, line in enumerate(lines[1:], 1) if not line.startswith("#"))
+    header = [re.sub(r"^# ?", "", line) for line in lines[1:end]]
+    assert len(header) >= 10, "the header the help prints is missing"
+    assert result.stdout.splitlines() == header
+    assert "set -euo pipefail" not in result.stdout
 
 
 def test_uninstall_is_safe_with_nothing_installed(tmp_path: Path) -> None:

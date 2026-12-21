@@ -515,9 +515,9 @@ nearest goal, for example "Output format differs from Fast verified".
 - **Show a desktop notification when a rip finishes** — pop a system
   notification the moment a rip completes, so you don't have to watch the
   window (on by default).
-- **Picard integration** — off by default. When on, the *open in Picard* box in
-  the *Rip as unknown album* dialog starts ticked, so MusicBrainz Picard opens after
-  the rip to help you add the disc. Platterpus never opens Picard on its own.
+- **Picard integration** — off by default. When on, *Launch MusicBrainz Picard when
+  the rip finishes* in *Rip as unknown album* starts ticked, so Picard opens after the
+  rip to help you add the disc. Platterpus never opens Picard on its own.
   Picard can also find a disc from the rip's **(EAC-compatible).log**: its *Lookup
   CD* from a ripping log file (the wording differs between Picard versions) reads
   the log's table of contents. That works for a rip of the whole disc; a rip of

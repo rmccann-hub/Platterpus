@@ -86,8 +86,8 @@ class DriveSetupResult:
     def ok(self) -> bool:
         """True when every step that actually RAN produced a value (and one did).
 
-        A step the backend *can't* do is not a failure. cyanrip has no offset
-        finder, so a cache-only run leaves ``offset`` and ``offset_error`` both
+        A step the run did not attempt is not a failure: a cache-only run (Analyze
+        cache, and every cyanrip run before R150) leaves ``offset`` and ``offset_error``
         None ("not attempted") and should succeed on the cache verdict alone.
 
         REGRESSION (real hardware, 2026-07-26): this was ``offset is not None``,

@@ -821,14 +821,14 @@ def test_the_drive_setup_help_names_the_offset_button_the_window_has() -> None:
     """
     from platterpus.help_content import user_guide
     from platterpus.parsers.cyanrip_offset_search import MIN_AGREEING_TRACKS
-    from platterpus.ui.drive_setup_dialog import _offset_button_label
+    from platterpus.ui.drive_setup_dialog import offset_button_label
 
     guide = re.sub(r"\s+", " ", user_guide().replace("*", ""))
     assert "no Detect button" not in guide
     assert "cannot measure it" not in guide
     # The button's two labels, with the Qt mnemonic ampersand removed.
     for saved in (False, True):
-        label = _offset_button_label(saved).replace("&", "")
+        label = offset_button_label(saved).replace("&", "")
         assert label in guide, label
     assert MIN_AGREEING_TRACKS == 2  # the help's "two or more" is this number
     assert "two or more of the disc's tracks agree" in guide
