@@ -190,7 +190,24 @@ def evidence_commits(root: Path) -> set[str]:
     ).split()
     for ref in refs:
         found.update(_git(root, "rev-list", ref).split())
+    # A clone without that branch, as CI's is, still meets its commits in lap 8,
+    # which cites them as a record. They are a closed set, named in code
+    # (`laplang.evidence.withdrawn_commits`): the withdrawn map's new IDs and the
+    # two filings made on the branch after it. Since the Full acceptance run of
+    # 2026-12-19 was filed again on `evidence` (2026-12-21), the manifest no
+    # longer names `d7911853`, so it is found here, not through the manifest.
+    found.update(_withdrawn_commits(root))
     return found
+
+
+def _withdrawn_commits(root: Path) -> frozenset[str]:
+    """`laplang.evidence.withdrawn_commits`, loaded with `scripts/` on the path."""
+    scripts = str(root / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    from laplang.evidence import withdrawn_commits
+
+    return withdrawn_commits(root)
 
 
 def cited_commits(
