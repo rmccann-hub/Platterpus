@@ -48,6 +48,21 @@ def test_help_exits_zero_and_shows_usage() -> None:
     assert "--no-gui" in result.stdout
 
 
+def test_help_says_where_picard_is_offered() -> None:
+    """TASKS R399: the help said the GUI offers Picard "on first run". The
+    first-run offers (main_window_provision._make_first_run_offers) are the
+    settings-reset notice, menu integration, host setup and drive setup, and
+    the launch-time dependency check never offers an optional extra; Picard
+    is offered by the menu item the app itself names."""
+    from platterpus.ui.dependency_check_status import RERUN_PATH
+
+    result = _run(["--help"])
+    assert result.returncode == 0
+    help_text = " ".join(result.stdout.split())
+    assert "first run" not in help_text
+    assert RERUN_PATH in help_text
+
+
 def test_unknown_flag_exits_non_zero() -> None:
     result = _run(["--bogus"])
     assert result.returncode != 0
