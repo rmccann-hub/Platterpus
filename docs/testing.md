@@ -5072,6 +5072,14 @@ pytest -n auto $(grep -l 'inbound' tests/*.py) tests/test_standing_status_is_cur
 never-raises test that failed in one run has found an input; pin that input as
 a plain test before calling the failure noise.
 
+**Before reading a local failure as the code's, ask whether the machine's own tools
+played their part** (2026-12-21). In a cloud session whose `rm` is a guard that
+refuses `rm -rf`, the 11 tests of `tests/test_install_script.py` fail with *install.sh
+left its temp dir behind*: they link the session's `rm` into the script's `PATH`, and
+`install.sh`'s cleanup trap runs `rm -rf`. They failed the same way on an unchanged
+`main` and passed in CI, which has no such guard. Check a failure like this on the
+unchanged default branch first, never work around the guard, and let CI judge.
+
 ### Moved from `CLAUDE.md` (2026-09-26): the test-command notes in full
 
 *Verbatim from `CLAUDE.md` at `f5305a7` (Project operations → Test commands), moved here when that file was trimmed to its rules and pointers. Inside it, “here” and “this file” mean `CLAUDE.md`, and “above” / “below” mean the neighbouring entries of that section.*
