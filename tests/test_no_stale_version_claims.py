@@ -180,6 +180,35 @@ def test_the_readme_documents_every_cli_flag() -> None:
 
 _CHANGELOG = _REPO_ROOT / "CHANGELOG.md"
 
+#: The releases from 0.6.66 back to 0.0.1, moved word for word with their compare
+#: links on 2026-12-20, when `CHANGELOG.md` reached 20,643 lines (TASKS R237). The
+#: current-version checks read only `CHANGELOG.md`, where a release adds its
+#: section. The link checks read both: the archive's links are still links a reader
+#: follows, and its *Earlier versions* section is where the untagged versions are
+#: named. A reference-style link resolves only inside the file that defines it, so
+#: each file is checked against itself, never against the two joined.
+_CHANGELOG_ARCHIVE = _REPO_ROOT / "docs" / "archive" / "changelog-to-0.6.66.md"
+
+#: Each changelog file and the fewest link rows it must yield (FLOOR: a pattern
+#: that stopped matching would pass every link check by sweeping an empty set). The
+#: live file held 40 at the cut and grows by one a release; the archive holds 66
+#: and is not maintained, so its floor is its whole count.
+_CHANGELOG_LINK_FLOORS: dict[Path, int] = {_CHANGELOG: 35, _CHANGELOG_ARCHIVE: 66}
+
+
+def _link_rows(path: Path) -> list[tuple[str, str]]:
+    """``(label, url)`` for each reference-link row in one changelog file."""
+    text = path.read_text(encoding="utf-8")
+    rows: list[tuple[str, str]] = re.findall(
+        r"^\[([^\]]+)\]:\s*(\S+)\s*$", text, re.MULTILINE
+    )
+    floor = _CHANGELOG_LINK_FLOORS[path]
+    assert len(rows) >= floor, (
+        f"only {len(rows)} link row(s) parsed from {path.name} (floor {floor}); "
+        "the format changed or the pattern broke, and those are different findings"
+    )
+    return rows
+
 
 def test_the_changelog_has_a_section_for_the_current_version() -> None:
     """A released version with no changelog section is a release nobody can
@@ -219,35 +248,34 @@ def test_every_compare_link_POINTS_AT_THE_VERSION_IT_LABELS() -> None:
     **What this does NOT check:** whether the tags exist, which needs GitHub. The
     test below this one keeps out the versions measured to have none.
     """
-    text = _CHANGELOG.read_text(encoding="utf-8")
-    rows = re.findall(r"^\[([^\]]+)\]:\s*(\S+)\s*$", text, re.MULTILINE)
-    # FLOOR. A regex that stopped matching would make this pass by sweeping an
-    # empty set, which is the shape this whole file is written against. Was 100
-    # until 2026-09-25, when the 85 rows for versions with no tag on GitHub were
-    # removed (maintainer decision D7, TASKS.md), leaving 60. It grows by one a
-    # release, so 55 still catches a broken pattern.
-    assert len(rows) >= 55, (
-        f"only {len(rows)} link row(s) parsed from CHANGELOG.md; the format changed "
-        "or the pattern broke, and those are different findings"
-    )
+    # FLOOR, per file, in `_link_rows`. A regex that stopped matching would make
+    # this pass by sweeping an empty set, which is the shape this whole file is
+    # written against. Was 100 until 2026-09-25, when the 85 rows for versions with
+    # no tag on GitHub were removed (maintainer decision D7, TASKS.md), leaving 60;
+    # 106 when the file was split on 2026-12-20, 40 kept and 66 archived.
+    rows = [
+        (f"{path.name} {label}", label, url)
+        for path in _CHANGELOG_LINK_FLOORS
+        for label, url in _link_rows(path)
+    ]
 
     problems: list[str] = []
     compared = 0
-    for label, url in rows:
+    for where, label, url in rows:
         match = re.search(r"/compare/v?(?P<lo>.+?)\.\.\.v?(?P<hi>.+)$", url)
         if match is None:
             continue  # a /releases/tag/… row: nothing to compare
         compared += 1
         lo, hi = match.group("lo"), match.group("hi")
         if lo == hi:
-            problems.append(f"[{label}] compares {lo} with itself — an empty diff")
+            problems.append(f"{where} compares {lo} with itself — an empty diff")
         elif label == "Unreleased":
             if hi != "HEAD":
-                problems.append(f"[Unreleased] must end at HEAD, ends at {hi}")
+                problems.append(f"{where} must end at HEAD, ends at {hi}")
         elif hi != label:
-            problems.append(f"[{label}] is labelled {label} but ends at {hi}")
+            problems.append(f"{where} is labelled {label} but ends at {hi}")
 
-    assert compared >= 55, (
+    assert compared >= 100, (
         f"only {compared} compare link(s) examined; the URL shape changed"
     )
     assert not problems, "malformed compare links:\n  " + "\n  ".join(problems)
@@ -279,11 +307,13 @@ def test_no_link_names_a_version_that_has_no_tag() -> None:
     versions as history and remove the links. This keeps them out, both as a
     link's own version and as the version it compares from.
     """
-    text = _CHANGELOG.read_text(encoding="utf-8")
-    rows = re.findall(r"^\[([^\]]+)\]:\s*(\S+)\s*$", text, re.MULTILINE)
-    assert len(rows) >= 55, f"only {len(rows)} link row(s) parsed"
+    rows = [
+        (path.name, label, url)
+        for path in _CHANGELOG_LINK_FLOORS
+        for label, url in _link_rows(path)
+    ]
     dead: list[str] = []
-    for label, url in rows:
+    for where, label, url in rows:
         named = [label]
         compare = re.search(r"/compare/v?(?P<lo>.+?)\.\.\.v?(?P<hi>.+)$", url)
         tag = re.search(r"/releases/tag/v?(?P<tag>.+)$", url)
@@ -291,7 +321,7 @@ def test_no_link_names_a_version_that_has_no_tag() -> None:
             named += [compare.group("lo"), compare.group("hi")]
         elif tag is not None:
             named.append(tag.group("tag"))
-        dead += [f"[{label}] names {v}" for v in named if _has_no_tag(v)]
+        dead += [f"{where} [{label}] names {v}" for v in named if _has_no_tag(v)]
     assert not dead, "links to versions with no tag on GitHub:\n  " + "\n  ".join(dead)
 
 
@@ -303,14 +333,45 @@ def test_the_untagged_check_fires_on_the_links_that_were_removed() -> None:
 
 
 def test_every_tagged_version_heading_still_has_its_link() -> None:
-    """The other direction: removing dead links must not take live ones with them."""
-    text = _CHANGELOG.read_text(encoding="utf-8")
-    headings = re.findall(r"^## \[([^\]]+)\]", text, re.MULTILINE)
-    linked = set(re.findall(r"^\[([^\]]+)\]:", text, re.MULTILINE))
-    tagged = [h for h in headings if h != "Unreleased" and not _has_no_tag(h)]
-    assert len(tagged) >= 55, f"only {len(tagged)} tagged heading(s) found"
-    missing = [h for h in tagged if h not in linked]
+    """The other direction: removing dead links must not take live ones with them.
+
+    Per file: a heading's link has to be defined in the file the heading is in.
+    """
+    tagged_seen = 0
+    missing: list[str] = []
+    for path in _CHANGELOG_LINK_FLOORS:
+        text = path.read_text(encoding="utf-8")
+        headings = re.findall(r"^## \[([^\]]+)\]", text, re.MULTILINE)
+        linked = {label for label, _url in _link_rows(path)}
+        tagged = [h for h in headings if h != "Unreleased" and not _has_no_tag(h)]
+        tagged_seen += len(tagged)
+        missing += [f"{path.name} [{h}]" for h in tagged if h not in linked]
+    assert tagged_seen >= 100, f"only {tagged_seen} tagged heading(s) found"
     assert not missing, f"tagged versions whose heading has no link: {missing}"
+
+
+def test_each_release_is_in_one_changelog_file_and_the_chain_crosses_the_cut() -> None:
+    """The split of 2026-12-20 (TASKS R237) made two files; this keeps them one record.
+
+    A version's section is in exactly one of them, and the oldest compare link
+    left in `CHANGELOG.md` starts from the newest version in the archive, so the
+    run of diffs a reader follows does not skip a release at the cut.
+    """
+    per_file = {
+        path: re.findall(
+            r"^## \[([^\]]+)\]", path.read_text(encoding="utf-8"), re.MULTILINE
+        )
+        for path in _CHANGELOG_LINK_FLOORS
+    }
+    live, archived = per_file[_CHANGELOG], per_file[_CHANGELOG_ARCHIVE]
+    assert len(live) >= 35 and len(archived) >= 150, (len(live), len(archived))
+    both = sorted(set(live) & set(archived))
+    assert not both, f"versions with a section in both changelog files: {both}"
+    oldest_live_url = dict(_link_rows(_CHANGELOG))[live[-1]]
+    assert oldest_live_url.endswith(f"/compare/v{archived[0]}...v{live[-1]}"), (
+        f"{_CHANGELOG.name}'s oldest release, {live[-1]}, links {oldest_live_url}; "
+        f"its diff should start from the archive's newest, {archived[0]}"
+    )
 
 
 def test_the_unreleased_compare_link_points_at_the_current_version() -> None:
@@ -1016,6 +1077,10 @@ _APPROVED_PAIR_PROVEN_CLAIM = re.compile(
 #: reads; a run is written up in the session log, the task list and the handshake
 #: record long before it reaches either. Guarding only the front page would have
 #: been a sweep whose name promised the write-up and whose population excluded it.
+#: `CHANGELOG.md` is the live file, where a write-up is made; its releases 0.6.66 and
+#: older (`docs/archive/changelog-to-0.6.66.md` since 2026-12-20, TASKS R237) are left
+#: out, as the session log's archive is: nobody writes there, so no new claim can
+#: appear in it, and each claim it holds is dated by its release's heading.
 _RUN_WRITEUP_DOCS: tuple[str, ...] = (
     "README.md",
     "TASKS.md",

@@ -67,6 +67,9 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     # track 18 of the damaged disc, cancelled 60 s in.
     # The rerun of 2026-12-13 reached N3: the damaged disc's secure re-read.
     ("damaged secure reread", "damagedsecurereread"),
+    # 0.7.138's Full acceptance run (filed 2026-12-20): Z18, Stop this track on
+    # the damaged disc's track 18 (TASKS R49), a rip folder of its own.
+    ("damaged stop track", "damagedstoptrack"),
     ("damaged sigterm", "damagedsigterm"),
     ("isrc without the option", "isrcwithout"),
     ("isrc with the option", "isrcwith"),

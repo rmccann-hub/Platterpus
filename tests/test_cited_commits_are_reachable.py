@@ -180,6 +180,12 @@ def evidence_commits(root: Path) -> set[str]:
         "--format=%(refname)",
         "refs/heads/evidence",
         "refs/remotes/*/evidence",
+        # The rewritten branch under its staged name until our owner swaps it in
+        # for `evidence` (R394; `scripts/laplang/evidence.py`'s
+        # EVIDENCE_BRANCH_STAGED): a clone that fetched it holds commits only it
+        # reaches, cited by our status block and lap 8. Gone after the swap.
+        "refs/heads/evidence-purged",
+        "refs/remotes/*/evidence-purged",
     ).split()
     for ref in refs:
         found.update(_git(root, "rev-list", ref).split())

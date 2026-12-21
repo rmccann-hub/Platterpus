@@ -94,7 +94,7 @@ temporary folder. Each pass's working folder is its `Popen(cwd=…)`
 | pass | working folder | where it is chosen |
 |------|----------------|--------------------|
 | album pass, and each read-speed ladder retry | the rips folder, `RipParameters.output_dir` | `workers/rip_worker.py:2503` (`out_dir = output_dir or self._params.output_dir`; the album call at `:2070` names none) |
-| securing pass | `tempfile.mkdtemp(prefix="platterpus-refix-")` | `workers/rip_worker.py:3457` |
+| securing pass | `tempfile.mkdtemp(prefix="platterpus-refix-")` | `workers/rip_worker.py:3464` |
 | verified-read chase, one folder per read | `tempfile.mkdtemp(prefix="platterpus-verified-read-")` | `workers/verified_read_run.py:159` |
 
 So no one relative name serves every pass: the album pass's folder is usually in the

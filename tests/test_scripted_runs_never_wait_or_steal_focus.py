@@ -555,9 +555,16 @@ def test_a_window_at_a_closed_clicked_windows_address_is_judged_on_its_own(
             break
         passed_over.append(candidate)
     try:
-        # The precondition this test exists for: without the old address, it
-        # could not reach the bug, so it says so rather than passing.
-        assert unasked is not None, "no new window got the old address: nothing tested"
+        # The precondition this test exists for: without the old address it
+        # cannot reach the bug. CPython does not promise the reuse (none in 200
+        # tries on 3.14 in CI, 2026-12-20, PR #647), so it skips rather than
+        # failing a green tree; the floor is the test below, which forces the
+        # same collision through `id` and needs no allocator's cooperation.
+        if unasked is None:
+            pytest.skip(
+                "no new window got the old address in this process; "
+                "test_a_click_follows_its_window_not_its_address covers it"
+            )
         unasked.setWindowTitle("Edit script")
         unasked.show()
         unasked.activateWindow()
@@ -568,6 +575,28 @@ def test_a_window_at_a_closed_clicked_windows_address_is_judged_on_its_own(
         app.removeEventFilter(flt)
         for widget in [*passed_over, *([unasked] if unasked is not None else [])]:
             widget.hide()
+            widget.deleteLater()
+
+
+def test_a_click_follows_its_window_not_its_address(
+    _fresh_record: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The floor under the address-reuse test above (TASKS R378): every window
+    is given the SAME ``id``, the collision the allocator only sometimes makes,
+    and a click in one window must still not count as a click in another.
+    A record keyed by ``id(window)`` fails this every time; the record kept on
+    the window itself (``LAST_INPUT_PROPERTY``) passes, as the fix intends."""
+    monkeypatch.setattr(centering, "id", lambda _obj: 0x1D, raising=False)
+    clicked = QWidget()
+    clicked.setWindowTitle("Clicked")
+    other = QWidget()
+    other.setWindowTitle("Never clicked")
+    try:
+        centering.note_input(clicked)
+        assert centering._last_input_at(clicked) > 0.0
+        assert centering._last_input_at(other) == 0.0
+    finally:
+        for widget in (clicked, other):
             widget.deleteLater()
 
 
