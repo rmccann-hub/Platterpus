@@ -7460,6 +7460,7 @@ def test_failed_rip_with_no_log_writes_minimal_failure_report(
     window._last_rip_error = "cyanrip: could not open device /dev/sr0"
 
     window._on_rip_finished(False, "")  # hard failure, no log written
+    assert report_writer.writer().flush(), "report write timed out"  # R403: off-thread
 
     report_path = out_dir / "platterpus-rip-failure.platterpus.json"
     assert report_path.is_file()
@@ -7469,9 +7470,16 @@ def test_failed_rip_with_no_log_writes_minimal_failure_report(
     assert any(i["code"] == "rip_failed" for i in report["issues"])
 
 
-def test_no_failure_report_when_rip_cancelled(teardown_threads, tmp_path: Path) -> None:
-    """A user cancellation with no log is NOT a failure — don't litter the music
-    root with a failure report (the minimal report is for genuine failures)."""
+def test_a_rip_cancelled_with_no_log_writes_a_report_that_says_cancelled(
+    teardown_threads, tmp_path: Path
+) -> None:
+    """Reversed on 2026-12-21 (TASKS R403, KDD-53). This said a cancel with no log
+    is not a failure, so it should leave no report. But a drive that hangs before
+    cyanrip opens its log is cancelled by the person at it, and then the bundle
+    they send held nothing about the rip. The report is written, and it says the
+    rip was cancelled, not that it failed."""
+    import json as _json
+
     from platterpus.workers.rip_worker import RipParameters
 
     window = teardown_threads(
@@ -7490,9 +7498,12 @@ def test_no_failure_report_when_rip_cancelled(teardown_threads, tmp_path: Path) 
 
     window._on_rip_finished(False, "")
 
-    report_writer.writer().flush()  # the report write is off-thread now
+    assert report_writer.writer().flush(), "report write timed out"
 
-    assert not (out_dir / "platterpus-rip-failure.platterpus.json").exists()
+    report = _json.loads(
+        (out_dir / "platterpus-rip-failure.platterpus.json").read_text("utf-8")
+    )
+    assert report["outcome"]["status"] == "cancelled"
 
 
 # --- Post-rip FLAC re-compress: removed 2026-10-07 --------------------------
@@ -10967,6 +10978,7 @@ def test_cyanrips_records_reach_every_report_write_and_the_failure_report(
     assert embedded == json.loads(data)
 
     window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+    assert report_writer.writer().flush(), "report write timed out"
     failure = json.loads(
         (out / "platterpus-rip-failure.platterpus.json").read_text(encoding="utf-8")
     )
@@ -11021,6 +11033,7 @@ def test_the_failure_report_embeds_the_rippers_output_and_the_debug_log(
     )
 
     window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+    assert report_writer.writer().flush(), "report write timed out"
 
     written = out / "platterpus-rip-failure.platterpus.json"
     assert written.exists(), "no failure report was written at all"
@@ -11060,6 +11073,7 @@ def test_the_failure_report_still_writes_when_there_is_no_captured_output(
     window._last_outcome = rip_report.build_outcome(status="failed")
 
     window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+    assert report_writer.writer().flush(), "report write timed out"
 
     report = json.loads(
         (out / "platterpus-rip-failure.platterpus.json").read_text(encoding="utf-8")
@@ -11081,10 +11095,15 @@ def test_a_written_failure_report_is_announced_at_warning_with_its_path(
 
     with caplog.at_level(logging.WARNING):
         window._write_minimal_failure_report(SimpleNamespace(output_dir=str(out)))
+        # The writer thread logs it once the file lands (TASKS R403: off-thread).
+        assert report_writer.writer().flush(), "report write timed out"
 
     assert "platterpus-rip-failure.platterpus.json" in caplog.text
-    # And on screen, not only in the log.
-    assert "failure report was written" in window._rip_progress._log_view.toPlainText()
+    assert "wrote a rip-failure report (a failed rip)" in caplog.text
+    # And on screen, not only in the log: where it is going, said before it lands.
+    shown = window._rip_progress._log_view.toPlainText()
+    assert "A report of this failed rip is being written to" in shown
+    assert "platterpus-rip-failure.platterpus.json" in shown
 
 
 def test_completion_notification_is_skipped_when_turned_off(teardown_threads) -> None:
@@ -11278,20 +11297,23 @@ def test_finish_writes_a_minimal_report_for_a_failure_with_no_log(
     assert "device busy" in (report["outcome"]["failure_hint"] or "")
 
 
-def test_a_cancelled_rip_writes_no_minimal_failure_report(
+def test_a_cancelled_rip_with_no_log_still_writes_its_minimal_report(
     teardown_threads, tmp_path: Path
 ) -> None:
-    """The floor under the test above: a user cancel is not a failure, so it must
-    not leave a failure report behind."""
+    """Reversed on 2026-12-21 (TASKS R403): a cancel with no log writes the report
+    too, and the status line still calls the rip cancelled, never failed."""
     window = teardown_threads()
     window._active_rip_params = _params(tmp_path, unknown=False)
     window._rip_cancelled = True
 
     window._on_rip_finished(False, "")
 
-    report_writer.writer().flush()  # the report write is off-thread now
+    assert report_writer.writer().flush(), "report write timed out"
 
-    assert not (tmp_path / "platterpus-rip-failure.platterpus.json").exists()
+    report = json.loads(
+        (tmp_path / "platterpus-rip-failure.platterpus.json").read_text("utf-8")
+    )
+    assert report["outcome"]["status"] == "cancelled"
     assert "cancelled" in window._rip_progress.current_status().lower()
 
 

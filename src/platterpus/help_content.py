@@ -761,10 +761,10 @@ older setup.
   the folder containing `log.txt` itself. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then send the next
   bundle — the log records every step (off by default to keep the log light).
-- **If a rip failed** → the album folder also holds a `.platterpus.json`. On a
-  rip that broke badly enough to produce no rip log, that file is named
-  `platterpus-rip-failure.platterpus.json` and it embeds the ripper's own output
-  plus this session's full debug log — it is the single most useful thing to send.
+- **If a rip failed** → the album folder also holds a `.platterpus.json`. A rip that
+  failed or was cancelled before cyanrip wrote its log has no album folder: its report,
+  `platterpus-rip-failure.platterpus.json`, is in your **Output directory**, with the
+  ripper's own output and this session's debug log, and that rip's report bundle carries it.
 
 ## Reporting a problem
 
