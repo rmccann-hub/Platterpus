@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from platterpus import __version__, exit_work, hard_exit, help_content
-from platterpus.paths import APP_ID, APP_NAME
+from platterpus.paths import APP_ID, APP_NAME, APP_SUMMARY
 
 if TYPE_CHECKING:
     # Type-only. Qt is imported lazily inside the functions that need it, so
@@ -878,7 +878,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(
         prog="platterpus",
-        description="A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)",
+        description=APP_SUMMARY,
     )
     parser.add_argument(
         "--version",

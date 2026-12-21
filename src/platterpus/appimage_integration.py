@@ -28,7 +28,7 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
-from platterpus.paths import APP_ID, APP_NAME
+from platterpus.paths import APP_ID, APP_NAME, APP_SUMMARY
 
 log = logging.getLogger(__name__)
 
@@ -193,7 +193,7 @@ def _desktop_contents(appimage: Path, icon: str) -> str:
         "Type=Application\n"
         f"Name={_DISPLAY_NAME}\n"
         "GenericName=CD Ripper\n"
-        "Comment=Rip audio CDs to FLAC with EAC-equivalent accuracy\n"
+        f"Comment={APP_SUMMARY}\n"
         f"Exec={_quote_exec_path(appimage)} %U\n"
         f"Icon={icon}\n"
         "Terminal=false\n"

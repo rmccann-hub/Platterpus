@@ -623,6 +623,56 @@ def test_the_appstream_file_passes_appstreamcli_where_it_is_installed() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+# --- One summary of what Platterpus is (TASKS R399) ------------------------
+#
+# Until 2026-12-21 six places said "A secure, EAC-style CD ripper for Linux
+# (FLAC, WAV, WavPack, MP3)", four of the nine output formats, and two more
+# menu entries said two other things. The sentence now lives once, in
+# `platterpus.paths.APP_SUMMARY`; Python reads it, and every copy Python cannot
+# read is held equal to it here.
+
+
+def _shell_desktop_comment(script: str) -> str:
+    """The ``Comment=`` line of the desktop entry a shell script writes."""
+    text = (REPO_ROOT / script).read_text(encoding="utf-8")
+    comments = re.findall(r"^Comment=(?P<text>.*)$", text, re.MULTILINE)
+    # install-appimage.sh also writes the "Uninstall Platterpus" entry, which
+    # says what IT does; the app's own entry is the one named Platterpus.
+    entries = [c for c in comments if not c.startswith("Remove Platterpus")]
+    assert len(entries) == 1, (script, comments)
+    return entries[0]
+
+
+def test_every_copy_of_the_one_line_summary_is_the_same_sentence(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The AppStream summary, the four menu entries' Comment, the package
+    description and ``platterpus --help`` say one sentence, the app's own."""
+    from platterpus import app
+    from platterpus.appimage_integration import _desktop_contents
+    from platterpus.paths import APP_ID, APP_SUMMARY
+
+    # AppStream asks for a summary under about 35 characters; Flathub's
+    # quality guidelines add no full stop at the end.
+    assert 10 <= len(APP_SUMMARY) <= 35, APP_SUMMARY
+    assert not APP_SUMMARY.endswith(".")
+    assert _appstream_root().findtext("summary") == APP_SUMMARY
+    assert _desktop_field("Comment") == APP_SUMMARY
+    assert _shell_desktop_comment("dev-setup.sh") == APP_SUMMARY
+    assert _shell_desktop_comment("install-appimage.sh") == APP_SUMMARY
+    assert f"\nComment={APP_SUMMARY}\n" in _desktop_contents(
+        Path("/opt/Platterpus.AppImage"), APP_ID
+    )
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    description = re.search(r'^description = "(?P<text>[^"]*)"$', pyproject, re.M)
+    assert description is not None, "pyproject.toml states no `description`"
+    assert description.group("text") == APP_SUMMARY
+    with pytest.raises(SystemExit) as exited:
+        app.main(["--help"])
+    assert exited.value.code == 0
+    assert APP_SUMMARY in capsys.readouterr().out
+
+
 # --- The icon sizes, in the folders desktops read (TASKS R395) -------------
 #
 # python-appimage 1.4.7 installs ONE icon on its own: the first `<Icon=>.png` or

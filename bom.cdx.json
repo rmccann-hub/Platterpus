@@ -24,7 +24,7 @@
       "bom-ref": "platterpus",
       "name": "platterpus",
       "version": "0.7.138",
-      "description": "A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)",
+      "description": "Rip and verify audio CDs",
       "licenses": [
         {
           "expression": "GPL-3.0-only"

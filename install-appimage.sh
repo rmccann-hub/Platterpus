@@ -173,7 +173,7 @@ do_install() {
 Type=Application
 Name=$APP_NAME
 GenericName=CD Audio Ripper
-Comment=Rip audio CDs to FLAC with cyanrip
+Comment=Rip and verify audio CDs
 Exec=$appimage
 Icon=$icon_value
 Terminal=false

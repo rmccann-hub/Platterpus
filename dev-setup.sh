@@ -95,7 +95,7 @@ cat > "$DESKTOP_FILE" <<DESKTOP
 Type=Application
 Name=Platterpus
 GenericName=CD Audio Ripper
-Comment=A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)
+Comment=Rip and verify audio CDs
 Exec=$REPO_ROOT/.venv/bin/platterpus
 Icon=media-optical
 Terminal=false

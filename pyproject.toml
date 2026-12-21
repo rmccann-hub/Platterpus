@@ -7,7 +7,7 @@ name = "platterpus"
 # Version is single-sourced from `src/platterpus/__init__.py:__version__`
 # (see [tool.setuptools.dynamic] below). Do NOT hard-code it here.
 dynamic = ["version"]
-description = "A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3)"
+description = "Rip and verify audio CDs"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "rmccann-hub" }]
