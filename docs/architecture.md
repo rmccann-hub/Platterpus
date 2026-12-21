@@ -379,7 +379,10 @@ Worker mechanics, all demonstrated in `workers/`:
   **A modeless window needs its own rip lock.** Greying the menu item stops a
   window being *opened*; one already open when a rip starts kept every button
   live until `SetupCenterDialog.set_locked` (found while moving *Diagnose drive
-  access…* into it).
+  access…* into it). *(2026-12-21: that window, Setup & Updates, was retired by
+  TASKS R348 on 2026-12-14; its buttons are menu items now, and
+  `MainWindow._set_rip_lock` greys each one by name from `_rip_locked_actions`. The
+  rule stands for any modeless window that can start work on the drive.)*
 - Use thread-safe primitives for cancellation flags — a plain `bool` set from
   the GUI thread and read by the worker is fine under the GIL; anything richer
   needs care.
@@ -561,10 +564,16 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; reading the disc without a click (media poll, bounded retry of a failed read — policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | The automatic cache check's window half: wake an open Set up drive when a disc is read, and the dismissible rip-start note on a drive with no verdict (decisions in `cache_check_plan.py`; TASKS R53) | `main_window_cache_check.py` (`CacheCheckMixin`) |
-| Help → *Report this drive*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137) | `main_window_drive_report.py` (`DriveReportMixin`) |
+| The drive review: when the selected drive's saved setup stamp no longer matches what is installed, a note says so, *Set up drive* opens by itself as a review once a disc has been read and nothing else reads the drive, and the review is saved with the profile (TASKS R310) | `main_window_drive_review.py` (`DriveReviewMixin`) |
+| Help → Report a problem → *Report this drive*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137) | `main_window_drive_report.py` (`DriveReportMixin`) |
 | A disc that leaves the drive and comes back: park its chosen release and edits, re-read a flicker to check the disc ID, restore the same disc without a lookup (the removal bound is `drive_media.REMOVAL_CONFIRM_S`) | `main_window_disc_return.py` (`DiscReturnMixin`) |
 | The release picker: hold it until the main window is in use (`hold_for_user.py`), open it, act on the answer, close one a newer scan supersedes; the no-match offer and its dialog | `main_window_picker.py` (`ReleasePickerMixin`) |
 | The last disc probe's facts, kept per scan: when the disc's CD-TEXT may be offered as tags (MusicBrainz asked first, Critical rule 5; TASKS R206), and the MCN the release picker ranks by (R208). `ReleasePickerMixin` builds on it, so the class list has no line for it | `main_window_disc_facts.py` (`DiscFactsMixin`) |
+| Rip → *Find the release by hand…*: the hand-picked release, loaded as a disc-ID match would be (TASKS R207) | `main_window_find_release.py` (`FindReleaseMixin`) |
+| CTDB's album and cover when MusicBrainz or the Cover Art Archive has none, offered, never applied unasked (TASKS R209). Both sit under `ReleasePickerMixin` (`CtdbCoverMixin` on `CtdbMetadataMixin` on `DiscFactsMixin`), so the class list has no line for them | `main_window_ctdb_metadata.py` (`CtdbMetadataMixin`), `main_window_ctdb_cover.py` (`CtdbCoverMixin`) |
+| *Stop this track* beside Cancel: the stop file a pass was handed, the request written off the GUI thread, cyanrip's own sentence about what it did (TASKS R49) | `main_window_stop_track.py` (`StopTrackMixin`) |
+| Rip on insert: a ten-second countdown to Start once an inserted disc's release is applied, cancellable, off by default (TASKS R214) | `main_window_rip_on_insert.py` (`RipOnInsertMixin`) |
+| Tools → *Run tests…*: opens the window, starts the chosen test as a session, opens a script in the console (TASKS R188) | `main_window_run_tests.py` (`RunTestsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
@@ -574,10 +583,11 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, DriveMixin, CacheCheckMixin, DiscReturnMixin, KernelLinkMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
+(copied from `ui/main_window.py` on 2026-12-21; the class line there is the authority)
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `WorkTimeMixin` on 2026-12-04, `CoverPreviewMixin` and `TagViewMixin` on 2026-12-14). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, and `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -1234,7 +1244,9 @@ swap, belongs to the disc it asked for.
 
 **The Full acceptance run asks for discs by what they are, never by title** (TASKS R388,
 the owner's words of 2026-12-19: *"other users will not have the exact same
-disks as me ... do not ask for specific disk"*). Its other discs come through
+disks as me ... do not ask for specific disk"*). The disc it starts on is
+recorded by `start-disc` (MusicBrainz must know it and it must have at least 5
+tracks), and its other discs come through
 one **disc loop**, `run-block discloop ×6 as disc`: each run asks for ANY disc
 (`next-disc`), says what it is (`classify-disc`, against the catalogue of needs
 in `uiscript/disc_roles.py`), and then runs every part that disc fills, each of
@@ -1242,7 +1254,9 @@ whose sections opens with a **gate**, `if-disc fills <need>`, which declines
 the rest of the section (recorded, never failed) unless the disc in the drive
 is the one the run gave that need. One disc fills every need it meets and no
 need is filled twice (`uiscript/disc_ledger.py`), and every fact says how it is
-known: measured, offered by the person, recognised, or not determined. **To add
+known: measured, offered by the person, recognised, or not determined. After the
+loop, `disc-needs` says which disc filled each need and why the rest were
+declined; a required need still open fails. **To add
 a need**: a `Need` row in `disc_roles.NEEDS` (its generic name, the request a
 person reads, why, the property, and its `meets` arm), its part as a block whose
 every section opens with `if-disc fills <key>`, the part added to
@@ -1567,6 +1581,13 @@ test-script run.
    would make a genuine log fail its own check. The receiver can verify first and
    replace after, which is what the fork's ingester does
    (`tests/test_export_redaction.py`, run over our own filing of the round 32 run).
+   **Our own filing tool does the same since 2026-12-19** (TASKS R392):
+   `scripts/evidence_file.py` checks a signed log's signature on the bytes as
+   written, and when the log names a home folder, a hostname or a person it files a
+   copy with those replaced, its row giving the original's sha256 and saying the
+   check passed on the original and that the filed copy no longer passes it. The
+   `evidence` branch is public, and 0.7.138's *Stop this track* put the home folder
+   into every signed log through cyanrip's `Invoked as:` line.
 
 4. **Off the GUI thread, and it never raises.** Gzipping a 4 MB log plus its rotations
    is not a few-milliseconds operation (§3.2), so it runs on a plain daemon thread —
@@ -1699,13 +1720,25 @@ example — copy its shape for the next one.
 > a stale "current-behavior" claim is a bug in the docs.
 
 ### Add an output format
-WavPack, MP3, and WAV already ship (KDD-22); FLAC is the always-produced lossless
-**master** and other formats are *derived* from it by a post-rip transcode
-(`adapters/transcode.py`). To add another (e.g. ALAC, Opus): add it to
-`transcode.py`'s `_FORMAT_EXT`/`_build_argv` (one ffmpeg branch), add the value to
-the `Config.output_format` choices + the Settings combo, and round-trip it in
-`SettingsDialog.to_config()` (exposing a config field is incomplete until
-`to_config` carries it — KDD-22). The transcode runs **last** in the post-rip
+WavPack, MP3 and WAV (KDD-22), ALAC, AIFF, Opus and Vorbis (TASKS R217,
+2026-12-05) and AAC (R318, 2026-12-16) already ship; FLAC is the always-produced
+lossless **master** and every other format is *derived* from it by a post-rip
+transcode (`adapters/transcode.py`, Critical rule #4). To add another: add it to
+`transcode.py`'s `_FORMAT_EXT`/`_build_argv` (one ffmpeg branch) and to the tables
+beside them that say what it is (`LOSSLESS_FORMATS`, proved bit-identical to its
+FLAC, or lossy, proved to decode whole; `EMBEDS_COVER_ART`; `FORMAT_LOSSES`, the
+line Settings shows for what it cannot carry, measured on a real encode;
+`REMEASURED_FORMATS` if its ReplayGain is measured on the copy), to
+`extra_formats.FORMAT_ORDER` and `FORMAT_NAMES` (the *Also make* boxes), to
+`disk_space.DERIVED_FLOOR`, and to the Output format combo in
+`ui/settings_dialog.py`; a format that shares another's extension (ALAC and AAC
+are both `.m4a`) is refused beside it by `transcode.extension_clash`. Round-trip
+any setting of its own in `SettingsDialog.to_config()` with its bounds in
+`settings_validation` (exposing a config field is incomplete until `to_config`
+carries it — KDD-22), and give the Full acceptance run a section for it, classified
+in `docs/testing.md` before it first runs (K1 to K9). `tests/test_extra_formats.py`
+holds the order list to the adapter's own. The rule's list of formats in
+`CLAUDE.md` is locked, so naming a new one there waits on the owner's word. The transcode runs **last** in the post-rip
 daemon thread (after tag → cover), writing sibling files so it can't
 race the metaflac steps. Route any new encoder binary through the dependency
 subsystem (no bespoke install code, Critical Rule #6 + #4).
@@ -1977,9 +2010,13 @@ by our own code**, never drawn by hand and never with a new dependency
   runs every test in parallel, plus `ruff`
   lint + format, the gating `mypy` typecheck (strict def-typing,
   `pyproject.toml [tool.mypy]`), and the changelog / media-guard /
-  `pip-audit` / `gitleaks` / `sbom` / `tests-touched` backstop jobs — **nine
-  gating jobs** in `.github/workflows/ci.yml` (`lint`, `typecheck`, `changelog`,
-  `media-guard`, `pip-audit`, `gitleaks`, `sbom`, `tests-touched`, `test`).
+  `pip-audit` / `gitleaks` / `sbom` / `tests-touched` backstop jobs. The gating
+  jobs are the default-branch ruleset's required checks: read them live with
+  `gh api repos/rmccann-hub/Platterpus/rules/branches/main`. On 2026-12-21 they
+  were `lint`, `typecheck`, `changelog`, `media-guard`, `pip-audit`, `gitleaks`,
+  `sbom`, `tests-touched`, `test (py3.12)` to `test (py3.14)`, `lock-check`,
+  `lock-install` and `ui-conformance`, 14 checks from 12 jobs of
+  `.github/workflows/ci.yml` (this line said *nine gating jobs* until then).
 - **Institutional rules:** every shipped bug gets a regression test in the
   same change; every new external-output parser gets a never-raises property
   test.
@@ -2535,6 +2572,10 @@ they're established. Keep entries terse.*
   `build/python-appimage/io.github.rmccann_hub.Platterpus.png` from `assets/platterpus-logo.svg`;
   needs an SVG rasterizer on PATH — `rsvg-convert`, Inkscape, ImageMagick, or the `cairosvg` module
   — **not** Pillow)
+
+*Editorial note, 2026-12-21, not part of the moved text:* since TASKS R395 (2026-12-19)
+`make_icon.py` writes seven icons: the 512 px one named above, and the 16 to 256 px ones
+under `build/python-appimage/usr/share/icons/hicolor/<N>x<N>/apps/` (§6.1).
 
 #### CI / release
 
