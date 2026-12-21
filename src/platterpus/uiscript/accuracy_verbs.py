@@ -195,8 +195,13 @@ class AccuracyVerbsMixin:
                 f"this run read named {self._ripper_build_tag}"
             )
         if not record.build or not record.tracks:
+            # BLOCKED, "prevented", not ERROR (TASKS R397): the step ran and read
+            # the rip's own log, which holds no audio track or names no build, so
+            # there is nothing to record; ERROR is the harness failing and is a
+            # verdict (`report.VERDICTS`), and this reached none, as the pregap
+            # and de-emphasis graders' "not determined" says (both BLOCKED).
             return (
-                Outcome.ERROR,
+                Outcome.BLOCKED,
                 detail + "\n  not determined: a comparison needs the build named "
                 "and at least one audio track",
             )

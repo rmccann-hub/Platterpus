@@ -27,6 +27,16 @@ Two guarantees live here, both for the length of a scripted run:
   from its first window (`app.py`); a run started from the menu turns it on when
   it starts and back off when it ends.
 
+**A question the app asked a person is not a defect** (TASKS R398). On
+2026-12-19 at 03:31:30Z the owner closed the window mid-run; the app asked
+*"Quit Platterpus? Quitting now stops the acceptance test. Quit anyway?"*, nobody
+answered, and the guard closed it 90 s later as a FAIL, *a defect in the script
+or the app*. It was neither: the app answered a request from outside the run, and
+Cancel declined it. A box the app asks in answer to such a request carries what
+the request was (``message_boxes.IN_ANSWER_TO_PROPERTY``); the guard still
+closes it with Cancel, and records INFO naming the request. A box with no such
+mark, one the app raised on its own, is still a FAIL.
+
 Why the timeout is 90 s: long enough that a step answering its own dialog
 (`answer-dialog`, `pick-release`, `ok`/`cancel` after a `screenshot`) always
 gets there first, as they take seconds, and longer than the fatal-error
@@ -67,6 +77,14 @@ UNANSWERED_DIALOG_TIMEOUT_S: Final[float] = 90.0
 #: How much of a dialog's text the FAIL row quotes. Enough for the sentence
 #: that says what it was; the full text goes to the log.
 _QUOTED_TEXT_CHARS: Final[int] = 300
+
+
+def _in_answer_to(dialog: QDialog) -> str:
+    """The request from outside the run the app asked this in answer to, or ""."""
+    from platterpus.ui import message_boxes
+
+    asked = dialog.property(message_boxes.IN_ANSWER_TO_PROPERTY)
+    return asked.strip()[:200] if isinstance(asked, str) else ""
 
 
 def _dialog_text(dialog: QDialog) -> str:
@@ -143,6 +161,7 @@ class UnansweredDialogGuardMixin:
                 return
             title = dialog.windowTitle()
             text = _dialog_text(dialog)
+            asked = _in_answer_to(dialog)
             self._unanswered_dialog = None
             dialog.reject()
         except RuntimeError:
@@ -150,17 +169,33 @@ class UnansweredDialogGuardMixin:
             # it is gone, which is all this wanted.
             self._unanswered_dialog = None
             return
-        log.warning(
+        log.log(
+            logging.INFO if asked else logging.WARNING,
             "ui script: closed %r with Cancel after %.0fs with nobody answering "
-            "it, so the run does not wait for a person; it said: %s",
+            "it, so the run does not wait for a person%s; it said: %s",
             title,
             waited,
+            f" (the app asked it in answer to {asked})" if asked else "",
             text or "(no text)",
         )
         quoted = text[:_QUOTED_TEXT_CHARS] + (
             "…" if len(text) > _QUOTED_TEXT_CHARS else ""
         )
         step = self._deadline_step or self._steps[max(self._index - 1, 0)]
+        if asked:
+            self._record(
+                Step(
+                    line_no=step.line_no,
+                    source=f"(a request from outside the run, declined) {step.source}",
+                ),
+                Outcome.INFO,
+                f"{title!r} was the app answering {asked}, a request from outside "
+                f"the script; nobody confirmed it within {waited:.0f}s, so the run "
+                "answered Cancel, which keeps the run going, and carried on. A "
+                "request the run declined, not a defect in the script or the app"
+                + (f". It said: {quoted}" if quoted else ""),
+            )
+            return
         self._record(
             Step(
                 line_no=step.line_no,

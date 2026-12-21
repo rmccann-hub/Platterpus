@@ -30,6 +30,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
+from platterpus.uiscript.disc_put_back import DiscPutBackMixin
 from platterpus.uiscript.disc_swap import (
     SETTLE_S,
     DriveView,
@@ -68,9 +69,13 @@ _Settle = Callable[
 #: A swap that ends without a disc: ``(step, request, verdict, disc, waited,
 #: finish)``.
 _Over = Callable[["Step", SwapRequest, Verdict | None, str, float, _Finish], bool]
+#: A disc put back to end a swap: ``(request, disc, state, now)`` -> the row's
+#: sentence once MusicBrainz's question about it is answered, None to wait on
+#: (``uiscript/disc_put_back.py``, TASKS R396).
+_PutBack = Callable[[SwapRequest, str, dict[str, float | str], float], str | None]
 
 
-class DiscSwapVerbsMixin(StepHoldsMixin):
+class DiscSwapVerbsMixin(StepHoldsMixin, DiscPutBackMixin):
     """``swap-disc``; the steps it holds back are ``StepHoldsMixin``'s."""
 
     if TYPE_CHECKING:
@@ -218,6 +223,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
             announcement=request.announcement(),
             settle=self._settle,
             over=self._census_over,
+            put_back=self._put_back_census,
         )
 
     def _wait_for_disc(
@@ -231,14 +237,17 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
         announcement: str,
         settle: _Settle,
         over: _Over,
+        put_back: _PutBack,
     ) -> None:
         """Open the tray, say ``announcement``, and wait for the next disc.
 
         The one wait both ``swap-disc`` and ``next-disc`` (TASKS R388) use, so a
         disc is "new" by one rule and the tray is opened one way. ``settle``
         answers what MusicBrainz opened for a new disc a census-like swap took;
-        ``over`` ends a swap that may end without a disc. Each returns True
-        when the step is over, as the deadline's predicate does.
+        ``over`` ends a swap that may end without a disc, and ``put_back``
+        answers what MusicBrainz opens for a disc put back to end it, first
+        (TASKS R396). Each returns True when the step is over, as the deadline's
+        predicate does.
         """
         from platterpus import drive_tray
 
@@ -282,11 +291,29 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 return f" The tray did not open by itself ({result[1]})."
             return ""
 
+        def put_back_over(disc: str, now: float) -> bool:
+            # The disc put back is read, and MusicBrainz is asked about it next:
+            # what it opens is this step's to answer, said in its row, or it sits
+            # for the run's 90 s guard and a FAIL charged to a later step (R396).
+            note = put_back(request, disc, state, now)
+            if note is None:
+                return False
+            waited = state.get("put_back_waited")
+
+            def noted(outcome: Outcome, detail: str) -> bool:
+                return finish(outcome, f"{detail} {note}" if note else detail)
+
+            seconds = waited if isinstance(waited, float) else 0.0
+            return over(step, request, Verdict.DONE_REPEAT, disc, seconds, noted)
+
         def landed() -> bool:  # on the GUI thread, from the runner's tick
             now = _clock()
             settling = state.get("settling_disc")
             if isinstance(settling, str):
                 return settle(request, settling, state, now, finish, started)
+            putting_back = state.get("put_back_disc")
+            if isinstance(putting_back, str):
+                return put_back_over(putting_back, now)
             verdict, disc = watch.observe(self._drive_view(), now)
             waited = now - started
             if verdict is Verdict.NEW:
@@ -316,7 +343,11 @@ class DiscSwapVerbsMixin(StepHoldsMixin):
                 )
                 start_opening()
                 return False
-            if verdict in (Verdict.DONE_REPEAT, Verdict.DONE_EMPTY):
+            if verdict is Verdict.DONE_REPEAT:
+                state["put_back_disc"], state["put_back_from"] = disc, now
+                state["put_back_waited"] = waited
+                return put_back_over(disc, now)
+            if verdict is Verdict.DONE_EMPTY:
                 return over(step, request, verdict, disc, waited, finish)
             if waited >= limit_s:
                 if request.may_end_without_disc:

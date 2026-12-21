@@ -26,6 +26,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from platterpus.uiscript import disc_ledger, disc_roles
+from platterpus.uiscript.disc_put_back import DiscPutBackMixin
 from platterpus.uiscript.disc_roles import MB_KNOWN, MB_NOT_DETERMINED, MB_UNKNOWN
 from platterpus.uiscript.disc_swap import (
     DEFAULT_MINUTES,
@@ -74,7 +75,7 @@ def parse_minutes(args: tuple[str, ...]) -> tuple[int | None, str]:
     return int(text), ""
 
 
-class DiscLoopVerbsMixin:
+class DiscLoopVerbsMixin(DiscPutBackMixin):
     """``next-disc`` and the console's damaged-disc offer."""
 
     if TYPE_CHECKING:
@@ -119,6 +120,7 @@ class DiscLoopVerbsMixin:
             announcement: str,
             settle: Callable[..., bool],
             over: Callable[..., bool],
+            put_back: Callable[..., str | None],
         ) -> None: ...
 
         def _new_disc_said(self, disc: str, taken_out: str, waited: float) -> str: ...
@@ -181,6 +183,7 @@ class DiscLoopVerbsMixin:
             announcement=loop_announcement(request, open_keys),
             settle=self._settle_loop_disc,
             over=self._loop_over,
+            put_back=self._put_back_loop,
         )
 
     def _settle_loop_disc(
