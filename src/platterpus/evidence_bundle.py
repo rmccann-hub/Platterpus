@@ -60,7 +60,12 @@ from pathlib import Path
 from typing import Final
 
 from platterpus.build_info import build_fingerprint
-from platterpus.bundle_integrity import home_folders_section, sha256_section
+from platterpus.bundle_integrity import (
+    drive_serials_section,
+    home_folders_section,
+    sha256_section,
+)
+from platterpus.drive_serial import this_machines_drive_serials
 from platterpus.export_identity import local_names, this_machines_hostnames
 from platterpus.export_redaction import (
     Redaction,
@@ -178,6 +183,10 @@ class BundleEntry:
     #: as this member was written (R16). In a member kept as written: left in it.
     hostnames_replaced: int = 0
     names_replaced: int = 0
+    #: Drive serial numbers masked with ``*`` (R407), and whether that left a
+    #: signed log in this member no longer passing its own check.
+    drive_serials_masked: int = 0
+    serial_broke_signature: bool = False
 
 
 @dataclass
@@ -847,6 +856,7 @@ def _render_manifest(
         manifest_replacements=manifest_replacements,
         names_checked=names_checked,
     )
+    lines += drive_serials_section(included)
     # **Derived, not typed out.** The first version listed the extensions as prose
     # and was wrong within the hour: it named the strict set while the archive also
     # carried this program's own screenshots under the widened one, so the manifest
@@ -904,6 +914,7 @@ def build_bundle(
     run_bundle: bool = False,
     drive_report: str | None = None,
     kind: str = REPORT_BUNDLE_KIND,
+    serials: Sequence[str] | None = None,
 ) -> BundleResult:
     """Write one `.tar.gz` of every text artifact worth sending. Never raises.
 
@@ -939,6 +950,8 @@ def build_bundle(
     replacement every text member gets (:mod:`platterpus.export_redaction`).
     ``None`` means this machine's (:func:`this_machines_homes`); a test passes its
     own so it never depends on where the machine running it keeps its home.
+    `serials` likewise: drive serials masked beside the ones a member's records
+    declare (R407), this machine's drive profiles' when ``None``.
     """
     result = BundleResult()
     facts = dict(facts or {})
@@ -959,6 +972,7 @@ def build_bundle(
     # outside the repository; with no list the manifest says "not checked".
     known_hosts: list[str] = list(this_machines_hostnames() if hosts is None else hosts)
     known_names: list[str] | None = local_names(names_list)
+    known_serials = this_machines_drive_serials() if serials is None else serials
 
     def _redacted(name: str, data: bytes) -> Redaction:
         # Text only: a screenshot's bytes are not text, and "replacing a path"
@@ -966,7 +980,11 @@ def build_bundle(
         if not _is_text_member(name):
             return Redaction(data=data)
         return redact_member(
-            data, homes=known_homes, hosts=known_hosts, names=known_names
+            data,
+            homes=known_homes,
+            hosts=known_hosts,
+            names=known_names,
+            serials=known_serials,
         )
 
     def _entry(
@@ -995,6 +1013,8 @@ def build_bundle(
             wire_lines_kept=done.wire_lines_kept,
             hostnames_replaced=done.hosts_replaced,
             names_replaced=done.names_replaced,
+            drive_serials_masked=done.serials_replaced,
+            serial_broke_signature=done.serial_broke_signature,
         )
 
     # One list from here down, so nothing below has to ask which spelling the

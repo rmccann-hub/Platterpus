@@ -25,6 +25,7 @@ from typing import Final
 from .amend import check_amendments
 from .check import check_lap
 from .context import Context
+from .evidence import WITHDRAWN_BRANCH_CITED_BY
 from .grammar import implemented_versions, read_lap
 from .lsl3 import lap_commit
 from .model import Lap, RunCoverage, Side
@@ -105,10 +106,13 @@ def check_path(
     from_commit = lap_commit(lap.headers.get("FROM-COMMIT", [])).commit
     if from_commit is not None and lap.author is not None:
         manifest[lap.author] = from_commit
+    # Our round 46 lap 8 rests 26 citations on a branch never swapped in for
+    # `evidence`; read as a record, they warn rather than pass (TASKS R394).
+    record = checking in WITHDRAWN_BRANCH_CITED_BY
     ctx = Context(
         lap,
         Record(root, checking),
-        Trees(roots, refs, manifest),
+        Trees(roots, refs, manifest, withdrawn_record=record),
         tables_for(amendments),
         rerun=rerun,
     )

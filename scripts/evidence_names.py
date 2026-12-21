@@ -158,6 +158,8 @@ def _as_session_member(rel: str) -> str:
         return "session/artifacts/0platterpus/drive-speed-history.jsonl"
     if rel == "applog/run-section-times.jsonl":
         return "session/artifacts/0platterpus/run-section-times.jsonl"
+    if m := re.fullmatch(r"applog/(drivesetup[a-z0-9]{1,80}\.json)", rel):
+        return f"session/artifacts/0platterpus/{m[1]}"
     for prefix, session in RUN_SCRIPT_LAYOUT:
         if rel.startswith(prefix):
             return session + rel[len(prefix) :]
@@ -214,6 +216,12 @@ def staged_name(rel: str) -> str | None:
     # learns from (TASKS R355, 0.7.137; first filed 2026-12-16).
     if re.fullmatch(r"session/artifacts/\d+platterpus/run-section-times\.jsonl", rel):
         return "runsectiontimes.jsonl"
+    # Set up drive's own record of the drive's raw answers, kept beside the app
+    # log from 0.7.139 (TASKS R404); its name is already letters and digits only.
+    if m := re.fullmatch(
+        r"session/artifacts/\d+platterpus/(drivesetup[a-z0-9]{1,80}\.json)", rel
+    ):
+        return m[1]
     # The number is the step's script line; 0.7.134's Full acceptance run probes
     # twice, so two files need two names (filed 2026-12-08). Filings before
     # then carry `cacheprobe.txt` and `cacheprobelog.txt`.

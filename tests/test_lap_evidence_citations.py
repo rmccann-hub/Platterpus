@@ -23,6 +23,7 @@ from laplang.evidence import (  # needs the path line above
     STRICT_ENV,
     parse_manifest,
 )
+from laplang.model import Side
 from laplang.refs import Trees, parse_artifact
 
 RUN = "docs/handshake/artifactsround99/round99full.log"
@@ -434,66 +435,162 @@ def test_an_ordinary_citation_still_needs_no_hash(tmp_path: Path) -> None:
     assert _lap_citing(tmp_path, clone, f"platterpus@{head[:8]}:README.md") == []
 
 
-# --- the 2026-12-19 rewrite (TASKS R394) ----------------------------------------
+# --- the 2026-12-19 rewrite, withdrawn (TASKS R394) ----------------------------
 #
-# On the owner's word the evidence branch was rewritten once, so that no file on
-# it names the owner's home folder. Every commit got a new ID, written in a commit
-# map on `main`; the rewritten branch is pushed as `evidence-purged`, and the owner
-# then swaps it in for `evidence`. A sent lap keeps citing the OLD ID. It must
-# resolve before the swap, when only the staged name reaches the new commit, and
-# after it, when only `evidence` does.
+# The evidence branch was rewritten once, so that no file on it named the owner's
+# home folder, pushed as `evidence-purged`, and its map committed on `main`. On
+# the owner's word of 2026-12-21 ("Stay append-only") it was never swapped in:
+# HR-2 §6a rests a citation on `refs/heads/evidence` alone, the map is withdrawn,
+# and the manifest names `evidence`'s commits again. These build that in
+# miniature; the map's file name is the withdrawn one, as on `main`.
+
+REDACTED = b"line one\nline ~\nline three\n"
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def _rewrite(world: dict[str, object]) -> str:
-    """On the remote: the evidence commit rebuilt as a new commit on
-    `evidence-purged`, and `main`'s map and manifest moved to it. Returns it."""
-    remote = world["remote"]
-    assert isinstance(remote, Path)
+def _rewrite(world: dict[str, object], *, with_map: bool = True) -> str:
+    """On the remote, as R394 left it: the evidence commit rebuilt with its file
+    changed, on `evidence-purged`, and `main`'s manifest moved to it (with the
+    withdrawn map beside it, unless `with_map` is False). Returns the new commit."""
+    remote, clone = world["remote"], world["clone"]
+    assert isinstance(remote, Path) and isinstance(clone, Path)
     old = str(world["evidence"])
     _git(remote, "checkout", "-q", "--orphan", "evidence-purged", old)
+    (remote / RUN).write_bytes(REDACTED)
+    _git(remote, "add", RUN)
     _git(remote, "commit", "-q", "-m", "evidence: one run, rewritten")
     new = _git(remote, "rev-parse", "HEAD")
     _git(remote, "checkout", "-q", "-f", "main")
-    maps = remote / "docs" / "handshake"
-    maps.mkdir(parents=True, exist_ok=True)
-    (maps / "commit-map-2099-01-01.txt").write_text(f"old new\n{old} {new}\n")
-    (remote / "docs" / "evidence-manifest.tsv").write_text(_manifest([(RUN, LOG, new)]))
+    if with_map:
+        maps = remote / "docs" / "handshake"
+        maps.mkdir(parents=True, exist_ok=True)
+        (maps / "commit-map-2026-12-19.txt").write_text(f"old new\n{old} {new}\n")
+    (remote / "docs" / "evidence-manifest.tsv").write_text(
+        _manifest([(RUN, REDACTED, new)])
+    )
     _git(remote, "add", "docs")
     _git(remote, "commit", "-q", "-m", "the map, and the manifest moved")
-    clone = world["clone"]
-    assert isinstance(clone, Path)
     _git(clone, "pull", "-q", "--ff-only")
     return new
 
 
-def test_an_old_evidence_id_resolves_before_and_after_the_swap(
+@pytest.mark.parametrize("with_map", [False, True])
+def test_a_new_lap_citing_a_commit_only_evidence_purged_holds_is_refused(
+    tmp_path: Path, with_map: bool
+) -> None:
+    """HR-2 §6a: "reachable from that repository's refs/heads/evidence". The
+    file is right and its row names it; the branch is the one never swapped in.
+    With the withdrawn map on `main` the refusal names that branch."""
+    world = _world(tmp_path)
+    clone = world["clone"]
+    assert isinstance(clone, Path)
+    new = _rewrite(world, with_map=with_map)
+    digest = hashlib.sha256(REDACTED).hexdigest()
+    refused = _lap_citing(tmp_path, clone, f"platterpus@{new}:{RUN} sha256 {digest}")
+    assert len(refused) == 1, refused
+    assert "refs/heads/evidence (HR-2 §6a)" in refused[0], refused
+    assert ("`evidence-purged`" in refused[0]) is with_map, refused
+
+
+def test_an_old_evidence_id_resolves_on_evidence_and_not_through_the_map(
     tmp_path: Path,
 ) -> None:
+    """The rows come back to `evidence`'s commits, and an old ID is today's ID:
+    read through the withdrawn map it would be the rewritten file, which hashes
+    to nothing its restored row says."""
     world = _world(tmp_path)
     remote, clone = world["remote"], world["clone"]
     assert isinstance(remote, Path) and isinstance(clone, Path)
     _rewrite(world)
-    citation = f"platterpus@{world['evidence']}:{RUN}:2-3"
-    # Before the swap: the new commit is on the staged name only.
-    outcome, message = _resolve(clone, citation)
+    old = str(world["evidence"])
+    (remote / "docs" / "evidence-manifest.tsv").write_text(_manifest([(RUN, LOG, old)]))
+    _git(remote, "commit", "-q", "-am", "the rows back on evidence")
+    _git(clone, "pull", "-q", "--ff-only")
+    outcome, message = _resolve(clone, f"platterpus@{old}:{RUN}:2-3")
     assert outcome == "ok", message
-    # The owner's swap: the old branch goes, the rewritten one takes its name.
-    _git(remote, "branch", "-q", "-D", "evidence")
-    _git(remote, "branch", "-q", "-m", "evidence-purged", "evidence")
-    outcome, message = _resolve(clone, citation)
-    assert outcome == "ok", message
+    digest = hashlib.sha256(LOG).hexdigest()
+    assert _lap_citing(tmp_path, clone, f"platterpus@{old}:{RUN} sha256 {digest}") == []
 
 
-def test_without_the_staged_name_a_rewritten_commit_is_off_the_branch(
+def test_a_lap_read_as_a_record_is_offrecord_and_its_file_still_checked(
     tmp_path: Path,
 ) -> None:
-    """The staged name is what lets the new commit count before the swap: with it
-    gone and `evidence` still the old branch, the same citation is refused."""
+    """The one lap `WITHDRAWN_BRANCH_CITED_BY` names: a citation of the withdrawn
+    branch warns, never passes, and a line past the file or a file that does not
+    hash to its row is refused all the same."""
     world = _world(tmp_path)
     remote, clone = world["remote"], world["clone"]
     assert isinstance(remote, Path) and isinstance(clone, Path)
     new = _rewrite(world)
-    _git(remote, "branch", "-q", "-D", "evidence-purged")
-    outcome, message = _resolve(clone, f"platterpus@{world['evidence']}:{RUN}:2-3")
-    assert outcome == "refused", message
-    assert f"{new[:12]} is not reachable from refs/heads/evidence" in message, message
+    ref = parse_artifact(f"platterpus@{new}:{RUN}")
+    assert ref is not None
+    roots: dict[Side, Path | None] = {"platterpus": clone, "cyanrip": None}
+    got = Trees(roots, {"platterpus": "HEAD"}, withdrawn_record=True).artifact(
+        ref, "platterpus"
+    )
+    assert got.outcome == "offrecord" and "`evidence-purged` only" in got.message
+    past = parse_artifact(f"platterpus@{new}:{RUN}:2-9")
+    assert past is not None
+    got = Trees(roots, {"platterpus": "HEAD"}, withdrawn_record=True).artifact(
+        past, "platterpus"
+    )
+    assert got.outcome == "refused", got
+    (remote / "docs" / "evidence-manifest.tsv").write_text(
+        _manifest([(RUN, b"other bytes\n", new)])
+    )
+    _git(remote, "commit", "-q", "-am", "a row that is wrong")
+    _git(clone, "pull", "-q", "--ff-only")
+    got = Trees(roots, {"platterpus": "HEAD"}, withdrawn_record=True).artifact(
+        ref, "platterpus"
+    )
+    assert got.outcome == "refused" and "manifest row says" in got.message
+
+
+#: Our round 46 lap 8's citations of the withdrawn branch's tip, counted when it
+#: was released (the fork's round 46 lap 9 S4 counts the same 26).
+LAP_8_CITATIONS_OF_THE_TIP = 26
+
+
+def test_our_round_46_lap_8_is_a_record_and_its_bytes_in_a_new_lap_are_refused(
+    tmp_path: Path,
+) -> None:
+    """The real lap, released before the owner's word: its 26 citations of
+    `d7911853` warn and are never refused. The same bytes as our lap 10 are
+    refused, each before anything is fetched, so the refusal needs no network."""
+    from laplang.cli import check_path
+    from laplang.evidence import WITHDRAWN_FILINGS
+
+    lap8 = REPO_ROOT / "docs" / "handshake" / "outbound" / "round-46-lap-08.md"
+    tip = "d79118534b859bedd7cf50b38f379820c385bd48"
+    assert tip in WITHDRAWN_FILINGS
+    text = lap8.read_text(encoding="utf-8")
+    cited = [
+        n
+        for n, line in enumerate(text.splitlines(), 1)
+        if f"evidence: platterpus@{tip}:" in line
+    ]
+    assert len(cited) == LAP_8_CITATIONS_OF_THE_TIP
+    checked = check_path(lap8, at="HEAD")
+    assert not [p for p in checked.problems if p.severity == "REFUSED"], [
+        p.message for p in checked.problems if p.severity == "REFUSED"
+    ]
+    warned = {p.line: p.rule for p in checked.problems if p.line in cited}
+    assert set(warned) == set(cited), warned
+    assert set(warned.values()) <= {"LSL.offrecord", "LSL.unchecked"}, warned
+    held = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "cat-file", "-e", f"{tip}^{{commit}}"],
+        capture_output=True,
+        check=False,
+    )
+    if held.returncode == 0:  # read here, so every one is the record warning
+        assert set(warned.values()) == {"LSL.offrecord"}, warned
+    copy = tmp_path / "round-46-lap-10.md"
+    copy.write_text(
+        text.replace("\nHANDSHAKE-LAP: 8\n", "\nHANDSHAKE-LAP: 10\n"), "utf-8"
+    )
+    refused = [
+        p
+        for p in check_path(copy, at="HEAD").problems
+        if p.severity == "REFUSED" and "`evidence-purged`" in p.message
+    ]
+    assert sorted(p.line for p in refused) == cited, refused

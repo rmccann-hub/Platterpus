@@ -2716,12 +2716,13 @@ Beyond the *guidance* in the Critical rules above, a few things are **enforced**
   fetches its commit by hash into a temporary bare repository (`scripts/laplang/evidence.py`), never
   into the working clone, because a `--depth` fetch makes a full clone shallow. A test reads
   evidence only through a fixture (`tests/evidence_paths.py`);
-  `tests/test_no_new_evidence_readers.py` refuses a new reader. **The branch was rewritten
-  once, on the owner's word of 2026-12-19** (TASKS R394, `docs/cyanrip-handshake.md` §7.4c), so
-  that no file on it names the owner's home folder: every commit got a new ID
-  (`docs/handshake/commit-map-2026-12-19.txt`), the manifest moved to them, and the new branch
-  waits as `evidence-purged` until the owner swaps it in. HR-2 §3 still forbids any other
-  rewrite, and `scripts/evidence_file.py commit` refuses to file onto a rewritten commit.
+  `tests/test_no_new_evidence_readers.py` refuses a new reader. **The branch is append-only and
+  never rewritten (HR-2 §3).** A rewrite of it, made on the owner's word of 2026-12-19 and pushed
+  as `evidence-purged` (TASKS R394), was withdrawn on their word of 2026-12-21, *"Stay
+  append-only"*, and never swapped in (`docs/cyanrip-handshake.md` §7.4c): `evidence` is the
+  branch of record, a citation rests on it alone (HR-2 §6a, `laplang.evidence.WITHDRAWN_BRANCH`),
+  its map resolves nothing, and `scripts/evidence_file.py commit` refuses to file onto the
+  withdrawn branch.
 
 #### Artifact filenames that cross machines
 
