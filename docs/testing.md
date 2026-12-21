@@ -3956,7 +3956,18 @@ search it for what it lacks:
    it, and their logs, which the bundle carried inside the albums'
    `.platterpus-verified-read.txt` files, were found by nobody. A count titled
    as a whole is a claim of completeness: name each population it covers, count
-   the others apart, and say which it leaves out and why.
+   the others apart, and say which it leaves out and why. **And a count owes
+   only what the run's steps meant to make, read from the run's own record**
+   (R401, the fork's reading of the Full acceptance run of 2026-12-19): section
+   H2 rips one title three times on purpose (a rip, the overwrite prompt's
+   Cancel, its Replace into the first rip's folder), and `RIPLOGS.txt` said
+   *"SHORT BY 2"* over a bundle that held every log there was, so a careful
+   reader asked which two and why. A designed outcome counted as a shortfall
+   costs the reader the same hour as a real one. The answer comes from the
+   recorded `answer-dialog` step and the button it says it pressed, never from
+   the title; an answer the record does not name still owes its folder, so the
+   error left is a SHORT line a reader can clear, never a missing log nobody
+   counts.
 3. **It records what went wrong that no step graded** (`UNGRADED.txt`,
    `ungraded_record.py`): the app log's warnings and errors grouped, the
    kernel's link errors placed against the step running then, the windows that
