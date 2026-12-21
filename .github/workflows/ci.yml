@@ -432,10 +432,22 @@ jobs:
             echo "::error::expected at least 8 locks to audit, found ${#locks[@]}: ${locks[*]}"
             exit 1
           fi
-          args=()
-          for lock in "${locks[@]}"; do args+=(-r "$lock"); done
-          echo "auditing: ${locks[*]}"
-          pip-audit --progress-spinner=off --disable-pip --require-hashes "${args[@]}"
+          # ONE LOCK AT A TIME (2026-12-21). Each lock is its own environment,
+          # and two may pin one package at different versions: the relock of
+          # 2026-12-14 gave the release and publish tools' locks cryptography
+          # 51.0.1 while the app's stay at 50.0.2 under its `<51` cap. One
+          # pip-audit call over every lock refuses that as "duplicate
+          # requirements" before it audits anything. Every lock is audited even
+          # after one fails, and any failure fails the step.
+          failed=()
+          for lock in "${locks[@]}"; do
+            echo "auditing: $lock"
+            pip-audit --progress-spinner=off --disable-pip --require-hashes -r "$lock" || failed+=("$lock")
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::pip-audit failed for ${#failed[@]} lock(s): ${failed[*]}"
+            exit 1
+          fi
 
   # THE LOCKS ARE WHAT THEIR HEADERS SAY PRODUCED THEM (the follow-up review of
   # 2026-10-27). Each lock records the uv version and the `--exclude-newer` date

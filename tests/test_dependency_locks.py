@@ -37,6 +37,9 @@ from __future__ import annotations
 import datetime
 import json
 import re
+import shutil
+import subprocess
+import textwrap
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -1021,6 +1024,82 @@ def test_the_audit_reads_every_lock_with_a_floor_of_all_of_them() -> None:
     # Every lock outside build/locks/ must be named, since the glob cannot see it.
     for rel in LOCKS:
         assert rel.startswith("build/locks/") or rel in body, rel
+
+
+def _audit_step_script() -> str:
+    """The shell the pip-audit job's *Audit every lock* step runs, dedented."""
+    body = _job((WORKFLOWS / "ci.yml").read_text(encoding="utf-8"), "pip-audit")
+    match = re.search(
+        r"- name: Audit every lock\n\s+run: \|\n(?P<script>(?:[ ]{10}.*\n|\n)+)", body
+    )
+    assert match is not None, "the pip-audit job lost its 'Audit every lock' step"
+    return textwrap.dedent(match.group("script"))
+
+
+def _run_audit_step(
+    tmp_path: Path, fail_lock: str | None
+) -> tuple[int, list[str], str]:
+    """Run the step against stand-in locks, with a pip-audit stub that logs each call.
+
+    The stub stands in for pip-audit's own refusal of a call naming two locks that
+    pin one package differently by failing any call with more than one ``-r``.
+    """
+    bash = shutil.which("bash")
+    assert bash is not None
+    work = tmp_path / "repo"
+    for rel in LOCKS:
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text("# stand-in lock\n", encoding="utf-8")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    calls = tmp_path / "calls.txt"
+    stub = stubs / "pip-audit"
+    stub.write_text(
+        f"#!{bash}\n"
+        f'echo "$*" >> {calls}\n'
+        'n=0; for a in "$@"; do [ "$a" = -r ] && n=$((n+1)); done\n'
+        '[ "$n" -eq 1 ] || { echo "duplicate requirements" >&2; exit 1; }\n'
+        'case "$*" in *"$FAIL_LOCK"*) [ -n "$FAIL_LOCK" ] && exit 1;; esac\n'
+        "exit 0\n",
+        encoding="utf-8",
+    )
+    stub.chmod(0o755)
+    env = {"PATH": f"{stubs}:/usr/bin:/bin", "FAIL_LOCK": fail_lock or ""}
+    result = subprocess.run(
+        [bash, "-e", "-c", _audit_step_script()],
+        cwd=work,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    lines = calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+    return result.returncode, lines, result.stdout + result.stderr
+
+
+def test_the_audit_calls_pip_audit_once_per_lock(tmp_path: Path) -> None:
+    """Regression (2026-12-21, the relock of 2026-12-14 in #657): one call over every
+    lock was refused as duplicate requirements, cryptography 51.0.1 in the release
+    and publish locks against 50.0.2 elsewhere, before anything was audited."""
+    code, calls, output = _run_audit_step(tmp_path, None)
+    assert code == 0, output
+    assert len(calls) == len(LOCKS), calls
+    audited = sorted(call.split(" -r ", 1)[1] for call in calls)
+    assert audited == sorted(LOCKS), audited
+    for call in calls:
+        assert call.count("-r ") == 1, call
+        assert "--disable-pip --require-hashes" in call, call
+
+
+def test_one_lock_failing_the_audit_fails_the_step_after_every_lock_is_read(
+    tmp_path: Path,
+) -> None:
+    """A failing lock fails the step, and the locks after it are still audited."""
+    code, calls, output = _run_audit_step(tmp_path, "build/locks/ci.lock")
+    assert code != 0, output
+    assert len(calls) == len(LOCKS), calls
+    assert "pip-audit failed for 1 lock(s): build/locks/ci.lock" in output, output
 
 
 #: The console scripts `lock-install` runs, and the package that provides each.
