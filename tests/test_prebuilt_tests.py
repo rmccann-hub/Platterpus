@@ -249,10 +249,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: which a run uses one per disc and declines the rest). The one-disc file
 #: gains `start-disc` and the 17 rig gates, 1221 to 1239, and its header's
 #: words; Close the console mid-rip's Z9 says "the disc you started with" and
-#: picks `started`, still 49.
+#: picks `started`, still 49. Re-pinned 2026-12-21 for the header's Quick time,
+#: "about 15 minutes" to "about 10 minutes", the run estimate's 8 to 12 at the
+#: test rig's speed and prebuilt.py's own "about ten minutes"; still 1251 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "a47c09c292888937912c5870d7e71e683da66756affa7ac9397b9b7689bd2c11",
+        "cea86a78f84df72f69db0ce7f4bc4dc99435879026d4c03f8b07b624ec416f3d",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
@@ -867,3 +869,36 @@ def test_any_drive_is_offered_is_not_evidence_and_has_a_plain_file_name() -> Non
     for name in blocks.ANY_DRIVE_ORDER:
         assert name.isascii() and name.isalnum(), name
     assert "h" in test.duration, test.duration  # worked out, not "not known yet"
+
+
+def _test_plan_table_titles() -> list[str]:
+    """The first cell of each row of the test plan's *Which test should I run?* table."""
+    text = (_REPO / "docs" / "test-plan.md").read_text(encoding="utf-8")
+    section = text.split("## Which test should I run?", 1)[1].split("\n## ", 1)[0]
+    titles: list[str] = []
+    in_table = False
+    for line in section.splitlines():
+        if line.startswith("| Test | Discs it needs |"):
+            in_table = True
+            continue
+        if in_table and line.startswith("|---"):
+            continue
+        if in_table and line.startswith("| "):
+            cell = line.split("|")[1].strip()
+            titles.append(cell.replace("**", "").replace("⭐", "").strip())
+        elif in_table:
+            break
+    return titles
+
+
+def test_the_test_plan_table_lists_every_prebuilt_test_by_its_title() -> None:
+    """The owner, 2026-12-21: *"add options … make it accurate"*. The test plan's
+    chooser table is written by hand, so it is held to the list the window shows:
+    every pre-built test by its title, in the window's order, and nothing else."""
+    titles = _test_plan_table_titles()
+    assert len(titles) >= 20, titles  # the table was found, not an empty match
+    assert titles == [test.title for test in prebuilt.PREBUILT], (
+        "docs/test-plan.md's 'Which test should I run?' table does not list "
+        "uiscript/prebuilt.py's tests by title in the window's order: "
+        f"{titles}"
+    )

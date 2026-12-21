@@ -15,7 +15,7 @@ text a Markdown page can hold, and GitHub drops inline SVG from Markdown):
   in the package like the guide itself (KDD-42 W6), beside the ``images/`` folder
   the rig shoot fills, and apart from it, because the shoot's pictures are
   photographs under their own budget and status and these are drawings;
-* the contributors' eight, in ``docs/diagrams/`` (two from 2026-12-16, six from
+* the contributors' twelve, in ``docs/diagrams/`` (two from 2026-12-16, ten from
   2026-12-21): they explain the code and must not ship to users, so not the
   package; not ``assets/``, which holds the app's icon for the build;
 * the README's three, beside them in ``docs/diagrams/`` (2026-12-21, TASKS R399):
@@ -31,7 +31,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from diagramgen import code_map, contributor, guide, readme, window_map, workflow
+from diagramgen import (
+    acceptance,
+    code_map,
+    contracts,
+    contributor,
+    disc_flow,
+    guide,
+    protocol_states,
+    readme,
+    window_map,
+    workflow,
+)
 from platterpus.getting_started import image_references
 from platterpus.svg_picture import Picture
 
@@ -104,6 +115,25 @@ DIAGRAMS: Final[tuple[Diagram, ...]] = (
     Diagram("docs/diagrams/install-ways.svg", "README.md", readme.install_ways),
     Diagram("docs/diagrams/first-launch.svg", "README.md", readme.first_launch),
     Diagram("docs/diagrams/rip-path.svg", "README.md", readme.rip_path),
+    # The reference documents' four (the same words of the owner's, 2026-12-21).
+    Diagram(
+        "docs/diagrams/test-chooser.svg", "docs/test-plan.md", acceptance.test_chooser
+    ),
+    Diagram(
+        "docs/diagrams/full-run-discs.svg",
+        "docs/test-plan.md",
+        disc_flow.full_run_discs,
+    ),
+    Diagram(
+        "docs/diagrams/rip-argv-checks.svg",
+        "docs/dependency-contracts.md",
+        contracts.rip_argv_checks,
+    ),
+    Diagram(
+        "docs/diagrams/handshake-states.svg",
+        "docs/cyanrip-handshake.md",
+        protocol_states.handshake_states,
+    ),
 )
 
 
