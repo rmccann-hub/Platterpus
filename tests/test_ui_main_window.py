@@ -11479,6 +11479,9 @@ def test_accepting_the_unknown_album_dialog_arms_unknown_mode(
     from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
+        # The real dialog's flag: no newer scan closed this one (TASKS R400).
+        superseded = False
+
         def __init__(self, **kwargs) -> None:
             pass
 
@@ -11509,6 +11512,9 @@ def test_declining_the_unknown_album_dialog_changes_nothing(
     from platterpus.ui import main_window_picker as mwr
 
     class _Dialog:
+        # The real dialog's flag: no newer scan closed this one (TASKS R400).
+        superseded = False
+
         def __init__(self, **kwargs) -> None:
             pass
 
@@ -15942,6 +15948,9 @@ def test_a_new_scan_closes_a_release_picker_an_older_scan_left_open(
     class _Offer:
         """The unknown-album offer, answered "no" without a nested event loop."""
 
+        # The real dialog's flag: no newer scan closed this one (TASKS R400).
+        superseded = False
+
         def __init__(self, **kwargs: object) -> None:
             pass
 
@@ -16000,6 +16009,101 @@ def test_a_new_scan_closes_a_release_picker_an_older_scan_left_open(
         QCoreApplication.processEvents()
         time.sleep(0.01)
     assert offered == ["asked"], "the rescan's result never arrived in this test"
+
+
+def test_a_new_scan_closes_an_unknown_album_offer_an_older_scan_left_open(
+    teardown_threads: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """TASKS R400, found while fixing R396. A disc MusicBrainz does not know opens
+    "Rip as unknown album"; a newer disc going in while it is open left it open,
+    and a Yes to it then set unknown-album mode on the NEWER disc, with the wrong
+    disc's decision. In the owner's Full acceptance run of 2026-12-19, disc
+    PKt4…'s offer opened at 13:20:59Z and stayed open after the damaged disc went
+    in, until the run's unanswered-dialog guard closed it at 13:22:29Z.
+
+    Through the real window: the offer opens by the no-match path, a newer disc
+    scan starts behind it (`_start_disc_info`, what an insertion or a Rescan
+    calls), and the person then says Yes to whatever is still on screen. The
+    offer must be gone by then, closed as superseded and not as their Cancel, and
+    the newer scan's own result asks its own question.
+
+    **The scripted run must not see it either**: neither its offer reader nor the
+    dialog the unanswered-dialog guard times (`runner._active_dialog`) may return
+    the closed offer, so no step answers it and the guard has nothing to grade."""
+    from PySide6.QtCore import QCoreApplication
+
+    from platterpus.ui.unknown_album import UnknownAlbumDialog
+    from platterpus.uiscript import runner
+
+    window = teardown_threads()
+    offers: list[UnknownAlbumDialog] = []
+    the_run_saw: list[object] = []
+
+    def _fake_exec(self: UnknownAlbumDialog) -> int:
+        offers.append(self)
+        if len(offers) == 1:  # the older scan's offer, open as the newer disc goes in
+            self.show()
+            window._start_disc_info("/dev/sr0")
+            QCoreApplication.processEvents()
+            the_run_saw.extend(
+                [runner._unknown_album_dialog(), runner._active_dialog()]
+            )
+            if self.isVisible():
+                self.accept()  # the person says Yes to what is still on screen
+        # The newer scan's own offer is never shown or answered: No.
+        return int(self.result())
+
+    monkeypatch.setattr(UnknownAlbumDialog, "exec", _fake_exec)
+    first_scan = window._disc_retries.request
+    with caplog.at_level(logging.INFO, logger="platterpus.ui"):
+        window._handle_no_mb_match()
+        # The newer scan's result (the fake drive's empty `DiscInfo`, no disc ID)
+        # offers again; waited for here, so it lands in this test.
+        deadline = time.monotonic() + 10.0
+        while len(offers) < 2 and time.monotonic() < deadline:
+            QCoreApplication.processEvents()
+            time.sleep(0.01)
+
+    # The symptom first, so a revert fails on it rather than on the mechanism.
+    assert not window._rip_controls.is_unknown_mode(), (
+        "the older disc's offer put the newer disc into unknown-album mode"
+    )
+    older = offers[0]
+    assert older.scan_request == first_scan
+    assert older.superseded and not older.isVisible(), "the older offer stayed open"
+    assert older not in the_run_saw, the_run_saw
+    assert "closing the unknown-album offer for scan" in caplog.text, caplog.text
+    assert "a newer disc scan superseded it" in caplog.text, caplog.text
+    assert len(offers) == 2, "the newer scan's own result never asked"
+    assert offers[1].scan_request == first_scan + 1
+    assert not offers[1].superseded
+
+
+def test_a_new_scan_leaves_an_answered_unknown_album_offer_alone(
+    teardown_threads: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The floor under the test above: only an offer still waiting for an answer
+    is closed (TASKS R400). One the person has answered is hidden, and their Yes
+    stands: unknown-album mode is set, and nothing calls it superseded."""
+    from platterpus.ui.unknown_album import UnknownAlbumDialog
+
+    window = teardown_threads()
+    offers: list[UnknownAlbumDialog] = []
+
+    def _fake_exec(self: UnknownAlbumDialog) -> int:
+        offers.append(self)
+        self.show()
+        self.accept()  # the person's Yes
+        window._close_superseded_unknown_offer()  # what a newer scan calls
+        return int(self.result())
+
+    monkeypatch.setattr(UnknownAlbumDialog, "exec", _fake_exec)
+    assert window.open_unknown_album_dialog() is True
+    assert len(offers) == 1 and not offers[0].superseded
+    assert window._rip_controls.is_unknown_mode()
+    assert window._open_unknown_offer is None, "the closed offer is still held"
 
 
 def test_recording_a_drive_fact_keeps_every_field_it_does_not_set(

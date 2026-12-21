@@ -1863,12 +1863,19 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # already lives outside it.
     # **376 -> 379** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
     "ui/uninstall_dialog.py": 379,
+    # **new at 348** (2026-12-21, TASKS R400): crossed 300 when a new disc scan
+    # began closing the unknown-album offer an older scan left open
+    # (`_close_superseded_unknown_offer`), beside the release picker's
+    # `_close_superseded_picker`, and the offer learned to say it was superseded
+    # rather than declined. Cohesive: when the picker and the no-match offer
+    # open and close; one helper's sibling belongs in the file with it.
+    "ui/main_window_picker.py": 348,
     # **new at 371** (2026-12-05, TASKS R211): crossed 300 when the unknown-album
     # window gained Submit this disc ID to MusicBrainz, its sentence saying what it
     # does, and the click handler that opens the page. Still the one flow a disc
     # MusicBrainz does not know goes through: the window that offers the rip, and
     # the helpers that tag it afterwards; the address check is in `parsers/cd_info.py`.
-    "ui/unknown_album.py": 390,  # 2026-12-16: 367 -> 390, R209: the offer carries CTDB's albums (`CtdbAlbumOffer`, its own module), and `ctdb_section`/`ctdb_choice`. 2026-12-14: 371 -> 367, R351: its tags come from tag_preview.unknown_album_tags, which the tag view reads too.
+    "ui/unknown_album.py": 395,  # 2026-12-21: 390 -> 395, R400: the offer carries the scan that asked it and whether a newer scan closed it unanswered, as the release picker does.  # 2026-12-16: 367 -> 390, R209: the offer carries CTDB's albums (`CtdbAlbumOffer`, its own module), and `ctdb_section`/`ctdb_choice`. 2026-12-14: 371 -> 367, R351: its tags come from tag_preview.unknown_album_tags, which the tag view reads too.
     # **new at 343** (2026-09-28, the same report): `CHECK_DEADLINE_S`, the report's
     # `unchecked` / `unchecked_reason` fields, the deadline in `check_all`, and
     # `describe_unchecked` — the ONE wording of an incomplete check that five surfaces read.
@@ -3036,7 +3043,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1976 -> 1980** (2026-12-05): the rip-on-insert mixin in the class list, its hook after a release is applied, and closeEvent cancelling a pending countdown (TASKS R214).
     # Merged 2026-12-07 (r45-quickwins with main): both branches grew it; the real count after the merge.
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 2042 -> 2056.
-    "ui/main_window.py": 2117,  # 2026-12-20 (TASKS R398): +2, the quit question says which request it answers (a close from outside, or File → Quit), so a scripted run records a declined request as one.  # 2026-12-16 (TASKS R49, Stop this track on cyanrip .39's --stop-track-file): +3, StopTrackMixin in the bases and the button's signal connected beside Cancel's.  # 2026-12-16, TASKS R377: 2109 -> 2112, the post-cancel rescue's record name and stop event set in `__init__`. 2026-12-16, TASKS R352: 2106 -> 2109, the `lyrics_done` signal and its connection. 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 2066 -> 2069, R351: TagViewMixin and its init. 2026-12-14: 2060 -> 2066, R350: CoverPreviewMixin, its init, and its refresh where the release or the chosen file changes. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): 2060 -> 2087, the menus in KDE's order with one home each, and `_show_single_window` (reading windows modeless, one of each). R254 (2026-12-14): +10, `KernelLinkMixin` in the class list and its import, the `kernel_link_checked` signal, and the `_kernel_link_thread` slot the launcher stores its daemon in and its connection. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
+    "ui/main_window.py": 2118,  # 2026-12-21 (TASKS R400): +1, a new disc scan closes the unknown-album offer an older scan left open, the line beside the picker's close.  # 2026-12-20 (TASKS R398): +2, the quit question says which request it answers (a close from outside, or File → Quit), so a scripted run records a declined request as one.  # 2026-12-16 (TASKS R49, Stop this track on cyanrip .39's --stop-track-file): +3, StopTrackMixin in the bases and the button's signal connected beside Cancel's.  # 2026-12-16, TASKS R377: 2109 -> 2112, the post-cancel rescue's record name and stop event set in `__init__`. 2026-12-16, TASKS R352: 2106 -> 2109, the `lyrics_done` signal and its connection. 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 2066 -> 2069, R351: TagViewMixin and its init. 2026-12-14: 2060 -> 2066, R350: CoverPreviewMixin, its init, and its refresh where the release or the chosen file changes. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): 2060 -> 2087, the menus in KDE's order with one home each, and `_show_single_window` (reading windows modeless, one of each). R254 (2026-12-14): +10, `KernelLinkMixin` in the class list and its import, the `kernel_link_checked` signal, and the `_kernel_link_thread` slot the launcher stores its daemon in and its connection. R311 (2026-12-08) 2056 -> 2060: the drive list's arrival opens Set up drive for the first-run Yes
     # **589 -> 686 (2026-09-21).** The floor check and its bounded deferral: a
     # dependency report that arrives inside another dialog's nested event loop
     # must wait rather than stack, and must not be dropped while it waits. Most
