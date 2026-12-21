@@ -9,6 +9,7 @@ Full run's export has and file it.
 from __future__ import annotations
 
 import csv
+import datetime
 import hashlib
 import re
 import subprocess
@@ -616,6 +617,21 @@ def test_the_members_0_7_137s_full_acceptance_run_added_have_filed_names() -> No
     times = "session/artifacts/06platterpus/run-section-times.jsonl"
     assert staged_name(times) == "runsectiontimes.jsonl"
     assert staged_name("applog/run-section-times.jsonl") == "runsectiontimes.jsonl"
+
+
+def test_set_up_drive_s_kept_record_has_a_filed_name() -> None:
+    """TASKS R404 keeps Set up drive's record of the drive's raw answers beside the
+    app log, so a 0.7.139 bundle carries it, and the filing tool must name it
+    rather than stop on it (found 2026-12-21 by the R407 work). The name is the
+    module's own, read from it, not typed."""
+    from evidence_names import staged_name
+
+    from platterpus import drive_setup_record
+
+    when = datetime.datetime(2026, 12, 21, 20, 0, 0, tzinfo=datetime.UTC)
+    name = drive_setup_record.record_name("pioneerbdrw", when)
+    assert staged_name(f"applog/{name}") == name
+    assert staged_name(f"session/artifacts/07platterpus/{name}") == name
 
 
 def test_the_record_of_what_no_step_graded_has_a_filed_name() -> None:
