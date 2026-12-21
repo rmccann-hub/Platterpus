@@ -249,10 +249,12 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: which a run uses one per disc and declines the rest). The one-disc file
 #: gains `start-disc` and the 17 rig gates, 1221 to 1239, and its header's
 #: words; Close the console mid-rip's Z9 says "the disc you started with" and
-#: picks `started`, still 49.
+#: picks `started`, still 49. Re-pinned 2026-12-21 for the header's Quick time,
+#: "about 15 minutes" to "about 10 minutes", the run estimate's 8 to 12 at the
+#: test rig's speed and prebuilt.py's own "about ten minutes"; still 1251 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
     "fullacceptance.txt": (
-        "a47c09c292888937912c5870d7e71e683da66756affa7ac9397b9b7689bd2c11",
+        "cea86a78f84df72f69db0ce7f4bc4dc99435879026d4c03f8b07b624ec416f3d",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
