@@ -4,7 +4,7 @@ The single home for *"can Platterpus output stand in for an EAC rip?"*. Four inv
 
 **For the current verdict, read Part H first, then Part F; for the 2026-10 verdict, Part E; for the framing, Part A**, which carries the framing the other parts assume — that *bit-identical audio* and *tracker-accepted log* are different goals with different answers, and conflating them is how this subject goes wrong.
 
-**Checked for release 0.7.138.** Every release re-checks this record before it ships, and this line names the release (the owner, 2026-12-16: *"make sure parity data on both sides is updated as a rule on new releases"*; TASKS R364). The check: Part H.7's table read against `TASKS.md` and brought up to date, every Part F3 grade the release changes, the README's *Capability & EAC-parity matrix*, and the roadmap (`TASKS.md`'s roadmap section, with its own *Roadmap checked for release* line, and the page *Platterpus road to finished*). `tests/test_no_stale_version_claims.py`, the version-bump gate, refuses a release while this line names an older one, and `tests/test_eac_parity_is_current.py` holds H.7 to `TASKS.md` on every commit. 0.7.137's check was made on 2026-12-16, after its release, when the rule began, and covered Part H.7 only. 0.7.138's, on 2026-12-16 before its release, is the first to take in all four: Part H.7 against `TASKS.md`; Part F3, where row 5 moves to *Equal in code* with *Stop this track* (R49), row 10 counts positions outside a track apart (R380), and rows 13 and 23 already carried CTDB submission switched off (R43) and `.39`'s `Recordable:` answers (R372); Part B's *Extraction speed* row (R379); the README's matrix, which gains CTDB submission, giving up on an unreadable track, and lyrics; and the roadmap. The fork keeps its own rows in its `docs/eac-parity.md` under the same rule.
+**Checked for release 0.7.139.** Every release re-checks this record before it ships, and this line names the release (the owner, 2026-12-16: *"make sure parity data on both sides is updated as a rule on new releases"*; TASKS R364). The check: Part H.7's table read against `TASKS.md` and brought up to date, every Part F3 grade the release changes, the README's *Capability & EAC-parity matrix*, and the roadmap (`TASKS.md`'s roadmap section, with its own *Roadmap checked for release* line, and the page *Platterpus road to finished*). `tests/test_no_stale_version_claims.py`, the version-bump gate, refuses a release while this line names an older one, and `tests/test_eac_parity_is_current.py` holds H.7 to `TASKS.md` on every commit. 0.7.137's check was made on 2026-12-16, after its release, when the rule began, and covered Part H.7 only. 0.7.138's, on 2026-12-16 before its release, is the first to take in all four: Part H.7 against `TASKS.md`; Part F3, where row 5 moves to *Equal in code* with *Stop this track* (R49), row 10 counts positions outside a track apart (R380), and rows 13 and 23 already carried CTDB submission switched off (R43) and `.39`'s `Recordable:` answers (R372); Part B's *Extraction speed* row (R379); the README's matrix, which gains CTDB submission, giving up on an unreadable track, and lyrics; and the roadmap. 0.7.139's, on 2026-12-21 before its release, took in all four again, against the owner's Full acceptance run of 2026-12-19: Part H.7 against `TASKS.md`, where R49 stays *Open* until the fork's file agrees; Part F3, where row 5's *Stop this track* is shown on hardware, row 10's positions are shown in real output, and row 23 is graded *Better*, measured; the README's matrix, whose row on a track the drive cannot read names the hardware run; and the roadmap, with the fork's file read at `a9c4339c`. The fork keeps its own rows in its `docs/eac-parity.md` under the same rule.
 
 ## Standing direction (KDD-36, 2026-09-21)
 
@@ -2225,14 +2225,14 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **1 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (9 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at a7634717, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
+1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at a9c4339c, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
 
-**The fork's file:** read from the fork at `a7634717` (`origin/platterpus-fork`, committed 2026-12-16) on 2026-12-16: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `a9c4339c` (`origin/platterpus-fork`, committed 2026-12-21) on 2026-12-21: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "a7634717f723c682b52d37bf1fafc883ca2626e8",
-  "committed": "2026-12-16", "read_on": "2026-12-16",
+  "ref": "origin/platterpus-fork", "commit": "a9c4339c1943e4ebd551d65a2160f82b675d3d38",
+  "committed": "2026-12-21", "read_on": "2026-12-21",
   "rows": [
     {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": false},
     {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
@@ -2303,4 +2303,4 @@ A gap one record names and another does not, or a closed row still called open, 
 
 ---
 
-*Last updated for Platterpus v0.7.138.*
+*Last updated for Platterpus v0.7.139.*

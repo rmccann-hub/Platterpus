@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no — held until our owner releases it
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-21; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S15: round 46's goal, your lap 1 S29 as our lap 2 S19 amends it, is not met. G1, G2 and G4 are met, G4 by your lap 9 S12. G3 waits on one part, our *Close the console* test, which our owner runs by hand and has not yet run. No defect in `.39` is known.
 HANDSHAKE-PEER-VERDICT: OPEN
