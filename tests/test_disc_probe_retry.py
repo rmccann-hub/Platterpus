@@ -292,3 +292,31 @@ def test_the_limit_is_reachable() -> None:
         reads += retries.when_due(_READY, _friendly).action == READ_NOW
     assert reads == AUTO_RETRY_LIMIT
     assert dpr.AUTO_RETRY_LIMIT >= 1
+
+
+# --- KDD-53 (TASKS R404): a read that failed for good says how to report it ---
+
+
+def test_a_read_that_failed_for_good_ends_on_how_to_report_it() -> None:
+    """Regression (the audit of 2026-12-21): the panel ended on the failure, with
+    no invitation to report a read that a drive we have never seen refused. The
+    given-up line now ends on the one next-step sentence error boxes share; an
+    empty tray, the drive answering correctly, does not."""
+    from platterpus.help_content import REPORT_NEXT_STEP
+
+    retries = DiscReadRetries()
+    retries.new_request()
+    decision = retries.after_failure("/dev/sr0", _CONTAINER, "boom", _READY)
+    for _ in range(AUTO_RETRY_LIMIT):
+        assert retries.when_due(_READY, _friendly).action == READ_NOW
+        decision = retries.after_failure("/dev/sr0", _CONTAINER, "boom", _READY)
+    assert decision.action == GIVE_UP
+    assert decision.error_text.endswith(REPORT_NEXT_STEP), decision.error_text
+
+    empty = DiscReadRetries()
+    empty.new_request()
+    no_disc = empty.after_failure(
+        "/dev/sr0", _CONTAINER, "boom", replace(_READY, media_status=EMPTY)
+    )
+    assert no_disc.action == GIVE_UP
+    assert REPORT_NEXT_STEP not in no_disc.error_text, no_disc.error_text

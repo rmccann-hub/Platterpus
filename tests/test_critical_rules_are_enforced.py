@@ -1125,7 +1125,17 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **328 -> 334** (2026-12-16, TASKS R318: the plan carries the AAC bitrate and the Output format, so an AAC copy never overwrites an ALAC Output format's `.m4a`)
     "derived_extras.py": 334,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
-    "workers/drive_setup_worker.py": 306,
+    # **306 -> 371** (2026-12-21, TASKS R404, KDD-53): `run` catches what no step expected (a `PermissionError` on the binary escaped and the window waited for good), records it with its traceback and emits `finished` once, in the exception's own words, with the declarations read before it; the run's own contract, so it stays in the run's module.
+    "workers/drive_setup_worker.py": 371,
+    # 2026-12-21 (TASKS R404, KDD-53): crossed 300 at 305 when the report learned
+    # to name drive setup's kept raw record and the menu that opens its folder
+    # (`kept` through `render` and `drive_lines`). One job still, the drive
+    # report; keeping and listing the record is `drive_setup_record.py`.
+    "drive_report.py": 305,
+    # 2026-12-21 (TASKS R404, KDD-53): crossed 300 at 302 when a read that
+    # failed for good learned to end on how to report it. One job still, what
+    # a failed disc read does next and says.
+    "disc_probe_retry.py": 302,
     # Joined 2026-12-04 (TASKS R263): a run's time per section against its estimate: the estimate's numbers, the actuals, the comparison, its JSON and its table; one job, read back from a filed bundle with nothing else.
     "uiscript/run_timing.py": 384,
     # Joined 2026-12-04 (TASKS R263): a waiting swap's countdown for the console (`swap_countdown_line`).
@@ -1486,7 +1496,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1490 -> 1495** (2026-10-27, external review item 3.4): the default `--rig-session` folder is stamped in UTC, with the reason (ruff DTZ005).
     # **1495 -> 1532** (2026-11-04, TASKS R128 (a)): `_fatal_dialog_parent`, which refuses a hidden `activeWindow()` (activation is asynchronous, so a dialog hidden in one go becomes active after it is hidden, and the box died with it), and the `finally` surviving a box destroyed with its window, with the warning that says so. Both sit beside the box and the `finally` they change.
     # **1532 -> 1545** (same day): `_qt_object_alive`, the liveness check the `finally` asks, in place of `shiboken6.isValid` (not a declared dependency, `tests/test_imports_are_declared.py`).
-    "app.py": 1557,  # 2026-12-14 (R306): +3, `--install-ripper list` prints the plain sentence, then Details. 2026-12-09: 1550 -> 1554, R304: the fatal box ends with the next step. R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
+    "app.py": 1594,  # 2026-12-21 (TASKS R404, KDD-53): +37, both excepthooks record the crash as a diagnostic with its traceback (`_record_crash`, never raising), so Copy diagnostics, which the crash dialog names, carries it.  # 2026-12-14 (R306): +3, `--install-ripper list` prints the plain sentence, then Details. 2026-12-09: 1550 -> 1554, R304: the fatal box ends with the next step. R323 (2026-12-09): +6, the app follows who is in front (applicationStateChanged), so no window takes the keyboard from another program
     # **326 -> 349 (2026-09-22)** (+23): `StartupWMClass` in the generated
     # entry, and the comment recording the measured WM_CLASS it has to match
     # (`"__main__.py", "platterpus"`) plus why the value is APP_NAME and not the
@@ -1832,7 +1842,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **663 -> 688 (2026-09-25)**: the default wizard keeps the build under review, records that it did, and says so in its 'already present' line.
     # **688 -> 695** (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): a `-dirty` build of the target is not the target installed, so the wizard builds the clean one over it.
     # **695 -> 705** (2026-11-23, TASKS R190): the install note. A Distrobox or podman install that succeeds is recorded (`system_packages_marker`), so the uninstaller offers to remove what we installed and nothing else; the field and the call sit beside the step that installs.
-    "deps/host_setup.py": 705,
+    # **705 -> 742** (2026-12-21, TASKS R404, KDD-53): a failed step records its command whole, argv, exit code, output head and tail and the host's os-release IDs (`FailedCommand`, `_host_line`), through `diagnostics.record_command_failure`, beside the step that ran it.
+    "deps/host_setup.py": 742,
     # **343 -> 392 (2026-09-21).** The menu-cache rebuild the uninstaller never
     # did, and the comment saying why it is unconditional on the failure path and
     # absent on a dry run. Installing refreshed the caches and uninstalling did
@@ -2840,7 +2851,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **1116 -> 1123** (2026-11-11, round 39 lap 1 S10): the record scan's cap 80 -> 400, with why: every chase read now keeps a record, and section R's five rips each chase.
     # **1123 -> 1124** (2026-11-26, TASKS R200, the fork's round 42 lap 5 S6: the bundle a run names is kept until the next run's): the session's bundle is a run's.
     # **1124 -> 1126** (2026-11-30, TASKS R251): the session's wait for a cancelled rip adds the worker's wait for the drive to be released, so the two cannot drift.
-    "test_session.py": 1216,  # R363 (2026-12-16): +21, `finish_session` takes the run's records from the one list both bundle paths build from (`run_bundle_records`), and its late records are written by the function the script console's bundle calls too; the docstring says so. R355 (2026-12-14): +3, the real section times history travels in every run bundle, beside the drive-speed history. R355 (2026-12-14): +36, the album scan's cap raised to the records' with why, and RIPLOGS.txt wired into the session's bundle (its logic is `rip_log_tally.py`). R270 (2026-12-05) 1149 -> 1156: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
+    "test_session.py": 1219,  # R404 (2026-12-21, KDD-53): +3, drive setup's kept raw records travel in every session bundle, beside the drive-speed history.  # R363 (2026-12-16): +21, `finish_session` takes the run's records from the one list both bundle paths build from (`run_bundle_records`), and its late records are written by the function the script console's bundle calls too; the docstring says so. R355 (2026-12-14): +3, the real section times history travels in every run bundle, beside the drive-speed history. R355 (2026-12-14): +36, the album scan's cap raised to the records' with why, and RIPLOGS.txt wired into the session's bundle (its logic is `rip_log_tally.py`). R270 (2026-12-05) 1149 -> 1156: every bundle carries the drive-speed history, and a run's own bundle the settings, components and diagnostics
     # **419 -> 422** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the per-row status label, which shows the installer's own error, states PlainText, with the comment saying why.
     # **422 -> 457** (2026-12-17, TASKS R384): a failed install's whole message on a line of its own under the row (`_error_label`, wrapped, PlainText, selectable), replacing the 57-character cut, with why.
     "ui/dialogs/pending_installs.py": 457,
@@ -2948,7 +2959,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **867 -> 869** (2026-12-05, TASKS R307): its committing button takes the shared 44 px height, with why.
     # (r45-quickwins) +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250)
     # Merged 2026-12-07 on r45-batch (r45-resetup, r45-quickwins and r45-outputs on round 44's close): the real count after the merge, 899 -> 901.
-    "ui/drive_setup_dialog.py": 1006,  # 2026-12-21 (TASKS R399): 1008 -> 1006, comments that called cyanrip the backend with no offset finder say what is true since R150, and the button-label helper is public so the main window's messages name the button.  # +84 2026-12-14 (R345): the known-offset line is worded from what the drive keeps and re-worded as saves happen; the results box is sized to its text. +23 2026-12-12: a pressed run during a review measures everything and ends it (the owner: setup never cleared "older setup"). +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
+    "ui/drive_setup_dialog.py": 1034,  # 2026-12-21 (TASKS R404, KDD-53): +28, a finished run says when the project has not tested this drive and, when it finished with issues, how to report it (`_with_report_lines`), and a run that raised says so in its own words.  # 2026-12-21 (TASKS R399): 1008 -> 1006, comments that called cyanrip the backend with no offset finder say what is true since R150, and the button-label helper is public so the main window's messages name the button.  # +84 2026-12-14 (R345): the known-offset line is worded from what the drive keeps and re-worded as saves happen; the results box is sized to its text. +23 2026-12-12: a pressed run during a review measures everything and ends it (the owner: setup never cleared "older setup"). +35 2026-12-03: asks for the declarations once, says them, and shows what the drive keeps after an offset search (R152, R250); +32 2026-12-05: review mode: re-measures everything and reports `review_completed` (R310)
     # **341 -> 342** (2026-09-25, Critical rule #9: Qt has no "detach"): the teardown comment now says the dialog ABANDONS a running thread and keeps its reference, which reflowed one line.
     # **342 -> 353** (2026-09-28, every label built from a value states its format): the intro states RichText, and `SetupCopy.intro` documents that it is markup whose builders must escape what they interpolate.
     # **353 -> 384** (2026-10-05, the setup wizard's intro shows its list as a list): the intro's line breaks are `<br>` (markup reads a `\n` as a space, so its list showed as one paragraph), and `ripper_update_copy`, the update's words moved here from `main_window_update.py` so they are built beside the `SetupCopy` contract and can be tested without a main window.

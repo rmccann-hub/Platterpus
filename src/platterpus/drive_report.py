@@ -16,7 +16,8 @@ so it costs no disc read and can be shown anywhere. One text, three places:
 
 **What it leaves out on purpose:** serial numbers, WWNs and the fingerprint that
 can carry them, home folders and host names. It names a drive by vendor, model
-and firmware, and its device path (``/dev/sr0``).
+and firmware, and its device path (``/dev/sr0``); drive setup's kept raw record
+by file name and the menu that opens its folder, never a path (KDD-53, R404).
 
 Pure apart from loading the saved profiles, a small local read that never raises.
 Deterministic: no clock is read, so a bundle of the same inputs is the same bytes.
@@ -25,10 +26,10 @@ Deterministic: no clock is read, so a bundle of the same inputs is the same byte
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Final
 
-from platterpus import inbound_text
+from platterpus import drive_setup_record, inbound_text
 from platterpus.c2_declaration import (
     C2_DECLARED_SUPPORTED,
     C2_NOT_DECLARED,
@@ -179,8 +180,14 @@ def _cache_line(profile: DriveProfile) -> str:
     return f"Audio cache: {verdict}; measured with {how}{firmware}"
 
 
-def drive_lines(profile: DriveProfile) -> list[str]:
-    """One drive's block: its name, then each saved fact, indented."""
+def drive_lines(
+    profile: DriveProfile, kept: Mapping[str, Sequence[str]] | None = None
+) -> list[str]:
+    """One drive's block: its name, then each saved fact, indented.
+
+    ``kept`` is drive setup's kept raw records by drive key
+    (``drive_setup_record.kept_by_drive``); ``None`` leaves them out.
+    """
     name = _clean(f"{profile.vendor} {profile.model}") or "an unnamed drive"
     firmware = f", firmware {_clean(profile.release)}" if profile.release else ""
     seen = (
@@ -204,6 +211,9 @@ def drive_lines(profile: DriveProfile) -> list[str]:
             f"{_when(declared.read_at) or 'at an unrecorded time'}):"
         )
         lines.extend(f"    {line}" for line in declaration_lines(declared))
+    if kept is not None:
+        key = drive_setup_record.drive_key(f"{profile.vendor} {profile.model}")
+        lines.append(f"  {drive_setup_record.report_line(kept.get(key, ()))}")
     rate = profile.read_rate
     if rate is not None and rate.multiple:
         lines.append(
@@ -213,8 +223,13 @@ def drive_lines(profile: DriveProfile) -> list[str]:
     return lines
 
 
-def render(profiles: Sequence[DriveProfile], *, app_version: str) -> str:
-    """The whole report. Pure; never raises; no clock read."""
+def render(
+    profiles: Sequence[DriveProfile],
+    *,
+    app_version: str,
+    kept: Mapping[str, Sequence[str]] | None = None,
+) -> str:
+    """The whole report. Pure; never raises; no clock read. ``kept``: :func:`drive_lines`."""
     head = [
         f"Platterpus {app_version} drive report",
         "What each drive declared and what was measured on it, as saved at drive "
@@ -227,7 +242,7 @@ def render(profiles: Sequence[DriveProfile], *, app_version: str) -> str:
     for number, profile in enumerate(
         sorted(profiles, key=lambda p: (p.vendor, p.model, p.release)), 1
     ):
-        block = drive_lines(profile)
+        block = drive_lines(profile, kept)
         body.append(f"Drive {number}: {block[0]}")
         body.extend(block[1:])
         body.append("")
@@ -239,7 +254,11 @@ def saved_report(app_version: str) -> str:
     from platterpus.drive_profile_store import DriveProfileStore
 
     try:
-        return render(DriveProfileStore.load().all(), app_version=app_version)
+        return render(
+            DriveProfileStore.load().all(),
+            app_version=app_version,
+            kept=drive_setup_record.kept_in_logs(),
+        )
     except Exception:  # noqa: BLE001 — a report must never break what carries it
         log.exception("could not build the drive report")
         return f"Platterpus {app_version} drive report\n\nThe saved drives could not be read.\n"
@@ -264,7 +283,9 @@ def check_drive_report(
         return CheckResult(
             "Drive report", Status.WARN, "could not read the saved drives", str(exc)
         )
-    text = render(saved, app_version=app_version)
+    # Kept raw records only beside the real saved drives, not a caller's own.
+    kept = drive_setup_record.kept_in_logs() if profiles is None else None
+    text = render(saved, app_version=app_version, kept=kept)
     read = sum(1 for p in saved if p.declared is not None)
     if read == 0:
         return CheckResult(
