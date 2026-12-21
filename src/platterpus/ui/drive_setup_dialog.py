@@ -355,7 +355,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
                 # different thing from the cache check, and a drive that already
                 # has an offset is checked against it only when asked.
                 self._offset_button = QPushButton(
-                    _offset_button_label(offset_saved is True), self
+                    offset_button_label(offset_saved is True), self
                 )
                 self._offset_button.clicked.connect(self._on_offset_clicked)
                 action_row.addWidget(self._offset_button, 1)
@@ -801,9 +801,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             self._offset_saved = True
         if self._offset_button is not None:
             self._offset_button.setEnabled(True)
-            self._offset_button.setText(
-                _offset_button_label(self._offset_saved is True)
-            )
+            self._offset_button.setText(offset_button_label(self._offset_saved is True))
         if self._detect_button is not None:
             self._detect_button.setEnabled(True)
             self._detect_button.setText(
@@ -1001,8 +999,8 @@ def _declarations_lines(result: DriveSetupResult) -> list[str]:
     return []
 
 
-def _offset_button_label(saved: bool) -> str:
-    """The offset button's words: find one, or check the one saved (R150)."""
+def offset_button_label(saved: bool) -> str:
+    """The offset button's words: find one, or check the one saved (R150, R399)."""
     return (
         "Check the &offset with this disc" if saved else "Find &offset from this disc"
     )

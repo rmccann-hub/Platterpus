@@ -4052,10 +4052,16 @@ def test_maybe_offer_records_prompt_and_launches_on_yes(
 def test_maybe_offer_promises_only_what_setup_does(
     teardown_threads, monkeypatch
 ) -> None:
-    """The first-run offer said "you can auto-detect it (insert a popular
-    commercial CD)", but cyanrip's offset finder is not wired in (TASKS R150):
-    setup fills the offset from AccurateRip's drive list or takes one typed by
-    hand. Found by the 2026-11-12 audit against the owner's EAC guide."""
+    """What the first-run offer promises is what Set up drive does.
+
+    It said "you can auto-detect it (insert a popular commercial CD)" before
+    cyanrip's offset finder was wired in (found by the 2026-11-12 audit against
+    the owner's EAC guide); then, from 2026-11-25 (TASKS R150) until 2026-12-21,
+    "otherwise you enter it by hand", when setup could also find it from a disc
+    (TASKS R399). The offer names the AccurateRip drive list, the disc search by
+    the button's own words, and typing it in by hand."""
+    from platterpus.ui.drive_setup_dialog import offset_button_label
+
     monkeypatch.setattr(
         "platterpus.ui.main_window_drive.is_offset_configured", lambda _override: False
     )
@@ -4071,6 +4077,11 @@ def test_maybe_offer_promises_only_what_setup_does(
     assert len(asked) == 1
     assert "auto-detect" not in asked[0] and "popular commercial CD" not in asked[0]
     assert "AccurateRip's drive list" in asked[0] and "by hand" in asked[0]
+    # The search is named by the button Set up drive shows for a drive with
+    # no offset, and a sentence never carries Qt's mnemonic ampersand.
+    assert offset_button_label(saved=False) == "Find &offset from this disc"
+    assert "Find offset from this disc" in asked[0]
+    assert "otherwise you enter it by hand" not in asked[0]
 
 
 def test_maybe_offer_no_launch_on_no(teardown_threads, monkeypatch) -> None:

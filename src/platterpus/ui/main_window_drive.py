@@ -83,7 +83,7 @@ from platterpus.offset_config import (
 from platterpus.offset_search_outcome import is_confirmed, outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
-from platterpus.ui.drive_setup_dialog import DriveSetupDialog
+from platterpus.ui.drive_setup_dialog import DriveSetupDialog, offset_button_label
 from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
     friendly_disc_scan_error,
@@ -244,12 +244,16 @@ class DriveMixin(MainWindowShared):
             "Set up your drive",
             "Your drive's read offset isn't configured yet — it's needed for "
             "a bit-perfect rip. Set it up now?\n\n"
-            # cyanrip has no offset finder wired in (TASKS R150), so this says
-            # what setup does: the AccurateRip list value, or one typed by hand.
+            # What Set up drive offers, in the User Guide's words: the list's value;
+            # the disc search (TASKS R150), by itself only for a drive with no offset
+            # from anywhere, and its button; or one typed in (R399).
             "If AccurateRip's drive list has your drive, its offset is filled "
-            "in for you; otherwise you enter it by hand. With an audio CD in "
-            "the drive, setup also checks the drive's audio cache by itself. "
-            "To do it later, choose Settings → Set up drive… in the menu bar.",
+            "in for you. If not, setup searches for it by itself when an audio "
+            "CD that AccurateRip knows is in the drive, or press "
+            f"{offset_button_label(saved=False).replace('&', '')}; you can also "
+            "type it in by hand. With an audio CD in the drive, setup also checks "
+            "the drive's audio cache by itself. To do it later, choose Settings → "
+            "Set up drive… in the menu bar.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.Yes,
         )

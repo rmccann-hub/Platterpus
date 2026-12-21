@@ -125,6 +125,7 @@ from platterpus.ripper_ending import status_suffix
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.ui import message_boxes
+from platterpus.ui.drive_setup_dialog import offset_button_label
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
 from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
@@ -655,8 +656,11 @@ class RipMixin(MainWindowShared):
                 "start — an accurate read offset is what makes the rip "
                 "bit-perfect, and each drive has its own.\n\n"
                 "Your drive is not in AccurateRip's drive list, so its offset is not "
-                "known. Open Settings → Set up drive…, type the "
-                "offset into Read offset (samples), and click Save offset.\n\n"
+                "known. Settings → Set up drive… can find it from an audio CD that "
+                "AccurateRip knows: it searches by itself when one is in the drive, "
+                f"or press {offset_button_label(saved=False).replace('&', '')}. Or "
+                "type the offset into Read offset (samples) there and click Save "
+                "offset.\n\n"
                 "Open the drive-setup wizard now?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.Yes,

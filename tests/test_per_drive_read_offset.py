@@ -160,17 +160,26 @@ def test_an_unlisted_second_drive_with_no_offset_is_refused_not_given_the_firsts
     assert window._config.read_offset == 667, "floor: drive 1's offset is the global"
 
     rig.select(_UNLISTED)
+    texts: list[str] = []
     monkeypatch.setattr(
         message_boxes,
         "warning",
-        lambda _p, title, *_a, **_k: (
-            rig.warnings.append(title) or QMessageBox.StandardButton.Yes
+        lambda _p, title, text, *_a, **_k: (
+            rig.warnings.append(title)
+            or texts.append(text)
+            or QMessageBox.StandardButton.Yes
         ),
     )
     params = rig.start()
 
     assert params is None, f"drive 2 ripped at {params.read_offset_override!r}"
     assert rig.warnings == ["Set up your drive first"]
+    # Both ways Set up drive gives an unlisted drive its offset (TASKS R399):
+    # the disc search, by its button's words (R150), and typing it in.
+    from platterpus.ui.drive_setup_dialog import offset_button_label
+
+    assert offset_button_label(saved=False).replace("&", "") in texts[0]
+    assert "Read offset (samples)" in texts[0] and "Save offset" in texts[0]
     assert rig.wizard_opened == 1, "answering Yes did not offer the drive wizard"
     assert window._selected_drive_offset().value is None
 
