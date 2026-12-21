@@ -972,6 +972,10 @@ class RipProgress(QWidget):
         self._current_track = number
         self._refresh_bar_format()
 
+    def current_track(self) -> int | None:
+        """The track the bar names now; ``None`` before the rip named one."""
+        return self._current_track
+
     def bar_text(self) -> str:
         """The one progress bar's text as shown ("Track 5 of 14 — 31% of the rip")."""
         return self._overall_bar.text()

@@ -68,6 +68,7 @@ from platterpus import (
     lyrics,
     report_writer,
     rip_addendum,
+    rip_failure_evidence,
     rip_files,
     tag_hygiene,
 )
@@ -632,6 +633,10 @@ class RipMixin(MainWindowShared):
     #: the cancelled rip's reader names, and the event a new rip's Start sets.
     _force_stop_record: str
     _rescue_stop: threading.Event | None
+    #: TASKS R403: the report a rip with no log wrote (for its bundle; reset at
+    #: Start), and the last-signal time of the stall last recorded (once each).
+    _rip_failure_report: Path | None
+    _rip_stall_recorded_for: float
 
     # --- Slots: rip flow ----------------------------------------------------
 
@@ -878,6 +883,7 @@ class RipMixin(MainWindowShared):
         self._last_ripper_log_verification = None
         self._last_ripper_diagnostics = None
         self._last_rip_error = None
+        self._rip_failure_report = None
         # Post-rip daemons that died instead of returning a result. Cleared per
         # Start for the same reason as the results above: a crash recorded against
         # the previous album must not be reported against this one.
@@ -1275,7 +1281,10 @@ class RipMixin(MainWindowShared):
         """
         import time as _time
 
-        self._last_rip_signal_at = _time.monotonic()
+        now = _time.monotonic()
+        if getattr(self, "_rip_stall_recorded_for", None) == self._last_rip_signal_at:
+            rip_failure_evidence.note_resumed(now - self._last_rip_signal_at)
+        self._last_rip_signal_at = now
         self._rip_progress.set_stall_notice(None)
 
     def _check_rip_liveness(self) -> None:
@@ -1312,6 +1321,18 @@ class RipMixin(MainWindowShared):
             f"⚠ No progress for {format_duration(idle)} — the drive may be stuck. "
             f"{stall_next_step(self._rip_cancelled)}{overread_hint}"
         )
+        # RECORDED, once per stall (TASKS R403): the banner was all a stall left,
+        # so a bundle never said the drive had hung. One stall is one value of
+        # the last-signal clock, which only output moves on.
+        if getattr(self, "_rip_stall_recorded_for", None) != self._last_rip_signal_at:
+            self._rip_stall_recorded_for = self._last_rip_signal_at
+            rip_failure_evidence.record_stall(
+                idle_s=idle,
+                threshold_s=_RIP_STALL_THRESHOLD_S,
+                track=self._rip_progress.current_track(),
+                overread=bool(overread_hint),
+                cancelled=self._rip_cancelled,
+            )
 
     def _on_rip_cancel(self, cause: CancelCause | None = None) -> None:
         """Cancel the rip. ``cause`` names the caller; ``None`` is the button.
@@ -2518,12 +2539,12 @@ class RipMixin(MainWindowShared):
                 # leave the rip state uncleared). Log and continue; the rest of
                 # the chain (tagging, cover art, verify, eject, state clear) runs.
                 log.exception("rendering rip results failed for %s", log_file)
-        elif not success and not self._rip_cancelled:
-            # No .log at all + a genuine failure (the backend never started, or
-            # the stream died before any file was written) → today this wrote NO
-            # report, so a hard failure was completely silent. Leave a minimal
-            # one (outcome + settings + environment) beside the intended output
-            # dir so the failure is still diagnosable. Best-effort; never raises.
+        elif not success or self._rip_cancelled:
+            # No .log at all, from a failure (the backend never started, the stream
+            # died) OR A CANCEL (TASKS R403: a drive hung before cyanrip opened its
+            # log, so the person pressed Cancel, and this skipped them). Leave a
+            # minimal report (outcome, which says which; settings; environment) in
+            # the rips folder, for the bundle. Best-effort; never raises.
             self._write_minimal_failure_report(params)
 
         # Desktop notification so an unattended rip announces itself even when
@@ -3571,9 +3592,13 @@ class RipMixin(MainWindowShared):
             generation=generation,
             deadline=_monotonic() + self._BUNDLE_POST_RIP_WAIT_S,
             # Read from the worker here, before `finally` drops it. The records are
-            # in the rips root, which the bundle does not walk, so they go by name.
+            # in the rips root, which the bundle does not walk, so they go by name;
+            # and so does the report of a rip that wrote no log (TASKS R403).
             diagnostics_files=diagnostics_record.bundle_members(
                 getattr(self._rip_worker, "diagnostics_records", ())
+            )
+            | rip_failure_evidence.failure_report_member(
+                getattr(self, "_rip_failure_report", None)
             ),
             facts={
                 # The ALBUM pass's, which `success` describes; the securing
@@ -3600,6 +3625,12 @@ class RipMixin(MainWindowShared):
             },
         )
         self._evidence_bundle_timer.start()
+
+    def _drop_pending_evidence_bundle(self) -> None:
+        """At close: stop the bundle's wait, and say in the log whose it was (R403)."""
+        self._evidence_bundle_timer.stop()
+        rip_failure_evidence.note_dropped_bundle(self._pending_evidence_bundle)
+        self._pending_evidence_bundle = None
 
     def _poll_evidence_bundle(self) -> None:
         """Settlement-poll slot: build the bundle once every check has landed.
@@ -5307,24 +5338,35 @@ class RipMixin(MainWindowShared):
         Best-effort and never raises (a failing rip must not be made worse by a
         report write). Each embed is guarded separately, so one that cannot be
         produced cannot cost us the other, or the report.
+
+        **Off the GUI thread, and into the bundle (TASKS R403).** A cancel now
+        comes here too, and the write (megabytes of debug log, two ``fsync``s,
+        into a rips folder that may be a network share) was done in this slot.
+        It goes to the report writer like every other report; the path is kept
+        for this rip's report bundle, which until now never carried the file.
         """
         if params is None:
             return
         from datetime import datetime
+        from functools import partial
 
         from platterpus import rip_report
         from platterpus.parsers.rip_log import RipLog
 
         try:
             out_dir = Path(params.output_dir)
-            out_dir.mkdir(parents=True, exist_ok=True)
             # write_report derives the JSON path from a .log path but never reads
             # it, so a synthetic name is fine — no real log exists for this rip.
             synthetic_log = out_dir / "platterpus-rip-failure.log"
-            written = rip_report.write_report(
+            outcome = getattr(self, "_last_outcome", None)
+            status = (
+                str(outcome.get("status") or "") if isinstance(outcome, dict) else ""
+            )
+            write = partial(
+                rip_report.write_report,
                 RipLog(),
                 synthetic_log,
-                outcome=getattr(self, "_last_outcome", None),
+                outcome=outcome,
                 settings=rip_report.build_settings(
                     self._config,
                     read_offset_effective=getattr(
@@ -5344,17 +5386,21 @@ class RipMixin(MainWindowShared):
                 # A run refused before it opened a log leaves only its record.
                 ripper_diagnostics=getattr(self, "_last_ripper_diagnostics", None),
             )
-            if written is not None:
-                # WARNING, not INFO. `log.txt` is INFO-only by default so this did
-                # reach it — but a failure report existing at all is a
-                # failure-path fact, and it belongs at the level a reader scanning
-                # for problems will see. The path is named because a user asked to
-                # "send the report" has to be able to find it.
-                log.warning("wrote a rip-failure report to %s", written)
-                self._rip_progress.append_log_line(
-                    f"A failure report was written to {written} — it embeds the "
-                    f"ripper's captured output and this session's debug log."
+            # The writer logs the outcome at WARNING, with the path, once it lands.
+            report_writer.writer().submit(
+                partial(
+                    rip_failure_evidence.write_failure_report,
+                    write,
+                    folder=out_dir,
+                    status=status,
                 )
+            )
+            self._rip_failure_report = rip_report.report_path_for(synthetic_log)
+            self._rip_progress.append_log_line(
+                f"A report of this {status or 'unfinished'} rip is being written to "
+                f"{self._rip_failure_report}. It embeds the ripper's captured output "
+                "and this session's debug log, and the rip's report bundle carries it."
+            )
         except Exception:  # noqa: BLE001 — a failure report must never crash close
             log.exception("could not write the minimal failure report")
 

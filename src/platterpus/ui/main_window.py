@@ -1179,7 +1179,7 @@ class MainWindow(
         # Disarm a pending library move — the folder simply stays in the output
         # directory (safe default); moving during teardown would race close.
         self._library_move_timer.stop()
-        self._evidence_bundle_timer.stop()
+        self._drop_pending_evidence_bundle()  # not built at close; logged (R403)
         self._pending_library_move = None
         stop_thread(self._mb_thread, deadline=deadline)  # idle loop quits fast
         stop_thread(self._update_thread, deadline=deadline)  # short HTTP check
