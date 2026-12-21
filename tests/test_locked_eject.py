@@ -11,7 +11,9 @@ that opened is closed once the rip ends.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -19,9 +21,10 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from platterpus import drive_media, drive_tray
+from platterpus import drive_declarations, drive_media, drive_tray
 from platterpus.drive_tray import TrayCycle
 from platterpus.uiscript import locked_eject as le
+from platterpus.uiscript import locked_eject_record as ler
 from platterpus.uiscript import locked_eject_verbs as lev
 from platterpus.uiscript.find_script import packaged_scripts_dir
 from platterpus.uiscript.report import Outcome
@@ -521,3 +524,310 @@ def test_no_row_within_the_bound_is_not_measured(
     outcome, detail = run.settle()
     assert outcome is Outcome.INFO and "printed no Tray lock: line" in detail
     assert run.announced == []
+
+
+# --- R402: the rip's own record says what the drive reported under the lock ------
+
+#: The BDR-209D's own MODE SENSE (10) reply under the ``current`` page control at
+#: the open, as ``tests/test_drive_declared_pages.py`` pins it: page 2Ah's byte 6
+#: is ``2B``, *Lock* 1 and *Lock State* 1 (``...2A363F17F1632B23...``, the bytes the
+#: 2026-12-19 record held at the open).
+_OPEN_REPLY = (
+    "00B2000000000000010A00030000000000000000053260C7081000000000000000200096"
+    "000000000000000000000000000000000000000000000000000000000000000000000000"
+    "080A040000000000000000000E0E04000000004B01FF02FF000000001A0A0003000000C8"
+    "000012C01D0A000000000078151800032A363F17F1632B23"
+    "09A501000FA009A5"
+    "00001B901B900001000000001B90000600001B900000160D0000108A00000B07000006E4000002C2"
+)
+#: ``declared_at_exit.capabilities_page.bytes``: the run's own first 16 bytes
+#: (``004A0000000000002A423F17F1632923``: MODE SENSE (10)'s 8-byte header, then page
+#: 2Ah with byte 6 ``29``, *Lock* 1, *Lock State* 0); past them, the open's page
+#: bytes, padded with zeros to the 76 bytes the header declares.
+_EXIT_UNLOCKED = (
+    "004A0000000000002A423F17F1632923"
+    "09A501000FA009A5"
+    "00001B901B900001000000001B90000600001B900000160D0000108A00000B07000006E4000002C2"
+    + "00"
+    * 12
+)
+_EXIT_LOCKED = _EXIT_UNLOCKED.replace("F1632923", "F1632B23", 1)
+#: The first of the run's three failed reads as its record kept it; the other two
+#: are shaped like it, later (their own times are not quoted in TASKS R402).
+_TRAY_OPEN_READS: list[dict[str, Any]] = [
+    {
+        "lsn": 15436 + 25 * n,
+        "sectors": 25,
+        "ms_since_open": 84805 + 9 * n,
+        "utc": f"2026-12-19T16:25:43.{29 + 9 * n:03d}Z",
+        "sense": "700002000000000e000000003a020000000000000000",
+        "sense_key": 2,
+        "asc": 58,
+        "ascq": 2,
+    }
+    for n in range(3)
+]
+
+
+def _record(
+    reads: list[dict[str, Any]] | None, *, exit_bytes: str = _EXIT_UNLOCKED
+) -> dict[str, Any]:
+    """A ``cyanrip-diagnostics/17`` record shaped like the 2026-12-19 rip's: track
+    1's reads failed, tracks 2 and 3 were never read."""
+    reply = {"answered": True, "truncated": False}
+    return {
+        "schema": "cyanrip-diagnostics/17",
+        "drive_declared": {
+            "mode_sense_all_pages": [
+                {"page_control": "current", "length": 180, "bytes": _OPEN_REPLY}
+                | reply,
+                {"page_control": "saved", "answered": False, "bytes": None},
+            ],
+            "declared_at_exit": {
+                "capabilities_page": {"length": 76, "bytes": exit_bytes} | reply,
+                "read_performance": None,
+            },
+        },
+        "rip": {
+            "track_state": [
+                {"number": 1, "failed_reads": reads, "failed_reads_dropped": 0},
+                {"number": 2, "failed_reads": None, "failed_reads_dropped": None},
+                {"number": 3, "failed_reads": None, "failed_reads_dropped": None},
+            ]
+        },
+    }
+
+
+def _press_under_a_record(
+    monkeypatch: pytest.MonkeyPatch,
+    records: tuple[Path, ...],
+    *,
+    stop_on_media_change: bool = True,
+    read_open_after: bool = True,
+) -> tuple[Outcome, str]:
+    """The step as the 2026-12-19 run met it (R397's test): the lock row held,
+    nobody clicks; optionally cyanrip's media-change stop and the media poll
+    reading the tray open 2 ticks after the rip; then the rip's records are read."""
+    monkeypatch.setattr(drive_media, "probe_disc_status", lambda d: drive_media.DISC)
+    monkeypatch.setattr(le, "PRESS_DEFAULT_S", 0)
+    monkeypatch.setattr(le, "AFTER_RIP_WATCH_S", 0.2)
+    run = _Runner(_LOCKED)
+    win = run.mixin._window
+    win._media_watcher = SimpleNamespace(last_status=drive_media.DISC)
+    worker = win._rip_worker
+    worker.diagnostics_records = lambda: records
+    run.mixin._do_press_eject_button(_step("press-eject-button"))
+
+    def drive(tick: int) -> None:
+        if tick == 4 and stop_on_media_change:
+            worker._stdout_lines += [le.MEDIA_CHANGED_WORDS]
+        if win._rip_worker is None and read_open_after:
+            ended = drive.__dict__.setdefault("ended", tick)
+            if tick == ended + 2:
+                win._media_watcher.last_status = drive_media.OPEN
+            if tick == ended + 6:
+                win._media_watcher.last_status = drive_media.DISC
+
+    return run.settle(end_rip_after=5, on_tick=drive)
+
+
+def _written(tmp_path: Path, record: object, name: str = "x7.json") -> tuple[Path]:
+    path = tmp_path / name
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return (path,)
+
+
+def test_the_lock_bits_are_read_at_the_open_and_at_exit() -> None:
+    record = _record(_TRAY_OPEN_READS)
+    assert drive_declarations.lock_bits(record) == (True, True)
+    assert drive_declarations.lock_bits_at_exit(record) == (True, False)
+    locked = _record([], exit_bytes=_EXIT_LOCKED)
+    assert drive_declarations.lock_bits_at_exit(locked) == (True, True)
+    del locked["drive_declared"]["declared_at_exit"]
+    assert drive_declarations.lock_bits_at_exit(locked) == (None, None)
+
+
+def test_the_2026_12_19_record_says_the_tray_opened_under_the_lock(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """R402: the drive's own sense (tray open, 16:25:43.029Z) while cyanrip held
+    the drive, and Lock State 1 at the open, 0 at exit: the R397 words' "not
+    determined" is settled, and the lock is never said to have held."""
+    records = _written(tmp_path, _record(_TRAY_OPEN_READS))
+    outcome, detail = _press_under_a_record(monkeypatch, records)
+    assert outcome is Outcome.INFO  # a measurement, never a FAIL (X7)
+    assert detail.startswith("a press reached the drive under the lock"), detail
+    assert (
+        "the drive reported its tray OPEN at 2026-12-19T16:25:43.029Z while the rip "
+        "held the drive (a failed read's sense: key 2, ASC 3Ah, ASCQ 02h"
+    ) in detail
+    assert "so the lock did not keep it shut" in detail
+    assert "the lock was off by the rip's end" in detail
+    assert "Lock State 1 at the open and 0 at exit" in detail
+    assert "not determined" not in detail and "lock held" not in detail
+    assert "the tray was first read open 0 s after the rip ended" in detail
+
+
+def test_the_record_alone_says_open_when_the_tray_was_back_before_the_step_looked(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The media poll never read it open, but the drive's sense did: R397's words
+    would have said the lock held; the record says it did not."""
+    records = _written(tmp_path, _record(_TRAY_OPEN_READS))
+    _, detail = _press_under_a_record(monkeypatch, records, read_open_after=False)
+    assert "so the lock did not keep it shut" in detail
+    assert "lock held" not in detail and "stayed SHUT" not in detail
+
+
+def test_ascq_01h_is_no_disc_with_the_tray_closed_never_the_tray_open(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    closed = [
+        dict(read, ascq=1, sense=read["sense"].replace("3a02", "3a01"))
+        for read in _TRAY_OPEN_READS
+    ]
+    records = _written(tmp_path, _record(closed))
+    _, detail = _press_under_a_record(monkeypatch, records)
+    assert (
+        "a failed read at 2026-12-19T16:25:43.029Z reported no disc with the tray "
+        "CLOSED (sense key 2, ASC 3Ah, ASCQ 01h), not the tray open"
+    ) in detail
+    assert "tray OPEN" not in detail and "did not keep it shut" not in detail
+    # The lock was off by the end, so what is left open is when the tray opened.
+    assert "the lock was off by the rip's end" in detail
+    assert "whether the tray opened before the rip let go is not determined" in detail
+
+
+def test_no_failed_reads_and_a_lock_still_on_claim_nothing_against_the_lock(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Nobody clicked, cyanrip did not stop, the tray stayed shut: whether a
+    press happened is not determined, and no failed read is no claim at all."""
+    records = _written(tmp_path, _record([], exit_bytes=_EXIT_LOCKED))
+    _, detail = _press_under_a_record(
+        monkeypatch, records, stop_on_media_change=False, read_open_after=False
+    )
+    assert detail.startswith(
+        "not measured: nobody said they pressed the button within 0 s, the rip "
+        "reported no media change, and the tray stayed shut; the rip's own record "
+        "reads page 2Ah's Lock State 1 at the open and still 1 at exit"
+    ), detail
+    assert "did not keep it shut" not in detail and "lock was off" not in detail
+    assert "lock held" not in detail
+
+
+@pytest.mark.parametrize(
+    ("content", "why"),
+    [
+        (None, "x7.json was not written"),
+        ("{not json", "x7.json is not JSON"),
+        ('["cyanrip-diagnostics/17"]', "the record is not a JSON object"),
+        ('{"schema": "other/1"}', "the file is not a cyanrip diagnostics record"),
+    ],
+)
+def test_a_missing_or_malformed_record_is_not_determined(
+    content: str | None,
+    why: str,
+    lockable: None,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "x7.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+    _, detail = _press_under_a_record(monkeypatch, (path,))
+    assert f"{ler.NOT_DETERMINED} (the rip's own record was not read: {why}" in (detail)
+    assert "tray OPEN" not in detail and "lock held" not in detail
+    assert str(tmp_path) not in detail, "a folder in the words"
+
+
+def test_two_passes_read_as_one_rip() -> None:
+    """The earliest tray seen; the lock at the first open and the last exit."""
+    first = ler.read_record(_record([], exit_bytes=_EXIT_LOCKED))
+    second = ler.read_record(_record(_TRAY_OPEN_READS[1:]))
+    both = ler.combine([first, ler.TrayLockRecord(), second])
+    assert both.tray_open_reported is True
+    assert both.tray_open_utc == "2026-12-19T16:25:43.038Z"
+    assert (both.lock_at_open, both.lock_at_exit) == (True, False)
+    assert ler.combine([]) == ler.TrayLockRecord()
+    assert ler.record_paths(SimpleNamespace(diagnostics_records=lambda: 7)) == ()
+
+
+_JSONISH = st.recursive(
+    st.none() | st.booleans() | st.integers() | st.floats() | st.text(max_size=30),
+    lambda inner: (
+        st.lists(inner, max_size=4)
+        | st.dictionaries(st.text(max_size=12), inner, max_size=4)
+    ),
+    max_leaves=16,
+)
+_FAILED_READ = st.fixed_dictionaries(
+    {},
+    optional={
+        "lsn": st.integers(-200, 500_000) | _JSONISH,
+        "sectors": st.integers(0, 30) | _JSONISH,
+        "sense": st.sampled_from([_TRAY_OPEN_READS[0]["sense"], "zz"]) | _JSONISH,
+        "sense_key": st.integers(0, 16) | _JSONISH,
+        "asc": st.sampled_from([0x3A, 0, 300]) | _JSONISH,
+        "ascq": st.integers(0, 3) | _JSONISH,
+        "utc": st.sampled_from(["2026-12-19T16:25:43.029Z", "noon"]) | _JSONISH,
+    },
+)
+_REPLY = st.fixed_dictionaries(
+    {},
+    optional={
+        "page_control": st.sampled_from(["current", "saved"]) | _JSONISH,
+        "answered": st.booleans() | _JSONISH,
+        "bytes": st.sampled_from([_OPEN_REPLY, _EXIT_UNLOCKED, "2A", "0"]) | _JSONISH,
+    },
+)
+_RECORDISH = st.fixed_dictionaries(
+    {"schema": st.just("cyanrip-diagnostics/17") | _JSONISH},
+    optional={
+        "rip": st.fixed_dictionaries(
+            {
+                "track_state": st.lists(
+                    st.fixed_dictionaries(
+                        {},
+                        optional={
+                            "failed_reads": st.lists(_FAILED_READ, max_size=4)
+                            | _JSONISH
+                        },
+                    )
+                    | _JSONISH,
+                    max_size=3,
+                )
+            }
+        )
+        | _JSONISH,
+        "drive_declared": st.fixed_dictionaries(
+            {},
+            optional={
+                "mode_sense_all_pages": st.lists(_REPLY, max_size=3) | _JSONISH,
+                "declared_at_exit": st.fixed_dictionaries(
+                    {}, optional={"capabilities_page": _REPLY}
+                )
+                | _JSONISH,
+            },
+        )
+        | _JSONISH,
+    },
+)
+
+
+@settings(max_examples=300, deadline=None)
+@given(st.one_of(_JSONISH, _RECORDISH), st.booleans(), st.booleans())
+def test_reading_any_record_never_raises_and_never_says_the_lock_held(
+    data: object, opened: bool, changed: bool
+) -> None:
+    reading = ler.read_record(data)
+    assert reading.state in {"read", "unrecognised"}
+    if reading.state != "read":
+        assert reading.tray_open_reported is None and reading.lock_at_exit is None
+    for each in (reading, ler.combine([reading, ler.TrayLockRecord()])):
+        clause = ler.record_clause(each)
+        assert clause and "lock held" not in clause
+        if each.tray_open_reported is not True:
+            assert "did not keep it shut" not in clause
+        words = le.press_words(False, 120, opened, changed=changed, record=each)
+        assert words and ("lock held" not in words or not opened)

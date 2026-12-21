@@ -16,6 +16,8 @@ and S17 with lap 5 S8; ``cyanrip@a815ed3:src/diagnostics.c:420-459`` and
   command it built, and the cdda layer retries a failed request up to 8 times,
   shrinking it after the fifth, so an entry is one failed cdda-layer read, never
   one SCSI command (their lap 5 S9). ``null`` for a track whose read never ran.
+  From ``/16`` an entry also carries ``utc``, when the read returned (their round
+  45 lap 3 S8); kept here since TASKS R402, which times the drive's tray-open sense.
 * ``c2_reads``, ``c2_reads_dropped`` and ``c2_refused_reads``, under
   ``--read-c2`` only (``null`` for a track not read with C2 pointers, a disc
   image's included): each read whose pointers flagged a byte, at most 256 a
@@ -80,6 +82,11 @@ _SECTORS_MAX: Final[int] = 100_000
 _SENSE_HEX: Final[re.Pattern[str]] = re.compile(r"(?:[0-9a-fA-F]{2}){1,252}")
 #: A ``sense_reason`` is a short phrase; anything longer is cut and counted.
 _REASON_CHARS: Final[int] = 120
+#: ``/16``'s ``utc``: ISO 8601 UTC to the millisecond, the fork's one form
+#: (``diag_utc``, ``cyanrip@b01dfff:src/diagnostics.c:462-472``), so it sorts as text.
+_UTC: Final[re.Pattern[str]] = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"
+)
 
 
 @dataclass(frozen=True)
@@ -95,6 +102,8 @@ class FailedRead:
     ascq: int | None
     sense_reason: str | None
     complete: bool
+    #: When the read returned (``/16``), or ``None``: absent, null or not that form.
+    utc: str | None = None
 
 
 @dataclass(frozen=True)
@@ -175,6 +184,7 @@ def _failed_read(entry: Mapping[str, object]) -> FailedRead:
     key = _int_in(entry.get("sense_key"), 0, 15)
     asc = _int_in(entry.get("asc"), 0, 255)
     ascq = _int_in(entry.get("ascq"), 0, 255)
+    utc = entry.get("utc")
     if raw_sense is None:
         # No sense: the record says why instead, and carries no key, ASC or ASCQ.
         complete = reason is not None
@@ -194,6 +204,7 @@ def _failed_read(entry: Mapping[str, object]) -> FailedRead:
         ascq=ascq,
         sense_reason=reason,
         complete=complete and lsn is not None and sectors is not None,
+        utc=utc if isinstance(utc, str) and _UTC.fullmatch(utc) else None,
     )
 
 

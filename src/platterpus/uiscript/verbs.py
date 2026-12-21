@@ -1078,8 +1078,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         "press-eject-button [seconds] — under the same locked rip, once its Tray "
         "lock: row says held: ask the person, in the console, to press the drive's "
         "own eject button once within the time box (default 120, 10 to 600), then "
-        "wait for the rip and say whether the tray moved; a lock not held asks "
-        "nobody, and nobody pressing is 'not measured' (info, never fails)",
+        "wait for the rip and say whether the tray moved, and what the rip's own "
+        "record shows of the tray and the lock; a lock not held asks nobody, and "
+        "nobody pressing is 'not measured' (info, never fails)",
     ),
     Verb(
         "swap-disc",
