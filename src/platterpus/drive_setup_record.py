@@ -25,7 +25,8 @@ asked to attach one), the drive as its vendor and model squeezed to lower-case
 letters and digits, then the UTC time as ``20261221t163000z``. The stamp has a
 fixed length, so the drive part is read back unambiguously; no serial number is
 ever in the name. The record's own bytes are the drive's answers as given,
-which (like every rip's record) can include its serial number.
+which (like every rip's record) can include its serial number; the file kept
+here keeps it, and every copy that is sent masks it (``drive_serial``, R407).
 
 Never raises: keeping evidence must not break the setup that made it.
 """
@@ -205,5 +206,5 @@ def report_line(names: Sequence[str]) -> str:
         "a problem → Open logs folder); every report bundle carries it. It is the "
         "drive's own answers byte for byte (INQUIRY, MODE SENSE page 2Ah, GET "
         "CONFIGURATION), which like every rip's record can include its serial "
-        "number."
+        "number; the copy in a bundle has it masked."
     )

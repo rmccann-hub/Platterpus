@@ -41,6 +41,11 @@ by the fork's rules, in :mod:`platterpus.export_identity`: a hostname becomes
 name is checked only against a list kept outside the repository, so a record
 without one says *not checked* rather than *none*.
 
+**A drive's serial number** is masked too since 2026-12-21 (TASKS R407, the
+owner's word: *"Hide it from now on"*), by :mod:`platterpus.drive_serial`: only
+its bytes become ``*``, counted, **in a signed member as well**, whose record
+then says the copy no longer passes its own check. Only what is sent or filed.
+
 **It never raises and never decodes lossily**: ``surrogateescape`` round-trips any
 bytes, so a member that is not valid UTF-8 still has its ASCII text replaced and
 every other byte kept (the fork's helper skips such a member with a zero count,
@@ -56,6 +61,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Final
 
+from platterpus.drive_serial import declared_serials, mask_serials
 from platterpus.export_identity import (
     host_patterns,
     hostnames_in,
@@ -105,6 +111,12 @@ KEPT_PLATTERPUS_CHECKSUM: Final[str] = (
     "the text above it), so replacing a path would make it fail that check"
 )
 
+#: Added to a signed member's reason when its drive serial was masked anyway.
+SERIAL_MASKED_IN_SIGNED: Final[str] = (
+    "; except its drive serial number, masked all the same (TASKS R407), so "
+    "this copy no longer passes that check"
+)
+
 
 @dataclass(frozen=True)
 class Redaction:
@@ -127,6 +139,10 @@ class Redaction:
     #: (R16). In a member kept as written, the ones left in place.
     hosts_replaced: int = 0
     names_replaced: int = 0
+    #: Drive serial numbers masked with ``*`` (R407), in a signed member too, and
+    #: whether that masking means a signed log in it no longer passes its check.
+    serials_replaced: int = 0
+    serial_broke_signature: bool = False
 
 
 def this_machines_homes() -> list[str]:
@@ -185,6 +201,16 @@ class Redacted:
     hosts: int = 0
     names: int = 0
     wire_kept: int = 0
+    serials: int = 0
+
+
+def _serials_masked(text: str, serials: Sequence[str | bytes]) -> tuple[str, int]:
+    """Drive serials masked (``drive_serial``); raises when it could not look,
+    so each caller's own failure route says so, never a silent zero."""
+    masked = mask_serials(text, serials)
+    if not masked.examined:
+        raise ValueError("the text could not be examined for drive serial numbers")
+    return masked.text, masked.count
 
 
 def redact_all(
@@ -193,17 +219,23 @@ def redact_all(
     homes: Sequence[str] = (),
     hosts: Sequence[str] = (),
     names: Sequence[str] | None = None,
+    serials: Sequence[str | bytes] = (),
 ) -> Redacted:
-    """Replace home folders, hostnames and the owner's names, each counted.
+    """Replace home folders, hostnames, the owner's names and drive serials, counted.
 
     ``hosts`` adds hostnames to the ones the text names about itself
-    (:func:`~platterpus.export_identity.hostnames_in`).
+    (:func:`~platterpus.export_identity.hostnames_in`); ``serials`` adds drive
+    serials to the ones its GET CONFIGURATION replies declare (R407).
     """
-    return _redact(
-        text,
+    masked, count = _serials_masked(text, serials)
+    done = _redact(
+        masked,
         _exact_home_patterns(homes),
         host_patterns({*hosts, *hostnames_in(text)}),
         name_patterns(names),
+    )
+    return Redacted(
+        done.text, done.homes, done.hosts, done.names, done.wire_kept, count
     )
 
 
@@ -277,6 +309,7 @@ def redact_chase_record(
     homes: Sequence[str] = (),
     hosts: Sequence[str] = (),
     names: Sequence[str] | None = None,
+    serials: Sequence[str | bytes] = (),
 ) -> tuple[Redacted, list[str]]:
     """``text`` redacted everywhere except inside its embedded cyanrip logs.
 
@@ -286,12 +319,15 @@ def redact_chase_record(
     """
     pieces: list[str] = []
     logs: list[str] = []
-    totals = [0, 0, 0, 0]
+    totals = [0, 0, 0, 0, 0]
     at = 0
+    # A serial declared anywhere in the record is searched for in every piece.
+    known = [*serials, *declared_serials(text)]
 
     def around(chunk: str) -> str:
-        done = redact_all(chunk, homes=homes, hosts=hosts, names=names)
-        for i, n in enumerate((done.homes, done.hosts, done.names, done.wire_kept)):
+        done = redact_all(chunk, homes=homes, hosts=hosts, names=names, serials=known)
+        counts = (done.homes, done.hosts, done.names, done.wire_kept, done.serials)
+        for i, n in enumerate(counts):
             totals[i] += n
         return done.text
 
@@ -327,8 +363,9 @@ def redact_member(
     homes: Sequence[str] = (),
     hosts: Sequence[str] = (),
     names: Sequence[str] | None = None,
+    serials: Sequence[str | bytes] = (),
 ) -> Redaction:
-    """Replace home folders, hostnames and names in one text member's bytes.
+    """Replace home folders, hostnames, names and drive serials in one member.
 
     Never raises. ``surrogateescape`` both ways, so bytes that are not UTF-8 come
     back exactly as they went in and only the ASCII text around them changes.
@@ -336,8 +373,10 @@ def redact_member(
     try:
         text = data.decode("utf-8", errors="surrogateescape")
         if CHASE_RECORD.match(text):
-            done, _logs = redact_chase_record(
-                text, homes=homes, hosts=hosts, names=names
+            # The serial is masked in its embedded logs too (R407).
+            masked, count = _serials_masked(text, serials)
+            done, logs = redact_chase_record(
+                masked, homes=homes, hosts=hosts, names=names, serials=serials
             )
             return Redaction(
                 data=done.text.encode("utf-8", errors="surrogateescape"),
@@ -345,18 +384,26 @@ def redact_member(
                 wire_lines_kept=done.wire_kept,
                 hosts_replaced=done.hosts,
                 names_replaced=done.names,
+                serials_replaced=count + done.serials,
+                serial_broke_signature=logs != EMBEDDED_LOG.findall(text),
             )
-        done = redact_all(text, homes=homes, hosts=hosts, names=names)
+        done = redact_all(text, homes=homes, hosts=hosts, names=names, serials=serials)
         reason = signed_reason(text)
         if reason:
+            # Byte for byte but for a drive serial, which is hidden all the same.
+            masked, count = _serials_masked(text, serials)
             return Redaction(
-                data=data,
-                kept_reason=reason,
+                data=masked.encode("utf-8", errors="surrogateescape")
+                if count
+                else data,
+                kept_reason=reason + (SERIAL_MASKED_IN_SIGNED if count else ""),
                 left_in_place=done.homes,
                 hosts_replaced=done.hosts,
                 names_replaced=done.names,
+                serials_replaced=count,
+                serial_broke_signature=count > 0,
             )
-        if not (done.homes or done.hosts or done.names):
+        if not (done.homes or done.hosts or done.names or done.serials):
             return Redaction(data=data, wire_lines_kept=done.wire_kept)
         return Redaction(
             data=done.text.encode("utf-8", errors="surrogateescape"),
@@ -364,6 +411,7 @@ def redact_member(
             wire_lines_kept=done.wire_kept,
             hosts_replaced=done.hosts,
             names_replaced=done.names,
+            serials_replaced=done.serials,
         )
     except Exception:  # noqa: BLE001 — an export must still write the member
         # Unreachable by construction (surrogateescape round-trips every byte),
