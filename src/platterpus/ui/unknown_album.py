@@ -3,8 +3,8 @@
 When MusicBrainz has no match for the disc, the user can rip it anyway with
 placeholder tags (cyanrip has no `--unknown` flag, so the GUI does it):
 
-- `UnknownAlbumDialog` — modal confirmation. Lets the user toggle
-  "auto-launch Picard" before committing, and, when the disc carries CD-TEXT,
+- `UnknownAlbumDialog` — modal confirmation. Lets the user tick
+  `LAUNCH_PICARD_LABEL` before committing, and, when the disc carries CD-TEXT,
   shows what it says and offers to fill the track list from it (TASKS R206;
   the proposal is `cd_text_offer.py`'s, the decision the user's). When the
   ripper printed a MusicBrainz submit address, it also offers **Submit this
@@ -59,6 +59,8 @@ log = logging.getLogger(__name__)
 # Picard's Flatpak app ID. Single constant so the dependency registry
 # and this module agree on the spelling.
 _PICARD_FLATPAK_ID: str = "org.musicbrainz.Picard"
+#: The tick-box, the one way Platterpus opens Picard: Settings, the Guide and the registry quote it (R399).
+LAUNCH_PICARD_LABEL: str = "Launch MusicBrainz Picard when the rip finishes"
 
 #: The one wording of the Rip menu's item (plus "…"), this dialog's title and its
 #: button, which differed until the owner's audit of 2026-12-04 (TASKS R262).
@@ -172,9 +174,7 @@ class UnknownAlbumDialog(CenteredDialog):
             self._submit_button.clicked.connect(self._on_submit_disc_id)
             root.addWidget(self._submit_button)
 
-        self._picard_check: QCheckBox = QCheckBox(
-            "Launch MusicBrainz Picard when the rip finishes", self
-        )
+        self._picard_check: QCheckBox = QCheckBox(LAUNCH_PICARD_LABEL, self)
         self._picard_check.setChecked(auto_launch_picard_default)
         root.addWidget(self._picard_check)
 

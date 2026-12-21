@@ -1000,9 +1000,9 @@ class SettingsDialog(CenteredDialog):
         )
         self._auto_picard_check.setChecked(config.auto_launch_picard)
         self._auto_picard_check.setToolTip(
-            "This launches nothing on its own. It sets the default state of the "
-            "'open in Picard' checkbox inside the Rip as unknown album dialog, "
-            "which you open deliberately. ON: that box starts ticked, so accepting "
+            "This launches nothing on its own. It sets the default state of 'Launch "
+            "MusicBrainz Picard when the rip finishes' in the Rip as unknown album "
+            "dialog, which you open deliberately. ON: that box starts ticked, so accepting "
             "the dialog opens Picard after the rip. OFF (default): it starts "
             "unticked and Picard is never opened unless you tick it there."
         )

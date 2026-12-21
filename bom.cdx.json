@@ -1670,7 +1670,7 @@
       "bom-ref": "tool:picard",
       "name": "MusicBrainz Picard",
       "isExternal": true,
-      "description": "Optional. Auto-launched on unknown discs when the 'Auto-launch Picard' setting is enabled.",
+      "description": "Optional. Used to tag a disc MusicBrainz does not know: Rip as unknown album opens it on the rip folder if you tick 'Launch MusicBrainz Picard when the rip finishes'.",
       "scope": "optional",
       "properties": [
         {
