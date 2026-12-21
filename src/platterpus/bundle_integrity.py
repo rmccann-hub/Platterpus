@@ -5,7 +5,8 @@ renders the part of its ``MANIFEST.txt`` that lets a receiver check the bytes
 they extracted against the bytes we wrote: one SHA-256 per member, in
 ``sha256sum``'s own format (the cyanrip fork's round 32 lap 9 S8), and the record
 of what the export changed in them: every home-folder path replaced with ``~``,
-and every member kept byte for byte although it names one (their S10). And the
+and every member kept byte for byte although it names one (their S10), and every
+drive serial number masked with ``*`` (TASKS R407). And the
 one-line summary a person reads when the bundle is written (:func:`bundle_summary`),
 so the signed members that keep a home folder are counted there too (TASKS R405).
 
@@ -167,6 +168,47 @@ def home_folders_section(
             f"  {wire} HANDSHAKE- line(s) named a home folder and were left as they "
             "are (wire values of the shared protocol)"
         )
+    return lines
+
+
+#: The heading of the manifest's drive-serial block (TASKS R407).
+DRIVE_SERIALS_HEADING: Final[str] = "DRIVE SERIAL NUMBERS MASKED WITH *"
+
+
+def drive_serials_section(included: Sequence[BundleEntry]) -> list[str]:
+    """The manifest's record of every drive serial number masked, by member.
+
+    **Why** (TASKS R407, the owner's word of 2026-12-21: *"Hide it from now
+    on"*): a drive's GET CONFIGURATION reply holds its serial (feature 0108h),
+    and every rip's record and report carries the reply raw. Only the serial's
+    bytes are changed (``drive_serial``), so every other byte of the drive's
+    answers reaches the receiver as the drive gave it. Each member changed is
+    named with its count and its hash before the change, and a signed log the
+    mask broke is said to be one. Zero is printed as zero.
+    """
+    changed = [e for e in included if e.drive_serials_masked]
+    lines = [
+        "",
+        DRIVE_SERIALS_HEADING,
+        "-" * 40,
+        "  A drive's serial number (GET CONFIGURATION feature 0108h, and the same",
+        "  value wherever else a member carries it, as hex or as text) became * of",
+        "  the same length as each member was written; every other byte of the",
+        "  drive's answers is as the drive gave it. The files on the machine that",
+        "  wrote this bundle keep the serial; only this copy hides it.",
+        f"  drive serial: {sum(e.drive_serials_masked for e in changed)} masked "
+        f"in {len(changed)} member(s)",
+    ]
+    lines += [
+        f"  {e.name:<52} {e.drive_serials_masked} masked; sha256 before "
+        f"replacement {e.sha256_before_replacement}"
+        + (
+            "; a signed log in it no longer passes its own check"
+            if e.serial_broke_signature
+            else ""
+        )
+        for e in changed
+    ]
     return lines
 
 

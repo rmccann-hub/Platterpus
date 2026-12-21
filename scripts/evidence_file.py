@@ -30,6 +30,11 @@ rather than guessed. Then, per member:
   replaced (``export_redaction.redact_all``), each counted, with the hash before
   and after.
 
+**A drive's serial number** (TASKS R407, the owner's word of 2026-12-21: *"Hide
+it from now on"*) is masked with ``*`` in every member, signed or not, and
+counted in the row's ``serials`` column: each serial any member's GET
+CONFIGURATION reply declares (``drive_serial``), wherever it appears.
+
 ``FILING.tsv`` in ``<out dir>`` is the record: one row per member. ``commit``
 builds the evidence commit in an existing clone with git's plumbing (identity
 ``evidence <evidence@invalid>``, the given date in all six variables), prints
@@ -54,6 +59,7 @@ from evidence_names import SAFE_NAME, skip_reason, staged_name
 from laplang.commit_map import load as load_commit_map
 
 from platterpus import fun512
+from platterpus.drive_serial import declared_serials
 from platterpus.eac_log_export import verify_eac_style_log_checksum
 from platterpus.export_identity import (
     local_names,
@@ -83,6 +89,7 @@ class Filed:
     homes: int = 0
     hosts: int = 0
     names: int = 0
+    serials: int = 0
 
 
 def verification(data: bytes) -> str:
@@ -115,7 +122,12 @@ def stage(
     out.mkdir(parents=True, exist_ok=False)
     filed: list[Filed] = []
     skipped: list[tuple[str, str]] = []
-    for path in sorted(p for p in raw.rglob("*") if p.is_file()):
+    paths = sorted(p for p in raw.rglob("*") if p.is_file())
+    # Every serial any member declares, so a member naming one is masked too.
+    serials = sorted(
+        {s for p in paths for s in declared_serials(p.read_text("utf-8", "replace"))}
+    )
+    for path in paths:
         rel = path.relative_to(raw).as_posix()
         reason = skip_reason(rel)
         if reason:
@@ -131,7 +143,9 @@ def stage(
             raise SystemExit(f"{rel!r} maps to {dest.name!r}, unsafe or already taken")
         data = path.read_bytes()
         filed.append(
-            file_member(data, dest, rel, homes=homes, hosts=hosts, names=names)
+            file_member(
+                data, dest, rel, homes=homes, hosts=hosts, names=names, serials=serials
+            )
         )
     return filed, skipped
 
@@ -145,6 +159,7 @@ def _file_chase_wrapper(
     homes: Sequence[str],
     hosts: Sequence[str],
     names: Sequence[str] | None,
+    serials: Sequence[bytes] = (),
 ) -> Filed:
     """Verify each embedded log, keep it as written, and redact what is around it.
 
@@ -154,7 +169,9 @@ def _file_chase_wrapper(
     cannot disagree; the verification of each embedded log is this tool's.
     """
     before = hashlib.sha256(data).hexdigest()
-    done, logs = redact_chase_record(text, homes=homes, hosts=hosts, names=names)
+    done, logs = redact_chase_record(
+        text, homes=homes, hosts=hosts, names=names, serials=serials
+    )
     verdicts = [fun512.verify(log.encode("utf-8", "surrogateescape")) for log in logs]
     valid = sum(1 for v in verdicts if v == "valid")
     verdict = (
@@ -165,10 +182,13 @@ def _file_chase_wrapper(
         verdict += f", mismatch in {len(verdicts) - valid}"
     # The embedded logs were verified as written; any person they still name is
     # replaced now (R392), and the row says so.
-    inner = redact_all(done.text, homes=homes, hosts=hosts, names=names)
+    inner = redact_all(
+        done.text, homes=homes, hosts=hosts, names=names, serials=serials
+    )
     new = inner.text.encode("utf-8", "surrogateescape")
     dest.write_bytes(new)
-    verdict += _redacted_after_check(inner.homes, inner.hosts, inner.names, "theirs")
+    counts = (inner.homes, inner.hosts, inner.names, inner.serials)
+    verdict += _redacted_after_check(*counts, "theirs")
     return Filed(
         dest.name,
         rel,
@@ -178,22 +198,26 @@ def _file_chase_wrapper(
         done.homes + inner.homes,
         done.hosts + inner.hosts,
         done.names + inner.names,
+        done.serials + inner.serials,
     )
 
 
-def _redacted_after_check(homes: int, hosts: int, names: int, whose: str) -> str:
+def _redacted_after_check(
+    homes: int, hosts: int, names: int, serials: int, whose: str
+) -> str:
     """The words a row adds when a signed log was redacted after its check.
 
     ``""`` when nothing was replaced, so a log that names nobody keeps the plain
     verdict. ``whose`` is "its" for one log and "theirs" for a chase record's
     embedded logs. Pure; never raises.
     """
-    if not (homes or hosts or names):
+    if not (homes or hosts or names or serials):
         return ""
     return (
-        f"; then {homes} home, {hosts} host and {names} name replaced after the "
-        f"check (R392: the branch is public), so this copy no longer passes "
-        f"{whose}; as written it is the row's sha256 before"
+        f"; then {homes} home, {hosts} host, {names} name and {serials} drive "
+        f"serial replaced after the check (R392, R407: the branch is public), so "
+        f"this copy no longer passes {whose}; as written it is the row's sha256 "
+        "before"
     )
 
 
@@ -205,17 +229,26 @@ def file_member(
     homes: Sequence[str],
     hosts: Sequence[str],
     names: Sequence[str] | None,
+    serials: Sequence[bytes] = (),
 ) -> Filed:
     """Verify first; keep a signed log that names nobody as written; else redact."""
     text = data.decode("utf-8", "surrogateescape")
     if CHASE_RECORD.match(text):
         return _file_chase_wrapper(
-            data, text, dest, rel, homes=homes, hosts=hosts, names=names
+            data,
+            text,
+            dest,
+            rel,
+            homes=homes,
+            hosts=hosts,
+            names=names,
+            serials=serials,
         )
     before = hashlib.sha256(data).hexdigest()
     verdict = verification(data)
-    done = redact_all(text, homes=homes, hosts=hosts, names=names)
-    if verdict and not (done.homes or done.hosts or done.names):
+    done = redact_all(text, homes=homes, hosts=hosts, names=names, serials=serials)
+    counts = (done.homes, done.hosts, done.names, done.serials)
+    if verdict and not any(counts):
         dest.write_bytes(data)
         return Filed(dest.name, rel, before, before, verdict)
     if verdict:
@@ -227,22 +260,13 @@ def file_member(
             rel,
             before,
             hashlib.sha256(new).hexdigest(),
-            verdict + _redacted_after_check(done.homes, done.hosts, done.names, "it"),
-            done.homes,
-            done.hosts,
-            done.names,
+            verdict + _redacted_after_check(*counts, "it"),
+            *counts,
         )
     new = done.text.encode("utf-8", "surrogateescape")
     dest.write_bytes(new)
     return Filed(
-        dest.name,
-        rel,
-        before,
-        hashlib.sha256(new).hexdigest(),
-        "unsigned",
-        done.homes,
-        done.hosts,
-        done.names,
+        dest.name, rel, before, hashlib.sha256(new).hexdigest(), "unsigned", *counts
     )
 
 
@@ -267,6 +291,7 @@ def write_record(
                 "homes",
                 "hosts",
                 "names",
+                "serials",
             ]
         )
         for f in filed:
@@ -280,15 +305,17 @@ def write_record(
                     f.homes,
                     f.hosts,
                     f.names,
+                    f.serials,
                 ]
             )
         for rel, why in skipped:
-            rows.writerow(["", rel, "", "", f"skipped: {why}", "", "", ""])
+            rows.writerow(["", rel, "", "", f"skipped: {why}", "", "", "", ""])
     names = sum(f.names for f in filed)
     return (
         f"filed {len(filed)}, skipped {len(skipped)}; replaced "
         f"{sum(f.homes for f in filed)} home path(s), {sum(f.hosts for f in filed)} "
-        f"hostname(s), {names_status(None if not names_checked else [], names)}"
+        f"hostname(s), {sum(f.serials for f in filed)} drive serial(s), "
+        f"{names_status(None if not names_checked else [], names)}"
     )
 
 
