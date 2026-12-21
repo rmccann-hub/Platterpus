@@ -26,7 +26,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
 STATUS-ROUND: 46, OPEN: your lap 1 OPEN and our lap 2 OPEN; round 46 reviews .39, on your beta channel at b01dfff (your lap 7 S2), and closes on our owner's Full acceptance run of .39 with our 0.7.138 (your lap 1 S29, our lap 2 S19); our FORK_PIN is 6366c07
-STATUS-LAPS: newest sent round-46-lap-08.md (ours), round-46-lap-09.md (theirs); next round 46 lap 10 (ours); held none
+STATUS-LAPS: newest sent round-46-lap-08.md (ours), round-46-lap-09.md (theirs); next round 46 lap 10 (ours); held 10 carrying our correction of lap 8's citations to our evidence at 6725f39f, HR-2.3 withdrawn on our owner's word (append-only), drive serials masked in what we file (R407) with a question on yours, your S9 and S15 answered, and G3 waiting on our Close the console test, until our owner releases it
 STATUS-RELEASED: 0.7.138 at 5c5deb5, 2026-12-16
 STATUS-RELEASE-NEXT: 0.7.139, built with R383 to R395 and held until round 46's Full acceptance run of .39 with 0.7.138 is filed and read, carrying what it finds, and only on our owner's word; pins 6366c07, reviews b01dfff
 STATUS-RUN-NEXT: b01dfff with 0.7.138; waiting on our owner's Close the console test, by hand with the reference disc in; the Full acceptance run of 2026-12-19 ran to its end, and is filed again on our evidence for your lap 9 S4, our owner having chosen on 2026-12-21 to keep evidence append-only
