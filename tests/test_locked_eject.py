@@ -105,6 +105,20 @@ def test_a_media_change_is_a_press_the_drive_reported_not_nobody_pressing() -> N
     assert "you said you pressed it" in shut
 
 
+def test_a_media_change_without_the_tray_shown_open_names_no_press() -> None:
+    """The fork's round 46 lap 9 S9: a media change has more than one cause. With
+    no tray-open sense in the record and the tray never read open, the words say
+    what the drive reported and that its cause is not shown, never that a press
+    reached the drive."""
+    for answered in (True, False):
+        words = le.press_words(answered, 120, tray_open=False, changed=True)
+        assert "a press reached the drive" not in words, words
+        assert words.startswith("cyanrip stopped the rip on the drive's media-change")
+        assert f"('{le.MEDIA_CHANGED_WORDS}')" in words
+        assert "what made the drive report it is not shown" in words
+        assert words.endswith("the tray stayed SHUT: the drive's lock held")
+
+
 def test_cyanrip_s_media_change_stop_is_found_in_its_output() -> None:
     assert le.media_changed(["Ripping track 1", "", "Drive media changed, stopping!"])
     assert le.media_changed(["Drive media changed, stopping!\n"])

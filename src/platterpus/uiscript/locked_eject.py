@@ -244,12 +244,19 @@ def press_words(
     seen = [when, ler.record_clause(record)] if opened else [ler.record_clause(record)]
     held = ler.with_notes("the tray stayed SHUT: the drive's lock held", record)
     if changed:
-        head = (
-            "a press reached the drive under the lock: cyanrip stopped the rip on "
+        report = (
             f"the drive's media-change report ('{MEDIA_CHANGED_WORDS}') after the "
             f"press was asked for ({said})"
         )
-        return "; ".join([head, *seen]) if opened or reported else f"{head}; {held}"
+        if opened or reported:  # the tray shown open shows the press too
+            head = f"a press reached the drive under the lock: cyanrip stopped the rip on {report}"
+            return "; ".join([head, *seen])
+        # A media change has more causes than a press (the fork's R46 lap 9 S9).
+        return (
+            f"cyanrip stopped the rip on {report}; what made the drive report it is "
+            "not shown, since neither the rip's record nor the app's tray check shows "
+            f"the tray open; {held}"
+        )
     if opened or reported:
         lead = f"THE TRAY WAS OPEN {'after' if opened else 'during'} the rip"
         return "; ".join([f"{lead} ({said}; the rip reported no media change)", *seen])
