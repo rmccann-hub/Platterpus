@@ -266,6 +266,21 @@ Self-check. These are the ways an agent produces work that looks finished but is
 
 Substitute the project's actual tooling; this is the default set.
 
+**In Platterpus** (added 2026-12-21; `CLAUDE.md` → *Test commands*, and `docs/testing.md`
+§7 for why each exists), the Python lines below are these:
+
+```bash
+python3 scripts/check.py            # lint, format, types and the suite + coverage floor, each real exit code
+pytest -n auto --cov=platterpus --cov-fail-under=93   # the floor CI's 3.14 leg enforces (branch coverage)
+python3 scripts/revert_probe.py <spec.json>          # Gate C's "proved by actually breaking it"
+python3 scripts/mutation_sweep.py --target src/platterpus/verdict.py \
+    --tests tests/test_verdict.py --limit 40 --min-checked 30   # one leg of the weekly sweep, not mutmut
+```
+
+`pip-audit` is a required CI job, `ruff`'s `S` rules stand in for Bandit, and `gitleaks`
+scans the history; read the required checks live from the default-branch ruleset
+(`gh api repos/rmccann-hub/Platterpus/rules/branches/main`).
+
 ```bash
 # Python
 ruff format . && ruff check . && mypy . && pytest --cov --cov-branch -q
@@ -320,4 +335,4 @@ sqlfluff lint . ; EXEC tSQLt.RunAll
 - Tier 3 items (formal methods, MC/DC, traceability matrices) are referenced here
   but not specified in full; see the full testing taxonomy for those.
 
-*Last updated for Platterpus v0.7.136.*
+*Last updated for Platterpus v0.7.138.*
