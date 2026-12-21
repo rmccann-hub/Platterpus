@@ -76,6 +76,7 @@ from typing import Final
 from platterpus import (
     __version__,
     diagnostics_record,
+    drive_setup_record,
     paths,
     record_fate,
     rip_log_tally,
@@ -469,6 +470,8 @@ def session_sources(
         log_path.parent / DRIVE_SPEED_HISTORY_NAME,
         # The real section times the estimate learns from (R355), likewise.
         log_path.parent / SECTION_TIMES_NAME,
+        # Drive setup's kept raw records, the drives' own answers (KDD-53, R404).
+        *drive_setup_record.kept_records(log_path.parent),
         *extra,
     ]
     seen: set[Path] = set()

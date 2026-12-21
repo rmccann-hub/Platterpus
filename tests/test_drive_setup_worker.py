@@ -224,3 +224,59 @@ def test_every_step_says_its_range_in_the_one_form(qapp: QApplication) -> None:
         [line] = [s for s in said if s.startswith(words)]
         assert " · About " in line and "left (finishes about " in line, line
     assert not [s for s in said if "take a minute" in s], said
+
+
+# --- KDD-53 (TASKS R404): an unexpected exception still reaches the window ---
+
+
+def test_an_unexpected_exception_still_finishes_in_its_own_words(
+    qapp: QApplication,
+) -> None:
+    """Regression (the audit of 2026-12-21): `run_capture` re-raises a
+    `PermissionError` on the binary, none of the steps caught it, and the slot
+    ended without `finished`: the window sat on "Analyzing drive cache…" for
+    good, with one log line. Now `finished` fires once, the result says what was
+    raised in its own words, and the diagnostic carries its traceback.
+    """
+    from platterpus import diagnostics
+
+    denied = PermissionError(13, "Permission denied", "/home/u/.local/bin/cyanrip")
+    backend = _FakeBackend(cache=True, analyze_exc=denied, supports_offset=False)
+    diagnostics.clear()
+
+    result = _run(DriveSetupWorker(backend, "/dev/sr0"))
+
+    assert result.failure is not None
+    assert result.failure.startswith("PermissionError: "), result.failure
+    assert "Permission denied" in result.failure, result.failure
+    assert result.ok is False
+    items = [
+        i
+        for i in diagnostics.default_log().items()
+        if i.code == "internal.unexpected_exception"
+    ]
+    diagnostics.clear()
+    assert len(items) == 1, items
+    assert "drive setup stopped on /dev/sr0" in items[0].message
+    assert "Traceback" in items[0].detail and "analyze_drive" in items[0].detail
+
+
+def test_a_failure_keeps_the_declarations_read_before_it(qapp: QApplication) -> None:
+    """What was read before the exception is not thrown away: the declarations
+    reach the window, which saves them, and the failure is still said."""
+    from platterpus.drive_declarations import DeclarationsReading, DriveDeclarations
+
+    declared = DriveDeclarations(probe="cyanrip -I", c2="not_declared")
+
+    class _Declares(_FakeBackend):
+        def read_drive_declarations(self, device: str) -> DeclarationsReading:  # type: ignore[override]
+            return DeclarationsReading(declared, "0012abcd-00aa00aa-aabbccdd")
+
+    backend = _Declares(cache=True, analyze_exc=OSError(5, "Input/output error"))
+    result = _run(
+        DriveSetupWorker(backend, "/dev/sr0", offset=False, declarations=True)
+    )
+
+    assert result.failure is not None and "Input/output error" in result.failure
+    assert result.declarations == declared
+    assert result.disc_accuraterip_id == "0012abcd-00aa00aa-aabbccdd"

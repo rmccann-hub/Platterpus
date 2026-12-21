@@ -342,6 +342,81 @@ def test_thread_exceptions_are_logged_not_lost(
     )
 
 
+def _raise_and_catch(exc: BaseException) -> BaseException:
+    """``exc`` with a real traceback, as an uncaught one reaches the hook."""
+    try:
+        raise exc
+    except BaseException as caught:  # noqa: BLE001 — handed on, as the hook gets it
+        return caught
+
+
+def test_a_main_thread_crash_reaches_copy_diagnostics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression (the audit of 2026-12-21, KDD-53): the crash dialog tells the
+    user to use Help → Report a problem → Copy diagnostics, and the hook only
+    logged, so what they copied said nothing went wrong.
+
+    Through the installed `sys.excepthook` and the text Copy diagnostics builds.
+    """
+    from platterpus import diagnostics
+    from platterpus.ui.dialogs.diagnostics_dialog import build_diagnostics_text
+
+    monkeypatch.setattr(app_module, "_show_fatal_dialog", lambda *_a, **_k: None)
+    diagnostics.clear()
+    err = _raise_and_catch(ValueError("the rip pane's slot blew up"))
+    original = sys.excepthook
+    try:
+        app_module._install_excepthook()
+        sys.excepthook(ValueError, err, err.__traceback__)
+    finally:
+        sys.excepthook = original
+
+    text = build_diagnostics_text()
+    diagnostics.clear()
+    assert "internal.unexpected_exception" in text, text
+    assert "uncaught ValueError on the main thread" in text, text
+    # The traceback travels: the exception's words and the line that raised.
+    assert "the rip pane's slot blew up" in text, text
+    assert "_raise_and_catch" in text, text
+
+
+def test_a_thread_crash_reaches_copy_diagnostics_even_with_a_broken_str() -> None:
+    """The thread hook records too (KDD-53), and a `__str__` that raises does not
+    stop the record: the message names only the type, and the hook never raises.
+
+    A real `threading.Thread`, so CPython's own `threading.excepthook` route runs.
+    """
+    import threading
+
+    from platterpus import diagnostics
+    from platterpus.ui.dialogs.diagnostics_dialog import build_diagnostics_text
+
+    class _Unprintable(RuntimeError):
+        def __str__(self) -> str:
+            raise TypeError("no words for this one")
+
+    def _boom() -> None:
+        raise _Unprintable()
+
+    diagnostics.clear()
+    original_sys, original_thread = sys.excepthook, threading.excepthook
+    try:
+        app_module._install_excepthook()
+        worker = threading.Thread(target=_boom, name="post-rip-hash")
+        worker.start()
+        worker.join(10)
+        assert not worker.is_alive()
+    finally:
+        sys.excepthook, threading.excepthook = original_sys, original_thread
+
+    text = build_diagnostics_text()
+    diagnostics.clear()
+    assert "uncaught _Unprintable on thread post-rip-hash" in text, text
+    assert "where: thread post-rip-hash" in text, text
+    assert "in _boom" in text, text
+
+
 def test_the_fatal_dialog_refuses_to_build_widgets_off_the_gui_thread(
     qapp: object, caplog: pytest.LogCaptureFixture
 ) -> None:

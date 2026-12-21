@@ -9,7 +9,8 @@ backend does not write any config file itself).
 Signals:
   status(str)        — human-readable phase ("Analyzing drive cache…")
   finished(object)   — a DriveSetupResult (always emitted, even on partial
-                       failure, so the dialog can show what worked)
+                       failure, so the dialog can show what worked, and even when
+                       a step raised something unexpected: ``failure`` says what)
 
 Usage mirrors RipWorker: construct on the GUI thread, move to a QThread,
 connect QThread.started → run.
@@ -23,6 +24,7 @@ from typing import Final
 
 from PySide6.QtCore import QObject, Signal, Slot
 
+from platterpus import diagnostics
 from platterpus.adapters.rip_backend import ProbeCancelled, RipBackend, RipError
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.time_left import TimeLeft, line_now
@@ -81,6 +83,10 @@ class DriveSetupResult:
     disc_accuraterip_id: str = ""
     #: The probe that measured the cache verdict, e.g. "cd-paranoia -A" (R151).
     cache_probe: str = ""
+    #: Set when a step raised something none of the handlers expected (a
+    #: ``PermissionError`` on the binary): the run stopped there, and this is the
+    #: exception's own sentence for the window to show (KDD-53, TASKS R404).
+    failure: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -111,6 +117,7 @@ class DriveSetupResult:
         )
         return (
             got_something
+            and self.failure is None
             and not offset_failed
             and not cache_failed
             and not declarations_failed
@@ -161,6 +168,10 @@ class DriveSetupWorker(QObject):
         # Set from the GUI thread when the user closes the dialog. Plain
         # bool assignment is atomic under the GIL.
         self._cancelled: bool = False
+        # What the run has read so far, so a step that raises does not lose the
+        # declarations read before it; and whether `finished` has gone out.
+        self._read_so_far: Declared = Declared()
+        self._finished_sent: bool = False
 
     @Slot()
     def cancel(self) -> None:
@@ -187,9 +198,49 @@ class DriveSetupWorker(QObject):
 
     @Slot()
     def run(self) -> None:
+        """Run the steps, and emit ``finished`` exactly once, whatever they raise.
+
+        **Why the catch-all (KDD-53, the audit of 2026-12-21).** The steps catch
+        what they expect: ``RipError``, ``NotImplementedError``, our own cancel.
+        ``run_capture`` re-raises others, a ``PermissionError`` on the binary
+        among them, and one of those used to escape this slot: ``finished``
+        never fired, the window sat on "Analyzing drive cache…" for good, and
+        the only trace was a log line. Now it is recorded as a diagnostic (Copy
+        diagnostics carries it, with its traceback) and the window is told, in
+        the exception's own words, with what was read before it.
+        """
+        try:
+            self._run_steps()
+        except Exception as exc:  # noqa: BLE001 — the window must always hear back
+            diagnostics.exception(
+                "internal.unexpected_exception",
+                f"drive setup stopped on {self._device or 'the default drive'}: "
+                f"a step raised {type(exc).__name__}",
+                exc,
+                where="workers.drive_setup_worker.DriveSetupWorker.run",
+            )
+            if self._finished_sent:
+                return  # the window already has its one result
+            read = self._read_so_far
+            self._emit_finished(
+                DriveSetupResult(
+                    failure=_exception_sentence(exc),
+                    cache_attempted=False,
+                    declarations=read.declarations,
+                    declarations_error=read.error,
+                    disc_accuraterip_id=read.disc_accuraterip_id,
+                )
+            )
+
+    def _emit_finished(self, result: DriveSetupResult) -> None:
+        """Emit ``finished`` and remember it went, so it goes once."""
+        self._finished_sent = True
+        self.finished.emit(result)
+
+    def _run_steps(self) -> None:
         """Run cache analysis + offset find in turn, then report the result."""
         if self._cancelled:
-            self.finished.emit(DriveSetupResult())
+            self._emit_finished(DriveSetupResult())
             return
 
         # Only run the offset finder when the window asked for it and the backend
@@ -206,8 +257,9 @@ class DriveSetupWorker(QObject):
         read = Declared()
         if self._want_declarations or want_offset:
             read = self._read_declarations()
+            self._read_so_far = read
             if self._cancelled:
-                self.finished.emit(DriveSetupResult())
+                self._emit_finished(DriveSetupResult())
                 return
 
         # Cache analysis next — it confirms a disc is actually present before
@@ -232,7 +284,7 @@ class DriveSetupWorker(QObject):
             )
             if self._cancelled:
                 # Don't kick off the long offset search if we're already closing.
-                self.finished.emit(
+                self._emit_finished(
                     DriveSetupResult(
                         can_defeat_cache=can_defeat,
                         analyze_error=analyze_error,
@@ -253,7 +305,7 @@ class DriveSetupWorker(QObject):
             except NotImplementedError:
                 offset_error = "This backend can't auto-detect the read offset."
 
-        self.finished.emit(
+        self._emit_finished(
             DriveSetupResult(
                 offset=offset,
                 can_defeat_cache=can_defeat,
@@ -304,3 +356,16 @@ class DriveSetupWorker(QObject):
         if why:
             log.info("cache analysis inconclusive: %s", why)
         return None, why
+
+
+def _exception_sentence(exc: BaseException) -> str:
+    """``PermissionError: [Errno 13] Permission denied: '…/cyanrip'``, bounded.
+
+    The exception's own words, as the user sees them; never raises, since a
+    broken ``__str__`` must not turn a reported failure into a second one.
+    """
+    try:
+        words = f"{type(exc).__name__}: {exc}"
+    except Exception:  # noqa: BLE001 — str() of a broken exception
+        words = type(exc).__name__
+    return diagnostics.bounded_chars(words, head=300, tail=200)

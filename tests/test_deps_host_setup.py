@@ -702,3 +702,85 @@ def test_a_failed_fork_build_leaves_the_ripper_working(tmp_path: Path) -> None:
     assert "ERROR" in by_id["cyanrip_fork"].detail or by_id["cyanrip_fork"].detail
     assert by_id["export"].status is StepStatus.DONE  # the ripper is still there
     assert setup.is_ready() is True
+
+
+# --- KDD-53 (TASKS R404): a failed step records everything it was told ------
+
+
+def _create_argv() -> tuple[str, ...]:
+    return (
+        "distrobox",
+        "create",
+        "--yes",
+        "--name",
+        "ripping",
+        "--image",
+        "registry.fedoraproject.org/fedora-toolbox:latest",
+    )
+
+
+def test_a_failed_step_records_its_argv_exit_code_and_whole_output(
+    tmp_path: Path,
+) -> None:
+    """Regression (the audit of 2026-12-21, KDD-53): `setup.step_failed` carried
+    the row's last line and nothing else, so Copy diagnostics from a stranger's
+    distribution held one line, no command and no exit code.
+
+    Now the diagnostic is the command's whole account: the argv as run, the exit
+    code, the output head AND tail with the gap counted, and the host's
+    os-release IDs. Driven through `HostSetup.run`, read back from the collector
+    Copy diagnostics reads.
+    """
+    from platterpus import diagnostics
+
+    output = "\n".join(
+        ["Trying to pull registry.fedoraproject.org/fedora-toolbox:latest..."]
+        + [f"progress line {n}" for n in range(1, 200)]
+        + ["Error: initializing source: reading manifest: 500 Internal Server Error"]
+    )
+    runner = _FakeRunner()
+    runner.results[_create_argv()] = (125, output)
+    diagnostics.clear()
+
+    results = _setup(tmp_path, runner).run()
+
+    container = next(r for r in results if r.step_id == "container")
+    # The row keeps the one line that fits on it.
+    assert container.status is StepStatus.FAILED
+    assert container.detail.endswith("500 Internal Server Error")
+    items = [
+        i for i in diagnostics.default_log().items() if i.code == "setup.step_failed"
+    ]
+    assert len(items) == 1, items
+    item = items[0]
+    assert item.argv == _create_argv()
+    assert item.exit_code == 125
+    assert item.tool == "distrobox"
+    # Head and tail, the gap counted: the first and the last line both travel.
+    assert "Trying to pull" in item.detail
+    assert "500 Internal Server Error" in item.detail
+    assert "line(s) omitted" in item.detail
+    # Which distribution it was, as /etc/os-release names it.
+    assert 'os-release ID and ID_LIKE "fedora rhel fedora"' in item.detail
+    diagnostics.clear()
+
+
+def test_an_unknown_distribution_records_its_os_release_ids(tmp_path: Path) -> None:
+    """A step with no install plan says which distribution had none (KDD-53):
+    the IDs are what tell us how to add one. Floor: nothing ran, so there is no
+    argv to record and none is invented."""
+    from platterpus import diagnostics
+
+    osr = tmp_path / "os-release"
+    osr.write_text('ID=tinycore\nID_LIKE="busybox"\n', encoding="utf-8")
+    diagnostics.clear()
+
+    HostSetup(runner=_FakeRunner(), os_release=osr).run()
+
+    items = [
+        i for i in diagnostics.default_log().items() if i.code == "setup.step_failed"
+    ]
+    assert len(items) == 1, items
+    assert 'os-release ID and ID_LIKE "tinycore busybox"' in items[0].detail
+    assert items[0].argv == ()
+    diagnostics.clear()

@@ -60,7 +60,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from platterpus import cache_check_plan, drive_report
+from platterpus import cache_check_plan, drive_report, help_content, tested_drives
 from platterpus.adapters.rip_backend import RipBackend
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
@@ -202,6 +202,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._saved_offset: int | None = saved_offset
         self._saved_offset_confirmed: bool = False
         self._drive_name: str = drive_label or "this drive"
+        # Vendor and model as given, "" when not known: whether the project has
+        # tested this drive is read from it (`tested_drives`, KDD-53).
+        self._drive_label: str = drive_label
         # The drive's declarations are read once, then saved (R152); a review
         # reads them again (R310).
         self._review_reasons: tuple[str, ...] = tuple(review_reasons)
@@ -785,7 +788,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             )
         else:
             outcome = "Done." if result.ok else "Finished with issues."
-            summary = _format_result(result)
+            summary = _with_report_lines(
+                _format_result(result), result, self._drive_label
+            )
         self._status_label.setText(outcome)
         self._show_results(summary)
         # Detection ran for up to a minute with focus elsewhere — announce the
@@ -938,9 +943,32 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         super().closeEvent(event)  # type: ignore[arg-type]
 
 
+def _with_report_lines(summary: str, result: DriveSetupResult, drive: str) -> str:
+    """``summary``, then how to tell us about this drive (KDD-53, TASKS R404).
+
+    Two lines, each only when it applies: a drive the project has not tested
+    gets :data:`tested_drives.UNTESTED_DRIVE_LINE` (named and not on the list;
+    a drive we cannot name is not called untested), and a run that finished
+    with issues gets ``help_content.REPORT_NEXT_STEP``, so a failure on a drive
+    we have never seen ends on what to send rather than on the failure.
+    """
+    lines = [summary] if summary else []
+    untested = tested_drives.untested_line(drive)
+    if untested:
+        lines.append(untested)
+    if not result.ok:
+        lines.append(help_content.REPORT_NEXT_STEP)
+    return "\n".join(lines)
+
+
 def _format_result(result: DriveSetupResult) -> str:
     """Build the human-readable summary block for the dialog."""
     lines: list[str] = []
+
+    if result.failure is not None:
+        # A step raised something nobody expected, and the run stopped there
+        # (KDD-53): its own words, so the user can report what happened.
+        lines.append(f"✖ Drive setup stopped: {result.failure}")
 
     if result.offset is not None:
         agreed = f" ({result.offset_detail})" if result.offset_detail else ""

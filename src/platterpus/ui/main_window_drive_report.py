@@ -27,7 +27,13 @@ from typing import TYPE_CHECKING, Final
 
 from PySide6.QtGui import QGuiApplication
 
-from platterpus import __version__, drive_report, drive_speed_chart, paths
+from platterpus import (
+    __version__,
+    drive_report,
+    drive_setup_record,
+    drive_speed_chart,
+    paths,
+)
 from platterpus.build_info import self_invocation
 from platterpus.ui.drive_report_dialog import DriveReportDialog
 from platterpus.ui.main_window_shared import MainWindowShared
@@ -58,7 +64,11 @@ class DriveReportMixin(MainWindowShared):
         history as read, ``(probes, why none)``; read here when not given."""
         probes, why = history or drive_speed_chart.saved_probes(paths.LOG_DIR)
         report = drive_report.render(
-            self._drive_profiles.all(), app_version=__version__
+            self._drive_profiles.all(),
+            app_version=__version__,
+            # Drive setup's kept raw records, named and located (KDD-53, R404):
+            # a listing of the logs folder, as small a read as the history's.
+            kept=drive_setup_record.kept_in_logs(),
         )
         return (
             f"{report}\nREAD-SPEED CAP, PROBE BY PROBE (charted in the window)\n"

@@ -35,6 +35,7 @@ from dataclasses import dataclass, replace
 from typing import Final
 
 from platterpus.drive_media import EMPTY, OPEN
+from platterpus.help_content import REPORT_NEXT_STEP
 
 #: Automatic retries after a failed disc read, per request (a drive change, a
 #: Rescan, an insertion). Two: each failure mode above clears on the first retry
@@ -192,6 +193,9 @@ def given_up_text(friendly: str, blocker: str, attempts: int) -> str:
         lines.append(f"(Read {attempts} times; {blocker}.)")
     elif blocker not in (BLOCKED_BY_NO_DISC, BLOCKED_BY_FAILURE_KIND):
         lines.append(f"(Not retried automatically: {blocker}.)")
+    # How to tell us (KDD-53, R404); not for an empty tray, which is no fault.
+    if blocker != BLOCKED_BY_NO_DISC:
+        lines.append(REPORT_NEXT_STEP)
     return "\n".join(lines)
 
 
