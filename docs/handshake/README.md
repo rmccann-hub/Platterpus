@@ -282,6 +282,16 @@ convention changed at round 8** — see below — so both spellings exist and ne
 retro-renamed, because a path already cited in committed correspondence is a string other
 documents depend on.
 
+**Where the files are now (HR-2, from 2026-10-14).** On `main` each folder below keeps
+only its `README.md`, the index of what it held. The files themselves moved byte for byte
+to the `evidence` branch (`../cyanrip-handshake.md` §7.4b; the folders are
+`scripts/evidence_manifest.py`'s `MOVING_FOLDERS`, `outbound/artifacts/` among them, all
+but `lsl-amendments-1.md`), and each has a row in `docs/evidence-manifest.tsv` naming
+the evidence commit that holds it. Runs from round 33 on were filed straight to
+`evidence`: `artifactsround33/` and `artifactsround34/` keep a README here, and later
+rounds' folders are on `evidence` only. A test reads a moved file only through
+`tests/evidence_paths.py`. So "holds" below describes the folder on `evidence`.
+
 - **`artifacts-round-07-lap-29/`** — the older form, `round-NN-lap-LL-<kind>-g<build>.<ext>`,
   `<build>` being the commit the artifact's **own banner** asserts, never the one a lap file
   names it by. Holds the 2026-08-04 rig rip (log, auto-fix addendum, cue, rendered
