@@ -109,6 +109,11 @@ class UnknownAlbumDialog(CenteredDialog):
         self._submit_url: str = submit_url
         self._open_url: OpenUrlFn | None = open_url
         self._submit_button: QPushButton | None = None
+        # Which disc scan asked this (the window's read-request count), and
+        # whether a newer scan closed it unanswered (TASKS R400), as the release
+        # picker carries them: a superseded offer is nobody's Cancel.
+        self.scan_request: int = 0
+        self.superseded: bool = False
         self.setWindowTitle(UNKNOWN_ALBUM_ACTION)
         self.setModal(True)
 

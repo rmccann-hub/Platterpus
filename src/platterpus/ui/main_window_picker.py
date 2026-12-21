@@ -18,7 +18,8 @@ owns the track table, `_rip_holds_the_track_table`).
 **The no-match offer waits the same way** (`_hold_unknown_album_offer`): when a
 lookup finds nothing, the offer to rip the disc as an unknown album can hold too.
 It is keyed on the disc scan rather than the disc, one offer per scan, and a
-newer scan drops it.
+newer scan drops it while it waits and closes it once it is open
+(`_close_superseded_unknown_offer`, TASKS R400), as it closes the picker.
 
 **So do CTDB's albums (TASKS R209)**, under CD-TEXT's conditions (below).
 
@@ -64,6 +65,10 @@ class ReleasePickerMixin(CtdbCoverMixin):
     #: open on it; None when neither. A class default, so `MainWindow.__init__`
     #: (at its size cap) needs no line for it.
     _unknown_offer_held_for: int | None = None
+    #: The no-match offer on screen now, so a newer disc scan can close it
+    #: (`_close_superseded_unknown_offer`); None when none is open. A class
+    #: default for the same reason as the line above.
+    _open_unknown_offer: UnknownAlbumDialog | None = None
 
     def open_unknown_album_dialog(self) -> bool:
         """Show the Unknown Album confirmation. Returns True if accepted.
@@ -88,14 +93,30 @@ class ReleasePickerMixin(CtdbCoverMixin):
             ctdb_offer=ctdb_offer,
             ctdb_sentence=ctdb_sentence,
         )
+        dialog.scan_request = self._disc_retries.request
         # A late CTDB answer reaches the section while the dialog is open (R209);
         # asked of the dialog only when it has one, as `use_cd_text` is below.
         offers_ctdb = ctdb_offer is not None or bool(ctdb_sentence)
         self._ctdb_open_section = dialog.ctdb_section() if offers_ctdb else None
+        waited_from = time.monotonic()
+        # Restored, not cleared, as the picker's is (`_ask_release_picker`).
+        outer_offer = self._open_unknown_offer
+        self._open_unknown_offer = dialog
         try:
             accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
         finally:
             self._ctdb_open_section = None
+            self._open_unknown_offer = outer_offer
+        if dialog.superseded:
+            # Nobody answered it, so it is not the person's Cancel, and nothing
+            # of it is applied: the disc in the drive now is the newer scan's.
+            log.info(
+                "unknown-album offer for scan %d closed unanswered after %.1fs: a "
+                "newer disc scan superseded it and asks again",
+                dialog.scan_request,
+                time.monotonic() - waited_from,
+            )
+            return False
         if not accepted:
             return False
         self._rip_controls.set_unknown_mode(True)
@@ -295,6 +316,33 @@ class ReleasePickerMixin(CtdbCoverMixin):
             "closing the release picker for disc %r unanswered: a new disc scan "
             "supersedes it",
             self._mb_picker_open_for,
+        )
+        dialog.superseded = True
+        dialog.reject()
+
+    def _close_superseded_unknown_offer(self) -> None:
+        """A new disc scan was asked for: close the "Rip as unknown album" offer
+        an older scan left open, unanswered (TASKS R400).
+
+        The picker's sibling, closed at the same point for the same reason. The
+        offer is about the disc the older scan read. Left open, a Yes given after
+        the newer disc went in set unknown-album mode on the NEWER disc, which
+        `_start_disc_info` had just cleared for it. In the owner's Full acceptance
+        run of 2026-12-19, disc PKt4…'s offer opened at 13:20:59Z and stayed open
+        after the damaged disc went in, until the run's unanswered-dialog guard
+        closed it at 13:22:29Z; a person at the window would have faced it.
+
+        Only an offer still on screen is closed. One the person has answered is
+        hidden, and their answer stands. `superseded` tells
+        `open_unknown_album_dialog` that this close was not the person's Cancel.
+        """
+        dialog = self._open_unknown_offer
+        if dialog is None or not dialog.isVisible():
+            return
+        log.info(
+            "closing the unknown-album offer for scan %d unanswered: a new disc "
+            "scan supersedes it",
+            dialog.scan_request,
         )
         dialog.superseded = True
         dialog.reject()

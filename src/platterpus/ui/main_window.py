@@ -1531,6 +1531,7 @@ class MainWindow(
         if not automatic_retry:
             self._begin_disc_request()
             self._close_superseded_picker()
+            self._close_superseded_unknown_offer()
 
         # A new disc scan resets unknown-album mode: it latches True when a disc
         # can't be identified (the auto-offer / Rip → Rip as unknown album…), and if it
