@@ -38,7 +38,8 @@ measured", in the line's own words, with nothing sent and nobody asked.
 stopped on *Drive media changed* at 16:25:43Z, the app read the tray open 2 s
 after the rip ended, and the step said *nobody pressed the button*. So
 :func:`press_words` weighs cyanrip's line (:func:`media_changed`) and the app's
-media poll after the rip, and says what neither can tell.
+media poll after the rip, and says what neither can tell; and since TASKS R402
+the rip's own record (``locked_eject_record``) says what the drive reported.
 """
 
 from __future__ import annotations
@@ -53,9 +54,11 @@ from platterpus.parsers.cyanrip_run_notes import (
     TRAY_LOCK_NOT_HELD,
     read_tray_lock,
 )
+from platterpus.uiscript import locked_eject_record as ler
 
 if TYPE_CHECKING:
     from platterpus.drive_tray import TrayCycle
+    from platterpus.uiscript.locked_eject_record import TrayLockRecord
 
 #: The flag whose presence in the live rip's argv both asks need.
 LOCK_TRAY_FLAG: Final[str] = "--lock-tray"
@@ -221,46 +224,41 @@ def press_words(
     *,
     changed: bool = False,
     opened_after_s: float | None = None,
+    record: TrayLockRecord | None = None,
 ) -> str:
     """The press's clause (R397). ``tray_open``: found open after the rip;
     ``changed``: :data:`MEDIA_CHANGED_WORDS` in its output; ``opened_after_s``:
     when, after the rip ended, the app's media poll first read the tray open. The
-    poll sleeps while a rip holds the drive, so neither says when it opened."""
+    poll sleeps while a rip holds the drive, so neither says when it opened;
+    ``record``, the rip's own record (R402, ``locked_eject_record``), can."""
     said = (
         "you said you pressed it" if answered else "nobody clicked the console's button"
     )
     opened = opened_after_s is not None or tray_open
+    reported = record is not None and record.tray_open_reported is True
     when = (
         f"the tray was first read open {opened_after_s:.0f} s after the rip ended"
         if opened_after_s is not None
         else "the tray was found open after the rip ended"
     )
-    unknown = (
-        "the app does not read the tray while a rip holds the drive, so whether "
-        "the lock kept it shut until the rip let go is not determined"
-    )
+    seen = [when, ler.record_clause(record)] if opened else [ler.record_clause(record)]
+    held = ler.with_notes("the tray stayed SHUT: the drive's lock held", record)
     if changed:
         head = (
             "a press reached the drive under the lock: cyanrip stopped the rip on "
             f"the drive's media-change report ('{MEDIA_CHANGED_WORDS}') after the "
             f"press was asked for ({said})"
         )
-        if opened:
-            return f"{head}; {when}; {unknown}"
-        return f"{head}; the tray stayed SHUT: the drive's lock held"
-    if opened:
-        return (
-            f"THE TRAY WAS OPEN after the rip ({said}; the rip reported no media "
-            f"change); {when}; {unknown}"
-        )
+        return "; ".join([head, *seen]) if opened or reported else f"{head}; {held}"
+    if opened or reported:
+        lead = f"THE TRAY WAS OPEN {'after' if opened else 'during'} the rip"
+        return "; ".join([f"{lead} ({said}; the rip reported no media change)", *seen])
     if answered:
-        return (
-            "the drive's eject button was pressed and the tray stayed SHUT: the "
-            "drive's lock held"
-        )
-    return (
+        return f"the drive's eject button was pressed and {held}"
+    return ler.with_notes(
         f"not measured: nobody said they pressed the button within {seconds} s, the "
-        "rip reported no media change, and the tray stayed shut"
+        "rip reported no media change, and the tray stayed shut",
+        record,
     )
 
 
