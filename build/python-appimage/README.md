@@ -98,8 +98,8 @@ by the folder's own name, merging into folders already there (`app.py:293-301`,
 
 When `DEPENDENCIES.md` bumps a pin, update **both** `pyproject.toml`
 `[project].dependencies` (what dev/pipx installs resolve) and the matching
-`requirements.txt` line here (what the AppImage bundles; `~=` form — see the
-operator note above) in the same commit, so the three stay in lockstep.
+`requirements.txt` line here (what the AppImage bundles; `~=` form — see `requirements.txt` under
+*Files* above) in the same commit, so the three stay in lockstep.
 
 Then regenerate the locks in the same commit — `bash build/lock-requirements.sh`
 — so `requirements.lock` names the new version and its hashes, or the next
