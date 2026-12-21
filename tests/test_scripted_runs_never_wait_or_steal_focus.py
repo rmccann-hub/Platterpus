@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from platterpus.ui import message_boxes as _message_boxes
 from platterpus.ui.dialogs import quiet_presentation as centering
 from platterpus.ui.dialogs.auto_center import DialogCenterFilter
 from platterpus.uiscript.report import Outcome
@@ -40,6 +41,9 @@ from platterpus.uiscript.script import parse
 from platterpus.uiscript.unanswered_dialog_guard import UNANSWERED_DIALOG_TIMEOUT_S
 
 _SRC: Final[Path] = Path(__file__).resolve().parents[1] / "src" / "platterpus"
+#: The real `question`, taken at import: `tests/conftest.py` puts a non-blocking
+#: stand-in on the module for every test, and the mark is the real one's to set.
+_REAL_QUESTION: Final = _message_boxes.question
 
 
 @pytest.fixture(autouse=True)
@@ -107,6 +111,90 @@ def test_a_dialog_nobody_answers_is_cancelled_and_recorded_as_a_fail() -> None:
     finally:
         box.done(0)
         window.deleteLater()
+
+
+def _quit_question(parent: QWidget, asked: str) -> QMessageBox:
+    """The window's "Quit Platterpus?", built as `message_boxes.question` builds
+    it, shown modal without blocking; ``asked`` is its mark, or "" for none."""
+    from platterpus.ui import message_boxes
+
+    box = message_boxes.build(
+        QMessageBox.Icon.Question,
+        parent,
+        "Quit Platterpus?",
+        "Quitting now stops the acceptance test. Quit anyway?",
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No,
+    )
+    if asked:
+        box.setProperty(message_boxes.IN_ANSWER_TO_PROPERTY, asked)
+    box.setWindowModality(Qt.WindowModality.ApplicationModal)
+    box.show()
+    QApplication.processEvents()
+    return box
+
+
+def test_a_quit_a_person_asked_for_is_declined_and_recorded_as_info() -> None:
+    """TASKS R398: L3441 on 2026-12-19. The owner closed the window at 03:31:30Z;
+    the app asked "Quit Platterpus?", nobody answered, and the guard closed it
+    as a FAIL, "a defect in the script or the app". It was a person's request the
+    run declined: still Cancel, recorded as INFO naming the request."""
+    runner, window = _runner()
+    box = _quit_question(window, "a close of the window from outside the app")
+    try:
+        runner._close_dialog_nobody_answered(now=1000.0)
+        runner._close_dialog_nobody_answered(now=1000.0 + UNANSWERED_DIALOG_TIMEOUT_S)
+        QApplication.processEvents()
+        assert not box.isVisible()
+        assert box.result() == QDialog.DialogCode.Rejected, "Cancel keeps the run"
+        record = runner._report.steps[-1]
+        assert record.outcome is Outcome.INFO, record
+        assert record.source.startswith("(a request from outside the run, declined)")
+        assert "answering a close of the window from outside the app" in record.detail
+        assert "not a defect in the script or the app" in record.detail
+        assert "Quitting now stops the acceptance test" in record.detail
+        assert runner._report.ok, "a person's declined request fails nothing"
+    finally:
+        box.done(0)
+        window.deleteLater()
+
+
+def test_the_same_question_raised_by_the_app_on_its_own_is_still_a_defect() -> None:
+    """The mark, not the title, says a person asked: the same box without it is
+    one nobody predicted, so it stays a FAIL."""
+    runner, window = _runner()
+    box = _quit_question(window, "")
+    try:
+        runner._close_dialog_nobody_answered(now=0.0)
+        runner._close_dialog_nobody_answered(now=UNANSWERED_DIALOG_TIMEOUT_S)
+        record = runner._report.steps[-1]
+        assert record.outcome is Outcome.FAIL, record
+        assert "a defect in the script or the app" in record.detail
+        assert not runner._report.ok
+    finally:
+        box.done(0)
+        window.deleteLater()
+
+
+def test_question_keeps_what_it_answers_on_the_box(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`message_boxes.question(..., in_answer_to=...)` marks the box it shows;
+    without the keyword the box carries no mark."""
+    from platterpus.ui import message_boxes
+
+    shown: list[QMessageBox] = []
+
+    def _no_wait(box: QMessageBox) -> QMessageBox.StandardButton:
+        shown.append(box)
+        return QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(message_boxes, "_run_modal", _no_wait)
+    _REAL_QUESTION(None, "Quit Platterpus?", "Quit anyway?", in_answer_to="File → Quit")
+    _REAL_QUESTION(None, "Something else?", "Go on?")
+    marks = [b.property(message_boxes.IN_ANSWER_TO_PROPERTY) for b in shown]
+    assert marks[0] == "File → Quit"
+    assert marks[1] in (None, ""), marks
 
 
 def test_a_dialog_is_given_the_whole_timeout_first() -> None:

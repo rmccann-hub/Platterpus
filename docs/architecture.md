@@ -1445,7 +1445,9 @@ scripted run carries two guarantees that do not depend on the caller: a dialog o
 the app's left unanswered for 90 s is closed with **Cancel** and recorded as a
 **FAIL** naming it (`uiscript/unanswered_dialog_guard.py`; Cancel because it is
 the answer that changes nothing, FAIL because a silent click would hide the
-defect), and windows are shown **without taking focus or coming to the front**
+defect; a question the app asked in answer to a request from outside the run,
+such as a person closing the window, carries `message_boxes.IN_ANSWER_TO_PROPERTY`
+and is recorded INFO, a request the run declined, TASKS R398), and windows are shown **without taking focus or coming to the front**
 (`ui/dialogs/quiet_presentation.py`: `present_quietly`; ask for the front only through
 `bring_to_front`, which `tests/test_scripted_runs_never_wait_or_steal_focus.py`
 holds every `activateWindow()` to). A step that waits for a result must wait for

@@ -61,6 +61,13 @@ log = logging.getLogger(__name__)
 _FIRST_BUTTON_BIT: Final[int] = QMessageBox.StandardButton.FirstButton.value
 _LAST_BUTTON_BIT: Final[int] = QMessageBox.StandardButton.LastButton.value
 
+#: The Qt property a question carries when the app asks it in answer to a
+#: request from outside a scripted run (a person closing the window): what that
+#: request was. The run's 90 s guard reads it, so a box it closes is recorded as
+#: a request the run declined, not as a defect (TASKS R398,
+#: ``uiscript/unanswered_dialog_guard.py``).
+IN_ANSWER_TO_PROPERTY: Final[str] = "platterpusInAnswerTo"
+
 
 def build(
     icon: QMessageBox.Icon,
@@ -207,8 +214,16 @@ def question(
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
     ),
     default_button: QMessageBox.StandardButton = QMessageBox.StandardButton.NoButton,
+    *,
+    in_answer_to: str = "",
 ) -> QMessageBox.StandardButton:
-    """``QMessageBox.question``, with the text shown as written."""
-    return _run_modal(
-        build(QMessageBox.Icon.Question, parent, title, text, buttons, default_button)
-    )
+    """``QMessageBox.question``, with the text shown as written.
+
+    One keyword past Qt's own arguments: ``in_answer_to``, said when the app asks
+    because someone outside a scripted run asked something of it (TASKS R398),
+    kept on the box as :data:`IN_ANSWER_TO_PROPERTY`.
+    """
+    box = build(QMessageBox.Icon.Question, parent, title, text, buttons, default_button)
+    if in_answer_to:
+        box.setProperty(IN_ANSWER_TO_PROPERTY, in_answer_to)
+    return _run_modal(box)
