@@ -1,0 +1,144 @@
+PLATTERPUS BUNDLE
+=================
+
+created            20261222T230617Z
+platterpus         0.7.139
+build              362d392
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-gb01dfff ONLY — the build under test
+album folder       (none)
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      /tmp/.mount_platteepaoeh/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt
+  album folders          0
+  album folders dropped  0
+  album folders examined 0
+  overread after the run off
+  post-rip checks at packing every post-rip check had finished
+  rip at the end of the run no rip was reading when the run ended
+  ripper -j records      0 found in the rips folders
+  ripper -j records missing none named by 0 rip report(s)
+  ripper processes when packed STILL RUNNING: 497541 cyanrip, 498495 cyanrip
+  rips made by this run (its own record) 0 rip(s): 0 app rip(s) and 0 cyanrip rip(s) into 0 folder(s)
+  run ended              the console was closed
+  run outcome            ⚠ The run DID NOT COMPLETE — the console was closed. 148 of 2735 step(s) passed, 2587 failed, 0 never ran. The steps after the stop measured nothing.
+  run size               full
+  run verdict            pass 148, fail 0, error 0, skipped 0, blocked 2587, unreachable 0, info 3
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/platterpus-rig/platterpustestsession20261222t230617z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         0
+  sources collected      8
+  sources failed         0
+  sources older than the session 5
+  stopped cyanrip calls' readers at packing no cyanrip call was stopped with a drive open, so none was waited for
+  test                   full
+  your settings          restored after the run; it had changed output_dir: the run had '~/platterpus-rig/platterpustestsession20261222t230617z/rips', yours is '~/Music/rips'; auto_launch_picard: the run had False, yours is True; fetch_lyrics: the run had False, yours is True; max_retries: the run had 5, yours is 10; secure_rerip_matches: the run had 2, yours is 3; m3u_playlist: the run had False, yours is True; rip_goal: the run had 'fast_verified', yours is 'custom'; update_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (22 file(s))
+----------------------------------------
+  session/artifacts/02platterpus/log.txt                  7646480 B
+  session/artifacts/08platterpus/drive-speed-history.jsonl     147361 B
+  session/artifacts/09platterpus/run-section-times.jsonl      25331 B
+  session/artifacts/10platterpus/drivesetuppioneerbdrwbdr209d20261222t045529z.json      41954 B
+  session/artifacts/11platterpus/config.toml                 1459 B
+  session/run/dialogdependencies.png                        41944 B
+  session/run/dialogdiagnostics.png                        111031 B
+  session/run/dialogdrive.png                              121920 B
+  session/run/dialogsettings.png                           150202 B
+  session/run/dialogsettingsok.png                         150202 B
+  session/run/report.json                                 1281031 B
+  session/run/transcript.txt                               196844 B
+  session/transcript.txt                                   196844 B
+  COMPONENTS.json                                            1678 B
+  DIAGNOSTICS.txt                                           56241 B
+  RIPLOGS.txt                                                1425 B
+  SETTINGS.json                                              3424 B
+  SOURCES.txt                                                5296 B
+  UNGRADED.txt                                               5402 B
+  WINDOWS-TO-FRONT.txt                                       1184 B
+  drive-report.txt                                           1430 B
+  drive-speed-history.svg                                   23064 B
+
+NOT INCLUDED (0 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  (nothing was excluded)
+
+SHA-256 OF EVERY INCLUDED MEMBER (22), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+abd5111080d810967b23d13346a67aee4a659dbd9b86d69f3bd2d76fd2bb9ea3  session/artifacts/02platterpus/log.txt
+165b322a78435325edc014bb8ead2ebc71ae646416faf20dd9e48ff9c7f0a969  session/artifacts/08platterpus/drive-speed-history.jsonl
+920905a47fab56392f820806787c7dcf6b1c0fec16b2260f3f8a63f31068eeaf  session/artifacts/09platterpus/run-section-times.jsonl
+85cff3d75c61a1aff2a1c76c7f43d6af51af6d07c5535b432cc159b9ceda3f33  session/artifacts/10platterpus/drivesetuppioneerbdrwbdr209d20261222t045529z.json
+c2b5a8e9ea8e5235f9c2264d08e8ff513b2e5e391cd1aaebb89197e62c43afba  session/artifacts/11platterpus/config.toml
+9701028c162e0b0a597dff090eec2531b668853511bb1895d9ec402b9c67bac0  session/run/dialogdependencies.png
+a277d1b72fac5c255f70b99d3ac8b6df7a4c21bf75b8e03f5ed0b840509cf87b  session/run/dialogdiagnostics.png
+262fb3116f0ded72cc8ccab8c998f6e63ba04aa77e395de4f015bd5bb14211f1  session/run/dialogdrive.png
+b9aea6559e484b8e045b31344bb60562e44ccc8bfee140d94aab4e84b902e218  session/run/dialogsettings.png
+b9aea6559e484b8e045b31344bb60562e44ccc8bfee140d94aab4e84b902e218  session/run/dialogsettingsok.png
+3d344189d98c55dfcae29bde65a5a3130f18d4868d64151f81a04d354d493883  session/run/report.json
+cc3197f6a63f53238890c7e57f8d78ede7921ddd6092ba0fe92f650f7fed3312  session/run/transcript.txt
+cc3197f6a63f53238890c7e57f8d78ede7921ddd6092ba0fe92f650f7fed3312  session/transcript.txt
+95a0a0db4b4106452505a16efa155a976e0b60a52bcde5f889dae1b9993ed147  COMPONENTS.json
+757195f3c7c30d0f34fceb446cec1eb9d7fbb59cb597dac3f709cfbdaba2b1fb  DIAGNOSTICS.txt
+3d356a0cda3798dff5777ed44dafdbd68ab3156ec97c06bf7fbd3b20d30a240a  RIPLOGS.txt
+36153bdebd60f2279673d10b6125a2890c0f29911997ef75e3d1e095a1c1ff6b  SETTINGS.json
+a271bd2db4efd75993d93f0d3079be7b04bc983903becbbc4ba0aa8b0662226c  SOURCES.txt
+ae28cb7e90aa3ac41b90bad4d459de49f39a708c2b0c2775f98a4c1d14538840  UNGRADED.txt
+33ee71464332b177509040ad836caa03a77bef2f8ab85f1bd8e18f8ad4064513  WINDOWS-TO-FRONT.txt
+a8389a4cbc1dbd2c1446faf00b50062778f4d8de1e7b85a2bdee4fef17e45853  drive-report.txt
+e95f15ed39dbd1050de81fa42da9bd287784be4669e4a2449cedc62f885dad47  drive-speed-history.svg
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 1956 home path(s), 119 hostname(s), names not checked (no list) in 8 member(s), and 3 in this manifest's own text
+  session/artifacts/02platterpus/log.txt               1898 replaced, 88 hostname(s), 0 name(s); sha256 before replacement 80a7e6fb3b8d106d55679f2485c114de27739489b121ba4a52ba5915f58cf7a5
+  session/artifacts/11platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 181542edc810e0301f63e9112656be7792b3d278d6fe13925f446bc6024f6097
+  session/run/report.json                              12 replaced, 15 hostname(s), 0 name(s); sha256 before replacement b7e770f9edd5e4ebe581b5e53b11ae065cbb62ae664825fa22a30326922239e5
+  session/run/transcript.txt                           12 replaced, 8 hostname(s), 0 name(s); sha256 before replacement d68306d57dd482627a578934aedb1db41cc80b3f91f111bdd4d63739ae1e98f3
+  session/transcript.txt                               12 replaced, 8 hostname(s), 0 name(s); sha256 before replacement d68306d57dd482627a578934aedb1db41cc80b3f91f111bdd4d63739ae1e98f3
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 4f857c706a62976a8d02f457793f4ea682d93a68d980dd4ca4f1b7746e0e0a57
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 1ef0350f2b4be53e22aa0f70683af5987f057ba7fbb85b86ba1449cb407105a4
+  SOURCES.txt                                          15 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 7aea288da235a41ffa4a90a941d03dabf80b79a0c91a6fc7ce9604d163917866
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+DRIVE SERIAL NUMBERS MASKED WITH *
+----------------------------------------
+  A drive's serial number (GET CONFIGURATION feature 0108h, and the same
+  value wherever else a member carries it, as hex or as text) became * of
+  the same length as each member was written; every other byte of the
+  drive's answers is as the drive gave it. The files on the machine that
+  wrote this bundle keep the serial; only this copy hides it.
+  drive serial: 1 masked in 1 member(s)
+  session/artifacts/10platterpus/drivesetuppioneerbdrwbdr209d20261222t045529z.json 1 masked; sha256 before replacement 148e7190c77621d7853aa008d998e3615ba3f61f6d24c2b15a0ab8bf144e7c02
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .jsonl .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 268435456 B across the whole payload, and the
+newest 20 bundles of each kind are kept in the folder
+of files to send.
