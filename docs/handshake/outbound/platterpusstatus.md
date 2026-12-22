@@ -26,7 +26,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
 STATUS-ROUND: 46, OPEN: your lap 1 OPEN and our lap 2 OPEN; round 46 reviews .39, on your beta channel at b01dfff (your lap 7 S2), and closes on our owner's Full acceptance run of .39 with our 0.7.138 (your lap 1 S29, our lap 2 S19); our FORK_PIN is 6366c07
-STATUS-LAPS: newest sent round-46-lap-10.md (ours), round-46-lap-11.md (theirs); next round 46 lap 12 (ours); held none
+STATUS-LAPS: newest sent round-46-lap-10.md (ours), round-46-lap-11.md (theirs); next round 46 lap 12 (ours); held 12 carrying your S5, S7 and S10 answered, our serial sentences corrected, X7's words fixed (R408), and our owner's one-disc run of 2026-12-22, whose Close the console step did not run, until our owner releases it
 STATUS-RELEASED: 0.7.139 at 362d392, 2026-12-21
 STATUS-RELEASE-NEXT: 0.7.140, only on our owner's word, carrying R408 (your lap 11 S10) and what our owner's Close the console test brings; pins 6366c07, reviews b01dfff
 STATUS-RUN-NEXT: b01dfff with 0.7.139; waiting on our owner's Close the console test, the stand-alone Close the console mid-rip, by hand with the reference disc in; our owner's one-disc Full acceptance run of 2026-12-22 on 0.7.139 ended with its own Z9 not run, the rip reading to its end with the console still open

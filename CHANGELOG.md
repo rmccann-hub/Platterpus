@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **Round 46: the fork's lap 11 is filed and our lap 12, the answer to it, is written and held** (contributor-facing). Lap 12 agrees with the fork on two of our sentences about your drive's serial number: our search covered only the files we refiled, and our count of the fork's files holding it was 2,616, not 2,964, because it split file names on their spaces. It fixes the eject-button step's words (R408) and files your one-disc run of 2026-12-22, which passed every step it could run. Its *Close the console* step did not run, so the round still waits on that test.
+
 ### Fixed
 
 - **The test that asks you to press the eject button during a rip no longer says the tray stayed shut** (TASKS R408; the cyanrip fork's round 46 lap 11 S10, and your one-disc Full acceptance run of 2026-12-22). Nothing the app reads during a rip can show the tray shut or the drive's lock holding, so the step now says *the tray was not seen open*, then what the rip's own record shows, and *not determined* where it shows nothing.
