@@ -1,0 +1,99 @@
+cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 3 -N --consumer platterpus/0.7.139 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1457 --reread-until-accuraterip 2 --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261222T061726Z-y6ml9p41.txt -c 1/1 -a "album=sigterm reread 20261222t045458 platterpus-fork-gb01dfff:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086:work=Roxanne:composer=Sting" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089:work=Can’t Stand Losing You:composer=Sting" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170:work=Message in a Bottle:composer=Sting" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175:work=Walking on the Moon:composer=Sting" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148:work=Don’t Stand So Close to Me:composer=Sting" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154:work=De Do Do Do, De Da Da Da:composer=Sting" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127:work=Every Little Thing She Does Is Magic:composer=Sting" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128:work=Invisible Sun:composer=Sting" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126:work=Spirits in the Material World:composer=Sting" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110:work=Every Breath You Take:composer=Sting" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111:work=King of Pain:composer=Sting" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112:work=Wrapped Around Your Finger:composer=Sting" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252:work=Don’t Stand So Close to Me:composer=Sting" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253:work=Message in a Bottle:composer=Sting" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261222T061727Z.json
+Handshake:      round 46 lap 1 OPEN, verdict OPEN -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.139
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Re-read limit:  1457 s a track, checked between whole-track reads
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    14
+Tracks to rip:  3
+DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+CDDB ID:        E20DFE0E
+Disc MCN:       none (libcdio returned none)
+Album:          sigterm reread 20261222t045458 platterpus-fork-gb01dfff
+Album artist:   The Police
+AccurateRip ID: 001d420f-013bb370-e20dfe0e
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     59:42.57
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    160 frame pregap in track 2, merging into track 1
+    158 frame pregap in track 4, merging into track 3
+    115 frame pregap in track 5, merging into track 4
+    105 frame pregap in track 7, merging into track 6
+    85 frame pregap in track 8, merging into track 7
+    95 frame pregap in track 9, merging into track 8
+    147 frame pregap in track 10, merging into track 9
+    90 frame pregap in track 13, merging into track 12
+    117 frame pregap in track 14, merging into track 13
+
+Pregap searches:
+    track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 10 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 114 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 56 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran
+    track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+
+Stopping, ripping incomplete!
+Album integrated loudness (R128): unknown (no audio track finished)
+Album loudness range (R128):      unknown (no audio track finished)
+Album sample peak level:          unknown (no audio track finished)
+Album true peak level:            unknown (no audio track finished)
+Tracks ripped accurately: 0/1
+
+Paranoia status counts:
+  READ:          1394
+  VERIFY:        95
+  OVERLAP:       20
+
+Ripping errors: 0
+Encoder errors: not applicable; no whole track was encoded
+Partial files:  1 track (3), read not completed; encoder failures: none
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (interrupted by SIGTERM, 0 of 14 tracks)
+Interrupted at: track 3, mid-read
+Output folder:  The Police/sigterm reread 20261222t045458 platterpus-fork-gb01dfff
+Ripping finished at 2026-12-22T01:18:48-05:00
+Log FUN512: RdIKB.oeSDwNcpN5vQ2mObuE7lS_nWRcLHb53iZWmIulx2tAfdgBMsIddy2mud_cE5RryT9qRHD1RIWQqFk.KA

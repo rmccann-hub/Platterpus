@@ -1,0 +1,36 @@
+RIP LOGS IN THIS BUNDLE (TASKS R355, R375): each kind of rip counted
+apart, each count saying what it counts
+
+RIPS WITH A FOLDER OF THEIR OWN (an app rip's album folder, a scripted
+`cyanrip -D` rip's folder), which holds the rip's log:
+Rips this run made, by its own record: 90 rip(s): 41 app rip(s) and 49 cyanrip rip(s) into 47 folder(s); by design, 1 app rip(s) went into an earlier step's folder (the overwrite prompt's Replace) and 1 rip step(s) started no rip (its Cancel); so about 87 rip folder(s) to carry.
+By design, these `rip` steps owe no folder of their own (the overwrite prompt's answers, as the run recorded them, TASKS R401):
+  L818: app rip of 'overwrite answers 20261222t045458 platterpus-fork-gb01dfff': the overwrite prompt's Cancel started no rip, so no folder
+  L822: app rip of 'overwrite answers 20261222t045458 platterpus-fork-gb01dfff': the overwrite prompt's Replace ripped into L813's folder, so no folder of its own
+Rip folders this session's scan found: 87.
+Of those, carried here with their log: 87.
+Every rip folder the run's record names has its log here (87 carried for 87).
+
+CHASE RE-READS (the verified-read chase, TASKS R7, R375): each read one
+track alone into a temporary folder of its own, deleted after the read,
+so no rip folder holds its log and the counts above leave it out. Its
+log, whole and signed as cyanrip wrote it, is one section of its album's
+'<album>.platterpus-verified-read.txt', carried with the album's folder.
+Chase re-reads the rips' reports record: 121, in 9 rip(s).
+Their logs carried here: 121, in 9 file(s).
+Chase -j records carried: 121 (a read stopped before cyanrip exits leaves none, so this is a floor).
+  album/drivecap console close 20261222t045458 platterpus-fork-gb01dfff/drivecap console close 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/repeat rip 5 20261222t045458 platterpus-fork-gb01dfff/repeat rip 5 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/repeat rip 4 20261222t045458 platterpus-fork-gb01dfff/repeat rip 4 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/repeat rip 3 20261222t045458 platterpus-fork-gb01dfff/repeat rip 3 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 9 of 9 carried
+  album/repeat rip 2 20261222t045458 platterpus-fork-gb01dfff/repeat rip 2 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/repeat rip 1 20261222t045458 platterpus-fork-gb01dfff/repeat rip 1 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/secure reread 20261222t045458 platterpus-fork-gb01dfff/secure reread 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 15 of 15 carried
+  album/second reader 20261222t045458 platterpus-fork-gb01dfff/second reader 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 5 of 5 carried
+  album/full acceptance_ angle_bracket 20261222t04__terpus-fork-gb01dfff/full acceptance∶ angle‹bracket 20261222t045458 platterpus-fork-gb01dfff.platterpus-verified-read.txt: 17 of 17 carried
+Every chase re-read the reports record has its log here.
+
+NOT COUNTED HERE: a securing pass, whose log is carried beside its album's as '<album>.platterpus-securing-pass.txt'; and a `cyanrip -I` probe, which writes no log.
+
+WHICH RIPS LEFT NO LOG HERE, by script line (TASKS R363):
+  none: every rip of the run's record has its folder's log here.
