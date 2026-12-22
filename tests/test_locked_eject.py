@@ -73,11 +73,19 @@ def test_a_busy_refusal_is_the_kernels_and_never_the_drives_lock() -> None:
     assert le.request_words(True, "").startswith("THE TRAY OPENED")
 
 
-def test_the_press_says_held_opened_or_not_measured() -> None:
-    assert "the drive's lock held" in le.press_words(True, 120, tray_open=False)
+def test_the_press_says_not_seen_open_opened_or_not_measured() -> None:
+    """The fork's round 46 lap 11 S10: with no tray-open sense and no reading in
+    the rip, the words say the tray was not seen open, never that it stayed shut
+    or that the lock held."""
+    pressed = le.press_words(True, 120, tray_open=False)
+    assert pressed == (
+        "the drive's eject button was pressed and the tray was not seen open; "
+        f"{ler.NOT_DETERMINED}"
+    )
     assert le.press_words(False, 120, tray_open=False) == (
         "not measured: nobody said they pressed the button within 120 s, the rip "
-        "reported no media change, and the tray stayed shut"
+        "reported no media change, and the tray was not seen open; "
+        f"{ler.NOT_DETERMINED}"
     )
     # R397: a tray found open AFTER the rip says nothing about the lock while it
     # held, since the app does not read the tray while a rip holds the drive.
@@ -101,7 +109,7 @@ def test_a_media_change_is_a_press_the_drive_reported_not_nobody_pressing() -> N
     assert "the tray was first read open 2 s after the rip ended" in words
     assert "is not determined" in words and "not measured" not in words
     shut = le.press_words(True, 120, tray_open=False, changed=True)
-    assert shut.endswith("the tray stayed SHUT: the drive's lock held")
+    assert shut.endswith(ler.NOT_DETERMINED)
     assert "you said you pressed it" in shut
 
 
@@ -116,7 +124,7 @@ def test_a_media_change_without_the_tray_shown_open_names_no_press() -> None:
         assert words.startswith("cyanrip stopped the rip on the drive's media-change")
         assert f"('{le.MEDIA_CHANGED_WORDS}')" in words
         assert "what made the drive report it is not shown" in words
-        assert words.endswith("the tray stayed SHUT: the drive's lock held")
+        assert words.endswith(ler.NOT_DETERMINED)
 
 
 def test_cyanrip_s_media_change_stop_is_found_in_its_output() -> None:
@@ -300,7 +308,7 @@ def test_a_pressed_button_with_the_tray_shut_is_the_lock_holding(
     assert prompts == [le.PRESS_PROMPT]
     assert outcome is Outcome.INFO
     assert detail.startswith(
-        "the drive's eject button was pressed and the tray stayed SHUT"
+        "the drive's eject button was pressed and the tray was not seen open"
     )
     assert "the rip then ended: Done — all 3 tracks" in detail
     assert closed == [] and run.mixin.hand_prompt_line() == ""
@@ -526,7 +534,8 @@ def test_a_step_waits_for_the_row_then_asks_once_it_says_held(
     monkeypatch.setattr(drive_media, "probe_disc_status", lambda d: drive_media.DISC)
     outcome, detail = run.settle(end_rip_after=40, on_tick=tick)
     assert seen and seen[0] > 5, "the person was asked before the row said held"
-    assert "the drive's lock held" in detail
+    assert "pressed and the tray was not seen open" in detail
+    assert "lock held" not in detail  # the row says it was taken, not that it held
 
 
 def test_no_row_within_the_bound_is_not_measured(
@@ -715,16 +724,16 @@ def test_ascq_01h_is_no_disc_with_the_tray_closed_never_the_tray_open(
 def test_no_failed_reads_and_a_lock_still_on_claim_nothing_against_the_lock(
     lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Nobody clicked, cyanrip did not stop, the tray stayed shut: whether a
-    press happened is not determined, and no failed read is no claim at all."""
+    """Nobody clicked, cyanrip did not stop, the tray was not seen open: whether
+    a press happened is not determined, and no failed read is no claim at all."""
     records = _written(tmp_path, _record([], exit_bytes=_EXIT_LOCKED))
     _, detail = _press_under_a_record(
         monkeypatch, records, stop_on_media_change=False, read_open_after=False
     )
     assert detail.startswith(
         "not measured: nobody said they pressed the button within 0 s, the rip "
-        "reported no media change, and the tray stayed shut; the rip's own record "
-        "reads page 2Ah's Lock State 1 at the open and still 1 at exit"
+        "reported no media change, and the tray was not seen open; the rip's own "
+        "record reads page 2Ah's Lock State 1 at the open and still 1 at exit"
     ), detail
     assert "did not keep it shut" not in detail and "lock was off" not in detail
     assert "lock held" not in detail
@@ -843,5 +852,9 @@ def test_reading_any_record_never_raises_and_never_says_the_lock_held(
         assert clause and "lock held" not in clause
         if each.tray_open_reported is not True:
             assert "did not keep it shut" not in clause
-        words = le.press_words(False, 120, opened, changed=changed, record=each)
-        assert words and ("lock held" not in words or not opened)
+        # The fork's round 46 lap 11 S10: no branch, pressed or not, says the
+        # tray stayed shut or the lock held; nothing in a rip can show either.
+        for answered in (False, True):
+            words = le.press_words(answered, 120, opened, changed=changed, record=each)
+            assert words and "lock held" not in words, words
+            assert "stayed shut" not in words.lower(), words

@@ -242,7 +242,8 @@ def press_words(
         else "the tray was found open after the rip ended"
     )
     seen = [when, ler.record_clause(record)] if opened else [ler.record_clause(record)]
-    held = ler.with_notes("the tray stayed SHUT: the drive's lock held", record)
+    # Nothing in a rip shows the tray shut or the lock held (fork R46 lap 11 S10).
+    unseen = "; ".join(["the tray was not seen open", *seen])
     if changed:
         report = (
             f"the drive's media-change report ('{MEDIA_CHANGED_WORDS}') after the "
@@ -255,17 +256,16 @@ def press_words(
         return (
             f"cyanrip stopped the rip on {report}; what made the drive report it is "
             "not shown, since neither the rip's record nor the app's tray check shows "
-            f"the tray open; {held}"
+            f"the tray open; {'; '.join(seen)}"
         )
     if opened or reported:
         lead = f"THE TRAY WAS OPEN {'after' if opened else 'during'} the rip"
         return "; ".join([f"{lead} ({said}; the rip reported no media change)", *seen])
     if answered:
-        return f"the drive's eject button was pressed and {held}"
-    return ler.with_notes(
+        return f"the drive's eject button was pressed and {unseen}"
+    return (
         f"not measured: nobody said they pressed the button within {seconds} s, the "
-        "rip reported no media change, and the tray stayed shut",
-        record,
+        f"rip reported no media change, and {unseen}"
     )
 
 

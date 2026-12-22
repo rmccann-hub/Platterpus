@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Fixed
+
+- **The test that asks you to press the eject button during a rip no longer says the tray stayed shut** (TASKS R408; the cyanrip fork's round 46 lap 11 S10, and your one-disc Full acceptance run of 2026-12-22). Nothing the app reads during a rip can show the tray shut or the drive's lock holding, so the step now says *the tray was not seen open*, then what the rip's own record shows, and *not determined* where it shows nothing.
+
 ## [0.7.139] — 2026-12-21
 
 ### Added
