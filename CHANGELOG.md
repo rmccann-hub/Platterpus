@@ -17,7 +17,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
-- **Round 46: the fork's lap 11 is filed and our lap 12, the answer to it, is written and held** (contributor-facing). Lap 12 agrees with the fork on two of our sentences about your drive's serial number: our search covered only the files we refiled, and our count of the fork's files holding it was 2,616, not 2,964, because it split file names on their spaces. It fixes the eject-button step's words (R408) and files your one-disc run of 2026-12-22, which passed every step it could run. Its *Close the console* step did not run, so the round still waits on that test.
+- **Round 46: our lap 12 says GO and is sent** (contributor-facing). Your *Close the console* test ran: the fork's cyanrip stopped 1.25 seconds after the console closed, with its log complete and signed, so all four of round 46's goals are met on our side. Lap 12 also agrees with the fork on two of our sentences about your drive's serial number (our search covered only the files we refiled, and the fork's files holding it number 2,616, not 2,964, because our count split file names on their spaces), fixes the eject-button step's words (R408), and files your one-disc run and the console test. Round 46 closes when the fork's next lap says GO too.
 
 ### Fixed
 
