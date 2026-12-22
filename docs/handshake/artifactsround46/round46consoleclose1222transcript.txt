@@ -1,0 +1,130 @@
+================================================================
+Platterpus UI script run — 2026-12-22T23:10:12+00:00
+app: 0.7.139
+run size: full
+test: closeconsole; blocks: closeconsolestart, needripper, needoffset, needreference, consoleclose
+Run estimate (full): about 50m to 1h 15m (timed at 2.7x, this drive's own speed over 285 rips).
+*** NOT THE FULL TEST (closeconsole): it is NOT evidence toward a version or a handshake close ***
+saved to: ~/platterpus-rig/platterpustestsession20261222t231011z/evidence/run
+  (transcript.txt, report.json, and any screenshots)
+================================================================
+[  ok  ] L36   log =============================================================
+           =============================================================
+[  ok  ] L37   log CLOSE THE CONSOLE MID-RIP (PP-13), on its own
+           CLOSE THE CONSOLE MID-RIP (PP-13), on its own
+[  ok  ] L38   log with the reference disc in: a rip starts, then this console asks
+           with the reference disc in: a rip starts, then this console asks
+[  ok  ] L39   log you to close it with its close button (the X) while the rip reads.
+           you to close it with its close button (the X) while the rip reads.
+[  ok  ] L40   log When the run ends, send the ONE file it made: its test bundle, in the
+           When the run ends, send the ONE file it made: its test bundle, in the
+[  ok  ] L41   log folder of files to send, ~/platterpus-rig/bundles/, named for
+           folder of files to send, ~/platterpus-rig/bundles/, named for
+[  ok  ] L42   log this test and the time it ran. The window names it and opens
+           this test and the time it ran. The window names it and opens
+[  ok  ] L43   log that folder when the run ends, and
+           that folder when the run ends, and
+[  ok  ] L44   log Help → Report a problem → Open the folder of files to send
+           Help → Report a problem → Open the folder of files to send
+[  ok  ] L45   log opens it at any time. No audio.
+           opens it at any time. No audio.
+[  ok  ] L46   log =============================================================
+           =============================================================
+[  ok  ] L47   set debug_logging on
+           debug_logging = True
+[  ok  ] L48   expect debug_logging on
+           debug_logging is True
+[  ok  ] L49   set output_format flac
+           output_format = 'flac'
+[  ok  ] L50   expect output_format flac
+           output_format is 'flac'
+[  ok  ] L51   snapshot atstart
+           snapshot 'atstart':
+             dialog on top: (none)
+             window title : Platterpus 0.7.139
+             drive: PIONEER BD-RW BDR-209D · firmware 1.51 · /dev/sr0
+             musicbrainz: using: The Police — Every Breath You Take: The Classics
+             accuraterip: —
+             read offset: +667 — confirmed — two independent sources agree (high confidence)
+             cache defeat: Yes — cache defeated on re-read (measured, cd-paranoia)
+[  ok  ] L60   log --- setup: the installed ripper answers, and it is the fork ---
+           --- setup: the installed ripper answers, and it is the fork ---
+[  ok  ] L61   cyanrip --version   (0.4s)
+           argv: ~/.local/bin/cyanrip --version
+           cwd: ~/platterpus-rig/platterpustestsession20261222t231011z/rips
+           exit: 0
+           cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)
+[  ok  ] L62   expect-exit 0
+           exit was 0
+[  ok  ] L63   expect-cyanrip platterpus-fork
+           found 'platterpus-fork'
+[  ok  ] L64   abort-if-failed the installed ripper did not answer, or is not the Platterpus fork, so nothing after this would be about the right program
+           no failures in the 4 step(s) of 'setup: the installed ripper answers, and it is the fork' — continuing
+[  ok  ] L71   log --- setup: the drive's read offset ---
+           --- setup: the drive's read offset ---
+[  ok  ] L72   set-drive-offset
+           read offset +667, from the offset saved for this drive
+[  ok  ] L73   expect-drive-offset
+           read offset +667, applied
+[  ok  ] L74   expect override_read_offset on
+           override_read_offset is True
+[  ok  ] L75   abort-if-failed the read offset for this drive is not known; set the drive up once (Settings, Set up drive), then run again
+           no failures in the 4 step(s) of "setup: the drive's read offset" — continuing
+[ info ] L78   expect-installed drive-setup
+           drive-setup: stale: PIONEER BD-RW   BDR-209D's measurements were taken with an older setup (Platterpus 0.7.138 → 0.7.139; the Linux host 7.3.8-ogc4.1.fc45.x86_64 → 7.3.9-ogc1.1.fc45.x86_64); the last drive review ran 2026-12-19 12:51 UTC
+[  ok  ] L85   log --- setup: the reference disc is read and identified ---
+           --- setup: the reference disc is read and identified ---
+[  ok  ] L86   pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600   (0.1s)
+           no picker appeared and 14 track(s) are loaded for release d14a7546-815b-43c6-8af6-35cff6cee1d0 — the disc identified unambiguously, so there was nothing to pick
+[  ok  ] L87   expect-tracks 5+
+           14 track rows (at least 5)
+[  ok  ] L88   abort-if-failed no disc with five tracks is loaded — put the reference disc in, then run again
+           no failures in the 3 step(s) of 'setup: the reference disc is read and identified' — continuing
+[  ok  ] L123  log --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
+           --- Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13) ---
+[  ok  ] L124  run-size full
+           run size: full (and every larger run)
+[  ok  ] L125  swap-disc 720 back the disc you started with, for its last step
+           no disc was swapped in this run, so the disc it began with is still in; the tray stays shut
+[  ok  ] L126  pick-release started 600   (0.1s)
+           no picker appeared and 14 track(s) are loaded for release d14a7546-815b-43c6-8af6-35cff6cee1d0 — the disc identified unambiguously, so there was nothing to pick
+[  ok  ] L127  expect-tracks 5+
+           14 track rows (at least 5)
+[  ok  ] L128  abort-if-failed the disc you started with is not in the drive, so there is no rip for you to stop; the run ends here
+           no failures in the 5 step(s) of 'Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13)' — continuing
+[  ok  ] L129  set rip_goal fast_verified
+           rip_goal = 'fast_verified'
+[  ok  ] L130  expect output_format flac
+           output_format is 'flac'
+[  ok  ] L131  select-tracks all
+           all 14 tracks selected
+[  ok  ] L132  album drivecap console close (run) (ripper)
+           album title set to 'drivecap console close 20261222t231012 platterpus-fork-gb01dfff'
+[  ok  ] L133  rip
+           start requested
+[  ok  ] L134  wait 30   (30.1s)
+[  ok  ] L135  log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
+           >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
+[  ok  ] L136  log >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
+           >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
+[ info ] L133  rip
+           the run ended while the rip this step started was still reading (the console was closed); it was cancelled, so it does not outlive the run
+[BLOCK ] L137  wait-for-rip 21600   (140.1s)
+           stopped after 140s while this step was still waiting; what it waited for was never seen, which is not a pass
+[BLOCK ] L140  expect-rip-complete
+[BLOCK ] L141  log PP-13 NOT RUN: the rip finished with the console still open. Nothing else is lost; send the bundle as above.
+[BLOCK ] L142  expect-verification
+================================================================
+TIMING (estimate against what each section took):
+Estimated 50 min–1 h 15 min; took 30 s (under).
+  section   estimated            actual        actual/est  inside?
+  (start)   10 s                 0 s           0.00        NO
+  setup: the installed ripper answers, and it is the fork  5 s                  0 s           0.14        NO
+  setup: the drive's read offset  5 s                  0 s           0.00        NO
+  setup: the reference disc is read and identified  10 s                 0 s           0.01        NO
+  Z9        49 min–1 h 15 min    30 s          0.01        NO
+================================================================
+pass=44  fail=0  error=0  skipped=0  blocked=4  unreachable=0  info=2
+ENDED EARLY: the console was closed
+RESULT: see failures above
+================================================================

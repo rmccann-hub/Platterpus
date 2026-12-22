@@ -1,0 +1,5 @@
+Windows of Platterpus that came forward while windows must not take focus (TASKS R346). 'activated': it took the keyboard with no click or key in it first. 'shown': it appeared. 'lowered': it was put under the program in front. Times are UTC.
+
+2026-12-22T23:10:12Z  activated  ScriptConsoleDialog: 'Edit script'
+2026-12-22T23:11:17Z  activated  ScriptConsoleDialog: 'Edit script'
+2026-12-22T23:12:21Z  activated  ScriptConsoleDialog: 'Edit script'

@@ -1,0 +1,41 @@
+WHAT WENT WRONG IN THIS RUN THAT NO STEP GRADED (TASKS R363)
+============================================================
+
+Each step of the run graded its own check (the transcript, report.json).
+This record is what the run's own records hold that no step graded. A
+part that could not be read says 'not determined', never 'none'.
+
+Run window: 2026-12-22T23:10:12Z to 2026-12-22T23:13:19Z (UTC).
+
+1. HOW THE RUN ENDED
+   ENDED EARLY: the console was closed
+
+2. THE KERNEL: LINK ERRORS ABOUT THE DRIVE, AGAINST THE STEP RUNNING THEN
+   read: this run made no host capture (record-kernel-log); the journal at packing: 0 line(s) about ata2
+   none: 0 host line(s) about the drive in the run's window, and none is a link error.
+
+3. THE APP LOG: WARNINGS AND ERRORS, GROUPED BY LOGGER AND MESSAGE SHAPE
+   read: log.txt (1 file(s) from the run)
+   5 warning or error line(s) in the run's window; 1 of the script's own step lines (ui script L…) left out, since those ARE the grades.
+   4 group(s), most severe first, then the most often:
+   WARNING  platterpus.eac_header_rows  2 line(s), first 2026-12-22T23:13:10Z, last 2026-12-22T23:13:10Z
+            cyanrip could not decide every pregap (track 9's pregap undecided: 94 or 95 frames), so EAC's Gap handling row names those tracks beside the policy the measured ones show
+            first after the run's last recorded step ended (2026-12-22T23:10:48Z)
+   WARNING  platterpus.ui.main_window_drive_review  1 line(s), at 2026-12-22T23:10:17Z
+            this rip's drive measurements were taken with an older setup (Platterpus 0.7.138 → 0.7.139; the Linux host 7.3.8-ogc4.1.fc45.x86_64 → 7.3.9-ogc1.1.fc45.x86_64); the rip goes ahead and its report says so
+            first during L126 `pick-release started 600`, which ended 2026-12-22T23:10:17Z
+            in section 'Z9. Read-speed cap J: BY HAND: close this console while the rip reads (PP-13)'
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-22T23:13:09Z
+            platterpus-diagnostic [warning] ripper.cancelled: the album pass was cancelled; it exited 143, and it had printed 249 line(s), below
+            first after the run's last recorded step ended (2026-12-22T23:10:48Z)
+   WARNING  platterpus.rip_files  1 line(s), at 2026-12-22T23:13:10Z
+            ~/platterpus-rig/platterpustestsession20261222t231011z/rips/The Police/drivecap console close 20261222t231012 platterpus-fork-gb01dfff holds 1 audio file(s) this rip did not write — excluding them from verification: 03 - Messag…
+            first after the run's last recorded step ended (2026-12-22T23:10:48Z)
+
+4. WINDOWS OF OURS THAT CAME FORWARD WHILE THEY MUST NOT (R346)
+   counted from the app log's R346 lines (every one is logged); WINDOWS-TO-FRONT.txt lists each with its time.
+   3 event(s): 3 activated ('activated': it took the keyboard with no click or key in it first).
+   activated ScriptConsoleDialog: 'Edit script'  3 time(s), first 2026-12-22T23:10:12Z, last 2026-12-22T23:12:21Z
+
+5. RIPS THAT LEFT NO LOG OF THEIR OWN (RIPLOGS.txt has the counts)
+   none: every rip of the run's record has its log here.
