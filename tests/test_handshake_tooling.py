@@ -5686,3 +5686,87 @@ def test_the_closing_pin_is_judged_only_on_a_go() -> None:
     assert problem(go + full, "b01dfff") == ""
     assert "6366c07" in problem(go + "HANDSHAKE-PIN: 6366c07\n", "b01dfff")
     assert "declares no HANDSHAKE-PIN" in problem(go, "b01dfff")
+
+
+def _copy_round(root: Path, number: int) -> None:
+    """Copy every filed lap of one round into a constructed record."""
+    real = _REPO_ROOT / "docs" / "handshake"
+    for side in ("outbound", "inbound", "verified"):
+        (root / side).mkdir()
+        for lap in (real / side).glob(f"round-{number}-lap-*.md"):
+            (root / side / lap.name).write_bytes(lap.read_bytes())
+
+
+def test_two_gos_on_two_builds_do_not_close_a_round(
+    hs: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (round 46, 2026-12-23; TASKS R422, their round 47 lap 3 S5).
+
+    Our lap 12's `GO` named `6366c07` in its header and the fork's lap 13's named
+    `b01dfff`, and both gates read the round closed. Driven on those two real laps.
+    Under the rule the round is OPEN and the line names both builds and both files.
+    Before it takes effect, round 46 stays closed: a sent lap is never edited.
+    """
+    _copy_round(tmp_path, 46)
+    before = hs.round_status(tmp_path, floor=46)
+    assert next(ln for ln in before if ln.startswith("round-46:")).endswith("CLOSED")
+
+    monkeypatch.setattr(hs, "PINS_AGREE_FROM_ROUND", 46)
+    after = hs.round_status(tmp_path, floor=46)
+    assert next(ln for ln in after if ln.startswith("round-46:")).endswith("OPEN")
+    named = [ln for ln in after if hs.BLOCKS_CLOSE_PREFIX in ln]
+    assert len(named) == 1, after
+    for part in ("6366c07", "b01dfff", "round-46-lap-12.md", "round-46-lap-13.md"):
+        assert part in named[0], named
+    assert hs.main(["--status", "--handshake-dir", str(tmp_path)]) == 1
+
+
+def test_two_closing_pins_are_compared_as_hashes_and_fail_closed(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """The pure half: a short and a full hash of one build agree; two builds, an
+    absent pin, a doubled one and one that is no hash each refuse, naming the lap."""
+    full = "9559c6fd15f1206bf99830568ed4a35cdf476d5d"
+    ours, theirs = tmp_path / "round-47-lap-04.md", tmp_path / "round-47-lap-05.md"
+
+    def problem(our_pin: str, their_header: str, number: int = 47) -> str:
+        ours.write_text(f"HANDSHAKE-PIN: {our_pin}\n", encoding="utf-8")
+        theirs.write_text(their_header, encoding="utf-8")
+        return str(hs.two_builds_problem(ours, theirs, number))
+
+    assert problem("9559c6f", f"HANDSHAKE-PIN: {full}\n") == ""
+    assert problem(full, "HANDSHAKE-PIN: `9559c6f`\n") == ""
+    other = problem("9559c6f", "HANDSHAKE-PIN: b01dfff\n")
+    assert "9559c6f" in other and "b01dfff" in other
+    assert problem("9559c6f", "HANDSHAKE-PIN: b01dfff\n", 46) == ""
+    for header in (
+        "HANDSHAKE-VERDICT: GO\n",
+        "HANDSHAKE-PIN: 9559c6f\nHANDSHAKE-PIN: b01dfff\n",
+        "HANDSHAKE-PIN: the build under test\n",
+    ):
+        assert "round-47-lap-05.md declares no one" in problem("9559c6f", header)
+
+
+def test_round_46_is_the_only_closed_round_that_named_two_builds(
+    hs: ModuleType,
+) -> None:
+    """Why the rule starts at 47: of rounds 8 to 46, each closed on two `GO`s, one
+    names two builds. The fork counted the same 39 and the same one from its side."""
+    real = _REPO_ROOT / "docs" / "handshake"
+    differ: list[int] = []
+    for number in range(8, 47):
+        ours = sorted(
+            hs._round_files(real / "outbound", number)
+            + hs._round_files(real / "verified", number),
+            key=hs.sort_key,
+        )
+        theirs = hs._round_files(real / "inbound", number)
+        assert ours and theirs, f"round {number} has no closing pair to compare"
+        pins = [
+            hs.wire_fields(lap.read_text(encoding="utf-8"))["HANDSHAKE-PIN"][:7]
+            for lap in (ours[-1], theirs[-1])
+        ]
+        if pins[0].strip("`") != pins[1].strip("`"):
+            differ.append(number)
+    assert differ == [46]
+    assert max(differ) + 1 == hs.PINS_AGREE_FROM_ROUND
