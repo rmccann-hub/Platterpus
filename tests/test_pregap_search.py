@@ -374,7 +374,8 @@ def test_the_summary_names_the_counts_that_tell_the_causes_apart() -> None:
     misplaced = describe(PregapSearch(37, 0, 0, 3, 0, 0, True, 16_800, 16_906))
     assert misplaced == (
         "37 sectors asked; 0 reads failed the CRC; 3 frames answered for another "
-        "sector; the 200-retry pass ran; LSN 16800 to 16906 undecided"
+        "sector; the 200-retry pass ran; this search left LSN 16800 to 16906 "
+        "undecided"
     )
     failing = describe(PregapSearch(37, 2, 1, 0, 4, -1, False, None, None))
     assert failing == (
@@ -409,7 +410,7 @@ def test_the_audit_names_the_counts_beside_an_unknown_pregap(tmp_path: Path) -> 
     assert notes == [
         "track 3: pre-gap unknown (sub-channel unreadable); the sub-channel search: "
         "37 sectors asked; 0 reads failed the CRC; 3 frames answered for another "
-        "sector; LSN 10 to 20 undecided"
+        "sector; this search left LSN 10 to 20 undecided"
     ]
 
 

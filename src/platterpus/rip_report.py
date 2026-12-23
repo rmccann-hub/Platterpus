@@ -69,6 +69,7 @@ from platterpus.parsers.rip_log import (
     track_accuraterip_verified,
     tracks_needing_heavy_reread,
 )
+from platterpus.pregap_reread import read_reread as read_pregap_reread
 from platterpus.pregap_reread import report_block as pregap_reread_block
 from platterpus.pregap_search import read_search as read_pregap_search
 from platterpus.pregap_search import report_block as pregap_search_block
@@ -91,6 +92,7 @@ from platterpus.report_types import (
     KeptReadBlock,
     LimitStopBlock,
     NameShortenedEntry,
+    PregapRereadsEntry,
     PregapSearchesEntry,
     ReportReadSpeedBlock,
     SecureReripBlock,
@@ -119,6 +121,10 @@ from platterpus.track_record_sources import (
     repaired_tracks_by_number,
 )
 from platterpus.tray_lock_report import findings as tray_lock_findings
+from platterpus.tray_lock_report import (
+    lock_at_exit_block,
+    lock_at_exit_findings,
+)
 from platterpus.tray_lock_report import report_block as tray_lock_block
 from platterpus.unreadable_track import unreadable_tracks
 from platterpus.unreadable_words import UnreadableBlock
@@ -1048,7 +1054,25 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      screened, with a counted elision mark (`unrecognised_output.py`). Indented
 #      lines are not counted (`parsers/cyanrip_unclaimed.py` says why). Additions
 #      only.
-REPORT_SCHEMA_VERSION: int = 57
+# v58 (2026-12-23, after 0.7.140 shipped v57; the fork's round 47 lap 1 S5 to S8,
+#      cyanrip `.40`): `rip.lock_at_exit`, `.40`'s `Lock at exit:` row, what the
+#      drive's lock state read just before cyanrip released its own lock
+#      (`tray_lock_report.py`): `state` (`held`, `not_held`, `not_read`,
+#      `unrecognised`, `not_present`), `reason` and `sentence`; a lock gone by
+#      then raises the info issue `lock_not_held_at_exit`. Per track,
+#      `pregap_reread.outcome` may be `decided_one_bit`: no raw read passed its
+#      CRC and `one_bit_reads` of them, each one bit from passing, decided the
+#      sector (null for every other outcome). `rip.pregap_rereads`, `.40`'s
+#      `Pregap re-reads:` block: one row per track re-read, ripped or not,
+#      `reread` shaped as a track's `pregap_reread`; null when none was printed.
+#      `pregap_search.undecided_from`/`undecided_to` are now also set where that
+#      re-read then decided the sector: they are the search's record, and
+#      `pregap_state` says whether the pre-gap is known. And
+#      `disc.ripper_system`, the `-j` record's `system` from
+#      `cyanrip-diagnostics/18` (`record_system.py`): `state`, `detail`,
+#      `system_state`, `os`, `release`, `machine`, `libcdio`,
+#      `libcdio_paranoia`. Additions only.
+REPORT_SCHEMA_VERSION: int = 58
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1097,6 +1121,17 @@ def _pregap_searches_block(info: object) -> list[PregapSearchesEntry] | None:
         if isinstance(row, tuple) and len(row) == 2 and isinstance(row[0], int):
             read = pregap_search_block(read_pregap_search(row[1]))
             out.append({"track": row[0], "search": read})
+    return out or None
+
+
+def _pregap_rereads_block(info: object) -> list[PregapRereadsEntry] | None:
+    """`rip.pregap_rereads`: each re-read track's record, read. Never raises."""
+    rows = getattr(info, "pregap_rereads", ()) or ()
+    out: list[PregapRereadsEntry] = []
+    for row in rows if isinstance(rows, tuple) else ():
+        if isinstance(row, tuple) and len(row) == 2 and isinstance(row[0], int):
+            read = pregap_reread_block(read_pregap_reread(row[1]))
+            out.append({"track": row[0], "reread": read})
     return out or None
 
 
@@ -2727,6 +2762,8 @@ def _rip_block(
         # v42 (TASKS R117): `.28`'s disc-level `Pregap searches:` and `Names
         # shortened:` blocks, which reached nothing; null when no block was printed.
         "pregap_searches": _pregap_searches_block(info),
+        # v58: `.40`'s `Pregap re-reads:` block, the re-reads the same way.
+        "pregap_rereads": _pregap_rereads_block(info),
         "names_shortened": _names_shortened_block(info),
         # v43: `.29`'s `Secure re-reads:` footer, checked against the track rows.
         "secure_rereads": secure_rereads_footer.report_block(
@@ -2821,6 +2858,8 @@ def _rip_block(
         # v49 (R223): `.37`'s `Tray lock:` row, whether the drive held the tray
         # for the rip we asked to lock it; a refusal is a measurement.
         "tray_lock": tray_lock_block(getattr(rip_log, "tray_lock", None)),
+        # v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end.
+        "lock_at_exit": lock_at_exit_block(getattr(rip_log, "lock_at_exit", None)),
         # The release id the RIPPER resolved and used, off its own header — the
         # witness that its parse of our single colon-delimited `-a` blob put our
         # release id where we meant it to. `outcome.ripper_argv` shows what it
@@ -3757,6 +3796,9 @@ def _issues(
     # for `--lock-tray`; a drive that refuses is information about the drive,
     # never a failure of the rip, whose reads the lock does not change.
     for found_code, sentence in tray_lock_findings((rip or {}).get("tray_lock")):
+        add("info", found_code, sentence)
+    # AND A LOCK GONE BY THE END (v58, `.40`): information too, about the drive.
+    for found_code, sentence in lock_at_exit_findings((rip or {}).get("lock_at_exit")):
         add("info", found_code, sentence)
 
     # FRAMES OUTSIDE THE DISC THE DRIVE REFUSED (v37, TASKS R26). Under `-O`,

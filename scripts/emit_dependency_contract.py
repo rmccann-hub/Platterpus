@@ -236,6 +236,14 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # `round-46-lap-03-provider-contract-g8e710b4.md`. Fork-only: the option
         # is theirs (their US-76).
         "track_not_read_whole",
+        # `.40`'s lines (the fork's round 47 lap 1 S5 and S7), read before any drive
+        # has run it: the drive's lock state at the end,
+        # `cyanrip@9559c6fd:src/cyanrip_log.c:1949`, and the re-reads of tracks not
+        # ripped, `:984` and the rows under it. Fork-only by source: neither
+        # heading is in `cyanrip@b40c1f0`, which carries upstream's history.
+        "lock_at_exit",
+        "pregap_rereads_section",
+        "pregap_rereads_track",
     }
 )
 

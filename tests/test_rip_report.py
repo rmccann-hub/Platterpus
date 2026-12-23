@@ -1466,7 +1466,11 @@ def test_schema_version_is_27() -> None:
     # v57 (2026-12-21, TASKS R405, KDD-53) added `log_parse.unrecognised_lines`
     # and `unrecognised_sample`, the ripper's lines no rule read
     # (`tests/test_unrecognised_output.py`). Additions only; v56 unreleased.
-    assert REPORT_SCHEMA_VERSION == 57
+    # v58 (2026-12-23, the fork's round 47 lap 1 S5 to S8) added cyanrip `.40`'s
+    # `rip.lock_at_exit` and `rip.pregap_rereads`, the one-bit re-read outcome, and
+    # `disc.ripper_system` (`tests/test_round47_dot40_lines.py`,
+    # `tests/test_record_system.py`). Additions only; v57 shipped in 0.7.140.
+    assert REPORT_SCHEMA_VERSION == 58
 
 
 def _issue_codes(report: dict) -> set[str]:

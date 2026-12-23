@@ -87,7 +87,7 @@ from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
-from platterpus.parsers.cyanrip_run_notes import TrayLock
+from platterpus.parsers.cyanrip_run_notes import LockAtExit, TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
 from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
@@ -285,6 +285,9 @@ class RippingInfo:
     # `.28`'s disc-level blocks (`parsers.cyanrip_disc_blocks`): each searched
     # track's `Pregap search:` record, ripped or not, and each shortened name.
     pregap_searches: tuple[tuple[int, str], ...] = ()
+    # `.40`'s `Pregap re-reads:` block (their round 47 lap 1 S7), the same way:
+    # each re-read's record, ripped or not. Until it, a track not ripped had none.
+    pregap_rereads: tuple[tuple[int, str], ...] = ()
     names_shortened: tuple[ShortenedName, ...] = ()
 
 
@@ -526,13 +529,16 @@ class TrackResult:
     # (`pregap_search.py` says why it exists): the sectors it asked for, reads
     # that failed the CRC, frames that answered for another sector, and the
     # stretch it left undecided. It is what tells the causes of an `unknown`
-    # apart. None is NO LINE: an older build, an image rip, a pre-gap the TOC or
+    # apart. **From `.40` that stretch is printed where `pregap_reread` then
+    # decided the sector too** (their round 47 lap 1 S7), so `undecided_from` is
+    # the search's own record and never says the pre-gap is undecided:
+    # `pregap_state` does. None is NO LINE: an older build, an image rip, a pre-gap the TOC or
     # the lead-in gave; never "no search", and never "the search was clean".
     pregap_search: PregapSearch | None = None
     # What `.38`'s raw P-W re-read of the one sector that search left undecided
     # came to (`pregap_reread.py`; the fork's round 45 lap 9 S9): the LSN, the
     # reads, how many failed the CRC or named another sector, and whether it
-    # decided the sector. None is NO LINE: an older build, or a search that
+    # decided the sector, from `.40` also from reads one bit short of passing. None is NO LINE: an older build, or a search that
     # decided by itself; never "no re-read was needed" as a measured fact.
     pregap_reread: PregapReread | None = None
     # `.29`'s proposed lines (their round 38 lap 1; `ripper_track_notes`), each
@@ -797,6 +803,9 @@ class RipLog:
     # tags a naming-scheme warning named, a warning the rip went on through.
     output_folders: tuple[str, ...] = ()
     tray_lock: TrayLock = field(default_factory=TrayLock)
+    # `.40`'s `Lock at exit:`, the drive's lock state at the end, wherever the lock
+    # was held at the open; `not_present` without one, never "not held".
+    lock_at_exit: LockAtExit = field(default_factory=LockAtExit)
     naming_scheme_warnings: tuple[str, ...] = ()
     # The disc's AccurateRip ID, verbatim from cyanrip's `AccurateRip ID:` row:
     # three 8-digit hex words, `id1-id2-cddb`

@@ -1,7 +1,9 @@
-"""Two disc-level blocks the fork's `.28` adds to the log, read without a lazy regex.
+"""Disc-level blocks the fork adds to the log, read without a lazy regex.
 
-Round 37 lap 1 of the cyanrip fork (`docs/handshake/inbound/round-37-lap-01.md`)
-proposed both before building them, so our reader takes them before `.28` ships:
+`.28`'s two and `.40`'s one. Round 37 lap 1 of the cyanrip fork
+(`docs/handshake/inbound/round-37-lap-01.md`) proposed the first two before
+building them, and round 47 lap 1 (`round-47-lap-01.md` there, S7) gives the third
+in full before `.40` is published, so our reader takes each before it ships:
 
 * **`Pregap searches:`** (their S5, built at `cyanrip@14f9298:src/cyanrip_main.c:2409-2443`).
   After `Gaps:` and its blank line, one line per track a sub-channel search ran
@@ -9,6 +11,11 @@ proposed both before building them, so our reader takes them before `.28` ships:
   exists because round 36's Full acceptance run listed track 9's pregap as ``unknown`` in 21
   logs that did not rip track 9, with no line saying why (their round 36 lap 16
   S10).
+* **`Pregap re-reads:`** (`.40`, their round 47 lap 1 S7;
+  `cyanrip@9559c6fd:src/cyanrip_log.c:977-995`). After `Pregap searches:` and its
+  blank line, one line per track whose undecided sector was read again as raw P-W,
+  ripped or not: ``    track N: <that track's Pregap re-read: record>``. Until it a
+  track not ripped had no record of its re-read.
 * **`Names shortened:`** (their S7). One line per path component a tag value made
   longer than 255 bytes, which the fork shortened to fit, as our round 36 lap 13
   S4 asked: ``    <what>: <name as written> (<N> bytes as rendered)``, where
@@ -37,6 +44,13 @@ PREGAP_SEARCHES_HEADER: Final[re.Pattern[str]] = re.compile(r"^Pregap searches:\
 
 #: One line of that block: four spaces, ``track N:``, a space, the record.
 PREGAP_SEARCHES_LINE: Final[re.Pattern[str]] = re.compile(r"^ {4}track \d{1,3}: \S")
+
+#: The `Pregap re-reads:` header, column 0 (`.40`).
+PREGAP_REREADS_HEADER: Final[re.Pattern[str]] = re.compile(r"^Pregap re-reads:\s*$")
+
+#: One line of that block. Only the shape: the record's own words are read by
+#: `pregap_reread.read_reread`, so a reworded one is kept, not dropped.
+PREGAP_REREADS_LINE: Final[re.Pattern[str]] = PREGAP_SEARCHES_LINE
 
 #: The `Names shortened:` header, column 0.
 NAMES_SHORTENED_HEADER: Final[re.Pattern[str]] = re.compile(r"^Names shortened:\s*$")
@@ -80,6 +94,11 @@ def parse_pregap_search_line(line: str) -> tuple[int, str] | None:
     except ValueError:
         return None
     return (track, record) if record else None
+
+
+def parse_pregap_reread_line(line: str) -> tuple[int, str] | None:
+    """``(track, record)`` from one `Pregap re-reads:` line, or None: the same shape."""
+    return parse_pregap_search_line(line)
 
 
 def parse_shortened_name_line(line: str) -> ShortenedName | None:

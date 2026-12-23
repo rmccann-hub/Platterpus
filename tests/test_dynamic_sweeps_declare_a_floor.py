@@ -54,6 +54,11 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # The fork's round 47 lap 1 S5 (2026-12-23): every form of `.40`'s `Lock at
+    # exit:`, a table whose floor counts its six rows.
+    "test_round47_dot40_lines.py::test_each_form_is_read_in_the_closing_block": (
+        "test_every_form_the_source_can_print_is_in_the_table"
+    ),
     # TASKS R392 (2026-12-19): no word of a maximal rip argv names a home, over
     # every build we gate a flag on; one floor test counts them.
     "test_stop_this_track.py::test_no_word_of_a_maximal_rip_argv_names_a_home": (
