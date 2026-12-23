@@ -1393,6 +1393,20 @@ Build / dev tooling:
 
 ---
 
+## Reporting a problem
+
+Open an issue at <https://github.com/rmccann-hub/Platterpus/issues/new>. In the app,
+**Help → Report a problem** gathers what to send, with your home folder and this
+computer's name taken out.
+
+**A problem with the Platterpus fork of cyanrip is reported here too**, whether you
+ran it through Platterpus or by itself; the fork's own repository takes no issues. Say
+what `cyanrip --version` prints, and attach the rip's log if there is one; that log can
+show your home folder's name. A problem with the stock cyanrip belongs to
+[its own project](https://github.com/cyanreg/cyanrip/issues).
+
+---
+
 ## Security
 
 Report a security issue privately, through the repository's **Security** tab → **Report a vulnerability**, not in a public issue. [`SECURITY.md`](SECURITY.md) has the full policy: how to report, which versions are supported, and the hardening items being tracked.

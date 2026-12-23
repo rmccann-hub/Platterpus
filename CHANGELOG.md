@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
+
 ## [0.7.141] — 2026-12-23
 
 ### Added
