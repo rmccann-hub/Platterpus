@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-23, evening — the four reviews of 2026-10-27 kept and #501 closed; the branches judged again; the fork's lap 3 filed
+
+- **Asked.** *"keep the four review files and close the rest of #501. then review and tell me which branches i can delete"*, with GitHub's list of branches.
+- **Built.** The four review texts in `docs/archive/`, word for word, with KDD-45 pointing at them. The fork's round 47 lap 3 filed byte for byte (`bedcb46d…`, 14,672 bytes), our lap 2 pinned as sent, and its S5 done here: our gate compares the two closing pins from round 47 (R422). R423 holds what lap 3 hands the next release. No lap of ours is due before the owner's run, or a defect.
+- **Found.** This morning's entry lists `claude/session-omka9f` for deletion. It is the branch this session's cloud container starts on: a new container came up on it today. It stays while the session is in use. The other five hold nothing `main` lacks and nothing either project cites. `evidence-purged` stays: our sent lap 8 cites it, and no ruleset protects it.
+- **Open.** The owner's Full acceptance run of `.40` with 0.7.141, then our lap 4.
+- **Learned.** Before calling a branch spare, ask what starts from it, not only what cites it; `docs/github-workflow-sop.md`'s opening list says so now.
+
 ## 2026-12-23, later — round 47 opened by the fork; 0.7.141 released to read its `.40`; our lap 2 sent
 
 - **Asked.** The fork's handoff of 05:52Z: file its lap 1, answer it, release 0.7.141 and name `9559c6f` the build under test. The owner's three answers: *"Release and send (Recommended)"*; on where a problem with the fork is reported (its OW-12), *"Point to Platterpus (Recommended)"*; on the four old pull requests, *"Carry, close, read (Recommended)"*.

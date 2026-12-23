@@ -26,6 +26,11 @@
 > - GitHub **deletes a merged head branch automatically** (since 2026-09-30), so
 >   start the next change with `git switch -C <branch> origin/main`; the push
 >   recreates the branch.
+> - **Before calling a branch spare, ask three things**: does it hold a commit
+>   `main` lacks (`git cherry origin/main <branch>`), does either project's record
+>   cite one, and does a cloud session start on it? A session's own branch, the one
+>   its container checks out, stays while that session is in use, however far behind
+>   it is (2026-12-23: `claude/session-omka9f` was listed for deletion while in use).
 > - Commit subjects use **lowercase conventional-commit `type(scope):`
 >   prefixes**, not §5.2's "Capitalize the subject" style, and there is **no
 >   hard 50-char subject cap** (see CLAUDE.md → Commit & PR hygiene).

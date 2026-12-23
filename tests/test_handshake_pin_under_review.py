@@ -360,15 +360,27 @@ _BUILD_UNDER_REVIEW_IN_VERDICT: Final[re.Pattern[str]] = re.compile(
     re.MULTILINE,
 )
 
+#: **The third form** (the fork's round 47 lap 3, 2026-12-23): the pin policy says
+#: *"Round 47 reviews `.40` at `9559c6f`"* and the verdict source names no commit.
+#: Round 46's laps 5 to 11 word it so as well, beside the form above, and name one
+#: build in both. Bounded as the pattern above is.
+_BUILD_REVIEWED_IN_POLICY: Final[re.Pattern[str]] = re.compile(
+    r"^HANDSHAKE-PIN-POLICY:[^\n]*? reviews `\.(?P<n>\d{1,4})`[^`\n]{0,80}?"
+    r"\bat `(?P<sha>[0-9a-f]{7,40})`",
+    re.MULTILINE,
+)
+
 
 def _with_build_under_test(source: UnderReviewSource) -> UnderReviewSource:
-    """``source``, or the build under test its lap names in the pin policy, or,
-    in round 46's form, in its verdict source."""
+    """``source``, or the build its lap says the round reviews: in the pin policy as
+    the build under test, in the verdict source, or in the pin policy as reviewed."""
     if source.lap is None:
         return source
     text = source.lap.read_text(encoding="utf-8")
-    named = _BUILD_UNDER_TEST.search(text) or _BUILD_UNDER_REVIEW_IN_VERDICT.search(
-        text
+    named = (
+        _BUILD_UNDER_TEST.search(text)
+        or _BUILD_UNDER_REVIEW_IN_VERDICT.search(text)
+        or _BUILD_REVIEWED_IN_POLICY.search(text)
     )
     if named is None or not _TEST_PIN_NONE.search(text):
         return source
@@ -603,6 +615,33 @@ def test_round_46s_form_reads_the_build_each_filed_lap_names() -> None:
     # The round 45 lap whose pin policy names its build is not read this way.
     lap9 = (_INBOUND / "round-45-lap-09.md").read_text(encoding="utf-8")
     assert _BUILD_UNDER_TEST.search(lap9) is not None
+
+
+def test_the_pin_policys_reviewed_build_is_read_and_agrees_with_the_other_form() -> (
+    None
+):
+    """Round 47 lap 3 names its build only in the pin policy; round 46's laps 5 to
+    11 name one there and one in the verdict source, and the two are the same."""
+    text = (_INBOUND / "round-47-lap-03.md").read_text(encoding="utf-8")
+    assert _BUILD_UNDER_REVIEW_IN_VERDICT.search(text) is None
+    found = _BUILD_REVIEWED_IN_POLICY.search(text)
+    assert found is not None and found.group("n", "sha") == ("40", "9559c6f")
+    compared = 0
+    for lap in ("05", "07", "09", "11"):
+        text = (_INBOUND / f"round-46-lap-{lap}.md").read_text(encoding="utf-8")
+        policy = _BUILD_REVIEWED_IN_POLICY.search(text)
+        assert policy is not None and policy.group("n", "sha") == ("39", "b01dfff0")
+        verdict = _BUILD_UNDER_REVIEW_IN_VERDICT.search(text)
+        if verdict is not None:
+            compared += 1
+            # Seven characters, as `_with_build_under_test` keeps: lap 7 writes the
+            # one build short in one field and longer in the other.
+            assert verdict.group("n") == policy.group("n"), lap
+            assert verdict.group("sha")[:7] == policy.group("sha")[:7], lap
+    assert compared, "no lap names its build both ways, so nothing was compared"
+    # A lap that says what it reviews without a commit names no build here.
+    lap1 = (_INBOUND / "round-47-lap-01.md").read_text(encoding="utf-8")
+    assert _BUILD_REVIEWED_IN_POLICY.search(lap1) is None
 
 
 def test_the_pin_under_review_matches_the_newest_inbound_round() -> None:

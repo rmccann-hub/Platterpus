@@ -2535,8 +2535,8 @@ The cleaning of `main`'s tip stands.
 
 **Context.** A new session audited `main` at `27755380` against the claude-code-skills
 standard, and a second session checked every finding: 41 held, 3 were overstated, none
-was wrong. The owner attached the review (`rmccann-hub/audit-reports`,
-`Platterpus/2026-10-27/REVIEW-2026-10-27.md`) with these words: *"Check each item against
+was wrong. The owner attached the review (`docs/archive/review-2026-10-27.md`, with its
+three checks of our answers beside it) with these words: *"Check each item against
 your code, fix by pull request as usual, and answer each item in your next lap or
 handoff. Release nothing until I say so, and keep lap 13 held."* Asked whether to add the
 three CI tools the review names and `DEPENDENCIES.md` did not list, the owner chose

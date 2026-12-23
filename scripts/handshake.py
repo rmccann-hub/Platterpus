@@ -2441,6 +2441,37 @@ def closing_pin_problem(text: str, approves: str) -> str:
     )
 
 
+#: From this round, two closing laps must name one build (their round 47 lap 3 S5).
+#: Round 46 closed on `6366c07` (ours, a header carried over) and `b01dfff`; both
+#: texts approve `b01dfff`, a sent lap is never edited, and it is the only one of the
+#: 39 rounds closed `GO`/`GO` where the two differ, so the rule starts after it.
+PINS_AGREE_FROM_ROUND: Final[int] = 47
+
+
+def two_builds_problem(ours: Path, theirs: Path, round_num: int) -> str:
+    """Why two closing laps do not approve one build, or ``""`` (TASKS R422).
+
+    ``HANDSHAKE-PIN`` is *the agreed build* (protocol §6a), read here from each lap
+    itself. Two hashes agree where one begins with the other. A pin that is absent,
+    doubled or no hash cannot be compared, and that refuses: fail closed.
+    """
+    if round_num < PINS_AGREE_FROM_ROUND:
+        return ""
+    pins: list[str] = []
+    for lap in (ours, theirs):
+        value = wire_fields(_safe_read(lap)).get("HANDSHAKE-PIN", "")
+        found = re.match(r"`?(?P<pin>[0-9a-f]{7,40})\b", value)
+        if found is None:
+            return f"{lap.name} declares no one HANDSHAKE-PIN to compare"
+        pins.append(found.group("pin"))
+    if pins[0].startswith(pins[1]) or pins[1].startswith(pins[0]):
+        return ""
+    return (
+        f"both sides say GO, on two builds: our {ours.name} declares HANDSHAKE-PIN "
+        f"{pins[0]} and their {theirs.name} declares {pins[1]}"
+    )
+
+
 def announce_lap(path: Path, *, on: str | None = None) -> int:
     """Flip one lap to released. **Only ever on the operator's instruction.**
 
@@ -4248,6 +4279,12 @@ def _grade_round(
         and our_lap > their_lap
     ):
         their_blockers = [b for b in their_blockers if b != PEER_VERDICT_NOT_YET_SPOKEN]
+    # TWO `GO`s ON TWO BUILDS ARE NOT AN AGREEMENT (TASKS R422). Asked only when both
+    # say GO: before that there is no close for the two pins to agree on.
+    if ours and back and verdict == theirs == AFFIRMATIVE:
+        two_builds = two_builds_problem(ours[-1], back[-1], num)
+        if two_builds:
+            their_blockers.append(two_builds)
     both_go = (
         verdict == "GO"
         and theirs == "GO"
