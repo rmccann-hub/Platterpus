@@ -27,11 +27,12 @@ over 1.5 to 2. It applies only to that section by that title, and the first
 real run of R on this machine replaces it.
 
 **Only in the run's own estimate**, which prices rips at THIS drive's measured
-speed, as the run of 2026-12-10 did (its 1.5 to 2 h). The Run tests list prices
-every test at the speed the rig's drive model was first measured at
-(``run_lengths``, about 1x), where R's model figure is already about 5 hours,
-so a factor learned against the drive's own speed would overshoot there; the
-list takes none.
+speed, as the run of 2026-12-10 did (its 1.5 to 2 h), and in the Run tests list
+when it is priced at that same speed (TASKS R413). With no speed of the drive's
+own, the list prices every test at the speed the rig's drive model was first
+measured at (``run_lengths``, about 1x), where R's model figure is already about
+5 hours, so a factor learned against the drive's own speed would overshoot
+there; that list takes none.
 
 Pure except :func:`read_lines` and :func:`append_line`, which read and append
 one small local file (never raise).

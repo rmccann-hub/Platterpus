@@ -1375,6 +1375,7 @@ class RipMixin(MainWindowShared):
             f"force-stopped in {secs}s (or hit Force stop)."
         )
         self._rip_worker.cancel()
+        self._rescue_outcome = []  # this cancel's rescue has not answered yet
         self._force_stop_timer.start(_FORCE_STOP_COUNTDOWN_MS)
         # The status above names Force stop, so it is shown from now (UX review
         # M4; `RipControls._refresh_button_state` says why not before).
@@ -1479,16 +1480,18 @@ class RipMixin(MainWindowShared):
         )
         stop = threading.Event()
         self._rescue_stop = stop
-        thread = threading.Thread(
-            target=cancel_rescue.rescue_after_cancel,
-            kwargs={
-                "device": device,
-                "reached": reached,
-                "record_name": record,
-                "stop": stop,
-            },
-            daemon=True,
-        )
+        # Its own list, handed over as a value: the thread appends its answer and
+        # touches nothing else of the window's (TASKS R409).
+        outcome: list[str] = []
+        self._rescue_outcome = outcome
+        rescue = cancel_rescue.rescue_after_cancel
+
+        def run() -> None:
+            outcome.append(
+                rescue(device=device, reached=reached, record_name=record, stop=stop)
+            )
+
+        thread = threading.Thread(target=run, daemon=True)
         self._force_stop_thread = thread
         thread.start()
 
@@ -1503,6 +1506,18 @@ class RipMixin(MainWindowShared):
         argv: tuple[str, ...] = tuple(getattr(self._rip_worker, "ripper_argv", ()))
         name = cancel_rescue.record_name_in(argv)
         self._force_stop_record = name or self._force_stop_record
+
+    def post_cancel_rescue_running(self) -> bool:
+        """Whether a cancelled rip's rescue has still to answer (TASKS R409).
+
+        True from the cancel (its countdown is armed) until its thread has said
+        what it found: a bundle packed before then cannot say whether anything
+        still held the drive.
+        """
+        if self._force_stop_timer.isActive():
+            return True
+        thread = self._force_stop_thread
+        return thread is not None and thread.is_alive()
 
     def _stop_post_cancel_rescue(self) -> None:
         """Tell a post-cancel rescue still waiting to stop: a new rip starts (R377).

@@ -17,9 +17,21 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **Platterpus now installs the fork's cyanrip `+platterpus.39` by default** (round 46, closed GO on both sides on 2026-12-23). With it, *Stop this track* can give up on one track, a burned disc is told from a pressed one by reading the disc itself, and a stopped rip still finishes its log. If you have the trial build of `.39` already, nothing changes; otherwise Platterpus offers it. What a rip of a good disc delivers is unchanged.
+
+- For contributors: `handshake.py --announce` refuses a `GO` whose header names another build than the one it approves (TASKS R412). Round 46's lap 12 went out with that mistake; the fork's closing lap names the right build.
+
 - **Round 46: our lap 12 says GO and is sent** (contributor-facing). Your *Close the console* test ran: the fork's cyanrip stopped 1.25 seconds after the console closed, with its log complete and signed, so all four of round 46's goals are met on our side. Lap 12 also agrees with the fork on two of our sentences about your drive's serial number (our search covered only the files we refiled, and the fork's files holding it number 2,616, not 2,964, because our count split file names on their spaces), fixes the eject-button step's words (R408), and files your one-disc run and the console test. Round 46 closes when the fork's next lap says GO too.
 
 ### Fixed
+
+- **The Run tests list and the line under it now give the same length for a test** (TASKS R413; your screen of 2026-12-22). The list said about 8–13 hours for the Full acceptance run while the line under it said 11 to 17. The list now uses what your own runs took, as the line does.
+
+- **A test you end while a rip is reading is packed only once the app has checked the drive was let go** (TASKS R409; your *Close the console* test of 2026-12-22). The bundle was packed two seconds before that check, so it could not say. It now carries the answer.
+
+- **The app no longer says a rip did not write a file it wrote in part** (TASKS R411; the cyanrip fork's round 46 lap 13 S9). After you stop a rip, the log line about the track it was stopped in says the file was not finished, and where the rip stopped.
+
+- **The eject-button test says you told it you pressed the button, not that the button was pressed** (TASKS R410; the cyanrip fork's round 46 lap 13 S8).
 
 - **The test that asks you to press the eject button during a rip no longer says the tray stayed shut** (TASKS R408; the cyanrip fork's round 46 lap 11 S10, and your one-disc Full acceptance run of 2026-12-22). Nothing the app reads during a rip can show the tray shut or the drive's lock holding, so the step now says *the tray was not seen open*, then what the rip's own record shows, and *not determined* where it shows nothing.
 

@@ -55,11 +55,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from platterpus.rip_estimate import ReadRate
 from platterpus.uiscript import blocks, run_sizes
 from platterpus.uiscript.find_script import packaged_scripts_dir
+
+if TYPE_CHECKING:
+    from platterpus.uiscript.run_lengths import ThisMachine
 
 #: Packaged scripts that are NOT offered, each with why (TASKS R188). Their files
 #: stay: documents and tests read them.
@@ -116,18 +119,21 @@ class PrebuiltTest:
     #: describe two different sets of tests.
     when: str = ""
 
-    def duration_at(self, rate: ReadRate | None) -> str:
+    def duration_at(
+        self, rate: ReadRate | None, machine: ThisMachine | None = None
+    ) -> str:
         """How long it takes at ``rate`` (the rig's when None), worked out.
 
-        From the run estimate of its own script (``uiscript/run_lengths.py``),
-        so the list and the console's estimate cannot disagree. Never raises.
+        From the run estimate of its own script (``uiscript/run_lengths.py``);
+        with ``machine``, on the same inputs as the console's, so the two cannot
+        disagree (TASKS R413). Never raises.
         """
         from platterpus.uiscript.run_lengths import duration_for
 
         text, problem = self.text()
         if problem:
             return "time not known yet (its script could not be read)"
-        return duration_for(text, self.size, rate, self.uncounted)
+        return duration_for(text, self.size, rate, self.uncounted, machine)
 
     @property
     def duration(self) -> str:

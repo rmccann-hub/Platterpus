@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -151,8 +152,30 @@ def test_excluded_leftovers_are_logged_by_name(
     album = _album_with_leftovers(tmp_path)
     with caplog.at_level(logging.INFO, logger="platterpus.rip_files"):
         rip_files.rip_master_files(album)
-    assert "this rip did not write" in caplog.text
+    assert "this rip's log does not list as finished tracks" in caplog.text
     assert TRUNCATED in caplog.text
+
+
+def test_a_rip_stopped_part_way_is_never_said_not_to_have_written_its_file(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The fork's round 46 lap 13 S9 (TASKS R411): the owner closed the console
+    while track 3 read, and the app said this rip *did not write* `03 - Message in
+    a Bottle.flac`, which its own log names under `Partial files:`. The file stays
+    out of verification, and the line says where the rip was stopped."""
+    for name in ("01 - A.flac", "03 - C.flac"):
+        (tmp_path / name).write_bytes(b"fLaC")
+    rip_log = SimpleNamespace(
+        tracks=[SimpleNamespace(number=1, filename="01 - A.flac")],
+        interrupted_at="track 3, mid-read",
+    )
+    caplog.set_level(logging.WARNING)
+    found = rip_files.rip_master_files(tmp_path, rip_log=rip_log)
+    assert [p.name for p in found.files] == ["01 - A.flac"]
+    assert [p.name for p in found.excluded] == ["03 - C.flac"]
+    assert "did not write" not in caplog.text
+    assert "stopped at track 3, mid-read" in caplog.text
+    assert "03 - C.flac" in caplog.text
 
 
 def test_falls_back_to_the_folder_scan_and_logs_when_no_log(

@@ -1910,6 +1910,90 @@ def test_the_session_waits_for_a_rip_still_reading_before_it_packs(
     assert win._acceptance_layout is None
 
 
+def test_the_session_waits_for_a_cancelled_rips_rescue_before_it_packs(
+    window, session, process_until, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R409, the owner's *Close the console* test of 2026-12-22: the cancel
+    armed the rescue's 5 s countdown, the rip stopped 1.25 s later, and the
+    bundle was packed at 3 s, before the rescue had asked whether anything still
+    held the drive. The session now waits for its answer and carries it, and a
+    rescue with no thread yet (the countdown running) is waited for too."""
+    import threading
+
+    from platterpus import test_session as provision
+
+    launched: list[dict] = []
+    monkeypatch.setattr(
+        type(window()),
+        "_launch_acceptance_bundle",
+        lambda self, *a, **k: launched.append(k),
+    )
+    monkeypatch.setattr(provision, "RIP_POLL_MS", 20)
+    win = window()
+    win._acceptance_layout = object()  # type: ignore[assignment]
+    win._rip_worker = None  # the rip has stopped
+    win._force_stop_timer.start(60_000)  # the countdown, still running
+    answered = threading.Event()
+
+    def rescue() -> None:
+        answered.wait(5.0)
+        win._rescue_outcome.append("released on its own")
+
+    try:
+        win._on_acceptance_run_finished(_report_with(("rip", "pass")))
+        assert launched == [], "packed while the rescue's countdown was running"
+        thread = threading.Thread(target=rescue, daemon=True)
+        thread.start()
+        win._force_stop_thread = thread
+        win._force_stop_timer.stop()  # it fired: the rescue is asking now
+        assert not process_until(lambda: bool(launched), timeout=0.3)
+        assert win._acceptance_layout is not None, "the session ended under it"
+    finally:
+        answered.set()
+        win._force_stop_timer.stop()
+    thread.join(5.0)
+    assert process_until(lambda: bool(launched), timeout=5), "never packed"
+    fact = launched[0]["facts"]["post-cancel rescue at packing"]
+    assert "waited" in fact and fact.endswith("released on its own"), fact
+
+
+def test_a_rescue_that_never_answers_is_packed_around_and_named(
+    window, session, process_until, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The wait is bounded, and what it could not learn is said, not left out."""
+    from platterpus import test_session as provision
+
+    launched: list[dict] = []
+    monkeypatch.setattr(
+        type(window()),
+        "_launch_acceptance_bundle",
+        lambda self, *a, **k: launched.append(k),
+    )
+    monkeypatch.setattr(provision, "RIP_POLL_MS", 20)
+    monkeypatch.setattr(provision, "rescue_wait_s", lambda: 0.2)
+    win = window()
+    win._acceptance_layout = object()  # type: ignore[assignment]
+    win._rip_worker = None
+    win._force_stop_timer.start(60_000)
+    try:
+        win._on_acceptance_run_finished(_report_with(("rip", "pass")))
+        assert process_until(lambda: bool(launched), timeout=5), "never packed"
+    finally:
+        win._force_stop_timer.stop()
+    fact = launched[0]["facts"]["post-cancel rescue at packing"]
+    assert "STILL RUNNING" in fact and "not determined" in fact, fact
+
+
+def test_the_rescue_wait_covers_its_countdown_and_its_own_wait() -> None:
+    """The bound is asked of the modules that own its parts, so it cannot be
+    shorter than what it waits for."""
+    from platterpus import test_session
+    from platterpus.cancel_rescue import RESCUE_READ_WAIT_S
+    from platterpus.drive_control import FORCE_STOP_COUNTDOWN_S
+
+    assert test_session.rescue_wait_s() > RESCUE_READ_WAIT_S + FORCE_STOP_COUNTDOWN_S
+
+
 def test_a_rip_that_will_not_stop_is_packed_around_and_named(
     window, session, process_until, monkeypatch: pytest.MonkeyPatch
 ) -> None:

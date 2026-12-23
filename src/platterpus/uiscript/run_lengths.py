@@ -16,20 +16,30 @@ person takes to change a disc is said in words.
 the speed the project's test rig measured, and the words say so ("at the test
 rig's speed"), because drives differ several-fold.
 
+**One figure in two places** (TASKS R413). On 2026-12-22 the list said the Full
+acceptance run took *about 8–13 h* and the line under it *11h 20m to 17h*: the
+line used what this machine's own runs had taken, section by section
+(``section_history``), and the list did not. When the window has the drive's own
+speed, the list takes the same learned times, disc and settings
+(:class:`ThisMachine`); at the rig's speed it takes none, as before.
+
 Pure; never raises.
 """
 
 from __future__ import annotations
 
 import functools
+import json
 import logging
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from typing import Final
 
 from platterpus import rip_estimate
 from platterpus.config import Config
 from platterpus.rip_estimate import ReadRate
 from platterpus.time_left import span_text
-from platterpus.uiscript import run_estimate, step_costs
+from platterpus.uiscript import run_estimate, section_history, step_costs
 from platterpus.uiscript.run_block import expand_run_blocks
 from platterpus.uiscript.script import parse
 
@@ -45,19 +55,62 @@ TICK_S: Final[float] = 0.12
 MAX_WAIT_S: Final[float] = 600.0
 
 
+@dataclass(frozen=True)
+class ThisMachine:
+    """What the window knows that a bare list does not: the run estimate's inputs.
+
+    Hashable, so :func:`duration_for` can still remember each answer: the history
+    is kept as its lines, and the settings are compared by their text.
+    """
+
+    history: tuple[str, ...] = ()
+    lengths: tuple[tuple[int, float], ...] = ()
+    disc_id: str = ""
+    config_text: str = ""
+    config: Config = field(default_factory=Config, compare=False)
+
+    @classmethod
+    def of(
+        cls,
+        history: Sequence[Mapping[str, object]],
+        lengths: Mapping[int, float],
+        disc_id: str,
+        config: Config,
+    ) -> ThisMachine:
+        return cls(
+            history=tuple(json.dumps(dict(row), sort_keys=True) for row in history),
+            lengths=tuple(sorted(lengths.items())),
+            disc_id=disc_id,
+            config_text=repr(config),
+            config=config,
+        )
+
+
 def estimate_text(
-    text: str, size: str, rate: ReadRate | None
+    text: str, size: str, rate: ReadRate | None, machine: ThisMachine | None = None
 ) -> run_estimate.RunEstimate:
-    """The run estimate of a script's text at ``size``, on the reference disc."""
+    """The run estimate of a script's text at ``size``.
+
+    On the reference disc, unless ``machine`` names the disc in the drive; with
+    ``machine`` it is the figure the line under the list gives
+    (``estimate_verbs.run_estimate_for_window``, held equal by a test).
+    """
     steps = expand_run_blocks(parse(text)).steps
+    here = machine or ThisMachine()
     return run_estimate.estimate_run(
         steps,
         run_size=size,
-        config=Config(),
-        track_lengths=step_costs.reference_lengths(),
+        config=here.config,
+        track_lengths=dict(here.lengths) or step_costs.reference_lengths(),
         rate=rate,
         tick_s=TICK_S,
         wait_cap_s=MAX_WAIT_S,
+        section_factors=(
+            section_history.factors_for(steps, [json.loads(r) for r in here.history])
+            if machine is not None
+            else None
+        ),
+        disc_id=here.disc_id,
     )
 
 
@@ -82,7 +135,11 @@ def duration_words(
 
 @functools.lru_cache(maxsize=128)
 def duration_for(
-    text: str, size: str, rate: ReadRate | None, uncounted: str = ""
+    text: str,
+    size: str,
+    rate: ReadRate | None,
+    uncounted: str = "",
+    machine: ThisMachine | None = None,
 ) -> str:
     """:func:`duration_words` for a script, at the drive's speed or the rig's. Never raises.
 
@@ -93,7 +150,9 @@ def duration_for(
     rig_speed = rate is None
     use = rate if rate is not None else rip_estimate.seed_for(RIG_MODEL)
     try:
-        est = estimate_text(text, size, use)
+        # The learned times are ratios against this drive's own speed, so they
+        # stand only beside it, never beside the rig's.
+        est = estimate_text(text, size, use, None if rig_speed else machine)
     except Exception:  # noqa: BLE001 — a list's length must never stop the list
         log.exception("could not work out a test's length")
         return "time not known yet (it could not be worked out)"

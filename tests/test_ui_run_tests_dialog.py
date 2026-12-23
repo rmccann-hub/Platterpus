@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QApplication, QLabel
 
 from platterpus.config import Config
@@ -218,3 +219,64 @@ def test_no_text_on_the_screen_gives_a_source_checkout_path(
     for text in mentions:
         # Every occurrence must be inside the GitHub address, never bare.
         assert text.count("docs/rig-scripts/") == text.count(prefix), text
+
+
+def test_a_row_says_the_same_figure_as_the_line_under_the_list(
+    qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R413, the owner's screen of 2026-12-22: the Full acceptance run's row
+    said *about 8–13 h* and the line under it *11h 20m to 17h*. Both now walk the
+    script on the same inputs: the drive's speed, its own section times, the disc
+    and the settings. The history here doubles one section of the run, so a row
+    that ignored it would say a shorter time."""
+    import json
+    from types import SimpleNamespace
+
+    from platterpus.rip_estimate import ReadRate
+    from platterpus.uiscript import estimate_verbs, run_lengths, section_history
+    from platterpus.uiscript.run_block import expand_run_blocks
+    from platterpus.uiscript.script import parse
+
+    rate = ReadRate(3600.0, 1330.0, 285)
+    full = prebuilt.PREBUILT_BY_NAME["full"]
+    text, problem = full.text()
+    assert not problem
+    steps = expand_run_blocks(parse(text)).steps
+    keys = [k for k in section_history.section_keys(steps) if k.code == "F"]
+    assert keys, "the Full acceptance run has no section F to learn a time for"
+    row = {
+        "sections": [
+            {"code": keys[0].code, "title": keys[0].title, "ratio": 2.0},
+        ]
+    }
+    learned = tmp_path / section_history.HISTORY_FILE_NAME
+    learned.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    monkeypatch.setattr(section_history, "history_path", lambda: learned)
+    window = SimpleNamespace(
+        _config=Config(), _track_table=None, _read_rate_for_current_drive=lambda: rate
+    )
+    machine = run_lengths.ThisMachine.of(
+        section_history.read_lines(learned), {}, "", window._config
+    )
+    under, _ = estimate_verbs.run_estimate_for_window(
+        window,
+        steps,
+        run_size=full.size,
+        tick_s=run_lengths.TICK_S,
+        wait_cap_s=run_lengths.MAX_WAIT_S,
+    )
+    row_estimate = run_lengths.estimate_text(text, full.size, rate, machine)
+    assert row_estimate.low_s == under.low_s
+    without = run_lengths.estimate_text(text, full.size, rate)
+    assert row_estimate.low_s > without.low_s, "the learned time was not used"
+    screen = RunTestsDialog(
+        None,
+        config=Config(),
+        start=lambda _c: True,
+        edit=lambda _c: None,
+        read_rate=rate,
+        machine=machine,
+        scripts_dir=tmp_path,
+    )
+    words = run_lengths.duration_words(under, uncounted=full.uncounted)
+    assert screen._prebuilt_list.item(0).text() == f"{full.title} — {words}"

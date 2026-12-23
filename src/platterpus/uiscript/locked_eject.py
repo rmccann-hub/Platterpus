@@ -262,7 +262,7 @@ def press_words(
         lead = f"THE TRAY WAS OPEN {'after' if opened else 'during'} the rip"
         return "; ".join([f"{lead} ({said}; the rip reported no media change)", *seen])
     if answered:
-        return f"the drive's eject button was pressed and {unseen}"
+        return f"you said you pressed the drive's eject button; {unseen}"
     return (
         f"not measured: nobody said they pressed the button within {seconds} s, the "
         f"rip reported no media change, and {unseen}"

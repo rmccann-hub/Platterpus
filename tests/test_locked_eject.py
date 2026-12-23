@@ -79,7 +79,7 @@ def test_the_press_says_not_seen_open_opened_or_not_measured() -> None:
     or that the lock held."""
     pressed = le.press_words(True, 120, tray_open=False)
     assert pressed == (
-        "the drive's eject button was pressed and the tray was not seen open; "
+        "you said you pressed the drive's eject button; the tray was not seen open; "
         f"{ler.NOT_DETERMINED}"
     )
     assert le.press_words(False, 120, tray_open=False) == (
@@ -308,7 +308,7 @@ def test_a_pressed_button_with_the_tray_shut_is_the_lock_holding(
     assert prompts == [le.PRESS_PROMPT]
     assert outcome is Outcome.INFO
     assert detail.startswith(
-        "the drive's eject button was pressed and the tray was not seen open"
+        "you said you pressed the drive's eject button; the tray was not seen open"
     )
     assert "the rip then ended: Done — all 3 tracks" in detail
     assert closed == [] and run.mixin.hand_prompt_line() == ""
@@ -534,7 +534,7 @@ def test_a_step_waits_for_the_row_then_asks_once_it_says_held(
     monkeypatch.setattr(drive_media, "probe_disc_status", lambda d: drive_media.DISC)
     outcome, detail = run.settle(end_rip_after=40, on_tick=tick)
     assert seen and seen[0] > 5, "the person was asked before the row said held"
-    assert "pressed and the tray was not seen open" in detail
+    assert "you said you pressed the drive's eject button; the tray was not" in detail
     assert "lock held" not in detail  # the row says it was taken, not that it held
 
 
@@ -858,3 +858,5 @@ def test_reading_any_record_never_raises_and_never_says_the_lock_held(
             words = le.press_words(answered, 120, opened, changed=changed, record=each)
             assert words and "lock held" not in words, words
             assert "stayed shut" not in words.lower(), words
+            # Their lap 13 S8: a press nothing but the person reports is theirs.
+            assert "button was pressed" not in words, words
