@@ -161,6 +161,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         ".37",
         ".38",
         ".39",
+        ".40",
     ],
 )
 def listed(request: pytest.FixtureRequest) -> str:
@@ -170,7 +171,7 @@ def listed(request: pytest.FixtureRequest) -> str:
     return tag
 
 
-# --- today: `.27` to `.37` accept it --------------------------------------------------
+# --- today: `.27` to `.40` accept it --------------------------------------------------
 
 
 def test_only_27_to_40_are_listed() -> None:

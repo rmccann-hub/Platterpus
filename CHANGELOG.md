@@ -15,7 +15,15 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **Platterpus reads the lines the fork's cyanrip `+platterpus.40` adds** (TASKS R415; the fork's round 47 lap 1 S5 to S8): what the drive's tray lock read at the end of a rip; a gap decided from reads that each missed their check by one bit, said apart from one a clean read decided; the same record for tracks that were not ripped; and which system and disc libraries read the drive. The rip report is schema 58, additions only.
+
+- **The eject-button test says what the drive's lock read at the end**, where cyanrip prints it. It never takes that alone as proof that the button was pressed.
+
 ### Changed
+
+- **When cyanrip cannot start on a disc or a drive, its own next step is shown beside the error**, such as checking that the disc has finished loading, instead of the first line alone.
 
 - **The Full acceptance run now tests the fork's next cyanrip, `+platterpus.40`** (round 47; the fork publishes it on its beta channel once this release is out). It decides track 9's gap on discs like your reference disc where every read of one sector failed its check, says what the tray lock had come to when a rip ended, and records which drive it was when a rip cannot start. `.39` stays the build Platterpus installs by default.
 
@@ -24,6 +32,10 @@ file's *Earlier versions* says. (Design decisions live in
 - For contributors: `scripts/lap_turn.py` names who opens the next round after one closes, instead of saying nobody's turn is named (TASKS R416; the fork's round 47 lap 1 S15).
 
 - For contributors: the parity scan reads the fork's own *US-76 closed* as closed, so our R49 closes on both records. TASKS R322 no longer says `.39` lacks engine changes it had (the fork's round 47 lap 1 S16).
+
+### Fixed
+
+- **Set up drive never saves a failed start as a reading of your drive.** From `+platterpus.40`, cyanrip's record names the drive even when it could not go on, and that half answer would have replaced the drive's good profile with nothing said. It is an error now, and the record is still kept for a report.
 
 ## [0.7.140] — 2026-12-23
 
