@@ -58,6 +58,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus import sibling_names
+from platterpus.accuraterip_line import accuraterip_text
 from platterpus.track_proof import contradicted_tracks_sentence
 
 log: Final[logging.Logger] = logging.getLogger(__name__)
@@ -438,21 +439,10 @@ def with_addendum(text: str, log_path: str | Path, extra: str | None = None) -> 
 
 
 def _render_ar(block: dict[str, object]) -> str:
-    """One AccurateRip result as the sidecar rendered it.
-
-    ``<local CRC> — <result> — confidence <n>``, matching the text the sidecar
-    carried so a re-parse of a v0.6.4b12 folder and a legacy one resolve to the
-    same values. The confidence clause is omitted rather than written as
-    ``confidence None`` when the ripper did not report one — a fabricated zero
-    would read as "checked, no agreement" instead of "not reported".
-    """
-    crc = str(block.get("local_crc") or "").strip()
-    result = str(block.get("result") or "").strip()
-    confidence = block.get("confidence")
-    parts = [part for part in (crc, result) if part]
-    if isinstance(confidence, int):
-        parts.append(f"confidence {confidence}")
-    return " — ".join(parts)
+    """A report's AccurateRip block as the sidecar's line."""
+    return accuraterip_text(
+        block.get("local_crc"), block.get("result"), block.get("confidence")
+    )
 
 
 def _addendum_from_report(log_path: str | Path) -> str:
