@@ -3,9 +3,9 @@
 # =============================================================================
 #
 #   Run it:   ./platterpus-x86_64.AppImage --run-script track3abba
-#   Costs:    Run tests says how long, from this machine's own runs or the
-#             test rig's (TASKS R413). Twelve rips, all
-#             of track 3, eight of them with track 2 before it.
+#   Costs:    about 1 h 10 min–1 h 50 min (at the test rig's speed), as the
+#             app works it out. Twelve rips, all of track 3, eight of them with
+#             track 2 before it.
 #
 # THREE STEPS FOR THE OWNER. Nothing in this file needs editing.
 #   1. Put the reference disc in the drive (The Police, "Every Breath You Take:
