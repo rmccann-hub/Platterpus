@@ -40,6 +40,14 @@ after the rip ended, and the step said *nobody pressed the button*. So
 :func:`press_words` weighs cyanrip's line (:func:`media_changed`) and the app's
 media poll after the rip, and says what neither can tell; and since TASKS R402
 the rip's own record (``locked_eject_record``) says what the drive reported.
+
+**And what the drive's lock read at the end** (the fork's round 47 lap 1 S5 and
+S20, their PP-21): from ``.40`` cyanrip's closing block says it in one line, ``Lock
+at exit:``, read before cyanrip lets its own lock go (:func:`lock_at_exit`). On this
+rig's host a press makes udev unlock the drive, so a press should leave ``NOT held``
+there; but the line says only that the lock was gone, not what let it go nor that
+the tray moved, and :func:`exit_lock_clause` says no more than that. An older build
+prints no line, and the words are then what they were.
 """
 
 from __future__ import annotations
@@ -49,9 +57,16 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Final
 
 from platterpus.parsers.cyanrip_run_notes import (
+    LOCK_AT_EXIT_HELD,
+    LOCK_AT_EXIT_LINE,
+    LOCK_AT_EXIT_NOT_HELD,
+    LOCK_AT_EXIT_NOT_PRESENT,
+    LOCK_AT_EXIT_NOT_READ,
     TRAY_LOCK_HELD,
     TRAY_LOCK_LINE,
     TRAY_LOCK_NOT_HELD,
+    LockAtExit,
+    read_lock_at_exit,
     read_tray_lock,
 )
 from platterpus.uiscript import locked_eject_record as ler
@@ -127,6 +142,51 @@ def lock_line(lines: Iterable[object]) -> str | None:
     except (TypeError, RuntimeError):  # a list another thread changed: next tick
         return None
     return None
+
+
+def lock_at_exit(lines: Iterable[object]) -> LockAtExit:
+    """The LAST ``Lock at exit:`` row in a rip's output (``.40``). Never raises.
+
+    The last, because each of a rip's passes ends with its own closing block, and
+    the newest is the one read after the press. ``not_present`` with no row.
+    """
+    found = LockAtExit()
+    try:
+        for line in lines:
+            if isinstance(line, str) and len(line) <= 8192:
+                match = LOCK_AT_EXIT_LINE.match(line.rstrip("\r\n"))
+                if match is not None:
+                    found = read_lock_at_exit(match.group("value"))
+    except (TypeError, RuntimeError):  # a list another thread changed: as read so far
+        return found
+    return found
+
+
+def exit_lock_clause(lock: LockAtExit | None) -> str:
+    """What cyanrip's ``Lock at exit:`` says, in words, or ``""`` for no line."""
+    if lock is None or lock.state == LOCK_AT_EXIT_NOT_PRESENT:
+        return ""
+    if lock.state == LOCK_AT_EXIT_HELD:
+        return (
+            "cyanrip's Lock at exit: says the drive's lock state still read held at "
+            "the end, before cyanrip released its own lock (the drive's state, not "
+            "whose lock it is)"
+        )
+    if lock.state == LOCK_AT_EXIT_NOT_HELD:
+        return (
+            "cyanrip's Lock at exit: says the drive's lock state read NOT held at the "
+            "end, before cyanrip released its own lock, so something let the lock go "
+            "during the rip; the line does not say what, nor that the tray moved"
+        )
+    if lock.state == LOCK_AT_EXIT_NOT_READ:
+        return (
+            "cyanrip's Lock at exit: says the lock was not read at the end "
+            f"({lock.reason or 'no reason given'})"
+        )
+    return (
+        "cyanrip's Lock at exit: is in a wording this build does not read "
+        f"({lock.reason or 'an empty value'})"
+    )
 
 
 def media_changed(lines: Iterable[object]) -> bool:
@@ -225,6 +285,29 @@ def press_words(
     changed: bool = False,
     opened_after_s: float | None = None,
     record: TrayLockRecord | None = None,
+    exit_lock: LockAtExit | None = None,
+) -> str:
+    """:func:`_press_clause`, then what the drive's lock read at the end, where
+    the build prints it (``.40``; the fork's round 47 lap 1 S20)."""
+    words = _press_clause(
+        answered,
+        seconds,
+        tray_open,
+        changed=changed,
+        opened_after_s=opened_after_s,
+        record=record,
+    )
+    return "; ".join(part for part in (words, exit_lock_clause(exit_lock)) if part)
+
+
+def _press_clause(
+    answered: bool,
+    seconds: int,
+    tray_open: bool,
+    *,
+    changed: bool,
+    opened_after_s: float | None,
+    record: TrayLockRecord | None,
 ) -> str:
     """The press's clause (R397). ``tray_open``: found open after the rip;
     ``changed``: :data:`MEDIA_CHANGED_WORDS` in its output; ``opened_after_s``:
