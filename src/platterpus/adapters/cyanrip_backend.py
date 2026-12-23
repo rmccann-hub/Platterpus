@@ -59,6 +59,7 @@ from platterpus.adapters.rip_backend import (
     RipError,
     RipHandle,
     RipMetadata,
+    ripper_failure_words,
     run_capture,
 )
 from platterpus.adapters.ripper_log_verify import LogVerification, verify_rip_log
@@ -888,8 +889,11 @@ class CyanripImpl(RipBackend):
                 detail,
             )
             if strict:
+                # Its own failure sentence with the next step it gave, when it gave
+                # one we recognise; else its first line, as always.
+                said = ripper_failure_words(combined) or detail.splitlines()[0]
                 raise RipError(
-                    f"cyanrip failed (exit {rc}). It said: {detail.splitlines()[0]}"
+                    f"cyanrip failed (exit {rc}). It said: {said}"
                     if detail != "(no output)"
                     else f"cyanrip failed (exit {rc}) with no output"
                 )

@@ -515,6 +515,18 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "literal to match and P2a does not reconstruct it; verified against the "
         "committed logs instead, where both spellings appear"
     ),
+    "lock_at_exit": (
+        "read from `.40`'s source, `cyanrip@9559c6fd:src/cyanrip_log.c:1949`, and in its own contract at that commit, "
+        "before `.40` is published (the fork's round 47 lap 1 S5); filing `.40`'s "
+        "contract publishes the literal here, and the stale check below then asks for "
+        "this row's removal"
+    ),
+    "pregap_rereads_section": (
+        "read from `.40`'s source, `cyanrip@9559c6fd:src/cyanrip_log.c:984`, and in its own contract at that commit, "
+        "before `.40` is published (the fork's round 47 lap 1 S7); filing `.40`'s "
+        "contract publishes the literal here, and the stale check below then asks for "
+        "this row's removal"
+    ),
     # `.39`'s `Read libraries:` (`read_libraries`, the fork's round 46 lap 1 S9) sat
     # here from 2026-12-16 until `.39` rebuilt's own contract was filed the same day
     # (`round-46-lap-03-provider-contract-g8e710b4.md`), which publishes it.

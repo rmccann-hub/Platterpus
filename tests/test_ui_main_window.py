@@ -7418,6 +7418,18 @@ def test_report_records_v7_process_blocks(teardown_threads, tmp_path: Path) -> N
             "mode_sense_not_kept": 0,
             "vendor_settings": None,
         },
+        # v58 (`.40`'s `/18`): the system that read it, from the same reading.
+        "ripper_system": {
+            "describes": "album pass",
+            "state": "not_read",
+            "detail": None,
+            "system_state": None,
+            "os": None,
+            "release": None,
+            "machine": None,
+            "libcdio": None,
+            "libcdio_paranoia": None,
+        },
     }
     assert report["environment"]["install_channel"] in {"appimage", "pipx", "source"}
     assert report["environment"]["dependencies"]["cyanrip"] == {
@@ -7468,6 +7480,61 @@ def test_failed_rip_with_no_log_writes_minimal_failure_report(
     assert report["outcome"]["status"] == "failed"
     assert "could not open device" in report["outcome"]["failure_hint"]
     assert any(i["code"] == "rip_failed" for i in report["issues"])
+
+
+def test_a_failed_starts_report_names_the_drive_and_the_system(
+    teardown_threads, tmp_path: Path
+) -> None:
+    """The fork's round 47 lap 1 S8 and S13: `.40`'s record names the drive where
+    the run failed before the disc was set up. The report of that rip, which left
+    no log, carries what the drive answered and which system read it."""
+    import json as _json
+
+    from platterpus import isrc_provenance
+    from platterpus.workers.rip_worker import RipParameters
+
+    window = teardown_threads(
+        config=Config(host_setup_prompted=True, drive_setup_prompted=True)
+    )
+    out_dir = tmp_path / "music"
+    window._active_rip_params = RipParameters(
+        drive="/dev/sr0",
+        release_id="mbid",
+        output_dir=out_dir,
+        track_template="t",
+        disc_template="d",
+        unknown=False,
+    )
+    window._last_rip_error = "Unable to open device!"
+    record = {
+        "schema": "cyanrip-diagnostics/18",
+        "rip": None,
+        "system": dict.fromkeys(("os", "release", "machine"), "Linux")
+        | {"libcdio": "2.1.0", "libcdio_paranoia": None},
+        "drive_declared": {
+            "inquiry": {
+                "answered": True,
+                "length": 2,
+                "truncated": False,
+                "bytes": "0580",
+            }
+        },
+    }
+    window._rip_worker = SimpleNamespace(
+        isrc_reading=isrc_provenance.parse_isrcs(_json.dumps(record)),
+        needs_unknown_retry=False,
+        failure_hint="",
+    )
+
+    window._on_rip_finished(False, "")
+    assert report_writer.writer().flush(), "report write timed out"
+
+    report = _json.loads(
+        (out_dir / "platterpus-rip-failure.platterpus.json").read_text()
+    )
+    assert report["disc"]["ripper_system"]["system_state"] == "read"
+    assert report["disc"]["ripper_system"]["libcdio"] == "2.1.0"
+    assert report["disc"]["drive_declared"]["inquiry"]["bytes"] == "0580"
 
 
 def test_a_rip_cancelled_with_no_log_writes_a_report_that_says_cancelled(

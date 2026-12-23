@@ -58,6 +58,7 @@ from platterpus.record_block_crcs import BlockCrcs, parse_block_crcs
 from platterpus.record_drive_declared import DriveDeclared, parse_drive_declared
 from platterpus.record_failed_reads import TrackDriveReads, parse_track_drive_reads
 from platterpus.record_reads import DistinctReads, parse_distinct_reads
+from platterpus.record_system import RipperSystem, parse_system
 from platterpus.record_track_v11 import (
     TrackRecordV11,
     isrc_disc_read_meaning,
@@ -148,6 +149,8 @@ class IsrcReading:
     #: The record's top-level ``/13`` ``drive_declared`` (``record_drive_declared``);
     #: ``not_present`` for an earlier record, or none read.
     drive_declared: DriveDeclared = DriveDeclared()
+    #: The record's top-level ``/18`` ``system`` (``record_system``), read the same way.
+    system: RipperSystem = RipperSystem()
 
 
 def normalise(code: str) -> str:
@@ -208,13 +211,17 @@ def parse_isrcs(text: str) -> IsrcReading:
             f"its schema is {_value(schema)!r}, not {RECORD_SCHEMA_PREFIX}…",
         )
     declared = parse_drive_declared(data)
+    system = parse_system(data)
     rip = data.get("rip")
     rows = rip.get("track_state") if isinstance(rip, Mapping) else None
     if not isinstance(rows, list):
         # A run refused before it ripped has `rip: null`; an older build has no
         # `track_state`. Read, and nothing to say: not the same as unreadable.
         return IsrcReading(
-            STATE_READ, "the record lists no tracks", drive_declared=declared
+            STATE_READ,
+            "the record lists no tracks",
+            drive_declared=declared,
+            system=system,
         )
     tracks: list[TrackIsrc] = []
     dropped = 0
@@ -225,7 +232,11 @@ def parse_isrcs(text: str) -> IsrcReading:
             continue
         tracks.append(track)
     return IsrcReading(
-        STATE_READ, tracks=tuple(tracks), dropped=dropped, drive_declared=declared
+        STATE_READ,
+        tracks=tuple(tracks),
+        dropped=dropped,
+        drive_declared=declared,
+        system=system,
     )
 
 

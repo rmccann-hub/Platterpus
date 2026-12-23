@@ -50,7 +50,11 @@ from platterpus.adapters.cyanrip_backend import (
     consumer_args_for_build,
     diagnostics_args_for_build,
 )
-from platterpus.adapters.rip_backend import RipError, ripper_sentence, run_capture
+from platterpus.adapters.rip_backend import (
+    RipError,
+    ripper_failure_words,
+    run_capture,
+)
 from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 
 log = logging.getLogger(__name__)
@@ -61,6 +65,8 @@ READ_VENDOR_SETTINGS_FLAG: Final[str] = "--read-vendor-settings"
 PROBE_TIMEOUT_S: Final[float] = 300.0
 #: A record bigger than this is not one cyanrip wrote (replies are capped at 8 KiB).
 _MAX_RECORD_BYTES: Final[int] = 4 * 1024 * 1024
+#: The most of cyanrip's own words in an error: its sentence and the step under it.
+_MAX_SAID_CHARS: Final[int] = 600
 
 
 def probe_args(device: str, build_tag: str) -> list[str]:
@@ -159,13 +165,25 @@ def probe(
         declared.lock_state,
         "read" if record is not None else (why or "not asked for"),
     )
-    if not drive_declarations.read_anything(declared):
-        said = ripper_sentence(output) or (output.strip().splitlines() or [""])[0]
+    # A FAILED START THAT STILL READ THE DRIVE. From `.40` the record keeps the
+    # drive's answers when the run then fails to set the disc up (their round 47 lap
+    # 1 S13), so page 2Ah's cap and lock can be here with neither printed line. That
+    # is a failure to show, not a reading to save over the drive's profile: the two
+    # lines print only once the disc is set up. The raw record above is kept.
+    answered = drive_declarations.read_anything(declared)
+    if not answered or (
+        rc != 0 and not drive_declarations.printed_lines_read(declared)
+    ):
+        said = ripper_failure_words(output) or (output.strip().splitlines() or [""])[0]
+        outcome = (
+            "before it could read a disc; the drive did answer what it is, and that "
+            "is kept with the logs"
+            if answered
+            else "and declared nothing"
+        )
         return drive_declarations.DeclarationsReading(
             disc_accuraterip_id=disc,
-            error=(
-                f"cyanrip -I exited {rc} and declared nothing"
-                + (f": {said[:200]}" if said else "")
-            ),
+            error=f"cyanrip -I exited {rc} {outcome}"
+            + (f": {said[:_MAX_SAID_CHARS]}" if said else ""),
         )
     return drive_declarations.DeclarationsReading(declared, disc)

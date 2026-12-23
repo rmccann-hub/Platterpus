@@ -24,7 +24,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Final, Literal
 
 # Re-exported deliberately (`as DiscInfo`): the UI imports DiscInfo from this
 # module because the backend ABC is the seam it depends on, not the parser.
@@ -396,6 +396,41 @@ def ripper_sentence(output: str) -> str:
         if (stripped := line.strip()) and is_ripper_error_line(stripped):
             return screen_line(stripped).text
     return ""
+
+
+#: At most this many of the ripper's next-step lines go beside its sentence: `.40`
+#: prints two (the step, and how to report it), and an error is not a transcript.
+_MAX_NEXT_STEPS: Final[int] = 3
+
+
+def ripper_failure_words(output: str) -> str:
+    """:func:`ripper_sentence`, then the next steps the ripper gave after it, or "".
+
+    cyanrip follows some failures with what to do about them (``.37``'s S20,
+    ``.38``'s US-62, ``.40``'s US-81: ``ripper_line_wordings``'s
+    ``open_failure_cause``), and a disc read used to show the first line alone, so
+    the person read *Unable to init cddap context!* and not the step under it.
+    ``.40``'s *To report this, run the same command again with --diagnostics FILE*
+    is shown in its own words too, with what does the same here beside it, since
+    the person typed no command. Each line is screened. Never raises.
+    """
+    from platterpus import ripper_line_wordings as wordings
+    from platterpus.inbound_text import screen_line
+
+    said = ripper_sentence(output)
+    if not said:
+        return ""
+    steps: list[str] = []
+    for line in output.splitlines():
+        text = line.strip()
+        if wordings.is_report_with_record(text):
+            steps.append(
+                f"{screen_line(text).text} ({wordings.REPORT_WITH_RECORD_HERE})"
+            )
+        elif wordings.is_open_failure_cause(text):
+            steps.append(screen_line(text).text)
+    new = [step for step in dict.fromkeys(steps) if step != said]
+    return " — ".join([said, *new[:_MAX_NEXT_STEPS]])
 
 
 @dataclass(frozen=True)

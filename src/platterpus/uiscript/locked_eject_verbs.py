@@ -250,13 +250,15 @@ class LockedEjectVerbsMixin:
                     run.opened_by_request or run.tray_open, run.said
                 )
             else:
+                printed = self._rip_output_lines(run.worker)
                 first = le.press_words(
                     self._hand_answered,
                     run.seconds,
                     run.tray_open,
-                    changed=le.media_changed(self._rip_output_lines(run.worker)),
+                    changed=le.media_changed(printed),
                     opened_after_s=run.opened_after_s,
                     record=ler.as_reading(run.record.value if run.record else None),
+                    exit_lock=le.lock_at_exit(printed),
                 )
             closed = run.closing.value if run.closing is not None else None
             rest = le.rest_words(

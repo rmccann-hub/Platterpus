@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Three column-0 rows ``.37`` adds to cyanrip's log: where, the tray, and a tag.
+"""Column-0 rows cyanrip adds to its log: where, the tray, its lock, and a tag.
 
 The fork's ``.37`` (``cyanrip@a815ed3``) prints three new kinds of line our log
 parser reads (our round 44 lap 4 S9); ``.35`` and ``.36`` print none of them, so
@@ -25,8 +25,23 @@ an older log reads as "not present", never as a negative:
   templates and tags we always send, so an app rip should never print it; if one
   does, the defect is ours (our lap 4 S12), and the rip's messages show it.
 
-Pure, Qt-free, never raises; ``tests/test_round44_dot37_lines.py`` holds every
-form on the fork's exact text, with a never-raises property for each reader.
+``.40`` (``cyanrip@9559c6fd``, their round 47 lap 1 S5) adds a fourth:
+
+* **``Lock at exit:   <value>``**, in the closing block after ``Read stalls:`` (and
+  after ``Disc stop:`` where that prints), last before the footer under ``-I``.
+  Printed wherever the lock was held at the open, so also in the log of a refusal
+  that came before the header, which has no ``Tray lock:``
+  (``cyanrip@9559c6fd:src/cyanrip_log.c:1949``, ``src/cyanrip_main.c:413-429``, the
+  wordings ``src/drive_caps.c:84-101``): held, NOT held, or not read with why. It is
+  the DRIVE's lock state (MODE SENSE page 2Ah), read before cyanrip lets its own
+  lock go, and **not whose lock it is**: a host's udev rule locks the tray too, so
+  ``held`` does not say cyanrip held it, and ``NOT held`` does not say the tray
+  moved. Until ``.40`` only the ``-j`` record carried it
+  (``drive_declarations.lock_bits_at_exit``).
+
+Pure, Qt-free, never raises; ``tests/test_round44_dot37_lines.py`` and
+``tests/test_round47_dot40_lines.py`` hold every form on the fork's exact text,
+with a never-raises property for each reader.
 """
 
 from __future__ import annotations
@@ -36,7 +51,7 @@ import re
 from dataclasses import dataclass
 from typing import Final
 
-from platterpus import diagnostics
+from platterpus import diagnostics, inbound_text
 from platterpus.ripper_line_wordings import naming_scheme_tag
 
 log = logging.getLogger(__name__)
@@ -51,6 +66,10 @@ OUTPUT_FOLDER_LINE: Final[re.Pattern[str]] = re.compile(
 #: ``Tray lock:`` and its value, read the same way.
 TRAY_LOCK_LINE: Final[re.Pattern[str]] = re.compile(
     r"^Tray lock:[ \t]+(?P<value>\S[^\n]{0,500})$"
+)
+#: ``Lock at exit:`` (``.40``) and its value, read the same way.
+LOCK_AT_EXIT_LINE: Final[re.Pattern[str]] = re.compile(
+    r"^Lock at exit:[ \t]+(?P<value>\S[^\n]{0,500})$"
 )
 #: The naming-scheme warning, matched by :func:`ripper_line_wordings.naming_scheme_tag`;
 #: this cheap prefix is the row's key in the parser's tables.
@@ -121,6 +140,76 @@ def read_tray_lock(value: object) -> TrayLock:
         kept,
     )
     return TrayLock(TRAY_LOCK_UNRECOGNISED, kept)
+
+
+#: The drive's lock state read locked, before cyanrip released its own lock.
+LOCK_AT_EXIT_HELD: Final[str] = "held"
+#: It read unlocked: something let the lock go while cyanrip still asked for it.
+LOCK_AT_EXIT_NOT_HELD: Final[str] = "not_held"
+#: The state was not read; ``reason`` says why, in cyanrip's words.
+LOCK_AT_EXIT_NOT_READ: Final[str] = "not_read"
+#: A value in a wording this build does not know, kept as ``reason``.
+LOCK_AT_EXIT_UNRECOGNISED: Final[str] = "unrecognised"
+#: No row: the lock was not held at the open, was not asked for, or the build is
+#: older than ``.40``. Never "not held".
+LOCK_AT_EXIT_NOT_PRESENT: Final[str] = "not_present"
+#: Every state :class:`LockAtExit` can hold.
+LOCK_AT_EXIT_STATES: Final[frozenset[str]] = frozenset(
+    {
+        LOCK_AT_EXIT_HELD,
+        LOCK_AT_EXIT_NOT_HELD,
+        LOCK_AT_EXIT_NOT_READ,
+        LOCK_AT_EXIT_UNRECOGNISED,
+        LOCK_AT_EXIT_NOT_PRESENT,
+    }
+)
+
+_EXIT_HELD_TEXT: Final[str] = (
+    "held (the drive's lock state, read before cyanrip released it)"
+)
+_EXIT_NOT_HELD_TEXT: Final[str] = (
+    "NOT held (the drive's lock state read unlocked before cyanrip released it)"
+)
+#: ``not read (<reason>)``. The four reasons ``.40`` gives are pinned by the test;
+#: one it does not give yet is still "not read", its words kept.
+_EXIT_NOT_READ: Final[re.Pattern[str]] = re.compile(
+    r"not read \((?P<reason>\S[^\n]{0,300})\)"
+)
+
+
+@dataclass(frozen=True)
+class LockAtExit:
+    """What the ``Lock at exit:`` row says; :data:`LOCK_AT_EXIT_NOT_PRESENT` without one."""
+
+    state: str = LOCK_AT_EXIT_NOT_PRESENT
+    #: cyanrip's reason for ``not read``, or an unrecognised value (bounded and
+    #: screened); "" otherwise.
+    reason: str = ""
+
+
+def read_lock_at_exit(value: object) -> LockAtExit:
+    """Read a ``Lock at exit:`` value. Never raises (a parser of external output)."""
+    if not isinstance(value, str):
+        return LockAtExit(LOCK_AT_EXIT_UNRECOGNISED, "")
+    text = value.strip()
+    if text == _EXIT_HELD_TEXT:
+        return LockAtExit(LOCK_AT_EXIT_HELD)
+    if text == _EXIT_NOT_HELD_TEXT:
+        return LockAtExit(LOCK_AT_EXIT_NOT_HELD)
+    match = _EXIT_NOT_READ.fullmatch(text)
+    if match is not None:
+        return LockAtExit(
+            LOCK_AT_EXIT_NOT_READ, inbound_text.screen_line(match.group("reason")).text
+        )
+    kept = inbound_text.screen_line(
+        diagnostics.bounded_chars(text, head=100, tail=60)
+    ).text
+    log.warning(
+        "cyanrip's Lock at exit: line reads %r, a wording this build does not "
+        "recognise; recorded as unrecognised with the value kept",
+        kept,
+    )
+    return LockAtExit(LOCK_AT_EXIT_UNRECOGNISED, kept)
 
 
 def read_output_folder(line: object) -> str | None:

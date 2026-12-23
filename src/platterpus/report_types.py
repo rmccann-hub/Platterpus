@@ -24,12 +24,13 @@ from platterpus.record_drive_declared import DriveDeclaredBlock
 from platterpus.record_embed import RipperDiagnosticsBlock
 from platterpus.record_encode_failures import EncodeFailuresBlock
 from platterpus.record_fate import SecuringRecordBlock
+from platterpus.record_system import RipperSystemBlock
 from platterpus.ripper_exit_class import ExitClass
 from platterpus.ripper_track_notes import RipperCoverArtBlock, TrackFilterBlock
 from platterpus.secure_rereads_footer import SecureRereadsBlock
 from platterpus.securing_exit import SecuringExitsBlock
 from platterpus.session_gap import SessionGapBlock
-from platterpus.tray_lock_report import TrayLockBlock
+from platterpus.tray_lock_report import LockAtExitBlock, TrayLockBlock
 from platterpus.unreadable_words import UnreadableBlock
 
 
@@ -52,6 +53,13 @@ class PregapSearchesEntry(TypedDict):
 
     track: int
     search: PregapSearchBlock | None
+
+
+class PregapRereadsEntry(TypedDict):
+    """One line of `.40`'s `Pregap re-reads:` block (schema v58)."""
+
+    track: int
+    reread: PregapRereadBlock | None
 
 
 class NameShortenedEntry(TypedDict):
@@ -106,6 +114,8 @@ class RipBlock(TypedDict):
     reread_time_limit_text: str | None
     #: v42 (TASKS R117): `.28`'s disc-level blocks; null when none was printed.
     pregap_searches: list[PregapSearchesEntry] | None
+    #: v58: `.40`'s, every re-read's record, ripped track or not; null when none.
+    pregap_rereads: list[PregapRereadsEntry] | None
     names_shortened: list[NameShortenedEntry] | None
     #: v43: `.29`'s proposed footer line `Secure re-reads:`; null when not
     #: printed (an older build, or no `-Z`), never "every track converged".
@@ -125,6 +135,9 @@ class RipBlock(TypedDict):
     #: v49 (R223): `.37`'s `Tray lock:` row under `--lock-tray`
     #: (`tray_lock_report.py`); `not_present` when no row was printed.
     tray_lock: TrayLockBlock
+    #: v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end;
+    #: `not_present` when no row was printed (`tray_lock_report.py`).
+    lock_at_exit: LockAtExitBlock
     # The release id the ripper resolved and used, off its own header — a
     # different claim from the argv it received. `issues` compares it against
     # `disc.musicbrainz_release_id`.
@@ -506,6 +519,9 @@ class DiscBlock(TypedDict):
     #: v44: what the drive declares, asked in full, from the `-j` record's `/13`
     #: `drive_declared` (`record_drive_declared`); declarations, not measurements.
     drive_declared: NotRequired[DriveDeclaredBlock]
+    #: v58: the operating system and libraries cyanrip read with, from the `-j`
+    #: record's `/18` `system` (`record_system`).
+    ripper_system: NotRequired[RipperSystemBlock]
 
 
 class DependencyEntry(TypedDict):

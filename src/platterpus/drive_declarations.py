@@ -222,11 +222,19 @@ def from_probe(
     )
 
 
-def read_anything(declared: DriveDeclarations) -> bool:
-    """Whether the probe read at least one declaration (a line or the record)."""
+def printed_lines_read(declared: DriveDeclarations) -> bool:
+    """Whether either printed line was read. cyanrip prints both once the disc is
+    set up, so with neither, a run that exited non-zero failed to start."""
     return (
         declared.accurate_stream != DRIVE_FACT_NOT_PRESENT
         or declared.c2 != DRIVE_FACT_NOT_PRESENT
+    )
+
+
+def read_anything(declared: DriveDeclarations) -> bool:
+    """Whether the probe read at least one declaration (a line or the record)."""
+    return (
+        printed_lines_read(declared)
         or declared.max_read_kb is not None
         or declared.lock_state is not None
     )

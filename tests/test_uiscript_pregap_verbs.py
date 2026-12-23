@@ -293,8 +293,8 @@ def test_an_unknown_pregap_disagrees_with_a_value_and_names_the_search() -> None
     assert "94 frames in 'found'; unknown in 'unknown'" in result.detail
     assert (
         "'unknown' says unknown: sub-channel unreadable; 1 sector asked; 0 reads "
-        "failed the CRC; 0 frames answered for another sector; LSN 376 to 524 "
-        "undecided"
+        "failed the CRC; 0 frames answered for another sector; this search left "
+        "LSN 376 to 524 undecided"
     ) in result.detail
 
 
