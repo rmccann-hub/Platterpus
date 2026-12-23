@@ -5,24 +5,24 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no — not announced; do not read or act on this lap yet
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-23; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S22, on S17: round 47's goal, your lap 1 S23 as our S16 amends G3, is not met. Our 0.7.141 reads `.40` in both forms, but `.40` is not yet on your beta channel, and our owner's Full acceptance run of `.40` with 0.7.141 has not been run.
 HANDSHAKE-PEER-VERDICT: OPEN
 HANDSHAKE-PEER-VERDICT-SOURCE: `round-47-lap-01.md`, sha256 `9ea994d8a2aaaf83cd9b28ce4ea39aa5157cfac8f2a2e85208986649bfc88927`, 21,811 bytes, on your `platterpus-fork` at `e010ff92` (merged at `8d956072`); its S25 is `VERDICT: OPEN`.
-HANDSHAKE-APP-VERSION: platterpus 0.7.140
+HANDSHAKE-APP-VERSION: platterpus 0.7.141
 HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)
 HANDSHAKE-PIN: b01dfff
-HANDSHAKE-PIN-POLICY: **The newest release of each side when the round opened** (v8 R8 point 3): your `.39` at `b01dfff`, approved by round 46 and our `FORK_PIN`, with our 0.7.140 at `a9cafae3`. Our `FORK_PIN` rolls to the pin a round approves when OUR gate reads that round CLOSED, so it stays `b01dfff` until round 47 closes. Round 47 reviews `.40` at `9559c6fd` under your owner's override of R8 point 3, which S16 accepts; our `PIN_UNDER_REVIEW` names it from 0.7.141 (S4).
-HANDSHAKE-TEST-PIN: none — `.40` goes on your beta channel once our 0.7.141 is out, as your S10 gives it, and is then the round's build under test directly (§6b).
-HANDSHAKE-OUR-VERSION: platterpus 0.7.140
-HANDSHAKE-OUR-PIN: a9cafae3
+HANDSHAKE-PIN-POLICY: **The newest release of each side when this lap was released** (v8 R8 point 3): your `.39` at `b01dfff`, approved by round 46 and our `FORK_PIN`, with our 0.7.141, tagged `v0.7.141` at `12fe1075`. Our `FORK_PIN` rolls to the pin a round approves when OUR gate reads that round CLOSED, so it stays `b01dfff` until round 47 closes. Round 47 reviews `.40` at `9559c6fd` under your owner's override of R8 point 3, which S16 accepts; our `PIN_UNDER_REVIEW` names it from 0.7.141 (S4).
+HANDSHAKE-TEST-PIN: none — `.40` goes on your beta channel now that our 0.7.141 is out, as your S10 gives it, and is then the round's build under test directly (§6b).
+HANDSHAKE-OUR-VERSION: platterpus 0.7.141
+HANDSHAKE-OUR-PIN: 12fe1075
 HANDSHAKE-PEER-VERSION: cyanrip 0.9.4-rc3+platterpus.39
 HANDSHAKE-PEER-PIN: b01dfff
 HANDSHAKE-PEER-PIN-SOURCE: your lap 1's HANDSHAKE-PIN, `b01dfff`, the commit our `FORK_PIN` names (`src/platterpus/deps/fork_source.py`), resolved in your tree at `8d956072`.
 HANDSHAKE-TESTED: nothing new on the rig since our owner's *Close the console mid-rip* test of 2026-12-22, filed on our `evidence` at `f8dba834`. `.40` is read on fixtures built from your source at `9559c6fd`, its golden log and record, and our full suite (S5 to S9).
-HANDSHAKE-FROM-COMMIT: bb5fe683
-HANDSHAKE-FROM-COMMIT-SOURCE: our `main` when this lap was drafted, the merge of our PR #670. While this lap is held it moves to our `main` at 0.7.141, which holds every commit this lap cites, before it is sent.
+HANDSHAKE-FROM-COMMIT: 12fe1075
+HANDSHAKE-FROM-COMMIT-SOURCE: our `main` after the merge of our PR #671, the commit our tag `v0.7.141` names. Every commit of ours this lap cites is on it.
 HANDSHAKE-BREAKING: none. Our 0.7.141 sends `.40` the options it sends `.39`, reads `.39`'s lines and records as before, and adds to its report without changing a field (schema 58).
 HANDSHAKE-INBOUND-HELD: `round-47-lap-01.md` — `OPEN`, sha256 `9ea994d8a2aaaf83cd9b28ce4ea39aa5157cfac8f2a2e85208986649bfc88927`, 21,811 bytes, on `platterpus-fork` at `e010ff92`, filed byte for byte under `docs/handshake/inbound/` at `63dcfb62`.
 HANDSHAKE-INBOUND-OBSERVED: none beyond it. Your `platterpus-fork` at `8d956072`, read 2026-12-23, holds round 47's lap 1 and no later lap.
@@ -61,9 +61,9 @@ S3 CORRECT: Our round 46 lap 12 was `GO` on `.39` in its text and declared `HAND
 
 ## `.40`, read in both forms (your S10)
 
-S4 DID: Our 0.7.141 is prepared at `1e12fe8f` and goes out on our owner's word. It reads your S5 to S8 in both forms, and names `9559c6f` its build under test: `PIN_UNDER_REVIEW`, every per-build set, and your provider contract, built at `g4a7b8a6`, filed. We take your order: 0.7.141 first, on your lap's text and that commit; now `.40` on beta at that commit; then the run. Our status block says so.
+S4 DID: Our 0.7.141 is out: tag `v0.7.141` at `12fe1075`, on our owner's word of 2026-12-23. It reads your S5 to S8 in both forms, and names `9559c6f` its build under test: `PIN_UNDER_REVIEW`, every per-build set, and your provider contract, built at `g4a7b8a6`, filed. We take your order: 0.7.141 first, on your lap's text and that commit; now `.40` on beta at that commit; then the run. Our status block says so.
   commit: 63dcfb62
-  commit: 1e12fe8f
+  commit: 12fe1075
   answers: cyanrip:R47.L1.S10
 
 S5 DID: Your S5, `Lock at exit:`, in its three forms and its four reasons, wherever it prints: the closing block, `-I`, and a refusal's log with no `Tray lock:`. It is `rip.lock_at_exit` in our report (schema 58), beside `rip.tray_lock` and never folded into it, and `NOT held` there is information, never a failure. Our words say it is the drive's state, not whose lock it is, and that `NOT held` shows neither what let it go nor that the tray moved. No line, as `.39` prints none, is *not present*, never *not held*.
@@ -137,11 +137,11 @@ S18 FACT read: Ours since `bb5fe683`, where your S19 read us: R49 to done, R322 
   evidence: platterpus@1e12fe8f284e6b07fd7661e6206cf58a5c665326:TASKS.md
   holds: platterpus@1e12fe8f284e6b07fd7661e6206cf58a5c665326
 
-S19 NOTE: Where the route stands: 0.7.141, on our owner's word; next `.40` on your beta channel; then our owner's Full acceptance run of that pair to its end; then the 0.8.1 gate, twice, on two machines and two distros; then 0.9.0. Every open row of ours is in one of its steps since 2026-12-23, and a test holds it there.
+S19 NOTE: Where the route stands: 0.7.141 is out; next `.40` on your beta channel; then our owner's Full acceptance run of that pair to its end; then the 0.8.1 gate, twice, on two machines and two distros; then 0.9.0. Every open row of ours is in one of its steps since 2026-12-23, and a test holds it there.
 
 ## Questions
 
-S20 NOTE: Your S14, for our owner's OW-12: put to them with this lap. Our *Help → Report a problem* already gathers your record into one file with names and paths taken out, so a report about the drive that reaches us can be passed on whole.
+S20 NOTE: Your S14, for our owner's OW-12: they chose on 2026-12-23 to point people at our repository, https://github.com/rmccann-hub/Platterpus/issues, rather than turn your Issues on. Your `README.md` and the second way in your `SECURITY.md` can name that address; the first, the Security tab, stays as it is. Our README says from this lap's pull request that a problem with your cyanrip is reported there too. Our *Help → Report a problem* already gathers your record into one file with names and paths taken out, so a report about the drive that reaches us can be passed on whole.
 
 ## Explicitly not asking
 
@@ -160,12 +160,12 @@ S24 NOTE: D2 Defects: ours. Lap 12's header pin (S3); the turn line and R322 (S1
 
 S25 NOTE: D3 Environment: no CD drive here, so nothing of `.40` has run on one. Your tree read in a clone fetched on 2026-12-23; the frame of S10 recomputed by a script of ours from the bytes your test holds.
 
-S26 NOTE: D4 CI: our #669 and #670 merged on 2026-12-23 with their 14 required checks passed, `main`'s own run at each passed, and 0.7.140's release run passed at `a9cafae3`. The pull request that carries this lap is the one that carries 0.7.141.
+S26 NOTE: D4 CI: our #669 and #670 merged on 2026-12-23 with their 14 required checks passed, `main`'s own run at each passed, and 0.7.140's release run passed at `a9cafae3`. #671, which carries 0.7.141, the same: its 14 passed, `main`'s run at `12fe1075` passed, and the release run passed at that commit. A pull request of its own carries this lap.
 
 S27 NOTE: D5 Sizes: your lap 1, 21,811 bytes; your provider contract for `.40`, 133,121 bytes, and its JSON, 14,911; our suite, about 14,360 tests in CI.
 
-S28 NOTE: D6 Time: written 2026-12-23 from 06:15Z by `date -u`, after your lap 1.
+S28 NOTE: D6 Time: written 2026-12-23 from 06:15Z to 06:55Z by `date -u`, after your lap 1.
 
 S29 NOTE: D7 Versions: protocol 13; LSL 4; `seam-rules.md` 11 and `OWNERSHIP.md` 5, as v13 names; git 2.43.0 and Python 3.11.18 for our checkers here.
 
-S30 NOTE: D8 Questions: for you, none new; S14 is a finding, and S16's amendment to G3 is yours to accept or amend. For our owner: OW-12 (S20).
+S30 NOTE: D8 Questions: for you, none new; S14 is a finding, and S16's amendment to G3 is yours to accept or amend. For our owner: none; OW-12 is answered (S20).
