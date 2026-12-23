@@ -50,12 +50,13 @@ in the archive.
 
 1. **Round 47.** It opens with the fork's lap 1; round 46 was planned as the last.
    - **The fork:** `.40`: a `Lock at exit:` line (their US-79), track 9's cue agreeing with its log, from the raw P-W re-read that decided its pregap in 2 of 7 rips (R322's engine half), and their failure path read for a drive neither side has (US-81).
-   - **Ours: 0.7.140 now, then 0.7.141 if `.40` changes a line we read:**
+   - **Ours: 0.7.140, released 2026-12-23, then 0.7.141 for `.40`:**
+     - 0.7.141 names `.40` the build under test, which round 47's run needs: 0.7.140 takes only `.39` (its section A), as `tests/test_standing_status_is_current.py` caught on the day it shipped;
      - 0.7.140 makes `.39` the default and carries R408 to R413 (done);
      - reading `.40` in both forms (R322); who was in front before a window came forward (R414, with R346); two tests that misbehave under load (R406, R187); the run's length from more than one disc (R172, R194);
      - parity's last two rows of ours: the fork's own parity file closed on *Stop this track* (R49), and CTDB submission, built and held for the owner's word (R43).
    - **The owner:**
-     - the Full acceptance run of `.40` with our release then newest, your turns first (R362); it also gives Z18's stop file from its new folder (R392);
+     - the Full acceptance run of `.40` with 0.7.141, or our release then newest, your turns first (R362); it also gives Z18's stop file from its new folder (R392);
      - the by-hand session (R96, R293, R308, R302, R55, R204, R325);
      - the checks only the rig can make: the disc image's real disc (R201), the cache check at drive setup (R53), the tray lock's screen (R223), the read-speed cap and the SATA link (R255, R254), the planted faults (R124);
      - then the 0.8.1 gate (R321): all green twice, on two machines and two distros, and the first checkpoint (R349).
@@ -75,13 +76,13 @@ in the archive.
 | Step | Rows | Done | In part | Open | Triaged but open | Not found |
 |---|---|---|---|---|---|---|
 | Round 47: The fork | 1 | 0 | 0 | 1 | 0 | 0 |
-| Round 47: Ours: 0.7.140 now, then 0.7.141 if `.40` changes a line we read | 15 | 6 | 3 | 6 | 0 | 0 |
+| Round 47: Ours: 0.7.140, released 2026-12-23, then 0.7.141 for `.40` | 15 | 6 | 3 | 6 | 0 | 0 |
 | Round 47: The owner | 17 | 1 | 10 | 6 | 0 | 0 |
 | After: finished, which is 0.9.0 | 47 | 7 | 11 | 29 | 0 | 0 |
 | Out of scope on the owner's word of 2026-12-09 | 1 | 0 | 0 | 1 | 0 | 0 |
 
 - **Round 47: The fork:** R322 open.
-- **Round 47: Ours: 0.7.140 now, then 0.7.141 if `.40` changes a line we read:** R408 done, R409 done, R410 done, R411 done, R412 done, R413 done, R322 open, R414 open, R346 in part, R406 open, R187 open, R172 open, R194 open, R49 in part, R43 in part.
+- **Round 47: Ours: 0.7.140, released 2026-12-23, then 0.7.141 for `.40`:** R408 done, R409 done, R410 done, R411 done, R412 done, R413 done, R322 open, R414 open, R346 in part, R406 open, R187 open, R172 open, R194 open, R49 in part, R43 in part.
 - **Round 47: The owner:** R362 done, R392 in part, R96 in part, R293 open, R308 open, R302 open, R55 open, R204 in part, R325 open, R201 in part, R53 in part, R223 in part, R255 in part, R254 in part, R124 in part, R321 open, R349 in part.
 - **After: finished, which is 0.9.0:** R232 open, R233 in part, R234 done, R235 open, R236 done (archived), R237 done, R238 open, R239 done (archived), R240 done, R241 done, R242 open, R158 open, R169 open, R91 in part, R101 open, R88 in part, R161 open, R162 open, R165 open, R188 in part, R198 open, R199 done, R319 open, R358 open, R326 open, R230 open, R339 open, R157 open, R330 open, R333 open, R344 open, R29 open, R32 in part, R102 in part, R111 in part, R159 open, R164 open, R170 open, R176 in part, R186 in part, R329 in part, R331 open, R335 open, R336 open, R338 open, R399 in part, R340 open.
 - **Out of scope on the owner's word of 2026-12-09:** R52 open.
@@ -94,13 +95,13 @@ The same data for the page *Platterpus road to finished*, republished whenever i
   "generator": "scripts/emit_roadmap.py",
   "source": "TASKS.md",
   "counted": "2026-12-23",
-  "digest": "sha256/16:fde42c334391100c",
+  "digest": "sha256/16:0006ece580c560f5",
   "r_table": {"rows": 238, "done": 172, "in_part": 24, "open": 42, "triaged": 0, "missing": 0},
   "steps": [
     {"key": "round47-fork", "title": "Round 47: The fork",
      "counts": {"rows": 1, "done": 0, "in_part": 0, "open": 1, "triaged": 0, "missing": 0},
      "rows": {"R322": "open"}},
-    {"key": "round47-ours", "title": "Round 47: Ours: 0.7.140 now, then 0.7.141 if `.40` changes a line we read",
+    {"key": "round47-ours", "title": "Round 47: Ours: 0.7.140, released 2026-12-23, then 0.7.141 for `.40`",
      "counts": {"rows": 15, "done": 6, "in_part": 3, "open": 6, "triaged": 0, "missing": 0},
      "rows": {"R408": "done", "R409": "done", "R410": "done", "R411": "done", "R412": "done", "R413": "done", "R322": "open", "R414": "open", "R346": "in part", "R406": "open", "R187": "open", "R172": "open", "R194": "open", "R49": "in part", "R43": "in part"}},
     {"key": "round47-owner", "title": "Round 47: The owner",
