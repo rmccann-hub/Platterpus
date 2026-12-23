@@ -250,6 +250,18 @@ def test_each_kind_fires_and_nothing_else_does() -> None:
     }
 
 
+def test_the_forks_own_item_closed_in_a_row_closes_it() -> None:
+    """The fork's row 5 closes our R49 in its own words, *"US-76 closed"*; the scan
+    read only a bold status word and *"is done"*, so our R49 waited on a record that
+    already agreed (its round 47 lap 1 S3)."""
+    fork = _FORK.replace("| Three |", "| Three (point 3; US-76 closed) |")
+    assert fork != _FORK, "the fixture's row 3 moved"
+    steps = [Step("s", "Step", ("R4", "R6", "R98"))]
+    assert "fork-closed:3:R1" not in _world(_TASKS, _PARITY, fork, steps)
+    still_open = _FORK.replace("| Three |", "| Three (US-76 not closed) |")
+    assert "fork-closed:3:R1" in _world(_TASKS, _PARITY, still_open, steps)
+
+
 def test_records_that_agree_leave_nothing_pending() -> None:
     tasks = "| R4 | [ ] open (parity: EAC)\n| R5 | [x] done\n"
     parity = (

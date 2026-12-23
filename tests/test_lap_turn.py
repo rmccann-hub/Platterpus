@@ -21,8 +21,10 @@ US = "platterpus"
 THEM = "cyanrip-fork"
 
 
-def _lap(r: int, n: int, author: str, next_lap: str, released: bool = True) -> Lap:
-    return Lap(r, n, author, released, next_lap, "test")
+def _lap(
+    r: int, n: int, author: str, next_lap: str, released: bool = True, verdict: str = ""
+) -> Lap:
+    return Lap(r, n, author, released, next_lap, "test", verdict)
 
 
 def test_our_released_lap_naming_yours_puts_the_turn_with_the_fork() -> None:
@@ -170,6 +172,69 @@ def test_from_the_forks_side_the_same_record_reads_the_other_way() -> None:
 def test_a_closing_lap_names_no_turn_rather_than_guessing_one() -> None:
     turn = decide([_lap(38, 18, THEM, "none — round 38 closes on this lap")])
     assert turn_line(turn).startswith("NEITHER SIDE'S TURN IS NAMED")
+
+
+def _closed_round_46() -> list[Lap]:
+    return [
+        _lap(46, 12, US, "13 (yours): your GO", verdict="GO"),
+        _lap(46, 13, THEM, "none in round 46: this lap closes it", verdict="GO"),
+    ]
+
+
+def test_after_a_close_the_next_round_is_the_forks_to_open() -> None:
+    """The fork's round 47 lap 1 S15: our handoff of 2026-12-23 said *"NEITHER
+    SIDE'S TURN IS NAMED"* over their lap 13, which closed round 46. §1a names the
+    opener, so the line can."""
+    turn = decide(_closed_round_46())
+    assert (turn.next_holder, turn.next_round, turn.next_number) == (THEM, 47, 1)
+    assert turn_line(turn) == (
+        "MY TURN TO WAIT: round 46 is closed; expecting round 47 lap 1 from "
+        "rmccann-hub/cyanrip platterpus-fork, which opens it."
+    )
+    assert turn_line(turn, me=THEM) == (
+        "MY TURN TO SEND: round 46 is closed; round 47 lap 1 goes to "
+        "rmccann-hub/Platterpus main, expecting round 47 lap 2 back."
+    )
+    assert "Next: round 47 lap 1, held by cyanrip-fork." in render(turn, "")
+
+
+def test_none_without_both_gos_names_no_opener() -> None:
+    """`none` alone is not a close: one side still open, a round with one side's
+    laps only, and a closing lap still held each leave the turn unnamed."""
+    ours, theirs = _closed_round_46()
+    still_open = _lap(46, 12, US, "13 (yours): …", verdict="OPEN")
+    assert decide([still_open, theirs]).next_holder is None
+    assert decide([theirs]).next_holder is None
+    # Their closing lap written and held: the turn is still where our lap put it.
+    held = _lap(46, 13, THEM, "none", released=False, verdict="GO")
+    turn = decide([ours, held])
+    assert (turn.next_holder, turn.next_round, turn.next_number) == (THEM, 46, 13)
+
+
+def test_every_filed_round_that_closed_with_none_names_the_opener() -> None:
+    """Read back over the record: at each closing lap that says `none`, with the
+    laps up to it, the answer is the fork's lap 1 of the next round."""
+    laps = laps_at(
+        REPO_ROOT,
+        "HEAD",
+        ("docs/handshake/outbound", "docs/handshake/inbound"),
+        "Platterpus",
+    )
+    seen = []
+    for last in laps:
+        if not (last.released and last.verdict == "GO"):
+            continue
+        if not last.next_lap.lower().startswith("none"):
+            continue
+        turn = decide(x for x in laps if (x.round, x.lap) <= (last.round, last.lap))
+        if turn.next_holder is not None:
+            seen.append(last.round)
+            assert (turn.next_holder, turn.next_round, turn.next_number) == (
+                THEM,
+                last.round + 1,
+                1,
+            )
+    assert len(set(seen)) >= 5 and 46 in seen, sorted(set(seen))
 
 
 def test_render_puts_the_turn_first() -> None:
