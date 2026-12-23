@@ -9034,3 +9034,27 @@ The queue as set 2026-06-09 and worked down through 2026-07 — 11 of its 15 ite
 ---
 
 *Last updated for Platterpus v0.7.136.*
+
+## Moved 2026-12-23 (the roadmap review)
+
+### The roadmap as updated on 2026-12-16 (superseded by the update of 2026-12-23 in `TASKS.md`)
+
+**Updated 2026-12-16, and sent to the fork to agree** (the owner: *"a bit back we worked on a flow to get to a final product, how to get there, what will be fixed along the way by version/milestone, lets update that, see where we are and agree across repos"*). The plan of 2026-12-09 is kept below as written.
+
+- **Where we are.** Round 45 closed `GO`/`GO` on 2026-12-14, approving `.38` (`6366c07`), which the fork moved to stable that day. We shipped 0.7.135, 0.7.136 and 0.7.137 inside the round instead of one release, because two Full acceptance runs stopped early: one on our own script (R354, R347), the other at N3's ceiling (R356). The owner's three runs of `.38` are on evidence: `d51918e2`, `6c8bb8a2` and `f83d4637`. Of the plan's rows, R320 is done, and round 46's R284, R290, R291 and R300 came early in 0.7.137.
+- **What did not go to plan.** No Full acceptance run has reached its end. All three stopped at or before N3, so the last step (Z9, closing the console during a rip) has never run, and N3 cannot finish on the damaged disc at all (R360). The run also needed the owner at about 5 AM (R362).
+- **Open now.** Ours: counted by `scripts/emit_roadmap.py` in the generated block below the route (TASKS R367), which replaced the hand count of 2026-12-16 (85 rows: 54 open, 12 in part, 19 triaged but open; the generator reads the same 85 with one more open and one fewer triaged). The fork's: 22 (4 theirs, 15 needing a drive, 2 the owner's, and PP-18, which waited on our 0.7.137, released 2026-12-14), from their `docs/OPEN-ITEMS.md` at `4392db2b`.
+
+**The route from here: still two steps to finished.**
+
+1. **Round 46, the last planned round.**
+   - **The fork:** `.39`, carrying the repeated stop signal (their round 45 lap 11 S17), what round 46 agrees, and the fork's half of R363. Their lap 1 opens the round.
+   - **Ours: one release, 0.7.138, with everything** (the owner, 2026-12-16: *"One release, everything"*):
+     - reading `.39` (R322) and the run's fixes: R359 to R362 (done; R360 and R362 built on the owner's decisions of 2026-12-16), R363 (our half built), and R346's notice window;
+     - and the parity and feature rows: R49, R44, R209, R212, R43 (if CTDB accepts us), R318, R213, R137, the pictures (R314 to R316), R292, R225, R352 (lyrics), R369 (a partial rip's log lists the whole disc's TOC, so Picard reads the right disc ID; found answering R212, placed here on 2026-12-16 when the parity scan listed it), and R372 (`.39`'s new lines read in both forms, the fork's round 46 lap 1 S6 to S10; S44 and S45 from their lap 3).
+   - **The owner:**
+     - the Full acceptance run of `.39` with 0.7.138, the first to reach its end, your turns first (R362);
+     - the by-hand session (R96, R293, R308, R302, R55, R204);
+     - the checks of built parity work that only the rig can make, in that run: the disc image's real disc (R201), the cache check at drive setup (R53) and the tray lock (R223) (the owner's triage of 2026-12-16);
+     - then the 0.8.1 gate (R321): all green twice, on two machines and two distros.
+2. **After: finished, which is 0.9.0.** Unchanged from 2026-12-09: only bugs and enhancements, and field evidence from other people, machines and distros (`docs/testing.md` §5B). Its rows: the housekeeping that never blocked it, as the plan of 2026-12-09 had them (R232 to R242, R158, R169, R91, R101, R88, R161, R162, R165, R188, R198, R199), and R358, Part H's checks that need other discs, drives or sources (the owner's triage of 2026-12-16).

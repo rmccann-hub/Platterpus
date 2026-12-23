@@ -11,15 +11,15 @@ the step on the next commit, which is what the owner asked for.
 **Where each step is.** :data:`STEPS` says, for each step, the text that opens
 the part of the section to look in (``after``), the bold lead of the item that
 holds it (``lead``), and, where one item holds two steps, the text that ends this
-one (``until``). The round 46 steps are read from the route agreed on
-2026-12-16, *after 0.9.0* included (it names its own rows since the owner's
+one (``until``). The round 47 steps are read from the route of
+2026-12-23, *after 0.9.0* included (it names its own rows since the owner's
 triage of 2026-12-16). **When the roadmap is rewritten, these anchors
 are rewritten with it**: an anchor that is no longer in the section is reported,
 and the generator refuses to write rather than show a step as empty.
 
-A ``residual`` step lists only rows no other step names: the plan's sentence on
-what stays out (*CTDB comes before Discogs (R209)*) names a row round 46 takes,
-and that row belongs to round 46.
+A ``residual`` step lists only rows no other step names, so a row that what stays
+out mentions in passing belongs to the step that takes it. The plan's own sentence
+is read up to *CTDB comes before Discogs (R209)*, an order of work round 46 did.
 """
 
 from __future__ import annotations
@@ -65,9 +65,9 @@ class Step:
 
 #: The steps, in the order the roadmap takes them.
 STEPS: Final[tuple[StepSpec, ...]] = (
-    StepSpec("round46-fork", after="**The route from here", lead="**The fork:**"),
-    StepSpec("round46-ours", after="**The route from here", lead="**Ours:"),
-    StepSpec("round46-owner", after="**The route from here", lead="**The owner:**"),
+    StepSpec("round47-fork", after="**The route from here", lead="**The fork:**"),
+    StepSpec("round47-ours", after="**The route from here", lead="**Ours:"),
+    StepSpec("round47-owner", after="**The route from here", lead="**The owner:**"),
     # The route of 2026-12-16 names this step's rows itself since the owner's
     # triage of that day added R358 to it; the plan of 2026-12-09 stays as
     # written, so it is no longer read for this step.
@@ -80,7 +80,7 @@ STEPS: Final[tuple[StepSpec, ...]] = (
         "kept-out",
         after="The owner, 2026-12-09:",
         lead="**Out of scope on the owner's word",
-        until="**After 0.9.0, as an enhancement**",
+        until=", CTDB comes before Discogs",
         residual=True,
     ),
 )
