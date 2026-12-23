@@ -26,7 +26,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
 STATUS-ROUND: 47, OPEN: from your lap 1 of 2026-12-23, reviewing .40 at 9559c6f; round 46 is CLOSED GO/GO, approving .39 at b01dfff, our FORK_PIN from 0.7.140
-STATUS-LAPS: newest sent round-46-lap-12.md (ours), round-47-lap-01.md (theirs); next round 47 lap 2 (ours); held none
+STATUS-LAPS: newest sent round-46-lap-12.md (ours), round-47-lap-01.md (theirs); next round 47 lap 2 (ours); held round-47-lap-02.md
 STATUS-RELEASED: 0.7.140 at a9cafae, 2026-12-23
 STATUS-RELEASE-NEXT: 0.7.142, after 0.7.141 (on our owner's word, before your .40 is published, as your lap 1 S10 orders them: it reads your S5 to S8 and names 9559c6f the build under test), only if a defect found before the run needs one; pins b01dfff, reviews 9559c6f
 STATUS-RUN-NEXT: 9559c6f with 0.7.141; waiting on our 0.7.141, then that build, your .40, on beta; round 46's runs of .39 are filed on our evidence branch at 6725f39f (the Full acceptance run) and f8dba834 (Close the console)
