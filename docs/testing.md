@@ -4104,7 +4104,7 @@ recorded, triaged and non-blocking.
 
 **And only a FULL acceptance run is evidence** (2026-09-24). The acceptance run comes in three
 sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (about 10
-minutes), **Standard** (an hour or two) and **Full** (about 17 to 26 hours at the
+minutes), **Standard** (an hour or two) and **Full** (about 18 to 28 hours at the
 test rig's recorded speed with every kind of disc it asks for, less with fewer, and
 about an hour more while a round tests a build other than the approved build, as Run
 tests works it out (TASKS R263); plus disc

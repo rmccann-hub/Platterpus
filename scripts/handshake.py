@@ -1781,7 +1781,7 @@ RETROSPECTIVE_ROUNDS: frozenset[int] = frozenset({1, 2, 3})
 OUR_REPO_URL: Final[str] = "https://github.com/rmccann-hub/Platterpus"
 FORK_REPO_URL: Final[str] = "https://github.com/rmccann-hub/cyanrip"
 
-CURRENT_ROUND: Final[int] = 46  # 2026-12-16: the fork's lap 1 opens round 46
+CURRENT_ROUND: Final[int] = 47  # 2026-12-23: the fork's lap 1 opens round 47
 
 
 # --- The shared wire format (protocol §8) -----------------------------------

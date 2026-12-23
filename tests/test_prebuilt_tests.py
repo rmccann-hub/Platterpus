@@ -256,11 +256,13 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: hour or two", the run estimate's 1 h 40 min to 2 h 30 min at the test rig's
 #: speed and prebuilt.py's own words (TASKS R399); still 1251 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
+    # 2026-12-23, round 47: the header names no hours, which moved with every round
+    # that adds or drops the build comparison; no step changed. Was 33f0e9ab….
     # The documentation pass of 2026-12-23: the lengths the headers gave had gone stale,
     # so they name Run tests' own figure; comments and `log` lines only, no step changed.
     # Were: fullacceptance.txt e41f7838…, quickcheck.txt 0bca42b9….
     "fullacceptance.txt": (
-        "33f0e9abbe8d76be4c04a122ba3c1e6eaf31d41fd54f1deb9b3fc7e7b80af180",
+        "9cba2137404a75afb6a70b6b02bc7b753a0bf24ae257ea6c37dce382a5164019",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.

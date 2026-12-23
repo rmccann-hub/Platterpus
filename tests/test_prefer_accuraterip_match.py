@@ -107,6 +107,10 @@ _TAG_38 = "platterpus-fork-g6366c07"
 #: `0.9.4-rc3+platterpus.39`, and its contract (`round-46-lap-03-provider-contract-g8e710b4.md`)
 #: lists the option at P1 line 62.
 _TAG_39 = "platterpus-fork-gb01dfff"
+#: `.40`'s build tag: round 47's build under review from 2026-12-23, not published;
+#: `meson.build` line 21 at `9559c6fd` declares `0.9.4-rc3+platterpus.40`, and its
+#: contract (`round-47-lap-01-provider-contract-g4a7b8a6.md`) lists the option at P1 line 62.
+_TAG_40 = "platterpus-fork-g9559c6f"
 
 #: The fork's lap-7 build (`platterpus-fork-g709337a`), which carries the option and
 #: was never released. Unlisted: a build joins on its own filed contract, not on
@@ -141,6 +145,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         _TAG_37,
         _TAG_38,
         _TAG_39,
+        _TAG_40,
     ],
     ids=[
         ".27",
@@ -168,7 +173,7 @@ def listed(request: pytest.FixtureRequest) -> str:
 # --- today: `.27` to `.37` accept it --------------------------------------------------
 
 
-def test_only_27_to_39_are_listed() -> None:
+def test_only_27_to_40_are_listed() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH == frozenset(
         {
             _TAG_27,
@@ -184,6 +189,7 @@ def test_only_27_to_39_are_listed() -> None:
             _TAG_37,
             _TAG_38,
             _TAG_39,
+            _TAG_40,
         }
     )
     # Non-triviality: the production pin IS `.37` from round 44's close
@@ -197,7 +203,7 @@ def test_only_27_to_39_are_listed() -> None:
     # review from 2026-12-16; `.38`, the pin before it, still runs on rigs 0.7.137
     # to 0.7.139 installed, and `.37` on 0.7.134 to 0.7.136: both keep the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_39
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_39
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_40
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_34)
