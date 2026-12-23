@@ -28,7 +28,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 STATUS-ROUND: 47, OPEN: from your lap 1 of 2026-12-23, reviewing .40 at 9559c6f; round 46 is CLOSED GO/GO, approving .39 at b01dfff, our FORK_PIN from 0.7.140
 STATUS-LAPS: newest sent round-46-lap-12.md (ours), round-47-lap-01.md (theirs); next round 47 lap 2 (ours); held none
 STATUS-RELEASED: 0.7.140 at a9cafae, 2026-12-23
-STATUS-RELEASE-NEXT: 0.7.141, on our owner's word, before your .40 is published, as your lap 1 S10 orders them: it reads your S5 to S8 and names 9559c6f the build under test; pins b01dfff, reviews 9559c6f
+STATUS-RELEASE-NEXT: 0.7.142, after 0.7.141 (on our owner's word, before your .40 is published, as your lap 1 S10 orders them: it reads your S5 to S8 and names 9559c6f the build under test), only if a defect found before the run needs one; pins b01dfff, reviews 9559c6f
 STATUS-RUN-NEXT: 9559c6f with 0.7.141; waiting on our 0.7.141, then that build, your .40, on beta; round 46's runs of .39 are filed on our evidence branch at 6725f39f (the Full acceptance run) and f8dba834 (Close the console)
 STATUS-OPEN: track1-pregap-base them fixing at a64d58d: your round 32 lap 1 S13, released in .23 at 891c79e; open on your list until a disc with two seconds before track 1 prints it
 STATUS-OPEN: subchannel-pregap-varies them fixing at 8726bd3: our half is done, .29's A or B frames (undecided) read into the report's pregap_undecided_frames (14ec9bb9, report_types.py:858); since .40 your build decides it from raw reads one bit from passing, 95 frames (your round 47 lap 1 S6, S11), which our 0.7.141 reads; open until round 47's run shows it

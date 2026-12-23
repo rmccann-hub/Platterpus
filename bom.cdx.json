@@ -15,7 +15,7 @@
           "type": "application",
           "group": "platterpus",
           "name": "scripts/emit_bom.py",
-          "version": "0.7.140"
+          "version": "0.7.141"
         }
       ]
     },
@@ -23,14 +23,14 @@
       "type": "application",
       "bom-ref": "platterpus",
       "name": "platterpus",
-      "version": "0.7.140",
+      "version": "0.7.141",
       "description": "Rip and verify audio CDs",
       "licenses": [
         {
           "expression": "GPL-3.0-only"
         }
       ],
-      "purl": "pkg:pypi/platterpus@0.7.140",
+      "purl": "pkg:pypi/platterpus@0.7.141",
       "externalReferences": [
         {
           "type": "vcs",

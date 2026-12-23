@@ -161,4 +161,4 @@ Two results deserve a second look:
 Clean the disc and rip it again. **Help → User Guide** explains every result in
 full, and how to compare the new rip with the last one.
 
-*Last updated for Platterpus v0.7.140.*
+*Last updated for Platterpus v0.7.141.*

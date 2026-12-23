@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.141] — 2026-12-23
+
 ### Added
 
 - **Platterpus reads the lines the fork's cyanrip `+platterpus.40` adds** (TASKS R415; the fork's round 47 lap 1 S5 to S8): what the drive's tray lock read at the end of a rip; a gap decided from reads that each missed their check by one bit, said apart from one a clean read decided; the same record for tracks that were not ripped; and which system and disc libraries read the drive. The rip report is schema 58, additions only.
@@ -2711,7 +2713,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...HEAD
+[0.7.141]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...v0.7.141
 [0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
 [0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
 [0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
@@ -2756,4 +2759,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.140.*
+*Last updated for Platterpus v0.7.141.*
