@@ -28,7 +28,7 @@ the fix for a document that promises currency is a gate, not a resolution.
 STATUS-ROUND: 46, CLOSED: GO/GO on 2026-12-23, our lap 12 and your lap 13, approving .39 at b01dfff with our 0.7.138; our FORK_PIN is b01dfff from 0.7.140; round 47 opens with your lap 1, proposing .40
 STATUS-LAPS: newest sent round-46-lap-12.md (ours), round-46-lap-13.md (theirs); next round 47 lap 1 (yours); held none
 STATUS-RELEASED: 0.7.139 at 362d392, 2026-12-21
-STATUS-RELEASE-NEXT: 0.7.140, on our owner's word of 2026-12-23, the first release installing .39 (b01dfff) by default, with your lap 13 S8 and S9 fixed; pins b01dfff, reviews +platterpus.40
+STATUS-RELEASE-NEXT: 0.7.141, after 0.7.140 (our owner's word of 2026-12-23: the first release installing .39, b01dfff, by default, with your lap 13 S8 and S9 fixed), and not before your .40 is read; pins b01dfff, reviews +platterpus.40
 STATUS-RUN-NEXT: +platterpus.40 with 0.7.140; waiting on your .40 and round 47's lap 1 naming it; round 46's runs of .39 are filed on our evidence branch at 6725f39f (the Full acceptance run) and f8dba834 (Close the console)
 STATUS-OPEN: track1-pregap-base them fixing at a64d58d: your round 32 lap 1 S13, released in .23 at 891c79e; open on your list until a disc with two seconds before track 1 prints it
 STATUS-OPEN: subchannel-pregap-varies them fixing at 8726bd3: our half is done, .29's A or B frames (undecided) read into the report's pregap_undecided_frames (14ec9bb9, report_types.py:858); open on your list until a second drive's raw read of LSN 145567 settles track 9 (your round 39 lap 1 S11)

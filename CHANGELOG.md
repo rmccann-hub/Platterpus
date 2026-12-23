@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.140] — 2026-12-23
+
 ### Changed
 
 - **Platterpus now installs the fork's cyanrip `+platterpus.39` by default** (round 46, closed GO on both sides on 2026-12-23). With it, *Stop this track* can give up on one track, a burned disc is told from a pressed one by reading the disc itself, and a stopped rip still finishes its log. If you have the trial build of `.39` already, nothing changes; otherwise Platterpus offers it. What a rip of a good disc delivers is unchanged.
@@ -2687,7 +2689,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...HEAD
+[0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
 [0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
 [0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
 [0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
@@ -2731,4 +2734,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

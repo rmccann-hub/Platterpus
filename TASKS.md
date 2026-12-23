@@ -38,7 +38,7 @@ in the archive.
 
 ## 2026-12-09: the roadmap to finished
 
-**Roadmap checked for release 0.7.139.** Every release re-checks this section and the page drawn from it, *Platterpus road to finished*, and this line names the release; the version-bump gate refuses a release it does not name (TASKS R364, the owner's rule of 2026-12-16, which takes in *"all related parity files … like the roadmap"*).
+**Roadmap checked for release 0.7.140.** Every release re-checks this section and the page drawn from it, *Platterpus road to finished*, and this line names the release; the version-bump gate refuses a release it does not name (TASKS R364, the owner's rule of 2026-12-16, which takes in *"all related parity files … like the roadmap"*).
 
 **Updated 2026-12-23: round 46 is closed and round 47 is opening** (the owner that day: *"check documentation and roadmap and update as needed there too"*). The plans of 2026-12-16 and 2026-12-09 are kept: the first in the archive, under *Moved 2026-12-23*, the second below as written.
 
@@ -1029,4 +1029,4 @@ Listed here for clarity so they don't sneak in:
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*
