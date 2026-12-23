@@ -2581,7 +2581,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **562 -> 593** (2026-11-11, round 39 G1): `merged_rows` and `TRIGGER_MIXED`, so a rip that swaps twice (Archival Exact's securing pass, then its album-pass chase) keeps both swaps' rows in its one sidecar.
     # **593 -> 595** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: its two suffixes are re-exported from there, with the reason.
     # **595 -> 614** (2026-11-25, TASKS R226, the fork's PP-14: the addendum carries a time): `SupersededTrack.read_began`, the `Written:` line and its reason, the `Read began:` row, the stamp in `write_addendum`, and the rebuild's read start.
-    "rip_addendum.py": 614,
+    "rip_addendum.py": 604,
     # **1216 -> 1287** (2026-09-25): `_grade_a_reported_completion`, round 21 §C. The
     # completion check graded OK off the boolean; it now reads the ripper's own
     # counts and error tally. It is a check of this registry, so it lives here.
@@ -3921,7 +3921,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **4706 -> 4716** (TASKS R357 (2026-12-14)): the cancelled rip's log wait covers the rescue's wait (`cancel_rescue.RESCUE_READ_WAIT_S`), its docstring says why, and the module import; the `_exit` note no longer puts the footer in `atexit`.
     # **4716 -> 4730** (2026-12-16, TASKS R44): the securing pass's kept record read per track where it is kept (`_securing_reading`) and its property `securing_pass_reading`, for that pass's own error positions.
     # **4730 -> 4764** (2026-12-16, TASKS R49, the owner's "Same limit on the album pass"): `RipParameters.disc_track_seconds` (the scanned TOC's lengths), `_album_pass_time_limit`, the album pass's `-Z` handed the limit on each pass that reads with `-Z`, and its `[plan]` line; the rule itself is `securing_time_limit.album_pass_time_limit`.
-    "workers/rip_worker.py": 4849,  # 2026-12-21 (TASKS R403, KDD-53): +12, a cancelled pass records `ripper.cancelled` with its argv, exit code and output, through `rip_failure_evidence`.  # 2026-12-19 (TASKS R332): +7, the comment saying why the failure hint takes the screened line, the one the log pane shows; the change itself is three words.  # 2026-12-16 (TASKS R49, Stop this track on cyanrip .39's --stop-track-file): +66, the two signals, the rip's stop file made before the first pass and removed at the end, handed to every pass, the stop lines read off the stream (and graded info, the person's choice), and a stopped track kept out of the securing pass and the chase; the logic is `stop_track.py`'s.
+    "workers/rip_worker.py": 4848,  # 2026-12-21 (TASKS R403, KDD-53): +12, a cancelled pass records `ripper.cancelled` with its argv, exit code and output, through `rip_failure_evidence`.  # 2026-12-19 (TASKS R332): +7, the comment saying why the failure hint takes the screened line, the one the log pane shows; the change itself is three words.  # 2026-12-16 (TASKS R49, Stop this track on cyanrip .39's --stop-track-file): +66, the two signals, the rip's stop file made before the first pass and removed at the end, handed to every pass, the stop lines read off the stream (and graded info, the person's choice), and a stopped track kept out of the securing pass and the chase; the logic is `stop_track.py`'s.
     # **4134 -> 4140** (2026-10-14, TASKS P1 #1, the disc ripped against the disc looked up): `RipParameters.lookup_disc_id`, the scanned disc ID carried with the rip.
 }
 

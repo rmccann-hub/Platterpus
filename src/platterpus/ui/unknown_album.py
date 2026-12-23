@@ -76,9 +76,9 @@ SUBMIT_DISC_ID_EXPLAINED: str = (
     "Submit this disc ID to MusicBrainz opens the MusicBrainz website in your "
     "browser with this disc's ID and track layout filled in. There you can add "
     "the ID to the album if MusicBrainz already lists it, or add the album; after "
-    "that, this disc is recognised the next time it is read. You need a "
-    "MusicBrainz account, and nothing is sent until you submit it on their site. "
-    "You can still rip now either way."
+    "that, this disc is recognised the next time it is read. You need an account, "
+    "and nothing is sent until you submit it on their site. Leave out a disc you "
+    "made yourself: MusicBrainz asks for that. You can still rip now either way."
 )
 
 

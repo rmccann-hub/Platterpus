@@ -52,6 +52,7 @@ from platterpus import (
     ripper_line_wordings,
     stop_track,
 )
+from platterpus.accuraterip_line import accuraterip_text
 from platterpus.accuraterip_standing import unvouched_sentence
 from platterpus.adapters.drive_flags_args import overwrite_on_album_pass
 from platterpus.adapters.reread_until_accuraterip_args import confidence_for_pass
@@ -4107,13 +4108,11 @@ class RipWorker(QObject):
             result = getattr(track, name, None)
             if result is None:
                 return ""
-            verdict = str(getattr(result, "result", "") or "")
-            crc = str(getattr(result, "local_crc", "") or "")
-            confidence = getattr(result, "confidence", None)
-            parts = [p for p in (crc, verdict) if p]
-            if isinstance(confidence, int):
-                parts.append(f"confidence {confidence}")
-            return " — ".join(parts)
+            return accuraterip_text(
+                getattr(result, "local_crc", None),
+                getattr(result, "result", None),
+                getattr(result, "confidence", None),
+            )
 
         converged = getattr(track, "secure_rerip_converged", None)
         reads = getattr(track, "rip_count", None)

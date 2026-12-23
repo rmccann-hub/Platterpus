@@ -277,7 +277,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=50.0.0,<51"
+          "value": ">=50.0.0,<52"
         },
         {
           "name": "platterpus:imported-by",
@@ -285,7 +285,7 @@
         },
         {
           "name": "platterpus:appimage-constraint",
-          "value": "~=50.0"
+          "value": "~=51.0"
         }
       ]
     },
@@ -2700,12 +2700,12 @@
     },
     {
       "type": "application",
-      "bom-ref": "gha:astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+      "bom-ref": "gha:astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
       "group": "astral-sh",
       "name": "setup-uv",
-      "version": "v10.4.0",
+      "version": "v10.4.2",
       "scope": "excluded",
-      "purl": "pkg:github/astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+      "purl": "pkg:github/astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2727,7 +2727,7 @@
         },
         {
           "name": "platterpus:pinned-ref",
-          "value": "1db35dd8eee11c5894872e0b383ae6c406cf738d"
+          "value": "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
         },
         {
           "name": "platterpus:pinned-to-commit-sha",
@@ -2735,7 +2735,7 @@
         },
         {
           "name": "platterpus:version-comment",
-          "value": "v10.4.0"
+          "value": "v10.4.2"
         }
       ]
     },

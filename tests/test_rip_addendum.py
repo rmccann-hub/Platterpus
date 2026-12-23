@@ -673,7 +673,12 @@ def test_the_rebuilt_block_matches_the_real_rigs_sidecar_fact_for_fact() -> None
         (r"AccurateRip v2:\s+(.+)", r"AccurateRip v2:\s+(.+)"),
         (r"AccurateRip \+450:\s+(.+)", r"AccurateRip frame 450:\s+(.+)"),
     ):
-        want = re.findall(sidecar_pattern, sidecar)
+        # Until 2026-12-23 the confidence was written a second time after the
+        # ripper's own words, which give it (TASKS R417): that repeat alone goes.
+        want = [
+            re.sub(r"(confidence (\d+)\b.*) — confidence \2$", r"\1", said)
+            for said in re.findall(sidecar_pattern, sidecar)
+        ]
         got = re.findall(rebuilt_pattern, rebuilt)
         assert want, (
             f"the committed sidecar has no {sidecar_pattern!r} to compare against"
@@ -804,3 +809,35 @@ def test_the_worker_takes_the_read_start_only_when_the_log_read_it() -> None:
     )
     assert RipWorker._superseded_record(read).read_began == "2026-11-25T20:01:02Z"
     assert RipWorker._superseded_record(odd).read_began == ""
+
+
+@pytest.mark.parametrize("shown_by", ["the rip", "the rebuilt block"])
+def test_an_accuraterip_line_gives_its_confidence_once(shown_by: str) -> None:
+    """*"accurately ripped, confidence 128 — confidence 128"* (TASKS R417).
+
+    cyanrip's own words end with the confidence, and both builders of this line
+    added it again. A result whose words leave it out still gets it, a shorter
+    number inside a longer one is not taken for it, and none reported adds none.
+    """
+    from types import SimpleNamespace
+
+    from platterpus.parsers.rip_log import AccurateRipResult
+    from platterpus.workers.rip_worker import RipWorker
+
+    def shown(result: str, confidence: int | None) -> str:
+        if shown_by == "the rebuilt block":
+            return ra._render_ar(
+                {"local_crc": "3D8FCF0C", "result": result, "confidence": confidence}
+            )
+        block = AccurateRipResult(1, result, confidence, "3D8FCF0C")
+        track = SimpleNamespace(number=3, accuraterip_v1=block)
+        return RipWorker._superseded_record(track).accuraterip_v1
+
+    said = "accurately ripped, confidence 128"
+    assert shown(said, 128) == f"3D8FCF0C — {said}"
+    assert (
+        shown("accurately ripped", 128)
+        == "3D8FCF0C — accurately ripped — confidence 128"
+    )
+    assert shown(said, 12) == f"3D8FCF0C — {said} — confidence 12"
+    assert shown("not found", None) == "3D8FCF0C — not found"

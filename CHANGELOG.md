@@ -19,6 +19,18 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
 
+### Changed
+
+- **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
+
+- **The offer to submit a disc ID to MusicBrainz says to leave out a disc you made yourself**, as MusicBrainz asks (TASKS R420).
+
+### Fixed
+
+- **The record of a re-read track gives AccurateRip's confidence once**, not *"confidence 128 — confidence 128"* (TASKS R417).
+
+- For contributors: the parity record's count of the four October runs is 164 of 178 tracks, not 158 of 172, and it now says that EAC's own page allows its gap lengths an error of 2 to 3 sectors.
+
 ## [0.7.141] — 2026-12-23
 
 ### Added
