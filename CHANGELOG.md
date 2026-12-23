@@ -19,6 +19,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
 
+### Changed
+
+- **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
+
 ## [0.7.141] — 2026-12-23
 
 ### Added
