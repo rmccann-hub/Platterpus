@@ -96,7 +96,8 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     then until round 45 closed (2026-12-14), when `.38`, its build under test from
     2026-12-09, became FORK_PIN; both keep all three (their contracts' P1), so an
     app rip on the approved build sends `--lock-tray`. `.39` rebuilt, round 46's
-    build under review from 2026-12-16, keeps all three too."""
+    build under review from 2026-12-16 and FORK_PIN from its close (2026-12-23),
+    keeps all three too."""
     assert fork_source.BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING == {
         _TAG_36,
         _TAG_37,
@@ -105,7 +106,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     }
     assert fork_source.BUILD_TAGS_ACCEPTING_LOCK_TRAY == {_TAG_37, _TAG_38, _TAG_39}
     assert fork_source.BUILD_TAGS_ACCEPTING_READ_C2 == {_TAG_37, _TAG_38, _TAG_39}
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_38
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_39
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_39
 
 

@@ -15,11 +15,29 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.140] — 2026-12-23
+
 ### Changed
 
-- **Round 46: our lap 12 says GO and is sent** (contributor-facing). Your *Close the console* test ran: the fork's cyanrip stopped 1.25 seconds after the console closed, with its log complete and signed, so all four of round 46's goals are met on our side. Lap 12 also agrees with the fork on two of our sentences about your drive's serial number (our search covered only the files we refiled, and the fork's files holding it number 2,616, not 2,964, because our count split file names on their spaces), fixes the eject-button step's words (R408), and files your one-disc run and the console test. Round 46 closes when the fork's next lap says GO too.
+- **Platterpus now installs the fork's cyanrip `+platterpus.39` by default** (round 46, closed GO on both sides on 2026-12-23). With it, *Stop this track* can give up on one track, a burned disc is told from a pressed one by reading the disc itself, and a stopped rip still finishes its log. If you have the trial build of `.39` already, nothing changes; otherwise Platterpus offers it. What a rip of a good disc delivers is unchanged.
+
+- **The documentation is brought up to round 46's close** (your word of 2026-12-23): 14 files, the EAC-parity record and the roadmap. Most of what was out of date still called something *not built* or *not yet tried on a real drive* that has since been both. The test scripts' own headers no longer give a length that goes stale; **Tools → Run tests…** works it out.
+
+- For contributors: the roadmap in `TASKS.md` is rewritten for round 47, and every open row is now in one of its steps (38 of 69 were in none). A test holds it there. No parity item waits for triage any more.
+
+- For contributors: `handshake.py --announce` refuses a `GO` whose header names another build than the one it approves (TASKS R412). Round 46's lap 12 went out with that mistake; the fork's closing lap names the right build.
+
+- **Round 46: our lap 12 says GO and is sent** (contributor-facing). Your *Close the console* test ran: the fork's cyanrip stopped 1.25 seconds after the console closed, with its log complete and signed, so all four of round 46's goals are met on our side. Lap 12 also agrees with the fork on two of our sentences about your drive's serial number (our search covered only the files we refiled, and the fork's files holding it number 2,616, not 2,964, because our count split file names on their spaces), fixes the eject-button step's words (R408), and files your one-disc run and the console test. Round 46 closed when the fork's lap 13 said GO too, on 2026-12-23, and this release files it.
 
 ### Fixed
+
+- **The Run tests list and the line under it now give the same length for a test** (TASKS R413; your screen of 2026-12-22). The list said about 8–13 hours for the Full acceptance run while the line under it said 11 to 17. The list now uses what your own runs took, as the line does.
+
+- **A test you end while a rip is reading is packed only once the app has checked the drive was let go** (TASKS R409; your *Close the console* test of 2026-12-22). The bundle was packed two seconds before that check, so it could not say. It now carries the answer.
+
+- **The app no longer says a rip did not write a file it wrote in part** (TASKS R411; the cyanrip fork's round 46 lap 13 S9). After you stop a rip, the log line about the track it was stopped in says the file was not finished, and where the rip stopped.
+
+- **The eject-button test says you told it you pressed the button, not that the button was pressed** (TASKS R410; the cyanrip fork's round 46 lap 13 S8).
 
 - **The test that asks you to press the eject button during a rip no longer says the tray stayed shut** (TASKS R408; the cyanrip fork's round 46 lap 11 S10, and your one-disc Full acceptance run of 2026-12-22). Nothing the app reads during a rip can show the tray shut or the drive's lock holding, so the step now says *the tray was not seen open*, then what the rip's own record shows, and *not determined* where it shows nothing.
 
@@ -2671,7 +2689,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...HEAD
+[0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
 [0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
 [0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
 [0.7.137]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.136...v0.7.137
@@ -2715,4 +2734,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

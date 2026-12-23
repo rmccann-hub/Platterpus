@@ -6,9 +6,9 @@ is a deliberate edit to this file rather than a side effect of implementing
 something else. That is the whole reason the vocabulary is data rather than a
 scatter of ``if verb == ...`` branches in the runner.
 
-**What is deliberately absent, and why.** No verb ejects the disc, deletes a
-file, runs the uninstaller, installs a dependency, or launches an external
-application. Those are all reachable from the GUI a human is driving; none of
+**What is deliberately absent, and why.** No verb deletes a file, runs the
+uninstaller or launches an external application, and, but for the argued
+exceptions below, none opens the tray or installs a dependency. Those are all reachable from the GUI a human is driving; none of
 them belongs in a batch that runs while nobody is watching, because the failure
 mode of an unattended destructive action is unbounded. A script that needs one of
 those is a script that needs a person.

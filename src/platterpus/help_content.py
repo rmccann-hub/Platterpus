@@ -837,7 +837,7 @@ of the run says the same.
   rig, and **ends by itself**. Its transcript says which disc filled which need
   and which were declined. The list gives each test's length, worked out from
   its script at your drive's speed: at the project test rig's recorded speed
-  the Full acceptance run is about 18 to 28 hours with every kind of disc it
+  the Full acceptance run is about 17 to 26 hours with every kind of disc it
   asks for (less with fewer discs; about an hour more while a newer cyanrip
   build is being tested, when it also compares that build with the approved
   one), plus the time you take to change discs and a damaged disc's reads. **Full acceptance, one disc** is the part on the disc you start with,

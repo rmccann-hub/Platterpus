@@ -60,6 +60,11 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
+    # The documentation pass of 2026-12-23: the lengths the headers gave had gone stale,
+    # so they name Run tests' own figure; comments and `log` lines only, no step changed.
+    # Were: drivespeed.txt b90e16ac…, drivemode.txt 38f78e60…,
+    # rigcancelandoverread.txt b17fb334…, securereread.txt b3d08a30…,
+    # unknowndiscacceptance.txt 742ec72c….
     # TASKS R348 (2026-12-14): the menu bar's redesign moved every menu path these
     # files name (`Tools -> Advanced -> Run tests...` is `Tools -> Run tests...`,
     # Setup and Updates' Set up drive is `Settings, Set up drive`, the folder of files
@@ -74,16 +79,16 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
     "drivecap.txt": "83ac0418cb529a65ab1bb29a70b8955164161cc8817cfb88e07c868b1111459d",
-    "drivespeed.txt": "b90e16ac34b0d20176a60d6136fb632aa71cb46629e9a54e2646237af3299b95",
-    "drivemode.txt": "38f78e606827a51652c53e46815a4409d30bba4103c060c3ffd6b63e2e31130a",
+    "drivespeed.txt": "c02a9278616b372663669bbcbb855b6d4f81b3785c55a6c0b752360069a3f2d6",
+    "drivemode.txt": "a7b01defe08ef3223bbe8624368d165316fcf6798cef4384135074aabf5b305d",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",
     "overreadprobe.txt": "4068ead4cbf583dcc7c3bb34a94cbccfb279b6aa06526730f8b527ee0f34de36",
     "rigcancelandoverread.txt": (
-        "b17fb334c9e816b8dfc7d43cb18fafc015461d07ab41a28a14533f2cc5df687c"
+        "b4dffd31ca19e57d398a647be6fc19b519e7e7091ce4e3f9cfcadd19851d7efe"
     ),
     # TASKS R49 (2026-12-16): E2, Stop this track on track 18 (Z18 in Full).
     # Was 75ef706a….
-    "securereread.txt": "b3d08a302debd01a38fb4eae67c4a47fb9ce0b28600a1b424c1e039069df939b",
+    "securereread.txt": "2834d980378ff5773e1bcc4b3e0f7ba61199b5687dae1b8ab0624d3176122431",
     "disccensus.txt": "558ec3b7be688d6c2837add9a4ace22e368ff224dfc988f842b63f7078bdc5ab",
     # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
     # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
@@ -104,7 +109,7 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # line with the Full acceptance run's, before its first section, so no cut
     # moved. Was 0deef863…; with R318's AAC line beside it, 47917e08…; with R352's `set fetch_lyrics off`, 742ec72c….
     "unknowndiscacceptance.txt": (
-        "742ec72c15518ae78c1aa5f955e907bba9055ea1a03331006bf53e401c0c0d5e"
+        "f20d853284f52f9eafc7559473519b6097646bc091e2fc76a3462dccd70ea047"
     ),
 }
 

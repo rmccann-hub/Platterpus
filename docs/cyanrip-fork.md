@@ -308,8 +308,8 @@ ships no Linux ripper.
   exists. Not viable.
 
 **Recommendation.** Keep **(a)**; **(d) shipped** (§8.1). Treat **(b)/(c)** as
-parked behind a real-hardware confirmation that the drive even exposes C2 —
-current evidence says it does not, which by itself defeats them for this rig.
+parked. (When this was written they waited on a hardware confirmation that the
+drive exposes C2, and the evidence said it does not; since 2026-11-11 it does, (b).)
 Effort-vs-payoff rank: **(a) > (d) > (b) > (c)**.
 
 #### 8.1 The adaptive read-speed ladder (shipped 0.4.6)
@@ -371,7 +371,8 @@ flagged.
    assumed a drive that can't change speed would *silently ignore* `-S` (degrade
    to plain re-reads). Source review of cyanrip disproved that: if the drive lacks
    the `CDIO_DRIVE_CAP_MISC_SELECT_SPEED` capability, cyanrip prints "Device does
-   not support changing speeds!" and **aborts the rip** (`cyanrip_main.c`); it also
+   not support changing speeds!" and **aborts the rip** (`cyanrip_main.c`;
+   the fork reads on at the drive's own speed instead since round 37); it also
    aborts if the underlying `cdio_cddap_speed_set` call errors. The BDR-209D's log
    banner says `Speed: default (unchangeable)` — i.e. it lacks that capability — so
    an `-S` escalation would have crashed the re-rip. **Fix:** the log parser reads
@@ -390,10 +391,10 @@ flagged.
    `cyanrip_main.c` — `rip_indices[]` gates which tracks call `cyanrip_rip_track()`,
    distinct from `-t` tag metadata). This made per-track re-rip cheap (seconds, not
    a whole-disc pass) and needs no speed change, so it's the natural escalation
-   lever on a speed-locked drive — now the per-track **auto-fix** above. **The one
-   remaining hardware gate:** the re-rip-and-swap path (temp-dir re-rip → copy the
-   improved FLAC into the album) is safe by construction but not yet exercised on a
-   real drive; validate on the BDR-209D rig.
+   lever on a speed-locked drive — now the per-track **auto-fix** above. The
+   re-rip-and-swap path (temp-dir re-rip → copy the improved FLAC into the album)
+   was the one remaining hardware gate, and it swapped tracks on the BDR-209D in
+   the runs of 2026-07-26 (KDD-30's amendments).
 
 [eac]: https://www.exactaudiocopy.de/extraction-technology/
 [cmp]: https://wiki.hydrogenaudio.org/index.php?title=Comparison_of_CD_rippers
@@ -512,16 +513,16 @@ lowest-obligation route, and it's how we already use cyanrip/ffmpeg/flac/metafla
 
 | Gap | Best route (PR-first) | Candidate OSS / where | License fit | Effort | How we'd *verify* it (honesty gate) | Go / no-go |
 |---|---|---|---|---|---|---|
-| **Cache-defeat verdict** | PR to cyanrip to surface a cache self-test; else integrate `cd-paranoia -A` as a subprocess | cyanrip; `cdparanoia`/libcdio-paranoia (GPL-3) | ✓ (subprocess: any; PR to LGPL cyanrip: fine) | Med | Run `-A` on the real BDR-209D; a self-test that reports the drive's cache size + defeat method IS the verification. Until then KDD-25 keeps the honest "attempted, not measured" note. | **Deferred, PR-first.** Not worth a new host tool until a gap-consumer needs it; the honest note already satisfies the gate. |
-| **Test & Copy** (two-pass Test+Copy CRC) | PR to cyanrip for a two-pass mode; else our own second invocation + diff | cyanrip | ✓ | Med | Two independent passes producing two CRCs that we compare — self-verifying by construction. | **No-go for now.** Our `-Z N` consensus re-read is a *stronger* real-world guarantee; T&C matters only for a tracker log we don't target. Revisit only if a tracker-recognized ripper is re-added. |
-| **Gap / INDEX-00 detection** | Integrate `cdrdao read-toc` as a subprocess (what the previous backend did); else PR cyanrip | `cdrdao` (**GPL-2.0-only** — fine as a subprocess) | ✓ (subprocess only — do **not** link/copy) | Med–hard | Compare our detected pregaps against an EAC (or other trusted ripper's) baseline cue on a real disc. | **Deferred.** Audio is already bit-perfect; only INDEX-00 *cue metadata* differs. Worth it only alongside a single-image rip mode. |
+| **Cache-defeat verdict** | PR to cyanrip to surface a cache self-test; else integrate `cd-paranoia -A` as a subprocess | cyanrip; `cdparanoia`/libcdio-paranoia (GPL-3) | ✓ (subprocess: any; PR to LGPL cyanrip: fine) | Med | Run `-A` on the real BDR-209D; a self-test that reports the drive's cache size + defeat method IS the verification. Until then KDD-25 keeps the honest "attempted, not measured" note. | **Shipped in v0.5.8 by the subprocess route** (KDD-29; §9's note above). |
+| **Test & Copy** (two-pass Test+Copy CRC) | PR to cyanrip for a two-pass mode; else our own second invocation + diff | cyanrip | ✓ | Med | Two independent passes producing two CRCs that we compare — self-verifying by construction. | **No second pass; rendered from `-Z`** (KDD-30): a track whose re-read agreed shows a matching Test CRC and Copy CRC. Our `-Z N` consensus re-read is a *stronger* real-world guarantee than two passes. |
+| **Gap / INDEX-00 detection** | Integrate `cdrdao read-toc` as a subprocess (what the previous backend did); else PR cyanrip | `cdrdao` (**GPL-2.0-only** — fine as a subprocess) | ✓ (subprocess only — do **not** link/copy) | Med–hard | Compare our detected pregaps against an EAC (or other trusted ripper's) baseline cue on a real disc. | **Done by the fork, not `cdrdao`** (KDD-32): it carries PR #115's sub-channel reader and writes `INDEX 00` into the cue. |
 | **HTOA** (hidden track-0 audio) | PR to cyanrip to rip the track-1 pregap; else `cdrdao`/`cdparanoia` span read | cyanrip; cdparanoia | ✓ | Med | Rip a known-HTOA disc and confirm the pregap audio extracts + verifies. **Hardware-gated** (need such a disc). | **Deferred, explicit scope note.** Rare; documented as out-of-scope until a real HTOA disc is on hand (TASKS.md). |
 | **C2 error pointers** | PR to **libcdio-paranoia** to expose C2, or a different read primitive below cyanrip | libcdio-paranoia (GPL-3); or a C2-aware reader | ✓ (GPL-3) | **Hard** | Only a real drive+disc with induced errors can confirm C2 flags are read and acted on. | **No-go (documented uncertainty).** The gap is *below* cyanrip — cd-paranoia deliberately ignores C2. Honest status: we do **not** use C2; overlap re-reads + AR/CTDB are our error defense. A PR to libcdio is the only route and upstream interest is unknown. |
 | **Tracker (RED/OPS) recognition** | **Re-add the previous backend as an optional secondary backend** (reverses KDD-18, needs maintainer sign-off); *and/or* PR to add cyanrip to the OPS/orpheus Logchecker allow-list | the previous backend (GPL-3, a **recognized** ripper); OPSnet/orpheusnet Logchecker (PHP) | ✓ | Med (re-add) / Low but uncertain (logchecker PR) | A recognized-ripper native log scored by the real logchecker — verifiable directly against OPS's checker. | **Documented option, maintainer's call.** A cyanrip *fork alone cannot* solve this (checkers gate on ripper *identity*, not our code). Re-adding a recognized OSS ripper is the honest answer; the checksum wall still bars RED regardless. |
 
 #### Recommendation & decision gates
 
-- **Do nothing speculative.** Every row is *deferred with a plan*, not built — matching §5's decision gates. Adopt a route only when a specific gap becomes a **hard requirement** for a real user goal.
+- **Do nothing speculative.** Every row was *deferred with a plan*, not built, when this was written (the last column says which have been built since) — matching §5's decision gates. Adopt a route only when a specific gap becomes a **hard requirement** for a real user goal.
 - **When a gap does become required:** open the **upstream PR first**; keep the change small and rebased against upstream `master`; only fall back to a fork (§7) if it's declined. Prefer **subprocess integration** over forking wherever the capability can be reached from a separate binary (it sidesteps the maintenance and most obligations).
 - **The one permanent no:** never forge the EAC log checksum. If tracker acceptance is ever a hard requirement, the *only* honest routes are re-adding the previous backend (a recognized ripper) or getting cyanrip onto the logchecker allow-list upstream — both leave provenance truthful.
 - **Honesty gate is binding:** anything we surface to the user (a report field, a log line, a Settings claim) must be something we've verified or explicitly qualified — the cache-defeat "(unknown)" + reasoned note (KDD-25) is the template.
@@ -698,7 +699,7 @@ corrupted:
 
 `av_dict_parse_string()` *does* honour a `\` escape, but it never gets the
 chance: the damage is done by `av_strtok` (which does not) in the pre-pass. That
-is why Platterpus cannot pass a literal `:` at all today and works around it by
+is why Platterpus could not pass a literal `:` at all until 2026-08-06 and worked around it by
 substituting U+2236 (`∶`) and restoring the real colon post-rip via metaflac
 (`adapters/cyanrip_backend.py`: `_escape_meta_value` / `restore_substituted_colons`).
 
@@ -775,6 +776,7 @@ Do **not** change our side until the `ripping` container runs a cyanrip that has
 the fix (older cyanrip would corrupt `\:`). Then, behind a cyanrip-version guard:
 - `adapters/cyanrip_backend.py`: change `_escape_meta_value` to emit `\:` for a
   colon (instead of U+2236), keeping the existing `\`-escaping of `= ' \`.
+  *(Done 2026-08-06; the next bullet is not, see the status note above.)*
 - Delete `restore_substituted_colons` + its metaflac post-pass and the
   `_COLON_SUBSTITUTE` constant; drop the call site in the post-rip pipeline.
 - Update `docs/dependency-contracts.md` (the colon note) and add a regression
@@ -994,8 +996,8 @@ build tag. The branch is merged forward, never rebased (§1).
 ## cyanrip improvements wanted — the ranked ask list (2026-07-31)
 
 > **Status, 2026-11-25 (the audit).** Most of §2 has been delivered by the fork since this
-> list was written: the sample peak (§2.1, rendered as our `Peak level`), pregaps from the
-> fork's own sub-channel search rather than PR #115 (§2.2), per-track `Extraction speed:`
+> list was written: the sample peak (§2.1, rendered as our `Peak level`), pregaps from PR
+> #115's sub-channel reader, which the fork carries and has extended (§2.2), per-track `Extraction speed:`
 > and `Kept read began:` (§2.3), the `-Z` convergence line (§2.4), and the C2 line's
 > wording (§2.5). The text below is the record of what was asked. **New asks are §7**, and
 > the fork's own upstream items (24 to 33, drafted and not yet filed) are in the fork's
@@ -1967,7 +1969,7 @@ so this list is handed over as a file and the fork decides what to take; nothing
 handshake statement until a lap carries it. Where the fork already tracks the item, its id
 from the fork's `docs/OPEN-ITEMS.md` is named, read at `cyanrip@e665c9b4`.
 
-**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What is left is hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322.
+**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What was left that day was hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322. *2026-12-23:* the fork has closed all five, by a run or as not reachable on this rig (`cyanrip@794f06fe:docs/handshake/STATUS.md:11`). On the Full acceptance run of 2026-12-19 the re-read decided track 9's pregap, at 95 frames, in two whole-disc rips and left it undecided in the others, and the tray opened by its own button under a held lock (our R223). R322 is still open.
 
 | # | Ask | Why | The fork's id | The fork's answer (their round 43 lap 1) | State, 2026-12-09 |
 |---|---|---|---|---|---|
@@ -3420,4 +3422,4 @@ The one thing worth asking of you, and it is §4 and §5 rather than a new item:
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

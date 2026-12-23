@@ -294,6 +294,9 @@ class MainWindowShared(_SeamBase):
     _force_stop_done: bool
     _force_stop_timer: QTimer
     _force_stop_thread: threading.Thread | None
+    #: What the last post-cancel rescue came to, appended by its thread when it
+    #: ends; empty while it runs. A finished test run reads it (TASKS R409).
+    _rescue_outcome: list[str]
     _repaint_timer: QTimer
     _rip_report_timer: QTimer
     _rip_liveness_timer: QTimer
@@ -509,6 +512,8 @@ class MainWindowShared(_SeamBase):
         # Defined in RipMixin (main_window_rip.py); the acceptance session asks
         # them before it packs (run B, 2026-10-21):
         def _album_folder_settled(self) -> bool: ...
+
+        def post_cancel_rescue_running(self) -> bool: ...
         def _post_rip_still_running(self) -> str: ...
         def open_unknown_album_dialog(self) -> bool: ...  # ReleasePickerMixin
         def _tags_came_from_cd_text(self, unknown: bool) -> bool: ...  # DiscFactsMixin

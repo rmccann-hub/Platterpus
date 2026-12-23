@@ -30,7 +30,7 @@ product's gap invisible.
 >   definition one no closed round has approved — so its offer is the *warned*
 >   one, **"Install it anyway"**, with the consequence stated and *Not now* as
 >   the default button. Take it. Declining it is what makes section A's
->   `abort-if-failed` stop the run four seconds into a six-hour run.
+>   `abort-if-failed` stop the run four seconds into a run of many hours.
 >
 > The old wording said to refuse exactly the offer the run requires. It was true
 > when written — between rounds the approved build and the build under test are
@@ -86,7 +86,9 @@ never *the Full acceptance run passed*.
 **About 15 minutes, and it needs a different disc.** `fullacceptance.txt` stops
 at its section E when the disc is not identified, on purpose, so the
 unknown-album path never ran in an acceptance run. This second script takes it
-(ruled 2026-10-05, `PLANNING.md` KDD-41 C4). Use a disc MusicBrainz does not
+(ruled 2026-10-05, `PLANNING.md` KDD-41 C4); since TASKS R277 the Full acceptance
+run also takes it, when one of your other discs is one MusicBrainz does not know
+(Z11 to Z13). Use a disc MusicBrainz does not
 know with at least two tracks: a CD-R you burned from your own recordings is the
 reliable choice. **Tools → Run tests…**, choosing *Unknown-disc acceptance*,
 runs it with the same session folder, sleep lock, settings restore and one file
@@ -124,8 +126,8 @@ the test did not get to measure anything.
 
 ## Track 3 after track 2: `track3abba.txt`
 
-**Typically about 25 to 40 minutes on the reference disc, twelve rips of track
-3 (an estimate, not yet measured).** In the owner's Full acceptance runs, track 3 read wrong
+**About 1 h 10 min to 1 h 50 min at the test rig's speed, by the app's own
+estimate; twelve rips of track 3 of the reference disc.** In the owner's Full acceptance runs, track 3 read wrong
 whenever it was ripped straight after track 2 and right when ripped alone
 (TASKS R123). This script varies one thing at a time, as the fork's round 37
 lap 7 S11 asks: tracks 2 and 3 together against track 3 alone, four of each in
@@ -145,9 +147,9 @@ run's own bundle is the one file to send: its transcript holds every result.
 
 ## Drive mode and session: `drivemode.txt`
 
-**Typically about 35 to 50 minutes, twelve rips: track 5 and track 3 alone,
-alternating, three early and three late in the session (an estimate, not yet
-measured).** Round 38's research found two candidate causes for tracks 3 and 5
+**About 47 minutes to 1 h 10 min at the test rig's speed, as Run tests works it
+out; twelve rips: track 5 and track 3 alone, alternating, three early and three late
+in the session.** Round 38's research found two candidate causes for tracks 3 and 5
 of the reference disc reading differently between sessions on one drive: the
 drive's PureRead mode (set only by Pioneer's Windows or Mac utility; "Standard"
 interpolates silently over a frame it cannot correct) and the session itself
@@ -158,11 +160,11 @@ cleaned. `compare-conditions` prints early against late per track. Its first rip
 adds `--read-vendor-settings` (the fork's `.30`, `cyanrip@5cc1c6b3`; the owner's
 word of 2026-11-05, *"Yes do this"*, TASKS R137), so that rip's `-j` record carries
 the drive's own PureRead answer, read-only, under `drive_declared.vendor_settings`;
-an earlier build refuses the option and only that rip fails. 0.7.120
-already has every verb it uses, so a downloaded copy runs on it:
+an earlier build refuses the option and only that rip fails. It is *Drive mode* in
+**Tools → Run tests…**, and ships in the app, so there is nothing to download:
 
 ```sh
-~/Applications/platterpus-x86_64.AppImage --run-script ~/drivemode.txt
+~/Applications/platterpus-x86_64.AppImage --run-script drivemode
 ```
 
 Like every rig run it is **unattended**: it never stops to ask for anything, and
@@ -173,22 +175,22 @@ findings it serves: `docs/eac-parity.md` Part G.
 
 ## Drive speed: `drivespeed.txt`
 
-**Typically about 45 to 65 minutes, seventeen rips (an estimate, not yet measured),
-far less if the drive refuses a set speed.** Track 3 of the reference disc reads
+**About 1 h 25 min to 2 h 10 min at the test rig's speed, as Run tests works it out;
+eighteen rips.** Track 3 of the reference disc reads
 right in some sessions and wrong in others, and the drive picks its own read speed
 (Pioneer's default *Quiet Mode*: slow after insertion, then "depending on the
 situation"). This file takes the choice away: track 3 three times at the drive's
-own speed, at `-S 4` and at `-S 24`, track 5 twice unset, three times at `-S 4` (the fork asked for track 5 at a forced lower speed) and once at `-S 24`, then track 3 once more unset, and last track 5 with up to twelve reads in one rip (`-Z 4 -r 12`, the fork's round 38 lap 8 S11).
+own speed, at `-S 4` and at `-S 24`, track 5 twice unset, three times at `-S 4` (the fork asked for track 5 at a forced lower speed) and once at `-S 24`, then track 3 once at `-S 48` (above the drive's declared 40x) and once more unset, and last track 5 with up to twelve reads in one rip (`-Z 4 -r 12`, the fork's round 38 lap 8 S11).
 Whether this drive honours `-S` is itself a result: since upstream `0be45a36`
-(2026-10-10) cyanrip tries it and stops only if the drive refuses, printing
-`Device does not support changing speeds!`; each refused rip fails in seconds and
-the run carries on. Its first rip asks the drive for its settings as
+(2026-10-10) cyanrip tries it, and since round 37 it reads on at the drive's own speed
+when the drive refuses (`docs/dependency-contracts.md`). On the BDR-209D no set speed
+took effect in round 38's drive test (our round 38 lap 17 S5). Its first rip asks the drive for its settings as
 `drivemode.txt`'s does (`--read-vendor-settings`, read-only, `.30` or later), so
-each run's record carries the drive's own PureRead answer. 0.7.120 already has
-every verb it uses:
+each run's record carries the drive's own PureRead answer. It is *Drive speed* in
+**Tools → Run tests…**, and ships in the app:
 
 ```sh
-~/Applications/platterpus-x86_64.AppImage --run-script ~/drivespeed.txt
+~/Applications/platterpus-x86_64.AppImage --run-script drivespeed
 ```
 
 Unattended, like every rig run. The findings it serves: `docs/eac-parity.md`
@@ -233,15 +235,15 @@ between app launches.
 
 ## Which collector gathers what
 
-Four things can pack a session into a file, and **only one of them gathers every
-rip**. Worth stating because the others look as if they do. The first two write
+Four things can pack a session into a file, and **only the first two gather every
+rip**. Worth stating because the others look as if they do. Those two write
 their file to the one folder of files to send, `~/platterpus-rig/bundles/`, from
 TASKS R270 (2026-12-05).
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|
-| **Tools → Run tests…** (the one test bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 40; any dropped are counted in the bundle) |
-| a `--run-script` run's own bundle (*"SEND THIS ONE FILE"*) | ✅ | ✅ | from 0.7.121, **every folder a scripted `cyanrip … -D` wrote** (`scriptrips/<folder>`, capped at 64, any dropped named); the app's own rips are still not gathered (`build_bundle()` is called without `album_dir`, open in `TASKS.md`); before 0.7.121, ❌ |
+| **Tools → Run tests…** (the one test bundle) | ✅ | ✅ | ✅ **every rip the session made** (capped at 400; any dropped are counted in the bundle) |
+| a `--run-script` run's own bundle (*"SEND THIS ONE FILE"*) | ✅ | ✅ | from 0.7.121, **every folder a scripted `cyanrip … -D` wrote** (`scriptrips/<folder>`, capped at 64, any dropped named), and from 0.7.131 the album folders of the app's own rips too (TASKS R197); before 0.7.121, ❌ |
 | `--rig-session` | ✅ | ❌ | the **newest** `.platterpus.json` only |
 | `platterpuscollect.sh` | ✅ | partial | **newest rip only** |
 
@@ -408,16 +410,18 @@ ends, something else set it, and that matters before the next disc.
 Dialog sizing is **screenshots, not assertions** — clipping is a fact about the
 operator's real font size and DPI, and nothing in the script can see it.
 
-Roughly 20–30 minutes. It rips a handful of tracks twice, never the whole disc.
+About 16 to 24 minutes at the test rig's speed, as Run tests works it out. It rips a
+handful of tracks twice, never the whole disc.
 (It was 25–40 while section C ran the cache probe; dropping that step is where
 the difference went.)
 
-**Three things it cannot assert**, named in the script itself rather than left
-as silence: that a rip *succeeded* (`wait-for-rip` only waits for the worker to
-vanish), *what argv* the rip sent (no verb can read it — the witness is the
-`Invoked as:` line in the album's own cyanrip log), and *which album*
-`rig-check` examined (bare `rig-check` auto-discovers and exits 0 when its log
-checks skip). All three need new verbs, filed in `TASKS.md`.
+**Three things it could not assert when it was written**, named in the script itself
+rather than left as silence. Two have a verb now: that a rip *succeeded*
+(`expect-rip-complete`, which its section E uses; `wait-for-rip` only waits for the
+worker to vanish) and *what argv* the rip sent (`expect-rip-argv`; the witness is the
+`Invoked as:` line in the album's own cyanrip log). The third is *which album*
+`rig-check` examined: bare `rig-check` auto-discovers and exits 0 when its log checks
+skip, so name the album folder, or read the album in its output.
 
 ## Reading the result
 
@@ -455,7 +459,9 @@ warranted they are two thin callers of one function, never two implementations.
 dependency, launching an external app. The failure mode of an unattended
 destructive action is unbounded, and all of those are reachable from a GUI a
 person is driving. A script that needs one of them is a script that needs a
-person.
+person. The argued exceptions since are `install-ripper`, for the builds our record
+knows, and the drive tests' tray steps (`cycle-tray`, `swap-disc`,
+`eject-while-ripping`); `uiscript/verbs.py` gives each its reason.
 
 **`expect-status` now reaches, and the gap it used to be is worth recording.**
 It was unimplemented on the argument that there is no single status widget — the
@@ -485,13 +491,14 @@ diagnostics-on-failure.
 It is **not** unguarded. A scripted argv bypasses the chokepoint every
 application-built rip argv passes, so `sanitise_cyanrip_args` re-establishes it
 by *delegating* to that same chokepoint: a rip invocation missing `-N` is
-refused. Probe flags (`--version`, `-x`, `-j`, `-h`) are exempt because they
-never reach the metadata path. Without `-N`, cyanrip runs its own MusicBrainz
+refused. Probe flags (`--version`, `-V`, `-v`, `--help`, `-h`) are exempt because they
+never reach the metadata path; `-x` and `-j` are not, since either can go on to rip.
+Without `-N`, cyanrip runs its own MusicBrainz
 lookup and can block on an interactive prompt with no terminal attached — an
 unattended batch would hang forever, which is the exact failure the whole
 feature exists to prevent.
 
-Arguments carrying a newline or NUL are refused too. That is not injection — we
+Arguments carrying a control character or line break are refused too. That is not injection — we
 never use a shell — it is **log forgery**: cyanrip writes its argv into an
 archival log, and a newline could fabricate a line in a document whose whole
 purpose is being trustworthy evidence.
@@ -501,7 +508,7 @@ purpose is being trustworthy evidence.
 | flag | what it does | note |
 |---|---|---|
 | `-x` / `--cache-probe` | measures the drive's readback cache; **alone it then rips the whole disc** — measured 2026-08-19, ETA 1h 3m, unreapable when killed. With `-I` it is probe-only and writes no audio: the Full acceptance run's section P sends `-N --cache-probe -I` | fork-only, from round 7 lap 1 |
-| `-O` | overread into lead-in/lead-out | **confirmed to hang the BDR-209D for ~23 minutes** on builds before `.24`; `.24` and every later build bound it (`fork_source.BUILD_TAGS_BOUNDING_OVERREAD`, read from each build's source), and only `overreadprobe.txt` sends it, after `expect-ripper-bounds-overread`, under the verb's fixed 300 s limit |
+| `-O` | overread into lead-in/lead-out | **confirmed to hang the BDR-209D for ~23 minutes** on builds before `.24`; `.24` and every later build bound it (`fork_source.BUILD_TAGS_BOUNDING_OVERREAD`, read from each build's source), and only the over-read probe sends it (`overreadprobe.txt`, whose read the Full acceptance run and *Short checks* run too), after `expect-ripper-bounds-overread`, under the verb's fixed 300 s limit |
 | `-x` / `--force-overread` | overread | **the ripper used before cyanrip only** — never cyanrip |
 
 Older revisions of `docs/dependency-contracts.md` said `-x` did not exist in
@@ -524,4 +531,4 @@ disappointment is still true. What we still do not know, said out loud so nobody
 the silence as a pass: whether 32 sectors is this drive's real cache, and which of the
 `Cache probe:` states a different drive would report.
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

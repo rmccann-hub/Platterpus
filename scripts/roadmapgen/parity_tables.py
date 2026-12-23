@@ -50,9 +50,10 @@ _BEHIND: Final[re.Pattern[str]] = re.compile(r"\bBehind\b")
 #: A *Whose* cell that gives the fork a share of the work.
 _FORK_SHARE: Final[re.Pattern[str]] = re.compile(r"\b(?:[Tt]he fork|Both)\b")
 
-#: A fork cell that says its item is finished: a bold status word.
+#: A fork cell that says its item is finished: a bold status word, or the fork's
+#: own plain *"is done"* (its row 10 on our R44, from its round 46 lap 11 S12).
 _FORK_CLOSED: Final[re.Pattern[str]] = re.compile(
-    r"\*\*(?:[Dd]one|DONE|[Cc]losed|CLOSED)\b"
+    r"\*\*(?:[Dd]one|DONE|[Cc]losed|CLOSED)\b|(?<!not )\bis done\b"
 )
 
 #: The number of cells an F3 line has: #, Regard, EAC, Us, Grade, To reach, Whose.

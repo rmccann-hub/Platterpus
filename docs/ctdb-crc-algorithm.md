@@ -136,11 +136,9 @@ Part A's *P2(b)*. It is assembled **strictly from the
 project's research record** — that doc plus the archived
 [`archive/upstream-modification-investigation.md`](archive/upstream-modification-investigation.md)
 — and **none of it has been executed on project hardware yet**: every claim we
-have not proven ourselves is marked *(unverified)*. In-app repair remains
-parked (KDD-14 Phase 2, decided 2026-07-21 as "D → B": nothing ships until a user
-needs repair, and then `ctdb-cli` arrives as an optional user-installed tool,
-never a bundled .NET; the repair path itself is still unvalidated); this page exists so a power user with a
-stubborn disc isn't stuck waiting on that decision.
+have not proven ourselves is marked *(unverified)*. In-app repair was
+parked when this was written (KDD-14 Phase 2, 2026-07-21) and has shipped since, in
+Python with no external tool (KDD-47); this page is the route by hand.
 
 > **2026-11-04: Platterpus now repairs natively, in its core** (KDD-14 amended,
 > TASKS R43): toward the strongest CTDB entry only, proved against the entry's
@@ -261,4 +259,4 @@ mathematically, without re-reading the disc. It operates on the **whole disc**
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

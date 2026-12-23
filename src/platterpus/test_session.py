@@ -1195,6 +1195,19 @@ def post_rip_wait_s() -> float:
     return 600.0
 
 
+def rescue_wait_s() -> float:
+    """How long a finished session waits for a cancelled rip's rescue to answer.
+
+    The countdown before the rescue looks, the longest it waits for the drive to
+    be let go of, and a margin for the signal it may then send; asked of the
+    modules that own them, so the three cannot drift apart (TASKS R409).
+    """
+    from platterpus.cancel_rescue import RESCUE_READ_WAIT_S
+    from platterpus.drive_control import FORCE_STOP_COUNTDOWN_S
+
+    return FORCE_STOP_COUNTDOWN_S + RESCUE_READ_WAIT_S + 15.0
+
+
 def ripper_processes_fact() -> dict[str, str]:
     """The ripper processes the host sees as the bundle is packed. Never raises.
 

@@ -65,7 +65,7 @@
 # run that stops at the first problem hides every problem behind it, and a disc
 # pass costs an hour you do not get back.
 #
-# WHAT IT COSTS: roughly 20-30 minutes. It rips a handful of tracks twice, never
+# WHAT IT COSTS: Run tests says how long. It rips a handful of tracks twice, never
 # the whole disc.
 # -----------------------------------------------------------------------------
 
@@ -364,7 +364,7 @@ snapshot atend
 #     nothing more, so a rip that starts and dies immediately still records
 #     PASS. Read the verdict banner in `afterrecovery` screenshot, and the
 #     album's own report.
-#   * WHAT ARGV THE RIP ACTUALLY SENT. No verb can read it. `expect` reads the
+#   * WHAT ARGV THE RIP ACTUALLY SENT. `expect-rip-argv` can, since this was written; `expect` reads the
 #     config field only, and `rig-check` composes a SYNTHETIC argv rather than
 #     capturing the real one. The witness is the `Invoked as:` line in the
 #     album's own cyanrip log.
@@ -373,8 +373,8 @@ snapshot atend
 #     checks SKIP — so PASS can mean "examined nothing" or "examined a different
 #     rip". Confirm the album name in its output.
 #
-# All three need new script verbs, filed in TASKS.md. They are limits of the
-# harness, not of this session.
+# These were limits of the harness when this was written; a script written now
+# uses `expect-rip-complete` and `expect-rip-argv` for the first two.
 # -----------------------------------------------------------------------------
 
 log =============================================================

@@ -19,13 +19,15 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 46's run is done; the next one is named by the round's newest lap.** Round 46
-is open on the fork's `.39` (`cyanrip@b01dfff`), the build Platterpus 0.7.138 names as
-under review. Its run, the owner's Full acceptance run of `.39` with 0.7.138, ran from
-2026-12-19T13:03:18Z to its last step at 2026-12-20T03:37:17Z and is filed (the
-manifest rows of `902c28a9`). What the round still asks of the rig, if anything, is in
-its newest laps under [`docs/handshake/`](handshake/); `python3 scripts/handshake.py
---status` says which round is open and what blocks its close.
+**Round 46's runs are done; the next one is named by the next round's laps.** Round 46
+closed on 2026-12-23 and approved the fork's `.39` (`cyanrip@b01dfff`), on the owner's
+Full acceptance run of `.39` with 0.7.138, from 2026-12-19T13:03:18Z to its last step at
+2026-12-20T03:37:17Z (the manifest rows of `902c28a9`), and their *Close the console
+mid-rip* test with 0.7.139 on 2026-12-22. The next Full
+acceptance run is round 47's, of the fork's `.40` with our release then newest (the
+fork's round 46 lap 13 S18); round 47 opens with the fork's lap 1. What a round asks of the rig is in its newest laps under
+[`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
+round is open and what blocks its close.
 
 The steps a Full acceptance run leaves to a person afterwards are the User Guide's
 *By hand, during and after a Full acceptance run* (**Help → User Guide**): **Close the
@@ -91,4 +93,4 @@ hours, so a damaged disc's re-reads end by their own limits rather than by the r
 
 ---
 
-*Last updated for Platterpus v0.7.139.*
+*Last updated for Platterpus v0.7.140.*

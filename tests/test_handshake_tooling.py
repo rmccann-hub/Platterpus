@@ -3813,6 +3813,10 @@ def test_the_grandfather_boundary_is_pinned_and_exempts_only_hand_carried_rounds
 
 def _round19(hs: ModuleType, root: Path, *, ours: str, theirs: str) -> None:
     """Write a complete round 19 whose two laps carry the given release states."""
+    # The build under review is the one these laps name, as a real round's is:
+    # `--announce` refuses a `GO` naming another (TASKS R412). `hs` is a module
+    # loaded afresh for each test, so nothing else sees this.
+    hs._fork_pin = lambda: "abc1234"
     for name in ("outbound", "inbound", "verified"):
         (root / name).mkdir(exist_ok=True)
     header = _closing(
@@ -5645,3 +5649,40 @@ def test_every_lap_of_both_sides_reads_by_the_rule_or_is_a_named_record(
         directory = _OUTBOUND_DIR if folder == "outbound" else _INBOUND_DIR
         assert hs._gate_place(directory / file) < hs.SHARED_VERSIONS_FROM, name
         assert why.strip(), name
+
+
+def test_a_go_whose_header_names_another_pin_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Round 46 lap 12 went out GO on `.39` with `HANDSHAKE-PIN: 6366c07`, `.38`,
+    in its header (TASKS R412). A sent lap is never edited, so the refusal is at
+    the release, on that lap's own header, held back to `no`."""
+    hs = _load()
+    monkeypatch.setattr(hs, "_fork_pin", lambda: "b01dfff")
+    sent = _REPO_ROOT / "docs" / "handshake" / "outbound" / "round-46-lap-12.md"
+    held = re.sub(
+        r"^HANDSHAKE-READY-TO-READ:.*$",
+        "HANDSHAKE-READY-TO-READ: no",
+        sent.read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
+    lap = tmp_path / "outbound" / "round-46-lap-12.md"
+    lap.parent.mkdir()
+    lap.write_text(held, encoding="utf-8")
+    assert hs.announce_lap(lap) == 2
+    said = capsys.readouterr().err
+    assert "HANDSHAKE-PIN is 6366c07" in said and "b01dfff" in said, said
+    assert "HANDSHAKE-READY-TO-READ: no" in lap.read_text(encoding="utf-8")
+
+
+def test_the_closing_pin_is_judged_only_on_a_go() -> None:
+    """The pure half: OPEN approves nothing; a GO naming its build, short or full,
+    passes; a GO naming none is refused."""
+    problem = _load().closing_pin_problem
+    assert problem("HANDSHAKE-VERDICT: OPEN\nHANDSHAKE-PIN: 6366c07\n", "b01dfff") == ""
+    go = "HANDSHAKE-VERDICT: GO\n"
+    assert problem(go + "HANDSHAKE-PIN: b01dfff\n", "b01dfff") == ""
+    full = "HANDSHAKE-PIN: b01dfff08ce5bf0125e95cab548e68e723e34c6c\n"
+    assert problem(go + full, "b01dfff") == ""
+    assert "6366c07" in problem(go + "HANDSHAKE-PIN: 6366c07\n", "b01dfff")
+    assert "declares no HANDSHAKE-PIN" in problem(go, "b01dfff")

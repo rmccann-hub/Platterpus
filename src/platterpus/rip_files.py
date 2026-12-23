@@ -331,7 +331,8 @@ def rip_master_files(rip_dir: Path, *, rip_log: object | None = None) -> RipFile
         if present:
             mine = set(present)
             excluded = tuple(p for p in everything if p not in mine)
-            _log_scope(rip_dir, len(present), excluded, tuple(absent))
+            stopped = str(getattr(record, "interrupted_at", "") or "")
+            _log_scope(rip_dir, len(present), excluded, tuple(absent), stopped)
             return RipFileSet(
                 files=tuple(present),
                 source=SOURCE_RIP_LOG,
@@ -413,8 +414,15 @@ def _log_scope(
     kept: int,
     excluded: tuple[Path, ...],
     missing: tuple[str, ...],
+    stopped_at: str = "",
 ) -> None:
     """Record what the rip's own list included and left out.
+
+    A file left out is one the log does not name as a finished track. That is
+    another rip's leftover, or the part-read file of the track this rip was
+    stopped in (``stopped_at``, the log's own ``Interrupted at:``), and a name
+    cannot say which: so the line says both, and never that this rip did not
+    write it (the fork's round 46 lap 13 S9, TASKS R411).
 
     Deliberately noisy about exclusions: a folder holding another rip's audio is
     unusual, and when a user asks why a verify covered 12 files and not 24, this
@@ -422,10 +430,14 @@ def _log_scope(
     """
     if excluded:
         log.warning(
-            "%s holds %d audio file(s) this rip did not write — excluding them "
-            "from verification: %s",
+            "%s holds %d audio file(s) this rip's log does not list as finished "
+            "tracks (%s) — excluding them from verification: %s",
             rip_dir,
             len(excluded),
+            f"it was stopped at {stopped_at}, so one may be that track's part-read "
+            "file; any other is from another rip"
+            if stopped_at
+            else "from another rip, or not read whole",
             ", ".join(p.name for p in excluded[:10])
             + (", …" if len(excluded) > 10 else ""),
         )

@@ -143,6 +143,8 @@ class ProvisioningMixin(MainWindowShared):
     _acceptance_rip_note: str | None = None
     #: When the session began waiting for the last rip's post-rip checks.
     _acceptance_post_rip_wait_since: float | None = None
+    #: When a finished session began waiting for a cancelled rip's rescue (R409).
+    _acceptance_rescue_wait_since: float | None = None
     #: The sleep-inhibitor holding this session's lock. It owns a **child
     #: process**, so every exit path has to release it; see
     #: :meth:`_release_acceptance_inhibitor`.
@@ -1219,7 +1221,11 @@ class ProvisioningMixin(MainWindowShared):
         post_rip_note = (
             self._acceptance_post_rip_at_end() if rip_note is not None else None
         )
-        if rip_note is None or post_rip_note is None:
+        # And a cancelled rip's rescue, which looks 5 s after the cancel (R409).
+        rescue_note = (
+            self._acceptance_rescue_at_end() if post_rip_note is not None else None
+        )
+        if rip_note is None or post_rip_note is None or rescue_note is None:
             # The window is the timer's context, so a window that closes while
             # it waits takes the pending call with it.
             QTimer.singleShot(
@@ -1240,6 +1246,7 @@ class ProvisioningMixin(MainWindowShared):
         readers: tuple[str, ...] = ()
         facts["rip at the end of the run"] = rip_note
         facts["post-rip checks at packing"] = post_rip_note
+        facts["post-cancel rescue at packing"] = rescue_note
         try:
             facts["sleep lock"] = self._acceptance_inhibit_note or "not determined"
             facts["screen lock"] = self._acceptance_screen_note or "not determined"
@@ -1435,6 +1442,51 @@ class ProvisioningMixin(MainWindowShared):
         return (
             f"STILL RUNNING when this bundle was packed, {waited:.0f}s after the "
             f"run ended: {pending}. The bundled report has no result for them"
+        )
+
+    def _acceptance_rescue_at_end(self) -> str | None:
+        """What a cancelled rip's rescue found, or None to wait for it (R409).
+
+        The owner's *Close the console* test of 2026-12-22 was packed 3 s after
+        the cancel, and the rescue first asks whether anything still holds the
+        drive 5 s after it, so the bundle could not say. Bounded by
+        `test_session.rescue_wait_s`; past it the bundle is packed and says the
+        rescue had not answered.
+        """
+        from platterpus import test_session
+
+        since = self._acceptance_rescue_wait_since
+        if not self.post_cancel_rescue_running():
+            self._acceptance_rescue_wait_since = None
+            found = (self._rescue_outcome or ["not determined"])[-1]
+            if since is None:
+                if not self._rescue_outcome:
+                    return "no cancelled rip's drive check was running at the end"
+                return f"the last cancelled rip's drive check had ended: {found}"
+            return (
+                f"the session waited {time.monotonic() - since:.0f}s for the "
+                f"cancelled rip's drive check, which ended: {found}"
+            )
+        now = time.monotonic()
+        if since is None:
+            self._acceptance_rescue_wait_since = now
+            log.info(
+                "the acceptance run ended with a cancelled rip's drive check still "
+                "to answer; waiting up to %.0fs for it before packing",
+                test_session.rescue_wait_s(),
+            )
+            return None
+        if now - since < test_session.rescue_wait_s():
+            return None
+        self._acceptance_rescue_wait_since = None
+        log.warning(
+            "the cancelled rip's drive check had not answered %.0fs after the run "
+            "ended; packing the bundle without its answer",
+            now - since,
+        )
+        return (
+            f"STILL RUNNING when this bundle was packed, {now - since:.0f}s after "
+            "the run ended: whether anything held the drive is not determined"
         )
 
     def _announce_run_with_nothing_to_send(

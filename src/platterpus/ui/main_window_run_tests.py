@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from platterpus.ui.dialogs.run_tests_dialog import RunTestsDialog
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.uiscript.chosen_test import ChosenTest
+    from platterpus.uiscript.run_lengths import ThisMachine
 
 log = logging.getLogger(__name__)
 
@@ -78,6 +79,7 @@ class RunTestsMixin(MainWindowShared):
             edit=self.edit_chosen_test,
             estimate=self._estimate_chosen_test,
             read_rate=self._read_rate_for_current_drive(),
+            machine=self._this_machine(),
             save_setting=self._save_user_setting,
         )
         # Deleted when it closes: `show()` returns at once and the window is its
@@ -92,6 +94,18 @@ class RunTestsMixin(MainWindowShared):
         dialog.setModal(False)
         dialog.show()
         return dialog
+
+    def _this_machine(self) -> ThisMachine:
+        """What the estimate under the list reads, for its rows too (R413)."""
+        from platterpus.uiscript import estimate_verbs, section_history
+        from platterpus.uiscript.run_lengths import ThisMachine
+
+        return ThisMachine.of(
+            section_history.read_lines(section_history.history_path()),
+            estimate_verbs.track_lengths_from(self._track_table.tracks()),
+            self._current_disc_id or "",
+            self._config,
+        )
 
     def _forget_run_tests_dialog(self) -> None:
         """The screen was deleted: drop the reference to it."""

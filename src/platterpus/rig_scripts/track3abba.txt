@@ -3,9 +3,9 @@
 # =============================================================================
 #
 #   Run it:   ./platterpus-x86_64.AppImage --run-script track3abba
-#   Costs:    typically about 25 to 40 minutes on the reference rig (not yet
-#             measured: an estimate from P6's track-3 rips). Twelve rips, all
-#             of track 3, eight of them with track 2 before it.
+#   Costs:    about 1 h 10 min–1 h 50 min (at the test rig's speed), as the
+#             app works it out. Twelve rips, all of track 3, eight of them with
+#             track 2 before it.
 #
 # THREE STEPS FOR THE OWNER. Nothing in this file needs editing.
 #   1. Put the reference disc in the drive (The Police, "Every Breath You Take:
@@ -63,7 +63,7 @@
 
 log =============================================================
 log TRACK 3 - after track 2, or alone? one variable at a time
-log typically about 25-40 minutes, twelve rips of track 3
+log twelve rips of track 3
 log =============================================================
 
 set debug_logging on

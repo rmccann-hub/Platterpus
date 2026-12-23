@@ -2417,6 +2417,30 @@ def _without_quoted_spans(line: str) -> str:
     return re.sub(r'\*"[^"]*"\*|"[^"]*"', " ", without_code)
 
 
+def closing_pin_problem(text: str, approves: str) -> str:
+    """Why a ``GO`` lap's ``HANDSHAKE-PIN`` is wrong, or ``""``. Pure (TASKS R412).
+
+    ``approves`` is the build this round's ``GO`` approves: the build under review
+    while a round reviews one, else the approved pin. A lap that is not ``GO``
+    approves nothing, so its header is left alone.
+    """
+    if not re.search(r"^HANDSHAKE-VERDICT:[ \t]*GO\b", text, re.MULTILINE):
+        return ""
+    found = re.search(
+        r"^HANDSHAKE-PIN:[ \t]*`?(?P<pin>[0-9a-f]{7,40})\b", text, re.MULTILINE
+    )
+    if found is None:
+        return "it says GO and declares no HANDSHAKE-PIN, so it approves no build"
+    pin = found.group("pin")
+    if pin.startswith(approves) or approves.startswith(pin):
+        return ""
+    return (
+        f"it says GO, and its HANDSHAKE-PIN is {pin}, but the build this round's GO "
+        f"approves is {approves}. Correct the header before releasing it: a sent lap "
+        "is never edited"
+    )
+
+
 def announce_lap(path: Path, *, on: str | None = None) -> int:
     """Flip one lap to released. **Only ever on the operator's instruction.**
 
@@ -2587,6 +2611,11 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
     # through `check_wire_header`'s close blockers, and this did not, so a held
     # `GO` lap nobody had checked could be released and refused only at the close.
     unreleasable += [f"{path.name}: {b}" for b in agreed_changes_blockers(text)]
+    # And a `GO` whose header names another build than it approves (TASKS R412):
+    # round 46 lap 12 approved `.39` in its text over `.38`'s pin in its header.
+    pin_problem = closing_pin_problem(text, _fork_pin())
+    if pin_problem:
+        unreleasable.append(f"{path.name}: {pin_problem}")
     if unreleasable:
         sys.stderr.write(
             f"{path.name} is not released: fix these in the held lap, then re-run "

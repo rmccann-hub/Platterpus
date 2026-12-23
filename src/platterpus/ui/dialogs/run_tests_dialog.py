@@ -66,6 +66,7 @@ from platterpus.ui.dialogs.tick_box_columns import ColumnFlowLayout
 from platterpus.ui.plain_text import plain_tooltip
 from platterpus.uiscript import blocks, chosen_test, prebuilt, script_files
 from platterpus.uiscript.chosen_test import ChosenTest
+from platterpus.uiscript.run_lengths import ThisMachine
 from platterpus.user_settings import SettingWrite
 
 log = logging.getLogger(__name__)
@@ -113,6 +114,7 @@ class RunTestsDialog(CenteredDialog):
         edit: Callable[[ChosenTest], None],
         estimate: Callable[[ChosenTest], str] | None = None,
         read_rate: ReadRate | None = None,
+        machine: ThisMachine | None = None,
         save_setting: Callable[[str, object], SettingWrite] | None = None,
         scripts_dir: Path = script_files.USER_SCRIPTS_DIR,
     ) -> None:
@@ -125,6 +127,8 @@ class RunTestsDialog(CenteredDialog):
         # The drive's reading speed, for each test's worked-out length in the
         # list (TASKS R263); None: the test rig's, and the list says so.
         self._read_rate: ReadRate | None = read_rate
+        #: What else the window's estimate knows, so a row agrees with it (R413).
+        self._machine: ThisMachine | None = machine
         self._scripts_dir: Path = scripts_dir
         self._chosen_file: Path | None = None
 
@@ -224,7 +228,7 @@ class RunTestsDialog(CenteredDialog):
         self._prebuilt_list.setAccessibleName("Pre-built tests and your scripts")
         for test in prebuilt.PREBUILT:
             item = QListWidgetItem(
-                f"{test.title} — {test.duration_at(self._read_rate)}"
+                f"{test.title} — {test.duration_at(self._read_rate, self._machine)}"
             )
             item.setData(Qt.ItemDataRole.UserRole, ("prebuilt", test.name))
             item.setToolTip(plain_tooltip(test.about))

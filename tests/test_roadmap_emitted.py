@@ -24,6 +24,7 @@ runs it; this file is CI's half:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -77,14 +78,9 @@ _MIN_FORK: Final[int] = 5
 #: owner's triage (the owner's rule of 2026-12-16): ``{key: why it is pending}``.
 #: Never add to this; settle an item in the record it names and remove its entry.
 _AWAITING_TRIAGE: Final[dict[str, str]] = {
-    # The owner's triage of 2026-12-16 ("Accept all six (Recommended)") settled
-    # the first five items found (F3 row 21 names R322; R201, R53 and R223 sit in
-    # the owner's round 46 step; R358 after 0.9.0). This one waits on the fork:
-    "fork-closed:10:R44": "the fork's docs/eac-parity.md row 10 names our R44, done "
-    "2026-12-16 for 0.7.138; asked of the fork in our status block that day "
-    "(STATUS-OPEN fork-parity-row-10); their round 46 lap 3 S24 (cyanrip@8e710b44) "
-    "holds the row Open until round 46's run shows R44 on the damaged disc, so it "
-    "is settled after that run",
+    # Settled: the owner's triage of 2026-12-16 ("Accept all six (Recommended)")
+    # settled the first five, and the fork's row 10 says R44 is done since its
+    # round 46 lap 11 S12, read at 794f06fe.
 }
 
 
@@ -124,14 +120,13 @@ def test_every_roadmap_step_is_found_with_its_rows() -> None:
     assert not problems, problems
     assert [s.key for s in steps] == [spec.key for spec in STEPS]
     sizes = {s.key: len(s.rows) for s in steps}
-    assert sizes["round46-ours"] >= 15 and sizes["round46-owner"] >= 5, sizes
-    assert sizes["after-0.9.0"] >= 15 and sizes["round46-fork"] >= 1, sizes
+    assert sizes["round47-ours"] >= 8 and sizes["round47-owner"] >= 5, sizes
+    assert sizes["after-0.9.0"] >= 15 and sizes["round47-fork"] >= 1, sizes
 
 
-@pytest.mark.xfail(strict=True, reason="triage pending, the owner's rule of 2026-12-16")
 def test_no_parity_item_is_pending() -> None:
-    """The owner's rule. When this passes, remove the xfail mark: it is strict, so
-    it turns red the moment the last item is settled."""
+    """The owner's rule of 2026-12-16. An expected failure until 2026-12-23, when
+    the last of the day-one items was settled (TASKS R367)."""
     items = _real().scan.items
     assert not items, "\n".join(f"{i.key}: {i.found} ({i.where})" for i in items)
 
@@ -153,6 +148,19 @@ def test_each_item_awaiting_triage_is_still_pending() -> None:
     keys = {i.key for i in _real().scan.items}
     gone = sorted(set(_AWAITING_TRIAGE) - keys)
     assert not gone, f"settled, so take these entries out of _AWAITING_TRIAGE: {gone}"
+
+
+def test_every_open_row_is_in_a_step() -> None:
+    """The roadmap says how the project finishes, so an open row in no step is work
+    nobody planned: 38 of 69 were, found by the review of 2026-12-23. Place a new
+    row in the step that takes it, in the same commit."""
+    tasks = emit_roadmap.TASKS_PATH.read_text(encoding="utf-8")
+    rows = read_task_rows(tasks, emit_roadmap.read_archive())
+    steps, _ = read_steps(roadmap_section(tasks, ROADMAP_BEGIN, ROADMAP_END), rows)
+    placed = {row for step in steps for row in step.rows}
+    open_rows = re.findall(r"^\| (R\d+) \| \[[ ~?]\] ", tasks, re.MULTILINE)
+    assert len(open_rows) >= _MIN_NOT_DONE, "the R table was not read"
+    assert not [row for row in open_rows if row not in placed]
 
 
 def test_the_json_is_the_data_the_block_shows() -> None:
@@ -256,7 +264,7 @@ def test_records_that_agree_leave_nothing_pending() -> None:
 
 _ROADMAP = (
     "## 2026-12-09: the roadmap to finished\n\n**The route from here: two steps.**\n\n"
-    "1. **Round 46, the last planned round.**\n"
+    "1. **Round 47.**\n"
     "   - **The fork:** `.39`, and the fork's half of R10.\n"
     "   - **Ours: one release, with everything:**\n"
     "     - reading (R11) and R12 to R14;\n     - and R15.\n"
@@ -266,7 +274,7 @@ _ROADMAP = (
     "The owner, 2026-12-09: the plan.\n\n"
     "3. **After: finished, which is 0.9.0** (note). Housekeeping (R20 to R22, R23). "
     "**Out of scope on the owner's word of 2026-12-09:** R30 stays deferred, R11 "
-    "comes first. **After 0.9.0, as an enhancement** (R40): the queue.\n\n---\n"
+    "stays out, CTDB comes before Discogs (R40). **After 0.9.0, as an enhancement** (R40): the queue.\n\n---\n"
 )
 
 
@@ -280,16 +288,17 @@ def test_the_steps_are_read_from_the_prose() -> None:
     )
     assert not problems, problems
     assert [(s.key, s.title, s.rows) for s in steps] == [
-        ("round46-fork", "Round 46, the last planned round: The fork", ("R10",)),
+        ("round47-fork", "Round 47: The fork", ("R10",)),
         (
-            "round46-ours",
-            "Round 46, the last planned round: Ours: one release, with everything",
+            "round47-ours",
+            "Round 47: Ours: one release, with everything",
             ("R11", "R12", "R13", "R14", "R15"),
         ),
-        ("round46-owner", "Round 46, the last planned round: The owner", ("R16",)),
+        ("round47-owner", "Round 47: The owner", ("R16",)),
         # R21 was never a row, so the range skips it; R40 is past the step's end.
         ("after-0.9.0", "After: finished, which is 0.9.0", ("R20", "R22", "R23")),
-        # R11 is round 46's, so the residual step keeps R30 only.
+        # R11 is round 47's, so the residual step keeps R30 only; the order of
+        # work after it (R40) is not something kept out.
         ("kept-out", "Out of scope on the owner's word of 2026-12-09", ("R30",)),
     ]
 
@@ -297,8 +306,8 @@ def test_the_steps_are_read_from_the_prose() -> None:
 def test_a_rewritten_roadmap_is_refused_not_shown_empty() -> None:
     text = _ROADMAP.replace("**The owner:**", "**Owner:**")
     steps, problems = read_steps(text, read_task_rows("", ""))
-    assert "round46-owner" not in [s.key for s in steps]
-    assert any("round46-owner" in p for p in problems), problems
+    assert "round47-owner" not in [s.key for s in steps]
+    assert any("round47-owner" in p for p in problems), problems
     built = emit_roadmap.build(text, "", "", "2026-12-16")
     assert built.problems, "a missing anchor must stop the generator writing"
 
@@ -643,4 +652,4 @@ def test_the_hook_regenerates_the_real_block_in_the_same_commit(tmp_path: Path) 
     result = _hook(repo)
     assert result.returncode == 0, result.stderr
     staged = _git(repo, "show", ":TASKS.md")
-    assert "R346 done, R49 in part" in staged, "the row is listed in its step as done"
+    assert "R346 done, R406 open" in staged, "the row is listed in its step as done"

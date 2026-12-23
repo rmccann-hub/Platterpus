@@ -30,6 +30,7 @@ from test_uiscript_accuracy_verbs import FRAME_450, MISMATCH, VERIFIED, _log_tex
 
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.uiscript import condition_grading as cg
+from platterpus.uiscript import run_sizes
 from platterpus.uiscript.accuracy_grading import (
     AccuracyRecord,
     TrackAccuracy,
@@ -37,6 +38,7 @@ from platterpus.uiscript.accuracy_grading import (
 )
 from platterpus.uiscript.folder_logs import read_one_log
 from platterpus.uiscript.report import Outcome
+from platterpus.uiscript.run_lengths import duration_for
 from platterpus.uiscript.script import parse
 from platterpus.verdict import AR_STATE_ABSENT, AR_STATE_NO_MATCH, AR_STATE_VERIFIED
 
@@ -404,7 +406,10 @@ def test_the_bound_is_lifted_before_the_first_rip_and_the_header_says_how_long()
     )
     text = SCRIPT.read_text(encoding="utf-8")
     header = text.split("log ====", 1)[0]
-    assert "about 25 to 40 minutes" in header
+    # The app's own figure, worked out here from this script, so the header cannot
+    # go stale: it said 25 to 40 minutes, a guess, until 2026-12-23. This script is
+    # not on the Run tests list, so the header is the only place that says it.
+    assert duration_for(text, run_sizes.FULL, None) in header
     for step_no in ("1.", "2.", "3."):
         assert f"  {step_no} " in header
     assert "round 37 lap 7 S11" in header

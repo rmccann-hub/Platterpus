@@ -2,11 +2,11 @@
 # DRIVE SPEED — does track 3 read right when WE choose the speed, not the drive?
 # =============================================================================
 #
-#   Run it:   ~/Applications/platterpus-x86_64.AppImage --run-script ~/drivespeed.txt
-#             (the AppImage where the installer parks it, and the file you
-#             downloaded; 0.7.120 already has every verb it uses)
-#   Costs:    typically about 40 to 60 minutes on the reference rig (an
-#             estimate, not yet measured): eighteen rips of one track each
+#   Run it:   ~/Applications/platterpus-x86_64.AppImage --run-script drivespeed
+#             (the AppImage where the installer parks it; the script ships in
+#             the app), or Tools → Run tests…, Drive speed
+#   Costs:    Run tests says how long, from this machine's own runs or the
+#             test rig's (TASKS R413): eighteen rips of one track each
 #             and one probe that rips nothing.
 #             Much shorter if the drive refuses a set speed: each fixed-speed
 #             rip then fails in seconds, and that refusal is the answer.
@@ -83,7 +83,7 @@
 
 log =============================================================
 log DRIVE SPEED - track 3 (and 5) at the drive's speed, 4x, 24x, 48x, and its own cap
-log typically about 40-60 minutes
+log Run tests says how long this takes on this drive
 log =============================================================
 
 set debug_logging on
