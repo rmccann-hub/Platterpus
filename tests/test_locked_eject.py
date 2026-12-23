@@ -23,6 +23,7 @@ from hypothesis import strategies as st
 
 from platterpus import drive_declarations, drive_media, drive_tray
 from platterpus.drive_tray import TrayCycle
+from platterpus.parsers import cyanrip_run_notes as notes
 from platterpus.uiscript import locked_eject as le
 from platterpus.uiscript import locked_eject_record as ler
 from platterpus.uiscript import locked_eject_verbs as lev
@@ -627,6 +628,7 @@ def _press_under_a_record(
     *,
     stop_on_media_change: bool = True,
     read_open_after: bool = True,
+    exit_lock: str = "",
 ) -> tuple[Outcome, str]:
     """The step as the 2026-12-19 run met it (R397's test): the lock row held,
     nobody clicks; optionally cyanrip's media-change stop and the media poll
@@ -644,6 +646,8 @@ def _press_under_a_record(
     def drive(tick: int) -> None:
         if tick == 4 and stop_on_media_change:
             worker._stdout_lines += [le.MEDIA_CHANGED_WORDS]
+        if tick == 4 and exit_lock:  # `.40`'s closing block, before the rip ends
+            worker._stdout_lines += [f"Lock at exit:   {exit_lock}"]
         if win._rip_worker is None and read_open_after:
             ended = drive.__dict__.setdefault("ended", tick)
             if tick == ended + 2:
@@ -689,6 +693,23 @@ def test_the_2026_12_19_record_says_the_tray_opened_under_the_lock(
     assert "Lock State 1 at the open and 0 at exit" in detail
     assert "not determined" not in detail and "lock held" not in detail
     assert "the tray was first read open 0 s after the rip ended" in detail
+
+
+def test_dot40_s_lock_at_exit_line_reaches_the_step_s_words(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The fork's round 47 lap 1 S20, their PP-21: the step says what the drive
+    reported at the end, from cyanrip's own line, and without the line (`.39`)
+    says exactly what it said."""
+    records = _written(tmp_path, _record(_TRAY_OPEN_READS))
+    _, without = _press_under_a_record(monkeypatch, records)
+    _, said = _press_under_a_record(monkeypatch, records, exit_lock=_EXIT_NOT_HELD)
+    clause = (
+        "cyanrip's Lock at exit: says the drive's lock state read NOT held at the end"
+    )
+    assert clause in said and clause not in without
+    assert "Lock at exit" not in without
+    assert without.split("; the rip then ended")[0] in said
 
 
 def test_the_record_alone_says_open_when_the_tray_was_back_before_the_step_looked(
@@ -860,3 +881,58 @@ def test_reading_any_record_never_raises_and_never_says_the_lock_held(
             assert "stayed shut" not in words.lower(), words
             # Their lap 13 S8: a press nothing but the person reports is theirs.
             assert "button was pressed" not in words, words
+
+
+# --- S20: X7 says what the drive's lock read at the end (`.40`) -----------------
+
+#: The fork's `.40` closing-block values, `cyanrip@9559c6fd:src/drive_caps.c:84-101`.
+_EXIT_HELD = "held (the drive's lock state, read before cyanrip released it)"
+_EXIT_NOT_HELD = (
+    "NOT held (the drive's lock state read unlocked before cyanrip released it)"
+)
+_EXIT_REASON = "the run was stopped by a signal"
+
+
+def _x7(value: str | None, **kw: Any) -> str:
+    lines = [] if value is None else ["Read stalls: none", f"Lock at exit:   {value}\n"]
+    return le.press_words(True, 120, False, exit_lock=le.lock_at_exit(lines), **kw)
+
+
+def test_x7_says_what_the_drive_reported_at_the_end() -> None:
+    plain = le.press_words(True, 120, False)
+    assert _x7(None) == plain, "with no line the words must be what they were"
+    gone = _x7(_EXIT_NOT_HELD)
+    assert gone.startswith(plain + "; ")
+    assert "lock state read NOT held at the end" in gone
+    assert "does not say what, nor that the tray moved" in gone
+    assert "still read held at the end" in _x7(_EXIT_HELD)
+    assert _EXIT_REASON in _x7(f"not read ({_EXIT_REASON})")
+    assert "does not read (held, mostly)" in _x7("held, mostly")
+
+
+def test_not_held_alone_never_says_the_press_moved_the_tray() -> None:
+    """The line is the lock's, not the tray's: a press nobody else shows stays the
+    person's report, and a run nobody pressed in stays not measured."""
+    for answered in (True, False):
+        words = le.press_words(
+            answered,
+            120,
+            False,
+            exit_lock=notes.LockAtExit(notes.LOCK_AT_EXIT_NOT_HELD),
+        )
+        assert "a press reached the drive" not in words
+        assert "THE TRAY" not in words
+    assert words.startswith("not measured: nobody said they pressed")
+
+
+def test_x7_takes_the_last_closing_block_s_line() -> None:
+    lines = [f"Lock at exit:   {_EXIT_HELD}", "x", f"Lock at exit:   {_EXIT_NOT_HELD}"]
+    assert le.lock_at_exit(lines).state == notes.LOCK_AT_EXIT_NOT_HELD
+    assert le.lock_at_exit(["  Lock at exit:   " + _EXIT_HELD]) == notes.LockAtExit()
+    assert le.lock_at_exit([None, 3]) == notes.LockAtExit()  # never raises
+
+
+@given(st.text(max_size=400))
+def test_no_lock_at_exit_value_makes_the_words_raise(value: str) -> None:
+    assert le.exit_lock_clause(notes.read_lock_at_exit(value))
+    assert isinstance(le.lock_at_exit([f"Lock at exit:   {value}"]).state, str)

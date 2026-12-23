@@ -74,6 +74,20 @@ REPEATED_STOP_NOTICE: Final[str] = (
     "second Ctrl-C quits at once."
 )
 
+#: ``.40``'s last line where a run ended before the disc was set up and no ``-j``
+#: record was asked for (the fork's round 47 lap 1 S8, their US-81).
+#: ``cyanrip@9559c6fd:src/cyanrip_main.c:976-978``.
+REPORT_WITH_RECORD: Final[str] = (
+    "To report this, run the same command again with --diagnostics FILE added: the "
+    "file records what the drive answered."
+)
+#: What does that inside Platterpus, said beside cyanrip's own sentence, because
+#: the person never typed the command it speaks of (KDD-17, no terminal needed).
+REPORT_WITH_RECORD_HERE: Final[str] = (
+    "in Platterpus, Settings → Set up drive… asks the drive the same and keeps the "
+    "file, which every report bundle carries"
+)
+
 #: The second signal's notice, before ``_exit(1)``: ``.35``'s
 #: ``cyanrip@52bde2d:src/cyanrip_main.c:2709`` and ``.37``'s
 #: ``cyanrip@a815ed3:src/cyanrip_main.c:3406``.
@@ -240,6 +254,46 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
             r"-d [^\n]{1,400}\.\s*$"
         ),
     ),
+    # --- The next step after a set-up that failed past the open. The first two are
+    # `.38`'s (their US-62), published in P5 and so already diagnostics; named here
+    # so the person is shown them beside the line they explain, not only the
+    # report. The third is `.40`'s (round 47 lap 1 S8, their US-81), under `Unable
+    # to init cddap context!`, the one of these failures that had no next step.
+    # `cyanrip@9559c6fd:src/cyanrip_main.c:1129-1131,1189-1191,1091-1093`
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        _line(
+            "libcdio-paranoia could not open the disc for reading: check that a disc "
+            "is in the drive and has finished loading, then run cyanrip again."
+        ),
+    ),
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        _line(
+            "libcdio-paranoia could not be set up to read this disc: run cyanrip "
+            "again, and if this repeats, try the disc in another drive."
+        ),
+    ),
+    Wording(
+        "open_failure_cause",
+        KIND_DIAGNOSTIC,
+        "new",
+        _line(
+            "libcdio-paranoia does not take this for a CD drive it can read audio "
+            "from: check that -d names the CD drive, for example -d /dev/sr0, then "
+            "run cyanrip again."
+        ),
+    ),
+    # --- `.40` (round 47 lap 1 S8): the last line of a run that ended between the
+    # drive's open and the disc's set-up with no record asked for. Every rip of ours
+    # asks for one, so the app meets it on a disc read (`-I`), where
+    # `failure_words` says what does the same here.
+    # `cyanrip@9559c6fd:src/cyanrip_main.c:976-978`
+    Wording("report_with_record", KIND_DIAGNOSTIC, "new", _line(REPORT_WITH_RECORD)),
     # --- S33 / lap 5 S6: the overwrite refusal, a refusal at exit 64
     Wording("overwrite_refusal", KIND_DIAGNOSTIC, "new", _OVERWRITE_REFUSAL),
     # --- S30: the second Ctrl-C quits at once (parity with `Force quitting`,
@@ -300,6 +354,12 @@ def is_open_failure_cause(line: object) -> bool:
     """True for one of S20's lines after a failed open. Never raises."""
     wording = classify(line)
     return wording is not None and wording.name == "open_failure_cause"
+
+
+def is_report_with_record(line: object) -> bool:
+    """True for ``.40``'s *To report this* line. Never raises."""
+    wording = classify(line)
+    return wording is not None and wording.name == "report_with_record"
 
 
 @dataclass(frozen=True)

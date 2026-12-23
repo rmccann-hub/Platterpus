@@ -560,6 +560,63 @@ def test_a_tooltip_is_not_a_window_coming_forward(
         window.deleteLater()
 
 
+def _back_from_another_program(seconds: float = 30.0) -> None:
+    """Another program had the keyboard for ``seconds``, and Platterpus got it back
+    now: what Qt tells `note_application_state`, the absence moved into the past."""
+    centering.note_application_state(Qt.ApplicationState.ApplicationActive)
+    centering.note_application_state(Qt.ApplicationState.ApplicationInactive)
+    assert centering._left_front_at is not None
+    centering._left_front_at -= seconds
+    centering.note_application_state(Qt.ApplicationState.ApplicationActive)
+
+
+def test_focus_moving_between_our_own_windows_is_not_called_taken(
+    _fresh_record: None,
+) -> None:
+    """The owner's run of 2026-12-22: 32 activations, 15 of them the main window's,
+    each straight after a window of ours closed, and nothing to say whether any took
+    the keyboard from another program (TASKS R414)."""
+    app = QApplication.instance()
+    assert app is not None
+    flt = DialogCenterFilter()
+    app.installEventFilter(flt)
+    centering.present_quietly(True)
+    first, second = QWidget(), QWidget()
+    first.setWindowTitle("Taken")
+    second.setWindowTitle("Ours already")
+    gap = QWidget()
+    gap.setWindowTitle("After a gap")
+
+    def recorded(title: str) -> list[str]:
+        return [e.what for e in centering.front_events() if e.title == title]
+
+    try:
+        # Back after 30 s in another program: this window took the keyboard.
+        _back_from_another_program()
+        first.show()
+        first.activateWindow()
+        QApplication.processEvents()
+        # The next one, a moment later, took it from the window before.
+        second.show()
+        second.activateWindow()
+        _settle()
+        assert "activated" in recorded("Taken"), centering.front_events()
+        assert "activated" not in recorded("Ours already"), centering.front_events()
+        assert "refocused" in recorded("Ours already"), centering.front_events()
+        # A window of ours closing can leave the keyboard with nobody for a moment.
+        _back_from_another_program(seconds=0.05)
+        gap.show()
+        gap.activateWindow()
+        _settle()
+        assert "activated" not in recorded("After a gap"), centering.front_events()
+        assert "refocused" in recorded("After a gap"), centering.front_events()
+    finally:
+        app.removeEventFilter(flt)
+        for widget in (first, second, gap):
+            widget.hide()
+            widget.deleteLater()
+
+
 def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_not(
     monkeypatch: pytest.MonkeyPatch, _fresh_record: None
 ) -> None:
@@ -576,6 +633,7 @@ def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_
     clicked = QPushButton("clicked")
     clicked.setWindowTitle("Run tests")
     try:
+        _back_from_another_program()
         unasked.show()
         unasked.activateWindow()
         _settle()
@@ -654,6 +712,7 @@ def test_a_window_at_a_closed_clicked_windows_address_is_judged_on_its_own(
                 "test_a_click_follows_its_window_not_its_address covers it"
             )
         unasked.setWindowTitle("Edit script")
+        _back_from_another_program()
         unasked.show()
         unasked.activateWindow()
         _settle()

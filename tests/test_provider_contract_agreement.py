@@ -515,6 +515,9 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "literal to match and P2a does not reconstruct it; verified against the "
         "committed logs instead, where both spellings appear"
     ),
+    # `.40`'s `Lock at exit:` and `Pregap re-reads:` sat here on 2026-12-23 until its
+    # own contract was merged beside them the same day
+    # (`round-47-lap-01-provider-contract-g4a7b8a6.md`), which publishes both.
     # `.39`'s `Read libraries:` (`read_libraries`, the fork's round 46 lap 1 S9) sat
     # here from 2026-12-16 until `.39` rebuilt's own contract was filed the same day
     # (`round-46-lap-03-provider-contract-g8e710b4.md`), which publishes it.

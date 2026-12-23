@@ -21,6 +21,10 @@ for every track a sub-channel search ran on, found or not
 
 (one line in the log), with ``; 200-retry pass ran`` when the search's harder
 pass ran, and ``; LSN A to B undecided`` when it ended without an answer.
+From ``.40`` that clause stays where a raw P-W re-read then decided the sector
+(their round 47 lap 1 S7): it is the SEARCH's record, never the pre-gap's verdict,
+which is ``Pregap length:`` and ``Pregap LSN:``
+(``cyanrip@9559c6fd:src/cyanrip_log.c:622-636``).
 
 **What this module does with it.** :func:`read_search` turns the line's value into
 a :class:`PregapSearch`; :func:`describe` writes the sentence a person reads where
@@ -94,8 +98,9 @@ class PregapSearch:
     ``elsewhere`` is the count the line exists for: frames that passed their CRC
     and named another sector. ``shift`` is how far, in sectors, the frames the
     search settled on answer from the sector asked for. ``undecided_from`` and
-    ``undecided_to`` are the stretch the search could not decide, printed only
-    when it ended without an answer (both ``None`` otherwise).
+    ``undecided_to`` are the stretch THIS SEARCH could not decide, printed only
+    when it ended without an answer (both ``None`` otherwise); a re-read may have
+    decided it after (:mod:`platterpus.pregap_reread`), and ``.40`` prints both.
     """
 
     asked: int | None = None
@@ -236,7 +241,12 @@ def describe(search: PregapSearch | None) -> str:
     if search.harder_pass_ran:
         parts.append("the 200-retry pass ran")
     if search.undecided_from is not None and search.undecided_to is not None:
-        parts.append(f"LSN {search.undecided_from} to {search.undecided_to} undecided")
+        # Of the search, said so: from `.40` a re-read may have decided the sector
+        # since, and these words are read beside a pre-gap the log knows.
+        parts.append(
+            f"this search left LSN {search.undecided_from} to "
+            f"{search.undecided_to} undecided"
+        )
     return "; ".join(parts)
 
 

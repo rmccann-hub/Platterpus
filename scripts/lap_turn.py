@@ -50,7 +50,13 @@ _NEXT: Final[re.Pattern[str]] = re.compile(
     r"^(?P<lap>\d+)\s*\((?P<whose>yours|ours|theirs|mine)\)", re.IGNORECASE
 )
 
+#: ``HANDSHAKE-NEXT-LAP: none — …``: no lap follows in this round (protocol §3).
+_NONE: Final[re.Pattern[str]] = re.compile(r"^none\b", re.IGNORECASE)
+
 SIDES: Final[tuple[str, str]] = ("platterpus", "cyanrip-fork")
+#: Who opens every round (protocol §1a: the provider of the artifact under
+#: review), so whose turn it is once a round has closed.
+OPENER: Final[str] = "cyanrip-fork"
 
 
 @dataclass(frozen=True)
@@ -63,6 +69,7 @@ class Lap:
     released: bool  # HANDSHAKE-READY-TO-READ starts with "yes"
     next_lap: str  # HANDSHAKE-NEXT-LAP, verbatim
     where: str  # "<repo> <ref>", for the report
+    verdict: str = ""  # HANDSHAKE-VERDICT's first word, upper-cased
 
 
 @dataclass(frozen=True)
@@ -74,6 +81,9 @@ class Turn:
     next_number: int | None
     next_text: str
     held: tuple[Lap, ...]  # laps written but not yet released, either side
+    #: The round the next lap is in: the last lap's, or the one after it when the
+    #: last lap closed its round. None when the lap does not say.
+    next_round: int | None = None
 
 
 #: Every ``HANDSHAKE-<NAME>: value`` line, at column 0: a literal the regex sweep
@@ -104,11 +114,29 @@ def parse_lap(name: str, text: str, where: str) -> Lap | None:
         released=_header(text, "READY-TO-READ").lower().startswith("yes"),
         next_lap=_header(text, "NEXT-LAP"),
         where=where,
+        verdict=_header(text, "VERDICT").split(" ", 1)[0].upper(),
     )
 
 
 def _other(side: str) -> str:
     return SIDES[1] if side == SIDES[0] else SIDES[0]
+
+
+def _round_is_closed(released: Iterable[Lap], number: int) -> bool:
+    """Whether each side's newest released lap of round ``number`` says ``GO``.
+
+    The rule the gate closes a round by (protocol §5). A lap that says ``none``
+    with only one ``GO`` on file is not a close, and names no next opener.
+    """
+    newest: dict[str, Lap] = {}
+    for lap in released:
+        if lap.round == number and (
+            lap.author not in newest or lap.lap > newest[lap.author].lap
+        ):
+            newest[lap.author] = lap
+    return set(newest) == set(SIDES) and all(
+        lap.verdict == "GO" for lap in newest.values()
+    )
 
 
 def decide(laps: Iterable[Lap]) -> Turn:
@@ -118,6 +146,11 @@ def decide(laps: Iterable[Lap]) -> Turn:
     and held does not move the turn, because the other side cannot read it, but
     it is listed so a held lap is never forgotten. The next holder is read from
     that lap's ``NEXT-LAP``, which the author writes from its own side.
+
+    **A closing lap says ``none``, and that is an answer too** (the fork's round
+    47 lap 1 S15): where both sides' newest laps say ``GO`` the round is closed,
+    and §1a says who opens the next one. Until 2026-12-23 it was quoted as a turn
+    nobody named, after every close.
     """
     by_key: dict[tuple[int, int], Lap] = {}
     for lap in laps:
@@ -142,10 +175,12 @@ def decide(laps: Iterable[Lap]) -> Turn:
         return Turn(None, None, None, "", held)
     match = _NEXT.match(last.next_lap)
     if match is None:
+        if _NONE.match(last.next_lap) and _round_is_closed(released, last.round):
+            return Turn(last, OPENER, 1, last.next_lap, held, last.round + 1)
         return Turn(last, None, None, last.next_lap, held)
     whose = match.group("whose").lower()
     holder = _other(last.author) if whose == "yours" else last.author
-    return Turn(last, holder, int(match.group("lap")), last.next_lap, held)
+    return Turn(last, holder, int(match.group("lap")), last.next_lap, held, last.round)
 
 
 #: Where each side publishes its laps, for the turn line: the repository and
@@ -183,10 +218,17 @@ def turn_line(turn: Turn, me: str = "platterpus") -> str:
             else "no released lap"
         )
         return f"NEITHER SIDE'S TURN IS NAMED: {where}; its NEXT-LAP says {turn.next_text!r}."
+    number = last.round if turn.next_round is None else turn.next_round
+    closed = f"round {last.round} is closed; " if number != last.round else ""
     if turn.next_holder == me:
         return (
-            f"MY TURN TO SEND: round {last.round} lap {turn.next_number} goes to "
-            f"{REPOS[them]}, expecting round {last.round} lap {turn.next_number + 1} back."
+            f"MY TURN TO SEND: {closed}round {number} lap {turn.next_number} goes to "
+            f"{REPOS[them]}, expecting round {number} lap {turn.next_number + 1} back."
+        )
+    if closed:
+        return (
+            f"MY TURN TO WAIT: {closed}expecting round {number} lap "
+            f"{turn.next_number} from {REPOS[them]}, which opens it."
         )
     return (
         f"MY TURN TO WAIT: round {last.round} lap {last.lap} went to {REPOS[them]}, "
@@ -211,7 +253,7 @@ def render(turn: Turn, fetched: str) -> str:
         lines.append(f"Next: its NEXT-LAP says {turn.next_text!r}; read it.")
     else:
         lines.append(
-            f"Next: round {last.round} lap {turn.next_number}, held by "
+            f"Next: round {turn.next_round or last.round} lap {turn.next_number}, held by "
             f"{turn.next_holder}. NEXT-LAP: {turn.next_text}"
         )
     for lap in turn.held:

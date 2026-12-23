@@ -24,7 +24,7 @@ Every row in this document is derived from the Platterpus source at the
 version named below, and describes what **that** app version parses and
 sends. It is not a claim about any other version of either side.
 
-- **Platterpus:** `0.7.140` — the build that
+- **Platterpus:** `0.7.141` — the build that
   generated this file. A row can only have changed with our code, so this
   version *is* the range on our half.
 - **Verified against ripper build:** `cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)` — the build a
@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (102)
+## 1. Log lines we parse (105)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -96,10 +96,12 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `interrupted_at` **(fork-only)** | disc | `^Interrupted at:\\s+(?P<where>\\S(?:.*\\S)?)\\s*$` |
 | `rip_completed` **(fork-only)** | disc | `^Rip completed:\\s+(?P<verdict>yes\|no)(?:\\s+\\((?:(?P<reason>[^,)]{1,64}),\\s*)?(?P<done>\\d{1,4})\\s+of\\s+(?P<total>\\d{1,4})\\s+tracks?\\))?` |
 | `read_stalls` **(fork-only)** | disc | `^Read stalls:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
+| `lock_at_exit` **(fork-only)** | disc | `^Lock at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `finished_at` | disc | `^Ripping finished at\\s+(?P<when>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `output_folder` | disc | `^Output folder:[ \\t]+(?P<path>\\S[^\\n]{0,4095})$` |
 | `gaps_section` | section header | `^Gaps:\\s*$` |
 | `pregap_searches_section` | section header | `^Pregap searches:\\s*$` |
+| `pregap_rereads_section` **(fork-only)** | section header | `^Pregap re-reads:\\s*$` |
 | `names_shortened_section` | section header | `^Names shortened:\\s*$` |
 | `paranoia_counts_section` | section header | `^Paranoia status counts:\\s*$` |
 | `album_loudness_section` | section header | `^Album Loudness\\b` |
@@ -113,6 +115,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_not_read_whole` **(fork-only)** | section header | `^Track (?P<number>\\d{1,4}) not read whole: stopped on request before a whole read finished\\s*$` |
 | `gaps_value` | indented | `^\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `pregap_searches_track` | indented | `^ {4}track \\d{1,3}: \\S` |
+| `pregap_rereads_track` **(fork-only)** | indented | `^ {4}track \\d{1,3}: \\S` |
 | `names_shortened_component` | indented | `^ {4}(?:folder\|track \\d{1,3}, [a-z0-9_]{1,16}\|cue sheet\|log): \\S` |
 | `track_paranoia_counts_section` | indented | `^\\s+Paranoia status counts:\\s*$` |
 | `track_paranoia_scope` **(fork-only)** | indented | `^\\s+Scope:\\s+(?P<text>\\S(?:.*\\S)?)\\s*$` |
@@ -126,7 +129,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |
-| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<provenance>sub-channel \\(not signalled by TOC(?P<rawpw>; formatted Q left LSN -?\\d{1,9} undecided, a raw P-W re-read decided it)?); two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
+| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<provenance>sub-channel \\(not signalled by TOC(?P<rawpw>; formatted Q left LSN -?\\d{1,9} undecided, (?:a raw P-W re-read\|raw P-W reads one bit from passing the CRC) decided it)?); two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
 | `track_pregap_source` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<source>\\S(?:.{0,198}\\S)?)\\s*$` |
 | `track_pregap_search` **(fork-only)** | indented | `^\\s{1,8}Pregap search:\\s{1,8}(?P<value>\\S.*)$` |
 | `track_pregap_reread` **(fork-only)** | indented | `^\\s{1,8}Pregap re-read:\\s{1,8}(?P<value>\\S.*)$` |
@@ -155,7 +158,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **38 exist only in the fork** and match nothing in
+Of these, **41 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -177,9 +180,12 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `interrupted_at`
 - `rip_completed`
 - `read_stalls`
+- `lock_at_exit`
+- `pregap_rereads_section`
 - `secure_rerip_converged`
 - `secure_rerip_accuraterip_matched`
 - `track_not_read_whole`
+- `pregap_rereads_track`
 - `track_paranoia_scope`
 - `track_pregap_length`
 - `track_pregap_source_two_searches`

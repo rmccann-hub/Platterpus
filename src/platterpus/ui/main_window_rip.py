@@ -116,6 +116,7 @@ from platterpus.parsers.rip_log import (
 from platterpus.paths import LOG_PATH
 from platterpus.record_drive_declared import report_block as drive_declared_block
 from platterpus.record_embed import EmbeddedRecord
+from platterpus.record_system import report_block as ripper_system_block
 from platterpus.replaced_read_errors import (
     ErrorsInReplacedReads,
     errors_in_replaced_reads_of,
@@ -2290,6 +2291,10 @@ class RipMixin(MainWindowShared):
             # What the drive declares, asked in full, from the same reading
             # (v44, the record's `/13` `drive_declared`).
             "drive_declared": drive_declared_block(
+                getattr(self._rip_worker, "isrc_reading", None)
+            ),
+            # The system and libraries that read it (v58, the record's `/18`).
+            "ripper_system": ripper_system_block(
                 getattr(self._rip_worker, "isrc_reading", None)
             ),
         }

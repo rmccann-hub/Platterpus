@@ -575,13 +575,9 @@ def test_the_disc_header_order_the_guards_rest_on_holds_in_every_committed_log()
 #: Guarded rows no committed log prints yet, with why, and where the order the
 #: guard rests on was read instead. May shrink, never grow without a cause.
 _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
-    "disc_mcn": (
-        "printed today only for a disc with an MCN, which no committed log's disc "
-        "has; its place, after `CDDB ID:` and before `Album:`, read from the "
-        "source at `cyanrip@13bec0a:src/cyanrip_log.c:1366-1368`. The fork prints "
-        "it always from the build after our release that reads it (their round "
-        "41 lap 1 S18), so the first committed rip of that build retires this"
-    ),
+    # `disc_mcn` sat here until 2026-12-23, when `.40`'s golden log became the third
+    # committed log that prints the row (always printed from the fork's round 41 lap 1
+    # S18 on); the check above then required its removal.
     "drive_speed": (
         "`.36`'s declared-speed row, printed by no build yet; its place, in the "
         "header after `Speed:` at column 0, read from the fork's round 43 lap 1 "

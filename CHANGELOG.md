@@ -15,6 +15,30 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.141] — 2026-12-23
+
+### Added
+
+- **Platterpus reads the lines the fork's cyanrip `+platterpus.40` adds** (TASKS R415; the fork's round 47 lap 1 S5 to S8): what the drive's tray lock read at the end of a rip; a gap decided from reads that each missed their check by one bit, said apart from one a clean read decided; the same record for tracks that were not ripped; and which system and disc libraries read the drive. The rip report is schema 58, additions only.
+
+- **The eject-button test says what the drive's lock read at the end**, where cyanrip prints it. It never takes that alone as proof that the button was pressed.
+
+### Changed
+
+- **When cyanrip cannot start on a disc or a drive, its own next step is shown beside the error**, such as checking that the disc has finished loading, instead of the first line alone.
+
+- **The Full acceptance run now tests the fork's next cyanrip, `+platterpus.40`** (round 47; the fork publishes it on its beta channel once this release is out). It decides track 9's gap on discs like your reference disc where every read of one sector failed its check, says what the tray lock had come to when a rip ended, and records which drive it was when a rip cannot start. `.39` stays the build Platterpus installs by default.
+
+- **A test run's record now says whether a Platterpus window took the keyboard from another program** (TASKS R414; your one-disc run of 2026-12-22 counted 32 windows coming forward and could not say). Focus passing between Platterpus's own windows is counted on its own line, so the next run shows only the ones that interrupted you.
+
+- For contributors: `scripts/lap_turn.py` names who opens the next round after one closes, instead of saying nobody's turn is named (TASKS R416; the fork's round 47 lap 1 S15).
+
+- For contributors: the parity scan reads the fork's own *US-76 closed* as closed, so our R49 closes on both records. TASKS R322 no longer says `.39` lacks engine changes it had (the fork's round 47 lap 1 S16).
+
+### Fixed
+
+- **Set up drive never saves a failed start as a reading of your drive.** From `+platterpus.40`, cyanrip's record names the drive even when it could not go on, and that half answer would have replaced the drive's good profile with nothing said. It is an error now, and the record is still kept for a report.
+
 ## [0.7.140] — 2026-12-23
 
 ### Changed
@@ -2689,7 +2713,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...HEAD
+[0.7.141]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...v0.7.141
 [0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
 [0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
 [0.7.138]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.137...v0.7.138
@@ -2734,4 +2759,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.140.*
+*Last updated for Platterpus v0.7.141.*

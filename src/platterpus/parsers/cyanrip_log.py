@@ -1156,13 +1156,17 @@ _PREGAP_SOURCE = re.compile(
 # on (`rip_audit.render`). The second has the two counts after the new clause, so
 # the optional `rawpw` group admits that clause here: without it the line fell
 # through to `_PREGAP_SOURCE`, kept whole, its two counts not read (their S16).
+# **`.40` says apart a sector no passing read decided (their round 47 lap 1 S6)**:
+# `raw P-W reads one bit from passing the CRC decided it` in the same two places
+# (`cyanrip@9559c6fd:src/cyanrip_log.c:751-757,766-770`), so the clause takes both.
+#
 # `provenance` is everything before the counts; with `)` added it is the agreeing
 # form's whole value, so a two-search line and the matching one-search line give
 # the same `pregap_source`, and only the pair differs.
 _PREGAP_SOURCE_TWO_SEARCHES = re.compile(
     r"^\s{1,8}Pregap source:\s+(?P<provenance>sub-channel \(not signalled by TOC"
-    r"(?P<rawpw>; formatted Q left LSN -?\d{1,9} undecided, a raw P-W re-read "
-    r"decided it)?); two searches "
+    r"(?P<rawpw>; formatted Q left LSN -?\d{1,9} undecided, (?:a raw P-W re-read|"
+    r"raw P-W reads one bit from passing the CRC) decided it)?); two searches "
     r"read (?P<first>-?\d{1,9}) and (?P<second>-?\d{1,9}) frames, the first is "
     r"used\)\s*$"
 )
@@ -2148,6 +2152,7 @@ class _Disc:
     drive_speed_low_x: float | None = None
     drive_speed_high_x: float | None = None
     pregap_searches: list[tuple[int, str]] = field(default_factory=list)
+    pregap_rereads: list[tuple[int, str]] = field(default_factory=list)
     names_shortened: list[_blocks.ShortenedName] = field(default_factory=list)
     album: str = ""
     album_artist: str = ""
@@ -2180,9 +2185,11 @@ class _Disc:
     cddb_id: str = ""
     # `Disc MCN:` (`disc_mcn.py`): the code, or the ripper's reason, or not printed.
     disc_mcn: disc_mcn.DiscMcn = field(default_factory=disc_mcn.DiscMcn)
-    # `.37`'s three rows (`parsers/cyanrip_run_notes.py`), not printed before.
+    # `.37`'s three rows (`parsers/cyanrip_run_notes.py`), not printed before, and
+    # `.40`'s `Lock at exit:`.
     output_folders: list[str] = field(default_factory=list)
     tray_lock: _run_notes.TrayLock = field(default_factory=_run_notes.TrayLock)
+    lock_at_exit: _run_notes.LockAtExit = field(default_factory=_run_notes.LockAtExit)
     naming_scheme_warnings: list[str] = field(default_factory=list)
     # `AccurateRip ID:` verbatim (see `_ACCURATERIP_DISC_ID`). "" = not printed.
     accuraterip_disc_id: str = ""
@@ -2815,6 +2822,12 @@ def _take_accurate_stream_measured(disc: _Disc, match: re.Match[str]) -> bool:
 def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
     """`.37`'s `Tray lock:` header row, read in `cyanrip_run_notes`."""
     disc.tray_lock = _run_notes.read_tray_lock(match.group("value"))
+    return True
+
+
+def _take_lock_at_exit(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.40`'s `Lock at exit:` closing row, read in `cyanrip_run_notes`."""
+    disc.lock_at_exit = _run_notes.read_lock_at_exit(match.group("value"))
     return True
 
 
@@ -3603,6 +3616,9 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
     _LineRule("interrupted_at", _INTERRUPTED_AT, _take_interrupted_at),
     _LineRule("rip_completed", _RIP_COMPLETED, _take_rip_completed),
     _LineRule("read_stalls", _READ_STALLS, _take_read_stalls),
+    # `.40`, below `Read stalls:` wherever the lock was held at the open (their
+    # round 47 lap 1 S5); a refusal's log can carry it with no `Tray lock:`.
+    _LineRule("lock_at_exit", _run_notes.LOCK_AT_EXIT_LINE, _take_lock_at_exit),
     _LineRule("finished_at", _FINISHED_AT, _take_finished_at),
     # `.37` (S23), after `Rip completed:`: each format's folder, in `-o`'s order.
     _LineRule("output_folder", _run_notes.OUTPUT_FOLDER_LINE, _take_output_folder),
@@ -3623,6 +3639,7 @@ _ALL_LINE_RULES: tuple[_LineRule, ...] = (
 _SECTION_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("gaps_section", _GAPS_HEADER),
     ("pregap_searches_section", _blocks.PREGAP_SEARCHES_HEADER),
+    ("pregap_rereads_section", _blocks.PREGAP_REREADS_HEADER),
     ("names_shortened_section", _blocks.NAMES_SHORTENED_HEADER),
     ("paranoia_counts_section", _PARANOIA_HEADER),
     ("album_loudness_section", _ALBUM_LOUDNESS_HEADER),
@@ -3708,6 +3725,7 @@ _FRAGMENT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _INDENTED_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("gaps_value", _GAPS_VALUE),
     ("pregap_searches_track", _blocks.PREGAP_SEARCHES_LINE),
+    ("pregap_rereads_track", _blocks.PREGAP_REREADS_LINE),
     ("names_shortened_component", _blocks.NAMES_SHORTENED_LINE),
     # The per-track `Paranoia status counts:` header. Indented, unlike the
     # disc-level one at column 0 — which is why fourteen of these per rip went
@@ -4188,7 +4206,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
     # Section / lookahead state. Every one of these means "the next line(s) are
     # inside this block", which is precisely why they can't become table rows.
     expect_gaps = False
-    disc_block: str | None = None  # inside `Pregap searches:` / `Names shortened:`
+    disc_block: str | None = None  # inside one of `cyanrip_disc_blocks`'s blocks
     # Every indented line of the `Gaps:` block, in order.
     gap_lines: list[str] = []
     in_paranoia = False
@@ -4437,11 +4455,16 @@ def parse_cyanrip_log(text: str) -> RipLog:
             gap_lines = []
             continue
 
-        # `.28`'s two disc-level blocks (`cyanrip_disc_blocks`, round 37 lap 1).
+        # `.28`'s two disc-level blocks and `.40`'s one (`cyanrip_disc_blocks`).
         if disc_block == "searches" and (
             searched := _blocks.parse_pregap_search_line(line)
         ):
             disc.pregap_searches.append(searched)
+            continue
+        if disc_block == "rereads" and (
+            reread_row := _blocks.parse_pregap_reread_line(line)
+        ):
+            disc.pregap_rereads.append(reread_row)
             continue
         if disc_block == "shortened" and (
             shortened := _blocks.parse_shortened_name_line(line)
@@ -4451,6 +4474,9 @@ def parse_cyanrip_log(text: str) -> RipLog:
         disc_block = None
         if current is None and _blocks.PREGAP_SEARCHES_HEADER.match(line):
             disc_block = "searches"
+            continue
+        if current is None and _blocks.PREGAP_REREADS_HEADER.match(line):
+            disc_block = "rereads"
             continue
         if current is None and _blocks.NAMES_SHORTENED_HEADER.match(line):
             disc_block = "shortened"
@@ -4828,7 +4854,9 @@ def parse_cyanrip_log(text: str) -> RipLog:
             # same way as `Pregap search:` above: a wording we do not know is
             # kept, bounded and screened, as `unrecognised`, and logged; no
             # count is invented for it (`pregap_reread.py`). Before `.38` this
-            # line fell into the skimmed residue unread.
+            # line fell into the skimmed residue unread. From `.40` it may end
+            # `decided it from N failed reads, …`, and the disc-level `Pregap
+            # re-reads:` block above carries the same record for every track.
             match = pregap_reread.LINE.match(line)
             if match:
                 reread = pregap_reread.read_reread(match.group("value"))
@@ -5288,6 +5316,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             reread_time_limit_state=disc.reread_time_limit_state,
             reread_time_limit_text=disc.reread_time_limit_text,
             pregap_searches=tuple(disc.pregap_searches),
+            pregap_rereads=tuple(disc.pregap_rereads),
             names_shortened=tuple(disc.names_shortened),
         ),
         tracks=tuple(tracks),
@@ -5326,6 +5355,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         disc_mcn=disc.disc_mcn,
         output_folders=tuple(disc.output_folders),
         tray_lock=disc.tray_lock,
+        lock_at_exit=disc.lock_at_exit,
         naming_scheme_warnings=tuple(disc.naming_scheme_warnings),
         accuraterip_disc_id=disc.accuraterip_disc_id,
         accuraterip_disc_status=disc.accuraterip_disc_status,
