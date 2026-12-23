@@ -23,9 +23,9 @@ their audit trail intact.
 closed on 2026-12-23 and approved the fork's `.39` (`cyanrip@b01dfff`), on the owner's
 Full acceptance run of `.39` with 0.7.138, from 2026-12-19T13:03:18Z to its last step at
 2026-12-20T03:37:17Z (the manifest rows of `902c28a9`), and their *Close the console
-mid-rip* test with 0.7.139 on 2026-12-22. Our round 46 lap 12 S15 names the next Full
-acceptance run, of `.39` with 0.7.139, as round 47's evidence; round 47 opens with the
-fork's lap 1. What a round asks of the rig is in its newest laps under
+mid-rip* test with 0.7.139 on 2026-12-22. The next Full
+acceptance run is round 47's, of the fork's `.40` with our release then newest (the
+fork's round 46 lap 13 S18); round 47 opens with the fork's lap 1. What a round asks of the rig is in its newest laps under
 [`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
 round is open and what blocks its close.
 
