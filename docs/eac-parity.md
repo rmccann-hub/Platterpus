@@ -2225,14 +2225,14 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **1 pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (9 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at 24f3533d, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
+1. `fork-closed:10:R44`: names our R44, which is closed, and does not say it is done. *Where:* the fork's docs/eac-parity.md at 794f06fe, row 10 (Where a read was unsure). *Settled by:* the fork's row brought up to date (asked in a lap), or our row reopened.
 
-**The fork's file:** read from the fork at `24f3533d` (`origin/platterpus-fork`, committed 2026-12-22) on 2026-12-22: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `794f06fe` (`origin/platterpus-fork`, committed 2026-12-23) on 2026-12-23: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "24f3533d12bebcfe6f6540ee466aac685516805d",
-  "committed": "2026-12-22", "read_on": "2026-12-22",
+  "ref": "origin/platterpus-fork", "commit": "794f06feae7cc5b90ef3fb2dec864b44b1542ec7",
+  "committed": "2026-12-23", "read_on": "2026-12-23",
   "rows": [
     {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": false},
     {"label": "6", "regard": "Track 3 of the reference disc", "rows": [], "says_closed": false},
