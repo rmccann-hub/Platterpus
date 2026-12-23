@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-23, later — round 47 opened by the fork; 0.7.141 released to read its `.40`; our lap 2 sent
+
+- **Asked.** The fork's handoff of 05:52Z: file its lap 1, answer it, release 0.7.141 and name `9559c6f` the build under test. The owner's three answers: *"Release and send (Recommended)"*; on where a problem with the fork is reported (its OW-12), *"Point to Platterpus (Recommended)"*; on the four old pull requests, *"Carry, close, read (Recommended)"*.
+- **Built.** #671, released as 0.7.141 at `12fe1075`: the fork's round 47 lap 1 filed byte for byte; `PIN_UNDER_REVIEW` on `.40`; its S5 to S8 read in both forms (R415, report schema 58); a failed `-I` no longer saved over a drive's good profile; who was in front before a window came forward (R414); `lap_turn.py` naming the next round's opener after a close (R416). Our lap 2 finished on the released commit and sent. The README says a problem with the fork is reported here.
+- **Found.** The fork's S11 checked from the frame's bytes: one bit off, and its own countdown says 95 frames a second way. `.40`'s contract leaves its new next step out of P5 (our S14). Our own R322, roadmap and parity record said `.39` lacked what `.36` to `.38` had carried.
+- **Open.** `.40` on the fork's beta channel, then the owner's Full acceptance run of it with 0.7.141. #601 and #602 to carry, #501 to read; #603 closed, PySide6 being held below 6.12.
+- **Learned.** Nothing new graduates: a push went out with one status test red because a pipe hid pytest's exit code, which `docs/testing.md` §7 already forbids.
+
 ## 2026-12-23 — lap 13 filed, round 46 closed; 0.7.140 released with `.39` as the default; the documentation and the roadmap brought current
 
 - **Asked.** *"check new lap. then release the next version as needed. also, check documentation and roadmap and update as needed there too."* and *"clean up all branches and such that you can, flag anything you cannot for removal."*
