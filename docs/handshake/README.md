@@ -417,8 +417,8 @@ that checked it in, because a file cannot contain the hash of a build containing
 regenerating inside the change's own commit moves the mismatch rather than removing it.
 The filename carries X.
 
-A round is **CLOSED** only when all three files exist **and both sides declare
-`GO`**. The verdict closes the round, not the file's existence, and **one side's GO
+A round is **CLOSED** only when **both sides declare `GO`** (until protocol 5 a
+`verified/` file could be needed too, above). The verdict closes the round, not the file's existence, and **one side's GO
 is not enough** — reading only our own verdict made the fork's `HOLD` unable to block
 our release. `python scripts/handshake.py --status` reports both:
 
