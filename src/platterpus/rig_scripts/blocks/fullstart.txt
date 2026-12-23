@@ -9,7 +9,7 @@
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
 #                     Quick     about 10 minutes  (does it still work?)
 #                     Standard  an hour or two    (is a normal rip right?)
-#                     Full      about 18 to 28 hours at the test rig's
+#                     Full      about 17 to 26 hours at the test rig's
 #                               recorded speed with every kind of disc
 #                               it asks for and the rig's own disc to
 #                               start with (less with fewer discs, or

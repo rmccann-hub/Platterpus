@@ -13,7 +13,7 @@
 #                   lock, the run, one file to send)
 #   Where it lives: INSIDE the app. Source:
 #                   src/platterpus/rig_scripts/unknowndiscacceptance.txt
-#   What it costs:  about 20 minutes: one two-track rip, one rip cancelled
+#   What it costs:  Run tests says how long: one two-track rip, one rip cancelled
 #                   in its securing pass, plus the checks.
 #
 # WHY A SECOND SCRIPT. fullacceptance.txt stops at its section E when the disc

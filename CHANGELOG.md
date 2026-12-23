@@ -21,7 +21,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Platterpus now installs the fork's cyanrip `+platterpus.39` by default** (round 46, closed GO on both sides on 2026-12-23). With it, *Stop this track* can give up on one track, a burned disc is told from a pressed one by reading the disc itself, and a stopped rip still finishes its log. If you have the trial build of `.39` already, nothing changes; otherwise Platterpus offers it. What a rip of a good disc delivers is unchanged.
 
-- **The documentation is brought up to round 46's close** (your word of 2026-12-23): 14 files, the EAC-parity record and the roadmap. Most of what was out of date still called something *not built* or *not yet tried on a real drive* that has since been both.
+- **The documentation is brought up to round 46's close** (your word of 2026-12-23): 14 files, the EAC-parity record and the roadmap. Most of what was out of date still called something *not built* or *not yet tried on a real drive* that has since been both. The test scripts' own headers no longer give a length that goes stale; **Tools → Run tests…** works it out.
 
 - For contributors: the roadmap in `TASKS.md` is rewritten for round 47, and every open row is now in one of its steps (38 of 69 were in none). A test holds it there. No parity item waits for triage any more.
 

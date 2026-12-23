@@ -3,7 +3,7 @@
 # Run it with:  ./platterpus-x86_64.AppImage --run-script quickcheck
 #          or:  Tools → Run tests…, choose Quick check, press Run
 #
-# WHAT IT IS FOR. A Full acceptance run takes four to six hours. If the ripper
+# WHAT IT IS FOR. A Full acceptance run takes most of a day. If the ripper
 # is the wrong build, the drive has no offset, MusicBrainz cannot be reached, or
 # a rip no longer comes out right, you want to know in ten minutes, not at 2am.
 # This script does the cheapest version of each of those: it checks the ripper,

@@ -470,6 +470,9 @@ FORK_RELEASE_SEQ_BY_PIN: Final[dict[str, int]] = {
     # `tests/fixtures/fork_release_manifest_8ece792.json` (TASKS R389). Without it
     # the owner's one-disc Full acceptance run of 2026-12-18 BLOCKED its
     # de-emphasis pair (L1793): *the build platterpus-fork-gb01dfff cannot be placed*.
+    # **The same commit is ALSO release 57**, on both channels since round 46 closed
+    # (2026-12-23; `cyanrip@794f06fe:release-manifest.json`). The map keeps the
+    # first number, as for `1280aa4` and `edb73dd`.
     "b01dfff": 56,
     # Round 41's subject from its lap 3 (2026-11-16), on BETA only: `release_seq`
     # 46, `handshake_round` 41, `round_closed: false`, version
@@ -1974,9 +1977,9 @@ BUILD_TAGS_ACCEPTING_CONSUMER_FLAG: Final[frozenset[str]] = frozenset(
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `--consumer` (line 58) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
         "platterpus-fork-gb01dfff",
         # **SUPERSEDED PRODUCTION PINS STAY, and this one nearly did not.**
         # `ddf7ac3` was in this set only by way of `FORK_EXPECTED_BUILD_TAG`, so
@@ -2320,9 +2323,9 @@ BUILD_TAGS_ACCEPTING_PREFER_DISC_ISRC: Final[frozenset[str]] = frozenset(
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 60) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
         "platterpus-fork-gb01dfff",
     }
 )
@@ -2380,9 +2383,9 @@ BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH: Final[frozenset[str]] = frozenset
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 61) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
         "platterpus-fork-gb01dfff",
     }
 )
@@ -2441,9 +2444,9 @@ BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT: Final[frozenset[str]] = frozenset(
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 62) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
         "platterpus-fork-gb01dfff",
     }
 )
@@ -2499,9 +2502,9 @@ BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP: Final[frozenset[str]] = frozenset
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 63) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
         "platterpus-fork-gb01dfff",
     }
 )
@@ -2737,9 +2740,9 @@ BUILD_TAGS_BOUNDING_OVERREAD: Final[frozenset[str]] = frozenset(
         "platterpus-fork-ged95bf2",
         # `.37`, round 44's closing pin from 2026-12-03: its `PROVIDER-CONTRACT.md` at `a815ed3` (built at `g01fbb78`, same `src/` and `meson.build`) carries `-O`, bounded (line 72; `crip_read_frame_beyond_disc` at `cyanrip@a815ed3:src/cyanrip_main.c:1443`) in P1.
         "platterpus-fork-ga815ed3",
-        # `.38`, round 45's build under test from 2026-12-09, not published: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `-O`, bounded (line 74; `crip_read_frame_beyond_disc` at `cyanrip@6366c078:src/cyanrip_main.c:1733`) in P1.
+        # `.38`, round 45's build, approved 2026-12-14: its `PROVIDER-CONTRACT.md` at `6366c078` (built at `g43349d5`, same `src/` and `meson.build`) carries `-O`, bounded (line 74; `crip_read_frame_beyond_disc` at `cyanrip@6366c078:src/cyanrip_main.c:1733`) in P1.
         "platterpus-fork-g6366c07",
-        # `.39` rebuilt, round 46's build under review from 2026-12-16, not published: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@b01dfff0:src/cyanrip_main.c:1735`) in P1.
+        # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@b01dfff0:src/cyanrip_main.c:1735`) in P1.
         "platterpus-fork-gb01dfff",
     }
 )

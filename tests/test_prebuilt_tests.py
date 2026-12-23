@@ -256,8 +256,11 @@ _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 #: hour or two", the run estimate's 1 h 40 min to 2 h 30 min at the test rig's
 #: speed and prebuilt.py's own words (TASKS R399); still 1251 steps.
 PINNED: Final[dict[str, tuple[str, int]]] = {
+    # The documentation pass of 2026-12-23: the lengths the headers gave had gone stale,
+    # so they name Run tests' own figure; comments and `log` lines only, no step changed.
+    # Were: fullacceptance.txt e41f7838…, quickcheck.txt 0bca42b9….
     "fullacceptance.txt": (
-        "e41f7838744ddcd1c14433f5e6c66708f147ede401ab43841e019de97e414049",
+        "33f0e9abbe8d76be4c04a122ba3c1e6eaf31d41fd54f1deb9b3fc7e7b80af180",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
@@ -266,7 +269,7 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
         1239,
     ),
     "quickcheck.txt": (
-        "0bca42b9d1944a45aacc7acd7848d0133a6ffc54205cad65742fafcd562b794c",
+        "08660da59cf0583f6464a330c6b54aaa518a6c091e8d826cc92ee87114a23fa1",
         81,
     ),
     # TASKS R362: the Full run's old last step, Z9, on its own.

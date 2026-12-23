@@ -2,11 +2,11 @@
 # DRIVE MODE AND SESSION — do tracks 3 and 5 read the same way every time?
 # =============================================================================
 #
-#   Run it:   ~/Applications/platterpus-x86_64.AppImage --run-script ~/drivemode.txt
-#             (the AppImage where the installer parks it, and the file you
-#             downloaded; 0.7.120 already has every verb it uses)
-#   Costs:    typically about 35 to 50 minutes on the reference rig (an
-#             estimate, not yet measured): twelve rips, six of track 5 and six
+#   Run it:   ~/Applications/platterpus-x86_64.AppImage --run-script drivemode
+#             (the AppImage where the installer parks it; the script ships in
+#             the app), or Tools → Run tests…, Drive mode
+#   Costs:    Run tests says how long, from this machine's own runs or the
+#             test rig's (TASKS R413): twelve rips, six of track 5 and six
 #             of track 3, alternating.
 #
 # UNATTENDED, LIKE EVERY RIG RUN. It never stops to ask for anything; the disc
@@ -66,7 +66,7 @@
 
 log =============================================================
 log DRIVE MODE AND SESSION - tracks 5 and 3, six rips each
-log typically about 35-50 minutes
+log Run tests says how long this takes on this drive
 log =============================================================
 
 set debug_logging on

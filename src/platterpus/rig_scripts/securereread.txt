@@ -3,7 +3,7 @@
 # =============================================================================
 #
 #   Run it:   ./platterpus-x86_64.AppImage --run-script securereread.txt
-#   Costs:    about 2 to 2.5 hours. One disc, one rip, nothing else.
+#   Costs:    Run tests says how long (TASKS R413). One disc, one rip, nothing else.
 #
 # NOTHING IN THIS FILE NEEDS EDITING. Any ordinary audio CD.
 #
@@ -58,7 +58,7 @@
 
 log =============================================================
 log T1 ONLY - whole-disc uniform secure re-read
-log about 2-2.5 hours, one rip, then rig-check
+log one rip, then rig-check; Run tests says how long
 log =============================================================
 
 set debug_logging on
