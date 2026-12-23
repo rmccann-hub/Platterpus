@@ -44,6 +44,14 @@ that becomes active with no click or key in it first, and every window shown,
 is logged with its title and class (:func:`note_window_activated`,
 :func:`note_window_shown`) and kept for the run's bundle (:func:`front_events`).
 
+**And whether it took the keyboard from another program** (TASKS R414). In the
+owner's run of 2026-12-22 the main window was recorded 15 times, each straight after
+a window of ours closed, which is also what the desktop does while Platterpus is the
+program in use. Qt's application state tells the two apart
+(:func:`_taken_from_another_program`): an activation that ends a stretch in which
+no window of ours had the keyboard is ``activated``; focus moving between our own
+windows is ``refocused``, and took nothing from anyone.
+
 **And none is stacked over the program in front.** A window shown while another
 program is in front is lowered as soon as it is mapped
 (:func:`keep_under_the_program_in_front`): every window of ours is the transient
@@ -129,6 +137,12 @@ _INPUT_GRACE_S: Final[float] = 2.0
 #: the activation it caused still counts as the person's.
 _JUDGE_AFTER_MS: Final[int] = 500
 
+#: How long the application may be without the keyboard while it passes from one
+#: window of ours to another. When a window closes, the window manager can take the
+#: keyboard from it a moment before giving it to the next, and Qt then reports the
+#: application inactive in between, with no other program involved (TASKS R414).
+_OWN_WINDOWS_GAP_S: Final[float] = 0.5
+
 #: The most front events kept for a bundle; the first ones are what matter, and a
 #: run that shows a window every minute for twelve hours must not grow without end.
 _MAX_FRONT_EVENTS: Final[int] = 500
@@ -140,8 +154,9 @@ class FrontEvent:
 
     #: UTC, ISO-8601, to the second (records are in UTC: CLAUDE.md).
     at: str
-    #: ``activated`` (it took the keyboard, no click or key in it first),
-    #: ``shown`` (it appeared) or ``lowered`` (put under the program in front).
+    #: ``activated`` (it took the keyboard from another program, no click or key in
+    #: it first), ``refocused`` (Platterpus already had the keyboard), ``shown`` (it
+    #: appeared) or ``lowered`` (put under the program in front).
     what: str
     title: str
     class_name: str
@@ -153,6 +168,14 @@ class FrontEvent:
 #: What :func:`note_window_activated`, :func:`note_window_shown` and
 #: :func:`keep_under_the_program_in_front` recorded, oldest first. GUI thread only.
 _front_events: list[FrontEvent] = []
+
+#: Monotonic seconds when the application last lost the keyboard; None while it has
+#: it, and before it ever had it. GUI thread only.
+_left_front_at: float | None = None
+#: How long it had been without the keyboard when it last got it back, and when that
+#: was: what an activation in the same moment ended. GUI thread only.
+_away_s: float = 0.0
+_returned_at: float = 0.0
 
 #: Name of the Qt dynamic property that holds, on a top-level window itself, the
 #: monotonic seconds of the person's last click or key in it (:func:`note_input`).
@@ -217,10 +240,21 @@ def note_application_state(state: Qt.ApplicationState) -> None:
     a window is held (:func:`hold_modality`), hands the keyboard to the newest
     held window, as Qt's modality sends focus to the modal window: the person
     has come back to Platterpus, so taking it is no longer theft.
+
+    It also keeps when the application last lost the keyboard and how long it was
+    without it, which is what says whether an activation took it (R414).
     """
-    global _been_in_front  # one process-wide fact, GUI thread only
+    # process-wide facts, GUI thread only
+    global _been_in_front, _left_front_at, _away_s, _returned_at
+    now = time.monotonic()
     if state != Qt.ApplicationState.ApplicationActive:
+        # The first loss counts: Inactive then Hidden is one absence, not two.
+        if _left_front_at is None and _been_in_front:
+            _left_front_at = now
         return
+    if _left_front_at is not None:
+        _away_s, _returned_at = now - _left_front_at, now
+        _left_front_at = None
     _been_in_front = True
     _forget_gone_windows()
     if _held and not _present_quietly:
@@ -264,6 +298,22 @@ def _last_input_at(window: QWidget) -> float:
     return value if isinstance(value, float) else 0.0
 
 
+def _taken_from_another_program(now: float) -> bool:
+    """Whether an activation at ``now`` ended a stretch without the keyboard (R414).
+
+    Qt sets the application state before it activates the window
+    (``QGuiApplicationPrivate::processFocusWindowEvent``), so an activation that took
+    the keyboard back comes in the same moment as the return
+    :func:`note_application_state` kept. No return, or one after no more than
+    :data:`_OWN_WINDOWS_GAP_S` away, is focus moving between our own windows.
+    """
+    global _away_s  # one return is one taking: the next window's is ours already
+    just_returned = now - _returned_at <= _OWN_WINDOWS_GAP_S
+    taken = just_returned and _away_s > _OWN_WINDOWS_GAP_S
+    _away_s = 0.0
+    return taken
+
+
 def note_window_activated(widget: QWidget) -> None:
     """``widget``'s window took the keyboard: record it if nobody asked (R346).
 
@@ -276,11 +326,12 @@ def note_window_activated(widget: QWidget) -> None:
     if not should_not_take_focus():
         return
     activated_at = time.monotonic()
+    what = "activated" if _taken_from_another_program(activated_at) else "refocused"
 
     def judge() -> None:
         if _last_input_at(widget) >= activated_at - _INPUT_GRACE_S:
             return
-        _record(widget, "activated")
+        _record(widget, what)
 
     QTimer.singleShot(_JUDGE_AFTER_MS, widget, judge)
 
@@ -341,9 +392,10 @@ def front_events_text() -> str:
     """The record as the run's bundle carries it: a heading and a line each."""
     lines = [
         "Windows of Platterpus that came forward while windows must not take "
-        "focus (TASKS R346). 'activated': it took the keyboard with no click or "
-        "key in it first. 'shown': it appeared. 'lowered': it was put under the "
-        "program in front. Times are UTC.",
+        "focus (TASKS R346, R414). 'activated': it took the keyboard from another "
+        "program, with no click or key in it first. 'refocused': Platterpus already "
+        "had the keyboard, which moved between its own windows. 'shown': it "
+        "appeared. 'lowered': it was put under the program in front. Times are UTC.",
         "",
     ]
     lines += [event.line() for event in _front_events] or ["none"]

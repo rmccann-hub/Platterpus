@@ -465,7 +465,9 @@ def _front_part(in_window: Sequence[AppLine], read: bool) -> list[str]:
     out.append(
         f"   {total} event(s): "
         + ", ".join(f"{count} {what}" for what, count in sorted(kinds.items()))
-        + " ('activated': it took the keyboard with no click or key in it first)."
+        + " ('activated': it took the keyboard from another program, with no click "
+        "or key in it first; 'refocused': Platterpus already had it. Before 0.7.141 "
+        "the two were not told apart)."
     )
     rows = [
         [

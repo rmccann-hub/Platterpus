@@ -19,6 +19,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The Full acceptance run now tests the fork's next cyanrip, `+platterpus.40`** (round 47; the fork publishes it on its beta channel once this release is out). It decides track 9's gap on discs like your reference disc where every read of one sector failed its check, says what the tray lock had come to when a rip ended, and records which drive it was when a rip cannot start. `.39` stays the build Platterpus installs by default.
 
+- **A test run's record now says whether a Platterpus window took the keyboard from another program** (TASKS R414; your one-disc run of 2026-12-22 counted 32 windows coming forward and could not say). Focus passing between Platterpus's own windows is counted on its own line, so the next run shows only the ones that interrupted you.
+
 - For contributors: `scripts/lap_turn.py` names who opens the next round after one closes, instead of saying nobody's turn is named (TASKS R416; the fork's round 47 lap 1 S15).
 
 - For contributors: the parity scan reads the fork's own *US-76 closed* as closed, so our R49 closes on both records. TASKS R322 no longer says `.39` lacks engine changes it had (the fork's round 47 lap 1 S16).
