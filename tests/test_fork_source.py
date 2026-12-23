@@ -50,6 +50,51 @@ CONTAINER = DEFAULT_CONTAINER
 # --- provenance: the pin matches the record ---------------------------------
 
 
+#: A sent GO of ours whose HEADER named the wrong pin: file -> (what it declares,
+#: the build its GO approves). A sent lap is never edited, so the record is
+#: corrected here, where it is read, and only while three things hold
+#: (:func:`_verification_text`): its bytes are the sent ones
+#: (`test_sent_laps_are_immutable.py`), its own text approves the build, and the
+#: peer's closing lap DECLARES that build. **No second entry**: `--announce` now
+#: refuses a GO whose header names another pin (`closing_pin_problem`, TASKS R412).
+_MISDECLARED_CLOSING_PINS: dict[str, tuple[str, str]] = {
+    # Its header was carried over from lap 10; its S17 to S19 approve `.39` at
+    # `b01dfff`, and the fork's lap 13 declares `HANDSHAKE-PIN: b01dfff` and says
+    # `FORK_PIN` moves to it on the close (its HANDSHAKE-PIN-POLICY).
+    "round-46-lap-12.md": ("6366c07", "b01dfff"),
+}
+
+
+def _verification_text(path: Path) -> str:
+    """A lap of ours as read for the pin it approves (see the table above)."""
+    text = path.read_text(encoding="utf-8")
+    entry = _MISDECLARED_CLOSING_PINS.get(path.name)
+    if entry is None:
+        return text
+    declared, approves = entry
+    header = f"HANDSHAKE-PIN: {declared}\n"
+    assert text.count(header) == 1, f"{path.name} does not declare {declared}"
+    assert re.search(rf"`\.39` at `{approves}`, and `FORK_PIN` moves to it", text), (
+        f"{path.name}'s own text does not approve {approves}"
+    )
+    number = _handshake().sort_key(path)[0]
+    peer = _peer_closing_lap(number).read_text(encoding="utf-8")
+    assert re.search(rf"^HANDSHAKE-PIN: {approves}$", peer, re.M), (
+        f"the peer's closing lap of round {number} does not declare {approves}, so "
+        "nothing on their side corrects ours"
+    )
+    return text.replace(header, f"HANDSHAKE-PIN: {approves}\n")
+
+
+def test_only_one_closing_lap_misdeclares_its_pin_and_it_is_corrected() -> None:
+    """Round 46 lap 12 (TASKS R412). The table is a record of one mistake, not a
+    way past the check: it holds one file, and the reading corrects that one."""
+    assert set(_MISDECLARED_CLOSING_PINS) == {"round-46-lap-12.md"}
+    lap = REPO_ROOT / "docs" / "handshake" / "outbound" / "round-46-lap-12.md"
+    assert "HANDSHAKE-PIN: 6366c07\n" in lap.read_text(encoding="utf-8")
+    assert "HANDSHAKE-PIN: b01dfff\n" in _verification_text(lap)
+
+
 def test_the_pin_is_the_one_the_newest_closed_handshake_round_verified() -> None:
     """Read the artifact, do not trust the memory of it.
 
@@ -116,7 +161,7 @@ def test_the_pin_is_the_one_the_newest_closed_handshake_round_verified() -> None
         f"round {newest_closed} reports CLOSED but has no verification file"
     )
     newest = candidates[-1]
-    text = newest.read_text(encoding="utf-8")
+    text = _verification_text(newest)
 
     # **THE DECLARED FIELD, NOT A SUBSTRING**, and the difference is not academic.
     # This read `FORK_PIN in text` — a bare substring — so any mention anywhere in
@@ -268,7 +313,7 @@ def _newest_closed_round_verification() -> tuple[int, Path]:
         if (
             number in closed_rounds
             and number in theirs_by_round
-            and _declares_pin(path.read_text(encoding="utf-8"), fork_source.FORK_PIN)
+            and _declares_pin(_verification_text(path), fork_source.FORK_PIN)
         ):
             by_round.setdefault(number, []).append(path)
     assert by_round, (

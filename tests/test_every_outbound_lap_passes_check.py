@@ -384,8 +384,14 @@ def test_a_go_lap_of_ours_without_the_ledger_is_refused_by_check(
 
 
 def test_announce_releases_no_go_lap_without_the_ledger(
-    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    hs: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # Lap 12's header names `.38`, not the build it approved (TASKS R412, held by
+    # tests/test_handshake_tooling.py); this test is the ledger's, so the pin agrees.
+    monkeypatch.setattr(hs, "_fork_pin", lambda: "6366c07")
     missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
     before = missing.read_bytes()
     assert hs.announce_lap(missing, on="2026-12-19") == 2
