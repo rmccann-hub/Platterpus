@@ -590,9 +590,10 @@ the choice in `TASKS.md` / KDD-14.)
 ## Test 3 — [ ] Drive-setup wizard: success screens + auto-vs-manual offset (rewritten 2026-07-21)
 
 *(Successor to the previous backend's `drive analyze`/`offset find` string
-captures — that backend is gone (KDD-18), and the wizard runs no offset probe: it fills
-the offset from the bundled AccurateRip drive list, or takes manual entry. The fork's
-`cyanrip -f` finder is exercised by the acceptance run's section O, not by the wizard.)*
+captures — that backend is gone (KDD-18). The wizard fills the offset from the bundled
+AccurateRip drive list, or takes manual entry; since 2026-11-25 it also finds it from a
+disc with `cyanrip -f`, by itself for a drive with no offset (KDD-50). The acceptance
+run's section O runs the same finder.)*
 
 **Goal:** capture what wizard success actually looks like on real hardware —
 screenshots/strings for the README and the wizard's own help text — and confirm
@@ -805,7 +806,8 @@ on the BDR-209D — none of it can be validated headless. Three checks in one ru
 
 **Steps**
 1. **Speed-locked `-S` safety (BDR-209D-specific):** the drive reports its
-   speed as *unchangeable*, and cyanrip **aborts** on `-S` there — so after
+   speed as *unchangeable*, and until round 37 cyanrip **aborted** on `-S` there
+   (it reads on at the drive's own speed since). The app keeps its lock: after
    pass 1 the ladder must lock the speed and escalate via `-Z` only. Rip a
    marginal disc; confirm the rip **never aborts with an `-S`/EINVAL error**
    and later passes show `-Z` escalation, not `-S`, in the log.
@@ -1156,7 +1158,7 @@ so its inactivity multiplier is not read.
 
 | Case | Why it matters | Full covers it? | Plan |
 |---|---|---|---|
-| Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | —. **Asking is not holding** (TASKS R267): on 2026-12-04 every rip asked and none held (`Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`); whether a lock can hold on Linux at all is the fork's to answer (round 44 lap 7 S7), and every tray step now reads the rip's own row before it relies on a lock |
+| Lock and unlock | A tray that opens mid-read loses the rip | **Covered**: app rips send `--lock-tray` (`.37`, HW-26); X4 and X5; **Added**: the drive's Lock State bit read at U, R1, R2 and U2 (page 2Ah byte 6) | —. **Asking is not holding** (TASKS R267): on 2026-12-04 every rip asked and none held (`Tray lock: not held: libcdio returned "driver operation not permitted", with no sense data`); since `.38`, which opens the drive for writing under `--lock-tray`, every log that asked has printed `held` (from 2026-12-10; our round 46 lap 8 S40), and on 2026-12-19 the tray still opened under a held lock when its button was pressed (S30). Every tray step reads the rip's own row before it relies on a lock |
 | Eject while locked (refused?), and an eject request during a read | The lock's point is the refusal | **Added**, X7 (Read-speed cap's G2), on the owner's *"Allow, as a measurement"*; its second step is **by hand** | Two steps under one app rip of tracks 1 to 3 that reads with `--lock-tray`, the one argued exception to `cycle-tray`'s refusal under a rip, and only for a locked rip of this script's on a build that lists the flag. First `eject-while-ripping`, a software request by `eject`'s CD-ROM method alone (its SCSI method allows removal first and would lift any lock). As we read the Linux cdrom driver (`drivers/cdrom/cdrom.c`, `cdrom_ioctl_eject`; not re-read here), CDROMEJECT is refused with EBUSY while another program has the drive open, before the drive is asked, so that request measures the kernel; a refusal in those words is said as "refused by the kernel (the device is open), so the drive's lock was not reached". Then the real check, `press-eject-button 120`: a person presses the drive's own front-panel button once, which is what PREVENT MEDIUM REMOVAL guards, and clicks *I pressed the eject button* in the console; nobody there is "not measured". Each says whether the tray moved and how the rip ended, closes a tray that opened once the rip is over, and never fails; `record-accuracy` records the rip's CRCs and AccurateRip results, and X6's kernel log covers the moment. **Only over a lock that holds** (TASKS R267): both first wait for the live rip's own `Tray lock:` row and go on only if it says held. On 2026-12-04 no rip's lock held (every row, 132 at a line start in 34 filed files, `not held: libcdio returned "driver operation not permitted", with no sense data`; the fork's round 44 lap 7 S7 reads it as libcdio opening the drive read-only, which we have not verified), so on that rig both record "not measured" and the prompt never appears |
 | A lock left after a SIGKILL (HW-26) | SIGKILL runs no release | **Covered**, X4 then X5 | —. G's `held-is-measured` never assumed the lock held, but its line said the tray stayed shut because of the lock; since R267 it names the SIGKILLed rip's `Tray lock:` row as where to read whether one held. With every row `not held` on 2026-12-04, X4 and X5 measured no lock |
 | The tray closed with no disc | The drive and the window's disc read meet an empty tray | **By hand**, Z7 (added; Z1 until TASKS R388) | The disc loop ends when you close the tray with nothing in it; Z21's `record-kernel-log emptytray` then keeps the kernel's lines |
@@ -1270,10 +1272,10 @@ alone. In the *Read-speed cap* single test, the *Drive tests* bundle and the
 one-disc run it is still where it was, mid-run, and needs someone at the drive.
 
 **And only where the lock holds** (TASKS R267). Both X7 steps now wait for the
-live rip's `Tray lock:` row and act only on `held`. On the rig as it stood on
-2026-12-04 no lock held, so until the fork answers its round 44 lap 7 S7 (or the
-lock is made to hold), X7 records "not measured" there and asks nobody to
-press anything.
+live rip's `Tray lock:` row and act only on `held`. On the rig no lock held on
+2026-12-04; since `.38` every log that asked has printed `held` (from 2026-12-10;
+our round 46 lap 8 S40), so X7 asks for the press there. On 2026-12-19 it was
+pressed, and the drive reported its tray open while the rip still held it (S30).
 
 1. **An explicit spin-down (START STOP UNIT).** R1 uses the drive's own standby
    timer, which needs nothing new. **Recommended: (A)** ask the fork for a
@@ -1318,7 +1320,7 @@ User Guide's *Running the full acceptance test* carries a short version
 |---|---|---|
 | A restart, a full power-off and a suspend of this computer, each followed by a Disc census | A test run cannot carry on across a reboot or a suspend of its own computer: the app, its runner and the session end with the machine, and nothing restarts them. The cap moving across deep sleeps (HW-12) is what each would measure | **By hand, after the run** (Z17's by-hand lines, Z1's until TASKS R388; TASKS R265 F4): suspend and wake, then run *Disc census*; restart, then *Disc census*; power off fully, then *Disc census*. Send each run's bundle: three bundles, each `record-drive-speed census` and the kernel's lines |
 | The Walkthrough pictures (`walkthrough.txt`) | They must be taken in a fresh Linux account after first-run setup, so no real name, path or library shows in a picture (KDD-42 W2). A run in the owner's account cannot be that, and the pictures are not acceptance evidence | Run *Walkthrough pictures* in a `demo` account on the rig, on a commercial disc AccurateRip and CTDB both know (KDD-42 W5) |
-| The drive's own eject button under a tray lock that holds (X7's second step) | It can be measured only while the lock holds, and on this rig it never has: every `Tray lock:` row of the owner's run of 2026-12-04 (132 at the start of a line in 34 filed files, re-counted for our round 44 lap 8 S5) read `not held: libcdio returned "driver operation not permitted", with no sense data` (the fork's round 44 lap 7 S7; HW-26). Since R267 both X7 steps act only on `held`, so Full records "not measured" | Nothing until the fork's fix makes the lock hold; then X7 runs in Full, and its button press is best run in *Read-speed cap* or *Drive tests* with someone at the drive |
+| The drive's own eject button under a tray lock (X7's second step), with nobody at the drive | A script cannot press a button. The lock itself reads `held` in every log that asked since 2026-12-10 (`.38` on; our round 46 lap 8 S40), where every `Tray lock:` row of the owner's run of 2026-12-04 read `not held` (the fork's round 44 lap 7 S7; HW-26). Pressed once, on 2026-12-19: the tray opened under the held lock and cyanrip stopped the rip (S30). In the one-disc run of 2026-12-22 nobody was there, so the press was not measured | Be at the drive when X7 asks, a few minutes after the disc you started with is back, press the button once, and click *I pressed the eject button* in the console |
 | Discs the owner may not have: pre-emphasis, a track before track 1 (HTOA), CD-TEXT, an MCN, a data track or Enhanced CD, a non-ISO ISRC | Each needs a disc that carries it. Full's census (Z7) reads every disc the owner has and records each of these when present; the census of 2026-12-04 found none | Lend or buy such a disc and run Full (or *Disc census* then the test that uses it); a pre-emphasised disc also lets P3 grade real de-emphasis |
 | The offset refusal (E2's graded path, the one N/A step) | It needs a drive AccurateRip does not list; the rig's BDR-209D is listed, so the step changes nothing there | Run Full on a drive AccurateRip does not list |
 | A second machine and a second distro | 0.8.1's bar is every test green in one run, twice, on two machines and two distros (`CLAUDE.md`, KDD-35); one rig cannot be two | Run Full on a second computer with another distro |

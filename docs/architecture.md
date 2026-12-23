@@ -1655,7 +1655,7 @@ This file is loaded by Claude Code on every session in this project. It captures
 
 **Amended 2026-12-05 (TASKS R217, as `PLANNING.md` KDD-48 directed: the rule's list of formats is amended in the change that ships the first new one).** The derived formats are now MP3, WavPack, WAV, ALAC, AIFF, Opus and Vorbis, all from ffmpeg's own encoders through `adapters/transcode.py`, with no new tool. ALAC and AIFF are lossless and proved bit-identical to the master like WavPack and WAV; Opus and Vorbis are lossy and proved to decode whole like MP3. What each cannot carry (ALAC: ISRC, the MusicBrainz IDs and ReplayGain; Opus and Vorbis: ReplayGain and an embedded cover) is `transcode.FORMAT_LOSSES`, and the Settings window says it for the chosen format, the way it always warned about WAV.
 
-**AAC joined on 2026-12-16 (TASKS R318, under the same KDD-48 approval, whose survey listed AAC with the four).** ffmpeg's own `aac` encoder at the *AAC bitrate* setting (96 to 320 kbit/s, 256 by default), in ALAC's `ipod` muxer, so it keeps and loses what ALAC does; lossy, so proved to decode whole like MP3. ALAC and AAC both write `.m4a`, so a rip makes at most one of them (`transcode.extension_clash`, refused at Settings and again where the files are written). `CLAUDE.md`'s rule #4 sentence sits in its locked section and still lists the seven formats of 2026-12-05: adding AAC there waits on the owner's word. **The rule's text in `CLAUDE.md` names AAC from 2026-12-16, on the owner's word that day (*"Add AAC to rule #4 (Recommended)"*), since that section is locked.**
+**AAC joined on 2026-12-16 (TASKS R318, under the same KDD-48 approval, whose survey listed AAC with the four).** ffmpeg's own `aac` encoder at the *AAC bitrate* setting (96 to 320 kbit/s, 256 by default), in ALAC's `ipod` muxer, so it keeps and loses what ALAC does; lossy, so proved to decode whole like MP3. ALAC and AAC both write `.m4a`, so a rip makes at most one of them (`transcode.extension_clash`, refused at Settings and again where the files are written). `CLAUDE.md`'s rule #4 sentence sits in its locked section, so adding AAC there waited on the owner's word. **The rule's text in `CLAUDE.md` names AAC from 2026-12-16, on the owner's word that day (*"Add AAC to rule #4 (Recommended)"*), since that section is locked.**
 
 #### Critical rule #7 — Documentation currency is part of “Done”
 
@@ -2134,8 +2134,8 @@ several gotchas found the hard way:
   after a stalled 175 MB PySide6 download ran it out of time); the required `sbom` job installs
   `build/locks/sbom.lock` (the runtime dependencies, the `sbom` extra and the
   backend) the same way; and the linter jobs install zizmor and ShellCheck from
-  `build/locks/ci-lint.lock`. The one CI install still by range is actionlint-py,
-  which publishes no wheel (TASKS R91).
+  `build/locks/ci-lint.lock`. actionlint-py publishes no wheel, so since 2026-11-03
+  `workflow-lint` fetches the actionlint binary itself, pinned by sha256 (TASKS R91).
   `tests/test_dependency_locks.py` fails when a lock falls outside the ranges it
   was resolved from, when a line is not an exact hashed pin, when the CI lock and
   the AppImage lock pin a shared package differently, or when a job that
@@ -2786,9 +2786,9 @@ places we haven't planned.
   manual schema migration; as options grow, a typed settings registry with
   per-key metadata (label, help, backend-applicability) would let the Settings
   dialog build itself instead of hand-wiring each widget.
-- **CTDB repair** (KDD-14/16): the verify half is built and
-  backend-independent; repair (wrapping the .NET `ctdb-cli`) is the headline
-  EAC++ differentiator, parked on the bundle-vs-install question.
+- **CTDB repair** (KDD-14/16) ships, so it is no longer a direction: it was built
+  natively in Python (KDD-47) and runs by itself after a rip
+  (`main_window_ctdb_repair.py`).
 - **Library management:** a multi-disc queue, udev-driven disc-insert events
   (insert detection today is a media poll, `main_window_drive.py`) — all sit
   above the rip pipeline and need no changes to the adapter layer. Two items once

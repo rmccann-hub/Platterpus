@@ -54,7 +54,8 @@ and important settings were scattered across many dialogs.
 5. **Localize failure.** Report the exact time positions of anomalies and let the
    user play them back; for every error say *what happened / what it means for
    the output / what the software already tried / what to do next*. *Platterpus:*
-   ⚠️ partial — we surface per-track status; no timestamp-level playback (gap #3).
+   ✅ per-track status, and each track's unsure positions listed by time and
+   playable (gap G3, closed 2026-12-16).
 6. **Two logs, always — and tamper-evident.** A human-readable narrative *and* a
    machine-readable structure. *Platterpus:* ✅ human log + the EAC-layout
    renderer, **plus** the per-rip `.platterpus.json` (the machine-readable log,
@@ -71,13 +72,13 @@ and important settings were scattered across many dialogs.
    ledger (`drive_profiles.py`, 2026-06-29) keyed by a stable fingerprint
    (WWN → serial → vendor/model) records each offset's source + confidence and
    shows it as a trust line, and guards the identical-drive / offset-disagreement
-   cases. It is a **record/display/guard layer** — the GUI's own offset override
-   (`Config.read_offset`, passed to cyanrip as `-s N`) is the **sole** offset
-   authority (KDD-23, tightened by the 0.4.19 offset-gate fix); a
+   cases. Since 2026-11-13 it is also the **offset authority**: each drive's own
+   record decides its `-s N` (KDD-23 as amended; until then it was a
+   record/display/guard layer and one global offset served every drive). A
    `~/.config/whipper/whipper.conf` left over from older versions is not read
-   at all (until 2026-09-24 it was shown as a reference only, never applied);
-   *applying* a remembered offset per drive is the deferred, hardware-gated
-   piece.
+   at all (until 2026-09-24 it was shown as a reference only, never applied).
+   What is hardware-gated is two real drives, each showing its own `-s` in its
+   own log.
 8. **Metadata = reviewable suggestions, not truth.** Auto-fetch and prefill;
    surface confidence/disagreement; never force manual tagging nor silently
    accept a low-confidence match. *Platterpus:* ✅ MusicBrainz pick + editable
@@ -109,7 +110,7 @@ and important settings were scattered across many dialogs.
 
 **How to read a row.** *Area* is one of UI, UX, User Guide, README, docs, procedure, accessibility, packaging. *Size*: S is under an hour, M a few hours, L a day or more. *Status* starts with one of: `open`; `in progress` (on the branch named); `fixed` (in the commit named); `needs the owner` (a decision only the owner makes; the options are in the row's TASKS entry); `hardware-gated` (only the rig or a real desktop settles it). The order is by number; the order of work is in the row's TASKS entry and in the session's report.
 
-**The numbering's history.** This section was a six-row ranked table from 2026-06-28, numbered #1 to #6, which kept its numbers as G1 to G6. Five are closed: **G1** goal presets (`goal_presets.py`, 2026-06-28); **G2** the machine-readable report beside the log (`rip_report`, 2026-06-28); **G4** the accessibility pass (names in 0.4.4; keyboard reachability and focus-safe announcements, 2026-07-21; its hardware remainder is G40); **G5** outcome-oriented wording (2026-06-29); **G6** drive profiles keyed by a stable fingerprint (2026-06-29; the per-drive offset applied and checked every rip, 2026-11-25, `read_offset_check.py`). **G3** is open below. Other rippers' interface features found by the 2026-11-25 survey (rip on insert, a manual release search, a disc-ID submit link, two drives) are features, not gaps: they are decided in `docs/eac-parity.md` Part H.6 and ordered in `TASKS.md`. The 2026-12-05 audit (a re-shoot of every window on `main` at 0.7.133, the User Guide, README and walkthrough read against the menus and settings, the owner's procedures, the docs index, links and stamps, and the error messages) added G7 onward, including what TASKS R264 left open. The docs index, relative links, anchors and version stamps were checked and are clean (`tests/test_doc_index_completeness.py`, `test_doc_links.py`, `test_doc_version_stamps.py`; anchors by a one-off script), so none is a row.
+**The numbering's history.** This section was a six-row ranked table from 2026-06-28, numbered #1 to #6, which kept its numbers as G1 to G6. Five are closed: **G1** goal presets (`goal_presets.py`, 2026-06-28); **G2** the machine-readable report beside the log (`rip_report`, 2026-06-28); **G4** the accessibility pass (names in 0.4.4; keyboard reachability and focus-safe announcements, 2026-07-21; its hardware remainder is G40); **G5** outcome-oriented wording (2026-06-29); **G6** drive profiles keyed by a stable fingerprint (2026-06-29; the per-drive offset applied and checked every rip, 2026-11-25, `read_offset_check.py`). **G3**, still open then, was fixed on 2026-12-16 (its row below). Other rippers' interface features found by the 2026-11-25 survey (rip on insert, a manual release search, a disc-ID submit link, two drives) are features, not gaps: they are decided in `docs/eac-parity.md` Part H.6 and ordered in `TASKS.md`. The 2026-12-05 audit (a re-shoot of every window on `main` at 0.7.133, the User Guide, README and walkthrough read against the menus and settings, the owner's procedures, the docs index, links and stamps, and the error messages) added G7 onward, including what TASKS R264 left open. The docs index, relative links, anchors and version stamps were checked and are clean (`tests/test_doc_index_completeness.py`, `test_doc_links.py`, `test_doc_version_stamps.py`; anchors by a one-off script), so none is a row.
 
 | ID | Area | Gap | Why it matters to the user | Where | Size | Status | TASKS |
 |---|---|---|---|---|---|---|---|

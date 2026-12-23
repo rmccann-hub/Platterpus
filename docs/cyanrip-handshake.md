@@ -534,10 +534,10 @@ stands and what changed:
 
 | What | Now |
 |---|---|
-| `evidence` | the branch of record, unchanged, tip `b2b68bd2`; filings go there (`evidence_file.py commit` refuses a parent only `evidence-purged` holds) |
+| `evidence` | the branch of record, never rewritten (its tip was `b2b68bd2` that day, and it only gains commits); filings go there (`evidence_file.py commit` refuses a parent only `evidence-purged` holds) |
 | `evidence-purged` | stays on the remote, unused; no reader takes it for `evidence`. Its commits are `laplang.evidence.withdrawn_commits`, and `evidence_manifest.py branch` refuses any new one |
 | The map | `docs/handshake/commit-map-2026-12-19.txt` stays as the record, and resolves nothing (`laplang.commit_map.WITHDRAWN`) |
-| The manifest | every row R394 moved came back to its `evidence` commit and bytes, exactly as before #646; `format` accepts a row moved back off the withdrawn branch, once (`_back_on_evidence`), and no longer one moved onto a rewrite. The 660 rows of the run filed on `evidence-purged` alone (`d7911853`) wait for its filing on `evidence`, and may move there once |
+| The manifest | every row R394 moved came back to its `evidence` commit and bytes, exactly as before #646; `format` accepts a row moved back off the withdrawn branch, once (`_back_on_evidence`), and no longer one moved onto a rewrite. The 660 rows of the run filed on `evidence-purged` alone (`d7911853`) moved once, to its filing on `evidence` at `6725f39f`, the same day (`d128ae1c`) |
 | Our lap 8 | sent and never edited: its 26 citations of `d7911853` are read as a record, each file still checked against its row, and warn `offrecord` (`WITHDRAWN_BRANCH_CITED_BY`); any other lap's citation of that branch is refused |
 | `main`'s tip | unchanged: the home folder stays out of every tracked file, and *The one edit* in `handshake/README.md` stands. The 137 evidence fixtures it redacted match their rows as #646 left them, which `evidence_fixtures.py check` reads at #646's merge (`REDACTED_SOURCES_AT`) |
 
