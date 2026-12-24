@@ -586,6 +586,11 @@ addopts = "-q --strict-markers"
 # It still saves two thirds of the step and, far more to the point, it turns a
 # timeout into a stack trace. Move the number only with a fresh measurement, and
 # write the measurement down next to it.
+#
+# One test did come near it (TASKS R406, 2026-12-24): the first to ask for the UI
+# conformance matrix built all of it, 246 s with four workers on an idle machine, so
+# a busy one ended its worker and the run called it a crash. The number stayed; that
+# work is now one test per condition, about 11 s of CPU each.
 faulthandler_timeout = 300
 faulthandler_exit_on_timeout = true
 # AN EXCEPTION NOTHING CAUGHT FAILS THE TEST IT HAPPENED IN (TASKS R107).

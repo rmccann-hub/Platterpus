@@ -347,6 +347,8 @@ Worker mechanics, all demonstrated in `workers/`:
   the machine's default made it two verdicts on two machines (Inter failed
   three tests that DejaVu passed). The subprocess checks with `QFontInfo` that
   Qt really matched that family and refuses to measure in a substitute.
+  Each condition is one test with every rule applied to it (since 2026-12-24), so no
+  test carries more than one condition's work, about 11 s of CPU.
 - **One door per action.** An action reachable from two places has two places
   to go stale, and the second door is rarely maintained. Settings' "Check
   dependencies" and "Re-detect…" duplicated Setup & Updates buttons and were

@@ -2415,7 +2415,8 @@ Four things this teaches, each already a rule here and each freshly earned:
   entire time and we threw it away — the same defect as capturing a dependency's
   stderr and never surfacing it. The bound is 300 s against a 275 s suite, so it
   cannot fire on a slow-but-working test; the measurement is written beside the
-  setting.
+  setting. (It could: a test that built the whole conformance matrix took 246 s
+  with four workers. Found 2026-12-24, §7; that work is now one test a condition.)
 * **The stack blamed a different test on 3.11 than on 3.12/3.13/3.14.** That is the
   signature of *action at a distance*: the failing test is whichever one first
   pumped the event loop after an earlier test armed the trap. No amount of reading
@@ -5082,6 +5083,30 @@ pytest -n auto $(grep -l 'inbound' tests/*.py) tests/test_standing_status_is_cur
 (TASKS R393): `hypothesis` reaches a value like infinity only sometimes, so a
 never-raises test that failed in one run has found an input; pin that input as
 a plain test before calling the failure noise.
+
+**A test that fails only beside other tests, or only on a busy machine, has a cause
+to find** (TASKS R406 and R187, 2026-12-24). Four such failures passed when run again
+and had been put down to load. Each had its own cause, and each could be reproduced on
+demand once the right question was asked:
+
+- **What does the process still hold from the test before?** `config.load` keeps the
+  settings it reset in a list the whole process shares, and the next test's window
+  showed them as a box. Run the suspect straight after a test that touches the same
+  module, with `-n0`. `tests/conftest.py` now empties that list after every test.
+- **Does the test find its subject by looking around?** The smoke test took the first
+  main window Qt listed, which one run in three or so was a hidden one an earlier test
+  had left. It now takes the window that was not there before. `deleteLater()` alone
+  leaves a window alive until some event loop runs: use `conftest.destroy_window`.
+- **Does it wait for a length of time, or for the thing?** A fixed 0.3 s is one pass of
+  the event loop when the first pass takes 0.35 s. Wait for the condition, with a bound.
+- **Does one test carry the whole file's work?** The conformance matrix was built inside
+  the first test that asked for it, 246 s with four workers on an idle machine, against
+  `faulthandler_timeout`'s 300 s, which ends the worker and reads as a crash. A test
+  is now one condition with every rule applied to it, and none needs a second one.
+
+And a timing check judges a RATIO far enough apart that a slowed core cannot cross it:
+`tests/test_regex_bounded_time.py` confirms a suspect at 16 times the length, where a
+linear pattern reads 16x, a quadratic one 256x, and the line is at 64x.
 
 **Before reading a local failure as the code's, ask whether the machine's own tools
 played their part** (2026-12-21). In a cloud session whose `rm` is a guard that
