@@ -1011,3 +1011,7 @@ The one thing worth asking of you, and it is §4 and §5 rather than a new item:
 - **Freshness bound.** The newest provider contract we hold is `gea2793a` (round 8 lap 1). The newest binary we have observed is `platterpus-fork-g2ce8993` (`+platterpus.6-beta.4`, rig, 2026-08-13). We do not hold round 8 laps 3–7 (our lap 8 §F2 asks for them). Any finding above could have been fixed in a lap we do not have; each says which artifact it was last checked against so you can dismiss it in one line if so.
 - **One finding carries an explicit last-mile inference** rather than direct proof at the current pin: §7's claim that the ebur128 lines are *still* uncaptured rests on the schema, note and field set being byte-identical at the newer build plus no commit touching capture scope, because the only `-j` record we hold from that build is a refused argv probe with no loudness block. You can settle it in one command.
 - **Nothing here is offered as blocking.** Under S-14 every item defaults to NEXT-ROUND, and none of them makes `ddf7ac3` unsafe. Round 8 stands exactly where our lap 8 left it.
+
+---
+
+*Last updated for Platterpus v0.7.141.*
