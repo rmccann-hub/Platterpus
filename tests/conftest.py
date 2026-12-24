@@ -40,7 +40,7 @@ os.environ["XDG_DATA_HOME"] = os.path.join(os.environ["PLATTERPUS_TEST_HOME"], "
 
 import pytest
 from PySide6.QtCore import QThread, QTimer
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from platterpus import hard_exit
 from platterpus.ui import message_boxes
@@ -1087,6 +1087,24 @@ def stop_window_threads(window: object) -> None:
 
     if report_writer._WRITER is not None:
         report_writer._WRITER.stop()
+
+
+def destroy_window(window: QWidget) -> None:
+    """Stop a window's threads and destroy it NOW, not at some later test.
+
+    ``deleteLater()`` alone does not: outside a running event loop Qt keeps the
+    request until something runs one, and ``processEvents()`` does not count. So
+    the window stays alive, hidden, through later tests, and one that asks Qt for
+    "the main window" can be handed it. That was TASKS R187: the smoke test
+    closed the window `test_accessibility_standards` had left, and the window it
+    had really opened stayed on screen.
+    """
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    stop_window_threads(window)
+    window.hide()
+    window.deleteLater()
+    QCoreApplication.sendPostedEvents(window, QEvent.Type.DeferredDelete)
 
 
 def window_menus(window: object) -> list[tuple[str, object]]:

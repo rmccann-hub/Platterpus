@@ -640,6 +640,11 @@ def test_hypothesis_examples_have_no_wall_clock_deadline() -> None:
 # `MainWindow` itself, plus every test helper that returns one (found below).
 _WINDOW_CONSTRUCTOR: str = "MainWindow"
 
+#: The conftest helpers that stop a window's threads. `destroy_window` does it by
+#: calling the first; `test_destroy_window_joins_through_the_shared_helper` holds
+#: it to that, or this list would excuse a window nobody joined.
+_JOINING_HELPERS: frozenset[str] = frozenset({"stop_window_threads", "destroy_window"})
+
 
 def _called_name(node: ast.Call) -> str | None:
     """The bare name a call is made through: `f(...)` or `mod.f(...)` gives `f`."""
@@ -682,7 +687,7 @@ def _unjoined_window_builds(
     """(window builds examined, the ones no enclosing function joins).
 
     A build is a call to a window constructor. It is JOINED when some function
-    enclosing it, at any depth, also calls `stop_window_threads` — which is the
+    enclosing it, at any depth, also calls a `_JOINING_HELPERS` one — which is the
     shape of every window fixture: the factory builds, the fixture around it
     joins on teardown. A builder's own `return <build>` is not a build site; its
     callers are.
@@ -692,7 +697,7 @@ def _unjoined_window_builds(
 
     def calls_join(fn: ast.AST) -> bool:
         return any(
-            isinstance(n, ast.Call) and _called_name(n) == "stop_window_threads"
+            isinstance(n, ast.Call) and _called_name(n) in _JOINING_HELPERS
             for n in ast.walk(fn)
         )
 
@@ -925,6 +930,49 @@ def test_a_main_window_left_on_screen_is_named_and_hidden(qapp) -> None:
     finally:
         window.close()
         window.deleteLater()
+
+
+def test_a_destroyed_window_is_gone_before_the_next_test(qapp) -> None:
+    """TASKS R187: ``deleteLater()`` alone leaves a hidden window for later tests."""
+    from conftest import destroy_window
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication, QMainWindow
+
+    def alive(title: str) -> bool:
+        return any(w.windowTitle() == title for w in QApplication.topLevelWidgets())
+
+    # The premise, so "it is gone" below cannot pass on a Qt that behaves otherwise.
+    left = QMainWindow()
+    left.setWindowTitle("only deleteLater")
+    left.deleteLater()
+    QApplication.processEvents()
+    assert alive("only deleteLater"), (
+        "premise: processEvents now runs a deferred delete"
+    )
+
+    window = QMainWindow()
+    window.setWindowTitle("destroyed")
+    window.show()
+    destroy_window(window)
+    assert not alive("destroyed"), "the window outlived the test that made it"
+    # Not `destroy_window(left)`: its delete was already asked for, and joining a
+    # window drops what is queued to it, that request included.
+    QApplication.sendPostedEvents(left, QEvent.Type.DeferredDelete)
+    assert not alive("only deleteLater")
+
+
+def test_destroy_window_joins_through_the_shared_helper(
+    qapp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The sweep above counts `destroy_window` as a join, so it has to be one."""
+    import conftest
+    from PySide6.QtWidgets import QMainWindow
+
+    joined: list[object] = []
+    monkeypatch.setattr(conftest, "stop_window_threads", joined.append)
+    window = QMainWindow()
+    conftest.destroy_window(window)
+    assert joined == [window]
 
 
 # --- An exception nothing caught fails the test it happened in (R107) --------
