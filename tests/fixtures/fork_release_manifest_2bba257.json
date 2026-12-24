@@ -1,0 +1,29 @@
+{
+  "channels": {
+    "beta": {
+      "build": "meson setup build -Ddeclare_released=true && ninja -C build",
+      "commit": "9559c6f",
+      "handshake_round": 47,
+      "install": "https://github.com/rmccann-hub/cyanrip/archive/9559c6f.tar.gz",
+      "release_seq": 58,
+      "round_closed": false,
+      "version": "0.9.4-rc3+platterpus.40"
+    },
+    "stable": {
+      "build": "meson setup build -Ddeclare_released=true && ninja -C build",
+      "commit": "b01dfff",
+      "handshake_round": 46,
+      "install": "https://github.com/rmccann-hub/cyanrip/archive/b01dfff.tar.gz",
+      "release_seq": 57,
+      "round_closed": true,
+      "version": "0.9.4-rc3+platterpus.39"
+    }
+  },
+  "default_channel": "stable",
+  "latest_seq": 58,
+  "manifest_url": "https://raw.githubusercontent.com/rmccann-hub/cyanrip/platterpus-fork/release-manifest.json",
+  "note": "Machine-readable. Order by release_seq -- the version string cannot be ordered, because the part that advances is SemVer build metadata, which is ignored for precedence.",
+  "project": "cyanrip-fork",
+  "repo": "https://github.com/rmccann-hub/cyanrip",
+  "schema": 2
+}

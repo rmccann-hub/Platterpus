@@ -27,6 +27,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **Platterpus knows the cyanrip build under test, `+platterpus.40`, by its release number**, and seven more of cyanrip's failure messages by name (TASKS R423; the fork's round 47 lap 3 S2 and S6). All seven were already shown; now a test holds that the advice line never takes the place of the real reason.
+
 - **The full test's drive-button step reads what the drive said during the rip** (TASKS R424). It never did on a real drive: it reported that the rip had left no record, when it had.
 
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
