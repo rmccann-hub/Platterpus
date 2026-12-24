@@ -215,6 +215,12 @@ def _closing(**overrides: str | None) -> str:
         # two; the stand-in carried none of them, which was invisible while the gate
         # read none of them. Once it did, this stand-in stopped closing — the gate was
         # right and the stand-in was more permissive than the record it stands for.
+        # WHO IT IS FROM AND TO (row C25), read by the gate since 2026-12-24. Every real
+        # lap since round 19 carries the four; the addressee follows the sender (C26).
+        "HANDSHAKE-FROM-REPO": "https://github.com/rmccann-hub/Platterpus",
+        "HANDSHAKE-FROM-COMMIT": "def5678",
+        "HANDSHAKE-TO-REPO": "https://github.com/rmccann-hub/cyanrip",
+        "HANDSHAKE-TO-VERSION": "cyanrip 0.9.4-rc1+platterpus.4",
         "HANDSHAKE-INBOUND-HELD": "none",
         "HANDSHAKE-INBOUND-OBSERVED": "none",
         "HANDSHAKE-AGREED-CHANGES": "none",
@@ -231,6 +237,15 @@ def _closing(**overrides: str | None) -> str:
         ),
     }
     fields.update(overrides)
+    # Row C26: a lap from the fork is addressed to us, unless the test says otherwise.
+    if (
+        fields.get("HANDSHAKE-FROM") == "cyanrip-fork"
+        and "HANDSHAKE-TO-REPO" not in overrides
+    ):
+        fields["HANDSHAKE-FROM-REPO"], fields["HANDSHAKE-TO-REPO"] = (
+            fields["HANDSHAKE-TO-REPO"],
+            fields["HANDSHAKE-FROM-REPO"],
+        )
     return "\n".join(f"{k}: {v}" for k, v in fields.items() if v is not None) + "\n"
 
 
@@ -1602,7 +1617,11 @@ def test_a_mid_round_lap_is_not_held_to_the_full_section_list(
         "HANDSHAKE-APP-VERSION: platterpus 0.6.3\n"
         "HANDSHAKE-RIPPER-VERSION: cyanrip 0.9.4-rc1 (platterpus-fork-gabc1234)\n"
         "HANDSHAKE-PIN: abc1234\n"
-        # Row C23: every real round-9 lap carries it, so the stand-in does too.
+        # Rows C23 and C25: every real round-9 lap carries these, so the stand-in does.
+        "HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/cyanrip\n"
+        "HANDSHAKE-FROM-COMMIT: abc1234\n"
+        "HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/Platterpus\n"
+        "HANDSHAKE-TO-VERSION: platterpus 0.6.3\n"
         "HANDSHAKE-INBOUND-HELD: none\n\n"
         "# Round 9 lap 2\n\nA reply to your verification, scoped to what it answers.\n",
         encoding="utf-8",
@@ -5307,6 +5326,10 @@ def test_status_names_the_blocker_that_holds_a_GO_GO_round_open(
         (tmp_path / name).mkdir()
     theirs = (real / "inbound" / "round-29-lap-03.md").read_text(encoding="utf-8")
     ours = (real / "outbound" / "round-29-lap-04.md").read_text(encoding="utf-8")
+    # The round's first two laps as well: a closing lap declares the digest of the laps
+    # before it (rows C21 and C22), so a record without them does not close.
+    for earlier in ("inbound/round-29-lap-01.md", "outbound/round-29-lap-02.md"):
+        (tmp_path / earlier).write_bytes((real / earlier).read_bytes())
     (tmp_path / "outbound" / "round-29-lap-04.md").write_text(ours, encoding="utf-8")
     (tmp_path / "inbound" / "round-29-lap-03.md").write_text(theirs, encoding="utf-8")
 

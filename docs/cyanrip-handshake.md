@@ -61,9 +61,10 @@ round is OPEN from its lap 1 and closes only when both sides declare `GO` with
 every §5 field present; it can never close while the two sides' round digests
 disagree (RECONCILE). Either side may withdraw it, and a round whose close-by date
 passes expires. Closed, withdrawn and expired are final. The pin (`FORK_PIN`) moves
-only when a round closes. Our gate prints each round as `OPEN` or `CLOSED`
-(`_grade_round`), and implements no `WITHDRAWN`, `RECONCILE` or `EXPIRED` of its own,
-so any of those reads as not closed.
+only when a round closes. Our gate prints each round as `OPEN`, `CLOSED` or `WITHDRAWN`
+(`_grade_round`). A round whose digests disagree prints as `OPEN` with a `RECONCILE` line
+naming both, from round 20 on. `EXPIRED` it does not print: a close-by date that has
+passed is reported beside the round and acts on nothing.
 
 Fixed order. Steps 3 and 5 are the ones people skip; they are the entire point.
 

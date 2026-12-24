@@ -91,6 +91,12 @@ def _header(**overrides: str | None) -> str:
         # two; the stand-in carried none of them, which was invisible while the gate
         # read none of them. Once it did, this stand-in stopped closing — the gate was
         # right and the stand-in was more permissive than the record it stands for.
+        # WHO IT IS FROM AND TO (row C25), read by the gate since 2026-12-24. Every real
+        # lap since round 19 carries the four; the addressee follows the sender (C26).
+        "HANDSHAKE-FROM-REPO": "https://github.com/rmccann-hub/Platterpus",
+        "HANDSHAKE-FROM-COMMIT": "def5678",
+        "HANDSHAKE-TO-REPO": "https://github.com/rmccann-hub/cyanrip",
+        "HANDSHAKE-TO-VERSION": "cyanrip 0.9.4-rc1+platterpus.4",
         "HANDSHAKE-INBOUND-HELD": "none",
         "HANDSHAKE-INBOUND-OBSERVED": "none",
         "HANDSHAKE-AGREED-CHANGES": "none",
@@ -106,6 +112,15 @@ def _header(**overrides: str | None) -> str:
         ),
     }
     fields.update(overrides)
+    # Row C26: a lap from the fork is addressed to us, unless the test says otherwise.
+    if (
+        fields.get("HANDSHAKE-FROM") == "cyanrip-fork"
+        and "HANDSHAKE-TO-REPO" not in overrides
+    ):
+        fields["HANDSHAKE-FROM-REPO"], fields["HANDSHAKE-TO-REPO"] = (
+            fields["HANDSHAKE-TO-REPO"],
+            fields["HANDSHAKE-FROM-REPO"],
+        )
     return "\n".join(f"{k}: {v}" for k, v in fields.items() if v is not None) + "\n"
 
 
@@ -932,6 +947,109 @@ def test_the_source_parser_never_raises_and_reads_the_committed_spellings(
 # --- C23 / C24: what a lap says it holds (v3/v4, binding since round 9) ---------
 
 
+# --- rows C21 to C36: the v3/v4 rows ------------------------------------------------
+#
+# **Until 2026-12-24 fourteen of these had no named test here, and the note that said so
+# called them rows the gate "is supposed to implement and this file has never run".**
+# Running them (TASKS R158) showed why that is not the same as "implemented": the gate
+# read none of C25, C26, C30, C31 and C33, refused every WITHDRAWN lap as an unknown
+# word, and never compared a digest at a close. A list of untested rules is a list of
+# rules nobody knows the state of.
+
+
+def _status_line(lines: list[str], num: int) -> str:
+    return next(ln for ln in lines if ln.startswith(f"round-{num}: "))
+
+
+def _digest_of(hs: ModuleType, *paths: Path) -> str:
+    rd = hs._round_digest()
+    return f"sha256/16 {rd.digest_of([rd._row_for(p) for p in paths])} over {len(paths)} lap(s)"
+
+
+def _round_that_closes(hs: ModuleType, root: Path) -> tuple[Path, Path, Path]:
+    """Round 60 in three laps: theirs OPEN, ours GO, theirs GO, each later one
+    declaring the digest of the laps before it. Two-sided, released, and CLOSED."""
+    for name in ("outbound", "inbound", "verified"):
+        (root / name).mkdir(parents=True)
+    common = {"HANDSHAKE-ROUND": "60"}
+    one = root / "inbound" / "round-60-lap-01.md"
+    two = root / "outbound" / "round-60-lap-02.md"
+    three = root / "inbound" / "round-60-lap-03.md"
+    fork = {**common, "HANDSHAKE-FROM": "cyanrip-fork"}
+    one.write_text(
+        _header(**fork, **{"HANDSHAKE-LAP": "1", "HANDSHAKE-VERDICT": "OPEN"}),
+        encoding="utf-8",
+    )
+    two.write_text(
+        _header(**common, **{"HANDSHAKE-ROUND-DIGEST": _digest_of(hs, one)}),
+        encoding="utf-8",
+    )
+    three.write_text(
+        _header(
+            **fork,
+            **{
+                "HANDSHAKE-LAP": "3",
+                "HANDSHAKE-ROUND-DIGEST": _digest_of(hs, one, two),
+            },
+        ),
+        encoding="utf-8",
+    )
+    return one, two, three
+
+
+def test_C21_unequal_digests_do_not_close_a_round(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C21 — *"`HANDSHAKE-ROUND-DIGEST` present on both sides and **unequal** → refuse;
+    the round is `RECONCILE` and **may not close**."*
+
+    The two sides' digests cover different laps by construction, so "unequal" is
+    measured as §5a defines it: a digest that does not reproduce from the record."""
+    one, _two, _three = _round_that_closes(hs, tmp_path)
+    assert _status_line(hs.round_status(tmp_path), 60).endswith("CLOSED"), (
+        hs.round_status(tmp_path)
+    )
+    # The copy of lap 1 we hold is no longer the one both closing laps digested.
+    one.write_text(one.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
+    lines = hs.round_status(tmp_path)
+    assert _status_line(lines, 60).endswith("OPEN"), lines
+    assert any("RECONCILE" in ln and "C21" in ln for ln in lines), lines
+
+
+def test_C22_a_close_while_the_round_is_RECONCILE_names_both_digests(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C22 — *"a close attempted while the round is `RECONCILE` → refuse, naming both
+    digests."* Declared and computed, so the reader can tell whose record moved."""
+    one, two, _three = _round_that_closes(hs, tmp_path)
+    declared = _digest_of(hs, one).split()[1]
+    one.write_text(one.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
+    computed = _digest_of(hs, one).split()[1]
+    assert declared != computed
+    line = next(
+        ln for ln in hs.round_status(tmp_path) if "RECONCILE" in ln and two.name in ln
+    )
+    assert declared in line and computed in line, line
+
+
+def test_no_close_since_the_digest_rule_was_read_rests_on_two_records(
+    hs: ModuleType,
+) -> None:
+    """The floor of :data:`DIGEST_GATED_FROM_ROUND` is where the record needs it to be:
+    round 19 closed on a digest that does not reproduce, and none since does."""
+    lines = hs.round_status()
+    assert not [ln for ln in lines if "RECONCILE" in ln]
+    closing = _REPO_ROOT / "docs" / "handshake" / "verified" / "round-19-lap-04.md"
+    record = [
+        path
+        for sub in ("outbound", "inbound", "verified")
+        for path in (_REPO_ROOT / "docs" / "handshake" / sub).glob("round-19*.md")
+    ]
+    assert hs.digest_blocker(closing, record) is not None, (
+        "round 19's closing lap reproduces now: lower DIGEST_GATED_FROM_ROUND"
+    )
+
+
 def test_C23_a_round_9_file_without_INBOUND_HELD_is_refused(
     hs: ModuleType, tmp_path: Path
 ) -> None:
@@ -977,6 +1095,141 @@ def test_C24_INBOUND_HELD_none_is_a_claim_and_is_allowed(
     assert hs.close_blockers(path.read_text(encoding="utf-8"), round_hint=9) == []
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        "HANDSHAKE-FROM-REPO",
+        "HANDSHAKE-FROM-COMMIT",
+        "HANDSHAKE-TO-REPO",
+        "HANDSHAKE-TO-VERSION",
+    ],
+)
+def test_C25_a_round_9_file_missing_an_addressing_field_is_refused_naming_it(
+    hs: ModuleType, tmp_path: Path, field: str
+) -> None:
+    """C25 — *"a round ≥ 9 file missing any of `FROM-REPO` / `FROM-COMMIT` / `TO-REPO` /
+    `TO-VERSION` → refuse, naming the field."* On any verdict, and not before 9."""
+    for verdict in ("GO", "HOLD", "OPEN"):
+        path = tmp_path / "round-09-lap-02.md"
+        path.write_text(
+            _header(**{field: None, "HANDSHAKE-VERDICT": verdict}), encoding="utf-8"
+        )
+        problems = hs.check_wire_header(path)
+        assert any(field in p and "row C25" in p for p in problems), problems
+    blockers = hs.close_blockers(_header(**{field: None}), round_hint=9)
+    assert any(field in b and "row C25" in b for b in blockers), blockers
+    old = _header(**{field: None, "HANDSHAKE-ROUND": "8"})
+    assert hs.close_blockers(old, round_hint=8) == []
+
+
+def test_the_C25_exemptions_are_exact_and_may_only_shrink(hs: ModuleType) -> None:
+    """Each pinned file is still in the record and still breaks the row (see C23's)."""
+    import hashlib
+
+    by_hash = {
+        hashlib.sha256(path.read_bytes()).hexdigest(): path
+        for sub in ("outbound", "inbound", "verified")
+        for path in (_REPO_ROOT / "docs" / "handshake" / sub).glob("round-*.md")
+    }
+    for digest in hs.ADDRESSING_EXEMPT_SHA256:
+        assert digest in by_hash, f"exempted {digest[:16]}… is no longer in the record"
+        fields = hs.wire_fields(by_hash[digest].read_text(encoding="utf-8"))
+        assert any(key not in fields for key in hs.ADDRESSING_FIELDS), (
+            f"{by_hash[digest].name} declares all four — drop its exemption"
+        )
+    assert len(hs.ADDRESSING_EXEMPT_SHA256) <= 18, "this set may only shrink"
+
+
+def test_C26_a_file_addressed_to_another_repository_is_not_acted_on(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C26 — *"a file whose `TO-REPO` does not name this repository → **do not act on
+    it**."* Read from the sender: ours go to the fork, theirs come to us. Spelling the
+    same address another way is not another address."""
+    path = tmp_path / "round-09-lap-02.md"
+    for sender, address in (
+        ("cyanrip-fork", "https://github.com/rmccann-hub/cyanrip"),
+        ("cyanrip-fork", "https://github.com/someone-else/Platterpus"),
+        ("platterpus", "https://github.com/rmccann-hub/Platterpus"),
+    ):
+        text = _header(**{"HANDSHAKE-FROM": sender, "HANDSHAKE-TO-REPO": address})
+        path.write_text(text, encoding="utf-8")
+        assert any("row C26" in p for p in hs.check_wire_header(path)), (
+            sender,
+            address,
+        )
+        assert any("row C26" in b for b in hs.close_blockers(text, round_hint=9))
+    for address in (
+        "https://github.com/rmccann-hub/platterpus",
+        "https://github.com/rmccann-hub/Platterpus.git",
+        "https://github.com/rmccann-hub/Platterpus/",
+    ):
+        text = _header(
+            **{"HANDSHAKE-FROM": "cyanrip-fork", "HANDSHAKE-TO-REPO": address}
+        )
+        path.write_text(text, encoding="utf-8")
+        assert hs.check_wire_header(path) == [], address
+
+
+def _withdraw(path: Path, reason: str | None) -> None:
+    """Rewrite a lap as a withdrawal, keeping every other line it had."""
+    text = path.read_text(encoding="utf-8")
+    line = f"HANDSHAKE-WITHDRAWN-REASON: {reason}\n" if reason else ""
+    path.write_text(
+        text.replace(
+            "HANDSHAKE-VERDICT: GO\n", f"HANDSHAKE-VERDICT: WITHDRAWN\n{line}"
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_C27_a_withdrawn_round_approves_nothing(hs: ModuleType, tmp_path: Path) -> None:
+    """C27 — *"a release naming a round whose latest verdict is `WITHDRAWN` → refuse — a
+    withdrawn round approved nothing, so a release cannot cite it."*
+
+    What a release of ours cites is the round that approved ``FORK_PIN``, and that is
+    held to a round the gate prints as CLOSED. So the row is this: a withdrawn round is
+    over, says why, and is never CLOSED, however many GOs came before or after it."""
+    _one, _two, three = _round_that_closes(hs, tmp_path)
+    _withdraw(three, "the rig is gone")
+    lines = hs.round_status(tmp_path)
+    assert _status_line(lines, 60).endswith("-> WITHDRAWN"), lines
+    assert any("the rig is gone" in ln for ln in lines), lines
+    # Terminal (§4): a later GO does not turn it into an approval.
+    late = tmp_path / "outbound" / "round-60-lap-04.md"
+    late.write_text(
+        _header(**{"HANDSHAKE-ROUND": "60", "HANDSHAKE-LAP": "4"}), encoding="utf-8"
+    )
+    lines = hs.round_status(tmp_path)
+    assert _status_line(lines, 60).endswith("-> WITHDRAWN"), lines
+    assert any("illegal transition refused" in ln and late.name in ln for ln in lines)
+
+
+def test_C27_the_round_our_pin_cites_is_one_the_gate_calls_CLOSED(
+    hs: ModuleType,
+) -> None:
+    """The other half, on the real record: the approval names a CLOSED round."""
+    from platterpus.handshake_approval import APPROVED_BY_ROUND
+
+    assert _status_line(hs.round_status(), APPROVED_BY_ROUND).endswith("CLOSED")
+
+
+def test_C28_WITHDRAWN_without_a_reason_is_refused(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C28 — *"`HANDSHAKE-VERDICT: WITHDRAWN` with no `HANDSHAKE-WITHDRAWN-REASON` →
+    refuse."* And it does not end the round. With one, the lap is a good lap: until
+    2026-12-24 this gate refused the word itself, reason or not."""
+    _one, _two, three = _round_that_closes(hs, tmp_path)
+    _withdraw(three, None)
+    assert any("row C28" in p for p in hs.check_wire_header(three))
+    assert _status_line(hs.round_status(tmp_path), 60).endswith("OPEN")
+    path = tmp_path / "round-09-lap-02.md"
+    path.write_text(_header(), encoding="utf-8")
+    _withdraw(path, "the rig is gone")
+    assert hs.check_wire_header(path) == []
+
+
 def test_the_C23_exemptions_are_exact_and_may_only_shrink(hs: ModuleType) -> None:
     """Each pinned file must exist in the record and still lack the field.
 
@@ -998,6 +1251,168 @@ def test_the_C23_exemptions_are_exact_and_may_only_shrink(hs: ModuleType) -> Non
             f"{by_hash[digest].name} now declares the field — drop its exemption"
         )
     assert len(hs.INBOUND_HELD_EXEMPT_SHA256) <= 1, "this set may only shrink"
+
+
+def test_C29_a_lap_declaring_a_lower_protocol_than_its_record_is_refused(
+    hs: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C29 — *"a lap declaring a **lower** `HANDSHAKE-PROTOCOL` than an earlier lap of
+    the same record → refuse."* The real case, and what it costs the rest of the round,
+    are in ``tests/test_handshake_c29.py``."""
+    for name in ("OUTBOUND_DIR", "INBOUND_DIR", "VERIFIED_DIR"):
+        folder = tmp_path / name
+        folder.mkdir()
+        monkeypatch.setattr(hs, name, folder)
+    common = {"HANDSHAKE-ROUND": "60"}
+    theirs = hs.INBOUND_DIR / "round-60-lap-01.md"
+    theirs.write_text(
+        _header(
+            **common,
+            **{
+                "HANDSHAKE-LAP": "1",
+                "HANDSHAKE-PROTOCOL": "4",
+                "HANDSHAKE-FROM": "cyanrip-fork",
+            },
+        ),
+        encoding="utf-8",
+    )
+    ours = hs.OUTBOUND_DIR / "round-60-lap-02.md"
+    for declared, refused in (("3", True), ("4", False)):
+        ours.write_text(
+            _header(**common, **{"HANDSHAKE-PROTOCOL": declared}), encoding="utf-8"
+        )
+        problems = hs.check_wire_header(ours)
+        assert any("C29" in p for p in problems) is refused, problems
+
+
+_OVERRIDE = {
+    "HANDSHAKE-OVERRIDE": "R7 — this round runs past lap 21",
+    "HANDSHAKE-OVERRIDE-BY": "operator, 2026-12-24",
+    "HANDSHAKE-OVERRIDE-WHY": "the run it waits on takes longer than the round",
+}
+
+
+def test_C30_a_lap_past_21_needs_a_recorded_override(hs: ModuleType) -> None:
+    """C30 — *"lap number > 21 with no recorded override → refuse (§6a-bis R7)."* The
+    override has to be of THIS rule: *"a single override cannot suspend the rules"*."""
+
+    def refused(**fields: str) -> bool:
+        blockers = hs.close_blockers(_header(**fields), round_hint=9)
+        return any("row C30" in b for b in blockers)
+
+    assert not refused(**{"HANDSHAKE-LAP": "21"})
+    assert refused(**{"HANDSHAKE-LAP": "22"})
+    assert not refused(**{"HANDSHAKE-LAP": "22"}, **_OVERRIDE)
+    another = {**_OVERRIDE, "HANDSHAKE-OVERRIDE": "R4 — the pin moved mid-round"}
+    assert refused(**{"HANDSHAKE-LAP": "22"}, **another)
+
+
+@pytest.mark.parametrize("part", ["-BY", "-WHY"])
+def test_C31_an_override_missing_who_or_why_is_refused(
+    hs: ModuleType, tmp_path: Path, part: str
+) -> None:
+    """C31 — *"`HANDSHAKE-OVERRIDE` present with `-BY` or `-WHY` missing → refuse; an
+    override without a weighable reason is not recorded, and an unrecorded override did
+    not happen."* So it is not printed as one either."""
+    root = tmp_path / "record"
+    (root / "outbound").mkdir(parents=True)
+    path = root / "outbound" / "round-09-lap-02.md"
+    path.write_text(
+        _header(**{**_OVERRIDE, f"HANDSHAKE-OVERRIDE{part}": None}), encoding="utf-8"
+    )
+    problems = hs.check_wire_header(path)
+    assert any(f"OVERRIDE{part}" in p and "row C31" in p for p in problems), problems
+    assert hs.recorded_overrides(root, [9]) == []
+
+
+def test_C32_a_complete_override_is_honoured_and_printed_with_the_state(
+    hs: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """C32 — *"a valid, complete `HANDSHAKE-OVERRIDE` → **honour it, and print it every
+    time the round's state is printed**."* An open round's in full, a finished round's
+    counted and named, so that neither is ever silent."""
+    _one, two, _three = _round_that_closes(hs, tmp_path)
+    two.write_text(_header(**{"HANDSHAKE-ROUND": "61"}, **_OVERRIDE), encoding="utf-8")
+    two = two.rename(two.with_name("round-61-lap-02.md"))
+    assert hs.check_wire_header(two) == []
+    for _ in range(2):  # every time, not once
+        assert hs.main(["--status", "--handshake-dir", str(tmp_path)]) == 1
+        out = capsys.readouterr().out
+        assert "OVERRIDE round 61" in out and _OVERRIDE["HANDSHAKE-OVERRIDE-WHY"] in out
+    finished = hs.override_report(["round-61: x  -> CLOSED"], tmp_path)
+    assert finished and "1 more" in finished[0] and "61" in finished[0], finished
+
+
+def test_C33_the_digest_rule_cannot_be_overridden(hs: ModuleType) -> None:
+    """C33 — *"an override naming §5a's digest rule → refuse; that rule alone is not
+    overridable."* A neighbouring section is not the digest rule."""
+
+    def refused(rule: str) -> bool:
+        text = _header(**{**_OVERRIDE, "HANDSHAKE-OVERRIDE": rule})
+        return any("row C33" in b for b in hs.close_blockers(text, round_hint=9))
+
+    assert refused("§5a — the digests differ, ship anyway")
+    assert refused("the digest rule, for this round")
+    assert not refused("R4 — the pin moved mid-round")
+    assert not refused("§6a-ter — a stacked override")
+
+
+def test_C34_a_file_declaring_its_lap_twice_is_no_lap_and_no_error(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C34 — *"a file declaring `HANDSHAKE-LAP` (or `ROUND`, or `FROM`) more than once,
+    after fences are stripped → **exclude it from the digest**; it is not a lap. Not an
+    error."* Each of the three, and a fenced quotation of all three is still a lap."""
+    rd = hs._round_digest()
+    lap = tmp_path / "round-09-lap-02.md"
+    lap.write_text(_header(), encoding="utf-8")
+    for field, value in (("LAP", "3"), ("ROUND", "9"), ("FROM", "platterpus")):
+        box = tmp_path / "round-09-lap-03.md"
+        box.write_text(
+            _header(**{"HANDSHAKE-LAP": "3"}) + f"HANDSHAKE-{field}: {value}\n",
+            encoding="utf-8",
+        )
+        assert [r.declaration.path for r in rd.check_laps([lap, box])] == [lap], field
+    box.write_text(
+        _header(**{"HANDSHAKE-LAP": "3"}) + "```\n" + _header() + "```\n",
+        encoding="utf-8",
+    )
+    assert len(rd.check_laps([lap, box])) == 2
+
+
+def test_C35_a_digest_that_counts_its_own_lap_is_refused(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C35 — *"a lap whose declared digest includes itself → refuse; a digest over exact
+    bytes cannot cover the file carrying it."* The count alone gives it away."""
+    one, two, three = _round_that_closes(hs, tmp_path)
+    honest = _digest_of(hs, one, two)
+    claims_itself = honest.replace("over 2 lap(s)", "over 3 lap(s)")
+    three.write_text(
+        three.read_text(encoding="utf-8").replace(honest, claims_itself),
+        encoding="utf-8",
+    )
+    blocker = hs.digest_blocker(three, [one, two, three])
+    assert blocker is not None and "over 3, computed" in blocker, blocker
+
+
+def test_C36_a_peers_digest_is_checked_without_THEIR_lap_not_ours(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C36 — *"verifying a peer's digest by excluding **your own** newest lap rather than
+    **theirs** → refuse; the exclusion is of the lap in flight."*
+
+    Their lap 3 covers laps 1 and 2. Ours is lap 2: a checker that dropped ours instead
+    would compute it over 1 and 3, and disagree with every honest lap of theirs."""
+    one, two, three = _round_that_closes(hs, tmp_path)
+    assert hs.digest_blocker(three, [one, two, three]) is None
+    three.write_text(
+        three.read_text(encoding="utf-8").replace(
+            _digest_of(hs, one, two), _digest_of(hs, one, three)
+        ),
+        encoding="utf-8",
+    )
+    assert hs.digest_blocker(three, [one, two, three]) is not None
 
 
 from test_every_inbound_lap_passes_check import _is_answered_miss  # noqa: E402
@@ -1782,48 +2197,12 @@ def test_every_conformance_row_has_a_test_here(hs: ModuleType) -> None:
     missing = [
         i
         for i in binding
-        if f"def test_{i}_" not in source
-        and i not in _KNOWN_DIVERGENCES
-        and i not in _BINDING_ROWS_WITHOUT_A_NAMED_TEST
+        if f"def test_{i}_" not in source and i not in _KNOWN_DIVERGENCES
     ]
     assert not missing, (
         f"shared protocol §8 rows {', '.join(missing)} have no test in this file — "
         "a conformance row without a test is a divergence nobody can see"
     )
-
-
-#: Binding rows with **no row-named test in this file** — a ratchet that may shrink
-#: and never grow, and deliberately separate from ``_KNOWN_DIVERGENCES`` below, which
-#: records rows our gate does NOT implement. These are rows it is supposed to
-#: implement and this file has never *run*.
-#:
-#: **Why sixteen, all at once.** Rows C21-C36 are v3/v4 rows, binding since both gates
-#: reached protocol 4 in round 9. The coverage check above treated them as pending
-#: unconditionally — against the spec's own instruction that bumping the version turns
-#: them on — so no named test was ever demanded. Some behaviours are exercised under
-#: other names (the digest in ``tests/test_round_digest.py``, overrides and the lap
-#: limit in ``tests/test_handshake_tooling.py``), but *"one test per row, in the
-#: table's order"* is what makes a divergence report citable, and that was never true
-#: for any of them. Recorded 2026-09-22 so the gap is a number, not a silence.
-#: Retire an entry by writing ``test_C<nn>_…`` — the check below refuses a stale entry.
-_BINDING_ROWS_WITHOUT_A_NAMED_TEST: frozenset[str] = frozenset(
-    {f"C{n}" for n in range(21, 37)} - {"C23", "C24"}
-)
-
-
-def test_the_untested_binding_rows_ratchet_is_exact() -> None:
-    """Every entry must still lack its test and still be a row in the table."""
-    source = Path(__file__).read_text(encoding="utf-8")
-    ids = set(_conformance_row_ids())
-    stale = sorted(
-        i for i in _BINDING_ROWS_WITHOUT_A_NAMED_TEST if f"def test_{i}_" in source
-    )
-    assert not stale, (
-        f"{stale} now have tests — remove them from _BINDING_ROWS_WITHOUT_A_NAMED_TEST"
-    )
-    unknown = sorted(_BINDING_ROWS_WITHOUT_A_NAMED_TEST - ids)
-    assert not unknown, f"{unknown} are not rows in the shared §8 table"
-    assert len(_BINDING_ROWS_WITHOUT_A_NAMED_TEST) <= 14, "this ratchet may only shrink"
 
 
 #: Binding conformance rows our gate does NOT implement — **recorded, not hidden.**
@@ -1932,14 +2311,10 @@ _ROW_ID: str = r"^\| (C\d+[a-z]?) "
 #: negative from one pattern.
 _NAMED_ID: str = r"(?<![A-Za-z0-9])C\d+[a-z]?(?![A-Za-z0-9])"
 
-_ROWS_NAMED_HERE: frozenset[str] = frozenset(
-    {f"C{n}" for n in range(1, 21)}
-    | {"C13a", "C23", "C24", "C31", "C32"}
-    | {f"C{n}" for n in range(37, 46)}
-    | {"C47", "C48", "C49"}
-)
+#: **Every row the table has, since 2026-12-24** (TASKS R158 wrote the last fourteen).
+_ROWS_NAMED_HERE: frozenset[str] = frozenset({f"C{n}" for n in range(1, 52)} | {"C13a"})
 
-#: **What this counts, stated because the first two numbers here were both wrong.**
+#: **What this counted until 2026-12-24, kept because the first two numbers were wrong.**
 #: A row counts when a ``test_`` function NAMES it — in its name, docstring or body.
 #: That is an UPPER BOUND on behavioural coverage: C13a, C31 and C32 appear only
 #: inside assertion messages, so **20 rows have a dedicated ``def test_C<N>_``

@@ -759,6 +759,18 @@ def _fork_banner() -> str:
     return fork_source.FORK_EXPECTED_BANNER
 
 
+def _fork_approved_version() -> str:
+    """The cyanrip release a lap is addressed to: the one the two sides last approved.
+
+    Not the build under review, which is what ``HANDSHAKE-RIPPER-VERSION`` names and
+    which the fork may not have released yet (round 47 lap 2 was written for `.40`
+    and addressed to `.39` for that reason).
+    """
+    from platterpus.deps import fork_source
+
+    return fork_source.FORK_EXPECTED_BANNER.split(" (")[0]
+
+
 def our_pin() -> str:
     """The Platterpus commit that made this tree ``__version__`` — our `OUR-PIN`.
 
@@ -1573,7 +1585,11 @@ def emit_outbound(round_number: int) -> str:
             # the proposal to make them normative goes in the lap.
             "HANDSHAKE-TO: cyanrip-fork",
             f"HANDSHAKE-FROM-REPO: {OUR_REPO_URL}",
+            # Row C25 asks for all four on every file from round 9. The skeleton gave
+            # two, and the other two were typed from the previous lap each time.
+            "HANDSHAKE-FROM-COMMIT: <the commit on our `main` this lap answers from>",
             f"HANDSHAKE-TO-REPO: {FORK_REPO_URL}",
+            f"HANDSHAKE-TO-VERSION: {_fork_approved_version()}",
             # A LAP IS NOT LIVE BECAUSE IT IS COMMITTED. Maintainer directive,
             # 2026-09-14: *"a lap should not be seen as ready to read and use until
             # I am told to do so and let the other repo know. And it should confirm
@@ -1967,7 +1983,12 @@ AFFIRMATIVE: str = "GO"
 
 #: The closed verdict vocabulary (§4). Anything outside it is "not closed" — an
 #: unrecognised value is not agreement and not an error to skip past.
-VERDICT_VOCABULARY: frozenset[str] = frozenset({"OPEN", "HOLD", "GO"})
+VERDICT_VOCABULARY: frozenset[str] = frozenset({"OPEN", "HOLD", "GO", "WITHDRAWN"})
+
+#: The verdict that ends a round without agreement (protocol §4b, rows C27 and C28).
+#: It is terminal and it approves nothing, so the pin never moves on it.
+WITHDRAWN: Final[str] = "WITHDRAWN"
+WITHDRAWN_REASON_FIELD: Final[str] = "HANDSHAKE-WITHDRAWN-REASON"
 
 #: The verdict token meaning **"the other side had not declared when I wrote this"**.
 #: Distinct from ``HOLD``, which means "they declared, and they objected". The
@@ -2780,6 +2801,7 @@ def close_blockers(text: str, round_hint: int | None = None) -> list[str]:
     # ledger's CONTENT is never read here.
     if not grandfathered:
         blockers.extend(inbound_field_problems(text, num))
+        blockers.extend(lap_rule_problems(text, num))
     blockers.extend(agreed_changes_blockers(text))
     # Row C46 (v7 §3): keyed on the declared version, so it is silent on every
     # file declaring 6 or less, grandfathered rounds included.
@@ -3173,6 +3195,229 @@ def _declares(fields: dict[str, str], key: str) -> str | None:
         return "absent"
     if value == AMBIGUOUS:
         return "declared more than once (§2 rule 3)"
+    return None
+
+
+#: Rows C25 to C33 bind from round 9, like C23: they arrived with protocol 4.
+LAP_RULES_FROM_ROUND: Final[int] = 9
+
+#: Row C25: who a lap is from and who it is to. Four separate fields, because "from
+#: Platterpus" does not say which repository, at which commit, or for which version.
+ADDRESSING_FIELDS: Final[tuple[str, ...]] = (
+    "HANDSHAKE-FROM-REPO",
+    "HANDSHAKE-FROM-COMMIT",
+    "HANDSHAKE-TO-REPO",
+    "HANDSHAKE-TO-VERSION",
+)
+
+#: Sent files that break row C25, pinned by the sha256 of their exact bytes, for the
+#: reason :data:`INBOUND_HELD_EXEMPT_SHA256` gives: a sent file is never edited, so a
+#: miss is recorded and not repaired. **A ratchet: it may shrink and never grow.**
+#: Found 2026-12-24, when this gate first read the four fields (TASKS R158): 18 files
+#: of rounds 13 to 18, and none on either side since.
+ADDRESSING_EXEMPT_SHA256: frozenset[str] = frozenset(
+    {
+        "75bae407cb28dfeb6997f2c66bdfe1699553d87b7524e8cf9c24b5abf8d01f20",  # outbound/round-13-lap-02.md
+        "aaa764a5dc77c1498af85ae74141b59a220efb5b3105ca58b1c3bc858c3e79c9",  # outbound/round-13-lap-05.md
+        "25b187c969f449c143c2f867f8f95da82da60d1bf82391d6649eace0786b288b",  # outbound/round-14-lap-02.md
+        "5f9bda218273fdda4cb9d6cd4d28ae1f04f5cd86301500ed3738dcffc5ded01e",  # outbound/round-14-lap-06.md
+        "8bfef77d61c956dfa30b07f5279082e0d95353cd563609ce93144a662f8eb98b",  # outbound/round-14-lap-08.md
+        "96c5546864c6e749d9eafe006405dffece2441be940a6cd7bc8d4a24da063525",  # outbound/round-14-lap-10.md
+        "e7343272f72caf81f2a0fc3183eb8f75bd0c58403e9c62ffff609c2d5de393cd",  # outbound/round-14-lap-12.md
+        "eecafaf7057e5c5594994207eab95a3e93e947d05767dbfe3905c24549e5e1d7",  # outbound/round-14-lap-13.md
+        "de58b0dce37bdd35e8eb254a6300d9ce37fa2e438f9e0915f26b1fb74b345319",  # outbound/round-14-lap-16.md
+        "74635eff8f350bb1d43218d6372ea6d513aeaccce6382a6a7b11d842fe67bfe6",  # outbound/round-14-lap-18.md
+        "6bb4ae474ccfcfd8d317ef6f91862111989044651d98f5238b7e71e8ac2baf5a",  # outbound/round-16-lap-03.md
+        "fe5234a09a36192414d5f2a9aa92b1eff4f83efacd34c7469b276856ba72a513",  # inbound/round-14-lap-03.md
+        "1ff464b7d948322b090bff464b8415005df106555ee45c0fdf40a5651da03b4d",  # inbound/round-14-lap-05.md
+        "8c3c44c4bbd626bd44ec5f530ec8f040a1345c4822c114902ffaad215ab95103",  # inbound/round-14-lap-07.md
+        "68b0f0e16f258af9dfa8fd22e1e74b1e33cedffb3b5ab478b604c3b82d53f3c5",  # inbound/round-14-lap-09.md
+        "4c5dd6966ddf133ba7809326c80a59c1caf1434ffa4a4559f92814a4f6e8d4cd",  # verified/round-13-lap-03.md
+        "2eaa9b83c6f1c04ab7f82a4af6f819e89ef9ed39c8fec529fe765ed837d59276",  # verified/round-13-lap-07.md
+        "4cd96056c2bf426e8a4201d7c6e2aafa6f324329c6894dfb935c0894b4d24ffc",  # verified/round-18-lap-04.md
+    }
+)
+
+#: Row C26: which repository a lap from each side must be addressed to. Compared
+#: without case and without a trailing ``/`` or ``.git``, which name the same place.
+_ADDRESSEE: Final[dict[str, str]] = {
+    "platterpus": FORK_REPO_URL,
+    "cyanrip-fork": OUR_REPO_URL,
+}
+
+#: Row C30: the last lap a round may have without a recorded override (§6a-bis R7).
+LAP_CEILING: Final[int] = 21
+
+OVERRIDE_FIELD: Final[str] = "HANDSHAKE-OVERRIDE"
+
+#: Row C33: the digest rule, named by its section or by its word. No reason waives it.
+_NAMES_THE_DIGEST_RULE: Final[re.Pattern[str]] = re.compile(
+    r"§\s*5a(?![-\w])|\bdigest rule\b", re.IGNORECASE
+)
+_NAMES_THE_LAP_CEILING: Final[re.Pattern[str]] = re.compile(r"\bR7\b")
+
+
+def _same_repository(a: str, b: str) -> bool:
+    def plain(url: str) -> str:
+        return url.strip().rstrip("/").removesuffix(".git").casefold()
+
+    return plain(a) == plain(b)
+
+
+def lap_rule_problems(text: str, round_hint: int | None = None) -> list[str]:
+    """Rows C25, C26, C28, C30, C31 and C33, on any verdict.
+
+    **They bound this gate from round 9 and it read none of them until 2026-12-24**
+    (TASKS R158). They sat in a list of rows "without a named test", which reads as a
+    gap in the tests; running each row's case showed the gate accepting all of them.
+    Both sides carried the fields by habit, so no lap was ever graded wrongly.
+
+    On any verdict, like C23 and C41: a lap that does not say who it is for, or an
+    override nobody can weigh, is as useless on a HOLD as on a GO.
+    """
+    num = round_hint if round_hint is not None else declared_round(text)
+    if num is None or num < LAP_RULES_FROM_ROUND:
+        return []
+    fields = wire_fields(text)
+    problems: list[str] = []
+    exempt = (
+        hashlib.sha256(text.encode("utf-8")).hexdigest() in ADDRESSING_EXEMPT_SHA256
+    )
+    if not exempt:
+        for key in ADDRESSING_FIELDS:
+            why = _declares(fields, key)
+            if why is not None:
+                problems.append(f"{key} is {why} on a round {num} file (row C25)")
+    addressed_to = fields.get("HANDSHAKE-TO-REPO")
+    expected = _ADDRESSEE.get(fields.get("HANDSHAKE-FROM", ""))
+    if (
+        addressed_to is not None
+        and addressed_to != AMBIGUOUS
+        and expected is not None
+        and not _same_repository(addressed_to.split()[0], expected)
+    ):
+        problems.append(
+            f"HANDSHAKE-TO-REPO is {addressed_to!r}, not {expected} (row C26): it may "
+            "be read and stored, and nothing may act on it"
+        )
+    if (wire_verdict(text) or "") == WITHDRAWN:
+        why = _declares(fields, WITHDRAWN_REASON_FIELD)
+        if why is not None:
+            problems.append(
+                f"{WITHDRAWN_REASON_FIELD} is {why} on a WITHDRAWN lap (§4b, row C28)"
+            )
+    override = fields.get(OVERRIDE_FIELD)
+    if override is not None:
+        for part in ("", "-BY", "-WHY"):
+            why = _declares(fields, f"{OVERRIDE_FIELD}{part}")
+            if why is not None:
+                problems.append(
+                    f"{OVERRIDE_FIELD}{part} is {why} (§6a-ter, row C31): an override "
+                    "nobody can weigh is not recorded, so it did not happen"
+                )
+        if _NAMES_THE_DIGEST_RULE.search(override):
+            problems.append(
+                f"{OVERRIDE_FIELD} names §5a's digest rule, which is not overridable "
+                "(row C33): two sides holding different records agree on nothing"
+            )
+    lap = _whole_number(fields.get("HANDSHAKE-LAP", ""))
+    if (
+        lap is not None
+        and lap > LAP_CEILING
+        and not (override and _NAMES_THE_LAP_CEILING.search(override))
+    ):
+        problems.append(
+            f"lap {lap} is past lap {LAP_CEILING}, the last a round may have without "
+            f"an {OVERRIDE_FIELD} naming R7 (§6a-bis R7, row C30)"
+        )
+    return problems
+
+
+def recorded_overrides(
+    root: Path | None, round_numbers: Iterable[int]
+) -> list[tuple[int, str]]:
+    """Row C32: every override recorded in these rounds, as ``(round, line)``.
+
+    **Printed wherever the state of a round is printed, not once**: *"an override that
+    becomes invisible after the session that made it is indistinguishable from the
+    rule never existing"* (§6a-ter). A side repeats its override on each of its laps,
+    so one is printed once, against the first released lap that carries it. An
+    incomplete one is not honoured (C31), so it is not printed here as if it were.
+    """
+    base = root if root is not None else HANDSHAKE_DIR
+    wanted = set(round_numbers)
+    found: list[tuple[int, str]] = []
+    seen: set[tuple[int, str]] = set()
+    for directory in ("outbound", "inbound", "verified"):
+        for path in sorted((base / directory).glob("round-*.md"), key=sort_key):
+            num = round_number(path)
+            if num is None or num not in wanted:
+                continue
+            text = _safe_read(path)
+            fields = wire_fields(text)
+            rule = fields.get(OVERRIDE_FIELD)
+            if rule is None or not is_released_for_reading(text, round_hint=num):
+                continue
+            if any("(§6a-ter" in p for p in lap_rule_problems(text, num)):
+                continue
+            if (num, rule) in seen:
+                continue
+            seen.add((num, rule))
+            by, why = (fields[f"{OVERRIDE_FIELD}{part}"] for part in ("-BY", "-WHY"))
+            where = f"round {num} ({directory}/{path.name})"
+            found.append((num, f"  OVERRIDE {where}: {rule} | by {by} | why {why}"))
+    return found
+
+
+def override_report(status_lines: Sequence[str], root: Path | None) -> list[str]:
+    """Row C32 for ``--status``: open rounds' overrides in full, the others counted.
+
+    Counted and named by round rather than printed, the way the close-by report treats
+    a finished round: thirty lines about rounds that are over would bury the one that
+    says which rule is set aside today.
+    """
+    states = {
+        int(m.group(1)): ln.rsplit("-> ", 1)[-1]
+        for ln in status_lines
+        if (m := _ROUND_LINE.match(ln))
+    }
+    found = recorded_overrides(root, states)
+    lines = [line for num, line in found if states[num] == "OPEN"]
+    finished = [num for num, _ in found if states[num] != "OPEN"]
+    if finished:
+        rounds = ", ".join(str(num) for num in sorted(set(finished)))
+        lines.append(
+            f"  overrides: {len(finished)} more, recorded in finished round(s) "
+            f"{rounds}; each is in the lap that made it"
+        )
+    return lines
+
+
+#: The first round whose close is graded on its digests. **20, though the row binds from
+#: 9**, because this gate first read a digest on 2026-12-24 and two rounds closed
+#: before that on digests that do not reproduce: 14, whose last two laps declare the
+#: digest of a record that then grew, and 19, whose closing lap did not count one that
+#: crossed it. Both closes were agreed by both sides and approved builds that shipped,
+#: so the rule does not reach back to reopen them. ``tests/test_round_digest.py`` names
+#: each mismatch and its reason, and every closing lap since round 20 reproduces.
+DIGEST_GATED_FROM_ROUND: Final[int] = 20
+
+
+def digest_blocker(path: Path, files: Iterable[Path]) -> str | None:
+    """Rows C21 and C22: this closing lap's record is not ours, naming both digests.
+
+    A lap's digest covers the laps it does not include itself in, so two laps never
+    declare the same value, and comparing the two declarations proves nothing. What
+    §5a means is that each reproduces from the record: a lap whose declared digest
+    cannot be recomputed from the laps we hold was written over a different record.
+    ``scripts/round_digest.py`` owns the method, here as everywhere.
+    """
+    for result in _round_digest().check_laps(list(files)):
+        if result.declaration.path == path and result.failed:
+            return (
+                f"RECONCILE: {result.render()} (§5a, rows C21 and C22). The two sides "
+                "hold different records, and no override closes that"
+            )
     return None
 
 
@@ -3650,6 +3895,10 @@ def check_wire_header(path: Path, *, expect_from: str | None = None) -> list[str
     # from the filename, the same hint the close check uses for the grandfather.
     problems.extend(
         f"{path.name}: {p}" for p in inbound_field_problems(text, round_number(path))
+    )
+    # Rows C25 to C33, on any verdict: who it is for, and any override it records.
+    problems.extend(
+        f"{path.name}: {p}" for p in lap_rule_problems(text, round_number(path))
     )
     # Row C46, on any verdict: a file declaring 7 says where the round goes next.
     problems.extend(f"{path.name}: {p}" for p in next_lap_problems(text))
@@ -4316,7 +4565,41 @@ def _grade_round(
     # which is read from `done[-1]`, so a round cannot reach here with our GO and
     # no verification file. Naming `done` states the real requirement instead of
     # accepting either.
+    # ROWS C21 AND C22: read last, and only for a round about to close, because it
+    # hashes every lap of the round. Pre-header rounds declared no digest.
+    if ours and back and both_go and num >= DIGEST_GATED_FROM_ROUND:
+        for closing, blockers in (
+            (ours[-1], our_blockers),
+            (back[-1], their_blockers),
+        ):
+            different = digest_blocker(closing, [*sent, *back, *done])
+            if different is not None:
+                blockers.append(different)
+                both_go = False
     state = "CLOSED" if (ours and back and both_go) else "OPEN"
+    # ROWS C27 AND C28 (§4b): either side may end a round without agreement, with a
+    # reason. That is terminal, so the round stops being OPEN, and it approves
+    # nothing, so it is never CLOSED: every reader that asks "did this round approve
+    # a pair?" asks for CLOSED.
+    withdrawn: tuple[Path, str] | None = None
+    if not pre_header and not unorderable and not refused:
+        for newest, said in (
+            (ours[-1] if ours else None, verdict),
+            (back[-1] if back else None, theirs),
+        ):
+            if newest is None or said != WITHDRAWN:
+                continue
+            text = _safe_read(newest)
+            # The reason is asked for by name as well as by the rules, because the
+            # rules are silent on a round before 9 and a reasonless withdrawal must
+            # not end one of those either (a round 8 lap declares exactly that).
+            fields = wire_fields(text)
+            if _declares(
+                fields, WITHDRAWN_REASON_FIELD
+            ) is None and not lap_rule_problems(text, num):
+                withdrawn = (newest, fields[WITHDRAWN_REASON_FIELD])
+    if withdrawn is not None:
+        state = WITHDRAWN
 
     def shown_verdict(value: str | None, held: str | None = None) -> str:
         if value is None:
@@ -4337,6 +4620,9 @@ def _grade_round(
     )
     # Named, not merely counted: a gate that refuses without saying which file
     # and which rule is a gate people route around.
+    if withdrawn is not None:
+        ender, reason = withdrawn
+        lines.append(f"  §4b withdrawn in {ender.parent.name}/{ender.name}: {reason}")
     lines.extend(f"  cannot order {problem}" for problem in unorderable)
     # Ends in ")" by construction — `protocol_refusal` ends "(§3)" — so a
     # refusal line is never itself counted as an open round by the gate.
@@ -4438,8 +4724,9 @@ def _terminal_at(
         state, closed_lines = _grade_round(
             name, num, upto(sent), upto(back), upto(done)
         )
-        if state != "CLOSED":
+        if state not in ("CLOSED", WITHDRAWN):
             continue
+        terminal_verdict = AFFIRMATIVE if state == "CLOSED" else WITHDRAWN
         refusals: list[str] = []
         for path in sorted((p for p in files if laps[p] > lap), key=sort_key):
             text = _safe_read(path)
@@ -4448,20 +4735,20 @@ def _terminal_at(
             if not is_released_for_reading(text, round_hint=num):
                 continue
             declared = wire_verdict(text)
-            if declared == AFFIRMATIVE:
+            if declared == terminal_verdict:
                 continue  # the same verdict: not a transition
             refusals.append(
                 f"{ILLEGAL_TRANSITION_PREFIX}{name}: {path.parent.name}/{path.name} "
                 f"declares {declared or 'no verdict'} after the round closed at lap "
-                f"{lap} (row C13a). The round stays CLOSED. New evidence opens a new "
+                f"{lap} (row C13a). The round stays {state}. New evidence opens a new "
                 "round, and a release waits until one exists (v6 leaves the release "
                 "effect to v7; this gate fails closed)"
             )
-        if full_state == "CLOSED" and not refusals:
+        if full_state == state and not refusals:
             return None
         return [
             *closed_lines,
-            f"{TERMINAL_NOTE_PREFIX}{name} reached CLOSED at lap {lap}, and a terminal "
+            f"{TERMINAL_NOTE_PREFIX}{name} reached {state} at lap {lap}, and a terminal "
             "state is final: graded as it stood then (row C13a)",
             *refusals,
         ]
@@ -5089,6 +5376,12 @@ def main(argv: list[str] | None = None) -> int:
         if rests_on:
             sys.stdout.write("\n")
             for line in rests_on:
+                sys.stdout.write(line + "\n")
+        # ROW C32: the overrides of every round whose state was just printed.
+        overrides = override_report(status_lines, record_root)
+        if overrides:
+            sys.stdout.write("\n")
+            for line in overrides:
                 sys.stdout.write(line + "\n")
         held = any(ln.endswith("OPEN") for ln in status_lines)
         return 1 if held or illegal_transition_blockers(status_lines) else 0

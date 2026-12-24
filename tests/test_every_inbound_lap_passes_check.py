@@ -44,7 +44,6 @@ _PRE_FORMAT_INBOUND: Final[frozenset[str]] = frozenset(
         "round-07-note-ripper-commit-correction.md",
         "round-08-lap-01.md",
         "round-08-lap-03.md",
-        "round-08-lap-05.md",
     }
 )
 

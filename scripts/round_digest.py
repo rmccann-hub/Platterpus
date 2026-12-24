@@ -532,8 +532,23 @@ def check_round(round_number: int) -> list[CheckResult]:
     not have held the other one, so that population is tried as a second reading,
     and the result says which one matched.
     """
-    laps = _laps_for_round(round_number)
-    rows = [_row_for(p) for p in laps]
+    return check_laps(_laps_for_round(round_number))
+
+
+def check_laps(laps: list[Path]) -> list[CheckResult]:
+    """:func:`check_round` over exactly these files, for a record held elsewhere.
+
+    ``scripts/handshake.py`` grades a round from the files it was given, and its
+    tests build whole records in a temporary folder. A file that is not one lap (a
+    legacy name, or a container declaring its headers twice, row C34) is left out, as
+    :func:`_laps_for_round` leaves it out.
+    """
+    rows = [
+        _row_for(p)
+        for p in laps
+        if _LAP_NAME.match(p.name)
+        and counts_as_one_lap(p.read_text(encoding="utf-8", errors="replace"))
+    ]
     results: list[CheckResult] = []
     for row in rows:
         declaration = read_declaration(row.path)

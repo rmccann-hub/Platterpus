@@ -34,6 +34,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The full test's drive-button step reads what the drive said during the rip** (TASKS R424). It never did on a real drive: it reported that the rip had left no record, when it had.
 
+- For contributors: our handshake gate now enforces ten rules of the shared protocol it never read (TASKS R158): a lap must say who it is from and to, an override must say who and why, a withdrawn round ends without approving anything, and a round does not close when the two sides' records differ. No past lap was graded wrongly, and `--status` prints the overrides in force.
+
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 
 - **The record of a re-read track gives AccurateRip's confidence once**, not *"confidence 128 — confidence 128"* (TASKS R417).
