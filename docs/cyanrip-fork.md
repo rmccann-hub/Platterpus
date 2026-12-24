@@ -6,8 +6,8 @@ Why Platterpus maintains a fork of cyanrip at all, what the alternatives were, h
 
 - **[Part A — Engine strategy](#part-a--engine-strategy--fork--combine--upgrade-feasibility)** — long-horizon *research*: a menu of options, explicitly not a commitment, including the licensing analysis that gates all of it and the §10 per-gap option menu.
 - **[Part B — Soft-fork mechanics](#part-b--soft-fork-mechanics--setup-patches-re-merge-discipline)** — the concrete, executable half: branch layout, the patches we carry, how the container builds it, and the re-merge discipline that keeps the diff small.
-- **[Part C — What we want from upstream](#part-c--what-we-want-from-upstream--the-ranked-ask-list)** — the ranked ask list: every improvement we want from cyanrip, each with the evidence that motivates it, and an explicit list of asks we decided **not** to make. **Part C §6 is worth reading on its own:** corrections to our **own** record found while assembling the list. **Part C §7** holds the asks from the 2026-11-25 audit.
-- **[Part D — The upstream PR roadmap](#part-d--the-upstream-pr-roadmap-contributor-instructions)** — *how* an ask becomes a merged pull request: the contributor-facing roadmap, in priority order, with the uncertainties flagged rather than smoothed over.
+- **[Part C — What we want from upstream](#part-c--what-we-want-from-upstream--the-ranked-ask-list)** — the ranked ask list: every improvement we want from cyanrip, each with the evidence that motivates it, and an explicit list of asks we decided **not** to make. **Part C §6 is worth reading on its own:** corrections to our **own** record found while assembling the list. **Part C §7** holds the asks from the 2026-11-25 audit, every one of them answered.
+- **[Part D — The upstream PR roadmap](#part-d--the-upstream-pr-roadmap-contributor-instructions)** — *how* an ask becomes a merged pull request: the contributor-facing roadmap, in priority order, with the uncertainties flagged rather than smoothed over. **On hold since 2026-11-03**, by the owner's rule: nothing more goes upstream until upstream has taken in the items already filed as its issue 167. The ranked steps are kept as the record of what was advised in July 2026.
 - **[Part E — Known issues](#part-e--known-issues-handed-to-the-fork-outside-the-handshake-closed-2026-08-15)** — **CLOSED 2026-08-15, a record, not a live list:** the ten evidence-backed issues handed to the fork on 2026-08-14 (not a handshake lap), how each was dispositioned, and what we checked and dropped.
 
 For the **binding release protocol** with the fork see [`cyanrip-handshake.md`](cyanrip-handshake.md); for the arguments we hand cyanrip and the output we parse see [`dependency-contracts.md`](dependency-contracts.md) and the generated [`cyanrip-consumer-contract.md`](cyanrip-consumer-contract.md).
@@ -490,7 +490,9 @@ below:
    libcdio-paranoia, cdrdao, or the tracker logcheckers) and *be
    adaptable to their decision* — merging is their call. A **fork is the
    fallback**, taken only if upstream declines or stalls (§7 is the heavy
-   in-house-tree procedure if it ever comes to that).
+   in-house-tree procedure if it ever comes to that). *(For cyanrip this waits since
+   2026-11-03: the owner's rule is to send nothing more upstream until the items already
+   filed there are taken in, Part D.)*
 2. **Plan every gap — except the signed EAC log checksum.** That one is
    permanently off the table: emitting an EAC Rijndael-256 checksum over a
    non-EAC rip forges provenance (KDD-11/13, brief, CLAUDE.md). Not "hard" —
@@ -533,7 +535,9 @@ lowest-obligation route, and it's how we already use cyanrip/ffmpeg/flac/metafla
 > actually contributing; the headline (revised 2026-07-07 in the roadmap) is
 > that the honest first move on the pregap/INDEX-00 + HTOA gaps is to **help
 > land cyanrip PR #115**, with a Platterpus-side `cdrdao` subprocess
-> integration kept only as the fallback if #115 stalls indefinitely.
+> integration kept only as the fallback if #115 stalls indefinitely. *(2026-12-24:
+> neither is a move to make now. Posting upstream is on hold, Part D's opening box, and
+> the fork carries #115's pregap reader already.)*
 
 ---
 
@@ -562,7 +566,10 @@ lowest-obligation route, and it's how we already use cyanrip/ffmpeg/flac/metafla
 > 3. **Documentation is key.** Each patch carries a clear rationale and, upstream,
 >    an issue that explains the bug/enhancement before the PR.
 > 4. **PR-first, adaptable to the maintainer's call.** The fork is the fallback if
->    a PR is declined or stalls — not the goal.
+>    a PR is declined or stalls — not the goal. *(On hold since 2026-11-03: the owner
+>    waits for upstream to take in what was already filed before sending more. The rule
+>    is in Part D, *Filed, and the next notes held*. Meanwhile the fork carries the
+>    fixes.)*
 
 ---
 
@@ -846,6 +853,10 @@ the full encoder surface.
 
 #### Upstream issue text
 
+**Do not paste it yet:** the owner's rule of 2026-11-03 is to send nothing more upstream
+until the items already filed there are taken in (Part D's opening box). What follows is
+for the day that rule is lifted.
+
 The one paste-ready copy (the former `issue-encoder-opts.md`, moved here word for
 word on 2026-12-19, TASKS R395). **Before you paste it,** ask the maintainer about
 the flag's name (IRC `#cyanrip`, or this issue itself): the wiring touches the
@@ -914,6 +925,14 @@ Source-confirmed (2026-07-07, and re-verified 2026-07-21 that #115 is still open
   macOS private-libcdio-struct hack wanting `cdio_get_device_fd()`.
 
 #### The plan (PR-first; carry as a topic branch until it lands)
+
+> **Where this plan stands, 2026-12-24.** The *carry* half is done, on the
+> `platterpus-fork` branch itself and not on a `feat/pregap` topic branch: the fork
+> took in #115's reader on 2026-07-31 (`aaa08923`) with its own review fixes
+> (`cyanrip@773afa27:docs/pregap-carry.md`), and has since added a second method of
+> its own (Part C §2.2). The *engage upstream* half, steps 1 and 3, is **on hold**: the
+> owner's rule of 2026-11-03 (Part D) is to post nothing more upstream until the items
+> already filed there are taken in. That covers a test result on #115's page too.
 
 1. **Do NOT open a rival PR.** The highest-value action is to **engage #115**:
    build it in the `ripping` container, real-hardware smoke-rip a **known-pregap**
@@ -1002,6 +1021,17 @@ build tag. The branch is merged forward, never rebased (§1).
 > wording (§2.5). The text below is the record of what was asked. **New asks are §7**, and
 > the fork's own upstream items (24 to 33, drafted and not yet filed) are in the fork's
 > upstream issues list, `cyanrip@e665c9b4:docs/upstream/issues-to-file.md`.
+>
+> **Brought up to date, 2026-12-24.** Of §2, one ask is left: the encoder options of
+> §2.7, which wait on the owner's rule below. §2.1 to §2.5 are in the fork's `.39`
+> (`b01dfff`), the build Platterpus installs by default, and each section says where.
+> §2.6, a low one, the app answers itself by measuring the drive's cache.
+> The colon fix of §2.7 was made by upstream itself. §7's asks are all answered. The
+> fork's list of items for upstream has grown to 40: 1 to 23 are filed, 24 to 40 are
+> not (`cyanrip@dc63bb18:docs/upstream/issues-to-file.md`). **Nothing here is to be
+> sent upstream now:** the owner's rule of 2026-11-03 is to wait until upstream has
+> taken in what was filed (Part D, *Filed, and the next notes held*). Where a section
+> below gives its route as *Upstream PR*, read it as the advice of 2026-07-31.
 
 > **What this is.** The maintainer's request, verbatim: *"if we need to improve
 > cyanrip, make a file for that and we can start that too."* So this is the
@@ -1196,9 +1226,9 @@ and rebase onto whatever upstream lands. **Flag early if #148's output is a
 unitless linear amplitude** — our parser requires an explicit `dBFS` or `%` unit
 and would refuse it (see the constraints below).
 
-**Platterpus side — ✅ DONE (v0.5.19), waiting on the fork.** The reader is
-already written and shipped, so a fork that prints this line fills EAC's row with
-no further Platterpus change. *(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `    Sample peak level: %.1f%% (%.1f dBFS)` (`cyanrip@891c79e:src/cyanrip_log.c:574`), and our reader takes it.)* `parsers/cyanrip_log.py` accepts **two** shapes,
+**Platterpus side — ✅ DONE (v0.5.19); the fork's side is delivered too.** The reader
+was written and shipped first, so that a fork printing this line would fill EAC's row
+with no further Platterpus change. *(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `    Sample peak level: %.1f%% (%.1f dBFS)` (`cyanrip@891c79e:src/cyanrip_log.c:574`), and our reader takes it. 2026-12-24: the approved build is `.39`, and it prints the same line, `cyanrip@b01dfff:src/cyanrip_log.c:1014`.)* `parsers/cyanrip_log.py` accepts **two** shapes,
 because the upstream print site is unread and cyanrip's own log uses both styles:
 
 ```
@@ -1261,7 +1291,8 @@ no pre-gap row**. The likely origin of the error: the committed baseline file
 contains **two concatenated EAC logs** (extractions timestamped 20:01 and 20:02,
 each with its own `==== Log checksum … ====`), so a naive count over the whole
 file doubles everything — 20 pre-gap lines, 28 peak lines, 28 speed lines. Per
-log it is 10 / 14 / 14. See §6.
+log it is 10 / 14 / 14. See §6. *(2026-12-24: all three places now say ten. The
+session log and changelog entries of that time have since moved to `docs/archive/`.)*
 
 **Affects.** **RECORD only** — and this one deserves the clearest statement of
 the four, because "EAC detects gaps we don't" *sounds* like an audio claim.
@@ -1281,6 +1312,7 @@ Two facts worth having:
 - **`master` has no `pregap.c`** (**read**, 2026-07-31: I listed `src/` and it
   contains `accurip.c … version.h` with no `pregap.*`). So #115 is still
   unmerged as of today — consistent with the roadmap's 2026-07-21 re-check.
+  *(2026-12-24: still so at `648b1dd`, the newest upstream commit the fork holds.)*
 - **The print site already exists.** `src/cyanrip_log.c`'s `print_offsets()`,
   called from `cyanrip_log_track_end()`, already has both branches (**read**):
   `"    Pregap LSN:  %i (duration: %s)\n"` and `"    Pregap LSN:  none\n"`.
@@ -1296,7 +1328,8 @@ pinned integration branch instead of the 2-year-old COPR tag).
 **Route.** **Soft-fork carry + upstream support.** Carried on the fork's
 `platterpus-fork` integration branch (the plan named a `feat/pregap` topic branch
 and a `platterpus` branch; neither exists — `git ls-remote`, 2026-09-30). Do **not**
-open a competing PR (soft-fork §3.1, §5).
+open a competing PR (soft-fork §3.1, §5). *(The carry is done. The upstream half,
+posting a test result on #115, waits on the owner's rule of 2026-11-03, Part D.)*
 
 **Platterpus side.** Essentially nothing — the `.cue` is consumed verbatim and
 `pregap_sectors` is already parsed. **One exception, found while assembling this
@@ -1306,6 +1339,14 @@ It was latent only while no build reported pre-gaps; **the pinned fork now does*
 (round 29's Full-run logs on `.18` carry `Pregap length:` and `Pregap source:`,
 `docs/handshake/artifactsround29/`), while upstream `master` still does not (the
 fork's mirror of it, at `f8ebf48f`, has no `Pregap source` line in `src/`).
+
+**What the fork added beyond #115.** Where the sub-channel search leaves one sector
+undecided, `.38` reads that sector again as raw P-W sub-channel data, a second method
+as EAC has (§7, F2). On the reference disc's track 9 that still left most rips
+undecided between 94 and 95 frames. `.40`, the build under test in round 47, decides
+it from the reads that failed their check by one bit: the owner's run of 2026-12-23
+read 95 frames in all 81 logs that hold the track (`docs/eac-parity.md`, *The pregap
+record*).
 
 ---
 
@@ -1365,9 +1406,9 @@ comparable to EAC's. Say the definition in the log or the number is noise.
 touches no drive behaviour, cannot affect correctness, and "how long did this
 take" is a question every user of a slow CD ripper has.
 
-*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `    Extraction speed:  %.*fx` and `    Elapsed:            %.2f s` (`cyanrip@891c79e:src/cyanrip_log.c:610-612`), and our reader takes it.)*
+*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `    Extraction speed:  %.*fx` and `    Elapsed:            %.2f s` (`cyanrip@891c79e:src/cyanrip_log.c:610-612`), and our reader takes it. 2026-12-24: the approved build is `.39`, and it prints both lines, `cyanrip@b01dfff:src/cyanrip_log.c:1063-1066`.)*
 
-**Platterpus side — ✅ DONE (v0.5.19), waiting on the fork.** We already measure
+**Platterpus side — ✅ DONE (v0.5.19); the fork's side is delivered too.** We already measure
 and record whole-rip elapsed ourselves (`rip_timing.py` → the `timing` block in
 `.platterpus.json`), so only the per-track row needs cyanrip — and the reader for
 it is shipped. `parsers/cyanrip_log.py` reads **both halves** of what §2.3
@@ -1479,10 +1520,10 @@ of shell on the rig (§5).
 **Route.** **Upstream PR** if confirmed; **closed with a note** if the line is
 already in the log file.
 
-*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints an indented `  Secure re-read:` row for every track (`converged after N reads`, `did NOT converge after N reads (repeat limit hit)`, `not attempted`) (`cyanrip@891c79e:src/cyanrip_log.c:629-637`), and our reader takes it.)*
+*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints an indented `  Secure re-read:` row for every track (`converged after N reads`, `did NOT converge after N reads (repeat limit hit)`, `not attempted`) (`cyanrip@891c79e:src/cyanrip_log.c:629-637`), and our reader takes it. 2026-12-24: `.39`, the approved build now, has three more forms, for a time limit, a stop on request, and a read that matched AccurateRip, `cyanrip@b01dfff:src/cyanrip_log.c:1093-1117`.)*
 
-**Platterpus side — ✅ DONE (v0.5.19), waiting on the fork.** The reader handles
-all three states the verdict has, and **indentation is the discriminator**:
+**Platterpus side — ✅ DONE (v0.5.19); the fork's side is delivered too.** The reader
+handles all three states the verdict had then, and **indentation is the discriminator**:
 
 ```
     Secure re-read:  2 out of 2 matches          # a purpose-written row
@@ -1537,7 +1578,11 @@ infer it (the test `test_does_not_fabricate_read_mode_or_c2_pointers` exists to
 stop exactly that inference, and it has already correctly blocked one attempt).
 
 **Affects.** **RECORD only** — and on the reference rig, *nothing at all*: the
-drive reports C2 unsupported, so the row is already filled.
+drive reports C2 unsupported, so the row is already filled. *(Corrected 2026-11-11 by
+the fork's C2 probe: that line is what the drive's capabilities page declares, not what
+the drive can do. The BDR-209D returns C2 pointers when it is asked for them
+(`src/platterpus/c2_declaration.py`). The row's `No` is still right, because an
+ordinary rip never asks.)*
 
 **The upstream change — deliberately the small half, not the big one.** Two
 different asks live here and only one is worth making:
@@ -1560,9 +1605,9 @@ may reasonably be declined. Cheap enough to try alongside something else, and
 this is the one item where a soft-fork-only patch would be a defensible outcome
 rather than a failure.
 
-*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `C2 errors:      supported by drive, not used` on a C2-capable drive (`cyanrip@891c79e:src/cyanrip_log.c:927-928`), and our reader takes it.)*
+*(Status 2026-10-19: delivered by the fork, not upstream. The pinned `.23` prints `C2 errors:      supported by drive, not used` on a C2-capable drive (`cyanrip@891c79e:src/cyanrip_log.c:927-928`), and our reader takes it. 2026-12-24: since `.32` the line says where the answer comes from, `declared supported by drive (capabilities page), not used` or `not declared by drive (capabilities page, not measured)`, and our reader takes both wordings, `docs/dependency-contracts.md`.)*
 
-**Platterpus side — ✅ DONE (v0.5.19), waiting on the fork.** The branch is
+**Platterpus side — ✅ DONE (v0.5.19); the fork's side is delivered too.** The branch is
 shipped: `supported by drive, not used` (also `unused` / `never used`) maps to a
 truthful **No** for EAC's `Make use of C2 pointers`, filling the row on a
 C2-capable drive instead of labelling it.
@@ -1574,6 +1619,8 @@ what the rip *did*. That distinction is the whole reason the row is honest, and
 
 There is no affirmative branch, on purpose: libcdio-paranoia never consumes C2
 pointers, so a "used" line would contradict the engine. **Do not print one.**
+*(Since `.37` the fork has a flag of its own, `--read-c2`, that reads the pointers as
+evidence and says so on this line. Only the app's drive tests send it, never a rip.)*
 
 ---
 
@@ -1705,6 +1752,15 @@ is no cyanrip value to print, so the row stays labelled. **Unverified** reasonin
 about EAC's exact semantics; the conclusion (nothing for cyanrip to report) is
 robust either way.
 
+*Overtaken by the fork, 2026-12-24.* The fork found two things it could report. From
+`.26` every log carries what the drive's own capabilities page declares
+(`Accurate stream:`), and our row prints that, worded as *not determined* and never as
+EAC's `Yes`, because a declaration is not a use (`eac_log_export._accurate_stream_row`).
+From `.38` a separate flag measures it (`--measure-accurate-stream`): on the BDR-209D on
+2026-12-14, 4 of 4 re-reads lined up byte for byte with the first. An ordinary rip does
+not send that flag. The reasoning above still holds for paranoia itself, which neither
+asks for accurate stream nor depends on it (`docs/eac-parity.md`, row 16).
+
 Tempting and refused: inferring "not accurate stream" from a non-zero
 `OVERLAP:` count. That is the same survey-grade inference the C2 test correctly
 blocked in §2.5 — a plausible mechanism is not a measurement.
@@ -1724,7 +1780,10 @@ upstream change wanted, and the dependent Platterpus task took the cheap path.
 AccurateRip database, so what we observed under `-l` was `not found` — a
 *positive* confidence value under `-l` has still never been seen. The machinery
 demonstrably runs; the happy path is unobserved. That is a one-disc hardware
-check (§5), not an upstream ask.
+check (§5), not an upstream ask. *(Closed by the Full acceptance run of 2026-11-03: a
+`-l 1` rip of the reference disc, which AccurateRip lists, ended `Tracks ripped
+accurately: 1/14`, so a match was found under `-l`; our round 37 lap 6 S12 (c), which
+the fork confirmed in its lap 7 S4.)*
 
 #### 3.4 A literal two-pass Test & Copy — no ask
 
@@ -1744,6 +1803,14 @@ refused. Full analysis: `docs/eac-parity.md`.
 ---
 
 ### 4. Start here — the ranked recommendation
+
+> **This was the recommendation of 2026-07-31. Do not start here today (2026-12-24).**
+> The owner's rule of 2026-11-03 is to send nothing more upstream until the items filed
+> as upstream's issue 167 are taken in (Part D). And most of the table is done, in the
+> fork: rows 1, 3, 4, 5 and 6. Row 2 was fixed by upstream itself. Row 7, the encoder
+> options, is the one ask left. Row 1, called the best first contribution below, must
+> not be opened as a pull request at all: two were already open upstream (§2.1). The
+> table and its reasons are kept because they say why each ask was ranked as it was.
 
 | # | Ask | Affects | Effort | Route | Odds |
 |---|---|---|---|---|---|
@@ -1799,6 +1866,16 @@ the exact request open since 2015 are not first contributions.
 ### 5. What we would need from the maintainer
 
 Nothing here is code — these are decisions and rig time, in rough priority order.
+
+> **All eight are settled; nothing on this list is asked today (2026-12-24).**
+> (1) Decided: the owner filed items 1 to 23 themselves on 2026-10-16, then set the
+> rule to wait (Part D). (2) The fork has its own sessions, with a C build. (3) The
+> fork found the print site and prints the line (§2.1). (4) The fork writes the
+> `Secure re-read:` line into the log (§2.4). (5) Decided the week before, by
+> `PLANNING.md` KDD-32: the container builds the fork from a pinned commit. (6) Seen
+> on 2026-11-03 (§3.3). (7) Not needed: the BDR-209D returns C2 pointers when asked,
+> although its capabilities page does not declare them (§2.5). (8) The count is
+> corrected in all three places (§6.1).
 
 1. **A go/no-go on opening upstream issues + PRs at all**, and under whose
    GitHub identity. Everything in §4 is a public contribution to someone else's
@@ -1859,9 +1936,15 @@ project that cites a wrong count in three places has a smaller problem than the
 one it thinks it has, and the wrongness would surface the first time somebody
 re-derived it.
 
+*(Corrected in all three, checked 2026-12-24: `docs/eac-parity.md` says 10 of 14 and
+names the four tracks without one, and the session log and changelog entries, now in
+`docs/archive/`, say ten and why the count was wrong.)*
+
 *Worth noting for anyone else reading that baseline:* the file being two logs is
 itself undocumented in `output_reference/EAC_flac/README.md` as far as this pass
-saw, and it is a trap for any future script that counts rows.
+saw, and it is a trap for any future script that counts rows. *(2026-12-24: that
+README is `output_reference/README.md`, and it still does not say so.
+`docs/eac-parity.md` does, beside the row count.)*
 
 #### 6.2 The quoted `REPLAYGAIN_TRACK_PEAK` value does not exist in the repo
 
@@ -1877,6 +1960,11 @@ values over full scale is a much stronger argument than one, and every one of
 them is in a committed file.
 
 #### 6.3 Our `Pre-gap length` formatting is probably wrong (latent)
+
+> **Fixed since (checked 2026-12-24).** `eac_log_export._pregap_line` prints truncated
+> hundredths of a second, and `tests/test_eac_layout_parity.py` holds both halves: that the
+> real EAC log's ten values are hundredths, and that our row prints the deciding one,
+> `0:00:01.96`, as EAC does. The rest of this section is the finding as it was written.
 
 Found while checking §2.2, and it matters *only* once cyanrip starts reporting
 pre-gaps — i.e. it becomes live the moment PR #115 lands, which is exactly when
@@ -1969,7 +2057,7 @@ so this list is handed over as a file and the fork decides what to take; nothing
 handshake statement until a lap carries it. Where the fork already tracks the item, its id
 from the fork's `docs/OPEN-ITEMS.md` is named, read at `cyanrip@e665c9b4`.
 
-**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What was left that day was hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322. *2026-12-23:* the fork has closed all five, by a run or as not reachable on this rig (`cyanrip@794f06fe:docs/handshake/STATUS.md:11`). On the Full acceptance run of 2026-12-19 the re-read decided track 9's pregap, at 95 frames, in two whole-disc rips and left it undecided in the others, and the tray opened by its own button under a held lock (our R223). R322 is still open.
+**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What was left that day was hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322. *2026-12-23:* the fork has closed all five, by a run or as not reachable on this rig (`cyanrip@794f06fe:docs/handshake/STATUS.md:11`). On the Full acceptance run of 2026-12-19 the re-read decided track 9's pregap, at 95 frames, in two whole-disc rips and left it undecided in the others, and the tray opened by its own button under a held lock (our R223). R322 is still open. *2026-12-24:* R322 is done, its last part being the C2 result kept in the drive's profile (F10; `src/platterpus/c2_result.py`). Of our side only R223 (F5) has anything left: what the tray does after a killed rip. And `.40`, under test in round 47, decides track 9's pregap (F2; §2.2).
 
 | # | Ask | Why | The fork's id | The fork's answer (their round 43 lap 1) | State, 2026-12-09 |
 |---|---|---|---|---|---|
@@ -2007,6 +2095,27 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 
 ## Upstream-PR roadmap (contributor instructions)
 
+> ### ⚠ On hold since 2026-11-03: post nothing upstream now
+>
+> **The rule.** The owner, 2026-11-03: *"we sent notes before. You can give details for
+> the next notes to send, but we will wait for the old ones to be included"*. The old
+> ones are items 1 to 23, filed on 2026-10-16 as
+> <https://github.com/cyanreg/cyanrip/issues/167>. Until upstream takes them in, nothing
+> more goes there: no issue, no pull request, and no comment, a test result on pull
+> request #115 included. The owner gave the rule and not a reason; the plain one is
+> that upstream is run by volunteers, and a second batch on top of an unread first one
+> only gives them more to read. Only the owner lifts the rule, and only the owner
+> posts.
+>
+> **What to do instead.** Write the next notes and keep them ready: *Filed, and the next
+> notes held*, below. Platterpus does not wait on any of it, because its own fork
+> carries the fixes, #115's pregap reader among them.
+>
+> **How to read the rest.** The ranked list, the boxes of July 2026 and Orders 1 to 4
+> are the advice of that month, kept for their reasons and for the day the rule is
+> lifted. Where one of them says to post, open or comment, that is history, not an
+> instruction.
+
 > **Update (2026-07-24, KDD-32 — fork is now the committed INDEX-00 mechanism):**
 > the maintainer directed that the soft-fork be the path for the upstream fixes
 > Platterpus needs, with the **EAC INDEX-00 pre-gap gap** as the driver. Order 1
@@ -2016,6 +2125,10 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 > instead of the 2-year-old v0.9.3.1 COPR tag — which alone yields INDEX-00 cue
 > metadata (`master` already emits it) and carries PR #115 for exact pregaps +
 > HTOA. See PLANNING **KDD-32** and Part B §3.1 + §4.
+>
+> *(Done since: the container builds the fork from a pinned commit, `FORK_PIN` in
+> `src/platterpus/deps/fork_source.py`, and that build carries #115's reader. The
+> action it calls unchanged, Order 1, is now on hold.)*
 
 > **Update (2026-07-08, soft-fork decision):** two prepared, higher-readiness
 > cyanrip contributions now exist *alongside* this ranked list — the `-a`/`-t`
@@ -2053,7 +2166,9 @@ by the owner, as one issue, <https://github.com/cyanreg/cyanrip/issues/167>. **T
 owner's rule, 2026-11-03:** *"we sent notes before. You can give details for the
 next notes to send, but we will wait for the old ones to be included"*. So nothing
 more is filed until upstream has taken #167's items in; what follows is the next
-batch, ready, and filed by the owner when that happens.
+batch, ready, and filed by the owner when that happens. Upstream had not replied when
+the page was last read for us, on 2026-10-19 (`TASKS.md` R29). A Platterpus session has
+no access to upstream's tracker, so the owner watches it.
 
 **Ready (the fork's list, items 24 to 28,** generated in the fork's
 `cyanrip@239adda:docs/upstream/issues-to-file.md` by `tools/gen-upstream-issues.py`, each with a
@@ -2067,28 +2182,58 @@ reproduction, read against upstream `master` at `648b1dd` and the fork's fix):
 | 27 | A value the log echoes can start a line of its own (a newline or U+0085 in a tag) | `46cec2a` |
 | 28 | A path over 1,003 bytes is cut there, extension and all (`AV_BPRINT_SIZE_AUTOMATIC`) | `cfd738e` |
 
+**Added since, items 29 to 40** (the same list, read 2026-12-24 at
+`cyanrip@dc63bb18:docs/upstream/issues-to-file.md`). The fork also keeps items 24 to 40
+as two comments ready to paste on #167, `comment-items-24-to-32.md` and
+`comment-items-33-to-40.md` in the same folder, and its open item OW-8 lists them as
+ready for the owner. Ready is not the same as due: the rule above decides when.
+
+| Item | Title | Fork's fix |
+|---|---|---|
+| 29 | `C2 errors: unsupported by drive` is printed for a disc image, and for a drive that returns C2 pointers | `8499890`, `819c735`, `372706f`, `faec396` |
+| 30 | A disc change mid-rip is reported as `Error ripping: Invalid argument` | `30f1646`, `819c735` |
+| 31 | `Embedded cover art:` names the cover that was asked for, not what the file holds | `443cbeb` |
+| 32 | A cover whose codec parameters carry extradata, such as an AVIF, aborts the rip with a double free | `af89fcc` |
+| 33 | A failed AccurateRip query can print a line holding only `!`, and log `AccurateRip: disabled` | `55bd3235`, `7a318ecb` |
+| 34 | A JPEG XL cover, and four other formats, are saved under an extension no muxer takes, stopping the rip before its first track | `7eb7f28`, `443cbeb` |
+| 35 | `-f` never tests an offset of 0, and asks libcdio for each track by its position | `8610f3c` |
+| 36 | A metadata key reaches the CUE sheet as typed, so an `-a` key can break its `REM` line or start a line of its own | `52ebaff` |
+| 37 | `Appended:` and `Prepended:` count frames and call them silence, so 667 samples of silence are logged as `2 frames of silence` | `b7d0929` |
+| 38 | `-f`'s scan reads up to 2,348 bytes past the end of its buffer | `80981d3` |
+| 39 | A cover fetched by URL leaks that URL, which LeakSanitizer reports at exit | `f0bcf346` |
+| 40 | A second Ctrl-C kills cyanrip by the signal: `signal()` gives a one-shot handler in upstream's own build | `cbe9be3f` |
+
 **Candidates from the Full acceptance run of 2026-11-03, not yet ready.** Each goes on the
 list only once the fork confirms it holds on upstream's own code, not only on the
 fork's (`docs/cyanrip-handshake.md` §7.7e: an upstream defect is the easiest to
 misattribute, because the fork is the binary in front of us). Asked in our round 37
-lap 6 S12.
+lap 6 S12. **The fork confirmed all three readings of its own build** (its round 37
+lap 7 S4) and changed each since, as each line below says; none of the three is on its
+list for upstream (items 1 to 40, read 2026-12-24).
 
 - **The footer's tally counts the whole disc on a rip of some tracks.** `-l 1`
   prints `Tracks ripped accurately: 1/14`. Upstream's line is the same one:
   `cyanrip_log.c:366` at `648b1dd` divides by `ctx->nb_tracks`. Item 26 covers data
-  tracks only; this is its other half.
+  tracks only; this is its other half. *(The fork now divides by the audio tracks the
+  rip was asked for, `cyanrip@b01dfff:src/cyanrip_log.c:1791-1798`.)*
 - **`-H` on a disc without HDCD writes quieter audio under a CRC taken before the
   filter.** Track 1 peaked at -6.3 dBFS with `-H` against -0.5 dBFS without, with
   the same CRC and `accurately ripped`. Upstream has the same filter path
   (`cyanrip_encode.c`); the fork is asked whether libavfilter's `hdcd` output level
-  is the cause.
+  is the cause. *(It is: the filter puts full scale at -6.02 dBFS. The fork's `--help`
+  now says so beside `-H`, and a `Filtered:` line in the log says the checksums are of
+  the read, before the filter. Our rips do not send `-H`.)*
 - **A cancelled rip counts the cancel as a ripping error** (`Ripping errors: 1`).
-  Not yet traced in upstream's source.
+  Not yet traced in upstream's source. *(The fork still counts it, and now names each
+  part of the count, `1 track not finished` among them,
+  `cyanrip@b01dfff:src/cyanrip_log.c:498-560`.)*
 
 Not for upstream: `Track N read with errors.` beside `Ripping errors: 0` is the
 fork's own securing-pass wording (no such line at `648b1dd`), and the cue's missing
-`INDEX 00` for an undecided pregap comes from the fork's pregap search; both are
-asked of the fork (round 37 lap 6 S11 and S12).
+`INDEX 00` for an undecided pregap comes from the fork's pregap search; both were
+asked of the fork (round 37 lap 6 S11 and S12), and both are answered: a
+`Secure re-reads:` line names the tracks that never agreed, and the cue writes
+`INDEX 00` with a `REM PREGAP_UNDECIDED` beside it (Part C §7, F1).
 
 ### The one question you asked first: "do I need to be a collaborator?"
 
@@ -2124,6 +2269,11 @@ Rare exceptions (none block the work actually recommended below):
 
 ### The ranked list at a glance
 
+*July 2026's list, on hold (the box at the top of this Part). Read its first two rows
+with this in mind: the fork carries #115's reader, so our builds detect pregaps today.
+HTOA, audio hidden before track 1, is out of scope for Platterpus (`docs/eac-parity.md`,
+Part F3 row 25), so the `cdrdao` fallback has nothing left to do.*
+
 | # | Gap | Where | Verdict | Effort | Odds |
 |---|-----|-------|---------|--------|------|
 | — | **gap / INDEX-00 pregap + HTOA** | **Platterpus-side `cdrdao` integration** | **Fallback if #115 stalls** (see the 2026-07-07 update box) | Moderate | N/A — lands in our repo |
@@ -2134,12 +2284,13 @@ Rare exceptions (none block the work actually recommended below):
 | 4 | C2 error pointers (+ cache-defeat line) | libcdio-paranoia → cyanrip | **Skip** (keep deferred) | Hard (2-repo) | Very low |
 | — | tracker recognition via a recognized ripper | **Re-add the previous backend (Platterpus-side)** | Fallback, hardware-gated | Moderate | N/A — no PR |
 
-The single highest-value *action* (revised 2026-07-07 — see the update box
-below) is **supporting cyanrip PR #115** (Order 1). The un-numbered top row —
-the **cdrdao integration, a Platterpus task, not a contribution** — closes the
-same two gaps with zero upstream dependency, but it is now the
-**no-upstream-dependency fallback** kept for if #115 stalls indefinitely, not
-the first move.
+As of 2026-07-07 the single highest-value *action* (see the update box below) was
+**supporting cyanrip PR #115** (Order 1). It is not the action now: the owner's rule
+is to wait. The un-numbered top row — the **cdrdao integration, a Platterpus task, not
+a contribution** — closes the same two gaps with zero upstream dependency. It was the
+**no-upstream-dependency fallback** kept for if #115 stalls indefinitely, not the
+first move. The fork's carry of #115 has since closed the pregap gap without it, and
+HTOA is out of scope.
 
 ---
 
@@ -2179,8 +2330,19 @@ the first move.
 >   (jp-sarte's #130 landed ~3.5 months out; some PRs sit 1–2 years; #115 is
 >   open and actively reviewed). The two non-default branches
 >   (`accurip_test`, `deemphasis`) are dead/superseded — ignore them.
+>
+> *(2026-12-24: "help land #115" is on hold with the rest of this Part. #115's code was
+> last committed to on 2025-11-28, and the newest upstream commit the fork holds,
+> `648b1dd`, does not have it. The fork also records upstream pull request 153, which
+> builds on #115 and had moved to `ca3ab44` on 2026-11-10,
+> `cyanrip@773afa27:docs/upstream/carried-patches.md`. Whether either is open today was
+> not checked: a session here has no access to upstream's tracker.)*
 
 ### DO-LATER / FALLBACK (no upstream PR) — cdrdao integration for pregap/INDEX-00 + HTOA
+
+**Not needed today (2026-12-24):** the fork the app installs carries #115's reader and a
+second method of its own, so the pregap gap is closed in our builds, and HTOA is out of
+scope. No `cdrdao` code was written. Kept in case that carry ever has to be dropped.
 
 **Reconsidered (see the update box above): prefer landing cyanrip PR #115 over
 this.** Keep this only as the fallback if #115 stalls. It is not a contribution —
@@ -2213,7 +2375,16 @@ compatible with our GPL-3.0 GUI. This is *exactly how the previous backend obtai
 
 ---
 
-### Order 1 — support cyanrip PR #115 (don't open a competing PR)
+### Order 1 — support cyanrip PR #115 (don't open a competing PR) — ON HOLD
+
+> **On hold since 2026-11-03, and its pregap half is met another way.** Do not post on
+> #115's page, step 4 and step 5 below included: the owner's rule is to wait until the
+> notes already sent upstream are taken in. Platterpus does not lose by waiting. The
+> fork took in #115's reader on 2026-07-31 and fixed three defects in it, and the
+> hardware runs since have used it on the BDR-209D; their logs are filed on the
+> `evidence` branch. When the rule is lifted, those logs are the hardware result this
+> Order wanted to post, and the three fixes are written up in
+> `cyanrip@773afa27:docs/pregap-carry.md`. The rest of this Order is July 2026's advice.
 
 - **Gap:** gap/INDEX-00 pregap detection **and** HTOA — two of six gaps, both
   addressed by one *existing, live* PR.
@@ -2239,20 +2410,27 @@ compatible with our GPL-3.0 GUI. This is *exactly how the previous backend obtai
      disc. Capture the **log + per-track CRCs** — text artifacts only, **never
      audio** (Critical rule #8).
   4. On the PR page, post your build result + BDR-209D hardware-test outcome.
-     This is genuinely wanted signal.
+     This is genuinely wanted signal. **(Not now: on hold, above.)**
   5. If you find a bug, offer a fix as a suggestion/commit against the PR branch
-     (coordinate with UltraFuzzy) — *not* a rival PR.
+     (coordinate with UltraFuzzy) — *not* a rival PR. **(Not now: on hold.)**
   6. Be adaptable to cyanreg's merge decision and his osx/mmc split request.
   7. **Do not let this block you** — the cdrdao integration above gives the same
-     two gaps *now*, independent of #115 landing.
+     two gaps *now*, independent of #115 landing. *(It never did block us: the fork
+     carries #115.)*
 - **Release caveat:** cyanrip's last *tag* is v0.9.3.1 (~2 years old) though
   master moves. If #115 merges you'd consume it from **master** in the `ripping`
   container, not a release tag — an explicit maintenance choice to make, not an
-  automatic win.
+  automatic win. *(The choice was made on 2026-07-24, `PLANNING.md` KDD-32: the
+  container builds the fork at a pinned commit.)*
 
 ---
 
 ### Order 2 — a stable, machine-parseable cyanrip log (only if you commit to #3)
+
+*On hold with the rest of this Part, and met in the fork: it publishes which log lines
+are stable, and what each means, as its provider contract, `PROVIDER-CONTRACT.md` in its
+repository, and writes a `--diagnostics` record in JSON. What follows is about upstream's
+log, as read in July 2026.*
 
 - **Gap:** the prerequisite half of tracker recognition — cyanrip has no stable,
   documented, versioned log schema a logchecker could reliably key on.
@@ -2279,6 +2457,8 @@ compatible with our GPL-3.0 GUI. This is *exactly how the previous backend obtai
 ---
 
 ### Order 3 — add cyanrip to the OPSnet/Logchecker allow-list
+
+*Skipped, as it recommends, and on hold with the rest of this Part.*
 
 - **Gap:** the allow-list half — the OPS/Orpheus logcheckers gate on a *known
   ripper name*; cyanrip isn't on the allow-list so it auto-scores 0.
@@ -2314,6 +2494,11 @@ compatible with our GPL-3.0 GUI. This is *exactly how the previous backend obtai
 
 ### Order 4 — C2 per-sector error counts *(the cache-defeat half shipped in v0.5.8 — KDD-29 — and needed no upstream change)*
 
+*Skipped upstream, as it recommends, and done in the fork with no change to
+libcdio-paranoia: since `.37` its `--read-c2` flag reads the C2 pointers with each sector,
+beneath the library, and keeps the positions in the `--diagnostics` record. The app's drive tests send it, a rip never
+does.*
+
 - **Gap:** report EAC-style C2 status/counts. libcdio-paranoia deliberately
   *ignores* C2, even though libcdio's own MMC layer can already read it.
 - **Target:** a **two-project chain** — `github.com/libcdio/libcdio-paranoia`
@@ -2335,7 +2520,12 @@ compatible with our GPL-3.0 GUI. This is *exactly how the previous backend obtai
   strategy-doc §8 the BDR-209D reports **"C2 errors: unsupported by drive"** — so
   even a perfect C2 path yields *nothing on your own hardware*. C2 is a *speed*
   optimization at equal correctness; bit-perfection is already proven by CRC32 /
-  AccurateRip / CTDB.
+  AccurateRip / CTDB. **Corrected 2026-11-11:** the drive half was wrong. That line is
+  what the drive's capabilities page declares; the fork's C2 probe of that day found
+  that the BDR-209D returns C2 pointers when it is asked
+  (`src/platterpus/c2_declaration.py`), and on the owner's runs of 2026-12-23 it
+  flagged bytes in 24 of 30 drive-test records (`TASKS.md` R322). So "pointless on your own
+  drive" and "not the BDR-209D" below do not hold either.
 - **Recommendation:** **skip — keep deferred.** Highest-effort, lowest-acceptance
   item of all six gaps; pointless on your own drive; and it's a trust *signal*,
   not proof of correctness. Revisit only if a maintainer signals interest on #3
@@ -2385,7 +2575,8 @@ Neither consume nor contribute to it.
 
 ### Verify-before-you-invest checklist (uncertainties, honestly flagged)
 
-Everything above is point-in-time. Before spending build/test hours:
+Everything above is point-in-time. Before spending build/test hours, and only once the
+owner has lifted the rule at the top of this Part:
 
 - [x] **cyanrip PR #115** — **re-verified 2026-07-21: still OPEN**, titled *"Add
       pregap detection for physical CDs."* Latest activity 2025-11-28 (UltraFuzzy
@@ -2456,6 +2647,12 @@ never fake provenance — the signed EAC checksum stays permanently out of scope
 > here has been summarised away. But it is a **record**, not a map: it describes
 > defects that mostly no longer exist, and re-reading it as current is exactly the
 > silent decay this project writes rules about.
+>
+> **Where the cited artifacts are now (2026-12-24).** A path below such as
+> `docs/handshake/artifactsround08/…` names a folder whose files have moved to the
+> repository's `evidence` branch, at the same path; `main` keeps only each folder's
+> `README.md` (`docs/cyanrip-handshake.md` §7.4b). Line numbers into our own files are
+> those of the day it was written, 2026-08-14.
 >
 > **The one finding worth re-reading is §2, and for the opposite reason to the
 > others.** We could not see the delivered fix because the provider contract
@@ -3309,6 +3506,13 @@ Record-only; no audio, checksum, pregap or verdict consequence. The number reach
 
 ## 10b. An ask, not a finding: make your builds listable
 
+> **Answered, and built (checked 2026-12-24).** The fork makes no GitHub releases. It
+> publishes one file at the root of its branch, `release-manifest.json`, which names the
+> newest stable build and the newest beta, each with its commit and a counter to order
+> them by. `src/platterpus/deps/ripper_manifest.py` reads it, and *Settings → Change
+> cyanrip build…* lists what it names under the builds Platterpus knows itself; betas are
+> shown to a user who has ticked *Offer beta*. The text below is the ask as it was made.
+
 **This is the one thing in this document we want *from* you rather than
 something we found wrong.** It is a NEXT-ROUND ask under S-14 and blocks
 nothing.
@@ -3399,6 +3603,13 @@ The single largest finding of this exercise is not in the list above. It is that
 Of the 16 candidates we examined and dropped, the dominant cause was *already fixed at `ddf7ac3`* — the cache probe, the `Done;` verdict line, the pregap LSN row, ISRC in the appended-pregap cue branch, log/cue line buffering, the `\:` escape, the `Total time:` unit, the `Peak level:` rename, the partially-accurate denominator. Nine of your shipped fixes were still being described as open problems in our source comments, our ask list (now Part C of this file, then the former `cyanrip-upstream.md`), and our parity documents. In two cases (`docs/eac-parity.md:141`, `docs/dependency-contracts.md:327-331`) our documents promise users a preservation behaviour that we had not re-checked against your current defaults.
 
 That is a real cost to you: a consumer whose documentation lags by four rounds sends you work you have already done, and reasons about your behaviour from a snapshot. It is also a cost to us, because it is exactly the failure our own rules name — a map that is only ever wrong by omission, and nobody reviews a file for what is not in it.
+
+> **Done since (checked 2026-12-24).** (1) `tests/test_provider_contract_agreement.py`
+> finds the newest filed provider contract by itself, and its docstring keeps the story of
+> the hard-coded one. (2) The ask list was swept: Part C's status notes, the last on
+> 2026-12-24. (3) "This document is the current position" was true on 2026-08-14 and is
+> not now: it is a closed record. For what the fork's build prints today, read
+> `docs/dependency-contracts.md`.
 
 Three things we are doing about it, none of which needs anything from you:
 
