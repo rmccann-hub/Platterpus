@@ -1900,7 +1900,8 @@ Nothing here is code — these are decisions and rig time, in rough priority ord
 6. **A disc that is in the AccurateRip database, ripped as a subset (`-l`)** —
    closes D1b (§3.3) by observing a *positive* confidence under `-l` rather than
    a `not found`. Any already-verified disc with a couple of tracks deselected
-   will do. *(Rig time, small.)*
+   will do. *(Rig time, small.)* *(Done: the Full acceptance run of 2026-11-03 found a
+   match under `-l`; §3.3 above.)*
 7. **A C2-reporting drive, if one is ever to hand.** Without one, §2.5's payoff
    is unobservable on this rig — the BDR-209D reports C2 unsupported, so the row
    is already filled. Not worth buying hardware for. *(Opportunistic.)*

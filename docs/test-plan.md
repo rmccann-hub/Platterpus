@@ -1477,7 +1477,7 @@ a click, or `log.txt` has no `cyanrip exited` line.
 
 ### By hand 4 — [ ] See the desktop notification when a rip ends
 
-*The old B5.* The app's logs filed in this repository say it was sent after 27 rips. No
+*The old B5.* The records filed in this repository say it was sent after 28 rips. No
 record says that a person has seen one, and a log cannot know.
 
 1. In **Settings → Configure Platterpus…**, check that **Show a desktop notification when
