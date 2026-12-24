@@ -23,7 +23,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from platterpus import __version__, build_info, help_content, ripper_standing
+from platterpus import (
+    __version__,
+    build_info,
+    export_redaction,
+    help_content,
+    ripper_standing,
+)
 from platterpus.build_info import build_fingerprint
 from platterpus.deps import build_notes
 from platterpus.deps import manager as dep_manager
@@ -291,7 +297,7 @@ class AboutDialog(CenteredDialog):
             unchecked_note = dep_manager.describe_unchecked(report)
             ripper_banner = build_notes.ripper_banner(report)
         lit = _markdown_literal  # outside text, shown as written (R87)
-        return (
+        page = (
             f"# Platterpus\n\n"
             f"**Version {inventory['app']}**\n\n"
             f"{help_content.TAGLINE}\n\n"
@@ -313,6 +319,10 @@ class AboutDialog(CenteredDialog):
             f"- [Report an issue]({help_content.ISSUES_URL})\n"
             f"- License: {help_content.LICENSE_NAME}\n"
         )
+        # People copy this page into a problem report, and a home folder carries the
+        # person's name, so it is written `~`, as in every file we export (R426).
+        homes = export_redaction.this_machines_homes()
+        return export_redaction.redact_text(page, homes=homes)[0]
 
 
 class HelpDialog(CenteredDialog):

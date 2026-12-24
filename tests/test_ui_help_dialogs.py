@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from platterpus import __version__, help_content
@@ -25,6 +26,35 @@ def test_about_dialog_shows_version_and_paths(qapp: QApplication) -> None:
     assert "cyanrip binary:" in md
     assert help_content.REPO_URL in md
     assert "Python:" in md and "Qt:" in md
+
+
+def test_the_about_page_never_names_the_home_folder(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R426: the owner copied their About page to us on 2026-12-24, with seven
+    paths in it carrying their user name. It is the page a problem report starts
+    from, so its paths read `~/…`, tools' locations included."""
+    from pathlib import Path
+
+    from platterpus import build_info
+    from platterpus.ui import help_dialogs
+
+    home = "/var/home/somebody"
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: Path(home)))
+    monkeypatch.setattr(help_dialogs, "CONFIG_PATH", f"{home}/.config/x.toml")
+    inventory = build_info.component_inventory(None)
+    inventory["dependencies"] = {
+        "flac": {
+            "present": True,
+            "min_version_met": True,
+            "version": "1.5.0",
+            "version_text": "1.5.0",
+            "location": "/home/somebody/.local/bin/flac",
+        }
+    }
+    page = AboutDialog._build_markdown(inventory)
+    assert "somebody" not in page
+    assert "`~/.config/x.toml`" in page and "`~/.local/bin/flac`" in page
 
 
 def test_help_dialog_constructs(qapp: QApplication) -> None:
