@@ -259,9 +259,9 @@ def describe_rip_plan(
         total = f" ({disc_track_total} on the TOC)" if disc_track_total else ""
         lines.append(f"{PLAN_PREFIX}   Tracks (-l): whole disc{total}")
 
-    # --- The two flags we never send. Stated positively, because "it isn't in
-    # the plan" and "the plan forgot it" look identical to a reader, and the
-    # fork has asked for a `-j` record for several rounds.
+    # --- Two things stated outright, because "it isn't in the plan" and "the plan
+    # forgot it" look identical to a reader: the lookup that is always disabled,
+    # and the diagnostics record that is always asked for.
     lines.append(
         f"{PLAN_PREFIX}   MusicBrainz lookup (-N): ALWAYS disabled — Platterpus "
         "supplies the tags it already fetched (Critical rule #5)."

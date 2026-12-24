@@ -98,6 +98,10 @@ direct proof of bit-identity, stronger than a CRC32, and still pure text.
 ⚠️ **The `.log` is UTF-16 — do not re-encode or "fix" it.** See the log-encoding
 note above; converting it to UTF-8 silently broke the parity checker once.
 
+⚠️ **The file holds two complete EAC logs, one after the other**, so a script that
+counts rows counts everything twice: the disc has ten pre-gap rows, and the file has
+twenty.
+
 ### `EAC_mp3/` — 12/14. Kept for EAC's *encoder configuration* 🟡
 
 `eac_mp3_police_classics.log` / `.cue` (2026-06-25). **Not a clean baseline** —

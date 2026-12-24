@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Check an old rip (TASKS R204): AccurateRip and CTDB on FLAC files already on disk.
 
-On the owner's word of 2026-12-05 (*"Check an old rip"*): Tools → Check an old
+On the owner's word of 2026-12-05 (*"Check an old rip"*): File → Check an old
 rip… picks a folder from an earlier rip, by Platterpus or by anyone, and says per
 track and for the whole disc whether it is verified, wrong, or not in either
 database. When the checksums match only with the audio shifted, it says the rip

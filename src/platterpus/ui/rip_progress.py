@@ -1329,7 +1329,7 @@ class RipProgress(QWidget):
         error_positions: object | None = None,
         retried_tracks: object | None = None,
     ) -> None:
-        """Populate the AccurateRip table + verdict banner from a parsed log.
+        """Fill the verdict banner and the track table's results from a parsed log.
 
         ``error_positions`` (the report's ``disc.error_positions``) and
         ``retried_tracks`` (the worker's) let the track table say which tracks
