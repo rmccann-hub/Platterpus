@@ -640,6 +640,8 @@ class MainWindow(
         # unstubbed network call can hang the suite). None = the adapter's
         # real urllib fetcher.
         self._cover_art_fetcher: cover_art.Fetcher | None = None
+        # Set by closeEvent: a cover fetch waiting to ask again stops at once.
+        self._cover_fetch_stop: threading.Event = threading.Event()
         # Single daemon thread that runs all post-rip work (unknown-mode
         # tagging THEN cover art, sequentially — both shell out to metaflac
         # on the same FLACs, so they must not race). Stored so tests can
@@ -1175,6 +1177,7 @@ class MainWindow(
         # five seconds of Cancel left the drive reading with nothing left to stop
         # it. See `_stop_rip_on_shutdown`.
         self._rip_liveness_timer.stop()  # disarm the stall watchdog
+        self._cover_fetch_stop.set()  # no cover is asked for again (R425)
         self.cancel_rip_on_insert("the window is closing")  # never a rip at close
         self._disc_retry_timer.stop()  # no disc re-read may start during teardown
         # Disarm a pending library move — the folder simply stays in the output

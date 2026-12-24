@@ -1072,7 +1072,17 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `cyanrip-diagnostics/18` (`record_system.py`): `state`, `detail`,
 #      `system_state`, `os`, `release`, `machine`, `libcdio`,
 #      `libcdio_paranoia`. Additions only.
-REPORT_SCHEMA_VERSION: int = 58
+# v59 (2026-12-24, after 0.7.141 shipped v58; TASKS R425): the cover is asked for
+#      again when the connection fails (`adapters/cover_retry.py`). `cover_art`
+#      gains `tries` (requests made for the front cover, null when none was),
+#      `failed_tries` (each that brought no answer or no picture, in the
+#      dependency's own words, oldest first, kept when a later one worked) and
+#      `additional_failed` (one line per back-cover, booklet or picture-list
+#      request we got no answer to; before, only the app log had it). An
+#      `additional_failed` raises the info issue `additional_cover_art_missing`.
+#      `reason` and `error` mean what they did, for the last request. Additions
+#      only.
+REPORT_SCHEMA_VERSION: int = 59
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -3497,6 +3507,13 @@ def _cover_art(result: object | None) -> dict | None:
         # v50, still unreleased (TASKS R210): the embedded copy's resize under the
         # size limit, "3000×3000 to 1000×1000"; null when embedded as found.
         "embed_resized": getattr(result, "embed_resized", "") or None,
+        # v59 (TASKS R425): how often the front cover was asked for, null when it
+        # was not; each request that brought none, in the dependency's own words;
+        # and the back cover or booklet requests we got no answer to.
+        "tries": getattr(result, "tries", 0) or None,
+        "failed_tries": list(getattr(result, "failed_tries", []) or []) or None,
+        "additional_failed": list(getattr(result, "additional_failed", []) or [])
+        or None,
     }
 
 
@@ -4042,6 +4059,14 @@ def _issues(
             "cover_art_missing",
             cover_art.get("reason")
             or "the front cover could not be fetched or embedded",
+        )
+    if cover_art and cover_art.get("additional_failed"):
+        add(
+            "info",
+            "additional_cover_art_missing",
+            "the back cover or booklet could not be fetched, so the release may "
+            "have more pictures than were saved: "
+            + "; ".join(cover_art["additional_failed"][:3]),
         )
 
     # Tagging. `apply_track_tags` logged each per-file failure and returned the

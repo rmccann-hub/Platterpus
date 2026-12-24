@@ -1949,6 +1949,15 @@ New adapter behind a small interface (mirror `MusicBrainzClient` /
 `cover_art`). Query it on the host (Critical Rule #5: the GUI resolves the
 release, never the ripper's interactive prompt).
 
+If its result is written into a finished rip, one dropped connection must not cost
+the album that result (TASKS R425: three rips of one run kept no cover). Ask again
+as `adapters/cover_retry.py` does: only for a failed connection or a "not now"
+status, never for an answer; the waits on an event `closeEvent` sets, so closing
+the app never waits; and one time allowance for the whole job. Keep that allowance
+under the time the checks after it wait for the post-rip thread
+(`_SETTLE_TIMEOUT_S`): once that is up they read the FLACs whatever is being
+written to them. Record how often you asked.
+
 ### Add a menu action
 - **One home, in KDE's menu order** (TASKS R348, the owner's layout of
   2026-12-12): *File* (the files Platterpus made, Quit), *Rip* (the disc in
