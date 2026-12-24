@@ -123,7 +123,8 @@ _VERB_LIST: tuple[Verb, ...] = (
         None,
         "abort [reason] — stop the batch here. Two other verbs can end a run: "
         "`abort-if-failed`, on a failure in its own section, and a `wait-for-rip` "
-        "that runs out with the rip still reading",
+        "that runs out with the rip still reading. So can the drive: a run whose "
+        "drive has gone waits ten minutes for it, then stops",
     ),
     Verb(
         "abort-if-failed",

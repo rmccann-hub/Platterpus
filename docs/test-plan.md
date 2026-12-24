@@ -292,6 +292,29 @@ full text in git history. Parity checklist: **Test 8**.)*
   it (the drive force-stops and *ejects*), insert a new CD → *Expected:* the new
   disc is auto-detected. (Backed by `drive_media.probe_disc_status` /
   `MediaWatcher`; the ioctl is the hardware-gated piece — validate here.)
+- **A drive that goes away and comes back (TASKS R418):** with a disc read, a
+  release chosen and one title edited, unplug the drive (a USB drive's cable, or
+  a SATA drive's power). *Expected:* after ten seconds or so, not before, the
+  Drive line and the drive's entry in the list say `⚠ … is not answering`; the
+  album stays on screen and the window never freezes. Plug it back in.
+  *Expected:* within a few seconds the warning goes, the disc is read again, and
+  the release and the edit are still there. If Linux gave the drive another name
+  (`ls /dev/sr*`), the list shows the new one. Then hold the drive with another
+  program for a minute (`cat /dev/sr0 > /dev/null`): *Expected:* no warning. Time
+  how long the drive takes to be listed again after it is plugged in: ten seconds
+  is the kernel's own allowance, not a measurement of this rig.
+  (`drive_presence.read_presence` and `drive_watch.ABSENCE_CONFIRM_S` are the
+  hardware-gated pieces.)
+- **A drive that goes away during a test run (TASKS R419):** start *Repeat rips
+  ×5*, and pull the drive's cable while the first rip reads. *Expected:* the rip
+  ends with its own error, and no later step starts; the *Your turn* window asks
+  for the drive's power and cable. Plug it back in within ten minutes.
+  *Expected:* the disc is read again and the run goes on, with a line saying how
+  long the drive was gone. Then do it again and leave it unplugged. *Expected:*
+  after ten minutes the run stops with one sentence naming the drive, and the
+  bundle is packed. What only hardware shows: whether a drive that drops off its
+  SATA link disappears from `/dev` at once or reads `offline` first, and how the
+  ripper ends when it does.
 - **Incremental report on a hard stop:** start a rip; after a few tracks finish,
   **kill the app hard** (`kill -9` the process, or pull power). *Expected:* the
   album folder still has a `<album>.platterpus.json` with `outcome.status:

@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (215):
+**`src/platterpus/`, the top level** (217):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`, `appimage_integration.py`,
 `atomic_write.py`, `build_info.py`, `bundle_integrity.py`, `c2_declaration.py`, `c2_positions.py`, `c2_result.py`,
@@ -142,9 +142,9 @@ Platterpus/
 `diagnostics_scope.py`, `disc_identity.py`, `disc_image.py`, `disc_image_cue.py`, `disc_mcn.py`,
 `disc_probe_retry.py`, `disk_space.py`, `drive_access.py`, `drive_control.py`,
 `drive_declarations.py`, `drive_declared_compare.py`, `drive_declared_pages.py`, `drive_media.py`,
-`drive_profile_store.py`, `drive_profiles.py`, `drive_report.py`, `drive_review.py`, `drive_serial.py`,
+`drive_presence.py`, `drive_profile_store.py`, `drive_profiles.py`, `drive_report.py`, `drive_review.py`, `drive_serial.py`,
 `drive_setup_record.py`, `drive_setup_stamp.py`, `drive_speed_chart.py`, `drive_speed_compare.py`, `drive_speed_runs.py`,
-`drive_speed_state.py`, `drive_tray.py`, `eac_error_positions.py`, `eac_header_rows.py`,
+`drive_speed_state.py`, `drive_tray.py`, `drive_watch.py`, `eac_error_positions.py`, `eac_header_rows.py`,
 `eac_log_export.py`, `eac_toc_table.py`, `eac_track_verdict.py`, `error_positions.py`,
 `evidence_bundle.py`, `exit_work.py`, `export_identity.py`, `export_redaction.py`,
 `extra_formats.py`, `failed_reads_report.py`, `finish_wording.py`, `first_pass_reread.py`,
@@ -181,7 +181,7 @@ Platterpus/
 `update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
 `verified_read_chase.py`, `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (86):
+**`src/platterpus/uiscript/`** (88):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -189,7 +189,7 @@ Platterpus/
 `deemphasis_grading.py`, `deemphasis_verbs.py`, `dependency_verbs.py`, `derived_blocks.py`,
 `derived_grading.py`, `disc_gates.py`, `disc_ledger.py`, `disc_loop_verbs.py`, `disc_need_verbs.py`,
 `disc_part_verbs.py`, `disc_put_back.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
-`drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
+`drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_gone_stop.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
 `estimate_verbs.py`, `expected_warnings.py`, `find_script.py`, `folder_files_verbs.py`,
 `folder_logs.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`, `locked_eject.py`,
 `locked_eject_record.py`, `locked_eject_verbs.py`, `offset_grading.py`, `offset_verbs.py`,
@@ -241,7 +241,7 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (69):
+**`src/platterpus/ui/`** (70):
 `accessibility.py`, `album_menu.py`, `cover_thumbnail.py`, `ctdb_album_offer.py`,
 `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`, `drive_report_dialog.py`,
 `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`, `failure_text.py`,
@@ -250,7 +250,7 @@ Platterpus/
 `main_window.py`, `main_window_cache_check.py`, `main_window_cover.py`, `main_window_ctdb_cover.py`,
 `main_window_ctdb_metadata.py`, `main_window_ctdb_repair.py`, `main_window_deps.py`,
 `main_window_disc_facts.py`, `main_window_disc_return.py`, `main_window_drive.py`,
-`main_window_drive_report.py`, `main_window_drive_review.py`, `main_window_find_release.py`,
+`main_window_drive_gone.py`, `main_window_drive_report.py`, `main_window_drive_review.py`, `main_window_find_release.py`,
 `main_window_helpers.py`, `main_window_kernel_link.py`, `main_window_picker.py`,
 `main_window_provision.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`,
 `main_window_run_tests.py`, `main_window_settings.py`, `main_window_shared.py`,
@@ -397,6 +397,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/ctdb_submission_verbs.py`** (2026-12-16, TASKS R43) — a **mixin** on `ScriptRunner`: `ctdb-submission-dry-run <eligible|refused|compare>` waits for the rip's report to settle, then on a daemon thread builds exactly the submission a sender would POST (`ctdb/submission_dry_run.py`), never sending it, and writes it as `ctdbsubmission<line>.json`; `expect-ctdb-submission <entry>` compares the last one with CTDB's stored entry, read-only.
 - **`uiscript/ctdb_submission_grading.py`** (2026-12-16, TASKS R43) — the handlers' pure and thread-safe half: `grade_dry_run` (what a record earns against `eligible`, `refused` or `compare`), `dry_run_path`, and `compare_dry_run` (the read-only lookup and parity fetch, then `ctdb/submission_check.py`); a lookup that fails is BLOCKED, never a pass.
 - **`uiscript/damaged_read_verbs.py`** — a **mixin** on `ScriptRunner` for the damaged disc's Z3, Z15 and Z16 (the fork's K1, K2 and W): `compare-c2-positions` and `record-read-stalls <label>` read the `-j` record the `cyanrip` step before wrote, on a daemon thread through `_off_thread`. INFO measurements; `compare-c2-positions` FAILs only when `--read-c2` was sent and the record, read, has no track carrying C2 pointers.
+- **`uiscript/drive_gone_stop.py`** — a **mixin** on `ScriptRunner` (TASKS R419): after a step that failed, or one that used the drive, asks on a daemon thread whether the drive is still listed (`drive_presence.read_presence`), before the next step starts. Gone: the run holds, says *Your turn: check the drive's power and cable*, and goes on once the drive is back and the window has read its disc; after ten minutes it stops through `ScriptRunner.stop` in one sentence naming the drive, and its bundle is packed. The safe direction avoids the false stop: slow, busy, tray open, never seen, or no answer never stops a run.
 - **`uiscript/run_notice.py`** — the two notices a test run shows (TASKS R353): `RunNoticeMixin.current_notice` says, from the step in hand, whether the drive is moving by itself (`cycle-tray`, `eject-while-ripping`: don't touch the tray) or it is the person's turn (a disc to put in, a button to press, with the time left), or neither. Pure; the console shows it through `dialogs/run_notice_window.py`.
 - **`uiscript/section_history.py`** — the Run tests estimate learns from real section times (TASKS R355): after every run, `record_run` appends each counted section's actual time against the model's figure to `run-section-times.jsonl` (sections a person waits on, and the last section of a run that ended early, left out); `factors_for` reads the last five runs and gives each section a factor, clamped to 0.5 to 5, that `run_estimate` applies (`learned_s`), with a seed for R, the five whole-disc rips. Pure but for the one append and read, both bounded; never raises.
 - **`uiscript/accurate_stream_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R342, the fork's HW-30): `record-accurate-stream <label>` reads the `Accurate stream measured:` line the `cyanrip` step before printed, the U3 drive step that sends `.38`'s `--measure-accurate-stream` through the `(measure-accurate-stream)` placeholder (`gated_flags.py`, a build in `fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`). INFO for every answer, the wording kept when unknown; FAIL only when the flag was sent and no line came back. Pure reads on the GUI thread.
@@ -596,6 +597,8 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`library_move.py`** — moves a finished rip's album folder into the user's library folder (Settings "Move finished rips to"; the caller gates it on post-rip settlement). Pure, never raises, returns a `MoveResult`; never overwrites (collisions get a "(N)" sibling) and refuses self-nesting/workspace-root moves.
 - **`cli_compare.py`** — terminal glue for `--compare` / `--assemble-best-of`; printing + exit codes only, all logic (and tests) in `rip_compare`.
 - **`drive_media.py`** — optical-media presence polling (disc inserted/removed) so a freshly-inserted disc is picked up automatically after an eject/cancel; decision logic split from the probe so it's testable without a drive. An "unavailable" reading is bridged, never remembered as a state (2026-09-28: it had swallowed an insertion on the rig).
+- **`drive_presence.py`** — is the drive still there? One question to the kernel (`read_presence`: the device node, `/sys/block/<name>`, and its `device/state`), answered present, gone or not determined, never by opening the drive, so a busy drive is never read as a gone one; `identify` gives a listed drive its drive-profile key, and `take_look` does both for one moment, on the caller's thread. Used by the window (TASKS R418) and a script run (R419). Qt-free, never raises.
+- **`drive_watch.py`** — the state machine over those looks: a drive seen here and then gone for ten seconds is LOST (the kernel's own spin-up allowance), and it comes BACK, MOVED to another device name (same drive-profile key, never a lookalike that was there all along) or REPLACED by another drive. Pure; the clock is injected. The visible half is `ui/main_window_drive_gone.py`.
 - **`disc_probe_retry.py`** — when a disc read (`cyanrip -I`) fails: the bounded automatic retry (`DiscReadRetries`, two retries per request, four seconds apart, waiting for a drive-freeing kill to finish), the named precondition check asked both when a retry is scheduled and when it fires (`retry_blocker` says *which* condition refused), and the panel's texts, so a failure always ends with a retry under way or an action to take. Pure and Qt-free; the window side is `DriveMixin`.
 - **`notify.py`** — builds the (title, body) text for the rip-completion desktop notification as a pure function; the sending is one `QSystemTrayIcon.showMessage` call on the GUI side.
 
@@ -772,6 +775,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`main_window_stop_track.py`** — `StopTrackMixin`: *Stop this track* beside Cancel (TASKS R49). Follows each rip's worker (`stop_track_ready`, `current_track`, `track_stopped_on_request`), enables the button only on a pass handed the stop file, writes the request on a daemon thread through `StopTrackWriter` (a queued signal back), and says what cyanrip did in its own words with ⓘ in the live log, the status bar and to a screen reader, and on the track's row (`ⓘ Stopped on request`).
 - **`main_window_kernel_link.py`** — `KernelLinkMixin`: after every rip, starts `kernel_link.check_rip_window` for that rip's window on a post-rip daemon (`_launch_post_rip_daemon`, so the answer carries the rip's generation and lands in its own album), then writes the answer into that album's report and EAC-layout log through the same path CTDB's answer takes, and logs a link error at WARNING. A measurement that feeds no verification gate (TASKS R254).
 - **`main_window_disc_return.py`** — `DiscReturnMixin`: a disc that leaves the drive and comes back keeps the release the user chose. Before a believed removal clears the view, or before a `drive_media.RETURNED` disc (an empty tray shorter than `REMOVAL_CONFIRM_S`: the drive flickering) is re-read, the disc's state is parked (`ParkedDisc`: release, chosen marker, cover, the track table as typed); when the next read finds the same MusicBrainz disc ID it is restored and no lookup runs, and a different disc is cleared. A Rescan or a drive change drops it. Added 2026-10-26 for run A on 0.7.112.
+- **`main_window_drive_gone.py`** — `DriveGoneMixin` (TASKS R418): a tray poll that cannot read the drive starts a look for it on a daemon thread; the queued answer puts "⚠ … is not answering" on the Drive row and the list entry, or selects the drive again where it came back and re-reads its disc, keeping the chosen release and the edits when the disc ID is the same (`main_window_disc_return`). Nothing is done while a rip, a scan or a scripted ripper command uses the drive. The decisions are in `drive_watch.py`.
 - **`main_window_deps.py`** — `DependencyMixin`: the GUI side of the dependency subsystem — probes via the injected `DependencyManager`'s `check_all` (off-thread), routes any missing deps through `_resolve_missing_unified` (setup wizard / live-progress `PendingInstallsDialog` / manual dialog), shows the summary, and offers to install any optional dependency that is missing, through the same unified dialog (`_offer_optional_install`). All detection logic stays in `deps/` (Critical Rule #6); resolution routing is UI-coupled and lives here (the manager's unused `resolve_missing` cascade was removed — audit #33).
 - **`dependency_check_status.py`** — every sentence the dependency check shows a person, as pure functions: the running message (with the overall deadline), "already running" for a second click, the outcome that replaces it, the wait-for-another-dialog and gave-up lines, the overdue backstop, and `dependency_summary_line` — the one verdict both the status bar and About's Setup section show, so the two cannot describe one report two ways. Written for the 2026-09-28 report that *Check dependencies* "seems to freeze, not respond, or give no error": the check never blocked the window, but every one of those states was a sentence nobody showed. It never says "all present" about a check that stopped part-way; `deps.manager.describe_unchecked` is its one wording of that.
 - **`accessibility.py`** — the one shared `announce()` helper behind every focus-safe screen-reader announcement (UX gap #4): feature-detects Qt's `QAccessibleAnnouncementEvent` (the desktop `aria-live`), never raises, never moves focus. Callers throttle themselves (announce state *changes*, not repaints) — see `docs/architecture.md` §3.8.

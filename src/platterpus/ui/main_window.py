@@ -64,6 +64,7 @@ from platterpus.ui.main_window_ctdb_repair import CtdbRepairMixin
 from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
 from platterpus.ui.main_window_drive import DriveMixin
+from platterpus.ui.main_window_drive_gone import DriveGoneMixin
 from platterpus.ui.main_window_drive_report import DriveReportMixin
 from platterpus.ui.main_window_drive_review import DriveReviewMixin
 from platterpus.ui.main_window_find_release import FindReleaseMixin
@@ -287,6 +288,7 @@ class MainWindow(
     DriveReviewMixin,
     DriveReportMixin,
     DiscReturnMixin,
+    DriveGoneMixin,
     KernelLinkMixin,
     StopTrackMixin,
     CoverPreviewMixin,
@@ -378,6 +380,9 @@ class MainWindow(
     # `eject_drive` bool was discarded and the status line went on reading
     # "Ejecting the disc…" indefinitely — an on-screen statement that was untrue.
     eject_finished = Signal(bool, str)
+    # A look for the drive landed (from its daemon thread; queued to the GUI
+    # thread): is it still there, and what else is listed (DriveGoneMixin).
+    drive_looked = Signal(object)  # DriveLook
     # Requests to the persistent MusicBrainz worker. Emitting these (instead of
     # calling the worker's slots directly) is what actually runs the query on
     # the worker's thread: a direct method call would run on the *caller's* (GUI)
@@ -632,6 +637,15 @@ class MainWindow(
         self._media_poll_timer.setInterval(2500)
         self._media_poll_timer.timeout.connect(self._poll_disc_media)
         self._media_poll_timer.start()
+        # The drive itself, beside its disc: a poll that cannot read the drive
+        # asks the kernel whether it is still there (DriveGoneMixin, TASKS R418).
+        # Injectable like the disc probe, so tests never depend on a real /sys.
+        from platterpus.drive_presence import read_presence
+        from platterpus.drive_watch import DriveWatch
+
+        self._drive_presence_probe = read_presence
+        self._drive_watch = DriveWatch()
+        self._drive_look_thread: threading.Thread | None = None
         # Holds the daemon thread for a manual/auto eject so tests can join it.
         self._eject_thread: threading.Thread | None = None
         # Post-rip cover-art fetch (backend-independent, 2026-06-13): the
@@ -864,6 +878,7 @@ class MainWindow(
         self.library_move_done.connect(self._on_library_moved)
         # Eject outcome — only speaks when the eject FAILED (see _on_eject_finished).
         self.eject_finished.connect(self._on_eject_finished)
+        self.drive_looked.connect(self._on_drive_looked)
 
         # THE PAGE SCROLLS WHEN THE SCREEN IS SHORTER THAN THE WINDOW'S FLOOR.
         # The panes above refuse to shrink below a usable size — collapsing them
@@ -1509,6 +1524,9 @@ class MainWindow(
         # the picker just selected (the signal fires after the index change);
         # None only for a placeholder/error selection, which set_drive handles.
         self._disc_info_panel.set_drive(device, self._drive_picker.current_drive())
+        # Remember who this drive is while it can say so, and put the warning
+        # back when it is the one that is away (DriveGoneMixin, R418).
+        self._watch_selected_drive(device)
         # Refresh the read-offset trust line (provenance + any guard warnings)
         # for the newly-selected drive from the drive-profile ledger.
         self._refresh_drive_profile_display()

@@ -232,6 +232,10 @@ class RunReport:
     #: () for a hand run in the console. Evidence needs the Full test, or none.
     test_name: str = ""
     blocks: tuple[str, ...] = ()
+    #: The run stopped because its drive had gone (``drive_gone_stop``, TASKS
+    #: R419). Not in :meth:`as_dict`: ``ended_reason`` says it in words. Here so
+    #: that :meth:`produced_no_artifacts` never drops such a run's bundle.
+    stopped_for_drive: bool = False
     #: Directory holding this run's screenshots, if any were taken.
     artifact_dir: str = ""
     #: Problems found by reading the whole script BEFORE step 1 ran — today, the
@@ -302,6 +306,8 @@ class RunReport:
         Never raises. A step whose source cannot be read is treated as an
         artifact-producing step, which is the safe direction here.
         """
+        if self.stopped_for_drive:
+            return False  # the app log says when the drive went: worth sending
         for step in self.steps:
             # PREVENTED — the batch aborted before this step, so it produced
             # nothing. Named `SKIPPED` until round 18's rename; the docstring

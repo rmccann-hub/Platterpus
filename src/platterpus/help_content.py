@@ -740,6 +740,14 @@ older setup.
 - **No drive found** → *Tools → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
+- **The Drive line says "⚠ … is not answering"** → your computer lost contact
+  with the drive: it was unplugged, its power dropped, or its cable is loose.
+  Check the power and the data cable. You do not have to restart Platterpus or
+  press Refresh: it looks for the drive every few seconds, uses it again when it
+  comes back (even if Linux gives it another name, such as `/dev/sr1`), and reads
+  the disc again. If it is the same disc, the release you chose and your edits are
+  kept. The warning appears after ten seconds, so a drive that drops out for a
+  moment and returns says nothing, and a drive that is only busy never shows it.
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
   **Force stop**.
 - **One track reads for hours and you want the rest of the disc** → click
@@ -903,6 +911,15 @@ don't touch the tray** while a step opens and closes the tray by itself, and
 **✋ Your turn**, naming the disc to put in (or the button to press) with the
 time left, with one desktop notification; each closes by itself when its step
 is done.
+
+**If the drive goes away during a test** (its cable came loose, or it lost
+power), the test waits instead of failing every step that is left, and the
+**✋ Your turn** window asks you to check the drive's power and cable. When the
+drive is back, the test reads its disc again and carries on by itself. If it is
+not back in ten minutes, the test stops, says which drive went, and still packs
+its bundle. A drive that is only slow or busy never stops a test. Steps that
+failed before the drive came back stay failed: a test that needs a whole,
+passing run has to be started again.
 
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.

@@ -67,6 +67,8 @@ class DrivePicker(QWidget):
     ) -> None:
         super().__init__(parent)
         self._backend: RipBackend = backend
+        # The entry marked "not answering", if any (mark_not_answering).
+        self._not_answering: str | None = None
         # Device path -> full descriptor, so callers can recover the
         # selected drive's vendor/model (e.g. for the offset lookup), not
         # just its /dev node.
@@ -168,7 +170,9 @@ class DrivePicker(QWidget):
             return
         self.populate(drives)
 
-    def populate(self, drives: list[DriveDescriptor]) -> None:
+    def populate(
+        self, drives: list[DriveDescriptor], *, prefer: str | None = None
+    ) -> None:
         """Fill the dropdown from an already-fetched `drives` list.
 
         Separated from `refresh()` so the launch path can fetch the list off
@@ -176,8 +180,13 @@ class DrivePicker(QWidget):
         current selection if its device is still present; emits
         `drive_changed` once for the restored/initial selection, or
         `drives_unavailable` when the list is empty.
+
+        ``prefer`` names the entry to select instead, when it is in the list: a
+        drive that came back under another device name
+        (`ui/main_window_drive_gone.py`).
         """
         previous_device: str | None = self.current_device()
+        wanted: str | None = prefer or previous_device
         self._by_device = {}
 
         # Block signals during the clear/add cycle so we only emit
@@ -197,10 +206,9 @@ class DrivePicker(QWidget):
 
         restore_index = 0
         for i, drive in enumerate(drives):
-            label = f"{drive.vendor.strip()} {drive.model.strip()} ({drive.device})"
-            self._combo.addItem(label, drive.device)
+            self._combo.addItem(self._entry_text(drive), drive.device)
             self._by_device[drive.device] = drive
-            if drive.device == previous_device:
+            if drive.device == wanted:
                 restore_index = i
 
         self._combo.setCurrentIndex(restore_index)
@@ -230,6 +238,27 @@ class DrivePicker(QWidget):
         if device is not None and device != previous_device:
             self.drive_changed.emit(device)
         self.listing_changed.emit()
+
+    def _entry_text(self, drive: DriveDescriptor) -> str:
+        """One drive's text in the list, with its warning in words when it has one."""
+        label = f"{drive.vendor.strip()} {drive.model.strip()} ({drive.device})"
+        if drive.device == self._not_answering:
+            return f"⚠ {label}, not answering"
+        return label
+
+    def mark_not_answering(self, device: str | None) -> None:
+        """Say in the list that ``device`` is not answering; ``None`` clears it.
+
+        Only the text changes: the drive stays selected, so nothing re-reads the
+        disc and the window still knows which drive it is waiting for.
+        """
+        if device == self._not_answering:
+            return
+        self._not_answering = device
+        for index in range(self._combo.count()):
+            drive = self._by_device.get(str(self._combo.itemData(index)))
+            if drive is not None:
+                self._combo.setItemText(index, self._entry_text(drive))
 
     def show_error(self, message: str) -> None:
         """Replace the drive list with a single non-selectable error item.
