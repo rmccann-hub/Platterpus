@@ -4720,7 +4720,7 @@ class ScriptRunner(
         counts = self._report.counts() if hasattr(self._report, "counts") else {}
         stamp = self._report.started_at
         from platterpus import run_bundle_records
-        from platterpus.ui.dialogs.quiet_presentation import front_events_text
+        from platterpus.ui.dialogs.front_events import front_events_text
 
         config = getattr(self._window, "_config", None)
         # EVERY RECORD FROM THE ONE LIST BOTH BUNDLE PATHS BUILD FROM (TASKS

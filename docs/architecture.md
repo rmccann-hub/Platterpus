@@ -1475,7 +1475,10 @@ such as a person closing the window, carries `message_boxes.IN_ANSWER_TO_PROPERT
 and is recorded INFO, a request the run declined, TASKS R398), and windows are shown **without taking focus or coming to the front**
 (`ui/dialogs/quiet_presentation.py`: `present_quietly`; ask for the front only through
 `bring_to_front`, which `tests/test_scripted_runs_never_wait_or_steal_focus.py`
-holds every `activateWindow()` to). A step that waits for a result must wait for
+holds every `activateWindow()` to). Those requests exist only on X11, so they hold
+only while the app runs through XWayland: `window_system.py` keeps it there across a
+restart, logs the platform Qt really chose, and heads the run's
+`WINDOWS-TO-FRONT.txt` with it (TASKS R346). A step that waits for a result must wait for
 the result to be *on screen*, not for it to be *produced*: a result held behind
 another dialog has not landed.
 

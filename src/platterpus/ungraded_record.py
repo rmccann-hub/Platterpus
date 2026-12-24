@@ -59,7 +59,7 @@ _APP_LINE: Final[re.Pattern[str]] = re.compile(
 #: Levels graded here: what the app itself called a problem.
 _PROBLEM_LEVELS: Final[frozenset[str]] = frozenset({"WARNING", "ERROR", "CRITICAL"})
 
-#: What ``quiet_presentation._record`` logs for every window that came forward
+#: What ``front_events.record_front_event`` logs for every window that came forward
 #: while it must not (TASKS R346): ``<what> <class> <title repr>``.
 FRONT_MARK: Final[str] = "window to the front while it must not be (R346): "
 _FRONT: Final[re.Pattern[str]] = re.compile(

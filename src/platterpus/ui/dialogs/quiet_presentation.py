@@ -61,6 +61,16 @@ program the person is using, with nothing to set on the desktop (PLANNING §9.2,
 the owner's rule of 2026-12-10). Coming back to Platterpus brings it up with the
 main window.
 
+**All of this is X11.** Showing without focus, declining it, going under another
+program: each is a request to an X11 window manager, which XWayland carries on a
+Wayland desktop. A native Wayland program has none of them, and KWin gives each
+window it opens the keyboard. That is what R346 was: the app restarted itself
+after an update with a damaged ``DISPLAY`` and ran on native Wayland. Checked on
+2026-12-24 with KWin 6.8.4: through XWayland the *Drive test in progress* window
+was shown and did not take the keyboard; natively it took it about 20 ms after it
+was shown, each time. ``window_system.py`` keeps the app on XWayland and
+says which one it got; the run's record starts with it.
+
 Split out of ``centering.py`` to keep that module about placing dialogs.
 """
 
@@ -68,13 +78,14 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QWindow
 from PySide6.QtWidgets import QWidget
+
+from platterpus.ui.dialogs.front_events import record_front_event as _record
 
 log = logging.getLogger(__name__)
 
@@ -142,32 +153,6 @@ _JUDGE_AFTER_MS: Final[int] = 500
 #: keyboard from it a moment before giving it to the next, and Qt then reports the
 #: application inactive in between, with no other program involved (TASKS R414).
 _OWN_WINDOWS_GAP_S: Final[float] = 0.5
-
-#: The most front events kept for a bundle; the first ones are what matter, and a
-#: run that shows a window every minute for twelve hours must not grow without end.
-_MAX_FRONT_EVENTS: Final[int] = 500
-
-
-@dataclass(frozen=True)
-class FrontEvent:
-    """One window of ours that came forward, or could have, while it must not."""
-
-    #: UTC, ISO-8601, to the second (records are in UTC: CLAUDE.md).
-    at: str
-    #: ``activated`` (it took the keyboard from another program, no click or key in
-    #: it first), ``refocused`` (Platterpus already had the keyboard), ``shown`` (it
-    #: appeared) or ``lowered`` (put under the program in front).
-    what: str
-    title: str
-    class_name: str
-
-    def line(self) -> str:
-        return f"{self.at}  {self.what:<9}  {self.class_name}: {self.title!r}"
-
-
-#: What :func:`note_window_activated`, :func:`note_window_shown` and
-#: :func:`keep_under_the_program_in_front` recorded, oldest first. GUI thread only.
-_front_events: list[FrontEvent] = []
 
 #: Monotonic seconds when the application last lost the keyboard; None while it has
 #: it, and before it ever had it. GUI thread only.
@@ -261,25 +246,6 @@ def note_application_state(state: Qt.ApplicationState) -> None:
         bring_to_front(_held[-1][0])
 
 
-def _record(widget: QWidget, what: str) -> None:
-    """Log and keep one front event for ``widget``. Never raises."""
-    try:
-        title, class_name = widget.windowTitle(), type(widget).__name__
-    except RuntimeError:
-        return
-    event = FrontEvent(
-        datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), what, title, class_name
-    )
-    log.info(
-        "window to the front while it must not be (R346): %s %s %r",
-        what,
-        class_name,
-        title,
-    )
-    if len(_front_events) < _MAX_FRONT_EVENTS:
-        _front_events.append(event)
-
-
 def note_input(widget: QWidget) -> None:
     """The person clicked or typed in ``widget``'s window: its activation is theirs."""
     try:
@@ -326,12 +292,13 @@ def note_window_activated(widget: QWidget) -> None:
     if not should_not_take_focus():
         return
     activated_at = time.monotonic()
+    happened = datetime.now(UTC)
     what = "activated" if _taken_from_another_program(activated_at) else "refocused"
 
     def judge() -> None:
         if _last_input_at(widget) >= activated_at - _INPUT_GRACE_S:
             return
-        _record(widget, what)
+        _record(widget, what, happened)
 
     QTimer.singleShot(_JUDGE_AFTER_MS, widget, judge)
 
@@ -376,30 +343,6 @@ def keep_under_the_program_in_front(widget: QWidget) -> None:
             log.debug("could not lower a window whose C++ side is already gone")
 
     QTimer.singleShot(0, widget, lower)
-
-
-def front_events() -> list[FrontEvent]:
-    """What came forward since the start (or :func:`clear_front_events`)."""
-    return list(_front_events)
-
-
-def clear_front_events() -> None:
-    """Start a fresh record (a run's start)."""
-    _front_events.clear()
-
-
-def front_events_text() -> str:
-    """The record as the run's bundle carries it: a heading and a line each."""
-    lines = [
-        "Windows of Platterpus that came forward while windows must not take "
-        "focus (TASKS R346, R414). 'activated': it took the keyboard from another "
-        "program, with no click or key in it first. 'refocused': Platterpus already "
-        "had the keyboard, which moved between its own windows. 'shown': it "
-        "appeared. 'lowered': it was put under the program in front. Times are UTC.",
-        "",
-    ]
-    lines += [event.line() for event in _front_events] or ["none"]
-    return "\n".join(lines) + "\n"
 
 
 def mark_show_without_activating(widget: QWidget) -> None:

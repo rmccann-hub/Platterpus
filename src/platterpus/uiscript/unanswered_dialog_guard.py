@@ -57,8 +57,8 @@ from typing import TYPE_CHECKING, Final
 
 from PySide6.QtWidgets import QDialog, QMessageBox
 
+from platterpus.ui.dialogs.front_events import clear_front_events
 from platterpus.ui.dialogs.quiet_presentation import (
-    clear_front_events,
     present_quietly,
     presenting_quietly,
 )

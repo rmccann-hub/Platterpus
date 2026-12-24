@@ -745,6 +745,13 @@ older setup.
 - **Window goes black during a rip (KDE Plasma 6 / Wayland)** → the app now runs
   through XWayland automatically to avoid this. If you ever want native Wayland
   instead, launch with `QT_QPA_PLATFORM=wayland`.
+- **A Platterpus window takes the keyboard while you work in another program** →
+  it should not: a window it opens then stays under yours. Versions up to 0.7.141
+  did it after **an update restarted them**, because the restarted copy ran as a
+  native Wayland program, where the desktop gives every new window the keyboard.
+  Close Platterpus and start it from the menu. If it still happens, **Help →
+  Report a problem → Copy diagnostics** says whether XWayland could not be used.
+  With `QT_QPA_PLATFORM=wayland` set, it is expected.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
 - **Something else** → **Help → Report a problem → Copy diagnostics** is the fastest answer. It
