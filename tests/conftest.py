@@ -1010,6 +1010,7 @@ def stop_window_threads(window: object) -> None:
         "_comparison_thread",
         "_library_move_thread",
         "_eject_thread",
+        "_drive_look_thread",
         "_force_stop_thread",
         "_cover_thread",
         "_tag_view_thread",

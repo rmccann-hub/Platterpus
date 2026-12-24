@@ -738,6 +738,14 @@ older setup.
 - **No drive found** → *Tools → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
+- **The Drive line says "⚠ … is not answering"** → your computer lost contact
+  with the drive: it was unplugged, its power dropped, or its cable is loose.
+  Check the power and the data cable. You do not have to restart Platterpus or
+  press Refresh: it looks for the drive every few seconds, uses it again when it
+  comes back (even if Linux gives it another name, such as `/dev/sr1`), and reads
+  the disc again. If it is the same disc, the release you chose and your edits are
+  kept. The warning appears after ten seconds, so a drive that drops out for a
+  moment and returns says nothing, and a drive that is only busy never shows it.
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
   **Force stop**.
 - **One track reads for hours and you want the rest of the disc** → click

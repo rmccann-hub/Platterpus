@@ -767,10 +767,20 @@ class DriveMixin(MainWindowShared):
                 return
             if self._drive_being_freed():
                 return  # never a holder while `fuser -k` is out (B9)
+            if self._drive_watch.absent:
+                # Linux has dropped the drive: look for it, and do not open it.
+                # Before the device check, because a Refresh while it is away can
+                # leave the list empty and the drive is still waited for (R418).
+                self._look_for_drive()
+                return
             device = self._drive_picker.current_device()
             if not device:
                 return
             status = self._disc_status_probe(device)
+            if status == drive_media.UNAVAILABLE:
+                # No news about the disc, below. Whether the DRIVE is still there
+                # is another question, asked on a thread (R418).
+                self._look_for_drive()
             previous = self._media_watcher.last_status
             event = self._media_watcher.observe_event(status)
             # The raw stream, on change only: when an insertion went missing on

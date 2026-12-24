@@ -111,8 +111,10 @@ if TYPE_CHECKING:
     from platterpus.disc_probe_retry import DiscReadRetries
     from platterpus.drive_declarations import DriveDeclarations
     from platterpus.drive_media import MediaWatcher
+    from platterpus.drive_presence import DrivePresence
     from platterpus.drive_profile_store import DriveProfileStore
     from platterpus.drive_profiles import OffsetSource
+    from platterpus.drive_watch import DriveWatch
     from platterpus.install_health import DriveSetupFacts
     from platterpus.offset_config import DriveOffset
     from platterpus.parsers.rip_log import RereadAgreement, RipLog
@@ -305,6 +307,10 @@ class MainWindowShared(_SeamBase):
     # Freshly-inserted-disc auto-detect (drive_media).
     _disc_status_probe: Callable[[str], str]
     _media_watcher: MediaWatcher
+    # The drive itself, as the pair above is for its disc (DriveGoneMixin, R418).
+    _drive_presence_probe: Callable[[str], DrivePresence]
+    _drive_watch: DriveWatch
+    _drive_look_thread: threading.Thread | None
     _media_poll_timer: QTimer
     _eject_thread: threading.Thread | None
 
@@ -440,6 +446,7 @@ class MainWindowShared(_SeamBase):
     kernel_link_checked: Signal
     library_move_done: Signal
     eject_finished: Signal  # (ok: bool, device: str)
+    drive_looked: Signal  # (look: DriveLook)
     _mb_lookup_disc_id_requested: Signal
     _mb_fetch_release_requested: Signal  # (mbid, disc_id, disc_track_count)
 
@@ -456,6 +463,7 @@ class MainWindowShared(_SeamBase):
         def _start_disc_info(
             self, device: str, *, automatic_retry: bool = ...
         ) -> None: ...
+        def _on_drive_changed(self, device: str) -> None: ...
         def _is_stale_mb_result(self, context: str) -> bool: ...
         def _fetch_release_detail(self, mbid: str, context: str) -> None: ...
         def _on_mb_release_detail(
@@ -473,6 +481,10 @@ class MainWindowShared(_SeamBase):
         # Defined in DiscReturnMixin (main_window_disc_return.py):
         def _park_disc(self) -> None: ...
         def _on_disc_returned(self, device: str, status: str, gap_s: float) -> None: ...
+
+        # Defined in DriveGoneMixin (main_window_drive_gone.py, TASKS R418):
+        def _watch_selected_drive(self, device: str) -> None: ...
+        def _look_for_drive(self) -> None: ...
 
         # Defined in CoverPreviewMixin (main_window_cover.py) and RipMixin:
         def _refresh_cover_preview(self) -> None: ...
