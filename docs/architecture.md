@@ -1470,7 +1470,7 @@ behavioural test for "did it not hang" is a test that hangs when it fails.
 opens?* If the honest answer is "whatever happened to be running", it is `open()`.
 
 **And the companion question: is anybody there to answer it?** An unattended
-`--run-script` session drives this same GUI, from about ten minutes (*Quick
+`--run-script` session drives this same GUI, from under ten minutes (*Quick
 acceptance*) to about 18 to 28 hours (*Full acceptance*), much of it with nobody watching,
 so anything that can raise a dialog must stand down for it — `app.py` does not arm
 the automatic ripper check when a script is in play. A modal in an unattended run

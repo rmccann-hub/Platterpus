@@ -39,7 +39,7 @@ def test_the_about_page_never_names_the_home_folder(
     from platterpus import build_info
     from platterpus.ui import help_dialogs
 
-    home = "/var/home/somebody"
+    home = "/var/home/someone"
     monkeypatch.setattr(Path, "home", classmethod(lambda _cls: Path(home)))
     monkeypatch.setattr(help_dialogs, "CONFIG_PATH", f"{home}/.config/x.toml")
     inventory = build_info.component_inventory(None)
@@ -49,11 +49,11 @@ def test_the_about_page_never_names_the_home_folder(
             "min_version_met": True,
             "version": "1.5.0",
             "version_text": "1.5.0",
-            "location": "/home/somebody/.local/bin/flac",
+            "location": "/home/someone/.local/bin/flac",
         }
     }
     page = AboutDialog._build_markdown(inventory)
-    assert "somebody" not in page
+    assert "someone" not in page
     assert "`~/.config/x.toml`" in page and "`~/.local/bin/flac`" in page
 
 

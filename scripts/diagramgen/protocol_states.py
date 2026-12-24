@@ -238,7 +238,8 @@ def handshake_states(alt: str) -> Picture:
         WIDTH - 40,
         "New evidence opens a new round. Our gate, "
         f"scripts/handshake.py, reads the verdicts {vocabulary} and prints a "
-        "round CLOSED only on GO from both sides, else OPEN.",
+        "round CLOSED only on GO from both sides, WITHDRAWN when a side withdraws "
+        "it, else OPEN.",
         role="muted",
         size=NOTE_SIZE,
     )

@@ -545,7 +545,7 @@ These are the tests most people need; the screen lists every one, and the User G
 |---|---|---|
 | **Full acceptance** (selected first) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with | Before a release or a handshake close, when you can stay for its first hour or two |
 | **Quick check** | One track, graded like the Full acceptance run's rips | Just before a Full acceptance run |
-| **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in about ten minutes |
+| **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in under ten minutes |
 | **Standard acceptance** | The Full acceptance run's sections that say whether a normal rip is right | After a change to how a rip is made, with an hour or two to spare |
 | **Full acceptance, one disc** | Every test on the disc you start with, with no disc to change | Overnight when nobody can swap discs; it is not evidence |
 | **Unknown-disc acceptance** | The unknown-album path, on a disc MusicBrainz does not know | With such a disc, for example a CD-R of your own |
