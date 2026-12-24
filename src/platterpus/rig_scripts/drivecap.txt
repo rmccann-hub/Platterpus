@@ -4,7 +4,8 @@
 #
 #   Run it:   Tools -> Run tests..., then Read-speed cap on the
 #             pre-built tab, with the reference disc in.
-#   Costs:    about 1.5 to 2 hours at the rig's speed. Three rips of one track each, one
+#   Costs:    Run tests says how long, from this machine's own runs or the
+#             test rig's. Three rips of one track each, one
 #             app rip of tracks 1 to 3 (section G2), and a whole-disc rip you
 #             stop by closing the console (section J); the rest are probes
 #             that rip nothing, and three tray cycles.
@@ -58,7 +59,7 @@
 
 log =============================================================
 log READ-SPEED CAP - what moves the drive's own read-speed cap
-log about 1.5 to 2 hours
+log Run tests says how long, from your drive's own speed
 log =============================================================
 
 set debug_logging on

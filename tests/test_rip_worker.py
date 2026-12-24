@@ -2971,7 +2971,7 @@ def test_the_plan_states_a_time_estimate_and_the_status_uses_it_early(
     log too. With the drive's measured rate and every track's length known, the
     plan carries the figure; for the first seconds, before the live estimate can
     measure anything, the status line shows it."""
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     params = replace(
         _params_with_lengths(tmp_path, [200_000, 400_000]),
@@ -2983,8 +2983,10 @@ def test_the_plan_states_a_time_estimate_and_the_status_uses_it_early(
     worker.start_rip()
     planned = [line for line in lines if "Time estimate" in line]
     assert planned, f"no estimate in the plan: {lines[:12]}"
-    # 600 s of audio at 2.0x is 300 s of reading, plus the overhead.
-    assert "about 5m" in planned[0] and "2.0x" in planned[0], planned[0]
+    # 600 s of audio at 2.0x is 300 s of reading, plus the overhead: 310 s, said
+    # as the range the drive's own speed has (0.7 to 1.4 of it), and whose it is.
+    assert "about 4m to 7m" in planned[0] and "2.0x" in planned[0], planned[0]
+    assert "this drive's own speed" in planned[0], planned[0]
     assert worker.estimate_seconds == pytest.approx(300.0 + 10.0)
 
     worker._started_monotonic = time.monotonic() - 2.0

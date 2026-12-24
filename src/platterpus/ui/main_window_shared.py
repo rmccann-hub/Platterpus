@@ -116,9 +116,9 @@ if TYPE_CHECKING:
     from platterpus.install_health import DriveSetupFacts
     from platterpus.offset_config import DriveOffset
     from platterpus.parsers.rip_log import RereadAgreement, RipLog
+    from platterpus.read_rate import ReadRate
     from platterpus.read_speed_ladder import SpeedAttempt
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
-    from platterpus.rip_estimate import ReadRate
     from platterpus.submit_url_toc import DiscToc as ScanToc
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel

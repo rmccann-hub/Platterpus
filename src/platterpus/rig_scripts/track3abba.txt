@@ -3,7 +3,7 @@
 # =============================================================================
 #
 #   Run it:   ./platterpus-x86_64.AppImage --run-script track3abba
-#   Costs:    about 1 h 10 min–1 h 50 min (at the test rig's speed), as the
+#   Costs:    about 12–40 min (at the test rig's speed), as the
 #             app works it out. Twelve rips, all of track 3, eight of them with
 #             track 2 before it.
 #

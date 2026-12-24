@@ -217,8 +217,8 @@ def drive_lines(
     rate = profile.read_rate
     if rate is not None and rate.multiple:
         lines.append(
-            f"  Reading speed learned from its rips: {1 / rate.multiple:.1f}x over "
-            f"{rate.rips} rip(s)"
+            f"  Reading speed: {1 / rate.multiple:.1f}x ({rate.source}; "
+            f"{rate.rips} rip(s) learned from)"
         )
     return lines
 

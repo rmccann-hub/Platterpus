@@ -21,18 +21,16 @@ its last :data:`RUNS_READ` ratios, clamped to :data:`FACTOR_FLOOR` to
 code AND its title, because the single tests reuse the Full run's codes for
 other work (Drive mode's C is not the Full run's C).
 
-**Before this machine has run a section**, the one filed measurement stands in
-(:data:`SEEDS`): section R at 2.6 times the model, the middle of 4 to 5 hours
-over 1.5 to 2. It applies only to that section by that title, and the first
-real run of R on this machine replaces it.
+**Before this machine has run a section**, the test rig's own runs stand in
+(:data:`SEEDS`): the median of what its five runs took over the model, for the
+four long sections that took well over it. Each applies only to its section by its title, and the first real run of it on
+this machine replaces it. That is also the state after the app's data folder has
+been cleared, which is what the run of 2026-12-23 met.
 
-**Only in the run's own estimate**, which prices rips at THIS drive's measured
-speed, as the run of 2026-12-10 did (its 1.5 to 2 h), and in the Run tests list
-when it is priced at that same speed (TASKS R413). With no speed of the drive's
-own, the list prices every test at the speed the rig's drive model was first
-measured at (``run_lengths``, about 1x), where R's model figure is already about
-5 hours, so a factor learned against the drive's own speed would overshoot
-there; that list takes none.
+**Used wherever a test is timed**: the run's own estimate and the Run tests list
+(TASKS R194, R413). Until 2026-12-24 the list left them out when it used the
+rig's speed, because that speed was then three times too slow and already made
+up for them; it no longer is.
 
 Pure except :func:`read_lines` and :func:`append_line`, which read and append
 one small local file (never raise).
@@ -84,12 +82,47 @@ class SectionKey:
     title: str
 
 
-#: The filed measurement, until this machine has its own (the module docstring):
-#: section R of the one-disc Full acceptance run of 2026-12-10, 4 to 5 h against
-#: an estimate of 1.5 to 2 h, so 4.5 / 1.75, about 2.6 times the model.
+#: The test rig's own ratios, until this machine has its own (the module
+#: docstring): each the median over the rig's five runs of 2026-12-16 to
+#: 2026-12-23, of what the section took over the model. These four are the long
+#: sections (15 minutes of model or more) that took at least 1.4 times it, and
+#: each re-reads the reference disc's hard tracks. Worked out again by
+#: `tests/test_section_times_fed_back.py` from the filed histories.
 SEEDS: Final[dict[SectionKey, float]] = {
-    SectionKey("R", "five default whole-disc rips in a row"): 2.6,
+    SectionKey(
+        "F", "the main event: full-disc rip, all tracks, every post-rip check on"
+    ): 2.23,
+    SectionKey(
+        "N", "T1: uniform secure re-read, WHOLE DISC, so the counters actually move"
+    ): 1.51,
+    SectionKey("R", "five default whole-disc rips in a row"): 2.27,
+    SectionKey(
+        "Z9",
+        "Read-speed cap J: BY HAND: close this console while the rip reads (PP-13)",
+    ): 2.57,
 }
+
+#: The sections that do one of those four's work under another heading, by how
+#: the heading ends: most are a single test's, one is the Full run's damaged
+#: disc's. Without this the Repeat rips test was listed at under half of what
+#: the same five rips take in the Full acceptance run (TASKS R194).
+SAME_WORK: Final[dict[str, str]] = {
+    "one default whole-disc rip": "R",
+    "the rip: every track, read at least twice": "N",
+    "BY HAND: close this console while the rip reads (PP-13)": "Z9",
+}
+
+
+def stand_in_key(key: SectionKey) -> SectionKey | None:
+    """The section of :data:`SEEDS` whose time ``key`` can be judged by, if any.
+
+    Itself, or the one that does the same work (:data:`SAME_WORK`).
+    """
+    if key in SEEDS:
+        return key
+    heading = key.title or key.code
+    code = next((c for end, c in SAME_WORK.items() if heading.endswith(end)), None)
+    return next((seed for seed in SEEDS if seed.code == code), None)
 
 
 def section_keys(steps: Sequence[Step]) -> list[SectionKey]:
@@ -110,39 +143,47 @@ def _clamped(value: float) -> float:
     return min(FACTOR_CEILING, max(FACTOR_FLOOR, value))
 
 
+def _ratios(history: Sequence[Mapping[str, object]], key: SectionKey) -> list[float]:
+    """Each run's ratio for ``key``'s section, oldest first."""
+    ratios: list[float] = []
+    for line in history:
+        rows = line.get("sections")
+        for row in rows if isinstance(rows, list) else ():
+            if not isinstance(row, Mapping):
+                continue
+            ratio = row.get("ratio")
+            if (
+                row.get("code") == key.code
+                and row.get("title") == key.title
+                and isinstance(ratio, int | float)
+                and not isinstance(ratio, bool)
+                and ratio > 0
+            ):
+                ratios.append(float(ratio))
+    return ratios
+
+
 def factors_for(
     steps: Sequence[Step], history: Sequence[Mapping[str, object]] = ()
 ) -> dict[str, float]:
     """``{section code: factor}`` for the sections of ``steps``. Never raises.
 
     The learned factor (the median of the section's last :data:`RUNS_READ`
-    ratios in ``history``, newest last) where there is one, else the seed; a
-    section with neither gets no entry (a factor of 1).
+    ratios in ``history``, newest last) where there is one, else that of the
+    Full run's section that does the same work (:data:`SAME_WORK`), else the
+    seed; a section with none gets no entry (a factor of 1).
     """
     out: dict[str, float] = {}
     try:
         for key in section_keys(steps):
-            ratios: list[float] = []
-            for line in history:
-                rows = line.get("sections")
-                if not isinstance(rows, list):
-                    continue
-                for row in rows:
-                    if not isinstance(row, Mapping):
-                        continue
-                    ratio = row.get("ratio")
-                    if (
-                        row.get("code") == key.code
-                        and row.get("title") == key.title
-                        and isinstance(ratio, int | float)
-                        and not isinstance(ratio, bool)
-                        and ratio > 0
-                    ):
-                        ratios.append(float(ratio))
+            stand_in = stand_in_key(key)
+            ratios = _ratios(history, key)
+            if not ratios and stand_in is not None:
+                ratios = _ratios(history, stand_in)
             if ratios:
                 out[key.code] = _clamped(statistics.median(ratios[-RUNS_READ:]))
-            elif key in SEEDS:
-                out[key.code] = _clamped(SEEDS[key])
+            elif stand_in is not None:
+                out[key.code] = _clamped(SEEDS[stand_in])
     except Exception:  # noqa: BLE001 — an estimate must never stop a run
         log.exception("could not read the run's learned section factors")
     return out

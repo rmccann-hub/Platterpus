@@ -41,7 +41,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QMessageBox
 
 if TYPE_CHECKING:  # the type only; the module is imported where it is used
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
     from platterpus.ui.no_drive_notice import NoDriveNotice
 
 from platterpus import cache_check_plan, drive_media, exit_work
@@ -581,7 +581,7 @@ class DriveMixin(MainWindowShared):
         model: drives differ several-fold, and no estimate beats a wrong one
         (`rip_estimate`). Never raises.
         """
-        from platterpus import rip_estimate
+        from platterpus import read_rate
         from platterpus.adapters.accuraterip_offsets import normalize_drive_name
 
         try:
@@ -592,9 +592,7 @@ class DriveMixin(MainWindowShared):
             profile = self._drive_profiles.get(fingerprint)
             if profile is not None and profile.read_rate is not None:
                 return profile.read_rate
-            return rip_estimate.seed_for(
-                normalize_drive_name(drive.vendor, drive.model)
-            )
+            return read_rate.seed_for(normalize_drive_name(drive.vendor, drive.model))
         except Exception:  # noqa: BLE001 — an estimate must never stop a rip
             log.exception("could not read the drive's measured reading speed")
             return None
@@ -606,11 +604,11 @@ class DriveMixin(MainWindowShared):
         extraction times hold every read of a track, which would make the drive
         look several times slower. A failed rip teaches nothing; a cancelled one
         teaches the tracks it finished, as its log records them, less any track
-        paranoia skipped on (`rip_estimate.struggled`, TASKS R63).
+        paranoia skipped on (`read_rate.struggled`, TASKS R63).
         """
         from dataclasses import replace
 
-        from platterpus import rip_estimate
+        from platterpus import read_rate
 
         try:
             params = getattr(self, "_active_rip_params", None)
@@ -619,9 +617,9 @@ class DriveMixin(MainWindowShared):
             if params.secure_rerip_matches > 0 and not params.secure_rerip_dynamic:
                 return
             tracks = getattr(rip_log, "tracks", ()) or ()
-            sample = rip_estimate.first_pass_sample(tracks)
+            sample = read_rate.first_pass_sample(tracks)
             # Said, so a reader of the log knows the figure is not the whole rip.
-            hard = sum(1 for track in tracks if rip_estimate.struggled(track))
+            hard = sum(1 for track in tracks if read_rate.struggled(track))
             if hard:
                 log.info(
                     "drive reading speed: left out %d track(s) with paranoia skips, "
@@ -635,17 +633,19 @@ class DriveMixin(MainWindowShared):
             profile = self._drive_profiles.get(fingerprint)
             if profile is None:
                 return
-            rate = rip_estimate.fold(profile.read_rate, *sample)
+            rate = read_rate.fold(profile.read_rate, *sample)
             self._drive_profiles.upsert(replace(profile, read_rate=rate))
             self._drive_profiles.save()
-            multiple = rate.multiple
             log.info(
                 "drive reading speed learned from this rip: %.0f s of audio in "
-                "%.0f s; folded over %d rip(s), %.2fx",
+                "%.0f s (%.2fx); the drive's speed is now %.2fx, the middle of its "
+                "last %d of %d rip(s)",
                 sample[0],
                 sample[1],
+                sample[0] / sample[1],
+                1 / rate.multiple if rate.multiple else 0.0,
+                len(rate.recent),
                 rate.rips,
-                1 / multiple if multiple else 0.0,
             )
         except Exception:  # noqa: BLE001 — learning must never break the finish
             log.exception("could not record the drive's reading speed")

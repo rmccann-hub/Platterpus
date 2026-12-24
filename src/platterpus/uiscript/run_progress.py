@@ -14,9 +14,8 @@ from __future__ import annotations
 import math
 from typing import Final
 
-from platterpus import rip_estimate
 from platterpus.time_left import TimeLeft
-from platterpus.uiscript.run_estimate import RunEstimate
+from platterpus.uiscript.run_estimate import RunEstimate, spread
 
 #: Seconds of figured work done before the time gone re-bases the rest. Under
 #: it the rest is shown as the forecast's range.
@@ -59,9 +58,8 @@ def run_progress(
         ratio = min(RATIO_HIGH, max(RATIO_LOW, elapsed_s / done_figure))
         left = TimeLeft.point(rest * ratio)
     else:
-        left = TimeLeft.between(
-            rest * rip_estimate.FORECAST_LOW, rest * rip_estimate.FORECAST_HIGH
-        )
+        low, high = spread(est)
+        left = TimeLeft.between(rest * low, rest * high)
     return position, len(sections), left
 
 

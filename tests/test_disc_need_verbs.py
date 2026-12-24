@@ -491,7 +491,7 @@ def test_the_estimate_leaves_out_a_rig_section_on_anyone_else_s_disc() -> None:
     sections will decline; inside the disc loop the disc is not known yet, so
     every section there is counted as before."""
     from platterpus.config import Config
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
     from platterpus.uiscript import run_estimate, step_costs
 
     script = "\n".join(
@@ -613,7 +613,7 @@ def test_the_estimate_counts_a_need_s_part_once_across_the_loop() -> None:
     the estimate counts its section once, however many of the loop's runs carry
     it (TASKS R388), and a section with no gate in every run."""
     from platterpus.config import Config
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
     from platterpus.uiscript import run_estimate, step_costs
 
     one_run = "\n".join(

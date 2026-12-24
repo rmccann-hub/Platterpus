@@ -1,4 +1,4 @@
-"""R355's quick fix: the run estimate fed from real section times.
+"""The run estimate fed from real section times (TASKS R355, R194).
 
 The one-disc Full acceptance run of 2026-12-10 took 4 to 5 hours over section
 R, five default whole-disc rips, against an estimate of 1.5 to 2: the model
@@ -6,21 +6,30 @@ prices a rip's album pass at the drive's measured speed, and an R rip also
 re-reads and chases the tracks AccurateRip does not verify, which no per-rip
 figure can know in advance. So every run records what each section took over
 the model's figure (`section_history`), and the next estimate multiplies each
-section by the median of its recent ratios; before this machine has run R, the
-filed measurement stands in.
+section by the median of its recent ratios. Before this machine has run a
+section, the test rig's own runs stand in, worked out again here from the rig's
+filed history.
 """
 
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from evidence_paths import evidence
 
 from platterpus.config import Config
-from platterpus.rip_estimate import ReadRate
-from platterpus.uiscript import run_estimate, section_history, step_costs
+from platterpus.read_rate import ReadRate
+from platterpus.uiscript import (
+    prebuilt,
+    run_estimate,
+    run_lengths,
+    section_history,
+    step_costs,
+)
 from platterpus.uiscript.estimate_verbs import EstimateVerbsMixin
 from platterpus.uiscript.find_script import packaged_scripts_dir
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord
@@ -40,6 +49,90 @@ def _full_steps() -> list:  # type: ignore[type-arg]  # Step list from the parse
         encoding="utf-8"
     )
     return expand_run_blocks(parse(text)).steps
+
+
+#: The rig's history after four runs, 2026-12-16 to 2026-12-22.
+_FILED_HISTORY = (
+    "docs/handshake/artifactsround46/round46onedisc1222runsectiontimes.jsonl"
+)
+#: The fifth run's ratios, 2026-12-23, from
+#: ``artifactsround47/round47onedisc1223runsectiontimes.jsonl``. Its file starts
+#: afresh, because the app's data folder had been cleared the day before.
+_FIFTH_RUN = {"F": 2.226, "N": 1.737, "R": 1.955, "Z9": 1.812}
+
+
+def test_the_stand_ins_are_what_the_rigs_five_runs_took() -> None:
+    """Each stand-in is the median of the filed ratios, and the sections that
+    have one are exactly the long ones that ran well over the model, so a new
+    long section that does the same cannot be left out quietly."""
+    lines = section_history.read_lines(evidence(_FILED_HISTORY))
+    assert len(lines) == 4, "floor: the filed history was not read"
+    seen: dict[SectionKey, list[tuple[float, float]]] = {}
+    for line in lines:
+        rows = line["sections"]
+        assert isinstance(rows, list)
+        for row in rows:
+            key = SectionKey(row["code"], row["title"])
+            seen.setdefault(key, []).append((row["ratio"], row["model_s"]))
+    worked_out = {}
+    for key, rows in seen.items():
+        ratios = [ratio for ratio, _model in rows]
+        if key.code in _FIFTH_RUN:
+            ratios.append(_FIFTH_RUN[key.code])
+        long = statistics.median(model for _ratio, model in rows) >= 900
+        if long and statistics.median(ratios) >= 1.4:
+            worked_out[key] = statistics.median(ratios)
+    assert section_history.SEEDS == pytest.approx(worked_out, abs=0.005)
+
+
+def test_every_stand_in_names_a_section_of_the_one_disc_script() -> None:
+    """A section renamed in the script would lose its stand-in without a word."""
+    keys = set(section_history.section_keys(_full_steps()))
+    assert set(section_history.SEEDS) <= keys
+
+
+@pytest.mark.parametrize(
+    ("test", "section", "took_s"),
+    [
+        # What the section doing the same work took on 2026-12-23, alone, from
+        # `round47onedisc1223scriptreport.json`'s timing block.
+        ("repeatrips", "R", 13270.3),
+        ("securereread", "N", 7022.4),
+        ("closeconsole", "Z9", 2533.4),
+    ],
+)
+def test_a_single_test_is_as_long_as_the_same_work_in_the_full_run(
+    test: str, section: str, took_s: float
+) -> None:
+    """TASKS R194: five default rips are five default rips under either heading.
+    Repeat rips was listed without the time its re-reads take."""
+    entry = prebuilt.PREBUILT_BY_NAME[test]
+    text, problem = entry.text()
+    assert not problem
+    steps = expand_run_blocks(parse(text)).steps
+    stood_in = {
+        key.code
+        for seed in map(
+            section_history.stand_in_key, section_history.section_keys(steps)
+        )
+        if (key := seed) is not None
+    }
+    assert stood_in == {section}
+    low, high = run_estimate.figure_range(
+        run_lengths.estimate_text(text, entry.size, None)
+    )
+    assert low <= took_s <= high, (low, took_s, high)
+
+
+def test_a_section_learned_here_beats_the_same_work_elsewhere() -> None:
+    steps = parse("log --- repeat rip a: one default whole-disc rip ---\nwait 1\n")
+    [key] = section_history.section_keys(steps)
+    r = {"code": "R", "title": _R_TITLE, "ratio": 1.8}
+    own = {"code": key.code, "title": key.title, "ratio": 1.2}
+    assert section_history.factors_for(steps, [{"sections": [r]}]) == {key.code: 1.8}
+    assert section_history.factors_for(steps, [{"sections": [r, own]}]) == {
+        key.code: 1.2
+    }
 
 
 def _r_seconds(factors: dict[str, float] | None) -> float:
@@ -67,7 +160,7 @@ def test_section_r_was_estimated_far_below_what_it_took_and_now_is_not() -> None
         f"floor: R's model is {model / 3600:.2f} h"
     )
     factors = section_history.factors_for(_full_steps())
-    assert factors == {"R": 2.6}
+    assert factors["R"] == section_history.SEEDS[SectionKey("R", _R_TITLE)]
     fed = _r_seconds(factors)
     assert 4.0 * 3600 <= fed * 1.2 and fed * 0.8 <= 5.0 * 3600, fed / 3600
 
@@ -119,7 +212,9 @@ def test_learned_times_replace_the_seed_and_are_matched_by_title() -> None:
         "R": section_history.FACTOR_CEILING
     }
     junk = [{"sections": "x"}, {"sections": [None, {"code": "R"}]}, {}]
-    assert section_history.factors_for(steps, junk) == {"R": 2.6}
+    assert section_history.factors_for(steps, junk) == {
+        "R": section_history.SEEDS[SectionKey("R", _R_TITLE)]
+    }
 
 
 def test_a_ratio_is_against_the_model_and_short_sections_are_not_kept() -> None:

@@ -71,6 +71,7 @@ from platterpus.isrc_provenance import IsrcReading, read_isrcs
 from platterpus.ladder_trigger import judge_step_down
 from platterpus.parsers import cyanrip_log
 from platterpus.parsers.rip_log import RereadAgreement
+from platterpus.read_rate import ReadRate
 from platterpus.read_speed_ladder import (
     MAX_ATTEMPTS,
     SpeedAttempt,
@@ -94,7 +95,6 @@ from platterpus.rip_addendum import (
     securing_pass_log_path_for,
     write_addendum,
 )
-from platterpus.rip_estimate import ReadRate
 from platterpus.rip_plan import describe_rip_plan
 from platterpus.ripper_ending import RipperEnding, read_ending
 from platterpus.ripper_log_settle import (
