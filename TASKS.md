@@ -54,7 +54,7 @@ in the archive.
      - 0.7.141 names `.40` the build under test, which round 47's run needs: 0.7.140 takes only `.39` (its section A), as `tests/test_standing_status_is_current.py` caught on the day it shipped;
      - 0.7.140 makes `.39` the default and carries R408 to R413 (done);
      - reading `.40` in both forms (R415), and the last of R322, what a drive does when asked for C2 (done); the turn line after a close (R416, done); who was in front before a window came forward (R414, done; the run then says what is left of R346); two tests that misbehave under load (R406, R187); the run's length from more than one disc (R172, R194);
-     - for the next release: a drive that vanishes, said in the window (R418) and stopping a test run (R419); a second try for a cover the network dropped (R425); done for it already, the confidence given twice (R417), the word about discs a person made (R420), a close that needs both sides to name one build (R422), the drive-button step reading its rip's record (R424), and what the fork's lap 3 hands us, seven failure messages and `.40`'s release row (R423);
+     - for the next release: a drive that vanishes, said in the window (R418) and stopping a test run (R419); a second try for a cover the network dropped (R425) and the cover of a finished rip asked for again (R427); done for it already, the confidence given twice (R417), the word about discs a person made (R420), a close that needs both sides to name one build (R422), the drive-button step reading its rip's record (R424), and what the fork's lap 3 hands us, seven failure messages and `.40`'s release row (R423);
      - parity's last two rows of ours: *Stop this track*, done on both sides (R49), and CTDB submission, built and held for the owner's word (R43).
    - **The owner:**
      - the Full acceptance run of `.40` with 0.7.141, or our release then newest, your turns first (R362); it also gives Z18's stop file from its new folder (R392);
@@ -77,13 +77,13 @@ in the archive.
 | Step | Rows | Done | In part | Open | Triaged but open | Not found |
 |---|---|---|---|---|---|---|
 | Round 47, open since 2026-12-23: The fork | 1 | 0 | 1 | 0 | 0 | 0 |
-| Round 47, open since 2026-12-23: Ours: 0.7.140 and 0.7.141, both released 2026-12-23 | 25 | 16 | 3 | 6 | 0 | 0 |
+| Round 47, open since 2026-12-23: Ours: 0.7.140 and 0.7.141, both released 2026-12-23 | 26 | 16 | 3 | 7 | 0 | 0 |
 | Round 47, open since 2026-12-23: The owner | 17 | 1 | 10 | 6 | 0 | 0 |
 | After: finished, which is 0.9.0 | 48 | 12 | 11 | 25 | 0 | 0 |
 | Out of scope on the owner's word of 2026-12-09 | 1 | 0 | 0 | 1 | 0 | 0 |
 
 - **Round 47, open since 2026-12-23: The fork:** R415 in part.
-- **Round 47, open since 2026-12-23: Ours: 0.7.140 and 0.7.141, both released 2026-12-23:** R408 done, R409 done, R410 done, R411 done, R412 done, R413 done, R415 in part, R322 done, R416 done, R414 done, R346 in part, R406 open, R187 open, R172 open, R194 open, R418 open, R419 open, R425 done, R417 done, R420 done, R422 done, R424 done, R423 done, R49 done, R43 in part.
+- **Round 47, open since 2026-12-23: Ours: 0.7.140 and 0.7.141, both released 2026-12-23:** R408 done, R409 done, R410 done, R411 done, R412 done, R413 done, R415 in part, R322 done, R416 done, R414 done, R346 in part, R406 open, R187 open, R172 open, R194 open, R418 open, R419 open, R425 done, R427 open, R417 done, R420 done, R422 done, R424 done, R423 done, R49 done, R43 in part.
 - **Round 47, open since 2026-12-23: The owner:** R362 done, R392 in part, R96 in part, R293 open, R308 open, R302 open, R55 open, R204 in part, R325 open, R201 in part, R53 in part, R223 in part, R255 in part, R254 in part, R124 in part, R321 open, R349 in part.
 - **After: finished, which is 0.9.0:** R232 open, R233 in part, R234 done, R235 open, R236 done (archived), R237 done, R238 open, R239 done (archived), R240 done, R241 done, R242 open, R158 done, R169 open, R91 in part, R101 open, R88 in part, R161 done, R162 done, R165 open, R188 in part, R198 open, R199 done, R319 open, R358 in part, R326 open, R230 open, R339 open, R157 open, R330 open, R333 open, R344 open, R29 open, R32 in part, R102 in part, R111 in part, R159 open, R164 done, R170 open, R176 in part, R186 in part, R329 in part, R331 open, R335 open, R336 open, R338 open, R399 done, R340 open, R421 open.
 - **Out of scope on the owner's word of 2026-12-09:** R52 open.
@@ -96,15 +96,15 @@ The same data for the page *Platterpus road to finished*, republished whenever i
   "generator": "scripts/emit_roadmap.py",
   "source": "TASKS.md",
   "counted": "2026-12-24",
-  "digest": "sha256/16:5895ee11269a0912",
+  "digest": "sha256/16:2c5d587b84e6738f",
   "r_table": {"rows": 251, "done": 188, "in_part": 24, "open": 39, "triaged": 0, "missing": 0},
   "steps": [
     {"key": "round47-fork", "title": "Round 47, open since 2026-12-23: The fork",
      "counts": {"rows": 1, "done": 0, "in_part": 1, "open": 0, "triaged": 0, "missing": 0},
      "rows": {"R415": "in part"}},
     {"key": "round47-ours", "title": "Round 47, open since 2026-12-23: Ours: 0.7.140 and 0.7.141, both released 2026-12-23",
-     "counts": {"rows": 25, "done": 16, "in_part": 3, "open": 6, "triaged": 0, "missing": 0},
-     "rows": {"R408": "done", "R409": "done", "R410": "done", "R411": "done", "R412": "done", "R413": "done", "R415": "in part", "R322": "done", "R416": "done", "R414": "done", "R346": "in part", "R406": "open", "R187": "open", "R172": "open", "R194": "open", "R418": "open", "R419": "open", "R425": "done", "R417": "done", "R420": "done", "R422": "done", "R424": "done", "R423": "done", "R49": "done", "R43": "in part"}},
+     "counts": {"rows": 26, "done": 16, "in_part": 3, "open": 7, "triaged": 0, "missing": 0},
+     "rows": {"R408": "done", "R409": "done", "R410": "done", "R411": "done", "R412": "done", "R413": "done", "R415": "in part", "R322": "done", "R416": "done", "R414": "done", "R346": "in part", "R406": "open", "R187": "open", "R172": "open", "R194": "open", "R418": "open", "R419": "open", "R425": "done", "R427": "open", "R417": "done", "R420": "done", "R422": "done", "R424": "done", "R423": "done", "R49": "done", "R43": "in part"}},
     {"key": "round47-owner", "title": "Round 47, open since 2026-12-23: The owner",
      "counts": {"rows": 17, "done": 1, "in_part": 10, "open": 6, "triaged": 0, "missing": 0},
      "rows": {"R362": "done", "R392": "in part", "R96": "in part", "R293": "open", "R308": "open", "R302": "open", "R55": "open", "R204": "in part", "R325": "open", "R201": "in part", "R53": "in part", "R223": "in part", "R255": "in part", "R254": "in part", "R124": "in part", "R321": "open", "R349": "in part"}},

@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-24, later — what could be closed before round 47's run is closed; the documentation brought up to date
+
+- **Asked.** *"what do we need to do to close off as much as we can before round 47 closes?"* and *"also make sure we are leaving documentaiton up to date"*. In between, the owner sent the drive review and the About page of 0.7.141 with `.40`: both as they should be for the run.
+- **Built.** R423 (the fork's lap 3 contract, `.40`'s release row, seven failure messages known by name); R322 (what a drive does when asked for C2 pointers, kept per drive); R426 (no home folder name on the About page); R158 (ten shared rules our gate never read); R162 and R164 (tests), R161 closed with its reason, R358 in part; R346 and R425 by a helper; R399 finished, `docs/architecture.md` and `docs/cyanrip-fork.md`'s Parts C to E read whole by another.
+- **Found.** R346, open since 2026-12-10 as *windows still come to the front*, was one dropped character: the restart after an update turned `DISPLAY` from `:0` into `0`, so the app ran where a window cannot decline the keyboard. The conformance table's untested rows were read as *implemented, not yet tested*; running each row's case showed ten not implemented, and no past lap graded wrongly. The fork's OW-8 asks the owner to post more items upstream; our record of the owner's word of 2026-11-03 says to wait. The owner decides.
+- **Open.** The Full acceptance run, then our lap 4, which tells the fork of R158. R427, a cover for a finished rip. 0.7.142 waits on the owner's word.
+- **Learned.** A list of untested rows says nothing about whether the thing exists; run the case before writing *supposed to implement* (`docs/testing.md` §5.t, *did I reproduce it, or only explain it?*). And log what was obtained beside what was asked for: the log said *preferring XWayland* for months while the app ran without it (`docs/testing.md` §5.ap).
+
 ## 2026-12-24 — the owner's one-disc run of `.40` read and filed; the drive-button step's lookup fixed
 
 - **Asked.** The bundle of the run started 2026-12-23T12:34:11Z, sent without a word.
