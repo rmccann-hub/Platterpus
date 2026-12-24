@@ -1547,7 +1547,7 @@ drive. **Done** was settled on the date given, or no longer applies.
 | D1b | The same, on a disc AccurateRip knows | **Done** 2026-11-03: a rip of track 1 alone was verified ([`cyanrip-fork.md`](cyanrip-fork.md) §3.3). **Full** K1 to K9 ask again each run |
 | D2 | Does the drive report C2 errors? | **Done** 2026-07-30: cyanrip says so itself. **Full** U reads the drive's own answer |
 | D3 | EAC lists pregaps that cyanrip did not | **Done:** the fork reads them from the disc's sub-channel now (`PLANNING.md` KDD-32). **Full** P4 compares every rip's list |
-| D4 | Should titles you type for an unknown disc also name its files? | **Not a test: a question for the owner, not answered yet.** The files are still named `03 - Track 03.flac`, with your titles in the tags |
+| D4 | Should titles you type for an unknown disc also name its files? | **Not a test: a question for the owner, not answered yet** (`TASKS.md` R430). The files are still named `03 - Track 03.flac`, with your titles in the tags |
 | E | Build cyanrip by hand | **Done:** setup builds the approved build (`PLANNING.md` KDD-33) |
 | F1 | A track after the first with a real pregap | **Done** 2026-08-04, with A25. **Full** P4 |
 | F2 | The over-read log line | **Full** T4 to T6, which reads past the end with a limit. Leave **Overread** off on the BDR-209D: on 2026-07-22, before the fork put a limit on that read, it held the drive for about 23 minutes ([`dependency-contracts.md`](dependency-contracts.md)) |
