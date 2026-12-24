@@ -702,7 +702,7 @@ def apply_cover_art(
         # `warning` when we could not find out — the distinction the reason code
         # already carries and no severity reflected.
         diagnostics.record(
-            diagnostics.INFO if reason == "no-art" else diagnostics.WARNING,
+            diagnostics.INFO if reason == "404" else diagnostics.WARNING,
             "coverart.fetch_failed",
             f"cover art was not applied (reason: {reason}) — {result.message}",
             tool="Cover Art Archive (HTTP)",

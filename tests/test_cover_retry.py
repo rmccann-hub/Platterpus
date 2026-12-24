@@ -470,6 +470,18 @@ def test_no_art_is_one_request_and_says_nothing_about_tries(
     assert "Asked" not in result.message
 
 
+def test_a_release_with_no_art_is_not_recorded_as_a_fault(tmp_path: Path) -> None:
+    """The severity looked for a reason, "no-art", that is never given, so every
+    release without a cover counted as a warning in the rip's diagnostics."""
+    severity = {}
+    for reason, answer in (("404", _status(404)), ("network", OSError("down"))):
+        diagnostics.clear()
+        assert _apply(tmp_path, _Archive(answer), None).reason == reason
+        [item] = diagnostics.default_log().items()
+        severity[reason] = item.severity
+    assert severity == {"404": diagnostics.INFO, "network": diagnostics.WARNING}
+
+
 def test_without_a_retry_a_request_is_made_once(tmp_path: Path) -> None:
     result = _apply(tmp_path, _Archive(OSError("down")), None)
     assert (result.tries, result.failed_tries) == (1, ["OSError: down"])
