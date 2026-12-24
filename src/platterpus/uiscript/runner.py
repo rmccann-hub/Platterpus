@@ -21,7 +21,8 @@ person would have seen.
 
 **Failure policy.** A failing step is recorded and the batch continues. Only
 ``abort``, ``abort-if-failed`` on a failure in its section, a ``wait-for-rip``
-that runs out with the rip still reading, a stop from the console, or the window
+that runs out with the rip still reading, a drive that has gone and does not come
+back (``drive_gone_stop``), a stop from the console, or the window
 disappearing ends a run early — and in every one of those cases ``ended_reason``
 is set, because a transcript that stops without a verdict reads exactly like one
 that passed. A run that ends early cancels the rip it started.
@@ -69,6 +70,7 @@ from platterpus.uiscript.disc_part_verbs import DiscPartVerbsMixin
 from platterpus.uiscript.disc_swap_verbs import DiscSwapVerbsMixin
 from platterpus.uiscript.drive_declared_verbs import DriveDeclaredVerbsMixin
 from platterpus.uiscript.drive_free_verbs import DriveFreeVerbsMixin
+from platterpus.uiscript.drive_gone_stop import DriveGoneStopMixin
 from platterpus.uiscript.drive_speed_verbs import DriveSpeedVerbsMixin
 from platterpus.uiscript.drive_state_verbs import DriveStateVerbsMixin
 from platterpus.uiscript.estimate_verbs import (
@@ -515,6 +517,7 @@ class ScriptRunner(
     DiscLoopVerbsMixin,
     DiscPartVerbsMixin,
     StopTrackVerbsMixin,
+    DriveGoneStopMixin,
     RunNoticeMixin,
     QObject,
 ):
@@ -752,6 +755,7 @@ class ScriptRunner(
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()
+        self._reset_drive_gone()
         # TASKS R388: every need open, no disc read, no set disc's rip kept.
         self._reset_disc_needs()
         self._reset_disc_parts()
@@ -801,6 +805,7 @@ class ScriptRunner(
         if not self.running:
             return
         self._timer.stop()
+        self._reset_drive_gone()
         self._cancel_own_rip(reason, cancel_by)
         # A ripper call still in flight must be KILLED, not merely forgotten: a
         # `cancel()` that only drops a reference is the false promise CLAUDE.md
@@ -998,6 +1003,8 @@ class ScriptRunner(
                 self._persist()
                 self.finished.emit(self._report)
                 return
+            if self._drive_gone_holds():
+                return  # its drive has gone: wait for it, or the run has stopped
             step = self._steps[self._index]
             self._index += 1
             self._execute(step)
@@ -1147,6 +1154,9 @@ class ScriptRunner(
         declined_by_size: bool = False,
     ) -> None:
         structural = step.verb in _STRUCTURAL_VERBS
+        # Before a sweep turns its failures into observations: the drive is just
+        # as gone (`drive_gone_stop`, TASKS R419).
+        self._step_may_have_met_a_gone_drive(step, outcome)
         # TIER 4 ASSERTS NOTHING, AND THE ENGINE GUARANTEES THAT — not the script
         # author. Round 19 lap 1 §5.1: *"`tier 4 sweep` runs, records, and asserts
         # NOTHING. Every step it contains reports `INFO`, whatever happens. It has

@@ -903,6 +903,15 @@ don't touch the tray** while a step opens and closes the tray by itself, and
 time left, with one desktop notification; each closes by itself when its step
 is done.
 
+**If the drive goes away during a test** (its cable came loose, or it lost
+power), the test waits instead of failing every step that is left, and the
+**✋ Your turn** window asks you to check the drive's power and cable. When the
+drive is back, the test reads its disc again and carries on by itself. If it is
+not back in ten minutes, the test stops, says which drive went, and still packs
+its bundle. A drive that is only slow or busy never stops a test. Steps that
+failed before the drive came back stay failed: a test that needs a whole,
+passing run has to be started again.
+
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.
 - **A quiet hour** (section R4): after the five rips in a row and a cache probe

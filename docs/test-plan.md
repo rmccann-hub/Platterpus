@@ -305,6 +305,16 @@ full text in git history. Parity checklist: **Test 8**.)*
   is the kernel's own allowance, not a measurement of this rig.
   (`drive_presence.read_presence` and `drive_watch.ABSENCE_CONFIRM_S` are the
   hardware-gated pieces.)
+- **A drive that goes away during a test run (TASKS R419):** start *Repeat rips
+  ×5*, and pull the drive's cable while the first rip reads. *Expected:* the rip
+  ends with its own error, and no later step starts; the *Your turn* window asks
+  for the drive's power and cable. Plug it back in within ten minutes.
+  *Expected:* the disc is read again and the run goes on, with a line saying how
+  long the drive was gone. Then do it again and leave it unplugged. *Expected:*
+  after ten minutes the run stops with one sentence naming the drive, and the
+  bundle is packed. What only hardware shows: whether a drive that drops off its
+  SATA link disappears from `/dev` at once or reads `offline` first, and how the
+  ripper ends when it does.
 - **Incremental report on a hard stop:** start a rip; after a few tracks finish,
   **kill the app hard** (`kill -9` the process, or pull power). *Expected:* the
   album folder still has a `<album>.platterpus.json` with `outcome.status:

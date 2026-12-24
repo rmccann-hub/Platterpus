@@ -9,7 +9,8 @@ said both the same way:
 * **the drive is moving by itself** (``cycle-tray``, ``eject-while-ripping``):
   hands off; a tray pushed or a disc pulled then is a measurement spoiled;
 * **your turn** (``swap-disc`` waiting for a disc, ``press-eject-button``
-  waiting for the drive's own button): the run waits for the person, and says
+  waiting for the drive's own button, or a drive that has gone and needs its
+  cable looked at, TASKS R419): the run waits for the person, and says
   for what, by the script's own words, and for how long.
 
 This module decides which, from the runner's own state, once a second when the
@@ -95,6 +96,19 @@ def button_wanted(prompt: str, line_no: int) -> Notice:
     )
 
 
+def drive_wanted(drive: str, left_s: float, since: float) -> Notice:
+    """The your-turn notice for a drive that has gone (``drive_gone_stop``)."""
+    minutes = max(1, round(left_s / 60))
+    return Notice(
+        YOUR_TURN,
+        "Your turn: check the drive's power and cable",
+        f"{drive} is not answering: Linux has lost contact with it. The test "
+        f"carries on by itself when the drive is back, and stops in {minutes} min "
+        "if it is not.",
+        f"drive-gone:{since}",
+    )
+
+
 class RunNoticeMixin:
     """``current_notice()`` for the console, read from the runner's own state."""
 
@@ -105,6 +119,7 @@ class RunNoticeMixin:
 
         def swap_countdown_line(self) -> str: ...
         def hand_prompt_line(self) -> str: ...
+        def drive_gone_notice(self) -> Notice | None: ...
 
     def current_notice(self) -> Notice | None:
         """The notice the console shows now, or None. GUI thread; never raises.
@@ -113,6 +128,9 @@ class RunNoticeMixin:
         waiting for that person, whatever else it does.
         """
         try:
+            gone = self.drive_gone_notice()
+            if gone is not None:
+                return gone  # nothing else can be asked for without a drive
             hand = self.hand_prompt_line()
             step = self._deadline_step
             if hand:

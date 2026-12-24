@@ -1852,6 +1852,58 @@ def test_a_run_that_ripped_still_packs_its_archive(
     assert launched, "a run that ripped was denied its evidence archive"
 
 
+def test_a_run_its_missing_drive_ended_still_packs_its_archive(
+    window, session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R419: the drive went before any step read a disc, and the run stopped
+    for it. By its steps alone that run "produced nothing", and the app log that
+    says when the drive went would stay on the test computer. Driven through the
+    real stop, so the flag is the runner's and not this test's.
+    """
+    from types import SimpleNamespace
+
+    from platterpus.drive_presence import GONE, PRESENT, DrivePresence, KnownDrive
+    from platterpus.drive_watch import DriveWatch
+    from platterpus.uiscript import drive_gone_stop
+    from platterpus.uiscript.runner import ScriptRunner
+    from platterpus.uiscript.script import parse
+
+    launched: list[object] = []
+    monkeypatch.setattr(
+        type(window()),
+        "_launch_acceptance_bundle",
+        lambda self, *a, **k: launched.append(a),
+    )
+    host = QWidget()
+    host._drive_picker = SimpleNamespace(current_device=lambda: "/dev/sr0")
+    host._drive_presence_probe = lambda _device: DrivePresence(GONE, "unplugged")
+    host._drive_watch = DriveWatch()
+    host._drive_watch.select(KnownDrive("/dev/sr0", "A DRIVE", "vm:a"), PRESENT, [])
+    now = [0.0]
+    monkeypatch.setattr(
+        drive_gone_stop, "time", SimpleNamespace(monotonic=lambda: now[0])
+    )
+    runner = ScriptRunner(host)
+    reports: list[object] = []
+    runner.finished.connect(reports.append)
+    runner.start(parse("expect-status no status line ever shows this\nlog later"))
+    for _ in range(200):
+        if reports:
+            break
+        now[0] += 5.0
+        runner._tick()
+        if runner._drive_ask is not None:
+            runner._drive_ask.done.wait(5.0)
+    assert reports, "the run never stopped"
+    assert "A DRIVE (/dev/sr0) has been gone" in reports[0].ended_reason
+
+    win = window()
+    win._acceptance_layout = object()  # type: ignore[assignment]  # armed enough
+    win._on_acceptance_run_finished(reports[0])
+
+    assert launched, "the run its drive ended was denied its evidence archive"
+
+
 def test_an_UNREADABLE_payload_still_packs_an_archive(
     window, session, monkeypatch: pytest.MonkeyPatch
 ) -> None:

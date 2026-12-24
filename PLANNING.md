@@ -181,7 +181,7 @@ Platterpus/
 `update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
 `verified_read_chase.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (86):
+**`src/platterpus/uiscript/`** (87):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -189,7 +189,7 @@ Platterpus/
 `deemphasis_grading.py`, `deemphasis_verbs.py`, `dependency_verbs.py`, `derived_blocks.py`,
 `derived_grading.py`, `disc_gates.py`, `disc_ledger.py`, `disc_loop_verbs.py`, `disc_need_verbs.py`,
 `disc_part_verbs.py`, `disc_put_back.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
-`drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
+`drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_gone_stop.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
 `estimate_verbs.py`, `expected_warnings.py`, `find_script.py`, `folder_files_verbs.py`,
 `folder_logs.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`, `locked_eject.py`,
 `locked_eject_record.py`, `locked_eject_verbs.py`, `offset_grading.py`, `offset_verbs.py`,
@@ -397,6 +397,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/ctdb_submission_verbs.py`** (2026-12-16, TASKS R43) — a **mixin** on `ScriptRunner`: `ctdb-submission-dry-run <eligible|refused|compare>` waits for the rip's report to settle, then on a daemon thread builds exactly the submission a sender would POST (`ctdb/submission_dry_run.py`), never sending it, and writes it as `ctdbsubmission<line>.json`; `expect-ctdb-submission <entry>` compares the last one with CTDB's stored entry, read-only.
 - **`uiscript/ctdb_submission_grading.py`** (2026-12-16, TASKS R43) — the handlers' pure and thread-safe half: `grade_dry_run` (what a record earns against `eligible`, `refused` or `compare`), `dry_run_path`, and `compare_dry_run` (the read-only lookup and parity fetch, then `ctdb/submission_check.py`); a lookup that fails is BLOCKED, never a pass.
 - **`uiscript/damaged_read_verbs.py`** — a **mixin** on `ScriptRunner` for the damaged disc's Z3, Z15 and Z16 (the fork's K1, K2 and W): `compare-c2-positions` and `record-read-stalls <label>` read the `-j` record the `cyanrip` step before wrote, on a daemon thread through `_off_thread`. INFO measurements; `compare-c2-positions` FAILs only when `--read-c2` was sent and the record, read, has no track carrying C2 pointers.
+- **`uiscript/drive_gone_stop.py`** — a **mixin** on `ScriptRunner` (TASKS R419): after a step that failed, or one that used the drive, asks on a daemon thread whether the drive is still listed (`drive_presence.read_presence`), before the next step starts. Gone: the run holds, says *Your turn: check the drive's power and cable*, and goes on once the drive is back and the window has read its disc; after ten minutes it stops through `ScriptRunner.stop` in one sentence naming the drive, and its bundle is packed. The safe direction avoids the false stop: slow, busy, tray open, never seen, or no answer never stops a run.
 - **`uiscript/run_notice.py`** — the two notices a test run shows (TASKS R353): `RunNoticeMixin.current_notice` says, from the step in hand, whether the drive is moving by itself (`cycle-tray`, `eject-while-ripping`: don't touch the tray) or it is the person's turn (a disc to put in, a button to press, with the time left), or neither. Pure; the console shows it through `dialogs/run_notice_window.py`.
 - **`uiscript/section_history.py`** — the Run tests estimate learns from real section times (TASKS R355): after every run, `record_run` appends each counted section's actual time against the model's figure to `run-section-times.jsonl` (sections a person waits on, and the last section of a run that ended early, left out); `factors_for` reads the last five runs and gives each section a factor, clamped to 0.5 to 5, that `run_estimate` applies (`learned_s`), with a seed for R, the five whole-disc rips. Pure but for the one append and read, both bounded; never raises.
 - **`uiscript/accurate_stream_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R342, the fork's HW-30): `record-accurate-stream <label>` reads the `Accurate stream measured:` line the `cyanrip` step before printed, the U3 drive step that sends `.38`'s `--measure-accurate-stream` through the `(measure-accurate-stream)` placeholder (`gated_flags.py`, a build in `fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`). INFO for every answer, the wording kept when unknown; FAIL only when the flag was sent and no line came back. Pure reads on the GUI thread.
