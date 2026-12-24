@@ -1101,6 +1101,8 @@ class RipWorker(QObject):
         # different reads.
         self._refix_rate_window: list[tuple[float, float]] = []
         self._refix_smoothed_s: float | None = None
+        # Which refused times left this pass has already named (`_note_refused_eta`).
+        self._refused_etas_said: set[str] = set()
         # The time left the progress bar shows (TASKS R263), and the status
         # line's tail that is NOT the time. `_album_eta_text` writes both on every
         # tick; the stream loop sends the figure to the BAR (`time_left`) and
@@ -1633,17 +1635,7 @@ class RipWorker(QObject):
             # value worth re-showing: a stale per-read estimate describes a read
             # that may already have finished and restarted. Name the phase and stop.
             if raw_remaining is not None:
-                log.warning(
-                    "securing pass: computed %.0fs remaining for the current read, "
-                    "outside the 0-%.0fs sanity range — showing no estimate rather "
-                    "than a number the user cannot tell from a bug (read at %.2f%%, "
-                    "window dt=%.1fs dpct=%.2f)",
-                    raw_remaining,
-                    _REFIX_ETA_MAX_S,
-                    pct,
-                    window_dt,
-                    window_dpct,
-                )
+                self._note_refused_eta(state, raw_remaining, pct, window_dt)
             self._record_eta_sample(overall_pct, elapsed, None, state="securing_held")
             return label
 
@@ -1672,6 +1664,35 @@ class RipWorker(QObject):
             f"re-read {self._reread_pass + 1}" if self._reread_pass > 0 else "this read"
         )
         return f" · about {format_duration(display)} left in {where}"
+
+    def _note_refused_eta(
+        self, state: str, seconds: float, pct: float, window_dt: float
+    ) -> None:
+        """Log, once per pass and kind, that a read's time left was not shown.
+
+        Whose figure it was decides how loudly. cyanrip's own, borrowed until we
+        have measured the read, is far out at nearly every start: it divides by
+        the hundredth of a percent just read ("52h 42m" at 0.00 %). That is how
+        its estimator opens, not a fault, so it is a debug line; the run of
+        2026-12-23 logged it as 116 warnings. Ours needs half a percent of the
+        read inside 20 s, 4000 s for the whole read at the slowest, so out of
+        range it means a percentage past 100 or a mistake here: a warning.
+        """
+        if state in self._refused_etas_said:
+            return
+        self._refused_etas_said.add(state)
+        ours = state == "securing"
+        log.log(
+            logging.WARNING if ours else logging.DEBUG,
+            "securing pass: %s %.0fs left in the current read, outside the 0-%.0fs "
+            "it can be, so no time is shown (read at %.2f%%, measured over %.1fs; "
+            "said once per pass)",
+            "we computed" if ours else "cyanrip's own opening estimate is",
+            seconds,
+            _REFIX_ETA_MAX_S,
+            pct,
+            window_dt,
+        )
 
     def _securing_whole_pass_left(self, left_in_read_s: float, pct: float) -> TimeLeft:
         """The whole securing pass's time left, from the read running now.
@@ -3326,6 +3347,7 @@ class RipWorker(QObject):
         # pass boundary in either direction.
         self._refix_rate_window = []
         self._refix_smoothed_s = None
+        self._refused_etas_said = set()
 
     def _run_securing_pass(
         self, plan: SecuringPlan, album_log: object, album_log_path: str
