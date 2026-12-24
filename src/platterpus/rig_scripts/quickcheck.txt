@@ -7,16 +7,16 @@
 # is the wrong build, the drive has no offset, MusicBrainz cannot be reached, or
 # a rip no longer comes out right, you want to know in ten minutes, not at 2am.
 # This script does the cheapest version of each of those: it checks the ripper,
-# finds the disc, rips ONE track (track 2, about three minutes on the reference
+# finds the disc, rips ONE track (track 2, about a minute on the reference
 # disc), and grades that one track the same way the Full acceptance run grades its rips.
 # A pass here does not replace the Full acceptance run. A failure here saves you one.
 #
-# HOW LONG. About five minutes on the reference disc: a few seconds for the
-# ripper check, under a minute to read the disc and look it up, and about three
-# and a half minutes for the rip (track 2 is 3:01 long, and the rig's drive reads
-# at about its own playing time, plus a few seconds to start). If AccurateRip
-# does not confirm the track, the app reads it again three to five times, which
-# adds ten to sixteen minutes; that is itself worth knowing before a Full acceptance run.
+# HOW LONG. About two minutes on the reference disc: a few seconds for the
+# ripper check, under a minute to read the disc and look it up, and about a
+# minute for the rip (track 2 is 3:01 long, and the rig's drive reads a disc in
+# about a third of its playing time, plus a few seconds to start). If AccurateRip
+# does not confirm the track, the app reads it again until its reads agree, which
+# can add several minutes; that is itself worth knowing before a Full acceptance run.
 #
 # WHY TRACK 2. It is short, and it is neither the first track nor the last, so
 # the read never goes near the edges of the disc. Overread (reading past the
@@ -40,7 +40,7 @@
 # settle. Then run the line at the top, and send the file it names at the end.
 
 log =============================================================
-log QUICK CHECK - one track, about five minutes, before a Full acceptance run
+log QUICK CHECK - one track, a few minutes, before a Full acceptance run
 log =============================================================
 
 set debug_logging on

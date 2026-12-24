@@ -107,7 +107,7 @@ _TAG_38 = "platterpus-fork-g6366c07"
 #: `0.9.4-rc3+platterpus.39`, and its contract (`round-46-lap-03-provider-contract-g8e710b4.md`)
 #: lists the option at P1 line 62.
 _TAG_39 = "platterpus-fork-gb01dfff"
-#: `.40`'s build tag: round 47's build under review from 2026-12-23, not published;
+#: `.40`'s build tag: round 47's build under review and on beta from 2026-12-23;
 #: `meson.build` line 21 at `9559c6fd` declares `0.9.4-rc3+platterpus.40`, and its
 #: contract (`round-47-lap-01-provider-contract-g4a7b8a6.md`) lists the option at P1 line 62.
 _TAG_40 = "platterpus-fork-g9559c6f"

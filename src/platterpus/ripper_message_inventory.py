@@ -429,6 +429,42 @@ MESSAGES: Final[tuple[RipperMessage, ...]] = (
         reaches_logfile=False,
     ),
     RipperMessage(
+        site="cyanrip_main.c:514",
+        text="open(2) of %s: succeeded, so the refusal is libcdio's (any lines above are its own)",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:519",
+        text="open(2) of %s: %s",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:539",
+        text="%s belongs to group %s, and this user is not in it.",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:542",
+        text="%s belongs to group %u, and this user is not in it.",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:728",
+        text="libcdio opens the files a .toc names relative to the current folder, not the .toc's own: change to %s, then run cyanrip again with -d %s.",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:977",
+        text="To report this, run the same command again with --diagnostics FILE added: the file records what the drive answered.",
+        evidence="control flow",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
         site="cyanrip_main.c:1003",
         text="No device specified and unable to get default device!",
         evidence="both",
@@ -449,7 +485,13 @@ MESSAGES: Final[tuple[RipperMessage, ...]] = (
     RipperMessage(
         site="cyanrip_main.c:1089",
         text="Unable to init cddap context!",
-        evidence="wording",
+        evidence="both",
+        reaches_logfile=True,
+    ),
+    RipperMessage(
+        site="cyanrip_main.c:1091",
+        text="libcdio-paranoia does not take this for a CD drive it can read audio from: check that -d names the CD drive, for example -d /dev/sr0, then run cyanrip again.",
+        evidence="control flow",
         reaches_logfile=True,
     ),
     RipperMessage(
@@ -461,7 +503,7 @@ MESSAGES: Final[tuple[RipperMessage, ...]] = (
     RipperMessage(
         site="cyanrip_main.c:1126",
         text="Unable to open device!",
-        evidence="wording",
+        evidence="both",
         reaches_logfile=True,
     ),
     RipperMessage(
@@ -485,7 +527,7 @@ MESSAGES: Final[tuple[RipperMessage, ...]] = (
     RipperMessage(
         site="cyanrip_main.c:1270",
         text="Invalid number of tracks: %i!",
-        evidence="wording",
+        evidence="both",
         reaches_logfile=True,
     ),
     RipperMessage(

@@ -55,6 +55,12 @@ _FIXTURES: Final[Path] = _REPO_ROOT / "tests" / "fixtures"
 #: Each filed fork manifest, by the sha256 of the bytes their tree held at the commit
 #: in its name. Filed byte-exact, so a hand edit to make a test pass is refused.
 _FILED_MANIFESTS: Final[dict[str, str]] = {
+    # `.40` on beta at `release_seq` 58, published inside round 47 while it is open
+    # (`round_closed: false`), 2026-12-23, after our 0.7.141 read it; stable `.39`
+    # at 57 (TASKS R423).
+    "fork_release_manifest_2bba257.json": (
+        "e55b02c38524e99d0d0bf5f31b88657db384d85166413f61a796e7fed84e7e78"
+    ),
     # `.39` on beta at `release_seq` 56, published inside round 46 while it is open
     # (`round_closed: false`), 2026-12-17, after our 0.7.138 read it; stable `.38`
     # at 55 (TASKS R389).
@@ -689,6 +695,22 @@ def test_the_pin_under_review_ROUND_matches_the_newest_inbound_round() -> None:
     assert fork_source.PIN_UNDER_REVIEW_ROUND == source.round, (
         f"PIN_UNDER_REVIEW_ROUND is {fork_source.PIN_UNDER_REVIEW_ROUND} but the "
         f"newest source ({source.lap or source.manifest}) gives round {source.round}"
+    )
+
+
+def test_a_round_is_reviewing_a_build_exactly_when_the_gate_says_one_is_open() -> None:
+    """TASKS R162: the app's answer, held to the round record.
+
+    The app compares its two pins, because the round record does not ship in it.
+    Each pin is held to the record above, and this holds the ANSWER: true exactly
+    when the round that names the build is one our gate does not report closed, and
+    that build is not the approved one already."""
+    source = _under_review_source()
+    is_open = source.round not in _closed_rounds()
+    another_build = not fork_source.same_commit(source.pin, fork_source.FORK_PIN)
+    assert fork_source.a_round_is_reviewing_a_build() is (is_open and another_build), (
+        f"round {source.round} is {'open' if is_open else 'closed'} on {source.pin} "
+        f"and the approved build is {fork_source.FORK_PIN}"
     )
 
 

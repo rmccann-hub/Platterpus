@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from platterpus import __version__
+from platterpus import __version__, window_system
 from platterpus import app as app_module
 
 if TYPE_CHECKING:
@@ -34,7 +34,7 @@ def test_prefer_xwayland_sets_platform_on_wayland(
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    app_module._prefer_xwayland_on_wayland()
+    window_system.prefer_xwayland_on_wayland(os.environ)
     assert os.environ["QT_QPA_PLATFORM"] == "xcb;wayland"
 
 
@@ -45,7 +45,7 @@ def test_prefer_xwayland_via_wayland_display(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
     monkeypatch.delenv("XDG_SESSION_TYPE", raising=False)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
-    app_module._prefer_xwayland_on_wayland()
+    window_system.prefer_xwayland_on_wayland(os.environ)
     assert os.environ["QT_QPA_PLATFORM"] == "xcb;wayland"
 
 
@@ -57,7 +57,7 @@ def test_prefer_xwayland_respects_user_override(
 
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
     monkeypatch.setenv("QT_QPA_PLATFORM", "wayland")
-    app_module._prefer_xwayland_on_wayland()
+    window_system.prefer_xwayland_on_wayland(os.environ)
     assert os.environ["QT_QPA_PLATFORM"] == "wayland"
 
 
@@ -68,7 +68,7 @@ def test_prefer_xwayland_noop_off_wayland(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
     monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    app_module._prefer_xwayland_on_wayland()
+    window_system.prefer_xwayland_on_wayland(os.environ)
     assert "QT_QPA_PLATFORM" not in os.environ
 
 

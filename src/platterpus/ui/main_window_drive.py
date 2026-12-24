@@ -41,7 +41,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QMessageBox
 
 if TYPE_CHECKING:  # the type only; the module is imported where it is used
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.c2_result import C2Result
+    from platterpus.read_rate import ReadRate
     from platterpus.ui.no_drive_notice import NoDriveNotice
 
 from platterpus import cache_check_plan, drive_media, exit_work
@@ -581,7 +582,7 @@ class DriveMixin(MainWindowShared):
         model: drives differ several-fold, and no estimate beats a wrong one
         (`rip_estimate`). Never raises.
         """
-        from platterpus import rip_estimate
+        from platterpus import read_rate
         from platterpus.adapters.accuraterip_offsets import normalize_drive_name
 
         try:
@@ -592,9 +593,7 @@ class DriveMixin(MainWindowShared):
             profile = self._drive_profiles.get(fingerprint)
             if profile is not None and profile.read_rate is not None:
                 return profile.read_rate
-            return rip_estimate.seed_for(
-                normalize_drive_name(drive.vendor, drive.model)
-            )
+            return read_rate.seed_for(normalize_drive_name(drive.vendor, drive.model))
         except Exception:  # noqa: BLE001 — an estimate must never stop a rip
             log.exception("could not read the drive's measured reading speed")
             return None
@@ -606,11 +605,11 @@ class DriveMixin(MainWindowShared):
         extraction times hold every read of a track, which would make the drive
         look several times slower. A failed rip teaches nothing; a cancelled one
         teaches the tracks it finished, as its log records them, less any track
-        paranoia skipped on (`rip_estimate.struggled`, TASKS R63).
+        paranoia skipped on (`read_rate.struggled`, TASKS R63).
         """
         from dataclasses import replace
 
-        from platterpus import rip_estimate
+        from platterpus import read_rate
 
         try:
             params = getattr(self, "_active_rip_params", None)
@@ -619,9 +618,9 @@ class DriveMixin(MainWindowShared):
             if params.secure_rerip_matches > 0 and not params.secure_rerip_dynamic:
                 return
             tracks = getattr(rip_log, "tracks", ()) or ()
-            sample = rip_estimate.first_pass_sample(tracks)
+            sample = read_rate.first_pass_sample(tracks)
             # Said, so a reader of the log knows the figure is not the whole rip.
-            hard = sum(1 for track in tracks if rip_estimate.struggled(track))
+            hard = sum(1 for track in tracks if read_rate.struggled(track))
             if hard:
                 log.info(
                     "drive reading speed: left out %d track(s) with paranoia skips, "
@@ -635,20 +634,57 @@ class DriveMixin(MainWindowShared):
             profile = self._drive_profiles.get(fingerprint)
             if profile is None:
                 return
-            rate = rip_estimate.fold(profile.read_rate, *sample)
+            rate = read_rate.fold(profile.read_rate, *sample)
             self._drive_profiles.upsert(replace(profile, read_rate=rate))
             self._drive_profiles.save()
-            multiple = rate.multiple
             log.info(
                 "drive reading speed learned from this rip: %.0f s of audio in "
-                "%.0f s; folded over %d rip(s), %.2fx",
+                "%.0f s (%.2fx); the drive's speed is now %.2fx, the middle of its "
+                "last %d of %d rip(s)",
                 sample[0],
                 sample[1],
+                sample[0] / sample[1],
+                1 / rate.multiple if rate.multiple else 0.0,
+                len(rate.recent),
                 rate.rips,
-                1 / multiple if multiple else 0.0,
             )
         except Exception:  # noqa: BLE001 — learning must never break the finish
             log.exception("could not record the drive's reading speed")
+
+    def _learn_c2_result(self, device: str, result: C2Result) -> None:
+        """Keep what a drive test's ``--read-c2`` showed about the drive (R322).
+
+        ``device`` is the command's own ``-d``, "" when it named none: cyanrip then
+        read the only drive, so with several listed the drive is not known and
+        nothing is kept, because one drive's answer on another's profile is worse
+        than none. Never raises.
+        """
+        from dataclasses import replace
+
+        from platterpus import c2_result
+
+        try:
+            drives = self._drive_picker.all_drives()
+            named = [d for d in drives if not device or d.device == device]
+            if len(named) != 1:
+                log.info(
+                    "C2 answer not kept: %d of the %d drives listed match %r",
+                    len(named),
+                    len(drives),
+                    device or "no -d",
+                )
+                return
+            fingerprint, _serial, _wwn = self._fingerprint_for(named[0])
+            profile = self._drive_profiles.get(fingerprint)
+            if profile is None:
+                log.info("C2 answer not kept: this drive has no profile yet")
+                return
+            kept = c2_result.keep(profile.c2_result, result)
+            self._drive_profiles.upsert(replace(profile, c2_result=kept))
+            self._drive_profiles.save()
+            log.info("C2 pointers when asked: %s", c2_result.words(result))
+        except Exception:  # noqa: BLE001 — learning must never break the step
+            log.exception("could not keep what the drive did when asked for C2")
 
     def _record_drive_fact(
         self,
@@ -767,10 +803,20 @@ class DriveMixin(MainWindowShared):
                 return
             if self._drive_being_freed():
                 return  # never a holder while `fuser -k` is out (B9)
+            if self._drive_watch.absent:
+                # Linux has dropped the drive: look for it, and do not open it.
+                # Before the device check, because a Refresh while it is away can
+                # leave the list empty and the drive is still waited for (R418).
+                self._look_for_drive()
+                return
             device = self._drive_picker.current_device()
             if not device:
                 return
             status = self._disc_status_probe(device)
+            if status == drive_media.UNAVAILABLE:
+                # No news about the disc, below. Whether the DRIVE is still there
+                # is another question, asked on a thread (R418).
+                self._look_for_drive()
             previous = self._media_watcher.last_status
             event = self._media_watcher.observe_event(status)
             # The raw stream, on change only: when an insertion went missing on

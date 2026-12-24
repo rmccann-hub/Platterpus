@@ -323,6 +323,15 @@ class DiscInfoPanel(QWidget):
         self._drive_value.setText(format_drive_summary(descriptor, device))
         self.clear_disc_state()
 
+    def set_drive_line(self, text: str) -> None:
+        """Replace the Drive row's text, and nothing else on the panel.
+
+        For a drive that stopped answering (`ui/main_window_drive_gone.py`): the
+        disc shown below it is still the one the user was working on, so unlike
+        :meth:`set_drive` this clears nothing.
+        """
+        self._drive_value.setText(text)
+
     def clear_disc_state(self, *, keep_drive_rows: bool = False) -> None:
         """Reset every disc-derived field, and the drive rows unless told not to.
 

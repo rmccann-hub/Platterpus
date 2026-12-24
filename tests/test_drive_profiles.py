@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -274,6 +275,42 @@ def test_store_round_trips_through_disk(tmp_path: Path) -> None:
     assert got == profile  # enums + nested OffsetRecord survive byte-for-byte
 
 
+@pytest.mark.parametrize(
+    ("kept", "speed"),
+    [
+        ("[0.4, 0.31, 0.3]", 0.31),
+        # Written wrong by hand: not half believed, so the average stands.
+        ('[0.4, "fast", 0.3]', 0.5),
+        ("[0.4, -1, 0.3]", 0.5),
+        ("[0.4, true, 0.3]", 0.5),
+        ("[0.4, NaN, 0.3]", 0.5),
+        ("0.31", 0.5),
+        # From before 2026-12-24, which kept only the average.
+        ("null", 0.5),
+        # More than are kept: the newest five are read, 0.2 to 0.6.
+        ("[9, 9, 9, 0.2, 0.3, 0.4, 0.5, 0.6]", 0.4),
+    ],
+)
+def test_the_last_rips_speeds_come_back_from_disk_or_the_average_stands(
+    tmp_path, kept: str, speed: float
+) -> None:
+    """The drive's speed is the middle of its last rips' (TASKS R172), so those
+    are what the profile must hold; `ReadRate.multiple` falls back to the one
+    figure an older file has."""
+    path = tmp_path / "drive_profiles.json"
+    path.write_text(
+        '{"schema_version": 3, "profiles": {"vm:X": {"vendor": "V", "model": "M", '
+        '"read_rate": {"audio_seconds": 100, "read_seconds": 50, "rips": 9, '
+        f'"recent": {kept}}}}}}}}}'
+    )
+    rate = DriveProfileStore.load(path).get("vm:X").read_rate
+    assert rate is not None and rate.multiple == speed
+    store = DriveProfileStore.load(path)
+    store.save(path)
+    again = DriveProfileStore.load(path).get("vm:X").read_rate
+    assert again == rate
+
+
 def test_a_drives_read_rate_survives_the_store_and_an_old_file_has_none(
     tmp_path: Path,
 ) -> None:
@@ -282,7 +319,7 @@ def test_a_drives_read_rate_survives_the_store_and_an_old_file_has_none(
     "not measured" rather than failing or inventing a rate."""
     from dataclasses import replace
 
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     path = tmp_path / "drive_profiles.json"
     store = DriveProfileStore()

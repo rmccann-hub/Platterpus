@@ -2,9 +2,9 @@
 """A failed start says cyanrip's next step beside its error, and is never saved as a
 reading of the drive (the fork's round 47 lap 1, S8 and S13).
 
-`.38` prints a next step under a refused start; `.40` (`cyanrip@9559c6fd`, not
-published when this is written) adds one for a device libcdio-paranoia does not take
-for a CD drive, and a line saying how to report it. Each text here is the source's,
+`.38` prints a next step under a refused start; `.40` (`cyanrip@9559c6fd`) adds one
+for a device libcdio-paranoia does not take for a CD drive, and a line saying how to
+report it. Each text here is the source's,
 as `ripper_line_wordings` cites it. `.39`'s form must read as it did.
 
 Text only; no audio (Critical rule 8).
@@ -20,7 +20,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from platterpus import ripper_line_wordings
+from platterpus import ripper_line_wordings, ripper_message_inventory
 from platterpus.adapters import drive_declarations_probe
 from platterpus.adapters.rip_backend import ripper_failure_words, ripper_sentence
 from platterpus.parsers.cyanrip_log import is_ripper_error_line
@@ -67,6 +67,52 @@ def test_each_next_step_is_shown_beside_the_line_it_explains(line: str) -> None:
     assert is_ripper_error_line(line)
     assert ripper_failure_words(f"Unable to open device!\n{line}\n").endswith(line)
     assert not ripper_line_wordings.is_open_failure_cause("  " + line)
+
+
+#: The seven failure messages the fork's contract listed first in round 47 lap 3 (its
+#: S6), though `.38` and `.40` already printed them, as each prints on a failed open:
+#: the lines above it, then itself. `cyanrip@9559c6fd:src/cyanrip_main.c:502-546,
+#: 1043-1047,1089-1103`.
+_REFUSED: Final[str] = "Unable to open device: /dev/sr0"
+_SEVEN: Final[tuple[tuple[str, str], ...]] = (
+    ("open(2) of %s: %s", "open(2) of /dev/sr0: Permission denied"),
+    (
+        "open(2) of %s: succeeded, so the refusal is libcdio's (any lines above are "
+        "its own)",
+        "open(2) of /dev/sr0: succeeded, so the refusal is libcdio's (any lines above "
+        "are its own)",
+    ),
+    (
+        "%s belongs to group %s, and this user is not in it.",
+        "/dev/sr0 belongs to group cdrom, and this user is not in it.",
+    ),
+    (
+        "%s belongs to group %u, and this user is not in it.",
+        "/dev/sr0 belongs to group 11, and this user is not in it.",
+    ),
+    (
+        "libcdio opens the files a .toc names relative to the current folder, not the "
+        ".toc's own: change to %s, then run cyanrip again with -d %s.",
+        "libcdio opens the files a .toc names relative to the current folder, not the "
+        ".toc's own: change to /x, then run cyanrip again with -d y.toc.",
+    ),
+    (_STEP, _STEP),
+    (_REPORT, _REPORT),
+)
+
+
+@pytest.mark.parametrize(("published", "printed"), _SEVEN)
+def test_a_next_step_never_replaces_the_reason(published: str, printed: str) -> None:
+    """TASKS R423: each of the seven is now in the inventory the matcher is built
+    from, so each counts as a diagnostic by itself. The reason must still come first,
+    and the step after it, in every place a person reads the pair."""
+    rows = [m for m in ripper_message_inventory.MESSAGES if m.text == published]
+    assert [m.evidence for m in rows] == ["control flow"], published
+    assert is_ripper_error_line(printed)
+    output = f"{_REFUSED}\n{printed}\n"
+    assert ripper_sentence(output) == _REFUSED
+    words = ripper_failure_words(output)
+    assert words.startswith(f"{_REFUSED} — {printed}")
 
 
 def test_a_failed_disc_read_carries_them(monkeypatch: pytest.MonkeyPatch) -> None:

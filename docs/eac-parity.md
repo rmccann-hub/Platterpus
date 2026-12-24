@@ -1101,6 +1101,14 @@ guess in either direction. The fork proposes rewording both branches as declarat
 drive (capabilities page), not used`); our reader takes both now, each to the same state
 and the same row as today's words (`tests/test_c2_declaration.py`).
 
+**What a drive does when it is asked** is kept beside what it declares (2026-12-24, TASKS
+R322). EAC finds this out by trying the drive. Ours comes from the drive tests, the one
+place that sends `--read-c2`: the drive's profile keeps whether a read came back with a
+byte flagged, and the drive report prints it as *C2 pointers when asked*. On the test rig
+24 of the 30 such reads of 2026-12-23 flagged bytes, on the drive whose page declares no
+C2. *Nothing flagged* is not a no: a clean disc gives it too, so it never replaces a
+flagged answer. No rip asks for C2, so the EAC row above is unchanged.
+
 ---
 
 #### Pregap detection — a real archival gap, now visible in the log (found 2026-07-30)
@@ -2010,8 +2018,12 @@ on `evidence` under `docs/handshake/artifactsround42/`.
 
 Single-track scripted rips are weaker and say so: the `accuracy` steps read track 3 right
 in 5 of 8 (run 1) and 8 of 8 (run 2), the `timing` steps in 1 of 4 and 2 of 4, and a wrong
-one shipped as a first read flagged `WRONG`. Whether those steps turn off the securing
-pass, which would explain it, was not checked.
+one shipped as a first read flagged `WRONG`. **Checked 2026-12-24 (TASKS R358): they turn
+the securing pass off on purpose**, both of them (`secure_rerip_dynamic off`,
+`secure_rerip_matches 0` and `second_read_without_accuraterip off`, in
+`rig_scripts/blocks/buildcomparison.txt`), because they measure one plain read of each
+build, and each section puts the settings back at its end. So those counts say how often
+this drive reads track 3 right the first time, never what a user's rip delivers.
 
 ### H.2 What the audit corrected
 
@@ -2199,7 +2211,7 @@ read its status there, not here.
 |---|---|---|
 | Offset for a drive AccurateRip does not list | R150 | **Done** 2026-11-25; a second disc confirms it since 2026-12-03 (R250) |
 | *Unreadable on this drive* | R49 | **Done**, on both records since 2026-12-23 (R49); shown on hardware 2026-12-19: the time budgets (the chase, the securing pass and the archival album pass), the verdict and *Stop this track* (the fork's `.39` and its `--stop-track-file`) are in 0.7.138, and the Full acceptance run of 2026-12-19 showed the stop on the damaged disc (Z18, Part F row 5) |
-| The pregap record | R219, R322 | **Done** 2026-12-03 for the `Gap handling` row (R219); a second method, `.38`'s raw P-W re-read, and a cue that says a pregap is undecided (`.36`'s `REM`) are read since then; `.40` decides track 9 from the reads that failed (the fork's round 47 lap 1 S6), read by our **open** R415 until the run shows it |
+| The pregap record | R219, R322 | **Done** 2026-12-03 for the `Gap handling` row (R219); a second method, `.38`'s raw P-W re-read, and a cue that says a pregap is undecided (`.36`'s `REM`) are read since then; `.40` decides track 9 from the reads that failed (the fork's round 47 lap 1 S6), which the owner's one-disc run of 2026-12-23 showed: 95 frames in all 81 logs that hold the track, where `.39` left it undecided |
 | Image and single-file cue | R201 | **Built** 2026-12-03; **open**: an Enhanced CD's audio, and a real disc on the rig |
 | Drive features measured at setup | R152, R137, R53 | R152 **done** 2026-12-03; R137 **done** 2026-12-16 (the *Any drive* test measures any drive on any disc AccurateRip knows; the prefilled issue was narrowed to the copy, which shipped); R53 **open** (built 2026-11-12, a hardware run left) |
 | Error positions in the log | R44, R205 | The log lines **built** 2026-12-03 and the positions heard (R205, **done**); the securing pass's own positions and the counts from paranoia's counters **built** 2026-12-16 (R44, **done**; shown on real output on 2026-12-19, Part F row 10) |
@@ -2256,14 +2268,18 @@ A gap one record names and another does not, or a closed row still called open, 
 *As of 2026-11-25. Each item is held open by `TASKS.md` R358 (2026-12-14), which says how it can be checked.*
 
 - Rounds 40 and 41's rips were not staged; they are cited through the fork's own parity file.
-- Whether round 42's single-track `accuracy` and `timing` steps turn off the securing pass.
+- ~~Whether round 42's single-track `accuracy` and `timing` steps turn off the securing
+  pass.~~ They do, on purpose (H.1, checked 2026-12-24).
 - A `CATALOG` line on a real disc with an MCN; the code writes one, the reference disc has none.
 - The release picker ranked by a real disc's MCN (R208): the reference disc has no MCN, so
   only synthetic `Disc MCN:` values have driven it.
 - CD-TEXT read from a pressed disc's lead-in (R206): the reader is held on the fork's
   `.toc` fixture's wording only; which fields a pressed disc carries, and the bytes
   libcdio returns for text beyond ASCII, no drive here has shown (the fork's HW-4).
-- How OPS's logchecker scores `Gap handling : (undetermined …)`.
+- ~~How OPS's logchecker scores `Gap handling : (undetermined …)`.~~ It takes no points: any
+  wording it does not know is shown as *goodish* and costs nothing, and the one we write
+  since 2026-12-03, `Appended to previous track (…)`, is read as good
+  (`Logchecker.php:1879-1896` at `ca565479`, unchanged today; checked 2026-12-24).
 - `--reread-time-limit` and keeping verified reads through a cancel, on a damaged disc.
 - EAC's pages were read from exactaudiocopy.org, a mirror, because the .de pages could not
   be fetched; dBpoweramp's current CD Ripper version and its log checksum were not confirmed.

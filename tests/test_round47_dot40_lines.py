@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """cyanrip `.40`'s new lines, read in both forms (the fork's round 47 lap 1, S5 to S8).
 
-`.40` is built at `cyanrip@9559c6fd` and not published when this is written, so no
-drive has printed any of these. **Where each text comes from:** the golden log and
+`.40` is built at `cyanrip@9559c6fd`, and no drive had printed any of these when this
+was written; the owner's one-disc run of 2026-12-23 has since (evidence `aa0d4081`). **Where each text comes from:** the golden log and
 record are `.40`'s own, byte for byte (`docs/golden-reference.log` and
 `docs/golden-reference.diagnostics.json` there); track 9's lines are the ones the
 fork's own rendering test expects (`tests/logrender.c:1100-1290` there), which no

@@ -1132,7 +1132,7 @@ def test_the_rip_estimate_uses_the_drives_own_rate_else_the_rigs_for_its_model(
     from dataclasses import replace
 
     from platterpus.drive_profiles import DriveProfile
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     window = teardown_threads()
     _pin_pioneer(window, monkeypatch)
@@ -16218,7 +16218,7 @@ def test_recording_a_drive_fact_keeps_every_field_it_does_not_set(
     import dataclasses
 
     from platterpus.drive_profiles import DriveProfile
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     window = teardown_threads()
     _pin_pioneer(window, monkeypatch)

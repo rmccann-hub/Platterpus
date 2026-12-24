@@ -157,7 +157,7 @@ GOAL_LABELS: list[tuple[str, str]] = [
 # but every config saved before then carries an explicit `false` that is kept
 # (see `config.Config.write_eac_log_after_rip`). Had the log been a matched field,
 # every such Archival user would have been reported as `custom`, with a
-# `rip_goal_stored` warning on each rip, about a setting that changes nothing
+# `rip_goal_stored` note in each report, about a setting that changes nothing
 # about how the disc is read. So choosing Archival ticks the log, and unticking
 # it afterwards does not make the rip any less archival: the log is an output
 # written about the rip, not a way of reading the disc.

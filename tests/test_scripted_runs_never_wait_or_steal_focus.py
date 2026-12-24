@@ -11,7 +11,9 @@ and the `open dependencies` wait are `uiscript/unanswered_dialog_guard.py`,
 
 from __future__ import annotations
 
+import time
 from collections.abc import Generator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -33,6 +35,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.ui import message_boxes as _message_boxes
+from platterpus.ui.dialogs import front_events
 from platterpus.ui.dialogs import quiet_presentation as centering
 from platterpus.ui.dialogs.auto_center import DialogCenterFilter
 from platterpus.uiscript.report import Outcome
@@ -482,9 +485,9 @@ class _Lowerable(QWidget):
 
 @pytest.fixture()
 def _fresh_record() -> Generator[None, None, None]:
-    centering.clear_front_events()
+    front_events.clear_front_events()
     yield
-    centering.clear_front_events()
+    front_events.clear_front_events()
 
 
 def _settle(ms: int = 700) -> None:
@@ -507,7 +510,7 @@ def test_a_window_shown_while_another_program_is_in_front_is_lowered_under_it(
         window.show()
         _settle(50)
         assert window.lowered == (1 if in_front else 0)
-        events = [(e.what, e.title) for e in centering.front_events()]
+        events = [(e.what, e.title) for e in front_events.front_events()]
         if in_front:
             assert ("shown", "Album already ripped") in events
             assert ("lowered", "Album already ripped") in events
@@ -548,7 +551,7 @@ def test_a_tooltip_is_not_a_window_coming_forward(
         assert type(tip[0]).__name__ == "QLabel", "the record's own spelling of it"
         shown = [
             (e.class_name, e.title)
-            for e in centering.front_events()
+            for e in front_events.front_events()
             if e.what == "shown"
         ]
         assert ("QLabel", "") not in shown, shown
@@ -588,7 +591,7 @@ def test_focus_moving_between_our_own_windows_is_not_called_taken(
     gap.setWindowTitle("After a gap")
 
     def recorded(title: str) -> list[str]:
-        return [e.what for e in centering.front_events() if e.title == title]
+        return [e.what for e in front_events.front_events() if e.title == title]
 
     try:
         # Back after 30 s in another program: this window took the keyboard.
@@ -600,16 +603,16 @@ def test_focus_moving_between_our_own_windows_is_not_called_taken(
         second.show()
         second.activateWindow()
         _settle()
-        assert "activated" in recorded("Taken"), centering.front_events()
-        assert "activated" not in recorded("Ours already"), centering.front_events()
-        assert "refocused" in recorded("Ours already"), centering.front_events()
+        assert "activated" in recorded("Taken"), front_events.front_events()
+        assert "activated" not in recorded("Ours already"), front_events.front_events()
+        assert "refocused" in recorded("Ours already"), front_events.front_events()
         # A window of ours closing can leave the keyboard with nobody for a moment.
         _back_from_another_program(seconds=0.05)
         gap.show()
         gap.activateWindow()
         _settle()
-        assert "activated" not in recorded("After a gap"), centering.front_events()
-        assert "refocused" in recorded("After a gap"), centering.front_events()
+        assert "activated" not in recorded("After a gap"), front_events.front_events()
+        assert "refocused" in recorded("After a gap"), front_events.front_events()
     finally:
         app.removeEventFilter(flt)
         for widget in (first, second, gap):
@@ -637,9 +640,9 @@ def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_
         unasked.show()
         unasked.activateWindow()
         _settle()
-        names = [(e.what, e.class_name, e.title) for e in centering.front_events()]
+        names = [(e.what, e.class_name, e.title) for e in front_events.front_events()]
         assert ("activated", "QWidget", "Edit script") in names, names
-        centering.clear_front_events()
+        front_events.clear_front_events()
         clicked.show()
         _settle(50)
         QTest.mouseClick(clicked, Qt.MouseButton.LeftButton)
@@ -647,8 +650,8 @@ def test_a_window_that_takes_the_keyboard_unasked_is_named_and_a_clicked_one_is_
         _settle()
         assert not any(
             e.what == "activated" and e.title == "Run tests"
-            for e in centering.front_events()
-        ), centering.front_events()
+            for e in front_events.front_events()
+        ), front_events.front_events()
     finally:
         app.removeEventFilter(flt)
         for widget in (unasked, clicked):
@@ -716,7 +719,7 @@ def test_a_window_at_a_closed_clicked_windows_address_is_judged_on_its_own(
         unasked.show()
         unasked.activateWindow()
         _settle()
-        names = [(e.what, e.class_name, e.title) for e in centering.front_events()]
+        names = [(e.what, e.class_name, e.title) for e in front_events.front_events()]
         assert ("activated", "QWidget", "Edit script") in names, names
     finally:
         app.removeEventFilter(flt)
@@ -748,10 +751,36 @@ def test_a_click_follows_its_window_not_its_address(
 
 
 def test_the_record_reads_as_the_bundle_carries_it(_fresh_record: None) -> None:
-    assert centering.front_events_text().rstrip().endswith("none")
+    assert front_events.front_events_text().rstrip().endswith("none")
     centering._record(QWidget(), "shown")
-    text = centering.front_events_text()
+    text = front_events.front_events_text()
     assert "shown" in text and "QWidget" in text and "UTC" in text
+
+
+def test_the_record_gives_the_moment_the_window_took_the_keyboard(
+    _fresh_record: None, monkeypatch: pytest.MonkeyPatch, qapp: QApplication
+) -> None:
+    """The judgement waits, so the record used to give a time half a second late,
+    and R346's evidence read as a window that took the keyboard *after* a pause."""
+    monkeypatch.setattr(centering, "should_not_take_focus", lambda: True)
+    monkeypatch.setattr(centering, "_JUDGE_AFTER_MS", 60)
+    recorded: list[datetime | None] = []
+    monkeypatch.setattr(
+        centering, "_record", lambda _w, _what, at=None: recorded.append(at)
+    )
+    widget = QWidget()
+    try:
+        before = datetime.now(UTC)
+        centering.note_window_activated(widget)
+        after = datetime.now(UTC)
+        assert recorded == [], "judged at once: the delay is what this test is about"
+        deadline = time.monotonic() + 5
+        while not recorded and time.monotonic() < deadline:
+            QTest.qWait(10)
+        assert len(recorded) == 1 and recorded[0] is not None
+        assert before <= recorded[0] <= after
+    finally:
+        widget.deleteLater()
 
 
 def test_a_run_starts_a_fresh_record() -> None:

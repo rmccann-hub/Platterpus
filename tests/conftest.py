@@ -592,15 +592,18 @@ def cover_art_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     Cover Art Archive". A test that wants a cover passes its own fetcher, or
     replaces `cover_preview.load_from_archive`. Returns the URLs asked for.
     """
-    from platterpus.adapters import cover_art
+    from platterpus.adapters import cover_art, cover_retry
 
     asked: list[str] = []
 
-    def _offline(url: str) -> bytes:
+    def _offline(url: str, limit_s: float | None = None) -> bytes:
         asked.append(url)
         raise OSError("tests must not reach the internet (tests/conftest.py)")
 
     monkeypatch.setattr(cover_art, "_default_fetcher", _offline)
+    # A rip asks again after a wait (TASKS R425). No test sits through it.
+    zeros = tuple(0.0 for _ in cover_retry.WAITS_S)
+    monkeypatch.setattr(cover_retry, "WAITS_S", zeros)
     return asked
 
 
@@ -1010,6 +1013,7 @@ def stop_window_threads(window: object) -> None:
         "_comparison_thread",
         "_library_move_thread",
         "_eject_thread",
+        "_drive_look_thread",
         "_force_stop_thread",
         "_cover_thread",
         "_tag_view_thread",

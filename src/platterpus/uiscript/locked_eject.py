@@ -110,8 +110,9 @@ _KERNEL_BUSY: Final[re.Pattern[str]] = re.compile(r"\bbusy\b|\bin use\b", re.I)
 PRESS_PROMPT: Final[str] = (
     ">>> BY HAND, NOW: press the eject button on the FRONT OF THE DRIVE once. A rip "
     "is reading with the tray locked, so the tray should NOT open, and pressing "
-    "it is safe. Then click 'I pressed the eject button' below. If you are not "
-    "here, nothing is lost: the step records that nobody pressed it."
+    "it is safe. If it does open, leave it open: the test looks for that, and "
+    "closes it itself. Then click 'I pressed the eject button' below. If you are "
+    "not here, nothing is lost: the step records that nobody pressed it."
 )
 
 

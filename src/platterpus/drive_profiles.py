@@ -42,10 +42,11 @@ from platterpus.adapters.accuraterip_offsets import (
     canonical_token,
     normalize_drive_name,
 )
+from platterpus.c2_result import C2Result
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_review import DriveReview
 from platterpus.drive_setup_stamp import SetupStamp
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 
 log = logging.getLogger(__name__)
 
@@ -309,8 +310,8 @@ class DriveProfile:
     # e.g. "/dev/sr0" — advisory display only, NEVER part of the key
     last_seen_device: str = ""
     last_seen_at: str = ""  # ISO-8601 UTC
-    # How fast this drive's first reads have been, folded over its own rips
-    # (`rip_estimate.fold`); the up-front time estimate rests on it. None until
+    # How fast this drive's first reads have been, the middle of its last few
+    # rips (`read_rate.ReadRate`); every time estimate rests on it. None until
     # the drive finishes a rip in Platterpus.
     read_rate: ReadRate | None = None
     # What the drive declared about itself at drive setup (TASKS R152): accurate
@@ -325,6 +326,9 @@ class DriveProfile:
     # The last drive review (`drive_review`): what a re-check after a change
     # re-measured, what changed and what stayed the same. None until one ran.
     last_review: DriveReview | None = None
+    # What the drive did when a drive test asked it for C2 pointers (R322), beside
+    # what it declares in `declared`. None: never asked, which is not "no".
+    c2_result: C2Result | None = None
 
 
 def offset_measured_on_disc(profile: DriveProfile) -> bool:

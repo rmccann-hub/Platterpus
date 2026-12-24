@@ -43,7 +43,7 @@ drawn by hand; `tests/test_diagrams.py` fails while it is stale (TASKS R316).*
 **The states behind the picture.** The shared protocol names every state a lap and
 a round can be in, and the only moves between them (`handshake-protocol.md` §4a).
 
-![A lap's states and a round's, from handshake-protocol.md §4a. A lap goes DRAFT, SENT, RECEIVED, ANSWERED. It is sent when it is on its side's default branch with HANDSHAKE-READY-TO-READ: yes, which handshake.py --announce sets on the owner's word, and only the side that receives it may mark it received. A round is OPEN or RECONCILE while it lives, and ends CLOSED, WITHDRAWN or EXPIRED, each final. The numbered moves: 1, OPEN to RECONCILE, when either side's HANDSHAKE-ROUND-DIGEST disagrees; 2, RECONCILE to OPEN, when both digests agree again after exchanging the missing laps; 3, OPEN to CLOSED, when §5 is satisfied on both sides; 4, OPEN to WITHDRAWN, when either side declares WITHDRAWN; 5, OPEN to EXPIRED, when CLOSE-BY passes while still OPEN; 6, RECONCILE to WITHDRAWN, when either side declares WITHDRAWN. A round starts OPEN when the opener sends lap 1, and a terminal state is final: new evidence opens a new round. Our gate, scripts/handshake.py, reads the verdicts GO, HOLD and OPEN and prints a round CLOSED only on GO from both sides, else OPEN.](diagrams/handshake-states.svg)
+![A lap's states and a round's, from handshake-protocol.md §4a. A lap goes DRAFT, SENT, RECEIVED, ANSWERED. It is sent when it is on its side's default branch with HANDSHAKE-READY-TO-READ: yes, which handshake.py --announce sets on the owner's word, and only the side that receives it may mark it received. A round is OPEN or RECONCILE while it lives, and ends CLOSED, WITHDRAWN or EXPIRED, each final. The numbered moves: 1, OPEN to RECONCILE, when either side's HANDSHAKE-ROUND-DIGEST disagrees; 2, RECONCILE to OPEN, when both digests agree again after exchanging the missing laps; 3, OPEN to CLOSED, when §5 is satisfied on both sides; 4, OPEN to WITHDRAWN, when either side declares WITHDRAWN; 5, OPEN to EXPIRED, when CLOSE-BY passes while still OPEN; 6, RECONCILE to WITHDRAWN, when either side declares WITHDRAWN. A round starts OPEN when the opener sends lap 1, and a terminal state is final: new evidence opens a new round. Our gate, scripts/handshake.py, reads the verdicts GO, HOLD, OPEN and WITHDRAWN and prints a round CLOSED only on GO from both sides, WITHDRAWN when a side withdraws it, else OPEN.](diagrams/handshake-states.svg)
 
 *Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
 (`scripts/diagramgen/protocol_states.py`); the states, their meanings and every move with
@@ -61,9 +61,10 @@ round is OPEN from its lap 1 and closes only when both sides declare `GO` with
 every §5 field present; it can never close while the two sides' round digests
 disagree (RECONCILE). Either side may withdraw it, and a round whose close-by date
 passes expires. Closed, withdrawn and expired are final. The pin (`FORK_PIN`) moves
-only when a round closes. Our gate prints each round as `OPEN` or `CLOSED`
-(`_grade_round`), and implements no `WITHDRAWN`, `RECONCILE` or `EXPIRED` of its own,
-so any of those reads as not closed.
+only when a round closes. Our gate prints each round as `OPEN`, `CLOSED` or `WITHDRAWN`
+(`_grade_round`). A round whose digests disagree prints as `OPEN` with a `RECONCILE` line
+naming both, from round 20 on. `EXPIRED` it does not print: a close-by date that has
+passed is reported beside the round and acts on nothing.
 
 Fixed order. Steps 3 and 5 are the ones people skip; they are the entire point.
 
@@ -1599,7 +1600,7 @@ read from the code: W5's datum, the drive's declared read speeds, is in every
 
 | # | datum | what it could improve for them | ease for us | accuracy, and what breaks it | status |
 |---|---|---|---|---|---|
-| G1 | **The drive's measured reading speed**: seconds of reading per second of audio over its last N first passes, recent rips weighted more (`drive_profiles.DriveProfile.read_rate`, `cd351a39`) | A stall threshold relative to what this drive normally takes, instead of one figure for every drive (`-k`, default 10 s, `cyanrip@1770d3c:src/cyanrip_main.c:1803`). It could reach them as a `-k` we compute | easy: stored per drive | measured, on this machine's own rips; one damaged batch moves it for a few rips, and a drive with no finished rip has none | proposed |
+| G1 | **The drive's measured reading speed**: seconds of reading per second of audio, the middle value of its last five first passes (`drive_profiles.DriveProfile.read_rate`, `cd351a39`) | A stall threshold relative to what this drive normally takes, instead of one figure for every drive (`-k`, default 10 s, `cyanrip@1770d3c:src/cyanrip_main.c:1803`). It could reach them as a `-k` we compute | easy: stored per drive | measured, on this machine's own rips; one odd rip does not move it, three in five do, and a drive with no finished rip has none | proposed |
 | G2 | **The release's TOC and track lengths from MusicBrainz**, and the disc ID it matched | A cross-check of the TOC they read against the one the release lists, to flag a different pressing before ripping | easy: fetched before every rip | the disc-ID match is exact for the TOC it names; the release data is crowd-entered and can be wrong | **declined by them** (lap 9 S34): comparing their TOC with a release's is a judgement derivable afterwards, which `docs/OWNERSHIP.md` puts on our side. Ours to build, if at all |
 | G3 | **The read offset's provenance**: AccurateRip's drive table, the user, or a measurement, beside the `-s` we pass (`drive_profile_store.OffsetSource`) | The log could say where its offset came from, which a logchecker reader and their `-f` search could both use | easy: stored per drive | exact as provenance; a value the user typed is only as good as its source | proposed |
 | G4 | **Our post-rip verdicts per track**: CTDB, the FLAC decode check, our own AccurateRip reading, in each `.platterpus.json` | Their rig readings already use our reports; named stable fields would let their tools read them without following our schema changes | easy: written every rip | exact for what each check tests; CTDB covers only discs in its database | proposed |

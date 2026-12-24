@@ -18,13 +18,15 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
+import pytest
 from evidence_paths import evidence
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from test_uiscript_rip_verbs import _window
 
-from platterpus import rip_estimate
-from platterpus.uiscript import run_timing
+from platterpus import read_rate
+from platterpus.config import Config
+from platterpus.uiscript import run_estimate, run_lengths, run_timing
 from platterpus.uiscript.report import render
 from platterpus.uiscript.run_estimate import MEASURED_FROM, MEASURED_OTHER_S
 from platterpus.uiscript.script import parse
@@ -100,9 +102,32 @@ def test_a_run_with_no_estimate_still_records_what_it_took() -> None:
     assert timing.summary().startswith("No estimate was recorded; took 2 min")
 
 
-def test_the_spread_is_the_forecasts() -> None:
-    assert run_timing.SPREAD_LOW == rip_estimate.FORECAST_LOW
-    assert run_timing.SPREAD_HIGH == rip_estimate.FORECAST_HIGH
+def test_the_sections_ranges_add_up_to_the_runs_range() -> None:
+    """The console's sentence and the report's TIMING block are one estimate: a
+    run timed at the test rig's speed has a wider range, and its sections must
+    carry that range too, or the summary says "under" for a run that was inside
+    what the person was told."""
+    figure = run_estimate.estimate_run(
+        parse("log --- A. x ---\nselect-tracks 1\nrip\nlog --- B. y ---\nwait 300"),
+        run_size="full",
+        config=Config(),
+        track_lengths={1: 3600.0},
+        rate=run_lengths.speed_for(None),
+        tick_s=0.0,
+        wait_cap_s=600.0,
+    )
+    block = run_timing.estimate_block(
+        [(s.name, s.seconds, s.uncounted) for s in figure.sections],
+        line=0,
+        sentence="",
+        spread=run_estimate.spread(figure),
+    )
+    rows = block["sections"]
+    assert isinstance(rows, list) and len(rows) == 2
+    low, high = run_estimate.figure_range(figure)
+    assert sum(r["low_s"] for r in rows) == pytest.approx(low, abs=0.2)
+    assert sum(r["high_s"] for r in rows) == pytest.approx(high, abs=0.2)
+    assert low < figure.low_s * run_timing.SPREAD_LOW, "the premise: a wider range"
 
 
 _JSONISH = st.recursive(
@@ -155,7 +180,7 @@ def test_a_run_records_its_estimate_as_numbers_and_its_time_per_section(
     from platterpus.uiscript.runner import ScriptRunner
 
     win = _window()
-    win._read_rate_for_current_drive = lambda: rip_estimate.seed_for(
+    win._read_rate_for_current_drive = lambda: read_rate.seed_for(
         "PIONEER BD-RW BDR-209D"
     )
     runner = ScriptRunner(win)

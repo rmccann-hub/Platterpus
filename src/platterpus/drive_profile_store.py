@@ -18,9 +18,16 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from pathlib import Path
 
-from platterpus import drive_declarations, drive_review, drive_setup_stamp, paths
+from platterpus import (
+    c2_result,
+    drive_declarations,
+    drive_review,
+    drive_setup_stamp,
+    paths,
+)
 from platterpus.atomic_write import atomic_write_text
 from platterpus.drive_profiles import (
     Confidence,
@@ -28,7 +35,7 @@ from platterpus.drive_profiles import (
     OffsetRecord,
     OffsetSource,
 )
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import RECENT_RIPS, ReadRate
 
 log = logging.getLogger(__name__)
 
@@ -116,6 +123,7 @@ def _profile_to_dict(profile: DriveProfile) -> dict[str, object]:
         "last_seen_device": profile.last_seen_device,
         "last_seen_at": profile.last_seen_at,
         "read_rate": _rate_to_dict(profile.read_rate),
+        "c2_result": c2_result.to_dict(profile.c2_result),
         "measured_with": drive_setup_stamp.stamp_to_dict(profile.measured_with)
         if profile.measured_with
         else None,
@@ -132,6 +140,7 @@ def _rate_to_dict(rate: ReadRate | None) -> dict[str, object] | None:
         "audio_seconds": rate.audio_seconds,
         "read_seconds": rate.read_seconds,
         "rips": rate.rips,
+        "recent": list(rate.recent),
     }
 
 
@@ -150,7 +159,27 @@ def _rate_from_dict(raw: object) -> ReadRate | None:
         return None
     if audio <= 0 or reading <= 0 or rips < 0:
         return None
-    return ReadRate(float(audio), float(reading), rips)
+    return ReadRate(float(audio), float(reading), rips, _recent_from(raw, rips))
+
+
+def _recent_from(raw: dict[str, object], rips: int) -> tuple[float, ...]:
+    """Each recent rip's reading multiple; () when absent or not all usable.
+
+    A file from before 2026-12-24 has none, and one hand-edited wrong is not
+    half believed: either way the profile's one average still stands
+    (`read_rate.ReadRate.multiple`).
+    """
+    recent = raw.get("recent")
+    if not isinstance(recent, list) or rips <= 0:
+        return ()
+    values: list[float] = []
+    for value in recent[-RECENT_RIPS:]:
+        if not isinstance(value, int | float) or isinstance(value, bool):
+            return ()
+        if not math.isfinite(value) or value <= 0:
+            return ()
+        values.append(float(value))
+    return tuple(values)
 
 
 def _profile_from_dict(fingerprint: str, raw: object) -> DriveProfile | None:
@@ -179,6 +208,7 @@ def _profile_from_dict(fingerprint: str, raw: object) -> DriveProfile | None:
         last_seen_device=str(raw.get("last_seen_device", "")),
         last_seen_at=str(raw.get("last_seen_at", "")),
         read_rate=_rate_from_dict(raw.get("read_rate")),
+        c2_result=c2_result.from_dict(raw.get("c2_result")),
         # Validated at the boundary by pure functions (R310): a hand-edited value
         # is dropped field by field, never trusted and never a crash.
         measured_with=drive_setup_stamp.validate_stamp(raw.get("measured_with")),

@@ -375,6 +375,8 @@ nearest goal, for example "Output format differs from Fast verified".
   cover from the Cover Art Archive after the rip and embeds/saves it. Tick
   **Also save back cover and booklet images** to pull down the extra artwork
   the Cover Art Archive holds for the release and save it beside the album.
+  If the connection fails after the rip, the app asks up to three times over a
+  few seconds; the log line and the rip report say how often it asked.
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.
@@ -738,6 +740,14 @@ older setup.
 - **No drive found** → *Tools → Diagnose drive access…*; if it's a permissions
   problem it will tell you the exact `usermod` command to run (then log out and
   back in).
+- **The Drive line says "⚠ … is not answering"** → your computer lost contact
+  with the drive: it was unplugged, its power dropped, or its cable is loose.
+  Check the power and the data cable. You do not have to restart Platterpus or
+  press Refresh: it looks for the drive every few seconds, uses it again when it
+  comes back (even if Linux gives it another name, such as `/dev/sr1`), and reads
+  the disc again. If it is the same disc, the release you chose and your edits are
+  kept. The warning appears after ten seconds, so a drive that drops out for a
+  moment and returns says nothing, and a drive that is only busy never shows it.
 - **Drive keeps spinning after Cancel (or during a stuck scan)** → click
   **Force stop**.
 - **One track reads for hours and you want the rest of the disc** → click
@@ -745,6 +755,13 @@ older setup.
 - **Window goes black during a rip (KDE Plasma 6 / Wayland)** → the app now runs
   through XWayland automatically to avoid this. If you ever want native Wayland
   instead, launch with `QT_QPA_PLATFORM=wayland`.
+- **A Platterpus window takes the keyboard while you work in another program** →
+  it should not: a window it opens then stays under yours. Versions up to 0.7.141
+  did it after **an update restarted them**, because the restarted copy ran as a
+  native Wayland program, where the desktop gives every new window the keyboard.
+  Close Platterpus and start it from the menu. If it still happens, **Help →
+  Report a problem → Copy diagnostics** says whether XWayland could not be used.
+  With `QT_QPA_PLATFORM=wayland` set, it is expected.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
 - **Something else** → **Help → Report a problem → Copy diagnostics** is the fastest answer. It
@@ -836,16 +853,20 @@ of the run says the same.
   Drive speed only on the test rig's own disc), about eleven hours on the test
   rig, and **ends by itself**. Its transcript says which disc filled which need
   and which were declined. The list gives each test's length, worked out from
-  its script at your drive's speed: at the project test rig's recorded speed
-  the Full acceptance run is about 18 to 28 hours with every kind of disc it
-  asks for (less with fewer discs; about an hour more while a newer cyanrip
-  build is being tested, when it also compares that build with the approved
-  one), plus the time you take to change discs and a damaged disc's reads. **Full acceptance, one disc** is the part on the disc you start with,
-  alone, with no disc to change, so it can run with nobody there until its last
-  step, closing the test window while a rip reads; it is not evidence, only the
+  its script at your drive's own speed, learned from its last five rips.
+  Before your drive has made a rip here, the list uses the project test rig's
+  speed, says so, and gives a wider range: at the project test rig's recorded
+  speed the Full acceptance run is about 5 to 17 hours with every kind of disc
+  it asks for (the rig's last four runs on one disc alone took 11½ to 12½
+  hours; less with fewer discs; about an hour more while a newer cyanrip build
+  is being tested, when it also compares that build with the approved one),
+  plus the time you take to change discs and a damaged disc's reads. **Full
+  acceptance, one disc** is the part on the disc you start with, alone, with
+  no disc to change, so it can run with nobody there until its last step,
+  closing the test window while a rip reads; it is not evidence, only the
   whole run is.
-  **Standard acceptance**, an hour or two, answers
-  "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
+  **Standard acceptance**, half an hour to two hours, answers
+  "is a normal rip right?". **Quick acceptance**, under ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
   disc you start with only: they never ask for another disc. **Four bundles** put
   related tests in one run: **Drive tests** (Drive mode, Drive speed and
@@ -895,6 +916,15 @@ don't touch the tray** while a step opens and closes the tray by itself, and
 time left, with one desktop notification; each closes by itself when its step
 is done.
 
+**If the drive goes away during a test** (its cable came loose, or it lost
+power), the test waits instead of failing every step that is left, and the
+**✋ Your turn** window asks you to check the drive's power and cable. When the
+drive is back, the test reads its disc again and carries on by itself. If it is
+not back in ten minutes, the test stops, says which drive went, and still packs
+its bundle. A drive that is only slow or busy never stops a test. Steps that
+failed before the drive came back stay failed: a test that needs a whole,
+passing run has to be started again.
+
 - **Thirty quiet minutes** (section R1): the drive sits idle so it spins down by
   itself. Nothing is wrong; leave the drive alone.
 - **A quiet hour** (section R4): after the five rips in a row and a cache probe
@@ -905,8 +935,9 @@ is done.
   above; close the tray with nothing in it when you have no more. Then the run
   asks for the disc you started with, back (section Z17): your last disc change.
 - **The press-the-eject-button prompt** (section X7), a few minutes after the
-  disc you started with goes back: press the drive's own eject button once (the tray
-  should stay shut) and click *I pressed the eject button*. It appears only
+  disc you started with goes back: press the drive's own eject button once and
+  click *I pressed the eject button*. The tray should stay shut; if it opens, leave
+  it open, because the test looks for that and closes it itself. It appears only
   while the tray lock holds, as it did on the test rig on 2026-12-14. Then
   nothing else needs you until the run ends by itself.
 - **After the run**, with that disc still in: run **Close the

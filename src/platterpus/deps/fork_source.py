@@ -474,6 +474,13 @@ FORK_RELEASE_SEQ_BY_PIN: Final[dict[str, int]] = {
     # (2026-12-23; `cyanrip@794f06fe:release-manifest.json`). The map keeps the
     # first number, as for `1280aa4` and `edb73dd`.
     "b01dfff": 56,
+    # Round 47's build under review, `.40`: `release_seq` 58, `handshake_round` 47,
+    # `round_closed: false`, on BETA (stable `.39` at 57), read off their
+    # `release-manifest.json` at `2bba2576` ("Publish 0.9.4-rc3+platterpus.40 at
+    # 9559c6f, beta, without macOS", 2026-12-23, 19 minutes after our 0.7.141's tag;
+    # the same bytes at their tip `74559fc9`), filed as
+    # `tests/fixtures/fork_release_manifest_2bba257.json` (TASKS R423).
+    "9559c6f": 58,
     # Round 41's subject from its lap 3 (2026-11-16), on BETA only: `release_seq`
     # 46, `handshake_round` 41, `round_closed: false`, version
     # `0.9.4-rc3+platterpus.34`. Read off their `release-manifest.json` at
@@ -1371,6 +1378,9 @@ FORK_RELEASE_4_COMMIT: Final[str] = "5bc654d"
 #: `PROVIDER-CONTRACT.md` (built at `g4a7b8a6`, whose `src/` and `meson.build`
 #: equal `9559c6fd`'s) is filed as `round-47-lap-01-provider-contract-g4a7b8a6.md`,
 #: beside its `.json`. **`FORK_PIN` stays `b01dfff` until round 47 closes.**
+#: Published on beta at `release_seq` 58 on 2026-12-23. Their lap 3 S6 regenerated
+#: the contract from the same sources, seven failure messages longer: filed as
+#: `round-47-lap-03-provider-contract-g9ff2d13.md`.
 PIN_UNDER_REVIEW: Final[str] = "9559c6f"
 
 #: The ``meson setup`` options the fork's manifest names for
@@ -1522,7 +1532,9 @@ PIN_UNDER_REVIEW_ROUND: Final[int] = 47
 #: **`False` for `.40` from 2026-12-23**: the fork publishes it on beta the day our
 #: 0.7.141 is out (their round 47 lap 1 S10). 0.7.141 therefore ships with `False`
 #: too, and since R389 the run places the build by the manifest it read instead.
-PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = False
+#: **`True` from 2026-12-24** (TASKS R423): their `2bba2576` published it on beta at
+#: `release_seq` 58 on 2026-12-23, and its row is in :data:`FORK_RELEASE_SEQ_BY_PIN`.
+PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = True
 
 #: The fork's **test pin** — a build designated to gather the hardware evidence a
 #: close requires, which is *not* a release and never moves :data:`FORK_PIN`.
@@ -1998,7 +2010,7 @@ BUILD_TAGS_ACCEPTING_CONSUMER_FLAG: Final[frozenset[str]] = frozenset(
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
         "platterpus-fork-g9559c6f",
         # **SUPERSEDED PRODUCTION PINS STAY, and this one nearly did not.**
         # `ddf7ac3` was in this set only by way of `FORK_EXPECTED_BUILD_TAG`, so
@@ -2346,7 +2358,7 @@ BUILD_TAGS_ACCEPTING_PREFER_DISC_ISRC: Final[frozenset[str]] = frozenset(
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
         "platterpus-fork-g9559c6f",
     }
 )
@@ -2408,7 +2420,7 @@ BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH: Final[frozenset[str]] = frozenset
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
         "platterpus-fork-g9559c6f",
     }
 )
@@ -2471,7 +2483,7 @@ BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT: Final[frozenset[str]] = frozenset(
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
         "platterpus-fork-g9559c6f",
     }
 )
@@ -2531,7 +2543,7 @@ BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP: Final[frozenset[str]] = frozenset
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
         "platterpus-fork-g9559c6f",
     }
 )
@@ -2785,7 +2797,7 @@ BUILD_TAGS_BOUNDING_OVERREAD: Final[frozenset[str]] = frozenset(
         "platterpus-fork-g6366c07",
         # `.39` rebuilt, round 46's build, approved 2026-12-23: its `PROVIDER-CONTRACT.md` at `b01dfff0` (built at `g8e710b4`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@b01dfff0:src/cyanrip_main.c:1735`) in P1.
         "platterpus-fork-gb01dfff",
-        # `.40`, round 47's build under review from 2026-12-23, not published: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@9559c6fd:src/cyanrip_main.c:1778`) in P1.
+        # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@9559c6fd:src/cyanrip_main.c:1778`) in P1.
         "platterpus-fork-g9559c6f",
     }
 )
@@ -3589,7 +3601,9 @@ UNDER_REVIEW_TARGET: Final[ForkTarget] = ForkTarget(
     # commit and version (TASKS R389).
     # **Round 47's build under review from 2026-12-23, `.40`**: not published, so no
     # manifest entry; `commit` `9559c6fd`, `version` `0.9.4-rc3+platterpus.40`, as
-    # `meson.build` line 21 there declares and their lap 1 S4 states.
+    # `meson.build` line 21 there declares and their lap 1 S4 states. Published
+    # 2026-12-23: their manifest's beta entry at `2bba2576` names the same commit
+    # and version (TASKS R423).
     version="0.9.4-rc3+platterpus.40",
     # **DERIVED, NOT ASSERTED.** This sentence used to read "round 14 is the round
     # that would [approve it], and it is open" — a hard-coded claim about round

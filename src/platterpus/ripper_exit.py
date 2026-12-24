@@ -188,7 +188,8 @@ def refusal_exit_code(build_tag: str) -> int | None:
     (``CRIP_EXIT_USAGE``, 59 sites) and the classes "from round 35". Read off
     the declaration, so the arm closes by itself when the build is published
     and its release row places it. (Idle from 2026-12-19: `.39`, the build under
-    review, is published at release 56, TASKS R389.)
+    review, is published at release 56, TASKS R389, and so is `.40`, at 58, from
+    2026-12-23, R423.)
     """
     from platterpus.deps import fork_source
     from platterpus.deps.fork_source import release_seq_for_commit

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication
 from platterpus import rip_estimate
 from platterpus.config import Config
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 from platterpus.rip_plan import describe_rip_plan
 from platterpus.rip_report import build_report
 from platterpus.ui.settings_dialog import SettingsDialog

@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-24, later — what could be closed before round 47's run is closed; the documentation brought up to date
+
+- **Asked.** *"what do we need to do to close off as much as we can before round 47 closes?"* and *"also make sure we are leaving documentaiton up to date"*. In between, the owner sent the drive review and the About page of 0.7.141 with `.40`: both as they should be for the run.
+- **Built.** R423 (the fork's lap 3 contract, `.40`'s release row, seven failure messages known by name); R322 (what a drive does when asked for C2 pointers, kept per drive); R426 (no home folder name on the About page); R158 (ten shared rules our gate never read); R162 and R164 (tests), R161 closed with its reason, R358 in part. Four helpers, one part each: R346 and R425; R418 and R419, a drive that drops off; R172 and R194, how long a rip or a run takes, with R406 and R187; and R399 finished, `docs/architecture.md` and `docs/cyanrip-fork.md`'s Parts C to E read whole. The fork's draft of protocol v14 read and checked, to accept in lap 4 (R429).
+- **Found.** R346, open since 2026-12-10 as *windows still come to the front*, was one dropped character: the restart after an update turned `DISPLAY` from `:0` into `0`, so the app ran where a window cannot decline the keyboard. The conformance table's untested rows were read as *implemented, not yet tested*; running each row's case showed ten not implemented, and no past lap graded wrongly. The estimates were three times too long on a new install because their first speed was measured on `.25` and older, which asked about the disc before every sector. The module map's count for the package had been six short, checked by nothing. The fork's OW-8 asks the owner to post more items upstream; our record of the owner's word of 2026-11-03 says to wait. The owner decides.
+- **Open.** The Full acceptance run, then our lap 4, which tells the fork of R158. R418, R419 and R346 wait for the owner's desktop and drive. R427, a cover for a finished rip; R428, the tray poll on the window's own thread. 0.7.142 waits on the owner's word.
+- **Learned.** A list of untested rows says nothing about whether the thing exists; run the case before writing *supposed to implement* (`docs/testing.md` §5.t, *did I reproduce it, or only explain it?*). And log what was obtained beside what was asked for: the log said *preferring XWayland* for months while the app ran without it (`docs/testing.md` §5.ap).
+
 ## 2026-12-24 — the owner's one-disc run of `.40` read and filed; the drive-button step's lookup fixed
 
 - **Asked.** The bundle of the run started 2026-12-23T12:34:11Z, sent without a word.

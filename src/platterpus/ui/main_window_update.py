@@ -116,18 +116,18 @@ def _relaunch_env() -> dict[str, str]:
     for key, value in os.environ.items():
         if key in _APPIMAGE_ENV_VARS:
             continue  # named AppRun var → always let the new AppRun re-set it
-        if os.pathsep in value:
-            # A path list (PATH, XDG_DATA_DIRS, QT_PLUGIN_PATH, …): keep only the
-            # segments that DON'T point into the old mount, so e.g. PATH keeps its
-            # system entries while losing the dead /tmp/.mount_* one.
-            kept = [s for s in value.split(os.pathsep) if s and not _into_old_mount(s)]
-            if kept:
-                cleaned[key] = os.pathsep.join(kept)
-            # else: entirely old-mount → drop the var
-        elif value and _into_old_mount(value):
-            continue  # a single value pointing into the old mount → drop it
-        else:
+        if not _into_old_mount(value):
+            # Hand it over exactly as it is: a colon does not make a value a path
+            # list. Splitting it, and dropping the empty piece, turned DISPLAY=":0"
+            # into "0" (TASKS R346; the consequence is in `window_system.py`).
             cleaned[key] = value
+            continue
+        # A path list (PATH, XDG_DATA_DIRS, QT_PLUGIN_PATH, …): keep only the
+        # segments that DON'T point into the old mount, so e.g. PATH keeps its
+        # system entries. A single value, or nothing left, is dropped.
+        kept = [s for s in value.split(os.pathsep) if s and not _into_old_mount(s)]
+        if kept:
+            cleaned[key] = os.pathsep.join(kept)
     return cleaned
 
 

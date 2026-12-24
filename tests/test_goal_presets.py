@@ -95,7 +95,7 @@ def test_the_eac_log_does_not_decide_which_goal_a_config_is() -> None:
 
     Were it matched by `detect_goal`, every Archival user whose saved config
     carries the old default (`false`) would be reported as `custom`, with a
-    `rip_goal_stored` warning on every rip (`rip_report._stale_rip_goal`).
+    `rip_goal_stored` note in every report (`rip_report._stale_rip_goal`).
     """
     for goal in (GOAL_FAST, GOAL_ARCHIVAL, GOAL_PORTABLE):
         applied = apply_preset(Config(), goal)

@@ -22,13 +22,20 @@ from typing import TYPE_CHECKING
 
 from platterpus.config import Config
 from platterpus.time_left import Pacer, TimeLeft, line_now
-from platterpus.uiscript import run_progress, run_timing, section_history, step_costs
+from platterpus.uiscript import (
+    run_lengths,
+    run_progress,
+    run_timing,
+    section_history,
+    step_costs,
+)
 from platterpus.uiscript.report import Outcome, RunReport
 from platterpus.uiscript.run_estimate import (
     RunEstimate,
     describe,
     detail,
     estimate_run,
+    spread,
 )
 
 if TYPE_CHECKING:
@@ -68,8 +75,9 @@ def run_estimate_for_window(
     The track lengths are the window's disc's; when no disc is identified yet
     (a run usually starts before its first ``pick-release``), the reference
     disc's, which the acceptance tests are run on, and the second value says
-    so. The drive's speed is the window's own; a drive with none gets no
-    figure for its reads, as a rip does. May raise; :func:`estimate_for_window`
+    so. The drive's speed is the window's own, or the test rig's for a drive
+    with none (`run_lengths.speed_for`, the one rule the list of tests uses
+    too), and the sentence says which. May raise; :func:`estimate_for_window`
     is the caller that must not.
     """
     config = getattr(window, "_config", None)
@@ -82,7 +90,7 @@ def run_estimate_for_window(
         run_size=run_size,
         config=config if isinstance(config, Config) else Config(),
         track_lengths=lengths or step_costs.reference_lengths(),
-        rate=rate_for() if callable(rate_for) else None,
+        rate=run_lengths.speed_for(rate_for() if callable(rate_for) else None),
         tick_s=tick_s,
         wait_cap_s=wait_cap_s,
         start_index=start_index,
@@ -198,6 +206,7 @@ class EstimateVerbsMixin:
                 [(s.name, s.seconds, s.uncounted) for s in figure.sections],
                 line=line,
                 sentence=sentence,
+                spread=spread(figure),
             )
         )
 

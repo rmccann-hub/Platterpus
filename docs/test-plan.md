@@ -57,7 +57,7 @@ the list there is `uiscript/prebuilt.py`'s. Pick it, press **Run**, and send the
 one test bundle it leaves. The window gives each test's estimated time when
 you pick it, worked out from the script.
 
-![Which test should I run? From Tools, Run tests: is the run for a release or a handshake close? Yes: Full acceptance, recommended, before a release or a handshake close, when you can stay for its first hour or two with your other discs to hand; it counts as evidence toward a version or a handshake close. No: pick the one whose when fits. Full acceptance, one disc: overnight when nobody can swap discs; it is not evidence. Quick acceptance: after an update, to see that a rip still works, in about ten minutes. Standard acceptance: after a change to how a rip is made, with an hour or two to spare. Drive setup check: once for each new drive, and again after its firmware changes. Any drive: with a drive that is not the test rig's, to see how it reads and to send us its test bundle. Short checks: before a long run, to catch a setup problem in minutes. Quick check: just before a Full acceptance run, to see one rip come out right. Any other test in the list: its line in Help, User Guide, Running the full acceptance test, says when, and most are for when we ask you to; not evidence, only the whole Full acceptance run is.](diagrams/test-chooser.svg)
+![Which test should I run? From Tools, Run tests: is the run for a release or a handshake close? Yes: Full acceptance, recommended, before a release or a handshake close, when you can stay for its first hour or two with your other discs to hand; it counts as evidence toward a version or a handshake close. No: pick the one whose when fits. Full acceptance, one disc: overnight when nobody can swap discs; it is not evidence. Quick acceptance: after an update, to see that a rip still works, in under ten minutes. Standard acceptance: after a change to how a rip is made, with an hour or two to spare. Drive setup check: once for each new drive, and again after its firmware changes. Any drive: with a drive that is not the test rig's, to see how it reads and to send us its test bundle. Short checks: before a long run, to catch a setup problem in minutes. Quick check: just before a Full acceptance run, to see one rip come out right. Any other test in the list: its line in Help, User Guide, Running the full acceptance test, says when, and most are for when we ask you to; not evidence, only the whole Full acceptance run is.](diagrams/test-chooser.svg)
 
 *Generated, never drawn by hand: `python3 scripts/emit_diagrams.py`
 (`scripts/diagramgen/acceptance.py`); each test's title and when line are read
@@ -292,6 +292,29 @@ full text in git history. Parity checklist: **Test 8**.)*
   it (the drive force-stops and *ejects*), insert a new CD → *Expected:* the new
   disc is auto-detected. (Backed by `drive_media.probe_disc_status` /
   `MediaWatcher`; the ioctl is the hardware-gated piece — validate here.)
+- **A drive that goes away and comes back (TASKS R418):** with a disc read, a
+  release chosen and one title edited, unplug the drive (a USB drive's cable, or
+  a SATA drive's power). *Expected:* after ten seconds or so, not before, the
+  Drive line and the drive's entry in the list say `⚠ … is not answering`; the
+  album stays on screen and the window never freezes. Plug it back in.
+  *Expected:* within a few seconds the warning goes, the disc is read again, and
+  the release and the edit are still there. If Linux gave the drive another name
+  (`ls /dev/sr*`), the list shows the new one. Then hold the drive with another
+  program for a minute (`cat /dev/sr0 > /dev/null`): *Expected:* no warning. Time
+  how long the drive takes to be listed again after it is plugged in: ten seconds
+  is the kernel's own allowance, not a measurement of this rig.
+  (`drive_presence.read_presence` and `drive_watch.ABSENCE_CONFIRM_S` are the
+  hardware-gated pieces.)
+- **A drive that goes away during a test run (TASKS R419):** start *Repeat rips
+  ×5*, and pull the drive's cable while the first rip reads. *Expected:* the rip
+  ends with its own error, and no later step starts; the *Your turn* window asks
+  for the drive's power and cable. Plug it back in within ten minutes.
+  *Expected:* the disc is read again and the run goes on, with a line saying how
+  long the drive was gone. Then do it again and leave it unplugged. *Expected:*
+  after ten minutes the run stops with one sentence naming the drive, and the
+  bundle is packed. What only hardware shows: whether a drive that drops off its
+  SATA link disappears from `/dev` at once or reads `offline` first, and how the
+  ripper ends when it does.
 - **Incremental report on a hard stop:** start a rip; after a few tracks finish,
   **kill the app hard** (`kill -9` the process, or pull power). *Expected:* the
   album folder still has a `<album>.platterpus.json` with `outcome.status:
@@ -994,7 +1017,8 @@ has happened here:
    (Z17, your last disc change and the run's one return; nothing if it is in
    already), probes it once more (Z14, the fork's A: the loop's two ends are
    each a change of disc minutes apart), and a few minutes later asks for one
-   press of the drive's eject button under a locked rip (X7). **Then you can
+   press of the drive's eject button under a locked rip (X7; if the tray opens,
+   leave it open: the step looks for that and closes it). **Then you can
    go**: that disc runs F to Q alone, about eleven hours on the rig on
    2026-12-14, and the run **ends by itself** at Q. If you are not there, the
    loop ends after twelve hours with no disc, its needs are declined, and Z17

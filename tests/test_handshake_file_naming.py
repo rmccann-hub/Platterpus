@@ -863,6 +863,14 @@ def _closing(
         # two; the stand-in carried none of them, which was invisible while the gate
         # read none of them. Once it did, this stand-in stopped closing — the gate was
         # right and the stand-in was more permissive than the record it stands for.
+        # WHO IT IS FROM AND TO (row C25), read by the gate since 2026-12-24. Every real
+        # lap since round 19 carries the four; the addressee follows the sender (C26).
+        "HANDSHAKE-FROM-REPO": hs._ADDRESSEE[
+            "platterpus" if sender == "cyanrip-fork" else "cyanrip-fork"
+        ],
+        "HANDSHAKE-FROM-COMMIT": "def5678",
+        "HANDSHAKE-TO-REPO": hs._ADDRESSEE[sender],
+        "HANDSHAKE-TO-VERSION": "cyanrip 0.9.4-rc1+platterpus.4",
         "HANDSHAKE-INBOUND-HELD": "none",
         "HANDSHAKE-INBOUND-OBSERVED": "none",
         "HANDSHAKE-AGREED-CHANGES": "none",

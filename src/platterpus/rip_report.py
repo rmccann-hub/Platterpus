@@ -1072,7 +1072,17 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `cyanrip-diagnostics/18` (`record_system.py`): `state`, `detail`,
 #      `system_state`, `os`, `release`, `machine`, `libcdio`,
 #      `libcdio_paranoia`. Additions only.
-REPORT_SCHEMA_VERSION: int = 58
+# v59 (2026-12-24, after 0.7.141 shipped v58; TASKS R425): the cover is asked for
+#      again when the connection fails (`adapters/cover_retry.py`). `cover_art`
+#      gains `tries` (requests made for the front cover, null when none was),
+#      `failed_tries` (each that brought no answer or no picture, in the
+#      dependency's own words, oldest first, kept when a later one worked) and
+#      `additional_failed` (one line per back-cover, booklet or picture-list
+#      request we got no answer to; before, only the app log had it). An
+#      `additional_failed` raises the info issue `additional_cover_art_missing`.
+#      `reason` and `error` mean what they did, for the last request. Additions
+#      only.
+REPORT_SCHEMA_VERSION: int = 59
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -1765,13 +1775,19 @@ def _derived_rip_goal(config: object) -> str | None:
         return stored if isinstance(stored, str) else None
 
 
+#: The (stored, derived) goal pairs this launch has already logged.
+_STALE_GOALS_SAID: Final[set[tuple[str, str]]] = set()
+
+
 def _stale_rip_goal(config: object) -> dict[str, str]:
     """``{"rip_goal_stored": <label>}`` when the stored label disagrees, else ``{}``.
 
-    A disagreement means the config file's label is wrong about its own settings.
-    That is worth recording (and logging) rather than quietly overwriting: it is
-    the only evidence that the user's ``config.toml`` says one thing and does
-    another, and the report is where a support reader would look.
+    A disagreement means the label no longer names the settings beside it: a
+    test script that set one of them, or a ``config.toml`` edited by hand. The
+    rip follows the settings and the report names the goal they make, so nothing
+    is wrong with the rip; every report keeps the stored label, and the log says
+    each pair once a launch. It said it on all 22 such rips of one test run, as
+    a warning (2026-12-23).
     """
     stored = getattr(config, "rip_goal", None)
     if not isinstance(stored, str) or not stored:
@@ -1779,13 +1795,14 @@ def _stale_rip_goal(config: object) -> dict[str, str]:
     derived = _derived_rip_goal(config)
     if derived is None or derived == stored:
         return {}
-    log.warning(
-        "config.rip_goal is %r but the settings actually describe %r; "
-        "recording the derived goal and keeping the stored one as "
-        "settings.rip_goal_stored",
-        stored,
-        derived,
-    )
+    if (stored, derived) not in _STALE_GOALS_SAID:
+        _STALE_GOALS_SAID.add((stored, derived))
+        log.info(
+            "the saved rip goal is %r, but the settings make it %r, which is what "
+            "this rip did; the report keeps both (settings.rip_goal_stored)",
+            stored,
+            derived,
+        )
     return {"rip_goal_stored": stored}
 
 
@@ -3497,6 +3514,13 @@ def _cover_art(result: object | None) -> dict | None:
         # v50, still unreleased (TASKS R210): the embedded copy's resize under the
         # size limit, "3000×3000 to 1000×1000"; null when embedded as found.
         "embed_resized": getattr(result, "embed_resized", "") or None,
+        # v59 (TASKS R425): how often the front cover was asked for, null when it
+        # was not; each request that brought none, in the dependency's own words;
+        # and the back cover or booklet requests we got no answer to.
+        "tries": getattr(result, "tries", 0) or None,
+        "failed_tries": list(getattr(result, "failed_tries", []) or []) or None,
+        "additional_failed": list(getattr(result, "additional_failed", []) or [])
+        or None,
     }
 
 
@@ -4042,6 +4066,14 @@ def _issues(
             "cover_art_missing",
             cover_art.get("reason")
             or "the front cover could not be fetched or embedded",
+        )
+    if cover_art and cover_art.get("additional_failed"):
+        add(
+            "info",
+            "additional_cover_art_missing",
+            "the back cover or booklet could not be fetched, so the release may "
+            "have more pictures than were saved: "
+            + "; ".join(cover_art["additional_failed"][:3]),
         )
 
     # Tagging. `apply_track_tags` logged each per-file failure and returned the

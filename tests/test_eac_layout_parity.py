@@ -376,10 +376,10 @@ def test_eac_pregap_fraction_is_hundredths_not_frames() -> None:
 def test_our_pregap_row_renders_hundredths_so_it_can_match_eac() -> None:
     """Our renderer must be able to produce EAC's values, including `.96`.
 
-    cyanrip 0.9.3 reports no pre-gaps on the reference disc, so this row never
-    renders today — it goes live the moment cyanrip learns to detect them (upstream
-    PR #115). That is precisely when a silent unit mismatch is hardest to catch: the
-    row would simply appear, look plausible, and be wrong on 9 of 10 values.
+    Stock cyanrip 0.9.3 reports no pre-gaps on the reference disc, so this row did
+    not render until the fork learned to detect them. That was precisely when a
+    silent unit mismatch would have been hardest to catch: the row would simply have
+    appeared, looked plausible, and been wrong on 9 of 10 values.
     """
     # 72 frames is 96 hundredths — the value frames-based rendering could never
     # produce, since it would print `.72`.

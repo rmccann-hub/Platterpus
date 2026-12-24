@@ -11,7 +11,7 @@ tell us how it behaves (Help → Report a problem → Report this drive).
 
 **What counts as tested.** A drive the project has run its Full acceptance run
 on, named as the drive answers INQUIRY (vendor, then model). Today that is the
-one rig drive, which ``uiscript/run_lengths.RIG_MODEL`` names too, for its
+one rig drive, which ``read_rate.RIG_MODEL`` names too, for its
 speed. Add a drive here only when a Full acceptance run on it has been filed.
 
 Pure, Qt-free, never raises.

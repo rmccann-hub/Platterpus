@@ -19,6 +19,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
 
+- **The drive report says what your drive does when it is asked for C2 error pointers**, beside what it declares (TASKS R322). The two can differ: the test rig's drive declares none and returns them. The answer comes from the drive tests, which ask; an ordinary rip still never does, so a drive no test has asked says *not asked*.
+
 ### Changed
 
 - **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
@@ -27,7 +29,17 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
-- **The full test's drive-button step reads what the drive said during the rip** (TASKS R424). It never did on a real drive: it reported that the rip had left no record, when it had.
+- **The About page no longer shows your home folder's name.** Its paths read `~/…`, so the page can be pasted into a problem report (TASKS R426; found in the copy you sent on 2026-12-24).
+- **Platterpus knows the cyanrip build under test, `+platterpus.40`, by its release number**, and seven more of cyanrip's failure messages by name (TASKS R423; the fork's round 47 lap 3 S2 and S6). All seven were already shown; now a test holds that the advice line never takes the place of the real reason.
+
+- **How long a rip or a test will take is right from the first day.** On a new install the estimates were three times too long, because the speed they started from was measured on old builds of cyanrip. They now start from 255 recent rips, then use the middle of your drive's last five, and say whose speed they rest on (TASKS R172, R194).
+- **A CD drive that drops off is noticed.** If the drive loses power or its cable comes loose, the drive line says it is not answering, and Platterpus picks it up again when it returns, even under a different name. A test run asks you to check the drive's power and cable, waits up to ten minutes, and goes on if it comes back; if it does not, the run stops with one sentence naming the drive and still packs its results. A drive that is only slow or busy is never treated as gone (TASKS R418, R419).
+- **Platterpus no longer takes your keyboard after it has updated itself** (TASKS R346). Restarting itself lost one character of a setting, so the desktop ran it in a mode where every new window gets the keyboard; that is why the test windows pulled you away from your work. If you update to this version from an older one, that first start is put right too.
+- **A rip whose cover-art download fails on the network asks again**, up to three times over about ten seconds, instead of leaving the album with no cover (TASKS R425). The report says how often it asked. A picture cut short by a dropped connection is no longer embedded, and an album the archive has no picture for is no longer counted as a warning.
+- **The full test's drive-button step reads what the drive said during the rip** (TASKS R424). It never did on a real drive: it reported that the rip had left no record, when it had. Its prompt also says what to do if the tray opens: leave it open, the test closes it.
+
+- For contributors: two lines the log repeated as warnings, 116 and 22 times in one run, are said once and as what they are: a time left borrowed from cyanrip and refused, and a goal whose settings were changed since. The test that looks for slow patterns no longer mistakes a busy processor for one (TASKS R406, in part).
+- For contributors: our handshake gate now enforces ten rules of the shared protocol it never read (TASKS R158): a lap must say who it is from and to, an override must say who and why, a withdrawn round ends without approving anything, and a round does not close when the two sides' records differ. No past lap was graded wrongly, and `--status` prints the overrides in force.
 
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 

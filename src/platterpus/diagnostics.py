@@ -147,6 +147,9 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         # NOT a failure: a timeout kill its caller declared was the test (X4, R390).
         "deps.command_killed_as_planned",
         "setup.step_failed",
+        # Qt could not use XWayland, so the app runs as a native Wayland program,
+        # where its windows take the keyboard (`window_system.py`, TASKS R346).
+        "app.xwayland_unavailable",
         # Our own plumbing. An internal error is still the user's problem.
         "config.invalid_value",
         "report.build_degraded",

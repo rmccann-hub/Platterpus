@@ -12,16 +12,19 @@ hand-written note is kept only for what the estimate cannot count
 (``PrebuiltTest.uncounted``: a damaged disc's hard tracks), and the time a
 person takes to change a disc is said in words.
 
-**Whose speed.** The selected drive's own, when the window has one; otherwise
-the speed the project's test rig measured, and the words say so ("at the test
-rig's speed"), because drives differ several-fold.
+**Whose speed** (:func:`speed_for`, the one place it is decided). The selected
+drive's own, when the window has one; otherwise the speed the project's test rig
+measured, with a wider range, and the words say so ("at the test rig's speed"),
+because drives differ several-fold.
 
-**One figure in two places** (TASKS R413). On 2026-12-22 the list said the Full
-acceptance run took *about 8–13 h* and the line under it *11h 20m to 17h*: the
-line used what this machine's own runs had taken, section by section
-(``section_history``), and the list did not. When the window has the drive's own
-speed, the list takes the same learned times, disc and settings
-(:class:`ThisMachine`); at the rig's speed it takes none, as before.
+**One figure in two places** (TASKS R194, R413). Three times the list and the
+line under it (``estimate_verbs``) gave different figures for one test: the list
+at the rig's speed beside a drive's own; the line with this machine's learned
+section times and the list without (2026-12-22: *about 8–13 h* over *11h 20m to
+17h*); and, for a drive with no speed yet, the list at the rig's speed over a
+line that had no figure at all. Both now take their speed from
+:func:`speed_for`, their section times from ``section_history.factors_for``, and
+their disc and settings from the window (:class:`ThisMachine`).
 
 Pure; never raises.
 """
@@ -35,18 +38,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Final
 
-from platterpus import rip_estimate
+from platterpus import read_rate
 from platterpus.config import Config
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 from platterpus.time_left import span_text
 from platterpus.uiscript import run_estimate, section_history, step_costs
 from platterpus.uiscript.run_block import expand_run_blocks
 from platterpus.uiscript.script import parse
 
 log = logging.getLogger(__name__)
-
-#: The drive model whose measured speed stands in when the window has none.
-RIG_MODEL: Final[str] = "PIONEER BD-RW BDR-209D"
 
 #: The runner's pause between steps and its longest wait, as the estimate uses
 #: them (``runner.TICK_MS`` / ``runner.MAX_WAIT_S``; held equal by a test, and
@@ -86,6 +86,16 @@ class ThisMachine:
         )
 
 
+def speed_for(rate: ReadRate | None) -> ReadRate:
+    """The speed a test is timed at: the drive's, else the test rig's.
+
+    ``rate`` is what the window holds for the selected drive: its own speed, the
+    rig's for a drive of the rig's model, or None. The list of tests and the
+    estimate under it both ask here, so they cannot use two speeds.
+    """
+    return rate if rate is not None else read_rate.rig_rate()
+
+
 def estimate_text(
     text: str, size: str, rate: ReadRate | None, machine: ThisMachine | None = None
 ) -> run_estimate.RunEstimate:
@@ -102,22 +112,21 @@ def estimate_text(
         run_size=size,
         config=here.config,
         track_lengths=dict(here.lengths) or step_costs.reference_lengths(),
-        rate=rate,
+        rate=speed_for(rate),
         tick_s=TICK_S,
         wait_cap_s=MAX_WAIT_S,
-        section_factors=(
-            section_history.factors_for(steps, [json.loads(r) for r in here.history])
-            if machine is not None
-            else None
+        section_factors=section_history.factors_for(
+            steps, [json.loads(r) for r in here.history]
         ),
         disc_id=here.disc_id,
     )
 
 
-def duration_words(
-    est: run_estimate.RunEstimate, *, uncounted: str = "", rig_speed: bool = False
-) -> str:
-    """A test's length as the list says it: "about 14–21 h, plus your disc changes"."""
+def duration_words(est: run_estimate.RunEstimate, *, uncounted: str = "") -> str:
+    """A test's length as the list says it: "about 14–21 h, plus your disc changes".
+
+    It says so when the speed is the test rig's and not this drive's.
+    """
     if est.rips and not est.rips_estimated and not uncounted:
         return f"time not known yet ({est.rip_unknown_reason})"
     low, high = run_estimate.figure_range(est)
@@ -128,7 +137,7 @@ def duration_words(
         words += f", plus {uncounted}"
     elif est.rips_estimated < est.rips or est.reads_unpriced:
         words += ", plus parts not timed yet"
-    if rig_speed:
+    if est.rate is not None and est.rate.rips <= 0:
         words += " (at the test rig's speed)"
     return words
 
@@ -147,13 +156,9 @@ def duration_for(
     some forty blocks joined, about 0.1 s to read and walk, and the Run tests
     list asks for every test's length each time it opens.
     """
-    rig_speed = rate is None
-    use = rate if rate is not None else rip_estimate.seed_for(RIG_MODEL)
     try:
-        # The learned times are ratios against this drive's own speed, so they
-        # stand only beside it, never beside the rig's.
-        est = estimate_text(text, size, use, None if rig_speed else machine)
+        est = estimate_text(text, size, rate, machine)
     except Exception:  # noqa: BLE001 — a list's length must never stop the list
         log.exception("could not work out a test's length")
         return "time not known yet (it could not be worked out)"
-    return duration_words(est, uncounted=uncounted, rig_speed=rig_speed)
+    return duration_words(est, uncounted=uncounted)

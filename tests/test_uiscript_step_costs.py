@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from evidence_paths import evidence_dir
 
-from platterpus import rip_estimate
+from platterpus import read_rate, rip_estimate
 from platterpus.config import Config
 from platterpus.uiscript import (
     prebuilt,
@@ -30,7 +30,7 @@ from platterpus.uiscript.script import parse
 
 _FILED = evidence_dir("docs/handshake/artifactsround30")
 _FILED_32 = evidence_dir("docs/handshake/artifactsround32")
-_RIG = rip_estimate.seed_for(run_lengths.RIG_MODEL)
+_RIG = read_rate.seed_for(read_rate.RIG_MODEL)
 
 
 def _load(folder: Any, name: str) -> dict[str, Any]:
@@ -87,18 +87,20 @@ def test_the_slow_verbs_are_priced_at_what_they_took() -> None:
 
 
 def test_a_one_track_read_is_priced_as_the_filed_ones_took() -> None:
-    """`cyanrip -l 1` of the reference disc took 177 to 186 s on the filed runs:
-    inside the forecast's range of the price."""
+    """`cyanrip -l 1` of the reference disc took 177 to 186 s on the filed runs
+    of 2026-10-05 and 2026-10-13: inside the range of the price, at the speed the
+    drive read the whole disc at on the first of them."""
+    disc = _load(_FILED, "round30oct05fullwholediscreport.json")["tracks"]
+    reading = sum(t["extraction_elapsed_seconds"] for t in disc)
     low, high = step_costs.cyanrip_cost(
         ["-N", "-s", "(offset)", "-l", "1", "-D", "x"],
         step_costs.reference_lengths(),
-        _RIG.multiple if _RIG else None,
+        reading / sum(step_costs.REFERENCE_DISC_S),
     )  # type: ignore[misc]  # a price, not a reason, for a known track
     assert low == high
+    range_low, range_high = rip_estimate.OWN_SPREAD
     for took in (177.2, 186.0):
-        assert (
-            low * rip_estimate.FORECAST_LOW <= took <= low * rip_estimate.FORECAST_HIGH
-        )
+        assert low * range_low <= took <= low * range_high, (low, took)
 
 
 def test_a_secure_read_is_n_plus_one_reads_up_to_the_retry_ceiling() -> None:
@@ -137,7 +139,9 @@ def test_a_section_code_reused_for_reads_is_priced_by_its_reads() -> None:
         tick_s=TICK_MS / 1000,
         wait_cap_s=MAX_WAIT_S,
     )
-    assert figure.low_s >= 12 * step_costs.REFERENCE_DISC_S[2], figure
+    assert _RIG is not None and _RIG.multiple is not None
+    reads = 12 * step_costs.REFERENCE_DISC_S[2] * _RIG.multiple
+    assert reads > 600 and figure.low_s >= reads, figure
     assert run_estimate.MEASURED_OTHER_S["C"] == 0.0, "the premise moved"
 
 

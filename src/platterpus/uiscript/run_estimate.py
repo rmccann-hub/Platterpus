@@ -44,8 +44,9 @@ from typing import Final
 from platterpus import rip_estimate
 from platterpus.config import Config
 from platterpus.goal_presets import GOAL_CUSTOM, apply_preset
-from platterpus.rip_estimate import ReadRate, rough
-from platterpus.uiscript import run_sizes, step_costs
+from platterpus.read_rate import ReadRate
+from platterpus.rip_estimate import rough
+from platterpus.uiscript import run_sizes, run_timing, step_costs
 from platterpus.uiscript.disc_gates import decide, parse_gate
 from platterpus.uiscript.script import Step
 from platterpus.uiscript.script_values import coerce_setting, parse_track_spec
@@ -564,28 +565,41 @@ def person_note(est: RunEstimate) -> str:
 
 
 def figure_range(est: RunEstimate) -> tuple[float, float]:
-    """The total as the range a person is shown: the forecast's spread.
+    """The total as the range a person is shown: the main figure's :func:`spread`.
 
-    The main figure (every read agreeing), times the spread every filed rip on
-    the rig fell inside (`rip_estimate.FORECAST_LOW` to `FORECAST_HIGH`). The
-    retry-ceiling bound, which no filed run came near, is the log's.
+    The main figure has every read agreeing. The retry-ceiling bound, which no
+    filed run came near, is the log's.
     """
-    return (
-        est.low_s * rip_estimate.FORECAST_LOW,
-        est.low_s * rip_estimate.FORECAST_HIGH,
+    low, high = spread(est)
+    return est.low_s * low, est.low_s * high
+
+
+def spread(est: RunEstimate) -> tuple[float, float]:
+    """The range's two ends, as multiples of the main figure. Never raises.
+
+    At the drive's own speed, how far a whole filed run fell from its figure
+    (``run_timing.SPREAD_LOW`` to ``SPREAD_HIGH``). When the test rig's speed
+    stands in (``ReadRate.rips`` is 0), the part of the figure that is reading
+    has the wider range one such rip has (``rip_estimate.SEED_SPREAD``): the
+    run's many rips are then all wrong the same way, so they do not even out.
+    """
+    whole = run_timing.SPREAD_LOW, run_timing.SPREAD_HIGH
+    if est.rate is None or est.rate.rips > 0 or est.low_s <= 0:
+        return whole
+    reading = (est.rips_low_s + est.priced_low_s + est.learned_s) / est.low_s
+    reading = min(1.0, max(0.0, reading))
+    low, high = (
+        reading * one_rip + (1 - reading) * run
+        for one_rip, run in zip(rip_estimate.SEED_SPREAD, whole, strict=True)
     )
+    return low, high
 
 
 def _basis(est: RunEstimate) -> str:
     multiple = est.rate.multiple if est.rate is not None else None
     if not (est.rips or est.priced_low_s) or est.rate is None or not multiple:
         return ""
-    whose = (
-        f"this drive's own speed over {_plural(est.rate.rips, 'rip')}"
-        if est.rate.rips > 0
-        else "the speed the project's test rig measured for this drive model"
-    )
-    return f"timed at {1 / multiple:.1f}x, {whose}"
+    return f"timed at {1 / multiple:.1f}x, {est.rate.source}"
 
 
 def describe(est: RunEstimate) -> str:
@@ -635,7 +649,8 @@ def detail(est: RunEstimate) -> str:
             + ", ".join(
                 f"{name or 'preamble'} x{factor:.2f}" for name, factor in est.learned
             )
-            + " (what each took on the runs before, over the model's figure)"
+            + " (what each took over the model's figure, on this machine's own "
+            "runs, or on the test rig's where this machine has not run it)"
         )
     if est.unmeasured:
         parts.append(

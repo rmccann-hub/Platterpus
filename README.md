@@ -8,7 +8,7 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 **A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3, ALAC, AIFF, Opus, Vorbis, AAC).** Aims for EAC-equivalent (Exact Audio Copy) archival quality on Linux, packaged as a single-file AppImage. It drives the [`cyanrip`](https://github.com/cyanreg/cyanrip) ripping engine and verifies every rip against AccurateRip and CTDB.
 
-> **Status: v0.7.141, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md), and the longer story is under [Testing status and release history](#testing-status-and-release-history).
+> **Status: v0.7.141, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md). This page describes the newest code, so anything it mentions that the changelog lists under *Unreleased* comes with the next release; the longer story is under [Testing status and release history](#testing-status-and-release-history).
 
 ## Installation
 
@@ -310,7 +310,7 @@ Where Platterpus stands against EAC-equivalent archival quality: what it has, wh
 | Test & Copy (two full passes) | ✅ | Have it (KDD-30) — cyanrip `-Z` re-read consensus *is* the two-reads-agree guarantee; a confirmed track renders as a matching **Test CRC / Copy CRC** pair, and *Verify every track* runs it disc-wide |
 | Cache-defeat *verdict* | ⚠️ | Built, waiting on a hardware run (KDD-29, TASKS R53) — **measured** with `cd-paranoia -A` (libcdio's copy of cyanrip's own read engine), and since 2026-11-12 it runs **by itself, once per drive**, the first time *Set up drive* opens with an audio CD in the drive (*Skip check* stops it; a firmware update makes it due again). Until it has run on a drive, that drive's logs say "(unknown)", never a faked "Yes", and a rip says so in a note. Before this it ran only when *Analyze cache* was pressed, so most drives never had a verdict |
 | Log integrity checksum (ours, openly verifiable) | ✅ | Have it (KDD-28) — a plain SHA-256 of the log text, at least as strong as EAC's and checkable with `sha256sum` (no secret key). Clearly labelled *not* an EAC checksum |
-| C2 error pointers | ✅\* | **Aligned with EAC archival best practice — which *disables* C2.** The perfect-rip guide leaves C2 unchecked *even when the drive supports it* (drives falsely report clean reads while dropping C2 internally); the archival path relies on re-reads + AccurateRip/CTDB. So "no C2" is correct, not a gap |
+| C2 error pointers | ✅\* | **Aligned with EAC archival best practice — which *disables* C2.** The perfect-rip guide leaves C2 unchecked *even when the drive supports it* (drives falsely report clean reads while dropping C2 internally); the archival path relies on re-reads + AccurateRip/CTDB. So "no C2" is correct, not a gap. The drive tests do ask each drive for them, and the drive report says what it did, beside what it declares |
 | Signed EAC log checksum | ❌ | **Never** — signing our log as EAC forges provenance (bannable fake log). No PR, ever |
 | Elite-tracker (RED/OPS/Orpheus) log acceptance | ❌ | Out of scope — *identity-walled* (checkers score cyanrip 0 regardless of audio). Honest path: rip with a ripper the log checkers accept, or a 2-PR chain **cyanreg → itismadness** (low odds) |
 
@@ -545,7 +545,7 @@ These are the tests most people need; the screen lists every one, and the User G
 |---|---|---|
 | **Full acceptance** (selected first) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with | Before a release or a handshake close, when you can stay for its first hour or two |
 | **Quick check** | One track, graded like the Full acceptance run's rips | Just before a Full acceptance run |
-| **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in about ten minutes |
+| **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in under ten minutes |
 | **Standard acceptance** | The Full acceptance run's sections that say whether a normal rip is right | After a change to how a rip is made, with an hour or two to spare |
 | **Full acceptance, one disc** | Every test on the disc you start with, with no disc to change | Overnight when nobody can swap discs; it is not evidence |
 | **Unknown-disc acceptance** | The unknown-album path, on a disc MusicBrainz does not know | With such a disc, for example a CD-R of your own |
