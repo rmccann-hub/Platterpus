@@ -15,13 +15,14 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from platterpus import drive_declarations, drive_media, drive_tray
+from platterpus.adapters.rip_backend import RipBackend
 from platterpus.drive_tray import TrayCycle
 from platterpus.parsers import cyanrip_run_notes as notes
 from platterpus.uiscript import locked_eject as le
@@ -30,6 +31,7 @@ from platterpus.uiscript import locked_eject_verbs as lev
 from platterpus.uiscript.find_script import packaged_scripts_dir
 from platterpus.uiscript.report import Outcome
 from platterpus.uiscript.script import parse
+from platterpus.workers.rip_worker import RipParameters, RipWorker
 
 _LOCKED = ("cyanrip", "-N", "-d", "/dev/sr0", "--lock-tray", "-l", "1-3")
 _BUSY = "eject: unable to eject: Device or resource busy"
@@ -640,7 +642,7 @@ def _press_under_a_record(
     win = run.mixin._window
     win._media_watcher = SimpleNamespace(last_status=drive_media.DISC)
     worker = win._rip_worker
-    worker.diagnostics_records = lambda: records
+    worker.diagnostics_records = records  # an attribute, as the real property reads
     run.mixin._do_press_eject_button(_step("press-eject-button"))
 
     def drive(tick: int) -> None:
@@ -794,7 +796,30 @@ def test_two_passes_read_as_one_rip() -> None:
     assert both.tray_open_utc == "2026-12-19T16:25:43.038Z"
     assert (both.lock_at_open, both.lock_at_exit) == (True, False)
     assert ler.combine([]) == ler.TrayLockRecord()
-    assert ler.record_paths(SimpleNamespace(diagnostics_records=lambda: 7)) == ()
+    assert ler.record_paths(SimpleNamespace(diagnostics_records=7)) == ()
+    assert ler.record_paths(None) == ()
+
+
+def test_the_real_workers_records_are_found(qapp: object, tmp_path: Path) -> None:
+    """TASKS R424: on the owner's one-disc run of 2026-12-23 the press step said *"no
+    record was named for this rip"* of a rip whose record was in the bundle. It
+    called ``RipWorker.diagnostics_records``, a property, as a method; the stand-in
+    above had a function there, so every test passed."""
+    worker = RipWorker(
+        cast(RipBackend, SimpleNamespace()),
+        RipParameters(
+            drive="/dev/sr0",
+            release_id="mbid-abc",
+            output_dir=tmp_path,
+            track_template="t",
+            disc_template="d",
+        ),
+    )
+    assert ler.record_paths(worker) == ()  # before a pass has started
+    (path,) = _written(tmp_path, _record(_TRAY_OPEN_READS))
+    worker._diagnostics_records.append(path)
+    assert ler.record_paths(worker) == (path,)
+    assert ler.load_records(ler.record_paths(worker)).tray_open_reported is True
 
 
 _JSONISH = st.recursive(

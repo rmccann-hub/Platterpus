@@ -27,6 +27,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **The full test's drive-button step reads what the drive said during the rip** (TASKS R424). It never did on a real drive: it reported that the rip had left no record, when it had.
+
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 
 - **The record of a re-read track gives AccurateRip's confidence once**, not *"confidence 128 — confidence 128"* (TASKS R417).

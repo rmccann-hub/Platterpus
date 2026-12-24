@@ -1121,3 +1121,95 @@ def test_a_dialog_the_watchdog_closed_fails_the_test() -> None:
     watchdog.closed.append("UnknownAlbumDialog ('Unknown album')")
     with pytest.raises(pytest.fail.Exception, match="UnknownAlbumDialog"):
         fail_if_a_modal_was_closed(watchdog)
+
+
+def _property_and_method_names(trees: list[ast.Module]) -> tuple[set[str], set[str]]:
+    """Every property name and every method name the classes in ``trees`` define."""
+    properties: set[str] = set()
+    methods: set[str] = set()
+    for tree in trees:
+        for cls in ast.walk(tree):
+            if not isinstance(cls, ast.ClassDef):
+                continue
+            for item in cls.body:
+                if not isinstance(item, ast.FunctionDef):
+                    continue
+                marks = {d.id for d in item.decorator_list if isinstance(d, ast.Name)}
+                is_property = bool(marks & {"property", "cached_property"})
+                (properties if is_property else methods).add(item.name)
+    return properties, methods
+
+
+def _called_after_getattr(tree: ast.Module) -> list[tuple[int, str]]:
+    """``(line, name)`` of each ``x = getattr(o, "name", …)`` whose ``x`` is then
+    called or asked ``callable(x)`` in the same function."""
+    found: list[tuple[int, str]] = []
+    for func in ast.walk(tree):
+        if not isinstance(func, ast.FunctionDef):
+            continue
+        bound: dict[str, str] = {}
+        for node in ast.walk(func):
+            if not (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)):
+                continue
+            call = node.value
+            if (
+                isinstance(call.func, ast.Name)
+                and call.func.id == "getattr"
+                and len(call.args) >= 2
+                and isinstance(call.args[1], ast.Constant)
+                and isinstance(call.args[1].value, str)
+            ):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        bound[target.id] = call.args[1].value
+        for node in ast.walk(func):
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
+                continue
+            asked = node.args[0] if node.func.id == "callable" and node.args else None
+            name = asked.id if isinstance(asked, ast.Name) else node.func.id
+            if name in bound:
+                found.append((node.lineno, bound[name]))
+    return found
+
+
+def test_no_property_is_called_as_if_it_were_a_method() -> None:
+    """A property fetched by name and then called answers nothing, quietly.
+
+    ``getattr(worker, "diagnostics_records", None)`` followed by ``callable(…)``
+    took the "not there" arm on every real rip, because the real attribute is a
+    property holding a tuple; the test's stand-in was a function (TASKS R424). mypy
+    cannot see through ``getattr``. A name that is also a method somewhere is left
+    out: this reads names, not types.
+    """
+    trees = {
+        path: ast.parse(path.read_text(encoding="utf-8"))
+        for path in sorted((REPO_ROOT / "src" / "platterpus").rglob("*.py"))
+    }
+    properties, methods = _property_and_method_names(list(trees.values()))
+    only_properties = properties - methods
+    assert "diagnostics_records" in only_properties  # the sweep sees the real one
+    sites = [
+        (path.name, line, name)
+        for path, tree in trees.items()
+        for line, name in _called_after_getattr(tree)
+    ]
+    assert len(sites) >= 40, f"the sweep read only {len(sites)} call site(s)"
+    wrong = [site for site in sites if site[2] in only_properties]
+    assert not wrong, f"a property is called as a method: {wrong}"
+
+
+def test_the_property_sweep_catches_the_shape_that_shipped() -> None:
+    """The sweep's own floor: the two lines as they were, and as they are."""
+    shipped = """
+def record_paths(worker):
+    listed = getattr(worker, "diagnostics_records", None)
+    return listed() if callable(listed) else ()
+"""
+    fixed = """
+def record_paths(worker):
+    listed = getattr(worker, "diagnostics_records", ())
+    return tuple(p for p in listed)
+"""
+    names = [name for _, name in _called_after_getattr(ast.parse(shipped))]
+    assert names == ["diagnostics_records", "diagnostics_records"]
+    assert _called_after_getattr(ast.parse(fixed)) == []
