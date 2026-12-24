@@ -905,6 +905,20 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   (`https://coverartarchive.org/release/{mbid}/{n}.jpg`); the link is refused
   before any request unless it is `http(s)` on the archive's own hosts
   (`image_url_is_ours`), and the answer gets the same checks as the front cover's.
+- **A failed connection is asked again; an answer is not** (TASKS R425,
+  `adapters/cover_retry.py`, `tests/test_cover_retry.py`), for the requests made
+  after a rip. The preview before the rip and CTDB's link are asked for once.
+  - *Again:* no connection, a timeout, a certificate that does not match, a body
+    shorter than its `Content-Length`, and HTTP 408, 425, 429, 500, 502, 503, 504.
+  - *Never again:* 404 (the archive has no such picture) and every other status.
+  - Three requests at most, 2 and then 8 seconds apart. All the waits and repeats
+    of one rip, for all its pictures together, share 20 seconds: the checks that
+    read the FLACs wait only 60 s for the cover step, and a silent first request
+    takes 30 s of that.
+  - A `Retry-After` (seconds or a date) longer than our wait is obeyed when it fits
+    those 20 seconds; when it does not, we stop asking.
+  - The certificate is checked in every request.
+  - The report's `cover_art` holds `tries`, `failed_tries` and `additional_failed`.
 
 ## CTDB — CUETools Database (`adapters/ctdb_client.py`)
 

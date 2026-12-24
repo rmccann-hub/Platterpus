@@ -311,6 +311,7 @@ class MainWindowShared(_SeamBase):
 
     # Post-rip work (cover art, tagging) daemon + injected fetcher.
     _cover_art_fetcher: cover_art.Fetcher | None
+    _cover_fetch_stop: threading.Event
     _post_rip_thread: threading.Thread | None
 
     # The last parsed rip log + file path (kept for the coalesced report re-write).

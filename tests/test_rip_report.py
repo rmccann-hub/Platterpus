@@ -1470,7 +1470,10 @@ def test_schema_version_is_27() -> None:
     # `rip.lock_at_exit` and `rip.pregap_rereads`, the one-bit re-read outcome, and
     # `disc.ripper_system` (`tests/test_round47_dot40_lines.py`,
     # `tests/test_record_system.py`). Additions only; v57 shipped in 0.7.140.
-    assert REPORT_SCHEMA_VERSION == 58
+    # v59 (2026-12-24, TASKS R425) added `cover_art.tries`, `failed_tries` and
+    # `additional_failed` (`tests/test_cover_retry.py`). Additions only; v58 shipped
+    # in 0.7.141.
+    assert REPORT_SCHEMA_VERSION == 59
 
 
 def _issue_codes(report: dict) -> set[str]:

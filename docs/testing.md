@@ -1836,6 +1836,20 @@ sent the fix into the MusicBrainz layer. The screenshots settled it. *Two sympto
 one plausible common cause are still two symptoms* (`CLAUDE.md`: *did I reproduce the
 symptom, or only explain it?*).
 
+**4. The same gap in a log line cost three runs (2026-12-24, TASKS R346).** The app
+logged *"preferring XWayland"* when it **asked** for it, and nothing when Qt chose
+something else. A restart after an update handed the new copy `DISPLAY=0` for `:0`,
+Qt fell back to native Wayland, and there every window we open takes the keyboard.
+The run's record named the window that took it, so from 2026-12-15 the window was the
+suspect, and it was right all along. What settled it was not more reading of the
+window manager: it was laying the good run beside the bad ones and asking what
+differed **before** the symptom (a start from the menu, against a restart after an
+update). So: where a dependency chooses, log its **choice** beside our request
+(`window_system.report_in_use`), and when a fault comes and goes between runs,
+compare how the runs *began* before explaining the moment it shows. The fix has two
+halves for the same reason: the old version builds the environment the new one
+starts in, so the new one also has to repair what it is given.
+
 ### §5.aq — One field, two opposite requirements: the value another feature is *supposed* to destroy
 
 *Rig run of 2026-08-19, app 0.6.17. Two failed steps, and the damage was in the

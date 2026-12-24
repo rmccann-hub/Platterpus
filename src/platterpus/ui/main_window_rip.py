@@ -75,6 +75,7 @@ from platterpus import (
 )
 from platterpus.adapters import cover_art
 from platterpus.adapters.cache_probe import active_probe_groups
+from platterpus.adapters.cover_retry import CoverRetry
 from platterpus.adapters.cyanrip_name_lengths import RipNaming
 from platterpus.adapters.derived_verify import DerivedVerifyResult
 from platterpus.adapters.flac_verify import DEFAULT_RUNNER as FLAC_RUNNER
@@ -3105,6 +3106,9 @@ class RipMixin(MainWindowShared):
             # 2) Cover art second, only after tagging has fully finished so the
             #    two never touch a FLAC at the same time.
             if embed or save_file:
+                # A dropped connection is asked again, within one allowance for all
+                # of this rip's pictures (R425).
+                cover_retry = CoverRetry(self._cover_fetch_stop)
                 try:
                     if local_cover_path:
                         # User-chosen image wins over the archive fetch.
@@ -3134,6 +3138,7 @@ class RipMixin(MainWindowShared):
                             mode=self._config.cover_art,
                             rip_log=rip_log,  # this rip's files only
                             max_embed_px=max_embed_px,
+                            retry=cover_retry,
                         )
                 except Exception:  # noqa: BLE001 — art must never crash the GUI
                     log.exception("cover art post-processing failed")
@@ -3153,12 +3158,23 @@ class RipMixin(MainWindowShared):
                     and not local_cover_path
                     and (release_id or "").strip()
                 ):
+                    front_requests = len(cover_retry.records)
                     try:
                         art_result.additional_saved = cover_art.save_additional_covers(
-                            rip_dir, release_id, fetcher=self._cover_art_fetcher
+                            rip_dir,
+                            release_id,
+                            fetcher=self._cover_art_fetcher,
+                            retry=cover_retry,
                         )
                     except Exception:  # noqa: BLE001 — extra art must never crash
                         log.exception("additional cover art fetch failed")
+                    art_result.additional_failed = cover_retry.not_fetched(
+                        after=front_requests
+                    )
+                    if art_result.additional_failed:
+                        art_result.message += (
+                            " Some of the back cover or booklet could not be fetched."
+                        )
                 # Same generation guard the transcode step below carries: the
                 # cover fetch is the SLOWEST post-rip step (a Cover Art Archive
                 # HTTP GET with a 30 s timeout), so it is the one most likely to

@@ -834,6 +834,12 @@ class CoverArtBlock(TypedDict):
     format: str | None
     error: str | None
     additional_saved: list[str] | None
+    embed_resized: str | None
+    #: v59 (TASKS R425): requests for the front cover, those that brought none, and
+    #: the back-cover and booklet requests we got no answer to.
+    tries: int | None
+    failed_tries: list[str] | None
+    additional_failed: list[str] | None
 
 
 class LogParseBlock(TypedDict):

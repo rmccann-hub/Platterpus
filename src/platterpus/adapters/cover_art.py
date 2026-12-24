@@ -24,6 +24,9 @@ Design rules:
   on Qt's ``QImage``, which is already a dependency.
 - **Injectable fetcher** so tests never touch the network — the same
   hard-learned rule as the update downloader.
+- **A failed connection is asked again, an answer is not** (TASKS R425):
+  ``cover_retry.py``, which the rip passes in as ``retry``. Without one, a
+  request is made once (the preview before the rip, a cover link CTDB named).
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from __future__ import annotations
 import http.client
 import json
 import logging
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from platterpus import cover_resize, diagnostics, rip_files
+from platterpus.adapters.cover_retry import FETCH_ERRORS, CoverRetry, times_words
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
 
 log = logging.getLogger(__name__)
@@ -100,6 +105,16 @@ class CoverArtResult:
     # "3000×3000 to 1000×1000"; "" when it was embedded as found. The saved
     # cover file is never resized.
     embed_resized: str = ""
+    # How many times the front cover was asked for (TASKS R425); 0 when it was not
+    # (a file the person chose, a disc with no release).
+    tries: int = 0
+    # Each request that brought no answer or no picture, in the dependency's own
+    # words, oldest first. Kept when a later one worked, so a flaky connection is
+    # on the record either way.
+    failed_tries: list[str] = field(default_factory=list)
+    # The back cover, booklet pages or their list we got no answer about, one line
+    # each. Not the ones the archive said it does not have.
+    additional_failed: list[str] = field(default_factory=list)
 
 
 # `/front` redirects to the original full-resolution "front" image the
@@ -123,6 +138,7 @@ MANIFEST_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}"
 # convention as MusicBrainz proper.
 USER_AGENT: str = "platterpus (https://github.com/rmccann-hub/Platterpus)"
 
+# How long a request may hear nothing, at each step of the connection.
 _TIMEOUT_S: float = 30.0
 # Covers are typically well under 5 MiB; cap the read so a misbehaving
 # server can't balloon memory. Anything larger is treated as "no art".
@@ -133,13 +149,47 @@ _MAX_BYTES: int = 30 * 1024 * 1024
 Fetcher = Callable[[str], bytes]
 
 
-def _default_fetcher(url: str) -> bytes:
+def _default_fetcher(url: str, limit_s: float | None = None) -> bytes:
+    """GET ``url`` with the certificate checked. Raises on failure.
+
+    ``limit_s``, given for a repeated request, bounds the whole of it: the archive
+    may keep sending a little at a time, which no timeout on silence ever ends.
+    """
+    began = time.monotonic()
+    timeout_s = _TIMEOUT_S if limit_s is None else min(_TIMEOUT_S, limit_s)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 — the coverartarchive.org https templates, or a URL that passed image_url_is_ours (http(s) on its own hosts)
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_S) as response:  # noqa: S310 — URLs are the coverartarchive.org https templates or a URL that passed image_url_is_ours (http(s) on its own hosts)
+    body = bytearray()
+    with urllib.request.urlopen(request, timeout=timeout_s) as response:  # noqa: S310 — URLs are the coverartarchive.org https templates or a URL that passed image_url_is_ours (http(s) on its own hosts)
         # Read one byte past the cap so the caller can tell "at the cap"
         # from "over the cap".
-        body: bytes = response.read(_MAX_BYTES + 1)
-    return body
+        while len(body) <= _MAX_BYTES:
+            if limit_s is not None and time.monotonic() - began > limit_s:
+                raise TimeoutError("the picture was still arriving when time ran out")
+            piece: bytes = response.read1(min(65536, _MAX_BYTES + 1 - len(body)))
+            if not piece:
+                break
+            body += piece
+        # What the server said it would send and did not. A connection dropped part
+        # way ends the reading without a word, and a JPEG missing its lower half
+        # still looks like one to `image_extension`: it would be embedded.
+        owed: int | None = response.length
+    if owed and len(body) <= _MAX_BYTES:
+        raise http.client.IncompleteRead(bytes(body), owed)
+    return bytes(body)
+
+
+def _get(url: str, fetcher: Fetcher | None, retry: CoverRetry | None) -> bytes:
+    """GET ``url``: once, or through ``retry``. Raises what the last request raised."""
+    if retry is None:
+        return (fetcher or _default_fetcher)(url)
+
+    def request(address: str, limit_s: float | None) -> bytes:
+        # An injected fetcher takes the address alone; it has no connection to time.
+        if fetcher is not None:
+            return fetcher(address)
+        return _default_fetcher(address, limit_s)
+
+    return retry.fetch(request, url)
 
 
 def _image_name(extension: str, *, save_file: bool) -> str:
@@ -230,6 +280,7 @@ def _fetch_front_cover_detailed(
     release_id: str,
     fetcher: Fetcher | None = None,
     url_template: str = COVER_URL_TEMPLATE,
+    retry: CoverRetry | None = None,
 ) -> tuple[bytes | None, str, str]:
     """Fetch the front cover, returning ``(data_or_None, reason, detail)``.
 
@@ -250,17 +301,16 @@ def _fetch_front_cover_detailed(
     # fetch; quoting with safe="" turns those into %2F/%3F/%23 so the id can only
     # ever address a (possibly non-existent → 404) release, never escape the path.
     url = url_template.format(mbid=urllib.parse.quote(mbid, safe=""))
-    return _fetch_checked(url, mbid, fetcher)
+    return _fetch_checked(url, mbid, fetcher, retry)
 
 
 def _fetch_checked(
-    url: str, mbid: str, fetcher: Fetcher | None
+    url: str, mbid: str, fetcher: Fetcher | None, retry: CoverRetry | None = None
 ) -> tuple[bytes | None, str, str]:
     """GET ``url`` and check it is an image; :func:`_fetch_front_cover_detailed`'s
     reasons and details, ``mbid`` naming the release in the log. Never raises."""
-    fetch = fetcher or _default_fetcher
     try:
-        data = fetch(url)
+        data = _get(url, fetcher, retry)
     except urllib.error.HTTPError as exc:
         # A 404 (release simply has no cover) is the common, expected case —
         # distinguish it from any other HTTP status so the report can say which.
@@ -269,7 +319,7 @@ def _fetch_checked(
         reason = "404" if exc.code == 404 else "network"
         log.info("cover art fetch for %s returned HTTP %s", mbid, exc.code)
         return None, reason, f"HTTP {exc.code}"
-    except (OSError, http.client.HTTPException, ValueError) as exc:
+    except FETCH_ERRORS as exc:
         # urllib.error.URLError is an OSError subclass; timeouts are too.
         # ValueError covers a malformed URL from a weird MBID.
         log.info("cover art fetch failed for %s: %s", mbid, exc)
@@ -384,6 +434,7 @@ def save_additional_covers(
     rip_dir: Path,
     release_id: str,
     fetcher: Fetcher | None = None,
+    retry: CoverRetry | None = None,
 ) -> list[str]:
     """Save the release's BACK cover and BOOKLET scans into ``rip_dir``.
 
@@ -392,16 +443,17 @@ def save_additional_covers(
     ``booklet-NN.<ext>`` beside the audio (they can't be embedded in FLAC, so
     they live as files — the front cover is handled by :func:`apply_cover_art`).
     Returns the filenames written (empty when the release has none, or on any
-    failure). Best-effort and **never raises** — extra art is a bonus.
+    failure). Best-effort and **never raises** — extra art is a bonus. With
+    ``retry``, a request that failed on the network is asked again, and
+    ``retry.not_fetched()`` afterwards says what we got no answer about.
     """
     mbid = (release_id or "").strip()
     if not mbid:
         return []
-    fetch = fetcher or _default_fetcher
     url = MANIFEST_URL_TEMPLATE.format(mbid=urllib.parse.quote(mbid, safe=""))
     try:
-        raw = fetch(url)
-    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as e:
+        raw = _get(url, fetcher, retry)
+    except FETCH_ERRORS as e:
         log.info("cover-art manifest fetch failed for %s: %s", mbid, e)
         return []
     images = _manifest_images(raw)
@@ -446,9 +498,9 @@ def save_additional_covers(
             break
         fetches += 1
         try:
-            data = fetch(image_url)
-        except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
-            log.info("cover image fetch failed (%s) for %s", stem, mbid)
+            data = _get(image_url, fetcher, retry)
+        except FETCH_ERRORS as exc:
+            log.info("cover image fetch failed (%s) for %s: %s", stem, mbid, exc)
             continue
         ext = image_extension(data or b"")
         if not data or len(data) > _MAX_BYTES or not ext:
@@ -598,6 +650,7 @@ def apply_cover_art(
     mode: str = "",
     rip_log: object | None = None,
     max_embed_px: int = 0,
+    retry: CoverRetry | None = None,
 ) -> CoverArtResult:
     """Fetch the front cover and embed/save it in `rip_dir`'s FLACs.
 
@@ -608,12 +661,16 @@ def apply_cover_art(
     value, recorded so the report knows art was *requested*. ``rip_log`` is this
     rip's already-parsed log when the caller has one; it scopes the embed to the
     files THIS rip wrote (see :func:`_tracks_to_embed_in`). ``max_embed_px`` is
-    Settings' limit on the embedded copy (0: none; R210). Never raises:
+    Settings' limit on the embedded copy (0: none; R210). ``retry`` asks again
+    when the connection failed (R425); without it, once. Never raises:
     per-file embed failures are logged and counted, everything else degrades to
     a populated result.
     """
     result = CoverArtResult(mode=mode, release_id=(release_id or "").strip())
-    data, reason, detail = _fetch_front_cover_detailed(release_id, fetcher=fetcher)
+    data, reason, detail = _fetch_front_cover_detailed(
+        release_id, fetcher=fetcher, retry=retry
+    )
+    stopped = _note_tries(result, reason, detail, retry)
     if data is None:
         result.found = False
         result.reason = reason
@@ -623,14 +680,18 @@ def apply_cover_art(
         # Reason-specific wording: an offline user must NOT be told the release
         # has no art (see _NO_ART_MESSAGES).
         result.message = no_art_message(reason)
+        if result.tries > 1 or stopped:
+            result.message += f" Asked {times_words(result.tries)}{stopped}."
         # ...and the same fact goes to the log file, with the machine-readable
         # reason code, so a bug report explains itself without the user having to
         # remember what the GUI said.
         log.warning(
-            "cover art not applied for release %r: reason=%s (%s)",
+            "cover art not applied for release %r: reason=%s (%s), asked %s%s",
             result.release_id,
             reason,
             detail or "no further detail",
+            times_words(result.tries),
+            stopped,
         )
         # Enumerate it too. "good cover image" is a third of the north star, and a
         # missing cover reached the report only as a `cover_art.reason` string that
@@ -641,12 +702,13 @@ def apply_cover_art(
         # `warning` when we could not find out — the distinction the reason code
         # already carries and no severity reflected.
         diagnostics.record(
-            diagnostics.INFO if reason == "no-art" else diagnostics.WARNING,
+            diagnostics.INFO if reason == "404" else diagnostics.WARNING,
             "coverart.fetch_failed",
             f"cover art was not applied (reason: {reason}) — {result.message}",
             tool="Cover Art Archive (HTTP)",
-            detail=f"release {result.release_id or '(unknown)'}: "
-            + (detail or "no further detail"),
+            detail=f"release {result.release_id or '(unknown)'}, "
+            f"asked {times_words(result.tries)}{stopped}: "
+            + ("; then ".join(result.failed_tries) or detail or "no further detail"),
             where="adapters.cover_art.fetch_and_apply",
         )
         return result
@@ -706,4 +768,26 @@ def apply_cover_art(
     result.message = (
         "Cover art: " + " and ".join(parts) + "." if parts else "Cover art: fetched."
     )
+    if result.failed_tries:
+        result.message += f" The archive answered on try {result.tries}."
     return result
+
+
+def _note_tries(
+    result: CoverArtResult, reason: str, detail: str, retry: CoverRetry | None
+) -> str:
+    """Put how often the cover was asked for on ``result``.
+
+    Returns why we stopped before the last try, as words to append to a sentence
+    ("; Platterpus was closing"), or "".
+    """
+    if reason == "no-release":  # nothing to ask about, so nothing was asked
+        return ""
+    record = retry.last() if retry is not None else None
+    if record is None:  # asked once, with no retry
+        result.tries = 1
+        result.failed_tries = [detail] if reason in ("network", "404") else []
+        return ""
+    result.tries = record.tries
+    result.failed_tries = list(record.errors)
+    return f"; {record.stopped}" if record.stopped else ""

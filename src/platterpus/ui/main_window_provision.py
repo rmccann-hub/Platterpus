@@ -37,10 +37,8 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QMessageBox
 
 from platterpus.ui import message_boxes
-from platterpus.ui.dialogs.quiet_presentation import (
-    bring_to_front,
-    front_events_text,
-)
+from platterpus.ui.dialogs.front_events import front_events_text
+from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript.chosen_test import run_words
