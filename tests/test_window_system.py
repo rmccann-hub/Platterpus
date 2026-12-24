@@ -98,6 +98,7 @@ def test_falling_back_to_native_wayland_is_a_warning(_no_diagnostics: None) -> N
     """We used to log only the request, so the fallback left no trace."""
     window_system.report_in_use("wayland", window_system.XWAYLAND_FIRST)
     assert _codes() == ["app.xwayland_unavailable"]
+    assert set(_codes()) <= diagnostics.KNOWN_CODES
 
 
 @pytest.mark.parametrize(

@@ -1920,7 +1920,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **717 -> 716** (2026-10-07, the inert Re-compress FLACs setting removed on the maintainer's ruling): lowered: the `flac.recompress_failed` code.
     # **716 -> 725** (2026-11-05, TASKS R133, the automatic CTDB repair): the repair's codes in `KNOWN_CODES`, two of them in use since 2026-11-04 and unlisted.
     # **725 -> 728** (2026-12-03, our round 44 lap 4 S9: `.37`'s reworded lines read in both forms): `ripper.warning` in `KNOWN_CODES`, the code `.37`'s warnings are recorded under; the warnings themselves are classed in `ripper_line_wordings.py`.
-    "diagnostics.py": 740,  # 2026-12-21 (TASKS R403): +10, a diagnostic's detail is kept as a head and a tail with the gap counted, and `exception()` puts the traceback before the caller's detail, so a long detail cannot cut either the FATAL line or the traceback.  # 2026-12-19 (R390): +2, `deps.command_killed_as_planned` in `KNOWN_CODES`.
+    "diagnostics.py": 743,  # 2026-12-24 (TASKS R346): +3, `app.xwayland_unavailable`.  # 2026-12-21 (TASKS R403): +10, a diagnostic's detail is kept as a head and a tail with the gap counted, and `exception()` puts the traceback before the caller's detail, so a long detail cannot cut either the FATAL line or the traceback.  # 2026-12-19 (R390): +2, `deps.command_killed_as_planned` in `KNOWN_CODES`.
     # **411 -> 423 on 2026-09-10** (log-verification race, above):
     # `FORCE_STOP_COUNTDOWN_S` moved here from the UI module that arms the
     # timer, because the rip worker's log wait must outlast it. Two
