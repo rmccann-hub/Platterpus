@@ -24,10 +24,39 @@ from __future__ import annotations
 import sys
 import threading
 import time
+from collections.abc import Iterable
 
 import pytest
 from PySide6.QtCore import qInstallMessageHandler
-from PySide6.QtWidgets import QApplication, QDialog, QMenu, QMessageBox
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QWidget,
+)
+
+
+def window_opened_since(
+    before: Iterable[QWidget], now: Iterable[QWidget]
+) -> QMainWindow | None:
+    """The one main window in ``now`` that was not in ``before``, else None.
+
+    "The first main window Qt lists" was this test's way of finding the window
+    `app.main` opened, until 2026-12-24. An earlier test's window can still be
+    alive, hidden, waiting for its deferred delete, and Qt lists windows in no
+    fixed order. So one run in three or so read and CLOSED the old window, passed
+    its own checks on it, and left the real one on screen (TASKS R187). Two new
+    windows is None as well: then neither is known to be the app's.
+    """
+    seen = list(before)
+    opened = [
+        widget
+        for widget in now
+        if isinstance(widget, QMainWindow) and all(widget is not old for old in seen)
+    ]
+    return opened[0] if len(opened) == 1 else None
 
 
 def test_app_main_starts_up_clean_on_the_gui_thread(
@@ -101,6 +130,9 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
     old_handler = qInstallMessageHandler(lambda mode, ctx, msg: qt_messages.append(msg))
 
     results: dict[str, object] = {}
+    # Held, not only listed: a wrapper Python let go of could come back as another
+    # object, and "was it here before?" is asked by identity.
+    windows_before = QApplication.topLevelWidgets()
 
     def fake_exec(self) -> int:
         # We're now "inside" the running app. Pump the real loop so off-thread
@@ -112,10 +144,9 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
                 self.processEvents()
                 time.sleep(0.005)
             self.processEvents()
-            wins = [w for w in self.topLevelWidgets() if isinstance(w, MainWindow)]
-            results["window_found"] = bool(wins)
-            if wins:
-                window = wins[0]
+            window = window_opened_since(windows_before, self.topLevelWidgets())
+            results["window_found"] = isinstance(window, MainWindow)
+            if window is not None:
                 results["menus"] = [
                     m.title() for m in window.menuBar().findChildren(QMenu)
                 ]
@@ -147,7 +178,9 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
 
     assert results.get("exec_error") is None, results.get("exec_error")
     assert rc == 0  # clean startup, no fatal-error path
-    assert results.get("window_found") is True
+    assert results.get("window_found") is True, (
+        "app.main did not open exactly one main window"
+    )
     assert results.get("window_closed") is True, (
         "the fake exec() returned with the window still open"
     )
@@ -163,3 +196,19 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
     assert cross_thread == [], (
         f"cross-thread Qt warnings during startup: {cross_thread}"
     )
+
+
+@pytest.mark.parametrize("old_first", [True, False], ids=["old first", "new first"])
+def test_the_window_an_earlier_test_left_is_never_taken_for_the_apps(
+    qapp: QApplication, old_first: bool
+) -> None:
+    """TASKS R187: whichever order Qt lists them in, only the new one is chosen."""
+    old, new = QMainWindow(), QMainWindow()
+    try:
+        listed: list[QWidget] = [old, new] if old_first else [new, old]
+        assert window_opened_since([old], listed) is new
+        assert window_opened_since([old], [old]) is None, "an old window was chosen"
+        assert window_opened_since([], listed) is None, "one of two was guessed"
+    finally:
+        old.deleteLater()
+        new.deleteLater()

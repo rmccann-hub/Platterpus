@@ -205,7 +205,7 @@ class TestCharacterKeyShortcuts:
         Qt ended up with. Walked by ``conftest.window_menus``, the same walk the
         mnemonic rule in ``tests/test_ui_conformance.py`` uses.
         """
-        from conftest import stop_window_threads, window_menus
+        from conftest import destroy_window, window_menus
         from test_ui_main_window import _make_window
 
         window = _make_window(qapp)  # type: ignore[arg-type]  # the qapp fixture
@@ -235,8 +235,7 @@ class TestCharacterKeyShortcuts:
             for where, menu in menus:
                 if where.startswith("album menu"):
                     menu.deleteLater()  # type: ignore[attr-defined]  # built for us
-            stop_window_threads(window)
-            window.deleteLater()
+            destroy_window(window)
 
         # FLOORS, each surface asserted on its own: a walk that stopped
         # descending into submenus, or stopped building the album menu, would
