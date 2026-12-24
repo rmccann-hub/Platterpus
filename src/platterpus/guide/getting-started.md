@@ -108,7 +108,8 @@ If MusicBrainz does not match the disc, it may still have the release: use
 to the release's MusicBrainz page, or type the barcode from the case. Each release
 found says how well its track count and lengths fit your disc, and one that does not
 fit is asked about before it is used. If MusicBrainz has no release for the disc at
-all, **Rip → Rip as unknown album…** rips it with placeholder names you can edit first.
+all, **Rip → Rip as unknown album…** rips it with placeholder names. Type the real
+ones over them first: they name the folder, the files and the tags.
 
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.

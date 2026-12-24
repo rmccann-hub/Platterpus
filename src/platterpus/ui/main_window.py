@@ -70,7 +70,7 @@ from platterpus.ui.main_window_drive_review import DriveReviewMixin
 from platterpus.ui.main_window_find_release import FindReleaseMixin
 from platterpus.ui.main_window_helpers import FinishedLine
 
-# fidelity_summary / friendly_disc_scan_error / safe_path_segment are re-exported
+# fidelity_summary / friendly_disc_scan_error are re-exported
 # for the test-facing API (`from ...main_window import _fidelity_summary`); their
 # callers now live in the mixins, so they're intentionally unused *in this module*.
 from platterpus.ui.main_window_helpers import (  # noqa: F401
@@ -78,9 +78,6 @@ from platterpus.ui.main_window_helpers import (  # noqa: F401
 )
 from platterpus.ui.main_window_helpers import (  # noqa: F401
     friendly_disc_scan_error as _friendly_disc_scan_error,
-)
-from platterpus.ui.main_window_helpers import (  # noqa: F401
-    safe_path_segment as _safe_path_segment,
 )
 from platterpus.ui.main_window_kernel_link import KernelLinkMixin
 from platterpus.ui.main_window_picker import ReleasePickerMixin

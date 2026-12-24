@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 import re
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -122,9 +122,11 @@ class UnknownAlbumDialog(CenteredDialog):
         root = QVBoxLayout(self)
 
         intro = QLabel(
-            "MusicBrainz has no record of this disc. You can still rip "
-            "it now with placeholder tags (Track 01, Track 02, …). "
-            "You can edit the tags later in MusicBrainz Picard."
+            "MusicBrainz has no record of this disc. You can still rip it, and "
+            "nothing starts yet: type the album and track titles into the list, "
+            "then press Start rip. They name the files and the tags; a title you "
+            "leave stays Track 01, Track 02, … You can also edit the tags later "
+            "in MusicBrainz Picard."
         )
         intro.setTextFormat(Qt.TextFormat.PlainText)
         intro.setWordWrap(True)
@@ -282,9 +284,9 @@ def apply_placeholder_tags(
     return succeeded
 
 
-# cyanrip names unknown-disc files from the `## - Track NN` template, so the file's
-# own name carries its track number. Anchored and bounded: a stray leading digit run
-# in some other naming scheme must not be mistaken for a track number.
+# The default pattern opens with the track number, so a file's own name carries it.
+# Anchored and bounded: a stray leading digit run must not be mistaken for one, and
+# `tag_preview.track_of_each_file` says whether a name may be trusted at all.
 _LEADING_TRACK_NUMBER = re.compile(r"^(?P<number>\d{1,3})\b")
 
 
@@ -307,15 +309,21 @@ def apply_track_tags(
     flac_files: Sequence[Path],
     album: AlbumMetadata,
     tracks: Sequence[TrackSummary],
+    *,
+    numbers: Mapping[Path, int] | None = None,
 ) -> list[Path]:
     """Apply the user's (possibly edited) album + per-track tags to FLACs.
 
     This is the edit-aware version of `apply_placeholder_tags`: it reads
     whatever the user typed into the track table for an unknown disc and
     writes it to the FLACs after the rip. Files are matched to table rows
-    by track number (both are in track order). Any blank field falls back
-    to the unknown-album placeholder, so a half-filled table still yields
-    complete, sensible tags rather than empty ones.
+    by track number. Any blank field falls back to the unknown-album
+    placeholder, so a half-filled table still yields complete, sensible tags
+    rather than empty ones.
+
+    ``numbers`` says which track each file is (``tag_preview.track_of_each_file``);
+    a file it does not name is skipped. ``None`` reads the number off the front of
+    each file name.
 
     Tags written per file:
         TITLE        = edited title          (fallback "Track NN")
@@ -332,9 +340,9 @@ def apply_track_tags(
 
     succeeded: list[Path] = []
     for flac_path in flac_files:
-        # Take the track number from the FILENAME, not from the file's position in
-        # the list. Both agree only when every track was ripped — and the Rip?
-        # column lets the user deselect tracks, so they routinely do not.
+        # Take the track number from the LOG or the FILENAME, never from the file's
+        # position in the list. They agree only when every track was ripped — and
+        # the Rip? column lets the user deselect tracks, so they routinely do not.
         #
         # The bug this replaces: `enumerate(flac_files, start=1)` used the position
         # as the track number. Untick track 1, and the files are `02 - …` onward, so
@@ -342,24 +350,30 @@ def apply_track_tags(
         # file for track 3 got track 2's, and so on — **every tag on the archival
         # master silently off by one**, with the UI reporting success (audit,
         # 2026-07-29).
-        number_from_name = _leading_track_number(flac_path)
-        if number_from_name is None:
+        number = (
+            _leading_track_number(flac_path)
+            if numbers is None
+            else numbers.get(flac_path)
+        )
+        if number is None:
             # Nothing to key on. Tagging with a guessed number is worse than
             # skipping: a wrong TRACKNUMBER is indistinguishable from a real one.
             log.warning(
-                "skipping tags for %s — its name does not start with a track "
-                "number, so we cannot tell which track it is",
+                "skipping tags for %s — %s, so we cannot tell which track it is",
                 flac_path.name,
+                "its name does not start with a track number"
+                if numbers is None
+                else "the rip log does not name it",
             )
             continue
-        track = by_number.get(number_from_name)
+        track = by_number.get(number)
         # The tags themselves come from the one function the tag view's "will
         # be written" list also reads (TASKS R351), so the two cannot disagree.
         tags = unknown_album_tags(
             album.artist,
             album.title,
             album.year,
-            number_from_name,
+            number,
             track.title if track else "",
             track.artist_credit if track else "",
         )

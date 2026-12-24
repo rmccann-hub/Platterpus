@@ -128,6 +128,7 @@ from platterpus.rip_pass_exit import PassExits, securing_fact
 from platterpus.ripper_ending import status_suffix
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
+from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import offset_button_label
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
@@ -139,8 +140,6 @@ from platterpus.ui.main_window_helpers import (
     fidelity_summary,
     free_album_folder_templates,
     known_album_folders,
-    safe_path_segment,
-    unique_album_title,
 )
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
@@ -775,16 +774,21 @@ class RipMixin(MainWindowShared):
             lengths = toc_track_seconds(toc.track_offsets, toc.leadout)
             params = replace(params, disc_track_seconds=lengths)
 
-        # Only validate the track table for non-unknown rips — placeholder
-        # tags will be applied after the fact in unknown mode.
+        if params.unknown:
+            # Names from Settings and the track table, in a folder of its own.
+            params = self._as_unknown_params(params)
+        # With the names the rip will need (TASKS R88): a folder, log or track
+        # file name over 255 bytes is refused HERE, before any read time is
+        # spent, rather than by cyanrip after it has read the track. An unknown
+        # disc is checked too since its typed titles name its files (R430); its
+        # blanks are not faults, because each stands as its placeholder.
+        ok, message = self._track_table.validate(
+            self._rip_naming_for(params), blanks_are_filled=params.unknown
+        )
+        if not ok:
+            message_boxes.warning(self, "Cannot start rip", message)
+            return
         if not params.unknown:
-            # With the names the rip will need (TASKS R88): a folder, log or track
-            # file name over 255 bytes is refused HERE, before any read time is
-            # spent, rather than by cyanrip after it has read the track.
-            ok, message = self._track_table.validate(self._rip_naming_for(params))
-            if not ok:
-                message_boxes.warning(self, "Cannot start rip", message)
-                return
             # Known-disc overwrite guard (2026-07-08 trust audit): a re-rip of an
             # ALREADY-identified album to the same folder used to overwrite the
             # existing rip silently. (The unknown-disc collision case auto-suffixes
@@ -795,10 +799,6 @@ class RipMixin(MainWindowShared):
             if confirmed is None:
                 return  # user cancelled
             params = confirmed
-        else:
-            # Unknown disc: build the output templates from the album fields
-            # (literal folder names, not a disc-ID hash).
-            params = self._as_unknown_params(params)
 
         self._rip_progress.clear()
         self._work_end_all()  # the last rip's post-rip jobs (TASKS R263)
@@ -1068,25 +1068,37 @@ class RipMixin(MainWindowShared):
         return None  # Cancel (or the dialog was dismissed)
 
     def _as_unknown_params(self, params: RipParameters) -> RipParameters:
-        """Return `params` rewritten for an unknown-album rip: `--unknown`,
-        no release-id (so the ripper needs no network), and output templates
-        built from the album fields the user sees (blanks → Unknown)."""
-        album = self._track_table.album_metadata()
-        artist = safe_path_segment(album.artist) or "Unknown Artist"
-        title = safe_path_segment(album.title) or "Unknown Album"
-        # Never silently overwrite a previous unknown disc's master: if this
-        # album folder already holds audio (two different unknown discs at the
-        # default "Unknown Album" would collide), land in a fresh "(N)" sibling.
-        title = unique_album_title(Path(params.output_dir), artist, title)
-        return replace(
+        """Return ``params`` rewritten for an unknown-album rip.
+
+        No release ID (so the ripper needs no network), and the names come from
+        Settings' *Track template (unknown)* over what the track table shows, a
+        blank standing as its placeholder (`_rip_metadata_for`). Until 2026-12-24
+        this wrote a fixed ``<artist>/<album>/%t - Track %t``: the titles you typed
+        reached the tags and never the file names, and the setting did nothing
+        (TASKS R430).
+        """
+        params = replace(
             params,
             unknown=True,
             # A different folder from the one a Replace consented to.
             overwrite_existing=False,
             release_id="",
-            track_template=f"{artist}/{title}/%t - Track %t",
-            disc_template=f"{artist}/{title}/{title}",
+            track_template=self._config.track_template_unknown,
+            disc_template="",  # no backend reads one (`cyanrip_backend.rip`)
         )
+        # Never silently overwrite a previous unknown disc's master: two different
+        # discs left at "Unknown Album" name the same folder, so one that already
+        # holds audio sends this rip to a fresh "(N)" beside it. Without asking,
+        # unlike a listed disc: nothing here says the two are the same album.
+        output_dir = Path(params.output_dir)
+        metadata = self._rip_metadata_for(params)
+        folders = known_album_folders(output_dir, params.track_template, metadata)
+        if not any(_dir_has_audio(folder) for folder in folders):
+            return params
+        _disc, track_template = free_album_folder_templates(
+            output_dir, "", params.track_template, metadata
+        )
+        return replace(params, track_template=track_template)
 
     def _rip_metadata_for(self, params: RipParameters) -> RipMetadata:
         """The tags a rip of ``params`` is handed: the track table plus the release.
@@ -1128,7 +1140,7 @@ class RipMixin(MainWindowShared):
             classical_by_number = {}
             catalog_number, barcode, label = "", "", ""
             length_ms_by_number = {}
-        return RipMetadata(
+        metadata = RipMetadata(
             album_artist=album.artist,
             album_title=album.title,
             year=album.year,
@@ -1150,6 +1162,9 @@ class RipMixin(MainWindowShared):
                 for t in self._track_table.tracks()
             ),
         )
+        if params.unknown:
+            return unknown_album_metadata(metadata, params.disc_track_total)
+        return metadata
 
     def _only_tracks_for_rip(self) -> tuple[int, ...]:
         """Which tracks to rip, from the "Rip?" checkboxes.
@@ -2727,6 +2742,7 @@ class RipMixin(MainWindowShared):
                     # could not be parsed, in which case rip_files falls back to a
                     # folder scan and says so at WARNING.
                     rip_log=self._last_rip_log,
+                    track_template=params.track_template,
                     extras_plan=extras_plan,
                     log_file=Path(log_path),
                 )
@@ -2849,6 +2865,7 @@ class RipMixin(MainWindowShared):
         album: AlbumMetadata | None = None,
         tracks: Sequence[TrackSummary] | None = None,
         rip_log: object | None = None,
+        track_template: str = "",
     ) -> TaggingResult:
         """Tag the FLACs from the track table + optionally launch Picard.
 
@@ -2866,7 +2883,9 @@ class RipMixin(MainWindowShared):
         tests.
 
         ``rip_log`` is this rip's already-parsed log, used to scope the tagging to
-        the files THIS rip wrote (see :func:`_rip_master_paths`).
+        the files THIS rip wrote (see :func:`_rip_master_paths`) and to say which
+        track each is. ``track_template`` is the pattern the rip was named by, asked
+        only when the log cannot say (``tag_preview.track_of_each_file``).
 
         Returns a :class:`TaggingResult` describing what actually happened.
         Returning it (rather than nothing) is the fix for a silent failure mode:
@@ -2893,12 +2912,16 @@ class RipMixin(MainWindowShared):
             album = self._track_table.album_metadata()
             tracks = self._track_table.tracks()
         flac_files = _rip_master_paths(rip_output_dir, rip_log)
-        tagged = apply_track_tags(self._metaflac, flac_files, album, tracks)
+        pattern = track_template or self._config.track_template_unknown
+        numbers = track_of_each_file(rip_log, rip_output_dir, flac_files, pattern)
+        tagged = apply_track_tags(
+            self._metaflac, flac_files, album, tracks, numbers=numbers
+        )
         # Whatever we tried to tag and did NOT get back is a failure. Deriving the
         # failures by difference (rather than trusting a count) covers BOTH of
         # apply_track_tags' ways of not tagging a file: a metaflac error, and a
-        # filename with no leading track number (which it skips deliberately,
-        # because guessing a TRACKNUMBER is worse than leaving it alone).
+        # file whose track it cannot tell (which it skips deliberately, because
+        # guessing a TRACKNUMBER is worse than leaving it alone).
         succeeded = set(tagged)
         failures = tuple(p.name for p in flac_files if p not in succeeded)
         if launch_picard and flac_files:
@@ -2961,6 +2984,7 @@ class RipMixin(MainWindowShared):
         track_rows: Sequence[TrackSummary] | None = None,
         local_cover_path: object | None = None,
         rip_log: object | None = None,
+        track_template: str = "",
         extras_plan: derived_extras.ExtrasPlan | None = None,
         log_file: Path | None = None,
     ) -> None:
@@ -3093,6 +3117,7 @@ class RipMixin(MainWindowShared):
                         album=album_metadata,
                         tracks=track_rows,
                         rip_log=rip_log,
+                        track_template=track_template,
                     )
                 except Exception as exc:  # noqa: BLE001 — must never crash the GUI
                     log.exception("unknown-album post-processing failed")

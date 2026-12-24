@@ -1035,26 +1035,18 @@ class SettingsDialog(CenteredDialog):
         self._sync_naming_combo_to_templates()
         self._refresh_naming_preview()
 
-        # Unknown-disc templates: used for the --unknown rip, where there is no
-        # real album title for %d (the ripper older versions used filled it with
-        # the raw disc-ID hash), so a literal path keeps the folder tidy.
+        # The unknown disc's own pattern: a naming scheme with the year in it suits
+        # a listed release and leaves "Album ()" on a disc that has none. It has no
+        # disc template: no rip ever read one (R430; the listed disc's is R431).
         self._track_template_unknown_edit: QLineEdit = QLineEdit(
             config.track_template_unknown, self
         )
         self._track_template_unknown_edit.setToolTip(
-            "Track path used when a disc isn't identified (Rip → Rip as unknown "
-            "album…). Uses the literal 'Unknown Album' names, never a disc-ID hash."
+            "Path for a disc nobody has listed (Rip → Rip as unknown album…). Same "
+            "codes as the track template above, filled from the names you type; a "
+            "blank becomes Unknown Artist, Unknown Album or Track 03."
         )
         form.addRow("Track template (unknown):", self._track_template_unknown_edit)
-
-        self._disc_template_unknown_edit: QLineEdit = QLineEdit(
-            config.disc_template_unknown, self
-        )
-        self._disc_template_unknown_edit.setToolTip(
-            "Folder path for the .log/.cue of an unidentified disc "
-            "(Rip → Rip as unknown album…)."
-        )
-        form.addRow("Disc template (unknown):", self._disc_template_unknown_edit)
 
         # --- Tool paths ---
         self._metaflac_path_edit, metaflac_row = self._build_file_row(
@@ -1232,7 +1224,6 @@ class SettingsDialog(CenteredDialog):
             "track_template": self._track_template_edit,
             "disc_template": self._disc_template_edit,
             "track_template_unknown": self._track_template_unknown_edit,
-            "disc_template_unknown": self._disc_template_unknown_edit,
             "metaflac_path": self._metaflac_path_edit,
             "max_retries": self._max_retries_spin,
             "secure_rerip_matches": self._secure_rerip_spin,
@@ -1244,7 +1235,6 @@ class SettingsDialog(CenteredDialog):
             self._output_dir_edit,
             self._library_dir_edit,
             self._track_template_unknown_edit,
-            self._disc_template_unknown_edit,
             self._metaflac_path_edit,
         ):
             edit.textChanged.connect(self._revalidate)
@@ -1465,7 +1455,6 @@ class SettingsDialog(CenteredDialog):
             "track_template": self._track_template_edit.text(),
             "disc_template": self._disc_template_edit.text(),
             "track_template_unknown": self._track_template_unknown_edit.text(),
-            "disc_template_unknown": self._disc_template_unknown_edit.text(),
             "metaflac_path": self._metaflac_path_edit.text(),
             "auto_launch_picard": self._auto_picard_check.isChecked(),
             "auto_eject_after_rip": self._auto_eject_check.isChecked(),

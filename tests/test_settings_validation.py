@@ -519,7 +519,6 @@ _BAD_VALUES: dict[str, object] = {
     "track_template": "",  # empty
     "disc_template": "/leading/slash",  # absolute
     "track_template_unknown": "a/../b",  # path traversal
-    "disc_template_unknown": "",  # empty
     "metaflac_path": "/nowhere/metaflac",  # missing executable
     "read_offset": 99999,  # out of range
     "max_retries": 9999,  # out of range
@@ -769,7 +768,6 @@ def test_cross_fs_hazards_clean_on_defaults() -> None:
         cfg.track_template,
         cfg.disc_template,
         cfg.track_template_unknown,
-        cfg.disc_template_unknown,
     ):
         assert cross_fs_hazards(template) == []
 

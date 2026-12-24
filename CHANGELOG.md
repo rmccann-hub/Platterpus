@@ -23,11 +23,15 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **A disc nobody has listed is named after what you type** (TASKS R430, your choice of 2026-12-24). The titles you typed went into the tags only, and the files were `03 - Track 03.flac` whatever you wrote; now they name the files too, as in EAC, and a blank is still *Track 03*. The window that offers the rip says where to type them. **Track template (unknown)** in Settings works: it did nothing before. **Disc template (unknown)**, which did nothing either, is gone: the log and cue are named after the album and go beside the tracks. A pattern you had typed there yourself is kept, and from now on it is used.
+
 - **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
 
 - **The offer to submit a disc ID to MusicBrainz says to leave out a disc you made yourself**, as MusicBrainz asks (TASKS R420).
 
 ### Fixed
+
+- **Starting a rip of an unlisted disc is checked first**, as for any other (TASKS R430). With every track unticked it ripped the whole disc; now it says that nothing is ticked. A title too long for a file name, or one that is really a path, is refused before the drive reads anything. And tags go to the track the rip's own log names, so a file called `7 Years.flac` is not taken for track 7.
 
 - **The About page no longer shows your home folder's name.** Its paths read `~/…`, so the page can be pasted into a problem report (TASKS R426; found in the copy you sent on 2026-12-24).
 - **Platterpus knows the cyanrip build under test, `+platterpus.40`, by its release number**, and seven more of cyanrip's failure messages by name (TASKS R423; the fork's round 47 lap 3 S2 and S6). All seven were already shown; now a test holds that the advice line never takes the place of the real reason.

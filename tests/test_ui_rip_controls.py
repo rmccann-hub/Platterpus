@@ -151,7 +151,6 @@ def test_unknown_mode_uses_unknown_templates(qapp: QApplication) -> None:
         track_template="known-track",
         disc_template="known-disc",
         track_template_unknown="unknown-track",
-        disc_template_unknown="unknown-disc",
     )
     controls = RipControls(config)
     controls.set_drive("/dev/sr0")
@@ -162,7 +161,7 @@ def test_unknown_mode_uses_unknown_templates(qapp: QApplication) -> None:
     controls._start_button.click()
 
     assert captured[0].track_template == "unknown-track"
-    assert captured[0].disc_template == "unknown-disc"
+    assert captured[0].disc_template == ""  # nothing reads one (TASKS R430)
 
 
 def test_known_mode_uses_known_templates(qapp: QApplication) -> None:
@@ -171,7 +170,6 @@ def test_known_mode_uses_known_templates(qapp: QApplication) -> None:
         track_template="known-track",
         disc_template="known-disc",
         track_template_unknown="unknown-track",
-        disc_template_unknown="unknown-disc",
     )
     controls = RipControls(config)
     controls.set_drive("/dev/sr0")

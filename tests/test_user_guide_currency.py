@@ -43,7 +43,6 @@ _GUIDE_KEYWORDS: dict[str, str] = {
     "track_template": "file-name templates",
     "disc_template": "file-name templates",
     "track_template_unknown": "file-name templates",
-    "disc_template_unknown": "file-name templates",
     "read_offset": "Read offset (samples)",
     "override_read_offset": "Apply this read offset to every rip",
     "auto_launch_picard": "Picard",

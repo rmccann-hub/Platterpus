@@ -318,8 +318,7 @@ log =============================================================
 set rip_goal fast_verified
 set track_template %A/%d/%t - %n
 set disc_template %A/%d/%d
-set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
-set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
+set track_template_unknown %A/%d/%t - %n
 set auto_launch_picard off
 set auto_eject_after_rip off
 set rip_on_insert off

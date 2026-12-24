@@ -33,6 +33,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from platterpus import naming
 from platterpus.uiscript.artifact_grading import Grade
 from platterpus.uiscript.report import Outcome
 
@@ -99,8 +100,42 @@ def grade_unidentified(
     )
 
 
-def grade_unknown_record(report: Mapping[str, Any]) -> Grade:
+def _files_not_named_after(
+    report: Mapping[str, Any], titles: Mapping[int, str]
+) -> list[str]:
+    """The report's track files whose names do not hold their title. Pure.
+
+    ``titles`` are the track table's, so this is the half `expect-tags` cannot see:
+    until TASKS R430 a typed title reached the tags and never the file name. Only
+    where the pattern asks for the title, and never for a title with a ``"`` in it,
+    which cyanrip writes as one of two look-alikes nothing here can tell apart.
+    """
+    settings = report.get("settings")
+    pattern = (
+        settings.get("track_template_unknown") if isinstance(settings, dict) else None
+    )
+    if not isinstance(pattern, str) or "%n" not in pattern.rpartition("/")[2]:
+        return []
+    wrong: list[str] = []
+    tracks = report.get("tracks")
+    for track in tracks if isinstance(tracks, list) else []:
+        if not isinstance(track, dict):
+            continue
+        title = str(titles.get(track.get("number") or 0, "")).strip()
+        name = str(track.get("filename") or "").rpartition("/")[2]
+        if not title or not name or '"' in title:
+            continue
+        if naming.render_scheme("{title}", {"title": title}) not in name:
+            wrong.append(f"{name} (title {title!r})")
+    return wrong
+
+
+def grade_unknown_record(
+    report: Mapping[str, Any], titles: Mapping[int, str] | None = None
+) -> Grade:
     """The rip's own report says it was an unknown-album rip, tagged. Pure.
+
+    With ``titles`` (the track table's), its files are named after them too.
 
     Reads the report's ``disc`` block (``unknown``, ``musicbrainz_release_id``)
     and its ``issues``, where a failed placeholder tagging pass is filed as
@@ -134,6 +169,11 @@ def grade_unknown_record(report: Mapping[str, Any]) -> Grade:
         return Grade(
             False,
             f"the placeholder tagging pass failed: {failed[0].get('detail') or failed[0]}",
+        )
+    misnamed = _files_not_named_after(report, titles or {})
+    if misnamed:
+        return Grade(
+            False, f"not named after the titles in the table: {'; '.join(misnamed)}"
         )
     return Grade(
         True,
@@ -205,6 +245,8 @@ class UnknownDiscVerbsMixin:
         folder = self._rip_album_dir(step)
         if folder is None:
             return  # the shared reader recorded the FAIL and said why
+        table = getattr(self._window, "_track_table", None)
+        titles = {t.number: t.title for t in table.tracks()} if table else {}
         self._grade_when_settled(
-            step, folder, lambda _path, report: grade_unknown_record(report)
+            step, folder, lambda _path, report: grade_unknown_record(report, titles)
         )

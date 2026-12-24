@@ -12,9 +12,9 @@ lives, because there are three sanitisers and each covers a different route:
   exists (``cyanrip_backend._reject_path_reference_values``, through
   ``settings_validation.path_segment_issue``), and the track table refuses the
   same with a specific message before Start (``TrackTable.validate``).
-* **The unknown-album path is ours end to end**, built into the template
-  literally by ``main_window_helpers.safe_path_segment`` (``/`` -> ``-``, control
-  characters dropped, 255-byte cap, ``.``/``..`` refused).
+* **An unknown disc is named the same way** since 2026-12-24 (TASKS R430): from
+  its own pattern over the same tags, a blank filled with its placeholder first
+  (``tag_preview.unknown_album_metadata``), so the same refusals cover it.
 
 **Found by this file, and fixed:** the album YEAR. ``%y`` is cyanrip's
 ``{date}`` token, rendered from the ``date=`` tag we send, which is the Year box
@@ -64,9 +64,10 @@ from platterpus.adapters.cyanrip_name_lengths import (
     overlong_names,
 )
 from platterpus.adapters.rip_backend import RipError, RipMetadata, TrackTag
+from platterpus.config import Config
 from platterpus.naming import PRESETS, SampleTrack, render_preview
 from platterpus.settings_validation import path_segment_issue
-from platterpus.ui.main_window_helpers import safe_path_segment
+from platterpus.tag_preview import unknown_album_metadata
 
 #: Values that must each land as ONE path segment, inside the library.
 _HOSTILE_BUT_ONE_SEGMENT: Final[tuple[str, ...]] = (
@@ -139,6 +140,25 @@ def test_ANY_title_our_check_passes_keeps_the_folder_depth(value: str) -> None:
     assert not {".", ".."} & set(segments)
 
 
+@given(artist=st.text(max_size=20), album=st.text(max_size=20), title=st.text())
+def test_ANYTHING_typed_for_an_unlisted_disc_is_refused_or_names_three_segments(
+    artist: str, album: str, title: str
+) -> None:
+    """TASKS R430: folder, folder, file, and never an empty one, a ``.`` or a
+    ``..``, whatever was typed or left blank, with the pattern as shipped."""
+    if any(path_segment_issue("A field", value) for value in (artist, album, title)):
+        return
+    meta = unknown_album_metadata(
+        RipMetadata(artist, album, tracks=(TrackTag(1, title=title),))
+    )
+    folder, file = _path_schemes(Config().track_template_unknown, meta, None)
+    tags = {"album_artist": meta.album_artist, "album": meta.album_title}
+    tags |= {"track": "01", "title": meta.tracks[0].title}
+    segments = naming.render_scheme(f"{folder}/{file}", tags).split("/")
+    assert len(segments) == 3
+    assert not {"", ".", ".."} & set(segments), segments
+
+
 # --- the year: found by this review, and fixed --------------------------------
 
 
@@ -170,29 +190,6 @@ def test_the_track_table_refuses_a_directory_reference_year(qapp: QApplication) 
     assert "outside your output directory" in message
     widget._album_year_edit.setText("1971")
     assert widget.validate() == (True, "")
-
-
-# --- the unknown-album route: ours end to end ---------------------------------
-
-
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [
-        ("../x", "..-x"),
-        ("/etc/passwd", "-etc-passwd"),
-        ("..", ""),
-        (".", ""),
-        ("a\nb", "ab"),
-        (".hidden", ".hidden"),
-    ],
-)
-def test_the_unknown_album_segment(value: str, expected: str) -> None:
-    assert safe_path_segment(value) == expected
-
-
-def test_an_overlong_unknown_album_title_is_capped_on_a_codepoint() -> None:
-    capped = safe_path_segment("日" * 200)  # 600 UTF-8 bytes
-    assert len(capped.encode("utf-8")) <= 255 and capped == "日" * 85
 
 
 # --- name length: refused before Start (TASKS R88, the owner's interim) -------
@@ -423,16 +420,6 @@ def test_a_derived_extension_is_measured_and_never_binds_before_flac() -> None:
     assert longer.name.endswith("." + ext)
     assert longer.limit == naming.NAME_MAX_BYTES - sibling_names.DERIVED_EXTRA_BYTES
     assert longer.byte_count == longer.limit + 1
-
-
-def test_an_unknown_disc_keeps_its_own_capped_folder() -> None:
-    """The unknown-disc path is ours: ``_as_unknown_params`` builds the folder
-    from ``safe_path_segment``, already capped at 255 bytes, so however long the
-    typed title, its folder and track names are never refused."""
-    segment = safe_path_segment("日" * 200)  # 600 bytes typed
-    assert len(segment.encode("utf-8")) == 255
-    template = f"{segment}/{segment}/%t - Track %t"
-    assert overlong_names(template, RipMetadata(), disc_track_total=12) == ()
 
 
 def test_the_track_table_refuses_an_overlong_title_before_start(

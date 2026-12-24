@@ -56,8 +56,7 @@ log =============================================================
 set rip_goal fast_verified
 set track_template %A/%d/%t - %n
 set disc_template %A/%d/%d
-set track_template_unknown Unknown Artist/Unknown Album/%t - Track %t
-set disc_template_unknown Unknown Artist/Unknown Album/Unknown Album
+set track_template_unknown %A/%d/%t - %n
 set auto_launch_picard off
 set auto_eject_after_rip off
 set rip_on_insert off
@@ -170,17 +169,23 @@ abort-if-failed the disc was identified, or the unknown-album confirmation was n
 #                          will give that one.
 #   expect-ctdb partial    two tracks of a longer disc: CTDB is declined.
 #   expect-tags            the placeholder tagging pass wrote what the table
-#                          shows (Track 01, Track 02, this album and artist).
+#                          shows (the typed title, Track 02, this album and
+#                          artist). The typed title opens with a number that is
+#                          not its track's, so a file matched to its track by
+#                          its name alone would show here.
 #   expect-cover-art       no release, so nothing to fetch: the FLACs must hold
 #                          no picture, which is what the cover_art setting asks
 #                          for when there is no release.
 #   expect-unknown-record  the report says it was an unknown-album rip, with no
-#                          release id and no failed tagging pass.
+#                          release id and no failed tagging pass, and its
+#                          files are named after the titles in the table
+#                          (TASKS R430).
 log --- F. rip two tracks as an unknown album ---
 run-size quick
 select-tracks 1-2
 album unknown disc (run) (ripper)
 album-artist Platterpus Acceptance
+track-title 1 7 words typed by hand
 rip
 wait-for-rip 3600
 snapshot afterunknownrip

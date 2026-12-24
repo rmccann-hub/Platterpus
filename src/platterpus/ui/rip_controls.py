@@ -382,12 +382,11 @@ class RipControls(QWidget):
         return f"Start ripping the disc in the selected drive ({START_RIP_SHORTCUT})."
 
     def _on_start(self) -> None:
-        # Unknown discs use the literal "Unknown Album" templates so a raw
-        # disc-ID hash never reaches the path; known discs use the rich
-        # tag-driven templates.
+        # An unknown disc has a pattern of its own (`_as_unknown_params`, which
+        # also picks a free folder), and no disc template: nothing reads one.
         if self._unknown_mode:
             track_template = self._config.track_template_unknown
-            disc_template = self._config.disc_template_unknown
+            disc_template = ""
         else:
             track_template = self._config.track_template
             disc_template = self._config.disc_template

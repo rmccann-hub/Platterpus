@@ -144,6 +144,41 @@ def test_an_unknown_albums_own_tags_come_from_the_function_that_writes_them(
     assert written["03 - x.flac"]["TITLE"] == "Track 03"
 
 
+def test_an_unknown_albums_blanks_are_filled_as_its_tags_are() -> None:
+    """The names come from what the ripper is handed (TASKS R430), so a blank is
+    filled before the rip, by the function that fills it in the tags after."""
+    typed = RipMetadata(
+        album_artist=" ",
+        album_title="My Mix",
+        year=" 1994 ",
+        tracks=(TrackTag(1, title=" 7 Years "), TrackTag(2, artist="Me")),
+    )
+    filled = tag_preview.unknown_album_metadata(typed, 2)
+    assert (filled.album_artist, filled.album_title) == ("Unknown Artist", "My Mix")
+    assert filled.year == "1994"
+    assert [(t.title, t.artist) for t in filled.tracks] == [
+        ("7 Years", "Unknown Artist"),
+        ("Track 02", "Me"),
+    ]
+    for track in typed.tracks:
+        tags = tag_preview.unknown_album_tags(
+            typed.album_artist,
+            typed.album_title,
+            typed.year,
+            track.number,
+            track.title,
+            track.artist,
+        )
+        named = filled.tracks[track.number - 1]
+        assert (tags["TITLE"], tags["ARTIST"]) == (named.title, named.artist)
+
+
+def test_an_unknown_disc_with_no_rows_is_filled_from_its_track_count() -> None:
+    filled = tag_preview.unknown_album_metadata(RipMetadata(), 3)
+    assert [t.title for t in filled.tracks] == ["Track 01", "Track 02", "Track 03"]
+    assert tag_preview.unknown_album_metadata(RipMetadata()).tracks == ()
+
+
 def test_a_rip_logs_file_names_stay_inside_the_album_folder(tmp_path: Path) -> None:
     rip_log = SimpleNamespace(
         tracks=[
@@ -158,6 +193,31 @@ def test_a_rip_logs_file_names_stay_inside_the_album_folder(tmp_path: Path) -> N
 
 
 # --- In the file: metaflac's export, kept whole -------------------------------
+
+
+def test_a_files_track_is_the_logs_word_then_the_patterns(tmp_path: Path) -> None:
+    """TASKS R430: "7 Years.flac" is track 1 when the log says so. With no log, a
+    name is trusted (None) only where the pattern opens with the track number."""
+    seven = tmp_path / "7 Years.flac"
+    named = SimpleNamespace(
+        tracks=[SimpleNamespace(number=1, filename="Me/Mix/7 Years.flac")]
+    )
+
+    def ask(rip_log: object, pattern: str, *files: Path) -> dict[Path, int] | None:
+        return tag_preview.track_of_each_file(rip_log, tmp_path, files, pattern)
+
+    for pattern in ("%A/%d/%n", "%A/%d/%t - %n"):
+        assert ask(named, pattern, seven) == {seven: 1}, pattern
+        # A file the log does not name stays unknown beside one it does.
+        assert ask(named, pattern, seven, tmp_path / "02.flac") == {seven: 1}
+    # No log, or one that names none of these files, which `rip_files` answers
+    # with whatever the folder holds.
+    for rip_log, files in ((None, [seven]), (named, [tmp_path / "02.flac"])):
+        for pattern in ("%A/%d/%t - %n", "%t", "x/ %t. %n"):
+            assert ask(rip_log, pattern, *files) is None, pattern
+        # "%t%n" makes track 1 of "7 Years" the file "017 Years".
+        for pattern in ("%A/%d/%n", "%t/%n", "%n (%t)", "%t%n", "%t7", ""):
+            assert ask(rip_log, pattern, *files) == {}, pattern
 
 
 def test_the_export_keeps_order_duplicates_and_a_line_break() -> None:

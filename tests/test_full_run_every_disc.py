@@ -111,8 +111,11 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # ctdb_submit_after_rip off`, the new Settings row's shipped default, line for
     # line with the Full acceptance run's, before its first section, so no cut
     # moved. Was 0deef863…; with R318's AAC line beside it, 47917e08…; with R352's `set fetch_lyrics off`, 742ec72c….
+    # Re-pinned 2026-12-24 for TASKS R430: F types track 1's title, which now names
+    # its file, and the baseline loses the setting that did nothing. The Full run's
+    # Z12 is the same F, line for line. Was f20d8532….
     "unknowndiscacceptance.txt": (
-        "f20d853284f52f9eafc7559473519b6097646bc091e2fc76a3462dccd70ea047"
+        "640c48577e60b1313eb611f421627e5d0c93078d2e6613a51de71ef7bef25463"
     ),
 }
 

@@ -132,6 +132,25 @@ def test_a_failed_placeholder_tagging_pass_fails_the_record() -> None:
     assert not grade.passed and "metaflac refused" in grade.detail
 
 
+def test_a_file_not_named_after_its_typed_title_fails_the_record() -> None:
+    """TASKS R430: `expect-tags` reads the tags, so it passed while every typed
+    title was missing from the file names."""
+    report = _as_unknown(_known_report())
+    report["settings"]["track_template_unknown"] = "%A/%d/%t - %n"
+    first = report["tracks"][0]
+    first["filename"] = "Me/My Mix/01 - 7 words typed.flac"
+    number = first["number"]
+    assert grade_unknown_record(report, {number: "7 words typed"}).passed
+    grade = grade_unknown_record(report, {number: "Something else"})
+    assert not grade.passed and "Something else" in grade.detail
+    # The look-alikes cyanrip writes are not a mismatch, and neither is a pattern
+    # that never asked for the title.
+    first["filename"] = "Me/My Mix/01 - AC∕DC.flac"
+    assert grade_unknown_record(report, {number: "AC/DC"}).passed
+    report["settings"]["track_template_unknown"] = "%A/%d/%t"
+    assert grade_unknown_record(report, {number: "Something else"}).passed
+
+
 def test_a_report_with_no_disc_block_records_no_path() -> None:
     report = _known_report()
     del report["disc"]

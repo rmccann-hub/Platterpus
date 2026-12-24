@@ -230,7 +230,6 @@ than the UI it stands in for.
 | `track_template` | text |
 | `disc_template` | text |
 | `track_template_unknown` | text |
-| `disc_template_unknown` | text |
 | `metaflac_path` | text |
 | `read_offset` | integer |
 | `override_read_offset` | boolean (on/off) |
@@ -1413,10 +1412,6 @@ found nothing wrong*.
     },
     {
       "field": "track_template_unknown",
-      "type": "text"
-    },
-    {
-      "field": "disc_template_unknown",
       "type": "text"
     },
     {

@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 # Bump this when the schema grows new keys or changes defaults that we
 # want to migrate. Migration logic lives in _migrate() below.
-SCHEMA_VERSION: int = 9
+SCHEMA_VERSION: int = 10
 
 # Whether an offset-variant ("partially accurate") AccurateRip match is re-read
 # until reads agree, rather than accepted on the fast first read. Named once here
@@ -76,15 +76,18 @@ _DEFAULT_OUTPUT_DIR: Path = DEFAULT_OUTPUT_DIR
 #     and a live preview — see `naming.py`. A multi-disc set can put %N (disc
 #     number) and %M (total discs) in a folder or file name; the backend fills
 #     them in from the disc position it sends as `-c` (see cyanrip_backend).
-#   * Unknown disc → literal "Unknown Artist/Unknown Album/## - Track NN".
-#     We deliberately do NOT use %d here: a disc MusicBrainz can't identify
-#     has no real album title for it (the ripper older versions used filled
-#     %d with the raw disc-ID hash), so a literal path keeps unknown rips
-#     tidy (and matches the placeholder tags).
+#   * Unknown disc → the same clean layout, filled from what the track table
+#     shows: the names you typed, and "Unknown Artist" / "Unknown Album" /
+#     "Track NN" for the ones you did not (TASKS R430). A setting of its own
+#     because a scheme with the year in it suits a listed release and not a disc
+#     that has none. It was a literal "Unknown Artist/Unknown Album/## - Track NN"
+#     until v10, which no rip ever used.
 _DEFAULT_TRACK_TEMPLATE: str = "%A/%d/%t - %n"
 _DEFAULT_DISC_TEMPLATE: str = "%A/%d/%d"
-_DEFAULT_TRACK_TEMPLATE_UNKNOWN: str = "Unknown Artist/Unknown Album/%t - Track %t"
-_DEFAULT_DISC_TEMPLATE_UNKNOWN: str = "Unknown Artist/Unknown Album/Unknown Album"
+_DEFAULT_TRACK_TEMPLATE_UNKNOWN: str = "%A/%d/%t - %n"
+
+# The v9 default for an unknown disc, kept so the v9→v10 migration can recognise it.
+_V9_TRACK_TEMPLATE_UNKNOWN: str = "Unknown Artist/Unknown Album/%t - Track %t"
 
 # The v1 defaults, kept so the v1→v2 migration can recognise an
 # untouched template and upgrade it without clobbering a custom one.
@@ -154,9 +157,8 @@ class Config:
     # Used for discs MusicBrainz identifies (rich, tag-driven names).
     track_template: str = _DEFAULT_TRACK_TEMPLATE
     disc_template: str = _DEFAULT_DISC_TEMPLATE
-    # Used for the --unknown rip (literal "Unknown Album" path, no hash).
+    # Used for a disc nobody has listed, over the names in the track table.
     track_template_unknown: str = _DEFAULT_TRACK_TEMPLATE_UNKNOWN
-    disc_template_unknown: str = _DEFAULT_DISC_TEMPLATE_UNKNOWN
 
     # --- Tool paths (overrides for the dependency subsystem) ---
     # User can re-point this in Settings if the default is wrong.
@@ -809,6 +811,10 @@ RETIRED_CONFIG_KEYS: frozenset[str] = frozenset(
         # FLAC at maximum compression. Saved configs carry it, `true` if the
         # Archival goal was ever picked.
         "recompress_flac_after_rip",
+        # Removed on 2026-12-24 (after 0.7.141, TASKS R430), on the maintainer's
+        # word. No rip ever read it: the log and cue are named after the album,
+        # in the folder the tracks go to.
+        "disc_template_unknown",
     }
 )
 
@@ -939,6 +945,17 @@ def _migrate(raw: dict[str, Any]) -> dict[str, Any]:
             )
         raw["schema_version"] = 9
         version = 9
+
+    if version < 10:
+        # v9→v10: *Track template (unknown)* works (TASKS R430). Until now no rip
+        # read it, and `save()` writes every field, so every config on disk carries
+        # the old default, whose folder is the literal words "Unknown Album".
+        # Left alone it would now put a disc whose album you typed in that folder.
+        # A pattern somebody typed is kept, and from here on it is used.
+        if raw.get("track_template_unknown") == _V9_TRACK_TEMPLATE_UNKNOWN:
+            raw["track_template_unknown"] = _DEFAULT_TRACK_TEMPLATE_UNKNOWN
+        raw["schema_version"] = 10
+        version = 10
 
     if version == SCHEMA_VERSION:
         return raw
