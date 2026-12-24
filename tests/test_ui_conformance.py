@@ -1740,6 +1740,15 @@ def _passing_windows() -> dict[str, dict[str, object]]:
     return windows
 
 
+def test_the_matrix_has_every_condition() -> None:
+    """The floor under the sweep above: 14 screens as they are, two dark ones and
+    six at 150 % text. An empty list would run no test at all and stay green."""
+    ids = [c[0] for c in CONDITIONS]
+    assert len(ids) == len(set(ids)) >= 22, ids
+    assert {c[2] for c in CONDITIONS} == {"light", "dark"}
+    assert {c[3] for c in CONDITIONS} == {1.0, 1.5}
+
+
 def test_every_way_a_condition_can_fail_is_reported() -> None:
     """A check that says "no problems" must be able to say otherwise."""
     assert set(FLOORS) == set(RULES), "a rule has no floor, or a floor no rule"

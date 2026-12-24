@@ -77,6 +77,12 @@ def _shims(tmp_path: Path, mode: str = "ok") -> Path:
             f'#!/bin/bash\necho "{tool} $*" >> "{calls}"\n{body}\n', encoding="utf-8"
         )
         shim.chmod(0o755)
+    # The desktop's own menu refreshers do nothing here. The uninstaller starts them
+    # and does not wait (`appimage_integration._default_refresh`), so a real one, on a
+    # KDE machine, writes KDE's cache into this test's home at a moment of its own.
+    # `/bin/true` by link, so none of them is one of the calls a test counts.
+    for refresher in ("update-desktop-database", "kbuildsycoca6", "kbuildsycoca5"):
+        (folder / refresher).symlink_to("/bin/true")
     return folder
 
 
