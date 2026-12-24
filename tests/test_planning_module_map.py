@@ -153,3 +153,37 @@ def test_the_map_does_not_describe_source_modules_that_are_gone() -> None:
         "exist: " + ", ".join(phantoms)
     )
     assert len(named) >= 80, f"only {len(named)} bullets parsed"
+
+
+#: A folder's heading in the tree: its name, and how many files its list names.
+_COUNTED_FOLDER: re.Pattern[str] = re.compile(r"^\*\*`([^`]+)`[^*]*\*\* \((\d+)\):$")
+
+#: Folders the tree gives a number for (16 on 2026-12-24), so that a heading
+#: written another way fails here and is not skipped.
+_MIN_COUNTED_FOLDERS = 16
+
+
+def test_each_folder_says_how_many_files_its_list_names() -> None:
+    """The number in a heading is the length of the list under it.
+
+    It is typed by hand beside a list that grows. On 2026-12-24 the package's own
+    folder said 214 and named 220: every change had added its file to the list,
+    which is checked above, and some had left the number alone, which was not.
+    """
+    tree, _ = _sections()
+    lines = tree.splitlines()
+    wrong: list[str] = []
+    counted = 0
+    for i, line in enumerate(lines):
+        heading = _COUNTED_FOLDER.match(line)
+        if heading is None:
+            continue
+        counted += 1
+        end = next((j for j in range(i, len(lines)) if not lines[j].strip()), None)
+        named = re.findall(r"`([^`]+)`", "\n".join(lines[i + 1 : end]))
+        if len(named) != int(heading.group(2)):
+            wrong.append(
+                f"{heading.group(1)} says {heading.group(2)}, names {len(named)}"
+            )
+    assert counted >= _MIN_COUNTED_FOLDERS, f"only {counted} headings were read"
+    assert not wrong, "PLANNING.md §1: " + "; ".join(wrong)
