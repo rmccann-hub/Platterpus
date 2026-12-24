@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import statistics
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -69,12 +70,28 @@ def test_the_per_step_price_is_the_filed_runs_mean() -> None:
     assert statistics.mean(times) == pytest.approx(step_costs.PER_STEP_S, abs=0.1)
 
 
+def test_the_cache_check_is_priced_at_what_the_last_filed_ones_took() -> None:
+    """Every filed cache check, oldest first (`tests/fixtures/README.md`).
+
+    Apart from the other slow verbs, because its time changed: about 75 s in the
+    runs the test below reads, about 125 s in most since.
+    """
+    table = Path(__file__).resolve().parent / "fixtures" / "rig_cache_checks.tsv"
+    rows = [line.split("\t") for line in table.read_text("utf-8").splitlines()[1:]]
+    times = [float(row[2]) for row in rows]
+    assert len(times) >= 40, "floor: the table of filed checks was not read"
+    price = step_costs.VERB_COST_S["cache-probe"]
+    assert price == pytest.approx(statistics.median(times[-20:]), abs=1.0)
+
+
 def test_the_slow_verbs_are_priced_at_what_they_took() -> None:
     reports = [
         _load(_FILED, "round30oct05fullscriptreport.json"),
         _load(_FILED_32, "round32fullscriptreport.json"),
     ]
-    for verb, price in step_costs.VERB_COST_S.items():
+    prices = {v: p for v, p in step_costs.VERB_COST_S.items() if v != "cache-probe"}
+    assert len(prices) >= 3, "floor: nothing left to check"
+    for verb, price in prices.items():
         times = [
             s["elapsed_s"]
             for r in reports
