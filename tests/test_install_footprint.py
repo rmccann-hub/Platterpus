@@ -123,7 +123,12 @@ def test_everything_install_appimage_sh_writes_is_found(tmp_path: Path) -> None:
         env=env,
     )
     assert result.returncode == 0, result.stderr
-    written = _files_under(home)
+    # KDE's menu cache is KDE's: where its tools are installed, telling the desktop
+    # about a new menu entry makes KDE rewrite it, as any program's install does.
+    # Removing it is not ours to do, so it is no part of our footprint.
+    desktops_own = {p for p in _files_under(home) if Path(p).name.startswith("ksycoca")}
+    assert all(Path(p).parent == home / ".cache" for p in desktops_own), desktops_own
+    written = _files_under(home) - desktops_own
     assert len(written) >= 3, written
     found = _found(home)
     missed = sorted(p for p in written if not _covered(p, found))
