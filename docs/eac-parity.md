@@ -2018,8 +2018,12 @@ on `evidence` under `docs/handshake/artifactsround42/`.
 
 Single-track scripted rips are weaker and say so: the `accuracy` steps read track 3 right
 in 5 of 8 (run 1) and 8 of 8 (run 2), the `timing` steps in 1 of 4 and 2 of 4, and a wrong
-one shipped as a first read flagged `WRONG`. Whether those steps turn off the securing
-pass, which would explain it, was not checked.
+one shipped as a first read flagged `WRONG`. **Checked 2026-12-24 (TASKS R358): they turn
+the securing pass off on purpose**, both of them (`secure_rerip_dynamic off`,
+`secure_rerip_matches 0` and `second_read_without_accuraterip off`, in
+`rig_scripts/blocks/buildcomparison.txt`), because they measure one plain read of each
+build, and each section puts the settings back at its end. So those counts say how often
+this drive reads track 3 right the first time, never what a user's rip delivers.
 
 ### H.2 What the audit corrected
 
@@ -2264,14 +2268,18 @@ A gap one record names and another does not, or a closed row still called open, 
 *As of 2026-11-25. Each item is held open by `TASKS.md` R358 (2026-12-14), which says how it can be checked.*
 
 - Rounds 40 and 41's rips were not staged; they are cited through the fork's own parity file.
-- Whether round 42's single-track `accuracy` and `timing` steps turn off the securing pass.
+- ~~Whether round 42's single-track `accuracy` and `timing` steps turn off the securing
+  pass.~~ They do, on purpose (H.1, checked 2026-12-24).
 - A `CATALOG` line on a real disc with an MCN; the code writes one, the reference disc has none.
 - The release picker ranked by a real disc's MCN (R208): the reference disc has no MCN, so
   only synthetic `Disc MCN:` values have driven it.
 - CD-TEXT read from a pressed disc's lead-in (R206): the reader is held on the fork's
   `.toc` fixture's wording only; which fields a pressed disc carries, and the bytes
   libcdio returns for text beyond ASCII, no drive here has shown (the fork's HW-4).
-- How OPS's logchecker scores `Gap handling : (undetermined …)`.
+- ~~How OPS's logchecker scores `Gap handling : (undetermined …)`.~~ It takes no points: any
+  wording it does not know is shown as *goodish* and costs nothing, and the one we write
+  since 2026-12-03, `Appended to previous track (…)`, is read as good
+  (`Logchecker.php:1879-1896` at `ca565479`, unchanged today; checked 2026-12-24).
 - `--reread-time-limit` and keeping verified reads through a cancel, on a damaged disc.
 - EAC's pages were read from exactaudiocopy.org, a mirror, because the .de pages could not
   be fetched; dBpoweramp's current CD Ripper version and its log checksum were not confirmed.

@@ -698,6 +698,22 @@ def test_the_pin_under_review_ROUND_matches_the_newest_inbound_round() -> None:
     )
 
 
+def test_a_round_is_reviewing_a_build_exactly_when_the_gate_says_one_is_open() -> None:
+    """TASKS R162: the app's answer, held to the round record.
+
+    The app compares its two pins, because the round record does not ship in it.
+    Each pin is held to the record above, and this holds the ANSWER: true exactly
+    when the round that names the build is one our gate does not report closed, and
+    that build is not the approved one already."""
+    source = _under_review_source()
+    is_open = source.round not in _closed_rounds()
+    another_build = not fork_source.same_commit(source.pin, fork_source.FORK_PIN)
+    assert fork_source.a_round_is_reviewing_a_build() is (is_open and another_build), (
+        f"round {source.round} is {'open' if is_open else 'closed'} on {source.pin} "
+        f"and the approved build is {fork_source.FORK_PIN}"
+    )
+
+
 def test_the_rig_installs_a_test_pin_ONLY_when_the_open_round_declares_one() -> None:
     """The relation between the predicate and the record, not the predicate alone.
 
