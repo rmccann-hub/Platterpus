@@ -217,8 +217,9 @@ def known_album_folders(
     already holds a rip *before* starting.
 
     **One computation, two callers, since 2026-09-28.** This rendered the DISC
-    template with a sample track that was always disc 1 of 1. cyanrip never sees
-    the disc template (the backend builds ``-D`` from the TRACK template), so a
+    template with a sample track that was always disc 1 of 1. cyanrip never saw
+    it (the backend builds ``-D`` from the TRACK template; the other is gone since,
+    TASKS R431), so a
     custom track template whose folder differed was never checked; and a ``%N``
     folder on disc 2 of a set was predicted as disc 1's. Either way a finished
     rip could be overwritten without a prompt.
@@ -268,25 +269,20 @@ def suffix_album_folder_template(template: str, n: int) -> str:
     return "/".join(parts)
 
 
-def free_album_folder_templates(
+def free_album_folder_template(
     output_root: Path,
-    disc_template: str,
     track_template: str,
     metadata: RipMetadata,
     *,
     max_tries: int = 999,
-) -> tuple[str, str]:
-    """Suffixed (disc_template, track_template) whose album folder is free.
+) -> str:
+    """The track template, suffixed so that its album folder is free.
 
     Used for the "rip to a new folder" choice when a known-disc rip would land
     on a folder that already holds audio: finds the smallest ``(2)``, ``(3)``…
-    whose rendered folder has no audio and returns both templates suffixed the
-    same way (so the track files and the disc log/cue land together). Falls back
-    to the originals if none is free within ``max_tries`` (never raises).
-
-    The folder tested is the suffixed TRACK template's, because that is the one
-    cyanrip writes (see :func:`known_album_folders`); the disc template is
-    suffixed alongside so the pair stays a pair.
+    whose rendered folder has no audio. Falls back to the original if none is
+    free within ``max_tries`` (never raises). The log and cue follow: cyanrip
+    writes them in the folder the tracks go to (see :func:`known_album_folders`).
 
     A suffix is free only when EVERY folder it could resolve to is free: with
     `a“b (2)` empty and `a”b (2)` full, cyanrip may pick either, so (2) is taken.
@@ -296,19 +292,16 @@ def free_album_folder_templates(
             candidate_track = suffix_album_folder_template(track_template, n)
             folders = known_album_folders(output_root, candidate_track, metadata)
             if not any(_dir_has_audio(folder) for folder in folders):
-                return (
-                    suffix_album_folder_template(disc_template, n),
-                    candidate_track,
-                )
+                return candidate_track
     except OSError as exc:
         # NEVER SILENT. This was a bare `pass`, and the consequence is not cosmetic:
-        # falling back to the ORIGINAL templates means the rip lands in the folder
+        # falling back to the ORIGINAL template means the rip lands in the folder
         # the user chose "rip to a new folder" specifically to avoid, and could
         # overwrite audio already there. Failing quietly turned a permissions
         # problem into an apparent product decision.
         log.warning(
             "could not find a free album folder under %s (%s) — falling back to the "
-            "ORIGINAL templates, so this rip may land in a folder that already "
+            "ORIGINAL template, so this rip may land in a folder that already "
             "holds audio",
             output_root,
             exc,
@@ -318,9 +311,9 @@ def free_album_folder_templates(
             "could not probe for a free album folder, so this rip uses the original "
             "folder name — it may write into a folder that already contains audio",
             detail=f"{output_root}: {exc}",
-            where="ui.main_window_helpers.free_album_folder_templates",
+            where="ui.main_window_helpers.free_album_folder_template",
         )
-    return (disc_template, track_template)
+    return track_template
 
 
 def ambiguous_overwrite_text(

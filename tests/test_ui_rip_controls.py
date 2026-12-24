@@ -16,7 +16,6 @@ def _cfg() -> Config:
     return Config(
         output_dir="/music",
         track_template="t/%n",
-        disc_template="d/%d",
     )
 
 
@@ -125,7 +124,6 @@ def test_start_click_emits_rip_requested_with_assembled_params(
     assert params.release_id == "mbid-abc"
     assert params.output_dir == Path("/music")
     assert params.track_template == "t/%n"
-    assert params.disc_template == "d/%d"
     assert params.unknown is False
 
 
@@ -149,7 +147,6 @@ def test_unknown_mode_uses_unknown_templates(qapp: QApplication) -> None:
     config = Config(
         output_dir="/music",
         track_template="known-track",
-        disc_template="known-disc",
         track_template_unknown="unknown-track",
     )
     controls = RipControls(config)
@@ -161,14 +158,12 @@ def test_unknown_mode_uses_unknown_templates(qapp: QApplication) -> None:
     controls._start_button.click()
 
     assert captured[0].track_template == "unknown-track"
-    assert captured[0].disc_template == ""  # nothing reads one (TASKS R430)
 
 
 def test_known_mode_uses_known_templates(qapp: QApplication) -> None:
     config = Config(
         output_dir="/music",
         track_template="known-track",
-        disc_template="known-disc",
         track_template_unknown="unknown-track",
     )
     controls = RipControls(config)
@@ -180,7 +175,6 @@ def test_known_mode_uses_known_templates(qapp: QApplication) -> None:
     controls._start_button.click()
 
     assert captured[0].track_template == "known-track"
-    assert captured[0].disc_template == "known-disc"
 
 
 def test_start_in_unknown_mode_sets_unknown_flag(
@@ -344,7 +338,6 @@ def test_start_passes_force_overread_from_config(qapp: QApplication) -> None:
             release_id="r",
             output_dir=Path("/m"),
             track_template="t",
-            disc_template="d",
         ).force_overread
         is False
     )

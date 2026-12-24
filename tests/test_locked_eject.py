@@ -812,7 +812,6 @@ def test_the_real_workers_records_are_found(qapp: object, tmp_path: Path) -> Non
             release_id="mbid-abc",
             output_dir=tmp_path,
             track_template="t",
-            disc_template="d",
         ),
     )
     assert ler.record_paths(worker) == ()  # before a pass has started

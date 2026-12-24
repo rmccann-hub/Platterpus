@@ -88,7 +88,6 @@ class _FakeBackend(RipBackend):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         **kwargs: object,
     ) -> RipHandle:
@@ -935,7 +934,6 @@ def test_rip_requested_blocked_when_track_table_invalid(
         release_id="x",
         output_dir=Path("/tmp"),
         track_template="t",
-        disc_template="d",
     )
     window._on_rip_requested(params)
 
@@ -1023,7 +1021,6 @@ def test_rip_requested_in_unknown_mode_skips_validation(
         release_id="",
         output_dir=Path("/tmp/unused"),
         track_template="t",
-        disc_template="d",
         unknown=True,
     )
     window._on_rip_requested(params)
@@ -1066,7 +1063,6 @@ def test_rip_requested_blocked_when_no_read_offset(
             release_id="x",
             output_dir=Path("/tmp"),
             track_template="t",
-            disc_template="d",
         )
     )
 
@@ -1439,7 +1435,6 @@ def test_rip_not_blocked_when_drive_offset_is_known(
             release_id="",
             output_dir=Path("/tmp/x"),
             track_template="t",
-            disc_template="d",
             unknown=True,
         )
     )
@@ -1495,7 +1490,6 @@ def _params_unknown() -> RipParameters:  # noqa: F821 - imported in-function bel
         release_id="",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         unknown=True,
     )
 
@@ -1666,7 +1660,6 @@ def test_auto_heal_retries_as_unknown_on_no_metadata_failure(
         release_id="mbid",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     window._rip_cancelled = False
@@ -2029,7 +2022,6 @@ def test_no_auto_heal_when_not_flagged(
         release_id="mbid",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     window._rip_cancelled = False
@@ -2576,7 +2568,6 @@ def _params(output_dir: Path, unknown: bool):
         release_id="" if unknown else "mbid",
         output_dir=output_dir,
         track_template="%A/%d/%t - %n",
-        disc_template="d",
         unknown=unknown,
     )
 
@@ -3096,7 +3087,6 @@ def _start_unknown_rip(
             release_id="",
             output_dir=tmp_path,
             track_template="not this one",
-            disc_template="",
             unknown=True,
         )
     )
@@ -3373,7 +3363,7 @@ def test_an_existing_literal_folder_does_not_hide_its_look_alikes(tmp_path) -> N
     assert [f for f in folders if _dir_has_audio(f)] == [written], folders
 
 
-def test_free_album_folder_templates_skips_a_suffix_taken_under_any_candidate(
+def test_free_album_folder_template_skips_a_suffix_taken_under_any_candidate(
     tmp_path,
 ) -> None:
     """The "Rip to a new folder" choice must not land on a look-alike with a rip.
@@ -3382,17 +3372,17 @@ def test_free_album_folder_templates_skips_a_suffix_taken_under_any_candidate(
     so (2) is not free. Checking only one candidate would pick (2) and could
     overwrite the very rip the user chose a new folder to keep.
     """
-    from platterpus.ui.main_window_helpers import free_album_folder_templates
+    from platterpus.ui.main_window_helpers import free_album_folder_template
 
     artist = tmp_path / "Ambiguous"
     (artist / "a“b (2)").mkdir(parents=True)
     (artist / "a”b (2)").mkdir()
     (artist / "a”b (2)" / "01.flac").write_bytes(b"x")
 
-    disc_out, track_out = free_album_folder_templates(
-        tmp_path, "%A/%d/%d", "%A/%d/%t - %n", _album("Ambiguous", 'a"b')
+    track_out = free_album_folder_template(
+        tmp_path, "%A/%d/%t - %n", _album("Ambiguous", 'a"b')
     )
-    assert (disc_out, track_out) == ("%A/%d (3)/%d", "%A/%d (3)/%t - %n")
+    assert track_out == "%A/%d (3)/%t - %n"
 
 
 def test_suffix_album_folder_template_suffixes_only_the_album_folder() -> None:
@@ -3410,8 +3400,8 @@ def test_suffix_album_folder_template_suffixes_only_the_album_folder() -> None:
     assert suffix_album_folder_template("%t - %n", 3) == "%d [FLAC] (3)/%t - %n"
 
 
-def test_free_album_folder_templates_finds_smallest_free_sibling(tmp_path) -> None:
-    from platterpus.ui.main_window_helpers import free_album_folder_templates
+def test_free_album_folder_template_finds_smallest_free_sibling(tmp_path) -> None:
+    from platterpus.ui.main_window_helpers import free_album_folder_template
 
     root = tmp_path
     artist, title, year = "Air", "Moon Safari", "1998"
@@ -3419,10 +3409,9 @@ def test_free_album_folder_templates_finds_smallest_free_sibling(tmp_path) -> No
         d = root / artist / name
         d.mkdir(parents=True)
         (d / "01.flac").write_bytes(b"x")
-    disc_out, track_out = free_album_folder_templates(
-        root, "%A/%d/%d", "%A/%d/%t - %n", _album(artist, title, year)
+    track_out = free_album_folder_template(
+        root, "%A/%d/%t - %n", _album(artist, title, year)
     )
-    assert disc_out == "%A/%d (3)/%d"
     assert track_out == "%A/%d (3)/%t - %n"
 
 
@@ -3434,7 +3423,6 @@ def _known_params(output_dir: Path):
         release_id="mbid",
         output_dir=output_dir,
         track_template="%A/%d/%t - %n",
-        disc_template="%A/%d/%d",
         unknown=False,
     )
 
@@ -3490,14 +3478,13 @@ def test_known_overwrite_replace_keeps_the_same_folder(
     _pick_dialog_button(monkeypatch, "Replace")
     result = window._confirm_known_overwrite(_known_params(tmp_path))
     assert result is not None
-    assert result.disc_template == "%A/%d/%d"  # unchanged → replaces in place
-    assert result.track_template == "%A/%d/%t - %n"
+    assert result.track_template == "%A/%d/%t - %n"  # unchanged → replaces in place
     # The person's Replace is the consent cyanrip `.37` needs to overwrite
     # (`--overwrite-existing`, round 44 lap 4 S10); no other answer gives it.
     assert result.overwrite_existing is True
 
 
-def test_known_overwrite_new_folder_suffixes_both_templates(
+def test_known_overwrite_new_folder_suffixes_the_track_template(
     teardown_threads, monkeypatch, tmp_path
 ) -> None:
     window = teardown_threads()
@@ -3506,7 +3493,6 @@ def test_known_overwrite_new_folder_suffixes_both_templates(
     _pick_dialog_button(monkeypatch, "Rip to a new folder")
     result = window._confirm_known_overwrite(_known_params(tmp_path))
     assert result is not None
-    assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
     assert result.overwrite_existing is False  # a free folder: no consent given
 
@@ -3673,7 +3659,6 @@ def test_known_overwrite_ambiguous_new_folder_is_suffixed(
 
     result = window._confirm_known_overwrite(_known_params(tmp_path))
     assert result is not None
-    assert result.disc_template == "%A/%d (2)/%d"
     assert result.track_template == "%A/%d (2)/%t - %n"
     assert result.overwrite_existing is False
 
@@ -3723,19 +3708,19 @@ def test_known_overwrite_single_empty_folder_still_asks_nothing(
 #
 # cyanrip's `-D` is built from the TRACK template's folder part, filled with the
 # disc position the rip sends as `-c`. The guard used to render the DISC template
-# (which the backend deletes unread) as disc 1 of 1, so these two custom setups
-# ripped over a finished rip without asking. The prompts below are the production
+# (which no rip read; removed, TASKS R431) as disc 1 of 1, so these two custom
+# setups ripped over a finished rip without asking. The prompts below are the production
 # prompt; only `exec` is replaced.
 
 
-def test_known_overwrite_checks_the_track_templates_folder_not_the_disc_templates(
+def test_known_overwrite_checks_the_track_templates_own_folder(
     teardown_threads, monkeypatch, tmp_path
 ) -> None:
-    """A hand-edited track template whose folder differs from the disc template's.
+    """A hand-edited track template whose folder is not the default layout's.
 
-    `%A/%d (%Y)/…` writes into `Art/Alb (2000)`; the disc template left at its
-    default names `Art/Alb`, which is empty. The guard must look where the rip
-    goes, so the prompt fires and names `Alb (2000)`.
+    `%A/%d (%Y)/…` writes into `Art/Alb (2000)`; `Art/Alb`, the default's, is
+    empty. The guard must look where the rip goes, so the prompt fires and names
+    `Alb (2000)`.
     """
     window = teardown_threads()
     _set_album(window, "Art", "Alb")
@@ -3743,13 +3728,12 @@ def test_known_overwrite_checks_the_track_templates_folder_not_the_disc_template
     written = tmp_path / "Art" / "Alb (2000)"
     written.mkdir(parents=True)
     (written / "01 - One.flac").write_bytes(b"not really audio")
-    (tmp_path / "Art" / "Alb").mkdir()  # the disc template's folder: empty
+    (tmp_path / "Art" / "Alb").mkdir()  # the default layout's folder: empty
     seen = _record_dialog(monkeypatch, "Cancel")
 
     from dataclasses import replace
 
     params = replace(_known_params(tmp_path), track_template="%A/%d (%Y)/%t - %n")
-    assert params.disc_template == "%A/%d/%d"  # the drift under test
     assert window._confirm_known_overwrite(params) is None
     assert len(seen) == 1, f"no prompt over {written}, which holds a rip: {seen}"
     assert seen[0]["title"] == "Album already ripped"
@@ -3762,19 +3746,18 @@ def test_rip_to_a_new_folder_tests_the_track_templates_suffixed_folder(
     """ "Rip to a new folder" must be free where the rip goes.
 
     With the track template `%A/%d (%Y)/…`, a (2) lands in `Alb (2000) (2)`. That
-    one is taken here, and `Alb (2)` (what the disc template would name) is free,
-    so testing the disc template's folder picks (2) and rips over `Alb (2000) (2)`.
+    one is taken here, and `Alb (2)` (the default layout's) is free, so testing the
+    wrong folder picks (2) and rips over `Alb (2000) (2)`.
     """
-    from platterpus.ui.main_window_helpers import free_album_folder_templates
+    from platterpus.ui.main_window_helpers import free_album_folder_template
 
     taken = tmp_path / "Art" / "Alb (2000) (2)"
     taken.mkdir(parents=True)
     (taken / "01.flac").write_bytes(b"x")
-    disc_out, track_out = free_album_folder_templates(
-        tmp_path, "%A/%d/%d", "%A/%d (%Y)/%t - %n", _album("Art", "Alb", "2000")
+    track_out = free_album_folder_template(
+        tmp_path, "%A/%d (%Y)/%t - %n", _album("Art", "Alb", "2000")
     )
     assert track_out == "%A/%d (%Y) (3)/%t - %n", track_out
-    assert disc_out == "%A/%d (3)/%d", disc_out
 
 
 def _disc_of_a_set(mbid: str, disc: int, discs: int) -> ReleaseDetail:
@@ -4191,7 +4174,6 @@ def test_start_rip_worker_snapshots_track_table_metadata(
             release_id="some-mbid",
             output_dir=Path("/tmp/out"),
             track_template="t",
-            disc_template="d",
         )
     )
 
@@ -4250,7 +4232,6 @@ def test_starting_a_rip_blanks_the_disc_panels_accuraterip_row(
             release_id="some-mbid",
             output_dir=Path("/tmp/out"),
             track_template="t",
-            disc_template="d",
         )
     )
     assert window._disc_info_panel._accuraterip_value.text() == "—"
@@ -4301,7 +4282,6 @@ def test_the_tags_a_rip_was_handed_are_kept_on_its_record(
             release_id="some-mbid",
             output_dir=Path("/tmp/out"),
             track_template="t",
-            disc_template="d",
         )
     )
     window._set_rip_lock(False)
@@ -5710,7 +5690,6 @@ def _colon_params(**meta_fields: object):
         release_id="mbid",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         metadata=RipMetadata(**meta_fields),  # type: ignore[arg-type]
     )
 
@@ -6258,7 +6237,6 @@ def _rip_params(drive: str, unknown: bool = False):
         release_id="mbid",
         output_dir=Path("/tmp"),
         track_template="t",
-        disc_template="d",
         unknown=unknown,
     )
 
@@ -7269,7 +7247,6 @@ def test_report_records_v7_process_blocks(teardown_threads, tmp_path: Path) -> N
         release_id="mbid",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         unknown=False,
         read_offset_override=667,
     )
@@ -7401,7 +7378,6 @@ def test_failed_rip_with_no_log_writes_minimal_failure_report(
         release_id="mbid",
         output_dir=out_dir,
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     window._last_rip_error = "cyanrip: could not open device /dev/sr0"
@@ -7437,7 +7413,6 @@ def test_a_failed_starts_report_names_the_drive_and_the_system(
         release_id="mbid",
         output_dir=out_dir,
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     window._last_rip_error = "Unable to open device!"
@@ -7493,7 +7468,6 @@ def test_a_rip_cancelled_with_no_log_writes_a_report_that_says_cancelled(
         release_id="mbid",
         output_dir=out_dir,
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     window._rip_cancelled = True
@@ -9032,7 +9006,6 @@ def test_the_report_takes_medium_provenance_only_from_this_rips_release(
         release_id=release_id,
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         unknown=not release_id,
     )
 
@@ -9058,7 +9031,6 @@ def test_the_disc_record_says_which_tag_only_fields_were_cleaned(
         release_id="mbid",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         metadata=RipMetadata(genre="Rock\nPop", tracks=(TrackTag(2, isrc="GB\x00X"),)),
     )
     window._finish_rip(success=False, log_path="")
@@ -9542,7 +9514,6 @@ def _move_params(out: Path) -> Any:
         release_id="mbid",
         output_dir=out,
         track_template="t",
-        disc_template="d",
     )
 
 
@@ -9665,7 +9636,6 @@ def _arm_fake_rip(window: MainWindow, *, force_overread: bool = False) -> None:
         release_id="",
         output_dir=Path("/tmp/x"),
         track_template="%t",
-        disc_template="%d",
         force_overread=force_overread,
     )
 
@@ -9760,7 +9730,6 @@ def test_a_rip_with_no_log_never_scopes_post_rip_work_to_the_output_root(
         release_id="",
         output_dir=tmp_path,  # the LIBRARY ROOT — must never be swept
         track_template="",
-        disc_template="",
         unknown=True,
     )
     assert window._active_rip_params is not None
@@ -12890,7 +12859,6 @@ def test_an_in_progress_report_does_not_claim_bit_perfect_for_the_whole_disc(
         release_id="mbid",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
     )
     assert getattr(window, "_last_expected_track_total", None) is None, (
         "this test is only meaningful before the finish-time snapshot is taken"
@@ -13206,7 +13174,6 @@ def test_a_cancelled_rip_is_recorded_as_cancelled_even_when_every_track_landed(
         release_id="mbid",
         output_dir=Path("/tmp/x"),
         track_template="t",
-        disc_template="d",
         unknown=False,
     )
     # THE CONDITION THAT WAS MISHANDLED: the rip succeeded AND was cancelled.
@@ -13799,7 +13766,6 @@ def test_a_deliberate_single_track_rip_is_not_labelled_partial(
         release_id="x",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         only_tracks=(1,),
     )
     window._last_rip_log = RipLog(tracks=[TrackResult(number=1)])
@@ -13833,7 +13799,6 @@ def test_a_genuinely_short_rip_is_still_labelled_partial(
         release_id="x",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         only_tracks=(1, 2, 3),
     )
     window._last_rip_log = RipLog(tracks=[TrackResult(number=1)])
@@ -13857,7 +13822,6 @@ def test_a_whole_disc_rip_still_measures_against_the_disc(
         release_id="x",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         only_tracks=(),
     )
     window._last_rip_log = RipLog(tracks=[TrackResult(number=n) for n in range(1, 5)])
@@ -15934,7 +15898,6 @@ def test_start_snapshots_the_scanned_disc_id(
             release_id="",
             output_dir=Path("/tmp/unused"),
             track_template="t",
-            disc_template="d",
             unknown=True,
         )
     )
@@ -15970,7 +15933,6 @@ def test_a_finished_rip_of_the_wrong_disc_says_so_everywhere(
         release_id="mbid",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         read_offset_override=667,
         lookup_disc_id=_DISC_B,
     )

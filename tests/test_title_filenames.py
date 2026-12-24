@@ -108,14 +108,14 @@ def test_a_hostile_title_that_we_PASS_lands_as_one_segment(value: str) -> None:
     mirrors its table): every preset keeps exactly its own folder depth."""
     assert path_segment_issue("Album title", value) == ""
     for preset in PRESETS:
-        for template in (preset.track_template, preset.disc_template):
-            rendered = render_preview(template, _sample(value))
-            assert len(_segments(rendered)) == len(_segments(template)), (
-                template,
-                rendered,
-            )
-            assert not {".", ".."} & set(_segments(rendered)), rendered
-            assert not rendered.startswith("/")
+        template = preset.track_template
+        rendered = render_preview(template, _sample(value))
+        assert len(_segments(rendered)) == len(_segments(template)), (
+            template,
+            rendered,
+        )
+        assert not {".", ".."} & set(_segments(rendered)), rendered
+        assert not rendered.startswith("/")
 
 
 @pytest.mark.parametrize("value", [".", "..", " .. ", "\t.\t", "a\nb", "x\x00y"])

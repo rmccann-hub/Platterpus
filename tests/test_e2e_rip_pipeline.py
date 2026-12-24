@@ -227,7 +227,6 @@ def test_e2e_unknown_rip_tags_flacs_and_embeds_cover_art(
         release_id="",
         output_dir=output_dir,
         track_template="t",
-        disc_template="d",
         unknown=True,
     )
     window._on_rip_requested(params)  # validates → real RipWorker on a QThread

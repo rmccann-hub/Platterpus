@@ -228,7 +228,6 @@ than the UI it stands in for.
 |---|---|
 | `output_dir` | text |
 | `track_template` | text |
-| `disc_template` | text |
 | `track_template_unknown` | text |
 | `metaflac_path` | text |
 | `read_offset` | integer |
@@ -1404,10 +1403,6 @@ found nothing wrong*.
     },
     {
       "field": "track_template",
-      "type": "text"
-    },
-    {
-      "field": "disc_template",
       "type": "text"
     },
     {

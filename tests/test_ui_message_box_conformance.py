@@ -507,7 +507,6 @@ def _scenarios(window: object, tmp: Path) -> dict[str, Callable[[], object]]:
                 release_id="mbid",
                 output_dir=root,
                 track_template="%A/%d/%t - %n",
-                disc_template="%A/%d/%d",
                 unknown=False,
             )
         )

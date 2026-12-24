@@ -272,7 +272,6 @@ def test_a_cancelled_rip_writes_its_kept_files_sha256_into_its_report(
         release_id="",
         output_dir=tmp_path / "rips",
         track_template="",
-        disc_template="",
         unknown=True,
     )
     window._rip_cancelled = True

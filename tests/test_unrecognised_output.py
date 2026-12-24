@@ -212,7 +212,6 @@ def test_a_finished_rip_records_its_unrecognised_lines_once_and_reports_them(
         release_id="",
         output_dir=tmp_path / "rips",
         track_template="",
-        disc_template="",
         unknown=True,
     )
     window._rip_cancelled = True

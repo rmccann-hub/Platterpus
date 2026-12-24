@@ -209,7 +209,6 @@ def _rip_until_finished(
             release_id="",
             output_dir=tmp / "rips",
             track_template="t",
-            disc_template="d",
             unknown=True,
         )
     )

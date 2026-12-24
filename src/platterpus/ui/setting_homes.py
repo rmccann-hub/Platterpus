@@ -73,7 +73,6 @@ SETTING_HOMES: Final[dict[str, SettingHome]] = {
     "output_dir": SettingHome(SETTINGS, "_output_dir_edit"),
     "library_dir": SettingHome(SETTINGS, "_library_dir_edit"),
     "track_template": SettingHome(SETTINGS, "_track_template_edit"),
-    "disc_template": SettingHome(SETTINGS, "_disc_template_edit"),
     "track_template_unknown": SettingHome(SETTINGS, "_track_template_unknown_edit"),
     "metaflac_path": SettingHome(SETTINGS, "_metaflac_path_edit"),
     "output_format": SettingHome(SETTINGS, "_format_combo"),

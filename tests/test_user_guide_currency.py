@@ -41,7 +41,6 @@ from platterpus.ui import settings_dialog
 _GUIDE_KEYWORDS: dict[str, str] = {
     "output_dir": "Output directory",
     "track_template": "file-name templates",
-    "disc_template": "file-name templates",
     "track_template_unknown": "file-name templates",
     "read_offset": "Read offset (samples)",
     "override_read_offset": "Apply this read offset to every rip",

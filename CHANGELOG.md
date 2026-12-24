@@ -25,6 +25,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **A disc nobody has listed is named after what you type** (TASKS R430, your choice of 2026-12-24). The titles you typed went into the tags only, and the files were `03 - Track 03.flac` whatever you wrote; now they name the files too, as in EAC, and a blank is still *Track 03*. The window that offers the rip says where to type them. **Track template (unknown)** in Settings works: it did nothing before. **Disc template (unknown)**, which did nothing either, is gone: the log and cue are named after the album and go beside the tracks. A pattern you had typed there yourself is kept, and from now on it is used.
 
+- **The *Disc template (.log/.cue)* setting is gone** (TASKS R431, your choice of 2026-12-24). It did nothing: no rip ever read it. The log and cue are where they always were, in the album's folder and named after the album, and a *Naming scheme* now fills the *Track template* alone. A settings file that still holds the old line loads as before.
+
 - **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
 
 - **The offer to submit a disc ID to MusicBrainz says to leave out a disc you made yourself**, as MusicBrainz asks (TASKS R420).

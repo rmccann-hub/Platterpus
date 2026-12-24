@@ -346,9 +346,7 @@ def test_a_stopped_track_is_not_read_again_by_the_securing_pass(
 def test_the_control_commits_at_44_px_and_says_why_it_is_greyed_out(
     qapp: QApplication,
 ) -> None:
-    controls = RipControls(
-        Config(output_dir="/music", track_template="t", disc_template="d")
-    )
+    controls = RipControls(Config(output_dir="/music", track_template="t"))
     button = controls._stop_track_button
     assert button.minimumHeight() >= COMMIT_HEIGHT_PX
     assert "&" in button.text()  # Alt+K, never a bare key

@@ -297,19 +297,19 @@ def test_one_bad_field_type_cannot_disarm_every_other_rule() -> None:
     config = Config()
     object.__setattr__(config, "library_dir", 5)  # the rule that used to raise
     config.track_template = "../../../../tmp/pwned/%t - %n"
-    config.disc_template = "/etc/cron.d/%d"
+    config.track_template_unknown = "/etc/cron.d/%d"
     config.read_offset = 999_999_999_999
 
     fields = {issue.field for issue in errors_only(validate_config(config))}
     assert "library_dir" in fields  # the bad type is itself reported…
     assert "track_template" in fields  # …and every later rule still ran
-    assert "disc_template" in fields
+    assert "track_template_unknown" in fields
     assert "read_offset" in fields
 
 
 @pytest.mark.parametrize(
     "field",
-    ["output_dir", "track_template", "disc_template", "metaflac_path"],
+    ["output_dir", "track_template", "track_template_unknown", "metaflac_path"],
 )
 def test_a_non_string_path_field_is_reported_not_skipped(field: str) -> None:
     """Isolating the rules is only half the fix: a rule that raises and is

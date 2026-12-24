@@ -155,7 +155,6 @@ def _arm_fake_rip(window: Any, tmp_path: Path) -> None:
         release_id="",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
     )
 
 
@@ -269,7 +268,6 @@ def test_start_forgets_the_last_rips_failure_report(
             release_id="",
             output_dir=tmp_path,
             track_template="t",
-            disc_template="d",
             unknown=True,
         )
     )

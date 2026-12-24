@@ -267,14 +267,17 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # 2026-12-24 (TASKS R430): the baseline's `set disc_template_unknown` went with
     # the setting, and Z12, once for each pass of the disc loop, types a title. Were
     # d71fcff1…, 2738 expanded; the one-disc file, which has no Z12, 4e024d9e…, 1239.
+    # Re-pinned the same day (TASKS R431): `set disc_template` and its `expect` went
+    # with that setting, from the baseline, M and, once per disc, Z20. Were
+    # 78f9245b…, 1250, 2743 expanded; the one-disc file f8547096…, 1238.
     "fullacceptance.txt": (
-        "78f9245b7e44acf9a1192eff499a85465ee64bb5451323b2eaaa1faa3d75ab18",
-        1250,
+        "2aa1c279da0d33e4884d2cdae8649e6bb6abd75415d268649850dddd8c8c1c55",
+        1247,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "f85470962e716eb43d6c19571c657bd2ac6482b0782524640d98ec1f2e7ea9d4",
-        1238,
+        "e7dd3bf9128aaf5bd8d5bcf7a661f3c475d4f2de57c8ef5fa4a3e70563b78922",
+        1235,
     ),
     "quickcheck.txt": (
         "d039b9ed236a867d6f0dd9a77acb7821c355a15eba116200017a886d27c8cc92",
@@ -501,7 +504,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2743),
+        ("full", "fullacceptance.txt", 2716),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),

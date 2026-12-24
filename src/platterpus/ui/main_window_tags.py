@@ -80,7 +80,6 @@ class TagViewMixin(MainWindowShared):
             release_id=release_id,
             output_dir=Path(),
             track_template="",
-            disc_template="",
             unknown=unknown,
         )
         metadata = self._rip_metadata_for(params)

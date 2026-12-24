@@ -177,7 +177,6 @@ def _worker_rip(
             release_id="",
             output_dir=root,
             track_template="%A/%d/%t - %n",
-            disc_template="%A/%d/%d",
         ),
     )
     finished: list[tuple[bool, str]] = []

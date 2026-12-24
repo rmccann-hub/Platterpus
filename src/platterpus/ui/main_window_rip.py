@@ -138,7 +138,7 @@ from platterpus.ui.main_window_helpers import (
     _dir_has_audio,
     ambiguous_overwrite_text,
     fidelity_summary,
-    free_album_folder_templates,
+    free_album_folder_template,
     known_album_folders,
 )
 from platterpus.ui.main_window_shared import MainWindowShared
@@ -1053,15 +1053,13 @@ class RipMixin(MainWindowShared):
             # (`--overwrite-existing`); no other answer gives it.
             return replace(params, overwrite_existing=True)
         if clicked is new_folder_btn:
-            disc_template, track_template = free_album_folder_templates(
+            track_template = free_album_folder_template(
                 Path(params.output_dir),
-                params.disc_template,
                 params.track_template,
                 metadata,
             )
             return replace(
                 params,
-                disc_template=disc_template,
                 track_template=track_template,
                 overwrite_existing=False,  # a free folder: nothing to replace
             )
@@ -1084,7 +1082,6 @@ class RipMixin(MainWindowShared):
             overwrite_existing=False,
             release_id="",
             track_template=self._config.track_template_unknown,
-            disc_template="",  # no backend reads one (`cyanrip_backend.rip`)
         )
         # Never silently overwrite a previous unknown disc's master: two different
         # discs left at "Unknown Album" name the same folder, so one that already
@@ -1095,8 +1092,8 @@ class RipMixin(MainWindowShared):
         folders = known_album_folders(output_dir, params.track_template, metadata)
         if not any(_dir_has_audio(folder) for folder in folders):
             return params
-        _disc, track_template = free_album_folder_templates(
-            output_dir, "", params.track_template, metadata
+        track_template = free_album_folder_template(
+            output_dir, params.track_template, metadata
         )
         return replace(params, track_template=track_template)
 

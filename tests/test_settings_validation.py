@@ -517,7 +517,6 @@ _BAD_VALUES: dict[str, object] = {
     "output_dir": "",  # empty
     "library_dir": "relative/not/absolute",  # optional, but non-empty must be absolute
     "track_template": "",  # empty
-    "disc_template": "/leading/slash",  # absolute
     "track_template_unknown": "a/../b",  # path traversal
     "metaflac_path": "/nowhere/metaflac",  # missing executable
     "read_offset": 99999,  # out of range
@@ -764,11 +763,7 @@ def test_cross_fs_hazards_clean_on_defaults() -> None:
     from platterpus.settings_validation import cross_fs_hazards
 
     cfg = Config()
-    for template in (
-        cfg.track_template,
-        cfg.disc_template,
-        cfg.track_template_unknown,
-    ):
+    for template in (cfg.track_template, cfg.track_template_unknown):
         assert cross_fs_hazards(template) == []
 
 

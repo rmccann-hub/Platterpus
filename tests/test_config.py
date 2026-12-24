@@ -335,16 +335,13 @@ def test_v1_untouched_templates_ride_chain_to_current_default(
     default on load."""
     config_file = _redirect_config(tmp_path, monkeypatch)
     config_file.write_text(
-        "schema_version = 1\n"
-        'track_template = "%A - %d/%t. %a - %n"\n'
-        'disc_template = "%A - %d/%A - %d"\n'
+        'schema_version = 1\ntrack_template = "%A - %d/%t. %a - %n"\n'
     )
 
     cfg = config_module.load()
 
     assert cfg.schema_version == SCHEMA_VERSION
     assert cfg.track_template == "%A/%d/%t - %n"
-    assert cfg.disc_template == "%A/%d/%d"
     # The unknown-disc template fills in from its default (absent in v1).
     assert cfg.track_template_unknown == "%A/%d/%t - %n"
 
@@ -380,6 +377,39 @@ def test_a_v9_unknown_disc_pattern_is_carried_to_one_that_works(
     assert "disc_template_unknown" not in caplog.text, "a setting we removed, warned of"
 
 
+@pytest.mark.parametrize(
+    ("version", "saved"),
+    [
+        (1, "%A - %d/%A - %d"),
+        (3, "%A/%d (%y)/%d"),
+        (9, "%A/%d/%d"),
+        (9, "/my own/%d"),
+    ],
+)
+def test_a_saved_disc_template_loads_without_a_warning(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    version: int,
+    saved: str,
+) -> None:
+    """TASKS R431: every settings file written before v10 carries this line, a
+    default, a scheme's or one somebody typed. No rip read it, so it is dropped
+    without a word, and nothing beside it is reset."""
+    config_file = _redirect_config(tmp_path, monkeypatch)
+    config_file.write_text(
+        f"schema_version = {version}\n"
+        'track_template = "mine/%t %n"\n'
+        f'disc_template = "{saved}"\n'
+    )
+    with caplog.at_level("WARNING"):
+        cfg = config_module.load()
+    assert not hasattr(cfg, "disc_template")
+    assert cfg.track_template == "mine/%t %n"
+    assert cfg.schema_version == SCHEMA_VERSION
+    assert "disc_template" not in caplog.text, "a setting we removed, warned of"
+
+
 def test_v2_cluttered_default_upgrades_to_clean_v3(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -387,16 +417,13 @@ def test_v2_cluttered_default_upgrades_to_clean_v3(
     album/artist + trailing date) auto-upgrades to the clean v3 default."""
     config_file = _redirect_config(tmp_path, monkeypatch)
     config_file.write_text(
-        "schema_version = 2\n"
-        'track_template = "%A/%d/%t - %n - %d - %A - %y"\n'
-        'disc_template = "%A/%d/%d"\n'
+        'schema_version = 2\ntrack_template = "%A/%d/%t - %n - %d - %A - %y"\n'
     )
 
     cfg = config_module.load()
 
     assert cfg.schema_version == SCHEMA_VERSION
     assert cfg.track_template == "%A/%d/%t - %n"
-    assert cfg.disc_template == "%A/%d/%d"
 
 
 def test_migration_preserves_custom_templates(
@@ -419,16 +446,13 @@ def test_v3_year_preset_upgrades_to_year_only_token(
     auto-upgrades to the year-only %Y form introduced in v4."""
     config_file = _redirect_config(tmp_path, monkeypatch)
     config_file.write_text(
-        "schema_version = 3\n"
-        'track_template = "%A/%d (%y)/%t - %n"\n'
-        'disc_template = "%A/%d (%y)/%d"\n'
+        'schema_version = 3\ntrack_template = "%A/%d (%y)/%t - %n"\n'
     )
 
     cfg = config_module.load()
 
     assert cfg.schema_version == SCHEMA_VERSION
     assert cfg.track_template == "%A/%d (%Y)/%t - %n"
-    assert cfg.disc_template == "%A/%d (%Y)/%d"
 
 
 def test_v3_year_preset_migration_leaves_custom_templates_alone(

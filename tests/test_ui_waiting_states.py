@@ -181,7 +181,6 @@ def test_a_cancelled_rip_says_where_and_offers_the_folder(
         release_id="",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         unknown=True,
     )
     window._rip_cancelled = True
