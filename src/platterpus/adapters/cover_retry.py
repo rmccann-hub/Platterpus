@@ -89,7 +89,7 @@ STATUSES_THAT_PASS: Final[frozenset[int]] = frozenset(
 
 #: ``Retry-After`` as a number of seconds. Nine digits are thirty years: enough to
 #: be refused by the budget, and short enough for ``int`` whatever is sent.
-_SECONDS: Final[re.Pattern[str]] = re.compile(r"\s*([0-9]{1,9})\s*")
+_SECONDS: Final[re.Pattern[str]] = re.compile(r"[0-9]{1,9}")
 
 #: Everything a fetch may raise that this project treats as "the request failed".
 FETCH_ERRORS: Final[tuple[type[Exception], ...]] = (
@@ -125,9 +125,9 @@ def retry_after_s(value: object, now: datetime | None = None) -> float | None:
     """
     if not isinstance(value, str):
         return None
-    seconds = _SECONDS.fullmatch(value)
+    seconds = _SECONDS.fullmatch(value.strip())
     if seconds is not None:
-        return float(seconds.group(1))
+        return float(seconds.group())
     try:
         when = email.utils.parsedate_to_datetime(value)
         if when.tzinfo is None:  # "-0000": UTC, with no local zone known

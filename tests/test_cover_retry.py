@@ -128,27 +128,46 @@ def _retry(clock: _Clock) -> CoverRetry:
 # --- what is asked again ------------------------------------------------------
 
 
+#: What each named failure really raises, built when the test asks for it.
+_FAILURES: dict[str, Callable[[], Exception]] = {
+    "reset": lambda: ConnectionResetError(104, "Connection reset by peer"),
+    "disconnected": lambda: http.client.RemoteDisconnected("closed connection"),
+    "cut short": lambda: http.client.IncompleteRead(b"x", 9),
+    "timeout": lambda: TimeoutError("timed out"),
+    "no name": lambda: urllib.error.URLError(socket.gaierror(-3, "Temporary failure")),
+    "wrong certificate": _wrong_certificate,
+    "bare certificate": lambda: ssl.SSLCertVerificationError(1, "verify failed"),
+    "bad address": lambda: http.client.InvalidURL("URL can't contain spaces"),
+    "no scheme": lambda: ValueError("unknown url type"),
+}
+
+
+def _failure(what: str | int) -> Exception:
+    """The exception for a name above, or for an HTTP status."""
+    return _status(what) if isinstance(what, int) else _FAILURES[what]()
+
+
 @pytest.mark.parametrize(
-    "failure",
+    "what",
     [
-        ConnectionResetError(104, "Connection reset by peer"),
-        http.client.RemoteDisconnected("Remote end closed connection"),
-        http.client.IncompleteRead(b"x", 9),
-        TimeoutError("timed out"),
-        urllib.error.URLError(socket.gaierror(-3, "Temporary failure")),
-        _wrong_certificate(),
-        ssl.SSLCertVerificationError(1, "certificate verify failed"),
-        _status(408),
-        _status(429),
-        _status(500),
-        _status(502),
-        _status(503),
-        _status(504),
+        "reset",
+        "disconnected",
+        "cut short",
+        "timeout",
+        "no name",
+        "wrong certificate",
+        "bare certificate",
+        408,
+        425,
+        429,
+        500,
+        502,
+        503,
+        504,
     ],
-    ids=repr,
 )
-def test_a_failed_connection_is_asked_again(clock: _Clock, failure: Exception) -> None:
-    archive = _Archive(failure, _JPEG)
+def test_a_failed_connection_is_asked_again(clock: _Clock, what: str | int) -> None:
+    archive = _Archive(_failure(what), _JPEG)
     retry = _retry(clock)
 
     assert retry.fetch(archive, _URL) == _JPEG
@@ -161,17 +180,12 @@ def test_a_failed_connection_is_asked_again(clock: _Clock, failure: Exception) -
 
 
 @pytest.mark.parametrize(
-    "answer",
-    [
-        *[_status(code) for code in (400, 401, 403, 404, 405, 410, 451, 501)],
-        http.client.InvalidURL("URL can't contain control characters"),
-        ValueError("unknown url type"),
-    ],
-    ids=repr,
+    "what", [400, 401, 403, 404, 405, 410, 451, 501, "bad address", "no scheme"]
 )
 def test_an_answer_that_will_not_change_is_not_asked_again(
-    clock: _Clock, answer: Exception
+    clock: _Clock, what: str | int
 ) -> None:
+    answer = _failure(what)
     archive = _Archive(answer, _JPEG)
     retry = _retry(clock)
 
@@ -261,6 +275,7 @@ def test_retry_after_reads_seconds_and_dates() -> None:
     now = datetime(2026, 12, 24, 12, 0, 0, tzinfo=UTC)
     read = cover_retry.retry_after_s
     assert read("7", now) == 7.0
+    assert read(" 7\t", now) == 7.0
     assert read("Thu, 24 Dec 2026 12:00:30 GMT", now) == 30.0
     assert read("Thu, 24 Dec 2026 12:00:30 -0000", now) == 30.0
     assert read("Thu, 24 Dec 2026 11:00:00 GMT", now) == 0.0
@@ -364,17 +379,13 @@ def test_a_picture_cut_short_is_a_failure_not_a_picture(
     assert cover_retry.worth_another_try(raised.value)
 
 
-@pytest.mark.parametrize(
-    "head",
-    [
-        b"Content-Length: %d\r\n\r\n" % len(_JPEG),
-        b"\r\n",  # no length given: the end of the connection is the end
-    ],
-)
+@pytest.mark.parametrize("says_its_length", [True, False])
 def test_a_whole_picture_is_returned(
-    monkeypatch: pytest.MonkeyPatch, head: bytes
+    monkeypatch: pytest.MonkeyPatch, says_its_length: bool
 ) -> None:
-    timeouts = _serve(monkeypatch, b"HTTP/1.1 200 OK\r\n" + head + _JPEG)
+    """Without a length, the end of the connection is the end of the picture."""
+    length = b"Content-Length: %d\r\n" % len(_JPEG) if says_its_length else b""
+    timeouts = _serve(monkeypatch, b"HTTP/1.1 200 OK\r\n" + length + b"\r\n" + _JPEG)
     assert _FETCH(_URL) == _JPEG
     assert _FETCH(_URL, 7.0) == _JPEG
     assert timeouts == [cover_art._TIMEOUT_S, 7.0]
