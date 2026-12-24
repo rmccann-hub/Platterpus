@@ -67,7 +67,10 @@ PER_STEP_S: Final[float] = 0.5
 
 #: Seconds the verbs that wait on something slow take, at their filed mean.
 VERB_COST_S: Final[dict[str, float]] = {
-    "cache-probe": 71.5,  # 2026-10-13: one probe, 71.5 s
+    # The median of the last 20 filed checks (2026-12-24, TASKS R172), of 46 that
+    # took 60.8 to 128.4 s: about 75 s or about 125 s, and since 0.7.110 34 of 40
+    # the longer; why is not known. It was 71.5 until then, one check of 2026-10-13.
+    "cache-probe": 125.0,
     "pick-release": 8.0,  # MusicBrainz's answer: 7.9 to 8.5 s median
     "expect-verification": 9.0,  # waits for the post-rip checks: 64 s over 7
     "expect-derived-output": 5.0,  # waits for the format copy: 15 s over 3

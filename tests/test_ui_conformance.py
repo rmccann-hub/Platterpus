@@ -48,6 +48,8 @@ is what fits and places every dialog that is not a `CenteredDialog`
 
 from __future__ import annotations
 
+import ast
+import functools
 import json
 import os
 import re
@@ -55,6 +57,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1432,214 +1435,360 @@ def _measure_states() -> dict[str, object]:
     return results
 
 
+#: How long one measuring process may take before it is stopped and reported. It
+#: needs about 11 s of CPU (2026-12-24), so this is a machine twenty times too busy,
+#: or a hang. Under pytest's own 300 s limit for a test (`pyproject.toml`), which
+#: ends the whole process: this one says which condition hung, and with what output.
+MEASURE_LIMIT_S: float = 240.0
+
+#: What starts one condition's measuring process: given the condition and the file
+#: its output goes to. A parameter so the sharing below can be tested without Qt.
+StartMeasuring = Callable[[str, Path], "subprocess.Popen[bytes]"]
+
+
 def _concurrent_measurements() -> int:
     """How many measuring processes this pytest process runs at once.
 
     Each one builds five main windows and a few hundred dialogs, about 200 MB at
     its peak (measured 2026-10-05; 144 MB before the message boxes joined the
     matrix). All 22 used to start together, and under `pytest -n auto` every
-    xdist worker that runs a matrix test builds its own matrix: four workers
-    times 22 processes on a 4-CPU, 16 GB machine. That ran out of memory. The
-    kernel killed workers, xdist replaced them, each replacement started 22
-    more, and the run did not end (153 orphaned processes, load average 166,
-    measured). So the CPUs are shared out instead, one process per CPU per
-    worker. Starting more than that never finished sooner; it only held more
-    memory at once.
+    xdist worker started its own 22: 88 processes on a 4-CPU, 16 GB machine. That
+    ran out of memory. The kernel killed workers, xdist replaced them, each
+    replacement started 22 more, and the run did not end (153 orphaned processes,
+    load average 166, measured). So it is one per CPU, and one per xdist worker:
+    there the other workers are the other CPUs' work. Starting more than that never
+    finished sooner; it only held more memory at once.
     """
     workers = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1") or "1")
-    return max(1, (os.cpu_count() or 2) // max(workers, 1))
+    return 1 if workers > 1 else max(1, os.cpu_count() or 2)
 
 
-def _collect(cond_id: str, proc: subprocess.Popen[str]) -> dict[str, dict[str, object]]:
-    """One condition's measurements, read off its finished process."""
-    marker = "MEASUREMENTS:"
-    try:
-        out, err = proc.communicate(timeout=300)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        out, err = proc.communicate()
-        raise AssertionError(
-            f"{cond_id}: the measurement hung\n{err[-3000:]}"
-        ) from None
-    assert proc.returncode == 0, (
-        f"{cond_id}: the measuring subprocess failed (exit {proc.returncode}):\n"
-        f"{out[-3000:]}\n{err[-3000:]}"
-    )
-    line = next((ln for ln in out.splitlines() if ln.startswith(marker)), None)
-    assert line is not None, f"{cond_id}: no measurements printed:\n{out[-3000:]}"
-    result: dict[str, dict[str, object]] = json.loads(line[len(marker) :])
-    return result
-
-
-def _run_all_conditions() -> dict[str, dict[str, dict[str, object]]]:
-    """Every window in every condition — one process each, a CPU's worth at a time.
-
-    A failure stops the others: a process left running after its test has
-    failed, or after pytest is killed mid-run, keeps its memory and its CPU
-    until it finishes on its own (`_concurrent_measurements` has the case).
-    """
-    shapes = {name: (width, height) for name, width, height in SCREENS}
-    tmp = Path(tempfile.mkdtemp())
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(SRC), str(REPO_ROOT / "tests")])
-    pending: list[tuple[str, dict[str, str]]] = []
-    for cond_id, screen, theme, scale in CONDITIONS:
-        width, height = shapes[screen]
-        config = tmp / f"{cond_id}.json"
-        spec = {
-            "name": screen,
-            "x": 0,
-            "y": 0,
-            "width": width,
-            "height": height,
-            "logicalDpi": 96,
-            "dpr": 1,
-        }
-        config.write_text(json.dumps({"screens": [spec]}), encoding="utf-8")
-        pending.append(
-            (
-                cond_id,
-                {
-                    **env,
-                    "QT_QPA_PLATFORM": f"offscreen:configfile={config}",
-                    "PLATTERPUS_UI_THEME": theme,
-                    "PLATTERPUS_UI_TEXT_SCALE": str(scale),
-                },
-            )
+def _start_measuring(cond_id: str, output: Path) -> subprocess.Popen[bytes]:
+    """Start the process that measures every window in one condition."""
+    _id, screen, theme, scale = next(c for c in CONDITIONS if c[0] == cond_id)
+    width, height = next((w, h) for name, w, h in SCREENS if name == screen)
+    spec = {
+        "name": screen,
+        "x": 0,
+        "y": 0,
+        "width": width,
+        "height": height,
+        "logicalDpi": 96,
+        "dpr": 1,
+    }
+    config = output.with_suffix(".screen.json")
+    config.write_text(json.dumps({"screens": [spec]}), encoding="utf-8")
+    env = {
+        **os.environ,
+        "PYTHONPATH": os.pathsep.join([str(SRC), str(REPO_ROOT / "tests")]),
+        "QT_QPA_PLATFORM": f"offscreen:configfile={config}",
+        "PLATTERPUS_UI_THEME": theme,
+        "PLATTERPUS_UI_TEXT_SCALE": str(scale),
+    }
+    # Into a file, not a pipe: several run at once and only one is waited for, and
+    # a pipe nobody is reading fills up and stops the process that writes to it.
+    with output.open("wb") as sink, output.with_suffix(".err").open("wb") as errors:
+        return subprocess.Popen(
+            [sys.executable, __file__, "--measure"],
+            stdout=sink,
+            stderr=errors,
+            env=env,
         )
-    limit = _concurrent_measurements()
-    measured: dict[str, dict[str, dict[str, object]]] = {}
-    running: dict[str, subprocess.Popen[str]] = {}
-    try:
-        while pending or running:
-            while pending and len(running) < limit:
-                cond_id, cond_env = pending.pop(0)
-                running[cond_id] = subprocess.Popen(
-                    [sys.executable, __file__, "--measure"],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                    env=cond_env,
-                )
-            oldest = next(iter(running))
-            measured[oldest] = _collect(oldest, running.pop(oldest))
-    finally:
-        for proc in running.values():
+
+
+class Measurements:
+    """Runs the measuring processes, and hands out one condition's answer at a time.
+
+    **Why no test asks for the whole matrix** (TASKS R406). Until 2026-12-24 one
+    fixture measured all 22 conditions, so the first test to use it paid for all of
+    them: about 240 s of CPU inside one test. Alone, four run at a time and it takes
+    a minute. Under `pytest -n auto` each worker runs one at a time, and it took
+    246 s with four workers (measured 2026-11-02) against pytest's 300 s limit for
+    one test, which ends the process. On a busier machine it went over, and the run
+    reported only that a worker had crashed in `[clipped_text]`, which was simply
+    the first rule in the list.
+
+    So a test is ONE condition with every rule applied to it, about 11 s of CPU, and
+    asks for nothing else. Spare slots start the conditions after it, so a run in
+    one process still takes about a minute.
+    """
+
+    def __init__(
+        self,
+        folder: Path,
+        at_once: int,
+        start: StartMeasuring = _start_measuring,
+        conditions: Sequence[str] = tuple(c[0] for c in CONDITIONS),
+        limit_s: float = MEASURE_LIMIT_S,
+    ) -> None:
+        self._folder: Path = folder
+        self._at_once: int = at_once
+        self._start: StartMeasuring = start
+        self._conditions: Sequence[str] = conditions
+        self._limit_s: float = limit_s
+        #: The processes started and not read yet, oldest first.
+        self._running: dict[str, subprocess.Popen[bytes]] = {}
+
+    def of(self, cond_id: str) -> dict[str, dict[str, object]]:
+        """Measure one condition, or finish it if it was started ahead of time."""
+        if cond_id not in self._running:
+            self._launch(cond_id)
+        after = self._conditions[self._conditions.index(cond_id) + 1 :]
+        for spare in after:
+            if len(self._running) >= self._at_once:
+                break
+            if spare not in self._running:
+                self._launch(spare)
+        return self._finish(cond_id)
+
+    def stop(self) -> None:
+        """End what is still running.
+
+        A process left running after its tests have finished keeps its memory and
+        its CPU until it ends on its own.
+        """
+        for proc in self._running.values():
             proc.kill()
-            proc.communicate()
-    return measured
+            proc.wait()
+        self._running.clear()
+
+    def _launch(self, cond_id: str) -> None:
+        self._running[cond_id] = self._start(cond_id, self._output(cond_id))
+
+    def _output(self, cond_id: str) -> Path:
+        return self._folder / f"{cond_id}.out"
+
+    def _finish(self, cond_id: str) -> dict[str, dict[str, object]]:
+        """Wait for one process and read what it measured, or say what went wrong."""
+        proc = self._running.pop(cond_id)
+        output = self._output(cond_id)
+        ended = "was still running and was stopped"
+        try:
+            code: int | None = proc.wait(timeout=self._limit_s)
+            ended = f"ended with exit code {code}"
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            code = None
+        said = output.read_text(encoding="utf-8", errors="replace")
+        errors = output.with_suffix(".err")
+        complaint = (
+            errors.read_text(encoding="utf-8", errors="replace")
+            if errors.exists()
+            else ""
+        )
+        marker = "MEASUREMENTS:"
+        line = next((ln for ln in said.splitlines() if ln.startswith(marker)), None)
+        assert code == 0 and line is not None, (
+            f"{cond_id}: the measuring process {ended} (limit {self._limit_s:.0f} s), "
+            f"and {'did not print' if line is None else 'printed'} its measurements:\n"
+            f"{said[-3000:]}\n{complaint[-3000:]}"
+        )
+        windows: dict[str, dict[str, object]] = json.loads(line[len(marker) :])
+        return windows
 
 
 @pytest.fixture(scope="module")
-def matrix() -> dict[str, dict[str, dict[str, object]]]:
-    return _run_all_conditions()
+def measurements(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Measurements]:
+    made = Measurements(
+        tmp_path_factory.mktemp("conformance"), _concurrent_measurements()
+    )
+    try:
+        yield made
+    finally:
+        made.stop()
 
 
-def _violations(
-    matrix: dict[str, dict[str, dict[str, object]]], rule: str
-) -> dict[str, list[str]]:
-    """``{"condition / window": [violation, ...]}`` for one rule, over everything."""
-    found: dict[str, list[str]] = {}
-    for cond_id, windows in matrix.items():
-        for window, report in windows.items():
-            hits = report["violations"][rule]  # type: ignore[index]  # JSON dict
-            if hits:
-                found[f"{cond_id} / {window}"] = hits  # type: ignore[assignment]  # JSON list
-    return found
-
-
-@pytest.mark.parametrize("rule", RULES)
-def test_every_window_passes_every_rule_in_every_condition(
-    matrix: dict[str, dict[str, dict[str, object]]], rule: str
-) -> None:
-    """The matrix itself: one assertion per rule, over all windows × conditions."""
-    found = _violations(matrix, rule)
-    assert not found, f"{rule}:\n" + json.dumps(found, indent=2)
-
-
-#: The least each rule must examine across the whole matrix. A rule that stopped
-#: finding its subject would otherwise pass by finding nothing. Set well under
-#: today's counts so ordinary edits to a window do not trip them.
+#: The least each rule must examine in EACH condition. A rule that stopped finding
+#: its subject would otherwise pass by finding nothing. Set well under the counts of
+#: 2026-12-24, beside each, so ordinary edits to a window do not trip them. They were
+#: totals over the whole matrix until that day; every one of these is stricter.
 FLOORS: dict[str, int] = {
-    "clipped_text": 300,
-    "window_fits_screen": 300,
-    # Every window in every condition: 22 conditions x well over 150 windows once
-    # the message boxes joined (2026-10-05). Set far under that, so it trips only
-    # when a population stops being measured, not when one box is removed.
-    "window_on_screen": 2000,
-    "scrolls_only_when_capped": 40,
-    # Run tests' three pages and the rip pane's two, in every condition, opened-on
-    # and switched-to: well over 200 when this rule was added (2026-11-30).
-    "tabs_sized_to_page": 100,
-    "text_contrast": 1000,
-    "button_floor": 500,
-    "cut_off_labels": 1000,
-    "duplicate_shortcuts": 200,
-    "unnamed_inputs": 200,
-    # The release picker's cells: 18 stand-in and 36 real-length cells per
-    # condition when this was written (2026-10-05); since C6 the same day, the
-    # track table's with a disc loaded too (20 to 52 a condition).
-    "cut_off_cells": 500,
+    "clipped_text": 100,  # 304
+    "window_fits_screen": 100,  # 138, every window; so is the next
+    "window_on_screen": 100,
+    "scrolls_only_when_capped": 15,  # 30
+    # Run tests' three pages and the rip pane's two, opened-on and switched-to.
+    "tabs_sized_to_page": 10,  # 27
+    "text_contrast": 250,  # 735
+    "button_floor": 100,  # 315
+    "cut_off_labels": 250,  # 820
+    "duplicate_shortcuts": 150,  # 512
+    "unnamed_inputs": 30,  # 95
+    # The release picker's cells, stand-in and real-length, and the track table's.
+    "cut_off_cells": 25,  # 50 on the smallest screens
 }
 
+#: The least number of track-table cells, in one condition, that the strict half of
+#: `cut_off_cells` must examine: `#`, Length and Status, the columns sized to the
+#: widest text they can ever hold. Two discs x at least 2 rows in view x 3 columns
+#: is 12, which is what the shortest screens show; set under it.
+MIN_TRACK_STRICT_CELLS: int = 10
 
-def test_every_rule_examined_real_subjects(
-    matrix: dict[str, dict[str, dict[str, object]]],
-) -> None:
-    assert set(FLOORS) == set(RULES), "a rule has no floor, or a floor no rule"
-    counts = {
-        rule: sum(
-            int(report["examined"][rule])  # type: ignore[index]  # JSON dict
-            for windows in matrix.values()
-            for report in windows.values()
-        )
-        for rule in RULES
-    }
-    short = {rule: n for rule, n in counts.items() if n < FLOORS[rule]}
-    assert not short, f"rules that examined too little: {short} (all: {counts})"
-    assert set(matrix) == {c[0] for c in CONDITIONS}, "a condition was not measured"
+
+@functools.cache
+def _expected_windows() -> frozenset[str]:
+    """Every window a condition must have measured, derived from the source.
+
+    Kept after the first call: working it out reads the source and takes a second,
+    and the source does not change during a run.
+    """
     from test_ui_message_box_conformance import expected_keys
 
-    expected = (
+    return frozenset(
         MEASURED
         | {"MainWindow", *STATES, *REAL_CYANRIP_WINDOWS}
         | {"ReleasePickerDialog[real-length releases]", *DISC_LOADED}
+        | {"RipperPickerDialog[8 rows]"}
         | _real_spec_keys()
         | expected_keys()
     )
-    for cond_id, windows in matrix.items():
-        missing = expected - set(windows)
-        assert not missing, f"{cond_id}: windows not measured: {sorted(missing)}"
 
 
-#: The least number of track-table cells, across the whole matrix, that the
-#: strict half of `cut_off_cells` must examine: `#`, Length and Status, the
-#: columns sized to the widest text they can ever hold. 22 conditions x 2 discs
-#: x at least 2 rows in view x 3 columns is 264 (2026-10-05); set under it.
-MIN_TRACK_STRICT_CELLS: int = 200
+def _rule_problems(windows: dict[str, dict[str, object]]) -> list[str]:
+    """Every rule a window breaks, and every rule that found too little to judge."""
+    problems: list[str] = []
+    for rule in RULES:
+        examined = 0
+        for window, report in windows.items():
+            examined += int(report["examined"][rule])  # type: ignore[index]  # JSON dict
+            hits = report["violations"][rule]  # type: ignore[index]  # JSON dict
+            if hits:
+                problems.append(f"{rule} / {window}: {json.dumps(hits)}")
+        if examined < FLOORS[rule]:
+            problems.append(
+                f"{rule}: examined only {examined} (floor {FLOORS[rule]}), so its "
+                "pass says nothing"
+            )
+    return problems
 
 
-def test_the_track_table_is_measured_with_a_disc_loaded(
-    matrix: dict[str, dict[str, dict[str, object]]],
-) -> None:
-    """C6: the track table's cells are examined, held to its design, and the
-    two cuts the design allows really occur in the population — so the
-    allowance is exercised, not merely written."""
+def _track_table_problems(windows: dict[str, dict[str, object]]) -> list[str]:
+    """C6: the track table's cells are examined, held to its design, and the two
+    cuts the design allows really occur, so the allowance is exercised and not
+    merely written."""
+    problems: list[str] = []
     strict = 0
     cuts: list[str] = []
-    for cond_id, windows in matrix.items():
-        for key in DISC_LOADED:
-            report = windows[key]
+    for key, report in windows.items():
+        by_design = report["track_cuts_by_design"]
+        if key in DISC_LOADED:
             strict += int(report["track_strict_cells"])  # type: ignore[call-overload]  # JSON int
-            cuts += report["track_cuts_by_design"]  # type: ignore[arg-type]  # JSON list
-        for key, report in windows.items():
-            if key not in DISC_LOADED:
-                assert not report["track_cuts_by_design"], (cond_id, key)
-    assert strict >= MIN_TRACK_STRICT_CELLS, (
-        f"only {strict} fixed-column track cells were examined"
-    )
-    assert any(cut.startswith("Title ") for cut in cuts), cuts
-    assert any(cut.startswith("Artist ") for cut in cuts), cuts
+            cuts += by_design  # type: ignore[arg-type]  # JSON list
+        elif by_design:
+            problems.append(f"{key}: cuts track text with no disc loaded: {by_design}")
+    if strict < MIN_TRACK_STRICT_CELLS:
+        problems.append(f"only {strict} fixed-column track cells were examined")
+    for column in TRACK_TABLE_DESIGNED_CUTS.values():
+        if not any(cut.startswith(f"{column} ") for cut in cuts):
+            problems.append(f"the track table never cut {column}, so: {cuts}")
+    return problems
+
+
+def _long_picker_problems(windows: dict[str, dict[str, object]]) -> list[str]:
+    """Future-proofing, asserted: eight rows scroll on a short screen."""
+    report = windows["RipperPickerDialog[8 rows]"]
+    _width, height = report["avail"]  # type: ignore[misc]  # JSON list of two ints
+    if height < 700 and int(report["scroll_range"]) <= 0:  # type: ignore[call-overload]  # JSON int
+        return ["eight rows in the version picker did not scroll on a short screen"]
+    return []
+
+
+def _problems(windows: dict[str, dict[str, object]]) -> list[str]:
+    """Everything wrong in one condition, all of it, so one run shows all there is."""
+    missing = sorted(_expected_windows() - set(windows))
+    if missing:
+        return [f"windows not measured: {missing}"]
+    return [
+        *_rule_problems(windows),
+        *_track_table_problems(windows),
+        *_long_picker_problems(windows),
+    ]
+
+
+@pytest.mark.parametrize("cond_id", [c[0] for c in CONDITIONS])
+def test_every_window_passes_every_rule_in_every_condition(
+    measurements: Measurements, cond_id: str
+) -> None:
+    """The matrix itself: one condition a test, over all windows × rules.
+
+    One test per condition and never one per rule: a rule's test would need every
+    condition measured, which is minutes of work in one test (`Measurements`).
+    """
+    problems = _problems(measurements.of(cond_id))
+    assert not problems, f"{cond_id}:\n" + "\n".join(problems)
+
+
+def _passing_windows() -> dict[str, dict[str, object]]:
+    """Measurements with nothing wrong in them, for the tests of the checks below."""
+    expected = _expected_windows()
+    windows: dict[str, dict[str, object]] = {
+        name: {
+            "examined": dict.fromkeys(RULES, 0),
+            "violations": {rule: [] for rule in RULES},
+            "track_cuts_by_design": [],
+        }
+        for name in expected
+    }
+    windows["MainWindow"]["examined"] = dict(FLOORS)
+    for name in DISC_LOADED:
+        windows[name]["track_strict_cells"] = MIN_TRACK_STRICT_CELLS
+        windows[name]["track_cuts_by_design"] = [
+            f"{column} cut" for column in TRACK_TABLE_DESIGNED_CUTS.values()
+        ]
+    windows["RipperPickerDialog[8 rows]"] |= {"avail": [960, 540], "scroll_range": 9}
+    return windows
+
+
+def test_the_matrix_has_every_condition() -> None:
+    """The floor under the sweep above: 14 screens as they are, two dark ones and
+    six at 150 % text. An empty list would run no test at all and stay green."""
+    ids = [c[0] for c in CONDITIONS]
+    assert len(ids) == len(set(ids)) >= 22, ids
+    assert {c[2] for c in CONDITIONS} == {"light", "dark"}
+    assert {c[3] for c in CONDITIONS} == {1.0, 1.5}
+
+
+def test_every_way_a_condition_can_fail_is_reported() -> None:
+    """A check that says "no problems" must be able to say otherwise."""
+    assert set(FLOORS) == set(RULES), "a rule has no floor, or a floor no rule"
+    assert _problems(_passing_windows()) == [], "premise: nothing is wrong here"
+
+    for rule in RULES:
+        broken = _passing_windows()
+        broken["AboutDialog"]["violations"][rule] = ["too small"]  # type: ignore[index]  # a dict
+        assert _problems(broken) == [f'{rule} / AboutDialog: ["too small"]']
+        idle = _passing_windows()
+        idle["MainWindow"]["examined"][rule] = FLOORS[rule] - 1  # type: ignore[index]  # a dict
+        (said,) = _problems(idle)
+        assert said.startswith(f"{rule}: examined only {FLOORS[rule] - 1}")
+
+    gone = _passing_windows()
+    del gone["AboutDialog"]
+    assert _problems(gone) == ["windows not measured: ['AboutDialog']"]
+
+    for change, expected in (
+        ({"track_strict_cells": 0}, "only 0 fixed-column track cells"),
+        ({"track_cuts_by_design": ["Artist cut"]}, "never cut Title"),
+        ({"track_cuts_by_design": ["Title cut"]}, "never cut Artist"),
+    ):
+        changed = _passing_windows()
+        for name in DISC_LOADED:
+            changed[name] |= change
+        (said,) = _problems(changed)
+        assert expected in said
+
+    undesigned = _passing_windows()
+    undesigned["MainWindow"]["track_cuts_by_design"] = ["Title cut"]
+    (said,) = _problems(undesigned)
+    assert "with no disc loaded" in said
+
+    stuck = _passing_windows()
+    stuck["RipperPickerDialog[8 rows]"]["scroll_range"] = 0
+    (said,) = _problems(stuck)
+    assert "did not scroll" in said
+    stuck["RipperPickerDialog[8 rows]"]["avail"] = [2560, 1440]
+    assert _problems(stuck) == [], "a tall screen has room for all eight"
 
 
 def test_the_track_table_allowance_is_the_design_and_no_wider() -> None:
@@ -1690,19 +1839,6 @@ def test_the_track_table_allowance_is_the_design_and_no_wider() -> None:
     assert track_table_cut_by_design(
         2, design(sections=moved, designed=(designed, earlier))
     )
-
-
-def test_a_long_picker_scrolls_instead_of_clipping(
-    matrix: dict[str, dict[str, dict[str, object]]],
-) -> None:
-    """Future-proofing, asserted: eight rows scroll on a short screen."""
-    for cond_id, windows in matrix.items():
-        report = windows["RipperPickerDialog[8 rows]"]
-        _w, height = report["avail"]  # type: ignore[misc]  # JSON list of two ints
-        if height < 700:
-            assert int(report["scroll_range"]) > 0, (  # type: ignore[call-overload]  # JSON int
-                f"{cond_id}: eight rows on a short screen did not scroll"
-            )
 
 
 def test_the_contrast_rule_would_catch_the_colours_that_shipped() -> None:
@@ -1852,6 +1988,119 @@ def test_the_matrix_measures_in_the_pinned_font(qapp: object) -> None:
     # And `_apply_condition` is what installs it — the subprocess's only path.
     source = Path(__file__).read_text(encoding="utf-8")
     assert "app.setFont(_measurement_font(text_scale))" in source
+
+
+# --- One condition at a time (TASKS R406) ------------------------------------
+
+
+class _Process:
+    """A measuring process that has already printed its output and ended."""
+
+    def __init__(self, code: int | None) -> None:
+        self.code = code
+        self.killed = False
+        self.waited = False
+
+    def wait(self, timeout: float | None = None) -> int:
+        self.waited = True
+        if self.code is None and not self.killed:
+            raise subprocess.TimeoutExpired("measure", timeout or 0)
+        return self.code or 0
+
+    def kill(self) -> None:
+        self.killed = True
+
+
+class _Starts:
+    """Stands in for `_start_measuring`; keeps every process it started."""
+
+    def __init__(
+        self, said: str = 'MEASUREMENTS:{"W": {}}', code: int | None = 0
+    ) -> None:
+        self.processes: dict[str, _Process] = {}
+        self._said = said
+        self._code = code
+
+    def __call__(self, cond_id: str, output: Path) -> subprocess.Popen[bytes]:
+        assert cond_id not in self.processes, f"{cond_id} was measured twice"
+        output.write_text(self._said, encoding="utf-8")
+        self.processes[cond_id] = _Process(self._code)
+        return self.processes[cond_id]  # type: ignore[return-value]  # a stand-in
+
+
+def test_a_condition_is_all_a_test_waits_for(tmp_path: Path) -> None:
+    """The bug: one test waited for all 22, and pytest's limit ended the worker."""
+    starts = _Starts()
+    made = Measurements(tmp_path, 2, starts, ("a", "b", "c", "d"))
+
+    assert made.of("a") == {"W": {}}
+    assert list(starts.processes) == ["a", "b"], "the spare slot started nothing"
+    assert starts.processes["a"].waited
+    assert not starts.processes["b"].waited, "asking for one condition waited for two"
+
+    # And each is measured once, whether it was started ahead of time or not.
+    for cond_id in ("b", "c", "d"):
+        assert made.of(cond_id) == {"W": {}}
+    assert list(starts.processes) == ["a", "b", "c", "d"]
+
+
+def test_no_test_asks_for_more_than_one_condition() -> None:
+    """Held from the file's side: a second test that used the measurements, or one
+    that looped over the conditions, would bring back minutes of work in one test."""
+    source = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    users = [
+        fn
+        for fn in source.body
+        if isinstance(fn, ast.FunctionDef)
+        and any(arg.arg == "measurements" for arg in fn.args.args)
+    ]
+    assert [fn.name for fn in users] == [
+        "test_every_window_passes_every_rule_in_every_condition"
+    ]
+    loops = (ast.For, ast.While, ast.comprehension)
+    # The body only: its `parametrize` line lists the conditions, as it should.
+    inside = [node for line in users[0].body for node in ast.walk(line)]
+    assert not any(isinstance(node, loops) for node in inside)
+
+
+def test_an_xdist_worker_runs_one_measurement_at_a_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """88 processes at once ran a 16 GB machine out of memory (2026-10-05)."""
+    monkeypatch.setattr(os, "cpu_count", lambda: 4)
+    monkeypatch.setenv("PYTEST_XDIST_WORKER_COUNT", "4")
+    assert _concurrent_measurements() == 1
+    monkeypatch.delenv("PYTEST_XDIST_WORKER_COUNT")
+    assert _concurrent_measurements() == 4
+
+
+@pytest.mark.parametrize(
+    ("said", "code", "expected"),
+    [
+        ("Traceback: the window did not build", 1, "exit code 1"),
+        ("nothing useful", 0, "did not print"),
+        ('MEASUREMENTS:{"W": {}}', -11, "exit code -11"),
+        ("Building AboutDialog", None, "was still running and was stopped"),
+    ],
+)
+def test_a_failed_measurement_says_how_and_what_was_printed(
+    tmp_path: Path, said: str, code: int | None, expected: str
+) -> None:
+    starts = _Starts(said, code)
+    with pytest.raises(AssertionError) as raised:
+        Measurements(tmp_path, 1, starts, ("a",)).of("a")
+    assert expected in str(raised.value) and said in str(raised.value)
+    assert starts.processes["a"].killed is (code is None)
+
+
+def test_what_was_started_ahead_of_time_is_stopped_with_the_tests(
+    tmp_path: Path,
+) -> None:
+    starts = _Starts()
+    made = Measurements(tmp_path, 3, starts, ("a", "b", "c"))
+    made.of("a")
+    made.stop()
+    assert [c for c, p in starts.processes.items() if p.killed] == ["b", "c"]
 
 
 if __name__ == "__main__" and "--measure" in sys.argv:

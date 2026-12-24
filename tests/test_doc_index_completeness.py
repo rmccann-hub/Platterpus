@@ -790,7 +790,8 @@ _LINE_CITATION = re.compile(r"(?P<doc>[a-z0-9-]+\.md):(?P<lines>\d[\d,\s-]*)")
 def test_no_prose_cites_a_generated_document_by_line_number() -> None:
     """**Measured drift, not a style preference.**
 
-    The former `cyanrip-known-issues.md` (now `docs/cyanrip-fork.md` Part E)
+    The former `cyanrip-known-issues.md` (archived as
+    `docs/archive/cyanrip-known-issues-2026-08-14.md`)
     carried three citations into
     `docs/cyanrip-consumer-contract.md` by line number, and on 2026-08-21 **all
     three were already wrong** — checked against the file as committed at

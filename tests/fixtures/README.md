@@ -49,6 +49,15 @@ says how to unpack the reports; regenerate it with that, never by hand. It is a
 table and not the 255 reports themselves because those are several megabytes and
 only seven numbers of each are used.
 
+## rig_cache_checks.tsv (added 2026-12-24)
+
+**How long each filed drive cache check took on the test rig**, oldest first: the
+report, the Platterpus version and the seconds of its `cache-probe` step, for every
+finished one in the script reports on the `evidence` branch up to 2026-12-23. A check
+that was blocked is left out. `tests/test_uiscript_step_costs.py` holds the run
+estimate's price for that step to the last 20. To add one, take the step whose
+`source` is `cache-probe` from the new run's script report (`elapsed_s`).
+
 ## cyanrip_cancelled_at_track_one.log (added 2026-09-11)
 
 **A real cyanrip log from a rip cancelled during track 1**, lifted verbatim from

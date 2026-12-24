@@ -54,6 +54,11 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R406 (2026-12-24): one test per screen, theme and text size, so no
+    # test carries the whole matrix; the floor counts the matrix.
+    "test_ui_conformance.py::test_every_window_passes_every_rule_in_every_condition": (
+        "test_the_matrix_has_every_condition"
+    ),
     # The fork's round 47 lap 1 S5 (2026-12-23): every form of `.40`'s `Lock at
     # exit:`, a table whose floor counts its six rows.
     "test_round47_dot40_lines.py::test_each_form_is_read_in_the_closing_block": (

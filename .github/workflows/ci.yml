@@ -1306,7 +1306,7 @@ jobs:
           python -m pip install --no-index --no-deps --no-build-isolation -e .
 
       # One process, no `-n`: the matrix runs its own measurements in parallel
-      # subprocesses, and its module fixture is then built exactly once. A file
+      # subprocesses, one per CPU, and one test reads one condition's. A file
       # that collected nothing makes pytest exit 5, so a renamed file fails here.
       - name: Run the UI conformance matrix
         env:

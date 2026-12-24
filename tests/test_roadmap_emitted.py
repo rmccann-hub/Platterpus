@@ -176,23 +176,37 @@ def test_the_json_is_the_data_the_block_shows() -> None:
         assert shown["counts"]["rows"] == len(step.rows)
 
 
+def _a_row_in_part(tasks: str) -> str:
+    """Any row the block lists as *in part*: what these tests close, to see it move.
+
+    Picked from the file and never named. Both tests named R346, and one R406 beside
+    it, until 2026-12-24, when closing R406 turned the suite red for a reason that
+    had nothing to do with the generator.
+    """
+    data = stored_json(committed(tasks, ROADMAP_BEGIN, ROADMAP_END))
+    assert isinstance(data, dict), "the roadmap block's JSON does not parse"
+    for step in data["steps"]:
+        for row, state in step["rows"].items():
+            if state == "in part" and tasks.count(f"| {row} | [~]") == 1:
+                return str(row)
+    pytest.skip("no row is in part: nothing to close")
+
+
 def test_the_date_moves_only_when_the_numbers_do() -> None:
     """A current block keeps its date (so ``--check`` cannot go stale at midnight);
     a changed row dates the numbers today."""
     tasks = emit_roadmap.TASKS_PATH.read_text(encoding="utf-8")
     assert _real("2099-01-01").tasks == tasks
-    assert "| R346 | [~]" in tasks, (
-        "this test's row moved; pick another row not yet done"
-    )
+    row = _a_row_in_part(tasks)
     changed = emit_roadmap.build(
-        tasks.replace("| R346 | [~]", "| R346 | [x]"),
+        tasks.replace(f"| {row} | [~]", f"| {row} | [x]"),
         emit_roadmap.PARITY_PATH.read_text(encoding="utf-8"),
         emit_roadmap.read_archive(),
         "2099-01-01",
     )
     block = committed(changed.tasks, ROADMAP_BEGIN, ROADMAP_END)
     assert '"counted": "2099-01-01"' in block
-    assert "R346 done" in block
+    assert re.search(rf"\b{row} done\b", block), row
 
 
 # --- Each kind fires, and nothing else does ------------------------------------
@@ -657,11 +671,13 @@ def test_the_hook_regenerates_the_real_block_in_the_same_commit(tmp_path: Path) 
     _git(repo, "add", ".")
     _git(repo, "commit", "-q", "--no-verify", "-m", "base")
     tasks = (repo / "TASKS.md").read_text(encoding="utf-8")
+    row = _a_row_in_part(tasks)
     (repo / "TASKS.md").write_text(
-        tasks.replace("| R346 | [~]", "| R346 | [x]"), encoding="utf-8"
+        tasks.replace(f"| {row} | [~]", f"| {row} | [x]"), encoding="utf-8"
     )
     _git(repo, "add", "TASKS.md")
     result = _hook(repo)
     assert result.returncode == 0, result.stderr
     staged = _git(repo, "show", ":TASKS.md")
-    assert "R346 done, R406 open" in staged, "the row is listed in its step as done"
+    assert re.search(rf"\b{row} done\b", staged), f"{row} is not listed as done"
+    assert not re.search(rf"\b{row} in part\b", staged), f"{row} is still in part"

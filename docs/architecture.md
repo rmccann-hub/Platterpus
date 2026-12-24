@@ -353,6 +353,8 @@ Worker mechanics, all demonstrated in `workers/`:
   the machine's default made it two verdicts on two machines (Inter failed
   three tests that DejaVu passed). The subprocess checks with `QFontInfo` that
   Qt really matched that family and refuses to measure in a substitute.
+  Each condition is one test with every rule applied to it (since 2026-12-24), so no
+  test carries more than one condition's work, about 11 s of CPU.
 - **One door per action.** An action reachable from two places has two places
   to go stale, and the second door is rarely maintained. Settings' "Check
   dependencies" and "Re-detect…" duplicated Setup & Updates buttons and were
@@ -1471,7 +1473,7 @@ opens?* If the honest answer is "whatever happened to be running", it is `open()
 
 **And the companion question: is anybody there to answer it?** An unattended
 `--run-script` session drives this same GUI, from under ten minutes (*Quick
-acceptance*) to about 18 to 28 hours (*Full acceptance*), much of it with nobody watching,
+acceptance*) to about 5 to 17 hours (*Full acceptance*; 11½ to 12½ measured on one disc alone), much of it with nobody watching,
 so anything that can raise a dialog must stand down for it — `app.py` does not arm
 the automatic ripper check when a script is in play. A modal in an unattended run
 does not merely annoy: it blocks the batch, and if answered it can change the
