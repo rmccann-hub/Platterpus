@@ -56,7 +56,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.config import Config
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget

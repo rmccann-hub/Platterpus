@@ -46,7 +46,7 @@ from platterpus.c2_result import C2Result
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_review import DriveReview
 from platterpus.drive_setup_stamp import SetupStamp
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 
 log = logging.getLogger(__name__)
 
@@ -310,8 +310,8 @@ class DriveProfile:
     # e.g. "/dev/sr0" — advisory display only, NEVER part of the key
     last_seen_device: str = ""
     last_seen_at: str = ""  # ISO-8601 UTC
-    # How fast this drive's first reads have been, folded over its own rips
-    # (`rip_estimate.fold`); the up-front time estimate rests on it. None until
+    # How fast this drive's first reads have been, the middle of its last few
+    # rips (`read_rate.ReadRate`); every time estimate rests on it. None until
     # the drive finishes a rip in Platterpus.
     read_rate: ReadRate | None = None
     # What the drive declared about itself at drive setup (TASKS R152): accurate

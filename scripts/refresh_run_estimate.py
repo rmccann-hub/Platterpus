@@ -22,26 +22,124 @@ than a second, or name a different set of sections, and says which. It changes
 nothing: the owner's runs feed the table in a commit of its own. A filed run
 on the ``evidence`` branch is read through its fixture
 (``tests/evidence_paths.py``) by the tests; this script takes paths.
+
+**The drive's reading speed** (TASKS R172). The estimate's other learned figure
+is how fast the rig's drive reads (``read_rate.MODEL_SEEDS`` and its ranges).
+It rests on every filed rip's first pass, some 250 reports of about 0.5 MB each,
+far too many to keep as fixtures, so their numbers are kept as one table:
+
+    git archive origin/evidence docs/handshake | tar x -C FOLDER --wildcards '*report.json'
+    python3 scripts/refresh_run_estimate.py --first-reads FOLDER \\
+        > tests/fixtures/rig_first_reads.tsv
+
+A row is one rip that finished, read each track once on its first pass, and was
+made by cyanrip ``platterpus.26`` or later (:data:`FIRST_FAST_BUILD`); only a
+report ``docs/evidence-manifest.tsv`` names is taken, so every row can be traced
+to a filed file. How many reports were left out, and why, goes to stderr.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import re
 import statistics
 import sys
 import tarfile
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT / "src"))
 
+from platterpus.read_rate import first_pass_sample  # noqa: E402
 from platterpus.uiscript.run_estimate import MEASURED_OTHER_S  # noqa: E402
 from platterpus.uiscript.run_timing import PERSON_VERBS, section_of  # noqa: E402
 
 #: The verbs the table leaves out: estimated, or read from the script, instead.
 LEFT_OUT: frozenset[str] = frozenset({"rip", "wait-for-rip", "wait"}) | PERSON_VERBS
+
+#: The first fork build that asks the drive about a changed disc at most once a
+#: second and not before every sector, which made it read about three times
+#: faster (its upstream ``7dbe56a``; our round 36 lap 9 S6 measured both).
+FIRST_FAST_BUILD = 26
+
+#: The table's columns. ``audio_s`` and ``read_s`` are what the drive profile
+#: would learn from the rip; ``elapsed_s`` is the whole rip, ``rereads`` how many
+#: tracks it read again afterwards.
+FIRST_READ_COLUMNS = (
+    "report",
+    "build",
+    "started_at",
+    "tracks",
+    "audio_s",
+    "read_s",
+    "elapsed_s",
+    "rereads",
+)
+
+
+def first_read_row(report: Mapping[str, object]) -> list[str] | str:
+    """One rip report's row (without its path), or why it has none."""
+
+    def block(name: str) -> Mapping[str, object]:
+        value = report.get(name)
+        return value if isinstance(value, Mapping) else {}
+
+    if block("outcome").get("status") != "success":
+        return "the rip did not finish, or it is not a rip's report"
+    build = re.search(r"platterpus\.(\d+)", str(report.get("log_creator") or ""))
+    if build is None or int(build[1]) < FIRST_FAST_BUILD:
+        return f"made by a build before platterpus.{FIRST_FAST_BUILD}"
+    speed = block("read_speed")
+    rerip = speed.get("secure_rerip")
+    mode = rerip.get("mode") if isinstance(rerip, Mapping) else None
+    if mode != "dynamic" or speed.get("final_secure_rerip_matches"):
+        return "its first pass read tracks more than once, or did not say"
+    raw = report.get("tracks")
+    tracks = [t for t in raw if isinstance(t, dict)] if isinstance(raw, list) else []
+    sample = first_pass_sample(SimpleNamespace(**track) for track in tracks)
+    timing = block("timing")
+    elapsed = timing.get("elapsed_seconds")
+    if sample is None or not isinstance(elapsed, int | float):
+        return "it carries no track times"
+    retried = speed.get("retried_tracks")
+    return [
+        build[1],
+        str(timing.get("started_at") or ""),
+        str(len(tracks)),
+        f"{sample[0]:.1f}",
+        f"{sample[1]:.1f}",
+        f"{elapsed:.0f}",
+        str(len(retried) if isinstance(retried, list) else 0),
+    ]
+
+
+def first_reads(folder: Path) -> tuple[list[list[str]], Counter[str]]:
+    """The table's rows from the reports under ``folder``, and what was left out.
+
+    The manifest says which reports are filed; the folder only has to hold them.
+    """
+    with (_REPO_ROOT / "docs" / "evidence-manifest.tsv").open(encoding="utf-8") as f:
+        filed = sorted({row["path"] for row in csv.DictReader(f, delimiter="\t")})
+    rows: list[list[str]] = []
+    left_out: Counter[str] = Counter()
+    for name in filed:
+        if not name.endswith("report.json"):
+            continue
+        path = folder / name
+        if not path.is_file():
+            left_out["filed, but not in the folder"] += 1
+            continue
+        found = first_read_row(load_report(path))
+        if isinstance(found, str):
+            left_out[found] += 1
+        else:
+            rows.append([name.removeprefix("docs/handshake/"), *found])
+    return rows, left_out
 
 
 def load_report(path: Path) -> dict[str, object]:
@@ -139,12 +237,24 @@ def render(found: Mapping[str, float]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument(
-        "runs", nargs="+", type=Path, help="report.json, its folder, or a bundle"
+        "runs", nargs="*", type=Path, help="report.json, its folder, or a bundle"
+    )
+    parser.add_argument(
+        "--first-reads", type=Path, help="print the drive's reading-speed table"
     )
     parser.add_argument(
         "--check", action="store_true", help="exit 1 if the table differs"
     )
     args = parser.parse_args(argv)
+    if args.first_reads is not None:
+        rows, left_out = first_reads(args.first_reads)
+        for why, count in left_out.most_common():
+            print(f"left out {count}: {why}", file=sys.stderr)
+        writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
+        writer.writerows([FIRST_READ_COLUMNS, *rows])
+        return 0 if rows else 2
+    if not args.runs:
+        parser.error("name at least one filed run, or --first-reads FOLDER")
     reports = []
     for path in args.runs:
         try:

@@ -5,25 +5,29 @@ estimate").
 2026-10-05 and 2026-09-30 Full runs carry their script, every step's time and the
 whole-disc rip's sector spans (``docs/handshake/artifactsround30/``, read through
 its fixtures under ``tests/fixtures/evidence/``). The
-estimate of each run's own script, from those track lengths and the rig's
-measured speed, must contain what the run actually took; the per-section table
-is re-derived from the 2026-10-05 report.
+estimate of each run's own script, from those track lengths and the speed the
+drive read at that day, must contain what the run actually took; the per-section
+table is re-derived from the 2026-10-05 report. Those runs were made by cyanrip
+builds that read three times slower than today's (TASKS R172), so today's figure
+is held to the four one-disc runs filed since.
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from evidence_paths import evidence, evidence_dir
 from test_uiscript_rip_verbs import _run_one, _window
 
-from platterpus import rip_estimate
+from platterpus import read_rate, rip_estimate
 from platterpus.config import Config
 from platterpus.uiscript import run_estimate as est
+from platterpus.uiscript import run_lengths, run_timing, section_history
 from platterpus.uiscript.report import Outcome, render
+from platterpus.uiscript.run_block import expand_run_blocks
 from platterpus.uiscript.runner import _STRUCTURAL_VERBS, MAX_WAIT_S, TICK_MS
 from platterpus.uiscript.script import parse
 
@@ -34,7 +38,7 @@ _REPO = Path(__file__).resolve().parent.parent
 #: only those, and this file reads their sector spans and timings.
 _FILED = evidence_dir("docs/handshake/artifactsround30")
 _ACCEPTANCE = _REPO / "src/platterpus/rig_scripts/fullacceptance.txt"
-_RIG = rip_estimate.seed_for("PIONEER BD-RW BDR-209D")
+_RIG = read_rate.seed_for("PIONEER BD-RW BDR-209D")
 _TICK = TICK_MS / 1000
 
 
@@ -50,6 +54,12 @@ def _lengths(report: dict[str, Any]) -> dict[int, float]:
         t["number"]: (t["end_sector"] - t["start_sector"] + 1) / 75
         for t in report["tracks"]
     }
+
+
+def _speed_that_day(report: dict[str, Any]) -> read_rate.ReadRate:
+    """The speed the drive read at in a filed whole-disc rip, as it would learn it."""
+    reading = sum(t["extraction_elapsed_seconds"] for t in report["tracks"])
+    return read_rate.fold(None, sum(_lengths(report).values()), reading)
 
 
 def _estimate(source: str, size: str = "full", **kw: Any) -> est.RunEstimate:
@@ -97,21 +107,83 @@ def test_the_measured_table_is_the_filed_runs() -> None:
 def test_each_filed_full_run_took_what_its_own_script_was_estimated_at(
     script_report: str, disc_report: str
 ) -> None:
-    """The estimate of the filed run's OWN script, at the rig's speed, contains
-    the wall time the run took (every step's time plus the runner's pause between
-    steps), and its main figure is within 10 % of it."""
+    """The estimate of the filed run's OWN script, at the speed the drive read at
+    that day, against the wall time the run took (every step's time plus the
+    runner's pause between steps): under the high bound, and the main figure no
+    more than a fifth below it. Below, because these runs re-read tracks 3 and 5
+    and nothing had yet been learned about how long that takes (R355)."""
     report = _load(script_report)
     assert report["run_size"] == "full" and not report["ended_reason"]
     actual = sum(s["elapsed_s"] for s in report["steps"]) + _TICK * len(report["steps"])
+    disc = _load(disc_report)
     figure = _estimate(
-        report["script_source"], track_lengths=_lengths(_load(disc_report))
+        report["script_source"],
+        track_lengths=_lengths(disc),
+        rate=_speed_that_day(disc),
     )
     assert figure.rips == figure.rips_estimated == 8
-    assert figure.low_s <= actual * 1.1 and figure.low_s >= actual * 0.9, (
-        figure.low_s,
-        actual,
-    )
+    assert actual * 0.8 <= figure.low_s <= actual * 1.1, (figure.low_s, actual)
     assert actual <= figure.high_s, (actual, figure.high_s)
+
+
+#: What the rig's four one-disc Full acceptance runs that finished took, in
+#: seconds, from each filed report's own ``timing.run_s``, with the middle speed
+#: of the five rips before it, from the app log filed beside it.
+_ONE_DISC_RUNS: Final[dict[str, tuple[float, float]]] = {
+    "artifactsround45/round45onediscscriptreport.json": (41376.4, 0.377),
+    "artifactsround46/round46onediscscriptreport.json": (43367.3, 0.377),
+    "artifactsround46/round46onedisc1222scriptreport.json": (44376.8, 0.325),
+    "artifactsround47/round47onedisc1223scriptreport.json": (43577.3, 0.377),
+}
+
+
+def _one_disc(rate: read_rate.ReadRate) -> est.RunEstimate:
+    """Today's one-disc script on the reference disc, on a machine with no history."""
+    from platterpus.uiscript import step_costs
+
+    text = _ACCEPTANCE.with_name("fullacceptanceonedisc.txt")
+    steps = expand_run_blocks(parse(text.read_text(encoding="utf-8"))).steps
+    return est.estimate_run(
+        steps,
+        run_size="full",
+        config=Config(),
+        track_lengths=step_costs.reference_lengths(),
+        rate=rate,
+        tick_s=_TICK,
+        wait_cap_s=MAX_WAIT_S,
+        section_factors=section_history.factors_for(steps),
+    )
+
+
+@pytest.mark.parametrize("report", _ONE_DISC_RUNS)
+def test_each_one_disc_run_took_what_it_is_now_estimated_at(report: str) -> None:
+    """TASKS R172 and R194. What the app had said for these four, before they
+    began: 5h 55m to 8h 55m, 13h 25m to 20h 5m, 9h 25m to 14h 10m, 9h 40m to 14h
+    30m, so two of the four ranges missed. All four are inside now, at the
+    drive's own speed and at the stand-in alike."""
+    took, multiple = _ONE_DISC_RUNS[report]
+    own = read_rate.ReadRate(1.0, multiple, 5, (multiple,) * 5)
+    low, high = est.figure_range(_one_disc(own))
+    assert low <= took <= high, (low / 3600, took / 3600, high / 3600)
+    fresh = _one_disc(run_lengths.speed_for(None))
+    low, high = est.figure_range(fresh)
+    assert low <= took <= high, (low / 3600, took / 3600, high / 3600)
+    # At the old stand-in, 1.05, this script comes to 32 hours.
+    assert fresh.low_s < 12 * 3600
+
+
+def test_the_range_is_wider_when_the_speed_is_not_the_drives() -> None:
+    """The stand-in's range has to cover the drive's fast state too, and only
+    the part of the figure that is reading depends on the drive."""
+    own = _one_disc(read_rate.ReadRate(1.0, 0.31, 5, (0.31,) * 5))
+    fresh = _one_disc(run_lengths.speed_for(None))
+    assert own.low_s == pytest.approx(fresh.low_s), "only the range may differ"
+    assert est.spread(own) == (run_timing.SPREAD_LOW, run_timing.SPREAD_HIGH)
+    low, high = est.spread(fresh)
+    assert rip_estimate.SEED_SPREAD[0] < low < run_timing.SPREAD_LOW
+    assert run_timing.SPREAD_HIGH < high < rip_estimate.SEED_SPREAD[1]
+    waits_only = _estimate("wait 90")
+    assert est.spread(waits_only) == pytest.approx(est.spread(own))
 
 
 def test_a_rip_with_no_track_lengths_is_unknown_not_zero() -> None:
@@ -127,6 +199,26 @@ def test_a_drive_with_no_measured_speed_is_unknown_not_zero() -> None:
     figure = _estimate("select-tracks 1\nrip", rate=None)
     assert figure.rips_estimated == 0
     assert "reading speed is not known" in est.describe(figure)
+
+
+def test_the_sentence_says_whose_speed_it_was_timed_at() -> None:
+    own = read_rate.ReadRate(1.0, 0.37, 286, (0.38, 0.37, 0.36, 0.38, 0.28))
+    said = est.describe(_estimate("select-tracks 1\nrip", rate=own))
+    assert "2.7x, this drive's own speed, the middle of its last 5 rips" in said, said
+    model = est.describe(_estimate("select-tracks 1\nrip", rate=_RIG))
+    assert "test rig measured for this drive model" in model, model
+    other = est.describe(
+        _estimate("select-tracks 1\nrip", rate=run_lengths.speed_for(None))
+    )
+    assert "test rig's speed: this drive has finished no rip" in other, other
+
+
+def test_the_learned_times_are_said_to_be_whose_they_are() -> None:
+    """The log said "what each took on the runs before" on 2026-12-23, on a
+    machine whose history had been cleared: the factor was the test rig's."""
+    source = "log --- R. x ---\nrun-size full\nselect-tracks 1\nrip"
+    logged = est.detail(_estimate(source, section_factors={"R": 2.27}))
+    assert "R x2.27" in logged and "or on the test rig's" in logged, logged
 
 
 def test_a_section_no_filed_run_had_is_priced_by_step_and_named_in_the_log() -> None:

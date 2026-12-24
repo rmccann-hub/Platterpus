@@ -162,7 +162,7 @@ def test_the_list_gives_each_tests_length_at_this_drives_speed(
 ) -> None:
     """TASKS R263: the length beside each test is worked out by the run estimate
     at the drive's own speed, so a faster drive's list says a shorter time."""
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     fast = ReadRate(3600.0, 1200.0, 4)  # reads at 3.0x
     screen = RunTestsDialog(
@@ -227,12 +227,13 @@ def test_a_row_says_the_same_figure_as_the_line_under_the_list(
     """TASKS R413, the owner's screen of 2026-12-22: the Full acceptance run's row
     said *about 8–13 h* and the line under it *11h 20m to 17h*. Both now walk the
     script on the same inputs: the drive's speed, its own section times, the disc
-    and the settings. The history here doubles one section of the run, so a row
-    that ignored it would say a shorter time."""
+    and the settings. The history here makes one section take four times the
+    model, more than the stand-in it replaces, so a row that ignored it would say
+    a shorter time."""
     import json
     from types import SimpleNamespace
 
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
     from platterpus.uiscript import estimate_verbs, run_lengths, section_history
     from platterpus.uiscript.run_block import expand_run_blocks
     from platterpus.uiscript.script import parse
@@ -246,7 +247,7 @@ def test_a_row_says_the_same_figure_as_the_line_under_the_list(
     assert keys, "the Full acceptance run has no section F to learn a time for"
     row = {
         "sections": [
-            {"code": keys[0].code, "title": keys[0].title, "ratio": 2.0},
+            {"code": keys[0].code, "title": keys[0].title, "ratio": 4.0},
         ]
     }
     learned = tmp_path / section_history.HISTORY_FILE_NAME
@@ -280,3 +281,63 @@ def test_a_row_says_the_same_figure_as_the_line_under_the_list(
     )
     words = run_lengths.duration_words(under, uncounted=full.uncounted)
     assert screen._prebuilt_list.item(0).text() == f"{full.title} — {words}"
+
+
+@pytest.mark.parametrize("state", ["another model", "the rig's model", "its own speed"])
+def test_a_row_and_the_line_under_it_use_one_speed_and_say_whose(
+    qapp: QApplication, tmp_path: Path, state: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R194: the list and the line under it are one figure from one speed,
+    in each of the three states a drive can be in. Until 2026-12-24 a drive of
+    another model had a length in the list over a line with *no total yet*, and
+    one of the rig's model had the rig's speed in the line, named, over a row
+    that did not say it was the rig's."""
+    from types import SimpleNamespace
+
+    from platterpus import read_rate
+    from platterpus.uiscript import run_lengths, section_history
+    from platterpus.uiscript.estimate_verbs import (
+        estimate_for_window,
+        run_estimate_for_window,
+    )
+    from platterpus.uiscript.run_block import expand_run_blocks
+    from platterpus.uiscript.script import parse
+
+    monkeypatch.setattr(section_history, "history_path", lambda: tmp_path / "none")
+    rate = {
+        "another model": None,
+        "the rig's model": read_rate.seed_for(read_rate.RIG_MODEL),
+        "its own speed": read_rate.fold(None, 3600.0, 1330.0),
+    }[state]
+    own = state == "its own speed"
+    full = prebuilt.PREBUILT_BY_NAME["full"]
+    text, problem = full.text()
+    assert not problem
+    window = SimpleNamespace(
+        _config=Config(), _track_table=None, _read_rate_for_current_drive=lambda: rate
+    )
+    screen = RunTestsDialog(
+        None,
+        config=Config(),
+        start=lambda _c: True,
+        edit=lambda _c: None,
+        read_rate=rate,
+        machine=run_lengths.ThisMachine.of([], {}, "", Config()),
+        scripts_dir=tmp_path,
+    )
+    row = screen._prebuilt_list.item(0).text()
+    steps = expand_run_blocks(parse(text)).steps
+    kwargs = {
+        "run_size": full.size,
+        "tick_s": run_lengths.TICK_S,
+        "wait_cap_s": run_lengths.MAX_WAIT_S,
+    }
+    under, _ = run_estimate_for_window(window, steps, **kwargs)
+    assert row == (
+        f"{full.title} — {run_lengths.duration_words(under, uncounted=full.uncounted)}"
+    )
+    line = estimate_for_window(window, steps, **kwargs)
+    assert "no total yet" not in line, line
+    assert ("test rig's speed" in row) is not own, row
+    assert ("this drive's own speed" in line) is own, line
+    assert ("test rig" in line) is not own, line

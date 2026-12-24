@@ -7,10 +7,12 @@
 #   Where it lives: INSIDE the app, since v0.6.32 — there is nothing to download.
 #                   Source: src/platterpus/rig_scripts/fullacceptance.txt
 #   What it costs:  it depends on the RUN SIZE you pick when it starts:
-#                     Quick     about 10 minutes  (does it still work?)
+#                     Quick     under 10 minutes  (does it still work?)
 #                     Standard  an hour or two    (is a normal rip right?)
-#                     Full      most of a day or more at the test rig's
-#                               recorded speed with every kind of disc
+#                     Full      most of a day, often overnight: 11 1/2 to
+#                               12 1/2 hours for the disc you start with
+#                               alone on the rig (four runs, 2026-12-10 to
+#                               23), and more with every kind of disc
 #                               it asks for and the rig's own disc to
 #                               start with (less with fewer discs, or
 #                               on another disc, whose rig sections are

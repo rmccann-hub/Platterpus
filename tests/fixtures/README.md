@@ -37,6 +37,18 @@ UTF-16/CRLF** — read it via `platterpus.parity.decode_log_bytes`, never
 `read_text("utf-8")` (a UTF-8 copy once hid a real decoding bug in the parity
 checker).
 
+## rig_first_reads.tsv (added 2026-12-24)
+
+**How fast the test rig's drive really read, one line per rip**: every first pass
+in the reports filed on the `evidence` branch for rounds 36 to 46 (cyanrip fork
+builds `.26` and later), as its tracks, seconds of audio, seconds of reading,
+the whole rip's seconds, and how many tracks it read again. `tests/test_rip_estimate.py` works out the
+estimate's stand-in speed and its range from it (TASKS R172, R194). Written by
+`python3 scripts/refresh_run_estimate.py --first-reads <folder>`, whose docstring
+says how to unpack the reports; regenerate it with that, never by hand. It is a
+table and not the 255 reports themselves because those are several megabytes and
+only seven numbers of each are used.
+
 ## cyanrip_cancelled_at_track_one.log (added 2026-09-11)
 
 **A real cyanrip log from a rip cancelled during track 1**, lifted verbatim from
@@ -182,7 +194,7 @@ documents (the interrupted sample carries one) at read time.
 
 ---
 
-*Last updated for Platterpus v0.7.136.*
+*Last updated for Platterpus v0.7.141.*
 
 ## attestation_v0660.sigstore.json + sigstore_trusted_root_20260925.json (added 2026-09-25)
 

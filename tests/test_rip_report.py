@@ -8,6 +8,7 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from evidence_paths import evidence
 
 from platterpus import rip_report
@@ -1978,6 +1979,27 @@ def test_a_hand_tuned_config_derives_custom_and_keeps_the_stale_preset_label() -
     settings = build_settings(replace(Config(), read_speed_mode="fixed"))
     assert settings["rip_goal"] == "custom"
     assert settings["rip_goal_stored"] == "fast_verified"
+
+
+def test_a_goal_the_settings_have_left_is_logged_once_and_not_as_a_fault(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The owner's test run of 2026-12-23 logged this as a warning after each of
+    22 rips: a script sets one setting after choosing a goal, on purpose. Every
+    report still keeps the stored label; the log says each pair once."""
+    from platterpus.config import Config
+
+    monkeypatch.setattr(rip_report, "_STALE_GOALS_SAID", set())
+    fixed = replace(Config(), read_speed_mode="fixed")
+    with caplog.at_level(logging.DEBUG, logger="platterpus.rip_report"):
+        for _rip in range(3):
+            assert build_settings(fixed)["rip_goal_stored"] == "fast_verified"
+        # Another pair is news again.
+        build_settings(replace(fixed, rip_goal="archival"))
+    said = [r for r in caplog.records if "the saved rip goal is" in r.message]
+    assert [r.levelno for r in said] == [logging.INFO] * 2, [r.message for r in said]
+    assert "'fast_verified'" in said[0].message and "'custom'" in said[0].message
+    assert "'archival'" in said[1].message
 
 
 def test_a_config_that_cannot_be_classified_falls_back_to_the_stored_label() -> None:

@@ -57,7 +57,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import ReadRate
 from platterpus.uiscript import blocks, run_sizes
 from platterpus.uiscript.find_script import packaged_scripts_dir
 
@@ -285,7 +285,7 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         "The Full acceptance run's quickest sections: does it still work?",
         run_sizes.QUICK,
         blocks.FULL_ORDER,
-        when="After an update, to see that a rip still works, in about ten minutes.",
+        when="After an update, to see that a rip still works, in under ten minutes.",
     ),
     # --- The four bundles (TASKS R260) ----------------------------------------
     PrebuiltTest(

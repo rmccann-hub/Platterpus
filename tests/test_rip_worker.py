@@ -2971,7 +2971,7 @@ def test_the_plan_states_a_time_estimate_and_the_status_uses_it_early(
     log too. With the drive's measured rate and every track's length known, the
     plan carries the figure; for the first seconds, before the live estimate can
     measure anything, the status line shows it."""
-    from platterpus.rip_estimate import ReadRate
+    from platterpus.read_rate import ReadRate
 
     params = replace(
         _params_with_lengths(tmp_path, [200_000, 400_000]),
@@ -2983,8 +2983,10 @@ def test_the_plan_states_a_time_estimate_and_the_status_uses_it_early(
     worker.start_rip()
     planned = [line for line in lines if "Time estimate" in line]
     assert planned, f"no estimate in the plan: {lines[:12]}"
-    # 600 s of audio at 2.0x is 300 s of reading, plus the overhead.
-    assert "about 5m" in planned[0] and "2.0x" in planned[0], planned[0]
+    # 600 s of audio at 2.0x is 300 s of reading, plus the overhead: 310 s, said
+    # as the range the drive's own speed has (0.7 to 1.4 of it), and whose it is.
+    assert "about 4m to 7m" in planned[0] and "2.0x" in planned[0], planned[0]
+    assert "this drive's own speed" in planned[0], planned[0]
     assert worker.estimate_seconds == pytest.approx(300.0 + 10.0)
 
     worker._started_monotonic = time.monotonic() - 2.0
@@ -5346,6 +5348,74 @@ def test_the_securing_pass_borrows_the_rippers_eta_only_where_we_have_none(
         "every 'measured' sample equals the ripper's own figure, so nothing here "
         "distinguishes a measurement from a passthrough"
     )
+
+
+def test_a_reads_opening_estimate_is_not_a_warning_and_is_said_once_a_pass(
+    qapp: QApplication,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The owner's run of 2026-12-23 logged "securing pass: computed 189720s
+    remaining" 116 times as warnings. Every one was cyanrip's own estimate at
+    0.00 % of a read, which it opens with on nearly every read, before we have
+    measured anything. It is noted once per pass, for a debug log."""
+    worker, clock, backend, _signals = _police_worker(tmp_path, monkeypatch)
+    reads = [
+        line
+        for _read in range(6)
+        for line in (
+            "Ripping track 5, progress - 0.00%, ETA - 52h 42m",
+            "Ripping track 5, progress - 0.01%, ETA - 27h 1m",
+            *(
+                f"Ripping track 5, progress - {pct:.2f}%, ETA - 40s"
+                for pct in range(4, 101, 8)
+            ),
+        )
+    ]
+    with caplog.at_level(logging.DEBUG, logger=rip_worker_module.__name__):
+        for said in (1, 2):  # twice: a second pass says it again, once
+            _run_pass(
+                worker,
+                backend,
+                clock,
+                reads,
+                pass_kind=rip_worker_module._PASS_REFIX,
+                only_tracks=(5,),
+                output_dir=tmp_path / "refix-tmp",
+            )
+            noted = [r for r in caplog.records if "no time is shown" in r.message]
+            assert [r.levelno for r in noted] == [logging.DEBUG] * said
+            assert "cyanrip's own opening estimate is 189720s" in noted[-1].message
+    held = [s for s in _securing_samples(worker) if s["state"] == "securing_held"]
+    assert len(held) >= 12, "the reads never opened with a refused estimate"
+
+
+def test_a_time_left_we_worked_out_ourselves_and_refused_is_a_warning(
+    qapp: QApplication,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The other kind, kept loud: our own figure can only leave the range when a
+    percentage is wrong, so quietening cyanrip's must not quieten ours."""
+    worker, clock, backend, _signals = _police_worker(tmp_path, monkeypatch)
+    with caplog.at_level(logging.DEBUG, logger=rip_worker_module.__name__):
+        _run_pass(
+            worker,
+            backend,
+            clock,
+            [
+                f"Ripping track 5, progress - {pct:.2f}%, ETA - 40s"
+                for pct in range(80, 131, 5)
+            ],
+            pass_kind=rip_worker_module._PASS_REFIX,
+            only_tracks=(5,),
+            output_dir=tmp_path / "refix-tmp",
+        )
+    noted = [r for r in caplog.records if "no time is shown" in r.message]
+    assert [r.levelno for r in noted] == [logging.WARNING], [r.message for r in noted]
+    assert "we computed -" in noted[0].message
 
 
 _PROVIDER_CONTRACT = (

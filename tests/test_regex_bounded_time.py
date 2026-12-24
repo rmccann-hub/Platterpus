@@ -285,9 +285,11 @@ def _seconds_per_search(
     an inline call is measured the way its call site runs it.
 
     ``rounds`` is lowered to 1 only by the lead-in screen, which times about thirty
-    times as many inputs as the original sweep. A screen may read high on noise;
-    it can never read low, and every pattern it flags is re-measured at a larger
-    size with the full rounds before anything fails (``_confirm_at_scale``).
+    times as many inputs as the original sweep. A screen may read high on noise,
+    and every pattern it flags is re-measured on a longer line, many times, before
+    anything fails (``_confirm_at_scale``). It reads low only where the SHORTER
+    input alone was slowed, by two times or more for a quadratic pattern, and on
+    every one of that pattern's inputs.
     """
     run = getattr(compiled, how)
     best = float("inf")
@@ -607,9 +609,23 @@ def _series(attempts: list[Growth]) -> str:
 #: CSV row that started this file, the longer line would take about a minute.
 _STALL_S = 0.1
 
-#: How many times a suspect's larger-scale growth is measured before it is
-#: believed. Each is a fresh pair of timings; the LOWEST ratio is the verdict.
-_CONFIRM_ATTEMPTS = 3
+#: How much longer a suspect's second input is than its first, and the growth over
+#: which it is then a finding. The limit is the same line the first look draws, a
+#: cost that grows as the length to the power of one and a half (8x for 4x): 16x
+#: for a linear pattern, 256x for a quadratic one, and 64x halfway between.
+#:
+#: **Why sixteen and not four** (TASKS R406). The thread's CPU clock leaves out the
+#: time a test waits for a core, but not the time it is slowed on one: a core shared
+#: with another program does two or three times less in the same CPU second. Every
+#: false alarm this file has had read 8.3x to 8.9x for a linear pattern, which is 4x
+#: slowed by two, and one here on 2026-12-24 read 11.6x. At 4x that is all it takes
+#: to cross the line; at 16x the same slowing reads 32x to 48x and stays under it.
+_CONFIRM_SCALE = 16
+_CONFIRM_GROWTH = float(_CONFIRM_SCALE) ** 1.5
+
+#: How many times the two inputs are timed, one after the other in turn, before a
+#: suspect is believed. The verdict compares the FASTEST reading of each.
+_CONFIRM_ROUNDS = 15
 
 
 def _confirm_at_scale(
@@ -627,30 +643,37 @@ def _confirm_at_scale(
     way to 32,000 characters. A genuinely super-linear pattern grows at least as
     fast at the larger pair, so this is a stronger second witness, not a weaker
     threshold.
+
+    **The two inputs take turns, and each is judged by its fastest turn.** Load
+    can only slow a search, so the fastest of many is the honest cost, and taking
+    turns every millisecond means a busy spell slows both or neither. Until
+    2026-12-24 one size was timed whole and then the other, so a spell that began
+    between them made a linear pattern look steep (TASKS R406:
+    `record_drive_declared._HEX`, 0.26 ms at 8,000 characters against its idle
+    0.13). It stops at the first turn after which the ratio is under the line;
+    a real offender never is.
     """
     if first_large_s >= _STALL_S:
         return True, first_large_s / _STALL_S, first_large_s
     compiled = re.compile(pattern)
-    # THE LOWEST OF UP TO `_CONFIRM_ATTEMPTS` RATIOS, the rule each timing
-    # already follows (`_TIMING_ROUNDS`): noise only ever inflates a ratio, so
-    # the smallest reading is the honest one, and a real offender is over the
-    # line on every attempt (a quadratic grows ~16x per 4x). One attempt that
-    # stays under the line clears the pattern. Before this, one noisy
-    # confirmation failed a run: PR #424's py3.13 leg (2026-11-02) read
-    # `scripts/handshake.py:2824` at 8.6x, then 8.3x at 0.34 ms, a pattern
-    # whose every position fails in a few steps (TASKS R90).
-    lowest = (float("inf"), 0.0)
-    for _ in range(_CONFIRM_ATTEMPTS):
-        base = _seconds_per_search(compiled, _text(shape, _LARGE), how=how)
-        bigger = _seconds_per_search(
-            compiled, _text(shape, _LARGE * 4), enough_s=0.25, how=how
+    base = bigger = ratio = float("inf")
+    # A longer line in two steps: a search that is already a stall at 4x is not
+    # timed at 16x, where a quadratic one would take another sixteen times as long.
+    step = _text(shape, _LARGE * 4)
+    longer = _text(shape, _LARGE * _CONFIRM_SCALE)
+    at_step = _seconds_per_search(compiled, step, how=how, rounds=1)
+    if at_step >= _STALL_S:
+        return True, at_step / max(first_large_s, 1e-12), at_step
+    for _ in range(_CONFIRM_ROUNDS):
+        base = min(
+            base,
+            _seconds_per_search(compiled, _text(shape, _LARGE), how=how, rounds=1),
         )
+        bigger = min(bigger, _seconds_per_search(compiled, longer, how=how, rounds=1))
         ratio = bigger / max(base, 1e-12)
-        if ratio < lowest[0]:
-            lowest = (ratio, bigger)
-        if ratio <= _MAX_GROWTH:
+        if ratio <= _CONFIRM_GROWTH or bigger >= _STALL_S:
             break
-    return lowest[0] > _MAX_GROWTH, lowest[0], lowest[1]
+    return ratio > _CONFIRM_GROWTH or bigger >= _STALL_S, ratio, bigger
 
 
 def _fill_only_shapes(_pattern: str) -> Sequence[Shape]:
@@ -762,8 +785,8 @@ def _assert_every_pattern_is_roughly_linear(
                 f"    pattern: {pattern!r}, timed by .{how}\n"
                 f"    on {lead!r} + a run of {fill!r} + {tail!r}, a 4x longer run "
                 f"cost {first_ratio:.1f}x more at {_SMALL}->{_LARGE} chars, then "
-                f"{second_ratio:.1f}x at {_LARGE}->{_LARGE * 4} "
-                f"({second_s * 1000:.2f} ms)"
+                f"{second_ratio:.1f}x on a line up to {_CONFIRM_SCALE}x longer than "
+                f"{_LARGE} ({second_s * 1000:.2f} ms)"
             )
 
     assert not confirmed, (
@@ -1629,28 +1652,89 @@ def test_the_timings_do_not_count_time_spent_off_the_cpu() -> None:
     assert total > 0
 
 
-def test_a_suspect_is_confirmed_only_when_every_attempt_grows(
+class _Core:
+    """A stand-in for the machine: what a search costs, and how a core slows it.
+
+    ``cost`` is the honest seconds for a run of ``n`` characters; ``slowed`` says,
+    for the reading being taken, how many times slower the core is just then. The
+    rule is what is tested here, not this machine's load.
+    """
+
+    def __init__(
+        self, cost: Callable[[int], float], slowed: Callable[[int, int], float]
+    ) -> None:
+        self.cost = cost
+        self.slowed = slowed
+        self.readings: list[int] = []
+
+    def seconds(self, _compiled: object, text: str, **_how: object) -> float:
+        self.readings.append(len(text))
+        return self.cost(len(text)) * self.slowed(len(self.readings), len(text))
+
+
+def _linear_s(n: int) -> float:
+    """What `record_drive_declared._HEX` costs here: 16 ns a character."""
+    return n * 16e-9
+
+
+def _quadratic_s(n: int) -> float:
+    """The mildest quadratic that is judged at all: 10 us at ``_LARGE``."""
+    return _JUDGE_FLOOR_S * (n / _LARGE) ** 2
+
+
+@pytest.mark.parametrize(
+    ("what", "slowed"),
+    [
+        # The reading of 2026-12-21 (TASKS R406): every search of the long line
+        # took twice its idle time, and no search of the short one did. 4x became
+        # 8.3x, over the line three times out of three.
+        ("the long line twice as slow", lambda _i, n: 2.1 if n > _LARGE else 1.0),
+        ("the long line three times", lambda _i, n: 3.0 if n > _LARGE else 1.0),
+        # A busy spell of any strength that ends: the fastest turns decide.
+        ("a long busy spell", lambda i, n: 40.0 if n > _LARGE and i < 20 else 1.0),
+        ("a slow machine throughout", lambda _i, _n: 25.0),
+    ],
+)
+def test_a_busy_core_cannot_make_a_linear_pattern_a_finding(
+    monkeypatch: pytest.MonkeyPatch,
+    what: str,
+    slowed: Callable[[int, int], float],
+) -> None:
+    core = _Core(_linear_s, slowed)
+    monkeypatch.setitem(globals(), "_seconds_per_search", core.seconds)
+    confirmed, ratio, _s = _confirm_at_scale("x", _SPACES, "search", 1e-4)
+    assert not confirmed, f"{what}: a linear pattern read {ratio:.0f}x"
+    assert len(core.readings) >= 3, "nothing was timed"
+
+
+@pytest.mark.parametrize(
+    ("what", "slowed"),
+    [
+        ("an idle core", lambda _i, _n: 1.0),
+        # The direction that could hide one: the short line slowed on every turn.
+        ("the short line three times as slow", lambda _i, n: 3.0 if n <= _LARGE else 1),
+        ("one lucky turn", lambda i, _n: 0.7 if i == 5 else 1.0),
+    ],
+)
+def test_a_busy_core_cannot_hide_a_quadratic_pattern(
+    monkeypatch: pytest.MonkeyPatch,
+    what: str,
+    slowed: Callable[[int, int], float],
+) -> None:
+    core = _Core(_quadratic_s, slowed)
+    monkeypatch.setitem(globals(), "_seconds_per_search", core.seconds)
+    confirmed, ratio, _s = _confirm_at_scale("x", _SPACES, "search", 1e-4)
+    assert confirmed, f"{what}: a quadratic pattern read only {ratio:.0f}x"
+    # Believed only after every turn, since no turn was slow enough to be a stall.
+    assert len(core.readings) == 1 + 2 * _CONFIRM_ROUNDS, core.readings
+
+
+def test_a_pattern_already_stalling_at_four_times_is_not_timed_at_sixteen(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """TASKS R90, PR #424's py3.13 leg (2026-11-02): one noisy confirmation
-    failed a run. Noise only inflates a ratio, so the lowest reading decides,
-    and a reading under the line clears the pattern; a real offender is over
-    it every time. The timer is replaced by fixed readings so the rule itself
-    is tested, not the runner's load."""
-    import test_regex_bounded_time as sweep
-
-    def readings(*ratios: float) -> None:
-        # Each attempt times the `_LARGE` text, then the 4x one.
-        seq: list[float] = []
-        for ratio in ratios:
-            seq += [1e-4, ratio * 1e-4]
-        it = iter(seq)
-        monkeypatch.setattr(sweep, "_seconds_per_search", lambda *a, **k: next(it))
-
-    shape = sweep._FILL_ONLY[0]
-    readings(8.6, 3.9)  # a noisy reading, then a linear one
-    confirmed, ratio, _ = sweep._confirm_at_scale("x", shape, "search", 1e-3)
-    assert not confirmed and ratio == pytest.approx(3.9)
-    readings(16.0, 9.0, 15.0)  # a real offender: over the line every time
-    confirmed, ratio, _ = sweep._confirm_at_scale("x", shape, "search", 1e-3)
-    assert confirmed and ratio == pytest.approx(9.0)
+    """Else confirming the CSV row that started this file would take minutes."""
+    core = _Core(lambda n: 0.02 * (n / _LARGE) ** 2, lambda _i, _n: 1.0)
+    monkeypatch.setitem(globals(), "_seconds_per_search", core.seconds)
+    confirmed, _ratio, seconds = _confirm_at_scale("x", _SPACES, "search", 0.02)
+    assert confirmed and seconds == pytest.approx(0.32)
+    assert core.readings == [_LARGE * 4]

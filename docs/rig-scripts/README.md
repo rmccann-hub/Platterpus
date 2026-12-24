@@ -76,8 +76,8 @@ the acceptance run's own verbs: completion, the post-rip checks, `-l` sent and
 `partial` (one track is not a disc, so CTDB must decline), tags, cover art and
 `rig-check`. The run's own bundle is the one file to send. Its length is held
 by `tests/test_rig_scripts.py`, which costs the rip with the app's own
-estimator over the reference disc's committed track lengths: about 3m20s for
-the rip, and the 1800 s wait covers the worst case of every re-read up to the
+estimator over the reference disc's committed track lengths: about a minute for
+the rip at the drive's speed since the fork's `.26` (it was 3m20s before), and the 1800 s wait covers the worst case of every re-read up to the
 retry ceiling (about 19 minutes). A pass means *worth starting the Full acceptance run*,
 never *the Full acceptance run passed*.
 
@@ -106,7 +106,7 @@ MusicBrainz knows, section E stops the run in its first minutes and says why.
 
 ## The T1-only path: `securereread.txt`
 
-**T1 alone, about 3 to 3½ hours — measured, not estimated.** This said *"about 2–2.5 hours"* until v0.6.37, and the script under it budgeted three hours for the wait. Both came from the same wrong model: a whole-disc pass on this rig is 50–70 minutes *without* the secure re-read, and uniform `-Z 2` reads every track at least twice. The 2026-09-03 run measured **3h05m** and **3h07m** for the two whole-disc uniform re-reads it did, and the section that allowed 10800s timed out at 10800.1s with a track still re-reading. Budget the afternoon, not the lunch break. Use this rather than the full file when the only
+**T1 alone, about two hours on the rig's reference disc (3 to 3½ hours on builds before the fork's `.26`) — measured, not estimated.** This said *"about 2–2.5 hours"* until v0.6.37, and the script under it budgeted three hours for the wait. Both came from the same wrong model: a whole-disc pass on this rig is 50–70 minutes *without* the secure re-read, and uniform `-Z 2` reads every track at least twice. The 2026-09-03 run measured **3h05m** and **3h07m** for the two whole-disc uniform re-reads it did, and the section that allowed 10800s timed out at 10800.1s with a track still re-reading. Since the fork's `.26` (round 36) the same drive reads about three times as fast: the same uniform re-read took 1 h 57 min in the Full acceptance run of 2026-12-23, and Run tests lists this test as about 35 min to 2 h at the test rig's speed. Use this rather than the full file when the only
 thing outstanding is the whole-disc uniform secure re-read.
 
 ```sh
@@ -126,7 +126,7 @@ the test did not get to measure anything.
 
 ## Track 3 after track 2: `track3abba.txt`
 
-**About 1 h 10 min to 1 h 50 min at the test rig's speed, by the app's own
+**About 12 to 40 minutes at the test rig's speed, by the app's own
 estimate; twelve rips of track 3 of the reference disc.** In the owner's Full acceptance runs, track 3 read wrong
 whenever it was ripped straight after track 2 and right when ripped alone
 (TASKS R123). This script varies one thing at a time, as the fork's round 37
@@ -147,7 +147,7 @@ run's own bundle is the one file to send: its transcript holds every result.
 
 ## Drive mode and session: `drivemode.txt`
 
-**About 47 minutes to 1 h 10 min at the test rig's speed, as Run tests works it
+**About 8 to 27 minutes at the test rig's speed, as Run tests works it
 out; twelve rips: track 5 and track 3 alone, alternating, three early and three late
 in the session.** Round 38's research found two candidate causes for tracks 3 and 5
 of the reference disc reading differently between sessions on one drive: the
@@ -175,7 +175,7 @@ findings it serves: `docs/eac-parity.md` Part G.
 
 ## Drive speed: `drivespeed.txt`
 
-**About 1 h 25 min to 2 h 10 min at the test rig's speed, as Run tests works it out;
+**About 14 to 48 minutes at the test rig's speed, as Run tests works it out;
 eighteen rips.** Track 3 of the reference disc reads
 right in some sessions and wrong in others, and the drive picks its own read speed
 (Pioneer's default *Quiet Mode*: slow after insertion, then "depending on the
@@ -410,7 +410,7 @@ ends, something else set it, and that matters before the next disc.
 Dialog sizing is **screenshots, not assertions** — clipping is a fact about the
 operator's real font size and DPI, and nothing in the script can see it.
 
-About 16 to 24 minutes at the test rig's speed, as Run tests works it out. It rips a
+About 9 to 29 minutes at the test rig's speed, as Run tests works it out. It rips a
 handful of tracks twice, never the whole disc.
 (It was 25–40 while section C ran the cache probe; dropping that step is where
 the difference went.)

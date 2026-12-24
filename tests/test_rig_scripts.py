@@ -3384,7 +3384,7 @@ def test_the_quick_check_is_quick_on_the_reference_disc() -> None:
     wait covers the worst case, every re-read up to the retry ceiling."""
     import json
 
-    from platterpus import rip_estimate
+    from platterpus import read_rate
     from platterpus.uiscript import run_estimate
     from platterpus.uiscript.runner import MAX_WAIT_S, TICK_MS
 
@@ -3402,7 +3402,7 @@ def test_the_quick_check_is_quick_on_the_reference_disc() -> None:
     assert 1 < track < max(tracks), "the quick check's track touches a disc edge"
     assert tracks[track]["accuraterip_verified"] is True
 
-    rate = rip_estimate.seed_for("PIONEER BD-RW BDR-209D")
+    rate = read_rate.seed_for("PIONEER BD-RW BDR-209D")
     assert rate is not None
     estimate = run_estimate.estimate_run(
         steps,
@@ -3415,7 +3415,8 @@ def test_the_quick_check_is_quick_on_the_reference_disc() -> None:
     )
     assert estimate.rips == 1 and estimate.rips_estimated == 1
     # Non-triviality: a rip of the chosen track was actually costed.
-    assert estimate.rips_low_s >= lengths[track]
+    assert rate.multiple is not None
+    assert estimate.rips_low_s >= lengths[track] * rate.multiple
     assert estimate.rips_low_s + 60 <= 600, (
         f"the rip alone is estimated at {estimate.rips_low_s:.0f}s; with a minute "
         "for the disc lookup and the checks that is no longer a ten-minute check"
@@ -3430,15 +3431,16 @@ def test_the_four_new_format_sections_are_in_the_full_runs_estimate() -> None:
     """K5 to K9 (TASKS R217; K9, AAC, TASKS R318) are priced in the run estimate the Run tests list,
     the console and the header's figure come from, each a rip of its own: a
     section the estimate left at nothing would make every stated length short."""
-    from platterpus import rip_estimate
+    from platterpus import read_rate
     from platterpus.uiscript import run_estimate, run_lengths
 
     text = (RIG_SCRIPTS / "fullacceptance.txt").read_text(encoding="utf-8")
-    rate = rip_estimate.seed_for(run_lengths.RIG_MODEL)
+    rate = read_rate.seed_for(read_rate.RIG_MODEL)
     est = run_lengths.estimate_text(text, "full", rate)
     priced = {s.name: s.seconds for s in est.sections}
     for letter in ("K5", "K6", "K7", "K8", "K9"):
         assert priced.get(letter, 0.0) > 60.0, (letter, priced.get(letter))
     low, high = run_estimate.figure_range(est)
     without = sum(priced[k] for k in ("K5", "K6", "K7", "K8", "K9"))
-    assert without > 10 * 60 and low > without, (low, high, without)
+    # Each is a one-track rip of about 70 s at today's speed.
+    assert without > 5 * 60 and low > without, (low, high, without)

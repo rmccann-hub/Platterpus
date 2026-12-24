@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from pathlib import Path
 
 from platterpus import (
@@ -34,7 +35,7 @@ from platterpus.drive_profiles import (
     OffsetRecord,
     OffsetSource,
 )
-from platterpus.rip_estimate import ReadRate
+from platterpus.read_rate import RECENT_RIPS, ReadRate
 
 log = logging.getLogger(__name__)
 
@@ -139,6 +140,7 @@ def _rate_to_dict(rate: ReadRate | None) -> dict[str, object] | None:
         "audio_seconds": rate.audio_seconds,
         "read_seconds": rate.read_seconds,
         "rips": rate.rips,
+        "recent": list(rate.recent),
     }
 
 
@@ -157,7 +159,27 @@ def _rate_from_dict(raw: object) -> ReadRate | None:
         return None
     if audio <= 0 or reading <= 0 or rips < 0:
         return None
-    return ReadRate(float(audio), float(reading), rips)
+    return ReadRate(float(audio), float(reading), rips, _recent_from(raw, rips))
+
+
+def _recent_from(raw: dict[str, object], rips: int) -> tuple[float, ...]:
+    """Each recent rip's reading multiple; () when absent or not all usable.
+
+    A file from before 2026-12-24 has none, and one hand-edited wrong is not
+    half believed: either way the profile's one average still stands
+    (`read_rate.ReadRate.multiple`).
+    """
+    recent = raw.get("recent")
+    if not isinstance(recent, list) or rips <= 0:
+        return ()
+    values: list[float] = []
+    for value in recent[-RECENT_RIPS:]:
+        if not isinstance(value, int | float) or isinstance(value, bool):
+            return ()
+        if not math.isfinite(value) or value <= 0:
+            return ()
+        values.append(float(value))
+    return tuple(values)
 
 
 def _profile_from_dict(fingerprint: str, raw: object) -> DriveProfile | None:

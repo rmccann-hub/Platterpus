@@ -261,8 +261,11 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # The documentation pass of 2026-12-23: the lengths the headers gave had gone stale,
     # so they name Run tests' own figure; comments and `log` lines only, no step changed.
     # Were: fullacceptance.txt e41f7838…, quickcheck.txt 0bca42b9….
+    # 2026-12-24 (TASKS R172, R194): the lengths in both headers, and quickcheck's
+    # one `log` line, follow the drive's speed as measured since the fork's `.26`
+    # and the rig's four one-disc runs; no step changed. Were 9cba2137…, 08660da5….
     "fullacceptance.txt": (
-        "9cba2137404a75afb6a70b6b02bc7b753a0bf24ae257ea6c37dce382a5164019",
+        "d71fcff1adf26fe9d0a05f72afbe9c7bd4915edf9c3ff3f04da5721e826b34b6",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
@@ -271,7 +274,7 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
         1239,
     ),
     "quickcheck.txt": (
-        "08660da59cf0583f6464a330c6b54aaa518a6c091e8d826cc92ee87114a23fa1",
+        "d039b9ed236a867d6f0dd9a77acb7821c355a15eba116200017a886d27c8cc92",
         81,
     ),
     # TASKS R362: the Full run's old last step, Z9, on its own.

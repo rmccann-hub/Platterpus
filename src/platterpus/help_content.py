@@ -853,16 +853,20 @@ of the run says the same.
   Drive speed only on the test rig's own disc), about eleven hours on the test
   rig, and **ends by itself**. Its transcript says which disc filled which need
   and which were declined. The list gives each test's length, worked out from
-  its script at your drive's speed: at the project test rig's recorded speed
-  the Full acceptance run is about 18 to 28 hours with every kind of disc it
-  asks for (less with fewer discs; about an hour more while a newer cyanrip
-  build is being tested, when it also compares that build with the approved
-  one), plus the time you take to change discs and a damaged disc's reads. **Full acceptance, one disc** is the part on the disc you start with,
-  alone, with no disc to change, so it can run with nobody there until its last
-  step, closing the test window while a rip reads; it is not evidence, only the
+  its script at your drive's own speed, learned from its last five rips.
+  Before your drive has made a rip here, the list uses the project test rig's
+  speed, says so, and gives a wider range: at the project test rig's recorded
+  speed the Full acceptance run is about 5 to 17 hours with every kind of disc
+  it asks for (the rig's last four runs on one disc alone took 11½ to 12½
+  hours; less with fewer discs; about an hour more while a newer cyanrip build
+  is being tested, when it also compares that build with the approved one),
+  plus the time you take to change discs and a damaged disc's reads. **Full
+  acceptance, one disc** is the part on the disc you start with, alone, with
+  no disc to change, so it can run with nobody there until its last step,
+  closing the test window while a rip reads; it is not evidence, only the
   whole run is.
-  **Standard acceptance**, an hour or two, answers
-  "is a normal rip right?". **Quick acceptance**, about ten minutes, answers
+  **Standard acceptance**, half an hour to two hours, answers
+  "is a normal rip right?". **Quick acceptance**, under ten minutes, answers
   "does it still work?". Both are the Full script at a smaller size, on the
   disc you start with only: they never ask for another disc. **Four bundles** put
   related tests in one run: **Drive tests** (Drive mode, Drive speed and

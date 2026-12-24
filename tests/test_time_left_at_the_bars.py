@@ -25,8 +25,8 @@ from test_rip_worker import (
     _Signals,
 )
 
-from platterpus import time_left
-from platterpus.rip_estimate import ReadRate
+from platterpus import rip_estimate, time_left
+from platterpus.read_rate import ReadRate
 from platterpus.time_left import TimeLeft
 from platterpus.ui import rip_progress as rip_progress_module
 from platterpus.ui.rip_progress import RipProgress
@@ -114,9 +114,11 @@ def test_before_the_rip_the_worker_sends_the_estimate_as_a_range(
     assert sent, "no time left was sent before the rip"
     first = sent[0]
     assert isinstance(first, TimeLeft) and first.kind == "range", first
-    # 600 s of audio at 2.0x plus the overhead is 310 s; shown 0.8x to 1.2x.
-    assert first.low_s == pytest.approx(310 * 0.8)
-    assert first.high_s == pytest.approx(310 * 1.2)
+    # 600 s of audio at 2.0x plus the overhead is 310 s, shown as the range one
+    # rip at the drive's own speed falls in.
+    low, high = rip_estimate.OWN_SPREAD
+    assert first.low_s == pytest.approx(310 * low)
+    assert first.high_s == pytest.approx(310 * high)
 
 
 def test_with_no_measured_speed_the_bar_says_not_known_yet_and_why(

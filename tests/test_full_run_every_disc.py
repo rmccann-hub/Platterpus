@@ -74,11 +74,14 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # isrcdisc.txt 493c5b9d…, overreadprobe.txt 545e88d5…, rigcancelandoverread.txt
     # 577798d3…, securereread.txt 48bfb948…, disccensus.txt 8c6f0564…,
     # drivecapdamaged.txt 7ddc5f44…, unknowndiscacceptance.txt 4199113f….
+    # 2026-12-24 (TASKS R172, R194): drivecap's header and `log` line say Run tests
+    # gives the length, no longer "1.5 to 2 hours", which was the drive's speed on
+    # older builds; no step changed. Was 83ac0418….
     # R347 (2026-12-13): G2's `wait-for-rip` after the press step is `expect-no-rip`.
     # Before R347, 3546368e…. R313 (2026-12-09): F's kill is `planned`. R312 (2026-12-08): G2 waits for
     # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
-    "drivecap.txt": "83ac0418cb529a65ab1bb29a70b8955164161cc8817cfb88e07c868b1111459d",
+    "drivecap.txt": "4d928838d46c4b7538b1da057a0eec1a38b6f50bed3d857999931c98fded6a5b",
     "drivespeed.txt": "c02a9278616b372663669bbcbb855b6d4f81b3785c55a6c0b752360069a3f2d6",
     "drivemode.txt": "a7b01defe08ef3223bbe8624368d165316fcf6798cef4384135074aabf5b305d",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",

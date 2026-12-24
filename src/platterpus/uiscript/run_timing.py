@@ -46,10 +46,13 @@ PERSON_VERBS: Final[frozenset[str]] = frozenset({"swap-disc"})
 #: Outcomes of a step that did not run (declined, prevented, cannot run here).
 NOT_RUN: Final[frozenset[str]] = frozenset({"skipped", "blocked", "unreachable"})
 
-#: The estimate's spread around a section's main figure, as the whole run's
-#: (``rip_estimate.FORECAST_LOW`` / ``FORECAST_HIGH``; held equal by a test, not
-#: imported, so this module reads a filed bundle with nothing but the standard
-#: library and `time_left`).
+#: How far a whole test run falls from its estimate's main figure, as multiples
+#: of it: a run is many rips, so its error is smaller than one rip's
+#: (``rip_estimate.OWN_SPREAD``). The four one-disc Full acceptance runs the rig
+#: finished from 2026-12-10 to 2026-12-23 took 0.91 to 1.05 times what the
+#: estimate gives for them now (``tests/test_uiscript_run_estimate.py``). Here,
+#: and imported by the estimate, so this module reads a filed bundle with
+#: nothing but the standard library and `time_left`.
 SPREAD_LOW: Final[float] = 0.8
 SPREAD_HIGH: Final[float] = 1.2
 
@@ -171,19 +174,25 @@ def section_actuals(steps: Sequence[object]) -> list[SectionActual]:
 
 
 def estimate_block(
-    sections: Sequence[tuple[str, float, str]], *, line: int, sentence: str
+    sections: Sequence[tuple[str, float, str]],
+    *,
+    line: int,
+    sentence: str,
+    spread: tuple[float, float] = (SPREAD_LOW, SPREAD_HIGH),
 ) -> dict[str, object]:
     """The estimate as numbers: ``(section, main figure s, reason not counted)``.
 
     ``line`` is the step it came from (0: the run's start). A section with a
-    reason was left out of the figure in part, and says so.
+    reason was left out of the figure in part, and says so. ``spread`` is the
+    whole estimate's (``run_estimate.spread``), so the sections add up to the
+    range its sentence gave.
     """
     rows: list[dict[str, object]] = []
     for name, seconds, reason in sections:
         row: dict[str, object] = {
             "section": name,
-            "low_s": round(seconds * SPREAD_LOW, 1),
-            "high_s": round(seconds * SPREAD_HIGH, 1),
+            "low_s": round(seconds * spread[0], 1),
+            "high_s": round(seconds * spread[1], 1),
         }
         if reason:
             row["not_counted"] = reason

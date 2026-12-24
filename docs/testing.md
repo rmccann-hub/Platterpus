@@ -4117,9 +4117,9 @@ So the bar is **zero failures in `ARCHIVAL` sections.** `UX` failures are
 recorded, triaged and non-blocking.
 
 **And only a FULL acceptance run is evidence** (2026-09-24). The acceptance run comes in three
-sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (about 10
-minutes), **Standard** (an hour or two) and **Full** (about 18 to 28 hours at the
-test rig's recorded speed with every kind of disc it asks for, less with fewer, and
+sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (under 10
+minutes), **Standard** (half an hour to two hours) and **Full** (about 5 to 17 hours at the
+test rig's recorded speed, and 11½ to 12½ measured for one disc alone, with every kind of disc it asks for, less with fewer, and
 about an hour more while a round tests a build other than the approved build, as Run
 tests works it out (TASKS R263); plus disc
 swaps and the damaged disc's re-read and hard tracks: since 2026-12-04, TASKS
