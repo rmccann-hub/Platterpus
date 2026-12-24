@@ -1,0 +1,3 @@
+# /usr/bin/journalctl -k -o json --no-pager --since=@1798029251
+# exit: 0
+# problem: none

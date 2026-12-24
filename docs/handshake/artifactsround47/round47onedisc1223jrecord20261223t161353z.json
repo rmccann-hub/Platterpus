@@ -1,0 +1,51 @@
+{
+  "schema": "cyanrip-diagnostics/18",
+  "cyanrip": {
+    "version": "0.9.4-rc3+platterpus.40",
+    "fork_id": "platterpus-fork",
+    "vcs": "9559c6f",
+    "handshake": "round 46 lap 13 closed, verdict GO",
+    "released_build_declared": true
+  },
+  "system": {
+    "os": "Linux",
+    "release": "7.3.9-ogc1.1.fc45.x86_64",
+    "machine": "x86_64",
+    "libcdio": "2.3.0 x86_64-redhat-linux-gnu",
+    "libcdio_paranoia": "10.2+2.0.2 x86_64-redhat-linux-gnu"
+  },
+  "invocation": "/usr/local/bin/cyanrip -N -d /dev/sr99 -I --consumer platterpus/0.7.141 --diagnostics cyanrip-diagnostics-20261223T161353Z.json",
+  "started_at": "2026-12-23T11:13:53-05:00",
+  "finished_at": "2026-12-23T11:13:53-05:00",
+  "exit_code": 74,
+  "cache_probe": {
+    "ran": false
+  },
+  "read_stalls": {
+    "watched": true,
+    "threshold_seconds": 10,
+    "count": 0,
+    "longest_seconds": 0,
+    "longest_track": null, "longest_lsn": null
+  },
+  "rip": null,
+  "cdtext": null,
+  "offset_search": null,
+  "drive_declared": null,
+  "drive_opened_at": null,
+  "first_cdda_read": null,
+  "stop_disc_at_exit": null,
+  "messages_are_classified": false,
+  "messages_note": "cyanrip_log() carries no severity, so no severity is asserted here. Progress lines that were overwritten on the terminal are collapsed to the final state of each line.",
+  "messages_dropped": 0,
+  "messages_scope": "cyanrip_log() only. Output libavfilter writes directly -- the ebur128 loudness blocks -- reaches the logfile and not this array, and is not counted in messages_dropped because it was never seen here.",
+  "messages_complete_within_scope": true,
+  "messages": [
+    "libcdio warning: Can't get file status for /dev/sr99:<U+000A>No such file or directory",
+    "libcdio warning: could not retrieve file info for `/dev/sr99': No such file or directory",
+    "libcdio warning: can't open nrg image file /dev/sr99 for reading",
+    "Unable to open device: /dev/sr99",
+    "open(2) of /dev/sr99: No such file or directory"
+  ],
+  "messages_tail": []
+}
