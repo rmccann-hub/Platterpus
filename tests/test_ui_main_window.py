@@ -11564,6 +11564,8 @@ def test_accepting_the_unknown_album_dialog_arms_unknown_mode(
 
     assert window.open_unknown_album_dialog() is True
     assert window._pending_picard_launch is True
+    # The dialog says so: the titles are typed after it closes, before Start.
+    assert window._rip_thread is None, "accepting it started a rip"
 
 
 def test_declining_the_unknown_album_dialog_changes_nothing(

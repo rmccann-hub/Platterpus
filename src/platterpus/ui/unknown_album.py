@@ -122,10 +122,11 @@ class UnknownAlbumDialog(CenteredDialog):
         root = QVBoxLayout(self)
 
         intro = QLabel(
-            "MusicBrainz has no record of this disc. You can still rip it. "
-            "Type the album and track titles into the list first: they name "
-            "the files and the tags. What you leave stays Track 01, Track 02, … "
-            "and you can edit the tags later in MusicBrainz Picard."
+            "MusicBrainz has no record of this disc. You can still rip it, and "
+            "nothing starts yet: type the album and track titles into the list, "
+            "then press Start rip. They name the files and the tags; a title you "
+            "leave stays Track 01, Track 02, … You can also edit the tags later "
+            "in MusicBrainz Picard."
         )
         intro.setTextFormat(Qt.TextFormat.PlainText)
         intro.setWordWrap(True)
