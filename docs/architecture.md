@@ -46,17 +46,22 @@ picture".*
 
 Dependencies point **downward** only — UI depends on workers/adapters,
 adapters depend on nothing in the UI. Keep it that way; it's what makes the
-pieces independently testable and replaceable.
+pieces independently testable and replaceable. One pair meets both ways: the adapters
+ask `deps/fork_source.py` which ripper build is installed and which flags it takes, and
+one probe in `deps/` (`ripper_wrapper_probe.py`) uses the cyanrip adapter, importing it
+inside the function, which keeps the two from importing each other at start-up.
 
 | Layer | Package | Responsibility | May import |
 |-------|---------|----------------|------------|
-| **UI** | `ui/` | Qt widgets, dialogs, the main window. *No business logic, no blocking I/O.* | workers, adapters, parsers, deps, config |
-| **Workers** | `workers/` | `QObject`s that run slow work (network, subprocess) off the GUI thread and emit results as signals. | adapters, parsers |
-| **Adapters** | `adapters/` | The *only* code that talks to an external tool/service (cyanrip, metaflac, MusicBrainz, Cover Art Archive, CTDB, AccurateRip). Thin, swappable. | parsers, stdlib |
+| **UI** | `ui/` | Qt widgets, dialogs, the main window. *No business logic, no blocking I/O.* | workers, adapters, parsers, deps, `ctdb/`, `old_rip/`, the Qt-free modules, config; the script windows also import `uiscript/` |
+| **Workers** | `workers/` | `QObject`s that run slow work (network, subprocess) off the GUI thread and emit results as signals. | adapters, parsers, deps, `ctdb/`, `old_rip/`, the Qt-free modules |
+| **Adapters** | `adapters/` | The *only* code that talks to an external tool/service (cyanrip, metaflac, MusicBrainz, Cover Art Archive, CTDB, AccurateRip). Thin, swappable. | parsers, the Qt-free modules, `ctdb/`'s value types, deps (which build is installed, which flags it takes), stdlib; nothing with Qt |
 | **Parsers** | `parsers/` | Turn external tool output (rip logs, disc info) into typed dataclasses. Pure, never raise. | stdlib, and the Qt-free line readers and value types at the top level (`safe_int`, `disc_mcn`, `pregap_search`, …); never Qt. *2026-11-25 audit: those line readers belong in `parsers/`, TASKS R232* |
-| **Deps** | `deps/` | The single dependency self-management subsystem (detect → install → guide) and the host bootstrap/teardown engines. | adapters, stdlib |
-| **Domain** | `ctdb/` | Backend-independent CTDB verify (TOC math, PCM decode, CRC). | adapters, stdlib |
-| **Qt-free domain modules** | The flat top level, 148 modules on 2026-11-25 (`verdict.py`, `rip_report.py`, `parity.py`, `rip_compare.py`, `naming.py`, `settings_validation.py`, …) | One pure, Qt-free concern each (verdicts, reports, parity, naming, validation, timing, …). **The canonical per-module map is PLANNING.md §2** — look there, not here, for what each does. | parsers, adapters, stdlib |
+| **Deps** | `deps/` | The single dependency self-management subsystem (detect → install → guide) and the host bootstrap/teardown engines. | adapters, the Qt-free modules, stdlib |
+| **Domain** | `ctdb/` | Backend-independent CTDB verify and repair (TOC math, PCM decode, CRC, the repair arithmetic). No Qt. | adapters, parsers, deps, the Qt-free modules, stdlib |
+| **Domain** | `old_rip/` | *File → Check an old rip…* (R204): checks FLAC files already on disk against AccurateRip and CTDB. No Qt; its worker and window are in `workers/` and `ui/`. | adapters, `ctdb/`, parsers, the Qt-free modules, stdlib |
+| **Scripting** | `uiscript/` | The test-script language: its verbs, its test blocks, and the runner that presses the real window's buttons one step per event-loop turn (§3.10). It uses Qt, because it drives the GUI. | everything but `app.py` |
+| **Qt-free domain modules** | The flat top level, 222 modules on 2026-12-24 (148 on 2026-11-25), all but seven of them without Qt (`verdict.py`, `rip_report.py`, `parity.py`, `rip_compare.py`, `naming.py`, `settings_validation.py`, …) | One pure, Qt-free concern each (verdicts, reports, parity, naming, validation, timing, …). **The canonical per-module map is PLANNING.md §2** — look there, not here, for what each does. | parsers, adapters, stdlib |
 | **Core** | `config.py`, `paths.py`, `logging_setup.py`, `app.py`, `composition.py` | Config schema, well-known paths, app entry, and the composition root. | everything (composition) |
 
 ![The layers of Platterpus's code, top to bottom: ui/ (the windows, the dialogs and MainWindow's mixins, where only the GUI thread touches a widget and nothing blocks) calls workers/ (one QObject per slow job, on its own QThread, its results coming back as queued signals), which calls adapters/ (the only code that runs an external tool: RipBackend, which cyanrip's adapter fills, MusicBrainzClient, transcode.py for every derived format, and the rest), which runs the external programs and services (~/.local/bin/cyanrip, ffmpeg, flac and metaflac; MusicBrainz, the Cover Art Archive, CTDB and AccurateRip). Beside them: app.py and composition.py build every adapter once and hand it in, so a test can hand in a fake; deps/ with DependencyManager is the one place that checks a tool is there and new enough; parsers/ turn a tool's text into dataclasses with named-group patterns and never raise.](diagrams/code-layers.svg)
@@ -181,8 +186,9 @@ Worker mechanics, all demonstrated in `workers/`:
   on close. The post-rip tagging/cover-art/CTDB chain runs this way. (When
   several steps touch the *same* files — tagging and cover-art both rewrite the
   rip's FLACs — run them **sequentially on one thread**, in a fixed order, not in
-  parallel, to avoid a same-file race. The transcode runs **last** so it reads
-  the final tagged-and-arted files.)
+  parallel, to avoid a same-file race. The transcode runs after both, so it reads
+  the final tagged-and-arted files; only the extras made from the kept FLACs, such
+  as the whole-disc image, run after it.)
 - **Work that must finish after the window has gone → exit work** (`exit_work`,
   2026-09-30). The one case where a daemon thread dying with the process is
   wrong: stopping the ripper after a quit mid-rip. cyanrip needs up to a read's
@@ -450,8 +456,9 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   failure — it shipped as a ripper "timed out after 30s" error on the first
   disc scan and as a *missing*-ripper verdict at launch (real-user report,
   2026-06-27, against the ripper Platterpus used before cyanrip).
-  The info/probe timeouts (`_INFO_TIMEOUT_S`, `_PROBE_TIMEOUT_S`) are deliberately
-  ≥60–120 s for this reason; they're a wedged-process backstop, **not** a latency
+  The info/probe timeouts are deliberately long for this reason: 300 s for the disc
+  read (`_INFO_TIMEOUT_S`; 120 s until 2026-11-06) and 60 s for the version probe
+  (`_PROBE_TIMEOUT_S`); they're a wedged-process backstop, **not** a latency
   target (the warm case returns in a second or two regardless), and they run off
   the GUI thread so the window stays responsive while they wait. A useful side
   effect: a launch probe that waits for the container *warms* it, so the disc
@@ -606,8 +613,9 @@ seam** `MainWindowShared` (in `main_window_shared.py`) is the fix: a single,
 type-only declaration of the surface the window exposes to its mixins (injected
 deps, child widgets, per-session state, Qt signals, and the cross-mixin methods
 each mixin calls on `self`). Every mixin *and* the concrete window inherit it,
-so mypy resolves cross-mixin access from any mixin, and all six modules are now
-in the strict gate (2026-07-20) with no `ignore_errors` left anywhere.
+so mypy resolves cross-mixin access from any mixin, and every mixin module is in
+the strict gate (all six of them on 2026-07-20, and each one added since) with no
+`ignore_errors` left anywhere.
 
 It is **runtime-neutral**: the attribute lines are bare annotations (no runtime
 state), the cross-mixin method stubs live under `if TYPE_CHECKING:` (they don't
@@ -701,7 +709,7 @@ comments accurate too — they document *which* mixin owns each concern).
 > debugging. Be thorough and verbose; make finding errors easy."*
 > — maintainer, 2026-08-04
 
-§3.7 above is the *rule* in three bullets; this is the **design that satisfies
+§3.7 above is the *rule*, as a list of bullets; this is the **design that satisfies
 it**, and what each surface is for. `CLAUDE.md`'s *diagnostic completeness*
 convention is the law; everything here is how the codebase meets it, written so a
 reader can check rather than trust. **Read this before adding a failure path**;
@@ -900,13 +908,16 @@ than a generic failure. *Capture without surfacing is the same bug from their
 side* — 21 of cyanrip's fatal strings were captured and never surfaced once, which
 is what `tests/test_ripper_error_surfacing.py` exists to prevent recurring.
 
-**The open ask, carried into the round-7 lap:** seven of the ripper's refusal paths
-fire *before* its logfile exists, so nothing in the archived log can show them, and
-its heartbeat lines are stdout-only. We capture stdout for exactly this reason. The
-question we owe them an answer to is whether those paths should be fixed by opening
-the logfile earlier or documented in the provider contract as stdout-only — they
-asked for our view rather than assuming, and either answer is fine as long as it is
-*written down* on both sides.
+**What the ripper says before its log exists, asked in round 7 and answered since.**
+Seven of the ripper's refusal paths fired *before* its logfile existed, so nothing in
+the archived log could show them. The question was whether to open the logfile earlier
+or to write down that those lines go to stdout only. The fork did both halves. What is
+said before the logfile opens is now kept and written into it, between `--- output
+before this log was opened ---` and `--- end of pre-log output ---`. A run refused
+while its arguments are checked opens no logfile at all, and the provider contract
+says so (`cyanrip@773afa27:PROVIDER-CONTRACT.md`, P2 to P4). For that last case the
+evidence is stdout, which we capture for exactly this reason, and the `--diagnostics`
+record, which every rip of ours asks for.
 
 ### 3.8 Live status surfaces announce, focus-safely (accessibility)
 
@@ -1088,12 +1099,15 @@ an exhausted inner area left the outer one at 0; overriding `wheelEvent` to
 wheel zone** over the biggest widget in the pane, which reads as more broken, not
 less.
 
-The structural answer, and the shape `RipProgress` now has:
+The structural answer, and the shape `RipProgress` now has. *(Until 2026-11-23 the body
+had a third tab, "Tracks", holding a results table. Those results now show in the track
+list itself, in its Verified column (`ui/track_results.py`, TASKS R179), so the table
+measured above is gone; the lesson is not.)*
 
 | band | contains | scrolls? |
 | --- | --- | --- |
-| **header** | progress bars, status line, the trust verdict, warnings | no — fixed, always on screen |
-| **body** | a `QTabWidget`: *Tracks* (table), *Details* (a scroll area of prose), *Live log* (console) | one tab visible ⇒ at most one scroll surface, never nested |
+| **header** | the progress bar, status line, the trust verdict, warnings | no — fixed, always on screen |
+| **body** | a `QTabWidget`: *Details* (a scroll area of prose), *Live log* (console) | one tab visible ⇒ at most one scroll surface, never nested |
 | **footer** | the output buttons | no |
 
 Rules when you extend it:
@@ -1105,8 +1119,8 @@ Rules when you extend it:
   on "Details" whenever a caveat lands there. Mark warnings only; marking neutral
   information trains the user to ignore the marker.
 - **The tabs follow the task.** `begin_rip` shows the console, `set_rip_log`
-  brings the results forward. A tab the user has to go and find is worse than a
-  cramped column.
+  brings *Details* forward when the rip is over. A tab the user has to go and find is
+  worse than a cramped column.
 - **`isHidden()`, not `isVisible()`, when you ask "is this widget switched off?"**
   A widget in a background tab is not *visible* even while it holds text, so
   `isVisible()` answers a different question than you meant. (The same
@@ -1307,9 +1321,9 @@ reference that promised the command would work.
    text is identical. A second copy of a safety check is a second thing to drift
    (Critical rule #12, the outbound half).
 3. **A route to the ripper that can write gives it a working folder: the rips
-   folder.** cyanrip resolves `-D`, `-F` and `-j` against the folder it runs in.
-   The `cyanrip` verb ran with none until 2026-09-28, and that night's Full acceptance run
-   wrote section P3's `-D r16deemphon` (a commercial track, its log and its cue)
+   folder.** cyanrip resolves `-D`, `-F` and `--diagnostics` against the folder it
+   runs in. The `cyanrip` verb ran with none until 2026-09-28, and that night's Full
+   acceptance run wrote section P3's `-D r16deemphon` (a commercial track, its log and its cue)
    into whichever folder the app had been launched from. The verb now reads
    `output_dir` when the step runs (`runner._ripper_workdir`), the same field the
    app's own rip passes as `cwd`, and refuses when it has none.
@@ -1389,8 +1403,11 @@ argv builder. It describes the builder's inputs and the one decision the worker
 makes above it, naming the flag each becomes. That gives two independent records
 of the same choice — the plan and the log's `Invoked as:` — and a disagreement
 between them is a finding you can only notice because both exist. It also states
-the flags we never send (`-j`, `-x`) **positively**, because "absent from the
-plan" and "we never send it" look identical to a reader.
+**positively** what never varies: that `--diagnostics` (`-j` until the fork's `.23`) is
+always sent, and that the cache probe (`--cache-probe`) never is, because "absent from
+the plan" and "we never send it" look identical to a reader. *(Until 2026-09-05 no rip
+sent `-j`, and the plan went on saying so after the first one did, until the fork's
+round 16 lap 4 pointed it out: a true sentence that a later change made false.)*
 
 Reach for this whenever a surface would otherwise only be able to report a choice
 after the cost of acting on it has been paid.
@@ -1452,7 +1469,8 @@ behavioural test for "did it not hang" is a test that hangs when it fails.
 opens?* If the honest answer is "whatever happened to be running", it is `open()`.
 
 **And the companion question: is anybody there to answer it?** An unattended
-`--run-script` session drives this same GUI for 30–50 minutes with nobody watching,
+`--run-script` session drives this same GUI, from about ten minutes (*Quick
+acceptance*) to about 18 to 28 hours (*Full acceptance*), much of it with nobody watching,
 so anything that can raise a dialog must stand down for it — `app.py` does not arm
 the automatic ripper check when a script is in play. A modal in an unattended run
 does not merely annoy: it blocks the batch, and if answered it can change the
@@ -1540,8 +1558,10 @@ drops one file is indistinguishable from a step that never ran.
 So: **every rip writes one `.tar.gz`, on every outcome**, and the UI hands the user its
 location. `evidence_bundle.py` builds it; `main_window_rip._arm_evidence_bundle` (which
 snapshots the rip and hands the build to `_launch_evidence_bundle`'s daemon thread)
-is the only caller for a rip and `uiscript.runner._write_run_bundle` the only one for a
-test-script run.
+is the only caller for a rip. A test script run on its own gets one from
+`uiscript.runner._write_run_bundle`; a test session, which runs several scripts and
+rips, gets one for the whole session from `test_session.finish_session`, and then the
+runner builds none of its own (`_builds_own_bundle`).
 
 **If you add an artifact, four things are already decided for you.**
 
@@ -1562,11 +1582,14 @@ test-script run.
    album folder's `cover.jpg` is record-label artwork, so widening globally would sweep
    it in as an invisible side effect of a screenshot feature.
    A single file that sits in no folder the bundle walks goes through `files`, one
-   archive name per path, under the same strict set. Today that is cyanrip's `-j`
-   record, which cyanrip writes in the rips root (`diagnostics_record.py`) and which
-   is the only evidence for a rip refused before it opened a logfile. Do not move
+   archive name per path, under the same strict set. Today that is cyanrip's
+   `--diagnostics` record (`-j` until `.23`), which cyanrip writes in the rips root
+   (`diagnostics_record.py`) and which, beside the captured stdout, is the only
+   evidence for a rip refused before it opened a logfile. Do not move
    such a file into the album folder to make it collectable: a rip leaves only its
-   `.log`, `.cue` and `.platterpus.json` there (the maintainer, 2026-09-27).
+   `.log`, `.cue` and `.platterpus.json` there (the maintainer, 2026-09-27), with the
+   music and what Settings asks for: the EAC-compatible log, on by default
+   (`write_eac_log_after_rip`), and cover art saved as a file.
 
 3. **Name every omission.** A file that was missing, unreadable, over the cap or the
    wrong type gets a `MANIFEST.txt` row with its reason. A bundle quietly holding eight
@@ -1751,10 +1774,11 @@ any setting of its own in `SettingsDialog.to_config()` with its bounds in
 carries it — KDD-22), and give the Full acceptance run a section for it, classified
 in `docs/testing.md` before it first runs (K1 to K9). `tests/test_extra_formats.py`
 holds the order list to the adapter's own. The rule's list of formats in
-`CLAUDE.md` is locked, so naming a new one there waits on the owner's word. The transcode runs **last** in the post-rip
-daemon thread (after tag → cover), writing sibling files so it can't
-race the metaflac steps. Route any new encoder binary through the dependency
-subsystem (no bespoke install code, Critical Rule #6 + #4).
+`CLAUDE.md` is locked, so naming a new one there waits on the owner's word. The transcode runs
+**after tag → cover** in the post-rip daemon thread, writing sibling files so it can't
+race the metaflac steps; only the extras of the next recipe run after it. Route any new
+encoder binary through the dependency subsystem (no bespoke install code, Critical Rule
+#6 + #4).
 
 ### Add something made from, or asked of, the kept FLACs after the rip
 The whole-disc image (R201), the de-emphasised playback copy (R203) and the HDCD
@@ -1812,7 +1836,8 @@ and the **JSON rip report** — so they can never disagree (a past bug had the d
 panel string-match "exact match", which silently under-counted cyanrip rips).
 Don't re-derive "verified" anywhere else; call the shared helpers.
 
-**Two outputs every time:** beside the backend's human `.log`, Platterpus writes
+**Two outputs every time** (and by default a third, the EAC-compatible log,
+`_write_eac_log`)**:** beside the backend's human `.log`, Platterpus writes
 a machine-readable **`<name>.platterpus.json`** rip report
 (`platterpus.rip_report`, pure + never-raises; `scripts/rip_report.py` is the
 CLI) carrying the drive/rip settings, per-track CRCs + AccurateRip results, the
@@ -2034,11 +2059,11 @@ by our own code**, never drawn by hand and never with a new dependency
   `pyproject.toml [tool.mypy]`), and the changelog / media-guard /
   `pip-audit` / `gitleaks` / `sbom` / `tests-touched` backstop jobs. The gating
   jobs are the default-branch ruleset's required checks: read them live with
-  `gh api repos/rmccann-hub/Platterpus/rules/branches/main`. On 2026-12-21 they
+  `gh api repos/rmccann-hub/Platterpus/rules/branches/main`. On 2026-12-24 they
   were `lint`, `typecheck`, `changelog`, `media-guard`, `pip-audit`, `gitleaks`,
   `sbom`, `tests-touched`, `test (py3.12)` to `test (py3.14)`, `lock-check`,
   `lock-install` and `ui-conformance`, 14 checks from 12 jobs of
-  `.github/workflows/ci.yml` (this line said *nine gating jobs* until then).
+  `.github/workflows/ci.yml` (this line said *nine gating jobs* until 2026-12-21).
 - **Institutional rules:** every shipped bug gets a regression test in the
   same change; every new external-output parser gets a never-raises property
   test.
@@ -2427,13 +2452,13 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
 
 **The gates that actually run at release time live in `release.yml`, not in the checklist above** — and the checklist not naming them is how one of them was written to be satisfied by finding nothing. **Six**, and three of them run before the build — the last three cannot, because they need the binary. In order, apart from the CI gate the bullet above describes: **(a)** the **handshake record** (`scripts/handshake.py --release-gate --tag`), which prints every open round, the peer file each close rests on, and any override a lap records for the tag, and **refuses nothing**: handshake protocol v8 §6b (E1, E9), landed 2026-10-11 on the maintainer's word of 2026-10-07, lets either side release on any channel once its whole suite passes on the release commit from a clean checkout, which is the CI gate. What keeps a user on a jointly verified ripper is `FORK_PIN`, which moves only when a round closes. **Until v8 this was the handshake gate**: it refused a stable release while a round was open, held every tag our updater offers on the stable channel to that rule (N4, 2026-09-23; every final `v0.*`), and let one through only under a `§6b` `HANDSHAKE-OVERRIDE` in a released lap, which every release from 0.6.54 to 0.7.102 needed. It also routed on the same tag-shape list that decides whether GitHub publishes a pre-release, so the two had to stay identical (they diverged once, invisibly for the whole v0.x line); the publish list is the only one left; **(b)** the **changelog gate**, which requires `[Unreleased]` to be empty **and** the tag's own `## [X.Y.Z]` section to exist and be non-empty — both halves, because the first version checked only emptiness and then printed *"entries were moved"*, so **deleting** them passed identically; **(c)** the built-binary version check; **(d)** the **bundled-verifier check** (2026-09-25), which runs the AppImage's *own* Python on a genuine attestation — the updater imports `sigstore` lazily, so a bundle without a working copy passes `--version` and then refuses every update it is offered; **(e)** the **attestation check** (2026-09-25), which runs the updater's own `select_verified` over the new build's attestation and stages it as a release asset, so a release no installed app could update to fails here instead of on a user's machine. **When you change a gate, ask what it can be satisfied by** — an empty `[Unreleased]` is not evidence of a move, and a substring is not a branch.
 
-*Amendment, 2026-10-27 (the claude-code-skills review of that day, item 1.5): a seventh gate, the **branch gate**, runs right after the CI gate. The CI gate asks whether the commit's checks are green, and a commit on any branch has green checks once its pull request ran, so a dispatch on a feature branch, or a tag pushed onto one, could release code `main` never received. The branch gate fetches `main` alone (never a plain `git fetch`, which would pull the `evidence` branch) and refuses unless `git merge-base --is-ancestor "$SHA" origin/main` says yes; a fetch or comparison that fails is a refusal too. `tests/test_release_git_steps.py` runs the step against real throwaway repositories. `CLAUDE.md`'s list of release-time gates does not name it yet.*
+*Amendment, 2026-10-27 (the claude-code-skills review of that day, item 1.5): a seventh gate, the **branch gate**, runs right after the CI gate. The CI gate asks whether the commit's checks are green, and a commit on any branch has green checks once its pull request ran, so a dispatch on a feature branch, or a tag pushed onto one, could release code `main` never received. The branch gate fetches `main` alone (never a plain `git fetch`, which would pull the `evidence` branch) and refuses unless `git merge-base --is-ancestor "$SHA" origin/main` says yes; a fetch or comparison that fails is a refusal too. `tests/test_release_git_steps.py` runs the step against real throwaway repositories. `CLAUDE.md`'s list of release-time gates does not name it yet.* *(Since 2026-11-16 `CLAUDE.md` keeps no list of its own; the wording below, which it pointed to, names the branch gate.)*
 
-*Amendment, 2026-10-27 (the same review, item 2.8): **`release.yml` makes the tag itself, annotated, before it creates the release.** Until then `gh release create --target` made it, and GitHub makes that tag lightweight: no tagger, no date, no message. The new step, last before publishing so a refused release leaves no tag, tags the release commit as `github-actions[bot]` and pushes it, and the publish step uses `--verify-tag`, which refuses rather than make a tag of its own. It only ever creates, so it fits the `v*` ruleset (creation allowed, moves and deletes blocked; `PLANNING.md` KDD-43): a re-run on the same commit reuses the tag, a lightweight one with a warning, and a tag already on another commit is refused, because the fix is a new version. The push hands the token to that one `git` command as an HTTP header, since the checkout keeps none (item 1.4). Tags already published stay as they are (KDD-37, D7). KDD-43 and `CLAUDE.md` still say the tag is created when the draft is published. `tests/test_release_git_steps.py` runs the step against real throwaway repositories.*
+*Amendment, 2026-10-27 (the same review, item 2.8): **`release.yml` makes the tag itself, annotated, before it creates the release.** Until then `gh release create --target` made it, and GitHub makes that tag lightweight: no tagger, no date, no message. The new step, last before publishing so a refused release leaves no tag, tags the release commit as `github-actions[bot]` and pushes it, and the publish step uses `--verify-tag`, which refuses rather than make a tag of its own. It only ever creates, so it fits the `v*` ruleset (creation allowed, moves and deletes blocked; `PLANNING.md` KDD-43): a re-run on the same commit reuses the tag, a lightweight one with a warning, and a tag already on another commit is refused, because the fix is a new version. The push hands the token to that one `git` command as an HTTP header, since the checkout keeps none (item 1.4). Tags already published stay as they are (KDD-37, D7). KDD-43 and `CLAUDE.md` still say the tag is created when the draft is published *(corrected in both since; checked 2026-12-24)*. `tests/test_release_git_steps.py` runs the step against real throwaway repositories.*
 
 *Amendment, 2026-10-27 (the same review, items 2.5, 2.9, 2.11, 2.12 and 3.6): four checks join `ci.yml`.* The **test job** fails a leg that collected fewer tests than `tests/collected-tests-baseline.txt`, because a suite that silently loses a module still passes everything it ran; and its coverage floor moved from 91 to the measured 93. Three **non-required** jobs run beside it: `commit-subjects`, which holds new subjects to the grammar in `CLAUDE.md` (a tool can enforce a convention a reviewer only notices); `workflow-lint`, actionlint and zizmor offline, because the workflows are code that runs with a token and nothing linted them; and `shellcheck`, over every tracked shell script outside the handshake records, whose list a test holds to every file with a shell shebang, so a script without `.sh` can't fall outside it. They become required when the owner adds them to the ruleset.
 
-*Amendment, 2026-10-27 (the follow-up review of that day, on the hashed locks): a **non-required** `lock-check` job joins `ci.yml`.* *(Required since 2026-10-28, with `lock-install`: the owner added both to the default-branch ruleset.)* It runs `bash build/lock-requirements.sh --check`, which regenerates every lock with the uv version and `--exclude-newer` date its header records and diffs it against the committed file. It exists because nothing else could see a hand edit: a package deleted from `release.lock` passed `tests/test_dependency_locks.py`, which reads the file, and the first job to notice would have been the release. It needs PyPI and the exact uv, so it is a job, not a test. It also goes red when PyPI yanks a release a lock pins, which is worth a regenerated lock anyway. The same review's item 5 moved the required `sbom` job (and `workflow-lint`, `shellcheck` and `mutation.yml`) onto hashed locks: a required gate that installed `pip` and `cyclonedx-bom` by range was the one gate whose own tools could change under it between two runs of the same commit, and the `pip-audit` job's floor of locks it must find rose from five to seven with them. Item 4 added a second **non-required** job, `lock-install`: each lock but `ci.lock` (which the test jobs install anyway) goes into a clean venv of its own with `--require-hashes`, `pip check` runs on each, and then the builds the releases run, short of publishing: `python -m build --no-isolation` and `twine check` from `publish.lock`, and `build_appimage.sh`'s `python -m build --wheel --no-isolation` from `release.lock`. Until then `publish.lock` was first installed by the publish itself and `release.lock` and the AppImage lock first on `main`, so a lock that could not install would have been found by a release. The AppImage lock goes into a CPython 3.12 venv, the interpreter it was resolved for. The job holds no token and no secret.
+*Amendment, 2026-10-27 (the follow-up review of that day, on the hashed locks): a **non-required** `lock-check` job joins `ci.yml`.* *(Required since 2026-10-28, with `lock-install`: the owner added both to the default-branch ruleset.)* It runs `bash build/lock-requirements.sh --check`, which regenerates every lock with the uv version and `--exclude-newer` date its header records and diffs it against the committed file. It exists because nothing else could see a hand edit: a package deleted from `release.lock` passed `tests/test_dependency_locks.py`, which reads the file, and the first job to notice would have been the release. It needs PyPI and the exact uv, so it is a job, not a test. It also goes red when PyPI yanks a release a lock pins, which is worth a regenerated lock anyway. The same review's item 5 moved the required `sbom` job (and `workflow-lint`, `shellcheck` and `mutation.yml`) onto hashed locks: a required gate that installed `pip` and `cyclonedx-bom` by range was the one gate whose own tools could change under it between two runs of the same commit, and the `pip-audit` job's floor of locks it must find rose from five to seven with them. Item 4 added a second **non-required** job, `lock-install`: each lock but `ci.lock` (which the test jobs install anyway) goes into a clean venv of its own with `--require-hashes`, `pip check` runs on each, and then the builds the releases run, short of publishing: `python -m build --no-isolation` and `twine check` from `publish.lock`, and `build_appimage.sh`'s `python -m build --wheel --no-isolation` from `release.lock`. Until then `publish.lock` was first installed by the publish itself and `release.lock` and the AppImage lock first on `main`, so a lock that could not install would have been found by a release. The AppImage lock goes into a CPython 3.12 venv, the interpreter it was resolved for *(CPython 3.14 since 2026-11-02, for the same reason; and `lint.lock`, added on 2026-10-29, is left out like `ci.lock`, because the `lint` job installs it)*. The job holds no token and no secret.
 
 *Amendment, 2026-10-27 (the same follow-up review, item 1): `dependencies.yml` gains a `relock` job.* Dependabot reads `pyproject.toml`, never the locks, so a range it widens changes nothing CI installs, and nothing took newer releases into a lock. Every Monday (and on dispatch) the job regenerates every lock with `--exclude-newer` at 00:00 UTC seven days back, Dependabot's cooldown, skips when the committed locks are already that new or when only the date line changed, and otherwise pushes a `relock/<date>` branch and opens a pull request, closing any older relock pull request it supersedes. It holds `contents: write` and `pull-requests: write` on the job alone, restores no cache (setup-uv's included), and passes its token to the one push as an environment-only HTTP header. Two limits are by design and visible: a pull request opened with `GITHUB_TOKEN` starts no workflow, so its body says no CI has run and a session carries it through on a branch of its own (KDD-43, as for Dependabot's); and when the repository does not let Actions open pull requests, the job fails red with the compare link to open one by hand.
 
@@ -2780,19 +2805,22 @@ places we haven't planned.
 - **Backends as plugins.** The `RipBackend` ABC already makes backends
   swappable — it's how the previous backend was replaced by cyanrip (KDD-18). A small
   entry-point/registry could let third parties drop in a backend without
-  editing `app.py` (a `Config`-level backend selector was removed when cyanrip
+  editing `composition.py` (a `Config`-level backend selector was removed when cyanrip
   became the sole backend; reintroduce one here if a second returns).
 - **A real preferences framework.** `config.py` is a flat dataclass with
   manual schema migration; as options grow, a typed settings registry with
   per-key metadata (label, help, backend-applicability) would let the Settings
-  dialog build itself instead of hand-wiring each widget.
+  dialog build itself instead of hand-wiring each widget. A first step exists:
+  `ui/setting_homes.py` names, for each setting, the one window that edits it.
 - **CTDB repair** (KDD-14/16) ships, so it is no longer a direction: it was built
   natively in Python (KDD-47) and runs by itself after a rip
   (`main_window_ctdb_repair.py`).
 - **Library management:** a multi-disc queue, udev-driven disc-insert events
   (insert detection today is a media poll, `main_window_drive.py`) — all sit
-  above the rip pipeline and need no changes to the adapter layer. Two items once
-  listed here already ship: auto-move to a library folder (`library_move.py`,
+  above the rip pipeline and need no changes to the adapter layer. Three items
+  that belong here already ship: starting the rip when a known disc goes in
+  (`main_window_rip_on_insert.py`, Settings → *When a disc goes in*, off by default),
+  auto-move to a library folder (`library_move.py`,
   Settings → *Move finished rips to*), and ReplayGain, which cyanrip writes into
   each FLAC and the report records per track.
 - **Internationalization:** user-facing strings are currently inline; a future
