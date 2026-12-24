@@ -37,12 +37,12 @@ Pure: no Qt, no I/O. Never raises; a refusal the rip would make is a sentence.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Final
 
 from platterpus.adapters import cyanrip_backend
-from platterpus.adapters.rip_backend import RipError, RipMetadata
+from platterpus.adapters.rip_backend import RipError, RipMetadata, TrackTag
 from platterpus.cyanrip_cli import split_on_unescaped, unescape_meta_value
 from platterpus.safe_int import int_or_none
 
@@ -173,6 +173,49 @@ def unknown_album_tags(
     return tags
 
 
+def unknown_album_metadata(
+    metadata: RipMetadata, disc_track_total: int | None = None
+) -> RipMetadata:
+    """What an UNKNOWN-album rip hands the ripper: ``metadata``, its blanks filled.
+
+    The ripper names the album folder and the track files from these values
+    (TASKS R430), so a blank has to become its placeholder BEFORE the rip:
+    cyanrip writes a key it has no value for as the key's own name, and a track
+    with no title as *Unknown track*. Filled by :func:`unknown_album_tags`, the
+    function the tagging after the rip uses, so a file's name and its tags cannot
+    say two different things.
+
+    An empty track list is filled from ``disc_track_total`` when that is known.
+    Pure.
+    """
+    rows = metadata.tracks or tuple(
+        TrackTag(number=n) for n in range(1, (disc_track_total or 0) + 1)
+    )
+
+    def filled(number: int, title: str, artist: str) -> dict[str, str]:
+        return unknown_album_tags(
+            metadata.album_artist,
+            metadata.album_title,
+            metadata.year,
+            number,
+            title,
+            artist,
+        )
+
+    album = filled(1, "", "")  # the album's own fields are the same on every track
+    tracks: list[TrackTag] = []
+    for row in rows:
+        tags = filled(row.number, row.title, row.artist)
+        tracks.append(replace(row, title=tags["TITLE"], artist=tags["ARTIST"]))
+    return replace(
+        metadata,
+        album_artist=album["ALBUMARTIST"],
+        album_title=album["ALBUM"],
+        year=album.get("DATE", ""),
+        tracks=tuple(tracks),
+    )
+
+
 def render_plan(
     plan: TagPlan,
     numbers: Sequence[int],
@@ -232,3 +275,23 @@ def ripped_files_by_track(rip_log: object, folder: Path) -> dict[int, Path]:
         if name.lower().endswith(".flac") and name not in (".", ".."):
             found.setdefault(number, folder / name)
     return found
+
+
+def track_of_each_file(
+    rip_log: object, folder: Path, files: Sequence[Path], track_template: str
+) -> dict[Path, int] | None:
+    """Which track each of a rip's FLACs is, or ``None``: "its name says". Pure.
+
+    The rip's own log says, and it is believed over the name, which can open with a
+    TITLE's number ("7 Years.flac") because the pattern is the user's to set (TASKS
+    R430). Where the log names none of ``files``, a name is trusted only if
+    ``track_template`` opens it with the track number and nothing that could run
+    into it: ``%t%n`` makes track 1 of "7 Years" the file "017 Years". Otherwise
+    the answer is an empty map, no file known.
+    """
+    named = {path: n for n, path in ripped_files_by_track(rip_log, folder).items()}
+    tracks = {path: named[path] for path in files if path in named}
+    pattern = track_template.rpartition("/")[2].strip()
+    after = pattern[2:3]
+    numbered = pattern.startswith("%t") and after != "%" and not after.isdigit()
+    return None if numbered and not tracks else tracks

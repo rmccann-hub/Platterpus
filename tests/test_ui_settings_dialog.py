@@ -139,7 +139,6 @@ def test_initial_widget_state_matches_input_config(
         track_template="t/%n",
         disc_template="d/%d",
         track_template_unknown="unk-t",
-        disc_template_unknown="unk-d",
         metaflac_path="/x/metaflac",
         read_offset=42,
         auto_launch_picard=True,
@@ -151,7 +150,6 @@ def test_initial_widget_state_matches_input_config(
     assert dialog._track_template_edit.text() == "t/%n"
     assert dialog._disc_template_edit.text() == "d/%d"
     assert dialog._track_template_unknown_edit.text() == "unk-t"
-    assert dialog._disc_template_unknown_edit.text() == "unk-d"
     assert dialog._metaflac_path_edit.text() == "/x/metaflac"
     assert dialog._auto_picard_check.isChecked() is True
 
@@ -224,7 +222,6 @@ def test_to_config_reflects_user_edits(qapp: QApplication) -> None:
     dialog._track_template_edit.setText("changed-track")
     dialog._disc_template_edit.setText("changed-disc")
     dialog._track_template_unknown_edit.setText("changed-unk-track")
-    dialog._disc_template_unknown_edit.setText("changed-unk-disc")
     dialog._metaflac_path_edit.setText("/changed/metaflac")
     dialog._auto_picard_check.setChecked(True)
 
@@ -234,7 +231,6 @@ def test_to_config_reflects_user_edits(qapp: QApplication) -> None:
     assert out.track_template == "changed-track"
     assert out.disc_template == "changed-disc"
     assert out.track_template_unknown == "changed-unk-track"
-    assert out.disc_template_unknown == "changed-unk-disc"
     assert out.metaflac_path == "/changed/metaflac"
     assert out.auto_launch_picard is True
 
@@ -841,7 +837,6 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         track_template="x/%n",
         disc_template="x/%d",
         track_template_unknown="u/%n",
-        disc_template_unknown="u/%d",
         metaflac_path="/opt/metaflac",
         output_format="mp3",
         mp3_vbr_quality=4,
@@ -1434,7 +1429,6 @@ def test_every_setting_settings_edits_sits_in_one_of_the_four_groups(
         "track_template",
         "disc_template",
         "track_template_unknown",
-        "disc_template_unknown",
         "metaflac_path",
     ):
         assert placed[field] == ADVANCED, field
@@ -1633,7 +1627,7 @@ def test_a_save_refused_for_a_bad_value_shows_that_fields_tab_and_field(
     dialog = SettingsDialog(Config())
     try:
         _shown_at(dialog, 560, 420)
-        field = dialog._disc_template_unknown_edit
+        field = dialog._track_template_unknown_edit
         # The premise: the field is on Advanced, a tab not in view (TASKS R282).
         assert dialog._groups.section_of(field) == ADVANCED
         assert dialog._tabs.currentWidget() is not dialog._groups.page(ADVANCED)

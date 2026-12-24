@@ -557,6 +557,30 @@ def test_selection_changed_signal_fires(qapp: QApplication) -> None:
 # pure `settings_validation.path_segment_issue` in tests/test_settings_validation.
 
 
+def test_an_unlisted_discs_blanks_are_not_faults(qapp: QApplication) -> None:
+    """Each stands as its placeholder (TASKS R430). A listed disc's still are."""
+    widget = TrackTable()
+    assert widget.validate(blanks_are_filled=True) == (True, "")  # no rows at all
+    widget.set_placeholder_tracks(2)
+    widget._album_artist_edit.setText("")
+    widget._album_title_edit.setText(" ")
+    widget._model.setData(widget._model.index(1, _COL_TITLE), "")
+    assert widget.validate(blanks_are_filled=True) == (True, "")
+    assert widget.validate()[0] is False
+
+
+def test_an_unlisted_discs_other_checks_still_run(qapp: QApplication) -> None:
+    widget = TrackTable()
+    widget.set_placeholder_tracks(2)
+    widget._model.setData(widget._model.index(1, _COL_TITLE), "..")
+    ok, message = widget.validate(blanks_are_filled=True)
+    assert ok is False and "Track 2" in message
+    widget._model.setData(widget._model.index(1, _COL_TITLE), "Fine")
+    widget.set_all_selected(False)
+    ok, message = widget.validate(blanks_are_filled=True)
+    assert ok is False and "No tracks selected" in message
+
+
 def test_validate_rejects_a_path_reference_album_title(qapp: QApplication) -> None:
     widget = TrackTable()
     widget.set_release(_detail())

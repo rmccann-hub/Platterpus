@@ -1104,7 +1104,9 @@ class TrackTable(QWidget):
             menu.addAction(self._show_detail_action)
         return menu
 
-    def validate(self, naming: RipNaming | None = None) -> tuple[bool, str]:
+    def validate(
+        self, naming: RipNaming | None = None, *, blanks_are_filled: bool = False
+    ) -> tuple[bool, str]:
         """Validate that nothing required is blank and at least one track is
         selected, and, given ``naming``, that every name the rip needs fits.
 
@@ -1115,11 +1117,7 @@ class TrackTable(QWidget):
         These fields are not just tags — cyanrip substitutes them into the rip's
         folder and file names (``-D "{album_artist}/{album}"``,
         ``-F "{track} - {title}"``), so they are also *path* input and get the
-        path-segment check every other path input gets. The rule already existed
-        for the unknown-album path (``main_window_helpers.safe_path_segment``
-        refuses ``.``/``..``) but had never been applied to the ordinary
-        known-disc path, where the values reach cyanrip verbatim — the same
-        one-place-only fix as the ``%Y`` traversal (audit, 2026-07-31). The check
+        path-segment check every other path input gets (audit, 2026-07-31). The check
         itself lives in ``settings_validation.path_segment_issue`` so it is
         asserted against a pure function, not through this widget.
 
@@ -1132,11 +1130,16 @@ class TrackTable(QWidget):
         in ``adapters.cyanrip_name_lengths``, which the argv chokepoint also calls;
         nothing about them is restated here. Without ``naming`` (a caller that has
         no rip to describe) that one check is skipped and the rest still run.
+
+        **Blanks (TASKS R430).** ``blanks_are_filled`` is for an unknown disc: each
+        blank field, and a table with no rows at all, stands as its placeholder
+        (``tag_preview.unknown_album_metadata``), so neither is refused.
         """
-        if not self._album_artist_edit.text().strip():
-            return False, "Album artist is required."
-        if not self._album_title_edit.text().strip():
-            return False, "Album title is required."
+        if not blanks_are_filled:
+            if not self._album_artist_edit.text().strip():
+                return False, "Album artist is required."
+            if not self._album_title_edit.text().strip():
+                return False, "Album title is required."
         problem = path_segment_issue("Album artist", self._album_artist_edit.text())
         if problem:
             return False, problem
@@ -1148,10 +1151,10 @@ class TrackTable(QWidget):
         if problem:
             return False, problem
         tracks = self._model.tracks()
-        if not tracks:
+        if not tracks and not blanks_are_filled:
             return False, "No tracks loaded."
         for track in tracks:
-            if not track.title.strip():
+            if not track.title.strip() and not blanks_are_filled:
                 return False, f"Track {track.number} is missing a title."
             problem = path_segment_issue(f"Track {track.number}’s title", track.title)
             if problem:
@@ -1163,7 +1166,7 @@ class TrackTable(QWidget):
                 return False, problem
         # At least one track must be ticked in the Rip? column, or there's
         # nothing to rip.
-        if self._model.selected_count() == 0:
+        if tracks and self._model.selected_count() == 0:
             return False, "No tracks selected to rip (tick at least one in Rip?)."
         if naming is not None:
             overlong = overlong_names_for(naming)

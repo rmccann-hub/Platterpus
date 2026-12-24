@@ -177,6 +177,29 @@ def test_apply_track_tags_writes_edited_values(tmp_path: Path) -> None:
     assert metaflac.calls[1][1]["ARTIST"] == "Pink Floyd"
 
 
+def test_the_log_says_which_track_a_file_is_not_its_name(tmp_path: Path) -> None:
+    """A file named by its title can open with a number that is not its track's:
+    "7 Years.flac" is track 1 here, and there is a real track 7 (TASKS R430)."""
+    metaflac = _FakeMetaflac()
+    seven, other = tmp_path / "7 Years.flac", tmp_path / "Encore.flac"
+    tracks = [
+        TrackSummary(number=n, title=title, artist_credit="Me")
+        for n, title in ((1, "7 Years"), (7, "Encore"))
+    ]
+    done = apply_track_tags(
+        metaflac,
+        [seven, other, tmp_path / "8 stray.flac"],
+        AlbumMetadata(),
+        tracks,
+        numbers={seven: 1, other: 7},
+    )
+    assert done == [seven, other], "a file the log does not name is left alone"
+    assert [(tags["TITLE"], tags["TRACKNUMBER"]) for _path, tags in metaflac.calls] == [
+        ("7 Years", "01"),
+        ("Encore", "07"),
+    ]
+
+
 def test_apply_track_tags_falls_back_to_placeholders(tmp_path: Path) -> None:
     metaflac = _FakeMetaflac()
     files = [tmp_path / "01.flac"]

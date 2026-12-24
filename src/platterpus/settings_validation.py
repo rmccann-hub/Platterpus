@@ -219,7 +219,6 @@ def validate_config(config: Config) -> list[ValidationIssue]:
         ("track_template", "Track template"),
         ("disc_template", "Disc template"),
         ("track_template_unknown", "Track template (unknown)"),
-        ("disc_template_unknown", "Disc template (unknown)"),
     ):
         run(
             field_name,
@@ -446,7 +445,6 @@ def validated_field_names() -> frozenset[str]:
             "track_template",
             "disc_template",
             "track_template_unknown",
-            "disc_template_unknown",
             "metaflac_path",
             "read_offset",
             "max_retries",

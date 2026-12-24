@@ -217,7 +217,8 @@ If MusicBrainz does not match the disc, it may still have the release: use
 to the release's MusicBrainz page, or type the barcode from the case. Each release
 found says how well its track count and lengths fit your disc, and one that does not
 fit is asked about before it is used. If MusicBrainz has no release for the disc at
-all, **Rip → Rip as unknown album…** rips it with placeholder names you can edit first.
+all, **Rip → Rip as unknown album…** rips it with placeholder names. Type the real
+ones over them first: they name the folder, the files and the tags.
 
 The album appears: **Album title:**, **Album artist:**, **Year:** and the track list.
 Correct anything that is wrong here. What you see is what is written into the files.
@@ -517,7 +518,8 @@ what the project's own rips use. Defaults are read from `config.py`, and ranges 
 | **Move finished rips to** | empty (off) | Once every post-rip check has settled, files the album folder into your library; a name collision lands in a "(2)" sibling, never an overwrite |
 | **After rip** | eject off, notification on | Ejects the disc after a successful rip; shows a desktop notification when a rip finishes |
 | **Picard integration** | off | Whether *open in Picard* starts ticked in the Rip as unknown album window; it launches nothing on its own |
-| **Track template**, **Disc template (.log/.cue)**, **Track template (unknown)**, **Disc template (unknown)** | the Naming scheme's | Advanced: the folder and file names, for identified discs and for unknown ones |
+| **Track template**, **Disc template (.log/.cue)** | the Naming scheme's | Advanced: the folder and file names of a disc MusicBrainz knows |
+| **Track template (unknown)** | `%A/%d/%t - %n` | Advanced: the same for a disc nobody has listed, filled from the names you type; a blank becomes *Unknown Artist*, *Unknown Album* or *Track 03* |
 | **metaflac path** | `metaflac` | Advanced: the `metaflac` the app tags with; leave it for the host-exported command |
 | **Overread** | off | Advanced: *Read the disc's outermost samples (overread lead-in/out)*, cyanrip `-O`. Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there ([above](#overread-on-the-pioneer-bdr-209d)) |
 | **Logging** | off | Advanced: debug logging, a verbose log for bug reports |

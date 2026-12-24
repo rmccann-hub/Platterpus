@@ -2185,7 +2185,8 @@ reproduction, read against upstream `master` at `648b1dd` and the fork's fix):
 `cyanrip@dc63bb18:docs/upstream/issues-to-file.md`). The fork also keeps items 24 to 40
 as two comments ready to paste on #167, `comment-items-24-to-32.md` and
 `comment-items-33-to-40.md` in the same folder, and its open item OW-8 lists them as
-ready for the owner. Ready is not the same as due: the rule above decides when.
+ready for the owner. Ready is not the same as due: the rule above decides when. The owner
+was asked again on 2026-12-24 and chose to keep waiting.
 
 | Item | Title | Fork's fix |
 |---|---|---|

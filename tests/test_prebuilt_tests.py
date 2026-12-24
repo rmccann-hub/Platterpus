@@ -264,14 +264,17 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # 2026-12-24 (TASKS R172, R194): the lengths in both headers, and quickcheck's
     # one `log` line, follow the drive's speed as measured since the fork's `.26`
     # and the rig's four one-disc runs; no step changed. Were 9cba2137…, 08660da5….
+    # 2026-12-24 (TASKS R430): the baseline's `set disc_template_unknown` went with
+    # the setting, and Z12, once for each pass of the disc loop, types a title. Were
+    # d71fcff1…, 2738 expanded; the one-disc file, which has no Z12, 4e024d9e…, 1239.
     "fullacceptance.txt": (
-        "d71fcff1adf26fe9d0a05f72afbe9c7bd4915edf9c3ff3f04da5721e826b34b6",
-        1251,
+        "78f9245b7e44acf9a1192eff499a85465ee64bb5451323b2eaaa1faa3d75ab18",
+        1250,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "4e024d9eba2b455d7823a68d56534df3df3510f0069092d1490354197126eaeb",
-        1239,
+        "f85470962e716eb43d6c19571c657bd2ac6482b0782524640d98ec1f2e7ea9d4",
+        1238,
     ),
     "quickcheck.txt": (
         "d039b9ed236a867d6f0dd9a77acb7821c355a15eba116200017a886d27c8cc92",
@@ -498,7 +501,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2738),
+        ("full", "fullacceptance.txt", 2743),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),

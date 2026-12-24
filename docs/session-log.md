@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-24, night — an unlisted disc named after what is typed; a third setting that does nothing
+
+- **Asked.** *"Do all as recommended"*, to three choices: 0.7.142 after the Full acceptance run is read (taken as the word for that one release, not used yet); a disc nobody has listed named from the titles typed, its two Settings fields made to work or removed; the fork's upstream comments (their OW-8) kept waiting.
+- **Built.** R430. One function fills an unlisted disc's blanks before the rip, so the folder, the file names, cyanrip's tags, the log and the cue say the same thing; *Track template (unknown)* works, *Disc template (unknown)* is gone, and config v10 carries the old default over. Such a rip gets the check before Start that a listed one gets. The tagging takes each file's track from the rip's own log. Z12 of the full test types a title that opens with a number and reads the file's name. Nine reverts, each caught by its test.
+- **Found.** With no track ticked an unlisted disc was ripped whole, because an empty choice reads as *every track* further on. A file named by its title can open with a number that is not its track's, and the tagging believed it. The listed disc's *Disc template* does nothing either (R431).
+- **Open.** R431, the owner's choice. The Full acceptance run, then our lap 4, then 0.7.142.
+- **Learned.** I had written that cyanrip cannot name its log or cue any other way, from our own code's comment; its source has `-L` and `-M`. Caught before it was sent. It is `docs/testing.md` §5.ax's rule, and *cannot* is the word to check first.
+
 ## 2026-12-24, later — what could be closed before round 47's run is closed; the documentation brought up to date
 
 - **Asked.** *"what do we need to do to close off as much as we can before round 47 closes?"* and *"also make sure we are leaving documentaiton up to date"*. In between, the owner sent the drive review and the About page of 0.7.141 with `.40`: both as they should be for the run.

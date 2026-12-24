@@ -345,8 +345,39 @@ def test_v1_untouched_templates_ride_chain_to_current_default(
     assert cfg.schema_version == SCHEMA_VERSION
     assert cfg.track_template == "%A/%d/%t - %n"
     assert cfg.disc_template == "%A/%d/%d"
-    # The unknown-disc templates fill in from defaults (absent in v1).
-    assert cfg.track_template_unknown.startswith("Unknown Artist/Unknown Album/")
+    # The unknown-disc template fills in from its default (absent in v1).
+    assert cfg.track_template_unknown == "%A/%d/%t - %n"
+
+
+@pytest.mark.parametrize(
+    ("saved", "loaded"),
+    [
+        # The old default, which `save()` wrote into every config on disk.
+        ("Unknown Artist/Unknown Album/%t - Track %t", "%A/%d/%t - %n"),
+        # One somebody typed: kept, and from here on it is used.
+        ("Unsorted/%d/%n", "Unsorted/%d/%n"),
+    ],
+)
+def test_a_v9_unknown_disc_pattern_is_carried_to_one_that_works(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    saved: str,
+    loaded: str,
+) -> None:
+    """TASKS R430: no rip read this setting before v10, so its old default, whose
+    folder is the literal words "Unknown Album", must not start taking effect."""
+    config_file = _redirect_config(tmp_path, monkeypatch)
+    config_file.write_text(
+        "schema_version = 9\n"
+        f'track_template_unknown = "{saved}"\n'
+        'disc_template_unknown = "Unknown Artist/Unknown Album/Unknown Album"\n'
+    )
+    with caplog.at_level("WARNING"):
+        cfg = config_module.load()
+    assert cfg.track_template_unknown == loaded
+    assert not hasattr(cfg, "disc_template_unknown")
+    assert "disc_template_unknown" not in caplog.text, "a setting we removed, warned of"
 
 
 def test_v2_cluttered_default_upgrades_to_clean_v3(
@@ -582,7 +613,7 @@ def test_a_v8_config_is_moved_onto_offset_variant_re_reads_once(
     with caplog.at_level("INFO", logger="platterpus.config"):
         cfg = config_module.load()
 
-    assert cfg.schema_version == SCHEMA_VERSION == 9
+    assert cfg.schema_version == SCHEMA_VERSION
     assert cfg.rerip_offset_variant is True
     assert any("v8→v9" in r.getMessage() for r in caplog.records)
 
@@ -660,7 +691,7 @@ def test_unticking_it_after_the_upgrade_sticks_across_a_restart(
     config_module.save(dataclasses.replace(upgraded, rerip_offset_variant=False))
 
     relaunched = config_module.load()
-    assert relaunched.schema_version == 9
+    assert relaunched.schema_version == SCHEMA_VERSION
     assert relaunched.rerip_offset_variant is False
 
 

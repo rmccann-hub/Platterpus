@@ -81,37 +81,6 @@ def _dir_has_audio(directory: Path) -> bool:
         return False
 
 
-def unique_album_title(
-    output_root: Path, artist: str, title: str, *, max_tries: int = 999
-) -> str:
-    """Return an album title whose folder isn't already holding a rip.
-
-    An unknown-disc rip names its folder literally from what the user typed
-    (``output_root/artist/title``). Two *different* unknown discs both left at the
-    defaults ("Unknown Artist" / "Unknown Album") would otherwise land in the SAME
-    folder and the second rip would silently overwrite the first — destroying an
-    archival master (the never-touch-the-user's-music line). This returns:
-
-    * ``title`` unchanged when the target folder is absent or has no audio, or
-    * the first free ``"title (2)"``, ``"title (3)"``… whose folder holds no audio.
-
-    Pure + filesystem-only (no Qt); never raises — on any error it returns the
-    original title so the rip proceeds exactly as before. (Known/identified discs
-    are deliberately NOT auto-suffixed: re-ripping the same album to the same
-    folder is usually intentional, so that case is left for a future confirm.)
-    """
-    try:
-        if not _dir_has_audio(output_root / artist / title):
-            return title
-        for n in range(2, max_tries + 1):
-            candidate = f"{title} ({n})"
-            if not _dir_has_audio(output_root / artist / candidate):
-                return candidate
-        return title
-    except OSError:
-        return title
-
-
 # A substituted character is replaced one-for-one, so a real rendering and our
 # prediction differ only at substitution points. `unicode` modes write look-alike
 # glyphs (all non-ASCII); `simple` modes write `_` (P7b), and `'` for `"`, which is
@@ -382,47 +351,6 @@ def ambiguous_overwrite_text(
         "with no way to choose which.",
     ]
     return "\n".join(lines)
-
-
-def safe_path_segment(value: str) -> str:
-    """Make a user string safe to drop literally into a rip-naming template.
-
-    Used per path component for the unknown-album path (built from what the user
-    typed), so it must be robust across locales and to odd/corrupt tag values:
-
-    * strips whitespace, turns ``/`` into ``-`` (it'd create stray subdirs), and
-      drops ``%`` (the ripper treats it as a format code);
-    * strips NUL, C0 control characters and lone surrogates (never valid in a
-      path — a corrupt or adversarial tag could carry them);
-    * refuses ``.``/``..`` (the filesystem's current/parent-dir names) by
-      returning ``""`` — so a disc literally titled ``..`` can't create a no-op
-      or traversing directory;
-    * caps the result at 255 UTF-8 **bytes** (the filesystem NAME_MAX), truncating
-      on a codepoint boundary so a very long international title still yields a
-      creatable folder rather than an mkdir failure.
-
-    Returns ``""`` for blank/degenerate input so callers fall back to an
-    "Unknown …" placeholder.
-    """
-    cleaned = (value or "").strip().replace("/", "-").replace("%", "")
-    # Drop NUL + C0 controls (< space), DEL and lone surrogates (no UTF-8 name can
-    # hold one; the encode below raised on it); re-strip for exposed whitespace.
-    cleaned = "".join(
-        ch
-        for ch in cleaned
-        if ch >= " " and ch != "\x7f" and not "\ud800" <= ch <= "\udfff"
-    ).strip()
-    # Cap at NAME_MAX bytes on a codepoint boundary (errors="ignore" drops a
-    # partial trailing multi-byte char left by the byte-slice).
-    encoded = cleaned.encode("utf-8")
-    if len(encoded) > _NAME_MAX_BYTES:
-        cleaned = encoded[:_NAME_MAX_BYTES].decode("utf-8", "ignore").strip()
-    # "." and ".." are filesystem-special — never let a title become one. AFTER
-    # the cap, because the cap strips what it cuts to: ".." + 253 spaces + "x"
-    # used to come back as "..".
-    if cleaned in (".", ".."):
-        return ""
-    return cleaned
 
 
 def friendly_disc_scan_error(error_text: str) -> str:

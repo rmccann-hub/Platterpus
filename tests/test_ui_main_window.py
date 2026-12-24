@@ -21,8 +21,6 @@ import pytest
 # is how CI segfaulted on 2026-07-28).
 from conftest import HardExitCalled, drain_mb_queue, stop_window_threads
 from evidence_paths import evidence
-from hypothesis import given, settings
-from hypothesis import strategies as st
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from platterpus import report_writer, rip_report
@@ -1692,6 +1690,9 @@ def test_auto_heal_retries_as_unknown_on_no_metadata_failure(
     assert len(retried) == 1
     assert retried[0].unknown is True  # retried as unknown-album
     assert retried[0].release_id == ""  # no release-id → no network needed
+    # Named by Settings' pattern for a disc with no release (TASKS R430), not the
+    # fixed one this route used to share with the unknown-album rip.
+    assert retried[0].track_template == window._config.track_template_unknown
 
 
 def test_rip_finished_shows_actionable_failure_hint(
@@ -2574,7 +2575,7 @@ def _params(output_dir: Path, unknown: bool):
         drive="/dev/sr0",
         release_id="" if unknown else "mbid",
         output_dir=output_dir,
-        track_template="t",
+        track_template="%A/%d/%t - %n",
         disc_template="d",
         unknown=unknown,
     )
@@ -2590,7 +2591,7 @@ def test_unknown_rip_finish_runs_tag_post_processing(
     # The stand-in mirrors the real signature AND the real return type: the caller
     # now reads the TaggingResult back (that's how a tagging failure reaches the
     # user), so a stub returning None would test a shape the product never sees.
-    def _record(out, picard, album=None, tracks=None, rip_log=None):
+    def _record(out, picard, album=None, tracks=None, rip_log=None, track_template=""):
         calls.append((out, picard))
         snaps.append((album, tracks))
         return TaggingResult(ran=True, attempted=0, tagged=0)
@@ -2907,7 +2908,7 @@ def test_run_unknown_post_processing_uses_snapshot_not_widgets(
     window = teardown_threads()
     captured: dict = {}
 
-    def _stub(mf, files, album, tracks):
+    def _stub(mf, files, album, tracks, *, numbers):
         captured.update(album=album, tracks=tracks)
         # The real apply_track_tags returns the files that tagged successfully,
         # and the caller now uses that to work out which ones did NOT. A stub
@@ -3046,15 +3047,19 @@ def test_tools_diagnose_always_shows(
     assert len(shown) == 1  # shows regardless of severity
 
 
-# --- Unknown-disc folder naming from album fields ------------------------
+# --- An unknown disc's names come from what you typed (TASKS R430) --------
 
 
-def test_unknown_rip_folder_uses_album_fields(
-    teardown_threads, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The album artist/title the user typed should drive the unknown-disc
-    folder template (not the literal "Unknown Artist/Unknown Album")."""
-    backend = _FakeBackend()
+def _start_unknown_rip(
+    teardown_threads, monkeypatch, tmp_path, *, tracks: int = 2, setup=None, **config
+):
+    """Press Start on an unknown disc; return ``(what the ripper got, warnings)``.
+
+    What the ripper got is the ``rip()`` call's own arguments, or None when the
+    window refused the start.
+    """
+    from platterpus.ui import message_boxes
+    from platterpus.workers.rip_worker import RipParameters
 
     class _StubHandle:
         def log_lines(self):
@@ -3066,224 +3071,154 @@ def test_unknown_rip_folder_uses_album_fields(
         def cancel(self, term_timeout: float = 5.0):
             return -15
 
-    backend.rip = lambda **kw: _StubHandle()  # type: ignore[assignment]
-    window = teardown_threads(backend=backend)
-
-    monkeypatch.setattr(
-        "platterpus.ui.main_window_rip.is_offset_configured", lambda _override: True
-    )
-    window._track_table._album_artist_edit.setText("jimmy2")
-    window._track_table._album_title_edit.setText("for")
-
-    from platterpus.workers.rip_worker import RipParameters
-
-    window._on_rip_requested(
-        RipParameters(
-            drive="/dev/sr0",
-            release_id="",
-            output_dir=Path("/tmp/x"),
-            track_template="literal-unknown",
-            disc_template="literal-unknown",
-            unknown=True,
-        )
-    )
-
-    assert window._active_rip_params.track_template == "jimmy2/for/%t - Track %t"
-    assert window._active_rip_params.disc_template == "jimmy2/for/for"
-    if window._rip_thread is not None and window._rip_thread.isRunning():
-        window._rip_thread.quit()
-        window._rip_thread.wait(2000)
-
-
-def test_unknown_rip_folder_falls_back_when_album_blank(
-    teardown_threads, monkeypatch: pytest.MonkeyPatch
-) -> None:
+    sent: list[dict] = []
     backend = _FakeBackend()
-
-    class _StubHandle:
-        def log_lines(self):
-            return iter(())
-
-        def wait(self, timeout=None):
-            return 0
-
-        def cancel(self, term_timeout: float = 5.0):
-            return -15
-
-    backend.rip = lambda **kw: _StubHandle()  # type: ignore[assignment]
+    backend.rip = lambda **kw: (sent.append(kw), _StubHandle())[1]  # type: ignore[assignment]
     window = teardown_threads(backend=backend)
-
+    warned: list[str] = []
+    monkeypatch.setattr(
+        message_boxes,
+        "warning",
+        lambda _parent, _title, text, *a, **k: warned.append(text),
+    )
     monkeypatch.setattr(
         "platterpus.ui.main_window_rip.is_offset_configured", lambda _override: True
     )
-    # album fields left blank
-    from platterpus.workers.rip_worker import RipParameters
-
+    for name, value in config.items():
+        setattr(window._config, name, value)
+    window._current_num_tracks = tracks
+    window._track_table.set_placeholder_tracks(tracks)
+    if setup is not None:
+        setup(window)
     window._on_rip_requested(
         RipParameters(
             drive="/dev/sr0",
             release_id="",
-            output_dir=Path("/tmp/x"),
-            track_template="t",
-            disc_template="d",
+            output_dir=tmp_path,
+            track_template="not this one",
+            disc_template="",
             unknown=True,
         )
     )
-    assert window._active_rip_params.track_template.startswith(
-        "Unknown Artist/Unknown Album/"
-    )
-    if window._rip_thread is not None and window._rip_thread.isRunning():
-        window._rip_thread.quit()
-        window._rip_thread.wait(2000)
+    thread = window._rip_thread
+    if thread is not None and thread.isRunning():
+        thread.quit()
+        thread.wait(2000)
+    return (sent[0] if sent else None), warned
 
 
-def test_safe_path_segment() -> None:
-    from platterpus.ui.main_window import _safe_path_segment
+def _names_written(sent: dict) -> list[str]:
+    """Each track's path as cyanrip would write it, from the call's own arguments."""
+    from platterpus import naming
+    from platterpus.adapters import cyanrip_backend
 
-    assert _safe_path_segment("  jimmy2 ") == "jimmy2"
-    assert _safe_path_segment("AC/DC") == "AC-DC"  # no stray subdir
-    assert _safe_path_segment("50%off") == "50off"  # no template token
-    assert _safe_path_segment("") == ""  # blank → fallback
-
-
-def test_safe_path_segment_i18n_and_robustness() -> None:
-    from platterpus.ui.main_window import _safe_path_segment
-
-    # Non-Latin titles pass through untouched (only the illegal chars change).
-    assert _safe_path_segment("東京事変") == "東京事変"
-    assert _safe_path_segment("Björk — Homogenic") == "Björk — Homogenic"
-    # NUL / control chars are stripped (corrupt or adversarial tag).
-    assert _safe_path_segment("a\x00b\tc\x1f") == "abc"
-    # "." / ".." can't become a directory name → fall back to Unknown.
-    assert _safe_path_segment(".") == ""
-    assert _safe_path_segment("..") == ""
-    assert _safe_path_segment(" .. ") == ""
-    # A very long CJK title (3 bytes/char) is capped to ≤255 BYTES on a codepoint
-    # boundary, so directory creation can't fail on NAME_MAX — and never splits a
-    # multibyte char.
-    long_cjk = "あ" * 200  # 600 UTF-8 bytes
-    out = _safe_path_segment(long_cjk)
-    assert len(out.encode("utf-8")) <= 255
-    assert out and all(ch == "あ" for ch in out)  # no mojibake from a split char
+    meta = sent["metadata"]
+    folder, file = cyanrip_backend._path_schemes(sent["track_template"], meta, None)
+    album = {"album_artist": meta.album_artist, "album": meta.album_title}
+    return [
+        naming.render_scheme(
+            f"{folder}/{file}", {**album, "track": str(t.number), "title": t.title}
+        )
+        for t in meta.tracks
+    ]
 
 
-# --- safe_path_segment: the properties -----------------------------------------
-#
-# The examples above pin one shape each. The value is whatever the user typed for
-# an unknown disc, dropped LITERALLY into `-D`/`-F`, so the promises are checked
-# over every `str` — including lone surrogates, which a Python str can hold and
-# which no UTF-8 filename can:
-#
-#  * the result is one creatable path segment: never "." or "..", no "/", no
-#    "%" (a template token), no NUL/C0/DEL, no surrogate, no edge whitespace,
-#    at most NAME_MAX bytes — and it is idempotent;
-#  * and the non-triviality half, without which returning "" for everything
-#    would pass: an ordinary title comes back unchanged.
+def _type_titles(window) -> None:
+    from dataclasses import replace
 
-#: Every code point, surrogates included — `st.text()` excludes them by default.
-_ANY_CHAR = st.characters(codec=None, exclude_categories=())
-#: Short enough to stay under the byte cap, dense in the characters that matter.
-_TRICKY = st.text(alphabet=" ./%\x00\x1f\x7f\ud800あa", max_size=12)
-
-
-def _long_title() -> st.SearchStrategy[str]:
-    """Past the 255-byte cap, starting with a directory reference.
-
-    The cap strips whatever it cuts to, so a title of ".." and a long run of
-    spaces is the shape that reaches the cap and leaves only the dots behind.
-    """
-    return st.builds(
-        lambda head, pad, tail: head + " " * pad + tail,
-        st.sampled_from([".", "..", "a"]),
-        st.integers(min_value=240, max_value=300),
-        st.text(alphabet="xあ", min_size=1, max_size=20),
+    _set_album(window, "Me", "My Mix")
+    rows = window._track_table.tracks()
+    window._track_table._model.set_tracks(
+        [replace(rows[0], title="7 Years"), replace(rows[1], title="  ")]
     )
 
 
-@given(
-    value=st.one_of(st.text(alphabet=_ANY_CHAR, max_size=40), _TRICKY, _long_title())
+def test_an_unknown_discs_files_are_named_after_the_titles_you_typed(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    """They were `1 - Track 1.flac` whatever you typed, while the tags carried the
+    titles. A blank one stands as its placeholder."""
+    sent, warned = _start_unknown_rip(
+        teardown_threads, monkeypatch, tmp_path, setup=_type_titles
+    )
+    assert warned == [] and sent is not None
+    assert _names_written(sent) == ["Me/My Mix/1 - 7 Years", "Me/My Mix/2 - Track 02"]
+
+
+def test_an_unknown_disc_with_nothing_typed_keeps_its_placeholder_names(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    sent, warned = _start_unknown_rip(
+        teardown_threads, monkeypatch, tmp_path, setup=lambda w: _set_album(w, "", "")
+    )
+    assert warned == [] and sent is not None
+    assert _names_written(sent) == [
+        "Unknown Artist/Unknown Album/1 - Track 01",
+        "Unknown Artist/Unknown Album/2 - Track 02",
+    ]
+
+
+def test_the_unknown_discs_own_pattern_in_settings_is_used(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    """*Track template (unknown)* did nothing: a fixed pattern replaced it."""
+    sent, _warned = _start_unknown_rip(
+        teardown_threads,
+        monkeypatch,
+        tmp_path,
+        setup=_type_titles,
+        track_template_unknown="Unsorted/%d/%n",
+    )
+    assert sent is not None
+    assert _names_written(sent)[0] == "Unsorted/My Mix/7 Years"
+
+
+def test_a_second_unknown_disc_never_lands_on_the_first(
+    teardown_threads, monkeypatch, tmp_path
+) -> None:
+    """Two different discs both left at "Unknown Album" name one folder, and the
+    second would overwrite the first's master: it gets the next free number."""
+    artist = tmp_path / "Unknown Artist"
+    for folder in ("Unknown Album", "Unknown Album (2)"):
+        (artist / folder).mkdir(parents=True)
+        (artist / folder / "1 - Track 01.flac").write_bytes(b"not really audio")
+    sent, _warned = _start_unknown_rip(teardown_threads, monkeypatch, tmp_path)
+    assert sent is not None
+    assert _names_written(sent)[0].startswith("Unknown Artist/Unknown Album (3)/")
+    assert sent["metadata"].album_title == "Unknown Album", "the number is the folder's"
+    assert sent["overwrite_existing"] is False
+
+
+@pytest.mark.parametrize(
+    ("character", "times", "ticked", "says"),
+    [
+        ("..", 1, True, "outside your output directory"),
+        ("日", 90, True, "270 bytes"),
+        ("Mix", 1, False, "No tracks selected"),
+    ],
+    ids=["a path, not a name", "too long", "nothing ticked"],
 )
-@settings(max_examples=300, deadline=None)
-def test_safe_path_segment_always_yields_one_creatable_segment(value: str) -> None:
-    from platterpus.ui.main_window_helpers import safe_path_segment
-
-    out = safe_path_segment(value)
-    assert out not in (".", ".."), (value, out)
-    assert "/" not in out and "%" not in out, out
-    assert all(ch >= " " and ch != "\x7f" for ch in out), repr(out)
-    assert not any("\ud800" <= ch <= "\udfff" for ch in out), repr(out)
-    assert out == out.strip(), repr(out)
-    assert len(out.encode("utf-8")) <= 255
-    assert safe_path_segment(out) == out, "a second pass must change nothing"
-
-
-@given(
-    value=st.text(
-        alphabet=st.characters(
-            codec="utf-8",
-            exclude_categories=("Cc", "Cs", "Zs", "Zl", "Zp"),
-            exclude_characters="/%.",
-        ),
-        min_size=1,
-        max_size=40,
-    )
-)
-@settings(max_examples=200, deadline=None)
-def test_safe_path_segment_leaves_an_ordinary_title_alone(value: str) -> None:
-    """Floor: a title with nothing to remove comes back exactly as typed."""
-    from platterpus.ui.main_window_helpers import safe_path_segment
-
-    assert safe_path_segment(value) == value.strip()
-
-
-def test_safe_path_segment_regressions_found_by_the_property() -> None:
-    """Regression (found by the property above, 2026-09-25).
-
-    * The "."/".." refusal ran BEFORE the 255-byte cap, and the cap strips what
-      it cuts to — so ".." + 253 spaces + "x" came back as "..", a traversing
-      segment from the function whose job includes refusing exactly that.
-    * A lone surrogate reached `str.encode("utf-8")` and raised
-      UnicodeEncodeError, on the rip-start path.
-    """
-    from platterpus.ui.main_window_helpers import safe_path_segment
-
-    assert safe_path_segment(".." + " " * 253 + "x") == ""
-    assert safe_path_segment("." + " " * 254 + "x") == ""
-    assert safe_path_segment("a\ud800b") == "ab"
-
-
-def test_unique_album_title_never_overwrites_a_previous_unknown_rip(
+def test_an_unknown_disc_is_checked_before_start(
+    teardown_threads,
+    monkeypatch,
     tmp_path,
+    character: str,
+    times: int,
+    ticked: bool,
+    says: str,
 ) -> None:
-    """Two different unknown discs default to 'Unknown Artist/Unknown Album', so
-    the second rip would silently overwrite the first's master. unique_album_title
-    detects an occupied folder and returns a fresh '(N)' title instead."""
-    from platterpus.ui.main_window_helpers import unique_album_title
+    """The check a listed disc gets. With no track ticked the whole disc was
+    ripped, because an empty selection reads as "every track" further on."""
 
-    root = tmp_path
-    artist, title = "Unknown Artist", "Unknown Album"
+    def type_it(window) -> None:
+        _set_album(window, "Me", character * times)
+        window._track_table.set_all_selected(ticked)
 
-    # Empty / absent target → title unchanged (the common first-rip case).
-    assert unique_album_title(root, artist, title) == title
-
-    # First unknown disc lands here and writes a master.
-    album_dir = root / artist / title
-    album_dir.mkdir(parents=True)
-    (album_dir / "01 - Track 1.flac").write_bytes(b"not really audio")
-
-    # Second unknown disc must NOT reuse the occupied folder.
-    assert unique_album_title(root, artist, title) == f"{title} (2)"
-
-    # And it keeps climbing past each occupied variant.
-    (root / artist / f"{title} (2)").mkdir()
-    (root / artist / f"{title} (2)" / "01 - Track 1.wav").write_bytes(b"x")
-    assert unique_album_title(root, artist, title) == f"{title} (3)"
-
-    # A folder with only non-audio (e.g. a stray cover.jpg) is NOT "occupied".
-    other = root / artist / "Sparse"
-    other.mkdir()
-    (other / "cover.jpg").write_bytes(b"img")
-    assert unique_album_title(root, artist, "Sparse") == "Sparse"
+    sent, warned = _start_unknown_rip(
+        teardown_threads, monkeypatch, tmp_path, setup=type_it
+    )
+    assert sent is None, "the rip started"
+    assert len(warned) == 1 and says in warned[0], warned
 
 
 # --- Known-disc overwrite confirm (2026-07-08 trust audit) ----------------
@@ -10285,8 +10220,8 @@ def test_finish_handler_hands_the_parsed_log_to_the_post_rip_steps(
     window._active_rip_params = _params(tmp_path, unknown=True)
     captured: dict = {}
 
-    def _record(out, picard, album=None, tracks=None, rip_log=None):
-        captured["rip_log"] = rip_log
+    def _record(out, picard, album=None, tracks=None, rip_log=None, track_template=""):
+        captured.update(rip_log=rip_log, track_template=track_template)
         return TaggingResult(ran=True, attempted=2, tagged=2)
 
     monkeypatch.setattr(window, "run_unknown_post_processing", _record)
@@ -10303,6 +10238,8 @@ def test_finish_handler_hands_the_parsed_log_to_the_post_rip_steps(
     from platterpus import rip_files as _rf
 
     assert set(_rf.declared_names(passed)) == set(_THIS_RIP)
+    # And the pattern this rip was named by, not whatever Settings holds by now.
+    assert captured["track_template"] == _params(tmp_path, True).track_template
 
 
 # --- Tagging failures are visible (2026-07-31) -------------------------------
@@ -10327,6 +10264,32 @@ class _FailingMetaflac(MetaflacAdapter):
         self.attempted.append(flac_path)
         if self.fail_names is None or flac_path.name in self.fail_names:
             raise MetaflacError("No space left on device")
+
+
+def test_a_title_that_opens_with_a_number_is_not_read_as_its_track(
+    teardown_threads, tmp_path: Path
+) -> None:
+    """Named by title alone, track 1 "2 Become 1" must not get track 2's tags
+    (TASKS R430: the pattern is the user's now, and a title can open with one)."""
+    names = ("2 Become 1.flac", "Encore.flac")
+    for name in names:
+        (tmp_path / name).write_bytes(b"FLAC")
+    log_file = tmp_path / "Mix.log"
+    log_file.write_text(_cyanrip_log_text(names, "Me/Mix"), encoding="utf-8")
+    window = teardown_threads()
+    window._metaflac = fake = _CapturingMetaflac()
+    window._track_table.set_placeholder_tracks(2)
+
+    result = window.run_unknown_post_processing(
+        tmp_path,
+        launch_picard=False,
+        rip_log=_parsed_log(log_file),
+        track_template="%A/%d/%n",
+    )
+
+    assert result.tagged == 2
+    written = {path.name: tags["TRACKNUMBER"] for path, tags in fake.calls}
+    assert written == {"2 Become 1.flac": "01", "Encore.flac": "02"}
 
 
 def test_total_tagging_failure_is_reported_not_swallowed(
