@@ -56,8 +56,6 @@ Consolidated from four separate documents so the subject has one home. Each part
 
 ## Part A — Can our output be bit-identical to EAC?
 
-## EAC parity investigation — can Platterpus output be bit-identical to EAC?
-
 **Status:** research + plan (2026-06-27). *Status 2026-10-07: P0, P1, P2(a) and
 (c), P2(b)'s manual workflow and P4 are done; P3 is superseded by the fork; P5 is
 open. Tracks 3 and 5 are the open audio gap (item 1).* Triggered by the
@@ -400,8 +398,6 @@ a burnable disc image; revisit through the fork (KDD-32). Still open.
 
 ## Part B — Log format, field by field: cyanrip vs EAC
 
-## Rip log format: cyanrip vs EAC
-
 The brief promises "EAC-equivalent archival quality" — so the rip log should be a reasonable archival substitute for EAC's. This document compares the two formats field-by-field, identifies what each captures, and notes the small gaps.
 
 **History:** this document originally compared the previous backend (the ripper Platterpus used before cyanrip, whose log is now read as the *legacy log format*) vs EAC. That backend was removed on 2026-06-30 (KDD-18) in favour of **cyanrip**, which is now the sole ripper. It was refreshed to cyanrip vs EAC in the post-0.4.5 session. The earlier comparison is preserved in git history if ever needed.
@@ -655,8 +651,6 @@ If a future cyanrip version changes its log format, update both this document an
 ---
 
 ## Part C — Tracker acceptance, and in-app CTDB repair
-
-## Feasibility: EAC-log tracker-acceptance & in-app CTDB repair
 
 **Status:** research (2026-06-28) — **decided**: §1 resolved per **KDD-24**
 (tracker acceptance out of scope by design; option 1 is the standing path,
@@ -919,8 +913,6 @@ samples** and bring the track back to the consensus. We already do CTDB
 ---
 
 ## Part D — Measured against the real logcheckers
-
-## EAC vs. Platterpus, measured against tracker logcheckers (2026-07-29)
 
 **The question asked:** how does Platterpus compare to EAC, to EAC rips, and to what
 music trackers require of a rip log?
