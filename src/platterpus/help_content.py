@@ -935,8 +935,9 @@ passing run has to be started again.
   above; close the tray with nothing in it when you have no more. Then the run
   asks for the disc you started with, back (section Z17): your last disc change.
 - **The press-the-eject-button prompt** (section X7), a few minutes after the
-  disc you started with goes back: press the drive's own eject button once (the tray
-  should stay shut) and click *I pressed the eject button*. It appears only
+  disc you started with goes back: press the drive's own eject button once and
+  click *I pressed the eject button*. The tray should stay shut; if it opens, leave
+  it open, because the test looks for that and closes it itself. It appears only
   while the tray lock holds, as it did on the test rig on 2026-12-14. Then
   nothing else needs you until the run ends by itself.
 - **After the run**, with that disc still in: run **Close the

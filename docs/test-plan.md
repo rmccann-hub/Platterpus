@@ -1017,7 +1017,8 @@ has happened here:
    (Z17, your last disc change and the run's one return; nothing if it is in
    already), probes it once more (Z14, the fork's A: the loop's two ends are
    each a change of disc minutes apart), and a few minutes later asks for one
-   press of the drive's eject button under a locked rip (X7). **Then you can
+   press of the drive's eject button under a locked rip (X7; if the tray opens,
+   leave it open: the step looks for that and closes it). **Then you can
    go**: that disc runs F to Q alone, about eleven hours on the rig on
    2026-12-14, and the run **ends by itself** at Q. If you are not there, the
    loop ends after twelve hours with no disc, its needs are declined, and Z17
