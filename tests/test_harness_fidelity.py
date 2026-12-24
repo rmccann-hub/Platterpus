@@ -932,6 +932,35 @@ def test_a_main_window_left_on_screen_is_named_and_hidden(qapp) -> None:
         window.deleteLater()
 
 
+def test_settings_one_test_reset_are_not_shown_to_the_next(
+    qapp,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+) -> None:
+    """TASKS R406: a bad config loaded by one test put a box in another's window.
+
+    Two halves, because the clearing happens between two tests and no single test
+    can stand there: the fixture is on for every test, and what it runs empties
+    the list a real load of a bad config fills.
+    """
+    from conftest import forget_config_resets
+
+    from platterpus import config as config_module
+
+    assert "_no_test_leaves_config_resets_pending" in request.fixturenames, (
+        "the fixture that clears the list is no longer on for every test"
+    )
+    assert config_module._LOAD_RESETS == [], "an earlier test's resets are still here"
+
+    path = tmp_path / "config.toml"
+    path.write_text("read_offset = 999999\n", encoding="utf-8")
+    monkeypatch.setattr(config_module, "CONFIG_PATH", path)
+    config_module.load()
+    assert forget_config_resets() == ["read_offset"], "premise: the load reset nothing"
+    assert config_module.take_load_resets() == []
+
+
 def test_a_destroyed_window_is_gone_before_the_next_test(qapp) -> None:
     """TASKS R187: ``deleteLater()`` alone leaves a hidden window for later tests."""
     from conftest import destroy_window

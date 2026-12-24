@@ -150,6 +150,26 @@ def _wait(seconds: float) -> None:
         time.sleep(0.01)
 
 
+def _until_the_launch_has_settled(window: Any) -> None:
+    """Run the event loop until the held report is delivered and start-up is over.
+
+    Waits for the two things to HAPPEN, not for a length of time. It was a fixed
+    0.3 s until 2026-12-24, and on a busy machine the window's first pass through
+    the loop can take longer than that by itself: the wait ended after one pass,
+    before the retry timer was reached, and both tests failed with "the held
+    report was never delivered" (TASKS R406; reproduced with a 0.35 s pause in the
+    first pass). What the report opens, it opens inside its own delivery, so
+    nothing is still to come once this returns. Bounded, and it does not judge:
+    the caller asserts that the report was delivered.
+    """
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        QCoreApplication.processEvents()
+        if not (window._dep_resolve_deferrals or window._first_run_timer.isActive()):
+            return
+        time.sleep(0.005)
+
+
 def _answer_with_the_report_landing_meanwhile(
     window: Any, monkeypatch: pytest.MonkeyPatch, answer: QMessageBox.StandardButton
 ) -> DependencyReport:
@@ -181,7 +201,7 @@ def _answer_with_the_report_landing_meanwhile(
 
     monkeypatch.setattr(message_boxes, "question", question)
     window._maybe_offer_host_setup()
-    _wait(0.3)
+    _until_the_launch_has_settled(window)
     return report
 
 
@@ -238,6 +258,40 @@ def test_yes_opens_exactly_one_wizard_even_after_the_held_report(
     assert boxes == [], f"the held report was followed by {boxes}"
     notice = window._setup_needed_notice
     assert notice is not None and not notice.isHidden()
+
+
+def test_a_slow_first_pass_through_the_event_loop_is_waited_out(
+    make_window: Callable[..., Any],
+    wizards: list[object],
+    boxes: list[str],
+    no_ripper: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TASKS R406: these tests must wait for the report, not for a length of time.
+
+    A busy machine is stood in for by a first pass that takes 0.35 s, longer than
+    the 0.3 s the wait used to last, which left the report undelivered. The retry
+    is set to 100 ms so that it cannot fall due inside that first pass.
+    """
+    monkeypatch.setattr(main_window_deps, "_DEP_RESOLVE_RETRY_MS", 100)
+    window = make_window(config=Config(host_setup_prompted=False))
+    one_pass = QCoreApplication.processEvents
+    passes: list[None] = []
+
+    def slow_first_pass() -> None:
+        one_pass()
+        if not passes:
+            time.sleep(0.35)
+        passes.append(None)
+
+    monkeypatch.setattr(
+        QCoreApplication, "processEvents", staticmethod(slow_first_pass)
+    )
+    _answer_with_the_report_landing_meanwhile(
+        window, monkeypatch, QMessageBox.StandardButton.No
+    )
+    assert passes, "premise: the wait did not run the event loop"
+    assert window._dep_resolve_deferrals == 0, "the wait ended before the report"
 
 
 def test_the_notice_does_not_make_the_page_scroll_in_a_tall_window(
@@ -614,7 +668,8 @@ def test_a_launch_report_that_lands_before_the_question_leaves_it_to_the_questio
     _land_launch_report(window, _cyanrip_missing())
     assert wizards == [], "the report opened the wizard before the question"
 
-    _wait(0.3)  # the start-up timer fires and the first-run offers are made
+    # The start-up timer fires and the first-run offers are made.
+    _until_the_launch_has_settled(window)
     assert asked == [FIRST_RUN_SETUP_TITLE], asked
     expected = 1 if answer == QMessageBox.StandardButton.Yes else 0
     assert len(wizards) == expected, f"{len(wizards)} wizards after {answer}"

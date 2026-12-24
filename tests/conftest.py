@@ -1284,6 +1284,43 @@ def _no_test_leaves_the_dialog_filter_installed() -> Generator[None, None, None]
         leaked.deleteLater()
 
 
+def forget_config_resets() -> list[str]:
+    """Clear the "some settings were reset" list; return the fields it named.
+
+    The list itself, not ``take_load_resets()``: several tests replace that
+    function, and their replacement may still be in place when this runs.
+    """
+    from platterpus import config as config_module
+
+    fields = [reset.field for reset in config_module._LOAD_RESETS]
+    config_module._LOAD_RESETS.clear()
+    return fields
+
+
+@pytest.fixture(autouse=True)
+def _no_test_leaves_config_resets_pending() -> Generator[None, None, None]:
+    """No test may leave a notice about ITS settings for the next test's window.
+
+    ``config.load`` records each setting it had to reset in a list the whole
+    process shares, and the main window shows that list once, when it starts. In
+    the app that is right: one process loads one config and opens one window. In
+    a shared test process, a test that loads a deliberately bad config and reads
+    nothing leaves its list for whichever later test first opens a window and
+    lets its start-up timer run. That window then shows *"Some settings were
+    reset"*, about a config it never loaded.
+
+    That was TASKS R406 (2026-12-21): `test_first_run_setup_answer`'s Yes test
+    asserts that no box followed the answer, and failed only when the test before
+    it on the same worker was one like
+    `test_load_resets_a_traversal_template_from_a_hand_edited_config`.
+
+    Cleared, not failed, for the dialog filter's reason above: recording the
+    reset is correct in production and a hazard only inside a shared process.
+    """
+    yield
+    forget_config_resets()
+
+
 def put_away_leftover_dialogs() -> list[str]:
     """Hide every dialog a test left on screen, or armed to put itself there.
 
