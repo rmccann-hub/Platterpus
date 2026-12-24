@@ -155,7 +155,6 @@ class RipParameters:
     release_id: str
     output_dir: Path
     track_template: str
-    disc_template: str
     unknown: bool = False
     # EAC bit-perfect parity gap (KDD-13). cover_art "" = don't fetch art;
     # otherwise the front cover is embedded after the rip.
@@ -2533,7 +2532,6 @@ class RipWorker(QObject):
                 release_id=self._params.release_id,
                 output_dir=out_dir,
                 track_template=self._params.track_template,
-                disc_template=self._params.disc_template,
                 unknown=self._params.unknown,
                 cover_art=self._params.cover_art,
                 max_retries=self._params.max_retries,

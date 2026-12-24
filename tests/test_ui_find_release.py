@@ -524,7 +524,6 @@ def test_how_it_was_found_is_frozen_at_start_into_the_reports_disc_block(
         release_id=_GOOD,
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
     )
     window._open_post_rip_record()
     window._start_rip_worker(params)

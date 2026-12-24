@@ -74,7 +74,6 @@ def test_choosing_naming_preset_fills_template_fields(qapp: QApplication) -> Non
     index = dialog._naming_combo.findData(year_preset.key)
     dialog._naming_combo.setCurrentIndex(index)
     assert dialog._track_template_edit.text() == year_preset.track_template
-    assert dialog._disc_template_edit.text() == year_preset.disc_template
     assert dialog.to_config().track_template == year_preset.track_template
 
 
@@ -137,7 +136,6 @@ def test_initial_widget_state_matches_input_config(
     config = Config(
         output_dir="/music",
         track_template="t/%n",
-        disc_template="d/%d",
         track_template_unknown="unk-t",
         metaflac_path="/x/metaflac",
         read_offset=42,
@@ -148,7 +146,6 @@ def test_initial_widget_state_matches_input_config(
 
     assert dialog._output_dir_edit.text() == "/music"
     assert dialog._track_template_edit.text() == "t/%n"
-    assert dialog._disc_template_edit.text() == "d/%d"
     assert dialog._track_template_unknown_edit.text() == "unk-t"
     assert dialog._metaflac_path_edit.text() == "/x/metaflac"
     assert dialog._auto_picard_check.isChecked() is True
@@ -220,7 +217,6 @@ def test_to_config_reflects_user_edits(qapp: QApplication) -> None:
 
     dialog._output_dir_edit.setText("/changed/output")
     dialog._track_template_edit.setText("changed-track")
-    dialog._disc_template_edit.setText("changed-disc")
     dialog._track_template_unknown_edit.setText("changed-unk-track")
     dialog._metaflac_path_edit.setText("/changed/metaflac")
     dialog._auto_picard_check.setChecked(True)
@@ -229,7 +225,6 @@ def test_to_config_reflects_user_edits(qapp: QApplication) -> None:
 
     assert out.output_dir == "/changed/output"
     assert out.track_template == "changed-track"
-    assert out.disc_template == "changed-disc"
     assert out.track_template_unknown == "changed-unk-track"
     assert out.metaflac_path == "/changed/metaflac"
     assert out.auto_launch_picard is True
@@ -835,7 +830,6 @@ def test_restore_defaults_resets_every_control_this_dialog_owns(
         output_dir="/elsewhere",
         library_dir="/lib",
         track_template="x/%n",
-        disc_template="x/%d",
         track_template_unknown="u/%n",
         metaflac_path="/opt/metaflac",
         output_format="mp3",
@@ -1427,7 +1421,6 @@ def test_every_setting_settings_edits_sits_in_one_of_the_four_groups(
     # path behind Advanced; the format in Output; the re-reads in Accuracy.
     for field in (
         "track_template",
-        "disc_template",
         "track_template_unknown",
         "metaflac_path",
     ):

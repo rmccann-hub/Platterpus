@@ -660,7 +660,6 @@ class RipBackend(ABC):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         cover_art: str = "",
         max_retries: int = 5,

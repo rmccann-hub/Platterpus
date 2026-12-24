@@ -490,7 +490,7 @@ what the project's own rips use. Defaults are read from `config.py`, and ranges 
 |---|---|---|
 | **Goal** | Fast verified | Snaps the format, verification and effort options to the goal above |
 | **Output directory** | `~/Music/rips/` | Where rips land |
-| **Naming scheme** | Artist / Album / 01 - Title | Fills the track and disc templates (under Advanced) with a common layout; the *Example* line beside it shows the real file name it gives |
+| **Naming scheme** | Artist / Album / 01 - Title | Fills the *Track template* (under Advanced) with a common layout; the *Example* line beside it shows the real file name it gives |
 | **Output format** | FLAC | FLAC (the lossless master, always produced), WavPack, MP3, WAV, ALAC, AIFF, Opus, Vorbis or AAC |
 | **Also make** | none | More formats in the same rip; the disc is read once and each copy is checked against the FLAC |
 | **MP3 VBR quality**, **Opus bitrate**, **Vorbis quality**, **AAC bitrate** | 0 (LAME `-V0`), 160 kbps, 6, 256 kbps | Each used only for copies in that format; ranges 0–9, 64–256 kbps, 0–10 and 96–320 kbps |
@@ -518,7 +518,7 @@ what the project's own rips use. Defaults are read from `config.py`, and ranges 
 | **Move finished rips to** | empty (off) | Once every post-rip check has settled, files the album folder into your library; a name collision lands in a "(2)" sibling, never an overwrite |
 | **After rip** | eject off, notification on | Ejects the disc after a successful rip; shows a desktop notification when a rip finishes |
 | **Picard integration** | off | Whether *open in Picard* starts ticked in the Rip as unknown album window; it launches nothing on its own |
-| **Track template**, **Disc template (.log/.cue)** | the Naming scheme's | Advanced: the folder and file names of a disc MusicBrainz knows |
+| **Track template** | the Naming scheme's | Advanced: the folder and file names of a disc MusicBrainz knows; the log and cue go in the same folder, named after the album |
 | **Track template (unknown)** | `%A/%d/%t - %n` | Advanced: the same for a disc nobody has listed, filled from the names you type; a blank becomes *Unknown Artist*, *Unknown Album* or *Track 03* |
 | **metaflac path** | `metaflac` | Advanced: the `metaflac` the app tags with; leave it for the host-exported command |
 | **Overread** | off | Advanced: *Read the disc's outermost samples (overread lead-in/out)*, cyanrip `-O`. Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there ([above](#overread-on-the-pioneer-bdr-209d)) |

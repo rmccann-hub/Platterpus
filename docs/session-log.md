@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-24, morning — the *Disc template* that did nothing removed
+
+- **Asked.** *"yes, remove the Disc template field."* (R431).
+- **Built.** The setting, the half of each naming scheme that filled it, the argument every rip passed and cyanrip's adapter threw away, and the test scripts' lines that set it. The log and cue keep their names and place. An old settings file's line is dropped without a warning. The Full run is 27 steps shorter once its loop is written out (2743 to 2716), none of them a check of a rip.
+- **Found.** The track template is now the only thing that says which naming scheme is in use, so a test holds that no two schemes share one.
+- **Open.** The Full acceptance run on 0.7.141, then our lap 4, then 0.7.142, which carries this.
+- **Learned.** Nothing new graduates.
+
 ## 2026-12-24, night — an unlisted disc named after what is typed; a third setting that does nothing
 
 - **Asked.** *"Do all as recommended"*, to three choices: 0.7.142 after the Full acceptance run is read (taken as the word for that one release, not used yet); a disc nobody has listed named from the titles typed, its two Settings fields made to work or removed; the fork's upstream comments (their OW-8) kept waiting.

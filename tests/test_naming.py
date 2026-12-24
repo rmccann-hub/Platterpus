@@ -22,11 +22,14 @@ def test_default_preset_is_clean_artist_album_track_title() -> None:
     assert naming.DEFAULT_PRESET.track_template == "%A/%d/%t - %n"
 
 
-def test_preset_for_templates_matches_and_rejects() -> None:
-    p = naming.DEFAULT_PRESET
-    assert naming.preset_for_templates(p.track_template, p.disc_template) is p
+def test_preset_for_template_matches_and_rejects() -> None:
+    """Each preset is found by its own template. The track template is the only key
+    (TASKS R431), so two presets sharing one would make the second unreachable."""
+    assert len(naming.PRESETS) >= 5
+    for preset in naming.PRESETS:
+        assert naming.preset_for_template(preset.track_template) is preset
     # A hand-edited template matches no preset → Custom (None).
-    assert naming.preset_for_templates("%A/%n", "%A/%d/%d") is None
+    assert naming.preset_for_template("%A/%n") is None
 
 
 def test_render_preview_clean_template() -> None:

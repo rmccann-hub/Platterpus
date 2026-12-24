@@ -218,7 +218,6 @@ def test_the_real_rip_spawns_the_option_it_was_asked_for(
         release_id="",
         output_dir=tmp_path / "out",
         track_template="%t - %n",
-        disc_template="",
         secure_rerip_matches=2,
         only_tracks=(3,),
         reread_until_accuraterip=REREAD_ACCURATERIP_CONFIDENCE,

@@ -114,8 +114,10 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # Re-pinned 2026-12-24 for TASKS R430: F types track 1's title, which now names
     # its file, and the baseline loses the setting that did nothing. The Full run's
     # Z12 is the same F, line for line. Was f20d8532….
+    # The same day, TASKS R431: the baseline's `set disc_template` went with the
+    # setting, one step. Was 640c4857….
     "unknowndiscacceptance.txt": (
-        "640c48577e60b1313eb611f421627e5d0c93078d2e6613a51de71ef7bef25463"
+        "2520b82a6fba11be033972d861ca54a7a91003cb7911105bd3550351a74d5c1c"
     ),
 }
 

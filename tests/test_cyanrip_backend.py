@@ -1364,7 +1364,6 @@ def test_rip_actually_sends_consumer_to_a_build_that_accepts_it(
             release_id="",
             output_dir=tmp_path,
             track_template="{track} - {title}",
-            disc_template="",
         )
         assert captured, "rip() did not spawn anything"
         return captured[-1]
@@ -2341,7 +2340,6 @@ def test_a_rip_keeps_reading_past_a_byte_that_is_not_utf8(
         release_id="",
         output_dir=tmp_path / "out",
         track_template="%t - %n",
-        disc_template="",
     )
     lines = list(handle.log_lines())
     handle.wait(timeout=10)
@@ -2370,7 +2368,6 @@ def test_the_handle_carries_the_build_tag_the_argv_was_built_for(
         release_id="",
         output_dir=tmp_path / "out",
         track_template="%t - %n",
-        disc_template="",
     )
     list(handle.log_lines())
     assert handle.wait(timeout=10) == 74

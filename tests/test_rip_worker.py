@@ -169,7 +169,6 @@ class _FakeBackend(RipBackend):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         cover_art: str = "",
         max_retries: int = 5,
@@ -229,7 +228,6 @@ def _params(tmp_path: Path, **overrides: object) -> RipParameters:
         "release_id": "mbid-abc",
         "output_dir": tmp_path,
         "track_template": "t",
-        "disc_template": "d",
     }
     defaults.update(overrides)
     return RipParameters(**defaults)

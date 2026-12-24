@@ -215,12 +215,11 @@ SAMPLE_STRESS: SampleTrack = SampleTrack(
 
 @dataclass(frozen=True)
 class NamingPreset:
-    """A named (track, disc) template pair shown in the Settings dropdown."""
+    """A named track template shown in the Settings dropdown."""
 
     key: str
     label: str
     track_template: str
-    disc_template: str
     note: str = ""
 
 
@@ -231,28 +230,24 @@ PRESETS: tuple[NamingPreset, ...] = (
         key="artist_album_track_title",
         label="Artist / Album / 01 - Title — simple, no year clutter (recommended)",
         track_template="%A/%d/%t - %n",
-        disc_template="%A/%d/%d",
         note="The clean default used by Picard, beets and Plex. No year clutter.",
     ),
     NamingPreset(
         key="artist_album_track_title_nodash",
         label="Artist / Album / 01 Title — same layout, no dash",
         track_template="%A/%d/%t %n",
-        disc_template="%A/%d/%d",
         note="Same layout without the dash separator.",
     ),
     NamingPreset(
         key="artist_album_year_track_title",
         label="Artist / Album (Year) / 01 - Title — Plex and Jellyfin style",
         track_template="%A/%d (%Y)/%t - %n",
-        disc_template="%A/%d (%Y)/%d",
         note="Plex/Jellyfin style — the 4-digit year in the folder.",
     ),
     NamingPreset(
         key="artist_year_album_track_title",
         label="Artist / Year - Album / 01 - Title — chronological, foobar2000 style",
         track_template="%A/%Y - %d/%t - %n",
-        disc_template="%A/%Y - %d/%d",
         note="foobar2000 style — albums sort by year.",
     ),
     NamingPreset(
@@ -261,15 +256,14 @@ PRESETS: tuple[NamingPreset, ...] = (
             "Artist / Album / 01 - Track Artist - Title — compilations, various artists"
         ),
         track_template="%A/%d/%t - %a - %n",
-        disc_template="%A/%d/%d",
         note="Keeps the per-track artist in the name — best for Various-Artists discs.",
     ),
 )
 
 DEFAULT_PRESET: NamingPreset = PRESETS[0]
 
-# Sentinel shown in the dropdown when the templates don't match any preset
-# (i.e. the user hand-edited them). Not in PRESETS so it never overwrites a
+# Sentinel shown in the dropdown when the template doesn't match any preset
+# (i.e. the user hand-edited it). Not in PRESETS so it never overwrites a
 # custom template by being "selected".
 #
 # Re-exported from `option_labels` rather than spelled again here: the Settings
@@ -280,15 +274,10 @@ DEFAULT_PRESET: NamingPreset = PRESETS[0]
 CUSTOM_LABEL: str = option_labels.CUSTOM_LABEL
 
 
-def preset_for_templates(
-    track_template: str, disc_template: str
-) -> NamingPreset | None:
-    """Return the preset matching these templates, or None if it's custom."""
+def preset_for_template(track_template: str) -> NamingPreset | None:
+    """Return the preset matching this template, or None if it's custom."""
     for preset in PRESETS:
-        if (
-            preset.track_template == track_template
-            and preset.disc_template == disc_template
-        ):
+        if preset.track_template == track_template:
             return preset
     return None
 

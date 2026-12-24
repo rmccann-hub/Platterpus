@@ -66,7 +66,7 @@ _DEFAULT_OUTPUT_DIR: Path = DEFAULT_OUTPUT_DIR
 #   %t = track number      %n = track title             %y = release year
 #   %N = disc number        %M = total discs
 #
-# We keep TWO template pairs and pick per rip (see ui/rip_controls):
+# We keep TWO templates and pick per rip (see ui/rip_controls):
 #
 #   * Known disc  → the clean "Artist/Album/## - Title" layout (the
 #     `naming.DEFAULT_PRESET`; matches Picard/beets/Plex). The old v2 default
@@ -83,7 +83,6 @@ _DEFAULT_OUTPUT_DIR: Path = DEFAULT_OUTPUT_DIR
 #     that has none. It was a literal "Unknown Artist/Unknown Album/## - Track NN"
 #     until v10, which no rip ever used.
 _DEFAULT_TRACK_TEMPLATE: str = "%A/%d/%t - %n"
-_DEFAULT_DISC_TEMPLATE: str = "%A/%d/%d"
 _DEFAULT_TRACK_TEMPLATE_UNKNOWN: str = "%A/%d/%t - %n"
 
 # The v9 default for an unknown disc, kept so the v9→v10 migration can recognise it.
@@ -92,25 +91,20 @@ _V9_TRACK_TEMPLATE_UNKNOWN: str = "Unknown Artist/Unknown Album/%t - Track %t"
 # The v1 defaults, kept so the v1→v2 migration can recognise an
 # untouched template and upgrade it without clobbering a custom one.
 _V1_TRACK_TEMPLATE: str = "%A - %d/%t. %a - %n"
-_V1_DISC_TEMPLATE: str = "%A - %d/%A - %d"
 
 # The v2 defaults (the cluttered "## - Title - Album - Artist - Year" layout),
 # kept so the v2→v3 migration can recognise an untouched template and upgrade
 # it to the clean v3 default without clobbering a hand-edited one.
 _V2_TRACK_TEMPLATE: str = "%A/%d/%t - %n - %d - %A - %y"
-_V2_DISC_TEMPLATE: str = "%A/%d/%d"
 
 # The v3 "year in the folder" preset templates, which used %y (the FULL release
 # date, e.g. "1995-09-12"). v4 introduced the year-only %Y token and switched
 # these presets to it, so the v3→v4 migration carries an untouched year-preset
 # config forward to the cleaner 4-digit-year form. Keyed old→new; a hand-edited
-# template matches nothing here and is left untouched. Order pairs each track
-# template with its disc template so both migrate together.
+# template matches nothing here and is left untouched.
 _V3_TO_V4_TEMPLATES: dict[str, str] = {
     "%A/%d (%y)/%t - %n": "%A/%d (%Y)/%t - %n",  # "Artist / Album (Year) / …"
-    "%A/%d (%y)/%d": "%A/%d (%Y)/%d",
     "%A/%y - %d/%t - %n": "%A/%Y - %d/%t - %n",  # "Artist / Year - Album / …"
-    "%A/%y - %d/%d": "%A/%Y - %d/%d",
 }
 
 log = logging.getLogger(__name__)
@@ -156,7 +150,6 @@ class Config:
     # --- Rip path templates ---
     # Used for discs MusicBrainz identifies (rich, tag-driven names).
     track_template: str = _DEFAULT_TRACK_TEMPLATE
-    disc_template: str = _DEFAULT_DISC_TEMPLATE
     # Used for a disc nobody has listed, over the names in the track table.
     track_template_unknown: str = _DEFAULT_TRACK_TEMPLATE_UNKNOWN
 
@@ -811,9 +804,10 @@ RETIRED_CONFIG_KEYS: frozenset[str] = frozenset(
         # FLAC at maximum compression. Saved configs carry it, `true` if the
         # Archival goal was ever picked.
         "recompress_flac_after_rip",
-        # Removed on 2026-12-24 (after 0.7.141, TASKS R430), on the maintainer's
-        # word. No rip ever read it: the log and cue are named after the album,
-        # in the folder the tracks go to.
+        # Both removed on 2026-12-24 (after 0.7.141, TASKS R430 and R431), on the
+        # maintainer's word. No cyanrip rip ever read either: the log and cue are
+        # named after the album, in the folder the tracks go to.
+        "disc_template",
         "disc_template_unknown",
     }
 )
@@ -838,8 +832,6 @@ def _migrate(raw: dict[str, Any]) -> dict[str, Any]:
         # self-consistent and an untouched template rides the whole chain.)
         if raw.get("track_template") == _V1_TRACK_TEMPLATE:
             raw["track_template"] = _V2_TRACK_TEMPLATE
-        if raw.get("disc_template") == _V1_DISC_TEMPLATE:
-            raw["disc_template"] = _V2_DISC_TEMPLATE
         raw["schema_version"] = 2
         version = 2
 
@@ -852,8 +844,6 @@ def _migrate(raw: dict[str, Any]) -> dict[str, Any]:
         # back to the v3 default.
         if raw.get("track_template") == _V2_TRACK_TEMPLATE:
             raw["track_template"] = _DEFAULT_TRACK_TEMPLATE
-        if raw.get("disc_template") == _V2_DISC_TEMPLATE:
-            raw["disc_template"] = _DEFAULT_DISC_TEMPLATE
         raw["schema_version"] = 3
         version = 3
 
@@ -862,17 +852,16 @@ def _migrate(raw: dict[str, Any]) -> dict[str, Any]:
         # date) to the new year-only %Y token. Upgrade a config still holding an
         # untouched v3 year-preset template to its %Y form so "Album (1995-09-12)"
         # becomes "Album (1995)". A hand-edited template matches nothing in the
-        # map and is left alone. Only the "known disc" templates carry a year
-        # preset; the unknown-disc templates never do.
-        for field_name in ("track_template", "disc_template"):
-            current = raw.get(field_name)
-            # Only a string template can match the upgrade map; a missing or
-            # hand-edited (non-string) value is left untouched.
-            upgraded = (
-                _V3_TO_V4_TEMPLATES.get(current) if isinstance(current, str) else None
-            )
-            if upgraded is not None:
-                raw[field_name] = upgraded
+        # map and is left alone. Only the "known disc" template carries a year
+        # preset; the unknown-disc template never does.
+        current = raw.get("track_template")
+        # Only a string template can match the upgrade map; a missing or
+        # hand-edited (non-string) value is left untouched.
+        upgraded = (
+            _V3_TO_V4_TEMPLATES.get(current) if isinstance(current, str) else None
+        )
+        if upgraded is not None:
+            raw["track_template"] = upgraded
         raw["schema_version"] = 4
         version = 4
 

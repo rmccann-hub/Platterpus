@@ -114,7 +114,6 @@ class _Rig:
                 release_id="",
                 output_dir=Path("/tmp/x"),
                 track_template="t",
-                disc_template="d",
                 unknown=True,
             )
         )
@@ -293,7 +292,6 @@ def test_a_rip_for_a_device_other_than_the_selected_drive_is_refused(
             release_id="",
             output_dir=Path("/tmp/x"),
             track_template="t",
-            disc_template="d",
             unknown=True,
         )
     )

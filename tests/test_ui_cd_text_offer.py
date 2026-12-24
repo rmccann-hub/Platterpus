@@ -292,7 +292,6 @@ def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
         release_id="",
         output_dir=tmp_path,
         track_template="t",
-        disc_template="d",
         unknown=True,
     )
     window._open_post_rip_record()

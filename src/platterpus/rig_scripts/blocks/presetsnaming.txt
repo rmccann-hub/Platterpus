@@ -39,7 +39,5 @@ log --- M. naming templates round-trip through the validator ---
 run-size quick
 set track_template %A/%d/%t - %n
 expect track_template %A/%d/%t - %n
-set disc_template %A/%d/%d
-expect disc_template %A/%d/%d
 snapshot templatesdone
 

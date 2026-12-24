@@ -383,19 +383,16 @@ class RipControls(QWidget):
 
     def _on_start(self) -> None:
         # An unknown disc has a pattern of its own (`_as_unknown_params`, which
-        # also picks a free folder), and no disc template: nothing reads one.
+        # also picks a free folder).
         if self._unknown_mode:
             track_template = self._config.track_template_unknown
-            disc_template = ""
         else:
             track_template = self._config.track_template
-            disc_template = self._config.disc_template
         params = RipParameters(
             drive=self._drive,
             release_id=self._release_id,
             output_dir=Path(self._config.output_dir),
             track_template=track_template,
-            disc_template=disc_template,
             unknown=self._unknown_mode,
             # EAC parity-gap settings, carried from Settings (KDD-13).
             cover_art=self._config.cover_art,

@@ -401,7 +401,7 @@ class CyanripImpl(RipBackend):
         # overwrite guard reaches through `album_folder_scheme`: the folder it
         # checks before a rip is the `-D` computed here, by the same code, rather
         # than a second prediction that could drift from it (it did, twice: it
-        # read the disc template, and it assumed disc 1 of 1).
+        # read the disc template, since removed, and it assumed disc 1 of 1).
         folder_scheme, file_scheme = _path_schemes(track_template, metadata, position)
         if folder_scheme is not None:
             argv += ["-D", folder_scheme]
@@ -528,7 +528,6 @@ class CyanripImpl(RipBackend):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         cover_art: str = "",
         max_retries: int = 5,
@@ -546,11 +545,10 @@ class CyanripImpl(RipBackend):
         lock_tray: bool = False,
         stop_track_file: str = "",
     ) -> RipHandle:
-        # disc_template is unused: cyanrip puts the log/cue in the -D folder
-        # already (derived from track_template, which carries the same
-        # directory part). cyanrip rips CD-Rs without a flag and continues past
-        # bad tracks by design.
-        del disc_template
+        # cyanrip puts the log and cue in the -D folder, which comes from
+        # track_template, so no second template exists for them (TASKS R431).
+        # cyanrip rips CD-Rs without a flag and continues past bad tracks by
+        # design.
         # Read ONCE and used twice: to gate the argv's flags and, on the handle,
         # to read the exit code by the build that ran (`ripper_exit_class`).
         build_tag = self._observed_build_tag()
@@ -2092,8 +2090,8 @@ def album_folder_scheme(
     **One computation, two callers.** The argv builder sends this; the overwrite
     guard (``ui.main_window_helpers.known_album_folders``) checks the folder it
     names before the rip starts. The guard used to make its own prediction, and it
-    drifted twice: it rendered the DISC template, which cyanrip never sees (``rip``
-    deletes it), and it assumed disc 1 of 1, so a ``%N`` folder on disc 2 was never
+    drifted twice: it rendered the DISC template, which cyanrip never saw (removed,
+    TASKS R431), and it assumed disc 1 of 1, so a ``%N`` folder on disc 2 was never
     checked. Both let a re-rip overwrite a finished rip without asking.
     """
     return _path_schemes(track_template, metadata, _disc_position(metadata))[0]

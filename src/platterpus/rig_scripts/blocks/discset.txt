@@ -19,8 +19,6 @@ run-size full
 if-disc fills set one disc of a set, ripped so its own tags can be read
 set track_template %A/%d/Disc %N/%t - %n
 expect track_template %A/%d/Disc %N/%t - %n
-set disc_template %A/%d/Disc %N/%d
-expect disc_template %A/%d/Disc %N/%d
 select-tracks 1
 album-artist Platterpus Acceptance set (run)
 rip
@@ -31,7 +29,5 @@ expect-verification
 expect-disc-set
 set track_template %A/%d/%t - %n
 expect track_template %A/%d/%t - %n
-set disc_template %A/%d/%d
-expect disc_template %A/%d/%d
 
 

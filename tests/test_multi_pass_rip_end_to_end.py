@@ -197,7 +197,6 @@ class _TwoPassBackend(RipBackend):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         cover_art: str = "",
         max_retries: int = 5,
@@ -269,7 +268,6 @@ def two_pass(qapp: QApplication, tmp_path: Path) -> tuple[RipWorker, _TwoPassBac
             release_id="mbid-abc",
             output_dir=album,
             track_template="t",
-            disc_template="d",
             # Dynamic secure-rerip: `-Z` is NOT applied to every track. Pass 1
             # reads the disc once with no `-Z`, then only the tracks AccurateRip
             # did not verify are re-read. This is the setting the real rip ran

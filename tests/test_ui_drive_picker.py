@@ -48,7 +48,6 @@ class _FakeBackend(RipBackend):
         release_id: str,
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
         **kwargs: object,
     ) -> RipHandle:

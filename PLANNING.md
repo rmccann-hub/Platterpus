@@ -1113,7 +1113,6 @@ class RipBackend(ABC):
         release_id: str,           # MBID — never an interactive prompt
         output_dir: Path,
         track_template: str,
-        disc_template: str,
         unknown: bool = False,
     ) -> RipHandle: ...            # handle exposes cancel() and yields log lines
 

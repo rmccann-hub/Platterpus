@@ -161,7 +161,6 @@ def test_the_real_rip_spawns_both_words_for_37(
         release_id="",
         output_dir=tmp_path / "out",
         track_template="%t - %n",
-        disc_template="",
         overwrite_existing=True,
         lock_tray=True,
     )

@@ -317,7 +317,6 @@ log =============================================================
 # decided here rather than inherited from the operator. Every size runs this.
 set rip_goal fast_verified
 set track_template %A/%d/%t - %n
-set disc_template %A/%d/%d
 set track_template_unknown %A/%d/%t - %n
 set auto_launch_picard off
 set auto_eject_after_rip off
@@ -1212,7 +1211,7 @@ snapshot afterrigcheck
 # with addButton leaves clickedButton() as None — so the caller falls through to
 # its Cancel branch and the rip is CANCELLED while the transcript says
 # "accepted". "Rip to a new folder" rather than "Replace" so section F's audio
-# survives; it also exercises free_album_folder_templates, which nothing else
+# survives; it also exercises free_album_folder_template, which nothing else
 # here reaches.
 
 # EVERY RIP IN THIS FILE NOW ASSERTS THAT IT FINISHED, and until 0.6.37 five of
@@ -1898,8 +1897,6 @@ log --- M. naming templates round-trip through the validator ---
 run-size quick
 set track_template %A/%d/%t - %n
 expect track_template %A/%d/%t - %n
-set disc_template %A/%d/%d
-expect disc_template %A/%d/%d
 snapshot templatesdone
 
 # --- N. §T1: A SECURE RE-READ THAT GENUINELY RE-READS — THE LONG ONE -------

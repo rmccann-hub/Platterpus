@@ -13,7 +13,7 @@
 # with addButton leaves clickedButton() as None — so the caller falls through to
 # its Cancel branch and the rip is CANCELLED while the transcript says
 # "accepted". "Rip to a new folder" rather than "Replace" so section F's audio
-# survives; it also exercises free_album_folder_templates, which nothing else
+# survives; it also exercises free_album_folder_template, which nothing else
 # here reaches.
 
 # EVERY RIP IN THIS FILE NOW ASSERTS THAT IT FINISHED, and until 0.6.37 five of
