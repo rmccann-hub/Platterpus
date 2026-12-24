@@ -41,6 +41,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QMessageBox
 
 if TYPE_CHECKING:  # the type only; the module is imported where it is used
+    from platterpus.c2_result import C2Result
     from platterpus.rip_estimate import ReadRate
     from platterpus.ui.no_drive_notice import NoDriveNotice
 
@@ -649,6 +650,41 @@ class DriveMixin(MainWindowShared):
             )
         except Exception:  # noqa: BLE001 — learning must never break the finish
             log.exception("could not record the drive's reading speed")
+
+    def _learn_c2_result(self, device: str, result: C2Result) -> None:
+        """Keep what a drive test's ``--read-c2`` showed about the drive (R322).
+
+        ``device`` is the command's own ``-d``, "" when it named none: cyanrip then
+        read the only drive, so with several listed the drive is not known and
+        nothing is kept, because one drive's answer on another's profile is worse
+        than none. Never raises.
+        """
+        from dataclasses import replace
+
+        from platterpus import c2_result
+
+        try:
+            drives = self._drive_picker.all_drives()
+            named = [d for d in drives if not device or d.device == device]
+            if len(named) != 1:
+                log.info(
+                    "C2 answer not kept: %d of the %d drives listed match %r",
+                    len(named),
+                    len(drives),
+                    device or "no -d",
+                )
+                return
+            fingerprint, _serial, _wwn = self._fingerprint_for(named[0])
+            profile = self._drive_profiles.get(fingerprint)
+            if profile is None:
+                log.info("C2 answer not kept: this drive has no profile yet")
+                return
+            kept = c2_result.keep(profile.c2_result, result)
+            self._drive_profiles.upsert(replace(profile, c2_result=kept))
+            self._drive_profiles.save()
+            log.info("C2 pointers when asked: %s", c2_result.words(result))
+        except Exception:  # noqa: BLE001 — learning must never break the step
+            log.exception("could not keep what the drive did when asked for C2")
 
     def _record_drive_fact(
         self,

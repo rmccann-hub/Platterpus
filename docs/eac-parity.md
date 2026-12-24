@@ -1101,6 +1101,14 @@ guess in either direction. The fork proposes rewording both branches as declarat
 drive (capabilities page), not used`); our reader takes both now, each to the same state
 and the same row as today's words (`tests/test_c2_declaration.py`).
 
+**What a drive does when it is asked** is kept beside what it declares (2026-12-24, TASKS
+R322). EAC finds this out by trying the drive. Ours comes from the drive tests, the one
+place that sends `--read-c2`: the drive's profile keeps whether a read came back with a
+byte flagged, and the drive report prints it as *C2 pointers when asked*. On the test rig
+24 of the 30 such reads of 2026-12-23 flagged bytes, on the drive whose page declares no
+C2. *Nothing flagged* is not a no: a clean disc gives it too, so it never replaces a
+flagged answer. No rip asks for C2, so the EAC row above is unchanged.
+
 ---
 
 #### Pregap detection — a real archival gap, now visible in the log (found 2026-07-30)
@@ -2199,7 +2207,7 @@ read its status there, not here.
 |---|---|---|
 | Offset for a drive AccurateRip does not list | R150 | **Done** 2026-11-25; a second disc confirms it since 2026-12-03 (R250) |
 | *Unreadable on this drive* | R49 | **Done**, on both records since 2026-12-23 (R49); shown on hardware 2026-12-19: the time budgets (the chase, the securing pass and the archival album pass), the verdict and *Stop this track* (the fork's `.39` and its `--stop-track-file`) are in 0.7.138, and the Full acceptance run of 2026-12-19 showed the stop on the damaged disc (Z18, Part F row 5) |
-| The pregap record | R219, R322 | **Done** 2026-12-03 for the `Gap handling` row (R219); a second method, `.38`'s raw P-W re-read, and a cue that says a pregap is undecided (`.36`'s `REM`) are read since then; `.40` decides track 9 from the reads that failed (the fork's round 47 lap 1 S6), read by our **open** R415 until the run shows it |
+| The pregap record | R219, R322 | **Done** 2026-12-03 for the `Gap handling` row (R219); a second method, `.38`'s raw P-W re-read, and a cue that says a pregap is undecided (`.36`'s `REM`) are read since then; `.40` decides track 9 from the reads that failed (the fork's round 47 lap 1 S6), which the owner's one-disc run of 2026-12-23 showed: 95 frames in all 81 logs that hold the track, where `.39` left it undecided |
 | Image and single-file cue | R201 | **Built** 2026-12-03; **open**: an Enhanced CD's audio, and a real disc on the rig |
 | Drive features measured at setup | R152, R137, R53 | R152 **done** 2026-12-03; R137 **done** 2026-12-16 (the *Any drive* test measures any drive on any disc AccurateRip knows; the prefilled issue was narrowed to the copy, which shipped); R53 **open** (built 2026-11-12, a hardware run left) |
 | Error positions in the log | R44, R205 | The log lines **built** 2026-12-03 and the positions heard (R205, **done**); the securing pass's own positions and the counts from paranoia's counters **built** 2026-12-16 (R44, **done**; shown on real output on 2026-12-19, Part F row 10) |

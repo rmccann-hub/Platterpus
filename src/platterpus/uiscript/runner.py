@@ -43,7 +43,14 @@ from typing import TYPE_CHECKING, Any, Final
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QAbstractButton, QApplication, QDialog, QWidget
 
-from platterpus import __version__, build_info, inbound_text, rip_pass_exit
+from platterpus import (
+    __version__,
+    build_info,
+    c2_result,
+    inbound_text,
+    rip_pass_exit,
+)
+from platterpus.c2_result import C2Result
 from platterpus.cancel_cause import (
     BY_RUN_ENDED,
     BY_SCRIPT_STEP,
@@ -381,6 +388,9 @@ class _CyanripJob:
     #: `cyanrip-timeout N planned` came before it: its kill is the test (R313,
     #: R390), so `run_capture` records the kill as info and the step as info.
     kill_planned: bool = False
+    #: What a `--read-c2` command learned about the drive (R322), read off the GUI
+    #: thread with the result. ``None`` when it did not ask.
+    c2: C2Result | None = None
 
 
 @dataclass
@@ -2177,6 +2187,7 @@ class ScriptRunner(
             # Everything this closure touches is either local or a field of
             # `job`; it never touches Qt, a widget, or the report. That is the
             # rule the GUI-thread boundary is made of.
+            started_at = time.time()
             try:
                 # Created HERE, off the GUI thread: the rips folder can be on a
                 # network share, and a `mkdir` on a stalled mount blocks. Same
@@ -2193,6 +2204,7 @@ class ScriptRunner(
                     slot="script",  # its own slot, never the disc probe's (R371)
                     kill_is_planned=job.kill_planned,
                 )
+                job.c2 = c2_result.of_step(argv, workdir, started_at)
             except RipError as exc:
                 job.error = str(exc)
             except OSError as exc:
@@ -2287,6 +2299,10 @@ class ScriptRunner(
         self._last_cyanrip_exit = code
         self._last_cyanrip_output = output
         self._latch_ripper_identity(output)
+        if job.c2 is not None:
+            learn = getattr(self._window, "_learn_c2_result", None)
+            if callable(learn):
+                learn(_argv_device(job.argv), job.c2)
         self._record(
             job.step,
             Outcome.PASS,

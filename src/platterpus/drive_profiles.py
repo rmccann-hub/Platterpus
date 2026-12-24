@@ -42,6 +42,7 @@ from platterpus.adapters.accuraterip_offsets import (
     canonical_token,
     normalize_drive_name,
 )
+from platterpus.c2_result import C2Result
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_review import DriveReview
 from platterpus.drive_setup_stamp import SetupStamp
@@ -325,6 +326,9 @@ class DriveProfile:
     # The last drive review (`drive_review`): what a re-check after a change
     # re-measured, what changed and what stayed the same. None until one ran.
     last_review: DriveReview | None = None
+    # What the drive did when a drive test asked it for C2 pointers (R322), beside
+    # what it declares in `declared`. None: never asked, which is not "no".
+    c2_result: C2Result | None = None
 
 
 def offset_measured_on_disc(profile: DriveProfile) -> bool:

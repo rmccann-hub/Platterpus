@@ -29,7 +29,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Final
 
-from platterpus import drive_setup_record, inbound_text
+from platterpus import c2_result, drive_setup_record, inbound_text
 from platterpus.c2_declaration import (
     C2_DECLARED_SUPPORTED,
     C2_NOT_DECLARED,
@@ -211,6 +211,7 @@ def drive_lines(
             f"{_when(declared.read_at) or 'at an unrecorded time'}):"
         )
         lines.extend(f"    {line}" for line in declaration_lines(declared))
+    lines.append(f"  C2 pointers when asked: {c2_result.words(profile.c2_result)}")
     if kept is not None:
         key = drive_setup_record.drive_key(f"{profile.vendor} {profile.model}")
         lines.append(f"  {drive_setup_record.report_line(kept.get(key, ()))}")

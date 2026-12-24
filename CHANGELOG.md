@@ -19,6 +19,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
 
+- **The drive report says what your drive does when it is asked for C2 error pointers**, beside what it declares (TASKS R322). The two can differ: the test rig's drive declares none and returns them. The answer comes from the drive tests, which ask; an ordinary rip still never does, so a drive no test has asked says *not asked*.
+
 ### Changed
 
 - **The library that checks each update is genuine moves to its newest major version** (`cryptography` 51.0.1, from 50.0.2; Dependabot's #602). Checked against 0.7.141's real attestation: it passes, and an altered one is refused. For contributors: `setup-uv` v10.4.2 (#601).
