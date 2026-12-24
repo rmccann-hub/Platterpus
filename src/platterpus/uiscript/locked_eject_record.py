@@ -199,11 +199,14 @@ def load_records(paths: Sequence[Path]) -> TrayLockRecord:
 
 
 def record_paths(worker: object) -> tuple[Path, ...]:
-    """Where the rip's worker says its records are. GUI thread; never raises."""
+    """Where the rip's worker says its records are. GUI thread; never raises.
+
+    ``RipWorker.diagnostics_records`` is a PROPERTY. Until 2026-12-24 this called
+    it as a method, so no rip on a real drive ever had its record read (TASKS R424).
+    """
     try:
-        listed = getattr(worker, "diagnostics_records", None)
-        found = listed() if callable(listed) else ()
-        return tuple(p for p in found if isinstance(p, Path))[:MAX_RECORDS]
+        listed = getattr(worker, "diagnostics_records", ())
+        return tuple(p for p in listed if isinstance(p, Path))[:MAX_RECORDS]
     except (RuntimeError, TypeError):  # a worker Qt already deleted: none
         return ()
 

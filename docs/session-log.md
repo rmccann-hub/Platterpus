@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-24 — the owner's one-disc run of `.40` read and filed; the drive-button step's lookup fixed
+
+- **Asked.** The bundle of the run started 2026-12-23T12:34:11Z, sent without a word.
+- **Found.** It is the one-disc run, 0.7.141 with `.40`, to its last step in 12 h 9 min: 1,093 pass, 0 fail, 143 information, 2 blocked (a cover the archive's servers dropped), 1 the rig cannot reach. It counts toward no version and no close, so round 47 still waits on the Full acceptance run. `.40`'s two claims about a drive both held: track 9 decided at 95 frames in 81 of 81 logs, `Lock at exit:` read in all 30 app rips that ended by themselves, and 0.7.141 left no line unread. As fast as `.39` (1.000 and 1.001). The 8 whole-disc rips agree on every track; track 5 is repaired from CTDB in each, as before. No link reset. Nobody was there for the drive's button (X7) or the console (Z9).
+- **Built.** The run filed on `evidence` at `aa0d4081`, 555 files, a fast-forward; the drive's real serial, taken from an older filing, is in none. R424, ours: X7 never read its rip's record on a real drive. R425 written: ask again for a cover the network dropped. R346 narrowed to one window.
+- **Open.** The Full acceptance run, then our lap 4. 0.7.142 waits on the owner's word.
+- **Learned.** A stand-in with a function where the real object has a property passes every test of code that is wrong; `getattr` hides it from mypy. It is `docs/testing.md` §5.t's question again (*what does my stand-in do that the real thing does not?*), and it is a sweep now, in `tests/test_harness_fidelity.py`.
+
 ## 2026-12-23, evening — the four reviews of 2026-10-27 kept and #501 closed; the branches judged again; the fork's lap 3 filed
 
 - **Asked.** *"keep the four review files and close the rest of #501. then review and tell me which branches i can delete"*, with GitHub's list of branches.
