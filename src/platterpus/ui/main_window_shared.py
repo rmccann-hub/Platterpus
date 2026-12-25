@@ -100,7 +100,6 @@ if TYPE_CHECKING:
     from platterpus.adapters.musicbrainz_client import (
         MusicBrainzClient,
         ReleaseDetail,
-        ReleaseSummary,
     )
     from platterpus.adapters.rip_backend import RipBackend, RipMetadata
     from platterpus.c2_result import C2Result
@@ -183,7 +182,7 @@ class MainWindowShared(_SeamBase):
     # --- Per-session state -------------------------------------------------
     _current_release_id: str
     _current_release_detail: ReleaseDetail | None
-    _last_mb_releases: list[ReleaseSummary]
+    _last_mb_answer: tuple[str, int]
     _manual_cover_path: str | None
     _archive_has_none_for: tuple[str, ...]  # CtdbCoverMixin (R209)
     _current_disc_id: str

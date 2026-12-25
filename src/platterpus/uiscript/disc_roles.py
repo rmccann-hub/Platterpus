@@ -168,6 +168,8 @@ NOT_DETERMINED: Final[str] = "not determined"
 #: What MusicBrainz said about a disc.
 MB_KNOWN: Final[str] = "known"
 MB_UNKNOWN: Final[str] = "unknown"
+#: It lists the disc, and nobody chose which release it is (TASKS R434).
+MB_NOT_CHOSEN: Final[str] = "listed, none chosen"
 MB_NOT_DETERMINED: Final[str] = "not determined"
 
 
@@ -262,6 +264,8 @@ class DiscFacts:
                 name += f" (disc {self.disc_number} of {self.total_discs})"
         elif self.musicbrainz == MB_UNKNOWN:
             name = "a disc MusicBrainz does not know"
+        elif self.musicbrainz == MB_NOT_CHOSEN:
+            name = "a disc MusicBrainz lists, with no release chosen"
         else:
             name = "a disc MusicBrainz gave no answer about"
         disc = self.disc_id or "not identified"
@@ -330,6 +334,9 @@ def musicbrainz_fact(facts: DiscFacts) -> Fact:
         return Fact(True, MEASURED, f"MusicBrainz knows it ({facts.release_id})")
     if facts.musicbrainz == MB_UNKNOWN:
         return Fact(False, MEASURED, "MusicBrainz has no release for it")
+    if facts.musicbrainz == MB_NOT_CHOSEN:
+        said = "MusicBrainz lists it, and no release was chosen for it"
+        return Fact(True, MEASURED, said)
     return Fact(None, NOT_DETERMINED, "MusicBrainz gave no answer in time")
 
 

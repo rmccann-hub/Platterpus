@@ -36,6 +36,7 @@ from platterpus.uiscript import disc_gates, disc_ledger, disc_roles
 from platterpus.uiscript.disc_ledger import START_LABEL, NeedLedger
 from platterpus.uiscript.disc_roles import (
     MB_KNOWN,
+    MB_NOT_CHOSEN,
     MB_NOT_DETERMINED,
     MB_UNKNOWN,
     DiscFacts,
@@ -136,7 +137,9 @@ class DiscNeedVerbsMixin:
         )
 
     def _musicbrainz_now(self) -> str:
-        """Known (a release held), unknown (unknown-album mode or offer), or neither."""
+        """Known (a release held), unknown (unknown-album mode or offer), listed with
+        none chosen, or neither. The run of 2026-12-25 said *"MusicBrainz gave no
+        answer in time"* of a disc it had answered about twice (TASKS R434)."""
         from platterpus.uiscript.runner import _held_release_id, _unknown_album_dialog
 
         if _held_release_id(self._window):
@@ -145,6 +148,10 @@ class DiscNeedVerbsMixin:
         unknown = getattr(controls, "is_unknown_mode", None)
         if (callable(unknown) and unknown()) or _unknown_album_dialog() is not None:
             return MB_UNKNOWN
+        disc = str(getattr(self._window, "_current_disc_id", "") or "")
+        answered_for, offered = getattr(self._window, "_last_mb_answer", ("", 0))
+        if disc and answered_for == disc and offered:
+            return MB_NOT_CHOSEN
         return MB_NOT_DETERMINED
 
     def _label_in_drive(self) -> str:

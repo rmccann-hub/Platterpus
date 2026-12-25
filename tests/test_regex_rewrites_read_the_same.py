@@ -23,6 +23,11 @@ Three more joined on 2026-12-14 (TASKS R329), the three the lead-in debt ledger
   each cell as well, which made it cubic;
 * ``scripts/round_digest._LAP_NAME``: ``0*\\d+`` again, in a lap file's name.
 
+Two more on 2026-12-25 (TASKS R435), found by CI on a slow runner, 112 ms on a line
+of 32,000 characters: ``parsers/cyanrip_log._ENCODER`` and ``_READ_LIBRARIES``, a lazy
+``.{0,198}?`` (and ``{0,398}?``) before ``\\s*$``, which read a long gap once for every
+character the value could still have had.
+
 **A rewrite whose only purpose is speed may change the speed and nothing else.**
 So each old form is kept here as the reference, and each rewrite must give the
 same answer on every generated input: the same match, at the same span, with the
@@ -39,7 +44,7 @@ import re
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from test_regex_bounded_time import _pattern_assigned_to
+from test_regex_bounded_time import _pattern_assigned_to, _seconds_per_search
 
 #: Blanks the patterns treat specially: `\s` accepts all of them, and `.` all but
 #: the newline. The non-ASCII ones are there because a `str` pattern's `\s` is
@@ -170,6 +175,17 @@ def _lap_names() -> st.SearchStrategy[str]:
     return st.lists(token, max_size=8).map("".join)
 
 
+def _bounded_value_lines(label: str, most: int) -> st.SearchStrategy[str]:
+    """A labelled line whose value is up to a little past its longest, ``most``."""
+    value = st.one_of(
+        _text("ab;:.,-1", max_size=8),
+        st.integers(most - 2, most + 2).map(lambda n: "a" * n),
+        st.integers(most - 2, most + 2).map(lambda n: "a" + " " * (n - 2) + "b"),
+    )
+    word = st.sampled_from([label, label[:-1], label.lower(), ""])
+    return _joined(word, _blanks(), _RUN, value, _RUN, _blanks(), _text("x", 2))
+
+
 #: (module, name, old form, how its lines are generated).
 _REWRITES: list[tuple[str, str, str, st.SearchStrategy[str]]] = [
     (
@@ -230,6 +246,18 @@ _REWRITES: list[tuple[str, str, str, st.SearchStrategy[str]]] = [
         r"^round-0*(?P<round>\d+)-lap-0*(?P<lap>\d+)\.md$",
         _lap_names(),
     ),
+    (
+        "src/platterpus/parsers/cyanrip_log.py",
+        "_ENCODER",
+        r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$",
+        _bounded_value_lines("Encoder:", 199),
+    ),
+    (
+        "src/platterpus/parsers/cyanrip_log.py",
+        "_READ_LIBRARIES",
+        r"^Read libraries:\s+(?P<value>\S.{0,398}?)\s*$",
+        _bounded_value_lines("Read libraries:", 399),
+    ),
 ]
 
 _IDS: list[str] = [
@@ -237,13 +265,13 @@ _IDS: list[str] = [
 ]
 
 
-def test_the_population_is_the_nine_patterns_rewritten() -> None:
+def test_the_population_is_the_eleven_patterns_rewritten() -> None:
     """The floor for both sweeps below, which parametrize over `_REWRITES`.
 
     `_REWRITES` holds Hypothesis strategies, so it is built rather than written
     out, and an emptied list would turn both sweeps into one skip each. Each
     pattern the lead-in sweep found and that was fixed is named here (six on
-    2026-10-06, three more on 2026-12-14); a tenth fix adds its name, and none can
+    2026-10-06, three more on 2026-12-14, two on 2026-12-25); a fix adds its name, and none can
     leave without this saying which.
     """
     assert sorted(_IDS) == sorted(
@@ -257,6 +285,8 @@ def test_the_population_is_the_nine_patterns_rewritten() -> None:
             "drive_list.py:_DRIVE_LINE",
             "emit_ripper_inventory.py:_ROW",
             "round_digest.py:_LAP_NAME",
+            "cyanrip_log.py:_ENCODER",
+            "cyanrip_log.py:_READ_LIBRARIES",
         ]
     )
 
@@ -387,6 +417,28 @@ _EXAMPLES: dict[str, list[str]] = {
         "round-1-lap-" + "0" * 3000 + "x",
         "round-٣-lap-٠.md",
     ],
+    "_ENCODER": [
+        "Encoder:        libavformat 62.12.102, libavcodec 62.28.102 (8.1.2)",
+        "Encoder: a",
+        "Encoder: a b  \t",
+        "Encoder: " + "a" * 199,
+        "Encoder: " + "a" * 200,
+        "Encoder: a" + " " * 197 + "b   ",
+        "Encoder: a" + " " * 198 + "b",
+        "Encoder: a" + " " * 3000,
+        "Encoder: a" + " " * 3000 + "x",
+        "Encoder:   ",
+    ],
+    "_READ_LIBRARIES": [
+        "Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0",
+        "Read libraries: a",
+        "Read libraries: " + "a" * 399 + "  ",
+        "Read libraries: " + "a" * 400,
+        "Read libraries: a" + " " * 397 + "b",
+        "Read libraries: a" + " " * 398 + "b",
+        "Read libraries: a" + " " * 3000 + "x",
+        "Read libraries:",
+    ],
 }
 
 
@@ -406,3 +458,16 @@ def test_each_rewrite_agrees_on_the_inputs_written_out(
     assert not differing, f"{name} reads these differently: {differing!r}"
     matched = sum(reference.search(text) is not None for text in examples)
     assert matched >= 3, f"only {matched} of these inputs matched {name}'s old form"
+
+
+@pytest.mark.parametrize("name", ["_ENCODER", "_READ_LIBRARIES"])
+def test_a_long_gap_is_read_once_not_once_per_character(name: str) -> None:
+    """TASKS R435. Judged against the old form on the same machine at the same
+    moment, so a slow runner cannot fail it and a fast one cannot hide it: the old
+    form read the gap about 200 or 400 times over."""
+    rel, _name, old, _lines = next(row for row in _REWRITES if row[1] == name)
+    label = _EXAMPLES[name][1].rpartition("a")[0]
+    text = label + "a" + " " * 32_000 + "x"
+    new_s = _seconds_per_search(_pattern_assigned_to(rel, name), text)
+    old_s = _seconds_per_search(re.compile(old), text)
+    assert old_s > 20 * new_s, f"{old_s * 1e3:.2f} ms before, {new_s * 1e3:.2f} now"

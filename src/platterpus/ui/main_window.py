@@ -442,7 +442,7 @@ class MainWindow(
         # --- Per-session state ---------------------------------------------
         self._current_release_id: str = ""
         self._current_release_detail: ReleaseDetail | None = None
-        self._last_mb_releases: list[ReleaseSummary] = []
+        self._last_mb_answer: tuple[str, int] = ("", 0)  # disc ID, releases offered
         # A cover image the user picked with "Set cover art from file…"; used for
         # the next rip's front cover instead of the archive fetch. Per-disc —
         # cleared whenever the disc/drive changes. None = use the archive.
@@ -1839,7 +1839,7 @@ class MainWindow(
                 context,
             )
             return
-        self._last_mb_releases = list(releases)
+        self._last_mb_answer = (context, len(releases))
         self._disc_info_panel.set_mb_matches(releases)
 
         if len(releases) == 1:

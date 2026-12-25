@@ -66,8 +66,8 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `tray_lock` | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `naming_warning` | disc | `^Naming scheme: \\{` |
 | `paranoia_level` | disc | `^Paranoia level:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `encoder` **(fork-only)** | disc | `^Encoder:\\s+(?P<value>\\S.{0,198}?)\\s*$` |
-| `read_libraries` **(fork-only)** | disc | `^Read libraries:\\s+(?P<value>\\S.{0,398}?)\\s*$` |
+| `encoder` **(fork-only)** | disc | `^Encoder:\\s+(?P<value>\\S(?:.{0,197}\\S)?)\\s*$` |
+| `read_libraries` **(fork-only)** | disc | `^Read libraries:\\s+(?P<value>\\S(?:.{0,397}\\S)?)\\s*$` |
 | `reread_time_limit` **(fork-only)** | disc | `^Re-read limit:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `outputs` | disc | `^Outputs:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `tracks_to_rip` | disc | `^Tracks to rip:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |

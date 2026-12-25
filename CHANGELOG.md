@@ -37,6 +37,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **The question of which release a disc is waits its turn, and its answer is never lost** (TASKS R432). It could open over a window you were using while another program was in front. And if a window opened after the question stayed open, closing the question was not noticed until that window closed too, so scanning the disc again asked nothing.
 
+- **A test that stops because no album was chosen says so** (TASKS R434; found by the fork in the same run). It said that MusicBrainz gave no answer, when it had offered four releases.
+
 - **The *Your turn* window stays closed when you close it** (TASKS R433). It came back each second. It opens again for the next disc or step, and the test's own window still says what it is waiting for.
 
 - **Starting a rip of an unlisted disc is checked first**, as for any other (TASKS R430). With every track unticked it ripped the whole disc; now it says that nothing is ticked. A title too long for a file name, or one that is really a path, is refused before the drive reads anything. And tags go to the track the rip's own log names, so a file called `7 Years.flac` is not taken for track 7.
@@ -52,6 +54,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - For contributors: two lines the log repeated as warnings, 116 and 22 times in one run, are said once and as what they are: a time left borrowed from cyanrip and refused, and a goal whose settings were changed since. Three tests that failed only on a busy machine or after another test have their causes found and fixed, and the test that looks for slow patterns can no longer take a busy processor for one; no time limit was raised (TASKS R406, R187). The time a test run is said to take counts a drive cache check at the two minutes it takes. The uninstaller's own test no longer fails on a KDE machine.
 - For contributors: our handshake gate now enforces ten rules of the shared protocol it never read (TASKS R158): a lap must say who it is from and to, an override must say who and why, a withdrawn round ends without approving anything, and a round does not close when the two sides' records differ. No past lap was graded wrongly, and `--status` prints the overrides in force.
+
+- For contributors: two patterns that read cyanrip's `Encoder:` and `Read libraries:` lines take time in step with the line's length, not up to 400 times it (TASKS R435). A slow CI machine found them; no line cyanrip prints is long enough to show it.
 
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 

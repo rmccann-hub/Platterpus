@@ -687,7 +687,7 @@ def test_stale_mb_result_dropped_after_disc_change(teardown_threads) -> None:
     # A late candidate list for the *previous* disc A must be ignored.
     stale = ReleaseSummary(mbid="a-mbid", title="Album A", artist_credit="Artist A")
     window._on_mb_releases("disc-A", [stale])
-    assert window._last_mb_releases == []  # not stored
+    assert window._last_mb_answer == ("", 0)  # not stored
 
     # A late release-detail for disc A must be ignored too — no wrong-album tag.
     window._on_mb_release_detail("disc-A", _detail())

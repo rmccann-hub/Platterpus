@@ -117,6 +117,31 @@ def test_pick_release_tries_each_alternative_and_started_is_the_start_disc() -> 
 # --- start-disc -----------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("answer", "says", "never"),
+    [
+        # The run of 2026-12-25: four releases offered, twice, and none chosen.
+        ((START, 4), "MusicBrainz lists it, and no release was chosen", "no answer"),
+        (("", 0), "MusicBrainz gave no answer in time", "no release was chosen"),
+        # An answer about the disc before this one says nothing about this one.
+        ((OWN, 4), "MusicBrainz gave no answer in time", "no release was chosen"),
+        ((START, 0), "MusicBrainz gave no answer in time", "no release was chosen"),
+    ],
+)
+def test_start_disc_says_what_musicbrainz_really_answered(
+    qapp: Any, answer: tuple[str, int], says: str, never: str
+) -> None:
+    """TASKS R434, the fork's PP-29: the run ended on a reason that was not so."""
+    win = _swap_window(START, 14)
+    win._last_mb_answer = answer
+    runner, _said = _runner(win)
+    runner._reset_disc_needs()
+    runner._execute(parse("start-disc")[0])
+    row = runner._report.steps[-1]
+    assert row.outcome is Outcome.FAIL, "it still cannot start on it"
+    assert says in row.detail and never not in row.detail, row.detail
+
+
 def test_start_disc_passes_on_a_known_disc_and_says_whether_it_is_the_rig_s(
     qapp: Any,
 ) -> None:
