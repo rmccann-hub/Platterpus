@@ -1,0 +1,24 @@
+RIP LOGS IN THIS BUNDLE (TASKS R355, R375): each kind of rip counted
+apart, each count saying what it counts
+
+RIPS WITH A FOLDER OF THEIR OWN (an app rip's album folder, a scripted
+`cyanrip -D` rip's folder), which holds the rip's log:
+Rips this run made, by its own record: 0 rip(s): 0 app rip(s) and 0 cyanrip rip(s) into 0 folder(s); so about 0 rip folder(s) to carry.
+Rip folders this session's scan found: 0.
+Of those, carried here with their log: 0.
+Every rip folder the run's record names has its log here (0 carried for 0).
+
+CHASE RE-READS (the verified-read chase, TASKS R7, R375): each read one
+track alone into a temporary folder of its own, deleted after the read,
+so no rip folder holds its log and the counts above leave it out. Its
+log, whole and signed as cyanrip wrote it, is one section of its album's
+'<album>.platterpus-verified-read.txt', carried with the album's folder.
+Chase re-reads the rips' reports record: 0, in 0 rip(s).
+Their logs carried here: 0, in 0 file(s).
+Chase -j records carried: 0 (a read stopped before cyanrip exits leaves none, so this is a floor).
+No rip of this bundle made a chase re-read.
+
+NOT COUNTED HERE: a securing pass, whose log is carried beside its album's as '<album>.platterpus-securing-pass.txt'; and a `cyanrip -I` probe, which writes no log.
+
+WHICH RIPS LEFT NO LOG HERE, by script line (TASKS R363):
+  none: every rip of the run's record has its folder's log here.

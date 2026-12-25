@@ -1,0 +1,34 @@
+=== Platterpus diagnostics ===
+
+Approved pair: Platterpus 0.7.138 + cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff) — verified by handshake round 46. This app is Platterpus 0.7.141, which that round did NOT approve — it verified this ripper build with Platterpus 0.7.138 and never saw this app. The pair is what the record APPROVES, not what is installed — the ripper build that produced a given rip is named in that rip's own log and report.
+Installed ripper: cyanrip 0.9.4-rc3+platterpus.40 (commit 9559c6f), the Platterpus fork of cyanrip. ⓘ Being tested, not approved yet: handshake round 47 is testing this build now, and the Full acceptance run needs it. Until a handshake round approves it, every rip records its ripper as not yet approved (the report says unapproved). The audio is unaffected: a rip whose own checks pass is still bit-perfect. Keep it until the round closes.
+
+--- Environment ---
+install_channel: appimage
+platform: Linux-7.3.9-ogc1.1.fc45.x86_64-x86_64-with-glibc2.44
+pyside6: 6.11.3
+python: 3.14.9
+
+--- Dependencies ---
+measured 10 minutes ago (04:53 UTC)
+cdparanoia: installed: yes, version: 10.2, minimum met: yes
+cyanrip: installed: yes, version: 0.9.4, build: 0.9.4-rc3+platterpus.40, minimum met: yes
+ffmpeg: installed: yes, version: 9.0.3, minimum met: yes
+flac: installed: yes, version: 1.5.0, minimum met: yes
+metaflac: installed: yes, version: 1.5.0, minimum met: yes
+musicbrainzngs: installed: yes, version: 0.7.1, minimum met: yes
+numpy: installed: yes, version: 2.5.5, minimum met: yes
+picard: installed: yes, version: 3.0.6, minimum met: yes
+
+--- Diagnostics ---
+errors: 0  warnings: 0  info: 0
+worst: none recorded
+scope: process session (not only this rip)
+(nothing recorded this session — which means nothing REPORTED a problem, not that everything was verified)
+
+--- Where the rest lives ---
+app log: ~/.local/share/platterpus/log.txt
+per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.
+
+--- Before you paste this ---
+Replaced the way the report bundle replaces them: 1 home-folder path(s) with ~, 0 mention(s) of this computer's name with `host`, 0 drive serial number(s) with *, and names not checked (no list outside the repository).

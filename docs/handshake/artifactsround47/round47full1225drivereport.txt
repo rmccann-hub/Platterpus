@@ -1,0 +1,13 @@
+Platterpus 0.7.141 drive report
+What each drive declared and what was measured on it, as saved at drive setup. No serial numbers, WWNs, host names or home folders are included.
+
+Drive 1: PIONEER BD-RW   BDR-209D, firmware 1.51 (last seen as /dev/sr0)
+  Read offset: +667 samples (confirmed — two independent sources agree, high confidence, saved 2026-12-24 02:05 UTC; measured on AccurateRip disc 001d420f-013bb370-e20dfe0e)
+  Audio cache: re-reads reach the disc (cache defeated); measured with cd-paranoia -A on 2026-12-24 02:05 UTC, firmware 1.51
+  Declarations (cyanrip -I --read-vendor-settings, read 2026-12-24 02:02 UTC):
+    Accurate stream: declared supported (capabilities page, not measured)
+    C2 error pointers: not declared on the capabilities page (a declaration, not a measurement: a drive may return C2 pointers anyway) (capabilities page, not measured)
+    Read-speed cap: 14.0x, current 14.0x (page 2Ah)
+    Tray lock: can lock yes, locked now yes (page 2Ah byte 6)
+  Raw setup record: drivesetuppioneerbdrwbdr209d20261224t020249z.json, the only one kept, in the logs folder (Help → Report a problem → Open logs folder); every report bundle carries it. It is the drive's own answers byte for byte (INQUIRY, MODE SENSE page 2Ah, GET CONFIGURATION), which like every rip's record can include its serial number; the copy in a bundle has it masked.
+  Reading speed learned from its rips: 3.3x over 324 rip(s)

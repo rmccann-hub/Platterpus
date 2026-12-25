@@ -1,0 +1,175 @@
+PLATTERPUS BUNDLE
+=================
+
+created            20261225T045332Z
+platterpus         0.7.141
+build              12fe107
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-g9559c6f ONLY — the build under test
+album folder       (none)
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      /tmp/.mount_platteGdAIPG/opt/python3.14/lib/python3.14/site-packages/platterpus/rig_scripts/fullacceptance.txt
+  album folders          0
+  album folders dropped  0
+  album folders examined 0
+  overread after the run off
+  post-cancel rescue at packing no cancelled rip's drive check was running at the end
+  post-rip checks at packing every post-rip check had finished
+  rip at the end of the run no rip was reading when the run ended
+  ripper -j records      0 found in the rips folders
+  ripper -j records missing none named by 0 rip report(s)
+  ripper processes when packed none
+  rips made by this run (its own record) 0 rip(s): 0 app rip(s) and 0 cyanrip rip(s) into 0 folder(s)
+  run ended              5 step(s) have failed in 'E. disc: scan and identify'; the first was L688 ('(no step answered a dialog) pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600': 'Settings' sat on screen 90s with no step to answer it, so the run closed it with Cancel and carried on (a scripted run never waits for a person). A dialog no step predicted is a defect in the script or the app). the disc was never identified, or is not one the run can start on (start-disc says why), so every rip after this would be about the wrong disc
+  run outcome            ⚠ The run DID NOT COMPLETE — 5 step(s) have failed in 'E. disc: scan and identify'; the first was L688 ('(no step answered a dialog) pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600': 'Settings' sat on screen 90s with no step to answer it, so the run closed it with Cancel and carried on (a scripted run never waits for a person). A dialog no step predicted is a defect in the script or the app). the disc was never identified, or is not one the run can start on (start-disc says why), so every rip after this would be about the wrong disc. 152 of 2736 step(s) passed, 2584 failed, 0 never ran. The steps after the stop measured nothing.
+  run size               full
+  run verdict            pass 152, fail 5, error 0, skipped 0, blocked 2579, unreachable 0, info 3
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/platterpus-rig/platterpustestsession20261225t045332z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         0
+  sources collected      8
+  sources failed         0
+  sources older than the session 0
+  stopped cyanrip calls' readers at packing no cyanrip call was stopped with a drive open, so none was waited for
+  test                   full
+  your settings          restored after the run; it had changed output_dir: the run had '~/platterpus-rig/platterpustestsession20261225t045332z/rips', yours is '~/Music/rips'; auto_launch_picard: the run had False, yours is True; fetch_lyrics: the run had False, yours is True; max_retries: the run had 5, yours is 10; secure_rerip_matches: the run had 2, yours is 3; m3u_playlist: the run had False, yours is True; rip_goal: the run had 'fast_verified', yours is 'custom'; update_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (37 file(s))
+----------------------------------------
+  session/artifacts/02platterpus/log.txt                  7664249 B
+  session/artifacts/03platterpus/drive-speed-history.jsonl      21594 B
+  session/artifacts/04platterpus/run-section-times.jsonl       6590 B
+  session/artifacts/05platterpus/drivesetuppioneerbdrwbdr209d20261224t020249z.json      42557 B
+  session/artifacts/06platterpus/config.toml                 1459 B
+  session/run/dialogdependencies-1-Dependency-check-complete.png      31451 B
+  session/run/dialogdependencies-2-Settings.png            135725 B
+  session/run/dialogdependencies-3-Edit-script.png         134614 B
+  session/run/dialogdependencies.png                        91133 B
+  session/run/dialogdiagnostics-1-Diagnostics.png          100025 B
+  session/run/dialogdiagnostics-2-Settings.png             135725 B
+  session/run/dialogdiagnostics-3-Edit-script.png          119147 B
+  session/run/dialogdiagnostics.png                         91133 B
+  session/run/dialogdrive-1-Pick-a-MusicBrainz-release.png      55522 B
+  session/run/dialogdrive-2-Edit-script.png                126060 B
+  session/run/dialogdrive-3-Set-up-drive.png                72220 B
+  session/run/dialogdrive.png                               85389 B
+  session/run/dialogsettings-1-Set-up-drive.png             72220 B
+  session/run/dialogsettings-2-Settings.png                135725 B
+  session/run/dialogsettings-3-Edit-script.png             128691 B
+  session/run/dialogsettings.png                            85389 B
+  session/run/dialogsettingsok-1-Settings.png              135725 B
+  session/run/dialogsettingsok-2-Settings.png              135725 B
+  session/run/dialogsettingsok-3-Edit-script.png           120252 B
+  session/run/dialogsettingsok.png                          91133 B
+  session/run/report.json                                 1289456 B
+  session/run/transcript.txt                               203780 B
+  session/transcript.txt                                   203780 B
+  COMPONENTS.json                                            1678 B
+  DIAGNOSTICS.txt                                            2281 B
+  RIPLOGS.txt                                                1425 B
+  SETTINGS.json                                              3424 B
+  SOURCES.txt                                                4152 B
+  UNGRADED.txt                                               6927 B
+  WINDOWS-TO-FRONT.txt                                       1797 B
+  drive-report.txt                                           1431 B
+  drive-speed-history.svg                                   11362 B
+
+NOT INCLUDED (0 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  (nothing was excluded)
+
+SHA-256 OF EVERY INCLUDED MEMBER (37), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+e8187124d79a31a177f746e7b86086d24b99140a1729bed334a0f46466569297  session/artifacts/02platterpus/log.txt
+5dc32c77e7a61bd3e47f7826a7fb33423995f222b211af695af0e05869b56242  session/artifacts/03platterpus/drive-speed-history.jsonl
+b14616bbaa7c737ebb4a0e52ed12f6d87d2a948a698441845d04d691b66e0447  session/artifacts/04platterpus/run-section-times.jsonl
+6e9cbf6fba8df79b343b6efa65af67c0e07b2409f154a73115ae6603d8887568  session/artifacts/05platterpus/drivesetuppioneerbdrwbdr209d20261224t020249z.json
+c2b5a8e9ea8e5235f9c2264d08e8ff513b2e5e391cd1aaebb89197e62c43afba  session/artifacts/06platterpus/config.toml
+e881ea5a88bdade61693836dfb30925ffa182b5118a6092a7714923bac4763d9  session/run/dialogdependencies-1-Dependency-check-complete.png
+6914ea6b5984e26ed552cc27632331c41653caf16a273c6e19e0f78914ff6719  session/run/dialogdependencies-2-Settings.png
+4643642225048ada960c73d4806ff4228f5d2dfb0e359eccd1576e87cec00e31  session/run/dialogdependencies-3-Edit-script.png
+db0da02be979ce224fbce181c5cb66e5bc596f39f9ade95499e4f10859e464c2  session/run/dialogdependencies.png
+1098d77b7e49eb01476f30bb2812c1e01de94142c305e69ba4da692b7fd89d8b  session/run/dialogdiagnostics-1-Diagnostics.png
+6914ea6b5984e26ed552cc27632331c41653caf16a273c6e19e0f78914ff6719  session/run/dialogdiagnostics-2-Settings.png
+f8312d5b4df1c5b93f44edf3df2ee840379a956720ed68379a74488abc78a128  session/run/dialogdiagnostics-3-Edit-script.png
+db0da02be979ce224fbce181c5cb66e5bc596f39f9ade95499e4f10859e464c2  session/run/dialogdiagnostics.png
+32eee0aeeb8f041fafa275059910dbe2600a7af5eada45605e6feb7553e418f9  session/run/dialogdrive-1-Pick-a-MusicBrainz-release.png
+0af5d2cfac8455264ba04039549ce872252f14a3e0aa79bfd49489948a868f04  session/run/dialogdrive-2-Edit-script.png
+98a555a881e139ce7aa2d0a3026ede3ad15c9d922d2b5c43bf91e76685b8347b  session/run/dialogdrive-3-Set-up-drive.png
+bb70946aa8b1c70a88119c385af5f6907b86b9c651dc949e638f7bf7818e2f11  session/run/dialogdrive.png
+98a555a881e139ce7aa2d0a3026ede3ad15c9d922d2b5c43bf91e76685b8347b  session/run/dialogsettings-1-Set-up-drive.png
+6914ea6b5984e26ed552cc27632331c41653caf16a273c6e19e0f78914ff6719  session/run/dialogsettings-2-Settings.png
+a91fe9965909ecf67c86953763df21efa87e11dccb2d84f98c622884342a36bb  session/run/dialogsettings-3-Edit-script.png
+bb70946aa8b1c70a88119c385af5f6907b86b9c651dc949e638f7bf7818e2f11  session/run/dialogsettings.png
+6914ea6b5984e26ed552cc27632331c41653caf16a273c6e19e0f78914ff6719  session/run/dialogsettingsok-1-Settings.png
+6914ea6b5984e26ed552cc27632331c41653caf16a273c6e19e0f78914ff6719  session/run/dialogsettingsok-2-Settings.png
+c61641259af9fad3a50a5b801e3c1975ebab090790ff662cdc9e95c5e6bc3db9  session/run/dialogsettingsok-3-Edit-script.png
+db0da02be979ce224fbce181c5cb66e5bc596f39f9ade95499e4f10859e464c2  session/run/dialogsettingsok.png
+5ddfa314e8661928252d2a3031f4d926fc43b46482099613db955770cfa70be0  session/run/report.json
+d240b16541c471f78ae43ce38ea19959875ad81fac3e76c88452ecc0dfb5a839  session/run/transcript.txt
+d240b16541c471f78ae43ce38ea19959875ad81fac3e76c88452ecc0dfb5a839  session/transcript.txt
+743ed895cb06146fd2c57e573e4314f14f60661a81cf24c8d3584fd40f28064f  COMPONENTS.json
+2f83bef583bf6134404adf2bc7159bb2d217e06327f870b698b11965542ad94f  DIAGNOSTICS.txt
+3d356a0cda3798dff5777ed44dafdbd68ab3156ec97c06bf7fbd3b20d30a240a  RIPLOGS.txt
+c97c59e1d1d814d1e1b241b4cbcaeae847c184827fccf34582a7dd414ff704de  SETTINGS.json
+f497330974c1703b020df5d73b2a6943a453d397794963c6b00bb57c51a924bf  SOURCES.txt
+f0f101f96132bb3318ff7eb66521d1fda0da0bce0f43a5eacf1bbc9a6ea4c5ab  UNGRADED.txt
+0353f035f2fc52bf9587ded233188587ebb0ee151a1acc85cf8bb3e3a118bfcc  WINDOWS-TO-FRONT.txt
+9a32879e964aa4cad7fbf0bf671e97e3f0ec9b7153d0b6de26402691e9e7f8e6  drive-report.txt
+5f73df1e21095bf8a3d65666757255e0cc9c4e5706c19c3814300ec5045b7f39  drive-speed-history.svg
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 2128 home path(s), 97 hostname(s), names not checked (no list) in 8 member(s), and 3 in this manifest's own text
+  session/artifacts/02platterpus/log.txt               2075 replaced, 97 hostname(s), 0 name(s); sha256 before replacement e5493134acd93a7be7396074aa7896d54b40828b6d7d7760e98c6bc7e48e6084
+  session/artifacts/06platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 181542edc810e0301f63e9112656be7792b3d278d6fe13925f446bc6024f6097
+  session/run/report.json                              12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d3145b7d6836543fb4f779190281cc73d6609a75e3d817ec5b3bd5e79a5913c3
+  session/run/transcript.txt                           12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 4190179ac279c7e8f5bb280e706ca43d21dc25ae216d8806fd902d119ca2764a
+  session/transcript.txt                               12 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 4190179ac279c7e8f5bb280e706ca43d21dc25ae216d8806fd902d119ca2764a
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 9d64d024fe3333350af74ff64551fa6f1c7e92b02d51877f13f0c566d4999cdb
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 2aa7484f55f3dac6236330b44c7c2341f8b1f31d223d20baf608ffac3f563ffe
+  SOURCES.txt                                          10 replaced, 0 hostname(s), 0 name(s); sha256 before replacement f1eee91f86720f3f65824228f3a4279660ad930fd102ccef942432b93e380eb7
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+DRIVE SERIAL NUMBERS MASKED WITH *
+----------------------------------------
+  A drive's serial number (GET CONFIGURATION feature 0108h, and the same
+  value wherever else a member carries it, as hex or as text) became * of
+  the same length as each member was written; every other byte of the
+  drive's answers is as the drive gave it. The files on the machine that
+  wrote this bundle keep the serial; only this copy hides it.
+  drive serial: 1 masked in 1 member(s)
+  session/artifacts/05platterpus/drivesetuppioneerbdrwbdr209d20261224t020249z.json 1 masked; sha256 before replacement cf20dc6d050f326266406c7107dbba6084dba4ea51efb9681b7d96b55affd236
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .jsonl .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 268435456 B across the whole payload, and the
+newest 20 bundles of each kind are kept in the folder
+of files to send.

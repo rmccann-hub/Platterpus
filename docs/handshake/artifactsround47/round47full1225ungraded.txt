@@ -1,0 +1,73 @@
+WHAT WENT WRONG IN THIS RUN THAT NO STEP GRADED (TASKS R363)
+============================================================
+
+Each step of the run graded its own check (the transcript, report.json).
+This record is what the run's own records hold that no step graded. A
+part that could not be read says 'not determined', never 'none'.
+
+Run window: 2026-12-25T04:53:32Z to 2026-12-25T05:04:49Z (UTC).
+
+1. HOW THE RUN ENDED
+   ENDED EARLY: 5 step(s) have failed in 'E. disc: scan and identify'; the first was L688 ('(no step answered a dialog) pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600': 'Settings' sat on screen 90s with no step to answer it, so the run closed it with Cancel and carried on (a scripted run never waits for a person). A dialog no step predicted is a defect in the script or the app). the disc was never identified, or is not one the run can start on (start-disc says why), so every rip after this would be about the wrong disc
+
+2. THE KERNEL: LINK ERRORS ABOUT THE DRIVE, AGAINST THE STEP RUNNING THEN
+   read: this run made no kernel capture (record-kernel-log); the journal at packing: 0 line(s) about ata2
+   none: 0 kernel line(s) about the drive in the run's window, and none is a link error.
+
+3. THE APP LOG: WARNINGS AND ERRORS, GROUPED BY LOGGER AND MESSAGE SHAPE
+   read: log.txt (1 file(s) from the run)
+   7 warning or error line(s) in the run's window; 8 of the script's own step lines (ui script L…) left out, since those ARE the grades.
+   7 group(s), most severe first, then the most often:
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: read_offset = 99999 — Read offset must be between -5000 and 5000.
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: read_offset = -99999 — Read offset must be between -5000 and 5000.
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: max_retries = 101 — Max retries must be between 0 and 100.
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: secure_rerip_matches = 11 — Extra matching reads to trust a track must be between 0 and 10.
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: mp3_vbr_quality = 10 — MP3 VBR quality must be between 0 and 9.
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T04:53:47Z
+            settings input refused: max_retries = 2 — Max retries (2) must be more than Extra matching reads to trust a track (2). A track is trusted once 3 of its reads are identical, and Max retries lets cyanrip read it only 2 times, so no track cou…
+            first during L578 `expect-refused read_offset 99999`, which ended 2026-12-25T04:53:47Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.uiscript.unanswered_dialog_guard  1 line(s), at 2026-12-25T04:55:25Z
+            ui script: closed 'Settings' with Cancel after 90s with nobody answering it, so the run does not wait for a person; it said: (no text)
+            first during L688 `(no step answered a dialog) pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 or 1 600`, which ended 2026-12-25T04:55:25Z
+            in section 'E. disc: scan and identify'
+
+4. WINDOWS OF OURS THAT CAME FORWARD WHILE THEY MUST NOT (R346)
+   counted from the app log's R346 lines (every one is logged); WINDOWS-TO-FRONT.txt lists each with its time.
+   21 event(s): 1 activated, 9 lowered, 2 refocused, 9 shown ('activated': it took the keyboard from another program, with no click or key in it first; 'refocused': Platterpus already had it. Before 0.7.141 the two were not told apart).
+   lowered   SettingsDialog: 'Settings'  2 time(s), first 2026-12-25T04:53:48Z, last 2026-12-25T04:53:55Z
+   refocused ScriptConsoleDialog: 'Edit script'  2 time(s), first 2026-12-25T04:53:32Z, last 2026-12-25T05:03:19Z
+   shown     SettingsDialog: 'Settings'  2 time(s), first 2026-12-25T04:53:48Z, last 2026-12-25T04:53:55Z
+   activated ScriptConsoleDialog: 'Edit script'  1 time(s), first 2026-12-25T05:03:15Z, last 2026-12-25T05:03:15Z
+   lowered   AboutDialog: 'About Platterpus'  1 time(s), first 2026-12-25T04:53:50Z, last 2026-12-25T04:53:50Z
+   lowered   DiagnosticsDialog: 'Diagnostics'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   lowered   DriveSetupDialog: 'Set up drive'  1 time(s), first 2026-12-25T04:53:48Z, last 2026-12-25T04:53:48Z
+   lowered   HelpDialog: 'Platterpus — User Guide'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   lowered   HostSetupDialog: 'Set up Platterpus'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   lowered   QMessageBox: 'Dependency check complete'  1 time(s), first 2026-12-25T04:53:50Z, last 2026-12-25T04:53:50Z
+   lowered   ReleasePickerDialog: 'Pick a MusicBrainz release'  1 time(s), first 2026-12-25T04:53:38Z, last 2026-12-25T04:53:38Z
+   shown     AboutDialog: 'About Platterpus'  1 time(s), first 2026-12-25T04:53:50Z, last 2026-12-25T04:53:50Z
+   shown     DiagnosticsDialog: 'Diagnostics'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   shown     DriveSetupDialog: 'Set up drive'  1 time(s), first 2026-12-25T04:53:48Z, last 2026-12-25T04:53:48Z
+   shown     HelpDialog: 'Platterpus — User Guide'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   shown     HostSetupDialog: 'Set up Platterpus'  1 time(s), first 2026-12-25T04:53:51Z, last 2026-12-25T04:53:51Z
+   shown     QMessageBox: 'Dependency check complete'  1 time(s), first 2026-12-25T04:53:50Z, last 2026-12-25T04:53:50Z
+   shown     ReleasePickerDialog: 'Pick a MusicBrainz release'  1 time(s), first 2026-12-25T04:53:38Z, last 2026-12-25T04:53:38Z
+
+5. RIPS THAT LEFT NO LOG OF THEIR OWN (RIPLOGS.txt has the counts)
+   none: every rip of the run's record has its log here.
